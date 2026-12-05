@@ -1,9 +1,16 @@
-import { Component, onWillStart, onWillUpdateProps, proxy, signal, useEffect } from "@odoo/owl";
+import {
+    Component,
+    computed,
+    onWillStart,
+    onWillUpdateProps,
+    proxy,
+    signal,
+    useEffect,
+} from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { exprToBoolean } from "@web/core/utils/strings";
-import { render } from "@web/owl2/utils";
 import { useSetupAction } from "@web/search/action_hook";
 
 //-------------------------------------------------------------------------
@@ -49,10 +56,35 @@ export class SearchPanel extends Component {
 
     root = signal.ref();
 
+    sections = computed(() => this.env.searchModel.getSections((s) => !s.empty));
+
+    /**
+     * The active value of each category, and the checked state of the values
+     * of each filter, by section id.
+     */
+    active = computed(() => {
+        const active = {};
+        for (const section of this.sections()) {
+            if (section.type === "category") {
+                active[section.id] = section.activeValueId;
+            } else {
+                active[section.id] = {};
+                for (const group of section.groups?.values() || []) {
+                    for (const value of group.values.values()) {
+                        active[section.id][value.id] = value.checked;
+                    }
+                }
+                for (const value of section.values?.values() || []) {
+                    active[section.id][value.id] = value.checked;
+                }
+            }
+        }
+        return active;
+    });
+
     setup() {
         this.keyExpandSidebar = `search_panel_expanded,${this.env.config.viewId},${this.env.config.actionId}`;
         this.state = proxy({
-            active: {},
             expanded: {},
             sidebarExpanded: true,
         });
@@ -71,8 +103,7 @@ export class SearchPanel extends Component {
 
         useBus(this.env.searchModel, "update", async () => {
             await this.env.searchModel.sectionsPromise;
-            this.updateActiveValues();
-            render(this);
+            this.updateSidebar();
         });
 
         useEffect(() => {
@@ -93,21 +124,13 @@ export class SearchPanel extends Component {
             await this.env.searchModel.sectionsPromise;
             this.expandDefaultValue();
             this.expandValues();
-            this.updateActiveValues();
+            this.updateSidebar();
         });
 
         onWillUpdateProps(async () => {
             await this.env.searchModel.sectionsPromise;
-            this.updateActiveValues();
+            this.updateSidebar();
         });
-    }
-
-    //---------------------------------------------------------------------
-    // Getters
-    //---------------------------------------------------------------------
-
-    get sections() {
-        return this.env.searchModel.getSections((s) => !s.empty);
     }
 
     //---------------------------------------------------------------------
@@ -263,13 +286,13 @@ export class SearchPanel extends Component {
      */
     hasSelection(sectionId = 0) {
         if (sectionId) {
-            const sectionState = this.state.active[sectionId];
+            const sectionState = this.active()[sectionId];
             if (sectionState instanceof Object) {
                 return Object.values(sectionState).some((val) => val);
             }
             return Boolean(sectionState);
         }
-        return Object.keys(this.state.active).some((key) => this.hasSelection(key));
+        return Object.keys(this.active()).some((key) => this.hasSelection(key));
     }
 
     /**
@@ -278,7 +301,7 @@ export class SearchPanel extends Component {
      * @param {Number} sectionId
      */
     clearSelection(sectionId = 0) {
-        const sectionIds = sectionId ? [sectionId] : Object.keys(this.state.active).map(Number);
+        const sectionIds = sectionId ? [sectionId] : Object.keys(this.active()).map(Number);
         this.env.searchModel.clearSections(sectionIds);
     }
 
@@ -321,58 +344,29 @@ export class SearchPanel extends Component {
      * @param {{ values: Map<Object> }} group
      */
     toggleFilterGroup(filterId, { values }) {
-        const valueIds = [];
-        const checked = [...values.values()].every(
-            (value) => this.state.active[filterId][value.id]
-        );
-        values.forEach(({ id }) => {
-            valueIds.push(id);
-            this.state.active[filterId][id] = !checked;
-        });
+        const valueIds = [...values.values()].map(({ id }) => id);
+        const checked = valueIds.every((valueId) => this.active()[filterId][valueId]);
         this.env.searchModel.toggleFilterValues(filterId, valueIds, !checked);
     }
 
     /**
      * @param {number} filterId
-     * @param {Object} [group]
      * @param {number} valueId
-     * @param {MouseEvent} ev
      */
-    toggleFilterValue(filterId, valueId, { currentTarget }) {
-        this.state.active[filterId][valueId] = currentTarget.checked;
+    toggleFilterValue(filterId, valueId) {
         this.env.searchModel.toggleFilterValues(filterId, [valueId]);
     }
 
     onFilterValueKeydown(ev, filterId, valueId) {
         if (ev.key === "Enter" || ev.key === " ") {
             ev.preventDefault();
-            this.state.active[filterId][valueId] = !this.state.active[filterId][valueId];
-            this.env.searchModel.toggleFilterValues(filterId, [valueId]);
+            this.toggleFilterValue(filterId, valueId);
         }
     }
 
-    updateActiveValues() {
-        if (this.sections.length === 0) {
+    updateSidebar() {
+        if (this.sections().length === 0) {
             this.state.sidebarExpanded = false;
-        }
-        for (const section of this.sections) {
-            if (section.type === "category") {
-                this.state.active[section.id] = section.activeValueId;
-            } else {
-                this.state.active[section.id] = {};
-                if (section.groups) {
-                    for (const group of section.groups.values()) {
-                        for (const value of group.values.values()) {
-                            this.state.active[section.id][value.id] = value.checked;
-                        }
-                    }
-                }
-                if (section && section.values) {
-                    for (const value of section.values.values()) {
-                        this.state.active[section.id][value.id] = value.checked;
-                    }
-                }
-            }
         }
     }
 

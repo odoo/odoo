@@ -5,7 +5,7 @@ import { dropdownProps } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { registry } from "@web/core/registry";
 import { sortBy } from "@web/core/utils/arrays";
-import { useBus, useService } from "@web/core/utils/hooks";
+import { useService } from "@web/core/utils/hooks";
 import { location } from "@web/core/browser/browser";
 import { hasTouch } from "@web/core/browser/feature_detection";
 import { useCommand } from "@web/core/commands/command_hook";
@@ -15,7 +15,6 @@ import { CustomGroupByItem } from "@web/search/custom_group_by_item/custom_group
 import { CheckboxItem } from "@web/core/dropdown/checkbox_item";
 import { FACET_ICONS, GROUPABLE_TYPES } from "@web/search/utils/misc";
 import { _t } from "@web/core/l10n/translation";
-import { render } from "@web/owl2/utils";
 import { condition } from "@web/core/tree_editor/condition_tree";
 import { domainFromTree } from "@web/core/tree_editor/domain_from_tree";
 import { constructDateRange } from "@web/search/utils/dates";
@@ -54,7 +53,6 @@ export class SearchBarMenu extends Component {
         this.fields = sortBy(fields, "string");
         // Favorite
         this.state = proxy({ sharedFavoritesExpanded: false });
-        useBus(this.env.searchModel, "update", () => render(this));
         this.dialogService = useService("dialog");
         this.notificationService = useService("notification");
 
@@ -143,16 +141,14 @@ export class SearchBarMenu extends Component {
         return item.isActive || (relativeItem?.options?.some((o) => o.isActive) ?? false);
     }
 
-    async onToggle({ itemId, optionsParams }) {
+    onToggle({ itemId, optionsParams }) {
         if (optionsParams.toBeLoaded) {
-            await this.env.searchModel.loadLazyParentFilter(itemId);
-            render(this);
+            return this.env.searchModel.loadLazyParentFilter(itemId);
         }
     }
 
-    async onLoadMoreOptions({ itemId }) {
-        await this.env.searchModel.loadMoreOptions(itemId);
-        render(this);
+    onLoadMoreOptions({ itemId }) {
+        return this.env.searchModel.loadMoreOptions(itemId);
     }
 
     // GroupBy Panel

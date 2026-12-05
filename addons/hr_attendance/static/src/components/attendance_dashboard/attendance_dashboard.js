@@ -66,7 +66,7 @@ export class AttendanceDashboard extends Component {
             return;
         }
         const { searchModel } = this.env;
-        const domain = new Domain(searchModel.globalDomain).toList(searchModel.domainEvalContext);
+        const domain = new Domain(searchModel.globalDomain()).toList(searchModel.domainEvalContext);
         this.state.counts = await this.keepLast.add(
             this.orm.call("hr.attendance", "get_attendance_dashboard_data", [domain])
         );
