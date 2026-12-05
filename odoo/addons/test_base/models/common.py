@@ -23,7 +23,9 @@ class TestOrmMixed(models.Model):
     numeric = fields.Float(digits=(0, False))
     number = fields.Float(digits=(0, 2))
     float_default = fields.Float(default=3.14)
-    float_precision = fields.Float(digits='ORM Precision')
+    float_precision = fields.Float(digits='ORM Precision', min_display_digits='ORM Precision')
+    float_display = fields.Float(digits=(16, 2))
+    float_min_display = fields.Float(min_display_digits=3)
     monetary = fields.Monetary()
 
     # Reference Fields
@@ -70,6 +72,13 @@ class TestOrmMixed(models.Model):
         return [(model.model, model.name)
                 for model in models
                 if not model.model.startswith('ir.')]
+
+
+class TestOrmMixedDisplay(models.Model):
+    _inherit = 'test_orm.mixed'
+
+    # only extends the display: the digits of the base field must be kept
+    float_display = fields.Float(min_display_digits=3)
 
 
 class TestOrmMixedRelations(models.Model):

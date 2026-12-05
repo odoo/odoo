@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import math
 import typing
 from operator import attrgetter
 
 from odoo.exceptions import AccessError
-from odoo.tools import float_compare, float_is_zero, float_repr, float_round
+from odoo.tools import SQL, float_compare, float_is_zero, float_repr, float_round
 from odoo.tools.misc import SENTINEL, Sentinel
 
 from .fields import Field
@@ -47,6 +48,25 @@ class Integer(Field[int, int]):
     def convert_to_write(self, value, record) -> int:
         """Write format: number | numeric string | bool | None"""
         return self.convert_to_cache(value, record)
+
+    def _condition_to_sql(self, table, field_expr, operator, value):
+        # a non-integral operand must not be truncated by the int conversion of the operand:
+        # no integer equals it, and inequalities round it towards the excluded side
+        if operator in ('in', 'not in'):
+            # an integer never equals a non-integral float (2.5): drop those, they can't match or exclude anything
+            integers = [v for v in value if not (isinstance(v, float) and not v.is_integer())]
+            # some values were dropped
+            if len(integers) < len(value):
+                # nothing left: decide here, the base method would treat the dropped values as null
+                if not integers:
+                    return SQL("FALSE") if operator == 'in' else SQL("TRUE")
+                value = integers
+        elif isinstance(value, float):
+            if operator in ('<', '>='):
+                value = math.ceil(value)
+            elif operator in ('>', '<='):
+                value = math.floor(value)
+        return super()._condition_to_sql(table, field_expr, operator, value)
 
 
 class Float(Field[float, float]):
@@ -101,7 +121,7 @@ class Float(Field[float, float]):
     """
 
     type = 'float'
-    _digits: str | tuple[int, int] | None = None  # digits argument passed to class initializer
+    _digits: str | tuple[int, int] | typing.Literal[0, False] | None = None  # digits argument passed to class initializer
     _min_display_digits: str | int | None = None
     falsy_value = 0.0
     aggregator = 'sum'
@@ -113,9 +133,15 @@ class Float(Field[float, float]):
         min_display_digits: str | int | Sentinel | None = SENTINEL,
         **kwargs,
     ):
-        if digits is SENTINEL and min_display_digits is not SENTINEL:
-            digits = False
         super().__init__(string=string, _digits=digits, _min_display_digits=min_display_digits, **kwargs)
+
+    def _get_attrs(self, model_class, name):
+        attrs = super()._get_attrs(model_class, name)
+        # a minimum display precision without digits stores exact values (numeric column, no rounding);
+        # decided after merging the base fields, so that an override keeps their digits
+        if '_digits' not in attrs and '_min_display_digits' in attrs:
+            attrs['_digits'] = False
+        return attrs
 
     @property
     def _column_type(self):
@@ -127,7 +153,7 @@ class Float(Field[float, float]):
         return ('numeric', 'numeric') if self._digits is not None else \
                ('float8', 'double precision')
 
-    def get_digits(self, env: Environment) -> tuple[int, int] | None:
+    def get_digits(self, env: Environment) -> tuple[int, int] | typing.Literal[0, False] | None:
         if isinstance(self._digits, str):
             precision = env['decimal.precision'].precision_get(self._digits)
             return 16, precision
@@ -142,7 +168,7 @@ class Float(Field[float, float]):
     _related__digits = property(attrgetter('_digits'))
     _related__min_display_digits = property(attrgetter('_min_display_digits'))
 
-    def _description_digits(self, env: Environment) -> tuple[int, int] | None:
+    def _description_digits(self, env: Environment) -> tuple[int, int] | typing.Literal[0, False] | None:
         return self.get_digits(env)
 
     def _description_min_display_digits(self, env):
@@ -151,7 +177,7 @@ class Float(Field[float, float]):
     def convert_to_column(self, value: Number | typing.Literal[False] | None, record, values=None, validate=True) -> float | str:
         value_float = value = float(value or 0.0)
         if digits := self.get_digits(record.env):
-            _precision, scale = digits
+            scale = digits[1]
             value_float = float_round(value, precision_digits=scale)
             value = float_repr(value_float, precision_digits=scale)
         if self.company_dependent:
@@ -207,11 +233,11 @@ class Monetary(Field[float, float]):
 
     def _description_aggregator(self, env: Environment):
         model = env[self.model_name]
-        query = model._as_query(ordered=False)
         currency_field_name = self.get_currency_field(model)
         currency_field = model._fields[currency_field_name]
         # The currency field needs to be aggregable too
         if not currency_field.column_type or not currency_field.store:
+            query = model._as_query(ordered=False)
             try:
                 model._read_group_select(query.table, f"{currency_field_name}:array_agg_distinct")
             except (ValueError, AccessError):

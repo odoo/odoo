@@ -23,15 +23,15 @@ from odoo.addons.base.tests.files import SVG_RAW, ZIP_RAW
 
 @tagged('at_install', '-post_install')
 class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
-    def setUp(self):
-        # for tests methods that create custom models/fields
-        super().setUp()
-        self.env.ref('test_base.discussion_0').write({'participants': [Command.link(self.user_demo.id)]})
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env.ref('test_base.discussion_0').write({'participants': [Command.link(cls.user_demo.id)]})
         # YTI FIX ME: The cache shouldn't be inconsistent (rco is gonna fix it)
         # self.env.ref('test_base.discussion_0').participants -> 1 user
         # self.env.ref('test_base.discussion_0').invalidate()
         # self.env.ref('test_base.discussion_0').with_context(active_test=False).participants -> 2 users
-        self.env.ref('test_base.message_0_1').write({'author': self.user_demo.id})
+        cls.env.ref('test_base.message_0_1').write({'author': cls.user_demo.id})
 
     def test_00_basics(self):
         """ test accessing new fields """
@@ -1023,38 +1023,76 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         query = "SELECT 1 FROM test_orm_mixed WHERE id=%s AND number=%s"
 
         # 2.49609375 (exact float) must be rounded to 2.5
-        record.write({'number': 2.49609375})
-        self.env.flush_all()
-        self.cr.execute(query, [record.id, '2.5'])
-        self.assertTrue(self.cr.rowcount)
-        self.assertEqual(record.number, 2.5)
-
         # 1.1 (1.1000000000000000888178420 in float) must be 1.1 in database
-        record.write({'number': 1.1})
-        self.env.flush_all()
-        self.cr.execute(query, [record.id, '1.1'])
-        self.assertTrue(self.cr.rowcount)
-        self.assertEqual(record.number, 1.1)
+        for value, expected in [(2.49609375, 2.5), (1.1, 1.1)]:
+            record.write({'number': value})
+            self.env.flush_all()
+            self.cr.execute(query, [record.id, str(expected)])
+            self.assertTrue(self.cr.rowcount)
+            self.assertEqual(record.number, expected)
+
+    def test_20_integer_search(self):
+        """ test searching integer fields with non-integral values """
+        model = self.env['test_orm.mixed']
+        records = model.create([{'integer': value} for value in (1, 2, 3)])
+        domain = [('id', 'in', records.ids)]
+        # the operand must not be truncated: 2 < 2.5 and 2 != 2.5
+        self.assertEqual(model.search(domain + [('integer', '<', 2.5)]), records[:2])
+        self.assertEqual(model.search(domain + [('integer', '<=', 2.5)]), records[:2])
+        self.assertEqual(model.search(domain + [('integer', '>', 2.5)]), records[2:])
+        self.assertEqual(model.search(domain + [('integer', '>=', 2.5)]), records[2:])
+        self.assertFalse(model.search(domain + [('integer', '=', 2.5)]))
+        self.assertEqual(model.search(domain + [('integer', '!=', 2.5)]), records)
+        self.assertEqual(model.search(domain + [('integer', 'in', [2, 2.5])]), records[1])
+        self.assertEqual(model.search(domain + [('integer', 'not in', [2, 2.5])]), records[0] + records[2])
+
+    def test_20_integer_aggregator(self):
+        """ integer fields are summed, except sequence fields """
+        self.assertEqual(self.env['test_orm.mixed'].fields_get(['integer'], ['aggregator'])['integer']['aggregator'], 'sum')
+        self.assertNotIn('aggregator', self.env['res.partner.bank'].fields_get(['sequence'], ['aggregator'])['sequence'])
 
     def test_21_float_digits(self):
         """ test field description """
         precision = self.env.ref('test_base.decimal_orm_number')
         description = self.env['test_orm.mixed'].fields_get()['float_precision']
         self.assertEqual(description['digits'], (16, precision.digits))
+        self.assertEqual(description['min_display_digits'], precision.digits)
+
+    def test_22_numeric_export_empty(self):
+        """ numeric values are exported as is, empty ones as an empty string """
+        model = self.env['test_orm.mixed']
+        for fname in ('integer', 'float', 'monetary'):
+            self.assertEqual(model._fields[fname].convert_to_export(0, model), 0)
+            self.assertEqual(model._fields[fname].convert_to_export(None, model), '')
+
+    def test_23_float_min_display_digits_override(self):
+        """ an override giving only min_display_digits keeps the digits of the base field """
+        field = self.env['test_orm.mixed']._fields['float_display']
+        self.assertEqual(field.get_digits(self.env), (16, 2))
+        self.assertEqual(field.get_min_display_digits(self.env), 3)
+
+    def test_24_float_min_display_digits_only(self):
+        """ min_display_digits without digits stores exact values """
+        model = self.env['test_orm.mixed']
+        self.assertEqual(model._fields['float_min_display'].column_type, ('numeric', 'numeric'))
+        record = model.create({'float_min_display': 1.23456789})
+        self.env.flush_all()
+        self.cr.execute("SELECT float_min_display FROM test_orm_mixed WHERE id=%s", [record.id])
+        self.assertEqual(self.cr.fetchone()[0], 1.23456789)
+        self.assertEqual(record.float_min_display, 1.23456789)
 
     def check_monetary(self, record, amount, currency, msg=None):
-        # determine the possible roundings of amount
+        # the expected value is the rounded amount, as written to and read from the database
         if currency:
-            ramount = currency.round(amount)
-            samount = float(float_repr(ramount, currency.decimal_places))
+            samount = float(float_repr(currency.round(amount), currency.decimal_places))
         else:
-            ramount = samount = amount
+            samount = amount
 
         # check the currency on record
         self.assertEqual(record.currency_id, currency)
 
         # check the value on the record
-        self.assertIn(record.monetary, [ramount, samount], msg)
+        self.assertEqual(record.monetary, samount, msg)
 
         # check the value in the database
         self.env.flush_all()
@@ -1081,27 +1119,30 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
             record = model.create({'monetary': amount, 'currency_id': currency.id})
             self.check_monetary(record, amount, currency, 'create(monetary, currency)')
 
-            # case 2: assign amount
-            record.monetary = 0
-            record.monetary = amount
-            self.check_monetary(record, amount, currency, 'assign(monetary)')
-
-            # case 3: write with amount and currency
+            # case 2: write with amount and currency
             record.write({'monetary': 0, 'currency_id': False})
             record.write({'monetary': amount, 'currency_id': currency.id})
             self.check_monetary(record, amount, currency, 'write(monetary, currency)')
 
-            # case 4: write with amount only
+            # case 3: write with amount only
             record.write({'monetary': 0})
             record.write({'monetary': amount})
             self.check_monetary(record, amount, currency, 'write(monetary)')
 
-            # case 5: write with amount on several records
+            # case 4: write with amount on several records
             records = record + model.create({'currency_id': currency.id})
             records.write({'monetary': 0})
             records.write({'monetary': amount})
             for record in records:
                 self.check_monetary(record, amount, currency, 'multi write(monetary)')
+
+        # case 5: one amount cannot be assigned to records in different currencies
+        records = model.create([
+            {'currency_id': self.env.ref('base.EUR').id},
+            {'currency_id': self.env.ref('base.USD').id},
+        ])
+        with self.assertRaises(ValueError):
+            records.write({'monetary': amount})
 
     def test_20_monetary_related(self):
         """ test value rounding with related currency """
@@ -3079,6 +3120,26 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         field = model._fields['amount']
         self.assertEqual(field.related, 'monetary_id.amount')
         self.assertEqual(field.get_currency_field(model), 'base_currency_id')
+
+    def test_93_monetary_aggregator(self):
+        """ a currency field without column makes the monetary aggregable only if it can be grouped """
+        model = self.env['test_read_group.aggregate.monetary']
+        aggregators = model.fields_get(attributes=['aggregator'])
+        self.assertEqual(aggregators['total_in_related_stored_currency_id']['aggregator'], 'sum')
+        self.assertNotIn('aggregator', aggregators['total_in_related_non_stored_currency_id'])
+
+    def test_93_monetary_unknown_currency_field(self):
+        """ a Monetary field whose currency_field is not a field of its model fails the registry setup """
+        from odoo.orm.utils import RegistrySetupError  # noqa: PLC0415
+        # _setup runs on a registry field: rebuild the registry at rollback
+        self.env.transaction.will_change_registry()
+        model = self.env['test_orm.monetary_base']
+        field = model._fields['amount']
+        # declaring such a field in a model would break the module's registry setup,
+        # so break an existing field and re-run its setup instead
+        self.patch(field, 'currency_field', 'unknown_currency_id')
+        with self.assertRaises(RegistrySetupError):
+            field._setup(model)
 
     def test_94_image(self):
         f = io.BytesIO()
