@@ -470,6 +470,7 @@ class WithContext(HttpCase):
         root_html = html.fromstring(r.content)
         canonical_url = root_html.xpath('//link[@rel="canonical"]')[0].attrib['href']
         self.assertIn(canonical_url, [f"{website.domain}/", f"{website.domain}/page_1"])
+        self.assertEqual(root_html.xpath('//head/meta[@property="og:url"]/@content'), [canonical_url])
 
     def test_opengraph_image_with_absolute_url(self):
         base_url = self.base_url()
