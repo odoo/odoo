@@ -416,13 +416,22 @@ class AccountTax(models.Model):
                     #   3. Update the last refund repartition line factor to 50%
                     sequence = (invoice_sequence := invoice_sequence + 1) if repartition_line.document_type == 'invoice' else (refund_sequence := refund_sequence + 1)
                     repartition_line_info[(repartition_line.document_type, sequence)] = {
-                        _('Factor Percent'): repartition_line.factor_percent,
-                        _('Account'): repartition_line.account_id.display_name or _('None'),
-                        _('Tax Grids'): repartition_line.tag_ids.mapped('name') or _('None'),
-                        _('Use in tax closing'): _('True') if repartition_line.use_in_tax_closing else _('False'),
+                        'factor_percent': repartition_line.factor_percent,
+                        'account_id': repartition_line.account_id.id,
+                        'tag_ids': repartition_line.tag_ids.ids,
+                        'use_in_tax_closing': repartition_line.use_in_tax_closing,
                     }
                 repartition_lines_str = str(repartition_line_info)
             tax.repartition_lines_str = repartition_lines_str
+
+    def _repartition_value_repr(self, key, value):
+        if key == 'account_id':
+            return self.env['account.account'].browse(value).display_name or _('None')
+        if key == 'tag_ids':
+            return self.env['account.account.tag'].browse(value).mapped('name') or _('None')
+        if key == 'use_in_tax_closing':
+            return _('True') if value else _('False')
+        return value
 
     def _message_log_repartition_lines(self, old_values_str, new_values_str):
         self.ensure_one()
@@ -431,6 +440,12 @@ class AccountTax(models.Model):
 
         old_line_values_dict = ast.literal_eval(old_values_str or '{}')
         new_line_values_dict = ast.literal_eval(new_values_str)
+        labels = {
+            'factor_percent': _('Factor Percent'),
+            'account_id': _('Account'),
+            'tag_ids': _('Tax Grids'),
+            'use_in_tax_closing': _('Use in tax closing'),
+        }
 
         # Categorize the lines that were added/removed/modified
         modified_lines = [
@@ -459,7 +474,11 @@ class AccountTax(models.Model):
                                 <span class='o-mail-Message-trackingNew me-1 fw-bold text-info'>{new}</span>
                                 <span class='o-mail-Message-trackingField ms-1 fst-italic text-muted'>({diff})</span>
                             </li>
-                        """).format(old=old_value[diff_key], new=new_value[diff_key], diff=diff_key)
+                        """).format(
+                            old=self._repartition_value_repr(diff_key, old_value[diff_key]),
+                            new=self._repartition_value_repr(diff_key, new_value[diff_key]),
+                            diff=labels[diff_key],
+                        )
                         for diff_key in diff_keys]
                     )
                 )
@@ -477,7 +496,7 @@ class AccountTax(models.Model):
                             <span class='o-mail-Message-trackingNew me-1 fw-bold text-info'>{value}</span>
                             <span class='o-mail-Message-trackingField ms-1 fst-italic text-muted'>({diff})</span>
                         </li>
-                    """).format(value=value[key], diff=key)
+                    """).format(value=self._repartition_value_repr(key, value[key]), diff=labels[key])
                     for key in value]
                 )
             )
