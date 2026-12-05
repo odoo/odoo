@@ -53,7 +53,7 @@
                                 placeholder="Add a label for your link"
                                 t-on-input="onChange"/>
                         </div>
-                        <div class="input-group mb-2">
+                        <div class="input-group mb-2" t-att-class="{'d-none': !state.showUrl}">
                             <input t-ref="url"
                                 name="o_linkpopover_url"
                                 class="o_we_href_input_link border-dark-subtle form-control form-control-sm"

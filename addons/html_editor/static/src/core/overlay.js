@@ -142,7 +142,7 @@ export class EditorOverlay extends Component {
             this.lastSelection.rect ||
             range.getBoundingClientRect();
         if (rect.x === 0 && rect.width === 0 && rect.height === 0) {
-            rect = this.getRectForCollapsedRange(selection, range);
+            rect = this.getRectForCollapsedRange(range);
         }
         // Html element with a patched getBoundingClientRect method. It
         // represents the range as a (HTMLElement) target for the usePosition
@@ -151,7 +151,7 @@ export class EditorOverlay extends Component {
         return this.rangeElement;
     }
 
-    getRectForCollapsedRange(selection, range) {
+    getRectForCollapsedRange(range) {
         let rect;
         const clonedRange = range.cloneRange();
         const isLtr = this.props.editable.getAttribute("dir") != "rtl";
@@ -168,7 +168,7 @@ export class EditorOverlay extends Component {
             // If the selected point is before the first child or has no siblings
             // we use the rect of the closest block, corrected by padding and border width.
             // Having a closest block outside of the editable area is possible and should not throw
-            const closestEl = closestBlock(selection.focusNode);
+            const closestEl = closestBlock(range.startContainer);
             targetRect = closestEl.getBoundingClientRect();
             const coordX = isLtr
                 ? targetRect.left + parseFloat(getComputedStyle(closestEl).paddingLeft) + closestEl.clientLeft
