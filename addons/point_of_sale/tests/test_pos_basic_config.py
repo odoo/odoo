@@ -575,6 +575,26 @@ class TestPoSBasicConfig(TestPoSCommon):
         with self.assertRaisesRegex(UserError, "currently in use in a point of sale"):
             category1.unlink()
 
+    def test_archive_product_of_other_company_with_active_pos_session(self):
+        """An open session only protects the products it can sell: those of
+        its company and those without company."""
+        self.env['pos.session'].search([('state', '!=', 'closed')]).state = 'closed'
+        other_company = self.company_data_2['company']
+        product_shared = self.create_product('Shared Product', self.categ_basic, 0.0)
+        product_shared.company_id = False
+        product_other = self.create_product('Other Company Product', self.categ_basic, 0.0)
+        product_other.company_id = other_company
+
+        self.basic_config.open_ui()
+
+        with self.assertRaisesRegex(UserError, "active Point of Sale session"):
+            self.product1.action_archive()
+        with self.assertRaisesRegex(UserError, "active Point of Sale session"):
+            product_shared.action_archive()
+
+        product_other.action_archive()
+        self.assertFalse(product_other.active)
+
     def test_set_journal_on_bank_payment_method_with_open_session(self):
         bank_pm = self.env['pos.payment.method'].create({
             'name': 'Bank without journal',

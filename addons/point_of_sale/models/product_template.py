@@ -246,8 +246,11 @@ class ProductTemplate(models.Model):
         self._ensure_unused_in_pos()
 
     def _ensure_unused_in_pos(self):
-        if products_in_pos := self.filtered(lambda p: p.available_in_pos):
-            if products_in_pos.pos_categ_ids._check_linked_active_pos_session():
+        products_in_pos = self.filtered(lambda p: p.available_in_pos)
+        # A product of a company is only sold in the sessions of that company
+        # and its branches; a product without company is sold everywhere.
+        for company, products in products_in_pos.grouped('company_id').items():
+            if products.pos_categ_ids._check_linked_active_pos_session(company):
                 raise UserError(_(
                     "You cannot archive/delete product(s) that are available in an active Point of Sale session.\n\n"
                     "Archiving/Deleting a product available in a session would be like attempting to snatch a hamburger from a customer’s hand mid-bite; chaos will ensue as ketchup and mayo go flying everywhere!",
