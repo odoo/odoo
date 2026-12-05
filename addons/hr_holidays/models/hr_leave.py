@@ -418,15 +418,25 @@ class HolidaysRequest(models.Model):
                   # is related to the leave we're currently trying to compute for.
                   '|', ('holiday_id', '=', False), ('holiday_id', 'not in', employee_leaves.ids)]
         # Precompute values in batch for performance purposes
-        work_time_per_day_mapped = {
-            (date_from, date_to, include_public_holidays_in_duration, calendar): employees.with_context(
+        work_time_per_day_mapped = {}
+        work_days_data_mapped = {}
+        prefetched_env = self.env
+        if calendar_keys := [key for key in employees_by_dates_calendar if key[3]]:
+            start, end = min(key[0] for key in calendar_keys), max(key[1] for key in calendar_keys)
+            leaves = self.env['resource.calendar.leaves'].search(domain + [('date_from', '<=', end), ('date_to', '>=', start)])
+            prefetched_env = self.with_context(prefetched_calendar_leaves=(domain, UTC.localize(start), UTC.localize(end), tuple(leaves.ids))).env
+        for key, employees in employees_by_dates_calendar.items():
+            date_from, date_to, include_public_holidays_in_duration, calendar = key
+            if calendar:
+                # Both values come from the same work intervals, compute them only once.
+                work_time_per_day_mapped[key], work_days_data_mapped[key] = employees._get_work_time_per_day_and_days_data_batch(
+                    date_from, date_to, calendar.with_env(prefetched_env), compute_leaves=not include_public_holidays_in_duration, domain=domain)
+            else:
+                # Without a calendar, both methods fall back to the employees' own calendars, each in their own way.
+                work_time_per_day_mapped[key] = employees.with_context(
                     compute_leaves=not include_public_holidays_in_duration)._list_work_time_per_day(date_from, date_to, domain=domain, calendar=calendar)
-            for (date_from, date_to, include_public_holidays_in_duration, calendar), employees in employees_by_dates_calendar.items()
-        }
-        work_days_data_mapped = {
-            (date_from, date_to, include_public_holidays_in_duration, calendar): employees._get_work_days_data_batch(date_from, date_to, compute_leaves=not include_public_holidays_in_duration, domain=domain, calendar=calendar)
-            for (date_from, date_to, include_public_holidays_in_duration, calendar), employees in employees_by_dates_calendar.items()
-        }
+                work_days_data_mapped[key] = employees._get_work_days_data_batch(
+                    date_from, date_to, compute_leaves=not include_public_holidays_in_duration, domain=domain, calendar=calendar)
         for leave in self:
             calendar = resource_calendar or leave.resource_calendar_id
             if not leave.date_from or not leave.date_to or (not calendar and not leave.employee_id):

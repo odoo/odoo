@@ -479,6 +479,8 @@ class ResourceCalendar(models.Model):
             resources_list = [resources]
         else:
             resources_list = list(resources) + [self.env['resource.resource']]
+        prefetched = self.env.context.get('prefetched_calendar_leaves')
+        use_prefetched = prefetched and prefetched[0] == domain and prefetched[1] <= start_dt and end_dt <= prefetched[2]
         if domain is None:
             domain = [('time_type', '=', 'leave')]
         if not any_calendar:
@@ -494,7 +496,16 @@ class ResourceCalendar(models.Model):
         # retrieve leave intervals in (start_dt, end_dt)
         result = defaultdict(lambda: [])
         tz_dates = {}
-        all_leaves = self.env['resource.calendar.leaves'].search(domain)
+        if use_prefetched:
+            # The leaves the search below would return, among the ones already fetched for many calls
+            leave_resource_ids = [False] + [r.id for r in resources_list]
+            date_from_max = end_dt.astimezone(utc).replace(tzinfo=None, microsecond=0)
+            date_to_min = start_dt.astimezone(utc).replace(tzinfo=None, microsecond=0)
+            all_leaves = self.env['resource.calendar.leaves'].browse(prefetched[3]).filtered(lambda leave:
+                (any_calendar or leave.calendar_id.id in [False, self.id]) and leave.resource_id.id in leave_resource_ids
+                and leave.date_from <= date_from_max and leave.date_to >= date_to_min)
+        else:
+            all_leaves = self.env['resource.calendar.leaves'].search(domain)
         for leave in all_leaves:
             leave_resource = leave.resource_id
             leave_company = leave.company_id
