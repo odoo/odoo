@@ -248,7 +248,7 @@ class HTTPSocket:
             try:
                 self.sock.sendall(self.conn.send(res_continue))
             except ConnectionError:
-                # The client is no longer connection: bail.
+                # The client is no longer connected: bail.
                 self.conn.send_failed()
                 return
             self._log(logging.DEBUG, '[100] ', res=res_continue)
