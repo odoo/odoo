@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_payment_method_safaricom.PhoneNumberPopup">
+        <Dialog title.translate="Enter customer phone number" size="'md'">
+            <div class="mb-4 d-flex flex-column">
+                <label class="fw-bold" for="phone-number">Phone number</label>
+                <input class="o_input" id="phone-number" t-model="this.phoneNumber" placeholder="254712345678"/>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary" t-on-click="this.confirm">Confirm</button>
+                <button class="btn btn-secondary" t-on-click="this.props.close">Cancel</button>
+            </div>
+        </Dialog>
+    </t>
+</templates>

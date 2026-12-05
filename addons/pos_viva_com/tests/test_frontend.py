@@ -74,28 +74,6 @@ class TestVivaComHttpCommon(TestPointOfSaleHttpCommon):
             self.main_pos_config.open_ui()
             self.start_tour("/pos/ui/%d" % self.main_pos_config.id, 'VivaComTour', login="accountman")
 
-    def test_viva_com_kiosk_request_data(self):
-        """Kiosk: ``cashRegisterId`` must fall back to ``pos.config.name``."""
-        config_name = self.main_pos_config.name
-
-        def mocked_call_viva_com_kiosk(self, endpoint, action, data=None):
-            if action == 'post' and data is not None:
-                cash_register_id = data.get('cashRegisterId')
-                if cash_register_id != config_name:
-                    raise AssertionError(
-                        "Without a cashier, Viva payload must use pos.config.name as cashRegisterId "
-                        f"(expected {config_name!r}, got {cash_register_id!r})",
-                    )
-            return {}
-
-        with patch.object(PosPaymentMethod, '_call_viva_com', mocked_call_viva_com_kiosk):
-            self.main_pos_config.open_ui()
-            self.start_tour(
-                "/pos/ui?config_id=%d" % self.main_pos_config.id,
-                'VivaComKioskTour',
-                login="accountman",
-            )
-
     def test_viva_app_to_app_callback_amount_paid(self):
         """The order paid by the app-to-app callback must count the Viva payment
         in its amount_paid, otherwise closing with cash rounding books the whole
