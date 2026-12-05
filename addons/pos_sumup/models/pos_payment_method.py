@@ -2,7 +2,7 @@ import logging
 
 import requests
 
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError, AccessError
 from odoo.tools import hash_sign
 
@@ -78,13 +78,7 @@ class PosPaymentMethod(models.Model):
         for pm in self:
             if not pm.sumup_terminal_id:
                 continue
-            existing_payment_method = pm.sudo().search(
-                [
-                    ("id", "!=", pm.id),
-                    ("sumup_terminal_id", "=", pm.sumup_terminal_id),
-                ],
-                limit=1,
-            )
+            existing_payment_method = pm._sumup_payment_methods_using([pm.sumup_terminal_id])[:1]
             if existing_payment_method:
                 if existing_payment_method.company_id == pm.company_id:
                     raise ValidationError(
@@ -102,6 +96,9 @@ class PosPaymentMethod(models.Model):
                         payment_method=existing_payment_method.display_name,
                     ),
                 )
+
+    def _sumup_payment_methods_using(self, terminal_ids):
+        return self.sudo().search([("id", "not in", self.ids), ("sumup_terminal_id", "in", terminal_ids)])
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -139,14 +136,10 @@ class PosPaymentMethod(models.Model):
         if not self.env.su and not self.env.user.has_group("point_of_sale.group_pos_user"):
             raise AccessError(self.env._("You do not have the necessary permissions to make a SumUp payment."))
 
-    def action_sumup_test_creds(self):
-        self._check_sumup_access()
-        self.ensure_one()
-        if not self.sumup_terminal_id:
-            raise UserError(_("Please pair a SumUp reader first."))
+    def _sumup_get(self, path):
         try:
             response = requests.get(
-                f"{SUMUP_API_URL}/v0.1/merchants/{self.sumup_merchant_code}/readers/{self.sumup_terminal_id}/status",
+                f"{SUMUP_API_URL}/v0.1/merchants/{self.sumup_merchant_code}/{path}",
                 headers={"Authorization": f"Bearer {self.sudo().sumup_api_key}"},
                 timeout=10,
             )
@@ -156,7 +149,60 @@ class PosPaymentMethod(models.Model):
             raise UserError(
                 _("SumUp connection failed: %(error)s", error=_sumup_error_detail(response)),
             )
-        status = response.json()["data"]["status"]
+        return response.json()
+
+    def action_sumup_detect_reader(self):
+        self.check_access("write")
+        self.ensure_one()
+        paired = [reader for reader in self._sumup_get("readers")["items"] if reader["status"] == "paired"]
+        used_ids = set(self._sumup_payment_methods_using([reader["id"] for reader in paired]).mapped("sumup_terminal_id"))
+        readers = [reader for reader in paired if reader["id"] not in used_ids]
+        if not readers:
+            raise UserError(_("No available paired reader found. Please pair one using its pairing code."))
+        if len(readers) > 1:
+            return self._sumup_open_reader_wizard(readers)
+        self.sumup_terminal_id = readers[0]["id"]
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "type": "success",
+                "message": _("Reader %(name)s detected.", name=readers[0]["name"]),
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
+
+    def _sumup_open_reader_wizard(self, readers):
+        wizard = self.env["pos.sumup.reader.wizard"].create(
+            {
+                "payment_method_id": self.id,
+                "line_ids": [
+                    Command.create(
+                        {
+                            "reader_id": reader["id"],
+                            "name": reader["name"],
+                            "serial_number": reader["device"]["identifier"],
+                        },
+                    )
+                    for reader in readers
+                ],
+            },
+        )
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Select a SumUp Reader"),
+            "res_model": "pos.sumup.reader.wizard",
+            "res_id": wizard.id,
+            "view_mode": "form",
+            "target": "new",
+        }
+
+    def action_sumup_test_creds(self):
+        self._check_sumup_access()
+        self.ensure_one()
+        if not self.sumup_terminal_id:
+            raise UserError(_("Please pair a SumUp reader first."))
+        status = self._sumup_get(f"readers/{self.sumup_terminal_id}/status")["data"]["status"]
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
@@ -219,6 +265,15 @@ class PosPaymentMethod(models.Model):
     def sumup_pay(self, amount: float):
         self._check_sumup_access()
         self.ensure_one()
+        if not self.sumup_terminal_id:
+            return {
+                "error": {
+                    "message": _(
+                        "No SumUp reader is set on payment method %(payment_method)s. Please pair one.",
+                        payment_method=self.display_name,
+                    ),
+                },
+            }
         currency = self.journal_id.currency_id or self.company_id.currency_id
         minor_unit = currency.decimal_places
         minor_amount = round(amount * (10**minor_unit))
