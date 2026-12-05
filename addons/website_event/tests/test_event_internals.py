@@ -7,11 +7,12 @@ from datetime import datetime, timedelta
 
 from odoo.exceptions import UserError
 from odoo.fields import Command, Datetime as FieldsDatetime
-from odoo.tests.common import users
+from odoo.tests.common import tagged, users
 from odoo.addons.website.tests.test_website_visitor import MockVisitor
 from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.addons.website_event.controllers.main import WebsiteEventController
 from odoo.addons.event.tests.common import EventCase
+from odoo.addons.event.tests.test_event_slot import TestEventSlotsCommon
 
 _logger = logging.getLogger(__name__)
 
@@ -317,3 +318,32 @@ class TestEventData(EventCase, MockVisitor):
             self.assertIn(self.event_public, visible_events)
             self.assertIn(self.event_link_only, visible_events, "Should now be visible because visitor is participating")
             self.assertNotIn(self.event_logged_users, visible_events)
+
+
+@tagged('post_install', '-at_install', 'event_slot')
+class TestEventSlotOpen(TestEventSlotsCommon):
+
+    def test_filter_open_slots(self):
+        """ A slot is open when it is in the future and has at least one seat left. """
+        slot_1, slot_2 = self.test_event.event_slot_ids.sorted('start_hour')
+        classic = self.test_event.event_ticket_ids.filtered(lambda t: t.name == 'Classic')
+        with self.mock_datetime_and_now(self.reference_now):
+            self._create_registrations_for_slot_and_ticket(self.test_event, slot_1, classic, 2)
+            self._create_registrations_for_slot_and_ticket(self.test_event, slot_2, classic, 3)
+            # slot 1 full (5/5), slot 2 has one seat left (4/5)
+            self.assertEqual(self.test_event.event_slot_ids._filter_open_slots(), slot_2)
+
+            other_event = self.test_event.copy()
+            self.assertEqual(len(other_event.event_slot_ids), 2, "Slots should be copied with the event")
+            all_slots = self.test_event.event_slot_ids + other_event.event_slot_ids
+            # registrations are not copied: both slots of the copied event are empty, hence open
+            self.assertEqual(all_slots._filter_open_slots(), slot_2 + other_event.event_slot_ids)
+
+        # slot 2 still has a seat but has started (13:00 Brussels = 11:00 UTC): none open
+        with self.mock_datetime_and_now(datetime(2025, 4, 21, 11, 30)):
+            self.assertFalse(self.test_event.event_slot_ids._filter_open_slots())
+
+        # back before the event, the last seat of slot 2 is taken: both slots full, none open
+        with self.mock_datetime_and_now(self.reference_now):
+            self._create_registrations_for_slot_and_ticket(self.test_event, slot_2, classic, 1)
+            self.assertFalse(self.test_event.event_slot_ids._filter_open_slots())
