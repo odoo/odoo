@@ -238,8 +238,28 @@
                         </group>
                     </group>
                     <notebook>
-                        <page name="notes" string="Notes">
-                            <field name="notes"  type="html" options="{'resizable': false}" readonly="not user_can_edit" placeholder="Add notes about this meeting..."/>
+                        <page name="description" string="Description">
+                            <group>
+                                <group string="Calendar Description">
+                                    <field name="description"
+                                        string="Calendar Description"
+                                        placeholder="Add a description..."
+                                        readonly="not user_can_edit"
+                                        class="border border-1 rounded"
+                                        nolabel="1"
+                                        colspan="2"/>
+                                </group>
+                                <group string="Internal Notes">
+                                    <field name="notes"
+                                        type="html"
+                                        options="{'resizable': false}"
+                                        readonly="not user_can_edit"
+                                        placeholder="Add a note..."
+                                        class="border border-1 rounded"
+                                        nolabel="1"
+                                        colspan="2"/>
+                                </group>
+                            </group>
                         </page>
                         <page name="options" string="Options">
                             <group>
@@ -247,12 +267,6 @@
                                     <field name="user_id" widget="many2one_avatar_user" readonly="not user_can_edit"/>
                                     <field name="categ_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color', 'no_create_edit': True}" readonly="not user_can_edit"/>
                                     <field name="calendar_id" invisible="user_id != uid" readonly="not user_can_edit or recurrence_id and recurrence_update != 'all_events'" options="{'no_open': True}"/>
-                                    <field name="description"
-                                        string="Calendar description"
-                                        options="{'height': 120}"
-                                        placeholder="Add description"
-                                        readonly="not user_can_edit"
-                                    />
                                 </group>
                                 <group>
                                     <field name="alarm_ids" widget="many2many_tags" options="{'no_quick_create': True, 'on_tag_click': 'open_form'}" readonly="not user_can_edit"/>
