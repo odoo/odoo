@@ -745,7 +745,10 @@ class TestTraceability(TestMrpCommon):
         self.assertEqual(third_serials_wizard.lot_name, 'TEST0000006')
 
     def test_split_and_assign_serials(self):
-        """ Confirm a MO for 3 serial numbers. generate 3 serial number and split the mo"""
+        """ Confirm a MO for 3 serial numbers without any component in stock.
+        Generate 3 serial numbers and split the MO with 'Prepare MO': the initial
+        reservation must be preserved, so no component is reserved on the split MOs.
+        """
         mo, _, _, _, _ = self.generate_mo(tracking_final='serial', qty_final=3)
         mo.action_confirm()
 
@@ -762,6 +765,8 @@ class TestTraceability(TestMrpCommon):
         for smo in split_mos:
             self.assertIn(smo.lot_producing_ids.name, serials)
             self.assertNotEqual(smo.state, 'done')
+            for move in smo.move_raw_ids:
+                self.assertEqual(move.quantity, 0)
 
     def test_split_and_assign_serials_after_apply(self):
         """
@@ -791,7 +796,7 @@ class TestTraceability(TestMrpCommon):
             self.assertNotEqual(smo.state, 'done')
             self.assertEqual(smo.qty_producing, 0)
             for move in smo.move_raw_ids:
-                self.assertEqual(move.quantity, 2)
+                self.assertEqual(move.quantity, 0)
 
     @freeze_time('2024-02-03')
     def test_interpolation_in_batch_serials(self):
