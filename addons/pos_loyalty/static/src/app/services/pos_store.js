@@ -271,6 +271,9 @@ patch(PosStore.prototype, {
                     label: reward.description,
                 })),
             });
+            if (!reward) {
+                return "";
+            }
             const rewardEntry = { reward_id: reward.id };
             if (reward.multi_product) {
                 const reward_product_id = await makeAwaitable(this.dialog, SelectionPopup, {
