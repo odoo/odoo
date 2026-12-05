@@ -9,6 +9,7 @@ patch(PosOrderline.prototype, {
             !this.isTipLine() &&
             !this._isGiftCardOrEWalletLine &&
             !this.event_ticket_id &&
+            !this.order_id?.uiState?.settlingInvoice &&
             (!this.config.module_pos_discount ||
                 this.product_id.id !== this.config.discount_product_id?.id)
         );
