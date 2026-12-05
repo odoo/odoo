@@ -179,6 +179,77 @@ class IrUiView(models.Model):
 
         return True
 
+    def _get_module_xml_ids(self):
+        """ Return the external IDs (module.name) of the view. Ignore module
+        names starting with `__` (exports, imports, etc.).
+        """
+        self.ensure_one()
+        data = self.env['ir.model.data'].sudo().search_fetch(
+            [('model', '=', 'ir.ui.view'), ('res_id', '=', self.id)], ['module', 'name'],
+        )
+        return [f'{d.module}.{d.name}' for d in data if not d.module.startswith('__')]
+
+    def _get_file_arch_sources(self):
+        """ Add the source of the generic view after the own source of a
+        website-specific copy (COW) of that view.
+
+        After an upgrade, the `arch_fs` of a COW copy could point to a file not
+        existing anymore. Add the source of the generic view as fallback.
+
+        This method is called to gat candidates for a hard-reset (if `arch_fs`
+        of a COW view is not found, fallback on the generic view's `arch_fs`).
+        """
+        sources = super()._get_file_arch_sources()
+        # If not self.website_id or not self.key, the view is not a COW copy.
+        # If self.theme_template_id, the view comes from a theme template;
+        # since the generic view does not have the same theme customization, it
+        # is not a valid fallback.
+        # If self._get_module_xml_ids() returns a non-empty list, the view has
+        # been declared in a module to replace a generic view on a specific
+        # website, so the generic view is not a valid fallback.
+        # Note that the user is still free to select these views from the reset
+        # wizard by using the "reset to another view" option. Here we just
+        # decide that these cases should not be threated as a default fallback.
+        if (
+            not self.arch_fs or not self.website_id or not self.key
+            or self.theme_template_id or self._get_module_xml_ids()
+        ):
+            return sources
+        generic_views = self.sudo().with_context(active_test=False).search([
+            ('key', '=', self.key),
+            ('website_id', '=', False),
+            ('arch_fs', '!=', False),
+        ])
+        candidates = []
+        for generic_view in generic_views:
+            xml_ids = generic_view._get_module_xml_ids()
+            if self.key in xml_ids:
+                # use the external ID that is equal to the key
+                candidates.append((generic_view, self.key))
+            elif len(xml_ids) == 1:
+                # use the only external ID
+                candidates.append((generic_view, xml_ids[0]))
+            # else, the view has no external ID, or more than one external ID
+            # and none of them is the key: do not guess
+
+        # prefer the generic view whose external ID is the key. If there is
+        # more than one possible generic view, do not guess.
+        preferred = [c for c in candidates if c[1] == self.key] or candidates
+        if len(preferred) != 1:
+            return sources
+
+        # the module of the `arch_fs` of the view must be the module of its
+        # key, or the module of the `arch_fs` of the generic view
+        generic_view, xml_id = preferred[0]
+        arch_fs_module = self.arch_fs.split('/')[0]
+        if arch_fs_module not in (self.key.split('.')[0], generic_view.arch_fs.split('/')[0]):
+            return sources
+
+        # do not add a source that is already in the list
+        if (generic_view.arch_fs, xml_id) in sources:
+            return sources
+        return sources + [(generic_view.arch_fs, xml_id)]
+
     def _load_records_write_on_cow(self, cow_view, inherit_id, values):
         inherit_id = self.search([
             ('key', '=', self.browse(inherit_id).key),

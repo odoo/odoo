@@ -6254,3 +6254,64 @@ class TestPropertiesFieldViewValidation(ViewCase):
             '<form><field name="x_dummy_properties"/></form>',
             model=model_name,
         )
+
+
+class TestResetViewArch(common.TransactionCase):
+
+    def _hard_reset_wizard(self, view):
+        return self.env['reset.view.arch.wizard'].create({
+            'view_id': view.id,
+            'reset_mode': 'hard',
+        })
+
+    def test_hard_reset_from_file(self):
+        """ The hard reset shows the difference with the file arch and restores it. """
+        view = self.env.ref('base.contact_name')
+        self.assertEqual(view.arch_fs, 'base/views/ir_qweb_widget_templates.xml')
+        view.write({'arch': '<t t-name="base.contact_name"><div>Customized</div></t>'})
+        self.assertTrue(view.arch_updated)
+
+        wizard = self._hard_reset_wizard(view)
+        self.assertTrue(wizard.has_diff)
+        self.assertTrue(wizard.arch_diff)
+        self.assertFalse(wizard.file_arch_error)
+        self.assertFalse(wizard.file_arch_fallback)
+
+        wizard.reset_view_button()
+        self.assertNotIn('Customized', view.arch_db)
+        self.assertIn('itemprop="name"', view.arch_db)
+        self.assertFalse(view.arch_updated)
+
+    def test_hard_reset_file_arch_not_found(self):
+        """ When the file arch cannot be read, the hard reset does not show
+        a diff of the current arch with itself, and does not change the view.
+        """
+        arch = '<t t-name="base.test_reset_view_arch"><div>Customized</div></t>'
+        cases = [
+            ('base/views/missing_file.xml', "cannot be found"),
+            # the file exists, but does not define the view
+            ('base/views/ir_qweb_widget_templates.xml', "no definition for 'base.test_reset_view_arch'"),
+        ]
+        for arch_fs, message in cases:
+            with self.subTest(arch_fs=arch_fs):
+                view = self.env['ir.ui.view'].create({
+                    'name': 'test_reset_view_arch',
+                    'type': 'qweb',
+                    'key': 'base.test_reset_view_arch',
+                    'arch': arch,
+                    'arch_fs': arch_fs,
+                })
+                with self.assertLogs('odoo.addons.base.models.ir_ui_view', 'WARNING') as logs:
+                    self.assertFalse(view._get_file_arch())
+                self.assertIn(message, logs.output[0])
+
+                with self.assertLogs('odoo.addons.base.models.ir_ui_view', 'WARNING'):
+                    wizard = self._hard_reset_wizard(view)
+                    self.assertFalse(wizard.has_diff)
+                    self.assertFalse(wizard.arch_diff)
+                    self.assertEqual(wizard.file_arch_error, arch_fs)
+
+                arch_db = view.arch_db
+                with self.assertLogs('odoo.addons.base.models.ir_ui_view', 'WARNING'):
+                    view.reset_arch('hard')
+                self.assertEqual(view.arch_db, arch_db)
