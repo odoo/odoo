@@ -9,6 +9,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, LockError, UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
+from odoo.tools.translate import code_translations
 
 from odoo.addons.payment.tests.common import PaymentCommon
 
@@ -84,6 +85,28 @@ class TestPaymentTransaction(PaymentCommon):
         self.provider.support_refund = "full_only"
         tx = self._create_transaction("redirect", state="done")
         self.assertRaises(AccessError, tx.with_user(self.internal_user).action_refund)
+
+    def test_received_message_is_one_translatable_sentence(self):
+        """Test that the message of a transaction and the one of a refund are complete translatable
+        sentences, so that each language can agree the article and the verb with the noun."""
+        self.env['res.lang']._activate_lang('es_ES')
+        key = ('payment', 'es_ES')
+        previous = code_translations.get_python_translations(*key)
+        code_translations.python_translations[key] = {
+            **previous,
+            "The transaction %(ref)s of %(formatted_amount)s has been confirmed.":
+                "La transacción %(ref)s de %(formatted_amount)s ha sido confirmada.",
+            "The refund %(ref)s of %(formatted_amount)s has been confirmed.":
+                "El reembolso %(ref)s de %(formatted_amount)s ha sido confirmado.",
+        }
+        self.addCleanup(code_translations.python_translations.__setitem__, key, previous)
+        tx = self._create_transaction('direct', state='done')
+        refund_tx = self._create_transaction(
+            'direct', reference='Test Refund', operation='refund', state='done'
+        )
+
+        self.assertIn('La transacción', tx.with_context(lang='es_ES')._get_received_message())
+        self.assertIn('El reembolso', refund_tx.with_context(lang='es_ES')._get_received_message())
 
     def test_refunds_count(self):
         self.provider.support_refund = "full_only"  # Should simply not be False
