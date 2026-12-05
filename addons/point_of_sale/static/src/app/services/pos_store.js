@@ -408,26 +408,28 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     get idleTimeout() {
-        return [
-            {
-                timeout: 180000, // 3 minutes
-                action: () => {
-                    if (this.router.currentScreen() === "PaymentScreen") {
-                        return false;
-                    }
-                    if (!this.saveIfOrder()) {
-                        return false;
-                    }
-                    this.accessRight.resetCashier();
-                    return this.navigate("SaverScreen");
-                },
+        const saverStep = {
+            timeout: 120000, // 2 minutes
+            action: () =>
+                this.router.currentScreen() === "LoginScreen" && this.navigate("SaverScreen"),
+        };
+        const lockDelay = this.config.module_pos_hr
+            ? this.config.auto_lock && this.config.auto_lock_delay
+            : 3;
+        if (!lockDelay) {
+            return [saverStep];
+        }
+        const lockStep = {
+            timeout: lockDelay * 60000,
+            action: () => {
+                if (this.router.currentScreen() === "PaymentScreen" || !this.saveIfOrder()) {
+                    return false;
+                }
+                this.accessRight.resetCashier();
+                return this.navigate("SaverScreen");
             },
-            {
-                timeout: 120000, // 2 minutes
-                action: () =>
-                    this.router.currentScreen() === "LoginScreen" && this.navigate("SaverScreen"),
-            },
-        ];
+        };
+        return [lockStep, saverStep];
     }
 
     saveIfOrder() {
