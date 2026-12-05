@@ -8,9 +8,9 @@ import { htmlToTextContentInline } from "@mail/utils/common/format";
 import {
     onClickIntent,
     propStatic,
-    useOnBottomScrolled,
     usePeek,
     usePropsPlus,
+    useVisible,
 } from "@mail/utils/common/hooks";
 import { SearchStatePlugin } from "@mail/utils/common/search_state_plugin";
 import { computedShallowEqual, incrementFn } from "@mail/utils/common/signal";
@@ -132,6 +132,7 @@ export class MessagingMenu extends Component {
     });
     tabContentRef = signal.ref();
     navRef = signal.ref();
+    loadMoreRef = signal.ref();
 
     setup() {
         super.setup();
@@ -180,12 +181,14 @@ export class MessagingMenu extends Component {
         this.focusSearchInput = incrementFn(this.props.searchInputAutofocus);
         // Bound once so `onClickMessage` is a stable (static prop) handler.
         this.onClickMessage = this.onClickMessage.bind(this);
-        useOnBottomScrolled(this.tabContentRef, () =>
-            this.activeTab().loadMore({
-                filter: this.state().selectedFilter,
-                pluginFilters: this.state().activePluginFilters,
-            })
-        );
+        useVisible(this.loadMoreRef, (isVisible) => {
+            if (isVisible) {
+                this.activeTab().loadMore({
+                    filter: this.state().selectedFilter,
+                    pluginFilters: this.state().activePluginFilters,
+                });
+            }
+        });
         // On search term change: update the search state.
         useEffect(() => {
             this.messageSearch.searchTerm.set(this.state().searchTerm);
@@ -223,6 +226,15 @@ export class MessagingMenu extends Component {
 
     get isEmpty() {
         return !this.messages().length && !this.showPushPermissionRequest;
+    }
+
+    /** Whether the next page loads once the end of the list is visible. */
+    get canLoadMore() {
+        const loadStatus = this.activeTab().getLoadStatus(
+            this.state().selectedFilter,
+            this.state().activePluginFilters
+        );
+        return !this.state().searchTerm && ["idle", "loading"].includes(loadStatus);
     }
 
     get visibleTabs() {

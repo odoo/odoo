@@ -22,14 +22,9 @@ class LivechatMessagingMenuController(DiscussMessagingMenuController):
         return domain
 
     def _get_menu_tab_priority_domain(self, tab_id):
-        """Fetch the operator's own livechats first."""
+        """Fetch the live chats looking for help first."""
         if tab_id == "livechat":
-            # sudo: discuss.channel.member - only the user's own members, for performance: the
-            # channels are then searched with their access rules.
-            pinned_channel_ids = self.env["discuss.channel.member"].sudo().search_fetch(
-                [("is_self", "=", True), ("is_pinned", "=", True)],
-            ).channel_id.ids
-            return Domain("id", "in", pinned_channel_ids)
+            return Domain("livechat_status", "=", "need_help")
         return super()._get_menu_tab_priority_domain(tab_id)
 
     def _get_menu_tab_filter_domain(self, tab_id, filter_id):
