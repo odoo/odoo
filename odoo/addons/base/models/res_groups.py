@@ -596,7 +596,7 @@ class ResGroups(models.Model):
 
     @api.model
     def _is_feature_enabled(self, group_reference):
-        return self.env['res.users'].sudo().browse(api.SUPERUSER_ID)._has_group(group_reference)
+        return api.Environment(self.env.cr, api.SUPERUSER_ID, {}).user.has_group(group_reference)
 
     @api.depends('all_user_ids')
     def _compute_all_users_count(self):
