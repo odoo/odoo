@@ -193,9 +193,11 @@ class ProductProduct(models.Model):
         if package_id is not None:
             domain_quant += [('package_id', '=', package_id)]
         if dates_in_the_past:
-            _, domain_move_in_done, domain_move_out_done = self.with_context(
+            _, domain_move_in_done_loc, domain_move_out_done_loc = self.with_context(
                 skip_in_progress=True,
             )._get_domain_locations()
+            domain_move_in_done = [('product_id', 'in', self.ids)] + domain_move_in_done_loc
+            domain_move_out_done = [('product_id', 'in', self.ids)] + domain_move_out_done_loc
             if lot_id is not None:
                 domain_move_in_done += [('lot_id', '=', lot_id)]
                 domain_move_out_done += [('lot_id', '=', lot_id)]
