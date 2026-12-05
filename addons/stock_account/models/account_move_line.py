@@ -29,6 +29,7 @@ class AccountMoveLine(models.Model):
                 continue
             account_move = account_move.with_company(account_move.company_id)
             locked = bool(account_move.company_id._get_lock_date_violations(account_move.date, purchase=False))
+            # cogs is calculated here
             vals_list = account_move.with_context(cogs_origin_line_id=cogs_origin.id, cogs_invoice_line_ids=lines.ids)._get_cogs_lines_vals()
             for vals in vals_list:
                 cogs_line = lines.filtered(
@@ -55,6 +56,16 @@ class AccountMoveLine(models.Model):
 
         cogs_qty = self._get_cogs_qty()
         if moves := self.cogs_move_ids:
+            returns = moves.filtered(lambda m: m.is_in and m.origin_returned_move_id)
+            cogs_lines = self.move_id.line_ids.filtered(lambda l: l.display_type == 'cogs' and l.cogs_origin_id == self)
+            if self.move_id.move_type == 'out_refund' and returns:
+                # A credit note reverses the cost of what came back
+                moves = returns
+            elif cogs_lines:
+                # A posted invoice ignores the returns made after it was posted
+                posted_at = min(cogs_lines.mapped('create_date'))
+                moves -= returns.filtered(lambda m: m.date > posted_at)
+            # this _get_price_unit also does something wrong ...
             price_unit = moves._get_price_unit(include_consigned=True, product=self.product_id)
         else:
             if self.product_id.cost_method in ['standard', 'average']:

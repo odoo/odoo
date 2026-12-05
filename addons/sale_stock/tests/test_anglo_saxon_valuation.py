@@ -1220,6 +1220,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertEqual(aml[3].credit, 0.0)
 
     def test_fifo_return_and_credit_note(self):
+        # EXPECTING AVERAGE
         """When posting a credit note for a returned product, the COGS is re-evaluated
         at the sale line's average cost, like any other COGS line.
         """
@@ -1279,6 +1280,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         ])
 
     def test_fifo_return_and_create_invoice(self):
+        # ALSO EXPECTING AVERAGE
         """
         When creating an invoice for a returned product, the COGS is re-evaluated
         at the sale line's average cost, like any other COGS line.

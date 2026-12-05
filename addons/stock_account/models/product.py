@@ -563,6 +563,7 @@ class ProductProduct(models.Model):
                     valued_value = move_value
                     if lot:
                         full_qty = move._get_valued_qty()
+                        # for returns this could be wrong, if you have a move with two lots that each have a different cost the cost gets averaged to both of them
                         valued_value = move_value * valued_qty / full_qty if full_qty else 0
                 value += valued_value
                 if correction:
@@ -643,6 +644,7 @@ class ProductProduct(models.Model):
             std_price_by_product_id[product.id] = unit_price
             value_by_product_id[product.id] = sum(stack_tuple.value for stack_tuple in stack)
 
+        # accounting gets updated here
         self.env['stock.move'].browse(edited_move_ids)._update_accounting_entries()
         return std_price_by_product_id, value_by_product_id
 
