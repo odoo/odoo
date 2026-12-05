@@ -26,7 +26,8 @@ class WebsitePartnerPage(http.Controller):
             if partner_sudo.exists() and (partner_sudo.website_published or is_website_restricted_editor):
                 partner_slug = request.env['ir.http']._slug(partner_sudo)
                 if partner_slug != current_slug:
-                    return request.redirect('/partners/%s' % partner_slug)
+                    canonical_url = request.env['ir.http']._url_for('/partners/%s' % partner_slug)
+                    return request.redirect_query(canonical_url, query=post, code=301)
                 values = self._get_partners_detail_values(partner_id, **post)
                 return request.render("website_partner.partner_page", values)
         raise request.not_found()

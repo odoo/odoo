@@ -49,7 +49,7 @@
                             <ul class="list-group list-group-flush">
                                 <t t-foreach="grades" t-as="grade">
                                     <li class="list-group-item d-flex justify-content-between align-items-center ps-0 pb-0 border-0">
-                                        <a id="filter_category_link" t-att-href="keep_partners_url(grade=grade['grade_id'][0])"
+                                        <a id="filter_category_link" t-att-href="keep_partners_url(grade=grade['grade_id'][0] and slug(grade['grade_id']))"
                                         class="text-reset" aria-label="See categories filters">
                                             <div class="form-check">
                                                 <input class="form-check-input pe-none" type="radio" t-attf-name="#{grade['grade_id'][1] if grade['grade_id'][0] != 0 else all_categories_label}" t-attf-id="grade_#{grade['grade_id'][0]}" t-att-checked="bool(grade['active'])"/>
@@ -171,7 +171,7 @@
             </button>
             <div class="dropdown-menu">
                 <t t-foreach="grades" t-as="grade">
-                    <a t-att-href="keep_partners_url(grade=grade['grade_id'][0])"
+                    <a t-att-href="keep_partners_url(grade=grade['grade_id'][0] and slug(grade['grade_id']))"
                     class="dropdown-item d-flex justify-content-between">
                         <t t-out="grade['grade_id'][1] if grade['grade_id'][0] != 0 else all_categories_label" />&amp;nbsp;&amp;nbsp;
                         <span class="badge text-white bg-secondary rounded-pill px-2 py-1" t-out="grade['grade_id_count']"/>
