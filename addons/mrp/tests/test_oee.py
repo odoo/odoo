@@ -36,6 +36,16 @@ class TestOee(TestMrpCommon):
             workcenter_productivity.save()
             self.assertEqual(workcenter_productivity.duration, 1440.0)
 
+    def test_duration_recomputed_on_loss_change(self):
+        """ Changing the loss reason of a time log recomputes its duration. """
+        # Saturday: no working hours, a blocking loss counts 0, a productive one the wall time
+        start = datetime(2025, 5, 31, 10, 0, 0)
+        end = datetime(2025, 5, 31, 12, 0, 0)
+        productivity = self.create_productivity_line(self.env.ref('mrp.block_reason7'), start, end)
+        self.assertEqual(productivity.duration, 120.0)
+        productivity.loss_id = self.env.ref('mrp.block_reason0')
+        self.assertEqual(productivity.duration, 0.0)
+
     def test_workcenter_oee(self):
         """  Test case workcenter oee. """
         day = datetime.date(datetime.today())
