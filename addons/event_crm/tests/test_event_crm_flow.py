@@ -234,3 +234,14 @@ class TestEventCrmFlow(TestEventCrmCommon, CronMixinCase):
         })
         self.assertEqual(len(self.test_rule_order.lead_ids), 1)
         self.assertEqual(len(test_rule_order_2.lead_ids), 0)
+
+    @users('user_eventregistrationdesk')
+    def test_order_rule_partner_change_description(self):
+        """ Changing the partner of a registration to another one than the lead
+        partner appends the updated registrations to the lead description. """
+        registrations = self.env['event.registration'].create(self.registration_values)
+        registrations.write({'partner_id': self.event_customer2.id})
+        lead = self.test_rule_order.lead_ids
+        registrations[0].write({'partner_id': self.event_customer.id})
+        self.assertIn('<br>', str(lead.description))
+        self.assertNotIn('&lt;br', str(lead.description))
