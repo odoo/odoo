@@ -864,6 +864,48 @@ class TestL10nAccountWithholdingTaxesFlows(TestTaxCommon, AnalyticCommon):
         })
         self.assertFalse(payment.display_withholding)
 
+    def test_display_withholding_group_component(self):
+        """ A withholding tax of type 'none' used as a component of a group should display the withholding tab. """
+        self.env['account.tax'].search([('is_withholding_tax', '=', True)]).unlink()
+        wth_tax = self.percent_tax(-1, type_tax_use='none', is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        payment_vals = {'amount': 50.0, 'payment_type': 'inbound', 'partner_type': 'customer'}
+        self.assertFalse(self.env['account.payment'].create(payment_vals).display_withholding)
+        self.group_of_taxes(wth_tax + self.percent_tax(15), type_tax_use='sale')
+        self.assertTrue(self.env['account.payment'].create(payment_vals).display_withholding)
+        self.assertFalse(self.env['account.payment'].create({**payment_vals, 'payment_type': 'outbound', 'partner_type': 'supplier'}).display_withholding)
+
+    def test_withholding_visibility_reset(self):
+        """ Hiding the withholding option on a tax should reset it. """
+        for amount_type in ('group', 'division'):
+            with Form(self.env['account.tax']) as tax_form:
+                tax_form.name = f'Withholding {amount_type}'
+                tax_form.amount = 1.0
+                tax_form.is_withholding_tax = True
+                tax_form.amount_type = amount_type
+                self.assertFalse(tax_form.is_withholding_tax)
+
+        # A draft tax of type 'none' keeps the withholding option, as it may be created from a group.
+        with Form(self.env['account.tax']) as tax_form:
+            tax_form.name = 'Withholding none draft'
+            tax_form.amount = 1.0
+            tax_form.is_withholding_tax = True
+            tax_form.type_tax_use = 'none'
+            self.assertTrue(tax_form.is_withholding_tax)
+
+        # A saved standalone tax of type 'none' cannot be a withholding tax.
+        standalone_tax = self.percent_tax(-1, is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        with Form(standalone_tax) as tax_form:
+            tax_form.type_tax_use = 'none'
+            self.assertFalse(tax_form.is_withholding_tax)
+
+        # A child tax of type 'none' can be a withholding tax.
+        wth_tax = self.percent_tax(-1, is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        group = self.group_of_taxes(wth_tax, type_tax_use='sale')
+        self.assertEqual(wth_tax.parent_tax_ids, group)
+        with Form(wth_tax) as tax_form:
+            tax_form.type_tax_use = 'none'
+            self.assertTrue(tax_form.is_withholding_tax)
+
     def test_withholding_line_base_amount(self):
         """ Test that a withholding line base amount cannot be less than or equal to 0 """
         self.product_a.taxes_id = self.percent_tax(-1, is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
