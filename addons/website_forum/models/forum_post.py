@@ -175,9 +175,11 @@ class ForumPost(models.Model):
     @api.depends('name')
     def _compute_website_url(self):
         self.website_url = False
-        for post in self.filtered(lambda post: post.id):
-            anchor = f'#answer_{post.id}' if post.parent_id else ''
-            post.website_url = f'/forum/{self.env["ir.http"]._slug(post.forum_id)}/{self.env["ir.http"]._slug(post)}{anchor}'
+        slug = self.env['ir.http']._slug
+        for post in self.filtered('id'):
+            question = post.parent_id or post
+            anchor = f'#answer-{post.id}' if post.parent_id else ''
+            post.website_url = f'/forum/{slug(post.forum_id)}/{slug(question)}{anchor}'
 
     @api.depends('vote_count', 'forum_id.relevancy_post_vote', 'forum_id.relevancy_time_decay')
     def _compute_relevancy(self):
@@ -410,7 +412,7 @@ class ForumPost(models.Model):
             return super()._get_access_action(access_uid=access_uid, force_website=force_website)
         return {
             'type': 'ir.actions.act_url',
-            'url': '/forum/%s/%s' % (self.forum_id.id, self.id),
+            'url': self.website_url,
             'target': 'self',
             'target_type': 'public',
             'res_id': self.id,
