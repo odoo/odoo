@@ -79,7 +79,20 @@ class PdfWriter(_Writer):
             self._info = generic.DictionaryObject()
         super().add_metadata(infos)
 
+<<<<<<< 5121613b20bcc64f222b673d9bfaeda48c7528a3
     @deprecate
+||||||| f798f0a682ee39c231010e5fd7e6d2b230b4eb85
+=======
+    def _resolve_links(self):
+        if hasattr(self, '_unresolved_links'):
+            self._unresolved_links = [
+                (new_link, old_link)
+                for new_link, old_link in self._unresolved_links
+                if isinstance(old_link.find_referenced_page(), generic.IndirectObject)
+            ]
+        super()._resolve_links()
+
+>>>>>>> 94f4082c314ccab1f41d57613c46f0cc9f65eb16
     def getPage(self, pageNumber):
         return self.pages[pageNumber]
 
