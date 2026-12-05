@@ -37,6 +37,7 @@ export const x2ManyFieldProps = {
     views: t.object().optional(),
     domain: t.or([t.array(), t.function()]).optional(),
     context: t.object(),
+    getContext: t.function().optional(),
 };
 
 export class X2ManyField extends Component {
@@ -290,14 +291,7 @@ export class X2ManyField extends Component {
     }
 
     async onAdd({ context, editable } = {}) {
-        context = makeContext([this.props.context, context]);
-        if (this.isMany2Many) {
-            const domain = getFieldDomain(this.props.record, this.props.name, this.props.domain);
-            const { string } = this.props;
-            const title = _t("Add: %s", string);
-            return this.selectCreate({ domain, context, title });
-        }
-        if (editable) {
+        if (editable && !this.isMany2Many) {
             const editedRecord = this.list.editedRecord;
             if (editedRecord) {
                 const proms = [];
@@ -305,10 +299,22 @@ export class X2ManyField extends Component {
                 await Promise.all([...proms, editedRecord._updatePromise]);
                 await this.list.leaveEditMode({ canAbandon: false });
             }
-            if (!this.list.editedRecord) {
-                return this.addInLine({ context, editable });
+            if (this.list.editedRecord) {
+                return;
             }
-            return;
+        }
+        // wait for pending updates (e.g. onchanges) to evaluate the context with up-to-date values
+        await this.props.record.model.mutex.getUnlockedDef();
+        const fieldContext = this.props.getContext ? this.props.getContext() : this.props.context;
+        context = makeContext([fieldContext, context]);
+        if (this.isMany2Many) {
+            const domain = getFieldDomain(this.props.record, this.props.name, this.props.domain);
+            const { string } = this.props;
+            const title = _t("Add: %s", string);
+            return this.selectCreate({ domain, context, title });
+        }
+        if (editable) {
+            return this.addInLine({ context, editable });
         }
         return this._openRecord({ context });
     }
@@ -333,6 +339,7 @@ export const x2ManyField = {
         const props = {
             addLabel: attrs["add-label"],
             context: dynamicInfo.context,
+            getContext: () => dynamicInfo.context,
             domain: dynamicInfo.domain,
             crudOptions: pick(attrs, "create", "delete", "link", "unlink", "write"),
             string,
