@@ -31,7 +31,7 @@ class StockRule(models.Model):
             delays['total_delay'] += seller_info['delay']
             delays['purchase_delay'] += seller_info['delay']
             if not bypass_delay_description:
-                delay_description.append((_('Receipt Date'), int(seller_info['delay'])))
+                delay_description.append((_('Receipt Date'), int(seller_info['delay']), 'receipt_date'))
                 delay_description.append((_('Vendor Lead Time'), _('+ %d days', seller_info['delay'])))
         else:
             manufacture_delay = bom.produce_delay
@@ -39,7 +39,7 @@ class StockRule(models.Model):
             # set manufacture_delay to purchase_delay so that PO can be created with correct date
             delays['purchase_delay'] += manufacture_delay
             if not bypass_delay_description:
-                delay_description.append((_('Receipt Date'), manufacture_delay))
+                delay_description.append((_('Receipt Date'), manufacture_delay, 'receipt_date'))
                 delay_description.append((_('Manufacturing Lead Time'), _('+ %d days', manufacture_delay)))
             days_to_order = bom.days_to_prepare_mo
             delays['total_delay'] += days_to_order
