@@ -712,6 +712,19 @@ class TestVNEDI(AccountTestInvoicingCommon):
         itemInfo = json_values['itemInfo'][0]
         self.assertEqual(itemInfo['taxAmount'], 100.03, "Tax amount should be correctly rounded to 2 decimals.")
 
+    @freeze_time('2024-01-01')
+    def test_zero_percent_tax_is_not_sent_as_exemption(self):
+        """ A 0% tax is sent as 0, a VAT exemption tax as -2 (not subject to VAT). """
+        ChartTemplate = self.env['account.chart.template']
+        taxes = ChartTemplate.ref('tax_sale_vat0') + ChartTemplate.ref('tax_sale_vat_exemption')
+        invoice = self.init_invoice('out_invoice', amounts=[100.0, 200.0], post=False)
+        for line, tax in zip(invoice.invoice_line_ids, taxes):
+            line.tax_ids = tax
+        invoice.action_post()
+        json_values = invoice._l10n_vn_edi_generate_invoice_json()
+        self.assertEqual([item['taxPercentage'] for item in json_values['itemInfo']], [0.0, -2])
+        self.assertEqual(sorted(breakdown['taxPercentage'] for breakdown in json_values['taxBreakdowns']), [-2, 0.0])
+
     def test_unzip_single_zip_response(self):
         invoice = self.init_invoice(
             move_type='out_invoice',
