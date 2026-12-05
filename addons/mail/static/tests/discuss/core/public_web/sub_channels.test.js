@@ -11,7 +11,7 @@ import {
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test } from "@odoo/hoot";
 import { Deferred, mockDate, animationFrame } from "@odoo/hoot-mock";
-import { Command, serverState, withUser } from "@web/../tests/web_test_helpers";
+import { Command, onRpc, serverState, withUser } from "@web/../tests/web_test_helpers";
 import { rpc } from "@web/core/network/rpc";
 
 describe.current.tags("desktop");
@@ -249,12 +249,18 @@ test("threads panel lists sub thread created by another user", async () => {
         model: "discuss.channel",
         res_id: channelId,
     });
+    pyEnv["mail.message"].create({
+        body: "<p>Newer message</p>",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
     pyEnv["discuss.channel"].create({
         last_interest_dt: "2019-01-01 10:00:00",
         name: "Old thread",
         parent_channel_id: channelId,
     });
     onRpcAfter("/discuss/channel/sub_channel/fetch", () => expect.step("sub_channel/fetch"));
+    onRpc("/discuss/channel/messages", () => new Deferred()); // "Hello world" is never loaded
     await start();
     await openDiscuss(channelId);
     await contains(".o-discuss-ChannelMemberList"); // wait for auto-open of this panel
@@ -269,7 +275,7 @@ test("threads panel lists sub thread created by another user", async () => {
     );
     await contains(".o-mail-SubChannelList .o-mail-SubChannelPreview", { count: 2 });
     await contains(
-        ".o-mail-SubChannelList .o-mail-SubChannelPreview:eq(0):has(span:text('Hello world'))"
+        ".o-mail-SubChannelPreview:eq(0) .o-mail-SubChannelPreview-lastMessage:has(span:text('Bob:')):has(span:text('Hello world'))"
     );
 });
 
