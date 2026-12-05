@@ -2824,6 +2824,24 @@
         <field name="country_id" ref="base.in"/>
     </record>
 
+    <!-- Non-working days counted by a sandwich leave (l10n_in_hr_holidays): not paid in addition
+         to a paid time off, deducted from the salary for an unpaid time off. -->
+    <record id="in_work_entry_type_sandwich_paid" model="hr.work.entry.type">
+        <field name="name">Sandwich Days</field>
+        <field name="code">INSANDWICH</field>
+        <field name="count_as">absence</field>
+        <field name="amount_rate">0</field>
+        <field name="country_id" ref="base.in"/>
+    </record>
+
+    <record id="in_work_entry_type_sandwich_unpaid" model="hr.work.entry.type">
+        <field name="name">Sandwich Days Deduction</field>
+        <field name="code">INSANDWICHDED</field>
+        <field name="count_as">absence</field>
+        <field name="amount_rate">-1</field>
+        <field name="country_id" ref="base.in"/>
+    </record>
+
 <!-- IT: Italy -->
 
     <record id="it_work_entry_type_attendance" model="hr.work.entry.type">

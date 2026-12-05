@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Order in which the leaves closed the sandwich gaps (see hr.leave). Standard implementation:
+         a PostgreSQL sequence, no lock between concurrent leave requests. -->
+    <record id="sequence_sandwich_closing_order" model="ir.sequence">
+        <field name="name">Sandwich Leave Closing Order</field>
+        <field name="code">l10n_in_hr_holidays.sandwich_closing_order</field>
+        <field name="implementation">standard</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>
