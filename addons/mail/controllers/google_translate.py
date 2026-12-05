@@ -5,6 +5,7 @@ import requests
 
 from odoo import _
 from odoo.http import request, route, Controller
+from odoo.tools.mail import html_to_inner_content
 
 # Google Translate rejects an unlisted region instead of falling back to the language.
 GOOGLE_LANG_CODES = {
@@ -55,7 +56,7 @@ class GoogleTranslateController(Controller):
         translation = request.env["mail.message.translation"].sudo().search([("message_id", "=", message.id)], limit=1)
         if translation:
             return translation.source_lang
-        response = self._post(endpoint="detect", data={"q": str(message.body)})
+        response = self._post(endpoint="detect", data={"q": html_to_inner_content(message.body)})
         return response.json()["data"]["detections"][0][0]["language"]
 
     def _get_translation(self, body, source_lang, target_lang):
