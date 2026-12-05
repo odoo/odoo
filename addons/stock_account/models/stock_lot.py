@@ -26,7 +26,7 @@ class StockLot(models.Model):
         company_id = self.env.company
         self.company_currency_id = company_id.currency_id
         at_date = fields.Datetime.to_datetime(self.env.context.get('to_date'))
-        lots = self.with_context(owners=[False, self.env.company.partner_id.id])
+        lots = self.with_context(self.env['product.product']._with_valuation_context().env.context)
         total_value_by_lot_id = defaultdict(float)
         valued_quantity_by_lot_id = defaultdict(float)
 
