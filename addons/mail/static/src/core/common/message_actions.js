@@ -88,6 +88,9 @@ registerMessageAction("reply-to", {
         if (["discuss.channel", "mail.box"].includes(thread.model)) {
             composer.replyToMessage = message;
         }
+        if (thread.model === "mail.box") {
+            message.thread?.checkReadAccess();
+        }
         if (thread.model === "discuss.channel") {
             return;
         }
