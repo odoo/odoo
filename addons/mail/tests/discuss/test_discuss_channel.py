@@ -15,7 +15,7 @@ from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.mail.models.discuss.discuss_channel import group_avatar
 from odoo.addons.mail.tests.common import MailCommon, mail_new_test_user
 from odoo.addons.mail.tools.discuss import Store
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, ConcurrencyError, UserError, ValidationError
 from odoo.tests import HttpCase, users
 from odoo.tools import BinaryBytes, convert_file, html_escape, mute_logger
 
@@ -1580,6 +1580,9 @@ class TestChannelInternals(MailCommon, HttpCase):
             return search_fetch(records, *args, **kwargs)
 
         self.patch(Channel, "search_fetch", search_fetch_missing_the_chat)
+        with self.assertRaises(ConcurrencyError), self.env.cr.savepoint():
+            self.env["discuss.channel"]._get_or_create_chat(self.test_partner.ids)
+        # the request is retried: the chat is now found and joined
         same_chat = self.env["discuss.channel"]._get_or_create_chat(self.test_partner.ids)
         self.assertEqual(same_chat, chat)
         self.assertEqual(
