@@ -250,14 +250,14 @@ class PosController(PortalAccount):
                 additional_partner_fields + additional_invoice_fields
             )
             form_values.update({
-                'invalid_field': form_values.get('invalid_fields', []) + list(missing_fields),
+                'invalid_fields': form_values.get('invalid_fields', []) + list(missing_fields),
                 'error_message': form_values.get('messages', []) + error_messages
             })
             if not form_values.get('invalid_fields'):
                 return self._get_invoice(partner, invoice_values, pos_order, additional_invoice_fields, kwargs)
             raise UserError(_(
                 "Message: %(messages)s\nPlease update the %(invalid_fields)s",
-                messages=form_values.get('messages'),
+                messages=form_values.get('error_message'),
                 invalid_fields=form_values.get('invalid_fields'),
             ))
 
@@ -270,7 +270,7 @@ class PosController(PortalAccount):
                 return self._get_invoice(partner, {}, pos_order, additional_invoice_fields, kwargs)
             else:
                 form_values.update({
-                    'invalid_field': form_values.get('invalid_fields', []) + list(missing_fields),
+                    'invalid_fields': form_values.get('invalid_fields', []) + list(missing_fields),
                     'error_message': form_values.get('messages', []) + error_messages
                 })
         elif pos_order.partner_id:
