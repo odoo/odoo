@@ -72,7 +72,6 @@ DEFAULT_BLOCKED_THIRD_PARTY_DOMAINS = '\n'.join([  # noqa: FLY002
     'facebook.com', 'facebook.net', 'fb.com', 'fb.me', 'fb.watch',
     'tiktok.com',
     'x.com', 'twitter.com', 't.co',
-    'googletagmanager.com', 'google-analytics.com',
     # List from https://www.google.com/supported_domains
     'google.com', 'google.ad', 'google.ae', 'google.com.af', 'google.com.ag', 'google.al',
     'google.am', 'google.co.ao', 'google.com.ar', 'google.as', 'google.at', 'google.com.au',
