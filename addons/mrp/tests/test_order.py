@@ -3634,6 +3634,56 @@ class TestMrpOrder(TestMrpCommon, MailCase):
 
         self.assertEqual(mo.move_raw_ids.quantity, 1.25)
 
+    def test_expected_scrap_on_components(self):
+        """ The expected scrap percentage of a BoM line increases the quantity to consume
+        of the component (10 units with 20% of scrap -> 12.5 units, of which 2.5 are scrap).
+        The expected scrap quantity of the move doesn't follow edits of the quantity to consume
+        nor of the consumed quantity. """
+        finished, component = self.env['product.product'].create([
+            {'name': 'Finished', 'is_storable': True},
+            {'name': 'Component', 'is_storable': True},
+        ])
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': finished.product_tmpl_id.id,
+            'product_qty': 1,
+            'bom_line_ids': [Command.create({
+                'product_id': component.id,
+                'product_qty': 10,
+                'expected_scrap_percentage': 20,
+            })],
+        })
+        self.assertEqual(bom.bom_line_ids.gross_product_qty, 12.5)
+
+        mo_form = Form(self.env['mrp.production'])
+        mo_form.bom_id = bom
+        mo = mo_form.save()
+        self.assertTrue(mo.has_expected_scrap)
+        self.assertRecordValues(mo.move_raw_ids, [{'product_uom_qty': 12.5, 'expected_scrap_qty': 2.5}])
+
+        mo.action_confirm()
+        mo.action_toggle_is_locked()
+        with Form(mo) as mo_form:
+            with mo_form.move_raw_ids.edit(0) as raw:
+                raw.product_uom_qty = 20
+        self.assertRecordValues(mo.move_raw_ids, [{'product_uom_qty': 20, 'expected_scrap_qty': 2.5}])
+
+        with Form(mo) as mo_form:
+            with mo_form.move_raw_ids.edit(0) as raw:
+                raw.quantity = 15
+        self.assertRecordValues(mo.move_raw_ids, [{'quantity': 15, 'expected_scrap_qty': 2.5}])
+
+        # The scrap is part of the expected consumption: no consumption issue.
+        mo2_form = Form(self.env['mrp.production'])
+        mo2_form.bom_id = bom
+        mo2_form.product_qty = 2
+        mo2 = mo2_form.save()
+        mo2.action_confirm()
+        self.assertRecordValues(mo2.move_raw_ids, [{'product_uom_qty': 25, 'expected_scrap_qty': 5}])
+        with Form(mo2) as mo_form:
+            mo_form.qty_producing = 2
+        self.assertEqual(mo2.move_raw_ids.quantity, 25)
+        self.assertFalse(mo2._get_consumption_issues())
+
     def test_clear_finished_move(self):
         """ Test that the finished moves created by the compute are correctly
         erased after changing the finished product"""
