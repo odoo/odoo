@@ -32,11 +32,27 @@
         <field name="inherit_id" ref="hr_work_entry.hr_time_rule_view_form"/>
         <field name="arch" type="xml">
             <!-- extend existing "Set Excess/Deficit to" tooltips with leave-specific constraints -->
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
             <xpath expr="//span[hasclass('o_form_label')][contains(.,'Set Excess')]/sup" position="attributes">
                 <attribute name="data-tooltip">You can define a time type that will be created to count the amount of time in excess. It cannot be a time type requiring an allocation. The output unit may be finer than the condition unit (e.g. hour output on a day leave trims the source to sub-day).</attribute>
+||||||| 9f79aa182374e9199dee83efc6cee8f8da33ba3c
+            <xpath expr="//span[hasclass('o_form_label')][contains(.,'Set Excess')]/sup" position="attributes">
+                <attribute name="data-tooltip">The time off type created for the excess. Must not require allocation. The output unit may be finer than the condition unit (e.g. hour output on a day leave trims the source to sub-day).</attribute>
+=======
+            <xpath expr="//span[hasclass('o_form_label')][@invisible=&quot;threshold_operator == 'less_than'&quot;]/sup" position="attributes">
+                <attribute name="data-tooltip">The time off type created for the excess. Must not require allocation. The output unit may be finer than the condition unit (e.g. hour output on a day leave trims the source to sub-day).</attribute>
+>>>>>>> 335ea2dc617b4fc5595259be103a6e0c399cbc65
             </xpath>
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
             <xpath expr="//span[hasclass('o_form_label')][contains(.,'Set Deficit')]/sup" position="attributes">
                 <attribute name="data-tooltip">You can define a time type that will be created to count the amount of time missing to fulfill the condition. It cannot be a time type requiring an allocation. The output unit may be finer than the condition unit (e.g. hour output on a day leave trims the source to sub-day).</attribute>
+||||||| 9f79aa182374e9199dee83efc6cee8f8da33ba3c
+            <xpath expr="//span[hasclass('o_form_label')][contains(.,'Set Deficit')]/sup" position="attributes">
+                <attribute name="data-tooltip">The time off type created for the deficit. Must not require allocation. The output unit may be finer than the condition unit (e.g. hour output on a day leave trims the source to sub-day).</attribute>
+=======
+            <xpath expr="//span[hasclass('o_form_label')][@invisible=&quot;threshold_operator != 'less_than'&quot;]/sup" position="attributes">
+                <attribute name="data-tooltip">The time off type created for the deficit. Must not require allocation. The output unit may be finer than the condition unit (e.g. hour output on a day leave trims the source to sub-day).</attribute>
+>>>>>>> 335ea2dc617b4fc5595259be103a6e0c399cbc65
             </xpath>
 
             <!-- allocation row appended after the output WET div -->
