@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.5a1\n"
+"Project-Id-Version: Odoo Server saas~20.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
-"PO-Revision-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
+"PO-Revision-Date: 2026-12-04 17:38+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -78,6 +78,11 @@ msgstr ""
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_template
+msgid "<i class=\"oi me-1\" data-icon=\"reply\"/>Return"
+msgstr ""
+
+#. module: sale_stock
+#: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_template
 msgid "<i class=\"oi me-2\" data-icon=\"reply\"/>Return"
 msgstr ""
 
@@ -109,6 +114,11 @@ msgstr ""
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.res_config_settings_view_form_stock
 msgid "<span class=\"ms-2\">days after delivery</span>"
+msgstr ""
+
+#. module: sale_stock
+#: model_terms:ir.ui.view,arch_db:sale_stock.view_picking_form
+msgid "<span class=\"o_stat_text\">Sales Order</span>"
 msgstr ""
 
 #. module: sale_stock
@@ -204,6 +214,20 @@ msgid "Available in stock"
 msgstr ""
 
 #. module: sale_stock
+#: model:ir.model.fields,help:sale_stock.field_sale_order__delivery_status
+msgid ""
+"Blue: Not Delivered/Started\n"
+"            Orange: Partially Delivered\n"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
+msgstr ""
+
+#. module: sale_stock
+#: model:ir.model.fields.selection,name:sale_stock.selection__sale_order__delivery_status__cancel
+msgid "Cancelled"
+msgstr ""
+
+#. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_stock_replenishment_info__sale_delay
 msgid ""
 "Choose the maximum number of days within which the product should be "
@@ -265,6 +289,11 @@ msgstr ""
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order__delivery_count
 msgid "Delivery Orders"
+msgstr ""
+
+#. module: sale_stock
+#: model:ir.model.fields,field_description:sale_stock.field_sale_order__delivery_status
+msgid "Delivery Status"
 msgstr ""
 
 #. module: sale_stock
@@ -505,8 +534,8 @@ msgstr ""
 #: model:ir.model.fields,help:sale_stock.field_res_config_settings__use_security_lead
 msgid ""
 "Margin of error for dates promised to customers. Products will be scheduled "
-"for delivery that many days earlier than the actual promised date, to cope "
-"with unexpected delays in the supply chain."
+"for delivery that many days earlier than the promised date, to cope with "
+"unexpected delays in the supply chain."
 msgstr ""
 
 #. module: sale_stock
@@ -515,8 +544,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale_stock.res_config_settings_view_form_stock
 msgid ""
 "Margin of error for dates promised to customers. Products will be scheduled "
-"for procurement and delivery that many days earlier than the actual promised"
-" date, to cope with unexpected delays in the supply chain."
+"for procurement and delivery that many days earlier than the promised date, "
+"to cope with unexpected delays in the supply chain."
 msgstr ""
 
 #. module: sale_stock
@@ -530,7 +559,7 @@ msgid "Move forward expected delivery dates by <br/>"
 msgstr ""
 
 #. module: sale_stock
-#: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
+#: model_terms:ir.ui.view,arch_db:sale_stock.stock_picking_view_help
 msgid "No delivery yet! Automate them with sales orders."
 msgstr ""
 
@@ -544,6 +573,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/return_order_dialog/return_order_dialog.xml:0
 msgid "No products are available to return."
+msgstr ""
+
+#. module: sale_stock
+#: model_terms:ir.actions.act_window,help:sale_stock.action_stock_picking_return_report
+msgid "No returns yet"
 msgstr ""
 
 #. module: sale_stock
@@ -626,10 +660,10 @@ msgid "Received the wrong item"
 msgstr ""
 
 #. module: sale_stock
-#: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
+#: model_terms:ir.ui.view,arch_db:sale_stock.stock_picking_view_help
 msgid ""
 "Reduce back orders with reservations, locations management, smart\n"
-"                replenishment propositions, shipping connectors, barcode scanner, etc."
+"                    replenishment propositions, shipping connectors, barcode scanner, etc."
 msgstr ""
 
 #. module: sale_stock
@@ -701,6 +735,11 @@ msgid "Return reason: %s"
 msgstr ""
 
 #. module: sale_stock
+#: model_terms:ir.actions.act_window,help:sale_stock.action_stock_picking_return_report
+msgid "Returned deliveries will show up here, grouped by return reason."
+msgstr ""
+
+#. module: sale_stock
 #: model:ir.actions.act_window,name:sale_stock.action_stock_picking_return_report
 #: model:ir.ui.menu,name:sale_stock.menu_stock_picking_return_report
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_content_inherit_sale_stock
@@ -760,7 +799,7 @@ msgstr ""
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_stock_lot__sale_order_ids
-#: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
+#: model_terms:ir.ui.view,arch_db:sale_stock.stock_picking_view_help
 msgid "Sales Orders"
 msgstr ""
 
