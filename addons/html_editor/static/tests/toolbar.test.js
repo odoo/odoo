@@ -926,7 +926,7 @@ test("should not create empty extra nodes while changing format of link", async 
     await waitFor(".o_font_size_selector_menu .dropdown-item:contains('80')");
     await contains(".o_font_size_selector_menu .dropdown-item:contains('80')").click();
     expect(getContent(el)).toBe(
-        `<p>\ufeff[<a href="http://test.com" class="display-1-fs">\ufefftest.com\ufeff</a>\ufeff]</p>`
+        `<p>[\ufeff<a href="http://test.com" class="display-1-fs">\ufefftest.com\ufeff</a>\ufeff]</p>`
     );
 });
 
@@ -947,7 +947,13 @@ test("should not create empty extra nodes while changing format of link on mobil
     await waitFor(".o_font_size_selector_menu .dropdown-item:contains('80')");
     await contains(".o_font_size_selector_menu .dropdown-item:contains('80')").click();
     expect(getContent(el)).toBe(
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
         `<p>\ufeff[<a href="http://test.com" class="display-1-fs">\ufefftest.com\ufeff</a>\ufeff]</p>`
+||||||| 9fc4b6011d16d385c75ee486cdbd30afdbca9222
+        `<p>\ufeff[<a href="http://test.com"><span class="display-1-fs">\ufefftest.com\ufeff</span></a>\ufeff]</p>`
+=======
+        `<p>[\ufeff<a href="http://test.com"><span class="display-1-fs">\ufefftest.com\ufeff</span></a>\ufeff]</p>`
+>>>>>>> ed489facffc78b147058c26837f482531ce3b472
     );
 });
 
