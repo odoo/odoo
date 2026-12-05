@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from unittest.mock import patch
 
 from odoo.tests import HttpCase, tagged
@@ -67,6 +68,33 @@ class TestCheckoutIdentification(BaseCommon, HttpCase):
         if partner_id:
             values['partner_id'] = self.partner.id
         return self.url_open(self.submit_url, data=values).json()
+
+    def _check_identifiers(self, *, old, new, final, confirmed_documents=False, portal=False):
+        self.partner.sudo().write({
+            'country_id': self.es.id,
+            'additional_identifiers': old,
+        })
+        self.authenticate(self.portal_user.login, self.portal_user.login)
+        if not portal:
+            self._add_to_cart()
+        confirmed_documents_context = (
+            patch.object(self.env.registry['res.partner'], '_has_confirmed_documents', return_value=True)
+            if confirmed_documents else nullcontext()
+        )
+        with confirmed_documents_context:
+            if portal:
+                res = self.url_open(urls.urljoin(self.base_url(), '/my/address/submit'), data={
+                    **self.default_values,
+                    'csrf_token': self.csrf_token(),
+                    'country_id': self.es.id,
+                    'partner_id': self.partner.id,
+                    **new,
+                }).json()
+            else:
+                res = self._submit(country_id=self.es.id, **new)
+        self.partner.invalidate_recordset(['additional_identifiers'])
+        self.assertEqual(self.partner.additional_identifiers or {}, final)
+        return res
 
     def _assert_blocked(self, res, invalid_field='vat'):
         self.assertEqual(res.get('invalid_fields'), [invalid_field])
@@ -222,6 +250,57 @@ class TestCheckoutIdentification(BaseCommon, HttpCase):
             self.partner.additional_identifiers,
             {'ES_RES_CERT': 'RC-1', 'ES_PASSPORT': 'PP-1'},
         )
+
+    def test_selector_changes_identifier_preserves_other_identifiers(self):
+        res = self._check_identifiers(
+            old={'ES_PASSPORT': 'PP-1', 'ES_RES_CERT': 'RC-1'},
+            new={'l10n_es_id_type': 'ES_PASSPORT', 'ES_PASSPORT': 'PP-2'},
+            final={'ES_PASSPORT': 'PP-2', 'ES_RES_CERT': 'RC-1'},
+        )
+        self.assertIn('redirectUrl', res)
+
+    def test_selector_clears_last_identifier(self):
+        res = self._check_identifiers(
+            old={'ES_PASSPORT': 'PP-1'},
+            new={'l10n_es_id_type': 'ES_PASSPORT', 'ES_PASSPORT': ''},
+            final={},
+        )
+        self.assertIn('redirectUrl', res)
+
+    def test_selector_adds_identifier_with_confirmed_documents(self):
+        """Adding an unset identifier must preserve the unchanged identifiers portal filters out."""
+        res = self._check_identifiers(
+            old={'ES_RES_CERT': 'RC-1', 'DUNS': '372441183'},
+            new={'l10n_es_id_type': 'ES_PASSPORT', 'ES_PASSPORT': 'PP-1'},
+            final={'ES_RES_CERT': 'RC-1', 'DUNS': '372441183', 'ES_PASSPORT': 'PP-1'},
+            confirmed_documents=True,
+        )
+        self.assertIn('redirectUrl', res)
+
+    def test_selector_cannot_change_identifier_with_confirmed_documents(self):
+        res = self._check_identifiers(
+            old={'ES_PASSPORT': 'PP-1', 'ES_RES_CERT': 'RC-1'},
+            new={'l10n_es_id_type': 'ES_PASSPORT', 'ES_PASSPORT': 'PP-2'},
+            final={'ES_PASSPORT': 'PP-1', 'ES_RES_CERT': 'RC-1'},
+            confirmed_documents=True,
+        )
+        self._assert_blocked(res, invalid_field='ES_PASSPORT')
+
+    def test_portal_partial_submission_preserves_child_contact_identifiers(self):
+        Partner = self.env['res.partner'].sudo()
+        parent = Partner.create({'name': 'Parent Company', 'is_company': True})
+        # A sole child can be treated as the main contact.
+        Partner.create({'name': 'Another Contact', 'parent_id': parent.id})
+        self.partner.sudo().write({'parent_id': parent.id, 'street': 'Old Street'})
+        res = self._check_identifiers(
+            old={'ES_PASSPORT': 'PP-1', 'ES_RES_CERT': 'RC-1'},
+            new={'ES_PASSPORT': 'PP-1', 'street': 'New Street'},
+            final={'ES_PASSPORT': 'PP-1', 'ES_RES_CERT': 'RC-1'},
+            portal=True,
+        )
+        self.assertEqual(res, {'redirectUrl': '/my/addresses'})
+        self.partner.invalidate_recordset(['street'])
+        self.assertEqual(self.partner.street, 'New Street')
 
     def test_switching_id_type_keeps_previous_identifier(self):
         """ Switching the ID type saves the new identifier without clearing the previous one,
