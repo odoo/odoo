@@ -11,9 +11,8 @@ from odoo.addons.mail.models.mail_message import SHARE_DOMAIN
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.mail.tools.store_handler import store_handler
 
-# HttpOnly cookie used to store the push refresh token (30-day sliding credential).
+# HttpOnly cookie used to store the push refresh token.
 _PUSH_REFRESH_COOKIE = 'push_refresh_token'
-_PUSH_REFRESH_COOKIE_MAX_AGE = 30 * 24 * 60 * 60  # seconds
 
 
 class WebclientController(ThreadController):
@@ -284,6 +283,7 @@ class WebclientController(ThreadController):
         Expects the fields from PushSubscription.toJSON() plus ``vapid_public_key``
         and optionally ``previousEndpoint``.
         """
+        kwargs['refresh_token'] = request.httprequest.cookies.get(_PUSH_REFRESH_COOKIE)
         refresh_token = request.env["mail.push.device"]._register_devices(**kwargs)
         if refresh_token:
             self._set_push_refresh_cookie(refresh_token)
@@ -320,7 +320,7 @@ class WebclientController(ThreadController):
             httponly=True,
             secure=True,
             samesite='Strict',
-            max_age=_PUSH_REFRESH_COOKIE_MAX_AGE,
+            max_age=int(request.env["mail.push.device"]._get_refresh_token_lifetime().total_seconds()),
             path='/web/push/device/',
         )
 

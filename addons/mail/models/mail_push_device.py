@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import hashlib
 import json
 import logging as logger
 import secrets
@@ -21,8 +22,15 @@ from ..tools.web_push import (
 _logger = logger.getLogger(__name__)
 
 MAX_DIRECT_PUSH = 5
-# Refresh token lifetime: stored in an HttpOnly cookie by the browser.
-_REFRESH_TOKEN_LIFETIME = timedelta(days=30)
+# Refresh token lifetime in days, overridable with this system parameter.
+_REFRESH_TOKEN_DAYS_PARAM = 'mail.web_push_refresh_token_days'
+_REFRESH_TOKEN_DAYS_DEFAULT = 30
+# Registering with a session extends the refresh token at most this often.
+_REFRESH_TOKEN_EXTEND_INTERVAL = timedelta(days=1)
+
+
+def _hash_refresh_token(refresh_token):
+    return hashlib.sha256(refresh_token.encode()).hexdigest()
 
 
 class MailPushDevice(models.Model):
@@ -39,18 +47,21 @@ class MailPushDevice(models.Model):
                              "          keep the private key secret and use it for decrypting the payload\n"
                              "- auth: The auth value should be treated as a secret and not shared outside of Odoo"))
     expiration_time = fields.Datetime(string='Expiration Token Date')
-    refresh_token = fields.Char(
-        string='Refresh Token',
+    refresh_token_hash = fields.Char(
+        string='Refresh Token Hash',
         copy=False,
         groups=fields.NO_ACCESS,
-        help="One-time-use token (30 days) stored in an HttpOnly cookie by the browser. "
-             "Lets the service worker renew the push subscription without an active "
-             "login session.",
+        help="SHA-256 hash of the one-time-use token stored in an HttpOnly cookie by the "
+             "browser. Lets the service worker renew the push subscription without an "
+             "active login session.",
     )
     refresh_token_expiry = fields.Datetime(
         string='Refresh Token Expiry',
         copy=False,
         groups=fields.NO_ACCESS,
+        help="Set from the system parameter mail.web_push_refresh_token_days (default 30) "
+             "after the last registration with a login session. Refreshing the "
+             "subscription without a session does not move it.",
     )
 
     _endpoint_unique = models.Constraint(
@@ -58,19 +69,34 @@ class MailPushDevice(models.Model):
         'The endpoint must be unique !',
     )
 
-    def _issue_refresh_token(self, **vals):
-        """Write ``vals`` and a fresh refresh token (30 d) to self.
+    @api.model
+    def _get_refresh_token_lifetime(self):
+        days = self.env['ir.config_parameter'].sudo().get_int(_REFRESH_TOKEN_DAYS_PARAM)
+        return timedelta(days=days if days > 0 else _REFRESH_TOKEN_DAYS_DEFAULT)
 
+    def _issue_refresh_token(self, extend=True, **vals):
+        """Write ``vals`` and a new refresh token to self.
+
+        :param bool extend: set the expiry to the configured lifetime from now; only
+            done when the user has a session, so the token cannot extend itself
         :returns: the plain-text refresh token, for the controller to set as cookie
         :rtype: str
         """
         refresh_token = secrets.token_urlsafe(32)
-        self.write({
-            **vals,
-            'refresh_token': refresh_token,
-            'refresh_token_expiry': fields.Datetime.now() + _REFRESH_TOKEN_LIFETIME,
-        })
+        vals['refresh_token_hash'] = _hash_refresh_token(refresh_token)
+        if extend:
+            vals['refresh_token_expiry'] = fields.Datetime.now() + self._get_refresh_token_lifetime()
+        self.write(vals)
         return refresh_token
+
+    def _check_refresh_token(self, refresh_token):
+        return bool(
+            refresh_token
+            and self.refresh_token_hash
+            and secrets.compare_digest(self.refresh_token_hash, _hash_refresh_token(refresh_token))
+            and self.refresh_token_expiry
+            and self.refresh_token_expiry > fields.Datetime.now()
+        )
 
     @api.model
     def get_web_push_vapid_public_key(self):
@@ -87,7 +113,13 @@ class MailPushDevice(models.Model):
         return public_key_value
 
     @api.model
-    def _register_devices(self, **kw):
+    def _register_devices(self, refresh_token=None, **kw):
+        """Create or update the push device of the current user.
+
+        :param str refresh_token: refresh token from the request cookie, if any
+        :returns: a new refresh token to set as cookie, or ``None`` if the
+            browser's cookie is still valid and recent
+        """
         sw_vapid_public_key = kw.get('vapid_public_key')
         valid_sub = self._verify_vapid_public_key(sw_vapid_public_key)
         if not valid_sub:
@@ -100,12 +132,27 @@ class MailPushDevice(models.Model):
         if not mail_push_device and kw.get('previousEndpoint'):
             mail_push_device = self.sudo().search([('endpoint', '=', kw['previousEndpoint'])])
         if mail_push_device:
-            mail_push_device.write({
-                'endpoint': endpoint,
-                'expiration_time': kw.get('expirationTime'),
-                'keys': json.dumps(browser_keys),
-                'partner_id': self.env.user.partner_id,
-            })
+            same_partner = mail_push_device.partner_id == self.env.user.partner_id
+            if (
+                not same_partner
+                or mail_push_device.endpoint != endpoint
+                or json.loads(mail_push_device.keys) != browser_keys
+            ):
+                mail_push_device.write({
+                    'endpoint': endpoint,
+                    'expiration_time': kw.get('expirationTime'),
+                    'keys': json.dumps(browser_keys),
+                    'partner_id': self.env.user.partner_id,
+                })
+            # Page loads register on every visit: keep the cookie the browser holds
+            # unless it no longer matches, or it was last extended over a day ago.
+            if (
+                same_partner
+                and mail_push_device._check_refresh_token(refresh_token)
+                and mail_push_device.refresh_token_expiry
+                > fields.Datetime.now() + self._get_refresh_token_lifetime() - _REFRESH_TOKEN_EXTEND_INTERVAL
+            ):
+                return None
         else:
             mail_push_device = self.sudo().create([{
                 'endpoint': endpoint,
@@ -134,7 +181,10 @@ class MailPushDevice(models.Model):
         Called by POST /web/push/device/refresh from the service worker's
         pushsubscriptionchange handler. The device is looked up by its previous
         endpoint and authenticated by the refresh token from the HttpOnly cookie,
-        which is rotated (one-time use) on success.
+        which is rotated (one-time use) on success. The expiry is kept, so without
+        a new login the subscription can only be renewed until the configured
+        lifetime (mail.web_push_refresh_token_days, default 30) runs out, and only
+        while the device's partner still has an active user.
 
         :param str refresh_token: refresh token from the HttpOnly cookie
         :param str previous_endpoint: old endpoint used to locate the device record
@@ -151,11 +201,10 @@ class MailPushDevice(models.Model):
             return None
         # sudo: mail.push.device - can update the device whose refresh token is in the request cookie
         device = self.sudo().search([('endpoint', '=', previous_endpoint)], limit=1)
-        if not device.refresh_token or not secrets.compare_digest(device.refresh_token, refresh_token):
-            return None
-        if not device.refresh_token_expiry or device.refresh_token_expiry < fields.Datetime.now():
+        if not device._check_refresh_token(refresh_token) or not device.partner_id.user_ids:
             return None
         return device._issue_refresh_token(
+            extend=False,
             endpoint=endpoint,
             keys=json.dumps(keys),
             expiration_time=expiration_time,

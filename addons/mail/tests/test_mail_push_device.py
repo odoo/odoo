@@ -47,11 +47,11 @@ class TestMailPushDeviceRoutes(HttpCase):
         token = device._issue_refresh_token() if with_token else None
         return device, token
 
-    def _register(self, endpoint, previous_endpoint=None):
+    def _register(self, endpoint, previous_endpoint=None, cookies=None):
         params = {'endpoint': endpoint, 'keys': KEYS, 'vapid_public_key': self.vapid_public_key}
         if previous_endpoint:
             params['previousEndpoint'] = previous_endpoint
-        return self._post('/web/push/device/register', params)
+        return self._post('/web/push/device/register', params, cookies=cookies)
 
     def _refresh(self, previous_endpoint, endpoint, token):
         return self._post('/web/push/device/refresh', {
@@ -72,7 +72,8 @@ class TestMailPushDeviceRoutes(HttpCase):
         self.assertIn('Path=/web/push/device/', set_cookie)
         device = self.env['mail.push.device'].sudo().search([('endpoint', '=', 'https://push.example.com/a')])
         self.assertEqual(device.partner_id, self.user.partner_id)
-        self.assertEqual(device.refresh_token, token)
+        self.assertTrue(device._check_refresh_token(token))
+        self.assertNotEqual(device.refresh_token_hash, token, "Only a hash of the token is stored")
 
     def test_register_after_refresh(self):
         """The web client still sends the endpoint from before a refresh as previousEndpoint."""
@@ -83,7 +84,7 @@ class TestMailPushDeviceRoutes(HttpCase):
         _result, response = self._register('https://push.example.com/b', 'https://push.example.com/a')
         self.assertTrue(response.cookies.get(COOKIE))
         self.assertEqual(self.env['mail.push.device'].sudo().search_count([]), 1)
-        self.assertEqual(device.refresh_token, response.cookies.get(COOKIE))
+        self.assertTrue(device._check_refresh_token(response.cookies.get(COOKIE)))
 
     def test_register_saves_new_endpoint(self):
         """The service worker falls back to /register with the endpoint from before the change."""
@@ -114,7 +115,73 @@ class TestMailPushDeviceRoutes(HttpCase):
         self.assertTrue(new_token)
         self.assertNotEqual(new_token, token)
         self.assertEqual(device.endpoint, 'https://push.example.com/b')
-        self.assertEqual(device.refresh_token, new_token)
+        self.assertTrue(device._check_refresh_token(new_token))
+        self.assertFalse(device._check_refresh_token(token))
+
+    def test_refresh_keeps_expiry(self):
+        """Without a session the token cannot extend itself past 30 days after the last login."""
+        device, token = self._create_device('https://push.example.com/a')
+        expiry = fields.Datetime.now() + timedelta(days=2)
+        device.refresh_token_expiry = expiry
+        result, _response = self._refresh('https://push.example.com/a', 'https://push.example.com/b', token)
+        self.assertEqual(result, {'success': True})
+        self.assertEqual(device.refresh_token_expiry, expiry)
+
+    def test_refresh_rejected_for_archived_user(self):
+        device, token = self._create_device('https://push.example.com/a')
+        self.user.active = False
+        result, response = self._refresh('https://push.example.com/a', 'https://push.example.com/b', token)
+        self.assertEqual(result, {'success': False})
+        self.assertNotIn(COOKIE, response.cookies)
+        self.assertEqual(device.endpoint, 'https://push.example.com/a')
+
+    def test_register_keeps_recent_cookie(self):
+        """Page loads register on every visit: a valid, recent cookie is not replaced."""
+        device, token = self._create_device('https://push.example.com/a')
+        token_hash = device.refresh_token_hash
+        self.authenticate('push_user', 'push_user')
+        _result, response = self._register('https://push.example.com/a', cookies={COOKIE: token})
+        self.assertNotIn(COOKIE, response.cookies)
+        self.assertEqual(device.refresh_token_hash, token_hash)
+
+    def test_register_extends_old_cookie(self):
+        device, token = self._create_device('https://push.example.com/a')
+        device.refresh_token_expiry = fields.Datetime.now() + timedelta(days=5)
+        self.authenticate('push_user', 'push_user')
+        _result, response = self._register('https://push.example.com/a', cookies={COOKIE: token})
+        new_token = response.cookies.get(COOKIE)
+        self.assertTrue(new_token)
+        self.assertTrue(device._check_refresh_token(new_token))
+        self.assertGreater(device.refresh_token_expiry, fields.Datetime.now() + timedelta(days=29))
+
+    def test_register_lifetime_from_system_parameter(self):
+        self.env['ir.config_parameter'].sudo().set_int('mail.web_push_refresh_token_days', 7)
+        self.authenticate('push_user', 'push_user')
+        _result, response = self._register('https://push.example.com/a')
+        self.assertIn('Max-Age=604800', response.headers['Set-Cookie'])
+        device = self.env['mail.push.device'].sudo().search([('endpoint', '=', 'https://push.example.com/a')])
+        self.assertLess(device.refresh_token_expiry, fields.Datetime.now() + timedelta(days=8))
+        self.assertGreater(device.refresh_token_expiry, fields.Datetime.now() + timedelta(days=6))
+        for value in ('0', '-1', 'abc'):
+            with self.subTest(value=value), mute_logger('odoo.addons.base.models.ir_config_parameter'):
+                self.env['ir.config_parameter'].sudo().set_str('mail.web_push_refresh_token_days', value)
+                self.assertEqual(self.env['mail.push.device']._get_refresh_token_lifetime(), timedelta(days=30))
+
+    def test_register_replaces_unknown_cookie(self):
+        device, _token = self._create_device('https://push.example.com/a')
+        self.authenticate('push_user', 'push_user')
+        _result, response = self._register('https://push.example.com/a', cookies={COOKIE: 'stale'})
+        self.assertTrue(device._check_refresh_token(response.cookies.get(COOKIE)))
+
+    def test_register_other_user_replaces_cookie(self):
+        """Another user logging in on the same browser takes over the device and gets a new token."""
+        device, token = self._create_device('https://push.example.com/a')
+        mail_new_test_user(self.env, login='push_user2', groups='base.group_user')
+        self.authenticate('push_user2', 'push_user2')
+        _result, response = self._register('https://push.example.com/a', cookies={COOKIE: token})
+        self.assertTrue(response.cookies.get(COOKIE))
+        self.assertEqual(device.partner_id.user_ids.login, 'push_user2')
+        self.assertFalse(device._check_refresh_token(token))
 
     def test_refresh_token_is_single_use(self):
         _device, token = self._create_device('https://push.example.com/a')
