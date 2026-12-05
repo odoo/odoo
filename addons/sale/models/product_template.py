@@ -183,7 +183,6 @@ class ProductTemplate(models.Model):
             "active_id": self.env.context.get("active_id"),
             "active_model": "sale.report",
             "search_default_Sales": 1,
-            "search_default_filter_order_date": 1,
             "search_default_group_by_date": 1,
         }
         return action
