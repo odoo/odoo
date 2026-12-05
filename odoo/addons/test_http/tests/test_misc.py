@@ -5,7 +5,7 @@ import logging
 from importlib import metadata
 from io import StringIO
 from http import HTTPStatus
-from socket import gethostbyname
+from socket import create_connection, gethostbyname
 from unittest.mock import patch
 
 import psycopg2
@@ -15,7 +15,7 @@ from odoo.http.requestlib import Request
 from odoo.http.router import root
 from odoo.http.stream import content_disposition
 from odoo.tests import Like, tagged
-from odoo.tests.common import HOST, BaseCase, get_db_name, new_test_user
+from odoo.tests.common import HOST, TEST_CURSOR_COOKIE_NAME, BaseCase, get_db_name, new_test_user
 from odoo.tools import DotDict, config, file_path, mute_logger, parse_version
 
 from .test_common import TestHttpBase
@@ -221,6 +221,25 @@ class TestHttpMisc(TestHttpBase):
                 self.assertEqual(capture.output, [
                     Like("WARNING:odoo.http:Cannot open a read/write cursor\nTraceback...the database system is shutting down"),
                 ])
+
+    def test_misc12_unread_request_body(self):
+        body = b'x' * 262144
+        with self.allow_requests():
+            cookie = f'{TEST_CURSOR_COOKIE_NAME}={self.http_request_key}'
+            request = (
+                b'POST /test_http/echo-http-post HTTP/1.1\r\n'
+                b'Host: ' + HOST.encode() + b'\r\n'
+                b'Cookie: ' + cookie.encode() + b'\r\n'
+                b'Content-Type: application/octet-stream\r\n'
+                b'Content-Length: ' + str(len(body)).encode() + b'\r\n\r\n'
+            )
+            with create_connection((HOST, config['http_port'])) as sock:
+                sock.sendall(request + body)
+                response = b''
+                while chunk := sock.recv(65536):
+                    response += chunk
+        self.assertTrue(response.startswith(b'HTTP/1.1 200 '), response[:100])
+        self.assertTrue(response.endswith(b'\r\n\r\n{}'), response[-100:])
 
 
 @tagged('post_install', '-at_install')
