@@ -49,7 +49,11 @@ class TestAttachmentController(MailControllerAttachmentCommon):
         cls.channel_attachment = cls.env["ir.attachment"].create(
             {"name": "Channel", "res_id": channel.id, "res_model": channel._name},
         )
-        channel.message_post(attachment_ids=cls.channel_attachment.ids)
+        channel.message_post(
+            attachment_ids=cls.channel_attachment.ids,
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
 
     def test_independent_attachment_delete(self):
         """Test access to delete an attachment whether or not limited `ownership_token` is sent"""
