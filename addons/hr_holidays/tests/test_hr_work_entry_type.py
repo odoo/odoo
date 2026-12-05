@@ -12,6 +12,17 @@ from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 
 class TestHrWorkEntryType(TestHrHolidaysCommon):
 
+    def test_default_country_is_current_company_country(self):
+        country = self.env.ref('base.be')
+        self.env.company.country_id = country
+
+        work_entry_type = self.env['hr.work.entry.type'].create({
+            'code': 'TEST_DEFAULT_COUNTRY',
+            'name': 'Test default country',
+        })
+
+        self.assertEqual(work_entry_type.country_id, country)
+
     def test_count_as(self):
         employee = self.env['hr.employee'].create({'name': 'Test Employee'})
 
