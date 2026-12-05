@@ -180,7 +180,7 @@ class PosPaymentMethod(models.Model):
             elif mismatch:
                 payment.filtered('id').write({'payment_status': 'error'})
                 if mismatch['currency']:
-                    currency = self.env['res.currency'].search([('iso_numeric', '=', mismatch['currency'])], limit=1)
+                    currency = self.env['res.currency'].with_context(active_test=False).search([('iso_numeric', '=', mismatch['currency'])], limit=1)
                     notification = {'currency_ask': payment.currency_id.full_name, 'currency_paid': currency.full_name or mismatch['currency']}
                 if mismatch['amount']:
                     notification = {'amount_ask': payment.amount, 'amount_paid': mismatch['amount']}
@@ -211,6 +211,84 @@ class PosPaymentMethod(models.Model):
 
     def _load_pos_data_fields(self, config):
         return [*super()._load_pos_data_fields(config), 'viva_com_terminal_id']
+
+    def _viva_com_get_session_id(self, params):
+        """
+        Return the payment attempt reference of a Viva.com app result. The app leaves
+        clientTransactionId out of cancel results, Viva.com keeps it as merchant reference.
+        """
+        session_id = params.get('clientTransactionId')
+        transaction_id = params.get('transactionId')
+        if session_id or not isinstance(transaction_id, str) or not transaction_id:
+            return session_id
+        for payment_method in self.sudo().filtered(lambda pm: pm.payment_provider == 'viva_com'):
+            for transaction in payment_method._viva_com_get_transactions(transaction_id):
+                if transaction.get('MerchantTrns'):
+                    return transaction['MerchantTrns'].split('/')[0]
+        return session_id
+
+    @api.model
+    def _viva_com_process_app_payment(self, pos_order, params):
+        """
+        Apply the result the Viva.com app sent back for pos_order.
+        Returns {'paid': True} when the order got paid, {'mismatch': {...}} when Viva.com
+        charged something else than the payment line, {} otherwise.
+        """
+        if pos_order.state != 'draft':
+            return {}
+
+        result = params.get('status')
+        transaction_id = params.get('transactionId')
+        if result not in ('success', 'fail'):
+            return {}
+
+        session_id = pos_order.payment_ids.payment_method_id._viva_com_get_session_id(params)
+        if not isinstance(session_id, str) or not session_id:
+            return {}
+        payment_line = pos_order.payment_ids.filtered(
+            lambda payment: payment.viva_com_session_id == session_id
+            and payment.payment_method_id.payment_provider == 'viva_com'
+        )
+        if len(payment_line) != 1 or payment_line.payment_status in ('done', 'reversed', 'error'):
+            return {}
+
+        pos_order.check_access('write')
+        payment_line.check_access('write')
+        transactions = (
+            payment_line._viva_com_verify_transactions(transaction_id)
+            if result == 'success' and isinstance(transaction_id, str)
+            else []
+        )
+        mismatch = next((t for t in transactions if t['status'] == 'mismatch'), None)
+        if any(t['status'] == 'valid' for t in transactions):
+            payment_line.write({
+                'transaction_id': transaction_id,
+                'payment_status': 'done',
+            })
+            pos_order.amount_paid = pos_order._compute_amount_paid()
+            if pos_order._is_pos_order_paid() and all(
+                not payment.payment_status or payment.payment_status == 'done' for payment in pos_order.payment_ids
+            ):
+                pos_order.with_company(pos_order.company_id)._process_saved_order(False)
+                return {'paid': True}
+        elif mismatch:
+            payment_line.write({'payment_status': 'error', 'transaction_id': transaction_id})
+            if mismatch['currency']:
+                currency = self.env['res.currency'].with_context(active_test=False).search([('iso_numeric', '=', mismatch['currency'])], limit=1)
+                return {'mismatch': {'currency_ask': payment_line.currency_id.full_name, 'currency_paid': currency.full_name or mismatch['currency']}}
+            if mismatch['amount']:
+                return {'mismatch': {'amount_ask': payment_line.amount, 'amount_paid': mismatch['amount']}}
+            return {'mismatch': {}}
+        elif result == 'success':
+            _logger.warning('Viva.com payment callback for order %s could not be verified and was ignored', pos_order.uuid)
+        else:
+            _logger.warning("Viva.com payment callback for order %s is not successful. Status: %s; Message: %s; TransactionEventId: %s",
+                pos_order.uuid,
+                result,
+                params.get('message'),
+                params.get('transactionEventId'))
+            payment_line.payment_status = 'error'
+        return {}
 
     def viva_com_send_payment_request(self, data):
         if not self.env.user.has_group('point_of_sale.group_pos_user'):
@@ -250,7 +328,7 @@ class PosPaymentMethod(models.Model):
             return data
         if mismatch:
             if mismatch['currency']:
-                currency = self.env['res.currency'].search([('iso_numeric', '=', mismatch['currency'])], limit=1)
+                currency = self.env['res.currency'].with_context(active_test=False).search([('iso_numeric', '=', mismatch['currency'])], limit=1)
                 return {'success': False, 'mismatch': {'currency_ask': payment.currency_id.full_name, 'currency_paid': currency.full_name or mismatch['currency']}}
             if mismatch['amount']:
                 return {'success': False, 'mismatch': {'amount_ask': payment.amount, 'amount_paid': mismatch['amount']}}
