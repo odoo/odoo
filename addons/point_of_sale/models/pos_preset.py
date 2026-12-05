@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -97,10 +97,23 @@ class PosPreset(models.Model):
     # information we can deduce the maximum occupancy per slot.
     def get_available_slots(self):
         self.ensure_one()
-        usage = self._compute_slots_usage()
         return {
-            'usage_utc': usage,
+            'usage_utc': self._compute_slots_usage(),
+            'leaves_utc': self._get_slots_leaves(),
         }
+
+    def _get_slots_leaves(self):
+        if not (self.use_timing and self.resource_calendar_id):
+            return []
+        start = datetime.now(UTC)
+        end = start + timedelta(days=7)
+        company = self.resource_calendar_id.company_id or self.env.company
+        domain = [('count_as', '=', 'absence'), ('company_id', '=', company.id)]
+        leaves = self.resource_calendar_id._leave_intervals_batch(start, end, domain=domain)[False]
+        return [
+            (fields.Datetime.to_string(date_from), fields.Datetime.to_string(date_to))
+            for date_from, date_to, _leave in leaves
+        ]
 
     def _compute_slots_usage(self):
         usage = defaultdict(int)
