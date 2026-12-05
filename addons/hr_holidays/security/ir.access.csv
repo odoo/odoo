@@ -75,6 +75,7 @@ access_hr_holidays_summary_employee,access.hr.holidays.summary.employee,hr.holid
 access_hr_leave_report_calendar,access_hr_leave_report_calendar,hr.leave.report.calendar,hr_holidays.group_hr_holidays_employee,r,
 hr_leave_report_calendar_rule_multi_company,Time Off Report Calendar: multi company global rule,hr.leave.report.calendar,,crud,"[('company_id', 'in', company_ids + [False])]"
 access_hr_leave_employee_type_report_manager,access_hr_leave_employee_type_report_manager,hr.leave.employee.type.report,hr_holidays.group_hr_holidays_manager,ru,
+access_hr_leave_balance_forecast_manager,hr.leave.balance.forecast manager,hr.leave.balance.forecast,hr_holidays.group_hr_holidays_manager,crud,"[('create_uid', '=', user.id)]"
 access_hr_leave_accrual_plan_user,hr.leave.accrual.plan.user,hr.leave.accrual.plan,hr_holidays.group_hr_holidays_user,r,
 access_hr_leave_accrual_plan_manager,hr.leave.accrual.plan.manager,hr.leave.accrual.plan,hr_holidays.group_hr_holidays_manager,crud,
 hr_leave_accrual_plan_rule_multi_company,Accrual plan multi company rule,hr.leave.accrual.plan,,crud,"[('company_id', 'in', company_ids + [False])]"
