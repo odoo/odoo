@@ -114,6 +114,8 @@ class AccountMoveSend(models.AbstractModel):
 
         # Eventually update attachments with signed data
         for move, move_data in moves_data.items():
+            if move not in moves:
+                continue
             if move.l10n_it_edi_attachment_file:
                 attachment_name = move.l10n_it_edi_attachment_name
             elif attachment := move_data.get('l10n_it_edi_values'):
