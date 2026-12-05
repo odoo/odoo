@@ -1,4 +1,4 @@
-import { Component, computed, onWillStart, proxy, signal, t, useEffect, useProps } from "@odoo/owl";
+import { Component, computed, onMounted, onPatched, onWillStart, proxy, signal, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { sortBy } from "@web/core/utils/arrays";
 import { KeepLast } from "@web/core/utils/concurrency";
@@ -52,12 +52,15 @@ class Page {
     }
 
     get title() {
-        const prefix = this.previousPage?.previousPage ? "... > " : "";
         const title = this.previousPage?.selectedField?.string || "";
-        if (prefix.length || title.length) {
-            return `${prefix}${title}`;
+        if (title.length) {
+            return title;
         }
         return _t("Select a field");
+    }
+
+    get previousPageName() {
+        return "Back to " + (this.previousPage?.previousPage?.selectedField?.string || _t("Fields"));
     }
 
     focus(direction) {
@@ -146,32 +149,46 @@ export class ModelFieldSelectorPopover extends Component {
             this.state.page = await this.loadPages(this.props.resModel, this.props.path);
         });
 
+        this.isFocusFromPointer = false;
         let focusedPage;
-        useEffect(() => {
+        let focusedFieldNames;
+        let focusedFieldName;
+        // after the render, so that the focus class is on the newly focused item
+        const scrollToFocusedItem = () => {
             const root = this.rootRef();
-            if (!root) {
+            const { page } = this.state;
+            const isNewPage = page !== focusedPage;
+            if (
+                !root ||
+                (!isNewPage &&
+                    page.fieldNames === focusedFieldNames &&
+                    page.focusedFieldName === focusedFieldName)
+            ) {
                 return;
             }
-            // re-run whenever the active item moves (page change, navigation or search)
-            const page = this.state.page;
-            void page?.focusedFieldName;
+            focusedFieldNames = page.fieldNames;
+            focusedFieldName = page.focusedFieldName;
             const focusedElement = root.querySelector(
-                ".o_model_field_selector_popover_item.active"
+                ".o_model_field_selector_popover_item.focus"
             );
-            if (focusedElement) {
+            if (focusedElement && !this.isFocusFromPointer) {
                 // current page can be empty (e.g. after a search)
-                focusedElement.scrollIntoView({ block: "center" });
+                // center the initial item, then only scroll when the focus leaves the view
+                focusedElement.scrollIntoView({ block: isNewPage ? "center" : "nearest" });
             }
-            if (page !== focusedPage) {
+            this.isFocusFromPointer = false;
+            if (isNewPage) {
                 focusedPage = page;
                 if (this.props.showSearchInput) {
                     const searchInput = root.querySelector(
-                        ".o_model_field_selector_popover_search .o_input"
+                        ".o_model_field_selector_popover_search .form-control"
                     );
                     searchInput.focus();
                 }
             }
-        });
+        };
+        onMounted(scrollToFocusedItem);
+        onPatched(scrollToFocusedItem);
     }
 
     get fieldNames() {
@@ -274,6 +291,15 @@ export class ModelFieldSelectorPopover extends Component {
         this.state.page.selectedName = field.name;
         this.props.update(this.state.page.path, field);
         this.props.close(true);
+    }
+
+    onItemMouseMove(fieldName) {
+        const { page } = this.state;
+        if (page.focusedFieldName !== fieldName) {
+            // the pointed item is already visible: don't scroll the list under the pointer
+            this.isFocusFromPointer = true;
+            page.focusedFieldName = fieldName;
+        }
     }
 
     // @TODO should rework/improve this and maybe use hotkeys
