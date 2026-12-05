@@ -96,7 +96,6 @@ Help your customers with this chat, and analyse their feedback.
             'im_livechat/static/src/embed/frontend/**/*',
         ],
         'web.assets_backend': [
-            'im_livechat/static/src/js/colors_reset_button/*',
             'im_livechat/static/src/js/im_livechat_chatbot_steps_one2many.js',
             'im_livechat/static/src/views/**/*',
             ('remove', 'im_livechat/static/src/views/lazy/**/*'),

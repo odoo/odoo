@@ -10,6 +10,7 @@ from odoo import _, api, fields, models, tools
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools import email_split, format_list, html2plaintext, is_html_empty
+from odoo.tools.image import hex_to_rgb
 from odoo.tools.mimetypes import get_extension
 from odoo.tools.sql import SQL
 from odoo.tools.translate import LazyTranslate
@@ -27,6 +28,19 @@ def is_livechat_channel(channel):
     :rtype: bool
     """
     return channel.channel_type == "livechat"
+
+
+def _contrast_with_white(color):
+    """WCAG contrast ratio of a "#rrggbb" color with white.
+
+    See https://www.w3.org/TR/WCAG22/#dfn-relative-luminance
+    and https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio.
+    """
+    channels = (c / 255 for c in hex_to_rgb(color))
+    red, green, blue = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
+    luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    white_luminance = 1
+    return (white_luminance + 0.05) / (luminance + 0.05)
 
 
 class DiscussChannel(models.Model):
@@ -658,9 +672,14 @@ class DiscussChannel(models.Model):
                 lambda p: p.user_livechat_username or p.name,
             ),
         )
+        # sudo: visitors can access the colors of the live chat channel.
+        primary_color = self.livechat_channel_id.sudo()._get_livechat_colors()["primary_color"]
         render_context = {
             "company": company,
             "channel": self,
+            # Text on white in the email: a color under 4.5:1 (the WCAG ratio for text) is
+            # too light to read there, the default text color replaces it.
+            "primary_color": primary_color if _contrast_with_white(primary_color) >= 4.5 else "#212529",
             "is_html_empty": is_html_empty,
             "tz": tz,
             "correspondent_names": correspondent_names,

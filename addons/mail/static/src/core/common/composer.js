@@ -103,7 +103,7 @@ class SendMessageInlineAction extends CircleInlineAction {
     get classObj() {
         return {
             ...super.classObj,
-            "o-sendMessageActive o-text-white shadow-sm": this.action.isActive,
+            "o-sendMessageActive shadow-sm": this.action.isActive,
         };
     }
 }

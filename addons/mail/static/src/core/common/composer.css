@@ -89,8 +89,9 @@
             padding: var(--o-bs-spacer-2) !important;
         }
         &.o-sendMessageActive {
-            --btn-bg: hsl(from var(--primary) h s calc(l + 7.5));
-            --btn-border-color: var(--primary);
+            --btn-bg: var(--mail-Composer-sendBg, hsl(from var(--primary) h s calc(l + 7.5)));
+            --btn-border-color: var(--mail-Composer-sendBg, var(--primary));
+            color: var(--mail-Composer-sendColor, #FFF) !important;
             opacity: 100% !important;
             &:focus-visible {
                 outline: hsl(from var(--o-action) h s calc(l - 15)) solid 1px;

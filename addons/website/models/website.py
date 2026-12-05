@@ -1514,6 +1514,13 @@ class Website(models.CachedModel):
             records = self._get_customize_data(enable, is_view_data)
             records.filtered(lambda x: not x.active).write({'active': True})
 
+    def _get_theme_colors(self):
+        """Return the opaque theme colors, e.g. {'o-color-1': '#rrggbb'}."""
+        return {
+            name: color.lower()
+            for name, color in re.findall(r'--(o-color-\d):\s*(#[0-9A-F]{6})', self._get_scss_exports())
+        }
+
     @api.model
     def new_page(self, name=False, add_menu=False, template='website.default_page', ispage=True, namespace=None, page_values=None, menu_values=None, sections_arch=None, page_title=None):
         """ Create a new website page, and assign it a xmlid based on the given one
