@@ -6,6 +6,8 @@
     'depends': ['point_of_sale', 'payment_mollie'],
     'data': [
         'views/pos_payment_method_views.xml',
+        'security/ir.access.csv',
+        'wizard/pos_mollie_terminal_wizard_views.xml',
     ],
     'assets': {
         'point_of_sale.payment_terminals': [
