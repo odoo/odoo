@@ -4,9 +4,6 @@ import { OrderCourse } from "@pos_restaurant/app/components/order_course/order_c
 
 patch(OrderCourse.prototype, {
     get comboSortedLines() {
-        if (!this.course.order_id.config.module_pos_deposit) {
-            return super.comboSortedLines;
-        }
         return sortDepositLines(super.comboSortedLines);
     },
 });
