@@ -7,6 +7,7 @@ Object.assign(productProps, {
     base_unit_price: t.number().optional(),
     can_be_sold: t.boolean().optional(),
     free_qty: t.number().optional(),
+    minimum_qty: t.number().optional(),
     // The following fields are needed for tracking.
     category_name: t.string().optional(),
     currency_name: t.string().optional(),

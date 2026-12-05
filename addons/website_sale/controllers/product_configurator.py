@@ -64,6 +64,21 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
                 return self.env["product.template"].sudo().browse(product_template_id)
         return super()._get_product_template(product_template_id)
 
+    def _get_product_information(self, product_template, combination, *args, quantity=1, **kwargs):
+        """Override of `sale` to initialize the quantity to the remaining minimum quantity."""
+        if (
+            request.is_frontend
+            and product_template.minimum_quantity
+            and (product := product_template._get_variant_for_combination(combination))
+        ):
+            uom = (
+                self.env["uom.uom"].browse(kwargs.get("product_uom_id")) or product._get_main_uom()
+            )
+            quantity = max(quantity, request.cart._get_remaining_minimum_qty(product, uom=uom))
+        return super()._get_product_information(
+            product_template, combination, *args, quantity=quantity, **kwargs
+        )
+
     @route(
         route="/website_sale/product_configurator/create_product",
         type="jsonrpc",
@@ -168,6 +183,10 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
                     "base_unit_name": product_or_template.base_unit_name,
                     "base_unit_price": product_or_template._get_base_unit_price(product_uom_price),
                 })
+            if product_or_template.is_product_variant and product_or_template.minimum_quantity:
+                basic_product_information["minimum_qty"] = (
+                    request.cart._get_remaining_minimum_qty(product_or_template, uom=uom)
+                )
         return basic_product_information
 
     def _get_ptav_price_extra(self, ptav, currency, date, product_or_template):

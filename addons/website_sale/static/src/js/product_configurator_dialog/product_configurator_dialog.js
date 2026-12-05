@@ -40,6 +40,9 @@ patch(ProductConfiguratorDialog.prototype, {
      */
     async _setQuantity(productTmplId, quantity) {
         const product = this._findProduct(productTmplId);
+        if (productTmplId === this.env.mainProductTmplId && quantity < product.minimum_qty) {
+            quantity = product.minimum_qty;
+        }
         if (!this._isQuantityInStock(product, quantity)) {
             quantity = product.free_qty;
         }
@@ -66,8 +69,18 @@ patch(ProductConfiguratorDialog.prototype, {
         return this.websiteSaleProps.isFrontend && !this.props.edit;
     },
 
+    async _setUnitOfMeasure(productTmplId, uomId) {
+        const isUpdated = await super._setUnitOfMeasure(...arguments);
+        const product = this._findProduct(productTmplId);
+        if (productTmplId === this.env.mainProductTmplId && product.quantity < product.minimum_qty) {
+            await this._setQuantity(productTmplId, product.minimum_qty);
+        }
+        return isUpdated;
+    },
+
     _handleUnitOfMeasureUpdate(product, combination, uomId) {
         super._handleUnitOfMeasureUpdate(...arguments);
+        product.minimum_qty = combination.minimum_qty;
         if (this.websiteSaleProps.isFrontend && combination.strikethrough_price) {
             product.strikethrough_price = parseFloat(combination.strikethrough_price);
         }
