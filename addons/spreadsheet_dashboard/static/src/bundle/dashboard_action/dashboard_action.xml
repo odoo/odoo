@@ -96,7 +96,7 @@
                         </div>
                         <t t-set="comp" t-value="this.dashboardButton"/>
                         <t t-if="comp">
-                            <t t-component="comp" t-props="{ dashboardId: dashboard.data.id, onClick: this.editDashboard.bind(this), data: dashboard.data }"/>
+                            <t t-component="comp" t-props="{ dashboardId: dashboard.data.id, data: dashboard.data }"/>
                         </t>
                     </li>
                 </ul>
