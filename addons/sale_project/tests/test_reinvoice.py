@@ -2,7 +2,7 @@
 
 from freezegun import freeze_time
 from odoo.addons.sale.tests.common import TestSaleCommon
-from odoo.tests import Form, tagged
+from odoo.tests import Form, new_test_user, tagged
 from odoo.fields import Command
 
 
@@ -483,3 +483,31 @@ class TestReInvoice(TestSaleCommon):
 
         sol = self.sale_order.order_line.filtered(lambda l: l.product_id == product)
         self.assertTrue(sol, "Move line distributed across multiple analytic accounts should be mapped to the matching SO.")
+
+    def test_reinvoice_billing_user_without_sales_rights(self):
+        """ A billing user without Sales rights can post a vendor bill that re-invoices on a SO. """
+        billing_user = new_test_user(
+            self.env, login='billing_no_sales',
+            groups='account.group_account_invoice,analytic.group_analytic_accounting',
+            company_id=self.env.company.id,
+            company_ids=[Command.set(self.env.company.ids)],
+        )
+        self.sale_order.action_confirm()
+        product = self.company_data['product_order_cost']
+        bill = self.env['account.move'].with_user(billing_user).create({
+            'move_type': 'in_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': self.sale_order.date_order,
+            'invoice_line_ids': [
+                Command.create({
+                    'product_id': product.id,
+                    'quantity': 2,
+                    'price_unit': product.standard_price,
+                    'analytic_distribution': {self.analytic_account.id: 100},
+                }),
+            ],
+        })
+        bill.action_post()
+
+        sol = self.sale_order.order_line.filtered(lambda sol: sol.product_id == product)
+        self.assertTrue(sol.is_expense, "The vendor bill line should be re-invoiced on the SO.")
