@@ -3433,3 +3433,25 @@ test("camera turns on without blur when the blur model fails", async () => {
     await waitFor("button[title='Turn camera off']");
     await expect.waitForSteps(["warn: Blur model unavailable", "blur model closed"]);
 });
+
+test("PiP call controls show a single More holding Start recording", async () => {
+    const { popoutIframe } = mockPipWindow();
+    await startCallWithRecordingPermissions();
+    await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
+    await contains(".o-dropdown-item[name='picture-in-picture']:count(1)").click();
+    await mailContains(".o-discuss-CallActionList button[title='More']:count(1)", {
+        target: popoutIframe.contentDocument,
+    });
+    await click(".o-discuss-CallActionList button[title='More']", {
+        target: popoutIframe.contentDocument,
+    });
+    await mailContains(".o-dropdown-item[name='record-call']", {
+        target: popoutIframe.contentDocument,
+    });
+    // Main window meeting keeps its clock and has one "More".
+    await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
+    await contains("[name='change-layout']:count(1)").click();
+    await contains(".o-discuss-ChangeLayoutDialog-option:contains('Tiled')").click();
+    await waitFor(".o-mail-Meeting .o-mail-Meeting-clock:count(1)");
+    await waitFor(".o-mail-Meeting .o-discuss-CallActionList button[title='More']:count(1)");
+});
