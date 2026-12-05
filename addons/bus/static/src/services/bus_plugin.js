@@ -191,9 +191,19 @@ export class BusPlugin extends Plugin {
         return this.#workerService.send("BUS:REQUEST_LOGS");
     }
 
+<<<<<<< d5a6efd7757de0ce6ee2bcf60037b95126b8751f
     async forceUpdateChannels() {
         await this.#ensureWorkerStarted();
         this.#workerService.send("BUS:FORCE_UPDATE_CHANNELS");
+||||||| 5a7aa9fe9a5bf6ce4c81bd113f71c7b155a5be4f
+    async forceUpdateChannels() {
+        await this.ensureWorkerStarted();
+        this.workerService.send("BUS:FORCE_UPDATE_CHANNELS");
+=======
+    async forceUpdateChannels({ fromId } = {}) {
+        await this.ensureWorkerStarted();
+        this.workerService.send("BUS:FORCE_UPDATE_CHANNELS", { fromId });
+>>>>>>> 88a3017c456d9443b69fe71af3e8ad720f6502e2
     }
 
     send(eventName, data) {
