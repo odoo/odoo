@@ -60,6 +60,28 @@ div.col:not([align]) {
     width: 100%;
     box-sizing: border-box;
 
+    .container > div.row {
+        --gutter-x: 16px;
+        margin-left: 8px;
+        margin-right: 8px;
+    }
+
+    .card {
+        --card-spacer-x: 8px;
+    }
+
+    @media (max-width: 767.98px) {
+        .container > div.row {
+            margin-left: 16px;
+            margin-right: 16px;
+
+            > .col, > [class*="col-"] {
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+            }
+        }
+    }
+
     a:not(.btn), .btn.btn-link {
         border: none!important;
     }
