@@ -479,22 +479,26 @@
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_non_taxable_political_service" model="hr.work.entry.type">
-        <field name="count_days_as">calendar</field>
         <field name="requires_allocation">False</field>
         <field name="time_off_selectable">False</field>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_other_presence" model="hr.work.entry.type">
-        <field name="count_days_as">calendar</field>
         <field name="requires_allocation">False</field>
         <field name="time_off_selectable">False</field>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_paid_compensatory_rest" model="hr.work.entry.type">
+<<<<<<< 3b950ea766b67d52961f4e861888e3c5da8790ae
         <field name="count_days_as">working</field>
+||||||| 576abc7f1d5d2a0b686cb4d91ded94ebe29e6a23
+        <field name="count_days_as">calendar</field>
+=======
+>>>>>>> 105f5e1df7e091d6b659ec428832b43fbcf6804a
         <field name="requires_allocation" eval="True"/>
     </record>
 
+<<<<<<< 3b950ea766b67d52961f4e861888e3c5da8790ae
     <record id="hr_work_entry.l10n_be_work_entry_type_unpaid_compensatory_rest" model="hr.work.entry.type">
         <field name="requires_allocation">True</field>
         <field name="count_days_as">working</field>
@@ -515,6 +519,25 @@
         <field name="time_off_selectable">False</field>
     </record>
 
+||||||| 576abc7f1d5d2a0b686cb4d91ded94ebe29e6a23
+    <record id="hr_work_entry.l10n_be_work_entry_type_unpaid_compensatory_rest" model="hr.work.entry.type">
+        <field name="count_days_as">calendar</field>
+    </record>
+
+    <record id="hr_work_entry.l10n_be_work_entry_type_unpaid_recovered_compensatory_rest" model="hr.work.entry.type">
+        <field name="count_days_as">calendar</field>
+    </record>
+
+    <record id="hr_work_entry.l10n_be_work_entry_type_sectoral_compensatory_rest" model="hr.work.entry.type">
+        <field name="count_days_as">calendar</field>
+    </record>
+
+    <record id="hr_work_entry.l10n_be_work_entry_type_other_training" model="hr.work.entry.type">
+        <field name="count_days_as">calendar</field>
+    </record>
+
+=======
+>>>>>>> 105f5e1df7e091d6b659ec428832b43fbcf6804a
     <record id="hr_work_entry.l10n_be_work_entry_type_overtime_no_onss" model="hr.work.entry.type">
         <field name="request_unit">hour</field>
         <field name="unit_of_measure">hour</field>
