@@ -1328,3 +1328,104 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
                 {'account_id': stock_valuation_account.id,   'product_id': components[1].id,   'reconciled': False,   'debit':  5.0,   'credit':  0.0},
             ]
         )
+
+    def _purchase_orders_for(self, productions):
+        purchases = self.env['purchase.order']
+        for production in productions:
+            moves = production.procurement_group_id.stock_move_ids
+            purchases |= moves.created_purchase_line_ids.order_id | moves.move_orig_ids.purchase_line_id.order_id
+        return purchases
+
+    def test_po_qty_increase_keeps_component_moves_of_different_mos(self):
+        """A later quantity increase on a confirmed PO must not merge the component moves of different MOs.
+
+        Steps to reproduce:
+        - Warehouse receives in two steps and manufactures with Pick Components.
+        - A component is Buy + MTO and is a line of a normal BoM.
+        - Confirm two MOs of that finished product, then confirm the generated PO.
+        - Lower one MO quantity, so a Stock -> Pre-Production move drops while the receipt stays.
+        - Raise the confirmed PO quantity.
+
+        The two Stock -> Pre-Production moves share product, locations, UoM, description and
+        procure method. Their bom_line_id is the same BoM line. Only the procurement group differs.
+        """
+        self.env.ref('stock.route_warehouse0_mto').active = True
+        self.env['ir.config_parameter'].sudo().set_param('stock.merge_ignore_date_deadline', 'True')
+        self.warehouse.write({
+            'reception_steps': 'two_steps',
+            'manufacture_steps': 'pbm',
+        })
+        buy_route = self.warehouse.buy_pull_id.route_id
+        mto_route = self.env.ref('stock.route_warehouse0_mto')
+        component = self._create_product('Table Leg', self.uom_unit, routes=(buy_route, mto_route))
+        component.supplier_taxes_id = [Command.clear()]
+        self.env['product.supplierinfo'].create({
+            'partner_id': self.partner_a.id,
+            'product_tmpl_id': component.product_tmpl_id.id,
+            'price': 10,
+        })
+        finished = self._create_product('Table', self.uom_unit)
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': finished.product_tmpl_id.id,
+            'product_qty': 1.0,
+            'type': 'normal',
+            'bom_line_ids': [Command.create({
+                'product_id': component.id,
+                'product_qty': 4.0,
+            })],
+        })
+        date_start = fields.Datetime.now()
+        productions = self.env['mrp.production']
+        for qty in (1.0, 5.0):
+            productions |= self.env['mrp.production'].create({
+                'product_id': finished.id,
+                'product_qty': qty,
+                'bom_id': bom.id,
+                'date_start': date_start,
+                'picking_type_id': self.warehouse.manu_type_id.id,
+            })
+        productions.action_confirm()
+
+        purchases = self._purchase_orders_for(productions)
+        self.assertEqual(len(purchases), 1)
+        purchases.button_confirm()
+        self.assertEqual(purchases.order_line.product_qty, 24)
+
+        supply_domain = [
+            ('product_id', '=', component.id),
+            ('location_id', '=', self.warehouse.lot_stock_id.id),
+            ('location_dest_id', '=', self.warehouse.pbm_loc_id.id),
+            ('state', 'not in', ('done', 'cancel')),
+            ('group_id', 'in', productions.procurement_group_id.ids),
+        ]
+        supply = self.env['stock.move'].search(supply_domain)
+        self.assertEqual(len(supply), 2)
+        self.assertEqual(supply.bom_line_id, bom.bom_line_ids)
+        self.assertEqual(len(supply.group_id), 2)
+        self.assertEqual(len(set(supply.mapped('description_picking'))), 1)
+        self.assertEqual(len(set(supply.mapped('procure_method'))), 1)
+        self.assertEqual(set(supply.mapped('product_uom_qty')), {4.0, 20.0})
+
+        receipt = purchases.picking_ids.move_ids.filtered(
+            lambda m: m.product_id == component and m.state != 'cancel'
+        )
+        self.assertEqual(sum(receipt.mapped('product_uom_qty')), 24)
+
+        large_mo = productions.filtered(lambda mo: mo.product_qty == 5)
+        self.env['change.production.qty'].create({
+            'mo_id': large_mo.id,
+            'product_qty': 4,
+        }).change_prod_qty()
+
+        supply = self.env['stock.move'].search(supply_domain)
+        self.assertEqual(set(supply.mapped('product_uom_qty')), {4.0, 16.0})
+        self.assertEqual(sum(receipt.mapped('product_uom_qty')), 24)
+
+        purchases.order_line.product_qty = 30
+
+        supply = self.env['stock.move'].search(supply_domain)
+        self.assertEqual(len(supply), 2, 'Component moves of the two MOs must stay separate')
+        self.assertEqual(len(supply.group_id), 2)
+        self.assertEqual(set(supply.mapped('product_uom_qty')), {4.0, 16.0})
+        for production in productions:
+            self.assertEqual(self._purchase_orders_for(production), purchases)
