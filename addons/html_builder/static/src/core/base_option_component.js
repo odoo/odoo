@@ -1,17 +1,17 @@
+import { DependencyManager } from "@html_builder/core/dependency_manager";
 import { useDomState } from "@html_builder/core/utils";
-import { Component, onWillDestroy } from "@odoo/owl";
-import { useEnv } from "@web/owl2/utils";
+import { Component, useListener, usePlugin } from "@odoo/owl";
 
 /**
  * @typedef { import("@html_editor/editor").EditorContext } EditorContext
  */
 
 export function useIsActiveItem() {
-    const env = useEnv();
+    const dependencyManager = usePlugin(DependencyManager);
     const listenedKeys = new Set();
 
     function isActive(itemId) {
-        const isActiveFn = env.dependencyManager.get(itemId)?.isActive;
+        const isActiveFn = dependencyManager.get(itemId)?.isActive;
         if (!isActiveFn) {
             return false;
         }
@@ -30,10 +30,7 @@ export function useIsActiveItem() {
         const newState = getState();
         Object.assign(state, newState);
     };
-    env.dependencyManager.addEventListener("dependency-updated", listener);
-    onWillDestroy(() => {
-        env.dependencyManager.removeEventListener("dependency-updated", listener);
-    });
+    useListener(dependencyManager.bus, "dependency-updated", listener);
     return function isActiveItem(itemId) {
         listenedKeys.add(itemId);
         if (state[itemId] === undefined) {
