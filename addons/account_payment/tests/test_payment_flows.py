@@ -221,6 +221,26 @@ class TestFlows(AccountPaymentCommon, PaymentHttpCommon):
         self.assertEqual(values['payment_state'], 'not_paid')
         self.assertTrue(values['payment'])
 
+    def test_invoice_portal_page_shows_pending_payment_status(self):
+        """Test that the status of a pending payment is shown on the invoice portal page, as it
+        holds the payment instructions of providers such as wire transfer."""
+        invoice = self.init_invoice(
+            'out_invoice', partner=self.partner, amounts=[100.0], currency=self.currency, post=True,
+        )
+        self.provider.pending_msg = '<p>Please transfer the amount to our bank account.</p>'
+        self._create_transaction(
+            'redirect',
+            state='pending',
+            amount=invoice.amount_total,
+            invoice_ids=[Command.set(invoice.ids)],
+        )
+
+        response = self.url_open(invoice.get_portal_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('o_account_payment_tx_status', response.text)
+        self.assertIn('Please transfer the amount to our bank account.', response.text)
+
     def test_payment_link_wizard_defaults_from_invoice(self):
         """
         Test that the payment link wizard opened from the QR code
