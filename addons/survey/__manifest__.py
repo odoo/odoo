@@ -42,6 +42,7 @@ sent mails with personal token for the invitation of the survey.
         'views/survey_templates_print.xml',
         'views/survey_templates_statistics.xml',
         'views/survey_templates_user_input_session.xml',
+        'views/survey_templates_qanda.xml',
         'views/gamification_badge_views.xml',
         'wizard/survey_invite_views.xml',
         'views/res_partner_views.xml',
@@ -92,6 +93,7 @@ sent mails with personal token for the invitation of the survey.
         ],
         'web.assets_backend': [
             'survey/static/src/question_page/*',
+            'survey/static/src/qanda_board/*',
             'survey/static/src/views/**/*.js',
             'survey/static/src/views/**/*.xml',
             'survey/static/src/scss/survey_survey_views.css',
