@@ -1,5 +1,8 @@
+import time
+import uuid
+
 from odoo import api, fields, models,  _
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessDenied, UserError
 
 from .pine_labs_pos_request import call_pine_labs
 
@@ -91,6 +94,51 @@ class PosPaymentMethod(models.Model):
         default_error = _('The expected error code for the Pine Labs POS status request was not included in the response.')
         error = response.get('ResponseMessage') or response.get('errorMessage') or default_error
         return { 'error': error }
+
+    def action_pine_labs_test_creds(self):
+        """Test the merchant ID, store ID, security token and client ID.
+        Push a ₹1 payment request to the terminal and cancel it.
+        """
+        self.ensure_one()
+        if not self.env.su and not self.env.user.has_group('point_of_sale.group_pos_manager'):
+            raise AccessDenied()
+        # ₹1 = 100 paisa , Pine Labs amounts are in paisa
+        test_amount = 100
+        payment = self.pine_labs_make_payment_request({
+            'amount': test_amount,
+            'transactionNumber': f'odoo-test-{uuid.uuid4().hex[:16]}',
+            'sequenceNumber': 1,
+        })
+        if 'error' in payment:
+            raise UserError(self.env._('Pine Labs rejected the test request: %(error)s', error=payment['error']))
+
+        # Let the terminal receive the request first: a cancel sent earlier never shows on it
+        time.sleep(5)
+        cancel_result = self.pine_labs_cancel_payment_request({
+            'amount': test_amount,
+            'plutusTransactionReferenceID': payment['plutusTransactionReferenceID'],
+        })
+        is_cancelled = 'notification' in cancel_result
+        message = (
+            self.env._(
+                'Credentials are valid. A test request was sent to the terminal with Client ID: %(client)s and cancelled.',
+                client=self.pine_labs_client,
+            )
+            if is_cancelled
+            else self.env._(
+                'Credentials are valid, but the ₹1 test request could not be cancelled automatically. '
+                'Please pay it on the terminal with Client ID: %(client)s, otherwise Pine Labs cancels it after a few minutes.',
+                client=self.pine_labs_client,
+            )
+        )
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'type': 'success' if is_cancelled else 'warning',
+                'message': message,
+            },
+        }
 
     @api.constrains('payment_provider')
     def _check_pine_labs_terminal(self):
