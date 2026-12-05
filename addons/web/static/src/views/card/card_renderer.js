@@ -9,7 +9,7 @@ import { getFormattedValue } from "../utils";
 import { CARD_ATTRIBUTE } from "./card_arch_parser";
 import { CardCompiler } from "./card_compiler";
 
-import { Component, computed, onWillUpdateProps, usePlugin, proxy, t, useProps } from "@odoo/owl";
+import { Component, computed, usePlugin, t, useProps } from "@odoo/owl";
 import { OfflinePlugin } from "@web/core/offline/offline_plugin";
 
 const formatters = registry.category("formatters");
@@ -91,6 +91,7 @@ export class CardRenderer extends Component {
     static Compiler = CardCompiler;
 
     _record = computed(() => getFormattedRecord(this.props.record));
+    _widget = computed(() => this.computeWidget());
 
     setup() {
         this.evaluateBooleanExpr = evaluateBooleanExpr;
@@ -104,10 +105,6 @@ export class CardRenderer extends Component {
         const { templateDocs: templates } = archInfo;
 
         this.templates = useViewCompiler(ViewCompiler, templates);
-
-        this.dataState = proxy({ widget: {} });
-        this.createWidget(this.props);
-        onWillUpdateProps(this.createWidget);
     }
 
     get record() {
@@ -121,14 +118,15 @@ export class CardRenderer extends Component {
     }
 
     /**
-     * Assigns "widget" properties on the card record.
+     * Returns the "widget" properties of the card record.
      *
-     * @param {Object} props
+     * @returns {{ deletable: boolean, editable: boolean }}
      */
-    createWidget(props) {
-        this.dataState.widget = {
-            deletable: props.archInfo.activeActions.delete && !props.readonly,
-            editable: props.archInfo.activeActions.edit && !props.readonly,
+    computeWidget() {
+        const { archInfo, readonly } = this.props;
+        return {
+            deletable: archInfo.activeActions.delete && !readonly,
+            editable: archInfo.activeActions.edit && !readonly,
         };
     }
 
@@ -157,7 +155,7 @@ export class CardRenderer extends Component {
             luxon,
             record: this.record,
             selection_mode: false,
-            widget: this.dataState.widget,
+            widget: this._widget(),
             __comp__: Object.assign(Object.create(this), { this: this }),
         };
         return renderingContext;
