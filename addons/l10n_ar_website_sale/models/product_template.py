@@ -17,7 +17,7 @@ class ProductTemplate(models.Model):
 
         res = super()._get_sales_prices(website)
         fiscal_position_id = request.fiscal_position
-        pricelist_prices = request.pricelist._compute_price_rule(self, 1.0)
+        pricelist_prices = self._get_sales_prices_pricelist_prices(request.pricelist)
 
         if (
             website
@@ -28,14 +28,15 @@ class ProductTemplate(models.Model):
             for template_id, template_val in res.items():
                 # Get applicable taxes for the product and map them using the website's FPOS
                 template = self.env['product.template'].browse(template_id)
+                product, price, _rule_id = pricelist_prices[template_id]
                 product_taxes = template.sudo().taxes_id._filter_taxes_by_company(self.env.company)
                 mapped_taxes = fiscal_position_id.map_tax(product_taxes)
 
                 # Compute the tax-excluded value
                 total_excluded_value = mapped_taxes.compute_all(
-                    price_unit=pricelist_prices[template.id][0],
+                    price_unit=price,
                     currency=website.currency_id,
-                    product=template,
+                    product=product,
                 )['total_excluded']
 
                 # Store the tax-excluded price in the res for use in showing both prices
