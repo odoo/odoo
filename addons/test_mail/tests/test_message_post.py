@@ -113,6 +113,25 @@ class TestMailNotifyAPI(TestMessagePostCommon):
         })
         cls._activate_multi_lang(test_record=cls.test_lang_records[0], test_template=cls.test_lang_template)
 
+    def test_notify_thread_by_inbox_user_preferences(self):
+        """Users sharing an inbox recipient's partner keep their own preferences."""
+        inbox_user = mail_new_test_user(
+            self.env, login='shared_partner_inbox', notification_type='inbox',
+        )
+        mail_new_test_user(
+            self.env, login='shared_partner_email', notification_type='email',
+            partner_id=inbox_user.partner_id.id,
+        )
+        recipients = [{
+            'id': inbox_user.partner_id.id,
+            'uid': inbox_user.id,
+            'notif': 'inbox',
+        }]
+        with self.assertBus(BusResult(inbox_user, 'mail.message/inbox')):
+            self.test_record._notify_thread_by_inbox(self.test_message, recipients)
+            self.assertEqual(self.test_message.notification_ids.res_partner_id, inbox_user.partner_id)
+            self.assertEqual(self.test_message.notification_ids.notification_type, 'inbox')
+
     @mute_logger('odoo.models.unlink')
     @users('employee')
     def test_email_notification_layouts(self):

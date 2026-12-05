@@ -3502,7 +3502,7 @@ class MailThread(models.AbstractModel):
                 .browse(pid for pid, _uid in inbox_pids_uids)
                 .sudo()
                 .with_context(active_test=True)
-                .user_ids
+                .user_ids.filtered(lambda user: user.notification_type == "inbox")
             )
             followers = Store.LazyValue(
                 lambda: (
