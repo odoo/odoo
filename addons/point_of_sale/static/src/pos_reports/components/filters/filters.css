@@ -1,0 +1,25 @@
+.pos_report_filter {
+    &.date {
+        .date_filter:hover .btn_previous_date,
+        .date_filter:hover .btn_next_date:not(:disabled) {
+            color: var(--o-gray-600);
+        }
+        .filter_name {
+            min-width: 20ch;
+            padding: 1px 0;
+            border-bottom: var(--border-width) solid transparent;
+        }
+        .btn_previous_date, .btn_next_date {
+            background: inherit;
+            border: 0;
+            border-bottom: var(--border-width) solid transparent;
+            color: var(--o-gray-300);
+            padding: 1px 0;
+            width: 20px;
+        }
+        .date_filter .input_current_date {
+            min-width: 20ch;
+            padding: 0 4px;
+        }
+    }
+}
