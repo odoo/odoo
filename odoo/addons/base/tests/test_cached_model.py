@@ -82,3 +82,17 @@ class TestCachedModel(TransactionCase):
             ),
             0,
         )
+
+    def test_exists_missing_record_pending_compute(self):
+        """ Prevent infinite recursion in exists() when a deleted record has pending recomputations. """
+        currency = self.env['res.currency'].create({
+            'name': 'TST',
+            'symbol': 'T',
+        })
+        self._reset_caches()
+        # Simulate a deleted record with a pending recomputation (e.g. cascade delete)
+        self.env.add_to_compute(currency._fields['decimal_places'], currency)
+        self.env.cr.execute("DELETE FROM res_currency WHERE id = %s", [currency.id])
+
+        self.env.flush_all()
+        self.assertFalse(currency.exists())
