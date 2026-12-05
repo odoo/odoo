@@ -4,6 +4,7 @@ import re
 from lxml import html
 import chardet
 import requests
+from urllib.parse import parse_qsl, urlsplit
 from urllib3.exceptions import LocationParseError
 
 
@@ -47,6 +48,11 @@ def get_link_preview_from_url(url, request_session=None):
             'source_url': url,
         }
     elif response.headers['Content-Type'].startswith('text/html'):
+        if response.history:
+            previous_urls = {redirect.url for redirect in response.history}
+            if any(value in previous_urls or value.partition('?')[0] in previous_urls for _, value in parse_qsl(urlsplit(response.url).query)):
+                response.close()
+                return False
         return get_link_preview_from_html(url, response)
     return False
 
