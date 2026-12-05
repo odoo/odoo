@@ -113,10 +113,10 @@ class IrHttp(models.AbstractModel):
         return rewrites
 
     def _generate_routing_rules(self, modules, converters):
-        if not request:
+        website_id = self.env.website.id or self.env.context.get('host_id')
+        if not website_id:
             yield from super()._generate_routing_rules(modules, converters)
             return
-        website_id = self.env.website.id or self.env.context['host_id']
         logger.debug("_generate_routing_rules for website: %s", website_id)
         rewrites = self._get_rewrites(website_id)
         self._rewrite_len.__cache__.add_value(self, website_id, cache_value=len(rewrites))
