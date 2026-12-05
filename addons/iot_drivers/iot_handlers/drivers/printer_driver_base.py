@@ -208,7 +208,8 @@ class PrinterDriverBase(Driver, ABC):
             # We monitor ongoing jobs by polling them every second.
             # Ideally we would receive events instead of polling, but unfortunately CUPS
             # events do not trigger with all printers, and win32print has no event mechanism.
-            for job_id in self.job_ids:
+            # Iterate on a copy: finished jobs are removed from `job_ids` while checking them
+            for job_id in list(self.job_ids):
                 self._check_job_status(job_id)
             time.sleep(1)
 

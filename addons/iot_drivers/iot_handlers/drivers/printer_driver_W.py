@@ -1,8 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import contextlib
 import logging
+import time
 from base64 import b64decode
-from datetime import datetime, timezone
+from dataclasses import dataclass
 import io
 import subprocess
 import win32print
@@ -17,14 +19,38 @@ from odoo.addons.iot_drivers.iot_handlers.interfaces.printer_interface_W import 
 
 _logger = logging.getLogger(__name__)
 
+# GetJob returns ERROR_INVALID_PARAMETER when the job is no longer in the queue
+ERROR_INVALID_PARAMETER = 87
+JOB_STATUS_DELETING = getattr(win32print, 'JOB_STATUS_DELETING', 0x00000004)
+JOB_STATUS_DELETED = getattr(win32print, 'JOB_STATUS_DELETED', 0x00000100)
+
+
+@dataclass
+class _WinJob:
+    """State of a raw print job sent to the Windows spooler.
+
+    Each job owns its own printer handle: if the job ends up in a bad state
+    (e.g. deleted from the queue while spooling), only this handle is affected
+    and it is closed once the job is resolved.
+    """
+    handle: object
+    action_unique_id: str | None
+    started_at: float  # time.monotonic()
+    last_progress_at: float  # time.monotonic() of the last observed change
+    signature: tuple = ()  # (Status, Position, PagesPrinted) of the last poll
+    last_status: int = 0
+
 
 class PrinterDriver(PrinterDriverBase):
+    # A job is considered stuck if nothing about it changes for `job_timeout_seconds`.
+    # `job_hard_timeout_seconds` bounds the total time a job may spend in the queue.
+    job_hard_timeout_seconds = 300
 
     def __init__(self, identifier, device):
         super().__init__(identifier, device)
         self.device_connection = self._compute_device_connection(device)
         self.device_name = device.get('identifier')
-        self.printer_handle = device.get('printer_handle')
+        self._jobs = {}
 
         self.receipt_protocol = 'escpos'
         if any(cmd in device['identifier'] for cmd in ['STAR', 'Receipt']):
@@ -44,38 +70,40 @@ class PrinterDriver(PrinterDriverBase):
 
     def disconnect(self):
         self.send_status('disconnected', 'Printer was disconnected')
+        for job_id in list(self._jobs):
+            self._release_job(job_id)
         super().disconnect()
 
     def print_raw(self, data, action_unique_id=None):
-        job_id = False
-        page_started = False
+        handle = job_id = None
         try:
             with win32print_lock:
-                job_id = win32print.StartDocPrinter(self.printer_handle, 1, ('', None, "RAW"))
-                win32print.StartPagePrinter(self.printer_handle)
-                page_started = True
-                win32print.WritePrinter(self.printer_handle, data)
-                win32print.EndPagePrinter(self.printer_handle)
-                win32print.EndDocPrinter(self.printer_handle)
-                self.job_ids.append(job_id)
-                if action_unique_id:
-                    self.job_action_ids[job_id] = action_unique_id
-        except pywintypes.error as error:
+                # A fresh handle per job: a handle left in a broken state by a job
+                # deleted from the queue must not affect the following jobs.
+                handle = win32print.OpenPrinter(self.device_name, {"DesiredAccess": win32print.PRINTER_ACCESS_USE})
+                job_id = win32print.StartDocPrinter(handle, 1, ('Odoo', None, "RAW"))
+                win32print.StartPagePrinter(handle)
+                written = win32print.WritePrinter(handle, data)
+                win32print.EndPagePrinter(handle)
+                if written != len(data):
+                    raise OSError(f"only {written}/{len(data)} bytes written to the spooler")
+                win32print.EndDocPrinter(handle)
+        except (pywintypes.error, OSError) as error:
             _logger.error("Error while printing raw data to printer %s: %s", self.device_name, error)
-            if job_id or page_started:
-                try:
-                    with win32print_lock:
-                        if page_started:
-                            win32print.EndPagePrinter(self.printer_handle)
-                        if job_id:
-                            win32print.EndDocPrinter(self.printer_handle)
-                            self.job_ids.append(job_id)
-                            if action_unique_id:
-                                self.job_action_ids[job_id] = action_unique_id
-                except pywintypes.error as err:
-                    _logger.error("Error while finalizing print job to printer %s after failure: %s", self.device_name, err)
-                    self.send_status(status='error', message='ERROR_FAILED')
-                    raise
+            if handle:
+                with win32print_lock:
+                    if job_id:
+                        # Drops the partially spooled job instead of sending it to the printer
+                        with contextlib.suppress(pywintypes.error):
+                            win32print.AbortPrinter(handle)
+                    with contextlib.suppress(pywintypes.error):
+                        win32print.ClosePrinter(handle)
+            self.send_status(status='error', message='ERROR_FAILED', action_unique_id=action_unique_id)
+            return
+
+        now = time.monotonic()
+        self._jobs[job_id] = _WinJob(handle, action_unique_id, now, now)
+        self.job_ids.append(job_id)
 
     def print_report(self, data):
         with win32print_lock:
@@ -148,38 +176,77 @@ class PrinterDriver(PrinterDriverBase):
         else:
             self.print_raw("IoT Box Test Page".encode())  # noqa: UP012
 
-    def _cancel_job_with_error(self, job_id, error_message):
-        self.job_ids.remove(job_id)
-        win32print.SetJob(self.printer_handle, job_id, 0, None, win32print.JOB_CONTROL_DELETE)
-        self.send_status(
-            status='error', message=error_message, action_unique_id=self.job_action_ids.pop(job_id, None)
-        )
-
     def _check_job_status(self, job_id):
-        try:
-            job = win32print.GetJob(self.printer_handle, job_id, win32print.JOB_INFO_1)
-            elapsed_time = datetime.now(timezone.utc) - job['Submitted']
-            _logger.debug('job details for job id #%d: %s', job_id, job)
-            if job['Status'] & win32print.JOB_STATUS_PRINTED:
+        job = self._jobs.get(job_id)
+        if not job:
+            with contextlib.suppress(ValueError):
                 self.job_ids.remove(job_id)
-                self.job_action_ids.pop(job_id, None)
-                self.send_status(status='success')
-            # Print timeout, e.g. network printer is disconnected
-            if elapsed_time.seconds > self.job_timeout_seconds:
-                self._cancel_job_with_error(job_id, 'ERROR_TIMEOUT')
-            # Generic error, e.g. USB printer is not connected
-            elif job['Status'] & win32print.JOB_STATUS_ERROR:
-                self._cancel_job_with_error(job_id, 'ERROR_UNKNOWN')
+            return
+
+        now = time.monotonic()
+        try:
+            with win32print_lock:
+                info = win32print.GetJob(job.handle, job_id, win32print.JOB_INFO_1)
         except pywintypes.error as error:
-            # GetJob returns error 87 (incorrect parameter) if the print job doesn't exist.
-            # Windows deletes print jobs on completion, so this actually means the print
-            # was succcessful.
-            if error.winerror == 87:
-                self.send_status(status='success')
+            if error.winerror == ERROR_INVALID_PARAMETER:
+                # The job left the queue. Windows removes printed jobs, so this is a
+                # success unless we saw it being deleted before it disappeared.
+                if job.last_status & (JOB_STATUS_DELETING | JOB_STATUS_DELETED):
+                    self._finish_job(job_id, 'error', 'ERROR_CANCELLED')
+                else:
+                    self._finish_job(job_id, 'success')
             else:
-                _logger.exception('Win32 error occurred while querying print job')
+                _logger.exception("Win32 error occurred while querying print job %s", job_id)
+                self._finish_job(job_id, 'error', 'ERROR_UNKNOWN')
+            return
+
+        _logger.debug('job details for job id #%d: %s', job_id, info)
+        status = info['Status']
+        signature = (status, info['Position'], info['PagesPrinted'])
+        if signature != job.signature:
+            # Any change (status, position in the queue, pages printed) means the
+            # job is progressing: restart its idle timeout.
+            job.signature = signature
+            job.last_progress_at = now
+        job.last_status = status
+
+        if status & win32print.JOB_STATUS_PRINTED:
+            self._finish_job(job_id, 'success')
+        elif status & (JOB_STATUS_DELETING | JOB_STATUS_DELETED):
+            # Deleted from the Windows print queue by someone else
+            self._finish_job(job_id, 'error', 'ERROR_CANCELLED')
+        elif status & win32print.JOB_STATUS_ERROR:
+            # Generic error, e.g. USB printer is not connected
+            self._finish_job(job_id, 'error', 'ERROR_UNKNOWN', delete=True)
+        elif (
+            now - job.last_progress_at > self.job_timeout_seconds
+            or now - job.started_at > self.job_hard_timeout_seconds
+        ):
+            # Print timeout, e.g. network printer is disconnected
+            self._finish_job(job_id, 'error', 'ERROR_TIMEOUT', delete=True)
+
+    def _release_job(self, job_id, delete=False):
+        """Stop tracking a job and close its printer handle.
+
+        :param delete: also remove the job from the Windows print queue
+        :return: the released job, or None if it was not tracked
+        """
+        job = self._jobs.pop(job_id, None)
+        with contextlib.suppress(ValueError):
             self.job_ids.remove(job_id)
-            self._recent_action_ids.pop(self.job_action_ids.pop(job_id, None), None)
+        if not job:
+            return None
+        with win32print_lock:
+            if delete:
+                with contextlib.suppress(pywintypes.error):
+                    win32print.SetJob(job.handle, job_id, 0, None, win32print.JOB_CONTROL_DELETE)
+            with contextlib.suppress(pywintypes.error):
+                win32print.ClosePrinter(job.handle)
+        return job
+
+    def _finish_job(self, job_id, status, message=None, delete=False):
+        job = self._release_job(job_id, delete=delete)
+        self.send_status(status=status, message=message, action_unique_id=job and job.action_unique_id)
 
 
 proxy_drivers['printer'] = PrinterDriver
