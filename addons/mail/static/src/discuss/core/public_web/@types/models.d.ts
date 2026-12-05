@@ -12,6 +12,7 @@ declare module "models" {
         messagingMenuTabsWithCounter: MessagingMenuTab[];
         notifyDescriptionToServer: (description: string) => Promise<unknown>;
         primaryMessagingMenuTab: MessagingMenuTab;
+        updateDescription: (description: string) => Promise<void>;
     }
     export interface MessagingMenu {
         channelTab: MessagingMenuTab;
