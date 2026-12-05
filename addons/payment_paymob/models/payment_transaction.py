@@ -113,7 +113,47 @@ class PaymentTransaction(models.Model):
                 "phone_number": (self.partner_phone or "").replace(" ", ""),
                 "country": self.partner_country_id.code or "",
             },
+            **self._paymob_prepare_items_payload(),
         }
+
+    def _paymob_prepare_items_payload(self):
+        """Prepare the items of the intention request payload.
+
+        :return: The Paymob-formatted items payload.
+        :rtype: dict
+        """
+        line_items = self._get_line_items().values()
+        if any(line_item["total"] < 0 for line_item in line_items) or any(
+            not line_item["name"] for line_item in line_items
+        ):
+            return {}
+
+        items = []
+        total_amount = 0
+        for line_item in line_items:
+            line_amount = payment_utils.to_minor_currency_units(
+                line_item["total"], self.currency_id
+            )
+            quantity = line_item["quantity"]
+            unit_amount = round(line_amount / quantity) if quantity else 0
+            if quantity < 1 or quantity != int(quantity) or unit_amount * quantity != line_amount:
+                # Force the quantity to 1, priced at the line total, for non-whole quantities
+                # or when the rounded unit amount does not add up to the total.
+                quantity, unit_amount = 1, line_amount
+            total_amount += line_amount
+            item = {
+                "name": line_item["name"][:50],
+                "amount": unit_amount,
+                "quantity": int(quantity),
+            }
+            if description := line_item["description"]:
+                item["description"] = description[:255]
+            items.append(item)
+
+        amount = payment_utils.to_minor_currency_units(self.amount, self.currency_id)
+        if not items or total_amount != amount:  # Partial payment or rounding mismatch.
+            return {}
+        return {"items": items}
 
     @api.model
     def _extract_reference(self, provider_code, payment_data):

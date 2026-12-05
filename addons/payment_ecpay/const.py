@@ -3,6 +3,9 @@
 from odoo.tools import frozendict
 from types import MappingProxyType
 
+# The maximum length of the item name, beyond which ECPay truncates it.
+MAX_ITEM_NAME_LENGTH = 400
+
 # Routes for ECPay redirection and webhook.
 PAYMENT_RETURN_ROUTE = "/payment/ecpay/return"
 WEBHOOK_ROUTE = "/payment/ecpay/webhook"

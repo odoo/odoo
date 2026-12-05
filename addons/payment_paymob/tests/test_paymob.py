@@ -83,3 +83,66 @@ class PaymobTest(PaymobCommon, PaymentHttpCommon):
         )
         tx.with_context(payment_safe_write=True)._process(payment_data)
         self.assertEqual(tx.state, "error")
+
+    def test_items_payload_with_taxes_included_unit_amounts(self):
+        """Test that the items are sent with their taxes included unit amounts in minor units."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=23.0)
+        line_items = {
+            "line": {"name": "Chair", "description": "Oak chair", "quantity": 2, "total": 23.0}
+        }
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            payload = tx._paymob_prepare_items_payload()
+        self.assertDictEqual(
+            payload,
+            {
+                "items": [
+                    {"name": "Chair", "amount": 1150, "quantity": 2, "description": "Oak chair"}
+                ]
+            },
+        )
+
+    def test_items_payload_falls_back_to_single_quantity(self):
+        """Test that an item with a fractional quantity is sent with a quantity of 1."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=10.0)
+        line_items = {"line": {"name": "Fabric", "description": "", "quantity": 1.5, "total": 10.0}}
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            item = tx._paymob_prepare_items_payload()["items"][0]
+        self.assertEqual((item["quantity"], item["amount"]), (1, 1000))
+
+    def test_items_payload_truncates_long_names(self):
+        """Test that the item names are truncated to the length accepted by Paymob."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=10.0)
+        line_items = {"line": {"name": "A" * 60, "description": "", "quantity": 1, "total": 10.0}}
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            item = tx._paymob_prepare_items_payload()["items"][0]
+        self.assertEqual(item["name"], "A" * 50)
+
+    def test_no_items_with_negative_line(self):
+        """Test that no items are sent when a line item is negative."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=15.0)
+        line_items = {
+            "line": {"name": "Desk", "description": "", "quantity": 1, "total": 20.0},
+            "discount": {"name": "Promo", "description": "", "quantity": 1, "total": -5.0},
+        }
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            self.assertDictEqual(tx._paymob_prepare_items_payload(), {})
+
+    def test_no_items_with_nameless_line(self):
+        """Test that no items are sent when a line item has no name."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=15.0)
+        line_items = {"line": {"name": "", "description": "", "quantity": 1, "total": 15.0}}
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            self.assertDictEqual(tx._paymob_prepare_items_payload(), {})
+
+    def test_no_items_for_partial_payment(self):
+        """Test that no items are sent when they do not add up to the transaction amount."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=15.0)
+        line_items = {"line": {"name": "Desk", "description": "", "quantity": 1, "total": 20.0}}
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            self.assertDictEqual(tx._paymob_prepare_items_payload(), {})

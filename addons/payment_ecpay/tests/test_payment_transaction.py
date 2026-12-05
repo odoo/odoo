@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from odoo.tests import tagged
@@ -118,3 +119,51 @@ class TestPaymentTransaction(EcpayCommon):
         tx = self._create_transaction("redirect")
         tx.with_context(payment_safe_write=True)._apply_updates(self.payment_result_data)
         self.assertEqual(tx.payment_method_id, self.env.ref("payment_ecpay.payment_method_ipass_money"))
+
+    def test_item_name_lists_items_with_quantities(self):
+        """Test that the item name lists the items separated by `#`, with their quantity."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=38.5)
+        line_items = {
+            "chair": {"name": "Chair", "description": "", "quantity": 2, "total": 23.0},
+            "desk": {"name": "Desk #2", "description": "", "quantity": 1, "total": 10.0},
+            "fabric": {"name": "Fabric", "description": "", "quantity": 1.5, "total": 5.5},
+        }
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            item_name = tx._ecpay_prepare_item_name()
+        self.assertEqual(item_name, "2 x Chair#Desk 2#1.5 x Fabric")
+
+    def _assert_reference_as_item_name(self, tx, line_items):
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            self.assertEqual(tx._ecpay_prepare_item_name(), tx.reference)
+
+    def test_reference_as_item_name_when_too_long(self):
+        """Test that the reference is sent when the item names exceed the accepted length."""
+        tx = self._create_transaction(flow="redirect", amount=10.0)
+        self._assert_reference_as_item_name(
+            tx, {"line": {"name": "A" * 401, "description": "", "quantity": 1, "total": 10.0}}
+        )
+
+    def test_reference_as_item_name_with_negative_line(self):
+        """Test that the reference is sent when a line item is negative."""
+        tx = self._create_transaction(flow="redirect", amount=15.0)
+        self._assert_reference_as_item_name(
+            tx,
+            {
+                "line": {"name": "Desk", "description": "", "quantity": 1, "total": 20.0},
+                "discount": {"name": "Promo", "description": "", "quantity": 1, "total": -5.0},
+            },
+        )
+
+    def test_reference_as_item_name_for_partial_payment(self):
+        """Test that the reference is sent when the items do not add up to the amount."""
+        tx = self._create_transaction(flow="redirect", amount=15.0)
+        self._assert_reference_as_item_name(
+            tx, {"line": {"name": "Desk", "description": "", "quantity": 1, "total": 20.0}}
+        )
+
+    def test_reference_as_item_name_without_line_items(self):
+        """Test that the reference is sent when there are no line items."""
+        tx = self._create_transaction(flow="redirect", amount=15.0)
+        self._assert_reference_as_item_name(tx, {})

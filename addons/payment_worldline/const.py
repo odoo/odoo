@@ -3,6 +3,9 @@
 # The codes of the default primary payment methods to activate
 DEFAULT_PAYMENT_METHOD_CODES = {"card"}
 
+# The maximum quantity of a shopping cart item.
+MAX_ITEM_QUANTITY = 9999
+
 # Mapping of payment method codes to Worldline codes.
 # See https://docs.direct.worldline-solutions.com/en/payment-methods-and-features/index.
 PAYMENT_METHODS_MAPPING = {
