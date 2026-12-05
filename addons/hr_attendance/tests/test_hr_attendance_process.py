@@ -24,6 +24,7 @@ class TestHrAttendance(HttpCase, TransactionCase):
     @classmethod
     def setUpClass(cls):
         super(TestHrAttendance, cls).setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, no_reset_password=True))
         cls.env.company.country_id = cls.env.ref('base.us')
         cls.user = new_test_user(cls.env, login='fru', groups='base.group_user')
         cls.user_no_pin = new_test_user(cls.env, login='gru', groups='base.group_user')
@@ -868,6 +869,7 @@ class TestAttendanceValidation(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, no_reset_password=True))
         cls.env.company.country_id = cls.env.ref('base.us')
         cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({
             'name': '40h/week',

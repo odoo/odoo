@@ -10,6 +10,7 @@ class TestHrAttendanceAccessRights(common.TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, no_reset_password=True))
         cls.attendance_officer_user = new_test_user(
             cls.env,
             login='attendance_officer',

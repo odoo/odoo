@@ -11,6 +11,7 @@ class TestHrAttendanceSelfEdit(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, no_reset_password=True))
         cls.env.company.country_id = cls.env.ref('base.us').id
         cls.company = cls.env['res.company'].create({
             'name': 'SweatChipChop Inc.',
@@ -73,6 +74,7 @@ class TestHrAttendanceSelfEditViews(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, no_reset_password=True))
         cls.company = cls.env['res.company'].create({'name': 'SweatChipChop Inc.'})
         cls.user_self_edit = new_test_user(
             cls.env, login='user_self_edit_views', groups='hr_attendance.group_hr_attendance_own',
