@@ -7124,3 +7124,38 @@ class TestStockMove(TestStockCommon):
         } for product in (self.productA, self.product_lot)])
         self.assertTrue(untracked_move.show_quant)
         self.assertFalse(tracked_move.show_quant)
+
+    def test_adding_tracked_product_in_ready_picking(self):
+        """ A serial chosen on a move added to a ready picking is kept, not replaced by the reservation. """
+        sn_1 = self.env['stock.lot'].create({'name': 'sn1', 'product_id': self.product_serial.id})
+        sn_2 = self.env['stock.lot'].create({'name': 'sn2', 'product_id': self.product_serial.id})
+        self.env['stock.quant']._update_available_quantity(self.product_serial, self.stock_location, 1, lot_id=sn_1)
+        self.env['stock.quant']._update_available_quantity(self.product_serial, self.stock_location, 1, lot_id=sn_2)
+        self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 1)
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': self.picking_type_out.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'move_ids': [Command.create({
+                'product_id': self.productA.id,
+                'product_uom_qty': 1.0,
+                'product_uom': self.productA.uom_id.id,
+                'location_id': self.stock_location.id,
+                'location_dest_id': self.customer_location.id,
+            })],
+        })
+        picking.action_confirm()
+        self.assertEqual(picking.state, 'assigned')
+        picking.move_ids = [Command.create({
+            'product_id': self.product_serial.id,
+            'lot_ids': [Command.set([sn_2.id])],
+            'product_uom_qty': 1.0,
+            'quantity': 1.0,
+            'product_uom': self.product_serial.uom_id.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'additional': True,
+        })]
+        tracked_move = picking.move_ids.filtered(lambda m: m.product_id == self.product_serial)
+        self.assertEqual(tracked_move.lot_ids, sn_2)
+        self.assertEqual(tracked_move.quantity, 1.0)
