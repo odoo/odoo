@@ -20,7 +20,7 @@ from stdnum.se import orgnr as se_en
 from stdnum.sg import uen as sg_en
 
 from odoo.tools.translate import LazyTranslate
-from odoo.addons.account.tools.partner_identifier_validation import at_en_validate, nl_kvk_validate, nl_oin_validate
+from odoo.addons.account.tools.partner_identifier_validation import at_en_validate, hr_en_validate, nl_kvk_validate, nl_oin_validate
 from odoo.addons.account.tools.country_groups import FR_AND_DOM_TOM, SEPA_COUNTRIES
 
 
@@ -356,11 +356,12 @@ IDENTIFIERS_METADATA = {
         'countries': ['GT'],
     },
     'HR_EN': {
-        **GLN_SHARED_VALS,
         'sequence': 10,
         'label': _lt('Company Registry'),
         'help': _lt('Croatian company registry number.'),
+        'placeholder': '33392005961',
         'category': 'EN',
+        'validation_function': hr_en_validate,
         'countries': ['HR'],
     },
     'HR_VAT': {
