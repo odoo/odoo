@@ -868,6 +868,13 @@ class HrApplicant(models.Model):
         scores["matching_score"] = scores["degree_score"] + scores["skills_score"] + scores["experience_score"]
         return scores
 
+    @api.model
+    def mail_allowed_qweb_expressions(self):
+        return (
+            *super().mail_allowed_qweb_expressions(),
+            "object.job_id.name",
+        )
+
     def copy_data(self, default=None):
         vals_list = super().copy_data(default=default)
 
