@@ -278,3 +278,124 @@ class TestPoSStock(TestPoSCommon):
         wh_copy = wh.copy()
         self.assertTrue(wh_copy.pos_type_id)
         self.assertNotEqual(wh.pos_type_id, wh_copy.pos_type_id)
+
+    def test_05_cogs_invoice_wizard_before_closing_update_stock_at_closing(self):
+        """ `action_pos_order_invoice` flags the order `to_invoice` and creates its own picking so
+        that the closing entry skips it; the `pos.make.invoice` wizard does neither, so with "update
+        quantities at session closing" the units are costed again by the closing entry. """
+        self.env.company.point_of_sale_update_stock_quantities = 'closing'
+        self.open_new_session()
+        orders = self._create_customer_orders(2)
+        invoice = self._invoice_with_wizard(orders)
+        self.pos_session.action_pos_session_validate()
+        self._assert_cogs_booked_once(orders, invoice, 10.0, "Wizard before closing")
+
+    def test_06_cogs_invoice_wizard_after_closing_update_stock_at_closing(self):
+        """ Invoicing after the closing: the orders have no own picking and the closing entry already
+        booked their COGS, so the reversal of each order must take back its own share of it while the
+        invoice books it again, for a single order as well as for a consolidated invoice. """
+        self.env.company.point_of_sale_update_stock_quantities = 'closing'
+        self.open_new_session()
+        order = self._create_customer_orders(1)
+        self.pos_session.action_pos_session_validate()
+        invoice = self._invoice_with_wizard(order)
+        self._assert_cogs_booked_once(order, invoice, 5.0, "Single order")
+
+        self.open_new_session()
+        orders = self._create_customer_orders(2)
+        self.pos_session.action_pos_session_validate()
+        invoice = self._invoice_with_wizard(orders)
+        self._assert_cogs_booked_once(orders, invoice, 10.0, "Consolidated invoice")
+
+    def test_07_cogs_invoice_wizard_before_closing_update_stock_in_real_time(self):
+        """ Control: with the default real-time stock update each order owns its picking and the COGS
+        is booked once. """
+        self.env.company.point_of_sale_update_stock_quantities = 'real'
+        self.open_new_session()
+        orders = self._create_customer_orders(2)
+        invoice = self._invoice_with_wizard(orders)
+        self.pos_session.action_pos_session_validate()
+        self._assert_cogs_booked_once(orders, invoice, 10.0, "Real-time wizard before closing")
+
+    def test_09_uninvoiced_refund_of_invoiced_order(self):
+        """ The sale is documented by a posted customer invoice, so its refund must be documented by a
+        credit note reversing that invoice, even when the refund is saved without invoicing. """
+        self.open_new_session()
+        order = self._sync_ui_orders([
+            self.create_ui_order_data([(self.product1, 1)], customer=self.customer, is_invoiced=True),
+        ])
+        refund = self._sync_uninvoiced_refund(order, self.customer)
+        self._assert_refund_documented_by_credit_note(refund, order.account_move, "Order invoiced from the POS UI")
+
+        order = self._sync_ui_orders([self.create_ui_order_data([(self.product1, 1)], customer=self.customer)])
+        wizard = self.env['pos.make.invoice'].with_context(active_ids=order.ids)
+        wizard.create({'consolidated_billing': True}).action_create_invoices()
+        refund = self._sync_uninvoiced_refund(order, False)
+        self._assert_refund_documented_by_credit_note(refund, order.account_move, "Order invoiced with the wizard")
+        self.assertEqual(
+            refund.account_move.partner_id, self.customer,
+            "Order invoiced with the wizard: the credit note of a refund without customer must go to the "
+            "customer of the refunded order",
+        )
+
+    def test_11_cogs_invoice_wizard_after_closing_update_stock_in_real_time(self):
+        """ Control: with the default real-time stock update each order owns its picking, so the reversal
+        of each order takes back only its own COGS and a consolidated invoice books the COGS once. """
+        self.env.company.point_of_sale_update_stock_quantities = 'real'
+        self.open_new_session()
+        orders = self._create_customer_orders(2)
+        self.pos_session.action_pos_session_validate()
+        invoice = self._invoice_with_wizard(orders)
+        self._assert_cogs_booked_once(orders, invoice, 10.0, "Real-time consolidated invoice")
+
+    def _sync_ui_orders(self, orders_data):
+        """ Save orders through the same entry point as the POS UI and return them as a recordset. """
+        result = self.env['pos.order'].sync_from_ui(orders_data)
+        return self.env['pos.order'].browse([order['id'] for order in result['pos.order']])
+
+    def _invoice_with_wizard(self, orders):
+        """ Backend flow: Orders list > Action > Create invoice(s), i.e. the `pos.make.invoice` wizard. """
+        wizard = self.env['pos.make.invoice'].with_context(active_ids=orders.ids)
+        wizard.create({'consolidated_billing': True}).action_create_invoices()
+        return orders.account_move
+
+    def _get_cogs_balance(self, moves):
+        return sum(moves.line_ids.filtered(lambda line: line.account_id == self.expense_account).mapped('balance'))
+
+    def _create_customer_orders(self, count):
+        """ `count` orders of one product1 unit each for the same customer (FIFO cost 5.0 per unit). """
+        return self._sync_ui_orders([
+            self.create_ui_order_data([(self.product1, 1)], customer=self.customer) for _i in range(count)
+        ])
+
+    def _assert_cogs_booked_once(self, orders, invoice, cogs, variant):
+        """ The COGS of the invoiced units must be booked exactly once over the invoice, the session
+        closing entry and its per-order reversals. """
+        self.assertEqual(len(invoice), 1, f"{variant}: the orders should be invoiced in one invoice")
+        self.assertEqual(self._get_cogs_balance(invoice), cogs, f"{variant}: the invoice should book the COGS")
+        closing_reversals = self.env['account.move'].search([('reversed_pos_order_id', 'in', orders.ids)])
+        self.assertEqual(
+            self._get_cogs_balance(invoice | self.pos_session.move_id | closing_reversals), cogs,
+            f"{variant}: the COGS must be booked once over the invoice, the session closing entry "
+            "and its reversals",
+        )
+
+    def _sync_uninvoiced_refund(self, order, customer):
+        """ Refund one unit of `order` from the POS UI without ticking "Invoice". `sync_from_ui` also
+        returns the refunded order, so only the refund is kept. """
+        refund_data = self.create_ui_order_data(
+            [{'product': self.product1, 'quantity': -1, 'refunded_orderline_id': order.lines.id}],
+            pos_order_ui_args={'is_refund': True},
+            customer=customer,
+        )
+        return self._sync_ui_orders([refund_data]).filtered(lambda o: o.refunded_order_id == order)
+
+    def _assert_refund_documented_by_credit_note(self, refund, invoice, variant):
+        self.assertEqual(invoice.state, 'posted', f"{variant}: the refunded order should be invoiced")
+        self.assertEqual(len(refund), 1, f"{variant}: the refund should be saved")
+        self.assertEqual(
+            refund.account_move.move_type, 'out_refund', f"{variant}: the refund must be documented by a credit note",
+        )
+        self.assertEqual(
+            refund.account_move.reversed_entry_id, invoice, f"{variant}: the credit note must reverse the invoice",
+        )
