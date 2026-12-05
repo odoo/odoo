@@ -63,8 +63,7 @@ class AccountEdiXmlUBLRO(models.AbstractModel):
                     tax_scheme_id = 'VAT' if partner.company_registry[:2].isalpha() else 'NOT_EU_VAT'
                     vals.update({'company_id': partner.company_registry, 'tax_scheme_vals': {'id': tax_scheme_id}})
             elif role == 'customer':
-                for vals in vals_list:
-                    vals.update({'company_id': DEFAULT_VAT, 'tax_scheme_vals': {'id': 'NOT_EU_VAT'}})
+                vals_list = [{'company_id': DEFAULT_VAT, 'tax_scheme_vals': {'id': 'NOT_EU_VAT'}}]
 
         return vals_list
 
