@@ -2253,10 +2253,19 @@ Please change the quantity done or the rounding precision in your settings.""",
     def _skip_push(self):
         move_dest_ids = self.sudo().move_dest_ids
         return self.is_inventory or (
+<<<<<<< 062900e876d1241f0f410d37ec090928e1d409ec
             move_dest_ids and any(
                 m.location_id._child_of(self.location_dest_id) or self.location_dest_id._child_of(m.location_id)
                 for m in move_dest_ids
             )
+||||||| 2bca6c8c87fc5d8e74ad5be26f22013938f5edc9
+            self.move_dest_ids and any(m.location_id._child_of(self.location_dest_id) for m in self.move_dest_ids)
+=======
+            self.move_dest_ids and any(
+                m.location_id._child_of(self.location_dest_id) or self.location_dest_id._child_of(m.location_id)
+                for m in self.move_dest_ids
+            )
+>>>>>>> 97aa43e214290346beae1f2c8a2accda237d713d
         )
 
     def _check_quantity(self):
