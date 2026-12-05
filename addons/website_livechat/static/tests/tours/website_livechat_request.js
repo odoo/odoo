@@ -3,7 +3,6 @@ import {
     closeChat,
     okRating,
     feedback,
-    transcript,
     confirmnClose,
 } from "./website_livechat_common";
 import { registry } from "@web/core/registry";
@@ -52,5 +51,5 @@ registry.category("web_tour.tours").add("website_livechat_chat_request_part_1_no
 
 registry.category("web_tour.tours").add("website_livechat_chat_request_part_2_end_session_tour", {
     url: "/",
-    steps: () => [].concat(closeChat, confirmnClose, okRating, feedback, transcript),
+    steps: () => [].concat(closeChat, confirmnClose, okRating, feedback),
 });
