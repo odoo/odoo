@@ -162,20 +162,51 @@ class AccountMove(models.Model):
     l10n_id_coretax_custom_doc_month_year = fields.Date(string="Custom Document Month and Year")
     l10n_id_kode_transaksi = fields.Selection(
         selection=TAX_TRANSACTION_CODE,
-        string='Kode Transaksi',
+        string="Transaction Code",
         help="The first 2 digits of tax code",
         readonly=False,
         copy=False,
         compute="_compute_kode_transaksi",
         store=True,
     )
+    l10n_id_kode_transaksi_manual = fields.Boolean(copy=False)
 
-    @api.depends('partner_id')
+    @api.depends('partner_id', 'fiscal_position_id', 'invoice_line_ids.tax_ids', 'l10n_id_coretax_efaktur_available')
     def _compute_kode_transaksi(self):
         for move in self:
-            move.l10n_id_kode_transaksi = move.commercial_partner_id.l10n_id_kode_transaksi
+            if move.l10n_id_kode_transaksi_manual:
+                continue
 
-    @api.depends('partner_id', 'line_ids.tax_ids')
+            if not move.l10n_id_coretax_efaktur_available:
+                move.l10n_id_kode_transaksi = False
+                continue
+
+            tax_group = move.invoice_line_ids.tax_ids[:1].tax_group_id
+            partner = move.commercial_partner_id
+            ChartTemplate = self.env['account.chart.template'].with_company(move.company_id)
+
+            def matches(record, xmlid):
+                target = ChartTemplate.ref(xmlid, raise_if_not_found=False)
+                return bool(record and target and record == target)
+
+            if matches(tax_group, 'l10n_id_tax_group_0'):
+                code = '07'
+            elif matches(tax_group, 'l10n_id_tax_group_exempt'):
+                code = '08'
+            elif matches(move.fiscal_position_id, 'l10n_id_pemungut_ppn'):
+                code = partner.l10n_id_kode_transaksi if partner.l10n_id_kode_transaksi in ('02', '03') else '02'
+            elif partner.country_id and partner.country_id.code != 'ID':
+                code = '06'
+            elif matches(tax_group, 'l10n_id_tax_group_luxury_goods'):
+                code = '01'
+            elif matches(tax_group, 'l10n_id_tax_group_non_luxury_goods'):
+                code = '04'
+            else:
+                code = partner.l10n_id_kode_transaksi or '04'
+
+            move.l10n_id_kode_transaksi = code
+
+    @api.depends('country_code', 'invoice_line_ids.tax_ids')
     def _compute_l10n_id_coretax_efaktur_available(self):
         """ Similar use case as l10n_id_need_kode_transaksi from l10n_id_efaktur
 
@@ -185,8 +216,36 @@ class AccountMove(models.Model):
             move.l10n_id_coretax_efaktur_available = (
                 move.country_code == 'ID'
                 and move.move_type == 'out_invoice'
-                and move.line_ids.tax_ids
+                and move.invoice_line_ids.tax_ids
             )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        provided_codes = [vals.pop('l10n_id_kode_transaksi', False) for vals in vals_list]
+        moves = super().create(vals_list)
+        for move, code in zip(moves, provided_codes):
+            if code and move.l10n_id_kode_transaksi != code:
+                move.with_context(skip_l10n_id_kode_transaksi_manual=True).write({
+                    'l10n_id_kode_transaksi': code,
+                    'l10n_id_kode_transaksi_manual': True,
+                })
+
+        return moves
+
+    def write(self, vals):
+        if 'l10n_id_kode_transaksi' not in vals or self.env.context.get('skip_l10n_id_kode_transaksi_manual'):
+            return super().write(vals)
+
+        code = vals.pop('l10n_id_kode_transaksi')
+        res = super().write(vals)
+        moves_to_flag = self.filtered(lambda move: move.l10n_id_kode_transaksi != code)
+        if moves_to_flag:
+            moves_to_flag.with_context(skip_l10n_id_kode_transaksi_manual=True).write({
+                'l10n_id_kode_transaksi': code,
+                'l10n_id_kode_transaksi_manual': True,
+            })
+
+        return res
 
     # Interactions that is triggered when choosing kode 07 or 08
     # as they require additional information
@@ -402,7 +461,7 @@ class AccountMove(models.Model):
             "BuyerDocument": l10n_id_buyer_document_type_mapping_to_xml.get(partner.l10n_id_buyer_document_type, partner.l10n_id_buyer_document_type),
             "BuyerTin": partner.vat if partner.l10n_id_buyer_document_type == "TIN" else "0000000000000000",
             "BuyerCountry": COUNTRY_CODE_MAP.get(partner.country_id.code),
-            "BuyerDocumentNumber": partner.l10n_id_buyer_document_number or "",
+            "BuyerDocumentNumber": partner.l10n_id_buyer_document_number if partner.l10n_id_buyer_document_type != 'TIN' else "",
             "BuyerName": self.partner_id.name,
             "BuyerAdress": self.partner_id._display_address(separator=' '),
             "BuyerEmail": partner.email or "",
