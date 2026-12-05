@@ -6,7 +6,7 @@
         <field name="name">loyalty.program.view.form</field>
         <field name="model">loyalty.program</field>
         <field name="arch" type="xml">
-            <form string="Discount &amp; Loyalty">
+            <form string="Discount &amp; Rewards">
                 <header>
                     <button name="%(loyalty_generate_wizard_action)d" string="Generate Coupons" class="btn-primary" type="action"
                         invisible="program_type != 'coupons'"/>
@@ -269,10 +269,10 @@
                         <div class="col-12 col-md-4 col-xl-3">
                             <a name="create_from_template" type="object" args="['loyalty']" role="button"
                                class="loyalty-template o_loyalty_template_loyalty card flex-row flex-md-column align-items-center w-100 h-100 gap-4 gap-md-3 p-3 border rounded"
-                               aria-label="Select Loyalty Card template">
-                                <img class="o_image_64_contain mx-auto" src="/loyalty/static/img/loyalty_cards.svg" alt="Loyalty Card"/>
+                               aria-label="Select Reward Card template">
+                                <img class="o_image_64_contain mx-auto" src="/loyalty/static/img/loyalty_cards.svg" alt="Reward Card"/>
                                 <div class="card-body p-0 text-start text-md-center">
-                                    <h3 class="card-title">Loyalty Card</h3>
+                                    <h3 class="card-title">Reward Card</h3>
                                     <p class="card-text">Win points with each purchase, and claim gifts</p>
                                 </div>
                             </a>
