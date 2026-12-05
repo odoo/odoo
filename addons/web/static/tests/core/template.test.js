@@ -470,3 +470,38 @@ test("translation-context: wrappers around texts do not affect xpaths (1)", asyn
         </div>
     `);
 });
+
+test("template extensions: ignore properties added on Array.prototype", async () => {
+    after(setUrlFilters([]));
+    registerTemplates(
+        {
+            name: "temp",
+            content: `
+                <div class="o_test_component">
+                    Hello
+                </div>
+            `,
+        },
+        {
+            name: "ext",
+            content: `
+                <xpath expr="div" position="inside">
+                    World
+                </xpath>`,
+            inheritFrom: "temp",
+            inheritMode: "extension",
+        }
+    );
+
+    Array.prototype.pollution = function () {};
+    try {
+        const el = await mountTestComponentWithTemplate("temp");
+        expect(el).toHaveInnerHTML(`
+            <div class="o_test_component">
+                Hello (addon_temp) World (addon_ext)
+            </div>
+        `);
+    } finally {
+        delete Array.prototype.pollution;
+    }
+});
