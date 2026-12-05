@@ -4060,7 +4060,7 @@ class AccountTax(models.Model):
 
         target_factors = [
             {
-                'factor': 1.0,  # By default, we avoid to have more than one cent as a difference per line.
+                'factor': 1.0 if not suffix_currency.is_zero(base_line['tax_details'][f'raw_discount_amount{suffix}']) else 0.0,
                 'base_line': base_line,
             }
             for base_line in base_lines
