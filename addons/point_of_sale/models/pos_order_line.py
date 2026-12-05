@@ -334,3 +334,24 @@ class PosOrderLine(models.Model):
             })
 
         return base_lines
+
+    def _get_invoice_line_name(self):
+        self.ensure_one()
+        line = self.with_context(lang=self.order_id.partner_id.lang or self.env.user.lang)
+        custom_value_names = {
+            custom_value.custom_product_template_attribute_value_id: custom_value.name
+            for custom_value in line.custom_attribute_value_ids
+        }
+        attribute_names = [
+            custom_value_names.get(ptav) or ptav.name
+            for ptav in line.attribute_value_ids
+            if ptav in custom_value_names or (
+                ptav.attribute_id.create_variant == 'no_variant'
+                and (ptav.display_type == 'multi' or ptav.attribute_line_id.value_count > 1)
+            )
+        ]
+        description = line.product_id.description_sale
+        if not attribute_names:
+            return description
+        attribute_description = f"({', '.join(attribute_names)})"
+        return f"{attribute_description}\n{description}" if description else attribute_description
