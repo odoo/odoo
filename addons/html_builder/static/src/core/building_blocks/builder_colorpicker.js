@@ -14,6 +14,7 @@ import {
     hasPreview,
     revertPreview,
     useBuilderComponent,
+    useBuilderControl,
     useDomState,
 } from "../utils";
 import { BuilderComponent } from "./builder_component";
@@ -187,6 +188,15 @@ export class BuilderColorPicker extends Component {
             this.props
         );
         this.state = state;
+        useBuilderControl({
+            kind: "color",
+            tabs: this.props.enabledTabs,
+            getLabel: () => this.props.title,
+            getValue: () => this.state.selectedColor,
+            getPreset: () => this.state.selectedColorCombination,
+            commit: onApply,
+            reload: false,
+        });
 
         this.colorPickerConfig = {
             props: {
