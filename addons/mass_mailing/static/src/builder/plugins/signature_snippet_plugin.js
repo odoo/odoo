@@ -14,6 +14,7 @@ export class MassMailingSignatureSnippetPlugin extends Plugin {
         if (!images.length) {
             return;
         }
+        let signatureAdopted = false;
         this.services.dialog.add(
             SignatureDialog,
             {
@@ -22,6 +23,7 @@ export class MassMailingSignatureSnippetPlugin extends Plugin {
                     displaySignatureRatio: 3,
                 },
                 uploadSignature: (signature) => {
+                    signatureAdopted = true;
                     for (const image of images) {
                         image.src = signature.signatureImage;
                     }
@@ -29,7 +31,10 @@ export class MassMailingSignatureSnippetPlugin extends Plugin {
             },
             {
                 onClose: () => {
-                    snippetEl.remove();
+                    if (signatureAdopted) {
+                        return;
+                    }
+                    images.forEach((image) => image.remove());
                 },
             }
         );
