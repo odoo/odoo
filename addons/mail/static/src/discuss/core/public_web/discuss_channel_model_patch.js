@@ -75,6 +75,21 @@ const discussChannelPatch = {
         });
     },
     /**
+     * Saves the given description, trimmed, unless it is unchanged or clears an already
+     * empty one.
+     *
+     * @param {string} description
+     */
+    async updateDescription(description) {
+        const newDescription = description.trim();
+        if (!newDescription && !this.description) {
+            return;
+        }
+        if (newDescription !== this.description) {
+            await this.notifyDescriptionToServer(newDescription);
+        }
+    },
+    /**
      * @param {Object} [param0={}]
      * @param {import("models").Message} [param0.initialMessage]
      * @param {string} [param0.name]

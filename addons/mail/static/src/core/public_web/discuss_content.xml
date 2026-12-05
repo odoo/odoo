@@ -23,7 +23,14 @@
                                 <span class="fw-bold cursor-pointer opacity-75 opacity-100-hover o-hover-text-underline text-truncate" t-out="this.thread.channel.parent_channel_id.displayName" t-att-title="this.thread.channel.parent_channel_id.displayName" t-on-click="() => this.thread?.channel?.parent_channel_id?.open({ focus: true })"/>
                                 <i class="oi o-xsmaller o-ms-0_5" data-icon="chevron_forward"/>
                             </div>
-                            <AutoresizeInput
+                            <t t-if="this.channelInformationAction()">
+                                <button class="o-mail-DiscussContent-headerInfoButton o-mail-DiscussContent-threadName btn btn-link text-reset text-start text-truncate rounded-2 px-1 flex-shrink-0 mw-100" t-att-class="this.attClassObjectToString(this.threadNameAttClass)" title="Channel information" t-on-click="() => this.openChannelInformation('name')" t-out="this.threadDisplayName()"/>
+                                <button t-if="this.threadDescription()?.trim() or this.thread.channel.allowEditDescription" class="o-mail-DiscussContent-headerInfoButton o-mail-DiscussContent-threadDescription o-mail-DiscussContent-threadDescriptionBox btn btn-link text-start text-truncate rounded-2 small px-1 ms-1 my-auto" t-att-class="{ 'fst-italic': !this.threadDescription()?.trim() }" title="Channel information" t-on-click="() => this.openChannelInformation('description')">
+                                    <t t-if="this.threadDescription()?.trim()" t-out="this.threadDescription()"/>
+                                    <t t-else="">Add a description</t>
+                                </button>
+                            </t>
+                            <AutoresizeInput t-else=""
                                 className="this.attClassObjectToString(this.threadNameAttClass)"
                                 enabled="!!this.thread.channel?.isAllowedToRename"
                                 inputClassName="'o-mail-DiscussContent-threadName'"
@@ -34,7 +41,7 @@
                                 <div class="flex-shrink-0 mx-1 py-2 border-start"/>
                                 <span class="o-mail-DiscussContent-statusSubtitle small px-1 py-0 my-auto flex-shrink-1 text-truncate" t-att-title="this.correspondentStatusSubtitle()"><t t-call="mail.statusSubtitle" partner="this.thread.channel.correspondent.partner_id"/></span>
                             </t>
-                            <t t-if="this.thread.channel?.allowDescription and (this.thread.channel?.allowEditDescription or this.thread.description)">
+                            <t t-if="!this.channelInformationAction() and this.thread.channel?.allowDescription and (this.thread.channel?.allowEditDescription or this.thread.description)">
                                 <t t-set="autogrowDescriptionPlaceholder">Add a description</t>
                                 <AutoresizeInput
                                     className="'o-mail-DiscussContent-threadDescriptionBox small ms-2'"
@@ -81,7 +88,8 @@
 
 <t t-name="mail.DiscussContent-panel">
     <div class="o-mail-DiscussContent-panelContainer d-print-none" t-att-class="{ 'w-100': this.ui.isSmall() }" t-attf-class="{{ stateClass or '' }}" t-ref="this.sidePanelRef">
-        <t t-component="activePanel.component" t-props="activePanel.props"/>
+        <GroupedPanel t-if="this.usesGroupedPanel(activePanel.action)" actions="this.threadActions" panel="activePanel"/>
+        <t t-else="" t-component="activePanel.component" t-props="activePanel.props"/>
     </div>
 </t>
 
