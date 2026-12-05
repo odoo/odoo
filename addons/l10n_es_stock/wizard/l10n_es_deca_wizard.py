@@ -7,14 +7,14 @@ class L10nEsDecaWizard(models.TransientModel):
     _name = 'l10n_es.deca.wizard'
     _description = 'DeCA Generate Wizard'
 
-    picking_ids = fields.Many2many('stock.picking', string="Deliveries", required=True)
+    picking_ids = fields.Many2many('stock.picking', string="Transfers", required=True)
     tractor_license_plate = fields.Char(string="Main vehicle or tractor license plate")
     trailer_license_plate = fields.Char(string="Trailer or semi-trailer license plate")
     authorization_observation = fields.Text(string="Authorisations and observations")
     sender_id = fields.Many2one(
         comodel_name='res.partner',
         string="Sender contact",
-        help="Sender contact whose details are printed in box 1 of the DeCA (leave blank if it's your company)",
+        help="Sender contact whose details are printed in box 1 of the DeCA (leave blank to use your company for deliveries, or the \"Receive From\" contact for receipts)",
     )
     carrier_id = fields.Many2one(
         comodel_name='res.partner',

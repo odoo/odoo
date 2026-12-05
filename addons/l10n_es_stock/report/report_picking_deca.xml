@@ -83,7 +83,7 @@
                 <t t-set="should_compress_goods_rows" t-value="picking_data['should_compress_goods_rows']"/>
                 <t t-set="consignee_id" t-value="picking_data['consignee_id']"/>
                 <t t-set="delivery_address" t-value="picking_data['delivery_address']"/>
-                <t t-set="sender_id" t-value="sender_contact_id or picking_data['company_id'].partner_id"/>
+                <t t-set="sender_id" t-value="sender_contact_id or picking_data['sender_id']"/>
                 <t t-set="carrier_contact" t-value="carrier_contact_id or picking_data['company_id'].partner_id"/>
 
                 <div class="article">
