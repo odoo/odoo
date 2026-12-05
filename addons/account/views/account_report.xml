@@ -7,10 +7,22 @@
             <field name="model">account.move</field>
             <field name="report_type">qweb-pdf</field>
             <field name="report_name">account.report_invoice_with_payments</field>
-            <field name="domain">[]</field>
+            <field name="domain">[('move_type', '!=', 'entry')]</field>
             <field name="is_invoice_report">True</field>
             <field name="print_report_name">(object._get_report_base_filename())</field>
             <field name="attachment"/>
+            <field name="binding_model_id" ref="model_account_move"/>
+            <field name="binding_type">report</field>
+            <field name="group_ids" eval="[(4, ref('account.group_account_invoice')), (4, ref('account.group_account_readonly'))]"/>
+        </record>
+
+        <record id="action_report_journal_entry" model="ir.actions.report">
+            <field name="name">Journal Entry</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">account.report_journal_entry</field>
+            <field name="print_report_name">'Journal Entry - %s' % ((object.name not in (False, '/') and object.name) or object.id)</field>
+            <field name="domain">[('move_type', '=', 'entry')]</field>
             <field name="binding_model_id" ref="model_account_move"/>
             <field name="binding_type">report</field>
             <field name="group_ids" eval="[(4, ref('account.group_account_invoice')), (4, ref('account.group_account_readonly'))]"/>
