@@ -21,6 +21,8 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_count mail_canned_response
     #   [enterprise] search_fetch mail_activity_type (voip_config)
     #   [enterprise] search_count voip_call (_get_number_of_missed_calls)
+    #   [enterprise] search_count whatsapp_account (show_whatsapp_tab: notify user)
+    #   [enterprise] search_count discuss_channel_member (show_whatsapp_tab: pinned member)
     #   11: store add odoobot:
     #       - fetch res_partner (_read_format)
     #       - search res_users (_compute_im_status)
@@ -965,6 +967,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "mt_note": self.env.ref("mail.mt_note").id,
                 "odoobot": self.user_root.partner_id.id,
                 "self_user": self.users[0].id,
+                "show_livechat_tab": True,
             },
         }
 

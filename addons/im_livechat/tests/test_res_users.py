@@ -1,11 +1,14 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import datetime
+
 from odoo.fields import Command
 from odoo.tests import new_test_user
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.im_livechat.tests.common import TestImLivechatCommon
+from odoo.addons.mail.tools.discuss import Store
 
 
 class TestLiveChatResUsersSessionLogin(TestImLivechatCommon):
@@ -75,3 +78,45 @@ class TestLiveChatResUsers(TransactionCase):
         user.with_user(user).write({"livechat_expertise_ids": [Command.link(expertise_2.id)]})
         self.env.invalidate_all()
         self.assertEqual(user.livechat_expertise_ids, expertise_1 + expertise_2)
+
+    def _get_show_livechat_tab(self, user):
+        self.env.invalidate_all()
+        store = Store().add_global_values(user.with_user(user)._store_init_global_fields)
+        return store._build_result()["Store"]["show_livechat_tab"]
+
+    def test_show_livechat_tab(self):
+        operator = new_test_user(
+            self.env, login="operator", groups="base.group_user,im_livechat.im_livechat_group_user",
+        )
+        employee = new_test_user(self.env, login="employee", groups="base.group_user")
+        portal_user = new_test_user(self.env, login="portal_user", groups="base.group_portal")
+        self.assertTrue(self._get_show_livechat_tab(operator))
+        self.assertFalse(self._get_show_livechat_tab(employee))
+        self.assertFalse(self._get_show_livechat_tab(portal_user))
+
+        session = self.env["discuss.channel"].create({"name": "Visitor", "channel_type": "livechat"})
+        session._add_members(users=employee + portal_user)
+        self.assertTrue(
+            self._get_show_livechat_tab(employee), "taking part in a session shows the tab",
+        )
+        self.assertTrue(
+            self._get_show_livechat_tab(portal_user),
+            "portal users see the tab while taking part in a session",
+        )
+
+        employee_member = session.channel_member_ids.filtered(
+            lambda m: m.partner_id == employee.partner_id,
+        )
+        session.last_interest_dt = datetime(2020, 1, 1)
+        employee_member.write({
+            "last_interest_dt": datetime(2020, 1, 1),
+            "unpin_dt": datetime(2021, 1, 1),
+        })
+        self.assertFalse(employee_member.is_pinned)
+        self.assertFalse(
+            self._get_show_livechat_tab(employee), "an unpinned session does not show the tab",
+        )
+        self.assertFalse(
+            self._get_show_livechat_tab(self.env.ref("base.public_user")),
+            "the public user never sees the tab",
+        )

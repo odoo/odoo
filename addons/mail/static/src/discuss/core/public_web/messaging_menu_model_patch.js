@@ -69,9 +69,7 @@ const messagingMenuPatch = {
                     recordType: "discuss.channel",
                     includesChannel: (c) =>
                         c.channel_type === "channel" &&
-                        Boolean(
-                            c.isLocallyPinned || c.self_member_id?.is_pinned || c.needactionCounter
-                        ),
+                        Boolean(c.isPinnedForSelf || c.needactionCounter),
                     icon: "tag",
                     sequence: 30,
                     label: _t("Channels"),

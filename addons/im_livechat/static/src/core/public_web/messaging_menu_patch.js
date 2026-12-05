@@ -13,7 +13,10 @@ const messagingMenuPatch = {
             this.env.services.bus_service.addChannel("im_livechat.looking_for_help");
         });
         useEffect(() => {
-            if (this.state().activeTab.eq(this.store.messagingMenu.livechatTab)) {
+            if (
+                this.store.has_access_livechat &&
+                this.state().activeTab.eq(this.store.messagingMenu.livechatTab)
+            ) {
                 ensureLookingForHelpBusSubscription();
             }
         });

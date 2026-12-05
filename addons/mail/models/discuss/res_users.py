@@ -48,6 +48,19 @@ class ResUsers(models.Model):
             )
         ).unlink()
 
+    def _has_pinned_channel(self, channel_type):
+        """Whether the user is a pinned member of a channel of the given type."""
+        self.ensure_one()
+        # sudo: discuss.channel.member - only the user's own members, skip access rules for performance
+        return bool(self.env["discuss.channel.member"].sudo().search_count(
+            [
+                ("partner_id", "=", self.partner_id.id),
+                ("is_pinned", "=", True),
+                ("channel_id.channel_type", "=", channel_type),
+            ],
+            limit=1,
+        ))
+
     def _store_init_fields(self, res: Store.FieldList):
         super()._store_init_fields(res)
         res.one(
