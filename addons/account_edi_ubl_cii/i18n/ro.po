@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:38+0000\n"
+"POT-Creation-Date: 2026-12-04 17:44+0000\n"
 "PO-Revision-Date: 2026-11-20 10:16+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -221,16 +221,16 @@ msgstr "Lipsește codul țării cumpărătorului [IBR-011]."
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Electronic Address / Endpoint ID is missing [IBR-080]."
 msgstr ""
-"Lipsește adresa electronică / ID-ul punctului final al cumpărătorului [IBR-"
-"080]."
+"Lipsește adresa electronică / ID-ul punctului final al cumpărătorului "
+"[IBR-080]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Electronic Address Scheme Identifier is missing [IBR-063]."
 msgstr ""
-"Lipsește identificatorul schemei adresei electronice a cumpărătorului [IBR-"
-"063]."
+"Lipsește identificatorul schemei adresei electronice a cumpărătorului "
+"[IBR-063]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -327,6 +327,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid ""
+"Could not retrieve a partner corresponding to '%s' with the same endpoint. A "
+"new partner was created."
+msgstr ""
+
+#. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
+msgid ""
 "Could not retrieve a partner corresponding to '%s'. A new partner was "
 "created."
 msgstr ""
@@ -356,21 +364,24 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
+msgid ""
+"Could not retrieve the tax for line '%(line)s': a new tax '%(tax_name)s' was "
+"created."
+msgstr ""
+
+#. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid "Could not retrieve the tax: %(amount)s %% for line '%(line)s'."
 msgstr "Nu s-a putut găsi taxa: %(amount)s %% pentru linia '%(line)s'."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
-msgid "Could not retrieve the tax: %(tax_percentage)s %% for line '%(line)s'."
-msgstr "Nu s-a putut găsi taxa: %(tax_percentage)s %% pentru linia '%(line)s'."
-
-#. module: account_edi_ubl_cii
-#. odoo-python
-#: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
-msgid "Could not retrieve the tax: %s for the document level allowance/charge."
+msgid ""
+"Could not retrieve the tax: %(amount)s %% for the document level allowance/"
+"charge."
 msgstr ""
-"Nu s-a putut găsi taxa: %s pentru discount/majorare la nivel de document."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,website_form_label:account_edi_ubl_cii.model_res_partner
@@ -928,8 +939,8 @@ msgstr "Linia %s: lipsește cantitatea facturată [IBR-022]."
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Invoiced quantity unit of measure code is missing [IBR-023]."
 msgstr ""
-"Linia %s: lipsește codul unității de măsură pentru cantitatea facturată [IBR-"
-"023]."
+"Linia %s: lipsește codul unității de măsură pentru cantitatea facturată "
+"[IBR-023]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1205,16 +1216,16 @@ msgstr "Lipsește codul țării vânzătorului [IBR-009]."
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Electronic Address / Endpoint ID is missing [IBR-081]."
 msgstr ""
-"Lipsește adresa electronică / ID-ul punctului final al vânzătorului [IBR-"
-"081]."
+"Lipsește adresa electronică / ID-ul punctului final al vânzătorului "
+"[IBR-081]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Electronic Address Scheme Identifier is missing [IBR-062]."
 msgstr ""
-"Lipsește identificatorul schemei adresei electronice a vânzătorului [IBR-"
-"062]."
+"Lipsește identificatorul schemei adresei electronice a vânzătorului "
+"[IBR-062]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -2466,6 +2477,16 @@ msgstr "fx"
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
 msgid "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
 msgstr "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
+
+#~ msgid ""
+#~ "Could not retrieve the tax: %(tax_percentage)s %% for line '%(line)s'."
+#~ msgstr ""
+#~ "Nu s-a putut găsi taxa: %(tax_percentage)s %% pentru linia '%(line)s'."
+
+#~ msgid ""
+#~ "Could not retrieve the tax: %s for the document level allowance/charge."
+#~ msgstr ""
+#~ "Nu s-a putut găsi taxa: %s pentru discount/majorare la nivel de document."
 
 #~ msgid "Factur-x/XRechnung CII 2.2.0"
 #~ msgstr "Factur-x/XRechnung CII 2.2.0"

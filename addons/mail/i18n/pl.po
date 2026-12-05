@@ -44,8 +44,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-24 14:21+0000\n"
+"POT-Creation-Date: 2026-12-04 17:43+0000\n"
+"PO-Revision-Date: 2026-12-03 14:14+0000\n"
 "Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/mail/"
 "pl/>\n"
@@ -190,13 +190,13 @@ msgstr "%(count)s Wiadomości"
 #. odoo-python
 #: code:addons/mail/models/res_role.py:0
 msgid "%(count)s Server Action(s)"
-msgstr ""
+msgstr "Akcje serwera: %(count)s"
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/res_role.py:0
 msgid "%(count)s unassigned activity(ies)"
-msgstr ""
+msgstr "Nieprzypisane aktywności: %(count)s"
 
 #. module: mail
 #. odoo-javascript
@@ -291,7 +291,7 @@ msgstr "%(file1)s i %(file2)s"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/recipients_input.js:0
 msgid "%(followersCount)s Followers"
-msgstr ""
+msgstr "Obserwujący: %(followersCount)s"
 
 #. module: mail
 #. odoo-javascript
@@ -339,6 +339,11 @@ msgid ""
 "(bold_start)s::shortcut%(bold_end)s to insert a canned response%(new_line)s%"
 "(bold_start)s:emoji:%(bold_end)s to insert an emoji"
 msgstr ""
+"%(new_line)s%(new_line)s%(bold_start)s@nazwa_użytkownika%(bold_end)s, aby "
+"wspomnieć o kimś%(new_line)s%(bold_start)s@rola%(bold_end)s, aby powiadomić "
+"wiele osób%(new_line)s%(bold_start)s/polecenie%(bold_end)s, aby uruchomić "
+"polecenie%(new_line)s%(bold_start)s::skrót%(bold_end)s, aby wstawić gotową "
+"odpowiedź%(new_line)s%(bold_start)s:emoji:%(bold_end)s, aby wstawić emoji"
 
 #. module: mail
 #. odoo-javascript
@@ -381,7 +386,7 @@ msgstr "%(user)s usunął/ęła wątek „%(thread_name)s ”"
 #: code:addons/mail/models/discuss/discuss_channel.py:0
 #: code:addons/mail/tests/discuss/test_discuss_channel.py:0
 msgid "%(user)s has invited you to this channel"
-msgstr ""
+msgstr "%(user)s zaprasza Cię do tego kanału"
 
 #. module: mail
 #. odoo-javascript
@@ -588,7 +593,7 @@ msgstr "0 głosów"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/recipients_input.js:0
 msgid "1 Follower"
-msgstr ""
+msgstr "1 obserwujący"
 
 #. module: mail
 #. odoo-javascript
@@ -612,7 +617,7 @@ msgstr "1 pozycja oznaczona jako przeczytana"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/search_message_result.js:0
 msgid "1 message found"
-msgstr ""
+msgstr "Znaleziono 1 wiadomość"
 
 #. module: mail
 #. odoo-javascript
@@ -700,7 +705,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 msgid "<i class=\"fa fa-calendar\" title=\"Due date\"/>"
-msgstr ""
+msgstr "<i class=\"fa fa-calendar\" title=\"Termin\"/>"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_kanban_open_target
@@ -727,6 +732,8 @@ msgid ""
 "<i class=\"fa fa-hourglass-end\" role=\"img\" title=\"To Assign\" aria-"
 "label=\"To Assign\" style=\"font-size: 12px;\"/>"
 msgstr ""
+"<i class=\"fa fa-hourglass-end\" role=\"img\" title=\"Do przypisanie\" aria-"
+"label=\"Do przypisania\" style=\"font-size: 12px;\"/>"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_form
@@ -744,19 +751,19 @@ msgstr "<i class=\"fa fa-sign-out\" role=\"img\"/> Wyjdź"
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 msgid "<i class=\"fa fa-sticky-note pt-1\" title=\"Note\"/>"
-msgstr ""
+msgstr "<i class=\"fa fa-sticky-note pt-1\" title=\"Notatka\"/>"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 msgid "<i class=\"fa fa-tag\" title=\"Summary\"/>"
-msgstr ""
+msgstr "<i class=\"fa fa-tag\" title=\"Podsumowanie\"/>"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 msgid "<i class=\"fa fa-user mb-2\" title=\"Assigned to\"/>"
-msgstr ""
+msgstr "<i class=\"fa fa-user mb-2\" title=\"Przypisane do\"/>"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
@@ -765,6 +772,8 @@ msgid ""
 "<i class=\"fa fa-users mb-2\" role=\"img\" title=\"Role\" aria-"
 "label=\"Role\"/>"
 msgstr ""
+"<i class=\"fa fa-users mb-2\" role=\"img\" title=\"Rola\" aria-"
+"label=\"Rola\"/>"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
@@ -772,6 +781,8 @@ msgid ""
 "<i class=\"fa fa-users\" role=\"img\" title=\"Role\" aria-label=\"Role\" "
 "style=\"font-size: 12px;\"/>"
 msgstr ""
+"<i class=\"fa fa-users\" role=\"img\" title=\"Rola\" aria-label=\"Rola\" "
+"style=\"font-size: 12px;\"/>"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
@@ -1438,13 +1449,13 @@ msgstr "Nazwa rodzaju aktywności"
 #: model:ir.ui.menu,name:mail.menu_mail_activity_type
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Activity Types"
-msgstr "Typy czynności"
+msgstr "Typy aktywności"
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/res_role.py:0
 msgid "Activity Types: %(types)s"
-msgstr ""
+msgstr "Typy aktywności: %(types)s"
 
 #. module: mail
 #: model:ir.model,name:mail.model_mail_activity_plan_template
@@ -7807,7 +7818,7 @@ msgstr "Notatka"
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_without_record_access
 msgid "Log an Activity"
-msgstr "Zaplanuj czynność"
+msgstr "Zaplanuj aktywność"
 
 #. module: mail
 #. odoo-javascript
@@ -9496,8 +9507,9 @@ msgstr "Tylko administratorzy mogą eksportować wiadomość mail."
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
-msgstr "Tylko administratorzy mogą modyfikować 'model' i pola 'res_id'."
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -11557,7 +11569,7 @@ msgstr "Pozycje harmonogramu"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity_list_popover.xml:0
 msgid "Schedule activities to help you get things done."
-msgstr "Zaplanuj działania, które pomogą ci załatwić sprawy."
+msgstr "Zaplanuj aktywności, które pomogą ci załatwić sprawy."
 
 #. module: mail
 #. odoo-javascript
@@ -11569,7 +11581,7 @@ msgstr "Zaplanuj aktywność"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity_list_popover.xml:0
 msgid "Schedule an activity"
-msgstr "Zaplanuj czynność"
+msgstr "Zaplanuj aktywność"
 
 #. module: mail
 #. odoo-javascript
@@ -12164,8 +12176,8 @@ msgstr "Ustaw aktywne na fałsz aby ukryć kanał bez usuwania go"
 msgid ""
 "Set up activity types and use activity plans to assign multiple activities"
 msgstr ""
-"Skonfiguruj typy działań i używaj planów działań, aby przypisywać wiele "
-"działań"
+"Skonfiguruj typy aktywności i używaj planów aktywności, aby przypisywać "
+"wiele aktywności"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
@@ -12958,6 +12970,12 @@ msgstr ""
 "Typ aktywności \"%(activity_type_name)s\" nie jest zgodny z planem \"%"
 "(plan_name)s\" ponieważ jest ograniczony do modelu \"%"
 "(activity_type_model)s\"."
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
@@ -16211,6 +16229,9 @@ msgstr "“%(member_name)s” w “%(channel_name)s”"
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr "🔒 Prywatne"
+
+#~ msgid "Only administrators can modify 'model' and 'res_id' fields."
+#~ msgstr "Tylko administratorzy mogą modyfikować 'model' i pola 'res_id'."
 
 #~ msgid "Cannot search, too many messages"
 #~ msgstr "Nie można przeprowadzić wyszukiwania. Zbyt wiele wiadomości."

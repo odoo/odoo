@@ -48,7 +48,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-11-26 10:33+0000\n"
+"PO-Revision-Date: 2026-12-03 14:14+0000\n"
 "Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/web/"
 "pl/>\n"
@@ -72,7 +72,7 @@ msgstr "# Edytor kodu"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/debug/debug_items.xml:0
 msgid "# Lines"
-msgstr ""
+msgstr "# Pozycje"
 
 #. module: web
 #. odoo-python
@@ -90,7 +90,7 @@ msgstr "%s Pliki"
 #. odoo-javascript
 #: code:addons/web/static/src/model/relational_model/utils.js:0
 msgid "%s Records"
-msgstr ""
+msgstr "Rekordy: %s"
 
 #. module: web
 #. odoo-javascript
@@ -103,7 +103,7 @@ msgstr "%s rekordy"
 #: code:addons/web/static/src/views/calendar/calendar_schedule_section/calendar_schedule_section.js:0
 #: code:addons/web/static/src/views/calendar/calendar_side_panel/calendar_side_panel.js:0
 msgid "%s to schedule"
-msgstr ""
+msgstr "%s do zaplanowania"
 
 #. module: web
 #. odoo-javascript
@@ -201,7 +201,7 @@ msgstr "Medal za drugie miejsce"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/datetime/datetime_field.js:0
 msgid "31/01/%s"
-msgstr ""
+msgstr "31/01/%s"
 
 #. module: web
 #. odoo-javascript
@@ -250,7 +250,7 @@ msgstr "<i class=\"fa fa-repeat\"/> Reset"
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
 msgid "<span class=\"text-nowrap\">$ 3,613.50</span>"
-msgstr ""
+msgstr "<span class=\"text-nowrap\">$ 3,613.50</span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -258,6 +258,8 @@ msgid ""
 "<span class=\"text-nowrap\">$ <span class=\"oe_currency_value\">1,400.00</"
 "span></span>"
 msgstr ""
+"<span class=\"text-nowrap\">$ <span class=\"oe_currency_value\">1,400.00</"
+"span></span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -274,6 +276,8 @@ msgid ""
 "<span class=\"text-nowrap\">$ <span class=\"oe_currency_value\">240.00</"
 "span></span>"
 msgstr ""
+"<span class=\"text-nowrap\">$ <span class=\"oe_currency_value\">240.00</span>"
+"</span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -292,7 +296,7 @@ msgstr "<span class=\"text-nowrap\">1,500.00</span>"
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
 msgid "<span class=\"text-nowrap\">12.00</span>"
-msgstr ""
+msgstr "<span class=\"text-nowrap\">12.00</span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -302,7 +306,7 @@ msgstr "<span class=\"text-nowrap\">2,350.00</span>"
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
 msgid "<span class=\"text-nowrap\">70.00</span>"
-msgstr ""
+msgstr "<span class=\"text-nowrap\">70.00</span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -317,6 +321,10 @@ msgid ""
 "                                Rd<br/>Pleasant Hill CA 94523<br/>United "
 "States</span>"
 msgstr ""
+"<span class=\"w-100 o_force_ltr\" itemprop=\"streetAddress\">77 Santa "
+"Barbara\n"
+"                                Rd<br/>Pleasant Hill CA 94523<br/>Stany "
+"Zjednoczone</span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -331,6 +339,10 @@ msgid ""
 "<br/>It can lead to partially invalid result in case of concurrent profiles."
 "<br/>Use with caution </span>"
 msgstr ""
+"<span id=\"temporal_warning\" class=\"alert alert-warning\" "
+"style=\"display:none\"><b>Ostrzeżenie:</b> Tryb czasowy połączy wszystkie "
+"próbki.<br/>Może to prowadzić do częściowo nieprawidłowego wyniku w "
+"przypadku jednoczesnych profili.<br/>Używaj ostrożnie </span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -346,6 +358,11 @@ msgid ""
 "protect it\n"
 "                                    </span>"
 msgstr ""
+"<span>\n"
+"                                        Mata ochronna pod krzesło<br/>\n"
+"                                        Krzesła biurowe mogą niszczyć "
+"podłogę: zabezpiecz ją\n"
+"                                    </span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -356,6 +373,11 @@ msgid ""
 "work\n"
 "                                    </span>"
 msgstr ""
+"<span>\n"
+"                                        [FURN_7777] Krzesło biurowe<br/>\n"
+"                                        Wygodne żółte krzesło do codziennej "
+"pracy\n"
+"                                    </span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -366,16 +388,21 @@ msgid ""
 "Steel Grey Colour\n"
 "                                    </span>"
 msgstr ""
+"<span>\n"
+"                                        [FURN_8999] Sofa trzyosobowa<br/>\n"
+"                                        Sofa trzyosobowa z leżanką w kolorze "
+"stalowej szarości\n"
+"                                   </span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
 msgid "<span>$ <span class=\"oe_currency_value\">24,090.00</span></span>"
-msgstr ""
+msgstr "<span>$ <span class=\"oe_currency_value\">24 090,00</span></span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
 msgid "<span>20.00</span>"
-msgstr ""
+msgstr "<span>20.00</span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -398,6 +425,8 @@ msgid ""
 "<span>Invoice</span>\n"
 "                <span>INV/2023/00003</span>"
 msgstr ""
+"<span>Faktura</span>\n"
+"<span>INV/2023/00003</span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -426,6 +455,8 @@ msgid ""
 "                                    Four person modern office workstation</"
 "span>"
 msgstr ""
+"<span>Biurko dla czterech osób [FURN_8220]<br/>\n"
+"Czteroosobowe nowoczesne stanowisko biurowe</span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -435,6 +466,10 @@ msgid ""
 "class=\"oe_currency_value\">27,703.50</span>\n"
 "                                                </strong>"
 msgstr ""
+"<strong class=\"text-nowrap\">\n"
+"                                                    $ <span "
+"class=\"oe_currency_value\">27,703.50</span>\n"
+"                                                </strong>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.address_layout
@@ -532,6 +567,9 @@ msgid ""
 "settings to allow popup windows for this page. You can also copy the link "
 "and paste it in a new tab."
 msgstr ""
+"Okno wyskakujące zostało zablokowane. Być może konieczna będzie zmiana "
+"ustawień przeglądarki, aby zezwolić na wyświetlanie okien wyskakujących na "
+"tej stronie. Można również skopiować link i wkleić go w nowej karcie."
 
 #. module: web
 #. odoo-javascript
@@ -707,7 +745,7 @@ msgstr "Dodaj zdjęcie"
 #: code:addons/web/static/src/views/fields/properties/properties_definition_field.xml:0
 #: code:addons/web/static/src/views/fields/properties/properties_field.xml:0
 msgid "Add Property"
-msgstr ""
+msgstr "Dodaj właściwość"
 
 #. module: web
 #. odoo-javascript
@@ -903,7 +941,7 @@ msgstr "Działanie o tej samej nazwie już istnieje."
 #. odoo-javascript
 #: code:addons/web/static/src/core/file_upload/file_upload_service.js:0
 msgid "An error occurred while uploading."
-msgstr ""
+msgstr "Podczas przesyłania wystąpił błąd."
 
 #. module: web
 #. odoo-javascript
@@ -921,7 +959,7 @@ msgstr "Zwierzęta & Przyroda"
 #. odoo-javascript
 #: code:addons/web/static/src/core/notification_alert_dialog/notification_alert_dialog.xml:0
 msgid "Animated illustration showing toggles for permissions"
-msgstr ""
+msgstr "Animowana ilustracja przedstawiająca przełączniki uprawnień"
 
 #. module: web
 #. odoo-javascript
@@ -976,7 +1014,7 @@ msgstr "Czy na pewno chcesz zarchiwizować ten rekord?"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/offline_systray/offline_systray.js:0
 msgid "Are you sure that you want to discard the changes you made offline?"
-msgstr ""
+msgstr "Czy na pewno chcesz odrzucić zmiany wprowadzone w trybie offline?"
 
 #. module: web
 #. odoo-javascript
@@ -988,13 +1026,13 @@ msgstr "Czy na pewno chcesz usunąć to osadzone działanie?"
 #. odoo-javascript
 #: code:addons/web/static/src/views/view_components/multi_selection_buttons.js:0
 msgid "Are you sure you want to delete the %(nbSelected)s selected records?"
-msgstr ""
+msgstr "Czy na pewno chcesz usunąć wybrane rekordy z pliku %(nbSelected)s?"
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/views/view_components/multi_selection_buttons.js:0
 msgid "Are you sure you want to delete the selected record?"
-msgstr ""
+msgstr "Czy na pewno chcesz usunąć wybrany rekord?"
 
 #. module: web
 #. odoo-javascript
@@ -1012,7 +1050,7 @@ msgstr "Czy na pewno chcesz usunąć tę kolumnę?"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/properties/properties_field.js:0
 msgid "Are you sure you want to delete this property field?"
-msgstr ""
+msgstr "Czy na pewno chcesz usunąć to pole właściwości?"
 
 #. module: web
 #. odoo-javascript
@@ -1208,7 +1246,7 @@ msgstr "Zostań superużytkownikiem"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/debug/debug_items.xml:0
 msgid "Billable"
-msgstr ""
+msgstr "Rozliczane"
 
 #. module: web
 #. odoo-python
@@ -1305,7 +1343,7 @@ msgstr "Żegnaj, rekordzie!"
 #. odoo-javascript
 #: code:addons/web/static/src/core/utils/binary.js:0
 msgid "Bytes|kB|MB|GB|TB|PB|EB|ZB|YB"
-msgstr ""
+msgstr "Bajty|kB|MB|GB|TB|PB|EB|ZB|YB"
 
 #. module: web
 #. odoo-javascript
@@ -1377,7 +1415,7 @@ msgstr "Może tworzyć"
 #. odoo-javascript
 #: code:addons/web/static/src/search/search_bar/offline_search_bar.xml:0
 msgid "Can't remove that search"
-msgstr ""
+msgstr "Nie można usunąć tego wyszukiwania"
 
 #. module: web
 #. odoo-javascript
@@ -1414,7 +1452,7 @@ msgstr "Caps Lock jest włączony!"
 #. odoo-javascript
 #: code:addons/web/static/src/views/kanban/kanban_record.js:0
 msgid "Card: no action for type: %(type)s"
-msgstr ""
+msgstr "Karta: brak akcji dla typu: %(type)s"
 
 #. module: web
 #. odoo-javascript
@@ -1432,7 +1470,7 @@ msgstr "Zmień wykres"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/offline_systray/offline_systray.xml:0
 msgid "Changes:"
-msgstr ""
+msgstr "Zmiany:"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.webclient_offline
@@ -1558,31 +1596,32 @@ msgstr "Wyczyść wszystko"
 #. odoo-javascript
 #: code:addons/web/static/src/search/search_bar/offline_search_bar.xml:0
 msgid "Clear search"
-msgstr ""
+msgstr "Wyczyść wyszukiwanie"
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/core/notification_alert_dialog/notification_alert_dialog.js:0
 msgid "Click the %(icon)s page info icon in your browser's address bar."
 msgstr ""
+"Kliknij ikonę informacji o stronie %(icon)s w pasku adresu przeglądarki."
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/offline_systray/offline_systray.xml:0
 msgid "Click to check connection and Sync"
-msgstr ""
+msgstr "Kliknij, aby sprawdzić połączenie i zsynchronizować"
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/views/list/list_renderer.xml:0
 msgid "Click to collapse all groups"
-msgstr ""
+msgstr "Kliknij, aby zwinąć wszystkie grupy"
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/views/list/list_renderer.xml:0
 msgid "Click to expand all groups"
-msgstr ""
+msgstr "Kliknij, aby rozwinąć wszystkie grupy"
 
 #. module: web
 #. odoo-javascript
@@ -1594,7 +1633,7 @@ msgstr "Kliknij, aby wybrać"
 #. odoo-javascript
 #: code:addons/web/static/src/core/tags_list/tags_list.xml:0
 msgid "Click to show more"
-msgstr ""
+msgstr "Kliknij, aby zobaczyć więcej"
 
 #. module: web
 #. odoo-javascript
@@ -1646,7 +1685,7 @@ msgstr "Selektor koloru"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/many2many_tags_color_dot/many2many_tags_color_dot_field.js:0
 msgid "Color dot tags"
-msgstr ""
+msgstr "Kolorowe znaczniki kropkowe"
 
 #. module: web
 #. odoo-javascript
@@ -1762,7 +1801,7 @@ msgstr "Potwierdź"
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.check_identity
 msgid "Confirm access"
-msgstr ""
+msgstr "Potwierdź dostęp"
 
 #. module: web
 #. odoo-javascript
@@ -1851,7 +1890,7 @@ msgstr "Kopia"
 #. odoo-javascript
 #: code:addons/web/static/src/core/debug/debug_menu_items.xml:0
 msgid "Copy Arch"
-msgstr ""
+msgstr "Kopiuj architekturę"
 
 #. module: web
 #. odoo-javascript
@@ -1934,13 +1973,13 @@ msgstr "Limit ilości"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/debug/debug_items.js:0
 msgid "Count LoC"
-msgstr ""
+msgstr "Zlicz linie kodu"
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/debug/debug_items.js:0
 msgid "Count lines of code (%s billable)"
-msgstr ""
+msgstr "Zlicz wiersze kodu (%s rozliczane)"
 
 #. module: web
 #: model:ir.model.fields,field_description:web.field_base_document_layout__country_id
@@ -1973,7 +2012,7 @@ msgstr "Utwórz %s"
 #. odoo-javascript
 #: code:addons/web/static/src/views/view_dialogs/select_create_dialog.xml:0
 msgid "Create New"
-msgstr ""
+msgstr "Utwórz nowy"
 
 #. module: web
 #: model:ir.model,website_form_label:web.model_res_partner
@@ -1997,7 +2036,7 @@ msgstr "Stwórz..."
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/offline_systray/offline_systray.js:0
 msgid "Created"
-msgstr ""
+msgstr "Utworzone"
 
 #. module: web
 #: model:ir.model.fields,field_description:web.field_base_document_layout__create_uid
@@ -2157,7 +2196,7 @@ msgstr "Zakres Dat"
 #: code:addons/web/static/src/core/datetime/datetime_picker.xml:0
 #: code:addons/web/static/src/core/tree_editor/tree_editor_components.js:0
 msgid "Date range"
-msgstr ""
+msgstr "Zakres dat"
 
 #. module: web
 #. odoo-javascript
@@ -2225,7 +2264,7 @@ msgstr "Domyślny"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/badges_many2one/badges_many2one_field.js:0
 msgid "Default Icon"
-msgstr ""
+msgstr "Domyślna ikona"
 
 #. module: web
 #. odoo-javascript
@@ -2265,6 +2304,8 @@ msgid ""
 "Defines the behavior when a tag is clicked. 'Edit color' requires a color "
 "field"
 msgstr ""
+"Określa zachowanie po kliknięciu tagu. Opcja „Edytuj kolor” wymaga pola "
+"koloru"
 
 #. module: web
 #. odoo-javascript
@@ -2338,7 +2379,7 @@ msgstr "Usuń regułę"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/offline_systray/offline_systray.js:0
 msgid "Deleted"
-msgstr ""
+msgstr "Usunięto"
 
 #. module: web
 #. odoo-javascript
@@ -2356,7 +2397,7 @@ msgstr "Narzędzia deweloperskie"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/phone/phone_field.js:0
 msgid "Dial Field"
-msgstr ""
+msgstr "Pole wybierania numeru"
 
 #. module: web
 #. odoo-javascript
@@ -2402,7 +2443,7 @@ msgstr "Wyłącz tylko do odczytu"
 #. odoo-javascript
 #: code:addons/web/static/src/search/search_bar_menu/search_bar_menu.xml:0
 msgid "Disabled due to invalid configuration"
-msgstr ""
+msgstr "Wyłączone z powodu nieprawidłowej konfiguracji"
 
 #. module: web
 #. odoo-javascript
@@ -2445,13 +2486,13 @@ msgstr "Odrzuć zmiany"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/offline_systray/offline_systray.js:0
 msgid "Discard offline change"
-msgstr ""
+msgstr "Odrzuć zmianę offline"
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/offline_systray/offline_systray.xml:0
 msgid "Discard offline changes"
-msgstr ""
+msgstr "Odrzuć zmiany offline"
 
 #. module: web
 #: model:ir.model.fields,field_description:web.field_base_document_layout__display_name
@@ -2516,6 +2557,8 @@ msgid ""
 "Displays or hides the seconds in the datetime value. Affect only the "
 "readable datetime format."
 msgstr ""
+"Wyświetla lub ukrywa sekundy w wartości datetime. Wpływa tylko na czytelny "
+"format datetime."
 
 #. module: web
 #. odoo-javascript
@@ -2527,7 +2570,7 @@ msgstr "Wyświetla lub ukrywa czas w wartości daty/godziny."
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/datetime/datetime_field.js:0
 msgid "Displays the date either in 31/01/%(year)s or in Jan 31, %(year)s"
-msgstr ""
+msgstr "Wyświetla datę w formacie 31/01/%(year)s lub 31 stycznia %(year)s"
 
 #. module: web
 #. odoo-javascript
@@ -2599,7 +2642,7 @@ msgstr "Nie odchodź jeszcze,"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/many2many_tags_color_dot/many2many_tags_color_dot_field.js:0
 msgid "Dot color field"
-msgstr ""
+msgstr "Pole koloru kropki"
 
 #. module: web
 #. odoo-javascript
@@ -2643,7 +2686,7 @@ msgstr "Podpisz"
 #. odoo-javascript
 #: code:addons/web/static/src/views/calendar/calendar_side_panel/calendar_side_panel.xml:0
 msgid "Drop here to unschedule"
-msgstr ""
+msgstr "Upuść tutaj aby cofnąć planowanie"
 
 #. module: web
 #. odoo-javascript
@@ -2737,7 +2780,7 @@ msgstr "Edytuj właściwości"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/many2many_tags/many2many_tags_field.js:0
 msgid "Edit color"
-msgstr ""
+msgstr "Edytuj kolor"
 
 #. module: web
 #. odoo-javascript
@@ -2775,7 +2818,7 @@ msgstr "E-mail"
 #. module: web
 #: model:ir.model.fields,field_description:web.field_res_users_settings__embedded_actions_config_ids
 msgid "Embedded Actions Config"
-msgstr ""
+msgstr "Konfiguracja osadzonych działań"
 
 #. module: web
 #. odoo-javascript
@@ -3157,6 +3200,8 @@ msgid ""
 "For example, if the date is %(today)s and you enter \"+=2d\", \n"
 "            it will be updated to %(future)s."
 msgstr ""
+"Na przykład, jeśli data to %(today)s, a wpiszesz „+=2d”, \n"
+"            zostanie ona zaktualizowana na %(future)s."
 
 #. module: web
 #. odoo-javascript
@@ -3165,6 +3210,8 @@ msgid ""
 "For example, if the value is \"1\" and you enter \"+=2\", it will be updated "
 "to \"3\"."
 msgstr ""
+"Na przykład, jeśli wartość wynosi „1”, a wprowadzisz „+=2”, zostanie ona "
+"zaktualizowana do „3”."
 
 #. module: web
 #. odoo-javascript
@@ -3413,7 +3460,7 @@ msgstr "Ukryj zera końcowe"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/password/password_field.js:0
 msgid "Hide value"
-msgstr ""
+msgstr "Ukryj wartość"
 
 #. module: web
 #. odoo-javascript
@@ -3540,6 +3587,8 @@ msgid ""
 "If checked, the checkboxes will be displayed in a column. Otherwise, they "
 "will be inlined."
 msgstr ""
+"Jeśli zaznaczysz tę opcję, pola wyboru będą wyświetlane w kolumnie. W "
+"przeciwnym razie będą one wyświetlane w pozycji."
 
 #. module: web
 #. odoo-javascript
@@ -3602,7 +3651,7 @@ msgstr "Implikowane przez"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/share_target/share_target_item.xml:0
 msgid "In Company"
-msgstr ""
+msgstr "W firmie"
 
 #. module: web
 #. odoo-javascript
@@ -3687,7 +3736,7 @@ msgstr "Interwał"
 #. odoo-javascript
 #: code:addons/web/static/src/views/kanban/kanban_record_quick_create.js:0
 msgid "Invalid Display Name"
-msgstr ""
+msgstr "Nieprawidłowa nazwa wyświetlana"
 
 #. module: web
 #. odoo-javascript
@@ -3699,7 +3748,7 @@ msgstr "Nieważna operacja"
 #. odoo-javascript
 #: code:addons/web/static/src/views/graph/graph_controller.xml:0
 msgid "Invalid data"
-msgstr ""
+msgstr "Nieprawidłowe dane"
 
 #. module: web
 #. odoo-python
@@ -3851,18 +3900,20 @@ msgid ""
 "It will be removed for everyone using the \"%(parentName)s\" %"
 "(parentFieldLabel)s."
 msgstr ""
+"Zostanie on usunięty dla wszystkich korzystających z „%(parentName)s ” %"
+"(parentFieldLabel)s."
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/properties/properties_field.js:0
 msgid "It will be removed for everyone!"
-msgstr ""
+msgstr "Zostanie usunięty dla wszystkich!"
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/datetime/datetime_field.js:0
 msgid "Jan 31, %s"
-msgstr ""
+msgstr "31 stycznia %s"
 
 #. module: web
 #. odoo-javascript
@@ -4212,7 +4263,7 @@ msgstr "Załaduj"
 #. odoo-javascript
 #: code:addons/web/static/src/views/calendar/calendar_schedule_section/calendar_schedule_section.xml:0
 msgid "Load More"
-msgstr ""
+msgstr "Wczytaj więcej"
 
 #. module: web
 #. odoo-javascript
@@ -4255,7 +4306,7 @@ msgstr "Pobieranie..."
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/loading_indicator/loading_indicator.xml:0
 msgid "Loading…"
-msgstr ""
+msgstr "Ładowanie…"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.login
@@ -4307,7 +4358,7 @@ msgstr "Drugi kolor logo"
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.login_successful
 msgid "Logout"
-msgstr ""
+msgstr "Wyloguj się"
 
 #. module: web
 #. odoo-javascript
@@ -4550,14 +4601,14 @@ msgstr "Brakujący rekord"
 #. odoo-javascript
 #: code:addons/web/static/src/core/tree_editor/tree_processor.js:0
 msgid "Missing record"
-msgstr ""
+msgstr "Brakujący rekord"
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/core/record_selectors/multi_record_selector.js:0
 #: code:addons/web/static/src/core/tree_editor/tree_editor_autocomplete.js:0
 msgid "Missing record (ID: %s)"
-msgstr ""
+msgstr "Brakujący rekord (ID: %s)"
 
 #. module: web
 #. odoo-python
@@ -4569,7 +4620,7 @@ msgstr "Brakuje id rekordu"
 #. odoo-javascript
 #: code:addons/web/static/src/model/relational_model/record.js:0
 msgid "Missing required fields"
-msgstr ""
+msgstr "Brakujące pola obowiązkowe"
 
 #. module: web
 #. odoo-javascript
@@ -4647,7 +4698,7 @@ msgstr "Miesiąc"
 #. odoo-javascript
 #: code:addons/web/static/src/core/tree_editor/tree_editor_components.js:0
 msgid "Month to date"
-msgstr ""
+msgstr "Miesiąc do chwili obecnej"
 
 #. module: web
 #. odoo-javascript
@@ -4967,7 +5018,7 @@ msgstr "Nie można znaleźć żadnego urządzenia."
 #. odoo-javascript
 #: code:addons/web/static/src/core/emoji_picker/emoji_picker.xml:0
 msgid "No emojis match your search"
-msgstr ""
+msgstr "Żadne emotikony nie pasują do Twojego wyszukiwania"
 
 #. module: web
 #. odoo-javascript
@@ -5024,7 +5075,7 @@ msgstr "Brak wyników"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/settings_form_view/settings_form_view.xml:0
 msgid "No settings found"
-msgstr ""
+msgstr "Nie znaleziono żadnych ustawień"
 
 #. module: web
 #. odoo-javascript
@@ -5069,13 +5120,15 @@ msgid ""
 "Not possible to create monetary field because there is no currency on "
 "current model."
 msgstr ""
+"Nie można utworzyć pola monetarnego, ponieważ w bieżącym modelu nie ma "
+"waluty."
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/views/calendar/calendar_schedule_section/calendar_schedule_section.js:0
 #: code:addons/web/static/src/views/calendar/calendar_side_panel/calendar_side_panel.js:0
 msgid "Nothing to schedule"
-msgstr ""
+msgstr "Nic do zaplanowania"
 
 #. module: web
 #. odoo-javascript
@@ -5270,7 +5323,7 @@ msgstr "Na"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/many2many_tags/many2many_tags_field.js:0
 msgid "On tag click"
-msgstr ""
+msgstr "Po kliknięciu tagu"
 
 #. module: web
 #. odoo-python
@@ -5371,13 +5424,13 @@ msgstr "Otwórz narzędzia deweloperskie"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/many2many_tags/many2many_tags_field.js:0
 msgid "Open form"
-msgstr ""
+msgstr "Otwórz formularz"
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/many2many_tags_color_dot/many2many_tags_color_dot_field.js:0
 msgid "Open form on tag click"
-msgstr ""
+msgstr "Otwórz formularz po kliknięciu tagu"
 
 #. module: web
 #. odoo-javascript
@@ -5475,7 +5528,7 @@ msgstr "Plik PDF"
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.external_layout_footer_content
 msgid "Page 1 / 1"
-msgstr ""
+msgstr "Strona 1 / 1"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.external_layout_footer_content
@@ -5567,6 +5620,8 @@ msgid ""
 "Pie chart cannot mix positive and negative numbers. Try to change your "
 "domain to only display positive results"
 msgstr ""
+"Wykres kołowy nie może mieszać liczb dodatnich i ujemnych. Spróbuj zmienić "
+"domenę, aby wyświetlała tylko pozytywne wyniki"
 
 #. module: web
 #. odoo-javascript
@@ -5929,6 +5984,10 @@ msgid ""
 "    \n"
 "Think twice before you click that 'Delete' button!"
 msgstr ""
+"Gotowy, by twój rekord rozpłynął się w powietrzu? Jesteś pewien?\n"
+"Zniknie na zawsze! \n"
+"\n"
+"Zastanów się dwa razy, zanim klikniesz przycisk „Usuń”!"
 
 #. module: web
 #. odoo-javascript
@@ -5941,7 +6000,7 @@ msgstr "Rekord"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/debug/profiling/profiling_item.xml:0
 msgid "Record memory"
-msgstr ""
+msgstr "Pamięć rekordu"
 
 #. module: web
 #. odoo-javascript
@@ -6065,7 +6124,7 @@ msgstr "Usuń"
 #. odoo-javascript
 #: code:addons/web/static/src/views/kanban/kanban_cover_image_dialog.xml:0
 msgid "Remove Cover"
-msgstr ""
+msgstr "Usuń okładkę"
 
 #. module: web
 #. odoo-javascript
@@ -6102,7 +6161,7 @@ msgstr "Usuń użytkownika z przełącznika"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/binary/binary_field.xml:0
 msgid "Replace current file"
-msgstr ""
+msgstr "Zastąp bieżący plik"
 
 #. module: web
 #. odoo-javascript
@@ -6172,7 +6231,7 @@ msgstr "Przywrócenie kolorów logo"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/password/password_field.js:0
 msgid "Reveal value"
-msgstr ""
+msgstr "Pokaż wartość"
 
 #. module: web
 #. odoo-javascript
@@ -6293,7 +6352,7 @@ msgstr "Zapisz i utwórz"
 #. odoo-javascript
 #: code:addons/web/static/src/views/form/form_controller.js:0
 msgid "Save Properties"
-msgstr ""
+msgstr "Zapisz właściwości"
 
 #. module: web
 #. odoo-javascript
@@ -6626,7 +6685,7 @@ msgstr "Ustaw okładkę"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/many2many_tags_color_dot/many2many_tags_color_dot_field.js:0
 msgid "Set a char field that colors the dot on the tag."
-msgstr ""
+msgstr "Ustaw pole znaków, które nadaje kolor kropce na tagu."
 
 #. module: web
 #. odoo-javascript
@@ -6638,7 +6697,7 @@ msgstr "Ustaw strefę czasową na swoim użytkowniku"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/badge/badge_field.js:0
 msgid "Set an integer field to use colors with the badge."
-msgstr ""
+msgstr "Ustaw pole liczby całkowitej, aby używać kolorów z plakietką."
 
 #. module: web
 #. odoo-javascript
@@ -6691,7 +6750,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/burger_menu/burger_menu.xml:0
 msgid "Share URL"
-msgstr ""
+msgstr "Udostępnij URL"
 
 #. module: web
 #. odoo-javascript
@@ -6776,13 +6835,13 @@ msgstr "Pokaż weekendy"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/properties/property_definition.js:0
 msgid "Signature"
-msgstr ""
+msgstr "Podpis"
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/core/datetime/datetime_picker.xml:0
 msgid "Single date"
-msgstr ""
+msgstr "Pojedyncza data"
 
 #. module: web
 #. odoo-javascript
@@ -7033,12 +7092,12 @@ msgstr "TV"
 #. module: web
 #: model:ir.model.fields,field_description:web.field_base_document_layout__report_tables_id
 msgid "Table Design"
-msgstr ""
+msgstr "Projekt stołu"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout
 msgid "Tables"
-msgstr ""
+msgstr "Tabele"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout
@@ -7193,6 +7252,8 @@ msgstr "Plik nie jest obrazem, zmiana rozmiaru nie jest możliwa."
 #: code:addons/web/models/res_users_settings_embedded_action.py:0
 msgid "The ids in %(field_name)s must not be duplicated: “%(action_ids)s”"
 msgstr ""
+"Identyfikatory w pliku %(field_name)s nie mogą się powtarzać: „%(action_ids)s"
+"”"
 
 #. module: web
 #. odoo-python
@@ -7201,6 +7262,8 @@ msgid ""
 "The ids in %(field_name)s must only be integers or \"false\": “%"
 "(action_ids)s”"
 msgstr ""
+"Identyfikatory w pliku %(field_name)s muszą być wyłącznie liczbami "
+"całkowitymi lub wartością „false”: „%(action_ids)s”"
 
 #. module: web
 #. odoo-javascript
@@ -7260,6 +7323,8 @@ msgid ""
 "The user should have one unique embedded action setting per user setting, "
 "action and record id."
 msgstr ""
+"Użytkownik powinien mieć jedno unikalne ustawienie akcji osadzonej na każde "
+"ustawienie użytkownika, akcję i identyfikator rekordu."
 
 #. module: web
 #. odoo-python
@@ -7537,7 +7602,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/settings_form_view/settings_form_view.xml:0
 msgid "Try searching for another keyword"
-msgstr ""
+msgstr "Spróbuj wyszukać innego słowa kluczowego"
 
 #. module: web
 #. odoo-javascript
@@ -7766,7 +7831,7 @@ msgstr "Aktualizuj do przyszłych wersji"
 #. odoo-javascript
 #: code:addons/web/static/src/views/kanban/kanban_cover_image_dialog.xml:0
 msgid "Upload New"
-msgstr ""
+msgstr "Prześlij nowy"
 
 #. module: web
 #. odoo-javascript
@@ -7849,6 +7914,11 @@ msgid ""
 "(%(hours)s), \n"
 "            minutes (%(minutes)s) and seconds (%(seconds)s)."
 msgstr ""
+"Używaj operatorów „+=”, „-=” do aktualizacji bieżącej daty o dni (%(days)s), "
+"\n"
+"            tygodnie (%(weeks)s), miesiące (%(months)s), lata (%(years)s), "
+"godziny (%(hours)s), \n"
+"            minuty (%(minutes)s) i sekundy (%(seconds)s)."
 
 #. module: web
 #. odoo-javascript
@@ -7857,6 +7927,7 @@ msgid ""
 "Use the operators \"+=\", \"-=\", \"*=\" and \"/=\" to update the current "
 "value."
 msgstr ""
+"Użyj operatorów „+=”, „-=”, „*=” i „/=” aby zaktualizować bieżącą wartość."
 
 #. module: web
 #. odoo-javascript
@@ -7891,7 +7962,7 @@ msgstr "Ustawienia użytkownika"
 #. module: web
 #: model:ir.model,name:web.model_res_users_settings_embedded_action
 msgid "User Settings for Embedded Actions"
-msgstr ""
+msgstr "Ustawienia użytkownika dla działań osadzonych"
 
 #. module: web
 #. odoo-javascript
@@ -8170,7 +8241,7 @@ msgstr "Kontrolka:"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/offline_systray/offline_systray.js:0
 msgid "Working offline"
-msgstr ""
+msgstr "Praca w trybie offline"
 
 #. module: web
 #. odoo-javascript
@@ -8218,7 +8289,7 @@ msgstr "Rok"
 #. odoo-javascript
 #: code:addons/web/static/src/core/tree_editor/tree_editor_components.js:0
 msgid "Year to date"
-msgstr ""
+msgstr "Rok do chwili obecnej"
 
 #. module: web
 #. odoo-javascript
@@ -8285,7 +8356,7 @@ msgstr "Możesz zainstalować aplikację z menu przeglądarki"
 #. odoo-python
 #: code:addons/web/models/properties_base_definition.py:0
 msgid "You can not read that field definition."
-msgstr ""
+msgstr "Nie można odczytać tej definicji pola."
 
 #. module: web
 #: model:ir.model.fields,help:web.field_base_document_layout__vat
@@ -9494,7 +9565,7 @@ msgstr "żuk"
 #. odoo-javascript
 #: code:addons/web/static/src/core/tree_editor/tree_editor_operator_editor.js:0
 msgid "before"
-msgstr ""
+msgstr "przed"
 
 #. module: web
 #. odoo-javascript
@@ -13123,7 +13194,7 @@ msgstr "empanada"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/actions/blank_component.xml:0
 msgid "empty"
-msgstr ""
+msgstr "pusty"
 
 #. module: web
 #. odoo-javascript
@@ -14953,7 +15024,7 @@ msgstr "konik polny"
 #. odoo-javascript
 #: code:addons/web/static/src/core/tree_editor/tree_editor_operator_editor.js:0
 msgid "greater or equal to"
-msgstr ""
+msgstr "większy lub równy"
 
 #. module: web
 #. odoo-javascript
@@ -17419,13 +17490,13 @@ msgstr "niski"
 #. odoo-javascript
 #: code:addons/web/static/src/core/tree_editor/tree_editor_operator_editor.js:0
 msgid "lower or equal to"
-msgstr ""
+msgstr "niższy lub równy"
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/core/tree_editor/tree_editor_operator_editor.js:0
 msgid "lower than"
-msgstr ""
+msgstr "niższy niż"
 
 #. module: web
 #. odoo-javascript
@@ -19467,7 +19538,7 @@ msgstr "om"
 #. odoo-javascript
 #: code:addons/web/static/src/views/view_components/multi_currency_popover.xml:0
 msgid "on"
-msgstr ""
+msgstr "na"
 
 #. module: web
 #. odoo-javascript
@@ -26349,7 +26420,7 @@ msgstr "kłęby"
 #. odoo-javascript
 #: code:addons/web/static/src/views/view_components/multi_currency_popover.xml:0
 msgid "without currency"
-msgstr ""
+msgstr "bez waluty"
 
 #. module: web
 #. odoo-javascript
@@ -27099,7 +27170,7 @@ msgstr "banknot jenowy"
 #. odoo-javascript
 #: code:addons/web/static/src/views/kanban/kanban_renderer.xml:0
 msgid "yet, let's create some!"
-msgstr ""
+msgstr ", stwórzmy kilka!"
 
 #. module: web
 #. odoo-javascript
