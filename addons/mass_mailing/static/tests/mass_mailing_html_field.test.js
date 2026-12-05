@@ -15,6 +15,7 @@ import {
 } from "@web/../tests/web_test_helpers";
 import { user } from "@web/core/user";
 import { patch } from "@web/core/utils/patch";
+import { renderToElement } from "@web/core/utils/render";
 import { FormController } from "@web/views/form/form_controller";
 import { MassMailingHtmlField } from "../src/fields/html_field/mass_mailing_html_field";
 import { MassMailingIframe } from "../src/iframe/mass_mailing_iframe";
@@ -324,6 +325,23 @@ describe("field HTML", () => {
                 })
             ).innerText.trim()
         ).toBe("BuilderUpdated");
+    });
+    test("s_alert: the content column takes the remaining space in the email", async () => {
+        await mountView({
+            type: "form",
+            resModel: "mailing.mailing",
+            resId: 5,
+            arch: mailViewArch,
+        });
+        await waitFor(":iframe .o_layout", { timeout: 3000 });
+        const snippet = renderToElement("mass_mailing.s_alert");
+        const template = await htmlField.converter.convertToEmailHtml(
+            document
+                .createRange()
+                .createContextualFragment(`<div class="o_layout">${snippet.outerHTML}</div>`)
+        );
+        const contentCell = template.content.querySelector("p").closest(".o-ci-cell-layout");
+        expect(contentCell.nextElementSibling).toBe(null);
     });
     test("beforeLeave a FormController with html field should save the record", async () => {
         let formController;
