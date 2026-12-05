@@ -175,7 +175,7 @@ class StockRule(models.Model):
         supplier = False
         # Get the schedule date in order to find a valid seller
         if 'date_planned' in values:
-            date = max(fields.Datetime.from_string(values['date_planned']).date(), fields.Date.today())
+            date = max(fields.Datetime.from_string(values['date_planned']).date(), company_id._get_today_company_tz())
         else:
             date = None
 
