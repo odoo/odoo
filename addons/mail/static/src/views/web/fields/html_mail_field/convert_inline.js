@@ -1512,7 +1512,15 @@ async function convertToPng(img) {
         image.setAttribute(attribute.name, attribute.value);
     }
 
-    image.setAttribute("src", canvas.toDataURL("png"));
+    try {
+        image.setAttribute("src", canvas.toDataURL("png"));
+    } catch (error) {
+        // An image from another origin taints the canvas, which the browser
+        // then refuses to export. Keep the original source.
+        if (error.name !== "SecurityError") {
+            throw error;
+        }
+    }
     image.setAttribute("width", width);
     image.setAttribute("height", height);
     return image;
