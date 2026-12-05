@@ -1,6 +1,7 @@
-import { Component, onWillDestroy, onWillStart, proxy, t, useProps } from "@odoo/owl";
+import { Component, onWillDestroy, onWillStart, proxy, t, usePlugin, useProps } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { generatePdfThumbnail } from "@web/core/utils/pdfjs";
+import { ShareTargetHooksPlugin } from "@web/webclient/share_target/share_target_hooks_plugin";
 import { ShareTargetItem } from "@web/webclient/share_target/share_target_item";
 import { useService } from "@web/core/utils/hooks";
 import { registry } from "@web/core/registry";
@@ -13,7 +14,7 @@ export class ShareTargetDialog extends Component {
         files: t.array(t.instanceOf(File)),
     });
 
-    shareTarget = useService("share_target");
+    shareTargetHooks = usePlugin(ShareTargetHooksPlugin);
 
     setup() {
         super.setup();
@@ -64,7 +65,7 @@ export class ShareTargetDialog extends Component {
 
     async save(ev) {
         ev.target.disabled = true;
-        await this.shareTarget.callHook("save");
+        await this.shareTargetHooks.callHook("save");
         this.props.close();
     }
 }
