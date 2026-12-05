@@ -1,5 +1,5 @@
 import { Component, usePlugin } from "@odoo/owl";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { pick } from "@web/core/utils/objects";
 import { PosUiPlugin } from "@point_of_sale/app/plugins/pos_ui_plugin";
 

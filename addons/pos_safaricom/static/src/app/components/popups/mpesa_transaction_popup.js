@@ -1,7 +1,7 @@
 import { useLayoutEffect } from "@web/owl2/utils";
 import { Component, proxy, useProps, t } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { Input } from "@point_of_sale/app/components/inputs/input/input";
 
 export class MpesaTransactionPopup extends Component {
