@@ -3329,6 +3329,18 @@ class TestStockValuation(TestStockValuationCommon):
 
         self.assertFalse(product_value_form.current_value_details)
 
+    def test_manual_value_of_move_in_onchange(self):
+        """ A move being edited in a form, as the moves of a sale order line whose cost is
+        recomputed, keeps the value manually set on the move.
+        """
+        move = self._make_in_move(self.product_fifo, 10, unit_cost=10)
+        move.value_manual = 150
+        self._make_in_move(self.product_fifo, 10, unit_cost=50)
+        self.assertEqual(move.value, 150)
+
+        new_move = move.new(origin=move)
+        self.assertEqual(new_move._get_value(), 150)
+
     def test_average_cost_in_negative_quantity(self):
         self.product_avco.standard_price = 10
 
