@@ -96,3 +96,11 @@ test("vimeo: do not track is always enabled", async () => {
     expect(Vimeo.getVideoUrlData(urlMatch).embedUrl).toInclude("dnt=1");
     expect(Vimeo.getVideoUrlData(urlMatch, { autoplay: true }).embedUrl).toInclude("dnt=1");
 });
+
+test("vimeo: parsing a URL does not request its thumbnail", async () => {
+    mockFetch((input) => expect.step(String(input)));
+    const Vimeo = PLATFORMS.vimeo;
+    const videoData = Vimeo.getVideoUrlData(Vimeo.isValidVideoUrl(Vimeo.exampleUrls.base));
+    expect(videoData).not.toInclude("thumbnailUrl");
+    expect.verifySteps([]);
+});
