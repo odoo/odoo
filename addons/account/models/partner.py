@@ -471,50 +471,72 @@ class ResPartner(models.Model):
     def _debit_search(self, operator, operand):
         return self._asset_difference_search('liability_payable', operator, operand)
 
+    @api.depends_context('company', 'allowed_company_ids')
     def _invoice_total(self):
         """Compute the total amount invoiced to the partner. Multiple currencies may have been linked to the invoices, then it
         is important to define a unique currency to compute the total amount otherwise this one is meaningless. This currency
         is either the one of the partner's company if they have one or the currency of the environment's company."""
-        self.total_invoiced = 0.0
         if self.ids:
-            all_partners = self.with_context(active_test=False).search_fetch(
-                [('id', 'child_of', self.ids)],
-                ['parent_id'],
-            )
             query_res = self.env.execute_query(SQL(
-                """SELECT move.partner_id, SUM(move.amount_total_signed * COALESCE(currency_rate.rate, 1))
-                     FROM account_move move
-                     LEFT JOIN res_partner partner
-                       ON partner.id = move.partner_id
-                     LEFT JOIN res_company company
-                       ON company.id = COALESCE(partner.company_id, %(default_company_id)s)
+                """WITH RECURSIVE partner_tree(root_id, child_id) AS (
+                       SELECT id, id
+                         FROM res_partner
+                        WHERE id IN %(partner_ids)s
+                        UNION
+                       SELECT pt.root_id, p.id
+                         FROM res_partner p
+                         JOIN partner_tree pt
+                           ON p.parent_id = pt.child_id
+                   )
+                   SELECT pt.root_id, SUM(move.amount_total_signed * COALESCE(rates.to_rate, 1.0) / COALESCE(rates.from_rate, 1.0))
+                     FROM partner_tree pt
+                     JOIN account_move move
+                       ON move.partner_id = pt.child_id
+                     JOIN res_partner partner
+                       ON partner.id = pt.root_id
+                     JOIN res_company move_company
+                       ON move_company.id = move.company_id
+                     JOIN res_company target_company
+                       ON target_company.id = COALESCE(partner.company_id, %(default_company_id)s)
                      /* To use the exchange rate effective at the creation of the invoice. */
                      LEFT JOIN LATERAL (
-                         SELECT rate
-                           FROM res_currency_rate
-                          WHERE company_id = move.company_id
-                            AND currency_id = company.currency_id
-                            AND name < move.date
-                          ORDER BY name DESC
+                         SELECT MAX(rate) FILTER (WHERE currency_id = target_company.currency_id) AS to_rate,
+                                MAX(rate) FILTER (WHERE currency_id = move_company.currency_id) AS from_rate
+                           FROM (
+                               SELECT DISTINCT ON (company_id, currency_id)
+                                      company_id, currency_id, rate
+                                 FROM res_currency_rate
+                                WHERE company_id IN (
+                                          split_part(target_company.parent_path, '/', 1)::int,
+                                          split_part(move_company.parent_path, '/', 1)::int
+                                      )
+                                  AND currency_id IN (target_company.currency_id, move_company.currency_id)
+                                  AND name <= move.date
+                                ORDER BY company_id, currency_id, name DESC
+                           ) latest_rates
+                          GROUP BY company_id
+                          ORDER BY (company_id = split_part(target_company.parent_path, '/', 1)::int) DESC
                           LIMIT 1
-                     ) currency_rate
-                       ON TRUE
+                     ) rates
+                       ON target_company.currency_id != move_company.currency_id
                     WHERE move.state NOT IN ('draft', 'cancel')
                       AND move.company_id IN %(company_ids)s
-                      AND move.partner_id IN %(partner_ids)s
                       AND move.move_type IN ('out_invoice', 'out_refund')
-                    GROUP BY move.partner_id""",
-                partner_ids=tuple(all_partners.ids),
+                      AND (
+                          partner.company_id IS NULL
+                          OR move_company.parent_path LIKE (target_company.parent_path || '%%')
+                      )
+                    GROUP BY pt.root_id""",
+                partner_ids=tuple(self.ids),
                 company_ids=tuple(self.env.companies.ids),
                 default_company_id=self.env.company.id,
             ))
-            all_partners_by_id = {partner.id: partner for partner in all_partners}
-            for partner_id, total in query_res:
-                partner = all_partners_by_id[partner_id]
-                while partner:
-                    if partner in self:
-                        partner.total_invoiced += total
-                    partner = partner.parent_id
+            data_map = dict(query_res)
+        else:
+            data_map = {}
+
+        for partner in self:
+            partner.total_invoiced = data_map.get(partner.id, 0.0)
 
     @api.depends('credit')
     def _compute_days_sales_outstanding(self):
