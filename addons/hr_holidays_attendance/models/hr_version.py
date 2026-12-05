@@ -47,7 +47,7 @@ class HrVersion(models.Model):
 
         # working-time leaves from the leave pipeline
         working_time_leaves = self.env['hr.leave'].sudo().search([
-            ('work_entry_type_id.count_as', '=', 'working_time'),
+            ('work_entry_type_id.count_as', 'in', ('working_time', 'extra_time')),
             ('employee_id', 'in', self.employee_id.ids),
             ('date_from', '<=', end_dt.replace(tzinfo=None)),
             ('date_to', '>=', start_dt.replace(tzinfo=None)),
@@ -302,7 +302,7 @@ class HrVersion(models.Model):
                 return [interval]
             return list(Intervals([interval], keep_distinct=True) - time_on)
 
-        if count_as == 'working_time':
+        if count_as in ('working_time', 'extra_time'):
             # suppress base's wt-leave output for portions where attendance won the fight
             att_coverage = self.env.context.get('att_coverage_intervals', {}).get(
                 self.employee_id.resource_id.id, Intervals()

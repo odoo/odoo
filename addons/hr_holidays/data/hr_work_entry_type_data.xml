@@ -116,9 +116,9 @@
         <value eval="{'requires_allocation': False}"/>
     </function>
 
-    <!-- Working time types -->
+    <!-- Working and extra time types -->
     <function model="hr.work.entry.type" name="write">
-        <value model="hr.work.entry.type" eval="obj().sudo().search([('count_as', '=', 'working_time')]).ids"/>
+        <value model="hr.work.entry.type" eval="obj().sudo().search([('count_as', 'in', ('working_time', 'extra_time'))]).ids"/>
         <value eval="{'requires_allocation': False}"/>
     </function>
 

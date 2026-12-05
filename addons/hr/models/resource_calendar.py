@@ -65,7 +65,7 @@ class ResourceCalendar(models.Model):
         if not flexible_employees:
             return result
         working_time_leaves = self._leave_intervals_batch(
-            start_dt, end_dt, resources_per_tz, [('count_as', '=', 'working_time')])
+            start_dt, end_dt, resources_per_tz, [('count_as', 'in', ('working_time', 'extra_time'))])
         full_interval = Intervals([(start_dt.astimezone(UTC), end_dt.astimezone(UTC), self.env['resource.calendar'])])
         for resource in flexible_employees:
             result[resource.id] = full_interval - Intervals([
