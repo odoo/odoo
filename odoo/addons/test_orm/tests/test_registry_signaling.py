@@ -13,6 +13,7 @@ from odoo.sql_db import db_connect
 from odoo.tests import tagged, common
 from odoo.tests.common import BaseCase, HttpCase, TransactionCase
 from odoo.tests.test_cursor import TestCursor
+from odoo.tools.lru import LRU
 from odoo.tools.misc import config
 
 ADMIN_USER_ID = common.ADMIN_USER_ID
@@ -281,6 +282,24 @@ class TestOrmCacheSignaling(BaseCase):
             logs.output,
             ["INFO:odoo.registry:Invalidating caches after database signaling: ['assets', 'default', 'templates.cached_values']"],
         )
+
+    def test_commit_keeps_caches_published_by_other_transactions(self):
+        registry = self.registry
+        seq, _data = registry.registry_caches__['default']
+        newer = LRU(8)
+        registry.registry_caches__['default'] = (seq, newer)
+        self.cr.commit()
+        self.assertIs(registry.registry_caches__['default'][1], newer)
+
+    def test_commit_publishes_caches_reset_while_loading_registry(self):
+        registry = self.registry
+        self.patch(registry, 'ready', False)
+        seq, _data = registry.registry_caches__['groups']
+        self.transaction.invalidate_ormcache('groups')
+        registry._setup_models__(self.cr, [])
+        reset_cache = self.transaction.ormcaches__['groups'].parent
+        self.cr.commit()
+        self.assertEqual(registry.registry_caches__['groups'], (seq, reset_cache))
 
 
 class TestOrmCacheSignalingRaw(BaseCase):

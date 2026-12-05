@@ -953,10 +953,13 @@ class Transaction:
         names = set()
         if self._registry_invalidated:
             names.add('registry')
-        for name, (seq, _registry_data) in self._registry_caches__.items():
+        for name, (seq, registry_data) in self._registry_caches__.items():
             layer = self.ormcaches__[name]
             if layer.parent is not None:
-                continue  # not invalidated
+                if layer.parent is not registry_data:
+                    # invalidated without signaling while loading the registry
+                    push_caches[name] = (seq, layer.parent)
+                continue
             if name in _CACHES_BY_KEY:
                 names.add(name)
             layer.parent = LRU(_REGISTRY_CACHES[name])
