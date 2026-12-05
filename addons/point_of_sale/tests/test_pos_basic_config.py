@@ -598,3 +598,10 @@ class TestPoSBasicConfig(TestPoSCommon):
 
         with self.assertRaisesRegex(UserError, "close and validate"):
             bank_pm.journal_id = False
+
+    def test_notify_synchronisation_without_active_session(self):
+        """Skip synchronisation when the POS config has no active session."""
+        self.assertFalse(self.config.current_session_id)
+        self.config.notify_synchronisation(
+            0, 0, {'product.template': [self.product0.product_tmpl_id.id]}
+        )
