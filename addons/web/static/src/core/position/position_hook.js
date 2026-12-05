@@ -49,6 +49,14 @@ export function usePosition(popperRef, getTarget, options = {}) {
             // No compute needed
             return false;
         }
+        const root = targetEl.getRootNode();
+        if (root.host) {
+            // Shadow DOM (portal chatter): hide the popper while its target is scrolled
+            // out of view or hidden under a sticky element.
+            const { left, top, width, height } = targetEl.getBoundingClientRect();
+            const elAtTarget = root.elementFromPoint(left + width / 2, top + height / 2);
+            popperEl.style.visibility = targetEl.contains(elAtTarget) ? "" : "hidden";
+        }
         const repositionOptions = omit(options, "onPositioned");
         const solution = reposition(popperEl, targetEl, repositionOptions);
         // Don't memorize center position because it's a fallback that we don't want to keep if possible
@@ -99,7 +107,7 @@ export function usePosition(popperRef, getTarget, options = {}) {
                     // In case the scroll event occurs inside the popper, do not reposition
                     return;
                 }
-                if (!e.target.contains(getTarget())) {
+                if (!e.target.contains(getTarget()?.getRootNode().host ?? getTarget())) {
                     // the position target isn't inside the scrolled area, no need to reposition
                     return;
                 }
