@@ -1525,6 +1525,42 @@ class SaleOrderLine(models.Model):
         return new or old
 
     def _prepare_invoice_lines_vals_list(self, **optional_values):
+        income_account = self.company_id.income_account_id.id
+
+        if (self.is_downpayment
+            and self.currency_id != self.company_id.currency_id
+            and income_account):
+            dp_account = (
+                self.invoice_lines
+                .filtered(lambda l: l.move_id._is_downpayment())
+                .account_id[:1].id
+            )
+            lines = []
+            # Deduction line (for taxable total, current fx rate)
+            deduction_values = {
+                **optional_values,
+                'account_id': income_account,
+                'name': self.env._("Deduction - %(label)s", label=self.name),
+            }
+            lines.append(self._prepare_invoice_line(**deduction_values))
+            # Reversal line (for reversing downpayment, historical fx rates)
+            reversal_values = {
+                **optional_values,
+                'extra_tax_data': None,
+                'account_id': dp_account,
+                'name': self.env._("Reversal - %(label)s", label=self.name),
+            }
+            lines.append(self._prepare_invoice_line(**reversal_values))
+            # Adjustment line (for correcting the deduction, historical fx rates)
+            adjustment_values = {
+                **optional_values,
+                'extra_tax_data': None,
+                'quantity': 1.0,
+                'account_id': income_account,
+                'name': self.env._("Adjustment - %(label)s", label=self.name),
+            }
+            lines.append(self._prepare_invoice_line(**adjustment_values))
+            return lines
         return [self._prepare_invoice_line(**optional_values)]
 
     def _prepare_invoice_line(self, **optional_values):

@@ -396,7 +396,7 @@ class TestTaxesDownPaymentSale(TestTaxCommonSale, TestTaxesDownPayment):
             'amount_total': 1380.0,
         }])
 
-        # First down payment of 30% but remove the tax from the invoice.
+        # First down payment of 30%.
         with freeze_time('2016-01-01'):
             wizard = (
                 self.env['sale.advance.payment.inv']
@@ -434,23 +434,29 @@ class TestTaxesDownPaymentSale(TestTaxCommonSale, TestTaxesDownPayment):
             action_values = wizard.create_invoices()
 
             final_invoice = self.env['account.move'].browse(action_values['res_id'])
+
             self.assertRecordValues(final_invoice, [{
                 'amount_untaxed': so.amount_untaxed - dp_invoice.amount_untaxed,
                 'amount_tax': so.amount_tax - dp_invoice.amount_tax,
                 'amount_total': so.amount_total - dp_invoice.amount_total,
             }])
+
             self.assertRecordValues(final_invoice.line_ids, [
-                # Product line:
+                # Product:
                 {'tax_ids': tax_15.ids,             'amount_currency': -1200.0,     'balance': -600.0},
-                # Down payment section line:
+                # Down payment section:
                 {'tax_ids': [],                     'amount_currency': 0.0,         'balance': 0.0},
-                # Down payment:
+                # Deduction:
                 {'tax_ids': tax_15.ids,             'amount_currency': 360.0,       'balance': 180.0},
-                # Tax 15%:
-                {'tax_ids': [],                     'amount_currency': -180.0,      'balance': -90.0},
-                # Tax 15%:
-                {'tax_ids': [],                     'amount_currency': 54.0,        'balance': 27.0},
-                # Receivable line:
+                # Reversal:
+                {'tax_ids': tax_15.ids,             'amount_currency': 360.0,       'balance': 120.0},
+                # Adjustment:
+                {'tax_ids': tax_15.ids,             'amount_currency': -360.0,      'balance': -120.0},
+                # VAT income account:
+                {'tax_ids': [],                     'amount_currency': -180.0,      'balance': -81.0},
+                # VAT downpayment account:
+                {'tax_ids': [],                     'amount_currency': 54.0,        'balance': 18.0},
+                # Receivable:
                 {'tax_ids': [],                     'amount_currency': 966.0,       'balance': 483.0},
             ])
 

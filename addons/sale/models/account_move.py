@@ -173,6 +173,23 @@ class AccountMove(models.Model):
         self.ensure_one()
         return self.line_ids.sale_line_ids and all(sale_line.is_downpayment for sale_line in self.line_ids.sale_line_ids) or False
 
+    def _get_product_base_line_currency_rate(self, product_line):
+        # EXTENDS 'account'
+        # dp_lines = 'actual dp' associated to the dp lines of the s.o.
+        # used to fetch historical rates
+        dp_so_lines = product_line.sale_line_ids.filtered('is_downpayment')
+        dp_lines = dp_so_lines.invoice_lines.filtered(lambda l: l.move_id._is_downpayment())
+        dp_account = dp_lines.account_id[:1]
+        income_account = self.company_id.income_account_id
+
+        if (dp_lines
+            and not self._is_downpayment()
+            and dp_account != income_account
+            and (product_line.quantity > 0 or product_line.account_id == dp_account)):
+            return dp_lines[0].currency_rate
+
+        return super()._get_product_base_line_currency_rate(product_line)
+
     def _get_sale_order_invoiced_amount(self, order):
         """
         Consider all lines on any invoice in self that stem from the sales order `order`. (All those invoices belong to order.company_id)
