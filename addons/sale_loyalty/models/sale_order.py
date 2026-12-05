@@ -45,8 +45,12 @@ class SaleOrder(models.Model):
                     reward_amount += line.price_subtotal
                 else:
                     # Free product are 'regular' product lines with a price_unit of 0
-                    reward_amount -= line.product_id.lst_price * line.product_uom_qty
-            order.reward_amount = reward_amount
+                    reward_amount -= (
+                        line.product_id.lst_price * line.product_uom_qty
+                    )  # TODO(loti): seems a bit bold to use lst_price. Why not use the pricelist for a more realistic value?
+            order.reward_amount = (
+                reward_amount  # TODO(loti): so this is <= 0? Might be worth mentioning.
+            )
 
     def _compute_extra_total_fields(self):
         super()._compute_extra_total_fields()
@@ -198,8 +202,8 @@ class SaleOrder(models.Model):
     def action_confirm(self):
         """Override to validate and update coupon rewards.
 
-        If called with one SO, checks if there exists rewards that are available but not claimed,
-        and if so returns a notification action.
+        If called with one SO, check if there are any rewards that are available but not claimed,
+        and if so return a notification action.
 
         :raises ValidationError: A coupon gave a negative amount of points.
         :return: True or a notification action
@@ -218,7 +222,7 @@ class SaleOrder(models.Model):
             if any(order._get_real_points_for_coupon(coupon) < 0 for coupon in all_coupons):
                 raise ValidationError(
                     order.env._(
-                        "One or more rewards on the sale order is invalid. Please check them."
+                        "One or more rewards on the sale order are invalid. Please check them."
                     )
                 )
             order._update_programs_and_rewards()
@@ -280,6 +284,8 @@ class SaleOrder(models.Model):
         # Remove any rewards
         self.order_line.filtered(lambda line: line.is_reward_line).unlink()
         self.coupon_point_ids.coupon_id.sudo().filtered(
+            # TODO(loti): never delete ewallets and loyalty cards without letting the customer know.
+            # If the card was used, we can't delete it since it will have negative points which need to be compensated.
             lambda c: not c.program_id.is_nominative and c.order_id in self and not c.use_count
         ).unlink()
         self.coupon_point_ids.sudo().unlink()
@@ -804,7 +810,7 @@ class SaleOrder(models.Model):
             ("sale_ok", "=", True),
             *self.env["loyalty.program"]._check_company_domain([
                 self.company_id.id,
-                self.company_id.parent_id.id,
+                self.company_id.parent_id.id,  # TODO(loti): why only direct parent and not the whole chain? Or can there only be 1 level of nesting?
             ]),
             "|",
             ("pricelist_ids", "=", False),
@@ -931,14 +937,12 @@ class SaleOrder(models.Model):
     def _get_real_points_for_coupon(self, coupon, post_confirm=False):  # noqa: ARG002
         """Return the actual points usable for this coupon for this order.
 
-        Set `pos_confirm` to True to include points for future orders.
-
         This is calculated by taking the points on the coupon, the points the order will give to the
         coupon (if applicable) and removing the points taken by already applied rewards.
         """
         self.ensure_one()
         points = coupon.points
-        if self.state not in ("sale", "done"):
+        if self.state not in ("sale", "done"):  # TODO(loti): `done` doesn't exist.
             if coupon.program_id.applies_on != "future":
                 # Points that will be given by the order upon confirming the order
                 points += self.coupon_point_ids.filtered(lambda p: p.coupon_id == coupon).points
@@ -974,9 +978,12 @@ class SaleOrder(models.Model):
             ])
         for pe in self.coupon_point_ids.sudo():
             if pe.coupon_id in coupon_points:
-                pe.points = coupon_points.pop(pe.coupon_id)
+                pe.points = coupon_points.pop(
+                    pe.coupon_id
+                )  # TODO(loti): if there's already a "points" rec for the coupon, update it.
         if coupon_points:
             self.sudo().coupon_point_ids = [
+                # TODO(loti): if there's no "points" rec for the coupon, create it.
                 Command.create({"coupon_id": coupon.id, "points": points})
                 for coupon, points in coupon_points.items()
             ]
@@ -1107,7 +1114,10 @@ class SaleOrder(models.Model):
                 global_discount_reward_lines._reset_loyalty(True)
                 old_reward_lines |= global_discount_reward_lines
         if (
-            not reward.program_id.is_nominative
+            not reward.program_id.is_nominative # TODO(loti): why exclude nominative?
+            # Probably because we reuse the same card across order, so even if we get some points with this order,
+            # and it applies on future orders, we may still want to claim rewards for the existing points,
+            # although we may want to prevent using the points granted in the current order (or is that automatic? - Yes).
             and reward.program_id.applies_on == "future"
             and coupon in self.coupon_point_ids.coupon_id
         ):
@@ -1126,8 +1136,8 @@ class SaleOrder(models.Model):
         """Fetch all rewards that are currently claimable from all concerned coupons, meaning
         coupons from applied programs and applied rewards or the coupons given as parameter.
 
-        Returns a dict containing the all the claimable rewards grouped by coupon.
-        Coupons that can not claim any reward are not contained in the result.
+        Returns a dict containing all claimable rewards grouped by coupon.
+        Coupons that can't claim any rewards are not contained in the result.
         """
         self.ensure_one()
         result = defaultdict(lambda: self.env["loyalty.reward"])
@@ -1204,7 +1214,7 @@ class SaleOrder(models.Model):
 
         # Automatically load in eWallet and loyalty cards coupons with previously received points
         if self._allow_nominative_programs():
-            loyalty_card = self.env["loyalty.card"].search([
+            loyalty_card = self.env["loyalty.card"].search([  # TODO(loti): name should be plural.
                 ("id", "not in", self.applied_coupon_ids.ids),
                 ("partner_id", "=", self.partner_id.id),
                 ("points", ">", 0),
@@ -1227,7 +1237,11 @@ class SaleOrder(models.Model):
             [
                 ("id", "not in", points_programs.ids),
                 ("trigger", "=", "auto"),
-                ("rule_ids.mode", "=", "auto"),
+                (
+                    "rule_ids.mode",
+                    "=",
+                    "auto",
+                ),  # TODO(loti): why can both programs and rules have auto/code triggers?
             ],
         ])
         automatic_programs = (
@@ -1244,14 +1258,16 @@ class SaleOrder(models.Model):
         domain_matching_programs = all_programs_to_check.filtered_domain(program_domain)
         all_programs_status = {
             p: {"error": "error"} for p in all_programs_to_check - domain_matching_programs
-        }
+        }  # TODO(loti): `"error": "error"`? Useless. Also these aren't "all" programs (but they will be after `all_programs_status.update`).
         # Compute applicability and points given for all programs that passed the domain check
         # Note that points are computed with reward lines present
         all_programs_status.update(self._program_check_compute_points(domain_matching_programs))
         # Delay any unlink to the end of the function since they cause a full cache invalidation
         lines_to_unlink = self.env["sale.order.line"]
-        coupons_to_unlink = self.env["loyalty.card"]
-        point_entries_to_unlink = self.env["sale.order.coupon.points"]
+        coupons_to_unlink = self.env[
+            "loyalty.card"
+        ]  # TODO(loti): I don't really like that we call loyalty.card records "coupons". It's misleading IMO.
+        point_entries_to_unlink = self.env["sale.order.coupon.points"]  # TODO(loti): why "entries"?
         # Remove any coupons that are expired
         if initial_coupons := self.applied_coupon_ids:
             check_date = self._get_confirmed_tx_create_date()
@@ -1260,7 +1276,9 @@ class SaleOrder(models.Model):
             )
             removed = initial_coupons - self.applied_coupon_ids
             lines_to_unlink |= self.order_line.filtered(lambda sol: sol.coupon_id in removed)
-        point_ids_per_program = defaultdict(lambda: self.env["sale.order.coupon.points"])
+        point_ids_per_program = defaultdict(
+            lambda: self.env["sale.order.coupon.points"]
+        )  # TODO(loti): points_per_program
         for pe in self.coupon_point_ids:
             # Update coupons that were created for Public User
             if pe.coupon_id.partner_id.is_public and not self.partner_id.is_public:
@@ -1293,6 +1311,8 @@ class SaleOrder(models.Model):
                 program_reward_lines._reset_loyalty(True)
                 lines_to_unlink |= program_reward_lines
                 # Delete coupon created by this order for this program if it is not nominative
+                # TODO(loti): I guess because nominative programs reuse the same "coupon" throughout orders?
+                # I guess we _could_ still delete it if it wasn't used in any other order in the meantime. But that might be needlessly complex.
                 if not program.is_nominative:
                     coupons_to_unlink |= coupons_from_order
                 else:
@@ -1305,10 +1325,13 @@ class SaleOrder(models.Model):
                 # Program stays applicable, update our points
                 all_point_changes = [p for p in status["points"] if p]
                 if not all_point_changes and program.is_nominative:
-                    all_point_changes = [0]
+                    all_point_changes = [0] # TODO(loti): this forces the inclusion of the program in the point entries, even if empty
                 for pe, points in zip(program_point_entries.sudo(), all_point_changes):
-                    pe.points = points
-                if len(program_point_entries) < len(all_point_changes):
+                    pe.points = points  # TODO(loti): this reassigns the points at random on the point entry records. I guess this is ok, but feels a bit weird.
+                    # I'd rather remove all points and coupons and reassign new ones.
+                if len(program_point_entries) < len(
+                    all_point_changes
+                ):  # TODO(loti): a bit ugly to do it like this.
                     new_coupon_points = all_point_changes[len(program_point_entries) :]
                     # next_order_coupons should be linked to the order's partner
                     partner_id = program.program_type == "next_order_coupons" and self.partner_id.id
@@ -1327,17 +1350,22 @@ class SaleOrder(models.Model):
                             for _ in new_coupon_points
                         ])
                     )
-                    self._add_points_for_coupon(dict(zip(new_coupons, new_coupon_points)))
+                    self._add_points_for_coupon(
+                        dict(zip(new_coupons, new_coupon_points))
+                    )  # TODO(loti): this API can probably be simplified/improved.
                 elif len(program_point_entries) > len(all_point_changes):
                     point_ids_to_unlink = program_point_entries[len(all_point_changes) :]
                     all_coupons -= point_ids_to_unlink.coupon_id
                     coupons_to_unlink |= point_ids_to_unlink.coupon_id
-                    point_ids_to_unlink.points = 0
+                    point_ids_to_unlink.points = 0  # TODO(loti): why not, but is this necessary?
+                    # Probably yes, because we may call _get_real_points_for_coupon before unlinking
 
         # Programs applied using a coupon
         applied_coupon_per_program = defaultdict(lambda: self.env["loyalty.card"])
         for coupon in self.applied_coupon_ids:
-            applied_coupon_per_program[coupon.program_id] |= coupon
+            applied_coupon_per_program[coupon.program_id] |= (
+                coupon  # TODO(loti): can probably be done by some sort of grouping.
+            )
         for program in coupon_programs:
             if program not in domain_matching_programs or (
                 program.applies_on == "current" and "error" in all_programs_status[program]
@@ -1358,7 +1386,7 @@ class SaleOrder(models.Model):
         # state.
         reward_line_pool = self.order_line.filtered(
             lambda line: line.reward_id and line.coupon_id
-        )._reset_loyalty()
+        )._reset_loyalty()  # TODO(loti): I'd rather remove them all, but that might be slower and cause some reordering.
         seen_rewards = set()
         line_rewards = []
         # gift_card and ewallet are considered as payments and should always be applied last.
@@ -1372,6 +1400,7 @@ class SaleOrder(models.Model):
                 continue
             seen_rewards.add(line.reward_identifier_code)
             if line.reward_id.program_id.is_payment_program:
+                # TODO(loti): extract duplicated tuple.
                 payment_rewards.append((
                     line.reward_id,
                     line.coupon_id,
@@ -1471,10 +1500,18 @@ class SaleOrder(models.Model):
         so_products_per_rule = programs._get_valid_products(self.order_line.product_id)
         lines_per_rule = defaultdict(lambda: self.env["sale.order.line"])
         # Skip lines that have no effect on the minimum amount to reach.
+        # TODO(loti): we should NOT exclude discounts when computing amounts (since they reduce the
+        # min amount to reach). We should probably skip EW and GC though (they're currently skipped
+        # since they're automatic, but we probably shouldn't skip ALL automatic programs).
         for line in self.order_line - self._get_no_effect_on_threshold_lines():
             is_discount = line.reward_id.reward_type == "discount"
             reward_program = line.reward_id.program_id
             # Skip lines for automatic discounts, as well as combo item lines.
+            # TODO(loti): so we only skip "discount" rewards from "automatic" programs.
+            # So "free product" rewards or "with code" programs ar never skipped.
+            # Why?
+            # I guess "free products" have a zero price so they shouldn't change anything (but then, why keep them?)
+            # So in reality we simply skip automatic discounts. Why? Maybe that's wrong?
             if (is_discount and reward_program.trigger == "auto") or line.combo_item_id:
                 continue
             for program in programs:
@@ -1504,7 +1541,9 @@ class SaleOrder(models.Model):
             program_result = result.setdefault(program, dict())
             for rule in program.rule_ids:
                 # prevent bottomless ewallet spending
-                if program.program_type == "ewallet" and not program.trigger_product_ids:
+                if (
+                    program.program_type == "ewallet" and not program.trigger_product_ids
+                ):  # TODO(loti): should probably do the same for gift card (see https://www.odoo.com/odoo/project.task/3756134)
                     break
                 if rule.mode == "with_code" and rule not in self.code_enabled_rule_ids:
                     continue
@@ -1544,7 +1583,9 @@ class SaleOrder(models.Model):
                             rule.reward_point_amount for _ in range(int(ordered_rule_products_qty))
                         )
                     elif rule.reward_point_mode == "money":
-                        for line in self.order_line:
+                        for line in (
+                            self.order_line
+                        ):  # TODO(loti): probably not all of order_line, maybe rule_products?
                             if (
                                 line.is_reward_line
                                 or line.combo_item_id
@@ -1562,12 +1603,14 @@ class SaleOrder(models.Model):
                                     * line_price_total
                                     / line.product_uom_qty
                                 ),
-                                precision_digits=2,
+                                precision_digits=2,  # TODO(loti): should we use the currency's rounding instead?
                                 rounding_method="DOWN",
                             )
                             if not points_per_unit:
                                 continue
+                            # TODO(loti): this isn't really a split per unit (since unit is money and not uom_qty). Is this intended?
                             rule_points.extend([points_per_unit] * int(line.product_uom_qty))
+                # TODO(loti): this comment seems oddly placed...
                 # All checks have been passed we can now compute the points to give
                 elif rule.reward_point_mode == "order":
                     points += rule.reward_point_amount
@@ -1578,11 +1621,15 @@ class SaleOrder(models.Model):
                     amount_paid = 0.0
                     rule_products = so_products_per_rule.get(rule, [])
                     for line in self.order_line - self._get_no_effect_on_threshold_lines():
-                        if line.combo_item_id or line.reward_id.program_id.program_type in [
-                            "ewallet",
-                            "gift_card",
-                            program.program_type,
-                        ]:
+                        if (
+                            line.combo_item_id
+                            or line.reward_id.program_id.program_type
+                            in [
+                                "ewallet",
+                                "gift_card",  # TODO(loti): ignore EW and GC because they're not really "free" since you've already paid for them. They're more like payment methods.
+                                program.program_type,
+                            ]
+                        ):
                             continue
                         line_price_total = self._get_order_line_price(line, "price_total")
                         amount_paid += (
@@ -1593,12 +1640,12 @@ class SaleOrder(models.Model):
 
                     points += float_round(
                         rule.reward_point_amount * amount_paid,
-                        precision_digits=2,
+                        precision_digits=2,  # TODO(loti): should we use the currency's rounding instead?
                         rounding_method="DOWN",
                     )
                 elif rule.reward_point_mode == "unit":
                     points += rule.reward_point_amount * ordered_rule_products_qty
-            # NOTE: for programs that are nominative we always allow the program to be 'applied' on
+            # NOTE: for programs that are nominative, we always allow the program to be "applied" on
             # the order with 0 points so that `_get_claimable_rewards` returns the rewards
             # associated with those programs.
             if not program.is_nominative:
@@ -1617,11 +1664,13 @@ class SaleOrder(models.Model):
                     program_result["error"] = self.env._(
                         "You don't have the required product quantities on your sales order."
                     )
+            # TODO(loti): the `is_public` check should be in `_allow_nominative_programs` IMO
             elif self.partner_id.is_public and not self._allow_nominative_programs():
                 program_result["error"] = self.env._(
                     "This program is not available for public users."
                 )
             if "error" not in program_result:
+                # TODO(loti): why split over 2 lines?
                 points_result = [points] + rule_points
                 program_result["points"] = points_result
         return result
@@ -1634,7 +1683,7 @@ class SaleOrder(models.Model):
         if coupon:
             if program.is_nominative:
                 self._add_points_for_coupon({coupon: points})
-        elif not coupon:
+        elif not coupon: # TODO(loti): this can be a plain "else"
             # If the program only applies on the current order it does not make sense to fetch
             # already existing coupons.
             if program.is_nominative:
@@ -1643,7 +1692,7 @@ class SaleOrder(models.Model):
                     limit=1,
                 )
                 # Do not apply 'nominative' programs if no point is given and no coupon exists
-                if not points and not coupon:
+                if not points and not coupon: # TODO(loti): not sure if an error is warranted. We could just skip this case.
                     return {
                         "error": self.env._(
                             "No card found for this loyalty program and no points will be given"
@@ -1811,10 +1860,13 @@ class SaleOrder(models.Model):
         if is_points_program_applied:
             # Update the points for our programs, this will take the new trigger in account
             self._update_programs_and_rewards()
-        elif program.applies_on != "future" or not coupon:
+        elif program.applies_on != "future" or not coupon: # TODO(loti): I don't get this condition. Also, I think it can be written differently
+            # If no coupon -> we got a rule. But rules with codes are only possible for current orders, so it doesn't make much sense to check this.
+            # And it kind of makes sense to only use "current" for rules with codes since we can't really apply a rule for a future order
             apply_result = self._try_apply_program(program, coupon)
             if "error" in apply_result and (
-                not program.is_nominative or (program.is_nominative and not coupon)
+                not program.is_nominative or (program.is_nominative and not coupon) # TODO(loti): not sure this code is reachable if nominative and no coupon,
+                # because nominative programs can't be rule-enabled afaik, and we would have returned an error if neither rule nor coupon exist.
             ):
                 if rule:
                     self.code_enabled_rule_ids -= rule

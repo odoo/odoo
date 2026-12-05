@@ -144,7 +144,7 @@ class SaleOrderLine(models.Model):
                     and line.coupon_id.program_id.applies_on == "current"
                     and not any(
                         oLine.coupon_id == line.coupon_id and oLine not in related_lines
-                        for oLine in line.order_id.order_line
+                        for oLine in line.order_id.order_line # TODO(loti): bad name.
                     )
                 ):
                     # ondelete='restrict' would prevent deletion of the coupon unlink after
