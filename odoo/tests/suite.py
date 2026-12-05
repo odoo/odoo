@@ -17,10 +17,11 @@ import logging
 import os
 import sys
 import warnings
+from unittest.mock import patch
 
 import odoo.modules
 from . import case
-from .common import HttpCase
+from .common import BaseCase, ChromePool, HttpCase
 from .result import stats_logger
 from unittest import util, BaseTestSuite, TestCase
 
@@ -196,6 +197,11 @@ class _ErrorHolder(object):
 
 
 class OdooSuite(TestSuite):
+    def run(self, result, debug=False):
+        # on BaseCase so that every class spares the shared process in its leftover children check
+        with ChromePool() as chrome_pool, patch.object(BaseCase, 'chrome_pool', chrome_pool):
+            return super().run(result, debug)
+
     def _handleClassSetUp(self, test, result):
         previous_test_class = result._previousTestClass
         if not (
