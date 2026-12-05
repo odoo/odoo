@@ -1637,6 +1637,14 @@ class Base_ImportImport(models.TransientModel):
         # convert load's internal nextrow to the imported file's
         if import_result['nextrow']: # don't update if nextrow = 0 (= no nextrow)
             import_result['nextrow'] += skip
+        if skip:
+            # shift the message row numbers to match the numbers in the file
+            for message in import_result['messages']:
+                rows = message.get('rows')
+                if isinstance(rows, dict):
+                    message['rows'] = {'from': rows['from'] + skip, 'to': rows['to'] + skip}
+                if isinstance(message.get('record'), int):
+                    message['record'] += skip
         if binary_filenames:
             import_result['binary_filenames'] = binary_filenames
 
@@ -1808,7 +1816,8 @@ class Base_ImportImport(models.TransientModel):
             target_field = field_path[-1]
             target_model = self.env[fallback_values[field_string]['field_model']]
 
-            selection_values = [value.lower() for (key, value) in target_model.fields_get([target_field])[target_field]['selection']]
+            selection = target_model.fields_get([target_field])[target_field]['selection']
+            selection_values = {str(value).lower() for option in selection for value in option}
             fallback_values[field_string]['selection_values'] = selection_values
 
         # check fallback values
