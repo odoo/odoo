@@ -68,7 +68,7 @@ class HrSkillType(models.Model):
             {
                 **vals,
                 "color": 0,
-                "skill_ids": [Command.create({"name": skill.name}) for skill in skill_type.skill_ids],
+                "skill_ids": [Command.create({"name": skill.name, "sequence": skill.sequence}) for skill in skill_type.skill_ids],
             }
             for skill_type, vals in zip(self, vals_list)
         ]
