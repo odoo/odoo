@@ -76,8 +76,8 @@
                             <field name="computation_mode" invisible="1"/>
 
                             <label for="remind_update_delay" invisible="computation_mode != 'manually'"/>
-                            <div invisible="computation_mode != 'manually'">
-                                <field name="remind_update_delay" class="oe_inline"/>
+                            <div class="o_row" invisible="computation_mode != 'manually'">
+                                <field name="remind_update_delay"/>
                                 days
                             </div>
                             <field name="last_update" groups="base.group_no_one"/>

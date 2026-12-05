@@ -28,8 +28,8 @@
         <field name="arch" type="xml">
             <xpath expr="//group[@name='group_lots_and_weight']" position="inside">
                 <label for="sale_delay" invisible="not sale_ok"/>
-                <div invisible="not sale_ok">
-                    <field name="sale_delay" class="oe_inline" style="vertical-align:baseline"/> days
+                <div class="o_row" invisible="not sale_ok">
+                    <field name="sale_delay"/> days
                 </div>
             </xpath>
         </field>

@@ -148,8 +148,8 @@
                                 string="Points Validity"
                                 invisible="program_type != 'loyalty'"
                             />
-                            <div invisible="program_type != 'loyalty'">
-                                <field name="expire_after" class="oe_inline"/> days
+                            <div class="o_row" invisible="program_type != 'loyalty'">
+                                <field name="expire_after"/> days
                             </div>
                             <field
                                 name="portal_visible"
