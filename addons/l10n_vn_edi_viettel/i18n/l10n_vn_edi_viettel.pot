@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.5a1+e\n"
+"Project-Id-Version: Odoo Server saas~20.1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:23+0000\n"
-"PO-Revision-Date: 2026-08-28 18:23+0000\n"
+"POT-Creation-Date: 2026-12-04 18:21+0000\n"
+"PO-Revision-Date: 2026-12-04 18:21+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -28,23 +28,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_vn_edi_viettel/models/sinvoice.py:0
 msgid "%(company)s: %(error)s"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model_terms:ir.actions.act_window,help:l10n_vn_edi_viettel.action_sinvoice_symbol
-msgid ""
-"A SInvoice symbol is used when sending invoices to SInvoice in order to generate the\n"
-"                invoice sequence."
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_edi_viettel_sinvoice_symbol__active
-msgid "Active"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model_terms:ir.actions.act_window,help:l10n_vn_edi_viettel.action_sinvoice_symbol
-msgid "Add a symbol"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
@@ -94,8 +77,27 @@ msgid "Agreement document name..."
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
+#. odoo-python
+#: code:addons/l10n_vn_edi_viettel/models/res_partner.py:0
+msgid "Budget Unit Code"
+msgstr ""
+
+#. module: l10n_vn_edi_viettel
+#. odoo-python
+#: code:addons/l10n_vn_edi_viettel/models/res_partner.py:0
+msgid ""
+"Budget unit code (Mã quan hệ ngân sách) of a buyer paid from the state "
+"budget."
+msgstr ""
+
+#. module: l10n_vn_edi_viettel
+#. odoo-python
+#: code:addons/l10n_vn_edi_viettel/models/res_partner.py:0
+msgid "CCCD"
+msgstr ""
+
+#. module: l10n_vn_edi_viettel
 #: model:ir.model,name:l10n_vn_edi_viettel.model_res_company
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_edi_viettel_sinvoice_symbol__company_id
 msgid "Company"
 msgstr ""
 
@@ -121,43 +123,16 @@ msgid "Create a Customer"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_edi_viettel_sinvoice_symbol__create_uid
-msgid "Created by"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_edi_viettel_sinvoice_symbol__create_date
-msgid "Created on"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
 #: model:ir.model.fields,help:l10n_vn_edi_viettel.field_account_bank_statement_line__l10n_vn_edi_issue_date
 #: model:ir.model.fields,help:l10n_vn_edi_viettel.field_account_move__l10n_vn_edi_issue_date
 msgid "Date of issue of the invoice on the e-invoicing system."
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_journal__l10n_vn_edi_default_symbol_id
-msgid "Default E-invoice Symbol"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.account_journal_form_inherit_l10n_vn_edi_viettel
-msgid "Default SInvoice Symbol"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_res_company__l10n_vn_edi_symbol_id
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_res_config_settings__l10n_vn_edi_default_symbol_id
-msgid "Default Symbol"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_journal__display_name
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_move__display_name
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_move_reversal__display_name
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_move_send__display_name
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_edi_viettel_sinvoice_symbol__display_name
+#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_symbol__display_name
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_res_company__display_name
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_res_partner__display_name
@@ -165,7 +140,7 @@ msgid "Display Name"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.account_journal_form_inherit_l10n_vn_edi_viettel
+#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.view_invoice_form_inherit_l10n_vn_edi
 msgid "E-Invoice"
 msgstr ""
 
@@ -217,7 +192,7 @@ msgid "Failed to extract XML from SInvoice ZIP: %s"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.view_l10n_vn_edi_viettel_sinvoice_symbol_list
+#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.view_l10n_vn_symbol_list_inherit_l10n_vn_edi_viettel
 msgid "Fetch"
 msgstr ""
 
@@ -232,22 +207,24 @@ msgid "Fetch Symbols"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_journal__id
+#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_symbol__is_fetched
+msgid "Fetched"
+msgstr ""
+
+#. module: l10n_vn_edi_viettel
+#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.view_l10n_vn_symbol_search_inherit_l10n_vn_edi_viettel
+msgid "Fetched from SInvoice"
+msgstr ""
+
+#. module: l10n_vn_edi_viettel
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_move__id
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_move_reversal__id
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_move_send__id
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_edi_viettel_sinvoice_symbol__id
+#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_symbol__id
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_res_company__id
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_res_config_settings__id
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_res_partner__id
 msgid "ID"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,help:l10n_vn_edi_viettel.field_res_company__l10n_vn_edi_symbol_id
-msgid ""
-"If set, this symbol will be used as the default symbol for all invoices of "
-"this company."
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
@@ -267,22 +244,25 @@ msgid ""
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.view_l10n_vn_edi_viettel_sinvoice_symbol_search
-msgid "Inactive"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
 #: model:ir.model.fields.selection,name:l10n_vn_edi_viettel.selection__account_move__l10n_vn_edi_adjustment_type__2
 #: model:ir.model.fields.selection,name:l10n_vn_edi_viettel.selection__account_move_reversal__l10n_vn_edi_adjustment_type__2
 msgid "Information adjustment"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,help:l10n_vn_edi_viettel.field_account_bank_statement_line__l10n_vn_edi_invoice_number
+#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.view_invoice_form_inherit_l10n_vn_edi
+msgid "Invoice Number"
+msgstr ""
+
+#. module: l10n_vn_edi_viettel
 #: model:ir.model.fields,help:l10n_vn_edi_viettel.field_account_bank_statement_line__l10n_vn_edi_reversed_entry_invoice_number
-#: model:ir.model.fields,help:l10n_vn_edi_viettel.field_account_move__l10n_vn_edi_invoice_number
 #: model:ir.model.fields,help:l10n_vn_edi_viettel.field_account_move__l10n_vn_edi_reversed_entry_invoice_number
-msgid "Invoice Number as appearing on SInvoice."
+msgid "Invoice Number as appearing on the e-invoice."
+msgstr ""
+
+#. module: l10n_vn_edi_viettel
+#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.view_invoice_form_inherit_l10n_vn_edi
+msgid "Invoice Symbol"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
@@ -298,16 +278,6 @@ msgid "Issue Date"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.res_config_settings_view_form_inherit_l10n_vn_edi
-msgid "Issue E-invoice via SInvoice"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model:ir.model,name:l10n_vn_edi_viettel.model_account_journal
-msgid "Journal"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
 #: model:ir.model,name:l10n_vn_edi_viettel.model_account_move
 msgid "Journal Entry"
 msgstr ""
@@ -318,13 +288,8 @@ msgid "Journal Entry Reversal"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_edi_viettel_sinvoice_symbol__write_uid
-msgid "Last Updated by"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_edi_viettel_sinvoice_symbol__write_date
-msgid "Last Updated on"
+#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.res_config_settings_view_form_inherit_l10n_vn_edi
+msgid "Manage and submit e-invoice to GDT using SInvoice integration"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
@@ -406,11 +371,6 @@ msgid "Replaced"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model:ir.ui.menu,name:l10n_vn_edi_viettel.l10n_vn_edi_sinvoice_menu
-msgid "SInvoice"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_res_company__l10n_vn_edi_token
 msgid "SInvoice Access Token"
 msgstr ""
@@ -418,12 +378,6 @@ msgstr ""
 #. module: l10n_vn_edi_viettel
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_res_company__l10n_vn_edi_token_expiry
 msgid "SInvoice Access Token Expiration Date"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_bank_statement_line__l10n_vn_edi_invoice_number
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_move__l10n_vn_edi_invoice_number
-msgid "SInvoice Number"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
@@ -436,12 +390,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_bank_statement_line__l10n_vn_edi_invoice_state
 #: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_move__l10n_vn_edi_invoice_state
 msgid "SInvoice Status"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_bank_statement_line__l10n_vn_edi_invoice_symbol
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_account_move__l10n_vn_edi_invoice_symbol
-msgid "SInvoice Symbol"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
@@ -468,8 +416,10 @@ msgid "SInvoice credentials are missing on company %s."
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model:ir.model,name:l10n_vn_edi_viettel.model_l10n_vn_edi_viettel_sinvoice_symbol
-msgid "SInvoice symbol"
+#. odoo-python
+#: code:addons/l10n_vn_edi_viettel/models/sinvoice_service.py:0
+msgid ""
+"SInvoice returned an empty file for this invoice. Please try again later."
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
@@ -508,7 +458,7 @@ msgstr ""
 
 #. module: l10n_vn_edi_viettel
 #: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.res_config_settings_view_form_inherit_l10n_vn_edi
-msgid "Setup SInvoice"
+msgid "Set up SInvoice"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
@@ -532,25 +482,13 @@ msgid "Something went wrong, please try again later: %s"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_edi_viettel_sinvoice_symbol__name
-#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.view_l10n_vn_edi_viettel_sinvoice_symbol_search
-msgid "Symbol"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model:ir.actions.act_window,name:l10n_vn_edi_viettel.action_sinvoice_symbol
-#: model:ir.ui.menu,name:l10n_vn_edi_viettel.l10n_vn_edi_sinvoice_symbols
-msgid "Symbols"
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
 #: model:ir.model.fields,help:l10n_vn_edi_viettel.field_account_bank_statement_line__l10n_vn_edi_invoice_transaction_id
 #: model:ir.model.fields,help:l10n_vn_edi_viettel.field_account_move__l10n_vn_edi_invoice_transaction_id
 msgid "Technical field to store the transaction ID if needed"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,field_description:l10n_vn_edi_viettel.field_l10n_vn_edi_viettel_sinvoice_symbol__invoice_template_code
+#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.view_invoice_form_inherit_l10n_vn_edi
 msgid "Template Code"
 msgstr ""
 
@@ -563,8 +501,11 @@ msgid ""
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model:ir.model.constraint,message:l10n_vn_edi_viettel.constraint_l10n_vn_edi_viettel_sinvoice_symbol_name_template_uniq
-msgid "The combination symbol/template must be unique per company!"
+#. odoo-python
+#: code:addons/l10n_vn_edi_viettel/models/sinvoice_service.py:0
+msgid ""
+"The file received from SInvoice is not a valid ZIP archive. Please try again"
+" later."
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
@@ -594,24 +535,6 @@ msgid ""
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,help:l10n_vn_edi_viettel.field_res_config_settings__l10n_vn_edi_default_symbol_id
-msgid "This is the symbol that will be used on invoices by default."
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.res_config_settings_view_form_inherit_l10n_vn_edi
-msgid ""
-"Used for all non-POS invoices unless a specific symbol is defined in each "
-"Invoice journal."
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
-#: model:ir.model.fields,help:l10n_vn_edi_viettel.field_account_journal__l10n_vn_edi_default_symbol_id
-msgid ""
-"Used for only this Journal. Leave it blank to use global default symbol."
-msgstr ""
-
-#. module: l10n_vn_edi_viettel
 #: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.res_config_settings_view_form_inherit_l10n_vn_edi
 msgid "Username"
 msgstr ""
@@ -634,13 +557,14 @@ msgid "Vietnam - E-invoicing"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.res_config_settings_view_form_inherit_l10n_vn_edi
-msgid "Vietnamese E-invoice Integration"
+#: model:ir.model,name:l10n_vn_edi_viettel.model_l10n_vn_symbol
+msgid "Vietnam E-Invoice Symbol"
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
-#: model_terms:ir.ui.view,arch_db:l10n_vn_edi_viettel.res_config_settings_view_form_inherit_l10n_vn_edi
-msgid "View Invoice Symbol List"
+#. odoo-python
+#: code:addons/l10n_vn_edi_viettel/models/res_partner.py:0
+msgid "Vietnamese citizen identity card number (Căn cước công dân)."
 msgstr ""
 
 #. module: l10n_vn_edi_viettel
@@ -667,8 +591,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_vn_edi_viettel/models/sinvoice.py:0
 msgid ""
-"You cannot change the symbol value or template of the symbol %s because it "
-"has already been used to send invoices."
+"You cannot delete a symbol that was fetched from SInvoice. You can archive "
+"it instead."
+msgstr ""
+
+#. module: l10n_vn_edi_viettel
+#. odoo-python
+#: code:addons/l10n_vn_edi_viettel/models/sinvoice.py:0
+msgid ""
+"You cannot modify the symbol, template code or company of a fetched "
+"e-invoice symbol."
 msgstr ""
 
 #. module: l10n_vn_edi_viettel

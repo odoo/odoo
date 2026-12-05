@@ -4,16 +4,24 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.5a1+e\n"
+"Project-Id-Version: Odoo Server saas~20.1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:22+0000\n"
-"PO-Revision-Date: 2026-08-28 18:22+0000\n"
+"POT-Creation-Date: 2026-12-04 18:20+0000\n"
+"PO-Revision-Date: 2026-12-04 18:20+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move.py:0
+msgid ""
+"%(attachment_name)s (detached by %(user)s on "
+"%(date)s)%(attachment_extension)s"
+msgstr ""
 
 #. module: l10n_pl_edi
 #. odoo-python
@@ -124,6 +132,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_pl_edi/models/account_move_send.py:0
 msgid "Error when sending invoices to the KSeF"
+msgstr ""
+
+#. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move_send.py:0
+msgid "Errors occurred while creating the e-invoice file:"
 msgstr ""
 
 #. module: l10n_pl_edi
@@ -270,12 +284,6 @@ msgid "KSeF Access Token"
 msgstr ""
 
 #. module: l10n_pl_edi
-#: model:ir.model.fields,field_description:l10n_pl_edi.field_account_bank_statement_line__l10n_pl_edi_attachment_id
-#: model:ir.model.fields,field_description:l10n_pl_edi.field_account_move__l10n_pl_edi_attachment_id
-msgid "KSeF Attachment"
-msgstr ""
-
-#. module: l10n_pl_edi
 #. odoo-python
 #: code:addons/l10n_pl_edi/tools/ksef_api_service.py:0
 msgid ""
@@ -315,21 +323,9 @@ msgid "KSeF Number"
 msgstr ""
 
 #. module: l10n_pl_edi
-#. odoo-python
-#: code:addons/l10n_pl_edi/models/account_move.py:0
-msgid "KSeF Official Confirmation of Receipt (UPO)"
-msgstr ""
-
-#. module: l10n_pl_edi
 #: model:ir.model.fields,field_description:l10n_pl_edi.field_account_bank_statement_line__l10n_pl_edi_ref
 #: model:ir.model.fields,field_description:l10n_pl_edi.field_account_move__l10n_pl_edi_ref
 msgid "KSeF Reference Number"
-msgstr ""
-
-#. module: l10n_pl_edi
-#. odoo-python
-#: code:addons/l10n_pl_edi/models/account_move_send.py:0
-msgid "KSeF Sent Invoice XML"
 msgstr ""
 
 #. module: l10n_pl_edi
@@ -406,6 +402,12 @@ msgstr ""
 msgid ""
 "KSeF Status: Rejected (Code: 450). Invoice document semantics verification "
 "error."
+msgstr ""
+
+#. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move.py:0
+msgid "KSeF Status: Rejected (Code: 550). Processing was canceled by KSeF."
 msgstr ""
 
 #. module: l10n_pl_edi
@@ -609,6 +611,21 @@ msgid "The KSeF XML has been attached."
 msgstr ""
 
 #. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move.py:0
+msgid ""
+"The KSeF XML was imported, but its PDF visualization could not be generated."
+msgstr ""
+
+#. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move.py:0
+msgid ""
+"The KSeF invoice was accepted, but its PDF visualization could not be "
+"generated."
+msgstr ""
+
+#. module: l10n_pl_edi
 #: model:ir.model.constraint,message:l10n_pl_edi.constraint_account_move_l10n_pl_edi_number_company_id_move_type_uniq
 msgid "The KSeF number must be unique per company per move_type"
 msgstr ""
@@ -617,6 +634,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_pl_edi/models/account_move.py:0
 msgid "The KSeF service returned empty UPO content."
+msgstr ""
+
+#. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move.py:0
+msgid "The fetched KSeF XML has been attached."
 msgstr ""
 
 #. module: l10n_pl_edi
@@ -643,14 +666,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_pl_edi/models/account_move.py:0
 msgid ""
-"This invoice does not have a KSeF Invoice Reference Number. It may not have "
-"been sent yet."
+"These lines have no tax mapped to a KSeF tax rate: %(lines)s\n"
+"If no VAT applies, use the 0%% or the exempt tax.\n"
 msgstr ""
 
 #. module: l10n_pl_edi
-#: model:ir.model.fields,field_description:l10n_pl_edi.field_account_bank_statement_line__l10n_pl_edi_upo_id
-#: model:ir.model.fields,field_description:l10n_pl_edi.field_account_move__l10n_pl_edi_upo_id
-msgid "UPO Attachment"
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move.py:0
+msgid ""
+"This invoice does not have a KSeF Invoice Reference Number. It may not have "
+"been sent yet."
 msgstr ""
 
 #. module: l10n_pl_edi

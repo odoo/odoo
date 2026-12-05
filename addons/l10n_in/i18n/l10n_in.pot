@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.5a1+e\n"
+"Project-Id-Version: Odoo Server saas~20.1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 18:13+0000\n"
-"PO-Revision-Date: 2026-09-11 18:13+0000\n"
+"POT-Creation-Date: 2026-12-04 18:18+0000\n"
+"PO-Revision-Date: 2026-12-04 18:18+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -183,11 +183,6 @@ msgid "Account Chart Template"
 msgstr ""
 
 #. module: l10n_in
-#: model:ir.model,name:l10n_in.model_account_report
-msgid "Accounting Report"
-msgstr ""
-
-#. module: l10n_in
 #: model:ir.model.fields,field_description:l10n_in.field_l10n_in_pan_entity__message_needaction
 msgid "Action Needed"
 msgstr ""
@@ -337,8 +332,10 @@ msgid "BVM IT Consulting"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.column,name:l10n_in.tcs_credit_report_25_balance
 #: model:account.report.column,name:l10n_in.tcs_report_25_balance
 #: model:account.report.column,name:l10n_in.tcs_report_balance
+#: model:account.report.column,name:l10n_in.tds_credit_report_25_balance
 #: model:account.report.column,name:l10n_in.tds_report_25_balance
 #: model:account.report.column,name:l10n_in.tds_report_balance
 msgid "Balance"
@@ -367,6 +364,12 @@ msgstr ""
 #. module: l10n_in
 #: model_terms:ir.ui.view,arch_db:l10n_in.invoice_form_inherit_l10n_in
 msgid "Bill of Entry Number"
+msgstr ""
+
+#. module: l10n_in
+#. odoo-python
+#: code:addons/l10n_in/models/account_invoice.py:0
+msgid "Bill of Supply"
 msgstr ""
 
 #. module: l10n_in
@@ -621,7 +624,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_in.field_account_move_reversal__display_name
 #: model:ir.model.fields,field_description:l10n_in.field_account_payment__display_name
 #: model:ir.model.fields,field_description:l10n_in.field_account_payment_register__display_name
-#: model:ir.model.fields,field_description:l10n_in.field_account_report__display_name
 #: model:ir.model.fields,field_description:l10n_in.field_account_tax__display_name
 #: model:ir.model.fields,field_description:l10n_in.field_iap_account__display_name
 #: model:ir.model.fields,field_description:l10n_in.field_l10n_in_pan_entity__display_name
@@ -735,11 +737,6 @@ msgid "Enable this to check the GST Number status"
 msgstr ""
 
 #. module: l10n_in
-#: model_terms:ir.ui.view,arch_db:l10n_in.res_config_settings_view_form_inherit_l10n_in
-msgid "Enable to access GST Reports & return filing process"
-msgstr ""
-
-#. module: l10n_in
 #. odoo-python
 #: code:addons/l10n_in/models/account_invoice.py:0
 msgid "Ensure that the HSN/SAC Code consists either %s in invoice lines"
@@ -812,11 +809,6 @@ msgid "GST"
 msgstr ""
 
 #. module: l10n_in
-#: model:ir.model.fields,field_description:l10n_in.field_res_config_settings__module_l10n_in_reports
-msgid "GST E-Filing & Matching"
-msgstr ""
-
-#. module: l10n_in
 #: model:ir.model.fields,field_description:l10n_in.field_res_config_settings__l10n_in_gstin
 #: model_terms:ir.ui.view,arch_db:l10n_in.res_config_settings_view_form_inherit_l10n_in
 msgid "GST Number"
@@ -831,11 +823,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_in.field_res_company__l10n_in_gst_registration_type
 #: model:ir.model.fields,field_description:l10n_in.field_res_config_settings__l10n_in_gst_registration_type
 msgid "GST Registration Type"
-msgstr ""
-
-#. module: l10n_in
-#: model:ir.model.fields,field_description:l10n_in.field_res_config_settings__l10n_in_gst_efiling_feature
-msgid "GST Reports & E-Filing"
 msgstr ""
 
 #. module: l10n_in
@@ -1012,7 +999,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_in.field_account_move_reversal__id
 #: model:ir.model.fields,field_description:l10n_in.field_account_payment__id
 #: model:ir.model.fields,field_description:l10n_in.field_account_payment_register__id
-#: model:ir.model.fields,field_description:l10n_in.field_account_report__id
 #: model:ir.model.fields,field_description:l10n_in.field_account_tax__id
 #: model:ir.model.fields,field_description:l10n_in.field_iap_account__id
 #: model:ir.model.fields,field_description:l10n_in.field_l10n_in_pan_entity__id
@@ -1192,6 +1178,18 @@ msgstr ""
 #. module: l10n_in
 #: model:account.account.tag,name:l10n_in.account_tag_inventories
 msgid "Inventories"
+msgstr ""
+
+#. module: l10n_in
+#. odoo-python
+#: code:addons/l10n_in/models/account_invoice.py:0
+msgid "Invoice"
+msgstr ""
+
+#. module: l10n_in
+#. odoo-python
+#: code:addons/l10n_in/models/account_invoice.py:0
+msgid "Invoice-cum-Bill of Supply"
 msgstr ""
 
 #. module: l10n_in
@@ -1718,11 +1716,6 @@ msgid "Products"
 msgstr ""
 
 #. module: l10n_in
-#: model_terms:ir.ui.view,arch_db:l10n_in.l10n_in_report_invoice_document_inherit
-msgid "Proforma"
-msgstr ""
-
-#. module: l10n_in
 #: model:account.account.tag,name:l10n_in.account_tag_property_plant_equipment
 msgid "Property, Plant and Equipment and Intangible assets"
 msgstr ""
@@ -2127,11 +2120,13 @@ msgid "Section 206C(1H): Sale of Goods"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_392_1
 #: model:account.report.line,name:l10n_in.tds_report_line_section_392_1
 msgid "Section 392(1): Salary income based on slab rate"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_1_i
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_1_i
 msgid ""
 "Section 393(1) SI.1(i): Insurance Commission - Person other than "
@@ -2139,16 +2134,19 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_1_ii
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_1_ii
 msgid "Section 393(1) SI.1(ii): Commission/brokerage (other than insurance)"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_2_i
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_2_i
 msgid "Section 393(1) SI.2(i): Rent paid by non-specified person"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_2_ii_a
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_2_ii_a
 msgid ""
 "Section 393(1) SI.2(ii) D(a): Rent of machinery/plant/equipment (specified "
@@ -2156,6 +2154,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_2_ii_b
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_2_ii_b
 msgid ""
 "Section 393(1) SI.2(ii) D(b): Rent of land/building/furniture/fittings "
@@ -2163,6 +2162,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_3_i
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_3_i
 msgid ""
 "Section 393(1) SI.3(i): Consideration for immovable property transfer "
@@ -2170,6 +2170,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_3_ii
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_3_ii
 msgid ""
 "Section 393(1) SI.3(ii): Consideration for property transfer under section "
@@ -2177,6 +2178,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_3_iii
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_3_iii
 msgid ""
 "Section 393(1) SI.3(iii): Compensation/consideration for compulsory "
@@ -2184,6 +2186,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_4_i
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_4_i
 msgid ""
 "Section 393(1) SI.4(i): Income from Mutual Fund units / specified "
@@ -2191,6 +2194,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_4_ii
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_4_ii
 msgid ""
 "Section 393(1) SI.4(ii): Distributed income payable by Business Trust to "
@@ -2198,6 +2202,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_4_iii
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_4_iii
 msgid ""
 "Section 393(1) SI.4(iii): Income from Investment Fund units (other than "
@@ -2205,17 +2210,20 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_4_iv
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_4_iv
 msgid ""
 "Section 393(1) SI.4(iv): Income from investment in Securitisation Trust"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_5_i
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_5_i
 msgid "Section 393(1) SI.5(i): Income by Way of Interest on Securities"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_5_ii_a
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_5_ii_a
 msgid ""
 "Section 393(1) SI.5(ii) D(a): Income by Way of Interest other than Interest "
@@ -2223,6 +2231,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_5_ii_b
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_5_ii_b
 msgid ""
 "Section 393(1) SI.5(ii) D(b): Income by Way of Interest other than Interest "
@@ -2230,6 +2239,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_5_iii
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_5_iii
 msgid ""
 "Section 393(1) SI.5(iii): Income being Interest other than Interest on "
@@ -2237,6 +2247,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_6_i_a
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_6_i_a
 msgid ""
 "Section 393(1) SI.6(i) D(a): Contract payments to Individual/HUF contractor "
@@ -2244,6 +2255,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_6_i_b
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_6_i_b
 msgid ""
 "Section 393(1) SI.6(i) D(b): Contract payments to non-individual/HUF "
@@ -2251,6 +2263,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_6_ii
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_6_ii
 msgid ""
 "Section 393(1) SI.6(ii): Contract/Professional Services/Commission by "
@@ -2258,6 +2271,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_6_iii_a
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_6_iii_a
 msgid ""
 "Section 393(1) SI.6(iii) D(a): Technical services (non-professional) / "
@@ -2265,6 +2279,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_6_iii_b
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_6_iii_b
 msgid ""
 "Section 393(1) SI.6(iii) D(b): Professional services / royalty / Sec "
@@ -2272,6 +2287,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_7
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_7
 msgid ""
 "Section 393(1) SI.7: Dividend (including preference shares) declared by "
@@ -2279,6 +2295,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_8_i
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_8_i
 msgid ""
 "Section 393(1) SI.8(i): Income component of life insurance policy sum "
@@ -2286,16 +2303,19 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_8_ii
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_8_ii
 msgid "Section 393(1) SI.8(ii): Purchase of goods exceeding ₹50 lakh"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_8_iii
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_8_iii
 msgid "Section 393(1) SI.8(iii): Total Income of a Specified Senior Citizen"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_8_iv
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_8_iv
 msgid ""
 "Section 393(1) SI.8(iv): Benefit or perquisite (cash/kind) arising from "
@@ -2303,6 +2323,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_8_v
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_8_v
 msgid ""
 "Section 393(1) SI.8(v): Gross sale/services amount by e-commerce operator to"
@@ -2310,12 +2331,14 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_1_8_vi
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_1_8_vi
 msgid ""
 "Section 393(1) SI.8(vi): Consideration for transfer of Virtual Digital Asset"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_10
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_10
 msgid ""
 "Section 393(2) SI.10: Income from Mutual Fund units [Sch VII SI.20 or 21] or"
@@ -2323,6 +2346,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_11
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_11
 msgid ""
 "Section 393(2) SI.11: Income in respect of units referred to in section 208 "
@@ -2330,6 +2354,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_12
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_12
 msgid ""
 "Section 393(2) SI.12: Long-term capital gains arising from transfer of units"
@@ -2337,6 +2362,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_13
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_13
 msgid ""
 "Section 393(2) SI.13: Income by way of interest or dividends on bonds or "
@@ -2345,6 +2371,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_14
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_14
 msgid ""
 "Section 393(2) SI.14: Long-term capital gains arising from transfer of bonds"
@@ -2353,6 +2380,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_15
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_15
 msgid ""
 "Section 393(2) SI.15: Income in respect of securities u/s 210(1) Table SI.1 "
@@ -2360,6 +2388,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_16
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_16
 msgid ""
 "Section 393(2) SI.16: Income in respect of securities u/s 210(1) Table SI.1 "
@@ -2367,6 +2396,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_17
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_17
 msgid ""
 "Section 393(2) SI.17: Any interest (not covered under SI.2,3,4,5) or any "
@@ -2375,6 +2405,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_1
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_1
 msgid ""
 "Section 393(2) SI.1: Income of non-resident sportsman (incl. athlete) or "
@@ -2383,6 +2414,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_2
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_2
 msgid ""
 "Section 393(2) SI.2: Interest payable on money borrowed in foreign currency "
@@ -2391,6 +2423,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_3
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_3
 msgid ""
 "Section 393(2) SI.3: Interest on money borrowed outside India via rupee "
@@ -2399,6 +2432,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_4_a
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_4_a
 msgid ""
 "Section 393(2) SI.4 E(a): Interest on LT bond or rupee denominated bond "
@@ -2406,6 +2440,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_4_b
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_4_b
 msgid ""
 "Section 393(2) SI.4 E(b): Interest on LT bond or rupee denominated bond "
@@ -2413,6 +2448,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_5
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_5
 msgid ""
 "Section 393(2) SI.5: Interest income paid by infrastructure debt fund [Sch "
@@ -2420,6 +2456,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_6_a
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_6_a
 msgid ""
 "Section 393(2) SI.6 E(a): Distributed income referred to in section 223 of "
@@ -2428,6 +2465,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_6_b
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_6_b
 msgid ""
 "Section 393(2) SI.6 E(b): Distributed income referred to in section 223 of "
@@ -2436,6 +2474,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_7
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_7
 msgid ""
 "Section 393(2) SI.7: Distributed income (section 223, Sch V SI.4) payable to"
@@ -2444,6 +2483,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_8
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_8
 msgid ""
 "Section 393(2) SI.8: Income (other than exempt portion under Sch V SI.2) "
@@ -2452,6 +2492,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_2_9
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_2_9
 msgid ""
 "Section 393(2) SI.9: Income from investment in securitisation trust u/s 221,"
@@ -2459,6 +2500,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_3_1
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_3_1
 msgid ""
 "Section 393(3) SI.1: Winnings from lottery, crossword puzzle, card game, "
@@ -2466,6 +2508,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_3_2
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_3_2
 msgid ""
 "Section 393(3) SI.2: Net winnings from online games at end of tax year "
@@ -2473,6 +2516,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_3_3
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_3_3
 msgid ""
 "Section 393(3) SI.3: Winnings from horse race by a bookmaker or licensed "
@@ -2480,6 +2524,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_3_4
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_3_4
 msgid ""
 "Section 393(3) SI.4: Commission, remuneration or prize paid to person "
@@ -2488,6 +2533,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_3_5_a
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_3_5_a
 msgid ""
 "Section 393(3) SI.5 D(a): Sum paid in cash from one or more accounts by "
@@ -2496,6 +2542,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_3_5_b
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_3_5_b
 msgid ""
 "Section 393(3) SI.5 D(b): Sum paid in cash from one or more accounts by "
@@ -2504,6 +2551,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_3_6
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_3_6
 msgid ""
 "Section 393(3) SI.6: Any amount referred to in section 80CCA(2)(a) of the "
@@ -2512,6 +2560,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tds_credit_report_line_section_393_3_7
 #: model:account.report.line,name:l10n_in.tds_report_line_section_393_3_7
 msgid ""
 "Section 393(3) SI.7: Salary, remuneration, commission, bonus or interest "
@@ -2520,16 +2569,19 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tcs_credit_report_line_section_394_1_1
 #: model:account.report.line,name:l10n_in.tcs_report_line_section_394_1_1
 msgid "Section 394(1) SI.1: Sale of alcoholic liquor for human consumption"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tcs_credit_report_line_section_394_1_2
 #: model:account.report.line,name:l10n_in.tcs_report_line_section_394_1_2
 msgid "Section 394(1) SI.2: Sale of tendu leaves"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tcs_credit_report_line_section_394_1_3
 #: model:account.report.line,name:l10n_in.tcs_report_line_section_394_1_3
 msgid ""
 "Section 394(1) SI.3: Sale of timber (forest lease or otherwise) or other "
@@ -2537,26 +2589,31 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tcs_credit_report_line_section_394_1_4
 #: model:account.report.line,name:l10n_in.tcs_report_line_section_394_1_4
 msgid "Section 394(1) SI.4: Sale of scrap"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tcs_credit_report_line_section_394_1_5
 #: model:account.report.line,name:l10n_in.tcs_report_line_section_394_1_5
 msgid "Section 394(1) SI.5: Sale of minerals – coal, lignite, or iron ore"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tcs_credit_report_line_section_394_1_6_a
 #: model:account.report.line,name:l10n_in.tcs_report_line_section_394_1_6_a
 msgid "Section 394(1) SI.6(a): Sale of motor vehicles"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tcs_credit_report_line_section_394_1_6_b
 #: model:account.report.line,name:l10n_in.tcs_report_line_section_394_1_6_b
 msgid "Section 394(1) SI.6(b): Sale of notified goods"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tcs_credit_report_line_section_394_1_7_a
 #: model:account.report.line,name:l10n_in.tcs_report_line_section_394_1_7_a
 msgid ""
 "Section 394(1) SI.7 D(a): Remittance under LRS for education, medical "
@@ -2564,6 +2621,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tcs_credit_report_line_section_394_1_7_b
 #: model:account.report.line,name:l10n_in.tcs_report_line_section_394_1_7_b
 msgid ""
 "Section 394(1) SI.7 D(b): Remittance under LRS for purposes other than "
@@ -2571,11 +2629,13 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tcs_credit_report_line_section_394_1_8
 #: model:account.report.line,name:l10n_in.tcs_report_line_section_394_1_8
 msgid "Section 394(1) SI.8: Sale of Overseas Tour Programme Package"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report.line,name:l10n_in.tcs_credit_report_line_section_394_1_9
 #: model:account.report.line,name:l10n_in.tcs_report_line_section_394_1_9
 msgid ""
 "Section 394(1) SI.9: Use of parking lot / toll plaza / mine / quarry "
@@ -2723,10 +2783,7 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in
-#: model:ir.model.fields,field_description:l10n_in.field_res_company__l10n_in_tan
 #: model:ir.model.fields,field_description:l10n_in.field_res_config_settings__l10n_in_tan
-#: model:ir.model.fields,field_description:l10n_in.field_res_partner__l10n_in_tan
-#: model:ir.model.fields,field_description:l10n_in.field_res_users__l10n_in_tan
 #: model_terms:ir.ui.view,arch_db:l10n_in.res_config_settings_view_form_inherit_l10n_in
 msgid "TAN"
 msgstr ""
@@ -2740,6 +2797,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:l10n_in.selection__account_tax__l10n_in_tax_type__tcs
 #: model_terms:ir.ui.view,arch_db:l10n_in.res_config_settings_view_form_inherit_l10n_in
 msgid "TCS"
+msgstr ""
+
+#. module: l10n_in
+#: model:account.report,name:l10n_in.tcs_credit_report
+msgid "TCS I.T. Act 25 Credit Report"
 msgstr ""
 
 #. module: l10n_in
@@ -2777,6 +2839,11 @@ msgid "TDS Deduction"
 msgstr ""
 
 #. module: l10n_in
+#: model:account.report,name:l10n_in.tds_credit_report
+msgid "TDS I.T. Act 25 Credit Report"
+msgstr ""
+
+#. module: l10n_in
 #: model:account.report,name:l10n_in.tds_report_it_act_25
 msgid "TDS I.T. Act 25 Report"
 msgstr ""
@@ -2810,12 +2877,14 @@ msgid "TIN number-first two digits"
 msgstr ""
 
 #. module: l10n_in
-#: model_terms:ir.ui.view,arch_db:l10n_in.l10n_in_report_invoice_document_inherit
+#. odoo-python
+#: code:addons/l10n_in/models/account_invoice.py:0
 msgid "Tax Invoice"
 msgstr ""
 
 #. module: l10n_in
 #: model_terms:ir.ui.view,arch_db:l10n_in.res_config_settings_view_form_inherit_l10n_in
+#: model_terms:ir.ui.view,arch_db:l10n_in.view_company_form
 msgid "Tax Rate"
 msgstr ""
 
@@ -2977,6 +3046,11 @@ msgid "Unknown"
 msgstr ""
 
 #. module: l10n_in
+#: model_terms:ir.ui.view,arch_db:l10n_in.res_config_settings_view_form_inherit_l10n_in
+msgid "Unregistered"
+msgstr ""
+
+#. module: l10n_in
 #: model:ir.model.fields.selection,name:l10n_in.selection__account_move__l10n_in_gst_treatment__unregistered
 #: model:ir.model.fields.selection,name:l10n_in.selection__res_partner__l10n_in_gst_treatment__unregistered
 msgid "Unregistered Business"
@@ -2985,11 +3059,6 @@ msgstr ""
 #. module: l10n_in
 #: model_terms:ir.ui.view,arch_db:l10n_in.res_config_settings_view_form_inherit_l10n_in
 msgid "Use this if setup with Reseller(E-Commerce)."
-msgstr ""
-
-#. module: l10n_in
-#: model_terms:ir.ui.view,arch_db:l10n_in.l10n_in_report_invoice_document_inherit
-msgid "Vendor Bill"
 msgstr ""
 
 #. module: l10n_in
@@ -3080,6 +3149,12 @@ msgstr ""
 #. module: l10n_in
 #: model:ir.model.fields.selection,name:l10n_in.selection__account_tax__l10n_in_gst_tax_type__igst
 msgid "igst"
+msgstr ""
+
+#. module: l10n_in
+#. odoo-python
+#: code:addons/l10n_in/models/res_partner.py:0
+msgid "partner%s"
 msgstr ""
 
 #. module: l10n_in

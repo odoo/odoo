@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.5a1+e\n"
+"Project-Id-Version: Odoo Server saas~20.1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:23+0000\n"
-"PO-Revision-Date: 2026-08-28 18:23+0000\n"
+"POT-Creation-Date: 2026-12-04 18:21+0000\n"
+"PO-Revision-Date: 2026-12-04 18:21+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -33,6 +33,16 @@ msgid ""
 "Taiwan - E-invoicing\n"
 "=====================\n"
 "This module allows the user to send their invoices to the Ecpay system.\n"
+msgstr ""
+
+#. module: l10n_tw_edi_ecpay
+#: model_terms:ir.ui.view,arch_db:l10n_tw_edi_ecpay.res_config_settings_view_form
+msgid ""
+"- Staging mode: Run transactions in the ECPay test environment.\\n"
+"                                     - Credentials Used: Your ECPay "
+"e-Invoice API keys (Merchant ID, HashKey, and HashIV).\\n\\n"
+"                                     Refer to the documentation for test "
+"credentials and help finding the API Keys"
 msgstr ""
 
 #. module: l10n_tw_edi_ecpay
@@ -221,6 +231,13 @@ msgid "Config Settings"
 msgstr ""
 
 #. module: l10n_tw_edi_ecpay
+#: model_terms:ir.ui.view,arch_db:l10n_tw_edi_ecpay.res_config_settings_view_form
+msgid ""
+"Configure the API credentials to issue and manage Taiwanese electronic "
+"invoices through ECPay"
+msgstr ""
+
+#. module: l10n_tw_edi_ecpay
 #: model:ir.model,name:l10n_tw_edi_ecpay.model_res_partner
 msgid "Contact"
 msgstr ""
@@ -373,6 +390,11 @@ msgstr ""
 
 #. module: l10n_tw_edi_ecpay
 #: model_terms:ir.ui.view,arch_db:l10n_tw_edi_ecpay.view_move_form_inherit_ecpay
+msgid "ECPay eGUI"
+msgstr ""
+
+#. module: l10n_tw_edi_ecpay
+#: model_terms:ir.ui.view,arch_db:l10n_tw_edi_ecpay.view_move_form_inherit_ecpay
 msgid "ECpay E-invoice Refund"
 msgstr ""
 
@@ -392,11 +414,6 @@ msgid "EasyCard"
 msgstr ""
 
 #. module: l10n_tw_edi_ecpay
-#: model_terms:ir.ui.view,arch_db:l10n_tw_edi_ecpay.view_move_form_inherit_ecpay
-msgid "Ecpay"
-msgstr ""
-
-#. module: l10n_tw_edi_ecpay
 #: model:ir.model.fields,field_description:l10n_tw_edi_ecpay.field_account_bank_statement_line__l10n_tw_edi_ecpay_invoice_id
 #: model:ir.model.fields,field_description:l10n_tw_edi_ecpay.field_account_move__l10n_tw_edi_ecpay_invoice_id
 msgid "Ecpay Invoice Number"
@@ -406,11 +423,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_tw_edi_ecpay.field_account_bank_statement_line__l10n_tw_edi_invoice_type
 #: model:ir.model.fields,field_description:l10n_tw_edi_ecpay.field_account_move__l10n_tw_edi_invoice_type
 msgid "Ecpay Invoice Type"
-msgstr ""
-
-#. module: l10n_tw_edi_ecpay
-#: model_terms:ir.ui.view,arch_db:l10n_tw_edi_ecpay.res_config_settings_view_form
-msgid "Ecpay Setting"
 msgstr ""
 
 #. module: l10n_tw_edi_ecpay
@@ -711,6 +723,12 @@ msgstr ""
 #. module: l10n_tw_edi_ecpay
 #. odoo-python
 #: code:addons/l10n_tw_edi_ecpay/models/account_move.py:0
+msgid "Please fill in the company email for B2B Ecpay invoice creation."
+msgstr ""
+
+#. module: l10n_tw_edi_ecpay
+#. odoo-python
+#: code:addons/l10n_tw_edi_ecpay/models/account_move.py:0
 msgid "Please fill in the customer address for printing Ecpay invoice."
 msgstr ""
 
@@ -810,6 +828,11 @@ msgid "Send to Ecpay (Issue Allowance)"
 msgstr ""
 
 #. module: l10n_tw_edi_ecpay
+#: model_terms:ir.ui.view,arch_db:l10n_tw_edi_ecpay.res_config_settings_view_form
+msgid "Set up ECPay"
+msgstr ""
+
+#. module: l10n_tw_edi_ecpay
 #: model:ir.model,name:l10n_tw_edi_ecpay.model_account_move_send
 msgid "Shared Send Invoice Wizard Functions"
 msgstr ""
@@ -840,11 +863,6 @@ msgstr ""
 #. module: l10n_tw_edi_ecpay
 #: model:ir.module.module,shortdesc:base.module_l10n_tw_edi_ecpay
 msgid "Taiwan - E-invoicing"
-msgstr ""
-
-#. module: l10n_tw_edi_ecpay
-#: model_terms:ir.ui.view,arch_db:l10n_tw_edi_ecpay.res_config_settings_view_form
-msgid "Taiwan Electronic Invoicing"
 msgstr ""
 
 #. module: l10n_tw_edi_ecpay
@@ -882,6 +900,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_tw_edi_ecpay/models/account_move.py:0
 msgid "The invoice: %(invoice_name)s has no related number"
+msgstr ""
+
+#. module: l10n_tw_edi_ecpay
+#. odoo-python
+#: code:addons/l10n_tw_edi_ecpay/models/account_move.py:0
+msgid ""
+"The reference of the customer %(customer)s is invalid or already used by "
+"another customer on Ecpay."
 msgstr ""
 
 #. module: l10n_tw_edi_ecpay

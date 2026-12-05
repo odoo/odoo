@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.5a1+e\n"
+"Project-Id-Version: Odoo Server saas~20.1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 18:10+0000\n"
-"PO-Revision-Date: 2026-09-11 18:10+0000\n"
+"POT-Creation-Date: 2026-12-04 18:16+0000\n"
+"PO-Revision-Date: 2026-12-04 18:16+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -271,6 +271,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "AN"
+msgstr ""
+
+#. module: l10n_ar
+#: model:ir.model.fields,field_description:l10n_ar.field_res_company__l10n_ar_final_consumer_limit
+msgid "AR Final Consumer Max Amount"
 msgstr ""
 
 #. module: l10n_ar
@@ -638,7 +643,7 @@ msgstr ""
 
 #. module: l10n_ar
 #. odoo-python
-#: code:addons/l10n_ar/models/res_company.py:0
+#: code:addons/l10n_ar/models/res_partner.py:0
 msgid ""
 "Could not change the ARCA Responsibility of this company because there are "
 "already accounting entries."
@@ -794,6 +799,37 @@ msgid "FEERCELP"
 msgstr ""
 
 #. module: l10n_ar
+#: model:ir.model.fields,field_description:l10n_ar.field_account_bank_statement_line__l10n_ar_fx_note_id
+#: model:ir.model.fields,field_description:l10n_ar.field_account_move__l10n_ar_fx_note_id
+msgid "FX Note"
+msgstr ""
+
+#. module: l10n_ar
+#. odoo-python
+#: code:addons/l10n_ar/models/account_move.py:0
+msgid "FX Note %(note)s generated for exchange difference %(entries)s."
+msgstr ""
+
+#. module: l10n_ar
+#: model:ir.model.fields,field_description:l10n_ar.field_account_bank_statement_line__l10n_ar_fx_note_pending
+#: model:ir.model.fields,field_description:l10n_ar.field_account_move__l10n_ar_fx_note_pending
+#: model_terms:ir.ui.view,arch_db:l10n_ar.view_account_invoice_filter
+msgid "FX Note Pending"
+msgstr ""
+
+#. module: l10n_ar
+#. odoo-python
+#: code:addons/l10n_ar/models/account_move.py:0
+msgid "FX Notes"
+msgstr ""
+
+#. module: l10n_ar
+#. odoo-python
+#: code:addons/l10n_ar/models/account_move.py:0
+msgid "FX difference - %(invoice)s"
+msgstr ""
+
+#. module: l10n_ar
 #: model:ir.model,name:l10n_ar.model_account_fiscal_position
 msgid "Fiscal Position"
 msgstr ""
@@ -815,6 +851,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_ar.field_res_partner__l10n_ar_formatted_vat
 #: model:ir.model.fields,field_description:l10n_ar.field_res_users__l10n_ar_formatted_vat
 msgid "Formatted VAT"
+msgstr ""
+
+#. module: l10n_ar
+#: model_terms:ir.ui.view,arch_db:l10n_ar.view_invoice_tree
+#: model_terms:ir.ui.view,arch_db:l10n_ar.view_move_form
+msgid "Generate FX Note"
 msgstr ""
 
 #. module: l10n_ar
@@ -1098,6 +1140,14 @@ msgid "Non-industrialized animals and vegetables (VAT Zero)"
 msgstr ""
 
 #. module: l10n_ar
+#. odoo-python
+#: code:addons/l10n_ar/models/account_move.py:0
+msgid ""
+"None of the selected invoices have an exchange difference pending an FX "
+"Note."
+msgstr ""
+
+#. module: l10n_ar
 #: model:ir.model.fields.selection,name:l10n_ar.selection__account_tax_group__l10n_ar_vat_afip_code__0
 msgid "Not Applicable"
 msgstr ""
@@ -1135,6 +1185,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ar/models/account_journal.py:0
 msgid "Online Invoice"
+msgstr ""
+
+#. module: l10n_ar
+#: model:ir.model.fields,help:l10n_ar.field_res_company__l10n_ar_final_consumer_limit
+msgid ""
+"Order total above which a Consumidor Final must provide their DNI. Set by "
+"ARCA for sales to an unidentified Consumidor Final."
 msgstr ""
 
 #. module: l10n_ar

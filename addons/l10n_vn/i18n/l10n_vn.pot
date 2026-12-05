@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.5a1+e\n"
+"Project-Id-Version: Odoo Server saas~20.1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:23+0000\n"
-"PO-Revision-Date: 2026-08-28 18:23+0000\n"
+"POT-Creation-Date: 2026-12-04 18:21+0000\n"
+"PO-Revision-Date: 2026-12-04 18:21+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -36,6 +36,13 @@ msgid ""
 msgstr ""
 
 #. module: l10n_vn
+#: model_terms:ir.actions.act_window,help:l10n_vn.action_l10n_vn_symbol
+msgid ""
+"A symbol is used when sending invoices for e-invoicing in order to generate the\n"
+"                invoice sequence."
+msgstr ""
+
+#. module: l10n_vn
 #: model:ir.model.fields.selection,name:l10n_vn.selection__res_partner_bank__proxy_type__atm_card
 msgid "ATM Card Number"
 msgstr ""
@@ -52,10 +59,36 @@ msgid "Account Identifier Type"
 msgstr ""
 
 #. module: l10n_vn
+#: model_terms:ir.ui.view,arch_db:l10n_vn.res_config_settings_view_form_inherit_l10n_vn
+msgid "Activate SInvoice"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_l10n_vn_symbol__active
+msgid "Active"
+msgstr ""
+
+#. module: l10n_vn
 #: model_terms:ir.ui.view,arch_db:l10n_vn.res_config_settings_view_form
 msgid ""
 "Add a QR-code to your invoices so that your customers can pay instantly with"
 " their mobile banking application."
+msgstr ""
+
+#. module: l10n_vn
+#: model_terms:ir.actions.act_window,help:l10n_vn.action_l10n_vn_symbol
+msgid "Add an e-invoice symbol"
+msgstr ""
+
+#. module: l10n_vn
+#: model_terms:ir.ui.view,arch_db:l10n_vn.view_l10n_vn_symbol_form
+#: model_terms:ir.ui.view,arch_db:l10n_vn.view_l10n_vn_symbol_search
+msgid "Archived"
+msgstr ""
+
+#. module: l10n_vn
+#: model:account.account.tag,name:l10n_vn.tax_tag_bh_net_ktgtt
+msgid "BH_NET_KTGTT"
 msgstr ""
 
 #. module: l10n_vn
@@ -78,8 +111,49 @@ msgid "Cash"
 msgstr ""
 
 #. module: l10n_vn
+#: model:ir.model,name:l10n_vn.model_res_company
+#: model:ir.model.fields,field_description:l10n_vn.field_l10n_vn_symbol__company_id
+msgid "Company"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model,name:l10n_vn.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_l10n_vn_symbol__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_l10n_vn_symbol__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_account_journal__l10n_vn_default_invoice_symbol_id
+#: model_terms:ir.ui.view,arch_db:l10n_vn.account_journal_form_inherit_l10n_vn
+msgid "Default E-Invoice Symbol"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_res_company__l10n_vn_symbol_id
+msgid "Default Invoice Symbol"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_res_config_settings__l10n_vn_default_invoice_symbol_id
+msgid "Default Symbol"
+msgstr ""
+
+#. module: l10n_vn
 #: model:ir.model.fields,field_description:l10n_vn.field_account_chart_template__display_name
+#: model:ir.model.fields,field_description:l10n_vn.field_account_journal__display_name
 #: model:ir.model.fields,field_description:l10n_vn.field_account_move__display_name
+#: model:ir.model.fields,field_description:l10n_vn.field_l10n_vn_symbol__display_name
+#: model:ir.model.fields,field_description:l10n_vn.field_res_company__display_name
+#: model:ir.model.fields,field_description:l10n_vn.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:l10n_vn.field_res_partner_bank__display_name
 msgid "Display Name"
 msgstr ""
@@ -90,26 +164,98 @@ msgid "Documentation"
 msgstr ""
 
 #. module: l10n_vn
-#: model_terms:ir.ui.view,arch_db:l10n_vn.view_invoice_form_inherit_l10n_vn
+#: model:ir.ui.menu,name:l10n_vn.l10n_vn_symbol_menu
+#: model_terms:ir.ui.view,arch_db:l10n_vn.account_journal_form_inherit_l10n_vn
 msgid "E-Invoice"
 msgstr ""
 
 #. module: l10n_vn
-#: model:ir.model.fields,help:l10n_vn.field_account_bank_statement_line__l10n_vn_e_invoice_number
-#: model:ir.model.fields,help:l10n_vn.field_account_move__l10n_vn_e_invoice_number
-msgid "Electronic Invoicing number."
+#: model:ir.model.fields,field_description:l10n_vn.field_account_bank_statement_line__l10n_vn_invoice_number
+#: model:ir.model.fields,field_description:l10n_vn.field_account_move__l10n_vn_invoice_number
+msgid "E-Invoice Number"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_account_bank_statement_line__l10n_vn_symbol_id
+#: model:ir.model.fields,field_description:l10n_vn.field_account_move__l10n_vn_symbol_id
+msgid "E-Invoice Symbol"
+msgstr ""
+
+#. module: l10n_vn
+#: model_terms:ir.ui.view,arch_db:l10n_vn.view_invoice_form_inherit_l10n_vn
+msgid "E-Invoice Symbols"
+msgstr ""
+
+#. module: l10n_vn
+#: model_terms:ir.ui.view,arch_db:l10n_vn.res_config_settings_view_form_inherit_l10n_vn
+msgid "E-invoicing"
 msgstr ""
 
 #. module: l10n_vn
 #: model:ir.model.fields,field_description:l10n_vn.field_account_chart_template__id
+#: model:ir.model.fields,field_description:l10n_vn.field_account_journal__id
 #: model:ir.model.fields,field_description:l10n_vn.field_account_move__id
+#: model:ir.model.fields,field_description:l10n_vn.field_l10n_vn_symbol__id
+#: model:ir.model.fields,field_description:l10n_vn.field_res_company__id
+#: model:ir.model.fields,field_description:l10n_vn.field_res_config_settings__id
 #: model:ir.model.fields,field_description:l10n_vn.field_res_partner_bank__id
 msgid "ID"
 msgstr ""
 
 #. module: l10n_vn
+#: model:ir.model.fields,help:l10n_vn.field_res_company__l10n_vn_symbol_id
+msgid ""
+"If set, this symbol will be used as the default symbol for all invoices of "
+"this company."
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields.selection,name:l10n_vn.selection__account_move__l10n_vn_symbol_usage__invoice
+#: model:ir.model.fields.selection,name:l10n_vn.selection__l10n_vn_symbol__usage__invoice
+#: model_terms:ir.ui.view,arch_db:l10n_vn.view_l10n_vn_symbol_search
+msgid "Invoice"
+msgstr ""
+
+#. module: l10n_vn
+#: model_terms:ir.ui.view,arch_db:l10n_vn.view_invoice_form_inherit_l10n_vn
+msgid "Invoice Number"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,help:l10n_vn.field_account_bank_statement_line__l10n_vn_invoice_number
+#: model:ir.model.fields,help:l10n_vn.field_account_move__l10n_vn_invoice_number
+msgid "Invoice Number as appearing on the e-invoice."
+msgstr ""
+
+#. module: l10n_vn
+#: model_terms:ir.ui.view,arch_db:l10n_vn.view_invoice_form_inherit_l10n_vn
+msgid "Invoice Symbol"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model,name:l10n_vn.model_account_journal
+msgid "Journal"
+msgstr ""
+
+#. module: l10n_vn
 #: model:ir.model,name:l10n_vn.model_account_move
 msgid "Journal Entry"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_account_bank_statement_line__l10n_vn_symbol_usage
+#: model:ir.model.fields,field_description:l10n_vn.field_account_move__l10n_vn_symbol_usage
+msgid "L10N Vn Symbol Usage"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_l10n_vn_symbol__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_l10n_vn_symbol__write_date
+msgid "Last Updated on"
 msgstr ""
 
 #. module: l10n_vn
@@ -155,6 +301,38 @@ msgid "Payment Service"
 msgstr ""
 
 #. module: l10n_vn
+#: model_terms:ir.ui.view,arch_db:l10n_vn.res_config_settings_view_form_inherit_l10n_vn
+msgid "Set up Symbol"
+msgstr ""
+
+#. module: l10n_vn
+#: model_terms:ir.ui.view,arch_db:l10n_vn.res_config_settings_view_form_inherit_l10n_vn
+msgid ""
+"Submit e-invoices to the General Department of Taxation (GDT) through "
+"SInvoice by Viettel."
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_l10n_vn_symbol__name
+#: model_terms:ir.ui.view,arch_db:l10n_vn.view_l10n_vn_symbol_search
+msgid "Symbol"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.actions.act_window,name:l10n_vn.action_l10n_vn_symbol
+#: model:ir.ui.menu,name:l10n_vn.l10n_vn_symbols
+msgid "Symbols"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_account_bank_statement_line__l10n_vn_template_code
+#: model:ir.model.fields,field_description:l10n_vn.field_account_move__l10n_vn_template_code
+#: model:ir.model.fields,field_description:l10n_vn.field_l10n_vn_symbol__invoice_template_code
+#: model_terms:ir.ui.view,arch_db:l10n_vn.view_invoice_form_inherit_l10n_vn
+msgid "Template Code"
+msgstr ""
+
+#. module: l10n_vn
 #. odoo-python
 #: code:addons/l10n_vn/models/res_bank.py:0
 msgid ""
@@ -171,11 +349,57 @@ msgid ""
 msgstr ""
 
 #. module: l10n_vn
+#: model:ir.model.constraint,message:l10n_vn.constraint_l10n_vn_symbol_name_template_uniq
+msgid "The combination symbol/template/usage must be unique per company!"
+msgstr ""
+
+#. module: l10n_vn
 #: model:ir.model.fields,help:l10n_vn.field_account_setup_bank_manual_config__proxy_type
 #: model:ir.model.fields,help:l10n_vn.field_res_partner_bank__proxy_type
 msgid ""
 "The identification method linked to this bank account (e.g., Mobile Number, "
 "Company ID) used to route QR payments to this account."
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,help:l10n_vn.field_res_config_settings__l10n_vn_default_invoice_symbol_id
+msgid "This symbol will be used on invoices by default."
+msgstr ""
+
+#. module: l10n_vn
+#: model_terms:ir.ui.view,arch_db:l10n_vn.res_config_settings_view_form_inherit_l10n_vn
+msgid "Track E-invoice data."
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_l10n_vn_symbol__usage
+#: model_terms:ir.ui.view,arch_db:l10n_vn.view_l10n_vn_symbol_search
+msgid "Usage"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_l10n_vn_symbol__is_used
+msgid "Used"
+msgstr ""
+
+#. module: l10n_vn
+#: model_terms:ir.ui.view,arch_db:l10n_vn.res_config_settings_view_form_inherit_l10n_vn
+msgid ""
+"Used for all non-POS invoices unless a specific symbol is defined in each "
+"invoice journal."
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,help:l10n_vn.field_account_journal__l10n_vn_default_invoice_symbol_id
+msgid ""
+"Used only for this journal. Leave it blank to use the global default symbol."
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields.selection,name:l10n_vn.selection__account_move__l10n_vn_symbol_usage__vendor_bill
+#: model:ir.model.fields.selection,name:l10n_vn.selection__l10n_vn_symbol__usage__vendor_bill
+#: model_terms:ir.ui.view,arch_db:l10n_vn.view_l10n_vn_symbol_search
+msgid "Vendor Bill"
 msgstr ""
 
 #. module: l10n_vn
@@ -191,7 +415,43 @@ msgid "Vietnam - Accounting"
 msgstr ""
 
 #. module: l10n_vn
-#: model:ir.model.fields,field_description:l10n_vn.field_account_bank_statement_line__l10n_vn_e_invoice_number
-#: model:ir.model.fields,field_description:l10n_vn.field_account_move__l10n_vn_e_invoice_number
-msgid "eInvoice Number"
+#: model:ir.model,name:l10n_vn.model_l10n_vn_symbol
+msgid "Vietnam E-Invoice Symbol"
+msgstr ""
+
+#. module: l10n_vn
+#: model:ir.model.fields,field_description:l10n_vn.field_res_config_settings__module_l10n_vn_edi_viettel
+msgid "Vietnam E-invoicing (SInvoice)"
+msgstr ""
+
+#. module: l10n_vn
+#: model_terms:ir.ui.view,arch_db:l10n_vn.res_config_settings_view_form_inherit_l10n_vn
+msgid "Vietnamese E-invoice"
+msgstr ""
+
+#. module: l10n_vn
+#: model_terms:ir.ui.view,arch_db:l10n_vn.res_config_settings_view_form_inherit_l10n_vn
+msgid "View Invoice Symbol List"
+msgstr ""
+
+#. module: l10n_vn
+#. odoo-python
+#: code:addons/l10n_vn/models/symbol.py:0
+msgid ""
+"You cannot delete a symbol that is used on a posted invoice or vendor bill. "
+"You can archive it instead."
+msgstr ""
+
+#. module: l10n_vn
+#. odoo-python
+#: code:addons/l10n_vn/models/symbol.py:0
+msgid ""
+"You cannot modify the symbol, template code or company of an already used "
+"e-invoice symbol."
+msgstr ""
+
+#. module: l10n_vn
+#. odoo-python
+#: code:addons/l10n_vn/models/symbol.py:0
+msgid "You cannot modify the usage of an already used e-invoice symbol."
 msgstr ""

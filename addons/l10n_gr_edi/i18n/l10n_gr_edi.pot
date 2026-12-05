@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.5a1+e\n"
+"Project-Id-Version: Odoo Server saas~20.1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:20+0000\n"
-"PO-Revision-Date: 2026-08-28 18:20+0000\n"
+"POT-Creation-Date: 2026-12-04 18:18+0000\n"
+"PO-Revision-Date: 2026-12-04 18:18+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -22,6 +22,13 @@ msgid ""
 "myDATA is a platform created by Greece's tax authority,\n"
 "The Independent Authority for Public Revenue (IAPR),\n"
 "to digitize business tax and accounting information declaration.\n"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,help:l10n_gr_edi.field_l10n_gr_edi_reconciliation__state
+msgid ""
+"'No Exception Reported' means only that no rejection or deviation reported; "
+"it doesn't necessarily mean that the counterparty has reviewed the invoice."
 msgstr ""
 
 #. module: l10n_gr_edi
@@ -697,15 +704,62 @@ msgid "A Greek CIUS credit note must reference the original invoice."
 msgstr ""
 
 #. module: l10n_gr_edi
+#: model:ir.model.constraint,message:l10n_gr_edi.constraint_l10n_gr_edi_reconciliation_unique_company_mark
+msgid ""
+"A myDATA reconciliation record already exists for this company and invoice "
+"MARK."
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__aade_counterpart_vat
+msgid "AADE Counterpart VAT"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__aade_invoice_date
+msgid "AADE Invoice Date"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__aade_invoice_number
+msgid "AADE Invoice Number"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__aade_invoice_series
+msgid "AADE Invoice Series"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__aade_invoice_type
+msgid "AADE Invoice Type"
+msgstr ""
+
+#. module: l10n_gr_edi
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_res_company__l10n_gr_edi_aade_key
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_res_config_settings__l10n_gr_edi_aade_key
 msgid "AADE Subscription Key"
 msgstr ""
 
 #. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__aade_amount_total
+msgid "AADE Total"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__aade_amount_untaxed
+msgid "AADE Untaxed Amount"
+msgstr ""
+
+#. module: l10n_gr_edi
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_res_company__l10n_gr_edi_aade_id
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_res_config_settings__l10n_gr_edi_aade_id
 msgid "AADE User ID"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__aade_amount_tax
+msgid "AADE VAT Amount"
 msgstr ""
 
 #. module: l10n_gr_edi
@@ -795,6 +849,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_gr_edi/models/account_move.py:0
 #: model:ir.model,name:l10n_gr_edi.model_res_company
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__company_id
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_search
 msgid "Company"
 msgstr ""
 
@@ -855,6 +911,17 @@ msgid "Correlated Invoice"
 msgstr ""
 
 #. module: l10n_gr_edi
+#. odoo-python
+#: code:addons/l10n_gr_edi/models/res_company.py:0
+msgid "Could not retrieve documents from myDATA."
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__classification_mark
+msgid "Counterparty Response MARK"
+msgstr ""
+
+#. module: l10n_gr_edi
 #: model:ir.model,website_form_label:l10n_gr_edi.model_res_partner
 msgid "Create a Customer"
 msgstr ""
@@ -862,13 +929,20 @@ msgstr ""
 #. module: l10n_gr_edi
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_document__create_uid
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_preferred_classification__create_uid
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: l10n_gr_edi
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_document__create_date
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_preferred_classification__create_date
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__create_date
 msgid "Created on"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__currency_id
+msgid "Currency"
 msgstr ""
 
 #. module: l10n_gr_edi
@@ -893,6 +967,12 @@ msgid "Detail Type"
 msgstr ""
 
 #. module: l10n_gr_edi
+#: model:ir.model.fields.selection,name:l10n_gr_edi.selection__l10n_gr_edi_reconciliation__state__deviation
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_search
+msgid "Deviation"
+msgstr ""
+
+#. module: l10n_gr_edi
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_account_edi_xml_ubl_gr__display_name
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_account_fiscal_position__display_name
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_account_move__display_name
@@ -902,6 +982,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_account_tax__display_name
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_document__display_name
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_preferred_classification__display_name
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__display_name
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_product_template__display_name
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_res_company__display_name
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_res_config_settings__display_name
@@ -1763,6 +1844,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_account_tax__id
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_document__id
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_preferred_classification__id
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__id
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_product_template__id
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_res_company__id
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_res_config_settings__id
@@ -1784,6 +1866,27 @@ msgstr ""
 msgid ""
 "Invalid tax amount for line %(line_no)s. The valid values are "
 "%(valid_values)s."
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__move_id
+msgid "Invoice"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_form
+msgid "Invoice Data"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_list
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_search
+msgid "Invoice Date"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__mark
+msgid "Invoice MARK"
 msgstr ""
 
 #. module: l10n_gr_edi
@@ -1911,14 +2014,31 @@ msgid "L10N Gr Edi Need Payment Method"
 msgstr ""
 
 #. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_res_company__l10n_gr_edi_reconciliation_counterparty_mark
+msgid "L10N Gr Edi Reconciliation Counterparty Mark"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_res_company__l10n_gr_edi_reconciliation_transmitted_mark
+msgid "L10N Gr Edi Reconciliation Transmitted Mark"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__sync_datetime
+msgid "Last Sync"
+msgstr ""
+
+#. module: l10n_gr_edi
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_document__write_uid
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_preferred_classification__write_uid
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: l10n_gr_edi
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_document__write_date
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_preferred_classification__write_date
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -2025,8 +2145,26 @@ msgid "Mydata Url"
 msgstr ""
 
 #. module: l10n_gr_edi
+#: model:ir.model.fields.selection,name:l10n_gr_edi.selection__l10n_gr_edi_reconciliation__state__no_exception
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_search
+msgid "No Exception Reported"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_form
+msgid "Odoo"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_form
+msgid "Official Amounts"
+msgstr ""
+
+#. module: l10n_gr_edi
 #. odoo-python
 #: code:addons/l10n_gr_edi/models/account_move.py:0
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__partner_id
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_search
 msgid "Partner"
 msgstr ""
 
@@ -2081,6 +2219,27 @@ msgid "Project reference number"
 msgstr ""
 
 #. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__qr_url
+msgid "QR URL"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__state
+msgid "Reconciliation Status"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_form
+msgid "References"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields.selection,name:l10n_gr_edi.selection__l10n_gr_edi_reconciliation__state__rejected
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_search
+msgid "Rejected"
+msgstr ""
+
+#. module: l10n_gr_edi
 #: model_terms:ir.ui.view,arch_db:l10n_gr_edi.account_move_form_inherit_l10n_gr_edi
 msgid "Send Expense Classifications to myDATA"
 msgstr ""
@@ -2115,9 +2274,20 @@ msgid ""
 msgstr ""
 
 #. module: l10n_gr_edi
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_form
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_search
+msgid "Status"
+msgstr ""
+
+#. module: l10n_gr_edi
 #. odoo-python
 #: code:addons/l10n_gr_edi/models/account_edi_xml_ubl_gr.py:0
 msgid "Supplier VAT must start with 'EL'"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_list
+msgid "Sync"
 msgstr ""
 
 #. module: l10n_gr_edi
@@ -2140,8 +2310,19 @@ msgid ""
 msgstr ""
 
 #. module: l10n_gr_edi
+#. odoo-python
+#: code:addons/l10n_gr_edi/models/l10n_gr_edi_reconciliation.py:0
+msgid "The myDATA invoice is missing required header or summary information."
+msgstr ""
+
+#. module: l10n_gr_edi
 #: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_account_invoice_filter_inherit_l10n_gr_edi
 msgid "To send to myDATA"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_reconciliation__uid
+msgid "UID"
 msgstr ""
 
 #. module: l10n_gr_edi
@@ -2316,6 +2497,15 @@ msgid "myDATA Mark"
 msgstr ""
 
 #. module: l10n_gr_edi
+#: model:ir.actions.act_window,name:l10n_gr_edi.action_l10n_gr_edi_reconciliation
+#: model:ir.model,name:l10n_gr_edi.model_l10n_gr_edi_reconciliation
+#: model:ir.ui.menu,name:l10n_gr_edi.menu_l10n_gr_edi_reconciliation
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_form
+#: model_terms:ir.ui.view,arch_db:l10n_gr_edi.view_l10n_gr_edi_reconciliation_list
+msgid "myDATA Reconciliation"
+msgstr ""
+
+#. module: l10n_gr_edi
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_account_bank_statement_line__l10n_gr_edi_state
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_account_move__l10n_gr_edi_state
 #: model:ir.model.fields,field_description:l10n_gr_edi.field_l10n_gr_edi_document__state
@@ -2344,4 +2534,9 @@ msgstr ""
 #. module: l10n_gr_edi
 #: model:ir.actions.server,name:l10n_gr_edi.ir_cron_mydata_fetch_third_party_invoices_ir_actions_server
 msgid "myDATA: Fetch third-party issued invoice and create draft Vendor Bills"
+msgstr ""
+
+#. module: l10n_gr_edi
+#: model:ir.actions.server,name:l10n_gr_edi.ir_cron_mydata_sync_reconciliation_ir_actions_server
+msgid "myDATA: Synchronize transmitted invoices with counterparty responses"
 msgstr ""

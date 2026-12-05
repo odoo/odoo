@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.5a1+e\n"
+"Project-Id-Version: Odoo Server saas~20.1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:22+0000\n"
-"PO-Revision-Date: 2026-08-28 18:22+0000\n"
+"POT-Creation-Date: 2026-12-04 18:20+0000\n"
+"PO-Revision-Date: 2026-12-04 18:20+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -26,13 +26,18 @@ msgid ""
 "rejestrów podatkowych. Moduł ustawia też konta do kupna i sprzedaży towarów\n"
 "zakładając, że wszystkie towary są w obrocie hurtowym.\n"
 "\n"
-"Niniejszy moduł jest przeznaczony dla odoo 8.0.\n"
+"Niniejszy moduł jest przeznaczony dla Odoo 8.0.\n"
 "Wewnętrzny numer wersji OpenGLOBE 1.02\n"
 msgstr ""
 
 #. module: l10n_pl
 #: model:ir.model,name:l10n_pl.model_account_chart_template
 msgid "Account Chart Template"
+msgstr ""
+
+#. module: l10n_pl
+#: model_terms:ir.ui.view,arch_db:l10n_pl.l10n_pl_pkwiu_code_view_search
+msgid "Active"
 msgstr ""
 
 #. module: l10n_pl
@@ -69,7 +74,18 @@ msgid "Bank verification"
 msgstr ""
 
 #. module: l10n_pl
+#: model:ir.model.fields,field_description:l10n_pl.field_res_company__l10n_pl_birthdate
+msgid "Birthdate"
+msgstr ""
+
+#. module: l10n_pl
+#: model:account.report.line,name:l10n_pl.account_tax_report_line_cash_register_relief
+msgid "Cash register purchase relief for the period (Art. 111(4))"
+msgstr ""
+
+#. module: l10n_pl
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_l10n_pl_tax_office__code
+#: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_pkwiu_code__code
 msgid "Code"
 msgstr ""
 
@@ -108,13 +124,25 @@ msgstr ""
 #. module: l10n_pl
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_bank_account_verification__create_uid
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_l10n_pl_tax_office__create_uid
+#: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_pkwiu_code__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: l10n_pl
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_bank_account_verification__create_date
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_l10n_pl_tax_office__create_date
+#: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_pkwiu_code__create_date
 msgid "Created on"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields,help:l10n_pl.field_l10n_pl_pkwiu_code__expiry_date
+msgid "Date at which a code must not be used anymore."
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields,help:l10n_pl.field_l10n_pl_pkwiu_code__start_date
+msgid "Date from which a code may be used."
 msgstr ""
 
 #. module: l10n_pl
@@ -129,11 +157,17 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_pl.field_account_payment_register__display_name
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_bank_account_verification__display_name
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_l10n_pl_tax_office__display_name
+#: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_pkwiu_code__display_name
 #: model:ir.model.fields,field_description:l10n_pl.field_product_template__display_name
 #: model:ir.model.fields,field_description:l10n_pl.field_res_company__display_name
 #: model:ir.model.fields,field_description:l10n_pl.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:l10n_pl.field_res_partner__display_name
 msgid "Display Name"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_pkwiu_code__expiry_date
+msgid "Expiry Date"
 msgstr ""
 
 #. module: l10n_pl
@@ -232,6 +266,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_pl.field_account_payment_register__id
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_bank_account_verification__id
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_l10n_pl_tax_office__id
+#: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_pkwiu_code__id
 #: model:ir.model.fields,field_description:l10n_pl.field_product_template__id
 #: model:ir.model.fields,field_description:l10n_pl.field_res_company__id
 #: model:ir.model.fields,field_description:l10n_pl.field_res_config_settings__id
@@ -240,8 +275,19 @@ msgid "ID"
 msgstr ""
 
 #. module: l10n_pl
+#: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_pkwiu_code__split_payment
+msgid "Implies Split Payment"
+msgstr ""
+
+#. module: l10n_pl
 #: model:ir.model.fields.selection,name:l10n_pl.selection__l10n_pl_bank_account_verification__verification_status__incomplete_partner
 msgid "Incomplete partner"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields,help:l10n_pl.field_product_product__l10n_pl_split_payment
+#: model:ir.model.fields,help:l10n_pl.field_product_template__l10n_pl_split_payment
+msgid "Indicates if this product is subject to split payment"
 msgstr ""
 
 #. module: l10n_pl
@@ -276,19 +322,39 @@ msgid "L10N Pl Incomplete Data Partner"
 msgstr ""
 
 #. module: l10n_pl
+#: model:ir.model.fields,field_description:l10n_pl.field_account_bank_statement_line__l10n_pl_mpp
+#: model:ir.model.fields,field_description:l10n_pl.field_account_move__l10n_pl_mpp
+msgid "L10N Pl Mpp"
+msgstr ""
+
+#. module: l10n_pl
 #: model:ir.model.fields,field_description:l10n_pl.field_account_payment_register__l10n_pl_not_found_partner_ids
 msgid "L10N Pl Not Found Partner"
 msgstr ""
 
 #. module: l10n_pl
+#: model:ir.model.fields,field_description:l10n_pl.field_account_bank_statement_line__l10n_pl_show_mpp
+#: model:ir.model.fields,field_description:l10n_pl.field_account_move__l10n_pl_show_mpp
+msgid "L10N Pl Show Mpp"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields,field_description:l10n_pl.field_account_bank_statement_line__l10n_pl_show_mpp_warning
+#: model:ir.model.fields,field_description:l10n_pl.field_account_move__l10n_pl_show_mpp_warning
+msgid "L10N Pl Show Mpp Warning"
+msgstr ""
+
+#. module: l10n_pl
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_bank_account_verification__write_uid
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_l10n_pl_tax_office__write_uid
+#: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_pkwiu_code__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: l10n_pl
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_bank_account_verification__write_date
 #: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_l10n_pl_tax_office__write_date
+#: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_pkwiu_code__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -296,6 +362,41 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_pl.field_res_partner__l10n_pl_links_with_customer
 #: model:ir.model.fields,field_description:l10n_pl.field_res_users__l10n_pl_links_with_customer
 msgid "Links With Company"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields.selection,name:l10n_pl.selection__account_move__l10n_pl_mpp__mpp
+msgid "MPP"
+msgstr ""
+
+#. module: l10n_pl
+#: model_terms:ir.ui.view,arch_db:l10n_pl.l10n_pl_report_invoice_document
+msgid "Mechanizm podzielonej płatności"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_pkwiu_code__name
+msgid "Name"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields.selection,name:l10n_pl.selection__account_move__l10n_pl_mpp__no_mpp
+msgid "No MPP"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.actions.act_window,name:l10n_pl.l10n_pl_pkwiu_code_action
+#: model:ir.model,name:l10n_pl.model_l10n_pl_pkwiu_code
+#: model:ir.model.fields,field_description:l10n_pl.field_product_product__l10n_pl_pkwiu_code_id
+#: model:ir.model.fields,field_description:l10n_pl.field_product_template__l10n_pl_pkwiu_code_id
+#: model:ir.ui.menu,name:l10n_pl.l10n_pl_pkwiu_code_menu
+msgid "PKWiU Code"
+msgstr ""
+
+#. module: l10n_pl
+#: model_terms:ir.ui.view,arch_db:l10n_pl.l10n_pl_pkwiu_code_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_pl.l10n_pl_pkwiu_code_view_tree
+msgid "PKWiU Codes"
 msgstr ""
 
 #. module: l10n_pl
@@ -349,6 +450,11 @@ msgid "Payment"
 msgstr ""
 
 #. module: l10n_pl
+#: model_terms:ir.ui.view,arch_db:l10n_pl.product_template_form
+msgid "Poland"
+msgstr ""
+
+#. module: l10n_pl
 #: model:ir.module.module,shortdesc:base.module_l10n_pl
 msgid "Poland - Accounting"
 msgstr ""
@@ -361,6 +467,24 @@ msgstr ""
 #. module: l10n_pl
 #: model:ir.model,name:l10n_pl.model_product_template
 msgid "Product"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields,help:l10n_pl.field_res_company__l10n_pl_birthdate
+msgid ""
+"Required in the JPK_V7 declaration when the taxpayer is a natural person"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields,field_description:l10n_pl.field_product_product__l10n_pl_split_payment
+#: model:ir.model.fields,field_description:l10n_pl.field_product_template__l10n_pl_split_payment
+#: model_terms:ir.ui.view,arch_db:l10n_pl.l10n_pl_pkwiu_code_view_search
+msgid "Split Payment"
+msgstr ""
+
+#. module: l10n_pl
+#: model_terms:ir.ui.view,arch_db:l10n_pl.view_move_form_l10n_pl
+msgid "Split Payment mechanism may be required."
 msgstr ""
 
 #. module: l10n_pl
@@ -398,6 +522,16 @@ msgid "Tax Office in Poland"
 msgstr ""
 
 #. module: l10n_pl
+#: model:account.report.line,name:l10n_pl.account_tax_report_line_tax_waiver
+msgid "Tax subject to collection waiver for the period (Art. 22 Tax Code)"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.constraint,message:l10n_pl.constraint_l10n_pl_pkwiu_code_code_unique
+msgid "The code must be unique."
+msgstr ""
+
+#. module: l10n_pl
 #: model:ir.model.constraint,message:l10n_pl.constraint_l10n_pl_l10n_pl_tax_office_code_company_uniq
 msgid "The code of the tax office must be unique !"
 msgstr ""
@@ -429,6 +563,11 @@ msgstr ""
 msgid ""
 "Transfer of a single-purpose voucher effected by a taxable person acting on "
 "his/its own behalf"
+msgstr ""
+
+#. module: l10n_pl
+#: model:ir.model.fields,field_description:l10n_pl.field_l10n_pl_pkwiu_code__start_date
+msgid "Usage start date"
 msgstr ""
 
 #. module: l10n_pl

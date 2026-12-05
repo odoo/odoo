@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.5a1+e\n"
+"Project-Id-Version: Odoo Server saas~20.1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 18:13+0000\n"
-"PO-Revision-Date: 2026-09-11 18:13+0000\n"
+"POT-Creation-Date: 2026-12-04 18:19+0000\n"
+"PO-Revision-Date: 2026-12-04 18:19+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -104,6 +104,22 @@ msgstr ""
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.report_invoice_document
 msgid "Additional information"
+msgstr ""
+
+#. module: l10n_it_edi
+#: model:ir.model.fields,field_description:l10n_it_edi.field_res_partner__l10n_it_administration_reference
+#: model:ir.model.fields,field_description:l10n_it_edi.field_res_users__l10n_it_administration_reference
+msgid "Administration Reference"
+msgstr ""
+
+#. module: l10n_it_edi
+#: model:ir.model.fields,help:l10n_it_edi.field_res_partner__l10n_it_administration_reference
+#: model:ir.model.fields,help:l10n_it_edi.field_res_users__l10n_it_administration_reference
+msgid ""
+"Administrative reference (Riferimento Amministrazione) code agreed with the "
+"customer. Fill it in only when the recipient asks for it, in order to "
+"register the invoice in their system. The allowed value is between 1 to 20 "
+"characters (inclusive)."
 msgstr ""
 
 #. module: l10n_it_edi
@@ -320,6 +336,7 @@ msgstr ""
 #. module: l10n_it_edi
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_chart_template__display_name
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_edi_proxy_client_user__display_name
+#: model:ir.model.fields,field_description:l10n_it_edi.field_account_journal__display_name
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_move__display_name
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_move_send__display_name
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_payment_method_line__display_name
@@ -456,6 +473,7 @@ msgstr ""
 #. module: l10n_it_edi
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_chart_template__id
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_edi_proxy_client_user__id
+#: model:ir.model.fields,field_description:l10n_it_edi.field_account_journal__id
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_move__id
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_move_send__id
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_payment_method_line__id
@@ -569,6 +587,11 @@ msgstr ""
 #. module: l10n_it_edi
 #: model:ir.module.module,shortdesc:base.module_l10n_it_edi
 msgid "Italy - E-invoicing"
+msgstr ""
+
+#. module: l10n_it_edi
+#: model:ir.model,name:l10n_it_edi.model_account_journal
+msgid "Journal"
 msgstr ""
 
 #. module: l10n_it_edi
@@ -1027,6 +1050,7 @@ msgstr ""
 #. module: l10n_it_edi
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_bank_statement_line__l10n_it_edi_state
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_move__l10n_it_edi_state
+#: model_terms:ir.ui.view,arch_db:l10n_it_edi.view_account_invoice_filter
 msgid "SDI State"
 msgstr ""
 
@@ -1103,33 +1127,25 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_it_edi/models/account_move.py:0
 msgid ""
-"Simplified Invoices (TD07) are generally preferred when partner address is "
-"incomplete, so please issue an ordinary invoice instead."
+"Simplified Invoices (TD07, TD08, TD09) can only be issued for a total amount"
+" of up to 400€. Please issue an ordinary invoice instead."
+msgstr ""
+
+#. module: l10n_it_edi
+#. odoo-python
+#: code:addons/l10n_it_edi/models/res_partner.py:0
+msgid ""
+"Simplified Invoices (TD07, TD08, TD09) can only be used with domestic "
+"partners that do not belong to the Public Administration. Please issue an "
+"ordinary invoice instead."
 msgstr ""
 
 #. module: l10n_it_edi
 #. odoo-python
 #: code:addons/l10n_it_edi/models/account_move.py:0
 msgid ""
-"Simplified Invoices (TD07) can only be issued for a total amount of up to "
-"400€. Please issue an ordinary invoice instead."
-msgstr ""
-
-#. module: l10n_it_edi
-#. odoo-python
-#: code:addons/l10n_it_edi/models/account_move.py:0
-msgid ""
-"Simplified Invoices (TD07) can only be used with domestic partners that do "
-"not belong to the Public Administration. Please issue an ordinary invoice "
-"instead."
-msgstr ""
-
-#. module: l10n_it_edi
-#. odoo-python
-#: code:addons/l10n_it_edi/models/account_move.py:0
-msgid ""
-"Simplified Invoices (TD07) cannot be used for self-invoices. Please issue an"
-" ordinary invoice instead."
+"Simplified Invoices (TD07, TD08, TD09) cannot be used for self-invoices. "
+"Please issue an ordinary invoice instead."
 msgstr ""
 
 #. module: l10n_it_edi
@@ -1587,6 +1603,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_it_edi/models/account_move.py:0
 msgid "XML FatturaPA"
+msgstr ""
+
+#. module: l10n_it_edi
+#. odoo-python
+#: code:addons/l10n_it_edi/models/account_move.py:0
+msgid ""
+"You cannot reset to draft invoices that were sent to the SdI. If you need to"
+" modify them, you must issue a credit or debit note."
 msgstr ""
 
 #. module: l10n_it_edi
