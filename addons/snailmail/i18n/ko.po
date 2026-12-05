@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-03 17:38+0000\n"
+"POT-Creation-Date: 2026-12-04 17:46+0000\n"
 "PO-Revision-Date: 2026-07-02 00:12+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Korean <https://translate.odoo.com/projects/odoo-s19-3/"
@@ -100,6 +100,7 @@ msgstr "취소"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__canceled
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Cancelled"
 msgstr "취소됨"
 
@@ -157,6 +158,7 @@ msgstr "작성자"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__create_date
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Created on"
 msgstr "작성일자"
 
@@ -193,6 +195,7 @@ msgstr "이메일 스레드"
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__error_code
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__error
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Error"
 msgstr "오류"
 
@@ -226,6 +229,7 @@ msgstr "ID"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__pending
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "In Queue"
 msgstr "대기열"
 
@@ -270,6 +274,7 @@ msgstr "일반 우편을 통해 발송된 서신"
 
 #. module: snailmail
 #: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_list
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Letters"
 msgstr "편지"
 
@@ -382,6 +387,7 @@ msgstr "고객 청구서 및 후속 보고서를 전 세계로 우편으로 발�
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__sent
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Sent"
 msgstr "전송됨"
 
@@ -489,6 +495,7 @@ msgstr "시/도"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__state
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Status"
 msgstr "상태"
 
@@ -520,8 +527,8 @@ msgid ""
 "The attachment of the letter could not be sent. Please check its content and "
 "contact the support if the problem persists."
 msgstr ""
-"편지를 첨부할 수 없습니다. 문제가 지속되면 내용을 확인하고 지원 센터에 "
-"문의하십시오."
+"편지를 첨부할 수 없습니다. 문제가 지속되면 내용을 확인하고 지원 센터에 문의하"
+"십시오."
 
 #. module: snailmail
 #. odoo-python
@@ -589,8 +596,8 @@ msgid ""
 msgstr ""
 "편지가 만들어지면 상태는 '대기'입니다.\n"
 "편지가 올바르게 전송되면 상태가 '발송됨'이 되고\n"
-"그렇지 않으면 '오류' 상태가 되고 '오류 메시지' 필드에 오류 메시지가 "
-"표시됩니다."
+"그렇지 않으면 '오류' 상태가 되고 '오류 메시지' 필드에 오류 메시지가 표시됩니"
+"다."
 
 #. module: snailmail
 #. odoo-python
@@ -609,8 +616,8 @@ msgid ""
 "You don't have enough credits to perform this operation.<br>Please go to "
 "your <a href=%s target=\"new\">iap account</a>."
 msgstr ""
-"이 작업을 수행할 수 있는 크레딧이 부족합니다. <br><a href=%s target=\"new\">"
-"iap 계정</a>으로 가주세요."
+"이 작업을 수행할 수 있는 크레딧이 부족합니다. <br><a href=%s "
+"target=\"new\">iap 계정</a>으로 가주세요."
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__zip

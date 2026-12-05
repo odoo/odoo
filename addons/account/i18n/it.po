@@ -19,8 +19,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:36+0000\n"
-"PO-Revision-Date: 2026-11-24 11:33+0000\n"
+"POT-Creation-Date: 2026-12-04 17:44+0000\n"
+"PO-Revision-Date: 2026-11-30 11:33+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-3/"
 "account/it/>\n"
@@ -494,12 +494,6 @@ msgid ""
 msgstr ""
 "12345678 oppure UA12345678 (EDRPOU), 1234567890 (RNOPP) oppure 123456789012 "
 "(IPN)"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/tools/partner_identifiers.py:0
-msgid "12345678-1-11 or 8071592153"
-msgstr "12345678-1-11 o 8071592153"
 
 #. module: account
 #: model:account.payment.term,name:account.account_payment_term_15days
@@ -4522,8 +4516,8 @@ msgstr "Numero aziendale australiano."
 #. module: account
 #. odoo-python
 #: code:addons/account/tools/partner_identifiers.py:0
-msgid "Austrian company registry number (UID)."
-msgstr "Numero di registrazione dell'azienda austriaca (UID)."
+msgid "Austrian Commercial Register Number (Firmenbuchnummer)."
+msgstr ""
 
 #. module: account
 #: model:account.account,name:account.22_account_account_us_auto_insurance
@@ -4581,6 +4575,8 @@ msgid ""
 "Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
 "(move_date)s."
 msgstr ""
+"Registrazione automatica abilitata: %(auto_post_name)s. Prossima data "
+"contabile: %(move_date)s."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -8692,6 +8688,12 @@ msgstr "Formato EDI"
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "EU Intra-community Distance Selling"
 msgstr "Vendita a distanza intracomunitaria EU"
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/res_config_settings.py:0
+msgid "EU OSS tax mapping has been successfully activated and updated."
+msgstr ""
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -19828,7 +19830,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The recurrence will end on %(date)s (included)."
-msgstr ""
+msgstr "La ricorrenza terminerà il %(date)s (incluso)."
 
 #. module: account
 #. odoo-python
@@ -20575,6 +20577,8 @@ msgid ""
 "This move is configured to be posted automatically at the accounting date: %"
 "(date)s."
 msgstr ""
+"Questo movimento è configurato per essere registrato automaticamente alla "
+"data contabile: %(date)s."
 
 #. module: account
 #. odoo-python
@@ -23582,6 +23586,12 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} Fattura in autofatturazione (Rif {{ object.name "
 "or 'n/a' }})"
+
+#~ msgid "12345678-1-11 or 8071592153"
+#~ msgstr "12345678-1-11 o 8071592153"
+
+#~ msgid "Austrian company registry number (UID)."
+#~ msgstr "Numero di registrazione dell'azienda austriaca (UID)."
 
 #~ msgid ""
 #~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"

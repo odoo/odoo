@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:37+0000\n"
+"POT-Creation-Date: 2026-12-04 17:44+0000\n"
 "PO-Revision-Date: 2026-11-09 01:33+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -2085,6 +2085,12 @@ msgstr "Contador de anexos carregando..."
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__attachment_links
 msgid "Attachment links"
 msgstr "Links de anexo"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_model.js:0
+msgid "Attachment not found"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -12398,6 +12404,12 @@ msgstr ""
 "\"%(plan_name)s\" pois está limitado ao modelo \"%(activity_type_model)s\"."
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr ""
+
+#. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
 msgid "The category name must be unique"
 msgstr "O nome da categoria deve ser único"
@@ -14556,6 +14568,12 @@ msgstr ""
 #: code:addons/mail/models/res_users.py:0
 msgid "You are not allowed to create a personal mail server."
 msgstr "Não é permitido criar um servidor de e-mail pessoal."
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/attachment.py:0
+msgid "You are not allowed to delete this attachment."
+msgstr ""
 
 #. module: mail
 #. odoo-python

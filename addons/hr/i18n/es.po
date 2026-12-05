@@ -17,7 +17,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-11-10 11:57+0000\n"
+"PO-Revision-Date: 2026-12-04 19:00+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-3/hr/"
 "es/>\n"
@@ -27,7 +27,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr
 #. odoo-python
@@ -39,7 +39,7 @@ msgstr " Registros"
 #: model:ir.model.fields,field_description:hr.field_res_company__hr_presence_control_email_amount
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__hr_presence_control_email_amount
 msgid "# emails to send"
-msgstr "N.° de correos electrónicos a enviar"
+msgstr "N.º de correos electrónicos por enviar"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_export_mixin__eligible_employee_count
@@ -84,18 +84,18 @@ msgid ""
 "- Create a new employee if this employee should have multiple active "
 "contracts."
 msgstr ""
-"%s ya tiene un contrato vigente durante el período seleccionado.\n"
+"%s ya tiene un contrato vigente durante el periodo seleccionado.\n"
 "\n"
-"Por favor, ejecuta una de las siguientes acciones:\n"
+"Realiza una de las siguientes acciones:\n"
 "\n"
 "- Cambia la fecha de inicio para que no se solape con el contrato existente, "
 "o\n"
-"- Crea un nuevo empleado si este debe tener varios contratos activos."
+"- Crea un nuevo empleado si debe tener varios contratos activos."
 
 #. module: hr
 #: model:ir.actions.report,print_report_name:hr.hr_employee_print_badge
 msgid "'Badge - %s' % (object.name).replace('/', '')"
-msgstr "'Credencial - %s' % (object.name).replace('/', '')"
+msgstr "'Tarjeta identificativa - %s' % (object.name).replace('/', '')"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -120,7 +120,7 @@ msgstr "/ semana"
 #: model_terms:hr.job,job_details:hr.job_marketing
 #: model_terms:hr.job,job_details:hr.job_trainee
 msgid "1 Onsite Interview"
-msgstr "1 Entrevista in situ"
+msgstr "1 entrevista presencial"
 
 #. module: hr
 #: model_terms:hr.job,job_details:hr.job_consultant
@@ -139,7 +139,7 @@ msgstr "1 llamada telefónica"
 #: model_terms:hr.job,website_description:hr.job_marketing
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "12 days / year, including <br>6 of your choice."
-msgstr "12 días al año, con<br> 6 a su elección."
+msgstr "12 días al año, incluidos <br>6 a tu elección."
 
 #. module: hr
 #: model_terms:hr.job,job_details:hr.job_consultant
@@ -172,8 +172,8 @@ msgid ""
 "<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
 "target=\"_blank\"><small><b>READ</b></small></a>"
 msgstr ""
-"<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
-"target=\"_blank\"><small><b>MÁS INFORMACIÓN</b></small></a>"
+"<a href=\"/\" class=\"btn btn-primary o_translate_inline\" target=\"_blank\">"
+"<small><b>MÁS INFORMACIÓN</b></small></a>"
 
 #. module: hr
 #. odoo-python
@@ -423,10 +423,10 @@ msgid ""
 msgstr ""
 "<span class=\"d-flex w-50\">\n"
 "                                                    <span "
-"invisible=\"is_trusted_bank_account\" class=\"text-muted\">No verificado</"
-"span>\n"
+"invisible=\"is_trusted_bank_account\" class=\"text-muted\">No es de "
+"confianza</span>\n"
 "                                                    <span invisible=\"not "
-"is_trusted_bank_account\" class=\"text-success\">Verificado</span>\n"
+"is_trusted_bank_account\" class=\"text-success\">De confianza</span>\n"
 "                                                </span>"
 
 #. module: hr
@@ -496,8 +496,8 @@ msgid ""
 "<span class=\"text-uppercase fw-bolder\" style=\"font-size: "
 "13px\">Organization Chart</span>"
 msgstr ""
-"<span class=\"text-uppercase fw-bolder\" style=\"font-size: "
-"13px\">Organigrama</span>"
+"<span class=\"text-uppercase fw-bolder\" style=\"font-size: 13px\">"
+"Organigrama</span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -676,22 +676,21 @@ msgid ""
 "                aligning the workforce with the organization's goals and "
 "objectives."
 msgstr ""
-"El gerente de recursos humanos (RR. HH.) es el responsable de hacerse cargo "
-"de la fuerza de trabajo de una empresa y asegurar\n"
+"El responsable de Recursos Humanos (RR. HH.) se encarga de supervisar la "
+"plantilla de una organización y garantizar\n"
 "                que todas las funciones de RR. HH. se gestionen de manera "
-"eficaz. Esto incluye el reclutamiento, la contratación, la incorporación y\n"
+"eficaz. Esto incluye la selección, la contratación, la incorporación y\n"
 "                la formación de los nuevos empleados, así como la gestión de "
-"las relaciones con los empleados, su rendimiento y su remuneración. El "
-"gerente\n"
-"                de RR. HH. también garantiza el cumplimiento de los derechos "
-"laborales y las políticas de la empresa, al mismo tiempo que fomenta un "
-"ambiente de trabajo\n"
-"                positivo. También pueden gestionar la resolución de "
-"conflictos, evaluar a los empleados e implementar programas\n"
-"                para mejorar su compromiso y retención. Además, los gerentes "
-"de RR. HH. tienen un papel estratégico, ya que deben\n"
-"                alinear a la fuerza de trabajo con las metas y objetivos de "
-"la empresa."
+"las relaciones laborales, el rendimiento y la retribución. El responsable\n"
+"                de RR. HH. también garantiza el cumplimiento de la "
+"legislación laboral y de las políticas de la empresa, a la vez que fomenta "
+"un entorno de trabajo\n"
+"                positivo. Asimismo, puede gestionar la resolución de "
+"conflictos, realizar evaluaciones de desempeño e implantar programas\n"
+"                para mejorar el compromiso y la retención del talento. "
+"Además, los responsables de RR. HH. desempeñan un papel estratégico al\n"
+"                alinear la plantilla con las metas y los objetivos de la "
+"organización."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -700,18 +699,18 @@ msgstr ""
 #: model_terms:hr.job,website_description:hr.job_marketing
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "A full-time position <br>Attractive salary package."
-msgstr "Puesto de tiempo completo<br> Sueldo atractivo."
+msgstr "Puesto a tiempo completo <br>Excelente paquete salarial."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "A good company embraces technological innovation"
-msgstr "Una buena empresa acepta la innovación tecnológica"
+msgstr "Una buena empresa adopta la innovación tecnológica"
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_employee_user_uniq
 msgid "A user cannot be linked to multiple employees in the same company."
 msgstr ""
-"Un usuario no puede estar vinculado a varios empleados en la misma compañía."
+"Un usuario no puede estar vinculado a varios empleados en la misma empresa."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -721,12 +720,12 @@ msgstr "Capacidad para establecer relaciones con los clientes."
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Ability to handle confidential information"
-msgstr "Capacidad para gestionar información confidencial."
+msgstr "Capacidad para gestionar información confidencial"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Ability to manage multiple tasks"
-msgstr "Capacidad para gestionar varias tareas."
+msgstr "Capacidad para gestionar varias tareas"
 
 #. module: hr
 #. odoo-javascript
@@ -746,7 +745,7 @@ msgstr "Número de cuenta"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_marketing
 msgid "Achieve monthly sales objectives"
-msgstr "Alcance los objetivos de ventas mensuales"
+msgstr "Alcanzar los objetivos mensuales de ventas"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__message_needaction
@@ -761,8 +760,8 @@ msgstr "Acción requerida"
 msgid ""
 "Activate Remote Work to let Employees specify where they are working from."
 msgstr ""
-"Habilite la función de teletrabajo para permitir que los empleados "
-"especifiquen desde dónde están trabajando."
+"Activa el teletrabajo para permitir que los empleados indiquen desde dónde "
+"trabajan."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__active
@@ -803,7 +802,7 @@ msgstr "Actividad"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__activity_exception_decoration
 #: model:ir.model.fields,field_description:hr.field_hr_version__activity_exception_decoration
 msgid "Activity Exception Decoration"
-msgstr "Decoración de Actividad de Excepción"
+msgstr "Indicador de excepción de actividad"
 
 #. module: hr
 #: model:ir.model,name:hr.model_mail_activity_plan
@@ -847,9 +846,9 @@ msgid ""
 "Activity plans are used to assign a list of activities in just a few clicks\n"
 "                    (e.g. \"Onboarding\", \"Offboarding\", ...)"
 msgstr ""
-"Los planes de actividad se utilizan para asignar una lista de actividades "
-"con unos pocos clics\n"
-"                    (p. ej. \"Incorporación\", \"Plan de salida\", ...)"
+"Los planes de actividad se utilizan para asignar una lista de actividades en "
+"unos pocos clics\n"
+"                    (p. ej., «Incorporación», «Plan de salida»...)"
 
 #. module: hr
 #: model:ir.model,name:hr.model_mail_activity_schedule
@@ -941,7 +940,7 @@ msgstr "Asignaciones"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__allowed_country_state_ids
 #: model:ir.model.fields,field_description:hr.field_hr_version__allowed_country_state_ids
 msgid "Allowed Country State"
-msgstr "Estado o país permitido"
+msgstr "Provincia/estado permitido"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__amount
@@ -980,7 +979,7 @@ msgstr ""
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Application Settings"
-msgstr "Ajustes de solicitud"
+msgstr "Ajustes de la aplicación"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_departure_view_form
@@ -999,7 +998,7 @@ msgstr "Fecha de solicitud"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__apply_immediately
 #: model:ir.model.fields,field_description:hr.field_hr_version__departure_apply_immediately
 msgid "Apply Immediately"
-msgstr ""
+msgstr "Aplicar de inmediato"
 
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_apprenticeship
@@ -1028,7 +1027,7 @@ msgstr "Archivar"
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_departure_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Archive Employee On"
-msgstr ""
+msgstr "Archivar empleado el"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
@@ -1070,27 +1069,27 @@ msgstr "En casa"
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 msgid "At Home - Present"
-msgstr ""
+msgstr "En casa - Presente"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__hr_icon_display__presence_office
 msgid "At Office"
-msgstr ""
+msgstr "En la oficina"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 msgid "At Office - Present"
-msgstr ""
+msgstr "En la oficina - Presente"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__hr_icon_display__presence_other
 msgid "At Other"
-msgstr ""
+msgstr "En otro lugar"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__message_attachment_count
@@ -1108,7 +1107,7 @@ msgstr "PIN de asistencia"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Attendance/Point of Sale"
-msgstr "Asistencia/Punto de Venta"
+msgstr "Asistencia/Punto de venta"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__8
@@ -1128,7 +1127,7 @@ msgstr "Suscripción automática a departamentos"
 #. module: hr
 #: model:ir.model.fields,help:hr.field_discuss_channel__subscription_department_ids
 msgid "Automatically subscribe members of those departments to the channel."
-msgstr "Suscribe automáticamente los miembros de esos departamentos al canal."
+msgstr "Suscribe automáticamente a los miembros de esos departamentos al canal."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.mail_activity_plan_view_form
@@ -1192,7 +1191,7 @@ msgstr "Experiencia en gestión de proyectos"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__barcode
 #: model:ir.model.fields,field_description:hr.field_res_users__barcode
 msgid "Badge ID"
-msgstr "ID de credencial"
+msgstr "ID de tarjeta identificativa"
 
 #. module: hr
 #: model:ir.model,name:hr.model_res_partner_bank
@@ -1246,25 +1245,25 @@ msgstr "Base"
 #: model:ir.model.fields,field_description:hr.field_res_company__hr_presence_control_ip
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__hr_presence_control_ip
 msgid "Based on IP Address"
-msgstr "Basado en la dirección IP"
+msgstr "Según la dirección IP"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_company__hr_presence_control_attendance
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__hr_presence_control_attendance
 msgid "Based on attendances"
-msgstr "Basado en asistencias"
+msgstr "Según las asistencias"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_company__hr_presence_control_email
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__hr_presence_control_email
 msgid "Based on number of emails sent"
-msgstr "Basado en el número de correos electrónicos enviados"
+msgstr "Según la cantidad de correos electrónicos enviados"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_company__hr_presence_control_login
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__hr_presence_control_login
 msgid "Based on user status in system"
-msgstr "Basado en el estado del usuario en el sistema"
+msgstr "Según el estado del usuario en el sistema"
 
 #. module: hr
 #. odoo-python
@@ -1272,7 +1271,7 @@ msgstr "Basado en el estado del usuario en el sistema"
 msgid ""
 "Before creating a new contract, close the current one by setting an end date."
 msgstr ""
-"Antes de crear un nuevo contrato, cierre el actual estableciendo una fecha "
+"Antes de crear un nuevo contrato, cierra el actual estableciendo una fecha "
 "de finalización."
 
 #. module: hr
@@ -1304,12 +1303,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr/static/src/js/departure_conflict_dialog.js:0
 msgid "Cancel Departure"
-msgstr ""
+msgstr "Cancelar salida"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Cancel End of Collaboration"
-msgstr ""
+msgstr "Cancelar fin de la relación laboral"
 
 #. module: hr
 #. odoo-python
@@ -1332,6 +1331,8 @@ msgstr ""
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Cannot search or group by hr_presence state: too many employees (%s)"
 msgstr ""
+"No se puede buscar ni agrupar por el estado hr_presence: hay demasiados "
+"empleados (%s)"
 
 #. module: hr
 #. odoo-python
@@ -1344,7 +1345,7 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__certificate
 msgid "Certificate Level"
-msgstr "Nivel de certificado"
+msgstr "Nivel de estudios"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
@@ -1370,22 +1371,22 @@ msgstr "Director técnico"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__child_all_count
 msgid "Child All Count"
-msgstr ""
+msgstr "Número total de hijos"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__child_count
 msgid "Child Count"
-msgstr ""
+msgstr "Número de hijos"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__child_ids
 msgid "Child Departments"
-msgstr "Departamentos hijos"
+msgstr "Subdepartamentos"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_department_view_kanban
 msgid "Child departments"
-msgstr "Departamentos hijos"
+msgstr "Subdepartamentos"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -1431,12 +1432,12 @@ msgstr "Color"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__color
 #: model:ir.model.fields,field_description:hr.field_hr_employee_category__color
 msgid "Color Index"
-msgstr "Índice de Colores"
+msgstr "Índice de color"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_tree
 msgid "Companies"
-msgstr "Compañías"
+msgstr "Empresas"
 
 #. module: hr
 #: model:ir.model,name:hr.model_res_company
@@ -1451,12 +1452,12 @@ msgstr "Compañías"
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_search
 #: model_terms:ir.ui.view,arch_db:hr.view_job_filter
 msgid "Company"
-msgstr "Compañía"
+msgstr "Empresa"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__company_country_id
 msgid "Company Country"
-msgstr "País de la compañía"
+msgstr "País de la empresa"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__company_country_code
@@ -1476,22 +1477,22 @@ msgstr "Logotipo de la empresa"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__company_tz
 msgid "Company Timezone"
-msgstr ""
+msgstr "Zona horaria de la empresa"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__resource_calendar_id
 msgid "Company Working Hours"
-msgstr "Horas laborables de la compañía"
+msgstr "Horas laborables de la empresa"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_version__company_country_id
 msgid "Company country"
-msgstr "País de la compañía"
+msgstr "País de la empresa"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__employee_id
 msgid "Company employee"
-msgstr "Empleado de la compañía"
+msgstr "Empleado de la empresa"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__complete_name
@@ -1587,7 +1588,7 @@ msgstr "Resumen del contrato"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view_enhanced
 msgid "Contract Period"
-msgstr ""
+msgstr "Periodo del contrato"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
@@ -1701,7 +1702,7 @@ msgstr "Crear un nuevo departamento"
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_contract_type_action
 msgid "Create a new employee type"
-msgstr ""
+msgstr "Crear un nuevo tipo de empleado"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_work_location_action
@@ -1717,7 +1718,7 @@ msgstr "Crear un plan de actividad"
 #: model_terms:ir.actions.act_window,help:hr.action_hr_employee_org_chart
 #: model_terms:ir.actions.act_window,help:hr.action_hr_employee_public_org_chart
 msgid "Create an employee."
-msgstr "Crear un empleado."
+msgstr "Crea un empleado."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -1783,22 +1784,22 @@ msgstr "Moneda"
 #: model:ir.model.fields,help:hr.field_account_setup_bank_manual_config__currency_symbol
 #: model:ir.model.fields,help:hr.field_res_partner_bank__currency_symbol
 msgid "Currency sign, to be used when printing amounts."
-msgstr "Símbolo de la moneda, para ser usado cuando se impriman informes."
+msgstr "Símbolo de la moneda que se utiliza al imprimir importes."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__exceptional_location_id
 msgid "Current"
-msgstr ""
+msgstr "Actual"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__current_date_version
 msgid "Current Date Employee Record"
-msgstr ""
+msgstr "Fecha del registro actual del empleado"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__current_version_id
 msgid "Current Employee Record"
-msgstr ""
+msgstr "Registro actual del empleado"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_job__no_of_employee
@@ -1813,7 +1814,7 @@ msgstr "Actualmente matriculado en el último año de estudios"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__date
 msgid "Date"
-msgstr ""
+msgstr "Fecha"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__date_end
@@ -1835,7 +1836,7 @@ msgstr "Fecha de inicio"
 #: model:ir.model.fields,help:hr.field_hr_version__departure_action_date
 #: model:ir.model.fields,help:hr.field_hr_version__departure_date
 msgid "Date at which the departure actually takes place."
-msgstr ""
+msgstr "Fecha en la que se produce realmente la salida."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__dismissal_date
@@ -1845,17 +1846,19 @@ msgid ""
 "Date at which the departure process starts. Differs from the actual "
 "departure date in case of a notice period."
 msgstr ""
+"Fecha en la que comienza el proceso de salida. Difiere de la fecha real de "
+"salida en caso de que exista un periodo de preaviso."
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/js/DynamicMinDateTimeField.js:0
 msgid "Date with Dynamic Minimum Value"
-msgstr ""
+msgstr "Fecha con valor mínimo dinámico"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__day_week_string
 msgid "Day Week String"
-msgstr ""
+msgstr "Cadena de día de la semana"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
@@ -1865,7 +1868,7 @@ msgstr "Depurar y resolver problemas de software"
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__12
 msgid "December"
-msgstr ""
+msgstr "Diciembre"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
@@ -1876,7 +1879,7 @@ msgstr "Amplio conocimiento de las tendencias tecnológicas"
 #. odoo-python
 #: code:addons/hr/models/hr_departure_reason.py:0
 msgid "Default departure reasons cannot be deleted."
-msgstr "Los motivos de salida por defecto no se pueden eliminar."
+msgstr "Los motivos de salida predeterminados no se pueden eliminar."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -1885,13 +1888,13 @@ msgid ""
 "addresses, separate them by a coma."
 msgstr ""
 "Define la dirección IP permitida para que aparezca como Presente. En caso de "
-"que haya varias direcciones sepárelas con una coma."
+"que haya varias direcciones, sepáralas con una coma."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
 msgid "Define the minimum number of sent emails to be displayed as Present."
 msgstr ""
-"Defina el número mínimo de correos electrónicos enviados para que aparezca "
+"Define el número mínimo de correos electrónicos enviados para que aparezca "
 "como Presente."
 
 #. module: hr
@@ -1907,7 +1910,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/boolean_radio.js:0
 msgid "Defines which values comes first."
-msgstr ""
+msgstr "Define qué valores van primero."
 
 #. module: hr
 #. odoo-javascript
@@ -1938,7 +1941,7 @@ msgstr "Departamento asignable"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__department_color
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__department_color
 msgid "Department Color"
-msgstr ""
+msgstr "Color del departamento"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__name
@@ -1989,7 +1992,7 @@ msgstr "Motivos de salida"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Departure already configured"
-msgstr ""
+msgstr "La salida ya está configurada"
 
 #. module: hr
 #. odoo-python
@@ -1998,6 +2001,8 @@ msgid ""
 "Departure date is earlier than the start date of the current contract(s) of "
 "%s."
 msgstr ""
+"La fecha de salida es anterior a la fecha de inicio del contrato actual de "
+"%s."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__children
@@ -2035,13 +2040,13 @@ msgstr "Desarrollo"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__child_count
 msgid "Direct Subordinates Count"
-msgstr ""
+msgstr "Número de subordinados directos"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__subordinate_ids
 #: model:ir.model.fields,help:hr.field_hr_employee_public__subordinate_ids
 msgid "Direct and indirect subordinates"
-msgstr ""
+msgstr "Subordinados directos e indirectos"
 
 #. module: hr
 #. odoo-javascript
@@ -2072,7 +2077,7 @@ msgstr "Descartar"
 #: model_terms:hr.job,website_description:hr.job_marketing
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Discover our products."
-msgstr "Descubra nuestros productos."
+msgstr "Descubre nuestros productos."
 
 #. module: hr
 #: model:ir.model,name:hr.model_discuss_channel
@@ -2084,7 +2089,7 @@ msgstr "Canal de conversaciones"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__dismissal_date
 #: model:ir.model.fields,field_description:hr.field_hr_version__dismissal_date
 msgid "Dismissal Date"
-msgstr ""
+msgstr "Fecha de despido"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_discuss_channel__display_name
@@ -2121,7 +2126,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:hr.field_resource_resource__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: hr
 #. odoo-javascript
@@ -2159,7 +2164,7 @@ msgstr "Permiso de conducir"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__driving_license_name
 msgid "Driving License Name"
-msgstr ""
+msgstr "Nombre del permiso de conducir"
 
 #. module: hr
 #. odoo-python
@@ -2184,13 +2189,12 @@ msgid ""
 "drink, and much more."
 msgstr ""
 "Cada empleado tiene la oportunidad de ver el impacto de su trabajo.\n"
-"                          Usted puede hacer una contribución real al éxito "
-"de la compañía.\n"
-"                          <br>\n"
-"                          Se organizan varias actividades a lo largo del "
-"año, como actividades deportivas\n"
-"                          semanales, eventos para fomentar el trabajo en "
-"equipo, una convivencia al mes, ¡y mucho más!"
+"                        Puedes contribuir de verdad al éxito de la empresa.\n"
+"                        <br>\n"
+"                        Se organizan varias actividades a lo largo del año, "
+"como sesiones\n"
+"                        deportivas semanales, eventos de integración de "
+"equipos, una copa mensual y mucho más."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
@@ -2204,7 +2208,7 @@ msgstr "Entusiasmo por aprender y adaptarse"
 #: model_terms:hr.job,website_description:hr.job_marketing
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Eat &amp; Drink"
-msgstr "Comer y beber"
+msgstr "Comida y bebida"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -2249,7 +2253,7 @@ msgstr "Correo electrónico"
 #. module: hr
 #: model:ir.model,name:hr.model_mail_alias
 msgid "Email Alias"
-msgstr ""
+msgstr "Alias de correo electrónico"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__emergency_contact
@@ -2320,7 +2324,7 @@ msgstr "Número de empleados"
 #. module: hr
 #: model:ir.model,name:hr.model_hr_employee_departure
 msgid "Employee Departure"
-msgstr ""
+msgstr "Salida del empleado"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.print_employee_badge
@@ -2330,7 +2334,7 @@ msgstr "Imagen del empleado"
 #. module: hr
 #: model:ir.model,name:hr.model_hr_employee_location
 msgid "Employee Location"
-msgstr ""
+msgstr "Ubicación del empleado"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__name
@@ -2364,7 +2368,7 @@ msgstr "Registros de empleados"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__versions_count
 msgid "Employee Records Count"
-msgstr ""
+msgstr "Número de registros de empleados"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_account_setup_bank_manual_config__employee_salary_amount_is_percentage
@@ -2396,7 +2400,7 @@ msgstr "Tipo de empleado"
 #: model:ir.ui.menu,name:hr.menu_view_hr_contract_type
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_type_view_tree
 msgid "Employee Types"
-msgstr ""
+msgstr "Tipos de empleado"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__bank_account_ids
@@ -2417,12 +2421,14 @@ msgid ""
 "Employee is already configured in a Departure process. \n"
 "Cancel it before configurating a new End of Collaboration."
 msgstr ""
+"El empleado ya está configurado en un proceso de salida.\n"
+"Cancélalo antes de configurar un nuevo fin de colaboración."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Employee will be excluded from Pay Runs"
-msgstr "El empleado quedará excluido de las nóminas"
+msgstr "El empleado quedará excluido de los lotes de nóminas"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__employee_bank_account_ids
@@ -2440,7 +2446,7 @@ msgstr "Nombre del empleado"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Employee's Name (e.g. John Doe, ...)"
-msgstr ""
+msgstr "Nombre del empleado (p. ej., John Doe...)"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__employee_resource_calendar_id
@@ -2516,15 +2522,15 @@ msgstr "Fecha de finalización"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__departure_reason_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__departure_reason_id
 msgid "End Reason"
-msgstr ""
+msgstr "Motivo de finalización"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__contract_date_end
 #: model:ir.model.fields,help:hr.field_hr_version__contract_date_end
 msgid "End date of the contract (if it's a fixed-term contract)."
 msgstr ""
-"Fecha de finalización del contrato (si es un contrato por tiempo "
-"determinado)."
+"Fecha de finalización del contrato (si es un contrato de duración "
+"determinada)."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__trial_date_end
@@ -2536,7 +2542,7 @@ msgstr "Fecha de finalización del periodo de prueba (si existe)."
 #: model:ir.actions.server,name:hr.action_hr_employee_departure
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "End of Collaboration"
-msgstr ""
+msgstr "Fin de la relación laboral"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__trial_date_end
@@ -2548,7 +2554,7 @@ msgstr "Fin del periodo de prueba"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "End of collaboration"
-msgstr ""
+msgstr "Fin de la colaboración"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -2569,8 +2575,8 @@ msgid ""
 "compliance."
 msgstr ""
 "Introduce el número de identificación nacional del empleado emitido por el "
-"gobierno (por ejemplo, Aadhaar, SIN, NIN). Se utiliza para registros "
-"oficiales y cumplimiento legal."
+"Estado (p. ej., DNI, NIF, NIE). Se utiliza para registros oficiales y "
+"cumplimiento legal."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
@@ -2633,12 +2639,12 @@ msgstr "Experiencia con nuestros sistemas de software de RR. HH."
 #. module: hr
 #: model:hr.job,name:hr.job_developer
 msgid "Experienced Developer"
-msgstr "Desarrollador experimentado"
+msgstr "Desarrollador con experiencia"
 
 #. module: hr
 #: model:mail.message.subtype,name:hr.mt_contract_close
 msgid "Expired"
-msgstr "Expirado"
+msgstr "Vencido"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
@@ -2653,12 +2659,12 @@ msgstr "Vence el"
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__mail_activity__technical_usage__hr_expiring_contract
 msgid "Expiring Contract"
-msgstr ""
+msgstr "Contrato próximo a vencer"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__mail_activity__technical_usage__hr_expiring_work_permit
 msgid "Expiring Work Permit"
-msgstr ""
+msgstr "Permiso de trabajo próximo a vencer"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_export_employee_mixin__export_id
@@ -2687,7 +2693,7 @@ msgid ""
 "External user with limited access, created only for the purpose of sharing "
 "data."
 msgstr ""
-"Usuario externo con acceso limitado, creado sólamente con el propósito de "
+"Usuario externo con acceso limitado, creado solamente con el propósito de "
 "compartir datos."
 
 #. module: hr
@@ -2739,7 +2745,7 @@ msgstr "Familia"
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__2
 msgid "February"
-msgstr ""
+msgstr "Febrero"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__sex__female
@@ -2755,7 +2761,7 @@ msgstr "Campo de estudio"
 #: model_terms:ir.actions.act_window,help:hr.action_hr_employee_org_chart
 #: model_terms:ir.actions.act_window,help:hr.action_hr_employee_public_org_chart
 msgid "Find all the information on employees."
-msgstr ""
+msgstr "Encuentra toda la información sobre tus empleados."
 
 #. module: hr
 #: model:hr.departure.reason,name:hr.departure_fired
@@ -2765,20 +2771,20 @@ msgstr "Despedido"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__first_contract_date
 msgid "First Contract Date"
-msgstr ""
+msgstr "Fecha del primer contrato"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/boolean_radio.js:0
 msgid "First Element"
-msgstr ""
+msgstr "Primer elemento"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__fixed_term
 #: model:ir.model.fields,field_description:hr.field_hr_version__fixed_term
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Fixed Term"
-msgstr ""
+msgstr "Duración determinada"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -2799,7 +2805,7 @@ msgstr "Seguidores"
 #: model:ir.model.fields,field_description:hr.field_hr_job__message_partner_ids
 #: model:ir.model.fields,field_description:hr.field_hr_version__message_partner_ids
 msgid "Followers (Partners)"
-msgstr "Seguidores (Contactos)"
+msgstr "Seguidores (contactos)"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_department__activity_type_icon
@@ -2815,8 +2821,8 @@ msgid ""
 "For %(channels)s, channel_type should be 'channel' to have the department "
 "auto-subscription."
 msgstr ""
-"Para %(channels)s, channel_type debe ser \"canal\" para tener la suscripción "
-"automática por departamento."
+"Para %(channels)s, channel_type debe ser «canal» para disponer de la "
+"suscripción automática por departamento."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
@@ -2832,12 +2838,12 @@ msgstr "Fomentar la innovación y soluciones nuevas"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__friday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__friday_location_id
 msgid "Friday"
-msgstr ""
+msgstr "Viernes"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__friday_location_id
 msgid "Fridays"
-msgstr ""
+msgstr "Viernes"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -2884,7 +2890,7 @@ msgstr "Experiencia de Google Adwords"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Graduate"
-msgstr "Licenciado"
+msgstr "Graduado"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -2937,17 +2943,17 @@ msgstr "Estado de presencia de RR. HH."
 #: model:ir.model.fields,field_description:hr.field_hr_employee__hr_responsible_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__hr_responsible_id
 msgid "HR Responsible"
-msgstr "Responsable de RRHH"
+msgstr "Responsable de RR. HH."
 
 #. module: hr
 #: model:ir.actions.server,name:hr.ir_cron_apply_departure_ir_actions_server
 msgid "HR: Apply employee departures"
-msgstr ""
+msgstr "RR. HH.: aplicar salidas de empleados"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_manager_department_report__has_department_manager_access
 msgid "Has Department Manager Access"
-msgstr "Tiene acceso de gerente al departamento"
+msgstr "Tiene acceso de responsable al departamento"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__has_message
@@ -2990,7 +2996,7 @@ msgstr "Historial"
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__work_location_type__home
 #: model:ir.model.fields.selection,name:hr.selection__hr_work_location__location_type__home
 msgid "Home"
-msgstr "Inicio"
+msgstr "Casa"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__distance_home_work
@@ -3019,13 +3025,13 @@ msgstr "Coste por hora"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__hours_per_day
 msgid "Hours Per Day"
-msgstr ""
+msgstr "Horas al día"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__hours_per_week
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Hours Per Week"
-msgstr ""
+msgstr "Horas a la semana"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__hours_per_day
@@ -3046,18 +3052,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__hr_icon_display
 #: model:ir.model.fields,field_description:hr.field_resource_resource__hr_icon_display
 msgid "Hr Icon Display"
-msgstr "Visualización del icono RR. HH."
+msgstr "Visualización del icono de RR. HH."
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_manager_department_report
 msgid "Hr Manager Department Report"
-msgstr "Informe de departamento del gerente de RR. HH."
+msgstr "Informe de departamento del responsable de RR. HH."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__hr_presence_state
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__hr_presence_state
 msgid "Hr Presence State"
-msgstr "Estado de presencia de RR. HH."
+msgstr "Estado de asistencia de recursos humanos"
 
 #. module: hr
 #: model:ir.ui.menu,name:hr.menu_hr_main
@@ -3067,7 +3073,7 @@ msgstr "Recursos humanos"
 #. module: hr
 #: model:hr.job,name:hr.job_hrm
 msgid "Human Resources Manager"
-msgstr "Gerente de recursos humanos"
+msgstr "Responsable de recursos humanos"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_discuss_channel__id
@@ -3109,7 +3115,7 @@ msgstr "ID"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__id_card
 msgid "ID Card Copy"
-msgstr "Copia de la tarjeta de identificación"
+msgstr "Copia del documento de identidad"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__barcode
@@ -3141,13 +3147,13 @@ msgstr "Icono para indicar una actividad de excepción."
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__id_card_name
 msgid "Id Card Name"
-msgstr ""
+msgstr "Nombre del documento de identidad"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__identification_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__identification_id
 msgid "Identification No"
-msgstr "Nº de identificación"
+msgstr "N.º de identificación"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_department__message_needaction
@@ -3155,7 +3161,7 @@ msgstr "Nº de identificación"
 #: model:ir.model.fields,help:hr.field_hr_job__message_needaction
 #: model:ir.model.fields,help:hr.field_hr_version__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr "Si está marcada, hay nuevos mensajes que requieren su atención."
+msgstr "Si está marcada, hay nuevos mensajes que requieren tu atención."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_department__message_has_error
@@ -3177,8 +3183,8 @@ msgid ""
 "If the active field is set to False, it will allow you to hide the resource "
 "record without removing it."
 msgstr ""
-"Si el campo activo es False, le permitirá ocultar el registro del recurso "
-"sin eliminarlo."
+"Si el campo activo está establecido en False, te permitirá ocultar el "
+"registro del recurso sin eliminarlo."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__image_1920
@@ -3236,7 +3242,7 @@ msgstr "Número de subordinados indirectos"
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "Indirect subordinates"
-msgstr ""
+msgstr "Subordinados indirectos"
 
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_interim
@@ -3300,7 +3306,7 @@ msgstr "Está bajo contrato"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__is_manager
 msgid "Is Manager"
-msgstr "Es un gerente"
+msgstr "Es responsable"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_past
@@ -3332,7 +3338,7 @@ msgstr "Es usuario"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Issued by Government"
-msgstr "Emitido por el gobierno"
+msgstr "Emitido por el Estado"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
@@ -3353,7 +3359,7 @@ msgstr "Enero"
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_tree
 msgid "Job"
-msgstr "Empleo"
+msgstr "Puesto de trabajo"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_job__description
@@ -3392,7 +3398,7 @@ msgstr "Nombre del puesto"
 #: model:ir.model.fields,field_description:hr.field_hr_department__jobs_ids
 #: model_terms:ir.ui.view,arch_db:hr.view_job_filter
 msgid "Jobs"
-msgstr "Empleos"
+msgstr "Puestos de trabajo"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__7
@@ -3436,7 +3442,7 @@ msgstr "Última modificación por"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__last_modified_date
 #: model:ir.model.fields,field_description:hr.field_hr_version__last_modified_date
 msgid "Last Modified on"
-msgstr "Última modificación en"
+msgstr "Última modificación el"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard__write_uid
@@ -3529,7 +3535,7 @@ msgstr "Creemos una"
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/boolean_radio.js:0
 msgid "Link an element with the boolean False value."
-msgstr "Vincule un elemento con el valor booleano FALSE."
+msgstr "Vincula un elemento con el valor booleano FALSE."
 
 #. module: hr
 #. odoo-javascript
@@ -3541,7 +3547,7 @@ msgstr "Vincula un elemento con el valor booleano TRUE."
 #. odoo-javascript
 #: code:addons/hr/static/src/xml/contract_template_button.xml:0
 msgid "Load Contract Template"
-msgstr ""
+msgstr "Cargar plantilla de contrato"
 
 #. module: hr
 #: model:ir.actions.server,name:hr.action_hr_employee_load_demo_data
@@ -3552,7 +3558,7 @@ msgstr "Cargar datos de muestra"
 #. odoo-javascript
 #: code:addons/hr/static/src/xml/contract_template_button.xml:0
 msgid "Load Template"
-msgstr ""
+msgstr "Cargar plantilla"
 
 #. module: hr
 #. odoo-javascript
@@ -3581,12 +3587,12 @@ msgstr "Número de ubicación"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__work_location_type
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__location_type
 msgid "Location Type"
-msgstr ""
+msgstr "Tipo de ubicación"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__work_location_name
 msgid "Location name"
-msgstr ""
+msgstr "Nombre de la ubicación"
 
 #. module: hr
 #: model:hr.department,name:hr.dep_rd_ltp
@@ -3637,7 +3643,7 @@ msgstr "Administración"
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_search
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Manager"
-msgstr "Gerente"
+msgstr "Responsable"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__3
@@ -3654,19 +3660,19 @@ msgstr "Estado civil"
 #. module: hr
 #: model:hr.job,name:hr.job_marketing
 msgid "Marketing and Community Manager"
-msgstr "Gerente de marketing y comunicación"
+msgstr "Responsable de marketing y comunicación"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "Married"
-msgstr "Casado(a)"
+msgstr "Casado"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Master"
-msgstr "Master"
+msgstr "Máster"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__master_department_id
@@ -3677,7 +3683,7 @@ msgstr "Departamento maestro"
 #: model_terms:hr.job,website_description:hr.job_consultant
 #: model_terms:hr.job,website_description:hr.job_marketing
 msgid "Master demos of our software"
-msgstr "Ser maestro en demos de nuestro software"
+msgstr "Dominar las demostraciones de nuestro software"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__5
@@ -3692,7 +3698,7 @@ msgstr "Miembro del departamento"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__member_of_department
 msgid "Member of Department"
-msgstr ""
+msgstr "Miembro del departamento"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_version__member_of_department
@@ -3729,7 +3735,7 @@ msgstr "Mensajes"
 #. odoo-javascript
 #: code:addons/hr/static/src/js/DynamicMinDateTimeField.js:0
 msgid "Minimum Date Field"
-msgstr ""
+msgstr "Campo de fecha mínima"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__mobile_phone
@@ -3758,18 +3764,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_hr_employee__monday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__monday_location_id
 msgid "Monday"
-msgstr ""
+msgstr "Lunes"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__monday_location_id
 msgid "Mondays"
-msgstr ""
+msgstr "Lunes"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "More managers"
-msgstr ""
+msgstr "Más responsables"
 
 #. module: hr
 #. odoo-javascript
@@ -3817,7 +3823,7 @@ msgstr "Nacionalidad"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__country_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__country_id
 msgid "Nationality (Country)"
-msgstr "Nacionalidad (País)"
+msgstr "Nacionalidad (país)"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_marketing
@@ -3840,7 +3846,7 @@ msgstr "Nuevo registro de empleado"
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_graph
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_pivot
 msgid "New Employees Over Time"
-msgstr "Horas extraordinarias de nuevos empleados"
+msgstr "Nuevos empleados a lo largo del tiempo"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__newly_hired
@@ -3854,7 +3860,7 @@ msgstr "Recién contratado"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__activity_calendar_event_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr "Siguiente evento en el calendario de actividades."
+msgstr "Siguiente evento en el calendario de actividades"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__activity_date_deadline
@@ -3890,12 +3896,12 @@ msgstr "Deseable"
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.open_view_categ_form
 msgid "No Tags found ! Let's create one"
-msgstr "No se encontraron etiquetas. ¡Creemos una!"
+msgstr "No se han encontrado etiquetas. ¡Creemos una!"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.action_hr_contract_templates
 msgid "No Template found"
-msgstr "No se encontró ninguna plantilla"
+msgstr "No se ha encontrado ninguna plantilla"
 
 #. module: hr
 #. odoo-javascript
@@ -3911,8 +3917,8 @@ msgstr "Sin contrato"
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "No dumb managers, no stupid tools to use, no rigid working hours"
 msgstr ""
-"Sin gerentes tontos, sin herramientas estúpidas para usar, sin horarios de "
-"trabajo rígidos"
+"Sin jefes incompetentes, sin herramientas absurdas y sin horarios de trabajo "
+"rígidos"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -3928,7 +3934,7 @@ msgstr "No hay ningún usuario vinculado"
 msgid ""
 "No waste of time in enterprise processes, real responsibilities and autonomy"
 msgstr ""
-"Sin pérdida de tiempo en los procesos empresariales, responsabilidades "
+"No perdemos tiempo en procesos empresariales; tendrás responsabilidades "
 "reales y autonomía"
 
 #. module: hr
@@ -3956,7 +3962,7 @@ msgstr "Nota"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Notice Period"
-msgstr ""
+msgstr "Periodo de preaviso"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__11
@@ -4026,12 +4032,12 @@ msgstr "Número de mensajes con error de envío"
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_job__no_of_recruitment
 msgid "Number of new employees you expect to recruit."
-msgstr "Número de nuevos empleados que espera contratar."
+msgstr "Número de nuevos empleados que esperas contratar."
 
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_seasonal
 msgid "Occasional / Seasonal"
-msgstr ""
+msgstr "Ocasional / De temporada"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__10
@@ -4077,6 +4083,8 @@ msgid ""
 "Only one default work location and one exceptional work location per day per "
 "employee."
 msgstr ""
+"Solo puede haber una ubicación de trabajo predeterminada y una ubicación de "
+"trabajo excepcional por día y empleado."
 
 #. module: hr
 #. odoo-python
@@ -4087,22 +4095,22 @@ msgid ""
 "one in that loop is linked to a user.                        Please double-"
 "check that everyone reports to the correct manager."
 msgstr ""
-"Parece que hay un problema con la estructura de su equipo, encontramos un "
-"bucle de informes y nadie en ese bucle está vinculado a un "
-"usuario.                        Vuelva a verificar que todos informan al "
-"gerente correcto."
+"¡Vaya! Parece que hay un problema con la estructura de tu equipo. Hemos "
+"encontrado un bucle jerárquico y nadie en ese bucle está vinculado a un "
+"usuario.                         Comprueba que todo el mundo dependa del "
+"responsable correcto."
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 msgid "Open Contact Profile"
-msgstr ""
+msgstr "Abrir perfil del contacto"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 msgid "Open Employee Profile (activates company)"
-msgstr ""
+msgstr "Abrir perfil del empleado (activa la empresa)"
 
 #. module: hr
 #. odoo-javascript
@@ -4182,12 +4190,12 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__parent_id
 msgid "Parent Department"
-msgstr "Departamento padre"
+msgstr "Departamento principal"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__parent_path
 msgid "Parent Path"
-msgstr "Ruta padre"
+msgstr "Ruta principal"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
@@ -4198,7 +4206,7 @@ msgstr "Participar en reuniones y conversaciones de equipo"
 #: model:ir.model.fields,help:hr.field_hr_employee__user_partner_id
 #: model:ir.model.fields,help:hr.field_hr_employee_public__user_partner_id
 msgid "Partner-related data of the user"
-msgstr "Datos de usuario relacionados al contacto"
+msgstr "Datos relacionados con el contacto del usuario"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_marketing
@@ -4235,7 +4243,7 @@ msgstr "Nómina"
 #: model_terms:hr.job,website_description:hr.job_marketing
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Perfect written English"
-msgstr "Inglés escrito perfecto"
+msgstr "Excelente nivel de inglés escrito"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_export_mixin__period_start
@@ -4314,7 +4322,7 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_mail_activity_schedule__plan_department_filterable
 msgid "Plan Department Filterable"
-msgstr "Plan del departamento filtrable"
+msgstr "Plan del departamento por filtro"
 
 #. module: hr
 #. odoo-python
@@ -4324,8 +4332,8 @@ msgid ""
 "responsible as it is used only for employee plans."
 msgstr ""
 "Las actividades del plan %(template_names)s no pueden utilizar un mentor, "
-"gerente o empleado responsable. Se utiliza solo para los planes de los "
-"empleados."
+"responsable o empleado encargado, ya que solo se utilizan para los planes de "
+"los empleados."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
@@ -4345,7 +4353,8 @@ msgstr "Número de planes"
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Play any sport with colleagues, <br>the bill is covered."
 msgstr ""
-"Practique cualquier deporte con sus compañeros, <br>y nosotros lo pagaremos."
+"Practica cualquier deporte con tus compañeros, <br>nosotros nos encargamos "
+"de la factura."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_crm_team__alias_contact
@@ -4359,11 +4368,11 @@ msgid ""
 "- followers: only followers of the related document or members of following "
 "channels\n"
 msgstr ""
-"Política para enviar un mensaje en el documento usando la pasarela de "
+"Política para publicar un mensaje en el documento mediante la pasarela de "
 "correo.\n"
-"- Todos: cualquiera puede enviar\n"
-"- Contactos: sólo contactos autenticados\n"
-"- Seguidores: sólo seguidores del documento relacionado o miembros de los "
+"- Todos: cualquiera puede publicar\n"
+"- Contactos: solo contactos autenticados\n"
+"- Seguidores: solo seguidores del documento relacionado o miembros de los "
 "siguientes canales\n"
 
 #. module: hr
@@ -4384,18 +4393,18 @@ msgstr "Condición de asistencia"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
 msgid "Presence Display"
-msgstr "Visualización de asistencia"
+msgstr "Mostrar asistencia"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
 msgid "Presence of employees"
-msgstr "Presencia de empleados"
+msgstr "Asistencia de empleados"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
 msgid "Presence reporting screen, email and IP address control."
 msgstr ""
-"Control de presencia vía monitoreo de pantalla, correo electrónico y "
+"Control de presencia mediante supervisión de pantalla, correo electrónico y "
 "dirección IP."
 
 #. module: hr
@@ -4421,7 +4430,7 @@ msgstr "Cuenta bancaria principal"
 #: model:ir.actions.report,name:hr.hr_employee_print_badge
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Print Badge"
-msgstr "Imprimir credencial"
+msgstr "Imprimir tarjeta identificativa"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
@@ -4463,7 +4472,7 @@ msgstr "Correo electrónico privado"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Private Information"
-msgstr ""
+msgstr "Información privada"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__private_phone
@@ -4498,7 +4507,7 @@ msgstr "Calle2 privada"
 #: model:ir.model.fields,field_description:hr.field_hr_version__private_zip
 #: model:ir.model.fields,field_description:hr.field_res_users__private_zip
 msgid "Private Zip"
-msgstr "Código Postal privado"
+msgstr "Código postal privado"
 
 #. module: hr
 #: model:hr.department,name:hr.dep_ps
@@ -4508,12 +4517,12 @@ msgstr "Servicios profesionales"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Proficiency in data analytics tools"
-msgstr "Conocimientos de herramientas de análisis de datos"
+msgstr "Dominio de herramientas de análisis de datos"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 msgid "Proficiency in relevant industry tools"
-msgstr "Conocimientos del software específico del sector"
+msgstr "Dominio de herramientas del sector"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__employee_properties
@@ -4524,7 +4533,7 @@ msgstr "Propiedades"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Proven track record in innovation"
-msgstr "Éxito demostrado en materia de innovación"
+msgstr "Trayectoria demostrada en materia de innovación"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -4551,13 +4560,13 @@ msgstr "Empleado público"
 #: model_terms:hr.job,website_description:hr.job_developer
 #: model_terms:hr.job,website_description:hr.job_marketing
 msgid "Qualify the customer needs"
-msgstr "Calificar las necesidades del cliente"
+msgstr "Evaluar las necesidades del cliente"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/radio_followed_by_element.js:0
 msgid "Radio followed by element"
-msgstr "Botón de radio seguido por elemento"
+msgstr "Botón de opción seguido por elemento"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__rating_ids
@@ -4570,13 +4579,13 @@ msgstr "Calificaciones"
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.action_hr_job
 msgid "Ready to recruit more efficiently?"
-msgstr "¿Listo para reclutar más eficazmente?"
+msgstr "¿Listo para reclutar de forma más eficiente?"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "Ready to start your experience?"
-msgstr "¿Listo para comenzar su experiencia?"
+msgstr "¿Todo listo para comenzar a adquirir experiencia?"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -4585,7 +4594,8 @@ msgstr "¿Listo para comenzar su experiencia?"
 #: model_terms:hr.job,website_description:hr.job_marketing
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Real responsibilities and challenges in a fast evolving company"
-msgstr "Responsabilidades y desafíos reales en una empresa en rápida evolución"
+msgstr ""
+"Responsabilidades y retos reales en una empresa que se expande con rapidez"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_departure_reason__name
@@ -4615,6 +4625,8 @@ msgstr "Reclutamiento"
 #: code:addons/hr/static/src/js/DynamicMinDateTimeField.js:0
 msgid "Reference another date/datetime field to use as minimum date"
 msgstr ""
+"Hace referencia a otro campo de fecha o fecha y hora para utilizarlo como "
+"fecha mínima"
 
 #. module: hr
 #. odoo-python
@@ -4655,7 +4667,7 @@ msgstr "Empleado relacionado"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__employee_public_ids
 msgid "Related employee (public)"
-msgstr ""
+msgstr "Empleado relacionado (público)"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_res_partner__employee_ids
@@ -4665,7 +4677,7 @@ msgstr "Empleados relacionados en función de su dirección privada"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__all_employee_ids
 msgid "Related employees from all companies"
-msgstr ""
+msgstr "Empleados relacionados de todas las empresas"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__user_id
@@ -4681,7 +4693,7 @@ msgstr "Informes"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_job__requirements
 msgid "Requirements"
-msgstr "Requerimientos"
+msgstr "Requisitos"
 
 #. module: hr
 #: model:hr.department,name:hr.dep_rd
@@ -4691,7 +4703,7 @@ msgstr "Investigación y desarrollo"
 #. module: hr
 #: model:hr.departure.reason,name:hr.departure_resigned
 msgid "Resigned"
-msgstr "Renunció"
+msgstr "Dimisión"
 
 #. module: hr
 #: model:ir.model,name:hr.model_resource_resource
@@ -4741,7 +4753,7 @@ msgstr "Currículum"
 #. module: hr
 #: model:hr.departure.reason,name:hr.departure_retired
 msgid "Retired"
-msgstr "Jubilado/a"
+msgstr "Jubilado"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
@@ -4772,7 +4784,7 @@ msgstr "Distribución salarial"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 msgid "Salary Information"
-msgstr "Información del salario"
+msgstr "Información salarial"
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_payroll_structure_type
@@ -4792,12 +4804,12 @@ msgstr "Ventas"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__saturday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__saturday_location_id
 msgid "Saturday"
-msgstr ""
+msgstr "Sábado"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__saturday_location_id
 msgid "Saturdays"
-msgstr ""
+msgstr "Sábados"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_bank_account_allocation_wizard
@@ -4816,7 +4828,7 @@ msgstr "Horario"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/fields/many2many_avatar_employee_field/many2many_avatar_employee_field.js:0
 msgid "Search employee..."
-msgstr ""
+msgstr "Buscar empleado..."
 
 #. module: hr
 #. odoo-javascript
@@ -4830,15 +4842,15 @@ msgid ""
 "Select a contract template to auto-fill the contract form with predefined "
 "values. You can still edit the fields as needed after applying the template."
 msgstr ""
-"Seleccione una plantilla de contrato para rellenar automáticamente el "
+"Selecciona una plantilla de contrato para rellenar automáticamente el "
 "formulario de contrato con los valores predefinidos. Después de aplicar la "
-"plantilla puede seguir editando los campos según sea necesario."
+"plantilla, puedes seguir editando los campos según sea necesario."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Select employee type"
-msgstr ""
+msgstr "Selecciona el tipo de empleado"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__coach_id
@@ -4846,13 +4858,14 @@ msgid ""
 "Select the \"Employee\" who is the coach of this employee.\n"
 "The \"Coach\" has no specific rights or responsibilities by default."
 msgstr ""
-"Seleccione el “empleado” que instruirá a este empleado.\n"
-"El “mentor” no tiene derechos o responsabilidades específicos por defecto."
+"Selecciona al «Empleado» que es el mentor de este empleado.\n"
+"El «Mentor» no tiene derechos ni responsabilidades específicos "
+"predeterminados."
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.action_partner_mass_mail
 msgid "Send Email"
-msgstr ""
+msgstr "Enviar correo"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__9
@@ -4871,14 +4884,14 @@ msgstr "Secuencia"
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "Set a manager or reports to show in org chart."
-msgstr ""
+msgstr "Asigna un responsable o subordinados para mostrarlos en el organigrama."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
 msgid "Set default company schedule to manage your employees working time"
 msgstr ""
-"Establece el horario predeterminado de la compañía para gestionar el tiempo "
-"de trabajo de sus empleados"
+"Establece el horario predeterminado de la empresa para gestionar el tiempo "
+"de trabajo de tus empleados"
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.hr_config_settings_action
@@ -4892,7 +4905,7 @@ msgstr "Ajustes"
 #: model:ir.model.fields,field_description:hr.field_hr_version__sex
 #: model:ir.model.fields,field_description:hr.field_res_users__sex
 msgid "Sex"
-msgstr ""
+msgstr "Sexo"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__share
@@ -4904,7 +4917,7 @@ msgstr "Compartir usuario"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__birthday_public_display
 #: model:ir.model.fields,field_description:hr.field_res_users__birthday_public_display
 msgid "Show Birthday To Employees"
-msgstr ""
+msgstr "Mostrar cumpleaños a los empleados"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__show_hr_icon_display
@@ -4916,7 +4929,7 @@ msgstr "Mostrar icono de RR. HH."
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Show To All Employees"
-msgstr ""
+msgstr "Mostrar a todos los empleados"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
@@ -4928,7 +4941,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "Single"
-msgstr "Soltero(a)"
+msgstr "Soltero"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__module_hr_skills
@@ -4948,6 +4961,8 @@ msgid ""
 "Some employees are present in a loop.\n"
 "                Click"
 msgstr ""
+"Algunos empleados están en bucle.\n"
+"                Haz clic en"
 
 #. module: hr
 #. odoo-python
@@ -4955,6 +4970,8 @@ msgstr ""
 msgid ""
 "Some of these fields %(field_name)s don't exist on this model (hr.version)."
 msgstr ""
+"Algunos de estos campos %(field_name)s no existen en este modelo (hr.version)"
+"."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -5014,9 +5031,9 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
-"Estado basado en actividades\n"
+"Estado según las actividades\n"
 "Vencida: la fecha límite ya ha pasado\n"
-"Hoy: la fecha límite es hoy\n"
+"Hoy: la fecha de la actividad es hoy\n"
 "Planificada: actividades futuras."
 
 #. module: hr
@@ -5071,12 +5088,12 @@ msgstr "Resumen"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__sunday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__sunday_location_id
 msgid "Sunday"
-msgstr ""
+msgstr "Domingo"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__sunday_location_id
 msgid "Sundays"
-msgstr ""
+msgstr "Domingos"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_account_setup_bank_manual_config__currency_symbol
@@ -5147,7 +5164,7 @@ msgstr "Nombre de la plantilla"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Template for Employees"
-msgstr ""
+msgstr "Plantilla para empleados"
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_employee_barcode_uniq
@@ -5155,7 +5172,8 @@ msgid ""
 "The Badge ID must be unique, this one is already assigned to another "
 "employee."
 msgstr ""
-"El ID de credencial debe ser único, este ya esta asignado a otro empleado."
+"El ID de tarjeta identificativa debe ser único; este ya está asignado a otro "
+"empleado."
 
 #. module: hr
 #. odoo-python
@@ -5164,6 +5182,8 @@ msgid ""
 "The Badge ID must contain only printable ASCII characters, without spaces, "
 "and be no longer than 18 characters."
 msgstr ""
+"El ID de la tarjeta identificativa solo debe contener caracteres ASCII "
+"imprimibles, sin espacios, y tener un máximo de 18 caracteres."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_departure_reason__country_code
@@ -5179,8 +5199,8 @@ msgid ""
 "The ISO country code in two chars. \n"
 "You can use this field for quick search."
 msgstr ""
-"EL código ISO del país en dos caracteres.\n"
-"Puede utilizar este campo para una búsqueda rápida."
+"El código ISO del país en dos caracteres.\n"
+"Puedes utilizar este campo para realizar una búsqueda rápida."
 
 #. module: hr
 #: model_terms:hr.job,description:hr.job_marketing
@@ -5193,14 +5213,13 @@ msgid ""
 "plan. This mission requires strong\n"
 "                collaboration with Technical Service and Sales."
 msgstr ""
-"El gerente de marketing define la estrategia de marketing a mediano y a "
-"largo plazo para sus segmentos cubiertos de mercado en el mundo. \n"
-"                Desarrolla y vigila el presupuesto anual en colaboración con "
-"el área de Ventas.\n"
-"                Define el portafolio de productos y clientes de acuerdo con "
-"el plan de marketing.\n"
-"                Esta tarea requiere una colaboración sólida con el Servicio "
-"técnico y Ventas."
+"El responsable de marketing define la estrategia de marketing a medio y "
+"largo plazo para sus segmentos de mercado cubiertos\n"
+"                en todo el mundo. Elabora y supervisa el presupuesto anual "
+"en colaboración con Ventas. Define la\n"
+"                cartera de productos y clientes de acuerdo con el plan de "
+"marketing. Esta misión requiere una estrecha\n"
+"                colaboración con el Servicio técnico y Ventas."
 
 #. module: hr
 #. odoo-python
@@ -5215,15 +5234,16 @@ msgid ""
 "job             position. The Recruiter is automatically added to all "
 "meetings with the Applicant."
 msgstr ""
-"El reclutador será el valor por defecto para todos los solicitantes en este "
-"puesto. El reclutador se añade automáticamente a todas las reuniones con el "
-"solicitante."
+"El reclutador será el valor predeterminado para todos los candidatos en este "
+"puesto de trabajo. El reclutador se añade automáticamente a todas las "
+"reuniones con el candidato."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "The apply date isn't reached yet for the departure of %(emp)s."
 msgstr ""
+"Aún no se ha alcanzado la fecha de aplicación para la salida de %(emp)s."
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_version_check_contract_start_date_defined
@@ -5234,18 +5254,18 @@ msgstr "El contrato debe tener una fecha de inicio."
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "The contract of %(employee_name)s is about to expire."
-msgstr ""
+msgstr "El contrato de %(employee_name)s está a punto de vencer."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__first_contract_date
 msgid "The date of the first contract of the employee in the company."
-msgstr ""
+msgstr "La fecha del primer contrato del empleado en la empresa."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_departure_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "The day after departure"
-msgstr ""
+msgstr "El día siguiente a la salida"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
@@ -5256,7 +5276,7 @@ msgstr "Las horas laborables por defecto se establecen en la configuración."
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "The departure process has been completed on"
-msgstr ""
+msgstr "El proceso de salida se ha completado el"
 
 #. module: hr
 #. odoo-python
@@ -5274,6 +5294,8 @@ msgstr ""
 msgid ""
 "The employee's official name as per government-issued or legal documents."
 msgstr ""
+"El nombre oficial del empleado según los documentos legales o emitidos por "
+"la Administración."
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_job_no_of_recruitment_positive
@@ -5287,7 +5309,7 @@ msgid ""
 "The fields “%s”, which you are trying to read, are not available for "
 "employee public profiles."
 msgstr ""
-"Los campos \"%s\" que está intentando leer, no están disponibles para los "
+"Los campos «%s» que estás intentando leer, no están disponibles para los "
 "perfiles públicos de los empleados."
 
 #. module: hr
@@ -5344,19 +5366,21 @@ msgstr ""
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_version_check_wage_positive
 msgid "The wage must be a positive value."
-msgstr ""
+msgstr "El salario debe ser un valor positivo."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "The work permit of %(employee_name)s is about to expire."
-msgstr ""
+msgstr "El permiso de trabajo de %(employee_name)s está a punto de vencer."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "There is no valid version starting before the departure date for %s."
 msgstr ""
+"No hay ninguna versión válida que comience antes de la fecha de salida para "
+"%s."
 
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_thesis
@@ -5369,6 +5393,7 @@ msgid ""
 "This action will delete the departure entirely. Are you sure you want to "
 "proceed?"
 msgstr ""
+"Esta acción eliminará la salida por completo. ¿Seguro que quieres continuar?"
 
 #. module: hr
 #. odoo-python
@@ -5385,6 +5410,10 @@ msgid ""
 "Change the employee type on the employees of the other company to be able to "
 "modify this."
 msgstr ""
+"Este tipo de empleado se utiliza en otra empresa, por lo que de momento no "
+"puedes modificar el país en el que es aplicable.\n"
+"Cambia el tipo de empleado en los empleados de la otra empresa para poder "
+"modificarlo."
 
 #. module: hr
 #. odoo-python
@@ -5404,7 +5433,7 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__exceptional_location_id
 msgid "This is the exceptional, non-weekly, location set for today."
-msgstr ""
+msgstr "Esta es la ubicación excepcional, no semanal, establecida para hoy."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__sex
@@ -5414,6 +5443,8 @@ msgid ""
 "This is the legal sex as recognized by the state, used for official and "
 "statutory purposes."
 msgstr ""
+"Este es el sexo legal reconocido por el Estado, utilizado con fines "
+"oficiales y legales."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -5431,12 +5462,12 @@ msgstr "Esos tipos de responsables se limitan solo a los planes de empleados."
 #: model:ir.model.fields,field_description:hr.field_hr_employee__thursday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__thursday_location_id
 msgid "Thursday"
-msgstr ""
+msgstr "Jueves"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__thursday_location_id
 msgid "Thursdays"
-msgstr ""
+msgstr "Jueves"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__tz
@@ -5464,9 +5495,9 @@ msgid ""
 "To avoid multi company issues (losing the access to your previous contracts, "
 "leaves, ...), you should create another employee in the new company instead."
 msgstr ""
-"Para evitar problemas de multicompañía (perder el acceso a sus contratos "
-"anteriores, ausencias, etc.) debe crear otro empleado en la nueva compañía "
-"en su lugar."
+"Para evitar problemas multiempresa (perder el acceso a tus contratos "
+"anteriores, ausencias, etc.), deberías crear otro empleado en la nueva "
+"empresa en su lugar."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
@@ -5478,13 +5509,13 @@ msgstr "Actividades de hoy"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__today_location_name
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__today_location_name
 msgid "Today Location Name"
-msgstr ""
+msgstr "Nombre de la ubicación de hoy"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "Total"
-msgstr ""
+msgstr "Total"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_job__expected_employees
@@ -5534,18 +5565,18 @@ msgstr "Cuenta bancaria segura"
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__trusted
 #: model_terms:ir.ui.view,arch_db:hr.view_bank_account_allocation_line_list
 msgid "Trusted"
-msgstr "Confiable"
+msgstr "De confianza"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__tuesday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__tuesday_location_id
 msgid "Tuesday"
-msgstr ""
+msgstr "Martes"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__tuesday_location_id
 msgid "Tuesdays"
-msgstr ""
+msgstr "Martes"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_bank_account_allocation_line_list
@@ -5577,7 +5608,7 @@ msgstr "Conocimiento de los principios de la experiencia de usuario"
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__hr_icon_display__presence_undetermined
 msgid "Undetermined"
-msgstr "Indeterminado"
+msgstr "Sin determinar"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_filter
@@ -5593,12 +5624,12 @@ msgstr "Mensajes sin leer"
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Unspecified"
-msgstr ""
+msgstr "Sin especificar"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Untrust Bank Account"
-msgstr "Cuenta bancaria no confiable"
+msgstr "Cuenta bancaria que no es de confianza"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
@@ -5608,7 +5639,7 @@ msgstr "Actualizar y mantener la documentación del proyecto"
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.open_view_categ_form
 msgid "Use tags to categorize your Employees."
-msgstr "Utilice etiquetas para clasificar a sus empleados."
+msgstr "Utiliza etiquetas para clasificar a tus empleados."
 
 #. module: hr
 #: model:ir.model,name:hr.model_res_users
@@ -5634,7 +5665,7 @@ msgstr "Notificación de creación de usuario"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "User Timezone"
-msgstr ""
+msgstr "Zona horaria del usuario"
 
 #. module: hr
 #. odoo-python
@@ -5652,91 +5683,91 @@ msgstr "Ya existe un usuario con el mismo correo electrónico en Empleados %s"
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at home"
-msgstr ""
+msgstr "El usuario está en casa"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at home and busy"
-msgstr ""
+msgstr "El usuario está en casa y está ocupado"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at home and idle"
-msgstr ""
+msgstr "El usuario está en casa y está ausente"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at home and offline"
-msgstr ""
+msgstr "El usuario está en casa y está desconectado"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at home and online"
-msgstr ""
+msgstr "El usuario está en casa y está en línea"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at other location"
-msgstr ""
+msgstr "El usuario está en otra ubicación"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at other location and busy"
-msgstr ""
+msgstr "El usuario está en otra ubicación y está ocupado"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at other location and idle"
-msgstr ""
+msgstr "El usuario está en otra ubicación y está ausente"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at other location and offline"
-msgstr ""
+msgstr "El usuario está en otra ubicación y está desconectado"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at other location and online"
-msgstr ""
+msgstr "El usuario está en otra ubicación y está en línea"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at the office"
-msgstr ""
+msgstr "El usuario está en la oficina"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at the office and busy"
-msgstr ""
+msgstr "El usuario está en la oficina y está ocupado"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at the office and idle"
-msgstr ""
+msgstr "El usuario está en la oficina y está ausente"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at the office and offline"
-msgstr ""
+msgstr "El usuario está en la oficina y está desconectado"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at the office and online"
-msgstr ""
+msgstr "El usuario está en la oficina y está en línea"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_user_active
@@ -5758,7 +5789,7 @@ msgstr "Creación exitosa de usuarios %s"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Usual Work Location"
-msgstr ""
+msgstr "Ubicación de trabajo habitual"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_job_view_kanban
@@ -5789,29 +5820,29 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__version_revision
 msgid "Version Revision"
-msgstr ""
+msgstr "Revisión de la versión"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
 msgid "View"
-msgstr ""
+msgstr "Vista"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_type_view_tree
 msgid "View Employees"
-msgstr ""
+msgstr "Ver empleados"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 msgid "View Profile"
-msgstr ""
+msgstr "Ver perfil"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "View employee"
-msgstr ""
+msgstr "Ver empleado"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -5822,7 +5853,7 @@ msgstr "Visado y permiso de trabajo"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__visa_expire
 #: model:ir.model.fields,field_description:hr.field_res_users__visa_expire
 msgid "Visa Expiration Date"
-msgstr "Fecha de expiración del visado"
+msgstr "Fecha de caducidad del visado"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__visa_no
@@ -5855,11 +5886,11 @@ msgid ""
 "proven track record in delivering results are\n"
 "                essential."
 msgstr ""
-"Estamos en búsqueda de un consultor que se encargará de ofrecer asesoría "
-"experta y soluciones estratégicas\n"
-"                para hacer crecer a las empresas. Es necesario que cuente "
-"con fuertes habilidades analíticas y tenga un historial comprobable en la "
-"entrega de\n"
+"Buscamos un consultor que se encargue de ofrecer asesoramiento experto y "
+"soluciones estratégicas\n"
+"                para impulsar el crecimiento empresarial. Es imprescindible "
+"contar con sólidas habilidades analíticas y una trayectoria demostrada en la "
+"obtención de\n"
 "                resultados."
 
 #. module: hr
@@ -5870,11 +5901,11 @@ msgid ""
 "meet clients to explain the technical\n"
 "                possibilities that can meet their needs."
 msgstr ""
-"Estamos en búsqueda de un desarrollador con experiencia para que forme parte "
-"de nuestro equipo web.\n"
-"                A veces deberá dejar de escribir código para realizar "
-"análisis o reunirse con clientes y explicar las posibilidades técnicas que\n"
-"                pueden satisfacer sus necesidades."
+"Buscamos un desarrollador con experiencia para unirse a nuestro equipo web.\n"
+"                Alguien capaz de dejar a un lado la programación para "
+"realizar análisis o reunirse con clientes y explicar las posibilidades "
+"técnicas\n"
+"                que pueden satisfacer sus necesidades."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__website_message_ids
@@ -5896,12 +5927,12 @@ msgstr "Historial de comunicación del sitio web"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__wednesday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__wednesday_location_id
 msgid "Wednesday"
-msgstr ""
+msgstr "Miércoles"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__wednesday_location_id
 msgid "Wednesdays"
-msgstr ""
+msgstr "Miércoles"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -5920,7 +5951,7 @@ msgstr "Lo que ofrecemos"
 #: model_terms:hr.job,website_description:hr.job_marketing
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "What's great in the job?"
-msgstr "¿Qué hay de bueno en el trabajo?"
+msgstr "¿Cuáles son las ventajas del trabajo?"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_version__member_of_department
@@ -5928,8 +5959,8 @@ msgid ""
 "Whether the employee is a member of the active user's department or one of "
 "it's child department."
 msgstr ""
-"Si el empleado es un miembro del departamento del usuario activo o de uno de "
-"sus departamentos hijos."
+"Indica si el empleado pertenece al departamento del usuario activo o a uno "
+"de sus subdepartamentos."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_res_partner__employee
@@ -5941,7 +5972,7 @@ msgstr "Si este contacto es un empleado."
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "Widower"
-msgstr "Viudo(a)"
+msgstr "Viudo"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__wizard_id
@@ -6013,7 +6044,7 @@ msgstr "Tipo de la ubicación de trabajo"
 #: model:ir.actions.act_window,name:hr.hr_work_location_action
 #: model:ir.ui.menu,name:hr.menu_hr_work_location_tree
 msgid "Work Locations"
-msgstr "Ubicación de trabajo"
+msgstr "Ubicaciones de trabajo"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__mobile_phone
@@ -6076,7 +6107,7 @@ msgstr "Teléfono del trabajo"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Work location"
-msgstr ""
+msgstr "Ubicación de trabajo"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__resource_calendar_id
@@ -6112,6 +6143,8 @@ msgid ""
 "You are not allowed to access \"Employee\" (hr.employee) records.\n"
 "    We can redirect you to the public employee list."
 msgstr ""
+"No tienes permiso para acceder a los registros de «Empleado» (hr.employee).\n"
+"    Podemos redirigirte a la lista pública de empleados."
 
 #. module: hr
 #. odoo-python
@@ -6120,8 +6153,8 @@ msgid ""
 "You are not allowed to create an employee because the user does not have "
 "access rights for %s"
 msgstr ""
-"No puede crear un empleado porque el usuario no tiene los permisos de acceso "
-"para %s"
+"No puedes crear un empleado porque el usuario no tiene los permisos de "
+"acceso para %s"
 
 #. module: hr
 #. odoo-python
@@ -6130,14 +6163,14 @@ msgid ""
 "You are receiving this message because you are the HR Responsible of this "
 "employee."
 msgstr ""
-"Recibió este mensaje porque usted es el responsable de RR. HH. para este "
-"empleado"
+"Has recibido este mensaje porque eres el responsable de RR. HH. de este "
+"empleado."
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/store_service_patch.js:0
 msgid "You can only chat with employees that have a dedicated user."
-msgstr "Solo puede chatear con empleados que tengan un usuario dedicado."
+msgstr "Solo puedes chatear con empleados que tengan un usuario dedicado."
 
 #. module: hr
 #. odoo-python
@@ -6146,13 +6179,15 @@ msgid ""
 "You can't end the collaboration of an employee without contract, archive it "
 "instead."
 msgstr ""
+"No puedes finalizar la colaboración de un empleado sin contrato; archívalo "
+"en su lugar."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid ""
 "You can't modify the departure of an employee that has already departed."
-msgstr ""
+msgstr "No puedes modificar la salida de un empleado que ya ha salido."
 
 #. module: hr
 #. odoo-python
@@ -6160,9 +6195,7 @@ msgstr ""
 msgid ""
 "You cannot delete contact that are linked to an employee, please archive "
 "them instead."
-msgstr ""
-"No se pueden eliminar los contactos vinculados a un empleado, por favor, "
-"archívalos."
+msgstr "No puedes eliminar contactos vinculados a un empleado; archívalos."
 
 #. module: hr
 #. odoo-python
@@ -6173,8 +6206,8 @@ msgid ""
 "\n"
 "Affected contact(s): %(names)s"
 msgstr ""
-"No es posible eliminar contactos vinculados a empleados.\n"
-"Por favor, archívalos.\n"
+"No puedes eliminar contactos vinculados a empleados.\n"
+"Archívalos.\n"
 "\n"
 "Contactos afectados: %(names)s"
 
@@ -6182,19 +6215,20 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/hr_work_location.py:0
 msgid "You cannot delete locations that are being used by your employees"
-msgstr ""
+msgstr "No puedes eliminar ubicaciones que estén utilizando tus empleados"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "You do not have access to this document."
-msgstr "No tiene acceso a este documento."
+msgstr "No tienes acceso a este documento."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/wizard/hr_bank_account_allocation_wizard_line.py:0
 msgid "You do not have the rights to trust or un-trust accounts."
 msgstr ""
+"No tienes permisos para marcar cuentas como de confianza o no de confianza."
 
 #. module: hr
 #. odoo-python
@@ -6239,26 +6273,29 @@ msgid ""
 "being involved into satisfaction surveys in order to have a better knowledge "
 "of how the support given is seen by the customers."
 msgstr ""
-"Participará en la actualización de nuestras herramientas de guía y preventa "
-"después del lanzamiento de una nueva versión de Odoo. De hecho, cada nueva "
-"versión del software trae mejoras significativas en términos de funciones, "
-"ergonomía y configuración.\n"
-"Deberá familiarizarse con las herramientas existentes (libros, soportes de "
-"clase, diapositivas de presentación de Odoo, herramientas comerciales),\n"
-"y participar en la actualización de esas herramientas para adaptarlas a la "
-"nueva versión del software y, por supuesto,\n"
-" sugerir mejoras para cubrir los nuevos dominios del software.\n"
-"Se unirá al departamento de Asistencia en la implementación. Este equipo de "
-"3 personas acompaña a los clientes de Odoo en la configuración del software. "
-"Su función será\n"
-"participar en los webinars para mostrar las diferentes funciones del "
+"Participarás en la actualización de nuestras herramientas de tutoriales y "
+"preventa tras el lanzamiento de una nueva versión de Odoo. De hecho, cada "
+"nueva versión del software incorpora mejoras significativas en cuanto a "
+"funcionalidades, ergonomía y configuración.\n"
+"Tendrás que familiarizarte con las herramientas existentes (libros, material "
+"de formación, diapositivas de presentación de Odoo, herramientas comerciales)"
+"\n"
+"y participar en su actualización para adaptarlas a la nueva versión del "
+"software y, por supuesto,\n"
+"proponer mejoras que cubran los nuevos ámbitos del software.\n"
+"Te incorporarás al departamento de Asistencia en la implantación. Este "
+"equipo de 3 personas acompaña a los clientes de Odoo en la configuración del "
+"software. Tu función consistirá en\n"
+"dirigir seminarios web para mostrar las distintas funcionalidades del "
 "software,\n"
-"ayudar a los clientes y responder a sus preguntas.\n"
-"Ayudará al gerente de soporte a establecer nuevos servicios de soporte al\n"
-"participar en el análisis de nuevos casos,\n"
-"contribuir a la configuración de una nueva política,\n"
-"y participar en el proceso de envío de encuestas de satisfacción para tener "
-"un mejor conocimiento de cómo los clientes perciben el soporte brindado."
+"participar en el soporte a los clientes y\n"
+"responder a sus preguntas.\n"
+"Ayudarás al responsable de soporte a poner en marcha nuevos servicios de "
+"soporte\n"
+"participando en la gestión de nuevos casos,\n"
+"contribuyendo a definir una nueva política y\n"
+"participando en las encuestas de satisfacción para conocer mejor cómo "
+"perciben los clientes el soporte ofrecido."
 
 #. module: hr
 #: model_terms:hr.job,description:hr.job_cto
@@ -6274,16 +6311,16 @@ msgid ""
 "The job is located in Grand-Rosière (1367), Belgium (between Louvain-La-"
 "Neuve and Namur)."
 msgstr ""
-"Formará parte de los servicios de consultoría que proporcionamos a nuestros "
-"socios y clientes: diseño, análisis, desarrollo, pruebas, gestión de "
-"proyectos, soporte/instrucciones. Trabajará de manera autónoma, coordinará y "
-"supervisará pequeños equipos de desarrollo distribuidos para algunos "
-"proyectos. De manera opcional, impartirá sesiones de formación de Odoo a "
-"socios y clientes (8-10 personas por sesión). Su supervisor será el Jefe de "
-"servicios profesionales y trabajará con todos los desarrolladores y "
-"consultores.\n"
+"Formarás parte de los servicios de consultoría que ofrecemos a nuestros "
+"partners y clientes: diseño, análisis, desarrollo, pruebas, gestión de "
+"proyectos y soporte/coaching. Trabajarás de manera autónoma, además de "
+"coordinar y supervisar pequeños equipos de desarrollo distribuidos para "
+"algunos proyectos. De forma opcional, impartirás sesiones de formación de "
+"Odoo a partners y clientes (8-10 personas por sesión). Tu supervisor será el "
+"jefe de servicios profesionales y colaborarás estrechamente con todos los "
+"desarrolladores y consultores.\n"
 "\n"
-"El trabajo se encuentra en Grand-Rosière (1367), Bélgica (entre Louvain-La-"
+"El puesto se encuentra en Grand-Rosière (1367), Bélgica (entre Louvain-La-"
 "Neuve y Namur)."
 
 #. module: hr
@@ -6314,7 +6351,7 @@ msgstr "direcciones vinculadas a empleados registrados"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "bachelor"
-msgstr "Título de grado"
+msgstr "título de grado"
 
 #. module: hr
 #. odoo-python
@@ -6331,7 +6368,7 @@ msgstr "departamento"
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "divorced"
-msgstr "divorciado/a"
+msgstr "divorciado"
 
 #. module: hr
 #. odoo-python
@@ -6342,7 +6379,7 @@ msgstr "doctor"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "e.g. 1234"
-msgstr ""
+msgstr "p. ej., 1234"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -6352,29 +6389,29 @@ msgstr "p. ej. edificio 2, casa, etc."
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "e.g. Engineering, Commerce, Business Administration, ..."
-msgstr ""
+msgstr "p. ej., ingeniería, comercio, administración de empresas..."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "e.g. Founder, Motorized, Building B, ..."
-msgstr "p. ej. Fundador, Motorizado, Edificio B..."
+msgstr "p. ej. fundador, motorizado, edificio B..."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "e.g. John Doe"
-msgstr "Ej. John Doe"
+msgstr "p. ej., John Doe"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 msgid "e.g. Sales Manager"
-msgstr "p. ej. Gerente de Ventas"
+msgstr "p. ej. responsable de ventas"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 msgid "e.g. Summarize the position in one or two lines..."
-msgstr "p. ej. resuma la posición en una o dos líneas..."
+msgstr "p. ej. resume el puesto en una o dos líneas..."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
@@ -6391,7 +6428,7 @@ msgstr "p. ej. micorreoprivado@ejemplo.com"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_hierarchy/hr_employee_hierarchy_renderer.xml:0
 msgid "here"
-msgstr ""
+msgstr "aquí"
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_mixin
@@ -6430,7 +6467,7 @@ msgstr "otro"
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_hierarchy_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_hierarchy_view
 msgid "people"
-msgstr ""
+msgstr "personas"
 
 #. module: hr
 #. odoo-python
@@ -6442,7 +6479,7 @@ msgstr "restringido a empleados"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_hierarchy/hr_employee_hierarchy_renderer.xml:0
 msgid "to see those employees."
-msgstr ""
+msgstr "para ver a esos empleados."
 
 #. module: hr
 #. odoo-python
