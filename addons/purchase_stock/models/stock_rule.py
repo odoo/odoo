@@ -422,3 +422,35 @@ class StockRoute(models.Model):
         rule_actions = super()._get_non_push_pull_rule_actions()
         rule_actions.append('buy')
         return rule_actions
+
+    @api.depends('warehouse_ids')
+    def _compute_product_count(self):
+        purchase_route = self.env['stock.warehouse']._find_or_create_global_route('purchase_stock.route_warehouse0_buy', _('Buy'))
+        if purchase_route in self:
+            if not purchase_route.warehouse_ids:
+                purchase_route.product_count = 0
+            else:
+                supplier_info_products = self.env['product.supplierinfo'].search([]).product_tmpl_id
+                purchase_order_line_products = self.env['purchase.order.line'].search([
+                    ('order_id.state', '=', 'purchase'),
+                    ('order_id.date_approve', '!=', False),
+                    ('order_id.company_id', 'in', self.env.companies.ids)
+                ]).product_id.product_tmpl_id
+                purchase_route.product_count = len(supplier_info_products | purchase_order_line_products)
+
+        super(StockRoute, self - purchase_route)._compute_product_count()
+
+    def action_show_products(self):
+        purchase_route = self.env['stock.warehouse']._find_or_create_global_route('purchase_stock.route_warehouse0_buy', _('Buy'))
+        if self == purchase_route:
+            action = self.env["ir.actions.actions"]._for_xml_id("stock.product_template_from_route_list_action")
+            supplier_info_products = self.env['product.supplierinfo'].search([]).product_tmpl_id
+            purchase_order_line_products = self.env['purchase.order.line'].search([
+                ('order_id.state', '=', 'purchase'),
+                ('order_id.date_approve', '!=', False),
+                ('order_id.company_id', 'in', self.env.companies.ids)
+            ]).product_id.product_tmpl_id
+            action['domain'] = [('id', 'in', (supplier_info_products | purchase_order_line_products).ids)]
+            return action
+
+        return super().action_show_products()
