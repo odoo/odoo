@@ -815,3 +815,52 @@ class TestAllocations(TestHrHolidaysCommon):
             'date_from': '2023-12-25'
         })
         self.assertEqual(1, self.work_entry_type.allocation_count)
+
+    def test_default_generic_type_with_country_types(self):
+        """ A generic time off type given by default is not kept on new allocations and time off when
+        the employee's country has its own time off types, as it can't be selected there. """
+        company = self.env['res.company'].create({
+            'name': 'Swiss Company',
+            'country_id': self.env.ref('base.ch').id,
+        })
+        employee = self.env['hr.employee'].create({
+            'name': 'Swiss Employee',
+            'company_id': company.id,
+        })
+        type_vals = {
+            'name': 'Extra Leave',
+            'code': 'EXTRALEAVE',
+            'requires_allocation': True,
+            'request_unit': 'day',
+            'unit_of_measure': 'day',
+        }
+        generic_type, localized_type = self.env['hr.work.entry.type'].create([
+            {**type_vals, 'country_id': False},
+            {**type_vals, 'country_id': company.country_id.id},
+        ])
+
+        action = generic_type.action_see_days_allocated()
+        allocation_form = Form(self.env['hr.leave.allocation'].with_company(company).with_context(
+            action['context'], default_employee_id=employee.id))
+        self.assertNotEqual(allocation_form.work_entry_type_id, generic_type)
+
+        Leave = self.env['hr.leave'].with_company(company).with_context(default_employee_id=employee.id)
+        leave_defaults = Leave.with_context(default_work_entry_type_id=generic_type.id).default_get(['employee_id', 'work_entry_type_id'])
+        self.assertNotEqual(leave_defaults['work_entry_type_id'], generic_type.id)
+        leave_defaults = Leave.with_context(default_work_entry_type_id=localized_type.id).default_get(['employee_id', 'work_entry_type_id'])
+        self.assertEqual(leave_defaults['work_entry_type_id'], localized_type.id)
+
+        # Without country specific types, generic types are kept by default
+        company_without_types = self.env['res.company'].create({
+            'name': 'Antarctic Company',
+            'country_id': self.env.ref('base.aq').id,
+        })
+        employee_without_types = self.env['hr.employee'].create({
+            'name': 'Antarctic Employee',
+            'company_id': company_without_types.id,
+        })
+        leave_defaults = self.env['hr.leave'].with_company(company_without_types).with_context(
+            default_employee_id=employee_without_types.id,
+            default_work_entry_type_id=generic_type.id,
+        ).default_get(['employee_id', 'work_entry_type_id'])
+        self.assertEqual(leave_defaults['work_entry_type_id'], generic_type.id)
