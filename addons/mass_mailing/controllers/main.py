@@ -418,6 +418,11 @@ class MassMailController(http.Controller):
         redirect_url = request.env['link.tracker'].get_url_from_code(code)
         if not redirect_url:
             raise NotFound()
+        if request.httprequest.args:
+            parsed = urllib.parse.urlsplit(redirect_url)
+            query = dict(urllib.parse.parse_qsl(parsed.query))
+            query.update(request.httprequest.args.to_dict())
+            redirect_url = parsed._replace(query=urllib.parse.urlencode(query)).geturl()
         return request.redirect(redirect_url, code=301, local=False)
 
     # ------------------------------------------------------------
