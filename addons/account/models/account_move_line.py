@@ -1945,13 +1945,10 @@ class AccountMoveLine(models.Model):
                 ref_fields = self.env['account.move.line'].fields_get(tracking_fields)
 
                 # Get initial values for each line
-                move_initial_values = {}
-                for line in self.filtered(lambda l: l.move_id.posted_before): # Only lines with posted once move.
-                    for field in tracking_fields:
-                        # Group initial values by move_id
-                        if line.move_id.id not in move_initial_values:
-                            move_initial_values[line.move_id.id] = {}
-                        move_initial_values[line.move_id.id].update({field: line[field]})
+                initial_values = {
+                    line: {field: line[field] for field in tracking_fields}
+                    for line in self.filtered(lambda aml: aml.move_id.posted_before)  # Only lines with posted once move.
+                }
 
             result = super().write(vals)
             self.move_id._synchronize_business_models(['line_ids'])
@@ -1963,15 +1960,14 @@ class AccountMoveLine(models.Model):
 
             if not self.env.context.get('tracking_disable', False):
                 # Log changes to move lines on each move
-                for move_id, modified_lines in move_initial_values.items():
-                    for line in self.filtered(lambda l: l.move_id.id == move_id):
-                        tracking_value_ids = line._mail_track(ref_fields, modified_lines)[1]
-                        if tracking_value_ids:
-                            msg = _("Journal Item %s updated", line._get_html_link(title=f"#{line.id}"))
-                            line.move_id._message_log(
-                                body=msg,
-                                tracking_value_ids=tracking_value_ids
-                            )
+                for line, line_initial_values in initial_values.items():
+                    tracking_value_ids = line._mail_track(ref_fields, line_initial_values)[1]
+                    if tracking_value_ids:
+                        msg = _("Journal Item %s updated", line._get_html_link(title=f"#{line.id}"))
+                        line.move_id._message_log(
+                            body=msg,
+                            tracking_value_ids=tracking_value_ids,
+                        )
             if 'analytic_line_ids' in vals:
                 self.filtered(lambda l: l.parent_state == 'draft').analytic_line_ids.with_context(skip_analytic_sync=True).unlink()
 
