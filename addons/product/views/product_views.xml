@@ -779,6 +779,9 @@ action = {
         <field name="arch" type="xml">
             <kanban records_draggable="0" js_class="product_kanban_catalog" help_id="%(product.product_view_help_catalog)d" default_order="is_favorite desc, default_code, name, id">
                 <field name="id"/>
+                <field name="is_storable"/>
+                <field name="qty_available"/>
+                <field name="free_qty"/>
                 <templates>
                     <t t-name="menu">
                         <div class="o_product_catalog_cancel_global_click">
@@ -812,12 +815,24 @@ action = {
                                         show the price using a t-portal. -->
                                 <div name="o_kanban_price"
                                         t-attf-id="product-{{record.id.raw_value}}-price"/>
+                                <div t-if="record.is_storable.raw_value" invisible="not context.get('display_stock')"
+                                        name="o_kanban_qty_available_and_on_hand">
+                                    <t name="qty_free" t-if="record.free_qty.raw_value != record.qty_available.raw_value">
+                                        <span class="fw-bold" t-out="record.free_qty.raw_value"/>
+                                        <span class="text-muted small"> Available</span>
+                                        <span> / </span>
+                                    </t>
+                                    <t name="qty_available">
+                                        <span class="fw-bold" t-out="record.qty_available.raw_value"/>
+                                        <span class="text-muted small"> On Hand</span>
+                                    </t>
+                                </div>
                             </div>
                             <field
                                 name="image_128"
                                 invisible="not image_128"
                                 widget="image"
-                                options="{'size': [64, 64], 'img_class': 'object-fit-contain'}"
+                                options="{'size': [64, 64], 'img_class': 'object-fit-contain rounded'}"
                                 alt="Product"
                             />
                         </div>

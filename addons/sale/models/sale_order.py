@@ -847,7 +847,13 @@ class SaleOrder(models.Model):
                     (
                         "order_line",
                         "not any",
-                        [("invoice_lines.move_id.move_type", "in", ("out_invoice", "out_refund", "out_receipt"))],
+                        [
+                            (
+                                "invoice_lines.move_id.move_type",
+                                "in",
+                                ("out_invoice", "out_refund", "out_receipt"),
+                            )
+                        ],
                     )
                 ]
                 if len(value) == 1:
@@ -2747,6 +2753,7 @@ class SaleOrder(models.Model):
             **super()._get_action_add_from_catalog_extra_context(),
             "order_customer_id": self.partner_id.id,
             "product_catalog_digits": self.order_line._fields["price_unit"].get_digits(self.env),
+            "display_stock": True,
         }
 
     def _get_catalog_currency(self):

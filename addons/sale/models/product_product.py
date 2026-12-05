@@ -46,17 +46,10 @@ class ProductProduct(models.Model):
         """Subtract uninvoiced sales lines from forecasted tally."""
         res = super()._compute_forecasted_without_stock()
         to_date = self.env.context.get("to_date")
-        domain = Domain.AND([
-            Domain("order_id.state", "=", "sale"),
-            Domain("product_id", "in", self.ids),
-            Domain("company_id", "in", self.env.companies.ids),
-        ])
+        domain = self._get_forecasted_without_stock_line_domain()
         if to_date:
             to_date = fields.Datetime.to_datetime(to_date)
-            domain = Domain.AND([
-                domain,
-                Domain("order_id.commitment_date", "<=", to_date.date()),
-            ])
+            domain = Domain.AND([domain, Domain("order_id.commitment_date", "<=", to_date.date())])
         order_line_model = self.env["sale.order.line"].sudo()
         if to_date and to_date.date() < fields.Date.context_today(self):
             order_lines = order_line_model.search(domain).with_context(
@@ -72,9 +65,7 @@ class ProductProduct(models.Model):
             return res
 
         order_lines = order_line_model._read_group(
-            domain,
-            ["product_id", "product_uom_id"],
-            ["product_uom_qty:sum", "qty_invoiced:sum"],
+            domain, ["product_id", "product_uom_id"], ["product_uom_qty:sum", "qty_invoiced:sum"]
         )
         for product, line_uom, qty_sold, qty_invoiced in order_lines:
             to_invoice = line_uom._compute_quantity(
@@ -83,6 +74,17 @@ class ProductProduct(models.Model):
             res[product.id]["outgoing_qty"] += to_invoice
             res[product.id]["virtual_available"] -= to_invoice
         return res
+
+    def _get_forecasted_without_stock_line_domain(self):
+        """Return the domain of the sale order lines whose uninvoiced quantity is outgoing.
+
+        Overridden by `sale_renting`, as rental lines are outgoing until picked up, not invoiced.
+        """
+        return Domain.AND([
+            Domain("order_id.state", "=", "sale"),
+            Domain("product_id", "in", self.ids),
+            Domain("company_id", "in", self.env.companies.ids),
+        ])
 
     @api.onchange("type")
     def _onchange_type(self):
