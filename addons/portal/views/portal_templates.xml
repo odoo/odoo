@@ -40,6 +40,7 @@
             </div>
         </xpath>
         <xpath expr="//head/meta" position="after">
+            <meta t-if="(is_portal or request.httprequest.args.get('access_token')) and not website" name="robots" content="noindex"/>
             <t t-if="preview_object">
                 <!-- Remove seo_object to not define og and twitter tags twice when wesbite is installed -->
                 <t t-set="seo_object" t-value="False"/>
