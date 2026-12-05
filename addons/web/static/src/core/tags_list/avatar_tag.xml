@@ -9,7 +9,7 @@
             <img class="o_avatar o_m2m_avatar position-relative rounded" t-att-src="this.props.imageUrl" t-on-click="this.onAvatarClick"/>
             <t t-slot="default">
                 <t t-if="this.props.text">
-                    <div class="o_tag_badge_text position-relative ms-1" t-out="this.props.text"/>
+                    <div class="o_tag_badge_text text-truncate position-relative ms-1" t-out="this.props.text"/>
                 </t>
             </t>
             <t t-if="this.props.onDelete">
