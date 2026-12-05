@@ -135,3 +135,14 @@ class TestWebsiteRedirect(TransactionCase):
             self.assertTrue(rewrite.is_url_from_exist)
             rewrite.website_id = other_website
             self.assertFalse(rewrite.is_url_from_exist, "changing the website recomputes the warning")
+
+    def test_routing_map_without_request(self):
+        self.env['website.rewrite'].create({
+            'name': 'Test Website Redirect',
+            'redirect_type': '308',
+            'url_from': '/website/info',
+            'url_to': '/test',
+        })
+        website = self.env.ref('base.default_website')
+        router = self.env['ir.http'].with_context(website_id=website.id).routing_map()
+        self.assertIn('/test', {rule.rule for rule in router.iter_rules()})
