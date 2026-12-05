@@ -112,7 +112,7 @@ export class BomOverviewLine extends Component {
     get hasQuantity() {
         const is_storable =
             this.data.is_storable ||
-            (this.data.phantom_bom &&
+            (this.data.bom_type === "phantom" &&
                 this.data.components &&
                 this.data.components.some((comp) => comp.is_storable));
         return is_storable && this.data?.quantity_available !== false;
