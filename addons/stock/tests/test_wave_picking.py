@@ -540,6 +540,16 @@ class TestBatchPicking(TransactionCase):
         self.assertEqual([picking_1.state, picking_1.move_ids.quantity, picking_1.move_ids.picked], ['done', 2.0, True])
         self.assertEqual([picking_2.state, picking_2.move_ids.quantity, picking_2.move_ids.picked], ['assigned', 0.0, False])
 
+        # A wave with only empty pickings can't be validated
+        wave_2 = self.env['stock.picking.batch'].create({
+            'name': 'Wave transfer 2',
+            'picking_ids': [Command.link(picking_2.id)],
+            'is_wave': True,
+        })
+        with self.assertRaises(UserError):
+            wave_2.action_done()
+        self.assertEqual(wave_2.picking_ids, picking_2)
+
     def test_add_partially_assigned_move_to_batch(self):
         """
             Checks that a picking is linked to the wave transfer in case all of its

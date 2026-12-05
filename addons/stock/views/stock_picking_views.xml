@@ -188,6 +188,7 @@
                 <field name="batch_id" position="replace"/>
                 <field name="scheduled_date" position="attributes">
                     <attribute name="optional">hide</attribute>
+                    <attribute name="readonly" remove="1" add="state in ['cancel', 'done']" separator="or"/>
                 </field>
                 <field name="priority" position="attributes">
                     <attribute name="optional">hide</attribute>

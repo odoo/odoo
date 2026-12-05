@@ -288,6 +288,8 @@ class StockPickingBatch(models.Model):
         pickings = self.mapped('picking_ids').filtered(lambda picking: picking.state not in ('cancel', 'done'))
         empty_waiting_pickings = self.mapped('picking_ids').filtered(lambda p: (p.state in ('waiting', 'confirmed') and has_no_quantity(p)) or (p.state == 'assigned' and is_empty(p)))
         pickings = pickings - empty_waiting_pickings
+        if not pickings:
+            raise UserError(self.picking_ids._get_without_quantities_error_message())
 
         empty_pickings = pickings.filtered(has_no_quantity)
 
