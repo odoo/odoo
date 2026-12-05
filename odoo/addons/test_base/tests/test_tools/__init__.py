@@ -8,6 +8,7 @@ from . import (
     test_date_utils,
     test_float_utils,
     test_func,
+    test_html_to_md,
     test_i18n,
     test_image,
     test_intervals,
