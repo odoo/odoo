@@ -177,6 +177,22 @@ test("invoice button stays enabled for a refund whose original order was not inv
     expect(invoiceBtn.disabled).toBe(false);
 });
 
+test("invoice is forced for a refund whose original order has an invoice", async () => {
+    const store = await setupPosEnv();
+    const originalOrder = await getFilledOrder(store, { account_move: 1 });
+    originalOrder.state = "paid";
+    const refundOrder = getRefundOrderFor(store, originalOrder);
+
+    await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: refundOrder.uuid },
+    });
+    await animationFrame();
+
+    expect(refundOrder.isToInvoice()).toBe(true);
+    const invoiceBtn = queryOne(".js_invoice");
+    expect(invoiceBtn.disabled).toBe(true);
+});
+
 test("invoice button is enabled for normal orders", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
