@@ -37,6 +37,7 @@ import { standardActionServiceProps } from "@web/webclient/actions/action_plugin
 import { AddPageDialog } from "@website/components/dialog/add_page_dialog";
 import { ResourceEditor } from "@website/components/resource_editor/resource_editor";
 import { CreatePageMessage } from "./create_page_message";
+import { PreviewBanner } from "./preview_banner";
 import { isHTTPSorNakedDomainRedirection } from "./utils";
 import { WebsiteSystrayItem } from "./website_systray_item";
 
@@ -50,6 +51,7 @@ export class WebsiteBuilderClientAction extends Component {
         ResizablePanel,
         ResourceEditor,
         CreatePageMessage,
+        PreviewBanner,
     };
     props = useProps({
         ...standardActionServiceProps,
@@ -95,16 +97,21 @@ export class WebsiteBuilderClientAction extends Component {
         this.snippetsTemplate = "website.snippets";
 
         this.containerRef = signal.ref();
-        this.state = proxy({ isEditing: false, showSidebar: true, key: 1, is404: false });
+        this.state = proxy({
+            isEditing: false,
+            showSidebar: true,
+            key: 1,
+            is404: false,
+            previewBanner: false,
+        });
         this.websiteContext = proxy(this.websiteService.context);
 
         const scope = useScope();
 
-        useBus(
-            websiteSystrayRegistry,
-            "CONTENT-UPDATED",
-            () => (this.state.is404 = this.websiteService.is404)
-        );
+        useBus(websiteSystrayRegistry, "CONTENT-UPDATED", () => {
+            this.state.is404 = this.websiteService.is404;
+            this.state.previewBanner = this.websiteService.previewBanner;
+        });
 
         let disposeToggleMobileEffect = () => {};
         onMounted(() => {
