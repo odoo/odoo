@@ -305,7 +305,8 @@ function getPartialValueEditorInfo(fieldDef, operator, params = {}) {
                 }),
                 isSupported: () => true,
                 defaultValue: () => 1,
-                shouldResetValue: (value) => parseValue(formatType, value) === value,
+                shouldResetValue: (value) =>
+                    typeof value !== "number" && parseValue(formatType, value) === value,
             };
         }
         case "date":
@@ -339,7 +340,6 @@ function getPartialValueEditorInfo(fieldDef, operator, params = {}) {
                     }
                     return start;
                 },
-                shouldResetValue: () => true,
                 stringify: (value) => {
                     if (value === false) {
                         return _t("False");
