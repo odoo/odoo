@@ -4,7 +4,7 @@ from odoo.addons.stock.tests.common import TestStockCommon
 from odoo.exceptions import ValidationError
 from odoo.tests import Form, tagged
 from odoo.tools import mute_logger, float_round
-from odoo import fields
+from odoo import Command, fields
 
 
 class TestStockFlow(TestStockCommon):
@@ -2563,6 +2563,46 @@ class TestStockFlow(TestStockCommon):
         self.assertRecordValues(backorder.move_ids[1], [{'product_id': self.productA.id, 'quantity': 8}])
         backorder.button_validate()
         self.assertEqual(backorder.state, 'done')
+
+    def test_discard_backorder_wizard(self):
+        """ Discarding the backorder wizard should leave the picking as it was
+        before trying to validate it: the "Reserve" button is still shown and
+        the picking can be unreserved.
+        """
+        stock_location = self.env['stock.location'].browse(self.stock_location)
+        self.env['stock.quant']._update_available_quantity(self.productA, stock_location, 4)
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': self.picking_type_out,
+            'location_id': self.stock_location,
+            'location_dest_id': self.customer_location,
+            'move_ids': [Command.create({
+                'name': self.productA.name,
+                'product_id': self.productA.id,
+                'product_uom_qty': 10,
+                'product_uom': self.productA.uom_id.id,
+                'location_id': self.stock_location,
+                'location_dest_id': self.customer_location,
+            })],
+        })
+        picking.action_assign()
+        self.assertRecordValues(picking.move_ids, [{'state': 'partially_available', 'quantity': 4, 'picked': False}])
+
+        action = picking.button_validate()
+        self.assertEqual(action.get('res_model'), 'stock.backorder.confirmation')
+        # Discard the wizard: nothing should have changed on the picking
+        self.assertRecordValues(picking.move_ids, [{'state': 'partially_available', 'quantity': 4, 'picked': False}])
+        self.assertFalse(picking.move_line_ids.picked)
+        self.assertTrue(picking.show_check_availability)
+
+        picking.do_unreserve()
+        self.assertRecordValues(picking.move_ids, [{'state': 'confirmed', 'quantity': 0}])
+
+        picking.action_assign()
+        action = picking.button_validate()
+        Form(self.env[action['res_model']].with_context(action['context'])).save().process()
+        self.assertEqual(picking.state, 'done')
+        self.assertEqual(picking.move_ids.quantity, 4)
+        self.assertEqual(picking.backorder_ids.move_ids.product_uom_qty, 6)
 
     def test_picking_mixed_tracking_with_backorder(self):
         self.productB.tracking = 'lot'
