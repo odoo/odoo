@@ -13,4 +13,12 @@
             }
         }
     }
+
+    &.o_badge .o_tag_badge_text {
+        // Draw the text box into the badge's own vertical padding, so that the
+        // accents and descenders that fit in the badge are not cut by the
+        // truncation (overflow).
+        padding-block: $badge-padding-y;
+        margin-block: -$badge-padding-y;
+    }
 }
