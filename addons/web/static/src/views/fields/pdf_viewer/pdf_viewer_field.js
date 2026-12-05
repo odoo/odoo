@@ -5,7 +5,7 @@ import { url } from "@web/core/utils/urls";
 import { standardFieldProps } from "../standard_field_props";
 import { FileUploader } from "../file_handler";
 
-import { Component, onWillUpdateProps, proxy, signal, t, useOnChange, useProps } from "@odoo/owl";
+import { Component, proxy, signal, t, useOnChange, useProps } from "@odoo/owl";
 import { hidePDFJSButtons } from "@web/core/utils/pdfjs";
 
 export class PdfViewerField extends Component {
@@ -27,8 +27,10 @@ export class PdfViewerField extends Component {
             isValid: true,
             objectUrl: "",
         });
-        onWillUpdateProps((nextProps) => {
-            if (nextProps.readonly) {
+        useOnChange(
+            () => [this.props.record],
+            () => {
+            if (this.props.readonly) {
                 this.state.objectUrl = "";
             }
         });

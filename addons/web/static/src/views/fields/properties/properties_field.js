@@ -14,11 +14,11 @@ import { PropertyDefinition } from "./property_definition";
 import { PropertyValue } from "./property_value";
 
 import {
+    asyncComputed,
     Component,
     onMounted,
     onPatched,
     onWillStart,
-    onWillUpdateProps,
     proxy,
     signal,
     t,
@@ -77,6 +77,14 @@ export class PropertiesField extends Component {
             isPopoverOpen: false,
         });
 
+        const isEditable = () =>
+            !this.props.readonly && (this.state.isInEditMode || this.props.editMode);
+        // eager: only check once editable (null = not checked)
+        this.canChangeDefinition = asyncComputed(
+            async () => (isEditable() ? this.checkDefinitionWriteAccess() : null),
+            { initial: null }
+        );
+
         // Properties can be added from the cog menu of the form controller
         if (this.env.config?.viewType === "form") {
             useBus(this.env.model.bus, "PROPERTY_FIELD:EDIT", async (ev) => {
@@ -110,52 +118,24 @@ export class PropertiesField extends Component {
             if (this.props.readonly || !this.props.editMode) {
                 return;
             }
-            this.checkDefinitionWriteAccess().then((canChangeDefinition) => {
-                if (canChangeDefinition) {
-                    this.state.canChangeDefinition = true;
-                    this.setEditMode(!this.props.readonly);
-                }
-            });
+            await this.canChangeDefinition.currentPromise();
+            if (this.canChangeDefinition()) {
+                this.state.canChangeDefinition = true;
+                this.setEditMode(!this.props.readonly);
+            }
         });
 
+        // null is stale: the check may not have re-run yet
         useEffect(() => {
-            // subscribe to the definition record changing, and to the edit mode
-            // being turned on after this setup (a subclass may force it)
-            void this.props.record.data[this.definitionRecordField];
-            const isEditable =
-                !this.props.readonly && (this.state.isInEditMode || this.props.editMode);
-            if (!isEditable) {
+            if (!isEditable() || this.canChangeDefinition.loading()) {
                 return;
             }
-            this.checkDefinitionWriteAccess().then((canChangeDefinition) => {
-                this.state.canChangeDefinition = !!canChangeDefinition;
-                const editable =
-                    canChangeDefinition &&
-                    !this.props.readonly &&
-                    (this.state.isInEditMode || this.props.editMode);
-                this.setEditMode(editable);
-            });
-        });
-
-        onWillUpdateProps(async (nextProps) => {
-            if (nextProps.readonly && !this.props.readonly) {
-                this.setEditMode(false);
+            if (this.canChangeDefinition() === null) {
+                return;
             }
-            if (
-                !nextProps.readonly &&
-                (this.props.readonly || (nextProps.editMode && !this.props.editMode))
-            ) {
-                let canChangeDefinition = this.state.canChangeDefinition;
-                if (!canChangeDefinition) {
-                    canChangeDefinition = await this.checkDefinitionWriteAccess();
-                }
-                this.state.canChangeDefinition = !!canChangeDefinition;
-                const editable =
-                    canChangeDefinition &&
-                    !nextProps.readonly &&
-                    (this.state.isInEditMode || nextProps.editMode);
-                this.setEditMode(editable);
-            }
+            const canChangeDefinition = !!this.canChangeDefinition();
+            this.state.canChangeDefinition = canChangeDefinition;
+            this.setEditMode(canChangeDefinition);
         });
 
         onMounted(() => {

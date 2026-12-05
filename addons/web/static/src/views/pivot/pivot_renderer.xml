@@ -7,13 +7,14 @@
                 <t t-call="{{ this.props.buttonTemplate }}"/>
             </div>
             <div t-if="this.model.hasData() and this.model.metaData.activeMeasures.length" t-att-class="this.uiService.isSmall ? 'table-responsive' : ''" class="o_pivot o_sample_data_disabled">
+                <t t-set="table" t-value="this.model.getTable()"/>
                 <table
                     class="table-hover table table-sm"
                     t-att-class="{ o_enable_linking: !this.model.metaData.disableLinking }"
                     t-ref="this.tableRef"
                 >
                     <thead>
-                        <tr t-foreach="this.table.headers" t-as="row" t-key="'header_' + row_index">
+                        <tr t-foreach="table.headers" t-as="row" t-key="'header_' + row_index">
                             <t t-foreach="row" t-as="cell" t-key="'header_row_' + cell_index">
                                 <t t-if="cell.measure" t-call="web.PivotMeasure"/>
                                 <t t-elif="cell.isLeaf !== undefined">
@@ -24,7 +25,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr t-foreach="this.table.rows" t-as="row" t-key="'row_' + row_index">
+                        <tr t-foreach="table.rows" t-as="row" t-key="'row_' + row_index">
                             <t t-call="web.PivotHeader.title"
                                 cell="row"
                                 isXAxis="false"/>
