@@ -37,6 +37,15 @@ export const CARD_PARENT_HANDLERS =
 export const SPECIAL_CARD_SELECTOR = `div:is(${CARD_PARENT_HANDLERS}) > .s_card`;
 
 /**
+ * Previews of input components which have not yet been committed by the editor.
+ * The next preview operation would revert them, so they are stored here during
+ * preview and committed in order, or deleted if the input is destroyed.
+ *
+ * @type {WeakMap<Object, { owner: Function, commit: Function }>}
+ */
+const pendingInputCommits = new WeakMap();
+
+/**
  * @param {Element} el
  */
 function isElementConnected(el) {
@@ -1046,6 +1055,7 @@ export function useInputBuilderComponent(
      * @param {string} userInputValue
      */
     function commit(userInputValue) {
+        clearPendingCommit();
         userInputValue = getValueWithDefault(userInputValue, defaultValue, formatRawValue);
         const rawValue = parseDisplayValue(userInputValue);
         if (reload) {
@@ -1116,6 +1126,10 @@ export function useInputBuilderComponent(
      */
     function preview(userInputValue) {
         if (shouldPreview) {
+            pendingInputCommits.set(env.editor, {
+                owner: callOperation,
+                commit: () => commit(userInputValue),
+            });
             userInputValue = getValueWithDefault(userInputValue, defaultValue, formatRawValue);
             callOperation(applyOperation.preview, {
                 preview: true,
@@ -1126,6 +1140,12 @@ export function useInputBuilderComponent(
                     canTimeout: canTimeout,
                 },
             });
+        }
+    }
+
+    function clearPendingCommit() {
+        if (pendingInputCommits.get(env.editor)?.owner === callOperation) {
+            pendingInputCommits.delete(env.editor);
         }
     }
 
@@ -1152,6 +1172,7 @@ export function useInputBuilderComponent(
     const operationWithReload = useOperationWithReload(callApply, reload);
 
     const shouldPreview = hasPreview(props, getAllActions);
+    onWillDestroy(clearPendingCommit);
 
     if (props.id) {
         useDependencyDefinition(
@@ -1332,6 +1353,10 @@ export function getAllActionsAndOperations(props) {
     }
 
     function callOperation(fn, params = {}) {
+        const pendingInputCommit = pendingInputCommits.get(env.editor);
+        if (pendingInputCommit && pendingInputCommit.owner !== callOperation) {
+            pendingInputCommit.commit();
+        }
         const isPreviewing = !!params.preview;
         const actionsSpecs = getActionsSpecs(getAllActions(), params.userInputValue);
 
