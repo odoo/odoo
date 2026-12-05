@@ -1053,7 +1053,8 @@ class Import(models.TransientModel):
         fields_tree = self.get_fields_tree(self.res_model)
         try:
             file_length, rows = self._read_file(options)
-            if file_length <= 0:
+            min_rows = 2 if options.get('has_headers') else 1
+            if file_length <= 0 or len(rows) < min_rows:
                 raise ImportValidationError(_("Import file has no content or is corrupt"))
 
             preview = rows[:count]
@@ -1150,6 +1151,7 @@ class Import(models.TransientModel):
                 # in case of UnicodeDecodeError (or csv.Error
                 # compounded with UnicodeDecodeError)
                 'preview': preview,
+                'options': options,
             }
 
     @api.model
