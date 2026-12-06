@@ -8,7 +8,7 @@
     &:not(.o-interest) {
         opacity: var(--mail-NotificationItem-notInterestOpacity, .875);
     }
-    &.focus, .o-mail-Discuss &:focus-visible {
+    &.focus:focus-visible, .o-mail-Discuss &:focus-visible {
         outline-color: rgba($o-action, var(--mail-NotificationItem-activeOutlineOpacity, .5));
     }
     &:hover, &.o-active, .o-mail-MessagingMenuItem[data-right-clicking] & {
