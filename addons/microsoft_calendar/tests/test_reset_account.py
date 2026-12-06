@@ -27,3 +27,14 @@ class TestResetAccount(TestCommon):
 
         self.assertFalse(events.exists())
         mock_delete.assert_not_called()
+
+    def test_stop_synchronization_clears_the_sync_token(self):
+        user = self.organizer_user
+        user.res_users_settings_id.sudo().microsoft_calendar_sync_token = 'old-sync-token'
+
+        user.with_user(user).stop_microsoft_synchronization()
+
+        # Read the value back from the database: the cache alone would hide
+        # a write that was never saved.
+        self.env.invalidate_all()
+        self.assertFalse(user.res_users_settings_id.sudo().microsoft_calendar_sync_token)

@@ -132,7 +132,7 @@ class ResUsers(models.Model):
         self.env.user.microsoft_synchronization_stopped = True
         self.env.user.microsoft_last_sync_date = None
         self.env.user._set_microsoft_auth_tokens(False, False, 0)
-        self.env.user.sudo().write({
+        self.env.user.res_users_settings_id.sudo().write({
             'microsoft_calendar_sync_token': False,
             'microsoft_last_sync_date': False
         })
