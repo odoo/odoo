@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:58+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -39,6 +39,12 @@ msgid "%(name)s (Estimated Cost: %(cost)s)"
 msgstr "%(name)s (التكلفة المقدّرة: %(cost)s)"
 
 #. module: stock_delivery
+#. odoo-python
+#: code:addons/stock_delivery/wizard/stock_package_label_layout.py:0
+msgid "%(weight_name)s: %(weight)s %(uom)s"
+msgstr ""
+
+#. module: stock_delivery
 #: model:ir.actions.report,print_report_name:stock_delivery.action_report_shipping_docs
 msgid "'Shipping-Document-%s' % object.name"
 msgstr ""
@@ -47,11 +53,6 @@ msgstr ""
 #: model:ir.actions.report,print_report_name:stock_delivery.action_report_shipping_labels
 msgid "'Shipping-Label-%s' % object.name"
 msgstr ""
-
-#. module: stock_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.stock_package_view_form
-msgid "(computed:"
-msgstr "(محسوبة:"
 
 #. module: stock_delivery
 #. odoo-javascript
@@ -87,11 +88,6 @@ msgstr "<span> - الوزن (تقديرياً): </span>"
 #: model_terms:ir.ui.view,arch_db:stock_delivery.stock_report_delivery_package_section_line_inherit_delivery
 msgid "<span> - Weight: </span>"
 msgstr "<span> - الوزن: </span>"
-
-#. module: stock_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.report_package_barcode_small_delivery
-msgid "<span>Shipping Weight: </span>"
-msgstr "<span>وزن الشحن: </span>"
 
 #. module: stock_delivery
 #: model_terms:ir.ui.view,arch_db:stock_delivery.report_shipping2
@@ -250,12 +246,17 @@ msgstr ""
 #. module: stock_delivery
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_put_in_pack__package_carrier_type
 msgid "Carrier Type"
-msgstr ""
+msgstr "نوع شركة الشحن"
 
 #. module: stock_delivery
 #: model_terms:ir.ui.view,arch_db:stock_delivery.stock_move_line_view_search_delivery
 msgid "Carrier name"
 msgstr "اسم الناقل"
+
+#. module: stock_delivery
+#: model:ir.model,name:stock_delivery.model_product_label_layout
+msgid "Choose the sheet layout to print the labels"
+msgstr ""
 
 #. module: stock_delivery
 #. odoo-python
@@ -350,6 +351,7 @@ msgstr "الدولة الوجهة"
 #: model:ir.model.fields,field_description:stock_delivery.field_delivery_carrier__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_pay_on_delivery__display_name
+#: model:ir.model.fields,field_description:stock_delivery.field_product_label_layout__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_product_product__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_product_template__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_res_partner__display_name
@@ -358,6 +360,7 @@ msgstr "الدولة الوجهة"
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_move__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_package__display_name
+#: model:ir.model.fields,field_description:stock_delivery.field_stock_package_label_layout__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_package_type__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking_batch__display_name
@@ -424,6 +427,7 @@ msgstr "بند التعرفة الجمركية"
 #: model:ir.model.fields,field_description:stock_delivery.field_delivery_carrier__id
 #: model:ir.model.fields,field_description:stock_delivery.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:stock_delivery.field_pay_on_delivery__id
+#: model:ir.model.fields,field_description:stock_delivery.field_product_label_layout__id
 #: model:ir.model.fields,field_description:stock_delivery.field_product_product__id
 #: model:ir.model.fields,field_description:stock_delivery.field_product_template__id
 #: model:ir.model.fields,field_description:stock_delivery.field_res_partner__id
@@ -432,6 +436,7 @@ msgstr "بند التعرفة الجمركية"
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_move__id
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_move_line__id
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_package__id
+#: model:ir.model.fields,field_description:stock_delivery.field_stock_package_label_layout__id
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_package_type__id
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking__id
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking_batch__id
@@ -444,7 +449,7 @@ msgstr "المُعرف"
 #. module: stock_delivery
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking__integration_level
 msgid "Integration Level"
-msgstr ""
+msgstr "مستوى الربط"
 
 #. module: stock_delivery
 #: model:ir.model,name:stock_delivery.model_stock_route
@@ -537,6 +542,11 @@ msgid "Pickup Location Data"
 msgstr ""
 
 #. module: stock_delivery
+#: model:ir.model,name:stock_delivery.model_stock_package_label_layout
+msgid "Prepare Package Labels"
+msgstr ""
+
+#. module: stock_delivery
 #: model_terms:ir.ui.view,arch_db:stock_delivery.view_picking_withcarrier_out_form
 msgid "Print Return Label"
 msgstr "طباعة بطاقة عنوان الطلبية المرجعة"
@@ -564,7 +574,7 @@ msgstr "المزود"
 #. module: stock_delivery
 #: model:ir.model,name:stock_delivery.model_stock_put_in_pack
 msgid "Put In Pack Wizard"
-msgstr ""
+msgstr "معالج \"إضافة العناصر إلى حزمة\""
 
 #. module: stock_delivery
 #: model:ir.model.fields.selection,name:stock_delivery.selection__delivery_carrier__invoice_policy__real
@@ -656,11 +666,6 @@ msgid "Shipping Documents Report"
 msgstr ""
 
 #. module: stock_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.view_picking_withcarrier_out_form
-msgid "Shipping Information"
-msgstr "معلومات الشحن"
-
-#. module: stock_delivery
 #: model:ir.actions.report,name:stock_delivery.action_report_shipping_labels
 msgid "Shipping Labels"
 msgstr ""
@@ -671,14 +676,11 @@ msgid "Shipping Labels Report"
 msgstr ""
 
 #. module: stock_delivery
+#. odoo-python
+#: code:addons/stock_delivery/wizard/stock_package_label_layout.py:0
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_put_in_pack__shipping_weight
 msgid "Shipping Weight"
 msgstr "الوزن عند الشحن"
-
-#. module: stock_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.report_package_barcode_small_delivery
-msgid "Shipping Weight:"
-msgstr "الوزن عند الشحن:"
 
 #. module: stock_delivery
 #: model:ir.model.fields,help:stock_delivery.field_product_product__hs_code
@@ -695,17 +697,6 @@ msgstr "حركة المخزون"
 #: model:ir.model,name:stock_delivery.model_stock_package_type
 msgid "Stock package type"
 msgstr "نوع طرود المخزون"
-
-#. module: stock_delivery
-#: model:ir.model.fields,field_description:stock_delivery.field_stock_package__weight_uom_rounding
-msgid "Technical field indicating weight's number of decimal places"
-msgstr "حقل تقني يشير إلى عدد الخانات العشرية للوزن"
-
-#. module: stock_delivery
-#: model:ir.model.fields,field_description:stock_delivery.field_stock_package__weight_is_kg
-msgid "Technical field indicating whether weight uom is kg or not (i.e. lb)"
-msgstr ""
-"حقل تقني يشير إلى ما إذا كانت وحدة قياس الوزن بالكيلوجرام أم لا (كالرطل)"
 
 #. module: stock_delivery
 #: model:ir.model.fields,help:stock_delivery.field_res_partner__pickup_location_data
@@ -746,6 +737,8 @@ msgid ""
 "The weight of your package is higher than the maximum weight authorized for "
 "its package type. Please choose another package."
 msgstr ""
+"وزن الطرد الخاص بك أعلى من الوزن الأقصى المسموح به لنوع الطرد هذا. يرجى "
+"اختيار طرد آخر."
 
 #. module: stock_delivery
 #. odoo-python
@@ -756,12 +749,6 @@ msgid ""
 msgstr ""
 "يتجاوز وزن حزمتك الحد الأقصى للوزن المسموح به لنوع الحزم المختار. الرجاء "
 "اختيار نوع حزمة آخر."
-
-#. module: stock_delivery
-#. odoo-python
-#: code:addons/stock_delivery/models/delivery_carrier.py:0
-msgid "There is no matching delivery rule."
-msgstr "لا توجد قاعدة تسليم مطابقة."
 
 #. module: stock_delivery
 #. odoo-python
@@ -779,16 +766,6 @@ msgid ""
 "This action is meant to print %s attachments from the chatter: none was "
 "found."
 msgstr ""
-
-#. module: stock_delivery
-#: model:ir.model.fields,help:stock_delivery.field_stock_package__weight
-msgid "Total weight of all the products contained in the package."
-msgstr "الوزن الكلي لكافة المنتجات في الحزمة."
-
-#. module: stock_delivery
-#: model:ir.model.fields,help:stock_delivery.field_stock_picking__weight
-msgid "Total weight of the products in the picking."
-msgstr "الوزن الكلي للمنتجات عند الاستلام."
 
 #. module: stock_delivery
 #: model_terms:ir.ui.view,arch_db:stock_delivery.delivery_tracking_url_warning_form
@@ -827,30 +804,16 @@ msgid "Transfer"
 msgstr "تحويل"
 
 #. module: stock_delivery
-#: model:ir.model.fields,field_description:stock_delivery.field_stock_move__weight
-#: model:ir.model.fields,field_description:stock_delivery.field_stock_package__weight
-#: model:ir.model.fields,field_description:stock_delivery.field_stock_picking__weight
-#: model_terms:ir.ui.view,arch_db:stock_delivery.view_picking_withcarrier_out_form
+#. odoo-python
+#: code:addons/stock_delivery/wizard/stock_package_label_layout.py:0
 msgid "Weight"
 msgstr "الوزن"
 
 #. module: stock_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.view_picking_withcarrier_out_form
-msgid "Weight for shipping"
-msgstr "الوزن للشحن"
-
-#. module: stock_delivery
-#: model:ir.model.fields,field_description:stock_delivery.field_stock_package__weight_uom_name
-#: model:ir.model.fields,field_description:stock_delivery.field_stock_picking__weight_uom_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_picking_type__weight_uom_name
 #: model:ir.model.fields,field_description:stock_delivery.field_stock_put_in_pack__weight_uom_name
 msgid "Weight unit of measure label"
 msgstr "بطاقة عنوان وحدة قياس الوزن"
-
-#. module: stock_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.report_package_barcode_small_delivery
-msgid "Weight:"
-msgstr "الوزن:"
 
 #. module: stock_delivery
 #. odoo-python
@@ -884,34 +847,24 @@ msgid "Zip Prefix"
 msgstr "بادئة الرمز البريدي"
 
 #. module: stock_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.label_package_template_view_delivery
-msgid "^A0N,44,33^FDShipping Weight:"
-msgstr "^A0N,44,33^FDShipping Weight:"
+#: model_terms:ir.ui.view,arch_db:stock_delivery.package_zpl_label_delivery
+msgid "^FO310,200^A0N,44,33^FH^FD"
+msgstr ""
 
 #. module: stock_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.label_package_template_view_delivery
-msgid "^A0N,44,33^FDWeight:"
-msgstr "^A0N,44,33^FDWeight:"
+#: model_terms:ir.ui.view,arch_db:stock_delivery.barcode_alternative_label
+msgid "^FO35,180^A0N,15^FH^FDHS:"
+msgstr ""
 
 #. module: stock_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.label_package_template_view_delivery
-msgid "^FO310,200"
-msgstr "^FO310,200"
+#: model_terms:ir.ui.view,arch_db:stock_delivery.barcode_normal_label
+msgid "^FO35,220^A0N,15^FH^FDHS:"
+msgstr ""
 
 #. module: stock_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.alternative_zpl_label
-msgid "^FO35, 180 ^A0N,15^FDHS:"
-msgstr "^FO35, 180 ^A0N,15^FDHS:"
-
-#. module: stock_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.normal_zpl_label
-msgid "^FO35, 220 ^A0N,15^FDHS:"
-msgstr "^FO35, 220 ^A0N,15^FDHS:"
-
-#. module: stock_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.alternative_zpl_label
-#: model_terms:ir.ui.view,arch_db:stock_delivery.label_package_template_view_delivery
-#: model_terms:ir.ui.view,arch_db:stock_delivery.normal_zpl_label
+#: model_terms:ir.ui.view,arch_db:stock_delivery.barcode_alternative_label
+#: model_terms:ir.ui.view,arch_db:stock_delivery.barcode_normal_label
+#: model_terms:ir.ui.view,arch_db:stock_delivery.package_zpl_label_delivery
 msgid "^FS"
 msgstr "^FS"
 

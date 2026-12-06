@@ -16,7 +16,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:39+0000\n"
 "Last-Translator: \"Maitê Dietze (madi)\" <madi@odoo.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -38,10 +38,9 @@ msgid ""
 "\n"
 "This application allows you to manage your employees' daily expenses. It "
 "gives you access to your employees’ fee notes and give you the right to "
-"complete and validate or refuse the notes. After validation it creates an "
-"invoice for the employee.\n"
-"Employee can encode their own expenses and the validation flow puts it "
-"automatically in the accounting after validation by managers.\n"
+"complete and validate or refuse the notes.\n"
+"Employee can encode their own expenses, and approved expenses can then be "
+"marked as paid.\n"
 "\n"
 "\n"
 "The whole flow is implemented as:\n"
@@ -49,33 +48,12 @@ msgid ""
 "* Draft expense\n"
 "* Submitted by the employee to his manager\n"
 "* Approved by his manager\n"
-"* Validation by the accountant and accounting entries creation\n"
+"* Paid\n"
 "\n"
-"This module also uses analytic accounting and is compatible with the invoice "
-"on timesheet module so that you are able to automatically re-invoice your "
-"customers' expenses if your work by project.\n"
+"This module is compatible with the Invoicing, Sale, Project and Payroll app "
+"in order to re-invoice expenses to your customers and reimburse your "
+"employees through their payslips.\n"
 msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__has_existing_bill
-msgid ""
-" - When a bill already exists, the payment will use the supplier payable "
-"account so it can be matched with the bill.\n"
-"                 - When no bill exists, the payment will be recorded "
-"directly on the expense account, as usual.\n"
-"            "
-msgstr ""
-" - Se já existe uma fatura, o pagamento utilizará a conta a pagar do "
-"fornecedor para que possa ser associado à fatura.\n"
-"                 - Se não existir faturas, o pagamento será registrado "
-"diretamente na conta de despesas, como de costume.\n"
-"            "
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "%(employee_name)s: %(expense_name)s"
-msgstr "%(employee_name)s: %(expense_name)s"
 
 #. module: hr_expense
 #. odoo-python
@@ -115,11 +93,11 @@ msgstr ""
 #. module: hr_expense
 #: model:ir.actions.report,print_report_name:hr_expense.action_report_hr_expense
 msgid ""
-"'Expense - %s - %s' % (object.employee_id.name, (object.name).replace('/', "
-"''))"
+"'Expense - %s - %s' % (object.employee_id.name, (object.name or "
+"'').replace('/', ''))"
 msgstr ""
-"'Despesas - %s - %s' % (object.employee_id.name, (object.name).replace('/', "
-"''))"
+"'Despesas - %s - %s' % (object.employee_id.name, (object.name or "
+"'').replace('/', ''))"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
@@ -145,24 +123,11 @@ msgid "<i class=\"oi\" data-icon=\"east\"/> Setup your alias domain"
 msgstr "<i class=\"oi\" data-icon=\"east\"/> Configurar seu domínio de alias"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-msgid "<span class=\"mx-1\" invisible=\"split_possible\">/</span>"
-msgstr "<span class=\"mx-1\" invisible=\"split_possible\">/</span>"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_payment_form_inherit_expense
-msgid "<span class=\"o_stat_text\">Expense</span>"
-msgstr "<span class=\"o_stat_text\">Despesas</span>"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "<span class=\"o_stat_text\">Journal Entry</span>"
-msgstr "<span class=\"o_stat_text\">Lançamento no diário</span>"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "<span class=\"o_stat_text\">Payment</span>"
+#: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
+msgid ""
+"<span class=\"text-muted\" invisible=\"standard_price\">Per expense</span>"
 msgstr ""
+"<span class=\"text-muted\" invisible=\"standard_price\">Por despesa</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -171,18 +136,13 @@ msgstr "<span>@</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "<span>Date:</span>"
-msgstr "<span>Data:</span>"
+msgid "<span>Approver:</span>"
+msgstr "<span>Aprovador:</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "<span>Employee:</span>"
 msgstr "<span>Funcionário:</span>"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "<span>Manager:</span>"
-msgstr "<span>Gerente:</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
@@ -198,21 +158,6 @@ msgstr "<strong>despesas</strong> pendentes de aprovação, de:"
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
 msgid "A new expense is waiting for your approval in Odoo."
 msgstr "Uma nova despesa está aguardando sua aprovação no Odoo."
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__account_id
-msgid "Account"
-msgstr "Conta"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "Accounting"
-msgstr "Financeiro"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-msgid "Accounting Date"
-msgstr "Data contábil"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_needaction
@@ -256,6 +201,11 @@ msgid "Activity Types"
 msgstr "Tipos de atividades"
 
 #. module: hr_expense
+#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
+msgid "Add non reimbursed expenses in pay runs."
+msgstr ""
+
+#. module: hr_expense
 #: model:res.groups,name:hr_expense.group_hr_expense_manager
 msgid "Administrator"
 msgstr "Administrador"
@@ -271,36 +221,10 @@ msgid "All Approver"
 msgstr "Todos os aprovadores"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "All Paid"
-msgstr "Tudo pago"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "All payment methods allowed"
-msgstr "Todos os métodos de pagamento são permitidos"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "All to Pay"
-msgstr "Tudo a pagar"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "All to Post"
-msgstr "Tudo a lançar"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__amount_residual
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-msgid "Amount Due"
-msgstr "Valor devido"
-
-#. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Amount reimbursed"
-msgstr ""
+msgstr "Valor reembolsado"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
@@ -314,19 +238,6 @@ msgid "An error occurred during the upload"
 msgstr "Ocorreu um erro durante o carregamento"
 
 #. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__account_id
-msgid ""
-"An expense account is expected for employee paid expenses and company paid "
-"expenses without a matched bill.\n"
-"For company paid expenses with a matched bill, the account needs to be the "
-"payable account of the bill."
-msgstr ""
-"Espera-se uma conta de despesas para despesas pagas pelo funcionário e "
-"despesas pagas pela empresa sem uma fatura correspondente.\n"
-"Para despesas pagas pela empresa com uma fatura correspondente, a conta deve "
-"ser a conta a pagar da fatura."
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/views/expense_form_view.js:0
 msgid ""
@@ -337,8 +248,6 @@ msgstr ""
 "Tem certeza de que quer enviar esta também?"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split_form_view
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Analytic"
 msgstr "Analítico"
@@ -350,7 +259,6 @@ msgstr "Conta analítica"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__analytic_distribution
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__analytic_distribution
 msgid "Analytic Distribution"
 msgstr "Distribuição analítica"
 
@@ -361,19 +269,16 @@ msgstr "Aplicações do plano analítico"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__analytic_precision
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__analytic_precision
 msgid "Analytic Precision"
 msgstr "Precisão analítica"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__approval_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__approval_date
 msgid "Approval Date"
 msgstr "Data de aprovação"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__approval_state
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__approval_state
 msgid "Approval State"
 msgstr "Estado de aprovação"
 
@@ -388,10 +293,14 @@ msgstr "Aprovar"
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__approved
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__approved
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense_split__approval_state__approved
 #: model:mail.message.subtype,name:hr_expense.mt_expense_approved
 msgid "Approved"
 msgstr "Aprovada"
+
+#. module: hr_expense
+#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__manager_id
+msgid "Approver"
+msgstr "Aprovador"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -439,48 +348,19 @@ msgid "Auto-validation"
 msgstr "Autovalidação"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__accounting_date
-msgid "Bill Date"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_post_wizard_view
-msgid "Bill date"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__tax_ids
-msgid ""
-"Both price-included and price-excluded taxes will behave as price-included "
-"taxes for expenses."
-msgstr ""
-"Os impostos com preço incluído ou não se comportarão como impostos com preço "
-"incluído em despesas."
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "Business Trip"
-msgstr "Viagem de negócios"
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_approve
 msgid "Can Approve"
 msgstr "Pode aprovar"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_edit_account
-msgid "Can Edit Account"
+#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_pay
+msgid "Can Pay"
 msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_reset
 msgid "Can Reset"
 msgstr "Pode redefinir"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Cap Reimbursement to Policy"
-msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -496,13 +376,13 @@ msgstr "Checksum/SHA1"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Click here to create your employee profile."
-msgstr ""
+msgstr "Clique aqui para criar seu perfil de funcionário."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Click on all expenses"
-msgstr ""
+msgstr "Clique em todas as despesas"
 
 #. module: hr_expense
 #: model:product.template,name:hr_expense.expense_product_communication_product_template
@@ -510,13 +390,17 @@ msgid "Communication"
 msgstr "Comunicação"
 
 #. module: hr_expense
-#: model:ir.model,name:hr_expense.model_res_company
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__company_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__company_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__company_id
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Company"
 msgstr "Empresa"
+
+#. module: hr_expense
+#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__company_account
+msgid "Company Card"
+msgstr "Cartão da empresa"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_res_config_settings
@@ -534,15 +418,10 @@ msgid "Cost:"
 msgstr "Custo:"
 
 #. module: hr_expense
-#: model_terms:ir.actions.act_window,help:hr_expense.action_hr_expense_account
-msgid "Create a new expense"
-msgstr "Criar uma nova despesa"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Create and edit a new employee profile."
-msgstr ""
+msgstr "Crie e edite um novo perfil de funcionário."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -558,44 +437,26 @@ msgstr "Crie novas despesas para obter estatísticas."
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid ""
 "Create prepaid virtual and physical cards for both one-time and recurring "
-"expenses, integrated into Odoo through Stripe Issuing."
+"expenses,                                      integrated into Odoo through "
+"Stripe Issuing."
 msgstr ""
-"Crie cartões pré-pagos virtuais e físicos para despesas únicas e "
-"recorrentes, integrados ao Odoo através do Stripe Issuing."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__create_uid
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__create_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__create_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__create_uid
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__create_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__create_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__create_uid
 msgid "Created by"
 msgstr "Criado por"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__create_date
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__create_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__create_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__create_date
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__create_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__create_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__create_date
 msgid "Created on"
 msgstr "Criado em"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "Credit Card"
-msgstr "Cartão de crédito"
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__currency_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__currency_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__currency_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__currency_id
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Currency"
 msgstr "Moeda"
 
@@ -606,6 +467,7 @@ msgstr "Taxa de câmbio"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__date
+#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Date"
 msgstr "Data"
 
@@ -620,17 +482,6 @@ msgid "Default Alias Name for Expenses"
 msgstr "Alias padrão para Despesas"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_res_company__expense_journal_id
-#: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__expense_journal_id
-msgid "Default Expense Journal"
-msgstr "Diário de despesas padrão"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "Default accounting journal for expenses paid by employees."
-msgstr "Diário contábil padrão para despesas pagas pelos funcionários."
-
-#. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_department
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__department_id
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -639,7 +490,6 @@ msgstr "Departamento"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__name
 msgid "Description"
 msgstr "Descrição"
 
@@ -651,33 +501,24 @@ msgstr "Digitalize seus recibos com OCR e Inteligência Artificial"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_account__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_applicability__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_move__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_move_line__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment_register__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_tax__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_department__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee_public__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__display_name
+#: model:ir.model.fields,field_description:hr_expense.field_hr_version__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_product_product__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_product_template__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_res_company__display_name
+#: model:ir.model.fields,field_description:hr_expense.field_publisher_warranty_contract__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Nome exibido"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__distribution_analytic_account_ids
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__distribution_analytic_account_ids
 msgid "Distribution Analytic Account"
 msgstr "Conta analítica de distribuição"
 
@@ -718,37 +559,20 @@ msgstr "Despesa duplicada encontrada"
 
 #. module: hr_expense
 #. odoo-python
-#: code:addons/hr_expense/models/account_move.py:0
-msgid ""
-"Each expense paid by the company must have a distinct and dedicated journal "
-"entry."
-msgstr ""
-"Cada despesa paga pela empresa deve ter um lançamento contábil distinto e "
-"dedicado."
-
-#. module: hr_expense
+#: code:addons/hr_expense/models/ir_actions_report.py:0
 #: model:ir.model,name:hr_expense.model_hr_employee
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__employee_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__employee_id
+#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__own_account
+#: model:res.groups.privilege,placeholder:hr_expense.res_groups_privilege_expenses
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
+#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Employee"
 msgstr "Funcionário"
 
 #. module: hr_expense
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__own_account
-msgid "Employee (Through a Purchase Receipt)"
+#: model:ir.model,name:hr_expense.model_hr_version
+msgid "Employee Contract"
 msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "Employee Expense Journal"
-msgstr "Diário de despesas do funcionário"
-
-#. module: hr_expense
-#: model:ir.actions.act_window,name:hr_expense.action_hr_expense_account
-#: model:ir.ui.menu,name:hr_expense.menu_hr_expense_account_employee_expenses
-msgid "Employee Expenses"
-msgstr "Despesas do funcionário"
 
 #. module: hr_expense
 #. odoo-python
@@ -765,47 +589,21 @@ msgstr "Insira uma descrição para continuar."
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
-msgid ""
-"Enter a name then choose a product and configure the amount of your expense."
-msgstr "Digite um nome, escolha um produto e defina o valor das suas despesas."
-
-#. module: hr_expense
-#. odoo-javascript
-#: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Enter the total amount of the expense."
-msgstr ""
+msgstr "Insira o valor total das despesas."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Enter your name to create your employee profile."
-msgstr ""
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Exceeds company limit"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__existing_bill_id
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Existing Bill"
-msgstr "Projeto de lei existente"
+msgstr "Digite seu nome para criar seu perfil de funcionário."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/webclient/share_target/expense_share_target_item.js:0
-#: model:account.journal,name:hr_expense.hr_expense_account_journal
 #: model:ir.model,name:hr_expense.model_hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_account_bank_statement_line__expense_ids
-#: model:ir.model.fields,field_description:hr_expense.field_account_move__expense_ids
-#: model:ir.model.fields,field_description:hr_expense.field_account_move_line__expense_id
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment__expense_ids
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__expense_ids
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__expense_ids
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__expense_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__expense_id
 #: model:ir.model.fields.selection,name:hr_expense.selection__account_analytic_applicability__business_domain__expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_employee_view_form_inherit_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -830,6 +628,7 @@ msgstr "Aprovação de despesas duplicada"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__expense_manager_id
+#: model:ir.model.fields,field_description:hr_expense.field_hr_version__expense_manager_id
 msgid "Expense Approver"
 msgstr "Aprovador de despesas"
 
@@ -854,16 +653,6 @@ msgid "Expense Manager"
 msgstr "Gerente de despesas"
 
 #. module: hr_expense
-#: model:ir.model,name:hr_expense.model_hr_expense_post_wizard
-msgid "Expense Posting Wizard"
-msgstr "Assistente de lançamento de despesas"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_hr_expense_product_job_position_limit
-msgid "Expense Product Limit by Job Position"
-msgstr ""
-
-#. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.hr_expense_product
 #: model:ir.ui.menu,name:hr_expense.menu_hr_product
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -881,21 +670,6 @@ msgid "Expense Report Image"
 msgstr "Imagem do relatório de despesas"
 
 #. module: hr_expense
-#: model:ir.model,name:hr_expense.model_hr_expense_split
-msgid "Expense Split"
-msgstr "Divisão de despesas"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__expense_split_line_ids
-msgid "Expense Split Line"
-msgstr "Linha de divisão de despesas"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_hr_expense_split_wizard
-msgid "Expense Split Wizard"
-msgstr "Assistente de divisão de despesas"
-
-#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_approve_duplicate_view_form
 msgid "Expense Validate Duplicate"
 msgstr "Validação de despesas duplicada"
@@ -904,12 +678,6 @@ msgstr "Validação de despesas duplicada"
 #: model:mail.message.subtype,description:hr_expense.mt_expense_approved
 msgid "Expense approved"
 msgstr "Despesas aprovadas"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Expense created from a split."
-msgstr "Despesa criada a partir de uma divisão."
 
 #. module: hr_expense
 #: model:mail.message.subtype,description:hr_expense.mt_expense_paid
@@ -938,14 +706,7 @@ msgstr "Despesa redefinida como Provisório"
 
 #. module: hr_expense
 #. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Expense split"
-msgstr "Divisão de despesas"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_move.py:0
-#: code:addons/hr_expense/models/account_payment.py:0
+#: code:addons/hr_expense/models/ir_actions_report.py:0
 #: model:ir.model.fields,field_description:hr_expense.field_product_product__can_be_expensed
 #: model:ir.model.fields,field_description:hr_expense.field_product_template__can_be_expensed
 #: model:ir.module.module,shortdesc:base.module_hr_expense
@@ -958,7 +719,6 @@ msgstr "Divisão de despesas"
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_template_search_view_inherit_hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_form_inherit_expense
 msgid "Expenses"
 msgstr "Despesas"
 
@@ -975,12 +735,6 @@ msgstr "Análise de despesas"
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Expenses Report"
 msgstr "Relatórios de despesas"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Expenses of %(employee)s"
-msgstr "Despesas de %(employee)s"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -1069,31 +823,27 @@ msgid "Gifts to customers or vendors"
 msgstr "Brindes para clientes ou fornecedores"
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Go to Account"
-msgstr "Ir para a conta"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Go to the Settings tab to configure the expense approver."
+msgstr "Acesse a guia “Configurações” para definir quem aprova as despesas."
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Go to the expense"
+msgstr ""
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Go to the expenses"
 msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
 msgid "Guideline"
 msgstr "Diretrizes"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_existing_bill
-msgid "Has Existing Bill"
-msgstr "Tem conta existente"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_expense_job_position_limit
-msgid "Has Expense Job Position Limit"
-msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_message
@@ -1111,11 +861,6 @@ msgid "Hotel, plane ticket, taxi, etc."
 msgstr "Hotel, passagens de avião, táxi, etc."
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_account_tax__hr_expense_ids
-msgid "Hr Expense"
-msgstr ""
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__hr_expense_alias_domain_id
 msgid "Hr Expense Alias Domain"
 msgstr "Domínio do alias de despesas do RH"
@@ -1123,26 +868,18 @@ msgstr "Domínio do alias de despesas do RH"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_account__id
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_applicability__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_move__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_move_line__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment_register__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_tax__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_department__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee_public__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__id
+#: model:ir.model.fields,field_description:hr_expense.field_hr_version__id
 #: model:ir.model.fields,field_description:hr_expense.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:hr_expense.field_ir_attachment__id
 #: model:ir.model.fields,field_description:hr_expense.field_product_product__id
 #: model:ir.model.fields,field_description:hr_expense.field_product_template__id
-#: model:ir.model.fields,field_description:hr_expense.field_res_company__id
+#: model:ir.model.fields,field_description:hr_expense.field_publisher_warranty_contract__id
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
@@ -1169,16 +906,6 @@ msgid "If checked, some messages have a delivery error."
 msgstr "Se marcado, há mensagens com erros de entrega."
 
 #. module: hr_expense
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__in_payment
-msgid "In Payment"
-msgstr "Em pagamento"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__tax_ids
-msgid "Included taxes"
-msgstr "Impostos incluídos"
-
-#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "Incoming Emails"
 msgstr "E-mails recebidos"
@@ -1200,11 +927,6 @@ msgid "Is Editable By Current User"
 msgstr "É editável pelo usuário atual"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__is_expense_exceeding_job_position_limit
-msgid "Is Expense Exceeding Job Position Limit"
-msgstr ""
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_is_follower
 msgid "Is Follower"
 msgstr "É um seguidor"
@@ -1212,7 +934,7 @@ msgstr "É um seguidor"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__is_own_expense
 msgid "Is Own Expense"
-msgstr ""
+msgstr "É despesa própria"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__is_multiple_currency
@@ -1220,85 +942,10 @@ msgid "Is currency_id different from the company_currency_id"
 msgstr "A currency_id é diferente da company_currency_id"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__product_has_cost
-msgid "Is product with non zero cost selected"
-msgstr "O produto não tem custo diferente de zero selecionado"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "It all begins here - let's go!"
 msgstr "Tudo começa por aqui – vamos lá!"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__expense_job_position_limit_amount
-msgid "Job Position Limit"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__expense_job_position_limit_amount_currency
-msgid "Job Position Limit in Currency"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_product_product__expense_job_position_limit_ids
-msgid "Job Position Limits"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__job_ids
-msgid "Job Positions"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__journal_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__employee_journal_id
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_post_wizard_view
-msgid "Journal"
-msgstr "Diário"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_move
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__account_move_id
-msgid "Journal Entry"
-msgstr "Lançamento de diário"
-
-#. module: hr_expense
-#: model:mail.message.subtype,name:hr_expense.mt_expense_entry_delete
-msgid "Journal Entry Deleted"
-msgstr "Lançamento de diário selecionado"
-
-#. module: hr_expense
-#: model:mail.message.subtype,name:hr_expense.mt_expense_entry_draft
-msgid "Journal Entry Reset to Draft"
-msgstr "Lançamentos no diário redefinidos como rascunho"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_move_line
-msgid "Journal Item"
-msgstr "Item de diário"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_move.py:0
-msgid "Journal entry created from these expenses: %(links)s"
-msgstr "Lançamento de diário criado a partir dessas despesas: %(links)s"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_move.py:0
-msgid "Journal entry created from this expense: %(link)s"
-msgstr "Lançamento de diário criado a partir dessa despesa: %(link)s"
-
-#. module: hr_expense
-#: model:mail.message.subtype,description:hr_expense.mt_expense_entry_delete
-msgid "Journal entry deleted"
-msgstr "Lançamento de diário excluído"
-
-#. module: hr_expense
-#: model:mail.message.subtype,description:hr_expense.mt_expense_entry_draft
-msgid "Journal entry reset to draft"
-msgstr "Lançamentos no diário redefinidos como rascunho"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__label_currency_rate
@@ -1313,22 +960,14 @@ msgstr "Data da última notificação"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__write_uid
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__write_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__write_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__write_uid
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__write_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__write_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__write_uid
 msgid "Last Updated by"
 msgstr "Última atualização por"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__write_date
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__write_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__write_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__write_date
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__write_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__write_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__write_date
 msgid "Last Updated on"
 msgstr "Última atualização em"
 
@@ -1336,11 +975,6 @@ msgstr "Última atualização em"
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Late Activities"
 msgstr "Atividades atrasadas"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_product_job_position_limit__job_ids
-msgid "Leave empty to define the limit for all job positions."
-msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__hr_expense_use_mailgateway
@@ -1362,23 +996,11 @@ msgid "Let's go back to your expenses."
 msgstr "Vamos voltar às suas despesas."
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__limit_amount
-msgid "Limit"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
-msgid "Limits"
-msgstr ""
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__module_hr_expense_stripe
 msgid ""
-"Link your stripe issuing account to manage company credit cards for your "
+"Link your Stripe issuing account to manage company credit cards for your "
 "employees through Odoo"
 msgstr ""
-"Vincule sua conta de emissão Stripe para gerenciar os cartões de crédito "
-"corporativos de seus funcionários no Odoo"
 
 #. module: hr_expense
 #. odoo-python
@@ -1392,32 +1014,22 @@ msgid "Main Attachment"
 msgstr "Anexo Principal"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__manager_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__manager_id
-msgid "Manager"
-msgstr "Gerente"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
-msgid ""
-"Managers can approve the expense here, then an accountant can post the "
-"accounting entries."
+msgid "Managers can approve the expense here, then it can be reimbursed."
 msgstr ""
-"Os gerentes podem aprovar a despesa aqui e, em seguida, um contador pode "
-"lançar os lançamentos contábeis."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Managers can inspect and select expenses from here."
-msgstr ""
+msgstr "Os gerentes podem verificar e selecionar despesas a partir daqui."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Managers can inspect expenses from here."
-msgstr ""
+msgstr "Os gerentes podem verificar as despesas a partir daqui."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
@@ -1425,9 +1037,14 @@ msgid "Marc Demo"
 msgstr "Marc Demo"
 
 #. module: hr_expense
+#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__marked_as_paid
+msgid "Marked as Paid"
+msgstr ""
+
+#. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Ícone de símbolos de material, por exemplo, lista de verificação"
 
 #. module: hr_expense
 #: model:product.template,name:hr_expense.expense_product_meal_product_template
@@ -1453,6 +1070,24 @@ msgstr "Quilometragem"
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Mitchell Admin"
 msgstr "Michel Admin"
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Multiple Approvers"
+msgstr "Múltiplos aprovadores"
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Multiple employees"
+msgstr "Vários funcionários"
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Multiple payment modes"
+msgstr "Várias formas de pagamento"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -1484,12 +1119,6 @@ msgstr "Nome"
 
 #. module: hr_expense
 #. odoo-python
-#: code:addons/hr_expense/wizard/hr_expense_post_wizard.py:0
-msgid "New expense entries"
-msgstr "Novos lançamentos de despesas"
-
-#. module: hr_expense
-#. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "New expenses waiting for your approval"
 msgstr "Novas despesas aguardando sua aprovação"
@@ -1515,16 +1144,6 @@ msgid "Next Activity Type"
 msgstr "Tipo da próxima atividade"
 
 #. module: hr_expense
-#: model:res.groups.privilege,placeholder:hr_expense.res_groups_privilege_expenses
-msgid "No"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "No (Direct Expense)"
-msgstr "Não (Despesa direta)"
-
-#. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "No attachment was provided"
@@ -1537,22 +1156,21 @@ msgid "No data yet!"
 msgstr "Sem dados ainda!"
 
 #. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "No employee"
+msgstr "Sem funcionários"
+
+#. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.hr_expense_product
 msgid "No expense products found. Let's create one!"
 msgstr "Nenhum produto de despesas encontrado. Vamos criar um!"
 
 #. module: hr_expense
 #. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "No work contact found for the employee %(name)s, please configure one."
-msgstr ""
-"Nenhum contato profissional encontrado para o funcionário %(name)s. "
-"Configure um contato."
-
-#. module: hr_expense
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__company_account
-msgid "None (Paid by Company)"
-msgstr ""
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "None (automatic)"
+msgstr "Nenhum (automático)"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_categories_tree_view
@@ -1573,17 +1191,6 @@ msgstr "Número de ações"
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__nb_attachment
 msgid "Number of Attachments"
 msgstr "Número de anexos"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_account_bank_statement_line__nb_expenses
-#: model:ir.model.fields,field_description:hr_expense.field_account_move__nb_expenses
-msgid "Number of Expenses"
-msgstr "Número de despesas"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__split_expense_count
-msgid "Number of Split Expenses"
-msgstr "Número de despesas divididas"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_has_error_counter
@@ -1613,27 +1220,6 @@ msgid "Odoo"
 msgstr "Odoo"
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"Odoo had a look at your expense, its product, your company and the journal "
-"but came back with empty hands.\n"
-"Give Odoo a hand to find an account by setting up an expense account.\n"
-"%(expense)s %(expense_name)s.\n"
-msgstr ""
-"O Odoo deu uma olhada em sua despesa, produto, empresa e diário, mas voltou "
-"com uma mão atrás da outra :(\n"
-"Ajude o Odoo na missão configurando uma conta de despesas.\n"
-"%(expense)s %(expense_name)s.\n"
-
-#. module: hr_expense
-#: model_terms:ir.actions.act_window,help:hr_expense.action_hr_expense_account
-msgid ""
-"Once you have created your expense, submit it to your manager who will "
-"validate it."
-msgstr "Depois de criar a despesa, envie-a para validação do seu gerente."
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid ""
@@ -1646,11 +1232,8 @@ msgstr ""
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"Only HR Officers, accountants, or the concerned employee can reset to draft."
+msgid "Only approved expenses paid by the employee can be paid."
 msgstr ""
-"Somente diretores de RH, contadores ou o funcionário em questão podem "
-"redefinir como provisório."
 
 #. module: hr_expense
 #. odoo-python
@@ -1659,52 +1242,16 @@ msgid "Only draft expenses can have a total of 0."
 msgstr "Somente as despesas de rascunho podem ter um total de 0."
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Only expense paid by the employee can be posted with the wizard"
-msgstr ""
-"Somente as despesas pagas pelo funcionário podem ser lançadas com o "
-"assistente"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Only one expense can be linked to a particular payment"
-msgstr "Somente uma despesa pode ser vinculada a um determinado pagamento"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/product_product.py:0
-msgid "Only one generic expense limit can be defined per product."
-msgstr ""
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Only submitted expenses exceeding a job position limit can be capped."
-msgstr ""
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Open burger menu."
-msgstr ""
+msgstr "Abrir o menu tipo hambúrguer."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Open the actions menu."
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__split_expense_origin_id
-msgid "Origin Split Expense"
-msgstr "Divisão de despesa original"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__split_expense_origin_id
-msgid "Original expense from a split."
-msgstr "Despesa original de uma divisão."
+msgstr "Abra o menu de ações."
 
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__paid
@@ -1713,9 +1260,15 @@ msgid "Paid"
 msgstr "Pago"
 
 #. module: hr_expense
+#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_mode
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "Paid by Company"
-msgstr "Pago pela empresa"
+msgid "Paid by"
+msgstr "Pago por"
+
+#. module: hr_expense
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
+msgid "Paid by Company card"
+msgstr "Pago com cartão da empresa"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -1723,94 +1276,16 @@ msgid "Paid by Employee"
 msgstr "Pago pelo funcionário"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-msgid "Partner"
-msgstr "Usuário"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_payment_register
+#. odoo-javascript
+#: code:addons/hr_expense/static/src/views/list.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Pay"
 msgstr "Pagar"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_payment
-msgid "Payment"
-msgstr "Pagamento"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_method_line_id
-msgid "Payment Method"
-msgstr "Método de pagamento"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_payment.py:0
-msgid "Payment created for: %s"
-msgstr "Pagamento criado para: %s"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "Payment method allowed for expenses paid by company."
-msgstr "Método de pagamento permitido para despesas pagas pela a empresa."
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "Payment methods"
-msgstr "Formas de pagamento"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_res_company__company_expense_allowed_payment_method_line_ids
-#: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__company_expense_allowed_payment_method_line_ids
-msgid "Payment methods available for expenses paid by company"
-msgstr "Métodos de pagamento disponíveis para despesas pagas pela empresa"
 
 #. module: hr_expense
 #: model_terms:product.template,description:hr_expense.expense_product_communication_product_template
 msgid "Phone bills, postage, etc."
 msgstr "Contas de telefone, correios, etc."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"Please specify if the expenses were paid by the company, reimbursed to the "
-"employee directly, or in a payslip."
-msgstr ""
-"Especifique se as despesas foram pagas pela empresa, reembolsadas "
-"diretamente ao funcionário ou incluídas na folha de pagamento."
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Post"
-msgstr "Publicar"
-
-#. module: hr_expense
-#. odoo-javascript
-#: code:addons/hr_expense/static/src/views/list.xml:0
-msgid "Post Entries"
-msgstr "Lançar entradas"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_post_wizard_view
-msgid "Post Expenses"
-msgstr "Lançar despesas"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Post expenses"
-msgstr "Lançar despesas"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Post expenses paid by the employee"
-msgstr "Lançar despesas pagas pelo funcionário"
-
-#. module: hr_expense
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__posted
-msgid "Posted"
-msgstr "Lançado"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register_no_user
@@ -1824,10 +1299,16 @@ msgid "Price:"
 msgstr "Preço:"
 
 #. module: hr_expense
+#. odoo-javascript
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+#: code:addons/hr_expense/static/src/views/list.xml:0
+msgid "Print"
+msgstr "Imprimir"
+
+#. module: hr_expense
 #: model:ir.model,name:hr_expense.model_product_template
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__product_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__product_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__product_id
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Product"
 msgstr "Produto"
@@ -1873,6 +1354,11 @@ msgid "Public Employee"
 msgstr "Empregado público"
 
 #. module: hr_expense
+#: model:ir.model,name:hr_expense.model_publisher_warranty_contract
+msgid "Publisher Warranty Contract"
+msgstr "Contrato de garantia do editor"
+
+#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__quantity
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Quantity"
@@ -1891,6 +1377,9 @@ msgid ""
 "don't <em>need to save</em> - Odoo will save everything for you when you "
 "navigate."
 msgstr ""
+"Pronto? Você pode salvar manualmente ou descartar as alterações a partir "
+"daqui. Você não <em>precisa salvar</em> — o Odoo salvará tudo para você "
+"quando você navegar."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__reason
@@ -1910,11 +1399,6 @@ msgid "Reference"
 msgstr "Referência"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "Refund employees via their payslips."
-msgstr "Reembolsar os funcionários nos holerites."
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/views/list.xml:0
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_approve_duplicate_view_form
@@ -1931,7 +1415,6 @@ msgstr "Recusar despesa"
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__refused
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__refused
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense_split__approval_state__refused
 #: model:mail.message.subtype,name:hr_expense.mt_expense_refused
 msgid "Refused"
 msgstr "Recusado"
@@ -1945,17 +1428,6 @@ msgstr "Reembolsar despesas na Folha de Pagamento"
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "Reimburse in Payslip"
 msgstr "Reembolsar na Folha de Pagamento"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_mode
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "Reimbursement"
-msgstr "Reembolso"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Related"
-msgstr "Relacionado"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_ir_actions_report
@@ -1976,6 +1448,18 @@ msgstr "Relatórios"
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Reset"
 msgstr "Redefinir"
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+msgid "Reset the expense to draft to change its payment mode."
+msgstr ""
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+msgid "Reset the expense to remove its payment."
+msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__activity_user_id
@@ -2011,7 +1495,7 @@ msgstr "Despesas com o mesmo recibo"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Save the employee profile."
-msgstr ""
+msgstr "Salve o perfil do funcionário."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -2026,11 +1510,6 @@ msgid "Scan"
 msgstr "Digitalizar"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Select Bill..."
-msgstr "Selecionar a conta..."
-
-#. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Select a product to proceed."
@@ -2040,30 +1519,28 @@ msgstr "Selecione um produto para continuar."
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Select an employee to proceed."
-msgstr ""
+msgstr "Selecione um funcionário para continuar."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Select the expense approver."
-msgstr ""
+msgstr "Selecione o aprovador das despesas."
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_employee__expense_manager_id
+#: model:ir.model.fields,help:hr_expense.field_hr_version__expense_manager_id
 msgid ""
 "Select the user responsible for approving \"Expenses\" of this employee.\n"
-"If empty, the approval is done by an Administrator or Approver (determined "
-"in settings/users)."
+"If empty, the approval is done by the department manager (if they are an "
+"expense approver), otherwise by the employee's manager. If there is none, "
+"the expense is auto-validated."
 msgstr ""
-"Selecione o usuário responsável pela aprovação de “Despesas” deste "
+"Selecione o usuário responsável pela aprovação das \"Despesas\" deste "
 "funcionário.\n"
-"Se estiver vazio, a aprovação é feita por um Administrador ou Aprovador "
-"(determinado nas definições/usuários)."
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__selectable_payment_method_line_ids
-msgid "Selectable Payment Method Line"
-msgstr "Linha do método de pagamento selecionável"
+"Se vazio, a aprovação é feita pelo gerente do departamento (se ele for um "
+"aprovador de despesas), caso contrário, pelo gerente do funcionário. Se não "
+"houver nenhum, a despesa é validada automaticamente."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -2086,15 +1563,10 @@ msgid "Send bills to OCR to generate expenses"
 msgstr "Enviar faturas em OCR para gerar despesas"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__sequence
-msgid "Sequence"
-msgstr ""
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Set an expense approver for this employee."
-msgstr ""
+msgstr "Defina um aprovador de despesas para este funcionário."
 
 #. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.action_hr_expense_configuration
@@ -2108,43 +1580,14 @@ msgid "Show all records whose next activity date is past"
 msgstr "Mostrar todos os registros cuja data da próxima atividade já passou"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-msgid "Source Document"
-msgstr "Documento de origem"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_post_wizard__accounting_date
-msgid "Specify the bill date of the related vendor bill."
-msgstr "Indique a data da fatura do fornecedor relacionada."
-
-#. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_product_product__can_be_expensed
 #: model:ir.model.fields,help:hr_expense.field_product_template__can_be_expensed
 msgid "Specify whether the product can be selected in an expense."
 msgstr "Indique se o produto pode ser selecionado em uma despesa."
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Split"
-msgstr "Dividir"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#: code:addons/hr_expense/wizard/hr_expense_split_wizard.py:0
-msgid "Split Expenses"
-msgstr "Dividir despesas"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__split_possible
-msgid "Split Possible"
-msgstr "Divisão possível"
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__state
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
 msgid "Status"
 msgstr "Status"
 
@@ -2178,12 +1621,11 @@ msgstr "Enviar despesa"
 #. module: hr_expense
 #: model:ir.module.module,summary:base.module_hr_expense
 msgid "Submit, validate and reinvoice employee expenses"
-msgstr ""
+msgstr "Envie, valide e fature novamente as despesas do funcionário"
 
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__submitted
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__submitted
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense_split__approval_state__submitted
 msgid "Submitted"
 msgstr "Enviada"
 
@@ -2201,54 +1643,12 @@ msgstr "Subtotal na moeda"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Switch to the list view."
-msgstr ""
+msgstr "Alternar para a visualização em lista."
 
 #. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_tax
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__tax_ids
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split_form_view
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-msgid "Tax"
-msgstr "Imposto"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "Tax 15%"
-msgstr "Imposto de 15%"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-msgid "Tax Excluded"
-msgstr "Sem impostos"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__tax_amount
-msgid "Tax amount"
-msgstr "Valor do imposto"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__tax_amount_currency
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__tax_amount_currency
-msgid "Tax amount in Currency"
-msgstr "Valor de impostos na moeda"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__tax_amount
-msgid "Tax amount in company currency"
-msgstr "Valor de impostos na moeda da empresa"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__tax_amount_currency
-msgid "Tax amount in currency"
-msgstr "Valor de impostos na moeda"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__tax_amount_currency
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "Taxes"
-msgstr "Impostos"
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
+msgid "Taxes included"
+msgstr "Impostos incluídos"
 
 #. module: hr_expense
 #: model:res.groups,name:hr_expense.group_hr_expense_team_approver
@@ -2263,38 +1663,12 @@ msgstr "Agradecemos,"
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-msgid "The account %(name)s (%(code)s) is archived. Activate it to continue"
-msgstr "A conta %(name)s (%(code)s) está arquivada. Ative-a para continuar"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/ir_actions_report.py:0
 msgid ""
-"The attachment (%(attachment_name)s) has not been added to the report due to "
-"the following error: '%(error)s'"
+"The current user has no related employee. Please, create one in %(company)s, "
+"or switch to a company where they have one."
 msgstr ""
-"O anexo (%(attachment_name)s) não foi adicionado ao relatório devido ao "
-"seguinte erro: '%(error)s'"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_res_company__expense_journal_id
-#: model:ir.model.fields,help:hr_expense.field_res_config_settings__expense_journal_id
-msgid "The company's default journal used when an employee expense is created."
-msgstr ""
-"O diário padrão da empresa usado quando é criada uma despesa de funcionário."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "The current user has no related employee. Please, create one."
-msgstr ""
-"O usuário atual não está relacionado a um funcionário. Crie um funcionário."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/res_company.py:0
-msgid "The employee expense journal must be a purchase journal."
-msgstr "O diário de despesas dos funcionários deve ser um diário de compras."
+"O usuário atual não possui nenhum funcionário relacionado. Por favor, crie "
+"um em %(company)s, ou mude para uma empresa onde ele possua um."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
@@ -2317,49 +1691,10 @@ msgstr ""
 "relatório não contém duplicatas."
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"The following expenses payment method leads to several accounts payable and "
-"this isn't supported:\n"
-"%(expenses)s"
-msgstr ""
-"O seguinte método de pagamento de despesas gera várias contas a pagar e isso "
-"não é suportado:\n"
-"%(expenses)s"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_post_wizard__employee_journal_id
-msgid "The journal used when the expense is paid by employee."
-msgstr "O diário usado quando a despesa é paga pelo funcionário."
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__payment_method_line_id
-msgid "The payment method used when the expense is paid by the company."
-msgstr "O método de pagamento utilizado quando a despesa é paga pela empresa."
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "The status of all your current expenses is visible from here."
 msgstr "O status de todas as suas despesas atuais fica visível aqui."
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_split_wizard__split_possible
-msgid "The sum of after split shut remain the same"
-msgstr "A soma após o fechamento da divisão deve permanecer a mesma"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"The vendor is required for expenses using SEPA Credit Transfer as the "
-"payment method.\n"
-"Please set a vendor on the following expenses: %s"
-msgstr ""
-"É necessário indicar um fornecedor para despesas que utilizem a "
-"Transferência Bancária SEPA como método de pagamento.\n"
-"Por favor, indique um fornecedor nas seguintes despesas: %s"
 
 #. module: hr_expense
 #. odoo-python
@@ -2378,8 +1713,11 @@ msgid "There you go - expense management in a nutshell!"
 msgstr "Aqui vamos nós – gerenciamento de despesas em poucas palavras!"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "This expense exceeds the limit of"
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid ""
+"These receipts cannot be read, replace them to print the report:\n"
+"%(receipts)s"
 msgstr ""
 
 #. module: hr_expense
@@ -2389,15 +1727,9 @@ msgid "Tip: Snap pictures of your receipts with the remote app"
 msgstr "Dica: tire fotos de seus recibos com o app remoto"
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_help
 msgid "Tip: try sending receipts by email"
 msgstr "Dica: experimente enviar recibos por e-mail"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "To Post"
-msgstr "A lançar"
 
 #. module: hr_expense
 #. odoo-python
@@ -2413,55 +1745,20 @@ msgstr "Atividades de hoje"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__total_amount
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split_form_view
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
 msgid "Total"
 msgstr "Total"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__total_amount_currency
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_expenses_analysis_tree
 msgid "Total Amount"
 msgstr "Valor total"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__total_amount_currency
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__total_amount_currency
 msgid "Total In Currency"
 msgstr "Total na moeda"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_expenses_analysis_tree
-msgid "Total Taxes"
-msgstr "Total de impostos"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__untaxed_amount
-msgid "Total Untaxed Amount"
-msgstr "Valor total não tributado"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__untaxed_amount_currency
-msgid "Total Untaxed Amount In Currency"
-msgstr "Valor total sem impostos na moeda"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Total With Conversion"
-msgstr "Total com conversão"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_split_wizard__total_amount_currency_original
-msgid "Total amount of the original Expense that we are splitting"
-msgstr "Valor total da despesa original que estamos dividindo"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__total_amount_currency_original
-msgid "Total amount original"
-msgstr "Valor total original"
 
 #. module: hr_expense
 #: model:product.template,name:hr_expense.expense_product_travel_accommodation_product_template
@@ -2500,9 +1797,11 @@ msgid "Unit Price"
 msgstr "Preço unitário"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "Untaxed Amount"
-msgstr "Valor sem impostos"
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
+msgid "Unknown"
+msgstr "Desconhecido"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -2580,31 +1879,15 @@ msgstr ""
 "hospedagem                                             ou refeições."
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__product_has_tax
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__product_has_tax
-msgid "Whether tax is defined on a selected product"
-msgstr "Se o imposto está definido ou não em um produto selecionado"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__wizard_id
-msgid "Wizard"
-msgstr "Assistente"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Yes (Match to Bill)"
-msgstr "Sim (Corresponde ao projeto de lei)"
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+msgid "You are not allowed to pay expenses."
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
 msgid "You can now submit it to the manager from the following link."
 msgstr "Você pode enviá-lo agora ao gerente pelo seguinte link."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You can only generate an accounting entry for approved expense(s)."
-msgstr "Você só pode gerar lançamentos contábeis de despesa(s) aprovada(s)."
 
 #. module: hr_expense
 #. odoo-python
@@ -2617,21 +1900,8 @@ msgstr ""
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/ir_attachment.py:0
-msgid ""
-"You can't delete attachments from an expense once it has been submitted."
+msgid "You can't delete attachments from an expense you can no longer edit."
 msgstr ""
-"Não é possível excluir anexos de uma despesa depois que ela tiver sido "
-"enviada."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"You can't post simultaneously employee-paid expenses belonging to different "
-"companies"
-msgstr ""
-"Não é possível lançar simultaneamente despesas pagas por funcionários "
-"pertencentes a empresas diferentes"
 
 #. module: hr_expense
 #. odoo-python
@@ -2646,31 +1916,14 @@ msgstr ""
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You cannot cancel an expense linked to a posted journal entry"
+msgid "You cannot delete a paid or approved expense."
 msgstr ""
-"Não é possível cancelar uma despesa vinculada a um lançamento contábil "
-"manual lançado"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You cannot delete a posted or approved expense."
-msgstr "Você não pode remover uma despesa lançada ou aprovada."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/analytic.py:0
 msgid "You cannot delete an analytic account that is used in an expense."
 msgstr "Você não pode excluir uma conta analítica que é usada em uma despesa."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_payment.py:0
-msgid ""
-"You cannot do this modification since the payment is linked to an expense."
-msgstr ""
-"Não é possível fazer essa modificação, pois o pagamento está vinculado a uma "
-"despesa."
 
 #. module: hr_expense
 #. odoo-python
@@ -2684,7 +1937,7 @@ msgstr ""
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid ""
 "You cannot refuse:\n"
-" %(reasons)s"
+"%(reasons)s"
 msgstr ""
 "Você não pode recusar:\n"
 "%(reasons)s"
@@ -2692,16 +1945,17 @@ msgstr ""
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You cannot reset to draft an expense linked to a posted journal entry."
+msgid ""
+"You cannot reset this expense to draft. You either do not have sufficient "
+"rights or the expense is too far in the validation process"
 msgstr ""
-"Não é possível redefinir como provisório de uma despesa vinculada a um "
-"lançamento de diário manual lançado."
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You cannot split an expense that is already posted."
-msgstr "Não é possível dividir uma despesa que já tenha sido lançada."
+#: model:ir.model.constraint,message:hr_expense.constraint_hr_expense_check_date_not_draft
+msgid ""
+"You cannot submit or process an expense without a date. Please set a date "
+"first."
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
@@ -2717,26 +1971,8 @@ msgstr "Você não tem a permissão necessária para enviar essa despesa."
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You do not have the rights to edit this expense."
-msgstr "Você não tem o direito de editar essa despesa."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You don't have the access rights to modify this expense."
 msgstr "Você não tem permissão para modificar esta despesa."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/wizard/hr_expense_post_wizard.py:0
-msgid "You don't have the rights to create accounting entries."
-msgstr "Você não tem o direito de criar lançamentos contábeis."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You need to add a manual payment method on the journal (%s)"
-msgstr "Você precisa adicionar um método de pagamento manual no diário (%s)"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_refuse_reason
@@ -2749,19 +1985,9 @@ msgid "Your expense has been successfully registered."
 msgstr "Sua despesa foi registrada com sucesso."
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Your job position has a limit of"
-msgstr ""
-
-#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "alias"
 msgstr "alias"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "defined for this job position."
-msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -2789,19 +2015,9 @@ msgid "expense"
 msgstr "despesa"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "for this expense. You may not be fully reimbursed!"
-msgstr ""
-
-#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_refuse_reason
 msgid "has been refused"
 msgstr "foi recusada"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
-msgid "no taxes"
-msgstr "sem impostos"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view

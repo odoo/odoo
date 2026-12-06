@@ -78,10 +78,10 @@ msgstr ""
 "tz=object.event_id.date_tz, time_format='short', "
 "lang_code=object.partner_id.lang) + (', at %s' % "
 "object.event_id.contact_address_inline if "
-"object.event_id.contact_address_inline else '') + '.\\n"
-"See you there!' if object.event_id.contact_address_inline or "
-"'website_published' not in object.event_id._fields else 'Join us on %s/event/"
-"%i!' % (object.get_base_url(), object.event_id.id) }}"
+"object.event_id.contact_address_inline else '') + '.\\nSee you there!' if "
+"object.event_id.contact_address_inline or 'website_published' not in "
+"object.event_id._fields else 'Join us on %s/event/%i!' % "
+"(object.get_base_url(), object.event_id.id) }}"
 
 #. module: event_sms
 #: model:ir.model,name:event_sms.model_event_mail_registration
@@ -106,12 +106,12 @@ msgstr "SMS-Vorlagen"
 #. module: event_sms
 #: model:ir.module.module,shortdesc:base.module_event_sms
 msgid "SMS on Events"
-msgstr ""
+msgstr "SMS zu Veranstaltungen"
 
 #. module: event_sms
 #: model:ir.module.module,description:base.module_event_sms
 msgid "Schedule SMS in event management"
-msgstr ""
+msgstr "Planen Sie SMS im Veranstaltungsmanagement"
 
 #. module: event_sms
 #: model:ir.model.fields,field_description:event_sms.field_event_mail__notification_type

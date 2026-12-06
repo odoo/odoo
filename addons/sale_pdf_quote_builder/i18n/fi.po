@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 14:11+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/"
@@ -28,11 +28,6 @@ msgid ""
 msgstr ""
 "(object.state in ('draft', 'sent') and 'Tarjous - %s' % (object.name)) or "
 "'Tilaus - %s' % (object.name)"
-
-#. module: sale_pdf_quote_builder
-#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_kanban
-msgid "<span class=\"pe-2\">Templates:</span>"
-msgstr "<span class=\"pe-2\">Mallit:</span>"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_kanban
@@ -76,6 +71,27 @@ msgid "Add By Default"
 msgstr "Lisää oletuksena"
 
 #. module: sale_pdf_quote_builder
+#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.sale_order_template_form
+msgid "Add Pages"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
+#: model:ir.actions.act_window,name:sale_pdf_quote_builder.quotation_document_action
+#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order__quotation_document_ids
+#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order_template__quotation_document_ids
+#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__sale_pdf_form_field__document_type__quotation_document
+#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.res_config_settings_view_form
+msgid "Additional Pages"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
+#. odoo-python
+#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
+#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__footer
+msgid "After quote"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_search_view
 msgid "All"
 msgstr "Kaikki"
@@ -113,9 +129,16 @@ msgid "Available Quotation Documents"
 msgstr "Saatavilla olevat tarjousasiakirjat"
 
 #. module: sale_pdf_quote_builder
+#. odoo-python
+#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
+#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__header
+msgid "Before quote"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
 #: model:ir.module.module,description:base.module_sale_pdf_quote_builder
 msgid "Build nice quotations"
-msgstr ""
+msgstr "Rakenna hienoja tarjouksia"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__checksum
@@ -136,7 +159,7 @@ msgstr "Yritys"
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.product_document_form
 msgid "Configure"
-msgstr ""
+msgstr "Määritä"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_form
@@ -225,7 +248,7 @@ msgstr "Muokkaa"
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_product_document__form_field_ids
 msgid "Fields"
-msgstr ""
+msgstr "Kentät"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__raw
@@ -236,13 +259,6 @@ msgstr "Tiedoston sisältö (raaka)"
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__file_size
 msgid "File Size"
 msgstr "Tiedostokoko"
-
-#. module: sale_pdf_quote_builder
-#. odoo-python
-#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
-#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__footer
-msgid "Footer"
-msgstr "Alatunniste"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_pdf_form_field__name
@@ -277,31 +293,6 @@ msgid "Has Thumbnail"
 msgstr "Sisältää näytekuvan"
 
 #. module: sale_pdf_quote_builder
-#. odoo-python
-#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
-#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__header
-msgid "Header"
-msgstr "Ylätunniste"
-
-#. module: sale_pdf_quote_builder
-#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__sale_pdf_form_field__document_type__quotation_document
-msgid "Header/Footer"
-msgstr "Ylätunniste/Alatunniste"
-
-#. module: sale_pdf_quote_builder
-#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order_template__quotation_document_ids
-msgid "Headers and footers"
-msgstr "Ylätunnisteet ja alatunnisteet"
-
-#. module: sale_pdf_quote_builder
-#: model:ir.actions.act_window,name:sale_pdf_quote_builder.quotation_document_action
-#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order__quotation_document_ids
-#: model:ir.ui.menu,name:sale_pdf_quote_builder.sale_menu_quotation_document_action
-#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.res_config_settings_view_form
-msgid "Headers/Footers"
-msgstr "Ylätunnisteet/Alatunnisteet"
-
-#. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_form
 msgid "History"
 msgstr "Historia"
@@ -327,12 +318,8 @@ msgstr ""
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,help:sale_pdf_quote_builder.field_quotation_document__active
-msgid ""
-"If unchecked, it will allow you to hide the header or footer without "
-"removing it."
+msgid "If unchecked, it will allow you to hide the page without removing it."
 msgstr ""
-"Jos valintamerkki poistetaan, voit piilottaa ylätunnisteen tai alatunnisteen "
-"poistamatta sitä."
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__image_height
@@ -427,6 +414,11 @@ msgid "Mark fields as safe to fill in the quote."
 msgstr "Merkitse kentät turvallisiksi tarjouksen täyttämistä varten."
 
 #. module: sale_pdf_quote_builder
+#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__mimetype
 msgid "Mime Type"
 msgstr "Mime-tyyppi"
@@ -452,7 +444,7 @@ msgstr ""
 #. module: sale_pdf_quote_builder
 #: model:ir.model,name:sale_pdf_quote_builder.model_sale_order_template
 msgid "Order Templates"
-msgstr ""
+msgstr "Tilauspohjat"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__original_id
@@ -467,25 +459,16 @@ msgstr "Polku"
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.actions.act_window,help:sale_pdf_quote_builder.quotation_document_action
 msgid ""
-"Personalize your quotes with catchy header and footer pages\n"
+"Personalize your quotes with catchy additional pages\n"
 "                <br>\n"
 "                to boost your sales."
 msgstr ""
-"Muokkaa tarjouksesi persoonallisiksi tarttuvilla ylä- ja alatunnisteilla\n"
-"               <br>\n"
-"                lisätäksesi myyntiäsi."
 
 #. module: sale_pdf_quote_builder
 #. odoo-python
 #: code:addons/sale_pdf_quote_builder/models/sale_pdf_form_field.py:0
 msgid "Please use only relational fields until the last value of your path."
-msgstr "Käytä vain relaatiokenttiä polun viimeiseen arvoon asti."
-
-#. module: sale_pdf_quote_builder
-#. odoo-python
-#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
-msgid "Product > %s"
-msgstr ""
+msgstr "Käytä pelkkiä relaatiokenttiä polun viimeiseen arvoon asti."
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model,name:sale_pdf_quote_builder.model_product_document
@@ -502,7 +485,7 @@ msgstr "Tuoteasiakirjat"
 #. module: sale_pdf_quote_builder
 #: model:ir.actions.report,name:sale_pdf_quote_builder.action_report_saleorder_raw
 msgid "Quotation / Order"
-msgstr "Myyntitarjous / Myyntitilaus"
+msgstr "Tarjous / Tilaus"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_search_view
@@ -548,12 +531,12 @@ msgstr "Raporttitoiminto"
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__res_access_read
 msgid "Res Access Read"
-msgstr ""
+msgstr "Resurssin lukuoikeus"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__res_access_write
 msgid "Res Access Write"
-msgstr ""
+msgstr "Resurssin kirjoitusoikeus"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__res_field
@@ -595,7 +578,7 @@ msgstr "Myyntitilausrivi"
 #. module: sale_pdf_quote_builder
 #: model:ir.module.module,shortdesc:base.module_sale_pdf_quote_builder
 msgid "Sales PDF Quotation Builder"
-msgstr ""
+msgstr "Myyntitarjouksen PDF-rakentaja"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__sequence
@@ -656,8 +639,8 @@ msgstr "Tyyppi"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.actions.act_window,help:sale_pdf_quote_builder.quotation_document_action
-msgid "Upload quotation headers and footers"
-msgstr "Lataa tarjouksen ylätunnisteet ja alatunnisteet"
+msgid "Upload pages to add before or after your quotations"
+msgstr ""
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__url

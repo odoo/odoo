@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:42+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -32,24 +32,34 @@ msgid ""
 "==========================\n"
 "This addon provides an extensible, maintainable editor.\n"
 msgstr ""
+"\n"
+"Editor HTML\n"
+"===========\n"
+"Acest supliment oferă un editor extensibil și ușor de întreținut.\n"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/history_dialog/history_dialog.xml:0
 msgid "'s description from"
-msgstr ""
+msgstr " descrierea din"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/history_dialog/history_dialog.xml:0
 msgid "'s version from"
-msgstr ""
+msgstr " versiunea din"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "(URL or Embed)"
-msgstr ""
+msgstr "(URL sau Embed)"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid ", as well as a direct link to an"
+msgstr ", precum și o legătură directă către un"
 
 #. module: html_editor
 #. odoo-javascript
@@ -84,13 +94,14 @@ msgstr "5 Stele"
 #. module: html_editor
 #: model:ir.module.module,summary:base.module_html_editor
 msgid "A Html Editor component and plugin system."
-msgstr ""
+msgstr "Componentă și sistem de pluginuri pentru editorul HTML."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
 msgid "Accepts"
-msgstr ""
+msgstr "Accept/ări"
 
 #. module: html_editor
 #. odoo-python
@@ -169,7 +180,7 @@ msgstr "Adăugați un emoji"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/core/table_of_content/table_of_content.xml:0
 msgid "Add headings to fill the Table of Contents"
-msgstr ""
+msgstr "Adăugați titluri pentru a completa Tabelul de conținut"
 
 #. module: html_editor
 #. odoo-javascript
@@ -223,7 +234,7 @@ msgstr "Toate imaginile au fost încărcate"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/table_menu.js:0
 msgid "Alternate row colors"
-msgstr ""
+msgstr "Culori alternative pentru rânduri"
 
 #. module: html_editor
 #. odoo-javascript
@@ -235,7 +246,7 @@ msgstr "A apărut o eroare la preluarea URL-ului introdus."
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
 msgid "Angle"
-msgstr ""
+msgstr "Unghi"
 
 #. module: html_editor
 #. odoo-javascript
@@ -249,6 +260,7 @@ msgstr "Anonim"
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
 #: code:addons/html_editor/static/src/main/media/image_crop.xml:0
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
 msgid "Apply"
 msgstr "Aplică"
 
@@ -290,19 +302,19 @@ msgstr "URL atașament"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
 msgid "Autoconvert to relative link"
-msgstr ""
+msgstr "Conversia automată la link relativ"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.js:0
 msgid "Autoplay"
-msgstr "Autoplay"
+msgstr "Redare automată"
 
 #. module: html_editor
 #. odoo-javascript
-#: code:addons/html_editor/static/src/main/column_plugin.js:0
-msgid "Back to one column"
-msgstr "Înapoi la o coloană"
+#: code:addons/html_editor/static/src/main/link/link_popover.xml:0
+msgid "Back"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -347,7 +359,7 @@ msgstr "Baza"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/user_signature_plugin.js:0
 msgid "Basic Block"
-msgstr ""
+msgstr "Bloc de bază"
 
 #. module: html_editor
 #. odoo-javascript
@@ -359,13 +371,13 @@ msgstr "Titlu secțiune mare"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/core/format_plugin.js:0
 msgid "Bold (Ctrl + B)"
-msgstr ""
+msgstr "Aldin (Ctrl + B)"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/image_plugin.js:0
 msgid "Break text"
-msgstr ""
+msgstr "Întrerupe textul"
 
 #. module: html_editor
 #. odoo-javascript
@@ -377,7 +389,7 @@ msgstr "Listă cu puncte"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/list/list_plugin.js:0
 msgid "Bulleted list (Ctrl + Shift + 8)"
-msgstr ""
+msgstr "Listă cu marcatori (Ctrl + Shift + 8)"
 
 #. module: html_editor
 #. odoo-javascript
@@ -401,7 +413,7 @@ msgstr "Buton secundar"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/translate/translate_dialog.xml:0
 msgid "By :"
-msgstr ""
+msgstr "De :"
 
 #. module: html_editor
 #. odoo-javascript
@@ -414,19 +426,31 @@ msgstr "Anulează"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/upload_progress_toast/upload_progress_toast.xml:0
 msgid "Cancel Upload"
-msgstr ""
+msgstr "Anulează încărcarea"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Canva"
+msgstr "Canva"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/align/align_plugin.js:0
 msgid "Center align"
-msgstr ""
+msgstr "Aliniere la centru"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 msgid "Change the placeholder or the expression for an existing field"
-msgstr ""
+msgstr "Schimbați substituentul sau expresia pentru un câmp existent"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "Checking the video…"
+msgstr "Se verifică videoclipul…"
 
 #. module: html_editor
 #. odoo-javascript
@@ -438,7 +462,7 @@ msgstr "Listă verificare"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/list/list_plugin.js:0
 msgid "Checklist (Ctrl + Shift + 9)"
-msgstr ""
+msgstr "Listă de verificare (Ctrl + Shift + 9)"
 
 #. module: html_editor
 #. odoo-javascript
@@ -451,7 +475,7 @@ msgstr "Golește"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/table_menu.js:0
 msgid "Clear alternate colors"
-msgstr ""
+msgstr "Elimină culorile alternative"
 
 #. module: html_editor
 #. odoo-javascript
@@ -466,12 +490,14 @@ msgid ""
 "Click to open options\n"
 "Drag to move"
 msgstr ""
+"Click pentru a deschide opțiunile\n"
+"Trageți pentru a muta"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/movenode_plugin.xml:0
 msgid "Click to select"
-msgstr ""
+msgstr "Click pentru a selecta"
 
 #. module: html_editor
 #. odoo-javascript
@@ -497,6 +523,7 @@ msgstr "Cod copiat în clipboard."
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/fields/html_field.js:0
+#: code:addons/html_editor/static/src/fields/html_field.xml:0
 msgid "Code view"
 msgstr "Vizualizare cod"
 
@@ -504,19 +531,19 @@ msgstr "Vizualizare cod"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
 msgid "Colors"
-msgstr ""
+msgstr "Culori"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
 msgid "Column Count"
-msgstr ""
+msgstr "Număr de coloane"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
 msgid "Column count"
-msgstr ""
+msgstr "Număr de coloane"
 
 #. module: html_editor
 #. odoo-javascript
@@ -528,19 +555,25 @@ msgstr "Coloane"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/history_dialog/history_dialog.xml:0
 msgid "Comparing current description with"
-msgstr ""
+msgstr "Se compară descrierea curentă cu"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
 msgid "Conic"
-msgstr ""
+msgstr "Conic"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/translate/translate_dialog.js:0
 msgid "Content generated"
 msgstr "Conținut generat"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/column_plugin.js:0
+msgid "Convert columns to regular content"
+msgstr "Convertește coloanele în conținut obișnuit"
 
 #. module: html_editor
 #. odoo-javascript
@@ -570,7 +603,7 @@ msgstr "Transformă în coloane"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/backend/syntax_highlighting/code_toolbar.xml:0
 msgid "Convert to paragraph"
-msgstr ""
+msgstr "Convertește în paragraf"
 
 #. module: html_editor
 #. odoo-javascript
@@ -642,26 +675,26 @@ msgstr "Rutină zilnică"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 msgid "Data"
-msgstr ""
+msgstr "Date"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Date"
-msgstr ""
+msgstr "Dată"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Date and Time"
-msgstr ""
+msgstr "Dată și oră"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/field_selector_popover.xml:0
 #: code:addons/html_editor/static/src/main/media/image_plugin.js:0
 msgid "Default"
-msgstr ""
+msgstr "Implicit"
 
 #. module: html_editor
 #. odoo-javascript
@@ -680,13 +713,13 @@ msgstr "Șterge"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/history_dialog/history_dialog.xml:0
 msgid "Diff view mode"
-msgstr ""
+msgstr "Mod vizualizare diferențe"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
 msgid "Direct download"
-msgstr ""
+msgstr "Descărcare directă"
 
 #. module: html_editor
 #. odoo-javascript
@@ -695,6 +728,7 @@ msgstr ""
 #: code:addons/html_editor/static/src/main/media/image_crop.xml:0
 #: code:addons/html_editor/static/src/main/media/media_dialog/media_dialog.xml:0
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/backend/file/rename_dialog.xml:0
 msgid "Discard"
 msgstr "Renunță"
 
@@ -730,9 +764,21 @@ msgstr "Documente"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
+msgid "Download"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/movenode_plugin.xml:0
 msgid "Drag to move"
-msgstr ""
+msgstr "Trageți pentru a muta"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/components/history_dialog/history_dialog.js:0
+msgid "Dynamic element"
+msgstr "Element dinamic"
 
 #. module: html_editor
 #. odoo-python
@@ -745,6 +791,7 @@ msgstr "EROARE: nu s-au putut descărca adrese URL din biblioteca media."
 #: code:addons/html_editor/static/src/fields/image_field_with_media_dialog/image_field_with_media_dialog.xml:0
 #: code:addons/html_editor/static/src/fields/x2many_field/x2many_image_field.xml:0
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
 msgid "Edit"
 msgstr "Editare"
 
@@ -758,13 +805,13 @@ msgstr "Editează linkul"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 msgid "Edit field"
-msgstr ""
+msgstr "Editează câmpul"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/video/video_plugin.js:0
 msgid "Embed %s Video"
-msgstr ""
+msgstr "Încorporează videoclipul %s"
 
 #. module: html_editor
 #. odoo-javascript
@@ -774,15 +821,27 @@ msgstr "Încorporează imagine"
 
 #. module: html_editor
 #. odoo-javascript
-#: code:addons/html_editor/static/src/main/youtube_plugin.js:0
-msgid "Embed Youtube Video"
-msgstr "Încorporează video Youtube"
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Embed a whiteboard or a diagram"
+msgstr "Încorporează o tablă albă sau o diagramă"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Embed as a whiteboard or as a diagram"
+msgstr "Încorporează ca tablă albă sau diagramă"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Embed as whiteboard"
+msgstr "Încorporează ca tablă albă"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/video/video_plugin.js:0
 msgid "Embed the %s video in the document."
-msgstr ""
+msgstr "Încorporează videoclipul %s în document."
 
 #. module: html_editor
 #. odoo-javascript
@@ -792,9 +851,9 @@ msgstr "Încorporează imaginea în document."
 
 #. module: html_editor
 #. odoo-javascript
-#: code:addons/html_editor/static/src/main/youtube_plugin.js:0
-msgid "Embed the youtube video in the document."
-msgstr "Încorporează videoclipul Youtube în document."
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Embed whiteboard"
+msgstr "Încorporează tabla albă"
 
 #. module: html_editor
 #. odoo-javascript
@@ -842,19 +901,25 @@ msgstr "Extinde la latura cea mai îndepărtată"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "Facebook"
-msgstr ""
+msgstr "Facebook"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 #: code:addons/html_editor/static/src/backend/dynamic_field/field_selector_popover.xml:0
 msgid "Field"
-msgstr ""
+msgstr "Câmp"
 
 #. module: html_editor
 #: model:ir.model,name:html_editor.model_html_field_history_mixin
 msgid "Field html History"
 msgstr "Istoric câmp html"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Figma"
+msgstr "Figma"
 
 #. module: html_editor
 #. odoo-javascript
@@ -888,20 +953,32 @@ msgstr "Format"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
+msgid "Full preview"
+msgstr "Previzualizare completă"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Google Docs"
+msgstr "Google Docs"
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "Google Drive"
-msgstr ""
+msgstr "Google Drive"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/tabs/gradient/color_picker_gradient_tab.js:0
 msgid "Gradient"
-msgstr "Gradient"
+msgstr "Degrade"
 
 #. module: html_editor
 #: model:ir.module.module,shortdesc:base.module_html_editor
 msgid "HTML Editor"
-msgstr ""
+msgstr "Editor HTML"
 
 #. module: html_editor
 #: model:ir.model,name:html_editor.model_ir_http
@@ -1030,7 +1107,7 @@ msgstr "Metadate istoric"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Hour"
-msgstr ""
+msgstr "Ora"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1052,7 +1129,7 @@ msgstr "Test convertor editor HTML"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/custom_color_picker/custom_color_picker.xml:0
 msgid "Hue"
-msgstr ""
+msgstr "Nuanță"
 
 #. module: html_editor
 #: model:ir.model.fields,field_description:html_editor.field_html_editor_converter_test_sub__id
@@ -1115,7 +1192,7 @@ msgstr "Imagini"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/image_plugin.js:0
 msgid "Inline"
-msgstr ""
+msgstr "În linie"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1145,7 +1222,7 @@ msgstr "Inserează o linie orizontală de separare"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/banner_plugin.js:0
 msgid "Insert a monospace banner"
-msgstr ""
+msgstr "Inserează un banner cu font monospațiat"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1199,13 +1276,13 @@ msgstr "Inserează un banner informativ"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Insert any date"
-msgstr ""
+msgstr "Inserează orice dată"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Insert any date and time"
-msgstr ""
+msgstr "Inserează orice dată și oră"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1235,7 +1312,7 @@ msgstr "Inserează la stânga"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_plugin.js:0
 msgid "Insert link (Ctrl + K)"
-msgstr ""
+msgstr "Inserează o legătură (Ctrl + K)"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1247,25 +1324,25 @@ msgstr "Inserează la dreapta"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Insert the current time"
-msgstr ""
+msgstr "Inserează ora curentă"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Insert today's date"
-msgstr ""
+msgstr "Inserează data de astăzi"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/user_signature_plugin.js:0
 msgid "Insert your email signature"
-msgstr ""
+msgstr "Inserează semnătura de e-mail"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/signature_plugin.js:0
 msgid "Insert your handwritten signature"
-msgstr ""
+msgstr "Inserează semnătura olografă"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1277,18 +1354,13 @@ msgstr "Instagram"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/core/format_plugin.js:0
 msgid "Italic (Ctrl + I)"
-msgstr ""
+msgstr "Cursiv (Ctrl + I)"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/align/align_plugin.js:0
 msgid "Justify"
-msgstr ""
-
-#. module: html_editor
-#: model:ir.model.fields.selection,name:html_editor.selection__html_editor_converter_test__selection_str__d
-msgid "La réponse D"
-msgstr ""
+msgstr "Aliniere stânga-dreapta"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1317,13 +1389,13 @@ msgstr "Ultima actualizare la"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/align/align_plugin.js:0
 msgid "Left align"
-msgstr ""
+msgstr "Aliniere la stânga"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
 msgid "Linear"
-msgstr ""
+msgstr "Liniar"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1336,7 +1408,7 @@ msgstr "Link"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
 msgid "Link Popover"
-msgstr ""
+msgstr "Popup pentru link"
 
 #. module: html_editor
 #. odoo-python
@@ -1357,7 +1429,7 @@ msgstr "Listă"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/file_selector.xml:0
 msgid "Load more..."
-msgstr ""
+msgstr "Încarcă mai mult..."
 
 #. module: html_editor
 #. odoo-javascript
@@ -1369,9 +1441,15 @@ msgstr "Se încarcă..."
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/link/link_popover.js:0
+msgid "Logout"
+msgstr "Deconectare"
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "Loom"
-msgstr ""
+msgstr "Loom"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1383,13 +1461,19 @@ msgstr "Buclă"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "M:SS"
-msgstr ""
+msgstr "M:SS"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "MP4"
+msgstr "MP4"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_plugin.js:0
 msgid "Media"
-msgstr "Media"
+msgstr "Conținut media"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1408,25 +1492,31 @@ msgstr "Titlu secțiune mediu"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/table_plugin.js:0
 msgid "Merge Cells"
-msgstr ""
+msgstr "Îmbină celulele"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/table_plugin.js:0
 msgid "Merge selected table cells"
-msgstr ""
+msgstr "Îmbină celulele selectate din tabel"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/table_menu.js:0
 msgid "Merged columns cannot be moved left or right."
-msgstr ""
+msgstr "Coloanele îmbinate nu pot fi mutate la stânga sau la dreapta."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/table_menu.js:0
 msgid "Merged rows cannot be moved up or down."
-msgstr ""
+msgstr "Rândurile îmbinate nu pot fi mutate în sus sau în jos."
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Miro"
+msgstr "Miro"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1439,7 +1529,7 @@ msgstr "Fișier lipsă"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/field_selector_popover.xml:0
 msgid "Model"
-msgstr ""
+msgstr "Model"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1451,18 +1541,19 @@ msgstr "Module"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/banner_plugin.js:0
 msgid "Monospace"
-msgstr ""
+msgstr "Monospațiat"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/banner_plugin.js:0
 msgid "Monospace Banner"
-msgstr ""
+msgstr "Banner cu font monospațiat"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/powerbox/search_powerbox_plugin.js:0
 #: code:addons/html_editor/static/src/others/embedded_components/backend/video/video.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
 msgid "More options"
 msgstr "Mai multe opțiuni"
 
@@ -1497,6 +1588,8 @@ msgid "My Images"
 msgstr "Imaginile Mele"
 
 #. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/backend/file/rename_dialog.xml:0
 #: model:ir.model.fields,field_description:html_editor.field_html_editor_converter_test_sub__name
 msgid "Name"
 msgstr "Nume"
@@ -1536,20 +1629,20 @@ msgstr "Nicio imagine gasită."
 #. odoo-python
 #: code:addons/html_editor/controllers/main.py:0
 msgid "Non-internal users can only upload image."
-msgstr ""
+msgstr "Utilizatorii externi pot încărca doar imagini."
 
 #. module: html_editor
 #. odoo-python
 #: code:addons/html_editor/controllers/main.py:0
 msgid "Non-internal users can't upload large files."
-msgstr ""
+msgstr "Utilizatorii externi nu pot încărca fișiere mari."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/image_plugin.js:0
 #: code:addons/html_editor/static/src/main/table/table_border_style_selector.xml:0
 msgid "None"
-msgstr ""
+msgstr "Fără"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1561,13 +1654,13 @@ msgstr "Normal"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
 msgid "Number of columns"
-msgstr ""
+msgstr "Număr de coloane"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
 msgid "Number of rows"
-msgstr ""
+msgstr "Număr de rânduri"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1579,37 +1672,51 @@ msgstr "Listă numerotată"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/list/list_plugin.js:0
 msgid "Numbered list (Ctrl + Shift + 7)"
-msgstr ""
+msgstr "Listă numerotată (Ctrl + Shift + 7)"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "Ogg"
+msgstr "Ogg"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/attachment_error.xml:0
 msgid "Ok"
-msgstr ""
+msgstr "OK"
+
+#. module: html_editor
+#. odoo-python
+#: code:addons/html_editor/controllers/main.py:0
+msgid "Only internal users can use AI text generation."
+msgstr "Doar utilizatorii interni pot folosi generarea de text cu AI."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 msgid "Oops! Select a model for this template before editing fields."
 msgstr ""
+"Ups! Selectați un model pentru acest șablon înainte de a edita câmpurile."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 msgid "Oops! Select a model for this template before inserting fields."
 msgstr ""
-
-#. module: html_editor
-#. odoo-python
-#: code:addons/html_editor/controllers/main.py:0
-msgid "Oops, it looks like google translation service is unreachable!"
-msgstr ""
+"Ups! Selectați un model pentru acest șablon înainte de a insera câmpuri."
 
 #. module: html_editor
 #. odoo-python
 #: code:addons/html_editor/controllers/main.py:0
 msgid "Oops, it looks like our AI is unreachable!"
 msgstr "Oops, se pare că AI-ul nostru nu este disponibil!"
+
+#. module: html_editor
+#. odoo-python
+#: code:addons/html_editor/controllers/main.py:0
+msgid "Oops, it looks like the Google translation service is unreachable!"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -1626,7 +1733,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/custom_color_picker/custom_color_picker.xml:0
 msgid "Opacity"
-msgstr ""
+msgstr "Opacitate"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1665,21 +1772,27 @@ msgstr "Lipește ca URL"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Paste your URL"
+msgstr "Lipește URL-ul"
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/custom_color_picker/custom_color_picker.xml:0
 msgid "Pick a color from the screen"
-msgstr ""
+msgstr "Alege o culoare de pe ecran"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
 msgid "Position X"
-msgstr ""
+msgstr "Poziția X"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
 msgid "Position Y"
-msgstr ""
+msgstr "Poziția Y"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1709,6 +1822,11 @@ msgstr "Ce face clătita aia blestemată, tabernacle?"
 #: model:ir.model.fields.selection,name:html_editor.selection__html_editor_converter_test__selection_str__a
 msgid "Qu'il n'est pas arrivé à Toronto"
 msgstr "Că nu a ajuns la Toronto"
+
+#. module: html_editor
+#: model:ir.model.fields.selection,name:html_editor.selection__html_editor_converter_test__selection_str__b
+msgid "Qu'il était supposé arriver à Toronto"
+msgstr "Că trebuia să ajungă la Toronto"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1790,7 +1908,7 @@ msgstr "Qweb Câmp Text"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
 msgid "Radial"
-msgstr ""
+msgstr "Radial"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1801,8 +1919,9 @@ msgstr "Refacere"
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/backend/video/video.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
 msgid "Remove"
-msgstr ""
+msgstr "Elimină"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1814,7 +1933,7 @@ msgstr "Eliminați (ȘTERGEȚI) imaginea"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/core/format_plugin.js:0
 msgid "Remove Format (Ctrl + Space)"
-msgstr ""
+msgstr "Elimină formatarea (Ctrl + Space)"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1825,15 +1944,34 @@ msgstr "Elimină linkul"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
+msgid "Remove color"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/column_plugin.js:0
-msgid "Remove columns"
-msgstr "Șterge coloanele"
+msgid "Remove column layout"
+msgstr "Elimină aranjarea coloanelor"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/backend/file/rename_dialog.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
+msgid "Rename"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/backend/file/rename_dialog.xml:0
+msgid "Rename file"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
 msgid "Repeating"
-msgstr ""
+msgstr "Repetitiv"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1869,7 +2007,7 @@ msgstr "Înlocuiți media"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/color_picker.xml:0
 msgid "Reset"
-msgstr ""
+msgstr "Resetează"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1941,49 +2079,49 @@ msgstr "Restaurează istoricul"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/history_dialog/history_dialog.xml:0
 msgid "Revisions"
-msgstr ""
+msgstr "Revizii"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/align/align_plugin.js:0
 msgid "Right align"
-msgstr ""
+msgstr "Aliniere la dreapta"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/image_crop.xml:0
 msgid "Rotate Left"
-msgstr "Roteste la stanga"
+msgstr "Rotește la stânga"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/image_crop.xml:0
 msgid "Rotate Right"
-msgstr "Roteste spre dreapta"
+msgstr "Rotește spre dreapta"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
 msgid "Row Count"
-msgstr ""
+msgstr "Număr de rânduri"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
 msgid "Row count"
-msgstr ""
+msgstr "Număr de rânduri"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/custom_color_picker/custom_color_picker.xml:0
 msgid "Saturation and brightness color picker."
-msgstr ""
+msgstr "Selector de culoare pentru saturație și luminozitate."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/custom_color_picker/custom_color_picker.js:0
 msgid "Saturation: %(saturationLvl)s %. Brightness: %(brightnessLvl)s %"
-msgstr ""
+msgstr "Saturație: %(saturationLvl)s %. Luminozitate: %(brightnessLvl)s %"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2037,13 +2175,13 @@ msgstr "Selectează un fișier media"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
 msgid "Select button shape"
-msgstr ""
+msgstr "Selectați forma butonului"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
 msgid "Select button size"
-msgstr ""
+msgstr "Selectați dimensiunea butonului"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2061,7 +2199,7 @@ msgstr "Selectați dimensiunea fontului"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/font/font_type_plugin.js:0
 msgid "Select text style"
-msgstr ""
+msgstr "Selectează stilul textului"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2079,7 +2217,7 @@ msgstr "Separator"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/image_plugin.js:0
 msgid "Set image alignment"
-msgstr ""
+msgstr "Setează alinierea imaginii"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2091,32 +2229,32 @@ msgstr "Setați paddingul imaginii"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/history_dialog/history_dialog.xml:0
 msgid "Show comparison"
-msgstr ""
+msgstr "Afișează comparația"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/file_selector.xml:0
 msgid "Show optimized images"
-msgstr ""
+msgstr "Afișați imagini optimizate"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/history_dialog/history_dialog.xml:0
 msgid "Showing"
-msgstr ""
+msgstr "Afișare"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/signature_plugin.js:0
 #: code:addons/html_editor/static/src/main/user_signature_plugin.js:0
 msgid "Signature"
-msgstr ""
+msgstr "Semnătură"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
 msgid "Size"
-msgstr ""
+msgstr "Dimensiune"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2135,7 +2273,13 @@ msgstr "Titlu secțiune mic"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/tabs/solid/color_picker_solid_tab.js:0
 msgid "Solid"
-msgstr ""
+msgstr "Plin"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
+msgid "Sorry, the"
+msgstr "Ne pare rău,"
 
 #. module: html_editor
 #. odoo-python
@@ -2149,7 +2293,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/html_editor/controllers/main.py:0
 msgid "Sorry, we could not translate the text. Please try again later."
-msgstr ""
+msgstr "Ne pare rău, nu am putut traduce textul. Încercați din nou mai târziu."
 
 #. module: html_editor
 #. odoo-python
@@ -2163,7 +2307,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/history_dialog/history_dialog.xml:0
 msgid "Split"
-msgstr ""
+msgstr "Separă"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2181,7 +2325,7 @@ msgstr "Începe la"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/core/format_plugin.js:0
 msgid "Strikethrough (Ctrl + 5)"
-msgstr ""
+msgstr "Tăiat (Ctrl + 5)"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2217,38 +2361,38 @@ msgstr "Tabel"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
 msgid "Table Size Popover"
-msgstr ""
+msgstr "Pop-up pentru dimensiunea tabelului"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/table_border_plugin.js:0
 msgid "Table border color"
-msgstr ""
+msgstr "Culoarea bordurii tabelului"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/table_border_plugin.js:0
 msgid "Table border style"
-msgstr ""
+msgstr "Stilul bordurii tabelului"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/table_border_plugin.js:0
 msgid "Table border width"
-msgstr ""
+msgstr "Lățimea bordurii tabelului"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/core/table_of_content/table_of_content.xml:0
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/table_of_content_plugin/table_of_content_plugin.js:0
 msgid "Table of Contents"
-msgstr "Table of Contents"
+msgstr "Cuprins"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/field_selector_popover.xml:0
 msgid "Technical name"
-msgstr ""
+msgstr "Denumire tehnică"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2260,7 +2404,7 @@ msgstr "Text"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/field_selector_popover.xml:0
 msgid "Text shown if field is empty"
-msgstr ""
+msgstr "Text afișat dacă acest câmp este gol"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2319,12 +2463,20 @@ msgid ""
 "The text you are trying to translate is too long. Please select less text "
 "and try it again."
 msgstr ""
+"Textul pe care încercați să îl traduceți este prea lung. Selectați un "
+"fragment mai scurt și încercați din nou."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.js:0
 msgid "This URL is invalid. Preview couldn't be updated."
 msgstr "Acest URL nu este valid. Previzualizarea nu a putut fi actualizată."
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "This URL is not supported."
+msgstr "Acest URL nu este acceptat."
 
 #. module: html_editor
 #. odoo-javascript
@@ -2365,13 +2517,19 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Today"
-msgstr ""
+msgstr "Astăzi"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/list/list_plugin.js:0
 msgid "Toggle List"
 msgstr "Listă comutabilă"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/toggle_block/toggle_block.xml:0
+msgid "Toggle block"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -2383,7 +2541,7 @@ msgstr "Comută aldine"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/history_dialog/history_dialog.xml:0
 msgid "Toggle comparison view"
-msgstr ""
+msgstr "Comută vizualizarea comparației"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2402,6 +2560,12 @@ msgstr "Comută cursiv"
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/toggle_block_plugin/toggle_block_plugin.js:0
 msgid "Toggle list"
 msgstr "Listă comutabilă"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
+msgid "Toggle preview"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -2431,13 +2595,13 @@ msgstr "Urmărește sarcinile cu o listă de verificare"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/translate/translate_dialog.xml:0
 msgid "Translate"
-msgstr ""
+msgstr "Tradu"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/translate/translate_plugin.js:0
 msgid "Translate with Google Translate"
-msgstr ""
+msgstr "Tradu cu Google Translate"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2461,13 +2625,13 @@ msgstr "Transformă în rând"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "Twitch"
-msgstr ""
+msgstr "Twitch"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
 msgid "Type"
-msgstr ""
+msgstr "Tip"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2484,6 +2648,7 @@ msgstr "Introduceți URL-ul dvs."
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
 msgid "URL"
 msgstr "URL"
 
@@ -2497,7 +2662,7 @@ msgstr "Nu se poate crea un link pe selecția curentă."
 #. odoo-javascript
 #: code:addons/html_editor/static/src/core/format_plugin.js:0
 msgid "Underline (Ctrl + U)"
-msgstr ""
+msgstr "Subliniat (Ctrl + U)"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2509,13 +2674,19 @@ msgstr "Anulare"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/history_dialog/history_dialog.xml:0
 msgid "Unified"
+msgstr "Unificat"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/table/table_plugin.js:0
+msgid "Unmerge selected table cell"
 msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/field_selector_popover.xml:0
 msgid "Update"
-msgstr ""
+msgstr "Actualizare"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2525,6 +2696,7 @@ msgstr "Încărcați un document"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/link/link_popover.xml:0
 #: code:addons/html_editor/static/src/main/media/file_plugin.js:0
 msgid "Upload a file"
 msgstr "Încarcă un fișier"
@@ -2549,12 +2721,15 @@ msgid ""
 "keys to adapt the saturation. Press the Control or Command key at the same "
 "time to have finer control."
 msgstr ""
+"Utilizați tastele săgeată sus și jos pentru a regla luminozitatea. Utilizați "
+"tastele săgeată stânga și dreapta pentru a regla saturația. Apăsați simultan "
+"tasta Control sau Command pentru un control mai precis."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.js:0
 msgid "Vertical"
-msgstr ""
+msgstr "Verticală"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2566,7 +2741,7 @@ msgstr "Aliniere verticală conținut celule tabel"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "Video code"
-msgstr ""
+msgstr "Cod video"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2600,6 +2775,30 @@ msgstr "Vimeo"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "WebM"
+msgstr "WebM"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Whiteboard"
+msgstr "Tablă albă"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Whiteboard Popover"
+msgstr "Pop-up pentru tabla albă"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Whiteboard public URL"
+msgstr "URL public al tablei albe"
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/powerbox/powerbox_plugin.js:0
 msgid "Widget"
 msgstr "Widget"
@@ -2617,19 +2816,19 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/backend/syntax_highlighting/code_toolbar.xml:0
 msgid "Wrap"
-msgstr ""
+msgstr "Înfășoară"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/image_plugin.js:0
 msgid "Wrap text"
-msgstr ""
+msgstr "Încadrează textul"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/backend/syntax_highlighting/code_toolbar.xml:0
 msgid "Wrap the code"
-msgstr ""
+msgstr "Încadrează codul"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2641,7 +2840,7 @@ msgstr "Scrieți o legendă..."
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/image_plugin.js:0
 msgid "XL"
-msgstr ""
+msgstr "XL"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2665,6 +2864,12 @@ msgstr ""
 #: code:addons/html_editor/static/src/main/media/media_dialog/image_selector.xml:0
 msgid "You can not use this image in a field"
 msgstr "Nu puteți folosi această imagine într-un câmp"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
+msgid "You can try to insert an image and link it to that URL."
+msgstr "Puteți încerca să inserați o imagine și să o asociați acestui URL."
 
 #. module: html_editor
 #. odoo-javascript
@@ -2694,21 +2899,21 @@ msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "YouTube"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/core/video/readonly_video.xml:0
 msgid "Your browser does not support iframe."
-msgstr ""
+msgstr "Browserul dvs. nu acceptă iframe."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/translate/translate_dialog.js:0
 msgid "Your content was successfully generated."
 msgstr "Conținutul dvs. a fost generat cu succes."
-
-#. module: html_editor
-#. odoo-javascript
-#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
-msgid "Youtube"
-msgstr "Youtube"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2725,14 +2930,15 @@ msgstr "Micșorare"
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
 msgid "and"
-msgstr ""
+msgstr "și"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/history_dialog/history_dialog.xml:0
 msgid "by"
-msgstr ""
+msgstr "de"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2742,9 +2948,15 @@ msgstr "grade"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "diagrams"
+msgstr "diagrame"
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/separator_plugin.js:0
 msgid "divider"
-msgstr ""
+msgstr "separator"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2756,7 +2968,7 @@ msgstr "document"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 msgid "dynamic"
-msgstr ""
+msgstr "dinamic"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2767,6 +2979,7 @@ msgstr "ex. https://www.odoo.com"
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/file_plugin.js:0
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "file"
 msgstr "fișier"
 
@@ -2774,31 +2987,62 @@ msgstr "fișier"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/custom_color_picker/custom_color_picker.xml:0
 msgid "hex"
-msgstr ""
+msgstr "hex"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "https://docs.google.com/drawings/..."
+msgstr "https://docs.google.com/drawings/..."
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "https://miro.com/app/board/.../?share_link_id=..."
+msgstr "https://miro.com/app/board/.../?share_link_id=..."
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "https://www.canva.com/design/..."
+msgstr "https://www.canva.com/design/..."
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "https://www.figma.com/design/...?node-id=..."
+msgstr "https://www.figma.com/design/...?node-id=..."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/separator_plugin.js:0
 msgid "line"
-msgstr ""
+msgstr "linie"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/list/list_plugin.js:0
+msgid "list"
+msgstr "listă"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "or"
-msgstr ""
+msgstr "sau"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 msgid "personalize"
-msgstr ""
+msgstr "personalizare"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 msgid "placeholder"
-msgstr ""
+msgstr "substituent"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2810,7 +3054,7 @@ msgstr "titlu"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "videos"
-msgstr ""
+msgstr "videouri"
 
 #. module: html_editor
 #: model:ir.model,name:html_editor.model_ir_websocket
@@ -2821,60 +3065,11 @@ msgstr "gestionarea mesajelor websocket"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/table_picker.xml:0
 msgid "x"
+msgstr "x"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
+msgid "you used is not recognized by this embedding feature."
 msgstr ""
-
-#~ msgid "Qu'il était supposé arriver à Toronto"
-#~ msgstr "Că trebuia să ajungă la Toronto"
-
-#~ msgid "MM:SS"
-#~ msgstr "MM:SS"
-
-#~ msgid "Remove Format"
-#~ msgstr "Elimină formatarea"
-
-#~ msgid "The provided url is invalid"
-#~ msgstr "URL-ul furnizat nu este valid"
-
-#~ msgid ""
-#~ "'Alt tag' specifies an alternate text for an image, if the image cannot "
-#~ "be displayed (slow connection, missing image, screen reader ...)."
-#~ msgstr ""
-#~ "„Alt tag” specifică un text alternativ pentru o imagine, dacă imaginea nu "
-#~ "poate fi afișată (conexiune lentă, imagine lipsă, cititor de ecran ...)."
-
-#~ msgid "'Title tag' is shown as a tooltip when you hover the picture."
-#~ msgstr ""
-#~ "„Eticheta titlului” este afișată ca un sfat de instrument când treceți "
-#~ "fotografia."
-
-#~ msgid "Click again to reset transformation"
-#~ msgstr "Faceți clic din nou pentru a reseta transformarea"
-
-#~ msgid "Description"
-#~ msgstr "Descriere"
-
-#~ msgid "Edit media description"
-#~ msgstr "Editează descrierea media"
-
-#~ msgid "Set shape: Circle"
-#~ msgstr "Setați forma: Cerc"
-
-#~ msgid "Set shape: Rounded"
-#~ msgstr "Setați forma: Rotunjit"
-
-#~ msgid "Set shape: Shadow"
-#~ msgstr "Setați forma: Umbră"
-
-#~ msgid "Set shape: Thumbnail"
-#~ msgstr "Setați forma: Miniatură"
-
-#~ msgid "Tooltip"
-#~ msgstr "Sfat"
-
-#~ msgid "Transform the picture (click twice to reset transformation)"
-#~ msgstr ""
-#~ "Transformă imaginea (faceți clic de două ori pentru a reseta "
-#~ "transformarea)"
-
-#~ msgid "Select font style"
-#~ msgstr "Selectați stilul fontului"
+"pe care l-ați folosit nu este recunoscut de această funcție de încorporare."
