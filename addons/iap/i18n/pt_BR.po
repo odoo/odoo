@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~15.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:52+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -32,16 +32,10 @@ msgid ""
 "helpers)\n"
 "to support In-App Purchase inside Odoo. "
 msgstr ""
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-msgid "Account Information"
-msgstr "Informações da conta"
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-msgid "Account Name"
-msgstr "Nome da conta"
+"\n"
+"Este módulo fornece ferramentas padrão (modelo de conta, gerenciador de "
+"contexto e auxiliares)\n"
+"para oferecer suporte a Compras no aplicativo dentro do Odoo. "
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__account_token
@@ -84,13 +78,7 @@ msgstr "Banido"
 #. module: iap
 #: model:ir.module.module,summary:base.module_iap
 msgid "Basic models and helpers to support In-App Purchase."
-msgstr ""
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
-msgid "Buy Credits"
-msgstr "Comprar créditos"
+msgstr "Modelos básicos e auxiliares para dar suporte à compras In-App."
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__company_ids
@@ -134,21 +122,6 @@ msgstr "Descrição"
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__display_name
 msgid "Display Name"
 msgstr "Nome exibido"
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-msgid "Email Alert"
-msgstr "Alerta por e-mail"
-
-#. module: iap
-#: model:ir.model.fields,field_description:iap.field_iap_account__warning_user_ids
-msgid "Email Alert Recipients"
-msgstr "Destinatários de alertas por e-mail"
-
-#. module: iap
-#: model:ir.model.fields,field_description:iap.field_iap_account__warning_threshold
-msgid "Email Alert Threshold"
-msgstr "Limite de alertas por e-mail"
 
 #. module: iap
 #: model:iap.service,description:iap.iap_service_reveal
@@ -202,12 +175,7 @@ msgstr "Identificador do Service Pack do Iap"
 #. module: iap
 #: model:ir.module.module,shortdesc:base.module_iap
 msgid "In-App Purchase"
-msgstr ""
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-msgid "In-App Purchase Account"
-msgstr "Conta de compras dentro do aplicativo"
+msgstr "Compras dentro do aplicativo (IAP)"
 
 #. module: iap
 #: model:ir.actions.act_window,name:iap.iap_account_action
@@ -227,11 +195,6 @@ msgid "Integer Balance"
 msgstr "Saldo inteiro"
 
 #. module: iap
-#: model:ir.model.fields,field_description:iap.field_iap_account__is_balance_below_warning_threshold
-msgid "Is Balance Below Warning Threshold"
-msgstr "O saldo está abaixo do limite de alerta"
-
-#. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__write_uid
 #: model:ir.model.fields,field_description:iap.field_iap_service__write_uid
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__write_uid
@@ -248,13 +211,12 @@ msgstr "Última atualização em"
 #. module: iap
 #: model:iap.service,name:iap.iap_service_reveal
 msgid "Lead Generation"
-msgstr ""
+msgstr "Geração de leads"
 
 #. module: iap
-#. odoo-javascript
-#: code:addons/iap/static/src/action_buttons_widget/action_buttons_widget.xml:0
-msgid "Manage Service & Buy Credits"
-msgstr "Gerenciar serviços e comprar créditos"
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid "Manage"
+msgstr "Gerenciar"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__name
@@ -275,26 +237,6 @@ msgid "Odoo In-App Purchase"
 msgstr "Compra no aplicativo Odoo"
 
 #. module: iap
-#: model:ir.model.fields,help:iap.field_iap_account__warning_threshold
-msgid ""
-"Once you have this many credits or less, the system will automatically "
-"notify the following recipients by email. Set to 0 to disable email warnings."
-msgstr ""
-"Quando você tiver esse número de créditos ou menos, o sistema notificará "
-"automaticamente os seguintes destinatários por e-mail. Defina como 0 para "
-"desativar os avisos por e-mail."
-
-#. module: iap
-#. odoo-python
-#: code:addons/iap/models/iap_account.py:0
-msgid ""
-"One of the email alert recipients doesn't have an email address set. Users: "
-"%s"
-msgstr ""
-"Um dos destinatários do alerta de e-mail não tem um endereço de e-mail "
-"definido. Usuários: %s"
-
-#. module: iap
 #: model:ir.model.constraint,message:iap.constraint_iap_service_unique_technical_name
 msgid "Only one service can exist with a specific technical_name"
 msgstr "Só pode existir um serviço com um technical_name específco"
@@ -308,12 +250,6 @@ msgstr ""
 "iap_service_pack_identifier"
 
 #. module: iap
-#. odoo-python
-#: code:addons/iap/models/iap_account.py:0
-msgid "Please set a positive email alert threshold."
-msgstr "Defina um limite de alertas de e-mail positivo."
-
-#. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__service_price_description
 #: model:ir.model.fields,field_description:iap.field_iap_service__price_description
 msgid "Price Description"
@@ -323,6 +259,11 @@ msgstr "Descrição do preço"
 #: model:ir.model.fields.selection,name:iap.selection__iap_account__state__registered
 msgid "Registered"
 msgstr "Registrado"
+
+#. module: iap
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid "Rotate"
+msgstr "Girar"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__price
@@ -360,7 +301,7 @@ msgstr "Nome técnico"
 #. odoo-python
 #: code:addons/iap/models/iap_account.py:0
 msgid ""
-"The IAP server is unreachable and the information may not be up to date.\n"
+"The IAP server is unreachable and the information may not be up to date. "
 "Please try again later."
 msgstr ""
 "O servidor IAP está inacessível e as informações podem não estar "
@@ -372,6 +313,30 @@ msgstr ""
 #: code:addons/iap/models/iap_account.py:0
 msgid "The IAP token provided is invalid or empty."
 msgstr "O token IAP fornecido é inválido ou está vazio."
+
+#. module: iap
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid ""
+"This is useful if you think it may have leaked. It will also deactivate auto-"
+"refill if set. Are you sure to rotate your IAP token?"
+msgstr ""
+"Isto é útil se você acha que ele pode ter vazado. Também desativará o "
+"preenchimento automático, se definido. Tem certeza de que deseja girar seu "
+"token de IAP?"
+
+#. module: iap
+#. odoo-python
+#: code:addons/iap/models/iap_account.py:0
+msgid "Unable to rotate token, another process is busy. Please try later."
+msgstr ""
+"Não foi possível girar o token, outro processo está ocupado. Tente novamente "
+"mais tarde."
+
+#. module: iap
+#. odoo-python
+#: code:addons/iap/models/iap_account.py:0
+msgid "Unexpected while contacting IAP. Please contact the support."
+msgstr "Erro inesperado ao contatar o IAP. Entre em contato com o suporte."
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service__unit_name
@@ -391,52 +356,10 @@ msgstr "Usuários"
 #. module: iap
 #. odoo-javascript
 #: code:addons/iap/static/src/action_buttons_widget/action_buttons_widget.xml:0
-#: model_terms:ir.ui.view,arch_db:iap.res_config_settings_view_form
 msgid "View My Services"
 msgstr "Ver meus serviços"
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.res_config_settings_view_form
-msgid "View your IAP Services and recharge your credits"
-msgstr "Visualize seus serviços de IAP e recarregue seus créditos"
-
-msgid "Auto-Refill"
-msgstr "Recarga automática"
-
-msgid "Auto-refill Pack"
-msgstr "Pacote de recarga automática"
-
-msgid "Auto-refill Threshold"
-msgstr "Limite de recarga automática"
-
-msgid "Buy"
-msgstr "Comprar"
-
-msgid "Manage your auto-refill payment method"
-msgstr "Gerencie seu método de pagamento para recarga automática"
-
-msgid ""
-"Once you have this many credits or less, the system will automatically buy "
-"the following pack with your payment method on file. Set to 0 to disable "
-"auto-refill."
+msgid "View your IAP Services and top up your credits"
 msgstr ""
-"Quando você tiver esse número de créditos ou menos, o sistema comprará "
-"automaticamente o pacote a seguir com o método de pagamento cadastrado. "
-"Defina como 0 para desativar a recarga automática."
-
-msgid "Set Alerts & Auto-Refill"
-msgstr "Definir alertas e recarga automática"
-
-msgid ""
-"The In-App Purchase pack the system will automatically buy when reaching "
-"your refill threshold."
-msgstr ""
-"O pacote de compras no aplicativo que o sistema comprará automaticamente "
-"quando atingir seu limite de recarga."
-
-msgid ""
-"The request to the service timed out. Please contact the author of the app. "
-"The URL it tried to contact was %s"
-msgstr ""
-"A solicitação ao serviço atingiu o tempo limite. Entre em contato com o "
-"autor do aplicativo. O URL que ele tentou contatar foi %s"

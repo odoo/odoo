@@ -22,7 +22,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:07+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -166,14 +166,24 @@ msgid "A token is required to create a new payment transaction."
 msgstr "Yeni bir ödeme işlemi oluşturmak için bir belirteç gereklidir."
 
 #. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
+msgid "Account Payable"
+msgstr ""
+
+#. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
+msgid "Account Receivable"
+msgstr ""
+
+#. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_transaction_form
 msgid "Accounting"
-msgstr ""
+msgstr "Muhasebe"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_provider_form
 msgid "All Pricelists"
-msgstr ""
+msgstr "Tüm fiyat listeleri"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_payment
@@ -194,7 +204,7 @@ msgstr "Ödenecek Tutar"
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_payment
 msgid "Amount of"
-msgstr ""
+msgstr "Tutar:"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__amount_paid
@@ -203,29 +213,15 @@ msgid "Amount paid"
 msgstr "Ödenen miktar"
 
 #. module: account_payment
-#: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
-msgid ""
-"Are you sure you want to void the authorized transaction? This action can't "
-"be undone."
-msgstr ""
-"Onaylanmış işlemi geçersiz kılmak istediğinize emin misiniz? Bu işlem geri "
-"alınamaz."
-
-#. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__authorized_transaction_ids
 #: model:ir.model.fields,field_description:account_payment.field_account_move__authorized_transaction_ids
 msgid "Authorized Transactions"
 msgstr "Onaylanmış İşlemler"
 
 #. module: account_payment
-#: model:ir.model,name:account_payment.model_account_bank_statement_line
-msgid "Bank Statement Line"
-msgstr ""
-
-#. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
-msgid "Capture Transaction"
-msgstr "İşlem Yakala"
+msgid "Capture Payment"
+msgstr ""
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_refund_wizard_view_form
@@ -233,6 +229,11 @@ msgstr "İşlem Yakala"
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_payment_paid
 msgid "Close"
 msgstr "Kapat"
+
+#. module: account_payment
+#: model:ir.model,name:account_payment.model_res_company
+msgid "Company"
+msgstr ""
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_res_config_settings
@@ -260,7 +261,6 @@ msgid "Discount Date"
 msgstr "İndirim Tarihi"
 
 #. module: account_payment
-#: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__display_name
 #: model:ir.model.fields,field_description:account_payment.field_account_journal__display_name
 #: model:ir.model.fields,field_description:account_payment.field_account_move__display_name
 #: model:ir.model.fields,field_description:account_payment.field_account_payment__display_name
@@ -271,6 +271,7 @@ msgstr "İndirim Tarihi"
 #: model:ir.model.fields,field_description:account_payment.field_payment_provider__display_name
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__display_name
 #: model:ir.model.fields,field_description:account_payment.field_payment_transaction__display_name
+#: model:ir.model.fields,field_description:account_payment.field_res_company__display_name
 #: model:ir.model.fields,field_description:account_payment.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "İsim Göster"
@@ -305,6 +306,8 @@ msgid ""
 "Enable customers to pay invoices on the portal and post payments when "
 "transactions are processed."
 msgstr ""
+"Müşterilerin portal üzerinden fatura ödemelerini ve işlemler işlendiğinde "
+"ödemeleri göndermelerini sağlayın."
 
 #. module: account_payment
 #: model:ir.model.fields.selection,name:account_payment.selection__payment_refund_wizard__support_refund__full_only
@@ -332,7 +335,6 @@ msgid "Has a pending refund"
 msgstr "Bekleyen bir geri ödeme var"
 
 #. module: account_payment
-#: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__id
 #: model:ir.model.fields,field_description:account_payment.field_account_journal__id
 #: model:ir.model.fields,field_description:account_payment.field_account_move__id
 #: model:ir.model.fields,field_description:account_payment.field_account_payment__id
@@ -343,6 +345,7 @@ msgstr "Bekleyen bir geri ödeme var"
 #: model:ir.model.fields,field_description:account_payment.field_payment_provider__id
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__id
 #: model:ir.model.fields,field_description:account_payment.field_payment_transaction__id
+#: model:ir.model.fields,field_description:account_payment.field_res_company__id
 #: model:ir.model.fields,field_description:account_payment.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
@@ -354,6 +357,35 @@ msgid ""
 "Impossible to pay all the overdue invoices if they don't share the same "
 "currency."
 msgstr "Aynı kurda düzenlenmeyen faturaları eşzamanlı ödemek mümkün değildir"
+
+#. module: account_payment
+#. odoo-python
+#: code:addons/account_payment/models/account_move.py:0
+msgid "Interco Settlement - %s"
+msgstr ""
+
+#. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
+msgid "Intercompany Clearing"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,field_description:account_payment.field_res_company__account_interco_clearing_journal_id
+#: model:ir.model.fields,field_description:account_payment.field_res_config_settings__account_interco_clearing_journal_id
+msgid "Intercompany Clearing Journal"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,field_description:account_payment.field_res_company__account_interco_payable_id
+#: model:ir.model.fields,field_description:account_payment.field_res_config_settings__account_interco_payable_id
+msgid "Intercompany Clearing Payable Account"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,field_description:account_payment.field_res_company__account_interco_receivable_id
+#: model:ir.model.fields,field_description:account_payment.field_res_config_settings__account_interco_receivable_id
+msgid "Intercompany Clearing Receivable Account"
+msgstr ""
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
@@ -389,6 +421,7 @@ msgstr "Ödenecek faturalar"
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_account_journal
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
 msgid "Journal"
 msgstr "Yevmiye"
 
@@ -438,7 +471,7 @@ msgstr ""
 #. module: account_payment
 #: model:ir.ui.menu,name:account_payment.payment_provider_menu
 msgid "Online Payments"
-msgstr ""
+msgstr "Çevrim İçi Ödemeler"
 
 #. module: account_payment
 #. odoo-python
@@ -452,6 +485,8 @@ msgid ""
 "Only allow this payment provider when the partner's pricelist matches one of "
 "these."
 msgstr ""
+"Ortakların fiyat listesi bunlardan biriyle eşleştiğinde yalnızca bu ödeme "
+"sağlayıcısına izin verin."
 
 #. module: account_payment
 #. odoo-python
@@ -518,7 +553,7 @@ msgstr "Ödeme"
 #. module: account_payment
 #: model:ir.module.module,shortdesc:base.module_account_payment
 msgid "Payment - Account"
-msgstr ""
+msgstr "Ödeme - Hesap"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__payment_amount
@@ -533,12 +568,12 @@ msgstr "Ödeme Yevmiyesi"
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_account_payment_method
 msgid "Payment Method"
-msgstr ""
+msgstr "Ödeme Yöntemi"
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_account_payment_method_line
 msgid "Payment Method Line"
-msgstr ""
+msgstr "Ödeme Yöntemi Satırı"
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_payment_provider
@@ -568,7 +603,7 @@ msgstr "Vadesi geçmiş faturaları ödemek için giriş yapın"
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_provider__available_pricelist_ids
 msgid "Pricelists"
-msgstr ""
+msgstr "Fiyat Listeleri"
 
 #. module: account_payment
 #. odoo-python
@@ -642,6 +677,24 @@ msgstr "Uygun Ödeme Token'ı"
 #: code:addons/account_payment/controllers/payment.py:0
 msgid "The access token is invalid."
 msgstr "Erişim tokenı geçersiz."
+
+#. module: account_payment
+#: model:ir.model.fields,help:account_payment.field_res_company__account_interco_receivable_id
+#: model:ir.model.fields,help:account_payment.field_res_config_settings__account_interco_receivable_id
+msgid "The account where Intercompany credit note payments will be cleared"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,help:account_payment.field_res_company__account_interco_payable_id
+#: model:ir.model.fields,help:account_payment.field_res_config_settings__account_interco_payable_id
+msgid "The account where Intercompany invoice payments will be cleared"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,help:account_payment.field_res_company__account_interco_clearing_journal_id
+#: model:ir.model.fields,help:account_payment.field_res_config_settings__account_interco_clearing_journal_id
+msgid "The accounting journal where Intercompany payments will be cleared"
+msgstr ""
 
 #. module: account_payment
 #. odoo-python
@@ -755,17 +808,14 @@ msgid "Use Electronic Payment Method"
 msgstr "Elektronik Ödeme Yöntemi Kullan"
 
 #. module: account_payment
-#: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
-msgid "Void Transaction"
-msgstr "Geçersiz İşlem"
-
-#. module: account_payment
 #. odoo-python
 #: code:addons/account_payment/models/account_payment_method_line.py:0
 msgid ""
 "You can't delete a payment method that is linked to an installed provider.\n"
 "Linked providers(s): %s"
 msgstr ""
+"Yüklü bir sağlayıcıya bağlı bir ödeme yöntemini silemezsiniz.\n"
+"Bağlı sağlayıcı(lar): %s"
 
 #. module: account_payment
 #. odoo-python
@@ -784,6 +834,14 @@ msgid ""
 "You must first uninstall a payment provider before deleting its journal.\n"
 "Linked providers: %s"
 msgstr ""
+"Bir ödeme sağlayıcısının günlük kaydını silmeden önce, söz konusu "
+"sağlayıcıyı kaldırmanız gerekir.\n"
+"Bağlı sağlayıcılar: %s"
+
+#. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.payment_status
+msgid "Your order is being processed."
+msgstr "Siparişiniz işleniyor."
 
 #. module: account_payment
 #. odoo-javascript
@@ -806,6 +864,8 @@ msgstr "uygulandı."
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_payment
 msgid "is already paid on this invoice, please make sure to not pay twice."
 msgstr ""
+"Bu fatura için ödeme zaten yapılmıştır, lütfen iki kez ödeme yapmamaya "
+"dikkat edin."
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_my_invoices_payment
@@ -816,4 +876,4 @@ msgstr "Vadesi geçmiş."
 #. odoo-python
 #: code:addons/account_payment/models/payment_provider.py:0
 msgid "pricelist not allowed"
-msgstr ""
+msgstr "fiyat listesine izin verilmiyor"

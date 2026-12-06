@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 14:34+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -63,7 +63,7 @@ msgstr "American Express"
 #. module: payment_authorize
 #: model:ir.module.module,summary:base.module_payment_authorize
 msgid "An payment provider covering the US, Australia, and Canada."
-msgstr ""
+msgstr "Un proveedor de pago que cubre Estados Unidos, Australia y Canadá."
 
 #. module: payment_authorize
 #: model:ir.model.fields,field_description:payment_authorize.field_payment_provider__authorize_client_key
@@ -145,6 +145,12 @@ msgid ""
 msgstr ""
 "No pudimos obtener los detalles del comerciante:\n"
 "%s"
+
+#. module: payment_authorize
+#. odoo-python
+#: code:addons/payment_authorize/models/authorize_request.py:0
+msgid "Could not retrieve the transaction details."
+msgstr "No se pudieron obtener los detalles de la transacción."
 
 #. module: payment_authorize
 #. odoo-python
@@ -239,7 +245,7 @@ msgstr "Proveedor de pago"
 #. module: payment_authorize
 #: model:ir.module.module,shortdesc:base.module_payment_authorize
 msgid "Payment Provider: Authorize.Net"
-msgstr ""
+msgstr "Proveedor de pago: Authorize.Net"
 
 #. module: payment_authorize
 #: model:ir.model,name:payment_authorize.model_payment_token
@@ -361,9 +367,3 @@ msgstr "YY"
 #: code:addons/payment_authorize/models/payment_provider.py:0
 msgid "Your Authorize.Net webhook was successfully set up!"
 msgstr "Tu webhook de Authorize.Net se configuró con éxito."
-
-msgid "How to get paid with Authorize.Net"
-msgstr "Cómo recibir pagos con Authorize.Net"
-
-msgid "This action cannot be performed while the provider is disabled."
-msgstr "Esta acción no se puede realizar si el proveedor está deshabilitado."

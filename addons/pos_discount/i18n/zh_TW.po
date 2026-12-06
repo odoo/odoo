@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 15:20+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -64,20 +64,10 @@ msgstr "配置設定"
 #. module: pos_discount
 #. odoo-javascript
 #: code:addons/pos_discount/static/src/app/screens/product_screen/control_buttons/control_buttons.js:0
+#: code:addons/pos_discount/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 #: model:product.template,name:pos_discount.product_product_consumable_product_template
 msgid "Discount"
 msgstr "折扣"
-
-#. module: pos_discount
-#: model_terms:ir.ui.view,arch_db:pos_discount.res_config_settings_view_form
-msgid "Discount %"
-msgstr "折扣百分比"
-
-#. module: pos_discount
-#: model:ir.model.fields,field_description:pos_discount.field_pos_config__discount_pc
-#: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__pos_discount_pc
-msgid "Discount Percentage"
-msgstr "折扣百分比"
 
 #. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_pos_config__discount_product_id
@@ -86,8 +76,16 @@ msgid "Discount Product"
 msgstr "折扣產品"
 
 #. module: pos_discount
+#: model:ir.model.fields,field_description:pos_discount.field_pos_config__discount_pc
+#: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__pos_discount_pc
+#: model_terms:ir.ui.view,arch_db:pos_discount.res_config_settings_view_form
+msgid "Discount Value"
+msgstr ""
+
+#. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:pos_discount.field_pos_config__display_name
+#: model:ir.model.fields,field_description:pos_discount.field_pos_order_receipt__display_name
 #: model:ir.model.fields,field_description:pos_discount.field_product_template__display_name
 #: model:ir.model.fields,field_description:pos_discount.field_report_point_of_sale_report_saledetails__display_name
 #: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__display_name
@@ -97,6 +95,7 @@ msgstr "顯示名稱"
 #. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_account_move_line__id
 #: model:ir.model.fields,field_description:pos_discount.field_pos_config__id
+#: model:ir.model.fields,field_description:pos_discount.field_pos_order_receipt__id
 #: model:ir.model.fields,field_description:pos_discount.field_product_template__id
 #: model:ir.model.fields,field_description:pos_discount.field_report_point_of_sale_report_saledetails__id
 #: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__id
@@ -116,7 +115,7 @@ msgstr "未找到折扣產品"
 
 #. module: pos_discount
 #. odoo-javascript
-#: code:addons/pos_discount/static/src/app/screens/ticket_screen/ticket_screen.js:0
+#: code:addons/pos_discount/static/src/app/services/pos_store.js:0
 msgid "Oh snap !"
 msgstr "出錯了！"
 
@@ -141,6 +140,11 @@ msgid "Point of Sale Discounts"
 msgstr ""
 
 #. module: pos_discount
+#: model:ir.model,name:pos_discount.model_pos_order_receipt
+msgid "Point of Sale Order Receipt Generator"
+msgstr ""
+
+#. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__pos_discount_product_id
 msgid "Pos Discount Product"
 msgstr "Pos折扣產品"
@@ -158,8 +162,8 @@ msgstr ""
 #. module: pos_discount
 #: model:ir.model.fields,help:pos_discount.field_pos_config__discount_pc
 #: model:ir.model.fields,help:pos_discount.field_res_config_settings__pos_discount_pc
-msgid "The default discount percentage when clicking on the Discount button"
-msgstr "點擊折扣按鈕時的預設折扣百分比"
+msgid "The default discount value when clicking on the Discount button"
+msgstr ""
 
 #. module: pos_discount
 #. odoo-javascript
@@ -176,6 +180,6 @@ msgstr "在票據上應用折扣的產品。"
 
 #. module: pos_discount
 #. odoo-javascript
-#: code:addons/pos_discount/static/src/app/screens/ticket_screen/ticket_screen.js:0
+#: code:addons/pos_discount/static/src/app/services/pos_store.js:0
 msgid "You cannot edit a discount line."
 msgstr "你不可編輯折扣資料行。"

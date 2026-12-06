@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:18+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -31,6 +31,12 @@ msgid ""
 "original invoice.\n"
 "The wizard used is similar as the one for the credit note.\n"
 msgstr ""
+"\n"
+"多くの国では、デビットノートは既存の請求書の金額を増加させる場合や、特定の"
+"ケースでクレジットノート\n"
+"を取り消すために使用されます。\n"
+"通常の請求書と似ていますが、元の請求書との関連を追跡する必要があります。\n"
+"使用されるウィザードは、クレジットノート用のものと類似しています。\n"
 
 #. module: account_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_move_form_debit
@@ -38,12 +44,21 @@ msgid ""
 "<span class=\"o_stat_text\" invisible=\"debit_origin_move_type != "
 "'out_invoice'\">Invoice</span>\n"
 "                        <span class=\"o_stat_text\" "
-"invisible=\"debit_origin_move_type != 'in_invoice'\">Vendor Bill</span>"
+"invisible=\"debit_origin_move_type != 'in_invoice'\">Vendor Bill</span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'out_refund'\">Credit Note</span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'in_refund'\">Refund</span>"
 msgstr ""
 "<span class=\"o_stat_text\" invisible=\"debit_origin_move_type != "
-"'out_invoice'\">請求書</span>\n"
+"'out_invoice'\">顧客請求書</span>\n"
 "                        <span class=\"o_stat_text\" "
-"invisible=\"debit_origin_move_type != 'in_invoice'\">仕入先請求書</span>"
+"invisible=\"debit_origin_move_type != 'in_invoice'\">仕入先請求書</span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'out_refund'\">クレジットノート</"
+"span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'in_refund'\">返金</span>"
 
 #. module: account_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_move_form_debit
@@ -64,26 +79,6 @@ msgstr "<strong>請求日</strong>"
 #: model:ir.model,name:account_debit_note.model_account_debit_note
 msgid "Add Debit Note wizard"
 msgstr "デビットノートウィザードを追加"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Debit Note"
-msgstr "取消済みデビットノート"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Invoice"
-msgstr "取消し済み請求書"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Proforma Debit Note"
-msgstr "キャンセル済の仮デビットノート"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Proforma Invoice"
-msgstr "取消済みの仮請求書"
 
 #. module: account_debit_note
 #: model:ir.model.fields,help:account_debit_note.field_account_journal__debit_sequence
@@ -121,7 +116,6 @@ msgid "Created on"
 msgstr "作成日"
 
 #. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_account_move_filter_debit
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_account_move_line_filter_debit
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_move_form_debit
@@ -165,26 +159,6 @@ msgid "Display Name"
 msgstr "表示名"
 
 #. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Debit Note"
-msgstr "デビットノート(ドラフト)"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Invoice"
-msgstr "請求書(下書き)"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Proforma Debit Note"
-msgstr "仮デビットノート(ドラフト)"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Proforma Invoice"
-msgstr "仮請求書(ドラフト)"
-
-#. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__id
 #: model:ir.model.fields,field_description:account_debit_note.field_account_journal__id
 #: model:ir.model.fields,field_description:account_debit_note.field_account_move__id
@@ -204,11 +178,6 @@ msgid ""
 msgstr ""
 "全項目を修正する必要がある場合は、コピーすれば簡単に使用できます。クレジット"
 "ノートからデビットノートへのコピーはできません。 "
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Invoice"
-msgstr "顧客請求書"
 
 #. module: account_debit_note
 #. odoo-python
@@ -264,16 +233,6 @@ msgid "Original Invoice Debited"
 msgstr "参照元請求書借方記入済"
 
 #. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Proforma Debit Note"
-msgstr "仮デビットノート"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Proforma Invoice"
-msgstr "仮請求書"
-
-#. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__reason
 msgid "Reason"
 msgstr "理由"
@@ -318,7 +277,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_debit_note/wizard/account_debit_note.py:0
 msgid "You can only debit posted moves."
-msgstr "記帳済仕訳のみ借方記入できます。"
+msgstr "記帳済の仕訳にしか、借方計上できません。"
 
 #. module: account_debit_note
 #. odoo-python
@@ -329,9 +288,3 @@ msgid ""
 msgstr ""
 "既にデビットノートにリンクされている請求書に対してデビットノートを作成するこ"
 "とはできません。"
-
-msgid "This debit note was created from: %s"
-msgstr "デビットノートが以下から作成されました：%s"
-
-msgid "debit_origin_id"
-msgstr "debit_origin_id"
