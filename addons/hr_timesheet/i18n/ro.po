@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:41+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -46,6 +46,19 @@ msgid ""
 "to set\n"
 "up a management by affair.\n"
 msgstr ""
+"\n"
+"Acest modul implementează un sistem de foi de pontaj.\n"
+"=====================================================\n"
+"\n"
+"Fiecare angajat poate introduce și urmări timpul petrecut în diferite "
+"proiecte.\n"
+"\n"
+"Sunt disponibile numeroase rapoarte pentru urmărirea timpului și a "
+"angajaților.\n"
+"\n"
+"Modulul este complet integrat cu contabilitatea costurilor și permite "
+"configurarea\n"
+"gestiunii pe bază de proiect.\n"
 
 #. module: hr_timesheet
 #. odoo-python
@@ -93,13 +106,13 @@ msgstr "%(project_name)s (%(days)sd)"
 #. odoo-python
 #: code:addons/hr_timesheet/models/account_analytic_line.py:0
 msgid "%(project_name)s (%(sign)s%(hours)sh%(minutes)s)"
-msgstr ""
+msgstr "%(project_name)s (%(sign)s%(hours)sh%(minutes)s)"
 
 #. module: hr_timesheet
 #. odoo-python
 #: code:addons/hr_timesheet/models/account_analytic_line.py:0
 msgid "%(project_name)s (%(sign)s%(hours)sh)"
-msgstr ""
+msgstr "%(project_name)s (%(sign)s%(hours)sh)"
 
 #. module: hr_timesheet
 #. odoo-python
@@ -118,9 +131,15 @@ msgid "(%s days remaining)"
 msgstr "(%s zile rămase)"
 
 #. module: hr_timesheet
+#: model_terms:ir.ui.view,arch_db:hr_timesheet.project_sharing_inherit_project_task_view_form
+#: model_terms:ir.ui.view,arch_db:hr_timesheet.view_task_form2_inherited
+msgid "(incl."
+msgstr "(incl."
+
+#. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.portal_tasks_list_inherit
 msgid "0h"
-msgstr ""
+msgstr "0h"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.timesheet_table
@@ -147,6 +166,18 @@ msgid ""
 "data-icon=\"schedule\" title=\"Over Due\" invisible=\"not stat_success_rate "
 "or stat_success_rate &lt;= 100\"/>"
 msgstr ""
+"<i class=\"oi oi-fw o_button_icon\" data-icon=\"schedule\" title=\"Foi de "
+"pontaj\" invisible=\"stat_success_rate\"/>\n"
+"                            <i class=\"oi oi-fw o_button_icon text-success\" "
+"data-icon=\"schedule\" title=\"La termen\" invisible=\"not stat_success_rate "
+"or stat_success_rate &gt;= 80\"/>\n"
+"                            <i class=\"oi oi-fw o_button_icon text-warning\" "
+"data-icon=\"schedule\" title=\"Avertisment\" invisible=\"not "
+"stat_success_rate or stat_success_rate &gt; 100 or stat_success_rate &lt; "
+"80\"/>\n"
+"                            <i class=\"oi oi-fw o_button_icon text-danger\" "
+"data-icon=\"schedule\" title=\"Depășit\" invisible=\"not stat_success_rate "
+"or stat_success_rate &lt;= 100\"/>"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.portal_my_task
@@ -163,17 +194,17 @@ msgstr "<span class=\"o_stat_text\">Pontaje </span>"
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.project_update_view_kanban_inherit
 msgid "<span class=\"oi oi-fw me-1\" data-icon=\"schedule\" title=\"Time\"/>"
-msgstr ""
+msgstr "<span class=\"oi oi-fw me-1\" data-icon=\"schedule\" title=\"Timp\"/>"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.timesheet_table
 msgid "<span class=\"pe-1\">Total (Days)</span>"
-msgstr ""
+msgstr "<span class=\"pe-1\">Total (zile)</span>"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.timesheet_table
 msgid "<span class=\"pe-1\">Total</span>"
-msgstr ""
+msgstr "<span class=\"pe-1\">Total</span>"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.hr_employee_delete_wizard_form
@@ -182,6 +213,9 @@ msgid ""
 "                        Are you sure you want to delete these employees?\n"
 "                    </span>"
 msgstr ""
+"<span invisible=\"has_timesheet\">\n"
+"                        Sigur dorești să ștergi acești angajați?\n"
+"                    </span>"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.timesheet_table
@@ -255,7 +289,7 @@ msgstr "Toate pontajele"
 #: model:ir.model.fields,field_description:hr_timesheet.field_project_update__allocated_time
 #: model:ir.model.fields,field_description:hr_timesheet.field_report_project_task_user__allocated_hours
 msgid "Allocated Time"
-msgstr "Timp Alocat"
+msgstr "Timp alocat"
 
 #. module: hr_timesheet
 #: model:ir.model.fields,field_description:hr_timesheet.field_timesheets_analysis_report__amount
@@ -276,7 +310,7 @@ msgstr "Înregistrare analitică"
 #. module: hr_timesheet
 #: model:ir.model,name:hr_timesheet.model_account_analytic_line
 msgid "Analytic Line"
-msgstr "Linie analitica"
+msgstr "Linie analitică"
 
 #. module: hr_timesheet
 #: model:ir.model,name:hr_timesheet.model_account_analytic_applicability
@@ -304,7 +338,7 @@ msgstr "Reminder aprobator"
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.hr_employee_delete_wizard_form
 msgid "Archive Employees"
-msgstr ""
+msgstr "Arhivează angajați"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.timesheet_table
@@ -342,6 +376,8 @@ msgid ""
 "Can manage and approve all timesheets, with access to reporting and "
 "configuration."
 msgstr ""
+"Poate gestiona și aproba toate foile de pontaj și are acces la rapoarte și "
+"configurare."
 
 #. module: hr_timesheet
 #: model:res.groups,comment:hr_timesheet.group_hr_timesheet_approver
@@ -349,11 +385,14 @@ msgid ""
 "Can manage timesheets for all employees, but can only approve timesheets and "
 "billing targets for their team members. Has access to reporting."
 msgstr ""
+"Poate gestiona foile de pontaj ale tuturor angajaților, dar poate aproba "
+"foile de pontaj și obiectivele de facturare doar pentru membrii echipei "
+"sale. Are acces la rapoarte."
 
 #. module: hr_timesheet
 #: model:res.groups,comment:hr_timesheet.group_hr_timesheet_user
 msgid "Can only manage their own timesheets."
-msgstr ""
+msgstr "Poate gestiona doar propriile foi de pontaj."
 
 #. module: hr_timesheet
 #. odoo-javascript
@@ -369,7 +408,7 @@ msgstr "Colaboratori în proiectul partajat"
 #. module: hr_timesheet
 #: model:ir.model.fields,field_description:hr_timesheet.field_account_analytic_line__color
 msgid "Color Index"
-msgstr ""
+msgstr "Index Culori"
 
 #. module: hr_timesheet
 #: model:ir.model,name:hr_timesheet.model_res_company
@@ -391,7 +430,7 @@ msgstr "Configurare"
 #. odoo-python
 #: code:addons/hr_timesheet/models/hr_employee.py:0
 msgid "Confirmation"
-msgstr ""
+msgstr "Confirmare"
 
 #. module: hr_timesheet
 #: model:ir.model,website_form_label:hr_timesheet.model_project_task
@@ -445,6 +484,8 @@ msgstr "Dezactivați contul."
 #: model:ir.model.fields,help:hr_timesheet.field_res_company__internal_project_id
 msgid "Default project value for timesheet generated from time type."
 msgstr ""
+"Valoare implicită a proiectului pentru foile de pontaj generate din tipul de "
+"timp."
 
 #. module: hr_timesheet
 #: model:ir.model.fields,help:hr_timesheet.field_account_analytic_line__employee_id
@@ -456,12 +497,12 @@ msgstr ""
 #. module: hr_timesheet
 #: model:ir.actions.server,name:hr_timesheet.unlink_employee_action
 msgid "Delete"
-msgstr ""
+msgstr "Șterge"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.hr_employee_delete_wizard_form
 msgid "Delete Employee"
-msgstr ""
+msgstr "Șterge angajat"
 
 #. module: hr_timesheet
 #: model:ir.model.fields,help:hr_timesheet.field_account_analytic_line__milestone_id
@@ -487,7 +528,7 @@ msgstr "Descrieți-vă activitatea"
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.quick_create_account_analytic_line_form
 msgid "Describe your activity..."
-msgstr ""
+msgstr "Descrieți-vă activitatea..."
 
 #. module: hr_timesheet
 #. odoo-python
@@ -505,6 +546,7 @@ msgstr "Descriere"
 #: model:ir.model.fields,field_description:hr_timesheet.field_account_analytic_line_calendar_employee__display_name
 #: model:ir.model.fields,field_description:hr_timesheet.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_timesheet.field_hr_employee_delete_wizard__display_name
+#: model:ir.model.fields,field_description:hr_timesheet.field_hr_employee_departure__display_name
 #: model:ir.model.fields,field_description:hr_timesheet.field_hr_employee_public__display_name
 #: model:ir.model.fields,field_description:hr_timesheet.field_ir_http__display_name
 #: model:ir.model.fields,field_description:hr_timesheet.field_ir_ui_menu__display_name
@@ -512,6 +554,7 @@ msgstr "Descriere"
 #: model:ir.model.fields,field_description:hr_timesheet.field_project_project__display_name
 #: model:ir.model.fields,field_description:hr_timesheet.field_project_task__display_name
 #: model:ir.model.fields,field_description:hr_timesheet.field_project_update__display_name
+#: model:ir.model.fields,field_description:hr_timesheet.field_publisher_warranty_contract__display_name
 #: model:ir.model.fields,field_description:hr_timesheet.field_report_project_task_user__display_name
 #: model:ir.model.fields,field_description:hr_timesheet.field_res_company__display_name
 #: model:ir.model.fields,field_description:hr_timesheet.field_res_config_settings__display_name
@@ -547,7 +590,12 @@ msgstr "Angajat"
 #. module: hr_timesheet
 #: model:ir.model,name:hr_timesheet.model_hr_employee_delete_wizard
 msgid "Employee Delete Wizard"
-msgstr ""
+msgstr "Asistent ștergere angajat"
+
+#. module: hr_timesheet
+#: model:ir.model,name:hr_timesheet.model_hr_employee_departure
+msgid "Employee Departure"
+msgstr "Plecarea angajatului"
 
 #. module: hr_timesheet
 #: model:ir.model.fields,field_description:hr_timesheet.field_res_config_settings__reminder_user_allow
@@ -558,7 +606,7 @@ msgstr "Memento Angajat"
 #. odoo-python
 #: code:addons/hr_timesheet/wizard/hr_employee_delete_wizard.py:0
 msgid "Employees' Timesheets"
-msgstr ""
+msgstr "Fișe de pontaj angajați"
 
 #. module: hr_timesheet
 #: model:ir.model.fields,field_description:hr_timesheet.field_res_config_settings__timesheet_encode_method
@@ -603,6 +651,7 @@ msgstr "Ore / Minute"
 #: model:ir.model.fields,field_description:hr_timesheet.field_account_analytic_line_calendar_employee__id
 #: model:ir.model.fields,field_description:hr_timesheet.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_timesheet.field_hr_employee_delete_wizard__id
+#: model:ir.model.fields,field_description:hr_timesheet.field_hr_employee_departure__id
 #: model:ir.model.fields,field_description:hr_timesheet.field_hr_employee_public__id
 #: model:ir.model.fields,field_description:hr_timesheet.field_ir_http__id
 #: model:ir.model.fields,field_description:hr_timesheet.field_ir_ui_menu__id
@@ -610,6 +659,7 @@ msgstr "Ore / Minute"
 #: model:ir.model.fields,field_description:hr_timesheet.field_project_project__id
 #: model:ir.model.fields,field_description:hr_timesheet.field_project_task__id
 #: model:ir.model.fields,field_description:hr_timesheet.field_project_update__id
+#: model:ir.model.fields,field_description:hr_timesheet.field_publisher_warranty_contract__id
 #: model:ir.model.fields,field_description:hr_timesheet.field_report_project_task_user__id
 #: model:ir.model.fields,field_description:hr_timesheet.field_res_company__id
 #: model:ir.model.fields,field_description:hr_timesheet.field_res_config_settings__id
@@ -708,7 +758,7 @@ msgstr "Actualizările departamentului meu"
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.hr_timesheet_line_search
 msgid "My Projects/Tasks"
-msgstr ""
+msgstr "Proiectele/sarcinile mele"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.project_update_view_search_inherit
@@ -732,7 +782,7 @@ msgstr "Cele mai noi"
 #. module: hr_timesheet
 #: model:res.groups.privilege,placeholder:hr_timesheet.res_groups_privilege_timesheets
 msgid "No"
-msgstr ""
+msgstr "Nu"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.portal_my_timesheets
@@ -761,7 +811,7 @@ msgstr "Nu există date încă!"
 #. odoo-python
 #: code:addons/hr_timesheet/models/account_analytic_line.py:0
 msgid "No timesheets created: employees aren’t working on the selected days"
-msgstr ""
+msgstr "Nu s-au creat foi de pontaj: angajații nu lucrează în zilele selectate"
 
 #. module: hr_timesheet
 #. odoo-python
@@ -777,12 +827,12 @@ msgstr "Numărul de ore alocate minus numărul de ore petrecute."
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.hr_employee_delete_wizard_form
 msgid "Ok"
-msgstr ""
+msgstr "OK"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.view_task_form2_inherited
 msgid "Overrun Hours"
-msgstr ""
+msgstr "Ore depășite"
 
 #. module: hr_timesheet
 #: model:ir.model.fields,field_description:hr_timesheet.field_project_task__overtime
@@ -812,7 +862,7 @@ msgstr "Filtre personale pentru angajați pentru vizualizarea calendarului"
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.hr_employee_delete_wizard_form
 msgid "Please first delete all of their timesheets."
-msgstr ""
+msgstr "Șterge mai întâi toate foile lor de pontaj."
 
 #. module: hr_timesheet
 #: model:ir.model,name:hr_timesheet.model_uom_uom
@@ -850,7 +900,7 @@ msgstr "Contul de proiect"
 #: model:ir.model.fields,field_description:hr_timesheet.field_res_company__project_time_mode_id
 #: model:ir.model.fields,field_description:hr_timesheet.field_res_config_settings__project_time_mode_id
 msgid "Project Time Unit"
-msgstr "Unitate de timp Proiect"
+msgstr "Unitate de timp a proiectului"
 
 #. module: hr_timesheet
 #: model:ir.model,name:hr_timesheet.model_project_update
@@ -865,7 +915,7 @@ msgstr "Fișele de pontaj ale proiectului"
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.timesheet_project_task_page
 msgid "Project:"
-msgstr ""
+msgstr "Proiect:"
 
 #. module: hr_timesheet
 #: model:ir.model,name:hr_timesheet.model_hr_employee_public
@@ -873,10 +923,15 @@ msgid "Public Employee"
 msgstr "Angajați Publici"
 
 #. module: hr_timesheet
+#: model:ir.model,name:hr_timesheet.model_publisher_warranty_contract
+msgid "Publisher Warranty Contract"
+msgstr "Contract de garanție pentru editor"
+
+#. module: hr_timesheet
 #: model_terms:ir.actions.act_window,help:hr_timesheet.act_hr_timesheet_line_by_project
 #: model_terms:ir.actions.act_window,help:hr_timesheet.timesheet_action_from_employee
 msgid "Record a new activity"
-msgstr "Înregistrați activitate"
+msgstr "Înregistrați o activitate nouă"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.view_task_form2_inherited
@@ -908,7 +963,7 @@ msgstr "Revizuiește toate fișele de pontaj legate de proiectele tale"
 #. odoo-python
 #: code:addons/hr_timesheet/controllers/portal.py:0
 msgid "Search in Description"
-msgstr "Căutare in descriere"
+msgstr "Căutare în descriere"
 
 #. module: hr_timesheet
 #. odoo-python
@@ -932,12 +987,12 @@ msgstr "Căutare în proiect"
 #. odoo-python
 #: code:addons/hr_timesheet/controllers/portal.py:0
 msgid "Search in Task"
-msgstr "Căutare in Sarcină"
+msgstr "Căutare în sarcină"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.hr_employee_delete_wizard_form
 msgid "See Timesheets"
-msgstr ""
+msgstr "Vezi fișe de pontaj"
 
 #. module: hr_timesheet
 #. odoo-python
@@ -952,7 +1007,7 @@ msgid ""
 "Send a periodical email reminder to timesheets approvers that still have "
 "timesheets to validate"
 msgstr ""
-"Trimite un memento periodic pe email către aprobatorii de fișe de pontaj "
+"Trimiteți periodic un memento prin e-mail aprobatorilor fișelor de pontaj "
 "care mai au fișe de validat"
 
 #. module: hr_timesheet
@@ -961,8 +1016,8 @@ msgid ""
 "Send a periodical email reminder to timesheets users that still have "
 "timesheets to encode"
 msgstr ""
-"Trimite un memento periodic pe email către utilizatorii de fișe de pontaj "
-"care mai au fișe de completat"
+"Trimiteți periodic un memento prin e-mail utilizatorilor care mai au fișe de "
+"pontaj de completat"
 
 #. module: hr_timesheet
 #: model:ir.actions.act_window,name:hr_timesheet.hr_timesheet_config_settings_action
@@ -972,7 +1027,7 @@ msgstr "Setări"
 #. module: hr_timesheet
 #: model:ir.model.fields,field_description:hr_timesheet.field_project_task__show_portal_timesheets
 msgid "Show Portal Timesheets"
-msgstr ""
+msgstr "Afișează foile de pontaj din portal"
 
 #. module: hr_timesheet
 #. odoo-python
@@ -991,6 +1046,8 @@ msgid ""
 "Some timesheets were not created: employees aren’t working on the selected "
 "days"
 msgstr ""
+"Unele foi de pontaj nu au fost create: angajații nu lucrează în zilele "
+"selectate"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.timesheet_report_subtask
@@ -1018,7 +1075,7 @@ msgstr "Sarcină"
 #. module: hr_timesheet
 #: model:ir.module.module,shortdesc:base.module_hr_timesheet
 msgid "Task Logs"
-msgstr ""
+msgstr "Jurnale Sarcini"
 
 #. module: hr_timesheet
 #: model:ir.actions.act_window,name:hr_timesheet.timesheet_action_task
@@ -1034,7 +1091,7 @@ msgstr "Analiza Sarcinilor"
 #. odoo-python
 #: code:addons/hr_timesheet/models/account_analytic_line.py:0
 msgid "Template for Timesheets"
-msgstr ""
+msgstr "Șablon pentru foile de pontaj"
 
 #. module: hr_timesheet
 #. odoo-python
@@ -1053,9 +1110,21 @@ msgstr ""
 "aparțină aceleiași companii."
 
 #. module: hr_timesheet
+#. odoo-python
+#: code:addons/hr_timesheet/models/project_project.py:0
+msgid "There are no timesheets to print for this project"
+msgstr "Nu există foi de pontaj de tipărit pentru acest proiect"
+
+#. module: hr_timesheet
+#. odoo-python
+#: code:addons/hr_timesheet/models/project_task.py:0
+msgid "There are no timesheets to print for this task"
+msgstr "Nu există foi de pontaj de tipărit pentru această sarcină"
+
+#. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.portal_my_timesheets
 msgid "There are no timesheets."
-msgstr "Nu există fișe de pontaj"
+msgstr "Nu există fișe de pontaj."
 
 #. module: hr_timesheet
 #. odoo-python
@@ -1064,9 +1133,8 @@ msgid ""
 "These projects have some timesheet entries referencing them. Before removing "
 "these projects, you have to remove these timesheet entries."
 msgstr ""
-"Aceste proiecte au unele intrări de fișe de pontaj care le referă. Înainte "
-"de a elimina aceste proiecte, trebuie să eliminați aceste intrări din fișa "
-"de pontaj."
+"Aceste proiecte au înregistrări de pontaj asociate. Înainte de a le șterge, "
+"trebuie să eliminați aceste înregistrări."
 
 #. module: hr_timesheet
 #. odoo-python
@@ -1099,9 +1167,8 @@ msgid ""
 "This project has some timesheet entries referencing it. Before removing this "
 "project, you have to remove these timesheet entries."
 msgstr ""
-"Acest proiect are câteva intrări de fișă de timp referitoare la el. Înainte "
-"de a elimina acest proiect, trebuie să eliminați aceste intrări din fișa de "
-"timp."
+"Acest proiect are înregistrări de pontaj asociate. Înainte de a-l șterge, "
+"trebuie să eliminați aceste înregistrări."
 
 #. module: hr_timesheet
 #. odoo-python
@@ -1139,7 +1206,7 @@ msgstr ""
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.res_config_settings_view_form
 msgid "Time Encoding"
-msgstr "Codificare Timp"
+msgstr "Înregistrarea timpului"
 
 #. module: hr_timesheet
 #: model:ir.model.fields,field_description:hr_timesheet.field_res_config_settings__module_project_timesheet_holidays
@@ -1206,7 +1273,7 @@ msgstr "Timp consumat pe sub-sarcini"
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.project_sharing_inherit_project_task_view_form
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.view_task_form2_inherited
 msgid "Time Spent on Sub-tasks:"
-msgstr ""
+msgstr "Timp alocat subsarcinilor:"
 
 #. module: hr_timesheet
 #: model:ir.model.fields,help:hr_timesheet.field_project_task__subtask_effective_hours
@@ -1271,7 +1338,7 @@ msgstr "Raport fișă de pontaj"
 #. module: hr_timesheet
 #: model:ir.model.fields,field_description:hr_timesheet.field_project_update__timesheet_time
 msgid "Timesheet Time"
-msgstr "Timp fișă de pontaj"
+msgstr "Timp pontat"
 
 #. module: hr_timesheet
 #. odoo-python
@@ -1283,6 +1350,8 @@ msgstr "Timp fișă de pontaj"
 #: model:ir.actions.report,name:hr_timesheet.timesheet_report_project
 #: model:ir.actions.report,name:hr_timesheet.timesheet_report_task
 #: model:ir.actions.report,name:hr_timesheet.timesheet_report_task_timesheets
+#: model:ir.actions.server,name:hr_timesheet.action_server_print_project_timesheets
+#: model:ir.actions.server,name:hr_timesheet.action_server_print_task_timesheets
 #: model:ir.embedded.actions,name:hr_timesheet.project_embedded_action_timesheets
 #: model:ir.embedded.actions,name:hr_timesheet.project_embedded_action_timesheets_dashboard
 #: model:ir.model.fields,field_description:hr_timesheet.field_project_project__allow_timesheets
@@ -1389,7 +1458,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_timesheet/wizard/hr_employee_delete_wizard.py:0
 msgid "Timesheets of %(name)s"
-msgstr ""
+msgstr "Fișă de pontaj a %(name)s"
 
 #. module: hr_timesheet
 #. odoo-python
@@ -1438,7 +1507,7 @@ msgstr "Total zile consumate"
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.project_sharing_inherit_project_task_view_form
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.view_task_form2_inherited
 msgid "Total Hours Spent"
-msgstr ""
+msgstr "Total ore lucrate"
 
 #. module: hr_timesheet
 #: model:ir.model.fields,field_description:hr_timesheet.field_project_task__total_hours_spent
@@ -1457,7 +1526,7 @@ msgstr "Total:"
 #. module: hr_timesheet
 #: model:ir.module.module,summary:base.module_hr_timesheet
 msgid "Track employee time on tasks"
-msgstr ""
+msgstr "Urmărește timpul lucrat de angajați pentru sarcini"
 
 #. module: hr_timesheet
 #: model_terms:ir.actions.act_window,help:hr_timesheet.act_hr_timesheet_line
@@ -1486,6 +1555,12 @@ msgid ""
 "those timesheets or consider archiving the employee instead.\n"
 "                        </span>"
 msgstr ""
+"Ups! Angajatul pe care încerci să îl ștergi mai are foi de pontaj și nu "
+"poate fi șters.\n"
+"                        <span invisible=\"not has_active_employee\">\n"
+"                            Ai două opțiuni: șterge acele foi de pontaj sau "
+"arhivează angajatul.\n"
+"                        </span>"
 
 #. module: hr_timesheet
 #: model:ir.model.fields,help:hr_timesheet.field_project_task__display_name
@@ -1502,6 +1577,17 @@ msgid ""
 "        Make sure to use the right format and order e.g. Improve the "
 "configuration screen 5h #feature #v16 @Mitchell !"
 msgstr ""
+"Folosiți aceste cuvinte-cheie în titlu pentru a crea sarcini noi:\n"
+"\n"
+"        30h Alocați 30 de ore sarcinii\n"
+"        #tags Adăugați etichete sarcinii\n"
+"        @user Atribuiți sarcina unui utilizator\n"
+"        ! Setați sarcina la prioritate medie\n"
+"        !! Setați sarcina la prioritate ridicată\n"
+"        !!! Setați sarcina la prioritate urgentă\n"
+"\n"
+"        Respectați formatul și ordinea corecte, de exemplu: Îmbunătățiți "
+"ecranul de configurare 5h #feature #v16 @Mitchell !"
 
 #. module: hr_timesheet
 #: model:ir.model.fields,field_description:hr_timesheet.field_account_analytic_line__user_id
@@ -1532,23 +1618,22 @@ msgid ""
 "and can be re-invoiced to\n"
 "                    customers if required."
 msgstr ""
-"Puteți înregistra și urmări orele de lucru pe proiect în fiecare zi. "
-"Fiecare\n"
-"                    dată petrecută pe un proiect va deveni o cheltuială și "
-"poate fi re-facturat\n"
-"                    clienților dacă este necesar."
+"Puteți înregistra și urmări timpul lucrat la fiecare proiect, în fiecare\n"
+"                    zi. Timpul pontat pentru un proiect devine un cost, care "
+"poate fi refacturat\n"
+"                    clienților, dacă este necesar."
 
 #. module: hr_timesheet
 #. odoo-python
 #: code:addons/hr_timesheet/models/account_analytic_line.py:0
 msgid "You cannot access timesheets that are not yours."
-msgstr "Nu puteți accesa fișele de timp care nu sunt ale dvs."
+msgstr "Nu puteți accesa fișele de pontaj care nu vă aparțin."
 
 #. module: hr_timesheet
 #. odoo-python
 #: code:addons/hr_timesheet/models/hr_employee.py:0
 msgid "You cannot delete employees who have timesheets."
-msgstr ""
+msgstr "Nu puteți șterge angajați care au fișe de pontaj."
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.project_invoice_form
@@ -1602,21 +1687,19 @@ msgid "for the"
 msgstr "pentru"
 
 #. module: hr_timesheet
-#: model_terms:ir.ui.view,arch_db:hr_timesheet.project_sharing_inherit_project_task_view_form
-#: model_terms:ir.ui.view,arch_db:hr_timesheet.view_task_form2_inherited
-msgid "incl."
-msgstr ""
-
-#. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.view_task_form2_inherited
 msgid ""
 "on\n"
-"                            <span class=\"fw-bold ms-1\">Sub-tasks</span>"
+"                            <span class=\"fw-bold\">Sub-tasks</span>)"
 msgstr ""
+"în\n"
+"                            <span class=\"fw-bold\">Subsarci</span>)"
 
 #. module: hr_timesheet
 #: model_terms:ir.ui.view,arch_db:hr_timesheet.project_sharing_inherit_project_task_view_form
 msgid ""
 "on\n"
-"                        <span class=\"fw-bold ms-1\">Sub-tasks</span>"
+"                        <span class=\"fw-bold\">Sub-tasks</span>)"
 msgstr ""
+"în\n"
+"                        <span class=\"fw-bold\">Subsarci</span>)"

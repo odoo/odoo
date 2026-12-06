@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 14:44+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -34,7 +34,7 @@ msgid ""
 "will add their specific templates and controllers to extend the customer\n"
 "portal.\n"
 "\n"
-"This module contains most code coming from odoo v10 website_portal. Purpose\n"
+"This module contains most code coming from Odoo v10 website_portal. Purpose\n"
 "of this module is to allow the display of a customer portal without having\n"
 "a dependency towards website editing and customization capabilities."
 msgstr ""
@@ -43,6 +43,30 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "\" to validate your action."
 msgstr "\" per convalidare la tua azione."
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "\"Authorization\": f\"bearer {mcp_key}\","
+msgstr "\"Authorization\": f\"bearer {mcp_key}\","
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "\"Content-Type\": \"application/json\","
+msgstr "\"Content-Type\": \"application/json\","
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "# Store the API key securely, not in the code."
+msgstr "# Archivia la chiave API in modo sicuro, non nel codice."
+
+#. module: portal
+#. odoo-python
+#: code:addons/portal/wizard/portal_share.py:0
+msgid "%(model_name)s shared with %(partner_names)s"
+msgstr "%(model_name)s condiviso con %(partner_names)s"
 
 #. module: portal
 #. odoo-javascript
@@ -83,11 +107,13 @@ msgid ""
 "<i class=\"oi m-auto ms-auto me-3\" data-icon=\"mail\" role=\"img\" aria-"
 "label=\"Send Message\"/>"
 msgstr ""
+"<i class=\"oi m-auto ms-auto me-3\" data-icon=\"mail\" role=\"img\" aria-"
+"label=\"Invia messaggio\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "<i class=\"oi me-1\" data-icon=\"add\"/>Add"
-msgstr ""
+msgstr "<i class=\"oi me-1\" data-icon=\"add\"/>Aggiungi"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_back_in_edit_mode
@@ -195,7 +221,7 @@ msgstr "<span class=\"small me-1 navbar-text\">Ordina per:</span>"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_contact
 msgid "<span class=\"small text-muted\">Your Contact</span>"
-msgstr ""
+msgstr "<span class=\"small text-muted\">Il tuo contatto</span>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_template
@@ -229,7 +255,7 @@ msgstr "Avviso di accesso"
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_details
 msgid "Account Details"
-msgstr ""
+msgstr "Dettagli account"
 
 #. module: portal
 #. odoo-python
@@ -290,6 +316,12 @@ msgid "Already Registered"
 msgstr "Già registrato"
 
 #. module: portal
+#. odoo-python
+#: code:addons/portal/wizard/portal_share.py:0
+msgid "An email invitation has been sent to the selected users."
+msgstr "Un invito via e-mail è stato inviato agli utenti selezionati."
+
+#. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_profile_editor.js:0
 msgid "An error occurred while saving your profile."
@@ -324,7 +356,7 @@ msgstr "Indirizzo di fatturazione"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Billing addresses"
-msgstr ""
+msgstr "Indirizzi di fatturazione"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__category
@@ -343,6 +375,8 @@ msgid ""
 "Changing %(field_description)s is not allowed once document(s) have been "
 "issued for your account. Please contact us directly for this operation."
 msgstr ""
+"Non è consentito modificare %(field_description)s una volta emessi documenti "
+"per il tuo account. Contattaci direttamente per questa operazione."
 
 #. module: portal
 #. odoo-python
@@ -351,6 +385,8 @@ msgid ""
 "Changing country is not allowed once document(s) have been issued for your "
 "account. Please contact us directly for this operation."
 msgstr ""
+"Non è possibile modificare il Paese una volta che i documenti per il tuo "
+"account sono stati emessi. Contattaci direttamente per quest'operazione."
 
 #. module: portal
 #. odoo-python
@@ -360,7 +396,7 @@ msgid ""
 "your account. Please contact us directly for this operation."
 msgstr ""
 "Non è possibile modificare il tuo Paese una volta che i documenti per il tuo "
-"conto sono stati emessi. Contattaci direttamente per quest'operazione."
+"account sono stati emessi. Contattaci direttamente per quest'operazione."
 
 #. module: portal
 #. odoo-javascript
@@ -376,7 +412,7 @@ msgstr "Città"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "City..."
-msgstr ""
+msgstr "Città..."
 
 #. module: portal
 #. odoo-javascript
@@ -401,7 +437,7 @@ msgstr "Cronologia comunicazioni"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Company"
-msgstr ""
+msgstr "Azienda"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__is_config_card
@@ -417,12 +453,6 @@ msgstr "Impostazioni di configurazione"
 #: model:portal.entry,description:portal.portal_entry_base
 msgid "Configure your connection parameters"
 msgstr "Configura i parametri della tua connessione"
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/interactions/portal_security.js:0
-msgid "Confirm"
-msgstr "Conferma"
 
 #. module: portal
 #. odoo-javascript
@@ -456,6 +486,18 @@ msgstr "Contatti"
 
 #. module: portal
 #. odoo-javascript
+#: code:addons/portal/static/src/interactions/portal_security.js:0
+msgid "Copied to clipboard"
+msgstr "Copiato negli appunti"
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "Copy to clipboard"
+msgstr ""
+
+#. module: portal
+#. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_composer.js:0
 msgid "Could not save file %s"
 msgstr "Impossibile salvare il file %s"
@@ -470,6 +512,12 @@ msgstr "Nazione"
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Country..."
 msgstr "Paese..."
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/interactions/portal_security.js:0
+msgid "Create Key"
+msgstr "Crea chiave"
 
 #. module: portal
 #: model:ir.model,website_form_label:portal.model_res_partner
@@ -501,7 +549,7 @@ msgstr "Chiavi API cliente"
 #: model:ir.module.module,shortdesc:base.module_portal
 #: model:ir.module.module,summary:base.module_portal
 msgid "Customer Portal"
-msgstr ""
+msgstr "Portale clienti"
 
 #. module: portal
 #: model:ir.model.fields,help:portal.field_portal_mixin__access_url
@@ -521,6 +569,7 @@ msgstr "Gentile"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
+#: model_terms:ir.ui.view,arch_db:portal.profile_picture_card
 msgid "Delete"
 msgstr "Elimina"
 
@@ -542,7 +591,7 @@ msgstr "Indirizzo di consegna"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Delivery addresses"
-msgstr ""
+msgstr "Indirizzi di consegna"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -606,6 +655,11 @@ msgid "Display Name"
 msgstr "Nome visualizzato"
 
 #. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.portal_my_security
+msgid "Documentation"
+msgstr ""
+
+#. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/sidebar.js:0
 msgid "Due in %s days"
@@ -616,6 +670,11 @@ msgstr "Scade tra %s giorni"
 #: code:addons/portal/static/src/interactions/sidebar.js:0
 msgid "Due today"
 msgstr "Scade oggi"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.profile_picture_card
+msgid "Edit"
+msgstr "Modifica"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
@@ -639,12 +698,6 @@ msgid "Email Thread"
 msgstr "Discussione e-mail"
 
 #. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "Enter a description of and purpose for the key."
-msgstr "Inserire una descrizione e lo scopo della chiave."
-
-#. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Expiration Date"
 msgstr "Data di scadenza"
@@ -652,14 +705,14 @@ msgstr "Data di scadenza"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "Forgot password?"
-msgstr "Password dimenticata?"
+msgid "Expires"
+msgstr "Scade"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "Give a duration for the key's validity"
-msgstr "Dai una durata della validità della chiave"
+msgid "Forgot password?"
+msgstr "Password dimenticata?"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -686,18 +739,6 @@ msgstr "Concedi accesso al portale"
 #: model:ir.model,name:portal.model_ir_http
 msgid "HTTP Routing"
 msgstr "Instradamento HTTP"
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid ""
-"Here is your new API key, use it instead of a password for RPC access.\n"
-"                Your login is still necessary for interactive usage."
-msgstr ""
-"Questa è la nuova chiave API, utilizzarla al posto della password per "
-"l'accesso RPC.\n"
-"                Per l'utilizzo interattivo è ancora necessario l'accesso con "
-"nome utente."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
@@ -738,18 +779,12 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "If you want to modify it, update"
-msgstr ""
+msgstr "Se vuoi modificarlo, aggiorna"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__image
 msgid "Image"
 msgstr "Immagine"
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "Important:"
-msgstr "Importante:"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -802,12 +837,8 @@ msgstr "È portale"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid ""
-"It is very important that this description be clear\n"
-"                and complete,"
-msgstr ""
-"È molto importante che la descrizione sia chiara\n"
-"                e completa,"
+msgid "Key Name — your only way to identify that key"
+msgstr "Nome chiave: il tuo unico modo per identificare quella chiave"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__write_uid
@@ -885,13 +916,7 @@ msgstr "I miei indirizzi"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Name"
-msgstr ""
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "Name your key"
-msgstr "Nome della chiave"
+msgstr "Nome"
 
 #. module: portal
 #. odoo-javascript
@@ -1080,6 +1105,8 @@ msgid "Save Address"
 msgstr "Salva indirizzo"
 
 #. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Scope"
 msgstr "Ambito"
@@ -1134,6 +1161,12 @@ msgid "Share Document"
 msgstr "Condividi documento"
 
 #. module: portal
+#. odoo-python
+#: code:addons/portal/wizard/portal_share.py:0
+msgid "Shared successfully"
+msgstr "Condiviso correttamente"
+
+#. module: portal
 #: model:ir.model.fields,field_description:portal.field_ir_ui_view__customize_show
 msgid "Show As Optional Inherit"
 msgstr "Mostra come ereditata opzionale"
@@ -1142,6 +1175,11 @@ msgstr "Mostra come ereditata opzionale"
 #: model:ir.model.fields,field_description:portal.field_portal_entry__show_in_portal
 msgid "Show in Portal"
 msgstr "Mostra nel portale"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.portal_my_security
+msgid "Show password"
+msgstr ""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_sign_in
@@ -1204,13 +1242,14 @@ msgstr "Grazie!"
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "The %(field_description)s is managed on your company account."
-msgstr ""
+msgstr "%(field_description)s è gestito nell'account della tua azienda."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "The %(field_description)s is managed on your main account address."
 msgstr ""
+"%(field_description)s è gestito nell'indirizzo del tuo account principale."
 
 #. module: portal
 #. odoo-python
@@ -1238,6 +1277,8 @@ msgstr "L'allegato non esiste o mancano i diritti di accesso."
 #: code:addons/portal/controllers/portal.py:0
 msgid "The company billing details can only be updated on the company account."
 msgstr ""
+"I dati di fatturazione dell'azienda possono essere aggiornati solo "
+"sull'account aziendale."
 
 #. module: portal
 #. odoo-python
@@ -1245,8 +1286,8 @@ msgstr ""
 msgid ""
 "The company name and VAT number can only be updated on your main account."
 msgstr ""
-"Il nome e la partita IVA dell'azienda possono essere aggiornati solo sul "
-"conto principale."
+"Il nome e la partita IVA dell'azienda possono essere aggiornati solo "
+"sull'account principale."
 
 #. module: portal
 #. odoo-python
@@ -1259,18 +1300,6 @@ msgstr "Il contatto \"%s\" non ha una e-mail valida."
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "The contact \"%s\" has the same email as an existing user"
 msgstr "Il contatto \"%s\" ha la stessa e-mail di un utente già esistente"
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "The key cannot be retrieved later and provides"
-msgstr "La chiave non può essere recuperata più tardi e fornisce"
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "The key will be deleted once this period has elapsed."
-msgstr "La chiave verrà eliminata una volta che il periodo è trascorso."
 
 #. module: portal
 #. odoo-python
@@ -1320,6 +1349,17 @@ msgid "This is a preview of the customer portal."
 msgstr "Anteprima del portale clienti."
 
 #. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid ""
+"This key won't be shown again. Please copy it and store it securely. Treat "
+"it like a password, it grants full access to your account."
+msgstr ""
+"Questa chiave non verrà mostrata di nuovo. Copiala e conservala in modo "
+"sicuro. Trattala come una password in quanto garantisce l'accesso completo "
+"al tuo account."
+
+#. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid ""
 "This partner is linked to an internal User and already has access to the "
@@ -1346,6 +1386,12 @@ msgid "Title of Card"
 msgstr "Titolo della scheda"
 
 #. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "To login, use the following parameters (Python):"
+msgstr "Per accedere, utilizza i seguenti parametri (Python):"
+
+#. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_searchbar
 msgid "Toggle filters"
 msgstr "Commuta filtri"
@@ -1357,6 +1403,9 @@ msgid ""
 "Updating VAT number is not allowed once document(s) have been issued for "
 "your account. Please contact us directly for this operation."
 msgstr ""
+"L'aggiornamento del numero di partita IVA non è consentito una volta emessi "
+"i documenti per il tuo account. Contattaci direttamente per questa "
+"operazione."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__user_id
@@ -1399,12 +1448,6 @@ msgstr "Verifica nuova password:"
 #: model:ir.model,name:portal.model_ir_ui_view
 msgid "View"
 msgstr "Vista"
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "What's this key for?"
-msgstr "A cosa serve questa chiave?"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__wizard_id
@@ -1473,7 +1516,7 @@ msgstr "Devi prima concedere l'accesso al portale al partner \"%s\"."
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "Your Account"
-msgstr "Il tuo conto"
+msgstr "Il tuo account"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_contact
@@ -1488,8 +1531,8 @@ msgstr "CAP"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "full access"
-msgstr "accesso completo"
+msgid "e.g. \"Odoo MCP\""
+msgstr "ad es. \"Odoo MCP\""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_template
@@ -1499,18 +1542,26 @@ msgstr "ti ha invitato ad accedere al seguente"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid ""
-"it will be the only way to\n"
-"                identify the key once created"
-msgstr ""
-"sarà l'unico modo per\n"
-"                individuare la chiave una volta creata"
+msgid "headers = {"
+msgstr "headers = {"
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "import requests"
+msgstr "import requests"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "logged in"
 msgstr "autenticato"
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
+msgstr "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_record_sidebar
@@ -1531,44 +1582,10 @@ msgstr "per pubblicare un commento."
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "to your user account, it is very important to store it securely."
-msgstr "per il tuo account utente, è molto importante custodirlo in sicurezza."
+msgid "url = \""
+msgstr "url = \""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "your account details"
-msgstr "i dettagli del tuo conto"
-
-#~ msgid "<i class=\"oi me-2\" data-icon=\"add\"/>Add Address"
-#~ msgstr "<i class=\"oi me-2\" data-icon=\"add\"/>Aggiungi indirizzo"
-
-#~ msgid ""
-#~ "<small class=\"form-text text-muted\">\n"
-#~ "                    Changing country is not allowed once document(s) "
-#~ "have\n"
-#~ "                    been issued for your account. Please contact us "
-#~ "directly for this\n"
-#~ "                    operation.\n"
-#~ "                </small>"
-#~ msgstr ""
-#~ "<small class=\"form-text text-muted\">\n"
-#~ "                    Impossibile modificare il Paese una volta dopo "
-#~ "l'emissione dei documenti\n"
-#~ "                    per il tuo account. Contattaci per \n"
-#~ "                    quest'operazione.\n"
-#~ "                </small>"
-
-#~ msgid "Clear"
-#~ msgstr "Rimuovi"
-
-#~ msgid "Company Name"
-#~ msgstr "Nome azienda"
-
-#~ msgid "Contact Details"
-#~ msgstr "Dettagli contatto"
-
-#~ msgid "Edit"
-#~ msgstr "Modifica"
-
-#~ msgid "Your name"
-#~ msgstr "Il tuo nome"
+msgstr "i dettagli del tuo account"

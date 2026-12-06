@@ -20,7 +20,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-10 21:07+0000\n"
 "Last-Translator: \"Maitê Dietze (madi)\" <madi@odoo.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -337,21 +337,21 @@ msgstr "<span>~ </span>"
 msgid ""
 "<t>\n"
 "Hi <t t-out=\"object.partner_id and object.partner_id.name or ''\">Acme "
-"Corporation</t>,<br/><br/>\n"
+"Corporation</t>,<br><br>\n"
 "Welcome to <t t-out=\"object.company_id.name or ''\">My Company (San "
 "Francisco)</t>.\n"
 "It's great to meet you! Now that you're on board, you'll discover what <t t-"
 "out=\"object.company_id.name or ''\">My Company (San Francisco)</t> has to "
 "offer. My name is <t t-out=\"object.user_id.name or ''\">Marc Demo</t> and "
-"I'll help you get the most out of Odoo. Could we plan a quick demo soon?<br/"
-">\n"
-"Feel free to reach out at any time!<br/><br/>\n"
-"Best,<br/>\n"
+"I'll help you get the most out of Odoo. Could we plan a quick demo soon?"
+"<br>\n"
+"Feel free to reach out at any time!<br><br>\n"
+"Best,<br>\n"
 "<t t-if=\"object.user_id\">\n"
 "    <b><t t-out=\"object.user_id.name or ''\">Marc Demo</t></b>\n"
-"    <br/>Email: <t t-out=\"object.user_id.email or "
+"    <br>Email: <t t-out=\"object.user_id.email or "
 "''\">mark.brown23@example.com</t>\n"
-"    <br/>Phone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
+"    <br>Phone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
 "</t>\n"
 "<t t-else=\"\">\n"
 "    <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</"
@@ -360,26 +360,29 @@ msgid ""
 "        </t>"
 msgstr ""
 "<t>\n"
-"Olá, <t t-out=\"object.partner_id and object.partner_id.name or ''\">Acme "
-"Corporation</t>,<br/><br/>\n"
-"Boas-vindas à <t t-out=\"object.company_id.name or ''\">My Company (San "
+"Olá <t t-out=\"object.partner_id and object.partner_id.name or ''\">Acme "
+"Corporation</t>,<br><br>\n"
+"Bem-vindo à <t t-out=\"object.company_id.name or ''\">My Company (San "
 "Francisco)</t>.\n"
-"É um prazer conhecê-lo! Agora que você está conosco, você descobrirá o que "
-"<t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</t> tem "
-"a oferecer. Meu nome é <t t-out=\"object.user_id.name or ''\">Marc Demo</t> "
-"e vou ajudá-lo a tirar o máximo proveito do Odoo. Podemos agendar uma rápida "
-"demonstração em breve?<br/>Sinta-se à vontade para entrar em contato a "
-"qualquer momento!<br/><br/>Atenciosamente,<br/>\n"
-"<t t-if=\"object.user_id\"> <b><t t-out=\"object.user_id.name or ''\"> Marc "
-"Demo</t></b> <br/> E-mail: <t t-out=\"object.user_id.email or "
+"É um prazer conhecê-lo! Agora que você está a bordo, descobrirá o que a <t t-"
+"out=\"object.company_id.name or ''\">My Company (San Francisco)</t> tem a "
+"oferecer. Meu nome é <t t-out=\"object.user_id.name or ''\">Marc Demo</t> e "
+"eu o ajudarei a aproveitar ao máximo o Odoo. Poderíamos agendar uma "
+"demonstração rápida em breve?<br>\n"
+"Sinta-se à vontade para entrar em contato a qualquer momento!<br><br>\n"
+"Atenciosamente,<br>\n"
+"<t t-if=\"object.user_id\">\n"
+"    <b><t t-out=\"object.user_id.name or ''\">Marc Demo</t></b>\n"
+"    <br>E-mail: <t t-out=\"object.user_id.email or "
 "''\">mark.brown23@example.com</t>\n"
-"    <br/>Telefone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</"
+"    <br>Telefone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</"
 "t>\n"
-"</t><t t-else=\"\">\n"
-"    <t t-out=\"object.company_id.name or ''\"> Minha Empresa (São "
-"Francisco)</t>\n"
 "</t>\n"
-"       </t>"
+"<t t-else=\"\">\n"
+"    <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</"
+"t>\n"
+"</t>\n"
+"        </t>"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_defaults
@@ -441,7 +444,7 @@ msgstr "Aceitar e-mails de"
 #. module: crm
 #: model:ir.model,name:crm.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Grupos de acesso"
 
 #. module: crm
 #. odoo-javascript
@@ -565,6 +568,12 @@ msgid "Add a qualification step before the creation of an opportunity"
 msgstr "Adicione uma fase de qualificação antes da criação de uma oportunidade"
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_tag_ids
+msgid ""
+"Add tags to sort your opportunities at a glance (e.g. Product, Services)."
+msgstr ""
+
+#. module: crm
 #: model:ir.actions.act_window,name:crm.mail_followers_edit_action_from_lead
 msgid "Add/Remove Followers"
 msgstr "Adicionar/Remover seguidores"
@@ -637,8 +646,8 @@ msgstr "Modelo de alias"
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/components/team_switcher/team_switcher.js:0
-msgid "All Sales Teams"
-msgstr "Todas as equipes de Vendas"
+msgid "All Teams"
+msgstr "Todas as equipes"
 
 #. module: crm
 #. odoo-javascript
@@ -663,12 +672,13 @@ msgid "Archived"
 msgstr "Arquivado"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid ""
 "As you are a member of no Sales Team, you are showed the entire Pipeline.<br/"
 ">"
 msgstr ""
+"Como você não faz parte de nenhuma equipe de Vendas, é exibido todo o "
+"pipeline.<br/>"
 
 #. module: crm
 #. odoo-javascript
@@ -994,6 +1004,7 @@ msgid "Configuration"
 msgstr "Configuração"
 
 #. module: crm
+#: model:web_tutorial.tutorial,end_message:crm.crm_tutorial
 #: model_terms:web_tour.tour,rainbow_man_message:crm.crm_tour
 msgid "Congrats, best of luck catching such big fish! :)"
 msgstr "Parabéns, boa sorte na captura de peixes grandes! :)"
@@ -1177,10 +1188,9 @@ msgstr ""
 "oportunidades."
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 #: model_terms:ir.actions.act_window,help:crm.crm_case_form_view_salesteams_lead
 #: model_terms:ir.actions.act_window,help:crm.crm_case_form_view_salesteams_opportunity
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "Create a new lead"
 msgstr "Criar um novo lead"
 
@@ -1190,9 +1200,8 @@ msgid "Create an Opportunity"
 msgstr "Criar uma oportunidade"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "Create an opportunity to start playing with your pipeline."
 msgstr "Crie uma oportunidade para começar a explorar o seu funil de vendas."
 
@@ -1306,6 +1315,13 @@ msgstr "Dias para apodrecer"
 #: code:addons/crm/models/crm_lead.py:0
 msgid "Deadline: %s"
 msgstr "Prazo: %s"
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_won
+msgid ""
+"Deal closed? Mark the opportunity as won. If it's lost, mark it as lost "
+"instead, to keep track of why."
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_defaults
@@ -1777,6 +1793,11 @@ msgid "Go, go, go! Congrats for your first deal."
 msgstr "É isso aí! Parabéns pelo seu primeiro contrato."
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_new
+msgid "Got a new lead? Click here to create your first opportunity."
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__has_message
 msgid "Has Message"
 msgstr "Tem uma mensagem"
@@ -1814,6 +1835,11 @@ msgstr "Taxa histórica de ganhos"
 #: model:ir.model.fields.selection,name:crm.selection__res_config_settings__crm_auto_assignment_interval_type__hours
 msgid "Hours"
 msgstr "Horas"
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_expected_revenue
+msgid "How much could this deal bring in? Enter the expected revenue."
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_calendar_event__id
@@ -1999,6 +2025,11 @@ msgstr "É o estágio Ganho?"
 #: model:ir.model.fields,field_description:crm.field_crm_lead__is_automated_probability
 msgid "Is automated probability?"
 msgstr "É probabilidade automatizada?"
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_priority
+msgid "Is it a promising one? Add stars to make it stand out in your pipeline."
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__duration_tracking
@@ -2414,6 +2445,11 @@ msgid "Located in"
 msgstr "Localizado em"
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_edit
+msgid "Looking good! Now open the opportunity to see all its details."
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_action_my_activities
 msgid "Looks like nothing is planned."
 msgstr "Parece que não há nada planejado."
@@ -2494,6 +2530,12 @@ msgid "Mail plugins"
 msgstr "Plug-ins de e-mail"
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_stage_id
+msgid ""
+"Making progress? Move the opportunity to the next stage of your pipeline."
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
 msgid "Manage Recurring Plans"
 msgstr "Gerenciar planos recorrentes"
@@ -2512,6 +2554,11 @@ msgid ""
 msgstr ""
 "Gerenciar membros ou parceiros. Os membros têm níveis e listas de preços; os "
 "parceiros permitem a atribuição de leads e planos de comissão."
+
+#. module: crm
+#: model:web_tutorial.tutorial,title:crm.crm_tutorial
+msgid "Manage your sales pipeline"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_res_config_settings__crm_auto_assignment_action
@@ -2871,6 +2918,11 @@ msgstr "Estoque insuficiente"
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "Not specified"
 msgstr "Não especificado"
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_description
+msgid "Note what your customer needs, so nothing gets forgotten."
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__description
@@ -3296,6 +3348,7 @@ msgstr "Minhas oportunidades"
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead__type__opportunity
 #: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_tree_view_oppor
+#: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_team_view_kanban_dashboard
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Opportunity"
@@ -3900,10 +3953,8 @@ msgstr "Sequência"
 #: model_terms:ir.actions.act_window,help:crm.crm_recurring_plan_action
 msgid ""
 "Set Recurring Plans on Opportunities to display the contracts' renewal "
-"periodicity<br>(e.g: Monthly, Yearly)."
+"frequency<br>(e.g: Monthly, Yearly)."
 msgstr ""
-"Defina planos recorrentes em oportunidades para exibir a periodicidade de "
-"renovação dos contratos <br>(por exemplo: mensal, anual)."
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_stage_action
@@ -4416,18 +4467,12 @@ msgstr ""
 "por grupos de %(max_length)s."
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
-msgid ""
-"To work with the CRM, you should <a name=\"%d\" type=\"action\" "
-"tabindex=\"-1\">join a Team.</a>"
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
+msgid "To work with the CRM, you should"
 msgstr ""
-"Para trabalhar com o CRM, você deve <a name=\"%d\" type=\"action\" "
-"tabindex=\"-1\">fazer parte de uma equipe.</a>"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "To work with the CRM, you should be added to a Team."
 msgstr "Para trabalhar com o CRM, você deve ser adicionado a uma equipe."
 
@@ -4607,18 +4652,9 @@ msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "Use the <i>New</i> button, or send an email to"
 msgstr "Use o botão <i>Novo</i>, ou envie um e-mail para"
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
-msgid ""
-"Use the <i>New</i> button, or send an email to %(email_link)s to test the "
-"email gateway."
-msgstr ""
-"Use o botão <i>Novo</i> ou envie um e-mail para %(email_link)s para testar o "
-"gateway de e-mail."
 
 #. module: crm
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_7
@@ -4723,6 +4759,19 @@ msgstr "Quais são os requisitos para passar uma oportunidade para esta fase?"
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_lost_view_form
 msgid "What went wrong?"
 msgstr "O que aconteceu de errado?"
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_name
+msgid ""
+"What's the deal about? Name your opportunity, or keep the one made from the "
+"customer."
+msgstr ""
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_partner_id
+msgid ""
+"Who is it for? Type a few letters to find your customer, or create a new one."
+msgstr ""
 
 #. module: crm
 #. odoo-javascript
@@ -4938,6 +4987,11 @@ msgid "incoming email"
 msgstr "e-mails recebidos"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
+msgid "join a Team."
+msgstr ""
+
+#. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lost_reason.py:0
 msgid "lost_reason_id"
@@ -4986,6 +5040,7 @@ msgstr "este lead"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "to test the email gateway."
 msgstr "para testar o gateway de e-mail."
 
@@ -5019,17 +5074,3 @@ msgstr "endereço de e-mail válido"
 #: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
 msgid "valid phone number"
 msgstr "número de telefone válido"
-
-#~ msgid ""
-#~ "As you are a member of no Sales Team, you are showed the Pipeline of "
-#~ "<b>all teams by default.</b>"
-#~ msgstr ""
-#~ "Como você não faz parte de nenhuma equipe de Vendas, o pipeline de todas "
-#~ "as equipes <b>é exibido por padrão.</b>"
-
-#~ msgid ""
-#~ "<i class=\"oi\" data-icon=\"east\"/>\n"
-#~ "                                Install Extension"
-#~ msgstr ""
-#~ "<i class=\"oi\" data-icon=\"east\"/>\n"
-#~ "                                Instalar extensão"

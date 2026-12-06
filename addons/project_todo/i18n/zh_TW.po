@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:56+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -393,12 +393,8 @@ msgid ""
 "<span style=\"font-weight: bolder;\">\n"
 "                <font class=\"text-o-color-2\">Ctrl + Shift + T</font>\n"
 "            </span>\n"
-"            (MacOs)"
+"            (macOS)"
 msgstr ""
-"<span style=\"font-weight: bolder;\">\n"
-"                <font class=\"text-o-color-2\">Ctrl + Shift + T</font>\n"
-"            </span>\n"
-"            （MacOs）"
 
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.mail_activity_todo_create_popup
@@ -673,6 +669,12 @@ msgid ""
 msgstr "待辦事項描述目前沒有任何可恢復的過往內容。"
 
 #. module: project_todo
+#. odoo-javascript
+#: code:addons/project_todo/static/src/views/todo_form/todo_form_controller.js:0
+msgid "The To-do description was empty at the time."
+msgstr ""
+
+#. module: project_todo
 #: model:digest.tip,name:project_todo.digest_tip_project_todo_0
 msgid "Tip: Create to-dos from anywhere"
 msgstr ""
@@ -753,6 +755,16 @@ msgid ""
 "        Make sure to use the right format and order e.g. Improve the "
 "configuration screen 5h #feature #v16 @Mitchell !"
 msgstr ""
+"在新任務標題中，使用這些關鍵字進行設定：\n"
+"\n"
+"        30h：向任務分配 30 小時\n"
+"        #標籤名稱：為任務設定標籤\n"
+"        @用戶名稱：將任務指派給用戶\n"
+"        !：將任務設為中等優先級別\n"
+"        !!：將任務設為高優先級別\n"
+"        !!!：將任務設為緊急\n"
+"\n"
+"        記得使用正確格式及順序，例如：改進配置畫面 5h #特色功能 #v16 @志明 !"
 
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_quick_create_form
