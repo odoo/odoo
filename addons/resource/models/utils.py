@@ -1,6 +1,14 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
 import math
+from collections import defaultdict
+from datetime import datetime, time, timedelta
+
 from dateutil.relativedelta import relativedelta
+from dateutil.rrule import DAILY, rrule
+
 from odoo.fields import Domain, parse_field_expr
+from odoo.tools.intervals import Intervals
 
 # Default hour per day value. The one should
 # only be used when the one from the calendar
@@ -132,6 +140,97 @@ def get_light_color(color, factor, is_open_shift):
     g = round(g + (255 - g) * factor)
     b = round(b + (255 - b) * factor)
     return f"#{r:02x}{g:02x}{b:02x}"
+
+
+def localize_intervals(intervals, tz_info):
+    """
+    Converts an Intervals object so that all elements are localized to the selected timezone
+    If the dates are already localized, the datetimes will be localized to the wanted timezone.
+    Otherwise, the datetimes will simply have their timezone initialized to the timezone instead.
+
+    :param intervals: The intervals on which the changes will be applied
+    :param ZoneInfo tz_info: The timezone to convert to
+    :return: The converted intervals
+    """
+    localized_list = []
+    for start, stop, meta in intervals:
+        assert isinstance(start, datetime) and isinstance(stop, datetime)
+        if start.tzinfo is None:
+            localized_list.append((start.replace(tzinfo=tz_info), stop.replace(tzinfo=tz_info), meta))
+        else:
+            localized_list.append((start.astimezone(tz_info), stop.astimezone(tz_info), meta))
+    return Intervals(localized_list, keep_distinct=intervals._keep_distinct)
+
+
+def join_split_intervals(items):
+    """ Return ``Intervals(items, keep_distinct=True)`` where the touching pieces of the same
+    records are joined first: a record cut in pieces (e.g. a leave cut at the boundary of two
+    calendar periods) gives the same intervals as the uncut record, while touching intervals
+    of different records stay distinct.
+
+    :param items: iterable of ``(start, stop, records)``
+    :rtype: Intervals
+    """
+    bounds_per_records = defaultdict(list)
+    for start, stop, records in items:
+        bounds_per_records[records].append((start, stop))
+    joined = []
+    for records, bounds in bounds_per_records.items():
+        bounds.sort()
+        current_start, current_stop = bounds[0]
+        for start, stop in bounds[1:]:
+            if start <= current_stop:
+                current_stop = max(current_stop, stop)
+            else:
+                joined.append((current_start, current_stop, records))
+                current_start, current_stop = start, stop
+        joined.append((current_start, current_stop, records))
+    return Intervals(joined, keep_distinct=True)
+
+
+def flexible_attendance_intervals(calendar, window_start, window_stop, domain=None):
+    """ Made-up attendances of a flexible calendar with hours targets over a window: up to
+    ``hours_per_day`` per day, centered on 12:00 (moved into the window when it cuts them),
+    until ``hours_per_week`` is reached in each 7-day block counted from ``window_start``.
+
+    The bounds may be naive or timezone-aware; the intervals are given in the same form.
+
+    :param calendar: flexible ``resource.calendar`` (one record)
+    :param domain: optional domain on ``resource.calendar.attendance``, applied to the
+        made-up attendances
+    :return: list of ``(start, stop, attendance)`` with unsaved attendances holding the
+        calendar and their ``duration_hours``
+    """
+    zone = window_start.tzinfo
+    no_attendance = calendar.env['resource.calendar.attendance']
+    total_hours = (window_stop - window_start).total_seconds() / 3600
+    last_day = (window_stop - timedelta(seconds=1)).date()
+    items = []
+    week_start = window_start.date()
+    while week_start <= last_day:
+        remaining = min(calendar.hours_per_week, total_hours)
+        week_days = rrule(DAILY, week_start, until=min(week_start + timedelta(days=6), last_day))
+        for day in (d.date() for d in week_days):
+            if remaining <= 0:
+                break
+            day_start = max(window_start, datetime.combine(day, time.min, tzinfo=zone))
+            day_stop = min(window_stop, datetime.combine(day, time.max, tzinfo=zone))
+            hours = min(calendar.hours_per_day, remaining, (day_stop - day_start).total_seconds() / 3600)
+            if hours <= 0:
+                continue
+            remaining -= hours
+            attendance = no_attendance.new({'calendar_id': calendar.id, 'duration_hours': hours})
+            if domain and not attendance.filtered_domain(domain):
+                continue
+            midpoint = datetime.combine(day, time(12), tzinfo=zone)
+            start, stop = midpoint - timedelta(hours=hours / 2), midpoint + timedelta(hours=hours / 2)
+            if start < day_start:
+                start, stop = day_start, day_start + timedelta(hours=hours)
+            elif stop > day_stop:
+                start, stop = day_stop - timedelta(hours=hours), day_stop
+            items.append((start, stop, attendance))
+        week_start += timedelta(days=7)
+    return items
 
 
 def extended_gcd(a, b):
