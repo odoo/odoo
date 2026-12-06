@@ -95,11 +95,6 @@ actions(Check in/Check out) performed by them.
             ('include', 'hr_attendance._base_public_kiosk_assets'),
             "web/static/src/views/fields/formatters.js",
 
-            # document link
-            "web/static/src/session.js",
-            "web/static/src/views/widgets/standard_widget_props.js",
-            "web/static/src/views/widgets/documentation_link/*",
-
             ('after', 'hr_attendance/static/src/scss/kiosk/primary_variables.scss', 'hr_attendance/static/src/scss/css_variables.scss'),
 
         ],
