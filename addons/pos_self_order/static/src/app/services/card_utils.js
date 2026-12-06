@@ -91,13 +91,14 @@ export function getOrderLineValues(
     customer_note,
     selectedValues = {},
     customValues = {},
-    comboValues = {}
+    comboValues = {},
+    uom = null
 ) {
     const { models, currentOrder } = selfOrder;
     const product =
         getBestMatchingVariant(models, productTemplate, selectedValues) ||
         productTemplate.product_variant_ids[0];
-    const productPrice = selfOrder.getProductPriceInfo(productTemplate, product);
+    const productPrice = selfOrder.getProductPriceInfo(productTemplate, product, uom, qty);
 
     const values = {
         order_id: currentOrder,
@@ -108,6 +109,7 @@ export function getOrderLineValues(
         price_unit: productPrice.pricelist_price,
         price_extra: 0,
         price_type: "original",
+        product_uom_id: uom || product.uom_id,
     };
 
     if (Object.entries(selectedValues).length > 0) {
@@ -182,15 +184,13 @@ export function getOrderLineValues(
     }
 
     if (values.price_extra > 0) {
-        const price = values.product_id.getPrice(
+        values.price_unit = productTemplate.getUomPrice(
             currentOrder.pricelist_id,
             values.qty,
+            uom,
             values.price_extra,
-            false,
             values.product_id
         );
-
-        values.price_unit = price;
     }
     return values;
 }
