@@ -23,7 +23,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 20:29+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Estonian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -63,13 +63,28 @@ msgstr " [Arvestatud %s]"
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_lot.py:0
-msgid "%(lot)s price update from %(old_price)s to %(new_price)s by %(user)s"
-msgstr "%(lot)s hind uuendatud %(old_price)s %(new_price)s %(user)s"
+msgid ""
+"%(lot)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by %"
+"(user)s"
+msgstr ""
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product_value.py:0
+msgid ""
+"%(move)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by "
+"%(user)s"
+msgstr ""
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "%(quantity)s %(uom)s at product's cost"
+msgstr ""
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.view_move_form
+msgid "<span class=\"o_stat_text\">Product Value</span>"
 msgstr ""
 
 #. module: stock_account
@@ -103,6 +118,11 @@ msgstr "AVCO väärtus"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_res_groups
 msgid "Access Groups"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__account_move_id
+msgid "Account Move"
 msgstr ""
 
 #. module: stock_account
@@ -155,6 +175,16 @@ msgstr "Muuda väärtust: %(product)s"
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Adjusted on %(date)s by %(user)s"
 msgstr "Muudetud %(date)s%(user)s"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__adjustment
+msgid "Adjustment"
+msgstr ""
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
+msgid "Adjustments"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_res_config_settings__module_stock_landed_costs
@@ -272,9 +302,17 @@ msgid "Cost Method"
 msgstr "Kulumeetod"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_res_company__account_cost_of_production_account_id
 #: model_terms:ir.ui.view,arch_db:stock_account.view_location_form_inherit
 msgid "Cost of Production"
 msgstr "Tootmise kulu"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product.py:0
+msgid ""
+"Cost update from %(old_value)s to %(new_value)s for %(quantity)s by %(user)s"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_category__property_cost_method
@@ -336,6 +374,13 @@ msgstr ""
 "Kui see on tühi, kasutatakse inventuuri kuupäeva."
 
 #. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_res_company__account_cost_of_production_account_id
+msgid ""
+"Default account used to value stock moves to and from production locations "
+"that don't have an account set."
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__description
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__description
 msgid "Description"
@@ -376,6 +421,11 @@ msgstr "Kuva nimi"
 #: model:res.groups,name:stock_account.group_lot_on_invoice
 msgid "Display Serial & Lot Number on Invoices"
 msgstr "Kuva seeria- ja partiinumbreid arvetel"
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
+msgid "Done By"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_location__valuation_account_id
@@ -442,6 +492,13 @@ msgid "If checked, the valuation will be specific by Lot/Serial number."
 msgstr "Kui märgitud, toimub väärtustamine partii- või seerianumbri järgi."
 
 #. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_stock_move__order_partner_id
+msgid ""
+"If the move originates from a document from another company, contains that "
+"company's partner, otherwise the move's partner."
+msgstr ""
+
+#. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_location.py:0
 msgid "Invalid search operator or value"
@@ -506,6 +563,8 @@ msgid "Is valued inside the company"
 msgstr "Hinnatakse ettevõtte sees"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product_value.py:0
 #: model:ir.model,name:stock_account.model_account_move
 msgid "Journal Entry"
 msgstr "Andmiku kanne"
@@ -566,14 +625,53 @@ msgid "Move"
 msgstr "Liiguta"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__new_cost
+msgid "New Unit Cost"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__new_value
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_form_view
 msgid "New Value"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__old_cost
+msgid "Old Unit Cost"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__old_value
+msgid "Old Value"
 msgstr ""
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Only is set (= True) is supported in search for remaining_qty."
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_stock_move__origin_company_id
+msgid ""
+"Only set if the move is generated from a document belonging to another "
+"company"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__order_partner_id
+msgid "Order Partner"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__origin_company_id
+msgid "Origin Company"
+msgstr ""
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Others"
 msgstr ""
 
 #. module: stock_account
@@ -587,15 +685,10 @@ msgid "Price Unit"
 msgstr "Ühikuhind"
 
 #. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/product.py:0
-msgid "Price update from %(old_price)s to %(new_price)s by %(user)s"
-msgstr "Hind uuendatud %(old_price)s %(new_price)s %(user)s poolt"
-
-#. module: stock_account
 #: model:ir.model,name:stock_account.model_product_template
 #: model:ir.model.fields,field_description:stock_account.field_product_value__product_id
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__product_id
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
 msgid "Product"
 msgstr "Toode"
 
@@ -622,7 +715,12 @@ msgid "Product Quantity Updated"
 msgstr "Tootekogus on uuendatud"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/account_move.py:0
 #: model:ir.model,name:stock_account.model_product_value
+#: model:ir.model.fields,field_description:stock_account.field_account_bank_statement_line__product_value_id
+#: model:ir.model.fields,field_description:stock_account.field_account_move__product_value_id
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__product_value_ids
 #: model:ir.model.fields.selection,name:stock_account.selection__stock_avco_report__res_model_name__product_value
 msgid "Product Value"
 msgstr "Toote väärtus"
@@ -653,6 +751,11 @@ msgstr "Tootmise pooleliolevate tööde üldkulude konto"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_quant
 msgid "Quant"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__quantity
+msgid "Quantity"
 msgstr ""
 
 #. module: stock_account
@@ -721,8 +824,6 @@ msgid "Stock Replenishment Report"
 msgstr "Lao juurdetellimise aruanne"
 
 #. module: stock_account
-#. odoo-javascript
-#: code:addons/stock_account/static/src/stock_account_forecasted/forecasted_header.js:0
 #: model:ir.model,name:stock_account.model_account_stock_valuation_report
 msgid "Stock Valuation"
 msgstr "Laovarude hindamine"
@@ -731,6 +832,13 @@ msgstr "Laovarude hindamine"
 #: model:ir.model.fields,field_description:stock_account.field_stock_location__valuation_account_id
 msgid "Stock Valuation Account"
 msgstr "Laovarude hindamise konto"
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_product_value__product_tracking
+msgid ""
+"Technical field holding the tracking method. False on a storable product "
+"means it's tracked by quantity only."
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_product_product__company_currency_id
@@ -799,6 +907,11 @@ msgid "Total Value"
 msgstr "Koguväärtus"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__product_tracking
+msgid "Tracking Method"
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_picking
 msgid "Transfer"
 msgstr "Siirded"
@@ -847,6 +960,12 @@ msgid "Valuation"
 msgstr "Laovarude hindamine"
 
 #. module: stock_account
+#: model:ir.actions.act_window,name:stock_account.product_value_list_action
+#: model:ir.ui.menu,name:stock_account.valuation_adjustments_menu
+msgid "Valuation Adjustments"
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_product__company_currency_id
 #: model:ir.model.fields,field_description:stock_account.field_stock_lot__company_currency_id
 msgid "Valuation Currency"
@@ -858,6 +977,12 @@ msgstr "Hindamisvaluuta"
 #: model:ir.model.fields,field_description:stock_account.field_stock_lot__lot_valuated
 msgid "Valuation by Lot/Serial"
 msgstr "Laovarude hindamine partii-/seerianumbri järgi"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Valuation correction following a cost change on: %s"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__value
@@ -886,6 +1011,12 @@ msgid "Value based on original move %(reference)s"
 msgstr "Väärtus, mis põhineb originaalsel liikumisel %(reference)s"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Value from previous move %(references)s"
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_lot__standard_price
 msgid ""
 "Value of the lot (automatically computed in AVCO).\n"
@@ -897,6 +1028,11 @@ msgstr ""
 "                     Kasutatakse toote väärtustamiseks, kui ostuhinda ei "
 "teata (nt laoseisu korrigeerimisel).\n"
 "                     Kasutatakse müügitehingute marginaalide arvutamiseks."
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
+msgid "View Account Move"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.module.module,shortdesc:base.module_stock_account
@@ -919,14 +1055,6 @@ msgid ""
 msgstr ""
 
 #. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/stock_picking.py:0
-msgid ""
-"You cannot modify the scheduled date of operation %s because it falls within "
-"a locked fiscal period."
-msgstr ""
-
-#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__account_move_id
 msgid "stock_move_id"
 msgstr "stock_move_id"
@@ -935,153 +1063,3 @@ msgstr "stock_move_id"
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
 msgid "units"
 msgstr "ühikud"
-
-#~ msgid "Account"
-#~ msgstr "Konto"
-
-#~ msgid "Account Chart Template"
-#~ msgstr "Konto tabeli mall"
-
-#~ msgid "Accrual"
-#~ msgstr "Tekkepõhine"
-
-#~ msgid ""
-#~ "At closing, register the inventory variation of the period into a "
-#~ "specific account"
-#~ msgstr "Perioodi lõpus registreerige laovaru muutus kindlale kontole"
-
-#~ msgid "Closing: Stock Variation Global for company [%(company)s]"
-#~ msgstr ""
-#~ "Perioodi lõpetamine: Lao üldine muutus ettevõtte lõikes [%(company)s]"
-
-#~ msgid "Closing: Stock Variation Over Period"
-#~ msgstr "Perioodi lõpetamine: Lao muutus ajavahemikus"
-
-#~ msgid "Cogs Origin"
-#~ msgstr "Müüdud kaupade päritolu"
-
-#~ msgid ""
-#~ "Counterpart used at closing for accounting adjustments to inventory "
-#~ "valuation."
-#~ msgstr ""
-#~ "Perioodi sulgemisel kasutatav vastaskonto lao väärtuse "
-#~ "raamatupidamislikeks korrigeerimisteks."
-
-#~ msgid "Credit"
-#~ msgstr "Kreedit"
-
-#~ msgid "Daily"
-#~ msgstr "Igapäevane"
-
-#~ msgid "Debit"
-#~ msgstr "Deebet"
-
-#~ msgid "Ending Stock"
-#~ msgstr "Perioodi lõpu laoseis"
-
-#~ msgid "Everything is correctly closed"
-#~ msgstr "Kõik on lõpetatud korrektselt"
-
-#~ msgid "Expense Account"
-#~ msgstr "Kulukonto"
-
-#~ msgid "Initial Balance"
-#~ msgstr "Esialgne saldo"
-
-#~ msgid "Inventory Period"
-#~ msgstr "Laovarude periood"
-
-#~ msgid "Inventory Valuation"
-#~ msgstr "Laovarude hindamine"
-
-#~ msgid "Journal Items"
-#~ msgstr "Andmiku kanderead"
-
-#~ msgid "Manual"
-#~ msgstr "Käsitsi"
-
-#~ msgid "Monthly"
-#~ msgstr "Igakuine"
-
-#~ msgid "Periodic (at closing)"
-#~ msgstr "Perioodiline (sulgemisel)"
-
-#~ msgid "Perpetual (at invoicing)"
-#~ msgstr "Püsiv (arveldamisel)"
-
-#~ msgid "Please set the Journal for Inventory Valuation in the settings."
-#~ msgstr "Palun määrake seadetes lao väärtuse arvestuse andmik."
-
-#~ msgid ""
-#~ "Please set the Valuation Account for Inventory Valuation in the settings."
-#~ msgstr "Palun määrake seadetes lao väärtuse arvestuse väärtuse konto."
-
-#~ msgid "Price Difference Account"
-#~ msgstr "Hinnaerinevuse konto"
-
-#~ msgid ""
-#~ "Standard Price: The products are valued at their standard cost defined on "
-#~ "the product.\n"
-#~ "        Average Cost (AVCO): The products are valued at weighted average "
-#~ "cost.\n"
-#~ "        First In First Out (FIFO): The products are valued supposing "
-#~ "those that enter the company first will also leave it first.\n"
-#~ "        "
-#~ msgstr ""
-#~ "Standardhind: tooteid hinnatakse nende standardmaksumuse järgi.\n"
-#~ "        Keskmine maksumus (AVCO): tooteid hinnatakse kaalutud keskmise "
-#~ "maksumusega.\n"
-#~ "        Lihtjärjekorrameetod (FIFO): tooteid hinnatakse eeldusel, et "
-#~ "esimesena sisenenud toode väljub ka esimesena.\n"
-#~ "        "
-
-#~ msgid "Stock Account"
-#~ msgstr "Laokonto"
-
-#~ msgid "Stock Account: Inventory Valuation Closing"
-#~ msgstr "Laokonto: Lao väärtus sulgemisel"
-
-#~ msgid "Stock Closing"
-#~ msgstr "Lao sulgemine"
-
-#~ msgid "Stock Journal"
-#~ msgstr "Laoandmik"
-
-#~ msgid "Stock Variation"
-#~ msgstr "Lao muutus"
-
-#~ msgid "Variation Account"
-#~ msgstr "Variatsioonikonto"
-
-#~ msgid ""
-#~ "When automated inventory valuation is enabled on a product, this account "
-#~ "will hold the current value of the products."
-#~ msgstr ""
-#~ "Kui automatiseeritud laovarude hindamine on sellel tootel lubatud, siis "
-#~ "see konto hoiab praegust toote väärtust."
-
-#~ msgid ""
-#~ "When doing automated inventory valuation, this is the Accounting Journal "
-#~ "in which entries will be automatically posted when stock moves are "
-#~ "processed."
-#~ msgstr ""
-#~ "Automaatse varude hindamise raamatupidamisandmik, mille kanded tehakse "
-#~ "automaatselt kui lao liikumised on tehtud."
-
-#~ msgid ""
-#~ "With perpetual valuation, this account will hold the price difference "
-#~ "between the standard price and the bill price."
-#~ msgstr ""
-#~ "Pideva väärtuse arvestuse korral kajastatakse sellel kontol hinnavahe "
-#~ "standardhinna ja ostuarve hinna vahel."
-
-#~ msgid ""
-#~ "Value of the product (automatically computed in AVCO).\n"
-#~ "        Used to value the product when the purchase cost is not known "
-#~ "(e.g. inventory adjustment).\n"
-#~ "        Used to compute margins on sale orders."
-#~ msgstr ""
-#~ "Toote väärtus (arvutatakse automaatselt AVCO meetodil).\n"
-#~ "                Kasutatakse toote väärtustamiseks, kui ostuhinda ei teata "
-#~ "(nt laoseisu korrigeerimisel).\n"
-#~ "                Kasutatakse müügitehingute marginaalide arvutamiseks."

@@ -31,7 +31,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 15:13+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/lunch/"
@@ -66,6 +66,26 @@ msgid ""
 "If you want to save your employees' time and avoid them to always have coins "
 "in their pockets, this module is essential.\n"
 msgstr ""
+"\n"
+"Öğle yemeklerini yönetmek için temel modül.\n"
+"================================\n"
+"\n"
+"Birçok şirket, çalışanlarına kolaylık sağlamak için sandviç, pizza ve diğer "
+"yiyecekleri her zamanki satıcılardan sipariş eder.\n"
+"\n"
+"Ancak, şirket içindeki öğle yemeği yönetimi, özellikle çalışan veya "
+"tedarikçi sayısı fazla olduğunda düzenleme gerektirir.\n"
+"\n"
+"“Öğle Yemeği Siparişi” modülü, bu yönetimi kolaylaştırmak ve aynı zamanda "
+"çalışanlara daha fazla araç ve kullanılabilirlik sunmak için "
+"geliştirilmiştir.\n"
+"\n"
+"Tam bir yemek ve satıcı yönetiminin yanı sıra, bu modül uyarıları "
+"görüntüleme olanağı sunar ve çalışanların tercihlerine göre hızlı sipariş "
+"seçimi sağlar.\n"
+"\n"
+"Çalışanlarınızın zamanından tasarruf etmek ve ceplerinde her zaman bozuk "
+"para bulundurmalarını önlemek istiyorsanız, bu modül vazgeçilmezdir.\n"
 
 #. module: lunch
 #: model_terms:lunch.product,description:lunch.product_temaki
@@ -172,10 +192,10 @@ msgstr ""
 #: model:mail.template,body_html:lunch.lunch_order_mail_supplier
 msgid ""
 "<t>\n"
-"<t t-set=\"lines\" t-value=\"ctx.get('lines', [])\"/>\n"
-"<t t-set=\"order\" t-value=\"ctx.get('order', {})\"/>\n"
+"<t t-set=\"lines\" t-value=\"ctx.get('lines', [])\"></t>\n"
+"<t t-set=\"order\" t-value=\"ctx.get('order', {})\"></t>\n"
 "<t t-set=\"currency\" t-"
-"value=\"user.env['res.currency'].browse(order.get('currency_id'))\"/>\n"
+"value=\"user.env['res.currency'].browse(order.get('currency_id'))\"></t>\n"
 "<p>\n"
 "Dear <t t-out=\"order.get('supplier_name', '')\">Laurie Poiret</t>,\n"
 "</p><p>\n"
@@ -184,13 +204,13 @@ msgid ""
 "</p>\n"
 "\n"
 "<t t-if=\"sites\">\n"
-"    <br/>\n"
+"    <br>\n"
 "    <p>Location</p>\n"
 "    <p t-foreach=\"site\" t-as=\"site\">\n"
-"        <t t-out=\"site['name'] or ''\"/> : <t t-out=\"site['address'] or "
-"''\"/>\n"
+"        <t t-out=\"site['name'] or ''\"></t> : <t t-out=\"site['address'] or "
+"''\"></t>\n"
 "    </p>\n"
-"    <br/>\n"
+"    <br>\n"
 "</t>\n"
 "\n"
 "<table>\n"
@@ -234,10 +254,10 @@ msgid ""
 "1.00</td>\n"
 "        </tr>\n"
 "        <tr>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td/>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td></td>\n"
 "            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
 "black;\"><strong>Total</strong></td>\n"
 "            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
@@ -251,6 +271,85 @@ msgid ""
 "<p>Do not hesitate to contact us if you have any questions.</p>\n"
 "        </t>"
 msgstr ""
+"<t>\n"
+"<t t-set=\"lines\" t-value=\"ctx.get('lines', [])\"></t>\n"
+"<t t-set=\"order\" t-value=\"ctx.get('order', {})\"></t>\n"
+"<t t-set=\"currency\" t-"
+"value=\"user.env['res.currency'].browse(order.get('currency_id'))\"></t>\n"
+"<p>\n"
+"Sayın <t t-out=\"order.get('supplier_name', '')\">Laurie Poiret</t>,\n"
+"</p><p>\n"
+"<t t-out=\"order.get('company_name', '')\">LunchCompany</t> için bugün "
+"yapılan siparişler aşağıdadır:\n"
+"</p>\n"
+"\n"
+"<t t-if=\"sites\">\n"
+"    <br>\n"
+"    <p>Konum</p>\n"
+"    <p t-foreach=\"site\" t-as=\"site\">\n"
+"        <t t-out=\"site['name'] or ''\"></t> : <t t-out=\"site['address'] or "
+"''\"></t>\n"
+"    </p>\n"
+"    <br>\n"
+"</t>\n"
+"\n"
+"<table>\n"
+"    <thead>\n"
+"        <tr style=\"background-color:rgb(233,232,233);\">\n"
+"            <th style=\"width: 100%; min-width: 96px; font-size: 13px;"
+"\"><strong>Ürün</strong></th>\n"
+"            <th style=\"width: 100%; min-width: 96px; font-size: 13px;"
+"\"><strong>Yorumlar</strong></th>\n"
+"            <th style=\"width: 100%; min-width: 96px; font-size: 13px;"
+"\"><strong>Kişi</strong></th>\n"
+"            <th style=\"width: 100%; min-width: 96px; font-size: 13px;"
+"\"><strong>Konum</strong></th>\n"
+"            <th style=\"width: 100%; min-width: 96px; font-size: 13px;\" "
+"align=\"center\"><strong>Miktar</strong></th>\n"
+"            <th style=\"width: 100%; min-width: 96px; font-size: 13px;\" "
+"align=\"center\"><strong>Fiyat</strong></th>\n"
+"        </tr>\n"
+"    </thead>\n"
+"    <tbody>\n"
+"        <tr t-foreach=\"lines\" t-as=\"line\">\n"
+"            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" t-"
+"out=\"line['product'] or ''\">Sushi salmon</td>\n"
+"            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\">\n"
+"            <t t-if=\"line['toppings']\">\n"
+"                <t t-out=\"line['toppings'] or ''\">Soya sosu</t>\n"
+"            </t>\n"
+"            <t t-if=\"line['note']\">\n"
+"                <div style=\"color: rgb(173,181,189);\" t-out=\"line['note'] "
+"or ''\">Wasabi ile.</div>\n"
+"            </t>\n"
+"            </td>\n"
+"            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" t-"
+"out=\"line['username'] or ''\">lap</td>\n"
+"            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" t-"
+"out=\"line['site'] or ''\">Ofis 1</td>\n"
+"            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" "
+"align=\"right\" t-out=\"line['quantity'] or ''\">10</td>\n"
+"            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" "
+"align=\"right\" t-out=\"format_amount(line['price'], currency) or ''\">$ "
+"1.00</td>\n"
+"        </tr>\n"
+"        <tr>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
+"black;\"><strong>Toplam</strong></td>\n"
+"            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
+"black;\" align=\"right\"><strong t-out=\"order.get('amount_total') and "
+"format_amount(order['amount_total'], currency) or ''\">$ 10.00</strong></"
+"td>\n"
+"        </tr>\n"
+"    </tbody>\n"
+"</table>\n"
+"\n"
+"<p>Herhangi bir sorunuz olursa bizimle iletişime geçmekten çekinmeyin.</p>\n"
+"        </t>"
 
 #. module: lunch
 #: model_terms:ir.actions.act_window,help:lunch.lunch_cashmove_report_action_control_accounts
@@ -272,7 +371,7 @@ msgstr "Bir ürün ismi, kategorisi, fiyatı ve tedarikçisi ile tanımlanır."
 #. module: lunch
 #: model:ir.model,name:lunch.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Erişim Grupları"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__message_needaction
@@ -302,7 +401,7 @@ msgstr "Etkinlik İstisna Dekorasyonu"
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "Aktivite Planları"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__activity_state
@@ -354,7 +453,7 @@ msgstr "İkazlar"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Already Paid"
-msgstr ""
+msgstr "Zaten Ödendi"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_cashmove__amount
@@ -388,7 +487,7 @@ msgstr "Ek Sayısı"
 #. module: lunch
 #: model:ir.model.constraint,message:lunch.constraint_lunch_supplier_automatic_email_time_range
 msgid "Automatic Email Sending Time should be between 0 and 24"
-msgstr ""
+msgstr "Otomatik E-posta Gönderim Süresi 0 ile 24 arasında olmalıdır"
 
 #. module: lunch
 #: model_terms:ir.ui.view,arch_db:lunch.lunch_supplier_view_form
@@ -559,7 +658,7 @@ msgstr "Semt/İlçe"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Clear Order"
-msgstr ""
+msgstr "Açık Sipariş"
 
 #. module: lunch
 #: model_terms:ir.actions.act_window,help:lunch.lunch_order_action_control_suppliers
@@ -574,6 +673,15 @@ msgid ""
 "icon=\"cancel\" role=\"img\" aria-label=\"Cancel button\" title=\"Cancel "
 "button\"></span> red X to announce that the order isn't available."
 msgstr ""
+"Siparişin verildiğini duyurmak için <span class=\"oi text-success\" data-"
+"icon=\"phone\" role=\"img\" aria-label=\"Order button\" title=\"Order "
+"button\"></span> simgesine tıklayın.<br>\n"
+"            Siparişin alındığını duyurmak için <span class=\"oi text-"
+"success\" data-icon=\"check\" role=\"img\" aria-label=\"Receive button\" "
+"title=\"Receive button\"></span> simgesine tıklayın.<br>\n"
+"            Siparişin mevcut olmadığını duyurmak için <span class=\"oi oi-"
+"filled text-danger\" data-icon=\"cancel\" role=\"img\" aria-label=\"Cancel "
+"button\" title=\"Cancel button\"></span> kırmızı X işaretine tıklayın."
 
 #. module: lunch
 #. odoo-javascript
@@ -919,7 +1027,7 @@ msgstr "Domuz eti, peynir, sebze"
 #. module: lunch
 #: model:ir.module.module,summary:base.module_lunch
 msgid "Handle lunch orders of your employees"
-msgstr ""
+msgstr "Çalışanlarınızın öğle yemeği siparişleri ile ilgilenin"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__has_message
@@ -1233,32 +1341,32 @@ msgid "Lunch: Supplier Order"
 msgstr "Öğle Yemeği: Tedarikçi Siparişi"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_alert_cron_sa_243
+#: model:ir.actions.server,name:lunch.lunch_alert_cron_sa_247
 msgid "Lunch: alert chat notification (Alert for Office 3)"
 msgstr "Öğle yemeği: uyarı sohbet bildirimi (Office 3 için uyarı)"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_244
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_248
 msgid "Lunch: send automatic email to Coin gourmand"
 msgstr "Öğle yemeği: Coin gurmand'a otomatik e-posta gönderin"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_239
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_243
 msgid "Lunch: send automatic email to Lunch Supplier"
 msgstr "Öğle yemeği: Öğle Yemeği Tedarikçisine otomatik e-posta gönderin"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_245
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_249
 msgid "Lunch: send automatic email to Pizza Inn"
 msgstr "Öğle yemeği: Pizza Inn'e otomatik e-posta gönderin"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_247
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_251
 msgid "Lunch: send automatic email to Sushi Shop"
 msgstr "Öğle yemeği: Sushi Shop'a otomatik e-posta gönderin"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_246
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_250
 msgid "Lunch: send automatic email to The Corner"
 msgstr "Öğle yemeği: The Corner'a otomatik e-posta gönderin"
 
@@ -1275,7 +1383,7 @@ msgstr "Yönetici"
 #. module: lunch
 #: model:ir.model.fields,help:lunch.field_lunch_supplier__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Malzeme Sembolleri simgesi, örn. kontrol listesi"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_res_config_settings__company_lunch_minimum_threshold
@@ -1409,7 +1517,7 @@ msgstr "Sonraki Aktivitie Türü"
 #. module: lunch
 #: model:res.groups.privilege,placeholder:lunch.res_groups_privilege_lunch
 msgid "No"
-msgstr ""
+msgstr "Hayır"
 
 #. module: lunch
 #: model:ir.model.fields.selection,name:lunch.selection__lunch_supplier__delivery__no_delivery
@@ -1422,10 +1530,9 @@ msgid "No cash move yet"
 msgstr "Henüz nakit hareketi yok"
 
 #. module: lunch
-#. odoo-javascript
-#: code:addons/lunch/static/src/views/no_content_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:lunch.lunch_product_view_help
 msgid "No location found"
-msgstr ""
+msgstr "Konum bulunamadı"
 
 #. module: lunch
 #. odoo-javascript
@@ -1469,7 +1576,7 @@ msgstr "Bugün sipariş edilecek bir şey yok"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Nothing to order, add some meals to begin."
-msgstr ""
+msgstr "Sipariş verilecek bir şey yok, başlamak için birkaç yemek ekleyin."
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_alert__notification_time
@@ -1479,7 +1586,7 @@ msgstr "Bildirim Süresi"
 #. module: lunch
 #: model:ir.model.constraint,message:lunch.constraint_lunch_alert_notification_time_range
 msgid "Notification time must be between 0 and 24"
-msgstr ""
+msgstr "Bildirim süresi 0 ile 12 arasında olmalıdır"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_order__notified
@@ -1552,7 +1659,7 @@ msgstr "Sipariş Son Tarihi Geçti"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Order Now"
-msgstr ""
+msgstr "Hemen Alın"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__automatic_email_time
@@ -1593,7 +1700,7 @@ msgstr "Fazla Çekim"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Passed orders"
-msgstr ""
+msgstr "İletilen siparişler"
 
 #. module: lunch
 #: model:lunch.product.category,name:lunch.categ_pasta
@@ -1647,10 +1754,9 @@ msgid "Pizza Vegetarian"
 msgstr "Vejateryen Pizza"
 
 #. module: lunch
-#. odoo-javascript
-#: code:addons/lunch/static/src/views/no_content_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:lunch.lunch_product_view_help
 msgid "Please create a location to start ordering."
-msgstr ""
+msgstr "Sipariş vermeye başlamak için lütfen bir konum oluşturun."
 
 #. module: lunch
 #: model_terms:lunch.alert,message:lunch.alert_office_3
@@ -1726,7 +1832,7 @@ msgstr "Ürün artık mevcut değil."
 #. module: lunch
 #: model_terms:ir.ui.view,arch_db:lunch.lunch_product_view_form
 msgid "Product's Name"
-msgstr ""
+msgstr "Ürün Adı"
 
 #. module: lunch
 #: model:ir.actions.act_window,name:lunch.lunch_product_action
@@ -2087,7 +2193,7 @@ msgstr "Sipariş Ver"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "To Pay"
-msgstr ""
+msgstr "Ödenecek"
 
 #. module: lunch
 #: model_terms:ir.ui.view,arch_db:lunch.lunch_payment_dialog
@@ -2295,7 +2401,7 @@ msgstr "En az bir %s sipariş etmelisiniz"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Your Cart ("
-msgstr ""
+msgstr "Eşyaları sepetinize bıraktınız!"
 
 #. module: lunch
 #. odoo-python
@@ -2381,4 +2487,4 @@ msgstr "den"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "x"
-msgstr ""
+msgstr "x"

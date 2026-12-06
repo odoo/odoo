@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:45+0000\n"
 "Last-Translator: \"Tony Ng (ngto)\" <ngto@odoo.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -24,6 +24,20 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Weblate 2026.8.1\n"
+
+#. module: resource
+#: model:ir.model.fields,help:resource.field_resource_calendar__calendar_type
+#: model:ir.model.fields,help:resource.field_resource_calendar_attendance__calendar_type
+msgid ""
+"\n"
+"    - Fixed: a weekly attendance pattern that repeats identically every "
+"week.\n"
+"    - Variable: attendances set on specific dates rather than a repeating "
+"weekly pattern, such as a one-off schedule or a multi-week rotation.\n"
+"    - Undefined: no predefined slots at all. The resource can work whenever "
+"it wants, optionally up to an hours target.\n"
+"        "
+msgstr ""
 
 #. module: resource
 #: model:ir.module.module,description:base.module_resource
@@ -112,6 +126,11 @@ msgid "Afternoon"
 msgstr "下午"
 
 #. module: resource
+#: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
+msgid "All countries"
+msgstr ""
+
+#. module: resource
 #. odoo-javascript
 #: code:addons/resource/static/src/components/resource_calendar_attendance_popover/resource_calendar_attendance_popover.xml:0
 msgid "All events"
@@ -145,9 +164,16 @@ msgstr "平均每天工時"
 
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar__hours_per_day
+#: model:ir.model.fields,help:resource.field_resource_resource__hours_per_day
 msgid ""
 "Average hours per day a resource is supposed to work with this calendar."
 msgstr "資源應該使用此日曆的平均每天小時數."
+
+#. module: resource
+#. odoo-python
+#: code:addons/resource/models/resource_calendar.py:0
+msgid "Average hours per day must be between 0 and 24."
+msgstr ""
 
 #. module: resource
 #. odoo-javascript
@@ -262,9 +288,9 @@ msgstr "預設工作時間"
 #: model:ir.model.fields,help:resource.field_resource_mixin__resource_calendar_id
 #: model:ir.model.fields,help:resource.field_resource_resource__calendar_id
 msgid ""
-"Define the working schedule of the resource. If not set, the resource will "
-"have fully flexible working hours."
-msgstr "定義該資源的工作時間表。若未設置，該資源將享有完全靈活的工作時間。"
+"Define the working schedule of the resource. Assign a flexible calendar for "
+"fully flexible working hours."
+msgstr ""
 
 #. module: resource
 #: model_terms:ir.actions.act_window,help:resource.action_resource_calendar_form
@@ -377,18 +403,22 @@ msgid "Hours"
 msgstr "小時"
 
 #. module: resource
-#: model:ir.model.fields,field_description:resource.field_resource_mixin__hours_per_day
 #: model:ir.model.fields,field_description:resource.field_resource_resource__hours_per_day
 msgid "Hours per Day"
 msgstr ""
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar__hours_per_week
-#: model:ir.model.fields,field_description:resource.field_resource_mixin__hours_per_week
 #: model:ir.model.fields,field_description:resource.field_resource_resource__hours_per_week
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_attendance_tree
 msgid "Hours per Week"
 msgstr "每週工時"
+
+#. module: resource
+#. odoo-python
+#: code:addons/resource/models/resource_calendar.py:0
+msgid "Hours per week must be between 0 and 168."
+msgstr ""
 
 #. module: resource
 #: model:ir.model.fields.selection,name:resource.selection__resource_resource__resource_type__user
@@ -757,21 +787,6 @@ msgid "The attendance should have a duration between 0 and 24 hours"
 msgstr ""
 
 #. module: resource
-#. odoo-python
-#: code:addons/resource/models/resource_resource.py:0
-msgid ""
-"The average hours per day is too high compared to the number of hours per "
-"week"
-msgstr ""
-
-#. module: resource
-#. odoo-python
-#: code:addons/resource/models/resource_resource.py:0
-msgid ""
-"The average hours per day is too low compared to the number of hours per week"
-msgstr ""
-
-#. module: resource
 #: model:ir.model.constraint,message:resource.constraint_resource_calendar_attendance_check_count
 msgid "The recurrency count should be greater than 0"
 msgstr ""
@@ -888,6 +903,11 @@ msgid "Type"
 msgstr "類型"
 
 #. module: resource
+#: model:ir.model.fields.selection,name:resource.selection__resource_calendar__calendar_type__undefined
+msgid "Undefined"
+msgstr ""
+
+#. module: resource
 #: model:ir.model.fields.selection,name:resource.selection__resource_calendar_attendance__recurrency_end_type__date
 msgid "Until"
 msgstr ""
@@ -906,14 +926,9 @@ msgstr ""
 
 #. module: resource
 #. odoo-javascript
-#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
-msgid "Variable (%(days)s %(dayLabel)s - %(hours)sh)"
-msgstr ""
-
-#. module: resource
-#. odoo-javascript
 #: code:addons/resource/static/src/views/fields/resource_calendar_hours_by_day/resource_calendar_hours_by_day.js:0
-msgid "Variable (%(days)s days - %(hours)sh)"
+#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
+msgid "Variable (%(hours)sh on %(days)s days / week)"
 msgstr ""
 
 #. module: resource
@@ -969,9 +984,9 @@ msgstr "工作開始"
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar__work_time_rate
 msgid ""
-"Work time rate versus full time working schedule, should be between 0 and "
-"100 %."
-msgstr "工作時間工資率與全職工作時間表的比率，應介乎 0% 至 100％ 之間。"
+"Work time rate versus the full time working schedule: above 100 % when "
+"working more than the full time."
+msgstr ""
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar_attendance__hour_to
@@ -1031,67 +1046,6 @@ msgid "You cannot compute the intervals without a calendar on no resource."
 msgstr ""
 
 #. module: resource
-#. odoo-javascript
-#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
-msgid "day"
-msgstr ""
-
-#. module: resource
-#. odoo-javascript
-#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
-msgid "days"
-msgstr ""
-
-#. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
 msgid "from company"
 msgstr ""
-
-#~ msgid "<span class=\"ms-2\">hours/week</span>"
-#~ msgstr "<span class=\"ms-2\">小時/星期</span>"
-
-#~ msgid "<span>hours/week</span>"
-#~ msgstr "<span>小時/星期</span>"
-
-#~ msgid ""
-#~ "Are you sure you want to switch to a 1-week calendar? All work entries "
-#~ "will be lost."
-#~ msgstr "確定要切換至一星期日曆檢視？所有工作記項都將遺失。"
-
-#~ msgid ""
-#~ "Are you sure you want to switch to a 2-week calendar? All work entries "
-#~ "will be lost."
-#~ msgstr "確定要切換至兩星期日曆檢視？所有工作記項都將遺失。"
-
-#~ msgid "Attendances can't overlap."
-#~ msgstr "出勤時間不能重疊."
-
-#~ msgid "Avg"
-#~ msgstr "平均"
-
-#~ msgid "Calendar in 2 weeks mode"
-#~ msgstr "雙週模式下的日曆"
-
-#~ msgid "Explanation"
-#~ msgstr "說明"
-
-#~ msgid "First"
-#~ msgstr "第一個"
-
-#~ msgid "First week"
-#~ msgstr "第一週"
-
-#~ msgid "Second"
-#~ msgstr "第二個"
-
-#~ msgid "Second week"
-#~ msgstr "第二週"
-
-#~ msgid "Switch"
-#~ msgstr "轉換"
-
-#~ msgid "Total"
-#~ msgstr "總計"
-
-#~ msgid "Week Number"
-#~ msgstr "週數"

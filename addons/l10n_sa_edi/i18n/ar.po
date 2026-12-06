@@ -45,7 +45,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/account_journal.py:0
 msgid "%(code)s Server returned an unexpected error: %(error)s"
-msgstr ""
+msgstr "%(code)sحدث خطأ غير متوقع في الخادم: %(error)s "
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -148,12 +148,12 @@ msgstr ""
 #. module: l10n_sa_edi
 #: model:ir.model,name:l10n_sa_edi.model_account_chart_template
 msgid "Account Chart Template"
-msgstr ""
+msgstr "قالب شجرة الحسابات "
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_l10n_sa_edi_document__account_move_id
 msgid "Account Move"
-msgstr ""
+msgstr "حركة الحساب"
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,help:l10n_sa_edi.field_res_company__l10n_sa_edi_additional_identification_number
@@ -317,7 +317,7 @@ msgstr ""
 #. module: l10n_sa_edi
 #: model:ir.model,website_form_label:l10n_sa_edi.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Create a Customer"
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_l10n_sa_edi_document__create_uid
@@ -348,6 +348,7 @@ msgid ""
 "Date when the supply of goods or services is completed, mainly used for "
 "continuous supplies."
 msgstr ""
+"تاريخ اكتمال توريد السلع أو الخدمات، ويُستخدم بشكل أساسي للتوريدات المستمرة."
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,help:l10n_sa_edi.field_l10n_sa_edi_document__message
@@ -384,7 +385,7 @@ msgstr "اﺳﻢ اﻟﺤﻲ"
 #. module: l10n_sa_edi
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.sa_partner_address_form
 msgid "District..."
-msgstr ""
+msgstr "المنطقة..."
 
 #. module: l10n_sa_edi
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.view_account_journal_form
@@ -465,7 +466,7 @@ msgstr ""
 msgid ""
 "Export Transaction Type with the Simplified Invoice Type is not permitted as "
 "per ZATCA rules."
-msgstr ""
+msgstr "لا يُسمح بنوع معاملة التصدير مع نوع الفاتورة المبسطة وفقاً لقواعد ZATCA."
 
 #. module: l10n_sa_edi
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.view_move_form
@@ -504,7 +505,7 @@ msgstr "المعرف"
 #. module: l10n_sa_edi
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.address_form_fields
 msgid "Identification Number"
-msgstr ""
+msgstr "رقم التعريف"
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_res_company__l10n_sa_edi_additional_identification_number
@@ -541,7 +542,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/account_move.py:0
 msgid "Invoice cannot be posted as the Supplier and Buyer are the same."
-msgstr ""
+msgstr "لا يمكن ترحيل الفاتورة لأن المورد والمشتري هما نفس الشخص."
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -580,6 +581,8 @@ msgstr ""
 #: code:addons/l10n_sa_edi/models/account_move.py:0
 msgid "Invoice lines need at least one tax. Please input it and try again."
 msgstr ""
+"يجب أن تحتوي بنود الفاتورة على ضريبة واحدة على الأقل. يرجى إدخالها ثم إعادة "
+"المحاولة."
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -755,6 +758,8 @@ msgid ""
 "No Private Key was generated for these companies. A Private Key is mandatory "
 "in order to generate Certificate Signing Requests (CSR)."
 msgstr ""
+"لم يتم إنشاء مفتاح خاص لهذه الشركات. يعد المفتاح الخاص إلزامياً لإنشاء طلبات "
+"توقيع الشهادات (CSR)."
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields.selection,name:l10n_sa_edi.selection__l10n_sa_edi_transaction_type__code__nominal
@@ -876,7 +881,7 @@ msgstr "يرجى تغيير دولة (%s) إلى المملكة العربية �
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/account_journal.py:0
 msgid "Please check the details below and onboard the journal again: %s"
-msgstr ""
+msgstr "يُرجى التحقق من التفاصيل أدناه لتهيئة دفتر اليومية مجدداً: %s"
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -902,6 +907,8 @@ msgid ""
 "Please make sure the 'Customer Reference' contains the sequential number of "
 "the original invoice(s) that the Credit/Debit Note is related to."
 msgstr ""
+"يرجى التأكد من أن 'رقم العميل المرجعي' يحتوي على الرقم التسلسلي للفاتورة "
+"(الفواتير) الأصلية التي يرتبط بها الإشعار الدائن/إشعار الخصم."
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -909,7 +916,7 @@ msgstr ""
 msgid ""
 "Please make sure the 'ZATCA Reason' for the issuance of the Credit/Debit "
 "Note is specified."
-msgstr ""
+msgstr "يرجى التأكد من تحديد 'سبب زاتكا' لإصدار الإشعار الدائن/إشعار الخصم."
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -934,6 +941,9 @@ msgid ""
 "Number as the respective number on the Customer, as the Tax Exemption Reason "
 "is set either as VATEX-SA-HEA or VATEX-SA-EDU"
 msgstr ""
+"يتطلب النظام تحديد نوع الهوية كـ \"هوية وطنية\" وإدخال الرقم الخاص بالعميل، "
+"وذلك لاقتران سبب الإعفاء الضريبي المحدد بإعفاءات قطاعي الصحة (VATEX-SA-HEA) "
+"أو التعليم (VATEX-SA-EDU)"
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -964,7 +974,7 @@ msgstr "يُرجى تعيين ما يلي في %(company_name)s: %(fields)s"
 #. module: l10n_sa_edi
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.address_form_fields
 msgid "Plot Identification"
-msgstr ""
+msgstr "معرّف قطعة الأرض"
 
 #. module: l10n_sa_edi
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.view_move_form
@@ -993,7 +1003,7 @@ msgstr "إعادة التجهيز"
 #. module: l10n_sa_edi
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.view_account_journal_form
 msgid "Re-onboarding Confirmation"
-msgstr ""
+msgstr "تأكيد إعادة الإعداد"
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields.selection,name:l10n_sa_edi.selection__l10n_sa_edi_document__state__rejected
@@ -1149,6 +1159,8 @@ msgstr ""
 msgid ""
 "Supply Date cannot be greater than the Supply End Date. Please adapt it."
 msgstr ""
+"تاريخ التوريد المحدد يتجاوز تاريخ انتهاء التوريد، وهو ما يتعارض مع قواعد "
+"النظام؛ يُرجى تعديل التواريخ لتتناسب زمنياً."
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_account_bank_statement_line__l10n_sa_edi_supply_end_date
@@ -1156,12 +1168,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_zatca_mixin__l10n_sa_edi_supply_end_date
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.view_move_form
 msgid "Supply End Date"
-msgstr ""
+msgstr "تاريخ انتهاء التوريد"
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_account_tax__ubl_cii_tax_exemption_reason_code
 msgid "Tax Exemption Reason Code"
-msgstr ""
+msgstr "رمز سبب الإعفاء الضريبي"
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,help:l10n_sa_edi.field_account_journal__l10n_sa_csr
@@ -1194,7 +1206,7 @@ msgstr "دفتر اليومية صالح حتى (%s) ولا يمكن تجديد�
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/account_move.py:0
 msgid "The Journals are not onboarded yet. Please onboard them and try again."
-msgstr ""
+msgstr "لم يتم إعداد دفاتر اليومية بعد. يرجى إعدادها والمحاولة مرة أخرى."
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -1210,6 +1222,9 @@ msgid ""
 "last digits being '3' as per the BR-KSA-39 and BR-KSA-40 of ZATCA KSA "
 "business rule."
 msgstr ""
+"يجب أن يحتوي معرف ضريبة القيمة المضافة للشركة على 15 رقمًا، على أن يكون "
+"الرقمان الأول والأخير \"3\" وفقًا لقواعد الأعمال BR-KSA-39 و BR-KSA-40 لهيئة "
+"الزكاة والضريبة والجمارك (زاتكا) في المملكة العربية السعودية."
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,help:l10n_sa_edi.field_account_journal__l10n_sa_production_csid_validity
@@ -1227,6 +1242,8 @@ msgid ""
 "The reason why the amount is exempted from VAT or why no VAT is being "
 "charged, used for electronic invoicing purposes."
 msgstr ""
+"السبب وراء إعفاء المبلغ من ضريبة القيمة المضافة أو عدم فرض ضريبة القيمة "
+"المضافة عليه، ويُستخدم لأغراض الفوترة الإلكترونية."
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -1250,7 +1267,7 @@ msgstr "إلى زاتكا"
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/account_move_send.py:0
 msgid "To ZATCA (Testing)"
-msgstr ""
+msgstr "إلى هيئة الزكاة والضريبة والجمارك (تجريبي)"
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -1259,6 +1276,8 @@ msgid ""
 "To issue the selected Invoice and Transaction Type, please fill in the "
 "'Supply End Date' by going to Other Info > Supply End Date."
 msgstr ""
+"لإصدار نوع الفاتورة والمعاملة المحدد، يرجى ملء 'تاريخ انتهاء "
+"التوريد' بالانتقال إلى معلومات أخرى > تاريخ انتهاء التوريد."
 
 #. module: l10n_sa_edi
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.view_move_form
@@ -1269,7 +1288,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_account_bank_statement_line__l10n_sa_edi_transaction_type_ids
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_account_move__l10n_sa_edi_transaction_type_ids
 msgid "Transaction type"
-msgstr ""
+msgstr "نوع المعاملة"
 
 #. module: l10n_sa_edi
 #: model:ir.model,name:l10n_sa_edi.model_account_edi_xml_ubl_21_zatca
@@ -1330,6 +1349,8 @@ msgid ""
 "VATEX-SA-29-7 Life insurance services mentioned in Article 29 of the VAT "
 "Regulations."
 msgstr ""
+"VATEX-SA-29-7 خدمات التأمين على الحياة المذكورة في المادة 29 من لوائح ضريبة "
+"القيمة المضافة."
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields.selection,name:l10n_sa_edi.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-sa-30
@@ -1411,26 +1432,26 @@ msgstr "VATEX-SA-OOS غير خاضعة لضريبة القيمة المضافة.
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/account_move.py:0
 msgid "View Companies"
-msgstr ""
+msgstr "عرض الشركات"
 
 #. module: l10n_sa_edi
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/account_move.py:0
 #: code:addons/l10n_sa_edi/models/account_move_send.py:0
 msgid "View Invoices"
-msgstr ""
+msgstr "عرض الفواتير"
 
 #. module: l10n_sa_edi
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/account_move.py:0
 msgid "View Journals"
-msgstr ""
+msgstr "عرض دفاتر اليومية"
 
 #. module: l10n_sa_edi
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/account_move.py:0
 msgid "View Partners"
-msgstr ""
+msgstr "عرض الشركاء"
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -1536,12 +1557,12 @@ msgstr "المفتاح الخاص لزاتكا"
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_zatca_mixin__l10n_sa_edi_state
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.view_account_invoice_filter
 msgid "ZATCA State"
-msgstr ""
+msgstr "حالة هيئة الزكاة والضريبة والجمارك (ZATCA)"
 
 #. module: l10n_sa_edi
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.view_account_invoice_filter
 msgid "ZATCA Test"
-msgstr ""
+msgstr "اختبار هيئة الزكاة والضريبة والجمارك (ZATCA)"
 
 #. module: l10n_sa_edi
 #: model:ir.model,name:l10n_sa_edi.model_l10n_sa_edi_transaction_type
@@ -1600,54 +1621,3 @@ msgstr "urn:oasis:names:specification:ubl:signature:1"
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.export_sa_zatca_ubl_extensions
 msgid "urn:oasis:names:specification:ubl:signature:Invoice"
 msgstr "urn:oasis:names:specification:ubl:signature:Invoice"
-
-#~ msgid "Blocking Invoice"
-#~ msgstr "الفاتورة المعطلة"
-
-#~ msgid "Chain Head"
-#~ msgstr "بداية السلسلة"
-
-#~ msgid "Error: This invoice is blocked due to %s. Please check it."
-#~ msgstr "خطأ: هذه الفاتورة محظورة بسبب %s. يرجى التحقق من ذلك."
-
-#~ msgid ""
-#~ "Oops! The journal is stuck. Please submit the pending invoices to ZATCA "
-#~ "and try again."
-#~ msgstr ""
-#~ "عذراً! هناك مشكلة في دفتر اليومية. يرجى إرسال الفواتير المعلقة إلى زاتكا "
-#~ "(ZATCA) ثم إعادة المحاولة."
-
-#~ msgid ""
-#~ "Technical field to know if the chain has been stopped by a previous "
-#~ "invoice"
-#~ msgstr "حقل تقني لمعرفة ما إذا كانت السلسلة قد توقفت بسبب فاتورة سابقة"
-
-#~ msgid "700 Number"
-#~ msgstr "700 رقم"
-
-#~ msgid "Commercial Registration Number"
-#~ msgstr "رقم التسجيل التجاري"
-
-#~ msgid "Exemption Reason Code"
-#~ msgstr "كود سبب الإعفاء"
-
-#~ msgid "GCC ID"
-#~ msgstr "معرّف مجلس التعاون الخليجي"
-
-#~ msgid "Iqama Number"
-#~ msgstr "رقم إقامة "
-
-#~ msgid "National ID"
-#~ msgstr "الهوية الوطنية"
-
-#~ msgid "Other ID"
-#~ msgstr "معرف آخر"
-
-#~ msgid "Passport ID"
-#~ msgstr "معرف جواز السفر"
-
-#~ msgid "Tax Exemption Reason Code (ZATCA)"
-#~ msgstr "كود سبب الإعفاء (زاتكا)"
-
-#~ msgid "Tax Identification Number"
-#~ msgstr "رقم التعريف الضريبي"

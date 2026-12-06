@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 20:30+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -55,16 +55,28 @@ msgstr "[%s da hisobga olingan]"
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_lot.py:0
-#, fuzzy
-msgid "%(lot)s price update from %(old_price)s to %(new_price)s by %(user)s"
+msgid ""
+"%(lot)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by %"
+"(user)s"
 msgstr ""
-"%(lot)s narxi %(old_price)s dan %(new_price)s ga %(user)s tomonidan "
-"yangilandi"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product_value.py:0
+msgid ""
+"%(move)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by "
+"%(user)s"
+msgstr ""
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "%(quantity)s %(uom)s at product's cost"
+msgstr ""
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.view_move_form
+msgid "<span class=\"o_stat_text\">Product Value</span>"
 msgstr ""
 
 #. module: stock_account
@@ -102,6 +114,11 @@ msgstr "AVCO qiymati"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_res_groups
 msgid "Access Groups"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__account_move_id
+msgid "Account Move"
 msgstr ""
 
 #. module: stock_account
@@ -164,6 +181,16 @@ msgstr "Baholashni tuzatish: %(product)s"
 #, fuzzy
 msgid "Adjusted on %(date)s by %(user)s"
 msgstr "%(date)s kuni %(user)s tomonidan tuzatildi"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__adjustment
+msgid "Adjustment"
+msgstr ""
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
+msgid "Adjustments"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_res_config_settings__module_stock_landed_costs
@@ -294,10 +321,18 @@ msgid "Cost Method"
 msgstr "Tannarx hisoblash usuli"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_res_company__account_cost_of_production_account_id
 #: model_terms:ir.ui.view,arch_db:stock_account.view_location_form_inherit
 #, fuzzy
 msgid "Cost of Production"
 msgstr "Ishlab chiqarish tannarxi"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product.py:0
+msgid ""
+"Cost update from %(old_value)s to %(new_value)s for %(quantity)s by %(user)s"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_category__property_cost_method
@@ -370,6 +405,13 @@ msgstr ""
 "ishlatiladi."
 
 #. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_res_company__account_cost_of_production_account_id
+msgid ""
+"Default account used to value stock moves to and from production locations "
+"that don't have an account set."
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__description
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__description
 #, fuzzy
@@ -414,6 +456,11 @@ msgstr "Ko‘rsatiladigan nom"
 #, fuzzy
 msgid "Display Serial & Lot Number on Invoices"
 msgstr "Hisob-fakturalarda seriya va partiya raqamini ko‘rsatish"
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
+msgid "Done By"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_location__valuation_account_id
@@ -482,6 +529,13 @@ msgstr ""
 #, fuzzy
 msgid "If checked, the valuation will be specific by Lot/Serial number."
 msgstr "Agar belgilansa, baholash partiya/seriya raqami bo‘yicha aniq bo‘ladi."
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_stock_move__order_partner_id
+msgid ""
+"If the move originates from a document from another company, contains that "
+"company's partner, otherwise the move's partner."
+msgstr ""
 
 #. module: stock_account
 #. odoo-python
@@ -555,6 +609,8 @@ msgid "Is valued inside the company"
 msgstr "Kompaniya ichida baholanadi"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product_value.py:0
 #: model:ir.model,name:stock_account.model_account_move
 #, fuzzy
 msgid "Journal Entry"
@@ -625,14 +681,53 @@ msgid "Move"
 msgstr "Ko‘chirish"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__new_cost
+msgid "New Unit Cost"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__new_value
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_form_view
 msgid "New Value"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__old_cost
+msgid "Old Unit Cost"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__old_value
+msgid "Old Value"
 msgstr ""
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Only is set (= True) is supported in search for remaining_qty."
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_stock_move__origin_company_id
+msgid ""
+"Only set if the move is generated from a document belonging to another "
+"company"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__order_partner_id
+msgid "Order Partner"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__origin_company_id
+msgid "Origin Company"
+msgstr ""
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Others"
 msgstr ""
 
 #. module: stock_account
@@ -648,16 +743,10 @@ msgid "Price Unit"
 msgstr "Birlik narxi"
 
 #. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/product.py:0
-#, fuzzy
-msgid "Price update from %(old_price)s to %(new_price)s by %(user)s"
-msgstr "%(user)s tomonidan narx %(old_price)s dan %(new_price)s ga yangilandi"
-
-#. module: stock_account
 #: model:ir.model,name:stock_account.model_product_template
 #: model:ir.model.fields,field_description:stock_account.field_product_value__product_id
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__product_id
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
 #, fuzzy
 msgid "Product"
 msgstr "Mahsulot"
@@ -689,7 +778,12 @@ msgid "Product Quantity Updated"
 msgstr "Mahsulot miqdori yangilandi"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/account_move.py:0
 #: model:ir.model,name:stock_account.model_product_value
+#: model:ir.model.fields,field_description:stock_account.field_account_bank_statement_line__product_value_id
+#: model:ir.model.fields,field_description:stock_account.field_account_move__product_value_id
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__product_value_ids
 #: model:ir.model.fields.selection,name:stock_account.selection__stock_avco_report__res_model_name__product_value
 #, fuzzy
 msgid "Product Value"
@@ -724,6 +818,11 @@ msgstr "Ishlab chiqarish WIP qo‘shimcha xarajatlar hisobi"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_quant
 msgid "Quant"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__quantity
+msgid "Quantity"
 msgstr ""
 
 #. module: stock_account
@@ -801,8 +900,6 @@ msgid "Stock Replenishment Report"
 msgstr "Zaxirani to‘ldirish hisoboti"
 
 #. module: stock_account
-#. odoo-javascript
-#: code:addons/stock_account/static/src/stock_account_forecasted/forecasted_header.js:0
 #: model:ir.model,name:stock_account.model_account_stock_valuation_report
 #, fuzzy
 msgid "Stock Valuation"
@@ -813,6 +910,13 @@ msgstr "Zaxirani baholash"
 #, fuzzy
 msgid "Stock Valuation Account"
 msgstr "Zaxirani baholash hisobi"
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_product_value__product_tracking
+msgid ""
+"Technical field holding the tracking method. False on a storable product "
+"means it's tracked by quantity only."
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_product_product__company_currency_id
@@ -888,6 +992,11 @@ msgid "Total Value"
 msgstr "Umumiy qiymat"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__product_tracking
+msgid "Tracking Method"
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_picking
 #, fuzzy
 msgid "Transfer"
@@ -943,6 +1052,12 @@ msgid "Valuation"
 msgstr "Baholash"
 
 #. module: stock_account
+#: model:ir.actions.act_window,name:stock_account.product_value_list_action
+#: model:ir.ui.menu,name:stock_account.valuation_adjustments_menu
+msgid "Valuation Adjustments"
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_product__company_currency_id
 #: model:ir.model.fields,field_description:stock_account.field_stock_lot__company_currency_id
 #, fuzzy
@@ -956,6 +1071,12 @@ msgstr "Baholash valyutasi"
 #, fuzzy
 msgid "Valuation by Lot/Serial"
 msgstr "Partiya/seriya bo‘yicha baholash"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Valuation correction following a cost change on: %s"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__value
@@ -986,6 +1107,12 @@ msgid "Value based on original move %(reference)s"
 msgstr "%(reference)s asl harakatga asoslangan qiymat"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Value from previous move %(references)s"
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_lot__standard_price
 #, fuzzy
 msgid ""
@@ -998,6 +1125,11 @@ msgstr ""
 "noma'lum bo‘lganda mahsulotni baholash uchun ishlatiladi (masalan, "
 "zaxiralarni tuzatish).         Sotuv buyurtmalari bo‘yicha foyda marjalarini "
 "hisoblash uchun qo‘llaniladi."
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
+msgid "View Account Move"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.module.module,shortdesc:base.module_stock_account
@@ -1022,14 +1154,6 @@ msgid ""
 msgstr ""
 
 #. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/stock_picking.py:0
-msgid ""
-"You cannot modify the scheduled date of operation %s because it falls within "
-"a locked fiscal period."
-msgstr ""
-
-#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__account_move_id
 #, fuzzy
 msgid "stock_move_id"
@@ -1040,193 +1164,3 @@ msgstr "stock_move_id"
 #, fuzzy
 msgid "units"
 msgstr "dona"
-
-#, fuzzy
-#~ msgid "Account"
-#~ msgstr "Hisob"
-
-#, fuzzy
-#~ msgid "Account Chart Template"
-#~ msgstr "Hisob rejasi andozasi"
-
-#, fuzzy
-#~ msgid "Accrual"
-#~ msgstr "Hisoblash"
-
-#, fuzzy
-#~ msgid ""
-#~ "At closing, register the inventory variation of the period into a "
-#~ "specific account"
-#~ msgstr ""
-#~ "Yopilishda, davr mobaynidagi inventar o‘zgarishini maxsus hisobga qayd "
-#~ "etish"
-
-#, fuzzy
-#~ msgid "Closing: Stock Variation Global for company [%(company)s]"
-#~ msgstr "Yopish: [%(company)s] kompaniyasi uchun umumiy zaxira o‘zgarishi"
-
-#, fuzzy
-#~ msgid "Closing: Stock Variation Over Period"
-#~ msgstr "Yopish: Davr mobaynidagi zaxira o‘zgarishi"
-
-#, fuzzy
-#~ msgid "Cogs Origin"
-#~ msgstr "Sotilgan mahsulotlar tannarxi kelib chiqishi"
-
-#, fuzzy
-#~ msgid ""
-#~ "Counterpart used at closing for accounting adjustments to inventory "
-#~ "valuation."
-#~ msgstr ""
-#~ "Zaxiralarni baholashga buxgalteriya tuzatishlarini kiritish uchun "
-#~ "yopishda ishlatiladigan qarshi hisob."
-
-#, fuzzy
-#~ msgid "Credit"
-#~ msgstr "Kredit"
-
-#, fuzzy
-#~ msgid "Daily"
-#~ msgstr "Kunlik"
-
-#, fuzzy
-#~ msgid "Debit"
-#~ msgstr "Debet"
-
-#, fuzzy
-#~ msgid "Ending Stock"
-#~ msgstr "Yakuniy zaxira"
-
-#, fuzzy
-#~ msgid "Everything is correctly closed"
-#~ msgstr "Hamma narsa to‘g‘ri yopilgan"
-
-#, fuzzy
-#~ msgid "Expense Account"
-#~ msgstr "Xarajatlar hisobi"
-
-#, fuzzy
-#~ msgid "Initial Balance"
-#~ msgstr "Boshlang‘ich qoldiq"
-
-#, fuzzy
-#~ msgid "Inventory Period"
-#~ msgstr "Inventarizatsiya davri"
-
-#, fuzzy
-#~ msgid "Inventory Valuation"
-#~ msgstr "Zaxiralarni baholash"
-
-#, fuzzy
-#~ msgid "Journal Items"
-#~ msgstr "Jurnal moddalari"
-
-#, fuzzy
-#~ msgid "Manual"
-#~ msgstr "Qo‘lda"
-
-#, fuzzy
-#~ msgid "Monthly"
-#~ msgstr "Oylik"
-
-#, fuzzy
-#~ msgid "Periodic (at closing)"
-#~ msgstr "Davriy (yopilishda)"
-
-#, fuzzy
-#~ msgid "Perpetual (at invoicing)"
-#~ msgstr "Doimiy (hisob-faktura yozishda)"
-
-#, fuzzy
-#~ msgid "Please set the Journal for Inventory Valuation in the settings."
-#~ msgstr ""
-#~ "Iltimos, sozlamalarda inventarizatsiyani baholash jurnalini o‘rnating."
-
-#, fuzzy
-#~ msgid ""
-#~ "Please set the Valuation Account for Inventory Valuation in the settings."
-#~ msgstr ""
-#~ "Iltimos, sozlamalarda inventarizatsiyani baholash uchun baholash hisobini "
-#~ "o‘rnating."
-
-#, fuzzy
-#~ msgid "Price Difference Account"
-#~ msgstr "Narx farqi hisobi"
-
-#, fuzzy
-#~ msgid ""
-#~ "Standard Price: The products are valued at their standard cost defined on "
-#~ "the product.\n"
-#~ "        Average Cost (AVCO): The products are valued at weighted average "
-#~ "cost.\n"
-#~ "        First In First Out (FIFO): The products are valued supposing "
-#~ "those that enter the company first will also leave it first.\n"
-#~ "        "
-#~ msgstr ""
-#~ "Standart narx: Mahsulotlar ularga belgilangan standart qiymat bo‘yicha "
-#~ "baholanadi.         O‘rtacha tannarx (AVCO): Mahsulotlar o‘rtacha "
-#~ "tortilgan tannarx bo‘yicha baholanadi.         Birinchi kirish, birinchi "
-#~ "chiqish (FIFO): Mahsulotlar kompaniyaga birinchi kirib, birinchi chiqib "
-#~ "ketish tamoyili asosida baholanadi."
-
-#, fuzzy
-#~ msgid "Stock Account"
-#~ msgstr "Zaxira hisobi"
-
-#, fuzzy
-#~ msgid "Stock Account: Inventory Valuation Closing"
-#~ msgstr "Zaxira hisobi: Inventarizatsiyani baholashni yopish"
-
-#, fuzzy
-#~ msgid "Stock Closing"
-#~ msgstr "Zaxirani yopish"
-
-#, fuzzy
-#~ msgid "Stock Journal"
-#~ msgstr "Zaxira jurnali"
-
-#, fuzzy
-#~ msgid "Stock Variation"
-#~ msgstr "Zaxira o‘zgarishi"
-
-#, fuzzy
-#~ msgid "Variation Account"
-#~ msgstr "O‘zgarishlar hisobi"
-
-#, fuzzy
-#~ msgid ""
-#~ "When automated inventory valuation is enabled on a product, this account "
-#~ "will hold the current value of the products."
-#~ msgstr ""
-#~ "Mahsulot bo‘yicha zaxiralarni avtomatik baholash yoqilganda, ushbu "
-#~ "hisobda mahsulotlarning joriy qiymati saqlanadi."
-
-#, fuzzy
-#~ msgid ""
-#~ "When doing automated inventory valuation, this is the Accounting Journal "
-#~ "in which entries will be automatically posted when stock moves are "
-#~ "processed."
-#~ msgstr ""
-#~ "Tovar-moddiy zaxiralarni avtomatlashtirilgan baholashda, bu buxgalteriya "
-#~ "hisobi jurnali bo‘lib, unda zaxiralar harakati qayta ishlanganda yozuvlar "
-#~ "avtomatik ravishda kiritiladi."
-
-#, fuzzy
-#~ msgid ""
-#~ "With perpetual valuation, this account will hold the price difference "
-#~ "between the standard price and the bill price."
-#~ msgstr ""
-#~ "Uzluksiz baholashda bu hisob standart narx va hisob-faktura narxi "
-#~ "o‘rtasidagi narx farqini saqlaydi."
-
-#, fuzzy
-#~ msgid ""
-#~ "Value of the product (automatically computed in AVCO).\n"
-#~ "        Used to value the product when the purchase cost is not known "
-#~ "(e.g. inventory adjustment).\n"
-#~ "        Used to compute margins on sale orders."
-#~ msgstr ""
-#~ "Mahsulot qiymati (AVCO usulida avtomatik hisoblanadi).         Xarid "
-#~ "narxi noma'lum bo‘lganda mahsulotni baholash uchun ishlatiladi (masalan, "
-#~ "zaxiralarni tuzatish).         Sotuv buyurtmalari bo‘yicha foyda "
-#~ "marjalarini hisoblash uchun qo‘llaniladi."

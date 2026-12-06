@@ -42,6 +42,8 @@ msgid ""
 "\n"
 "Shorten URLs and use them to track clicks and UTMs\n"
 msgstr ""
+"\n"
+"URL'leri kısaltıp tıklamaları ve UTM'leri izlemek için bunları kullanın\n"
 
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_tree
@@ -54,6 +56,8 @@ msgid ""
 "<i class=\"oi oi-fw\" data-icon=\"arrow_selector_tool\" aria-"
 "label=\"Clicks\" role=\"img\"/>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"arrow_selector_tool\" aria-"
+"label=\"Clicks\" role=\"img\"/>"
 
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
@@ -109,6 +113,10 @@ msgid ""
 "The following combinations are already used: \n"
 "- %(error_lines)s"
 msgstr ""
+"Link Tracker değerlerinin (URL, kampanya, mecra, kaynak, referans ve etiket) "
+"kombinasyonları benzersiz olmalıdır.\n"
+"Aşağıdaki kombinasyonlar halihazırda kullanılmaktadır: \n"
+"- %(error_lines)s"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker_click__country_id
@@ -159,7 +167,7 @@ msgstr "İsim Göster"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "Download QR Code"
-msgstr ""
+msgstr "QR Kodunu İndir"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__short_url_host
@@ -258,7 +266,7 @@ msgstr "Aracı:"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "New Link Tracker"
-msgstr ""
+msgstr "Yeni Bağlantı İzleyici"
 
 #. module: link_tracker
 #: model_terms:ir.actions.act_window,help:link_tracker.link_tracker_click_action_statistics
@@ -284,7 +292,7 @@ msgstr "Sayfa Başlığı"
 #. odoo-python
 #: code:addons/link_tracker/models/link_tracker.py:0
 msgid "Please enter valid short URL code."
-msgstr ""
+msgstr "Lütfen geçerli bir kısa URL kodu girin."
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__redirected_url
@@ -294,7 +302,7 @@ msgstr "Yönlendirilmiş URL"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "Reference"
-msgstr ""
+msgstr "Referans"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker_code__code
@@ -380,7 +388,7 @@ msgstr "UTM Kampanyası"
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__utm_reference
 msgid "UTM Reference"
-msgstr ""
+msgstr "UTM Referansı"
 
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
@@ -405,10 +413,3 @@ msgid "“%s” is not a valid link, links cannot redirect to the current page."
 msgstr ""
 "\"%s\" geçerli bir bağlantı değildir, bağlantılar geçerli sayfaya "
 "yönlendirilemez."
-
-msgid ""
-"<i class=\"oi oi-fw\" data-icon=\"mouse\" aria-label=\"Clicks\" role=\"img\"/"
-">"
-msgstr ""
-"<i class=\"oi oi-fw\" data-icon=\"mouse\" aria-label=\"Clicks\" role=\"img\"/"
-">"
