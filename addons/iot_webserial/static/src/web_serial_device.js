@@ -92,19 +92,22 @@ export class WebSerialDevice {
     }
 }
 
+/** @returns {Promise<SerialPort[]>} */
+export const getConnectedPorts = async () => {
+    if (!navigator.serial) {
+        return [];
+    }
+    const allowedPorts = await navigator.serial.getPorts();
+    return allowedPorts.filter((port) => port.connected);
+};
+
 /**
  * @template {typeof WebSerialDevice} T
  * @param {T} deviceClass
  * @returns {Promise<InstanceType<T> | null>}
  */
 export const openWebSerialDevice = async (deviceClass) => {
-    if (!navigator.serial) {
-        return null;
-    }
-
-    const allowedPorts = await navigator.serial.getPorts();
-    const connectedPorts = allowedPorts.filter((port) => port.connected);
-    for (const port of connectedPorts) {
+    for (const port of await getConnectedPorts()) {
         const device = new deviceClass(port);
         if (await device.open()) {
             return device;
