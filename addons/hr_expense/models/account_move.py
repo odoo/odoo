@@ -103,3 +103,66 @@ class AccountMove(models.Model):
         # Only clear reference for moves with expense sheets.
         with_expense.write({'expense_sheet_id': False, 'ref': False})
         return res
+
+    @api.depends(
+        'expense_sheet_id',
+        'line_ids.amount_residual',
+        'line_ids.amount_residual_currency',
+        'line_ids.reconciled',
+        'line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched',
+        'line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched',
+    )
+    def _compute_payment_state(self):
+        # EXTENDS account
+        super()._compute_payment_state()
+        legacy_expense_moves = self.filtered(
+            lambda move: move.move_type == 'entry'
+            and move.state == 'posted'
+            and move.expense_sheet_id
+            and move.payment_state not in ('invoicing_legacy', 'blocked')
+            and move.sudo().expense_sheet_id.payment_mode == 'own_account'
+        )
+        for move in legacy_expense_moves.sudo():
+            payable_lines = move.line_ids.filtered(
+                lambda line: line.account_id.account_type == 'liability_payable'
+            )
+            if not payable_lines:
+                continue
+            partials = payable_lines.matched_debit_ids | payable_lines.matched_credit_ids
+            counterpart_moves = (
+                (partials.debit_move_id | partials.credit_move_id).move_id - move
+            )
+            is_fully_reconciled = all(
+                line.reconciled
+                or (
+                    line.company_currency_id.is_zero(line.amount_residual)
+                    and (
+                        not line.currency_id
+                        or line.currency_id.is_zero(line.amount_residual_currency)
+                    )
+                )
+                for line in payable_lines
+            )
+            if is_fully_reconciled:
+                if not counterpart_moves:
+                    move.payment_state = 'paid'
+                    continue
+                payments = counterpart_moves.origin_payment_id
+                if payments or counterpart_moves.statement_line_id:
+                    move.payment_state = (
+                        'paid'
+                        if all(payments.mapped('is_matched'))
+                        else move._get_invoice_in_payment_state()
+                    )
+                elif set(counterpart_moves.mapped('move_type')) == {'entry'}:
+                    move.payment_state = 'reversed'
+                else:
+                    move.payment_state = 'paid'
+            elif move.matched_payment_ids.filtered(
+                lambda p: not p.move_id and p.state in ('in_process', 'paid')
+            ):
+                move.payment_state = move._get_invoice_in_payment_state()
+            elif counterpart_moves:
+                move.payment_state = 'partial'
+            else:
+                move.payment_state = 'not_paid'
