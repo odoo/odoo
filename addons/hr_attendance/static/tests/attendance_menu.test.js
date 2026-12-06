@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from "@odoo/hoot";
 import { waitFor } from "@odoo/hoot-dom";
+import { animationFrame } from "@odoo/hoot-mock";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import {
     allowTranslations,
@@ -14,6 +15,7 @@ import {
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
 import { localization } from "@web/core/l10n/localization";
+import { OfflinePlugin } from "@web/core/offline/offline_plugin";
 import { utils as uiUtils } from "@web/core/ui/ui_utils";
 import { LazySessionPlugin } from "@web/webclient/lazy_session_plugin";
 import { WebClient } from "@web/webclient/webclient";
@@ -471,6 +473,7 @@ test("check-out saves pending attendance changes", async () => {
     };
     attendanceMenu.attendanceRecord = { dirty: true };
     attendanceMenu.state.deviceTrackingEnabled = false;
+    attendanceMenu.offline = { isOffline: () => false };
     attendanceMenu.saveAttendanceRecord = async () => {
         expect.step("save attendance");
         return true;
@@ -518,4 +521,49 @@ test("a failed attendance save re-enables check-in/out", async () => {
 
     expect.verifySteps([]);
     expect(attendanceMenu.state.gettingPosition).toBe(false);
+});
+
+test("offline, the check in is recorded once the connection is back", async () => {
+    mockCheckedOutEmployee([]);
+    onRpc("/hr_attendance/systray_check_in_out", () => expect.step("online check in"));
+    onRpc("hr.attendance", "check_in_out_offline", ({ args }) => {
+        expect.step(`check_in_out_offline ${args[0]}`);
+        return true;
+    });
+    await mountWithCleanup(ActivityMenu);
+    expect("i[aria-label='Attendance']").toHaveClass("text-danger");
+
+    await contains("button:has(i[aria-label='Attendance'])").click();
+    const offline = getService(OfflinePlugin);
+    offline.setOffline(true);
+    await animationFrame();
+    await contains("button:contains(Check in)").click();
+
+    expect("i[aria-label='Attendance']").toHaveClass("text-success");
+    const scheduled = Object.values(offline._ormToSync());
+    expect(scheduled).toHaveLength(1);
+    expect(scheduled[0].value.model).toBe("hr.attendance");
+    expect(scheduled[0].value.method).toBe("check_in_out_offline");
+    expect(scheduled[0].value.args[0]).toBe("check_in");
+    expect(scheduled[0].value.extras.status.label).toBe("Check In");
+    expect.verifySteps([]);
+
+    offline.setOffline(false);
+    await expect.waitForSteps(["check_in_out_offline check_in"]);
+    await animationFrame();
+    expect(offline.hasScheduledCalls).toBe(false);
+});
+
+test.tags("desktop");
+test("offline, the pending check in is listed in the offline systray", async () => {
+    mockCheckedOutEmployee([]);
+    await mountWithCleanup(WebClient);
+    await contains("button:has(i[aria-label='Attendance'])").click();
+    getService(OfflinePlugin).setOffline(true);
+    await animationFrame();
+    await contains("button:contains(Check in)").click();
+
+    await contains(".o_menu_systray .o_nav_entry [data-icon='link_off']").click();
+    expect(".o_offline_systray_content .o_horizontal_separator").toHaveText("ATTENDANCES");
+    expect(".o_offline_systray_content .o_badge").toHaveText("Check In");
 });

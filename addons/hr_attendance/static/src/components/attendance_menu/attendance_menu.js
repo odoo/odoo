@@ -2,13 +2,15 @@ import { Component, onWillStart, proxy, usePlugin } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
-import { deserializeDateTime } from "@web/core/l10n/dates";
+import { deserializeDateTime, serializeDateTime } from "@web/core/l10n/dates";
 import { rpc, ConnectionLostError } from "@web/core/network/rpc";
+import { OfflinePlugin } from "@web/core/offline/offline_plugin";
 import { registry } from "@web/core/registry";
 import { formatFloatTime, formatDateTime } from "@web/views/fields/formatters";
 import { getPropertyFieldInfo } from "@web/views/fields/field";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
+import { user } from "@web/core/user";
 import { Record } from "@web/model/record";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { useSubEnv } from "@web/owl2/utils";
@@ -37,6 +39,7 @@ export class ActivityMenu extends Component {
         this.ui = useService("ui");
         this.action = useService("action");
         this.lazySession = usePlugin(LazySessionPlugin);
+        this.offline = usePlugin(OfflinePlugin);
         this.notification = useService("notification");
         this.dialogService = useService("dialog");
         const { services } = this.env;
@@ -93,7 +96,28 @@ export class ActivityMenu extends Component {
     }
 
     async searchReadEmployee() {
-        const employee = await rpc("/hr_attendance/attendance_user_data");
+        const route = "/hr_attendance/attendance_user_data";
+        let employee;
+        try {
+            // always fetched, and kept in the browser to be shown while offline
+            employee = await rpc(route, {}, { cache: { type: "disk", noCache: true } });
+        } catch (error) {
+            if (!(error instanceof ConnectionLostError)) {
+                throw error;
+            }
+            let cachedEmployee;
+            try {
+                cachedEmployee = await rpc(route, {}, { cache: { type: "disk" } });
+            } catch {
+                return; // never loaded online in this browser: keep what is displayed
+            }
+            // The attendances are the last ones known, but the state follows the check-ins/outs
+            // made since then, offline included.
+            const checkedIn = this.state.checkedIn;
+            this._searchReadEmployeeFill(cachedEmployee);
+            this.state.checkedIn = checkedIn;
+            return;
+        }
         this._searchReadEmployeeFill(employee);
     }
 
@@ -379,17 +403,47 @@ export class ActivityMenu extends Component {
             }
         } catch (error) {
             if (error instanceof ConnectionLostError) {
-                this.notification.add(_t("Connection lost. Check in/out could not be recorded."), {
-                    title: _t("Attendance Error"),
-                    type: "danger",
-                    sticky: false,
-                });
+                this.checkingOffline();
             } else {
                 throw error;
             }
         } finally {
             this.state.gettingPosition = false;
         }
+    }
+
+    /**
+     * Check in or out while the server is unreachable: the check-in/out is scheduled with the
+     * time it is made, and recorded once the connection is back (see `check_in_out_offline`).
+     * Neither the location nor a picture is recorded.
+     */
+    checkingOffline() {
+        const action = this.state.checkedIn ? "check_out" : "check_in";
+        const timeStamp = Date.now();
+        this.offline.scheduleORM(
+            "hr.attendance",
+            "check_in_out_offline",
+            [action, serializeDateTime(DateTime.fromMillis(timeStamp))],
+            { context: { allowed_company_ids: user.context.allowed_company_ids } },
+            {
+                extras: {
+                    timeStamp,
+                    actionName: _t("Attendances"),
+                    displayName: this.state.employee?.name || user.name,
+                    status:
+                        action === "check_in"
+                            ? { label: _t("Check In"), color: 10 }
+                            : { label: _t("Check Out"), color: 2 },
+                },
+            }
+        );
+        this.state.checkedIn = action === "check_in";
+        this.notification.add(
+            action === "check_in"
+                ? _t("You are offline: your check-in will be recorded once the connection is back.")
+                : _t("You are offline: your check-out will be recorded once the connection is back."),
+            { type: "warning" }
+        );
     }
 
     confirmChecking(checkInImage = null) {
@@ -425,10 +479,15 @@ export class ActivityMenu extends Component {
                 return;
             }
         }
-        const checkInImage = this.cameraCapture?.();
         if (this.closeSystrayOnCheckIn) {
             this.dropdown.close();
         }
+        if (this.offline.isOffline()) {
+            this.checkingOffline();
+            this.state.gettingPosition = false;
+            return;
+        }
+        const checkInImage = this.cameraCapture?.();
 
         const trackingEnabled = this.state.deviceTrackingEnabled;
         if (trackingEnabled && navigator.geolocation && navigator.onLine) {
