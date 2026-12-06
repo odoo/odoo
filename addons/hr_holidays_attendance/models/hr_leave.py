@@ -33,13 +33,13 @@ class HrLeave(models.Model):
             '|', ('attendance_id', '=', False), ('resource_calendar_id.calendar_type', '=', 'undefined'),
         ]
 
-    def _get_time_rule_output_vals(self, rule, df, dt, pp):
+    def _get_time_rule_output_vals(self, rule, date_from, date_to, premium_pay_ids):
         """The outputs of the working time of an attendance belong to the attendance."""
-        return {**super()._get_time_rule_output_vals(rule, df, dt, pp), 'attendance_id': self.attendance_id.id}
+        return {**super()._get_time_rule_output_vals(rule, date_from, date_to, premium_pay_ids), 'attendance_id': self.attendance_id.id}
 
-    def _get_time_rule_remainder_vals(self, df, dt):
+    def _get_time_rule_remainder_vals(self, date_from, date_to):
         """The remainders of the working time of an attendance belong to the attendance."""
-        return {**super()._get_time_rule_remainder_vals(df, dt), 'attendance_id': self.attendance_id.id}
+        return {**super()._get_time_rule_remainder_vals(date_from, date_to), 'attendance_id': self.attendance_id.id}
 
     def _get_durations(self, check_work_entry_type=True, resource_calendar=None, additional_domain=None):
         """The time rule outputs of an attendance last the hours of the attendance they cover,
@@ -68,7 +68,7 @@ class HrLeave(models.Model):
             if not (leave.date_from and leave.date_to):
                 continue
             total_seconds = (leave.date_to - leave.date_from).total_seconds()
-            h, rem = divmod(int(total_seconds), 3600)
-            m = rem // 60
-            duration = f'{h}h{m:02d}' if m else f'{h}h'
+            hours, remaining_seconds = divmod(int(total_seconds), 3600)
+            minutes = remaining_seconds // 60
+            duration = f'{hours}h{minutes:02d}' if minutes else f'{hours}h'
             leave.display_name = f'{leave.work_entry_type_id.name} {duration}'.strip()

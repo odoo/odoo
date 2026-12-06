@@ -64,30 +64,30 @@ class HrVersion(models.Model):
 
         knocked_raw = defaultdict(list)
         time_on_raw = defaultdict(list)
-        att_coverage_raw = defaultdict(list)
+        attendance_coverage_raw = defaultdict(list)
         dummy = self.env['resource.calendar']
         attendance_vals = []
 
-        wt_iv_by_rid = defaultdict(list)
+        working_time_leave_intervals_by_resource_id = defaultdict(list)
         for leave in working_time_leaves:
-            rid = leave.employee_id.resource_id.id
+            resource_id = leave.employee_id.resource_id.id
             if leave.number_of_hours:
-                ci = leave.date_from.replace(tzinfo=UTC)
-                co = leave.date_to.replace(tzinfo=UTC)
-                time_on_raw[rid].append((ci, co, dummy))
-                wt_iv_by_rid[rid].append((ci, co, leave.work_entry_type_id))
+                leave_date_from = leave.date_from.replace(tzinfo=UTC)
+                leave_date_to = leave.date_to.replace(tzinfo=UTC)
+                time_on_raw[resource_id].append((leave_date_from, leave_date_to, dummy))
+                working_time_leave_intervals_by_resource_id[resource_id].append((leave_date_from, leave_date_to, leave.work_entry_type_id))
 
         # attendance based with a schedule: the worked hours of each local day, see _get_real_attendances
         worked_hours_raw = defaultdict(lambda: defaultdict(float))
         based_employees = self.filtered(lambda v: v.work_entry_source == 'attendance' and not v._is_flexible()).employee_id
-        for att in attendances.filtered(lambda a: a.employee_id in based_employees):
-            tz = ZoneInfo(att.employee_id._get_tz())
-            rid = att.employee_id.resource_id.id
-            start, stop = (moment.replace(tzinfo=UTC).astimezone(tz) for moment in (att.check_in, att.check_out))
-            worked_hours_raw[rid][start.date()] -= att.break_duration
+        for attendance in attendances.filtered(lambda attendance: attendance.employee_id in based_employees):
+            tz = ZoneInfo(attendance.employee_id._get_tz())
+            resource_id = attendance.employee_id.resource_id.id
+            start, stop = (moment.replace(tzinfo=UTC).astimezone(tz) for moment in (attendance.check_in, attendance.check_out))
+            worked_hours_raw[resource_id][start.date()] -= attendance.break_duration
             while start < stop:
                 day_stop = min(stop, datetime.combine(start.date() + timedelta(days=1), time.min, tzinfo=tz))
-                worked_hours_raw[rid][start.date()] += (day_stop - start).total_seconds() / 3600
+                worked_hours_raw[resource_id][start.date()] += (day_stop - start).total_seconds() / 3600
                 start = day_stop
 
         for version in self:
@@ -95,51 +95,55 @@ class HrVersion(models.Model):
             if not version.has_static_work_entries() or version._is_flexible() or version.work_entry_source == 'attendance':
                 continue
             tz = ZoneInfo(version._get_tz())
-            rid = version.employee_id.resource_id.id
-            default_wet_id = version._get_default_work_entry_type_id()
-            emp_atts = attendances.filtered(lambda a: a.employee_id == version.employee_id)
+            resource_id = version.employee_id.resource_id.id
+            default_work_entry_type_id = version._get_default_work_entry_type_id()
+            employee_attendances = attendances.filtered(lambda attendance: attendance.employee_id == version.employee_id)
 
-            raw_att = []
-            att_by_range = {}
-            for att in emp_atts:
-                check_in = att.check_in.replace(tzinfo=UTC)
-                check_out = att.check_out.replace(tzinfo=UTC)
-                time_on_raw[rid].append((check_in, check_out, dummy))
+            raw_attendance_intervals = []
+            attendance_by_range = {}
+            for attendance in employee_attendances:
+                check_in = attendance.check_in.replace(tzinfo=UTC)
+                check_out = attendance.check_out.replace(tzinfo=UTC)
+                time_on_raw[resource_id].append((check_in, check_out, dummy))
                 start_day = check_in.astimezone(tz).date()
                 end_day = check_out.astimezone(tz).date()
-                knocked_raw[rid].append((
+                knocked_raw[resource_id].append((
                     datetime.combine(start_day, time.min, tzinfo=tz).astimezone(UTC),
                     datetime.combine(end_day, time.max, tzinfo=tz).astimezone(UTC),
                     dummy,
                 ))
                 # exclude break from worked time
-                work_check_out = check_out - timedelta(hours=att.break_duration) if att.break_duration else check_out
+                work_check_out = check_out - timedelta(hours=attendance.break_duration) if attendance.break_duration else check_out
                 if work_check_out > check_in:
-                    wet = self.env['hr.work.entry.type'].browse(default_wet_id)
-                    raw_att.append((check_in, work_check_out, wet))
-                    att_by_range[check_in, work_check_out] = att
+                    work_entry_type = self.env['hr.work.entry.type'].browse(default_work_entry_type_id)
+                    raw_attendance_intervals.append((check_in, work_check_out, work_entry_type))
+                    attendance_by_range[check_in, work_check_out] = attendance
 
             # priority-resolve attendance against wt-leave intervals (lower sequence wins)
-            combined = raw_att + wt_iv_by_rid.get(rid, [])
-            for seg_start, seg_stop, wet in self._resolve_attendance_intervals(combined):
+            combined = raw_attendance_intervals + working_time_leave_intervals_by_resource_id.get(resource_id, [])
+            for segment_start, segment_stop, work_entry_type in self._resolve_attendance_intervals(combined):
                 if any(
-                    leave_start <= seg_start and seg_stop <= leave_stop and leave_wet == wet
-                    for leave_start, leave_stop, leave_wet in wt_iv_by_rid.get(rid, [])
+                    leave_start <= segment_start and segment_stop <= leave_stop and leave_work_entry_type == work_entry_type
+                    for leave_start, leave_stop, leave_work_entry_type in working_time_leave_intervals_by_resource_id.get(resource_id, [])
                 ):
                     # wt-leave won; so we skip and let base handle it
                     continue
                 # attendance won: look up the source record (dict miss on split sub-segments,
                 # fall back to the original attendance that contains this segment)
-                att = att_by_range.get((seg_start, seg_stop)) or next(
-                    (att_by_range[ci, co] for ci, co, _ in raw_att if ci <= seg_start and co >= seg_stop),
+                attendance = attendance_by_range.get((segment_start, segment_stop)) or next(
+                    (
+                        attendance_by_range[range_start, range_stop]
+                        for range_start, range_stop, _ in raw_attendance_intervals
+                        if range_start <= segment_start and range_stop >= segment_stop
+                    ),
                     None,
                 )
-                att_coverage_raw[rid].append((seg_start, seg_stop, dummy))
-                extra = version._get_more_vals_attendance_interval((seg_start, seg_stop, att)) if att else []
+                attendance_coverage_raw[resource_id].append((segment_start, segment_stop, dummy))
+                extra = version._get_more_vals_attendance_interval((segment_start, segment_stop, attendance)) if attendance else []
                 attendance_vals.append({
-                    'date_start': seg_start.replace(tzinfo=None),
-                    'date_stop': seg_stop.replace(tzinfo=None),
-                    'work_entry_type_id': wet,
+                    'date_start': segment_start.replace(tzinfo=None),
+                    'date_stop': segment_stop.replace(tzinfo=None),
+                    'work_entry_type_id': work_entry_type,
                     'employee_id': version.employee_id,
                     'version_id': version,
                     'company_id': version.company_id,
@@ -149,16 +153,16 @@ class HrVersion(models.Model):
 
         base_vals = super(HrVersion, self.with_context(
             knocked_day_intervals={
-                rid: Intervals(items, keep_distinct=True)
-                for rid, items in knocked_raw.items()
+                resource_id: Intervals(items, keep_distinct=True)
+                for resource_id, items in knocked_raw.items()
             },
             time_on_intervals={
-                rid: Intervals(items, keep_distinct=True)
-                for rid, items in time_on_raw.items()
+                resource_id: Intervals(items, keep_distinct=True)
+                for resource_id, items in time_on_raw.items()
             },
             att_coverage_intervals={
-                rid: Intervals(items, keep_distinct=True)
-                for rid, items in att_coverage_raw.items()
+                resource_id: Intervals(items, keep_distinct=True)
+                for resource_id, items in attendance_coverage_raw.items()
             },
             attendance_worked_hours={
                 employee.resource_id.id: worked_hours_raw[employee.resource_id.id] for employee in based_employees
@@ -273,9 +277,9 @@ class HrVersion(models.Model):
     def _get_more_vals_attendance_interval(self, interval):
         """Add ``('attendance_ids', attendance)`` when the payload is an ``hr.attendance``."""
         vals = super()._get_more_vals_attendance_interval(interval)
-        att = interval[2]
-        if att and hasattr(att, '_name') and att._name == 'hr.attendance':
-            vals.append(('attendance_ids', att))
+        attendance = interval[2]
+        if attendance and hasattr(attendance, '_name') and attendance._name == 'hr.attendance':
+            vals.append(('attendance_ids', attendance))
         return vals
 
     def _get_valid_leave_intervals(self, attendances, interval):
@@ -304,11 +308,11 @@ class HrVersion(models.Model):
 
         if count_as == 'working_time':
             # suppress base's wt-leave output for portions where attendance won the fight
-            att_coverage = self.env.context.get('att_coverage_intervals', {}).get(
+            attendance_coverage = self.env.context.get('att_coverage_intervals', {}).get(
                 self.employee_id.resource_id.id, Intervals()
             )
-            if not att_coverage:
+            if not attendance_coverage:
                 return [interval]
-            return list(Intervals([interval], keep_distinct=True) - att_coverage)
+            return list(Intervals([interval], keep_distinct=True) - attendance_coverage)
 
         return [interval]

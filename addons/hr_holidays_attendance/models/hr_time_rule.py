@@ -27,7 +27,7 @@ class HrTimeRule(models.Model):
             result = result.filtered('resource_calendar_id')
         return result
 
-    def _apply_attendance_output(self, excess, deficit, active_iv=None):
+    def _apply_attendance_output(self, excess, deficit, active_intervals=None):
         """Write the result of :meth:`_evaluate_rules` on attendances as time off, then credit
         or deduct the allocations (:meth:`_apply_allocation_credits`).
 
@@ -40,9 +40,9 @@ class HrTimeRule(models.Model):
 
         Allocations are logged on the attendances.
 
-        :param dict excess: ``{employee: {attendance: [_Iv]}}``
+        :param dict excess: ``{employee: {attendance: [_PipelineInterval]}}``
         :param dict deficit: ``{employee: {attendance: [(start, stop, rule)]}}``
-        :param dict active_iv: unused, the attendances are not split
+        :param dict active_intervals: unused, the attendances are not split
         :return: the created ``hr.leave``
         """
         create_vals = []
@@ -54,47 +54,50 @@ class HrTimeRule(models.Model):
             tz = ZoneInfo(employee._get_tz())
             for attendance, intervals in by_source.items():
                 by_period = defaultdict(list)
-                for iv_start, iv_end, rule in intervals:
-                    if iv_end <= iv_start:
+                for deficit_start, deficit_stop, rule in intervals:
+                    if deficit_stop <= deficit_start:
                         continue
                     if rule.quantity_period == 'week':
-                        days_to_end = ((int(rule.week_start or '0') - 1) % 7 - iv_start.weekday()) % 7
-                        period_key = iv_start.date() + timedelta(days=days_to_end)
+                        days_to_end = ((int(rule.week_start or '0') - 1) % 7 - deficit_start.weekday()) % 7
+                        period_key = deficit_start.date() + timedelta(days=days_to_end)
                     else:
-                        period_key = iv_start.date()
-                    by_period[period_key].append((iv_start, iv_end, rule))
-                for period_key, period_ivs in by_period.items():
-                    winning_rule = min(period_ivs, key=lambda t: t[2].sequence)[2]
+                        period_key = deficit_start.date()
+                    by_period[period_key].append((deficit_start, deficit_stop, rule))
+                for period_key, period_deficits in by_period.items():
+                    winning_rule = min(period_deficits, key=lambda period_deficit: period_deficit[2].sequence)[2]
                     period_end = _to_utc(datetime.combine(period_key + timedelta(1), time.min), tz)
-                    for iv_start, iv_end, rule in period_ivs:
+                    for deficit_start, deficit_stop, rule in period_deficits:
                         if rule != winning_rule:
                             continue
-                        hours = (iv_end - iv_start).total_seconds() / 3600
+                        hours = (deficit_stop - deficit_start).total_seconds() / 3600
                         deficit_alloc.append([employee, rule, hours, attendance, attendance])
                         if not rule.work_entry_type_id:
                             continue
-                        df = _to_utc(iv_start, tz)
-                        occupied = attendance._get_time_rule_deficit_occupied(employee.id, df, period_end)
+                        deficit_start_utc = _to_utc(deficit_start, tz)
+                        occupied = attendance._get_time_rule_deficit_occupied(employee.id, deficit_start_utc, period_end)
                         remaining = timedelta(hours=hours)
-                        for slot_s, slot_e, _dummy in Intervals([(df, period_end, dummy)]) - occupied:
+                        for slot_start, slot_stop, _dummy in Intervals([(deficit_start_utc, period_end, dummy)]) - occupied:
                             if not remaining:
                                 break
-                            slot_e = min(slot_e, slot_s + remaining)
-                            remaining -= slot_e - slot_s
-                            create_vals.append(attendance._get_time_rule_output_vals(rule, slot_s, slot_e, rule._get_pp_frozenset()))
+                            slot_stop = min(slot_stop, slot_start + remaining)
+                            remaining -= slot_stop - slot_start
+                            create_vals.append(attendance._get_time_rule_output_vals(rule, slot_start, slot_stop, rule._get_pp_frozenset()))
 
         for employee, by_source in excess.items():
             tz = ZoneInfo(employee._get_tz())
             for attendance, intervals in by_source.items():
                 # displaced rules still earn the allocation of the hours they claimed
-                for iv in intervals:
-                    if iv.end > iv.start:
-                        for prev_rule in iv.acc:
-                            excess_alloc.append([employee, prev_rule, (iv.end - iv.start).total_seconds() / 3600, attendance, attendance])
-                for iv in self._resolve_output_intervals(intervals):
-                    excess_alloc.append([employee, iv.rule, (iv.end - iv.start).total_seconds() / 3600, attendance, attendance])
-                    if iv.rule.work_entry_type_id:
-                        create_vals.append(attendance._get_time_rule_output_vals(iv.rule, _to_utc(iv.start, tz), _to_utc(iv.end, tz), iv.pp))
+                for interval in intervals:
+                    if interval.end > interval.start:
+                        hours = (interval.end - interval.start).total_seconds() / 3600
+                        for displaced_rule in interval.displaced_rules:
+                            excess_alloc.append([employee, displaced_rule, hours, attendance, attendance])
+                for interval in self._resolve_output_intervals(intervals):
+                    excess_alloc.append([employee, interval.rule, (interval.end - interval.start).total_seconds() / 3600, attendance, attendance])
+                    if interval.rule.work_entry_type_id:
+                        create_vals.append(attendance._get_time_rule_output_vals(
+                            interval.rule, _to_utc(interval.start, tz), _to_utc(interval.end, tz), interval.premium_pay_ids,
+                        ))
 
         self._apply_allocation_credits(excess_alloc, deficit_alloc)
         Leave = self.env['hr.leave'].sudo().with_context(**_WORKING_TIME_LEAVE_CTX)
