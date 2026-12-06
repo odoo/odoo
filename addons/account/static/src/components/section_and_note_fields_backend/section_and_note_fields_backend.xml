@@ -6,6 +6,37 @@
         </xpath>
     </t>
     <t t-name="account.SectionAndNoteListRenderer.RecordRow" t-inherit="web.ListRenderer.RecordRow">
+        <xpath expr="//t[@t-if=&quot;column.type === 'field'&quot;]/td" position="inside">
+            <t t-if="column.widget === 'handle'">
+                <t t-foreach="['above', 'below']" t-as="side" t-key="side">
+                    <Dropdown t-if="side === 'above' ? this.canInsertLineAbove(record) : this.canInsertLineBelow(record)"
+                        position="'bottom-start'"
+                        noClasses="true"
+                    >
+                        <button t-attf-class="o_list_insert_line_{{side}} btn btn-primary rounded-circle p-0 d-print-none"
+                            t-att-title="side === 'above' ? this.insertLineAboveTitle : this.insertLineBelowTitle"
+                            t-att-aria-label="side === 'above' ? this.insertLineAboveTitle : this.insertLineBelowTitle"
+                            tabindex="-1"
+                            t-on-pointerdown.stop=""
+                            t-on-mousedown.stop=""
+                            t-on-click.stop=""
+                        >
+                            <i class="oi" data-icon="add"/>
+                        </button>
+                        <t t-set-slot="content">
+                            <t t-foreach="this.insertLineControls" t-as="control" t-key="control_index">
+                                <DropdownItem onSelected="() => this.insertLine(record, side === 'above', control)">
+                                    <t t-out="control.string"/>
+                                </DropdownItem>
+                            </t>
+                        </t>
+                    </Dropdown>
+                </t>
+            </t>
+        </xpath>
+        <xpath expr="//tr" position="attributes">
+            <attribute name="t-on-mousemove">(ev) => this.onInsertLineRowMouseMove(ev)</attribute>
+        </xpath>
         <xpath expr="//td[hasclass('o_list_record_remove')]" position="attributes">
             <attribute name="t-if">!this.isSection(record)</attribute>
         </xpath>

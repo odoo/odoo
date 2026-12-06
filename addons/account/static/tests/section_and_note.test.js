@@ -1,6 +1,6 @@
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import { expect, getFixture, test } from "@odoo/hoot";
-import { animationFrame, edit, queryAllTexts } from "@odoo/hoot-dom";
+import { animationFrame, edit, queryAllTexts, queryFirst } from "@odoo/hoot-dom";
 import { range } from "@web/core/utils/numbers";
 import {
     clickSave,
@@ -97,6 +97,15 @@ const LINE_COLLAPSE_ARCH = `
     </form>
 `;
 
+/**
+ * The insert line buttons only react to the pointer while their row is hovered.
+ */
+function clickInsertLineButton(selector) {
+    return contains(selector, { visible: false, interactive: false }).click({
+        interactive: false,
+    });
+}
+
 onRpc("has_group", () => true);
 
 onRpc("onchange_batch", ({ args }) => {
@@ -172,6 +181,198 @@ test("can add a line in a section", async () => {
         "C",
         "C1",
     ]);
+});
+
+test("can insert a line below another line", async () => {
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        const created = args[1].invoice_line_ids.filter(([command]) => command === 0);
+        expect(created.map(([, , values]) => values.name)).toEqual(["A1b"]);
+    });
+    await mountView({
+        type: "form",
+        resModel: "invoice",
+        resId: 1,
+        arch: LINE_COLLAPSE_ARCH,
+    });
+    expect(".o_data_row .o_list_insert_line_below").toHaveCount(13);
+    await clickInsertLineButton(".o_data_row:eq(3) .o_list_insert_line_below");
+    await contains(".o-dropdown-item:contains(Add a line)").click();
+    expect(".o_data_row.o_selected_row").toHaveCount(1);
+    await edit("A1b");
+    await contains(getFixture()).click();
+    expect(queryAllTexts(".o_data_row")).toEqual([
+        "r1",
+        "r2",
+        "A",
+        "A1",
+        "A1b",
+        "A2",
+        "B",
+        "B1",
+        "B2",
+        "Ba",
+        "Ba1",
+        "Ba2",
+        "C",
+        "C1",
+    ]);
+    await clickSave();
+    expect.verifySteps(["web_save"]);
+    expect(queryAllTexts(".o_data_row")).toEqual([
+        "r1",
+        "r2",
+        "A",
+        "A1",
+        "A1b",
+        "A2",
+        "B",
+        "B1",
+        "B2",
+        "Ba",
+        "Ba1",
+        "Ba2",
+        "C",
+        "C1",
+    ]);
+});
+
+test("can insert a line at the top of a section", async () => {
+    await mountView({
+        type: "form",
+        resModel: "invoice",
+        resId: 1,
+        arch: LINE_COLLAPSE_ARCH,
+    });
+    await clickInsertLineButton(".o_data_row:eq(5) .o_list_insert_line_below");
+    await contains(".o-dropdown-item:contains(Add a line)").click();
+    await edit("B0");
+    await contains(getFixture()).click();
+    expect(queryAllTexts(".o_data_row")).toEqual([
+        "r1",
+        "r2",
+        "A",
+        "A1",
+        "A2",
+        "B",
+        "B0",
+        "B1",
+        "B2",
+        "Ba",
+        "Ba1",
+        "Ba2",
+        "C",
+        "C1",
+    ]);
+});
+
+test("can insert a line above another line", async () => {
+    await mountView({
+        type: "form",
+        resModel: "invoice",
+        resId: 1,
+        arch: LINE_COLLAPSE_ARCH,
+    });
+    expect(".o_data_row .o_list_insert_line_above").toHaveCount(13);
+
+    // the button of the closest border is shown
+    const row = queryFirst(".o_data_row:eq(4)");
+    const { top, bottom } = row.getBoundingClientRect();
+    row.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientY: top + 1 }));
+    expect(row).toHaveClass("o_insert_line_above");
+    row.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientY: bottom - 1 }));
+    expect(row).not.toHaveClass("o_insert_line_above");
+
+    await clickInsertLineButton(".o_data_row:eq(4) .o_list_insert_line_above");
+    await contains(".o-dropdown-item:contains(Add a line)").click();
+    await edit("A1b");
+    await contains(getFixture()).click();
+    await clickInsertLineButton(".o_data_row:eq(0) .o_list_insert_line_above");
+    await contains(".o-dropdown-item:contains(Add a line)").click();
+    await edit("r0");
+    await contains(getFixture()).click();
+    expect(queryAllTexts(".o_data_row")).toEqual([
+        "r0",
+        "r1",
+        "r2",
+        "A",
+        "A1",
+        "A1b",
+        "A2",
+        "B",
+        "B1",
+        "B2",
+        "Ba",
+        "Ba1",
+        "Ba2",
+        "C",
+        "C1",
+    ]);
+});
+
+test("can choose the kind of the inserted line", async () => {
+    onRpc("web_save", ({ args }) => {
+        const created = args[1].invoice_line_ids.filter(([command]) => command === 0);
+        expect(created.map(([, , values]) => values.display_type)).toEqual(["line_section"]);
+    });
+    await mountView({
+        type: "form",
+        resModel: "invoice",
+        resId: 1,
+        arch: LINE_COLLAPSE_ARCH,
+    });
+    await clickInsertLineButton(".o_data_row:eq(4) .o_list_insert_line_below");
+    expect(queryAllTexts(".o-dropdown-item")).toEqual([
+        "Add a line",
+        "Add a section",
+        "Add a note",
+    ]);
+    await contains(".o-dropdown-item:contains(Add a section)").click();
+    await edit("New section");
+    await contains(getFixture()).click();
+    expect(".o_data_row:eq(5)").toHaveClass("o_is_line_section");
+    expect(queryAllTexts(".o_data_row").slice(3, 7)).toEqual(["A1", "A2", "New section", "B"]);
+    await clickSave();
+});
+
+test("can insert lines from the catalog", async () => {
+    onRpc("invoice_line", "action_add_from_catalog", ({ kwargs }) => {
+        expect.step(`catalog before ${kwargs.context.catalog_insert_before_line_id}`);
+        return false;
+    });
+    await mountView({
+        type: "form",
+        resModel: "invoice",
+        resId: 1,
+        arch: LINE_COLLAPSE_ARCH.replace(
+            "</control>",
+            `<button name="action_add_from_catalog" type="object" string="Catalog"/></control>`
+        ),
+    });
+    await clickInsertLineButton(".o_data_row:eq(3) .o_list_insert_line_below");
+    expect(queryAllTexts(".o-dropdown-item")).toEqual([
+        "Add a line",
+        "Add a section",
+        "Add a note",
+        "Catalog",
+    ]);
+    await contains(".o-dropdown-item:contains(Catalog)").click();
+    // the products are inserted before "A2"
+    expect.verifySteps(["catalog before 5"]);
+});
+
+test("no insert line button when the lines are readonly", async () => {
+    await mountView({
+        type: "form",
+        resModel: "invoice",
+        resId: 1,
+        arch: LINE_COLLAPSE_ARCH.replace(
+            'name="invoice_line_ids"',
+            'name="invoice_line_ids" readonly="1"'
+        ),
+    });
+    expect(".o_data_row").toHaveCount(13);
+    expect(".o_list_insert_line_above, .o_list_insert_line_below").toHaveCount(0);
 });
 
 test("can add a line in a subsection", async () => {

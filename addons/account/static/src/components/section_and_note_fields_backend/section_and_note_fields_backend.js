@@ -1,9 +1,11 @@
 import { computed, onPatched, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { makeContext } from "@web/core/context";
 import { x2ManyCommands } from "@web/core/orm_plugin";
 import { registry } from "@web/core/registry";
 import { X2ManyField, x2ManyField, x2ManyFieldProps } from "@web/views/fields/x2many/x2many_field";
 import { ListRenderer, listRendererProps } from "@web/views/list/list_renderer";
+import { useViewButtonHandler } from "@web/views/view_button/view_button_hook";
 
 const SHOW_ALL_ITEMS_TOOLTIP = _t("Some lines can be on the next page, display them to unlock actions on section.");
 const DISABLED_MOVE_DOWN_ITEM_TOOLTIP = _t("Some lines of the next section can be on the next page, display them to unlock the action.");
@@ -87,6 +89,7 @@ export class SectionAndNoteListRenderer extends ListRenderer {
      */
     setup() {
         super.setup();
+        this.handleViewButton = useViewButtonHandler();
         this.productAndDescriptionColumn = "product_and_description";
         this.priceColumns = [...this.props.aggregatedFields, "price_unit"];
         // invisible/readonly fields to force copy when duplicating a section
@@ -197,6 +200,121 @@ export class SectionAndNoteListRenderer extends ListRenderer {
             context["default_display_type"] = DISPLAY_TYPES.SUBSECTION;
         }
         await this.props.list.addNewRecordAtIndex(index, { context });
+    }
+
+    /**
+     * Whether new lines can be inserted between the existing ones.
+     */
+    canInsertLines() {
+        return (
+            !this.props.readonly &&
+            Boolean(this.activeActions.create) &&
+            Boolean(this.props.list.canResequence())
+        );
+    }
+
+    /**
+     * Whether the "insert a line below" button is displayed on the given row.
+     */
+    canInsertLineBelow(_record) {
+        return this.canInsertLines();
+    }
+
+    /**
+     * Whether the "insert a line above" button is displayed on the given row.
+     * Inserting above a row is inserting below the previous one.
+     */
+    canInsertLineAbove(record) {
+        const { records } = this.props.list;
+        const index = records.indexOf(record);
+        return index > 0 ? this.canInsertLineBelow(records[index - 1]) : this.canInsertLines();
+    }
+
+    get insertLineAboveTitle() {
+        return _t("Insert a line above");
+    }
+
+    get insertLineBelowTitle() {
+        return _t("Insert a line below");
+    }
+
+    /**
+     * The kinds of lines that can be inserted: the "create" controls of the list
+     * (e.g. "Add a line", "Add a section", "Add a note") and the product catalog.
+     */
+    get insertLineControls() {
+        return this.controls.filter(
+            (control) =>
+                (control.type === "create" || this.isCatalogControl(control)) &&
+                !this.evalColumnInvisible(control.invisible)
+        );
+    }
+
+    isCatalogControl(control) {
+        return control.type === "button" && control.clickParams?.name === "action_add_from_catalog";
+    }
+
+    /**
+     * Insert a new line of the kind of the given control, right above or below the given row.
+     * Inserting above a row is inserting below the previous one.
+     */
+    async insertLine(record, above, control = {}) {
+        if (this.isCatalogControl(control)) {
+            return this.insertLinesFromCatalog(record, above, control);
+        }
+        const canProceed = await this.props.list.leaveEditMode({ canAbandon: false });
+        if (!canProceed) {
+            return;
+        }
+
+        const { records } = this.props.list;
+        const index = records.indexOf(record) - (above ? 1 : 0);
+        if (index < -1 || (index === -1 && !above)) {
+            return;
+        }
+        const previousRecord = records[index];
+        const context = {
+            ...(previousRecord ? this.getInsertLineContext(previousRecord, false) : {}),
+            ...makeContext([control.context]),
+        };
+        if (previousRecord) {
+            await this.props.list.addNewRecordAtIndex(index, { context });
+        } else {
+            const newRecord = await this.props.list.addNewRecordAtIndex(0, { context });
+            await this.props.list.resequence([newRecord.id], null);
+        }
+    }
+
+    /**
+     * Open the product catalog so that the chosen products are inserted right above or below
+     * the given row. The order is saved first, as the catalog writes the lines.
+     */
+    async insertLinesFromCatalog(record, above, control) {
+        const list = this.props.list;
+        const nextRecord = above ? record : list.records[list.records.indexOf(record) + 1];
+        await this.handleViewButton({
+            clickParams: control.clickParams,
+            getResParams: () => {
+                const { context, evalContext, resModel, resIds } = list;
+                return {
+                    context: nextRecord?.resId
+                        ? { ...context, catalog_insert_before_line_id: nextRecord.resId }
+                        : context,
+                    evalContext,
+                    resModel,
+                    resIds,
+                };
+            },
+        });
+    }
+
+    /**
+     * Show the insert button on the row border that is the closest to the pointer.
+     */
+    onInsertLineRowMouseMove(ev) {
+        const row = ev.currentTarget;
+        const { top, height } = row.getBoundingClientRect();
+        row.classList.toggle("o_insert_line_above", ev.clientY < top + height / 2);
     }
 
     /**

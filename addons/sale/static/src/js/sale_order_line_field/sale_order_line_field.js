@@ -286,6 +286,22 @@ export class SaleOrderLineListRenderer extends ProductLabelSectionAndNoteListRen
         return !this.isCombo(record) && !this.isComboItem(record);
     }
 
+    /**
+     * @override
+     * A line can't be inserted between a combo line and its items.
+     */
+    canInsertLineBelow(record) {
+        if (!super.canInsertLineBelow(record) || this.isCombo(record)) {
+            return false;
+        }
+        if (this.isComboItem(record)) {
+            const { records } = this.props.list;
+            const nextRecord = records[records.indexOf(record) + 1];
+            return !nextRecord || !this.isComboItem(nextRecord);
+        }
+        return true;
+    }
+
     displayDeleteIcon(record) {
         return super.displayDeleteIcon(record) && !this.isComboItem(record);
     }

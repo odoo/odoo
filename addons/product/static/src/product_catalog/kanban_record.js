@@ -80,7 +80,9 @@ export class ProductCatalogKanbanRecord extends KanbanRecord {
     }
 
     _getUpdateQuantityAndGetPriceParams() {
+        const insertBeforeLineId = this.props.record.context.catalog_insert_before_line_id;
         return {
+            ...(insertBeforeLineId && { insert_before_line_id: insertBeforeLineId }),
             res_model: this.env.orderResModel,
             order_id: this.env.orderId,
             product_id: this.env.productId,
