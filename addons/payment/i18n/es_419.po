@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:45+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 20:34+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -32,15 +32,10 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:payment.payment_capture_wizard_view_form
 msgid ""
 "<i class=\"oi oe_inline\" data-icon=\"info\" "
-"invisible=\"support_partial_capture != 'full_only'\" title=\"Some of the "
-"transactions you intend to capture can only be captured in full. Handle the "
-"transactions individually to capture a partial amount.\"/>"
+"invisible=\"support_partial_capture\" title=\"Partial capture is not "
+"supported for some of the selected transactions. You can only capture the "
+"full available amount or release it entirely.\"/>"
 msgstr ""
-"<i class=\"oi oe_inline\" data-icon=\"info\" "
-"invisible=\"support_partial_capture != 'full_only'\" title=\"Algunas de las "
-"transacciones que intenta capturar, solo se pueden capturar completas. "
-"Maneje las transacciones individualmente para capturar un importe parcial.\"/"
-">"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.token_form
@@ -132,6 +127,10 @@ msgid ""
 "                            Test Mode\n"
 "                        </span>"
 msgstr ""
+"<span invisible=\"is_live\" class=\"badge rounded-pill text-bg-warning "
+"fs-6\">\n"
+"                            Modo de prueba\n"
+"                        </span>"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.method_form
@@ -170,16 +169,6 @@ msgstr ""
 "                    un momento para que se procese. Revise la configuración "
 "del pago de su proveedor si\n"
 "                    la captura aún está pendiente después de unos minutos."
-
-#. module: payment
-#: model_terms:ir.ui.view,arch_db:payment.payment_capture_wizard_view_form
-msgid ""
-"<strong>Warning!</strong> You can not capture a negative amount nor more\n"
-"                    than"
-msgstr ""
-"<strong>¡Advertencia!</strong> No puede capturar una cantidad negativa "
-"mayor\n"
-"                    a"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
@@ -260,6 +249,11 @@ msgid "Allow Saving Payment Methods"
 msgstr "Permitir guardar métodos de pago"
 
 #. module: payment
+#: model:ir.model.fields,help:payment.field_payment_method__allow_amount_selection
+msgid "Allow splitting payments across several payment methods."
+msgstr "Permite dividir los pagos entre varios métodos de pago."
+
+#. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__captured_amount
 msgid "Already Captured"
 msgstr "Ya está capturado"
@@ -277,6 +271,7 @@ msgstr "Servicios de pago de Amazon"
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_link_wizard__amount
 #: model:ir.model.fields,field_description:payment.field_payment_transaction__amount
+#: model_terms:ir.ui.view,arch_db:payment.amount_input
 #: model_terms:ir.ui.view,arch_db:payment.confirm
 #: model_terms:ir.ui.view,arch_db:payment.pay
 #: model_terms:ir.ui.view,arch_db:payment.payment_status
@@ -284,15 +279,30 @@ msgid "Amount"
 msgstr "Importe"
 
 #. module: payment
+#: model:ir.model.fields,field_description:payment.field_payment_method__allow_amount_selection
+msgid "Amount Selection"
+msgstr "Selección de importe"
+
+#. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__amount_to_capture
 msgid "Amount To Capture"
 msgstr "Importe a capturar"
+
+#. module: payment
+#: model_terms:ir.ui.view,arch_db:payment.authorization_error
+msgid "An error occurred"
+msgstr ""
 
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
 msgid "An error occurred during the processing of your payment."
 msgstr "Se produjo un error al procesar su pago."
+
+#. module: payment
+#: model_terms:ir.ui.view,arch_db:payment.authorization_error
+msgid "An error occurred while linking your account with Odoo."
+msgstr ""
 
 #. module: payment
 #. odoo-python
@@ -315,16 +325,9 @@ msgid "Are you sure you want to delete this payment method?"
 msgstr "¿De verdad quieres eliminar este método de pago?"
 
 #. module: payment
-#: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
-msgid ""
-"Are you sure you want to void the authorized transaction? "
-"This                                  action can't be undone."
-msgstr ""
-
-#. module: payment
 #: model:payment.provider,name:payment.payment_provider_asiapay
-msgid "Asiapay"
-msgstr "Asiapay"
+msgid "AsiaPay"
+msgstr ""
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_provider__auth_msg
@@ -348,6 +351,7 @@ msgstr "Importe autorizado"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.availability_report
+#: model_terms:ir.ui.view,arch_db:payment.availability_report_button
 msgid "Availability report"
 msgstr "Reporte de disponibilidad"
 
@@ -355,6 +359,11 @@ msgstr "Reporte de disponibilidad"
 #: model_terms:ir.ui.view,arch_db:payment.payment_method_search
 msgid "Available methods"
 msgstr "Métodos disponibles"
+
+#. module: payment
+#: model_terms:ir.ui.view,arch_db:payment.authorization_error
+msgid "Back to the provider"
+msgstr ""
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_method__brand_ids
@@ -393,6 +402,7 @@ msgstr "No se puede guardar el método de pago"
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
 #: model_terms:ir.ui.view,arch_db:payment.payment_capture_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
 msgid "Capture"
 msgstr "Capturar"
 
@@ -401,11 +411,6 @@ msgstr "Capturar"
 #: model:ir.model.fields,field_description:payment.field_payment_transaction__capture_manually
 msgid "Capture Amount Manually"
 msgstr "Capturar el importe de forma manual"
-
-#. module: payment
-#: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
-msgid "Capture Transaction"
-msgstr "Capturar transacción"
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_provider__capture_manually
@@ -422,7 +427,7 @@ msgstr ""
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_transaction__child_transaction_count
 msgid "Child Transaction Count"
-msgstr ""
+msgstr "Número de transacciones secundarias"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_transaction__child_transaction_ids
@@ -606,6 +611,11 @@ msgid "Define the display order"
 msgstr "Defina el orden de visualización"
 
 #. module: payment
+#: model_terms:ir.ui.view,arch_db:payment.token_form
+msgid "Delete"
+msgstr ""
+
+#. module: payment
 #: model:payment.provider,name:payment.payment_provider_demo
 msgid "Demo"
 msgstr "Demostración"
@@ -631,7 +641,7 @@ msgstr "Nombre en pantalla"
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_status
 msgid "Don't hesitate to contact us if you don't receive it."
-msgstr "Contáctenos en caso de que no lo reciba."
+msgstr "Contáctanos en caso de que no lo reciba."
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_provider__done_msg
@@ -1002,7 +1012,7 @@ msgstr "Mensajes"
 #: model_terms:ir.ui.view,arch_db:payment.payment_token_list
 #: model_terms:ir.ui.view,arch_db:payment.payment_transaction_list
 msgid "Method"
-msgstr ""
+msgstr "Método"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_provider__minimum_amount
@@ -1094,12 +1104,6 @@ msgstr "Pago en línea con redirección"
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
-msgid "Only authorized transactions can be voided."
-msgstr "Solo se pueden anular las transacciones autorizadas."
-
-#. module: payment
-#. odoo-python
-#: code:addons/payment/models/payment_transaction.py:0
 msgid "Only confirmed transactions can be refunded."
 msgstr "Solo se pueden reembolsar las transacciones confirmadas."
 
@@ -1113,7 +1117,7 @@ msgstr "Operación"
 #: code:addons/payment/models/payment_transaction.py:0
 #: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
 msgid "Operations"
-msgstr ""
+msgstr "Operaciones"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
@@ -1212,13 +1216,13 @@ msgstr "Detalles de pago"
 #. module: payment
 #: model:ir.module.module,shortdesc:base.module_payment
 msgid "Payment Engine"
-msgstr ""
+msgstr "Motor de pago"
 
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_provider.py:0
 msgid "Payment History"
-msgstr ""
+msgstr "Historial de pagos"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_link_wizard__link
@@ -1371,9 +1375,9 @@ msgstr ""
 "actualización admite una reversión."
 
 #. module: payment
-#: model:ir.actions.server,name:payment.cron_post_process_payment_tx_ir_actions_server
-msgid "Payment: Post-process transactions"
-msgstr "Pago: transacciones posprocesadas"
+#: model:ir.actions.server,name:payment.post_processing_cron_ir_actions_server
+msgid "Payment: Run Post-processing"
+msgstr "Pago: Ejecutar posprocesamiento"
 
 #. module: payment
 #: model:ir.actions.server,name:payment.processing_cron_ir_actions_server
@@ -1429,7 +1433,7 @@ msgstr "Elige otro método de pago."
 #. module: payment
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_transfer
 msgid "Please find the payment details below."
-msgstr ""
+msgstr "A continuación encontrarás los detalles del pago."
 
 #. module: payment
 #. odoo-python
@@ -1460,7 +1464,7 @@ msgstr "Después del proceso"
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
 msgid "Post-processed"
-msgstr ""
+msgstr "Posprocesada"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_method__primary_payment_method_id
@@ -1516,6 +1520,11 @@ msgstr "Referencia del proveedor"
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_kanban
 msgid "Published"
 msgstr "Publicado"
+
+#. module: payment
+#: model:payment.provider,name:payment.payment_provider_qfpay
+msgid "QFPay"
+msgstr "QFPay"
 
 #. module: payment
 #: model:ir.model.fields.selection,name:payment.selection__res_company__onboarding_payment_module__razorpay
@@ -1585,6 +1594,11 @@ msgstr "ID del documento relacionado"
 #: model:ir.model.fields,field_description:payment.field_payment_link_wizard__res_model
 msgid "Related Document Model"
 msgstr "Modelo de documento relacionado"
+
+#. module: payment
+#: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__release_remaining
+msgid "Release Remaining"
+msgstr ""
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
@@ -1660,6 +1674,11 @@ msgstr "Estado"
 #: model:payment.provider,name:payment.payment_provider_stripe
 msgid "Stripe"
 msgstr "Stripe"
+
+#. module: payment
+#: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__suggested_amount
+msgid "Suggested Amount"
+msgstr ""
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__support_partial_capture
@@ -1933,7 +1952,7 @@ msgstr ""
 #. module: payment
 #: model:ir.module.module,summary:base.module_payment
 msgid "The payment engine used by payment provider modules."
-msgstr ""
+msgstr "El motor de pago utilizado por los módulos de los proveedores de pago."
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_method__support_manual_capture
@@ -2141,6 +2160,18 @@ msgstr ""
 "contacto."
 
 #. module: payment
+#. odoo-python
+#: code:addons/payment/controllers/portal.py:0
+msgid "This payment method is not available."
+msgstr "Este método de pago no está disponible."
+
+#. module: payment
+#. odoo-python
+#: code:addons/payment/controllers/portal.py:0
+msgid "This payment provider is not available."
+msgstr "Este proveedor de pago no está disponible."
+
+#. module: payment
 #: model_terms:ir.actions.act_window,help:payment.action_payment_provider
 msgid "To add a provider to the current company:"
 msgstr "Para agregar el proveedor a la empresa actual:"
@@ -2154,7 +2185,7 @@ msgstr "Elige la empresa principal en el selector de empresas."
 #: model_terms:ir.ui.view,arch_db:payment.payment_token_form
 #: model_terms:ir.ui.view,arch_db:payment.payment_token_list
 msgid "Token"
-msgstr ""
+msgstr "Token"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_provider__token_count
@@ -2256,16 +2287,6 @@ msgid "Validation of the payment method"
 msgstr "Validación del método de pago"
 
 #. module: payment
-#: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__void_remaining_amount
-msgid "Void Remaining Amount"
-msgstr "Importe restante nulo"
-
-#. module: payment
-#: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
-msgid "Void Transaction"
-msgstr "Transacción vacía"
-
-#. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_method.py:0
 #: code:addons/payment/models/payment_provider.py:0
@@ -2332,6 +2353,11 @@ msgid "Xendit"
 msgstr "Xendit"
 
 #. module: payment
+#: model_terms:ir.ui.view,arch_db:payment.payment_capture_wizard_view_form
+msgid "You can not capture more than"
+msgstr ""
+
+#. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_token.py:0
 msgid ""
@@ -2380,11 +2406,6 @@ msgstr ""
 "                                     con la confirmación de su pago."
 
 #. module: payment
-#: model_terms:ir.ui.view,arch_db:payment.payment_status
-msgid "Your order is being processed."
-msgstr "Tu orden se está procesando."
-
-#. module: payment
 #: model_terms:payment.provider,done_msg:payment.payment_provider_pay_on_invoice
 msgid "Your order is confirmed, you will receive your invoice shortly."
 msgstr "Tu orden está confirmada, recibirás tu factura pronto."
@@ -2409,6 +2430,7 @@ msgstr "Tu orden está confirmada, recibirás tu factura pronto."
 #: model_terms:payment.provider,auth_msg:payment.payment_provider_paymob
 #: model_terms:payment.provider,auth_msg:payment.payment_provider_paypal
 #: model_terms:payment.provider,auth_msg:payment.payment_provider_payu
+#: model_terms:payment.provider,auth_msg:payment.payment_provider_qfpay
 #: model_terms:payment.provider,auth_msg:payment.payment_provider_razorpay
 #: model_terms:payment.provider,auth_msg:payment.payment_provider_redsys
 #: model_terms:payment.provider,auth_msg:payment.payment_provider_sepa_direct_debit
@@ -2440,6 +2462,7 @@ msgstr "Se autorizó su pago."
 #: model_terms:payment.provider,cancel_msg:payment.payment_provider_paymob
 #: model_terms:payment.provider,cancel_msg:payment.payment_provider_paypal
 #: model_terms:payment.provider,cancel_msg:payment.payment_provider_payu
+#: model_terms:payment.provider,cancel_msg:payment.payment_provider_qfpay
 #: model_terms:payment.provider,cancel_msg:payment.payment_provider_razorpay
 #: model_terms:payment.provider,cancel_msg:payment.payment_provider_redsys
 #: model_terms:payment.provider,cancel_msg:payment.payment_provider_sepa_direct_debit
@@ -2471,6 +2494,7 @@ msgstr "Se canceló su pago."
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_paymob
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_paypal
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_payu
+#: model_terms:payment.provider,pending_msg:payment.payment_provider_qfpay
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_razorpay
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_redsys
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_sepa_direct_debit
@@ -2500,6 +2524,7 @@ msgstr "Tu pago ha sido procesado, pero está a la espera de su aprobación."
 #: model_terms:payment.provider,done_msg:payment.payment_provider_paymob
 #: model_terms:payment.provider,done_msg:payment.payment_provider_paypal
 #: model_terms:payment.provider,done_msg:payment.payment_provider_payu
+#: model_terms:payment.provider,done_msg:payment.payment_provider_qfpay
 #: model_terms:payment.provider,done_msg:payment.payment_provider_razorpay
 #: model_terms:payment.provider,done_msg:payment.payment_provider_redsys
 #: model_terms:payment.provider,done_msg:payment.payment_provider_sepa_direct_debit
@@ -2542,7 +2567,7 @@ msgstr "Tu método de pago todavía no se ha guardado."
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.form
 msgid "Your payment methods"
-msgstr "Sus métodos de pago"
+msgstr "Tus métodos de pago"
 
 #. module: payment
 #. odoo-python
@@ -2562,7 +2587,7 @@ msgstr "Tu operación de pago ha sido enviada con éxito."
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_transaction__partner_zip
-msgid "Zip"
+msgid "Zip Code"
 msgstr "Código postal"
 
 #. module: payment
@@ -2580,7 +2605,7 @@ msgstr "proveedor"
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
 msgid "source_transaction_id"
-msgstr ""
+msgstr "source_transaction_id"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.no_pms_available_warning

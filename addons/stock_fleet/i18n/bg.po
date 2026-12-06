@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:56+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -30,13 +30,13 @@ msgstr "%(display_name)s (%(load_capacity)s)"
 #. odoo-python
 #: code:addons/stock_fleet/models/fleet_vehicle_model.py:0
 msgid "%(volume_capacity)s %(volume_uom)s"
-msgstr ""
+msgstr "%(volume_capacity)s %(volume_uom)s"
 
 #. module: stock_fleet
 #. odoo-python
 #: code:addons/stock_fleet/models/fleet_vehicle_model.py:0
 msgid "%(weight_capacity)s %(weight_uom)s"
-msgstr ""
+msgstr "%(weight_capacity)s %(weight_uom)s"
 
 #. module: stock_fleet
 #: model:ir.actions.report,print_report_name:stock_fleet.action_report_cmr
@@ -70,21 +70,24 @@ msgid ""
 "                        <span class=\"fw-bold\" invisible=\"code "
 "=='outgoing'\">To</span>"
 msgstr ""
+"<span class=\"fw-bold\" invisible=\"code !='outgoing'\">От</span>\n"
+"                        <span class=\"fw-bold\" invisible=\"code "
+"=='outgoing'\">До</span>"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_picking_batch_inherit
 msgid "<strong>Dock:</strong>"
-msgstr ""
+msgstr "<strong>Рампа:</strong>"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_picking_batch_inherit
 msgid "<strong>Vehicle Category:</strong>"
-msgstr ""
+msgstr "<strong>Категория превозно средство:</strong>"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_picking_batch_inherit
 msgid "<strong>Vehicle:</strong>"
-msgstr ""
+msgstr "<strong>Превозно средство:</strong>"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -94,7 +97,7 @@ msgstr ""
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__allowed_dock_ids
 msgid "Allowed Docks"
-msgstr ""
+msgstr "Разрешени рампи"
 
 #. module: stock_fleet
 #: model:ir.module.module,description:base.module_stock_fleet
@@ -128,21 +131,11 @@ msgstr "Групов трансфер"
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_type_kanban_inherit_stock_fleet
 msgid "Batches by Route"
-msgstr ""
-
-#. module: stock_fleet
-#: model:ir.model,name:stock_fleet.model_report_stock_fleet_report_cmr_batch
-msgid "CMR Batch Report"
-msgstr ""
+msgstr "Партиди по маршрут"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "CMR INTERNATIONAL CONSIGNMENT NOTE"
-msgstr ""
-
-#. module: stock_fleet
-#: model:ir.model,name:stock_fleet.model_report_stock_fleet_report_cmr
-msgid "CMR Report"
 msgstr ""
 
 #. module: stock_fleet
@@ -228,12 +221,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__has_dispatch_management
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__dispatch_management
 msgid "Dispatch Management"
-msgstr ""
+msgstr "Управление на диспечиране"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__display_name
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr__display_name
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr_batch__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__display_name
@@ -246,22 +237,22 @@ msgstr "Име за показване"
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__dock_id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__dock_ids
 msgid "Dock"
-msgstr ""
+msgstr "Рампа"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_type_kanban_inherit_stock_fleet
 msgid "Dock Dispatching"
-msgstr ""
+msgstr "Диспечиране на рампи"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
 msgid "Dock Location"
-msgstr ""
+msgstr "Местоположение на рампа"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.view_picking_type_form
 msgid "Dock Locations"
-msgstr ""
+msgstr "Местоположения на рампи"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__driver_id
@@ -276,12 +267,9 @@ msgid ""
 "Enable this option to display dispatch management related details in the "
 "batch/wave form view and operations kanban overview."
 msgstr ""
-
-#. module: stock_fleet
-#: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__end_date
-#, fuzzy
-msgid "End Date"
-msgstr "Крайна Дата"
+"Активирайте тази опция, за да се показват детайли, свързани с управлението "
+"на диспечирането, във формуляра на партидата/вълната и в kanban прегледа на "
+"операциите."
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -301,7 +289,7 @@ msgstr ""
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_graph
 msgid "Graph View"
-msgstr ""
+msgstr "Графичен изглед"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -310,8 +298,6 @@ msgstr ""
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__id
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr__id
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr_batch__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__id
@@ -340,7 +326,7 @@ msgstr ""
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_type_kanban_inherit_stock_fleet
 msgid "Manage Batches"
-msgstr ""
+msgstr "Управление на партиди"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -356,7 +342,7 @@ msgstr "Максимален Обем"
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__vehicle_volume_capacity
 msgid "Max Volume (m³)"
-msgstr ""
+msgstr "Максимален обем (m³)"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__weight_capacity
@@ -387,7 +373,7 @@ msgstr ""
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
 msgid "Next 7 Days"
-msgstr ""
+msgstr "Следващи 7 дни"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -402,7 +388,7 @@ msgstr ""
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
 msgid "Own Fleet"
-msgstr ""
+msgstr "Собствен автопарк"
 
 #. module: stock_fleet
 #: model:ir.model,name:stock_fleet.model_stock_picking_type
@@ -458,17 +444,6 @@ msgid "Sequence"
 msgstr "Последователност"
 
 #. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Shipping Volume"
-msgstr ""
-
-#. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-#, fuzzy
-msgid "Shipping Weight"
-msgstr "Тегло на пратката"
-
-#. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "Signature and stamp of the carrier"
 msgstr ""
@@ -522,12 +497,12 @@ msgstr ""
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
 msgid "Third Party Carrier"
-msgstr ""
+msgstr "Превозвач трета страна"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_form
 msgid "Third Party Provider"
-msgstr ""
+msgstr "Доставчик трета страна"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -559,16 +534,6 @@ msgid "Tomorrow"
 msgstr "Утре"
 
 #. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Total Shipping Volume"
-msgstr ""
-
-#. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Total Shipping Weight"
-msgstr ""
-
-#. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "Total to be paid"
 msgstr ""
@@ -598,12 +563,12 @@ msgstr "Транспорт"
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_type_kanban_inherit_stock_fleet
 msgid "Transport Management"
-msgstr ""
+msgstr "Управление на транспорта"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__vehicle_weight_capacity
 msgid "Vehcilce Payload Capacity"
-msgstr ""
+msgstr "Товароносимост на превозното средство"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__vehicle_id
@@ -616,7 +581,7 @@ msgstr "Превозно средство"
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__vehicle_category_id
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
 msgid "Vehicle Category"
-msgstr ""
+msgstr "Категория превозно средство"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_form
@@ -627,7 +592,7 @@ msgstr "Обем"
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__used_volume_percentage
 msgid "Volume %"
-msgstr ""
+msgstr "Обем %"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -656,7 +621,7 @@ msgstr "Тегло"
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__used_weight_percentage
 msgid "Weight %"
-msgstr ""
+msgstr "Тегло %"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__weight_capacity_uom_name
@@ -674,8 +639,4 @@ msgstr "Пощенски код"
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_form
 msgid "semi-truck"
-msgstr ""
-
-#, fuzzy
-#~ msgid "Operation Type"
-#~ msgstr "Тип операция"
+msgstr "влекач"

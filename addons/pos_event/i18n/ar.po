@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:37+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -26,6 +26,18 @@ msgstr ""
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
 msgid " for this slot"
 msgstr " لهذه الخانة الزمنية"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+msgid "%s limit exceeded"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "(tax excl.)"
+msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
@@ -62,12 +74,6 @@ msgid "<span class=\"o_stat_text\">PoS Sales</span>"
 msgstr ""
 
 #. module: pos_event
-#. odoo-javascript
-#: code:addons/pos_event/static/src/app/screens/product_screen/product_screen.js:0
-msgid "All slots are booked out for this event."
-msgstr ""
-
-#. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_pos_order__attendee_count
 msgid "Attendee Count"
 msgstr "عدد الحاضرين"
@@ -85,11 +91,29 @@ msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.xml:0
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 #: code:addons/pos_event/static/src/app/components/popup/event_slot_selection_popup/event_slot_selection_popup.xml:0
 msgid "Confirm"
 msgstr "تأكيد"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Date:"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Description"
+msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
@@ -107,6 +131,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_event.field_event_registration__display_name
 #: model:ir.model.fields,field_description:pos_event.field_event_registration_answer__display_name
 #: model:ir.model.fields,field_description:pos_event.field_event_slot__display_name
+#: model:ir.model.fields,field_description:pos_event.field_event_tag__display_name
 #: model:ir.model.fields,field_description:pos_event.field_pos_config__display_name
 #: model:ir.model.fields,field_description:pos_event.field_pos_order__display_name
 #: model:ir.model.fields,field_description:pos_event.field_pos_order_line__display_name
@@ -118,9 +143,12 @@ msgstr "اسم العرض"
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_slot_selection_popup/event_slot_selection_popup.js:0
 msgid "Error"
-msgstr ""
+msgstr "خطأ"
 
 #. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
 #: model:ir.model,name:pos_event.model_event_event
 msgid "Event"
 msgstr "الفعالية"
@@ -154,6 +182,11 @@ msgstr "تسجيلات الفعالية"
 #: model:ir.model,name:pos_event.model_event_slot
 msgid "Event Slot"
 msgstr "خانة الفعالية"
+
+#. module: pos_event
+#: model:ir.model,name:pos_event.model_event_tag
+msgid "Event Tag"
+msgstr ""
 
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_event_ticket
@@ -192,6 +225,7 @@ msgstr "الأسئلة العامة"
 #: model:ir.model.fields,field_description:pos_event.field_event_registration__id
 #: model:ir.model.fields,field_description:pos_event.field_event_registration_answer__id
 #: model:ir.model.fields,field_description:pos_event.field_event_slot__id
+#: model:ir.model.fields,field_description:pos_event.field_event_tag__id
 #: model:ir.model.fields,field_description:pos_event.field_pos_config__id
 #: model:ir.model.fields,field_description:pos_event.field_pos_order__id
 #: model:ir.model.fields,field_description:pos_event.field_pos_order_line__id
@@ -214,7 +248,7 @@ msgstr "لم يتم تحديد أي خانة زمنية"
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/screens/product_screen/product_screen.js:0
 msgid "No more seats available for this event"
-msgstr ""
+msgstr "لم تعد هناك مقاعد متاحة لهذه الفعالية"
 
 #. module: pos_event
 #. odoo-javascript
@@ -224,7 +258,12 @@ msgstr "لا توجد خانات متاحة"
 
 #. module: pos_event
 #. odoo-javascript
-#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "No tickets available for this event."
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.js:0
 msgid "Oh snap !"
 msgstr ""
@@ -238,13 +277,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.js:0
 msgid "Please fill in all required fields"
-msgstr ""
+msgstr "يرجى ملء جميع الحقول المطلوبة"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_slot_selection_popup/event_slot_selection_popup.js:0
 msgid "Please select a slot."
-msgstr ""
+msgstr "يرجى اختيار موعد."
 
 #. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_event_event__image_1024
@@ -306,10 +345,28 @@ msgstr "قم بتحديد التذاكر لـ %(event)s (%(seats)s مقاعد م
 
 #. module: pos_event
 #. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+msgid "Slot"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Slots:"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.xml:0
 #: code:addons/pos_event/static/src/app/components/product_card/product_card.xml:0
 msgid "Sold out"
 msgstr "نفدت الكمية"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Tags:"
+msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
@@ -322,7 +379,7 @@ msgstr "التذكرة المحددة (%s) غي رمتاحة. يُرجى تحد�
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 msgid "Ticket #"
-msgstr ""
+msgstr "رقم التذكرة"
 
 #. module: pos_event
 #. odoo-javascript
@@ -332,6 +389,13 @@ msgstr "خطأ في التذكرة"
 
 #. module: pos_event
 #. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+msgid "Ticket limit exceeded"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 msgid "Tickets"
 msgstr "التذاكر"
@@ -345,12 +409,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.xml:0
 msgid "Unlimited"
-msgstr ""
+msgstr "غير محدودة"
 
 #. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_event_registration__uuid
 #: model:ir.model.fields,field_description:pos_event.field_event_registration_answer__uuid
 msgid "Uuid"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Venue:"
 msgstr ""
 
 #. module: pos_event
@@ -361,15 +431,23 @@ msgstr "لا يُمكنك تغيير الكمية لبند مرتبط بتسجي
 
 #. module: pos_event
 #. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+msgid ""
+"You selected more tickets than available seats (max %s). Please select a "
+"smaller amount."
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 msgid "for"
-msgstr ""
+msgstr "لـ"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.xml:0
 msgid "left"
-msgstr ""
+msgstr "اليسار"
 
 #. module: pos_event
 #. odoo-javascript

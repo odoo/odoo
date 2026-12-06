@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 13:59+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/"
@@ -91,42 +91,46 @@ msgstr ""
 "Vertrauen in Ihre Veranstaltung.</em>"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_pages_kanban_view
-msgid "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
-msgstr "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
+#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"download\"/>\n"
+"            Tickets"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
 msgid ""
-"<i class=\"oi me-2 text-muted\" data-icon=\"location_on\" title=\"Location\"/"
-">"
+"<i class=\"oi me-2 text-muted\" data-icon=\"location_on\" title=\"Location\" "
+"role=\"img\" aria-label=\"Location\"/>"
 msgstr ""
-"<i class=\"oi me-2 text-muted\" data-icon=\"location_on\" title=\"Ort\"/>"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_slot_registration
-msgid "<i class=\"oi me-2\" data-icon=\"arrow_left\"/><small>Previous</small>"
-msgstr "<i class=\"oi me-2\" data-icon=\"arrow_left\"/><small>Zurück</small>"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"arrow_left\" role=\"img\" aria-"
+"hidden=\"true\"/><small>Previous</small>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
-msgid "<i class=\"oi me-2\" data-icon=\"block\"/>Sold Out"
-msgstr "<i class=\"oi me-2\" data-icon=\"block\"/>Ausverkauft"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_description_full
-msgid "<i class=\"oi me-2\" data-icon=\"check\" role=\"img\"/>Registered"
-msgstr "<i class=\"oi me-2\" data-icon=\"check\" role=\"img\"/>Registriert"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"block\" role=\"img\" aria-hidden=\"true\"/"
+">Sold Out"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
-msgid "<i class=\"oi me-2\" data-icon=\"check\"/>Registered"
-msgstr "<i class=\"oi me-2\" data-icon=\"check\"/>Registriert"
+#: model_terms:ir.ui.view,arch_db:website_event.event_description_full
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/"
+">Registered"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                                    <span> Los Angeles, CA, United States</"
 "span>"
 msgstr ""
@@ -134,14 +138,22 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/>Los "
-"Los Angeles, CA, United States"
+"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"img\" aria-"
+"hidden=\"true\"/>Los Los Angeles, CA, United States"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"schedule\" role=\"presentation\"/>8:15 PM"
+"<i class=\"oi me-2\" data-icon=\"schedule\" role=\"img\" aria-"
+"hidden=\"true\"/>8:15 PM"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
+msgid ""
+"<i class=\"oi mx-1 text-muted\" data-icon=\"east\" role=\"img\" aria-"
+"label=\"until\"/>"
 msgstr ""
 
 #. module: website_event
@@ -158,26 +170,38 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid ""
-"<i class=\"oi oi-filled me-2\" data-icon=\"calendar_today\" "
-"role=\"presentation\"/>August 23, 2025"
+"<i class=\"oi oi-filled me-2\" data-icon=\"calendar_today\" role=\"img\" "
+"aria-hidden=\"true\"/>August 23, 2025"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.navbar
 msgid ""
-"<i class=\"oi\" data-icon=\"chevron_backward\"/>\n"
+"<i class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                <span>All Events</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"chevron_backward\"/>\n"
-"                <span>Alle Veranstaltungen</span>"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.searched_tags
+msgid ""
+"<i class=\"oi\" data-icon=\"close_small\" role=\"img\" aria-label=\"Remove "
+"tag\"/>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_full
 msgid ""
-"<i class=\"oi\" data-icon=\"location_on\" title=\"Location\"/> Online event"
+"<i class=\"oi\" data-icon=\"location_on\" role=\"img\" aria-hidden=\"true\"/"
+"> Online event"
 msgstr ""
-"<i class=\"oi\" data-icon=\"location_on\" title=\"Location\"/> Online-"
-"Veranstaltung"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_pages_kanban_view
+msgid ""
+"<i class=\"oi\" data-icon=\"public\" role=\"img\" aria-label=\"Website\" "
+"title=\"Website\"/>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
@@ -196,14 +220,30 @@ msgstr "<small class=\"text-muted\">Zum Kalender hinzufügen:</small>"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_slot_registration
-msgid "<small>Next</small><i class=\"oi ms-2\" data-icon=\"arrow_right\"/>"
-msgstr "<small>Weiter</small><i class=\"oi ms-2\" data-icon=\"arrow_right\"/>"
+msgid ""
+"<small>Next</small><i class=\"oi ms-2\" data-icon=\"arrow_right\" "
+"role=\"img\" aria-hidden=\"true\"/>"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid ""
+"<span class=\"d-none d-sm-inline-block\" aria-hidden=\"true\">Google "
+"Calendar</span>"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid ""
+"<span class=\"d-none d-sm-inline-block\" aria-hidden=\"true\">iCal/Outlook</"
+"span>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_entry_preview_data
 msgid ""
 "<span class=\"fs-5\"><i class=\"oi me-2\" data-icon=\"location_on\" "
-"role=\"presentation\"/>Los Angeles, CA, United States</span>"
+"role=\"img\" aria-hidden=\"true\"/>Los Angeles, CA, United States</span>"
 msgstr ""
 
 #. module: website_event
@@ -221,12 +261,12 @@ msgid ""
 "<span class=\"o_cc o_cc1 d-inline-flex justify-content-center flex-wrap "
 "gap-3 my-3 border py-2 px-3 rounded-pill\">\n"
 "                    <i class=\"oi oi-filled\" data-icon=\"calendar_today\" "
-"role=\"presentation\"/>\n"
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                    <strong>Harmony Under the Stars</strong>\n"
 "                    <span class=\"text-muted\">August 23, 2025 - 8:15 PM</"
 "span>\n"
 "                    <span class=\"text-primary\">Register <i class=\"oi\" "
-"data-icon=\"east\" role=\"presentation\"/></span>\n"
+"data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/></span>\n"
 "                </span>"
 msgstr ""
 
@@ -268,16 +308,17 @@ msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.events_list
-msgid "<span class=\"oi me-1\" data-icon=\"add\"/> Create an Event"
+msgid ""
+"<span class=\"oi me-1\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/"
+"> Create an Event"
 msgstr ""
-"<span class=\"oi me-1\" data-icon=\"add\"/> Eine Veranstaltung erstellen"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
 msgid ""
 "<span class=\"text-danger\">\n"
 "                                        <i class=\"oi me-2\" data-"
-"icon=\"block\"/>Sold Out\n"
+"icon=\"block\" role=\"img\" aria-hidden=\"true\"/>Sold Out\n"
 "                                    </span>"
 msgstr ""
 
@@ -285,28 +326,28 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_badge
 msgid ""
 "<span class=\"text-primary text-nowrap\">Register Now <i class=\"oi\" data-"
-"icon=\"east\"/></span>"
+"icon=\"east\" role=\"img\" aria-hidden=\"true\"/></span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_offset_preview_data
 msgid ""
-"<span><i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/"
-">Los Angeles, CA, United States</span>"
+"<span><i class=\"oi me-2\" data-icon=\"location_on\" role=\"img\" aria-"
+"hidden=\"true\"/>Los Angeles, CA, United States</span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_offset_preview_data
 msgid ""
-"<span><i class=\"oi me-2\" data-icon=\"schedule\" role=\"presentation\"/"
-">8:15 PM</span>"
+"<span><i class=\"oi me-2\" data-icon=\"schedule\" role=\"img\" aria-"
+"hidden=\"true\"/>8:15 PM</span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
 msgid ""
 "<span><i class=\"oi oi-filled me-2\" data-icon=\"calendar_today\" "
-"role=\"presentation\"/>August 23, 2025 at 8:15 PM</span>"
+"role=\"img\" aria-hidden=\"true\"/>August 23, 2025 at 8:15 PM</span>"
 msgstr ""
 
 #. module: website_event
@@ -434,14 +475,29 @@ msgid "About us"
 msgstr "Über uns"
 
 #. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Add"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Add a ticket"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid "Add to"
+msgstr ""
+
+#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
 msgid "Add to Google"
 msgstr "Zu Google hinzufügen"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
-msgid "Add to Google Agenda"
-msgstr "Zu Google Kalender hinzufügen"
+msgid "Add to Google Calendar"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
@@ -457,11 +513,6 @@ msgstr "Zu iCal hinzufügen"
 #: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
 msgid "Add to iCal/Outlook"
 msgstr "Zu iCal/Outlook hinzufügen"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
-msgid "Add to your calendar"
-msgstr "Zum Kalender hinzufügen"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.index_topbar
@@ -485,7 +536,7 @@ msgstr "Alle Veranstaltungen"
 #. odoo-javascript
 #: code:addons/website_event/static/src/website_builder/event_page_option_plugin.js:0
 msgid "All events"
-msgstr ""
+msgstr "Alle Veranstaltungen"
 
 #. module: website_event
 #: model:event.question,title:website_event.event_question_allergies
@@ -711,14 +762,8 @@ msgstr "Daten"
 msgid ""
 "Defines the Visibility of the Event on the Website and searches.\n"
 "\n"
-"            Note that the EventEvent is however always available via its "
-"link."
+"            Note that the Event is however always available via its link."
 msgstr ""
-"Legt die Sichtbarkeit der Veranstaltung auf der Website und in der Suche "
-"fest.\n"
-"\n"
-"            Beachten Sie, dass die Veranstaltung jedoch immer über seinen "
-"Link verfügbar ist."
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
@@ -774,11 +819,6 @@ msgid "Download All Tickets"
 msgstr "Alle Tickets herunterladen"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
-msgid "Download Tickets"
-msgstr "Tickets herunterladen"
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.layout
 msgid "Drag blocks here to add them on all events"
 msgstr ""
@@ -787,7 +827,7 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.snippets
 msgid "Dynamic Carousel"
-msgstr ""
+msgstr "Dynamisches Karussell"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_event_upcoming_snippet_card_preview_data
@@ -810,20 +850,16 @@ msgid "Event Community Menus"
 msgstr "Veranstaltungscommunity-Menüs"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_complete
-msgid "Event Details"
-msgstr "Veranstaltungsdetails"
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_full
 msgid "Event Info"
 msgstr "Veranstaltungsinfos"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
-msgid "Event Info <i class=\"oi\" data-icon=\"chevron_right\"/>"
+msgid ""
+"Event Info <i class=\"oi\" data-icon=\"chevron_right\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
-"Veranstaltungsinformationen <i class=\"oi\" data-icon=\"chevron_right\"/>"
 
 #. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_event_event__menu_id
@@ -898,12 +934,12 @@ msgstr "Veranstaltungstitel"
 #: model:ir.model.fields,field_description:website_event.field_website_visitor__visitor_event_count
 #: model_terms:ir.ui.view,arch_db:website_event.website_visitor_view_form
 msgid "Event Views"
-msgstr ""
+msgstr "Veranstaltungsansichten"
 
 #. module: website_event
 #: model:ir.actions.act_window,name:website_event.website_event_visitor_event_action
 msgid "Event Views History"
-msgstr ""
+msgstr "Verlauf der Veranstaltungsansichten"
 
 #. module: website_event
 #: model:mail.message.subtype,description:website_event.mt_event_published
@@ -939,6 +975,8 @@ msgstr "Planung der Veranstaltung aufgehoben"
 #: model:ir.model.fields,field_description:website_event.field_website_visitor__event_ids
 #: model:ir.module.module,shortdesc:base.module_website_event
 #: model:ir.ui.menu,name:website_event.menu_event_pages
+#: model:website.menu,name:website_event.190_menu_events
+#: model:website.menu,name:website_event.191_menu_events
 #: model:website.menu,name:website_event.menu_events
 #: model_terms:ir.ui.view,arch_db:website_event.index_topbar
 #: model_terms:ir.ui.view,arch_db:website_event.snippets
@@ -1016,8 +1054,10 @@ msgstr "Fußzeile sichtbar"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
-msgid "Get Tickets <i class=\"oi\" data-icon=\"chevron_right\"/>"
-msgstr "Tickets erhalten <i class=\"oi\" data-icon=\"chevron_right\"/>"
+msgid ""
+"Get Tickets <i class=\"oi\" data-icon=\"chevron_right\" role=\"img\" aria-"
+"hidden=\"true\"/>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_full
@@ -1025,10 +1065,14 @@ msgid "Get directions"
 msgstr "Wegbeschreibung"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
 msgid "Google Agenda"
 msgstr "Google Kalender"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid "Google Calendar"
+msgstr ""
 
 #. module: website_event
 #. odoo-python
@@ -1178,16 +1222,6 @@ msgid "Is Published"
 msgstr "Ist veröffentlicht"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
-msgid "Join online"
-msgstr "Online teilnehmen"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
-msgid "Join online <i class=\"oi ms-1\" data-icon=\"public\"/>"
-msgstr "Online teilnehmen <i class=\"oi ms-1\" data-icon=\"public\"/>"
-
-#. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_website_event_menu__write_uid
 msgid "Last Updated by"
 msgstr "Zuletzt aktualisiert von"
@@ -1322,7 +1356,7 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.actions.act_window,help:website_event.website_event_visitor_event_action
 msgid "No event views yet for this visitor"
-msgstr ""
+msgstr "Noch keine Veranstaltungsansichten für diesen Besucher"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.events_list
@@ -1348,6 +1382,17 @@ msgstr "Nicht veröffentlicht"
 #: model_terms:ir.ui.view,arch_db:website_event.event_location
 msgid "Online Events"
 msgstr "Online-Veranstaltungen"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_card
+#: model_terms:ir.ui.view,arch_db:website_event.registration_complete
+msgid "Online event"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.navbar_dropdown
+msgid "Open / Close dropdown"
+msgstr ""
 
 #. module: website_event
 #. odoo-python
@@ -1496,6 +1541,153 @@ msgid ""
 "\n"
 "Create a great \"About us\" page by presenting your team efficiently.\n"
 msgstr ""
+"Veranstaltungen, Schulungen & Webinare organisieren\n"
+"-------------------------------------\n"
+"\n"
+"### Planen, Bewerben, Verkaufen, Organisieren\n"
+"\n"
+"Organisieren, bewerben und verkaufen Sie Veranstaltungen online. Ob Sie nun "
+"Meetings, Konferenzen, Schulungen oder Webinare organisieren, Odoo bietet "
+"Ihnen alle Funktionen, die Sie zur Verwaltung Ihrer Veranstaltungen "
+"benötigen.\n"
+"\n"
+"Atemberaubende Veranstaltungsseiten erstellen\n"
+"--------------------------\n"
+"\n"
+"### Alte WYSIWYG-Editoren loswerden\n"
+"\n"
+"Erstellen Sie schöne Veranstaltungsseiten mit Drag-and-Drop aus durchdachten "
+"„Bausteinen“. Veröffentlichen Sie Fotos, Redner, Termine usw.\n"
+"\n"
+"Odoos einzigartiger *„Inline bearbeiten“*-Ansatz macht die Erstellung von "
+"Websites überraschend einfach. Möchten Sie einen Redner vorstellen? Den "
+"Preis für ein Ticket ändern? Ein Banner aktualisieren? Sponsoren werben? - "
+"Einfach klicken und ändern.\n"
+"\n"
+"Tickets online verkaufen\n"
+"-------------------\n"
+"\n"
+"### Automatisieren Sie den Registrierungs- und Zahlungsprozess\n"
+"\n"
+"Verkaufen Sie Tickets für Ihre Veranstaltung mit der Multi-Ticketing-"
+"Funktion. Veranstaltungen können kostenlos oder kostenpflichtig sein. Die "
+"Teilnehmer können je nach Konfiguration online per Kreditkarte oder auf "
+"Rechnung bezahlen.\n"
+"\n"
+"Steigern Sie Ihren Umsatz mit Frühbucherpreisen, Sonderkonditionen für "
+"Mitglieder oder Zusatzleistungen für mehrere Tickets.\n"
+"\n"
+"Eine saubere Google-Analytics-Integration\n"
+"------------------------------------\n"
+"\n"
+"### Kontrollieren Sie Ihren Verkaufstrichter mit Google Analytics\n"
+"\n"
+"Verschaffen Sie sich einen klaren Überblick über Ihren Verkaufstrichter. Die "
+"Google-Analytics-Tracker von Odoo sind standardmäßig so konfiguriert, dass "
+"sie alle Ereignisse im Zusammenhang mit Warenkörben, Handlungsaufforderungen "
+"usw. verfolgen.\n"
+"\n"
+"Da die Odoo-Marketing-Tools (Massenmailing, Kampagnen usw.) auch mit Google "
+"Analytics verknüpft sind, erhalten Sie einen umfassenden Überblick über Ihr "
+"Unternehmen.\n"
+"\n"
+"Veranstaltungen effizient bewerben\n"
+"--------------------------\n"
+"\n"
+"### Massenmailing & Social Media\n"
+"\n"
+"Nutzen Sie die Segmentierung, die Integration sozialer Netzwerke und die "
+"Massenmailing-Funktionen, um Ihre Veranstaltungen bei der richtigen "
+"Zielgruppe zu bewerben. Richten Sie automatisierte E-Mails für Teilnehmer "
+"ein, um sie kurzfristig zu informieren.\n"
+"\n"
+"Designer-freundliche Designmotive\n"
+"------------------------\n"
+"\n"
+"### Designer lieben die Arbeit mit Odoo\n"
+"\n"
+"Designmotive sind großartig und lassen sich einfach gestalten. Sie brauchen "
+"nichts zu programmieren, um neue Seiten, Designmotive oder Bausteine zu "
+"erstellen. Wir verwenden eine saubere HTML-Struktur, ein [bootstrap](http://"
+"getbootstrap.com/)-CSS und unsere Modularität ermöglicht es, Ihre "
+"Designmotive leicht anderswo einzusetzen.\n"
+"\n"
+"Dank des Bausteinkonzepts bleibt die Website auch dann sauber, wenn "
+"Endnutzer neue Inhalte erstellen.\n"
+"\n"
+"Rücken Sie Ihre Veranstaltungen in den Fokus\n"
+"----------------------------\n"
+"\n"
+"### SEO-Tools immer griffbereit\n"
+"\n"
+"Die SEO-Tools sind sofort einsatzbereit und müssen nicht konfiguriert "
+"werden. Odoo schlägt Schlagwörter entsprechend den meistgesuchten Begriffen "
+"in Google vor, Google Analytics verfolgt Warenkörbe und Sitemaps werden "
+"automatisch erstellt.\n"
+"\n"
+"Wir erstellen sogar automatisch strukturierte Inhalte, um Ihre "
+"Veranstaltungen und Produkte effizient bei Google zu bewerben.\n"
+"\n"
+"Soziale Medien nutzen\n"
+"---------------------\n"
+"\n"
+"### Optimieren: von Werbung zu Geschäftsabschlüssen\n"
+"\n"
+"Erstellen Sie neue Landingpages ganz einfach mit der Inline-"
+"Bearbeitungsfunktion von Odoo. Schicken Sie Besucher Ihrer verschiedenen "
+"Marketingkampagnen auf die Landingpages der Veranstaltungen, um die "
+"Konversionsraten zu optimieren.\n"
+"\n"
+"Und vieles mehr …\n"
+"----------------\n"
+"\n"
+"### Planen\n"
+"\n"
+"-   Veranstaltungskalender\n"
+"-   Veröffentlichung von Dokumenten\n"
+"-   Ressourcenzuteilung\n"
+"-   Einkäufe automatisieren (Catering...)\n"
+"-   Mehrere Standorte und Organisatoren\n"
+"-   Mobile Schnittstelle\n"
+"\n"
+"### Verkaufen\n"
+"\n"
+"-   Online- oder Offline-Verkäufe\n"
+"-   Automatische Rechnungsstellung\n"
+"-   Stornierungsbedingungen\n"
+"-   Sonderpreise für Mitglieder\n"
+"-   Dashboards und Berichtswesen\n"
+"\n"
+"### Organisieren\n"
+"\n"
+"-   Erweiterte Planung\n"
+"-   Ausweise drucken\n"
+"-   Folgemails automatisieren\n"
+"-   Min./Max. Kapazitäten\n"
+"-   Kurse und Ressourcen verwalten\n"
+"-   Mitgliedergruppe anlegen\n"
+"-   Zufriedenheitsumfragen automatisieren\n"
+"\n"
+"Voll integriert mit anderen Apps\n"
+"---------------------------------\n"
+"\n"
+"### Hunderte von Open-Source-Apps gratis\n"
+"\n"
+"\n"
+"### E-Commerce\n"
+"\n"
+"Produkte anpreisen, online verkaufen, das Einkaufserlebnis der Besucher "
+"optimieren.\n"
+"\n"
+"\n"
+"### Blogs\n"
+"\n"
+"Nachrichten schreiben, neue Besucher gewinnen, Kunden binden.\n"
+"\n"
+"### Unser Team\n"
+"\n"
+"Erstellen Sie eine großartige „Über uns“-Seite, indem Sie Ihr Team effektiv "
+"präsentieren.\n"
 
 #. module: website_event
 #. odoo-javascript
@@ -1568,7 +1760,7 @@ msgstr "Veröffentlichen"
 #. module: website_event
 #: model:ir.module.module,summary:base.module_website_event
 msgid "Publish events, sell tickets"
-msgstr ""
+msgstr "Veranstaltungen veröffentlichen, Tickets verkaufen"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_event_view_form
@@ -1629,22 +1821,24 @@ msgstr "Jetzt registrieren"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_aside
-msgid "Register Now <i class=\"oi\" data-icon=\"east\" role=\"presentation\"/>"
+msgid ""
+"Register Now <i class=\"oi\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_card
-msgid "Register<i class=\"oi ms-2\" data-icon=\"east\" role=\"img\"/>"
-msgstr ""
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
-msgid "Register<i class=\"oi ms-2\" data-icon=\"east\" role=\"presentation\"/>"
+msgid ""
+"Register<i class=\"oi ms-2\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
-msgid "Register<i class=\"oi\" data-icon=\"east\" role=\"presentation\"/>"
+msgid ""
+"Register<i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">"
 msgstr ""
 
 #. module: website_event
@@ -1716,6 +1910,16 @@ msgstr "Verbleibend vor Start"
 #: model:ir.model.fields,help:website_event.field_event_event__start_remaining
 msgid "Remaining time before event starts (minutes)"
 msgstr "Verbleibende Zeit, bevor die Veranstaltung beginnt (Minuten)"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Remove"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Remove a ticket"
+msgstr ""
 
 #. module: website_event
 #: model:event.question.answer,name:website_event.event_question_working_field_answer_2
@@ -1814,6 +2018,11 @@ msgstr "Ausgewähltes Datum:"
 #: model:ir.model.fields,field_description:website_event.field_website_event_menu__seo_name
 msgid "Seo name"
 msgstr "Seo-Name"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.index_topbar
+msgid "Set filters"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
@@ -1993,7 +2202,7 @@ msgstr "Obere Filterleiste"
 #. module: website_event
 #: model:ir.model.fields,help:website_event.field_website_visitor__visitor_event_count
 msgid "Total number of views on events"
-msgstr ""
+msgstr "Gesamtzahl Aufrufe von Veranstaltungen"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_event_view_form
@@ -2036,6 +2245,8 @@ msgstr ""
 #: code:addons/website_event/static/src/js/tours/event_tour.js:0
 msgid "Use this shortcut to easily access your event web page."
 msgstr ""
+"Nutzen Sie diesen Link, um ganz einfach auf die Webseite Ihrer Veranstaltung "
+"zu gelangen."
 
 #. module: website_event
 #: model:ir.model.fields,help:website_event.field_website_event_menu__view_id
@@ -2082,7 +2293,7 @@ msgstr "Auf der aktuellen Website sichtbar"
 #. module: website_event
 #: model:ir.model,name:website_event.model_website_track
 msgid "Visited Page"
-msgstr ""
+msgstr "Besuchte Seite"
 
 #. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_event_registration__visitor_id
@@ -2092,7 +2303,7 @@ msgstr "Besucher"
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.website_event_visitor_page_view_tree
 msgid "Visitor Event Views History"
-msgstr ""
+msgstr "Verlauf der Aufrufe von Veranstaltungen von Besuchern"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.events_list

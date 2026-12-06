@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-09 13:52+0000\n"
 "Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
@@ -33,8 +33,8 @@ msgstr "(Ovenstående afsnit er tilpasset fra Stackoverflow's FAQ.)"
 #: model_terms:forum.forum,welcome_message:website_slides_forum.forum_forum_demo_channel_0
 #: model_terms:forum.forum,welcome_message:website_slides_forum.forum_forum_demo_channel_2
 msgid ""
-"<a class=\"btn btn-primary forum_register_url o_translate_inline\" href=\"/"
-"web/login\">Sign up</a>"
+"<a class=\"btn btn-primary forum_register_url o_translate_inline "
+"o_link_readonly\" href=\"/web/signup\">Sign up</a>"
 msgstr ""
 
 #. module: website_slides_forum
@@ -148,11 +148,9 @@ msgstr ""
 #. module: website_slides_forum
 #: model_terms:ir.ui.view,arch_db:website_slides_forum.slide_fullscreen
 msgid ""
-"<i class=\"oi oi-filled\" data-icon=\"forum\"/><span class=\"ms-1 d-none d-"
-"md-inline-block\">Forum</span>"
+"<i class=\"oi oi-filled\" data-icon=\"forum\" role=\"img\" aria-"
+"hidden=\"true\"/><span class=\"ms-1 d-none d-md-inline-block\">Forum</span>"
 msgstr ""
-"<i class=\"oi oi-filled\" data-icon=\"forum\"/><span class=\"ms-1 d-none d-"
-"md-inline-block\">Forum</span>"
 
 #. module: website_slides_forum
 #: model_terms:forum.forum,faq:website_slides_forum.forum_forum_demo_channel_0
@@ -160,18 +158,20 @@ msgstr ""
 msgid ""
 "<span class=\"flex-grow-1\">What kind of questions can I ask here?</span>"
 msgstr ""
+"<span class=\"flex-grow-1\">Hvilke slags spørgsmål kan jeg stille her?</span>"
 
 #. module: website_slides_forum
 #: model_terms:forum.forum,faq:website_slides_forum.forum_forum_demo_channel_0
 #: model_terms:forum.forum,faq:website_slides_forum.forum_forum_demo_channel_2
 msgid "<span class=\"flex-grow-1\">What should I avoid in my answers?</span>"
-msgstr ""
+msgstr "<span class=\"flex-grow-1\">Hvad skal jeg undgå i mine svar?</span>"
 
 #. module: website_slides_forum
 #: model_terms:forum.forum,faq:website_slides_forum.forum_forum_demo_channel_0
 #: model_terms:forum.forum,faq:website_slides_forum.forum_forum_demo_channel_2
 msgid "<span class=\"flex-grow-1\">What should I avoid in my questions?</span>"
 msgstr ""
+"<span class=\"flex-grow-1\">Hvad skal jeg undgå i mine spørgsmål?</span>"
 
 #. module: website_slides_forum
 #: model_terms:forum.forum,faq:website_slides_forum.forum_forum_demo_channel_0
@@ -180,6 +180,8 @@ msgid ""
 "<span class=\"flex-grow-1\">Why can other people edit my questions/answers?</"
 "span>"
 msgstr ""
+"<span class=\"flex-grow-1\">Hvorfor kan andre redigere mine spørgsmål/svar?</"
+"span>"
 
 #. module: website_slides_forum
 #: model:ir.module.module,description:base.module_website_slides_forum
@@ -187,11 +189,13 @@ msgid ""
 "A Slide channel can be linked to forum. Also, profiles from slide and forum "
 "are regrouped together"
 msgstr ""
+"En kursuskanal kan knyttes til et forum. Profiler fra kurser og forum samles "
+"også"
 
 #. module: website_slides_forum
 #: model:ir.module.module,summary:base.module_website_slides_forum
 msgid "Allows to link forum on a course"
-msgstr ""
+msgstr "Gør det muligt at knytte et forum til et kursus"
 
 #. module: website_slides_forum
 #: model:forum.forum,name:website_slides_forum.forum_forum_demo_channel_0
@@ -200,7 +204,9 @@ msgstr "Grundprincipperne for havearbejde"
 
 #. module: website_slides_forum
 #: model_terms:ir.ui.view,arch_db:website_slides_forum.forum_all_all_entries
-msgid "Check out our courses <i class=\"oi\" data-icon=\"east\"/>"
+msgid ""
+"Check out our courses <i class=\"oi\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_slides_forum
@@ -236,19 +242,19 @@ msgstr "Opret et forum"
 #: model_terms:forum.forum,welcome_message:website_slides_forum.forum_forum_demo_channel_0
 #: model_terms:forum.forum,welcome_message:website_slides_forum.forum_forum_demo_channel_2
 msgid "Dismiss"
-msgstr ""
+msgstr "Afvis"
 
 #. module: website_slides_forum
 #: model_terms:forum.forum,welcome_message:website_slides_forum.forum_forum_demo_channel_0
 #: model_terms:forum.forum,welcome_message:website_slides_forum.forum_forum_demo_channel_2
 msgid "Dismiss message"
-msgstr ""
+msgstr "Afvis besked"
 
 #. module: website_slides_forum
 #: model:ir.model.fields,field_description:website_slides_forum.field_forum_forum__display_name
 #: model:ir.model.fields,field_description:website_slides_forum.field_slide_channel__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Visningsnavn"
 
 #. module: website_slides_forum
 #: model:ir.model.fields,help:website_slides_forum.field_forum_forum__slide_channel_ids
@@ -298,7 +304,7 @@ msgstr "Forum knyttet til et kursus; synligheden er den anvendt på kurset."
 #. module: website_slides_forum
 #: model:ir.module.module,shortdesc:base.module_website_slides_forum
 msgid "Forum on Courses"
-msgstr ""
+msgstr "Forum på kurser"
 
 #. module: website_slides_forum
 #: model:ir.actions.act_window,name:website_slides_forum.forum_forum_action_channel
@@ -322,7 +328,7 @@ msgstr "Her er en tabel med privilegier og karmniveau"
 #: model:ir.model.fields,field_description:website_slides_forum.field_forum_forum__id
 #: model:ir.model.fields,field_description:website_slides_forum.field_slide_channel__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: website_slides_forum
 #: model_terms:forum.forum,faq:website_slides_forum.forum_forum_demo_channel_0
@@ -351,7 +357,7 @@ msgstr ""
 #. module: website_slides_forum
 #: model:ir.model.fields,field_description:website_slides_forum.field_forum_forum__image_1920
 msgid "Image"
-msgstr ""
+msgstr "Billede"
 
 #. module: website_slides_forum
 #: model_terms:ir.ui.view,arch_db:website_slides_forum.res_config_settings_view_form
@@ -397,6 +403,9 @@ msgid ""
 "Share and discuss the best content and new marketing ideas, build your "
 "professional profile and become a better marketer together."
 msgstr ""
+"Del og diskuter det bedste indhold og nye markedsføringsidéer, opbyg din "
+"professionelle profil, og udvikl dig sammen med andre som "
+"marketingmedarbejder."
 
 #. module: website_slides_forum
 #: model:ir.model.fields,field_description:website_slides_forum.field_forum_forum__visibility

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:46+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Hindi <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -86,6 +86,11 @@ msgstr ""
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_template
+msgid "<i class=\"oi me-1\" data-icon=\"reply\"/>Return"
+msgstr ""
+
+#. module: sale_stock
+#: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_template
 msgid "<i class=\"oi me-2\" data-icon=\"reply\"/>Return"
 msgstr ""
 
@@ -117,6 +122,11 @@ msgstr ""
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.res_config_settings_view_form_stock
 msgid "<span class=\"ms-2\">days after delivery</span>"
+msgstr ""
+
+#. module: sale_stock
+#: model_terms:ir.ui.view,arch_db:sale_stock.view_picking_form
+msgid "<span class=\"o_stat_text\">Sales Order</span>"
 msgstr ""
 
 #. module: sale_stock
@@ -219,6 +229,20 @@ msgid "Available in stock"
 msgstr "स्टॉक में उपलब्ध"
 
 #. module: sale_stock
+#: model:ir.model.fields,help:sale_stock.field_sale_order__delivery_status
+msgid ""
+"Blue: Not Delivered/Started\n"
+"            Orange: Partially Delivered\n"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
+msgstr ""
+
+#. module: sale_stock
+#: model:ir.model.fields.selection,name:sale_stock.selection__sale_order__delivery_status__cancel
+msgid "Cancelled"
+msgstr ""
+
+#. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_stock_replenishment_info__sale_delay
 msgid ""
 "Choose the maximum number of days within which the product should be "
@@ -287,6 +311,11 @@ msgstr "डिलीवरी"
 #, fuzzy
 msgid "Delivery Orders"
 msgstr "डिलीवरी ऑर्डर"
+
+#. module: sale_stock
+#: model:ir.model.fields,field_description:sale_stock.field_sale_order__delivery_status
+msgid "Delivery Status"
+msgstr ""
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_sale_order__expected_date
@@ -548,28 +577,21 @@ msgstr "मैन्युअल ऐक्शन की ज़रूरत प�
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_res_config_settings__use_security_lead
-#, fuzzy
 msgid ""
 "Margin of error for dates promised to customers. Products will be scheduled "
-"for delivery that many days earlier than the actual promised date, to cope "
-"with unexpected delays in the supply chain."
+"for delivery that many days earlier than the promised date, to cope with "
+"unexpected delays in the supply chain."
 msgstr ""
-"ग्राहकों से वादा की गई तारीखों के लिए सुरक्षा मार्जिन. सप्लाई चेन में अचानक होने वाली देरी "
-"से निपटने के लिए, सामान की डिलीवरी तय तारीख से उतने दिन पहले शेड्यूल की जाएगी।"
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_res_company__security_lead
 #: model:ir.model.fields,help:sale_stock.field_res_config_settings__security_lead
 #: model_terms:ir.ui.view,arch_db:sale_stock.res_config_settings_view_form_stock
-#, fuzzy
 msgid ""
 "Margin of error for dates promised to customers. Products will be scheduled "
-"for procurement and delivery that many days earlier than the actual promised "
-"date, to cope with unexpected delays in the supply chain."
+"for procurement and delivery that many days earlier than the promised date, "
+"to cope with unexpected delays in the supply chain."
 msgstr ""
-"ग्राहकों से वादा की गई तारीखों के लिए सुरक्षा मार्जिन. सप्लाई चेन में अचानक होने वाली देरी "
-"से निपटने के लिए, प्रॉडक्ट की खरीद और डिलीवरी वास्तविक तारीख से उतने दिन पहले शेड्यूल की "
-"जाएगी।"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__qty_delivered_method
@@ -583,7 +605,7 @@ msgid "Move forward expected delivery dates by <br/>"
 msgstr ""
 
 #. module: sale_stock
-#: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
+#: model_terms:ir.ui.view,arch_db:sale_stock.stock_picking_view_help
 #, fuzzy
 msgid "No delivery yet! Automate them with sales orders."
 msgstr "अभी तक कोई डिलीवरी नहीं! उन्हें सेल्स ऑर्डर के साथ ऑटोमेट करें।"
@@ -599,6 +621,11 @@ msgstr "भविष्य में कोई उपलब्धता नह�
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/return_order_dialog/return_order_dialog.xml:0
 msgid "No products are available to return."
+msgstr ""
+
+#. module: sale_stock
+#: model_terms:ir.actions.act_window,help:sale_stock.action_stock_picking_return_report
+msgid "No returns yet"
 msgstr ""
 
 #. module: sale_stock
@@ -686,15 +713,12 @@ msgid "Received the wrong item"
 msgstr ""
 
 #. module: sale_stock
-#: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
-#, fuzzy
+#: model_terms:ir.ui.view,arch_db:sale_stock.stock_picking_view_help
 msgid ""
 "Reduce back orders with reservations, locations management, smart\n"
-"                replenishment propositions, shipping connectors, barcode "
+"                    replenishment propositions, shipping connectors, barcode "
 "scanner, etc."
 msgstr ""
-"रिज़र्वेशन, लोकेशन मैनेजमेंट, स्मार्ट रीप्लेनिशमेंट सुझावों, शिपिंग कनेक्टर्स और बारकोड\n"
-"                 स्कैनर वगैरह की मदद से बैक ऑर्डर को कम करें।"
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_reference
@@ -768,6 +792,11 @@ msgid "Return reason: %s"
 msgstr ""
 
 #. module: sale_stock
+#: model_terms:ir.actions.act_window,help:sale_stock.action_stock_picking_return_report
+msgid "Returned deliveries will show up here, grouped by return reason."
+msgstr ""
+
+#. module: sale_stock
 #: model:ir.actions.act_window,name:sale_stock.action_stock_picking_return_report
 #: model:ir.ui.menu,name:sale_stock.menu_stock_picking_return_report
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_content_inherit_sale_stock
@@ -832,7 +861,7 @@ msgstr "सेल्स ऑर्डर लाइनें"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_stock_lot__sale_order_ids
-#: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
+#: model_terms:ir.ui.view,arch_db:sale_stock.stock_picking_view_help
 msgid "Sales Orders"
 msgstr "सेल्स ऑर्डर"
 
@@ -1070,29 +1099,3 @@ msgstr "के बजाय प्रोसेस किया गया"
 #, fuzzy
 msgid "will be late."
 msgstr "देर हो जाएगी।"
-
-#~ msgid "Accrued Orders Wizard"
-#~ msgstr "अक्रूअल ऑर्डर विज़ॉर्ड"
-
-#, fuzzy
-#~ msgid "Delivered"
-#~ msgstr "डिलीवर किया गया"
-
-#, fuzzy
-#~ msgid "Not Available"
-#~ msgstr "उपलब्ध नहीं"
-
-#, fuzzy
-#~ msgid "Not Delivered"
-#~ msgstr "डिलीवर नहीं हुआ"
-
-#, fuzzy
-#~ msgid "Partially Delivered"
-#~ msgstr "आंशिक रूप से डिलीवर किया गया"
-
-#, fuzzy
-#~ msgid "Started"
-#~ msgstr "शुरू किया गया"
-
-#~ msgid "Stock Valuation"
-#~ msgstr "स्टॉक वैल्यूएशन"

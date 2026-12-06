@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~19.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 17:36+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -38,6 +38,30 @@ msgid ""
 "Mobile Money (Airtel Money / M-Pesa) at the payment terminal.\n"
 "* Supported cards: Visa, MasterCard, American Express etc.\n"
 msgstr ""
+"\n"
+"Permite pagos DPO en el PdV\n"
+"==============================\n"
+"\n"
+"Es compatible con todas las monedas aceptadas por la terminal, sobre todo "
+"para la **región africana**.\n"
+"Permite que los clientes paguen sus órdenes con tarjetas de débito o crédito "
+"y dinero móvil a través de terminales DPO POS.\n"
+"Necesitas una cuenta de comerciante DPO para procesar las transacciones.\n"
+"\n"
+"Incluye las siguientes funciones:\n"
+"* Pagos rápidos al deslizar, escanear o acercar tu tarjeta de crédito o "
+"débito o dinero móvil (Airtel Money / M-Pesa) en la terminal de pago.\n"
+"* Tarjetas compatibles: Visa, MasterCard, American Express, etc.\n"
+
+#. module: pos_dpopay
+#. odoo-python
+#: code:addons/pos_dpopay/models/pos_payment_method.py:0
+msgid ""
+"%s. Please ensure the device is online and confirm that the Merchant ID "
+"(MID) and Terminal ID (TID) are correct."
+msgstr ""
+"%s. Asegúrate de que el dispositivo esté conectado a internet y confirma si "
+"el ID de comerciante (MID) y el ID de terminal (TID) son correctos."
 
 #. module: pos_dpopay
 #: model:ir.model.fields,help:pos_dpopay.field_pos_payment_method__dpopay_bearer_token
@@ -196,7 +220,7 @@ msgstr "ID"
 #. module: pos_dpopay
 #: model:ir.module.module,summary:base.module_pos_dpopay
 msgid "Integrate your POS with DPO payment terminal."
-msgstr ""
+msgstr "Integra tu PdV con la terminal de pago de DPO."
 
 #. module: pos_dpopay
 #. odoo-python
@@ -233,20 +257,9 @@ msgid "Payment is unsuccessful."
 msgstr "No fue posible realizar el pago."
 
 #. module: pos_dpopay
-#. odoo-python
-#: code:addons/pos_dpopay/models/pos_payment_method.py:0
-msgid ""
-"Please ensure the device is online and confirm that the Merchant ID (MID) "
-"and Terminal ID (TID) are correct. %s"
-msgstr ""
-"Asegúrate de que el dispositivo esté conectado y confirma que el ID del "
-"comerciante (MID, por sus siglas en inglés) y el ID de la terminal (TID, por "
-"sus siglas en inglés) sean correctos. %s"
-
-#. module: pos_dpopay
 #: model:ir.module.module,shortdesc:base.module_pos_dpopay
 msgid "PoS DPO Pay"
-msgstr ""
+msgstr "PdV - DPO Pay"
 
 #. module: pos_dpopay
 #: model:ir.model,name:pos_dpopay.model_pos_payment
