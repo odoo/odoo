@@ -7,6 +7,8 @@ import {
 import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame, click, queryOne } from "@odoo/hoot-dom";
 import { advanceTime } from "@odoo/hoot-mock";
+import { patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { AnchorSlide } from "@website/interactions/anchor_slide";
 
 setupInteractionWhiteList("website.anchor_slide");
 
@@ -77,3 +79,27 @@ test("anchor_slide scrolls to targetted location - with non-ASCII7 characters", 
     await advanceTime(500); // Duration defined in AnchorSlide.
     expect(isElementVerticallyInViewportOf(targetEl, scrollEl)).toBe(true);
 });
+
+for (const hash of ["#top", "#bottom"]) {
+    test(`anchor_slide handles ${hash} when the header or footer is hidden`, async () => {
+        const scrollTargets = [];
+        patchWithCleanup(AnchorSlide.prototype, {
+            scrollTo(el) {
+                scrollTargets.push(el);
+                return super.scrollTo(...arguments);
+            },
+        });
+        await startInteractions(`
+            <div id="wrapwrap">
+                <a href="${hash}">Click here</a>
+            </div>
+        `);
+        let defaultPrevented;
+        queryOne("a[href]").addEventListener("click", (ev) => {
+            defaultPrevented = ev.defaultPrevented;
+        });
+        await click("a[href]");
+        expect(defaultPrevented).toBe(true);
+        expect(scrollTargets).toEqual([hash]);
+    });
+}
