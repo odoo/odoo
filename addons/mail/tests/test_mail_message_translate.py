@@ -1,13 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
+import threading
 from http import HTTPStatus
 from unittest.mock import patch
 
 import requests
 
+from odoo.sql_db import db_connect
 from odoo.tests.common import HttpCase, JsonRpcException, new_test_user, tagged
-from odoo.tools import mute_logger
+from odoo.tools import SQL, mute_logger
 
 from odoo.addons.mail.tests.common import mail_new_test_user
 
@@ -120,6 +122,19 @@ class TestTranslationController(HttpCase):
         # No API request should be sent if a translation value or source already exists.
         self.assertEqual(self.request_count, 3)
 
+    def test_message_in_reader_language(self):
+        """A message already in the reader's language is not translated, and its language is
+        detected once, also when several tabs translate new messages automatically."""
+        self.env["res.lang"]._activate_lang("es_ES")
+        user_es = new_test_user(self.env, "user_test_es", groups="base.group_user", lang="es_ES")
+        self.authenticate("user_test_es", "user_test_es")
+        result = self._mock_translation_request({"message_id": self.message.id}, user=user_es)
+        self.assertIsNone(result)
+        self.assertEqual(self.request_count, 1)
+        result = self._mock_translation_request({"message_id": self.message.id}, user=user_es)
+        self.assertIsNone(result)
+        self.assertEqual(self.request_count, 1)
+
     def test_translation_regional_lang(self):
         self.env["res.lang"]._activate_lang("zh_CN")
         self.env["res.lang"]._activate_lang("zh_TW")
@@ -185,6 +200,67 @@ class TestTranslationController(HttpCase):
         translation = self.env["mail.message.translation"].search([])
         self.assertEqual(len(translation), 1)
         self.assertHTMLEqual(translation.body, "<p>Bij slecht weer, goed gezicht.</p>")
+
+    def test_translation_in_progress(self):
+        """A message that another request is translating, such as another tab translating new
+        messages automatically, is not translated again: the request waits for the translation
+        and reads it."""
+        self.env["res.lang"]._activate_lang("nl_NL")
+        user_nl = new_test_user(self.env, "user_test_nl", groups="base.group_user", lang="nl_NL")
+        stored = self.env["mail.message.translation"].create(
+            {
+                "body": "<p>Bij slecht weer, een goed gezicht.</p>",
+                "message_id": self.message.id,
+                "source_lang": SAMPLE["src"],
+                "target_lang": "nl",
+            }
+        )
+        self.authenticate("user_test_nl", "user_test_nl")
+        with (
+            # Searches in the request's transaction miss a translation stored after it started.
+            patch.object(
+                self.registry["mail.message.translation"], "search", lambda records, *args, **kwargs: records.browse(),
+            ),
+            db_connect(self.env.cr.dbname).cursor() as other_cr,
+        ):
+            other_cr.execute(SQL(
+                "SELECT pg_advisory_xact_lock(hashtext(%s))",
+                f"mail.message.translation({self.message.id}, nl)",
+            ))
+            end_other_request = threading.Timer(0.5, other_cr.rollback)
+            end_other_request.start()
+            result = self._mock_translation_request({"message_id": self.message.id}, user=user_nl)
+            end_other_request.join()
+        self.assertFalse(result.get("error"))
+        self.assertEqual(result["body"], stored.body)
+        self.assertEqual(self.request_count, 0)
+
+    def test_translation_stored_concurrently(self):
+        """A translation stored by another request after this one started, such as another tab
+        translating new messages automatically, is not translated again: the request reads it."""
+        self.env["res.lang"]._activate_lang("nl_NL")
+        user_nl = new_test_user(self.env, "user_test_nl", groups="base.group_user", lang="nl_NL")
+        stored = self.env["mail.message.translation"].create(
+            {
+                "body": "<p>Bij slecht weer, een goed gezicht.</p>",
+                "message_id": self.message.id,
+                "source_lang": SAMPLE["src"],
+                "target_lang": "nl",
+            }
+        )
+        self.authenticate("user_test_nl", "user_test_nl")
+        with (
+            # Searches in the request's transaction miss a translation stored after it started.
+            patch.object(
+                self.registry["mail.message.translation"], "search", lambda records, *args, **kwargs: records.browse(),
+            ),
+            self.assertNoLogs("odoo.sql_db", "ERROR"),
+        ):
+            result = self._mock_translation_request({"message_id": self.message.id}, user=user_nl)
+        self.assertFalse(result.get("error"))
+        self.assertEqual(result["body"], stored.body)
+        self.assertEqual(self.request_count, 0)
+        self.assertEqual(self.env["mail.message.translation"].search_count([]), 1)
 
     def test_access_right(self):
         with self.assertRaises(JsonRpcException, msg="odoo.http.session.SessionExpiredException"):
