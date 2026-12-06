@@ -2,15 +2,18 @@
 screen size, modules installed and if product is selected – whilst keeping the
 buttons squarish */
 
-.modal-dialog:has(.control-button:nth-child(10)) {
-    --modal-width: 80vw;
+@media (min-width: 768px) {
+    .modal-dialog:has(.control-button:nth-child(10)) {
+        --modal-width: max(80vw, 620px);
+    }
 }
 
 .control-buttons-modal {
     grid-template-columns: repeat(var(--grid-columns, 1), 1fr);
-    
+
     .control-button {
         aspect-ratio: var(--controlButton-aspectRatio, auto);
+        overflow: hidden;
     }
 
     @media (min-width: 768px) {
