@@ -192,6 +192,10 @@ class StockMove(models.Model):
         res = super().write(vals)
         if recompute_date:
             impacted_moves._set_value(recompute_date=recompute_date)
+            for move in impacted_moves:
+                next_pv = move.product_value_ids.filtered(lambda v: v.date > recompute_date).sorted('date')[:1]
+                if next_pv and move.remaining_qty != next_pv.quantity:
+                    next_pv.quantity = move.remaining_qty
         return res
 
     def _read_group_select(self, table, aggregate_spec):
@@ -446,7 +450,7 @@ class StockMove(models.Model):
                 continue
             if move.remaining_qty != move._get_valued_qty():
                 moves_already_sold_ids.add(move.id)
-            elif move.product_id.cost_method == 'average':
+            elif move.product_id.cost_method in ['average', 'fifo']:
                 avco_in_move_ids.add(move.id)
 
         avco_in_moves = self.browse(avco_in_move_ids)
