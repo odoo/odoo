@@ -147,7 +147,7 @@ export {
     patchTranslations,
     xml_translate,
 } from "./_framework/translation_test_helpers";
-export { isSmall } from "./_framework/ui_test_helpers";
+export { isSmall, mockVisualViewport, resizeVisualViewport } from "./_framework/ui_test_helpers";
 export {
     clickButton,
     clickCancel,
