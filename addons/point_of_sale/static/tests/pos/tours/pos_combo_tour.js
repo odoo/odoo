@@ -48,7 +48,7 @@ registry.category("web_tour.tours").add("ProductComboPriceTaxIncludedTour", {
             combo.isNotSelected("Combo Product 7"),
             Dialog.confirm(),
             inLeftSide([
-                ...ProductScreen.selectedOrderlineHasDirect("Office Combo", "1", "62.1"),
+                ...ProductScreen.ensureSelectedOrderlineHas("Office Combo", "1", "62.1"),
                 ...ProductScreen.clickLine("Combo Product 3"),
                 ...Order.hasLine({ withClass: ":eq(3).selected" }),
                 ...ProductScreen.selectedOrderlineHasDirect("Combo Product 3", "1"),
@@ -122,7 +122,7 @@ registry.category("web_tour.tours").add("ProductComboPriceCheckTour", {
             combo.select("Whiteboard Pen"),
             Dialog.confirm(),
             inLeftSide([
-                ...ProductScreen.selectedOrderlineHasDirect("Desk Combo", "1", "7.00"),
+                ...ProductScreen.ensureSelectedOrderlineHas("Desk Combo", "1", "7.00"),
                 ...ProductScreen.orderLineHas("Desk Organizer", "1"),
                 ...ProductScreen.orderLineHas("Desk Pad", "1"),
                 ...ProductScreen.orderLineHas("Whiteboard Pen", "1"),
