@@ -15,6 +15,7 @@ class SurveySurvey(models.Model):
         super()._compute_allowed_survey_types()
         if self.env.user.has_group('hr_recruitment.group_hr_recruitment_interviewer') or \
                 self.env.user.has_group('survey.group_survey_user'):
+<<<<<<< 57ed1b59a6d22a23568c64d67970fc3b9e0e2d01
             for survey in self:
                 survey.allowed_survey_types = (survey.allowed_survey_types or {}) | {'recruitment': 'fa-suitcase'}
 
@@ -30,6 +31,12 @@ class SurveySurvey(models.Model):
         job_dict = {survey.id: count for survey, count in job_read_group}
         for survey in self:
             survey.job_count = job_dict.get(survey.id, 0)
+||||||| 439a87cce19fb4a27cd901807f31d13299e13659
+            self.allowed_survey_types = (self.allowed_survey_types or []) + ['recruitment']
+=======
+            for survey in self:
+                survey.allowed_survey_types = (survey.allowed_survey_types or []) + ['recruitment']
+>>>>>>> d4b14ac69ed75cdebdfc29675194835ed92044f9
 
     def get_formview_id(self, access_uid=None):
         if self.survey_type == 'recruitment':
