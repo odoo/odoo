@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:10+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -30,7 +30,6 @@ msgstr "Se calculează restul"
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/components/cancel_dialog.xml:0
-#, fuzzy
 msgid "Cancel Operation"
 msgstr "Anulează operațiunea"
 
@@ -54,7 +53,7 @@ msgstr "IP bancomat"
 #. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__glory_use_lna
 msgid "Cash Machine Local Network Access"
-msgstr ""
+msgstr "Acces la rețeaua locală a aparatului de numerar"
 
 #. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__glory_password
@@ -69,6 +68,7 @@ msgstr "Nume de utilizator pentru bancomat"
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/components/cancel_dialog.xml:0
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
 msgid "Cash machine error"
 msgstr "Eroare la bancomat"
 
@@ -76,7 +76,7 @@ msgstr "Eroare la bancomat"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.js:0
 msgid "Cash machine is disconnected"
-msgstr ""
+msgstr "Aparatul de numerar este deconectat"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -87,7 +87,7 @@ msgstr "Starea bancomatului:"
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/components/cancel_dialog.xml:0
-#, fuzzy
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
 msgid "Close"
 msgstr "Închide"
 
@@ -100,13 +100,12 @@ msgstr "Colectare în curs"
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
-#, fuzzy
 msgid ""
 "Consider emptying the cash machine, the following coins/bills are nearly "
 "full:"
 msgstr ""
-"Luați în considerare golirea bancomatului, următoarele monede/bancnote sunt "
-"aproape pline:"
+"Se recomandă golirea automatului de gestionare a numerarului; "
+"compartimentele pentru următoarele monede/bancnote sunt aproape pline:"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -124,7 +123,7 @@ msgstr "Numărarea numerarului reîncărcat"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.xml:0
 msgid "Current cash machine status:"
-msgstr ""
+msgstr "Starea curentă a aparatului de numerar:"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -146,9 +145,8 @@ msgstr "Nume afișat"
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.xml:0
-#, fuzzy
 msgid "Download Logs"
-msgstr "Jurnale descărcări"
+msgstr "Descarcă jurnalele"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -158,9 +156,21 @@ msgstr "Eroare"
 
 #. module: pos_glory_cash
 #. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
+msgid "Error code:"
+msgstr "Cod de eroare:"
+
+#. module: pos_glory_cash
+#. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/utils/constants.js:0
 msgid "Failed to authenticate"
 msgstr "Autentificare eșuată"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid "Failed to cancel cash machine transaction: %s."
+msgstr "Anularea tranzacției aparatului de numerar a eșuat: %s."
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -188,6 +198,12 @@ msgid "Glory Settings"
 msgstr "Setări Glory"
 
 #. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
+msgid "Glory error animation."
+msgstr "Animație de eroare Glory."
+
+#. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__id
 msgid "ID"
 msgstr "ID"
@@ -207,7 +223,17 @@ msgstr "Inițializare"
 #. module: pos_glory_cash
 #: model:ir.module.module,summary:base.module_pos_glory_cash
 msgid "Integrate your POS with a Glory automatic cash payment device"
+msgstr "Integrați POS-ul cu un aparat automat Glory pentru plăți în numerar"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/utils/socket_io.js:0
+msgid ""
+"Local Network Access for the Glory machine is not supported on this browser. "
+"Please update your browser or disable Local Network Access."
 msgstr ""
+"Acest browser nu acceptă accesul la rețeaua locală pentru aparatul Glory. "
+"Actualizați browserul sau dezactivați accesul la rețeaua locală."
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -219,35 +245,50 @@ msgstr "Numai managerii pot retrage numerar din bancomat."
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.xml:0
 msgid "Open Admin Page"
-msgstr ""
+msgstr "Deschideți pagina de administrare"
 
 #. module: pos_glory_cash
 #: model:ir.module.module,shortdesc:base.module_pos_glory_cash
 msgid "POS Glory Cash Machines"
-msgstr ""
+msgstr "POS - Aparate de numerar Glory"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.js:0
 msgid "Please configure the IP address before opening the admin page"
+msgstr "Configurați adresa IP înainte de a deschide pagina de administrare"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"Please remove the cash from the exit of the cash machine before starting a "
+"transaction."
 msgstr ""
+"Scoateți numerarul de la ieșirea aparatului înainte de a începe o tranzacție."
 
 #. module: pos_glory_cash
 #: model:ir.model,name:pos_glory_cash.model_pos_payment_method
 msgid "Point of Sale Payment Method"
-msgstr ""
+msgstr "Metodă de plată POS"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
+msgid "Reset"
+msgstr "Resetează"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.xml:0
 msgid "Reset Cash Machine"
-msgstr ""
+msgstr "Resetați aparatul de numerar"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.js:0
 msgid "Reset complete"
-msgstr ""
+msgstr "Resetarea s-a încheiat"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -259,13 +300,19 @@ msgstr "Resetare"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.js:0
 msgid "Resetting cash machine..."
-msgstr ""
+msgstr "Se resetează aparatul de numerar..."
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/utils/constants.js:0
 msgid "Starting payment"
 msgstr "Începerea plății"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
+msgid "The Glory machine is in an unknown error state."
+msgstr "Aparatul Glory se află într-o stare de eroare necunoscută."
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -277,9 +324,20 @@ msgstr ""
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
-#, fuzzy
 msgid "The cash machine has run out of the following coins/bills:"
-msgstr "Bancomatul nu mai are următoarele monede/bancnote:"
+msgstr ""
+"Automatul de gestionare a numerarului a rămas fără următoarele monede/"
+"bancnote:"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"The cash machine is busy counting its inventory, please wait a few seconds "
+"and retry."
+msgstr ""
+"Aparatul de numerar își numără inventarul. Așteptați câteva secunde și "
+"încercați din nou."
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -312,17 +370,39 @@ msgstr "Bancomatul este utilizat de un alt POS."
 
 #. module: pos_glory_cash
 #. odoo-javascript
-#: code:addons/pos_glory_cash/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
-#, fuzzy
-msgid "The cash machine is running low on the following coins/bills:"
-msgstr "Bancomatul are un stoc redus din următoarele monede/bancnote:"
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"The cash machine is not ready to start a transaction. Check all the covers "
+"are closed and then try again."
+msgstr ""
+"Aparatul de numerar nu este pregătit să înceapă o tranzacție. Verificați "
+"dacă toate capacele sunt închise, apoi încercați din nou."
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
-#, fuzzy
+msgid "The cash machine is running low on the following coins/bills:"
+msgstr ""
+"Automatul de gestionare a numerarului are un stoc redus pentru următoarele "
+"monede/bancnote:"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"The cash machine is unable to return the inserted cash, please refund the "
+"client %s via another method."
+msgstr ""
+"Aparatul de numerar nu poate returna numerarul introdus. Rambursați "
+"clientului suma de %s prin altă metodă."
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
 msgid "The cash machine must be emptied, the following coins/bills are full:"
-msgstr "Bancomatul trebuie golit, următoarele monede/bancnote sunt epuizate:"
+msgstr ""
+"Automatul de gestionare a numerarului trebuie golit; compartimentele pentru "
+"următoarele monede/bancnote sunt pline:"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -338,13 +418,29 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
 msgid "The payment failed for an unknown reason: %s"
-msgstr ""
+msgstr "Plata a eșuat dintr-un motiv necunoscut: %s"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
-msgid "There is insufficient cash in the machine to give change."
-msgstr "Nu există suficienți bani în aparat pentru a da rest."
+msgid ""
+"There is an error with the bill or coin device. The machine will now be "
+"reset and the contents verified. Once this is complete, the amount that must "
+"be returned to the customer will be displayed."
+msgstr ""
+"A apărut o eroare la dispozitivul pentru bancnote sau monede. Aparatul va fi "
+"resetat, iar conținutul va fi verificat. După finalizare, se va afișa suma "
+"care trebuie returnată clientului."
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"There is insufficient cash in the machine to give change. You will need to "
+"refund %s via another method."
+msgstr ""
+"Aparatul nu are suficient numerar pentru a da rest. Va trebui să rambursați "
+"%s prin altă metodă."
 
 #. module: pos_glory_cash
 #. odoo-javascript

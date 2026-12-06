@@ -49,6 +49,8 @@ msgid ""
 "\n"
 "It can be installed running: %s"
 msgstr ""
+"\n"
+"Можно установить с помощью команды: %s"
 
 #. module: base
 #: model:ir.module.module,description:base.module_base
@@ -69,11 +71,14 @@ msgid ""
 "User: %(user)s\n"
 "Groups: %(allowed_groups_msg)s"
 msgstr ""
+"\n"
+"Пользователь: %(user)s\n"
+"Группы: %(allowed_groups_msg)s"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__time_format__%i:%m:%s_%p
 msgid " 1:00:00 PM"
-msgstr ""
+msgstr " 13:00:00"
 
 #. module: base
 #. odoo-python
@@ -170,7 +175,7 @@ msgstr "%s (копия)"
 #. odoo-python
 #: code:addons/base/models/properties_base_definition.py:0
 msgid "%s Properties"
-msgstr ""
+msgstr "Свойства %s"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.language_install_view_form_lang_switch
@@ -281,12 +286,12 @@ msgstr "«new» зарезервировано и не может использ
 #. odoo-python
 #: code:addons/fields.py:0
 msgid "(Record: %(record)s, User: %(user)s)"
-msgstr ""
+msgstr "(Запись: %(record)s, Пользователь: %(user)s)"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "(Same"
-msgstr ""
+msgstr "(Тот же"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
@@ -316,6 +321,8 @@ msgid ""
 "- Only a root company can be set on “%(record)s”. Currently set to “%"
 "(company)s”"
 msgstr ""
+"- На «%(record)s» может быть установлена только корневая компания. Текущая "
+"установлена как «%(company)s»"
 
 #. module: base
 #. odoo-python
@@ -324,6 +331,8 @@ msgid ""
 "- Record is company “%(company)s” while “%(field)s” (%(fname)s: %(values)s) "
 "belongs to another company."
 msgstr ""
+"- Запись относится к организации «%(company)s», а поле «%(field)s» (%"
+"(fname)s: %(values)s) принадлежит другой организации."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.report_irmodeloverview
@@ -386,6 +395,8 @@ msgid ""
 "- “%(record)s” belongs to company “%(company)s” while “%(field)s” (%"
 "(fname)s: %(values)s) belongs to another company."
 msgstr ""
+"- Запись «%(record)s» относится к организации «%(company)s», а поле «%"
+"(field)s» (%(fname)s: %(values)s) принадлежит другой организации."
 
 #. module: base
 #: model:website,contact_us_link_url:base.default_website
@@ -512,6 +523,7 @@ msgstr ""
 msgid ""
 "<a href=\"#\" class=\"btn btn-primary o_translate_inline\">Discover more</a>"
 msgstr ""
+"<a href=\"#\" class=\"btn btn-primary o_translate_inline\">Discover more</a>"
 
 #. module: base
 #: model_terms:ir.actions.act_window,help:base.action_ir_mail_server_list
@@ -520,6 +532,9 @@ msgid ""
 "                        No Outgoing Servers yet\n"
 "                    </b>"
 msgstr ""
+"<b class=\"o_view_nocontent_smiling_face\">\n"
+"                        Исходящие почтовые серверы не настроены\n"
+"                    </b>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -816,6 +831,13 @@ msgid ""
 "                                            Update if compromised.\n"
 "                                        </span>"
 msgstr ""
+"<span class=\"o_form_label\">\n"
+"                                            Сменить пароль\n"
+"                                        </span>\n"
+"                                        <span class=\"text-muted\">\n"
+"                                            Обновите, если пароль "
+"скомпрометирован.\n"
+"                                        </span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_upgrade_install
@@ -843,17 +865,17 @@ msgstr "<span class=\"o_stat_text\">Активировать и перевест
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "<span class=\"o_stat_text\">Parent Action</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Родительское действие</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "<span class=\"o_stat_text\">Scheduled Action</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Запланированное действие</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_filters_view_form
 msgid "<span class=\"text-bg-primary\">Archived</span>"
-msgstr ""
+msgstr "<span class=\"text-bg-primary\">В архиве</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
@@ -863,6 +885,9 @@ msgid ""
 "                                            Check if they are yours.\n"
 "                                        </span>"
 msgstr ""
+"<span class=\"text-muted\">\n"
+"                                            Проверьте принадлежность.\n"
+"                                        </span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
@@ -872,6 +897,9 @@ msgid ""
 "                                            Connect external services.\n"
 "                                        </span>"
 msgstr ""
+"<span class=\"text-muted\">\n"
+"                                            Подключение внешних сервисов.\n"
+"                                        </span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.demo_force_install_form
@@ -938,6 +966,11 @@ msgid ""
 "                                <span colspan=\"2\">ISO 8601 Week Number: %"
 "(isoweek)s</span>"
 msgstr ""
+"<span colspan=\"2\">Год по ISO 8601 (с веком): %(isoyear)s</span>\n"
+"                                <span colspan=\"2\">Год по ISO 8601 (без "
+"века): %(isoy)s</span>\n"
+"                                <span colspan=\"2\">Номер недели по ISO "
+"8601: %(isoweek)s</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -1003,6 +1036,13 @@ msgid ""
 "                                    to this Python expression:\n"
 "                                </span>"
 msgstr ""
+"<span invisible=\"update_field_id != False or evaluation_type != 'value'\" "
+"class=\"o_actions_server_set_a_value text-muted\">Укажите значение...</"
+"span>\n"
+"                                <span invisible=\"evaluation_type != "
+"'equation'\">\n"
+"                                    в следующее выражение Python:\n"
+"                                </span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
@@ -1032,7 +1072,7 @@ msgstr "<span>Название</span>"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.server_action_history_wizard_view
 msgid "<span>No diff available</span>"
-msgstr ""
+msgstr "<span>Сравнение недоступно</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.report_irmodulereference
@@ -1108,7 +1148,7 @@ msgstr "<strong>Метка</strong>"
 #: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
 msgid ""
 "<strong>Let's first confirm it's you. Enter your current password:</strong>"
-msgstr ""
+msgstr "<strong>Подтвердите свою личность. Введите текущий пароль:</strong>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.report_irmodulereference
@@ -1394,17 +1434,17 @@ msgstr "Абстрактные"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model__abstract
 msgid "Abstract Model"
-msgstr ""
+msgstr "Абстрактная модель"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.report_irmodeloverview
 msgid "Abstract: False"
-msgstr ""
+msgstr "Абстрактный: False"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.report_irmodeloverview
 msgid "Abstract: True"
-msgstr ""
+msgstr "Абстрактный: True"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__user_ids
@@ -1505,7 +1545,7 @@ msgstr ""
 #. module: base
 #: model:res.groups,comment:base.group_system
 msgid "Access to the settings to configure the apps"
-msgstr ""
+msgstr "Доступ к настройкам для конфигурации модулей"
 
 #. module: base
 #. odoo-python
@@ -1523,7 +1563,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/ir_ui_view.py:0
 msgid "Accessible only for the super user"
-msgstr ""
+msgstr "Доступно только администратору системы"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_accounting_localizations_account_charts
@@ -1555,6 +1595,11 @@ msgid ""
 "productive,\n"
 "                responsive and profitable."
 msgstr ""
+"Acme Corporation проектирует, разрабатывает, интегрирует и поддерживает\n"
+"                процессы в сфере HR и управления\n"
+"                поставками, чтобы сделать бизнес наших клиентов более "
+"продуктивным,\n"
+"гибким и прибыльным."
 
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_2
@@ -1564,6 +1609,9 @@ msgid ""
 "Chain processes in order to make our customers more productive, responsive "
 "and profitable."
 msgstr ""
+"Acme Corporation проектирует, разрабатывает, интегрирует и поддерживает "
+"процессы в сфере HR и управления поставками, чтобы сделать бизнес наших "
+"клиентов более продуктивным, гибким и прибыльным."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_2
@@ -1573,6 +1621,11 @@ msgid ""
 "                with Open Sources software to manage their businesses. Our\n"
 "                consultants are experts in the following areas:"
 msgstr ""
+"Acme Corporation внедряет ERP для глобальных компаний и поддерживает малый и "
+"средний бизнес\n"
+"                при помощи программного обеспечения с открытым исходным "
+"кодом. Наши\n"
+"                консультанты являются экспертами в следующих областях:"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_actions_actions
@@ -1734,7 +1787,7 @@ msgstr "Модель активного родителя"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Actual Code"
-msgstr ""
+msgstr "Текущий код"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_sequence__number_next_actual
@@ -1751,7 +1804,7 @@ msgstr "Добавить"
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Add API Key"
-msgstr ""
+msgstr "Добавить ключ API"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_view_base_language_install
@@ -1795,7 +1848,7 @@ msgstr "Добавление"
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_address_31
 msgid "Addison Olson is a mighty sales representative at Acme Corporation."
-msgstr ""
+msgstr "Эддисон Олсон – ведущий торговый представитель в Acme Corporation."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_address_31
@@ -1844,7 +1897,7 @@ msgstr "Тип адреса"
 #: model:ir.model.fields,field_description:base.field_res_partner__type_address_label
 #: model:ir.model.fields,field_description:base.field_res_users__type_address_label
 msgid "Address Type Description"
-msgstr ""
+msgstr "Описание типа адреса"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_country_form
@@ -2250,6 +2303,8 @@ msgstr ""
 msgid ""
 "All profiles must have the same initial stack trace to be displayed together."
 msgstr ""
+"Для совместного отображения профили должны иметь одинаковый начальный стек "
+"вызовов."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__lang
@@ -2286,7 +2341,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__allowed_states
 #: model:ir.model.fields,field_description:base.field_ir_cron__allowed_states
 msgid "Allowed states"
-msgstr ""
+msgstr "Допустимые состояния"
 
 #. module: base
 #. odoo-python
@@ -3124,6 +3179,8 @@ msgid ""
 "An SSL exception occurred. Check connection security type.\n"
 " CertificateError: %s"
 msgstr ""
+"Ошибка SSL-соединения. Проверьте тип защищенного подключения.\n"
+" Ошибка сертификата: %s"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_client__tag
@@ -3160,6 +3217,8 @@ msgid ""
 "An error occurred while evaluating the domain:\n"
 "%(error)s"
 msgstr ""
+"Произошла ошибка при вычислении домена:\n"
+"%(error)s"
 
 #. module: base
 #. odoo-python
@@ -3196,6 +3255,11 @@ msgid ""
 "Thanks to the following constraint: %(field_display)s\n"
 "How about archiving the record instead?"
 msgstr ""
+"Другая модель использует запись, которую вы пытаетесь удалить.\n"
+"\n"
+"Проблема в: %(model_display)s\n"
+"Из-за следующего ограничения: %(field_display)s\n"
+"Может быть, стоит вместо этого архивировать запись?"
 
 #. module: base
 #. odoo-python
@@ -4153,7 +4217,7 @@ msgstr "Требуется автоматическая установка"
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__automated_name
 #: model:ir.model.fields,field_description:base.field_ir_cron__automated_name
 msgid "Automated Name"
-msgstr ""
+msgstr "Автоматическое наименование"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_module__auto_install
@@ -4915,12 +4979,12 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_profile__cpu_duration
 msgid "CPU Duration"
-msgstr ""
+msgstr "Время работы процессора"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_profile__cpu_duration
 msgid "CPU clock (not including other processes or SQL)"
-msgstr ""
+msgstr "Тактовая частота процессора (без учета других процессов и SQL)"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_sales_crm
@@ -4945,6 +5009,10 @@ msgid ""
 "                                    the rightmost column (value) contains "
 "the translations"
 msgstr ""
+"Формат CSV: вы можете редактировать его непосредственно с помощью вашей "
+"любимой программы для работы с электронными таблицами,\n"
+"                                    крайний правый столбец (значение) "
+"содержит переводы"
 
 #. module: base
 #: model:res.country,vat_label:base.ar
@@ -5045,7 +5113,7 @@ msgstr "Нельзя дублировать конфигурацию!"
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Cannot grab a lock on records"
-msgstr ""
+msgstr "Не удалось заблокировать записи"
 
 #. module: base
 #. odoo-python
@@ -5070,7 +5138,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Cannot update a record without specifying its id or xml_id"
-msgstr ""
+msgstr "Невозможно обновить запись без указания ее ID или xml_id"
 
 #. module: base
 #. odoo-python
@@ -5266,6 +5334,14 @@ msgid ""
 "(San Francisco) in its entirety and does not include any costs relating to "
 "the legislation of the country in which the client is located."
 msgstr ""
+"В некоторых странах применяется удержание налога у источника с суммы счетов "
+"в соответствии с их внутренним законодательством. Все удержания у источника "
+"оплачиваются клиентом налоговым органам. Компания «My Company (San "
+"Francisco)» ни при каких обстоятельствах не несёт ответственности за "
+"расходы, связанные с законодательством какой-либо страны. Таким образом, "
+"сумма счёта должна быть полностью оплачена компании «My Company (San "
+"Francisco)» и не включает расходы, связанные с законодательством страны, в "
+"которой находится клиент."
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_ir_mail_server_certificate_requires_tls
@@ -5432,6 +5508,17 @@ msgid ""
 "using its SSL certificate (Recommended)\n"
 "- encryption only: encrypt the data but skip server authentication"
 msgstr ""
+"Выберите схему шифрования соединения:\n"
+"– Нет: сеансы SMTP осуществляются в виде открытого текста.\n"
+"– TLS (STARTTLS): шифрование TLS запрашивается в начале сеанса SMTP "
+"(рекомендуется)\n"
+"– SSL/TLS: сеансы SMTP шифруются с помощью SSL/TLS через выделенный порт (по "
+"умолчанию: 465)\n"
+"\n"
+"Выберите дополнительный вариант для SSL или TLS:\n"
+"– Шифрование и проверка: шифрование данных и аутентификация сервера с "
+"помощью его SSL-сертификата (рекомендуется)\n"
+"– Только шифрование: шифрование данных, но без аутентификации сервера"
 
 #. module: base
 #: model:res.country,name:base.cx
@@ -5467,7 +5554,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__clearing_number
 msgid "Clearing Number"
-msgstr ""
+msgstr "Клиринговый код банка"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__update_m2m_operation__clear
@@ -5522,14 +5609,14 @@ msgstr "Код"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_server_action_history_wizard__code_diff
 msgid "Code Diff"
-msgstr ""
+msgstr "Сравнение кода"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "Code History"
-msgstr ""
+msgstr "История изменений кода"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__compute
@@ -5953,12 +6040,12 @@ msgstr "Подтвердить пароль"
 #. module: base
 #: model:res.country,name:base.cd
 msgid "Congo (DRC)"
-msgstr ""
+msgstr "Конго (ДРК)"
 
 #. module: base
 #: model:res.country,name:base.cg
 msgid "Congo (Republic)"
-msgstr ""
+msgstr "Конго (Республика)"
 
 #. module: base
 #. odoo-python
@@ -6186,6 +6273,9 @@ msgid ""
 "have a 'company_id' or 'company_ids' field, and isn't company-dependent "
 "either."
 msgstr ""
+"Не удалось создать зависимый от компании домен для поля %s. У модели нет "
+"полей «company_id» или «company_ids», и она также не является зависимой от "
+"компании."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model__count
@@ -6247,7 +6337,7 @@ msgstr "Группа стран"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_country__country_group_codes
 msgid "Country Group Codes"
-msgstr ""
+msgstr "Коды групп стран"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_country__country_group_ids
@@ -6776,7 +6866,7 @@ msgstr "Числовой код валюты."
 #. odoo-python
 #: code:addons/base/models/res_currency.py:0
 msgid "Currency rates should only be created for main companies"
-msgstr ""
+msgstr "Курсы валют следует создавать только для основных компаний"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency__symbol
@@ -6934,7 +7024,7 @@ msgstr "DLE 26 110 x 220 мм"
 #. module: base
 #: model:res.country.group,name:base.dom-tom
 msgid "DOM-TOM"
-msgstr ""
+msgstr "Заморские территории Франции"
 
 #. module: base
 #. odoo-python
@@ -6973,7 +7063,7 @@ msgstr "Панель управления"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__cache
 msgid "Data Caching"
-msgstr ""
+msgstr "Кэширование данных"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_productivity_data_cleaning
@@ -7012,7 +7102,7 @@ msgstr "Структура базы данных"
 #. module: base
 #: model:ir.module.category,name:base.module_category_services_databases
 msgid "Databases"
-msgstr ""
+msgstr "Базы данных"
 
 #. module: base
 #. odoo-python
@@ -7245,6 +7335,8 @@ msgid ""
 "Deleting the public user is not allowed. Deleting this profile will "
 "compromise critical functionalities."
 msgstr ""
+"Удаление публичного пользователя запрещено. Удаление этого профиля нарушит "
+"работу критически важных функций."
 
 #. module: base
 #. odoo-python
@@ -7481,7 +7573,7 @@ msgstr "Обсуждение"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__disjoint_ids
 msgid "Disjoint Groups"
-msgstr ""
+msgstr "Непересекающиеся группы"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field__unknown__display_name
@@ -7809,7 +7901,7 @@ msgstr "Донг"
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_address_3
 msgid "Douglas Fletcher is a mighty functional consultant at Acme Corporation"
-msgstr ""
+msgstr "Дуглас Флетчер – ведущий функциональный консультант в Acme Corporation"
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_address_3
@@ -7850,12 +7942,12 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__object_copy
 msgid "Duplicate Record"
-msgstr ""
+msgstr "Дублировать запись"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "Duplicate from"
-msgstr ""
+msgstr "Дубликат из"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
@@ -7997,7 +8089,7 @@ msgstr "Электронная почта"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__email_domain_placeholder
 msgid "Email Domain Placeholder"
-msgstr ""
+msgstr "Заполнитель домена электронной почты"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_marketing_email_marketing
@@ -8094,7 +8186,7 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
 msgid "Enter your password"
-msgstr ""
+msgstr "Введите ваш пароль"
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_R
@@ -8701,7 +8793,7 @@ msgstr "Европейский Союз"
 #. module: base
 #: model:res.country.group,name:base.europe_prefix
 msgid "European Union Prefixed Countries"
-msgstr ""
+msgstr "Страны Евросоюза с префиксами"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.EUR
@@ -8803,7 +8895,7 @@ msgstr "Дата истечения"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_users_apikeys_view_kanban
 msgid "Expires on:"
-msgstr ""
+msgstr "Срок действия:"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_url__explanation
@@ -8909,7 +9001,7 @@ msgstr "Внешний идентификатор"
 #. odoo-python
 #: code:addons/base/models/ir_qweb.py:0
 msgid "External ID can not be loaded: %s"
-msgstr ""
+msgstr "Не удалось загрузить внешний ID: %s"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_ir_model_data_name_nospaces
@@ -8942,7 +9034,7 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 msgid "External user"
-msgstr ""
+msgstr "Внешний пользователь"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users__share
@@ -8991,7 +9083,7 @@ msgstr "Не удалось установить демо-данные для м
 #. odoo-python
 #: code:addons/fields_relational.py:0
 msgid "Failed to write field %s"
-msgstr ""
+msgstr "Не удалось записать поле %s"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_cron__failure_count
@@ -9074,7 +9166,7 @@ msgstr "Поле \"%s\" не кэшировано"
 #. odoo-python
 #: code:addons/base/models/ir_model.py:0
 msgid "Field %s cannot be modified on models."
-msgstr ""
+msgstr "Поле %s недоступно для изменения в моделях."
 
 #. module: base
 #. odoo-python
@@ -9349,7 +9441,7 @@ msgstr "Фильтры, доступные всем пользователям"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_filters_view_search
 msgid "Filters shared with myself"
-msgstr ""
+msgstr "Фильтры, доступные мне"
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_K
@@ -9418,7 +9510,7 @@ msgstr "Автопарк"
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_address_4
 msgid "Floyd Steward is a mighty analyst at Acme Corporation."
-msgstr ""
+msgstr "Флойд Стюард – ведущий аналитик в Acme Corporation."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_address_4
@@ -9431,7 +9523,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model__fold_name
 msgid "Fold Field"
-msgstr ""
+msgstr "Свернуть поле"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__folio
@@ -9643,7 +9735,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/ir_ui_view.py:0
 msgid "Free access"
-msgstr ""
+msgstr "Свободный доступ"
 
 #. module: base
 #. odoo-python
@@ -9973,7 +10065,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/fields_properties.py:0
 msgid "Grouping by HTML properties is not supported."
-msgstr ""
+msgstr "Группировка по HTML-свойствам не поддерживается."
 
 #. module: base
 #. odoo-python
@@ -10008,17 +10100,17 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__all_group_ids
 msgid "Groups and implied groups"
-msgstr ""
+msgstr "Группы и косвенные группы"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users__group_ids
 msgid "Groups explicitly assigned to the user"
-msgstr ""
+msgstr "Группы, непосредственно назначенные пользователю"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 msgid "Groups that apply to the current user"
-msgstr ""
+msgstr "Группы прав текущего пользователя"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_embedded_actions__groups_ids
@@ -10210,6 +10302,10 @@ msgid ""
 "rewards\n"
 "                Administrator : edit rewards and more"
 msgstr ""
+"Управление реферальной программой\n"
+"                Пользователь: доступ к рефералам, публикация вакансий, "
+"накопление баллов, получение вознаграждений\n"
+"                Администратор: управление вознаграждениями и настройками"
 
 #. module: base
 #: model:ir.module.category,description:base.module_category_sales_sign
@@ -10309,7 +10405,7 @@ msgstr "Гривна"
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__html_value
 #: model:ir.model.fields,field_description:base.field_ir_cron__html_value
 msgid "Html Value"
-msgstr ""
+msgstr "Значение HTML"
 
 #. module: base
 #. odoo-python
@@ -10661,6 +10757,8 @@ msgid ""
 "If enabled, this action will cache the related data used in list, Kanban and "
 "form views with the aim to increase the loading speed"
 msgstr ""
+"Включение опции активирует кэширование данных для списков, канбан-досок и "
+"форм с целью ускорения загрузки"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_act_window_view__multi
@@ -10880,12 +10978,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_groups__implied_ids
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "Implied Groups"
-msgstr ""
+msgstr "Косвенные группы"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_list
 msgid "Implied groups"
-msgstr ""
+msgstr "Косвенные группы"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_search
@@ -10898,7 +10996,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_groups__implied_by_ids
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "Implying Groups"
-msgstr ""
+msgstr "Наследующие группы"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_base_import_language
@@ -10929,6 +11027,9 @@ msgid ""
 "In a Kanban view where columns are records of this model, the value of this "
 "(boolean) field determines which column should be folded by default."
 msgstr ""
+"В представлении Канбан, где колонки соответствуют записям этой модели, "
+"значение этого (логического) поля определяет, какая колонка должна быть "
+"свернута по умолчанию."
 
 #. module: base
 #: model_terms:res.company,invoice_terms_html:base.demo_company_id
@@ -11004,7 +11105,7 @@ msgstr "Индия"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__grouping__[3,2,0]
 msgid "Indian Grouping"
-msgstr ""
+msgstr "Группировка для Индии"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_partner__tz__indian/antananarivo
@@ -11166,7 +11267,7 @@ msgstr "Установленная версия"
 #: model_terms:ir.ui.view,arch_db:base.module_form
 #: model_terms:ir.ui.view,arch_db:base.module_view_kanban
 msgid "Installing"
-msgstr ""
+msgstr "Установка"
 
 #. module: base
 #. odoo-python
@@ -11193,7 +11294,7 @@ msgstr "Внутренние заметки..."
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__grouping__[3,0]
 msgid "International Grouping"
-msgstr ""
+msgstr "Международная группировка"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_internet_of_things_(iot)
@@ -11250,7 +11351,7 @@ msgstr "Недопустимый формат JSON в поле значения 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__invalid_locators
 msgid "Invalid Locators"
-msgstr ""
+msgstr "Неверные локаторы"
 
 #. module: base
 #. odoo-python
@@ -11437,6 +11538,8 @@ msgid ""
 "Invalid value in Default Value field. Expected type '%(field_type)s' for '%"
 "(model_name)s.%(field_name)s'."
 msgstr ""
+"Недопустимое значение в поле «Значение по умолчанию». Ожидаемый тип «%"
+"(field_type)s» для «%(model_name)s.%(field_name)s»."
 
 #. module: base
 #. odoo-python
@@ -11452,6 +11555,9 @@ msgid ""
 "You might have used an invalid starting tag in the architecture.\n"
 "Allowed types are: %(valid_types)s"
 msgstr ""
+"Неверный тип представления: «%(view_type)s».\n"
+"Возможно, вы использовали недопустимый начальный тег в архитектуре.\n"
+"Допустимые типы: %(valid_types)s"
 
 #. module: base
 #. odoo-python
@@ -11601,7 +11707,7 @@ msgstr "Израиль"
 #: code:addons/base/models/res_groups.py:0
 msgid ""
 "It is not possible to remove implied group %(group)s from users %(users)s"
-msgstr ""
+msgstr "Нельзя удалить косвенную группу %(group)s у пользователей %(users)s"
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_3
@@ -11675,7 +11781,7 @@ msgstr "Джерси"
 #. odoo-python
 #: code:addons/base/models/ir_cron.py:0
 msgid "Job '%s' already executing"
-msgstr ""
+msgstr "Задача «%s» уже выполняется"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner__function
@@ -11686,7 +11792,7 @@ msgstr "Должность"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "Job title"
-msgstr ""
+msgstr "Должность"
 
 #. module: base
 #: model:res.country,name:base.jo
@@ -12179,7 +12285,7 @@ msgstr "Последнее обновление:"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__login_date
 msgid "Latest Login"
-msgstr ""
+msgstr "Последний вход"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_module__installed_version
@@ -12364,7 +12470,7 @@ msgstr "Ограничение"
 #. odoo-python
 #: code:addons/base/models/res_users.py:0
 msgid "Limit of %s API keys is reached for programmatic creation"
-msgstr ""
+msgstr "Достигнут лимит API-ключей (%s) для программного создания"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_logging__line
@@ -12483,7 +12589,7 @@ msgstr "Локализация"
 #: model:ir.module.category,name:base.module_category_point_of_sale_localizations
 #: model:ir.module.category,name:base.module_category_website_sale_localizations
 msgid "Localizations"
-msgstr ""
+msgstr "Локализации"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_logging_form_view
@@ -12655,7 +12761,7 @@ msgstr "Основная последовательность"
 #: model:ir.model.fields,field_description:base.field_res_partner__main_user_id
 #: model:ir.model.fields,field_description:base.field_res_users__main_user_id
 msgid "Main User"
-msgstr ""
+msgstr "Основной пользователь"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_act_window__target__main
@@ -12961,7 +13067,7 @@ msgstr "Прочее"
 #. odoo-python
 #: code:addons/template_inheritance.py:0
 msgid "Missing 'expr' attribute in xpath specification"
-msgstr ""
+msgstr "Отсутствует атрибут «expr» в спецификации xpath"
 
 #. module: base
 #. odoo-python
@@ -13233,7 +13339,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__module_ids
 msgid "Module(s)"
-msgstr ""
+msgstr "Модуль(и)"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_category__module_ids
@@ -13310,7 +13416,7 @@ msgstr "Мозамбик"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__multi
 msgid "Multi Actions"
-msgstr ""
+msgstr "Множественные действия"
 
 #. module: base
 #: model:res.groups,name:base.group_multi_company
@@ -13664,7 +13770,7 @@ msgstr "Не удалось найти представление по умол�
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
 msgid "No file could be exported."
-msgstr ""
+msgstr "Не удалось экспортировать файл."
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_sequence__implementation__no_gap
@@ -13691,7 +13797,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/fields_relational.py:0
 msgid "No inverse field \"%(inverse_field)s\" found for \"%(comodel)s\""
-msgstr ""
+msgstr "Обратное поле «%(inverse_field)s» не найдено для «%(comodel)s»"
 
 #. module: base
 #. odoo-python
@@ -13919,6 +14025,7 @@ msgstr "Количество обновленных модулей"
 #: model:ir.model.fields,help:base.field_res_groups__all_users_count
 msgid "Number of users having this group (implicitly or explicitly)"
 msgstr ""
+"Количество пользователей, входящих в эту группу (явно или через наследование)"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_O
@@ -13947,7 +14054,7 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "ORM API Documentation"
-msgstr ""
+msgstr "Документация ORM API"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_window_action_form
@@ -14015,6 +14122,8 @@ msgid ""
 "Odoo is currently processing another module operation.\n"
 "Please try again later or contact your system administrator."
 msgstr ""
+"Odoo в данный момент выполняет другую операцию с модулями.\n"
+"Повторите попытку позже или обратитесь к системному администратору."
 
 #. module: base
 #. odoo-python
@@ -14172,7 +14281,7 @@ msgstr "Разрешен только один курс валюты в день
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_properties_base_definition_unique_properties_field_id
 msgid "Only one definition per properties field"
-msgstr ""
+msgstr "Только одно определение для каждого поля свойств"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_decimal_precision_name_uniq
@@ -14242,7 +14351,7 @@ msgstr "Открыть окно"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_profile__config_url
 msgid "Open profiles config"
-msgstr ""
+msgstr "Открыть настройки профилей"
 
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_5
@@ -15255,7 +15364,7 @@ msgstr "Имя таблицы PostgreSQL, реализующей отношен�
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "Potential duplicates:"
-msgstr ""
+msgstr "Возможные дубликаты:"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.EGP
@@ -15363,17 +15472,17 @@ msgstr "Приоритет"
 #. module: base
 #: model:ir.model,name:base.model_res_groups_privilege
 msgid "Privilege"
-msgstr ""
+msgstr "Привилегия"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_res_groups_privilege_form
 msgid "Privilege Name"
-msgstr ""
+msgstr "Название привилегии"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_category__privilege_ids
 msgid "Privileges"
-msgstr ""
+msgstr "Привилегии"
 
 #. module: base
 #. odoo-python
@@ -15444,7 +15553,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/res_users.py:0
 msgid "Programmatic API keys are not enabled"
-msgstr ""
+msgstr "Программные API-ключи не включены"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_cron_progress
@@ -15472,22 +15581,22 @@ msgstr "Свойства"
 #: model:ir.model.fields,field_description:base.field_res_partner__properties_base_definition_id
 #: model:ir.model.fields,field_description:base.field_res_users__properties_base_definition_id
 msgid "Properties Base Definition"
-msgstr ""
+msgstr "Базовое определение свойств"
 
 #. module: base
 #: model:ir.model,name:base.model_properties_base_definition_mixin
 msgid "Properties Base Definition Mixin"
-msgstr ""
+msgstr "Базовый миксин определения свойств"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_properties_base_definition__properties_definition
 msgid "Properties Definition"
-msgstr ""
+msgstr "Определение свойств"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_properties_base_definition__properties_field_id
 msgid "Properties Field"
-msgstr ""
+msgstr "Поле свойств"
 
 #. module: base
 #. odoo-python
@@ -15741,7 +15850,7 @@ msgstr "Поле Qweb Многие ко многим"
 #. module: base
 #: model:ir.model,name:base.model_ir_qweb_field_one2many
 msgid "Qweb field one2many"
-msgstr ""
+msgstr "Qweb поле one2many"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_R
@@ -15855,7 +15964,7 @@ msgstr "Недвижимость"
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_profile__duration
 msgid "Real elapsed time"
-msgstr ""
+msgstr "Фактическое время выполнения"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__resource_ref
@@ -16239,7 +16348,7 @@ msgstr "Название ресурса"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.server_action_history_wizard_view
 msgid "Restore Revision"
-msgstr ""
+msgstr "Восстановить версию"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__reset_view_arch_wizard__reset_mode__soft
@@ -16281,7 +16390,7 @@ msgstr "Ревизия"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Revision Code"
-msgstr ""
+msgstr "Код версии"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_session_view_tree
@@ -16340,7 +16449,7 @@ msgstr "Роль"
 #. module: base
 #: model:res.groups,name:base.group_system
 msgid "Role / Administrator"
-msgstr ""
+msgstr "Роль / Администратор"
 
 #. module: base
 #: model:res.groups,name:base.group_everyone
@@ -16355,17 +16464,17 @@ msgstr ""
 #. module: base
 #: model:res.groups,name:base.group_portal
 msgid "Role / Portal"
-msgstr ""
+msgstr "Роль / Портал"
 
 #. module: base
 #: model:res.groups,name:base.group_public
 msgid "Role / Public"
-msgstr ""
+msgstr "Роль / Для всех"
 
 #. module: base
 #: model:res.groups,name:base.group_user_regular
 msgid "Role / User"
-msgstr ""
+msgstr "Роль / Пользователь"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
@@ -16578,12 +16687,12 @@ msgstr "Закрытый ключ SSL, используемый для ауте�
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__ssl_strict
 msgid "SSL/TLS, encryption and validation"
-msgstr ""
+msgstr "SSL/TLS: шифрование и проверка сертификата"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__ssl
 msgid "SSL/TLS, encryption only"
-msgstr ""
+msgstr "SSL/TLS: только шифрование"
 
 #. module: base
 #. odoo-python
@@ -16861,7 +16970,7 @@ msgstr "Область действия"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_users_apikeys_view_kanban
 msgid "Scope:"
-msgstr ""
+msgstr "Область применения:"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_res_groups_privilege
@@ -16963,7 +17072,7 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "Select a sequence..."
-msgstr ""
+msgstr "Выберите последовательность..."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -17159,7 +17268,7 @@ msgstr "Размер последовательности"
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__sequence_id
 #: model:ir.model.fields,field_description:base.field_ir_cron__sequence_id
 msgid "Sequence to use"
-msgstr ""
+msgstr "Используемая последовательность"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.ir_sequence_form
@@ -17196,12 +17305,12 @@ msgstr "Действие сервера"
 #. module: base
 #: model:ir.model,name:base.model_ir_actions_server_history
 msgid "Server Action History"
-msgstr ""
+msgstr "История действий сервера"
 
 #. module: base
 #: model:ir.model,name:base.model_server_action_history_wizard
 msgid "Server Action History Wizard"
-msgstr ""
+msgstr "Мастер истории действий сервера"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_server_action
@@ -17280,7 +17389,7 @@ msgstr "Установить значение..."
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "Set an explicit name"
-msgstr ""
+msgstr "Задать явное имя"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.config_wizard_step_view_form
@@ -17359,7 +17468,7 @@ msgstr "Пользователь общего доступа"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_filters_view_form
 msgid "Shared with"
-msgstr ""
+msgstr "Доступ открыт для"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.ILS
@@ -17403,7 +17512,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__show_code_history
 #: model:ir.model.fields,field_description:base.field_ir_cron__show_code_history
 msgid "Show Code History"
-msgstr ""
+msgstr "Показать историю кода"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.act_view_currency_rates
@@ -17489,6 +17598,9 @@ msgid ""
 "(field_names)s are set as company-dependent, but the model doesn't have a "
 "`company_id` or `company_ids` field!"
 msgstr ""
+"Пропуск проверки компании для модели %(model_name)s. Ее поля %(field_names)s "
+"установлены как зависящие от компании, но в модели отсутствует поле "
+"`company_id` или `company_ids`!"
 
 #. module: base
 #. odoo-python
@@ -17578,6 +17690,12 @@ msgid ""
 "\n"
 "Records: %(records)s, User: %(user)s"
 msgstr ""
+"К сожалению, у вас нет доступа к этому документу. Обратитесь к системному "
+"администратору.\n"
+"\n"
+"(Операция: %(operation)s)\n"
+"\n"
+"Записи: %(records)s, Пользователь: %(user)s"
 
 #. module: base
 #. odoo-python
@@ -18020,12 +18138,12 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__starttls_strict
 msgid "TLS (STARTTLS), encryption and validation"
-msgstr ""
+msgstr "TLS (STARTTLS), шифрование и проверка"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__starttls
 msgid "TLS (STARTTLS), encryption only"
-msgstr ""
+msgstr "TLS (STARTTLS), только шифрование"
 
 #. module: base
 #: model:res.country,vat_label:base.zm
@@ -18035,7 +18153,7 @@ msgstr "TPIN"
 #. module: base
 #: model:res.country,vat_label:base.ae
 msgid "TRN"
-msgstr ""
+msgstr "Налоговый номер"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__report_tables_id
@@ -18176,12 +18294,12 @@ msgstr "Технические настройки"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__view_group_hierarchy
 msgid "Technical field for default group setting"
-msgstr ""
+msgstr "Техническое поле для настройки группы по умолчанию"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__view_group_hierarchy
 msgid "Technical field for user group setting"
-msgstr ""
+msgstr "Техническое поле для настройки групп пользователя"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_company__has_vat
@@ -18213,7 +18331,7 @@ msgstr "Имя шаблона отсутствует."
 #. odoo-python
 #: code:addons/base/models/ir_ui_view.py:0
 msgid "Template not found: '%s'"
-msgstr ""
+msgstr "Шаблон не найден: «%s»"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.TMT
@@ -18374,6 +18492,8 @@ msgid ""
 "The International Grouping will represent 123456789 to be 123,456,789.00; "
 "The Indian Grouping will represent 123456789 to be 12,34,56,789.00"
 msgstr ""
+"В международной группировке число 123456789 отображается как 123,456,789.00; "
+"в индийской – как 12,34,56,789.00"
 
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_10
@@ -18500,7 +18620,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_res_country_group_check_code_uniq
 msgid "The country group code must be unique!"
-msgstr ""
+msgstr "Код группы стран должен быть уникальным!"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_res_currency_unique_name
@@ -18529,6 +18649,8 @@ msgid ""
 "The definition needs to be linked to a properties field. Those fields are "
 "not: %s."
 msgstr ""
+"Определение должно быть связано с полем свойств. Следующие поля не являются "
+"полями свойств: %s."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.demo_failures_dialog
@@ -18664,7 +18786,7 @@ msgstr "Можно использовать следующие переменн�
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups__all_implied_ids
 msgid "The group itself with all its implied groups."
-msgstr ""
+msgstr "Сама группа вместе со всеми ее подразумеваемыми группами."
 
 #. module: base
 #. odoo-python
@@ -18971,12 +19093,13 @@ msgstr ""
 #: code:addons/base/models/res_users.py:0
 msgid "The provided API key is invalid or does not belong to the current user."
 msgstr ""
+"Указанный API-ключ недействителен или не принадлежит текущему пользователю."
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_users.py:0
 msgid "The provided API key is invalid."
-msgstr ""
+msgstr "Указанный API-ключ недействителен."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency__rate
@@ -18999,7 +19122,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/ir_binary.py:0
 msgid "The related attachment does not exist."
-msgstr ""
+msgstr "Связанное вложение не существует."
 
 #. module: base
 #. odoo-python
@@ -19022,7 +19145,7 @@ msgstr "Коэффициент округления должен быть бол
 msgid ""
 "The selected company is not compatible with the companies of the related "
 "user(s)"
-msgstr ""
+msgstr "Выбранная компания несовместима с компаниями связанных пользователей"
 
 #. module: base
 #. odoo-python
@@ -19093,6 +19216,8 @@ msgid ""
 "The users the filter is shared with. If empty, the filter is shared with all "
 "users."
 msgstr ""
+"Пользователи, с которыми предоставлен общий доступ к фильтру. Если список "
+"пуст, фильтр доступен всем пользователям."
 
 #. module: base
 #. odoo-python
@@ -19108,12 +19233,15 @@ msgid ""
 "\n"
 "Detail: %(detail)s\n"
 msgstr ""
+"Значение для %(field_display)s уже существует.\n"
+"\n"
+"Подробности: %(detail)s\n"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_model.py:0
 msgid "The value of 'Fold Field' should be a field name of the model."
-msgstr ""
+msgstr "Значение поля «Поле сворачивания» должно быть именем поля модели."
 
 #. module: base
 #. odoo-python
@@ -19150,6 +19278,8 @@ msgid ""
 "There can be several users related to the same partner. When a single user "
 "is needed, this field attempts to find the most appropriate one."
 msgstr ""
+"С одним партнером могут быть связаны несколько пользователей. Если требуется "
+"один пользователь, это поле пытается найти наиболее подходящего."
 
 #. module: base
 #. odoo-python
@@ -19255,6 +19385,9 @@ msgid ""
 "file encoding, please be sure to view and edit\n"
 "                               using the same encoding."
 msgstr ""
+"Этот файл создан с использованием универсальной кодировки <strong>Unicode/"
+"UTF-8</strong>. Просматривайте и редактируйте его,\n"
+"                               используя ту же кодировку."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_act_window__views
@@ -19443,7 +19576,7 @@ msgstr "К выполнению"
 #. odoo-python
 #: code:addons/models.py:0
 msgid "To avoid a mess, no company crossover is allowed!"
-msgstr ""
+msgstr "Смешивание данных разных компаний не допускается!"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__to_install
@@ -19557,7 +19690,7 @@ msgstr "Верхний отступ (мм)"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_search
 msgid "Top-level actions"
-msgstr ""
+msgstr "Действия верхнего уровня"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model__count
@@ -19598,12 +19731,12 @@ msgstr "Временный: Да"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__all_implied_ids
 msgid "Transitively Implied Groups"
-msgstr ""
+msgstr "Косвенно наследуемые группы"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__all_implied_by_ids
 msgid "Transitively Implying Groups"
-msgstr ""
+msgstr "Группы, косвенно предоставляющие доступ"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__translate
@@ -19618,17 +19751,17 @@ msgstr "Перевести"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__translate__html_translate
 msgid "Translate HTML terms"
-msgstr ""
+msgstr "Перевод HTML-терминов"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__translate__xml_translate
 msgid "Translate XML terms"
-msgstr ""
+msgstr "Перевод XML-терминов"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__translate__standard
 msgid "Translate as a whole"
-msgstr ""
+msgstr "Переводить целиком"
 
 #. module: base
 #. odoo-python
@@ -19865,7 +19998,7 @@ msgstr "Код URL"
 #. odoo-python
 #: code:addons/base/models/ir_attachment.py:0
 msgid "URL attachment (%s) shouldn't be migrated to local."
-msgstr ""
+msgstr "URL-вложение (%s) не должно мигрировать в локальное хранилище."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_server__webhook_url
@@ -19909,7 +20042,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Uh-oh! You’ve got some company inconsistencies here:"
-msgstr ""
+msgstr "Ошибка! Обнаружены несоответствия между компаниями:"
 
 #. module: base
 #: model:res.country,name:base.ua
@@ -19923,6 +20056,8 @@ msgid ""
 "Unable to delete %(record)s because it is used as the default value of %"
 "(field)s"
 msgstr ""
+"Невозможно удалить %(record)s, так как оно используется как значение по "
+"умолчанию для %(field)s"
 
 #. module: base
 #. odoo-python
@@ -19938,7 +20073,7 @@ msgid ""
 "Unable to import'%%(field)s' Properties field as a whole, target individual "
 "property instead."
 msgstr ""
-"Невозможно импортировать поле свойств '%(field)s' целиком, вместо этого "
+"Невозможно импортировать поле свойств '%%(field)s' целиком, вместо этого "
 "выберите отдельное свойство."
 
 #. module: base
@@ -19993,6 +20128,8 @@ msgid ""
 "Unicode strings with encoding declaration are not supported in XML.\n"
 "Remove the encoding declaration."
 msgstr ""
+"Строки Unicode с объявлением кодировки не поддерживаются в XML.\n"
+"Удалите объявление кодировки."
 
 #. module: base
 #. odoo-python
@@ -20012,7 +20149,7 @@ msgstr "Удалить модуль"
 #. odoo-python
 #: code:addons/base/models/res_config.py:0
 msgid "Uninstall modules"
-msgstr ""
+msgstr "Удалить модули"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__uninstallable
@@ -20041,7 +20178,7 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.module_view_kanban
 msgid "Uninstall…"
-msgstr ""
+msgstr "Удалить…"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_currency_form
@@ -20088,7 +20225,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Unknown error during import: %(error_type)s: %(error_message)s"
-msgstr ""
+msgstr "Неизвестная ошибка при импорте: %(error_type)s: %(error_message)s"
 
 #. module: base
 #. odoo-python
@@ -20174,6 +20311,7 @@ msgstr "Непоисковое поле \"%(field)s\" в пути \"%(field_path
 #: code:addons/domains.py:0
 msgid "Unsupported operator on %(field_label)s %(model_label)s in %(domain)s"
 msgstr ""
+"Неподдерживаемый оператор для %(field_label)s %(model_label)s в %(domain)s"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_model_data_search
@@ -20215,7 +20353,7 @@ msgstr "Обновить список модулей"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Update Preferences"
-msgstr ""
+msgstr "Обновить настройки"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__object_write
@@ -20240,6 +20378,8 @@ msgid ""
 "Updating records with different property fields definitions is not "
 "supported. Update by separate definition instead."
 msgstr ""
+"Обновление записей с разными определениями полей свойств не поддерживается. "
+"Выполните обновление по отдельным определениям."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.module_form
@@ -20257,7 +20397,7 @@ msgstr "Модуль обновления"
 #: model_terms:ir.ui.view,arch_db:base.module_form
 #: model_terms:ir.ui.view,arch_db:base.module_view_kanban
 msgid "Upgrading"
-msgstr ""
+msgstr "Обновление"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_attachment__url
@@ -20419,6 +20559,8 @@ msgstr "Пользователь"
 msgid ""
 "User %(user)s cannot be at the same time in exclusive groups %(groups)s."
 msgstr ""
+"Пользователь %(user)s не может одновременно состоять в взаимоисключающих "
+"группах %(groups)s."
 
 #. module: base
 #: model:ir.model,name:base.model_res_users_apikeys
@@ -20555,18 +20697,18 @@ msgstr "Журнал пользователей"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__all_user_ids
 msgid "Users and implied users"
-msgstr ""
+msgstr "Пользователи и косвенные пользователи"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_groups.py:0
 msgid "Users and implied users of %(group)s"
-msgstr ""
+msgstr "Пользователи и косвенные пользователи группы %(group)s"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups__user_ids
 msgid "Users explicitly in this group"
-msgstr ""
+msgstr "Пользователи, явно включенные в эту группу"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups__implied_by_ids
@@ -20779,12 +20921,12 @@ msgstr "Тип представления"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "View code history and restore a previous version"
-msgstr ""
+msgstr "Просмотр истории кода и восстановление предыдущей версии"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_profile_view_list
 msgid "View in speedscope"
-msgstr ""
+msgstr "Просмотр в speedscope"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__mode
@@ -20921,6 +21063,19 @@ msgid ""
 "it contributes to the goals of the company, we then optimize it, and design "
 "the software solutions to best support it."
 msgstr ""
+"Мы – консалтинговая компания в сфере технологий и стратегического "
+"консалтинга, которая создает решения, повышающие ценность бизнеса, путем "
+"внедрения передового программного обеспечения для наших клиентов по всему "
+"миру.\n"
+" <br> <br>\n"
+"В Lumber Inc мы сочетаем практический операционный опыт с глубокими "
+"технологическими знаниями. Мы понимаем, что любое программное обеспечение, "
+"поддерживающее бизнес-операции, должно быть спроектировано таким образом, "
+"чтобы облегчать выполнение критически важных операционных процессов и "
+"служить инструментом для пользователей, а не барьером. Наш подход "
+"ориентирован в первую очередь на процесс: мы убеждаемся, что он работает на "
+"цели компании, затем оптимизируем его и разрабатываем программные решения, "
+"которые наилучшим образом его поддерживают."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__web_icon
@@ -20983,7 +21138,7 @@ msgstr ""
 #. module: base
 #: model:ir.module.category,name:base.module_category_website_sale
 msgid "Website Sale"
-msgstr ""
+msgstr "Вебсайт: Продажи"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__week_start__3
@@ -21336,7 +21491,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/properties_base_definition.py:0
 msgid "You can not change the field of a base definition"
-msgstr ""
+msgstr "Нельзя изменить поле базового определения"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_res_users_login_key
@@ -21481,6 +21636,8 @@ msgid ""
 "You cannot create two date ranges for the same sequence with the same date "
 "range."
 msgstr ""
+"Вы не можете создать два диапазона дат для одной и той же последовательности "
+"с идентичным периодом."
 
 #. module: base
 #. odoo-python
@@ -21495,6 +21652,8 @@ msgid ""
 "You cannot delete %(to_delete_record)s, as it is used by %"
 "(on_restrict_record)s"
 msgstr ""
+"Вы не можете удалить %(to_delete_record)s, так как они используются в %"
+"(on_restrict_record)s"
 
 #. module: base
 #. odoo-python
@@ -21608,6 +21767,8 @@ msgid ""
 "You cannot use “%(property_name)s” because the linked “%(model_name)s” model "
 "doesn't exist or is invalid"
 msgstr ""
+"Вы не можете использовать «%(property_name)s», потому что связанная модель «%"
+"(model_name)s» не существует или недействительна"
 
 #. module: base
 #. odoo-python
@@ -21619,6 +21780,11 @@ msgid ""
 "\n"
 "Operation: %(operation)s"
 msgstr ""
+"У вас недостаточно прав для доступа к полю «%(field)s» объекта %"
+"(document_kind)s (%(document_model)s). Обратитесь к системному "
+"администратору.\n"
+"\n"
+"Операция: %(operation)s"
 
 #. module: base
 #. odoo-python
@@ -21644,6 +21810,7 @@ msgstr "Вы должны указать фильтр для вашего выб
 #: code:addons/base/models/res_users.py:0
 msgid "You must have at least an administrator user."
 msgstr ""
+"В системе должен быть хотя бы один пользователь с правами администратора."
 
 #. module: base
 #: model_terms:ir.actions.act_window,help:base.open_module_tree
@@ -21844,7 +22011,7 @@ msgstr "создать"
 #. odoo-python
 #: code:addons/models.py:0
 msgid "custom field access rules"
-msgstr ""
+msgstr "пользовательские правила доступа к полям"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.STN
@@ -21882,7 +22049,7 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
 msgid "do not contain translatable terms.<br/>"
-msgstr ""
+msgstr "не содержат терминов для перевода.<br/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
@@ -21892,7 +22059,7 @@ msgstr "документация"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
 msgid "does not contain translatable terms.<br/>"
-msgstr ""
+msgstr "не содержит терминов для перевода.<br/>"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__base_module_update__state__done
@@ -21918,7 +22085,7 @@ msgstr "например, \"Роуд-шоу\""
 #. odoo-python
 #: code:addons/base/models/res_users.py:0
 msgid "e.g. %(placeholder)s"
-msgstr ""
+msgstr "например, %(placeholder)s"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
@@ -22099,7 +22266,7 @@ msgstr "html"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__value_field_to_show__html_value
 msgid "html_value"
-msgstr ""
+msgstr "html_value"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_filters__embedded_parent_res_id
@@ -22197,7 +22364,7 @@ msgstr "название"
 #. odoo-python
 #: code:addons/base/models/ir_qweb_fields.py:0
 msgid "narrow"
-msgstr ""
+msgstr "узкий"
 
 #. module: base
 #. odoo-python
@@ -22218,13 +22385,13 @@ msgstr "one2many"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_profile__others
 msgid "others"
-msgstr ""
+msgstr "прочие"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_company.py:0
 msgid "parent_id"
-msgstr ""
+msgstr "parent_id"
 
 #. module: base
 #. odoo-python
@@ -22302,13 +22469,13 @@ msgstr "selection_value"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__value_field_to_show__sequence_id
 msgid "sequence_id"
-msgstr ""
+msgstr "sequence_id"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_qweb_fields.py:0
 msgid "short"
-msgstr ""
+msgstr "короткий"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_services_sales_subscriptions

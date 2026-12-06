@@ -27,7 +27,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:44+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -59,6 +59,11 @@ msgid ""
 "You can define your own carrier for prices.\n"
 "The system is able to add and compute the shipping line.\n"
 msgstr ""
+"\n"
+"Umożliwia dodawanie metod dostawy w zamówieniach sprzedaży.\n"
+"==================================================\n"
+"Można zdefiniować własnego przewoźnika dla cen.\n"
+"System jest w stanie dodać i obliczyć pozycję wysyłkową.\n"
 
 #. module: delivery
 #. odoo-python
@@ -82,27 +87,26 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Hello <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,"
-"<br/><br/>\n"
+"<br><br>\n"
 "        We are glad to inform you that your order has been shipped.\n"
 "        <t t-if=\"object.tracking_ref\">\n"
 "            Your tracking reference is\n"
 "            <strong>\n"
 "                <t t-if=\"object.tracking_url\">\n"
 "                    <a t-attf-href=\"{{ object.tracking_url }}\" "
-"target=\"_blank\" t-out=\"object.tracking_ref\"/>.\n"
+"target=\"_blank\" t-out=\"object.tracking_ref\"></a>.\n"
 "                </t>\n"
 "                <t t-else=\"\">\n"
-"                    <t t-out=\"object.tracking_ref\"/>.\n"
+"                    <t t-out=\"object.tracking_ref\"></t>.\n"
 "                </t>\n"
 "            </strong>\n"
 "        </t>\n"
-"        <br/><br/>\n"
-"        Please find your delivery order attached for more details.<br/><br/"
-">\n"
+"        <br><br>\n"
+"        Please find your delivery order attached for more details.<br><br>\n"
 "        Thank you,\n"
 "        <t t-if=\"user.signature\">\n"
-"            <br/>\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
 "    </p>\n"
@@ -230,14 +234,34 @@ msgid "Add a delivery method"
 msgstr ""
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_order_form_with_carrier
-msgid "Add shipping"
-msgstr "Dodaj wysyłkę"
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_price_rule_tree
+msgid "Add a rule"
+msgstr ""
 
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
 msgid "Additional margin"
 msgstr "Dodatkowa marża"
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "All countries"
+msgstr ""
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "All pricelists"
+msgstr ""
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "All states"
+msgstr ""
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "All zip"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__allow_cash_on_delivery
@@ -273,19 +297,9 @@ msgstr ""
 "zapomniałeś obliczyć stawki."
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid "Availability"
-msgstr "Dostępność"
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_choose_delivery_carrier__available_carrier_ids
 msgid "Available Carriers"
 msgstr "Dostępni przewoźnicy"
-
-#. module: delivery
-#: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__delivery_type__base_on_rule
-msgid "Based on Rules"
-msgstr "Na podstawie reguł"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__can_generate_return
@@ -353,6 +367,11 @@ msgstr "Warunek"
 #. module: delivery
 #: model:ir.model,name:delivery.model_res_config_settings
 msgid "Config Settings"
+msgstr "Konfiguracja ustawień"
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "Configuration"
 msgstr ""
 
 #. module: delivery
@@ -440,6 +459,11 @@ msgid "Define a new delivery method"
 msgstr "Zdefiniuj nową metodę dostawy"
 
 #. module: delivery
+#: model:ir.module.module,summary:base.module_delivery
+msgid "Deliver orders with your own drivers."
+msgstr ""
+
+#. module: delivery
 #: model:ir.ui.menu,name:delivery.sale_menu_action_delivery_carrier_form
 #: model:product.category,name:delivery.product_category_deliveries
 msgid "Deliveries"
@@ -449,11 +473,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_price_rule_form
 msgid "Delivery Cost"
 msgstr "Koszt dostawy"
-
-#. module: delivery
-#: model:ir.module.module,shortdesc:base.module_delivery
-msgid "Delivery Costs"
-msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__delivery_currency_id
@@ -487,7 +506,6 @@ msgstr ""
 
 #. module: delivery
 #: model:ir.actions.act_window,name:delivery.action_delivery_carrier_form
-#: model_terms:ir.ui.view,arch_db:delivery.delivery_provider_module_kanban
 msgid "Delivery Methods"
 msgstr "Metody dostaw"
 
@@ -527,6 +545,13 @@ msgstr "Reguły cen dostawy"
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__product_id
 msgid "Delivery Product"
 msgstr "Produkt dostawy"
+
+#. module: delivery
+#. odoo-python
+#: code:addons/delivery/models/delivery_carrier.py:0
+#: model:ir.actions.server,name:delivery.action_delivery_provider_modules
+msgid "Delivery Providers"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_sale_order__delivery_set
@@ -667,13 +692,6 @@ msgstr ""
 "kompletacji."
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid ""
-"Filling this form allows you to make the delivery method available according "
-"to the content of the order or its destination."
-msgstr ""
-
-#. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.res_config_settings_view_form
 msgid "Find a Delivery Provider"
 msgstr ""
@@ -684,15 +702,9 @@ msgid "Fixed Margin"
 msgstr "Stała marża"
 
 #. module: delivery
-#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__fixed_price
-#: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__delivery_type__fixed
-msgid "Fixed Price"
-msgstr "Cena stała"
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__free_over
-msgid "Free if order amount is above"
-msgstr "Bezpłatnie, jeśli kwota zamówienia przekracza"
+msgid "Free above"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__return_label_on_delivery
@@ -711,7 +723,7 @@ msgstr "Uzyskaj stawkę i utwórz przesyłkę"
 
 #. module: delivery
 #. odoo-javascript
-#: code:addons/delivery/static/src/widgets/carrier_rates_loader.xml:0
+#: code:addons/delivery/static/src/backend/widgets/carrier_rates_loader.xml:0
 msgid "Get all rates"
 msgstr ""
 
@@ -748,32 +760,15 @@ msgid ""
 msgstr ""
 
 #. module: delivery
-#: model:ir.model.fields,help:delivery.field_delivery_carrier__max_volume
-msgid ""
-"If the total volume of the order is over this volume, the method won't be "
-"available."
-msgstr ""
-"Jeśli całkowita objętość zamówienia przekracza tę objętość, metoda nie "
-"będzie dostępna."
-
-#. module: delivery
-#: model:ir.model.fields,help:delivery.field_delivery_carrier__max_weight
-msgid ""
-"If the total weight of the order is over this weight, the method won't be "
-"available."
-msgstr ""
-"Jeśli całkowita waga przesyłki przekracza tę wagę, ta metoda nie będzie "
-"dostępna."
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard_line__product_image
 msgid "Image 128"
-msgstr ""
+msgstr "Obraz 128"
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid "Install more Providers"
-msgstr "Zainstaluj więcej przewoźników"
+#: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__delivery_type__in_house
+#: model:ir.module.module,shortdesc:base.module_delivery
+msgid "In-house Delivery"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__shipping_insurance
@@ -833,7 +828,7 @@ msgstr "Data ostatniej aktualizacji"
 
 #. module: delivery
 #. odoo-javascript
-#: code:addons/delivery/static/src/widgets/carrier_rates_loader.xml:0
+#: code:addons/delivery/static/src/backend/widgets/carrier_rates_loader.xml:0
 msgid "Loading Rates"
 msgstr ""
 
@@ -898,18 +893,6 @@ msgid "Name"
 msgstr "Nazwa"
 
 #. module: delivery
-#. odoo-python
-#: code:addons/delivery/models/delivery_carrier.py:0
-msgid "New Providers"
-msgstr "Nowi Przewoźnicy"
-
-#. module: delivery
-#. odoo-python
-#: code:addons/delivery/models/delivery_carrier.py:0
-msgid "Not available for current order"
-msgstr "Niedostępne dla aktualnego zamówienia"
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard__name
 msgid "Note Reference"
 msgstr ""
@@ -922,7 +905,7 @@ msgstr ""
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard__note_line_ids
 msgid "Operations"
-msgstr ""
+msgstr "Operacje"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_price_rule__operator
@@ -942,7 +925,7 @@ msgstr ""
 #. module: delivery
 #: model:ir.model,name:delivery.model_payment_method
 msgid "Payment Method"
-msgstr ""
+msgstr "Metoda płatności"
 
 #. module: delivery
 #: model:ir.model,name:delivery.model_payment_provider
@@ -952,12 +935,7 @@ msgstr "Operator płatności"
 #. module: delivery
 #: model:ir.model,name:delivery.model_payment_transaction
 msgid "Payment Transaction"
-msgstr ""
-
-#. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid "Please select a country before choosing a state or a zip prefix."
-msgstr "Najpierw wybierz kraj, a następnie stan lub prefiks kodu pocztowego."
+msgstr "Transakcja płatnicza"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_zip_prefix__name
@@ -979,6 +957,7 @@ msgid ""
 msgstr ""
 
 #. module: delivery
+#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__fixed_price
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable__price
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable_factor__price
 msgid "Price"
@@ -991,12 +970,18 @@ msgid "Price Rules"
 msgstr "Reguły cen"
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid "Pricing"
-msgstr "Ceny"
+#: model:ir.model.fields,help:delivery.field_delivery_carrier__fixed_price
+msgid "Price of the delivery when no pricing rule matches."
+msgstr ""
+
+#. module: delivery
+#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__pricelist_ids
+msgid "Pricelists"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__price_rule_ids
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
 msgid "Pricing Rules"
 msgstr "Reguły cen"
 
@@ -1004,7 +989,7 @@ msgstr "Reguły cen"
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard_line__product_id
 #: model_terms:ir.ui.view,arch_db:delivery.report_delivery_note
 msgid "Product"
-msgstr ""
+msgstr "Produkt"
 
 #. module: delivery
 #: model:ir.model,name:delivery.model_product_category
@@ -1024,6 +1009,11 @@ msgid "Provider"
 msgstr "Dostawca"
 
 #. module: delivery
+#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__provider_icon
+msgid "Provider Icon"
+msgstr ""
+
+#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard_line__product_uom_qty
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable__quantity
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable_factor__quantity
@@ -1033,6 +1023,11 @@ msgstr "Ilość"
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard_line__remaining_qty_to_ship
 msgid "Remaining Qty To Ship"
+msgstr ""
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "Restrictions"
 msgstr ""
 
 #. module: delivery
@@ -1099,6 +1094,11 @@ msgid "Shipped"
 msgstr ""
 
 #. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_order_form_with_carrier
+msgid "Shipping"
+msgstr ""
+
+#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard__shipping_date
 msgid "Shipping Date"
 msgstr ""
@@ -1149,6 +1149,11 @@ msgid "Supports Shipping Insurance"
 msgstr "Wspiera Ubezpieczenie Przesyłki"
 
 #. module: delivery
+#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__support_test_environment
+msgid "Test Environment"
+msgstr ""
+
+#. module: delivery
 #: model:delivery.carrier,name:delivery.delivery_carrier
 #: model:product.template,name:delivery.product_product_delivery_poste_product_template
 msgid "The Poste"
@@ -1176,6 +1181,11 @@ msgid ""
 msgstr ""
 "Ta metoda jest dostępna, jedynie jeśli przynajmniej jeden produkt z "
 "zamówienia ma jeden z poniższych tagów."
+
+#. module: delivery
+#: model:ir.model.fields,help:delivery.field_delivery_carrier__pricelist_ids
+msgid "The method is available only if the order uses one of these pricelists."
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__get_return_label_from_portal
@@ -1367,7 +1377,7 @@ msgstr "Twoja płatność została anulowana."
 #. module: delivery
 #: model_terms:payment.provider,done_msg:delivery.payment_provider_cod
 msgid "Your payment has been processed."
-msgstr ""
+msgstr "Płatność została przetworzona."
 
 #. module: delivery
 #: model:ir.actions.act_window,name:delivery.action_delivery_zip_prefix_list
@@ -1395,6 +1405,3 @@ msgid ""
 "{{ object.so_id.company_id.name }} Shipping Confirmation (Ref "
 "{{ object.so_id.name or 'n/a' }})"
 msgstr ""
-
-#~ msgid "<i class=\"oi me-1\" data-icon=\"east\"/>Get rate"
-#~ msgstr "<i class=\"oi me-1\" data-icon=\"east\"/>Uzyskaj stawkę"

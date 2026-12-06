@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 18:10+0000\n"
+"POT-Creation-Date: 2026-12-04 18:16+0000\n"
 "PO-Revision-Date: 2026-09-10 19:31+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -377,24 +377,31 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_ar.field_res_partner__l10n_ar_afip_code
 #: model:ir.model.fields,field_description:l10n_ar.field_res_users__l10n_ar_afip_code
 msgid "AFIP Identification Code"
-msgstr ""
+msgstr "Código de identificación de AFIP"
 
 #. module: l10n_ar
 #: model:ir.model.fields,field_description:l10n_ar.field_res_partner__l10n_ar_afip_id_value
 #: model:ir.model.fields,field_description:l10n_ar.field_res_users__l10n_ar_afip_id_value
 msgid "AFIP Identification Number"
-msgstr ""
+msgstr "Número de identificación de AFIP"
 
 #. module: l10n_ar
 #: model:ir.model.fields,help:l10n_ar.field_res_partner__l10n_ar_afip_code
 #: model:ir.model.fields,help:l10n_ar.field_res_users__l10n_ar_afip_code
 msgid "AFIP catalog code (catálogo A4) derived from the partner identifiers."
 msgstr ""
+"Código de catálogo de AFIP (catálogo A4) derivado de los identificadores del "
+"contacto."
 
 #. module: l10n_ar
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "AN"
+msgstr "AN"
+
+#. module: l10n_ar
+#: model:ir.model.fields,field_description:l10n_ar.field_res_company__l10n_ar_final_consumer_limit
+msgid "AR Final Consumer Max Amount"
 msgstr ""
 
 #. module: l10n_ar
@@ -544,7 +551,7 @@ msgstr "Los códigos de actividad deben tener como máximo 6 caracteres"
 #. module: l10n_ar
 #: model:ir.module.module,shortdesc:base.module_l10n_ar
 msgid "Argentina - Accounting"
-msgstr ""
+msgstr "Argentina - Contabilidad"
 
 #. module: l10n_ar
 #: model:ir.model.fields,help:l10n_ar.field_account_journal__l10n_ar_is_pos
@@ -644,7 +651,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "Birth certificate / Acta de nacimiento."
-msgstr ""
+msgstr "Acta de nacimiento"
 
 #. module: l10n_ar
 #: model:product.template,name:l10n_ar.product_product_exento_product_template
@@ -660,7 +667,7 @@ msgstr "CBU"
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "CDI"
-msgstr ""
+msgstr "CDI"
 
 #. module: l10n_ar
 #. odoo-python
@@ -672,25 +679,25 @@ msgstr "CF"
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "CI"
-msgstr ""
+msgstr "CI"
 
 #. module: l10n_ar
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "CI Bs. As. RNP."
-msgstr ""
+msgstr "CI Bs. As. RNP."
 
 #. module: l10n_ar
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "CI Federal Police."
-msgstr ""
+msgstr "CI Policía Federal."
 
 #. module: l10n_ar
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "CIBAR"
-msgstr ""
+msgstr "CIBAR"
 
 #. module: l10n_ar
 #. odoo-python
@@ -702,13 +709,13 @@ msgstr "CPERCEL"
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "CPF"
-msgstr ""
+msgstr "CPF"
 
 #. module: l10n_ar
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "CUIL"
-msgstr ""
+msgstr "CUIL"
 
 #. module: l10n_ar
 #. odoo-python
@@ -730,7 +737,7 @@ msgstr "Diferencias en el conteo de efectivo reconocidas como pérdida."
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "CdM"
-msgstr ""
+msgstr "CdM"
 
 #. module: l10n_ar
 #: model:ir.model.fields,field_description:l10n_ar.field_l10n_ar_afip_responsibility_type__code
@@ -761,6 +768,8 @@ msgid ""
 "Computed field that will convert the CUIT to the format {person_category:2}-"
 "{number:10}-{validation_number:1}"
 msgstr ""
+"Campo calculado que convierte el CUIT al formato {categoría_persona:2}-"
+"{número:10}-{número_validación:1}"
 
 #. module: l10n_ar
 #: model:ir.model,name:l10n_ar.model_res_config_settings
@@ -774,7 +783,7 @@ msgstr "Contacto"
 
 #. module: l10n_ar
 #. odoo-python
-#: code:addons/l10n_ar/models/res_company.py:0
+#: code:addons/l10n_ar/models/res_partner.py:0
 msgid ""
 "Could not change the ARCA Responsibility of this company because there are "
 "already accounting entries."
@@ -813,7 +822,7 @@ msgstr "Moneda"
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "DNI"
-msgstr ""
+msgstr "DNI"
 
 #. module: l10n_ar
 #: model_terms:ir.ui.view,arch_db:l10n_ar.custom_header
@@ -883,7 +892,7 @@ msgstr "Tipos de documentos"
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "ET"
-msgstr ""
+msgstr "ET"
 
 #. module: l10n_ar
 #. odoo-python
@@ -935,6 +944,37 @@ msgid "FEERCELP"
 msgstr "FEERCELP"
 
 #. module: l10n_ar
+#: model:ir.model.fields,field_description:l10n_ar.field_account_bank_statement_line__l10n_ar_fx_note_id
+#: model:ir.model.fields,field_description:l10n_ar.field_account_move__l10n_ar_fx_note_id
+msgid "FX Note"
+msgstr ""
+
+#. module: l10n_ar
+#. odoo-python
+#: code:addons/l10n_ar/models/account_move.py:0
+msgid "FX Note %(note)s generated for exchange difference %(entries)s."
+msgstr ""
+
+#. module: l10n_ar
+#: model:ir.model.fields,field_description:l10n_ar.field_account_bank_statement_line__l10n_ar_fx_note_pending
+#: model:ir.model.fields,field_description:l10n_ar.field_account_move__l10n_ar_fx_note_pending
+#: model_terms:ir.ui.view,arch_db:l10n_ar.view_account_invoice_filter
+msgid "FX Note Pending"
+msgstr ""
+
+#. module: l10n_ar
+#. odoo-python
+#: code:addons/l10n_ar/models/account_move.py:0
+msgid "FX Notes"
+msgstr ""
+
+#. module: l10n_ar
+#. odoo-python
+#: code:addons/l10n_ar/models/account_move.py:0
+msgid "FX difference - %(invoice)s"
+msgstr ""
+
+#. module: l10n_ar
 #: model:ir.model,name:l10n_ar.model_account_fiscal_position
 msgid "Fiscal Position"
 msgstr "Posición fiscal"
@@ -951,12 +991,20 @@ msgid ""
 "For the selected ARCA Responsibility you must set a CUIT (country Argentina "
 "with VAT)."
 msgstr ""
+"Para la responsabilidad ARCA seleccionada, debes establecer un CUIT (país "
+"Argentina con IVA)."
 
 #. module: l10n_ar
 #: model:ir.model.fields,field_description:l10n_ar.field_res_partner__l10n_ar_formatted_vat
 #: model:ir.model.fields,field_description:l10n_ar.field_res_users__l10n_ar_formatted_vat
 msgid "Formatted VAT"
 msgstr "CUIT formateado"
+
+#. module: l10n_ar
+#: model_terms:ir.ui.view,arch_db:l10n_ar.view_invoice_tree
+#: model_terms:ir.ui.view,arch_db:l10n_ar.view_move_form
+msgid "Generate FX Note"
+msgstr ""
 
 #. module: l10n_ar
 #. odoo-python
@@ -1084,13 +1132,13 @@ msgstr "IIBB:"
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "Identification Code."
-msgstr ""
+msgstr "Código de identificación."
 
 #. module: l10n_ar
 #: model:ir.model.fields,help:l10n_ar.field_res_partner__l10n_ar_afip_id_value
 #: model:ir.model.fields,help:l10n_ar.field_res_users__l10n_ar_afip_id_value
 msgid "Identification number reported to AFIP."
-msgstr ""
+msgstr "Número de identificación informado a AFIP."
 
 #. module: l10n_ar
 #: model:product.template,name:l10n_ar.product_product_quote_despacho_product_template
@@ -1126,13 +1174,13 @@ msgstr "Apunte contable"
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "LC"
-msgstr ""
+msgstr "LC"
 
 #. module: l10n_ar
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "LE"
-msgstr ""
+msgstr "LE"
 
 #. module: l10n_ar
 #: model:ir.model.fields,field_description:l10n_ar.field_l10n_ar_afip_responsibility_type__write_uid
@@ -1176,13 +1224,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "Libreta cívica."
-msgstr ""
+msgstr "Libreta cívica."
 
 #. module: l10n_ar
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "Libreta de enrolamiento."
-msgstr ""
+msgstr "Libreta de enrolamiento."
 
 #. module: l10n_ar
 #: model:ir.model.fields,help:l10n_ar.field_account_fiscal_position__l10n_ar_afip_responsibility_type_ids
@@ -1207,7 +1255,7 @@ msgstr "Logo"
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "Migration Certificate / Certificado de migración."
-msgstr ""
+msgstr "Certificado de migración."
 
 #. module: l10n_ar
 #. odoo-python
@@ -1235,7 +1283,7 @@ msgstr "¡El nombre debe ser único!"
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "National Identity Card (Documento Nacional de Identidad)."
-msgstr ""
+msgstr "Documento Nacional de Identidad."
 
 #. module: l10n_ar
 #: model:ir.model.fields,field_description:l10n_ar.field_res_country__l10n_ar_natural_vat
@@ -1252,6 +1300,13 @@ msgstr "No hay CUIT configurado para el contacto [%i] %s"
 #: model:product.template,name:l10n_ar.product_product_cero_product_template
 msgid "Non-industrialized animals and vegetables (VAT Zero)"
 msgstr "Animales y vegetales no industrializados (IVA Cero)"
+
+#. module: l10n_ar
+#. odoo-python
+#: code:addons/l10n_ar/models/account_move.py:0
+msgid ""
+"None of the selected invoices have an exchange difference pending an FX Note."
+msgstr ""
 
 #. module: l10n_ar
 #: model:ir.model.fields.selection,name:l10n_ar.selection__account_tax_group__l10n_ar_vat_afip_code__0
@@ -1297,6 +1352,13 @@ msgid "Online Invoice"
 msgstr "Factura en linea"
 
 #. module: l10n_ar
+#: model:ir.model.fields,help:l10n_ar.field_res_company__l10n_ar_final_consumer_limit
+msgid ""
+"Order total above which a Consumidor Final must provide their DNI. Set by "
+"ARCA for sales to an unidentified Consumidor Final."
+msgstr ""
+
+#. module: l10n_ar
 #. odoo-python
 #: code:addons/l10n_ar/models/account_move.py:0
 msgid "Other National Ind. Taxes %s"
@@ -1321,7 +1383,7 @@ msgstr "Empresa"
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "Pending (en trámite)."
-msgstr ""
+msgstr "Pendiente (en trámite)."
 
 #. module: l10n_ar
 #. odoo-python
@@ -1384,6 +1446,8 @@ msgid ""
 "Provincial ID card (Cédula de Identidad); the AFIP document type is derived "
 "from the partner's province."
 msgstr ""
+"Cédula de Identidad; el tipo de documento de AFIP se obtiene de la provincia "
+"del contacto."
 
 #. module: l10n_ar
 #: model:ir.model.fields,field_description:l10n_ar.field_l10n_latam_document_type__purchase_aliquots
@@ -1417,7 +1481,7 @@ msgstr "Tipos de responsabilidad"
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "SIGD"
-msgstr ""
+msgstr "SIGD"
 
 #. module: l10n_ar
 #: model:ir.model.fields,field_description:l10n_ar.field_l10n_ar_afip_responsibility_type__sequence
@@ -1497,6 +1561,9 @@ msgid ""
 "its document type. Please set a state that issues a state ID (Buenos Aires, "
 "Córdoba, …)"
 msgstr ""
+"La cédula de identidad (CI) estatal requiere una provincia argentina en la "
+"dirección para determinar su tipo de documento. Define una provincia que "
+"emita una cédula de identidad estatal (Buenos Aires, Córdoba, etc.)"
 
 #. module: l10n_ar
 #: model_terms:ir.ui.view,arch_db:l10n_ar.report_invoice_document
@@ -1573,14 +1640,14 @@ msgstr "Tipo"
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid ""
 "Unidentified / global daily sales (Sin identificar / venta global diaria)."
-msgstr ""
+msgstr "Sin identificar / venta global diaria."
 
 #. module: l10n_ar
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid ""
 "Unique Labor Identification Code (Código Único de Identificación Laboral)."
-msgstr ""
+msgstr "Código Único de Identificación Laboral."
 
 #. module: l10n_ar
 #: model:ir.model.fields.selection,name:l10n_ar.selection__account_tax_group__l10n_ar_vat_afip_code__1
@@ -1596,13 +1663,13 @@ msgstr "Conceptos no gravados"
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "UpApP"
-msgstr ""
+msgstr "UpApP"
 
 #. module: l10n_ar
 #. odoo-python
 #: code:addons/l10n_ar/tools/partner_identifiers.py:0
 msgid "Used by Anses for Padrón."
-msgstr ""
+msgstr "Usado por ANSES para Padrón."
 
 #. module: l10n_ar
 #: model:ir.model.fields,field_description:l10n_ar.field_account_tax_group__l10n_ar_vat_afip_code
@@ -1656,51 +1723,3 @@ msgstr "Cero"
 #: model_terms:ir.ui.view,arch_db:l10n_ar.view_move_form
 msgid "to"
 msgstr "al"
-
-#~ msgid "CUIT number must be prefixed with one of the following: %s"
-#~ msgstr "El número CUIT debe ir precedido con alguno de los siguientes: %s"
-
-#~ msgid ""
-#~ "Changing ARCA Responsibility type is not allowed once document(s) "
-#~ "have                         been issued for your account. Please contact "
-#~ "us directly for this                         operation."
-#~ msgstr ""
-#~ "No puedes cambiar el tipo de responsabilidad de ARCA una vez que ya "
-#~ "emitiste                         documentos para tu cuenta. Contáctanos "
-#~ "para realizar esta                         operación."
-
-#~ msgid ""
-#~ "Computed field that returns VAT or nothing if this one is not set for the "
-#~ "partner"
-#~ msgstr ""
-#~ "Campo computado que retorna el CUIT o nada si no esta definido en el "
-#~ "contacto"
-
-#~ msgid ""
-#~ "Computed field that will convert the given VAT number to the format "
-#~ "{person_category:2}-{number:10}-{validation_number:1}"
-#~ msgstr ""
-#~ "Campo computado que convertirá el número CUIT al formato "
-#~ "{categoría_persona:2}-{número:10}-{número_validación:1}"
-
-#~ msgid ""
-#~ "For the selected ARCA Responsibility you will need to set CUIT "
-#~ "Identification Type"
-#~ msgstr ""
-#~ "Para la responsabilidad de la ARCA seleccionada deberás definir el tipo "
-#~ "de identificación CUIT."
-
-#~ msgid "Identification Types"
-#~ msgstr "Tipos de identificación"
-
-#~ msgid "Invalid length for \"%s\""
-#~ msgstr "Longitud invalida para \"%s\""
-
-#~ msgid "Only numbers allowed for \"%s\""
-#~ msgstr "Solo se permiten números para “%s”"
-
-#~ msgid "The validation digit is not valid for \"%s\""
-#~ msgstr "El dígito de validación no es válido para \"%s\""
-
-#~ msgid "VAT"
-#~ msgstr "IVA"

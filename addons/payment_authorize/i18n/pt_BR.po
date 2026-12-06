@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~12.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 14:35+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -33,7 +33,7 @@ msgstr "Número de roteamento ABA"
 #. module: payment_authorize
 #: model:payment.method,name:payment_authorize.payment_method_ach_direct_debit
 msgid "ACH Direct Debit"
-msgstr ""
+msgstr "Débito direto ACH"
 
 #. module: payment_authorize
 #: model_terms:ir.ui.view,arch_db:payment_authorize.payment_provider_form
@@ -63,32 +63,32 @@ msgstr "Número da conta"
 #. module: payment_authorize
 #: model:payment.method,name:payment_authorize.payment_method_amex
 msgid "American Express"
-msgstr ""
+msgstr "American Express"
 
 #. module: payment_authorize
 #: model:ir.module.module,summary:base.module_payment_authorize
 msgid "An payment provider covering the US, Australia, and Canada."
-msgstr ""
+msgstr "Um provedor de pagamento que atende os EUA, Austrália e Canadá."
 
 #. module: payment_authorize
 #: model:ir.model.fields,field_description:payment_authorize.field_payment_provider__authorize_client_key
 msgid "Authorize API Client Key"
-msgstr ""
+msgstr "Autorizar chave de cliente da API"
 
 #. module: payment_authorize
 #: model:ir.model.fields,field_description:payment_authorize.field_payment_provider__authorize_login
 msgid "Authorize API Login ID"
-msgstr ""
+msgstr "Autorizar ID de login da API"
 
 #. module: payment_authorize
 #: model:ir.model.fields,field_description:payment_authorize.field_payment_provider__authorize_signature_key
 msgid "Authorize API Signature Key"
-msgstr ""
+msgstr "Autorizar chave de assinatura da API"
 
 #. module: payment_authorize
 #: model:ir.model.fields,field_description:payment_authorize.field_payment_provider__authorize_transaction_key
 msgid "Authorize API Transaction Key"
-msgstr ""
+msgstr "Autorizar chave de transação da API"
 
 #. module: payment_authorize
 #: model:ir.model.fields,field_description:payment_authorize.field_payment_provider__authorize_webhook_id
@@ -124,7 +124,7 @@ msgstr "Conta corrente empresarial"
 #. module: payment_authorize
 #: model:payment.method,name:payment_authorize.payment_method_card
 msgid "Card"
-msgstr ""
+msgstr "Cartão"
 
 #. module: payment_authorize
 #: model_terms:ir.ui.view,arch_db:payment_authorize.inline_form
@@ -153,6 +153,12 @@ msgstr ""
 
 #. module: payment_authorize
 #. odoo-python
+#: code:addons/payment_authorize/models/authorize_request.py:0
+msgid "Could not retrieve the transaction details."
+msgstr "Não foi possível recuperar os detalhes da transação."
+
+#. module: payment_authorize
+#. odoo-python
 #: code:addons/payment_authorize/models/payment_transaction.py:0
 msgid ""
 "Could not retrieve the transaction details. (error code: %(error_code)s; "
@@ -164,12 +170,12 @@ msgstr ""
 #. module: payment_authorize
 #: model:payment.method,name:payment_authorize.payment_method_diners
 msgid "Diners Club International"
-msgstr ""
+msgstr "Diners Club International"
 
 #. module: payment_authorize
 #: model:payment.method,name:payment_authorize.payment_method_discover
 msgid "Discover"
-msgstr ""
+msgstr "Descubra"
 
 #. module: payment_authorize
 #: model:ir.model.fields,field_description:payment_authorize.field_payment_provider__display_name
@@ -213,7 +219,7 @@ msgstr "ID"
 #. module: payment_authorize
 #: model:payment.method,name:payment_authorize.payment_method_jcb
 msgid "JCB"
-msgstr ""
+msgstr "JCB"
 
 #. module: payment_authorize
 #: model_terms:ir.ui.view,arch_db:payment_authorize.inline_form
@@ -223,7 +229,7 @@ msgstr "MM"
 #. module: payment_authorize
 #: model:payment.method,name:payment_authorize.payment_method_mastercard
 msgid "MasterCard"
-msgstr ""
+msgstr "MasterCard"
 
 #. module: payment_authorize
 #: model_terms:ir.ui.view,arch_db:payment_authorize.inline_form
@@ -244,7 +250,7 @@ msgstr "Provedor de serviços de pagamento"
 #. module: payment_authorize
 #: model:ir.module.module,shortdesc:base.module_payment_authorize
 msgid "Payment Provider: Authorize.Net"
-msgstr ""
+msgstr "Provedor de pagamento: Authorize.Net"
 
 #. module: payment_authorize
 #: model:ir.model,name:payment_authorize.model_payment_token
@@ -349,7 +355,7 @@ msgstr "Transação não encontrada."
 #. module: payment_authorize
 #: model:payment.method,name:payment_authorize.payment_method_visa
 msgid "VISA"
-msgstr ""
+msgstr "VISA"
 
 #. module: payment_authorize
 #: model_terms:ir.ui.view,arch_db:payment_authorize.payment_provider_form
@@ -366,9 +372,3 @@ msgstr "AA"
 #: code:addons/payment_authorize/models/payment_provider.py:0
 msgid "Your Authorize.Net webhook was successfully set up!"
 msgstr "Seu webhook do Authorize.Net foi configurado com sucesso!"
-
-msgid "How to get paid with Authorize.Net"
-msgstr "Como receber pagamentos com Authorize.Net"
-
-msgid "This action cannot be performed while the provider is disabled."
-msgstr "Esta ação não pode ser executada enquanto o provedor está desativado."

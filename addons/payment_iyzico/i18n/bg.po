@@ -41,6 +41,8 @@ msgid ""
 "An error occurred during processing of your payment (code %(code)s: %"
 "(explanation)s). Please try again."
 msgstr ""
+"Възникна грешка при обработката на вашето плащане (код %(code)s: %"
+"(explanation)s). Моля, опитайте отново."
 
 #. module: payment_iyzico
 #: model:payment.method,name:payment_iyzico.payment_method_bank_transfer
@@ -72,17 +74,17 @@ msgstr "ID"
 #. module: payment_iyzico
 #: model:ir.model.fields.selection,name:payment_iyzico.selection__payment_provider__code__iyzico
 msgid "Iyzico"
-msgstr ""
+msgstr "Iyzico"
 
 #. module: payment_iyzico
 #: model:ir.model.fields,field_description:payment_iyzico.field_payment_provider__iyzico_key_id
 msgid "Iyzico API Key"
-msgstr ""
+msgstr "Iyzico API ключ"
 
 #. module: payment_iyzico
 #: model:ir.model.fields,field_description:payment_iyzico.field_payment_provider__iyzico_key_secret
 msgid "Iyzico Secret Key"
-msgstr ""
+msgstr "Iyzico таен ключ"
 
 #. module: payment_iyzico
 #: model:payment.method,name:payment_iyzico.payment_method_mastercard
@@ -116,11 +118,13 @@ msgid ""
 "The payment provider rejected the request.\n"
 "%s"
 msgstr ""
+"Доставчикът на разплащателни услуги отхвърли заявката.\n"
+"%s"
 
 #. module: payment_iyzico
 #: model:ir.model.fields,help:payment_iyzico.field_payment_provider__code
 msgid "The technical code of this payment provider."
-msgstr ""
+msgstr "Техническият код на този доставчик на разплащателни услуги."
 
 #. module: payment_iyzico
 #: model:payment.method,name:payment_iyzico.payment_method_troy
@@ -131,7 +135,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/payment_iyzico/models/payment_transaction.py:0
 msgid "Unknown status code: %s"
-msgstr ""
+msgstr "Неизвестен код на състояние: %s"
 
 #. module: payment_iyzico
 #: model:payment.method,name:payment_iyzico.payment_method_visa

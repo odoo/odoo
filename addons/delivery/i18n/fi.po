@@ -25,7 +25,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 13:58+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/"
@@ -55,6 +55,11 @@ msgid ""
 "You can define your own carrier for prices.\n"
 "The system is able to add and compute the shipping line.\n"
 msgstr ""
+"\n"
+"Voit lisätä toimitustapoja myyntitilauksiin.\n"
+"==================================================\n"
+"Voit määritellä oman toimituspalvelusi hintoja varten.\n"
+"Järjestelmä pystyy lisäämään ja laskemaan toimitusrivin.\n"
 
 #. module: delivery
 #. odoo-python
@@ -78,62 +83,32 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Hello <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,"
-"<br/><br/>\n"
+"<br><br>\n"
 "        We are glad to inform you that your order has been shipped.\n"
 "        <t t-if=\"object.tracking_ref\">\n"
 "            Your tracking reference is\n"
 "            <strong>\n"
 "                <t t-if=\"object.tracking_url\">\n"
 "                    <a t-attf-href=\"{{ object.tracking_url }}\" "
-"target=\"_blank\" t-out=\"object.tracking_ref\"/>.\n"
+"target=\"_blank\" t-out=\"object.tracking_ref\"></a>.\n"
 "                </t>\n"
 "                <t t-else=\"\">\n"
-"                    <t t-out=\"object.tracking_ref\"/>.\n"
+"                    <t t-out=\"object.tracking_ref\"></t>.\n"
 "                </t>\n"
 "            </strong>\n"
 "        </t>\n"
-"        <br/><br/>\n"
-"        Please find your delivery order attached for more details.<br/><br/"
-">\n"
+"        <br><br>\n"
+"        Please find your delivery order attached for more details.<br><br>\n"
 "        Thank you,\n"
 "        <t t-if=\"user.signature\">\n"
-"            <br/>\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
 "    </p>\n"
 "</div>\n"
 "            "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px;\">\n"
-"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Hei <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,"
-"<br/><br/>\n"
-"        Voimme iloksemme ilmoittaa, että tilauksesi on lähetetty.\n"
-"        <t t-if=\"object.tracking_ref\">\n"
-"            Seurantanumerosi on\n"
-"            <strong>\n"
-"                <t t-if=\"object.tracking_url\">\n"
-"                    <a t-attf-href=\"{{ object.tracking_url }}\" "
-"target=\"_blank\" t-out=\"object.tracking_ref\"/>.\n"
-"                </t>\n"
-"                <t t-else=\"\">\n"
-"                    <t t-out=\"object.tracking_ref\"/>.\n"
-"                </t>\n"
-"            </strong>\n"
-"        </t>\n"
-"        <br/><br/>\n"
-"        Löydät lisätietoja liitteenä olevasta toimitustilauksesta.<br/><br/"
-">\n"
-"        Kiitos,\n"
-"        <t t-if=\"user.signature\">\n"
-"            <br/>\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
-"out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
-"        </t>\n"
-"    </p>\n"
-"</div>\n"
-"            "
 
 #. module: delivery
 #. odoo-python
@@ -160,12 +135,12 @@ msgstr ""
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
 msgid "<span class=\"o_stat_text text-danger\">No debug</span>"
-msgstr "<span class=\"o_stat_text text-danger\">Ei virheenkorjausta</span>"
+msgstr "<span class=\"o_stat_text text-danger\">Ei viankorjausta</span>"
 
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
 msgid "<span class=\"text-success\">Debug requests</span>"
-msgstr "<span class=\"text-success\">Kutsujen debug</span>"
+msgstr "<span class=\"text-success\">Viankorjauspyynnöt</span>"
 
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
@@ -253,14 +228,34 @@ msgid "Add a delivery method"
 msgstr ""
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_order_form_with_carrier
-msgid "Add shipping"
-msgstr "Lisää toimitus"
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_price_rule_tree
+msgid "Add a rule"
+msgstr ""
 
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
 msgid "Additional margin"
 msgstr "Lisämarginaali"
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "All countries"
+msgstr ""
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "All pricelists"
+msgstr ""
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "All states"
+msgstr ""
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "All zip"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__allow_cash_on_delivery
@@ -295,19 +290,9 @@ msgstr ""
 "Olet saattanut unohtaa laskea hinnat."
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid "Availability"
-msgstr "Saatavuus"
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_choose_delivery_carrier__available_carrier_ids
 msgid "Available Carriers"
 msgstr "Valittavissa olevat kuljetusyritykset"
-
-#. module: delivery
-#: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__delivery_type__base_on_rule
-msgid "Based on Rules"
-msgstr "Perustuu sääntöihin"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__can_generate_return
@@ -375,6 +360,11 @@ msgstr "Ehto"
 #. module: delivery
 #: model:ir.model,name:delivery.model_res_config_settings
 msgid "Config Settings"
+msgstr ""
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "Configuration"
 msgstr ""
 
 #. module: delivery
@@ -454,12 +444,17 @@ msgstr "Asiakas"
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__debug_logging
 msgid "Debug logging"
-msgstr "Virheenkorjaus"
+msgstr "Viankorjausloki"
 
 #. module: delivery
 #: model_terms:ir.actions.act_window,help:delivery.action_delivery_carrier_form
 msgid "Define a new delivery method"
 msgstr "Määritä uusi toimitustapa"
+
+#. module: delivery
+#: model:ir.module.module,summary:base.module_delivery
+msgid "Deliver orders with your own drivers."
+msgstr ""
 
 #. module: delivery
 #: model:ir.ui.menu,name:delivery.sale_menu_action_delivery_carrier_form
@@ -471,11 +466,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_price_rule_form
 msgid "Delivery Cost"
 msgstr "Toimituskulu"
-
-#. module: delivery
-#: model:ir.module.module,shortdesc:base.module_delivery
-msgid "Delivery Costs"
-msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__delivery_currency_id
@@ -509,7 +499,6 @@ msgstr ""
 
 #. module: delivery
 #: model:ir.actions.act_window,name:delivery.action_delivery_carrier_form
-#: model_terms:ir.ui.view,arch_db:delivery.delivery_provider_module_kanban
 msgid "Delivery Methods"
 msgstr "Toimitustavat"
 
@@ -549,6 +538,13 @@ msgstr "Toimitushinnat"
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__product_id
 msgid "Delivery Product"
 msgstr "Toimitustuote"
+
+#. module: delivery
+#. odoo-python
+#: code:addons/delivery/models/delivery_carrier.py:0
+#: model:ir.actions.server,name:delivery.action_delivery_provider_modules
+msgid "Delivery Providers"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_sale_order__delivery_set
@@ -688,13 +684,6 @@ msgid "Fill this field if you plan to invoice the shipping based on picking."
 msgstr "Täytä tämä kenttä, jos aiot laskuttaa lähetyksen perustuen noutoon."
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid ""
-"Filling this form allows you to make the delivery method available according "
-"to the content of the order or its destination."
-msgstr ""
-
-#. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.res_config_settings_view_form
 msgid "Find a Delivery Provider"
 msgstr ""
@@ -705,15 +694,9 @@ msgid "Fixed Margin"
 msgstr "Kiinteä marginaali"
 
 #. module: delivery
-#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__fixed_price
-#: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__delivery_type__fixed
-msgid "Fixed Price"
-msgstr "Kiinteä hinta"
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__free_over
-msgid "Free if order amount is above"
-msgstr "Ilmainen, jos tilauksen summa on yli"
+msgid "Free above"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__return_label_on_delivery
@@ -732,7 +715,7 @@ msgstr "Hae hinta ja luo lähetys"
 
 #. module: delivery
 #. odoo-javascript
-#: code:addons/delivery/static/src/widgets/carrier_rates_loader.xml:0
+#: code:addons/delivery/static/src/backend/widgets/carrier_rates_loader.xml:0
 msgid "Get all rates"
 msgstr ""
 
@@ -769,32 +752,15 @@ msgid ""
 msgstr ""
 
 #. module: delivery
-#: model:ir.model.fields,help:delivery.field_delivery_carrier__max_volume
-msgid ""
-"If the total volume of the order is over this volume, the method won't be "
-"available."
-msgstr ""
-"Jos tilauksen kokonaisvolyymi ylittää tämän volyymin, menetelmä ei ole "
-"käytettävissä."
-
-#. module: delivery
-#: model:ir.model.fields,help:delivery.field_delivery_carrier__max_weight
-msgid ""
-"If the total weight of the order is over this weight, the method won't be "
-"available."
-msgstr ""
-"Jos tilauksen kokonaispaino ylittää tämän painon, menetelmä ei ole "
-"käytettävissä."
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard_line__product_image
 msgid "Image 128"
 msgstr ""
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid "Install more Providers"
-msgstr "Asenna lisää kuljetustapoja"
+#: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__delivery_type__in_house
+#: model:ir.module.module,shortdesc:base.module_delivery
+msgid "In-house Delivery"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__shipping_insurance
@@ -854,7 +820,7 @@ msgstr "Viimeksi päivitetty"
 
 #. module: delivery
 #. odoo-javascript
-#: code:addons/delivery/static/src/widgets/carrier_rates_loader.xml:0
+#: code:addons/delivery/static/src/backend/widgets/carrier_rates_loader.xml:0
 msgid "Loading Rates"
 msgstr ""
 
@@ -866,7 +832,7 @@ msgstr "Paikallinen toimitus"
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__debug_logging
 msgid "Log requests in order to ease debugging"
-msgstr "Loki pyyntöjä virheenkorjauksen helpottamiseksi"
+msgstr "Kirjaa pyyntöjä viankorjauksen helpottamiseksi"
 
 #. module: delivery
 #: model_terms:ir.actions.act_window,help:delivery.action_delivery_zip_prefix_list
@@ -919,18 +885,6 @@ msgid "Name"
 msgstr "Nimi"
 
 #. module: delivery
-#. odoo-python
-#: code:addons/delivery/models/delivery_carrier.py:0
-msgid "New Providers"
-msgstr "Uudet palveluntarjoajat"
-
-#. module: delivery
-#. odoo-python
-#: code:addons/delivery/models/delivery_carrier.py:0
-msgid "Not available for current order"
-msgstr "Ei saatavilla nykyisessä tilauksessa"
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard__name
 msgid "Note Reference"
 msgstr ""
@@ -976,12 +930,6 @@ msgid "Payment Transaction"
 msgstr ""
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid "Please select a country before choosing a state or a zip prefix."
-msgstr ""
-"Valitse maa ennen osavaltion tai postinumeron etuliitteen valitsemista."
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_zip_prefix__name
 msgid "Prefix"
 msgstr "Etuliite"
@@ -1001,6 +949,7 @@ msgid ""
 msgstr ""
 
 #. module: delivery
+#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__fixed_price
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable__price
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable_factor__price
 msgid "Price"
@@ -1010,15 +959,21 @@ msgstr "Hinta"
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_price_rule_form
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_price_rule_tree
 msgid "Price Rules"
-msgstr "Hinnoittelusäännöt"
+msgstr "Hintasäännöt"
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid "Pricing"
-msgstr "Hinnoittelu"
+#: model:ir.model.fields,help:delivery.field_delivery_carrier__fixed_price
+msgid "Price of the delivery when no pricing rule matches."
+msgstr ""
+
+#. module: delivery
+#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__pricelist_ids
+msgid "Pricelists"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__price_rule_ids
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
 msgid "Pricing Rules"
 msgstr "Hinnoittelusäännöt"
 
@@ -1046,6 +1001,11 @@ msgid "Provider"
 msgstr "Palveluntarjoaja"
 
 #. module: delivery
+#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__provider_icon
+msgid "Provider Icon"
+msgstr ""
+
+#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard_line__product_uom_qty
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable__quantity
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable_factor__quantity
@@ -1055,6 +1015,11 @@ msgstr "Määrä"
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard_line__remaining_qty_to_ship
 msgid "Remaining Qty To Ship"
+msgstr ""
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "Restrictions"
 msgstr ""
 
 #. module: delivery
@@ -1121,6 +1086,11 @@ msgid "Shipped"
 msgstr ""
 
 #. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_order_form_with_carrier
+msgid "Shipping"
+msgstr ""
+
+#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard__shipping_date
 msgid "Shipping Date"
 msgstr ""
@@ -1171,6 +1141,11 @@ msgid "Supports Shipping Insurance"
 msgstr "Tukee toimitusvakuutusta"
 
 #. module: delivery
+#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__support_test_environment
+msgid "Test Environment"
+msgstr ""
+
+#. module: delivery
 #: model:delivery.carrier,name:delivery.delivery_carrier
 #: model:product.template,name:delivery.product_product_delivery_poste_product_template
 msgid "The Poste"
@@ -1198,6 +1173,11 @@ msgid ""
 msgstr ""
 "Menetelmä on käytettävissä vain, jos vähintään yhdellä tilauksen tuotteella "
 "on jokin näistä tunnisteista."
+
+#. module: delivery
+#: model:ir.model.fields,help:delivery.field_delivery_carrier__pricelist_ids
+msgid "The method is available only if the order uses one of these pricelists."
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__get_return_label_from_portal
@@ -1417,6 +1397,3 @@ msgid ""
 "{{ object.so_id.company_id.name }} Shipping Confirmation (Ref "
 "{{ object.so_id.name or 'n/a' }})"
 msgstr ""
-
-#~ msgid "<i class=\"oi me-1\" data-icon=\"east\"/>Get rate"
-#~ msgstr "<i class=\"oi me-1\" data-icon=\"east\"/>Hae hinta"
