@@ -54,7 +54,24 @@ export class ChatHub extends Record {
                 return stopStorage;
             }
         );
+        this.onChange(
+            () => [],
+            () => {
+                const stacking = this.store.overlay.addLayer({ rootId: this.store.env.rootId });
+                this.bubblesStacking = stacking;
+                return () => stacking.remove();
+            },
+            { immediate: true }
+        );
     }
+
+    /**
+     * Place of the bubbles among the overlays: folding a chat window that shows above overlays
+     * keeps the bubbles above them, see {@link ChatWindow.raise}.
+     *
+     * @type {import("@web/core/overlay/overlay_plugin").OverlayLayer}
+     */
+    bubblesStacking;
 
     compact = this.localStorage(false);
     canShowOpened = fields.Many("ChatWindow");

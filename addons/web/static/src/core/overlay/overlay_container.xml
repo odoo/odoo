@@ -5,14 +5,14 @@
         <div class="o-overlay-container" t-ref="this.root">
             <t t-foreach="this.overlayPlugin.overlays()" t-as="overlay" t-key="overlay.id">
                 <ErrorHandler t-if="this.isVisible(overlay)" onError="(error) => this.handleError(overlay, error)">
-                    <OverlayItem scope="overlay.scope" component="overlay.component" props="overlay.props"/>
+                    <OverlayItem scope="overlay.scope" component="overlay.component" props="overlay.props" zIndex="overlay.zIndex"/>
                 </ErrorHandler>
             </t>
         </div>
     </t>
 
     <t t-name="web.OverlayContainer.Item">
-        <div t-ref="this.rootRef" class="o-overlay-item">
+        <div t-ref="this.rootRef" class="o-overlay-item" t-att-style="this.zIndex() ? 'z-index: ' + this.zIndex() : undefined">
             <t t-component="this.componentClass" t-props="this.componentProps" />
         </div>
     </t>
