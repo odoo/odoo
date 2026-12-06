@@ -207,17 +207,30 @@ class SaleOrder(models.Model):
     def _gc_abandoned_coupons(self, *args, **kwargs):
         """Remove coupons from abandonned ecommerce order."""
         ICP = self.env['ir.config_parameter']
+<<<<<<< 9d6046a471edb926e92ba87dbf98318ae38e8f04
         validity = ICP.get_int('website_sale_coupon.abandonned_coupon_validity') or 4
         validity = fields.Datetime.to_string(fields.Datetime.now() - timedelta(days=validity))
         so_to_reset = self.env['sale.order'].search([
+||||||| adcfdd19a8da3b62fca29608f3fbf2079e6c74ea
+        validity = ICP.get_param('website_sale_coupon.abandonned_coupon_validity', 4)
+        validity = fields.Datetime.to_string(fields.Datetime.now() - timedelta(days=int(validity)))
+        so_to_reset = self.env['sale.order'].search([
+=======
+        validity = ICP.get_param('website_sale_coupon.abandonned_coupon_validity', 4)
+        validity = fields.Datetime.to_string(fields.Datetime.now() - timedelta(days=int(validity)))
+        limit = 1000
+        domain = [
+>>>>>>> ce30e4a217e635b7da2d533f143a747a1fc60034
             ('state', '=', 'draft'),
             ('write_date', '<', validity),
             ('website_id', '!=', False),
             ('applied_coupon_ids', '!=', False),
-        ])
+        ]
+        so_to_reset = self.env['sale.order'].search(domain, limit=limit)
         so_to_reset.applied_coupon_ids = False
         for so in so_to_reset:
             so._update_programs_and_rewards()
+        return len(so_to_reset), len(so_to_reset) == limit
 
     def _get_claimable_and_showable_rewards(self):
         self.ensure_one()
