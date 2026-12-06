@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 14:52+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -46,31 +46,21 @@ msgstr "\"Chiqish\" vaqti \"Kirish\" vaqtidan oldin bo‘lmasligi kerak."
 
 #. module: hr_attendance
 #. odoo-python
-#: code:addons/hr_attendance/models/hr_attendance_overtime_rule.py:0
-#, fuzzy
-msgid "%(nb_hours)d h / %(period)s"
-msgstr "%(nb_hours)d soat / %(period)s"
+#: code:addons/hr_attendance/models/hr_employee.py:0
+msgid "%(hours)g h in %(month)s"
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
-#, fuzzy
-msgid "%(worked_hours)s (%(check_in)s-%(check_out)s)"
-msgstr "%(worked_hours)s (%(check_in)s-%(check_out)s)"
+msgid "%(hours)sh"
+msgstr ""
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
-#, fuzzy
-msgid "'Buy an RFID Device'"
-msgstr "'RFID qurilmasini sotib olish'"
-
-#. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
-#, fuzzy
-msgid "'Read the Documentation'"
-msgstr "'Hujjatlarni o‘qish'"
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+msgid "%(hours)sh %(minutes)sm"
+msgstr ""
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -83,22 +73,37 @@ msgid ""
 msgstr ""
 
 #. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
+msgid ""
+"<em>Try the top\n"
+"                                            <i class=\"oi oi-filled text-"
+"danger\" data-icon=\"circle\" role=\"img\" aria-label=\"Attendance\" "
+"title=\"Attendance\"/>\n"
+"                                            icon (e.g for work from home)</"
+"em>"
+msgstr ""
+
+#. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
+msgid ""
+"<em>Try the top\n"
+"                                        <i class=\"oi oi-filled text-"
+"danger\" data-icon=\"circle\" role=\"img\" aria-label=\"Attendance\" "
+"title=\"Attendance\"/>\n"
+"                                        icon (e.g for work from home)</em>"
+msgstr ""
+
+#. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_hr_attendance_kanban
 msgid ""
-"<i class=\"oi oi-filled me-1\" data-icon=\"calendar_today\" aria-"
-"label=\"Period\" role=\"img\" title=\"Period\"/>"
+"<i class=\"oi\" data-icon=\"arrow_forward\" aria-label=\"Arrow icon\" "
+"title=\"Arrow\"/>\n"
+"                                    <span class=\"text-muted\">Now</span>"
 msgstr ""
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-msgid "<i class=\"oi oi-fw\" data-icon=\"arrow_forward\"/>Installation Manual"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-msgid ""
-"<span class=\"fw-bold\" invisible=\"base_off != 'timing' or timing_type not "
-"in ['work_days', 'non_work_days']\">Between</span>"
+#: model_terms:ir.ui.view,arch_db:hr_attendance.view_hr_attendance_kanban
+msgid "<span class=\"badge rounded-pill text-bg-info\">At Work</span>"
 msgstr ""
 
 #. module: hr_attendance
@@ -109,29 +114,13 @@ msgstr ""
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 #, fuzzy
-msgid "<span class=\"me-2\">Time Period </span>"
-msgstr "<span class=\"me-2\">Vaqt oralig‘i </span>"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid "<span class=\"me-2\">Time Period</span>"
-msgstr "<span class=\"me-2\">Vaqt oralig‘i</span>"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
 msgid "<span class=\"ms-2\">Hours</span>"
 msgstr "<span class=\"ms-2\">Soat</span>"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid ""
-"<span class=\"ms-2\">Minutes</span>\n"
-"                                <br/>\n"
-"                                <br/>"
-msgstr "<span class=\"ms-2\">Daqiqa</span><br/><br/>"
+msgid "<span class=\"ms-2\">Minutes</span>"
+msgstr ""
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_employee_public_view_form
@@ -141,23 +130,6 @@ msgid ""
 "                                Monthly Hours\n"
 "                            </span>"
 msgstr "<span class=\"o_stat_text\">Oylik soatlar</span>"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_employee_form_inherit_hr_attendance
-#, fuzzy
-msgid ""
-"<span class=\"o_stat_text\">\n"
-"                            Monthly Hours\n"
-"                        </span>"
-msgstr "<span class=\"o_stat_text\">Oylik soatlar</span>"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_form
-msgid ""
-"<span class=\"o_stat_value\">Add</span>\n"
-"                                    <span class=\"o_stat_text\">Employees</"
-"span>"
-msgstr ""
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_employees_view_kanban
@@ -175,34 +147,23 @@ msgid ""
 msgstr ""
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid ""
-"<span colspan=\"2\" class=\"mb-3 fw-bold\">The hours will be considered "
-"extra and submitted to approval.</span>"
-msgstr ""
-"<span colspan=\"2\" class=\"mb-3 fw-bold\">Bu soatlar qo‘shimcha hisoblanib, "
-"tasdiqlash uchun yuboriladi.</span>"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid "<span> Minutes</span>"
-msgstr "<span> daqiqa</span>"
-
-#. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 #, fuzzy
 msgid "<span> seconds</span>"
 msgstr "<span> soniya</span>"
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_res_company__absence_management
-#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__absence_management
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid "Absence Management"
-msgstr "Ishga kelmaslikni boshqarish"
+msgid "<span>minutes</span>"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model.fields,help:hr_attendance.field_res_company__attendance_tolerance
+#: model:ir.model.fields,help:hr_attendance.field_res_config_settings__attendance_tolerance
+msgid ""
+"A check-in or a check-out close enough to the planned time (the planning "
+"shift if any, else the working schedule) is recorded at the planned time."
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -217,41 +178,16 @@ msgid "Access Groups"
 msgstr ""
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "Action"
-msgstr "Harakat"
-
-#. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__message_needaction
 #, fuzzy
 msgid "Action Needed"
 msgstr "Harakat zarur"
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__active
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__active
 #, fuzzy
 msgid "Active"
 msgstr "Faol"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_management_view_filter
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_filter
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
-#, fuzzy
-msgid "Active Employees"
-msgstr "Faol xodimlar"
-
-#. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/hr_version_list_view.xml:0
-msgid "Add"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_version_list_view_enhanced_hr_attendance
-msgid "Add Employees"
-msgstr ""
 
 #. module: hr_attendance
 #: model_terms:ir.actions.act_window,help:hr_attendance.hr_employee_attendance_action_kanban
@@ -284,6 +220,11 @@ msgid "All"
 msgstr ""
 
 #. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_break_rule_view_form
+msgid "All companies"
+msgstr ""
+
+#. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/manual_selection/manual_selection.js:0
 #, fuzzy
@@ -297,93 +238,29 @@ msgid "Allow Users to Check in/out from Odoo."
 msgstr "Foydalanuvchilarga Odoo orqali kirish/chiqishga ruxsat berish."
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid ""
-"Allow a period of time (around working hours) where extra time will not be "
-"counted, in benefit of the company"
-msgstr ""
-"Kompaniya foydasiga qo‘shimcha vaqt hisobga olinmaydigan vaqt oralig‘iga "
-"(ish vaqti atrofida) ruxsat berish"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid ""
-"Allow a period of time (around working hours) where extra time will not be "
-"deducted, in benefit of the employee"
-msgstr ""
-"Xodim foydasiga qo‘shimcha vaqt chegirilmaydigan vaqt oralig‘iga (ish vaqti "
-"atrofida) ruxsat berish"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid ""
-"Allow the collection of GPS location, IP address, and browser/device details "
-"used to track employee access and attendance"
-msgstr ""
-"Xodimlarning kirishi va davomatini kuzatish uchun ishlatiladigan GPS "
-"joylashuv, IP manzil va brauzer/qurilma ma'lumotlarini yig‘ishga ruxsat "
-"berish"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__rule_ids
-#, fuzzy
-msgid "Applied Rules"
-msgstr "Qo‘llaniladigan qoidalar"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__ruleset_id
-msgid "Applied Rulesets"
-msgstr ""
-
-#. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree_management
+#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
 #, fuzzy
 msgid "Approve"
 msgstr "Tasdiqlash"
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
-#, fuzzy
-msgid "Approve Extra Hours"
-msgstr "Qo‘shimcha soatlarni tasdiqlash"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
-#, fuzzy
-msgid "Approve all overtimes for the same employee and date"
-msgstr "Bir xodim va sana uchun barcha qo‘shimcha ish vaqtlarini tasdiqlash"
-
-#. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__overtime_status__approved
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_line__status__approved
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_management_view_filter
-#, fuzzy
-msgid "Approved"
-msgstr "Tasdiqlangan"
-
-#. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_overtime_validation__by_manager
-#, fuzzy
-msgid "Approved by Manager"
-msgstr "Menejer tomonidan tasdiqlangan"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_filter
-#, fuzzy
-msgid "Archived"
-msgstr "Arxivlangan"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_management_view_filter
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_filter
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 #, fuzzy
 msgid "Archived Employees"
 msgstr "Arxivlangan xodimlar"
+
+#. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_my_form_view
+msgid "Are you sure you want to delete this attendance?"
+msgstr ""
+
+#. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid ""
+"Ask the device for its precise position. The IP address, browser and "
+"approximate location are recorded either way."
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -392,16 +269,14 @@ msgid "Assign Badge"
 msgstr ""
 
 #. module: hr_attendance
+#. odoo-javascript
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+#: code:addons/hr_attendance/static/src/components/attendance_dashboard/attendance_dashboard.js:0
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 #, fuzzy
 msgid "At Work"
 msgstr "Ishda"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_filter
-#, fuzzy
-msgid "At least one rule"
-msgstr "Kamida bitta qoida"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__message_attachment_count
@@ -411,11 +286,12 @@ msgstr "Ilova soni"
 
 #. module: hr_attendance
 #. odoo-javascript
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_employee.py:0
 #: code:addons/hr_attendance/static/src/components/attendance_menu/attendance_menu.xml:0
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
 #: model:ir.model,name:hr_attendance.model_hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__attendance_id
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__attendance_ids
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_my_form_view
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_employee_form_inherit_hr_attendance
 #, fuzzy
 msgid "Attendance"
@@ -424,9 +300,20 @@ msgstr "Davomat"
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__attendance_manager_id
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee_public__attendance_manager_id
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_version__attendance_manager_id
 #, fuzzy
 msgid "Attendance Approver"
 msgstr "Davomat tasdiqlovchisi"
+
+#. module: hr_attendance
+#: model:ir.model,name:hr_attendance.model_hr_attendance_break_rule
+msgid "Attendance Break Rule"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model,name:hr_attendance.model_hr_attendance_break_rule_line
+msgid "Attendance Break Rule Line"
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -462,6 +349,11 @@ msgid "Attendance Kiosk Url"
 msgstr "Davomat kioskasi URL manzili"
 
 #. module: hr_attendance
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule_line__work_hours
+msgid "Attendance Longer Than"
+msgstr ""
+
+#. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_kiosk_mode
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_kiosk_mode
 #, fuzzy
@@ -469,10 +361,9 @@ msgid "Attendance Mode"
 msgstr "Davomat rejimi"
 
 #. module: hr_attendance
-#: model:ir.model,name:hr_attendance.model_hr_attendance_overtime_line
-#, fuzzy
-msgid "Attendance Overtime Line"
-msgstr "Qo‘shimcha ish vaqti davomati"
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid "Attendance Rounding"
+msgstr ""
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -485,6 +376,18 @@ msgstr ""
 #, fuzzy
 msgid "Attendance Status"
 msgstr "Davomat holati"
+
+#. module: hr_attendance
+#: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_validation
+#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_validation
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid "Attendance Validation"
+msgstr ""
+
+#. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
+msgid "Attendance icon"
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -512,8 +415,10 @@ msgid "Attendance: Detect Absences for employees"
 msgstr "Davomat: Xodimlar yo‘qligini aniqlash"
 
 #. module: hr_attendance
-#: model:ir.actions.act_window,name:hr_attendance.hr_attendance_action
 #: model:ir.actions.act_window,name:hr_attendance.hr_attendance_reporting
+#: model:ir.actions.client,name:hr_attendance.hr_attendance_action_my_attendance
+#: model:ir.actions.server,name:hr_attendance.action_hr_attendance_home
+#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_version__work_entry_source__attendance
 #: model:ir.module.module,shortdesc:base.module_hr_attendance
 #: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_attendance_reporting
 #: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_root
@@ -570,18 +475,6 @@ msgid "Automatic Check-Out"
 msgstr "Avtomatik ro‘yxatdan chiqish"
 
 #. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_overtime_validation__no_validation
-#, fuzzy
-msgid "Automatically Approved"
-msgstr "Avtomatik tasdiqlangan"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
-#, fuzzy
-msgid "Automatically Checked-Out"
-msgstr "Avtomatik ro‘yxatdan chiqarilgan"
-
-#. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid ""
 "Automatically check out employees based on their working schedule with an "
@@ -592,6 +485,7 @@ msgstr ""
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/manual_selection/manual_selection.xml:0
+#: code:addons/hr_attendance/static/src/views/badge_scanner/badge_scanner.xml:0
 msgid "Back"
 msgstr ""
 
@@ -642,6 +536,12 @@ msgid "Badge with Barcode on Tablet"
 msgstr "Planshetda shtrix-kodli nishon"
 
 #. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
+msgid "Barcode"
+msgstr ""
+
+#. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_kiosk_mode__barcode
 #, fuzzy
 msgid "Barcode / RFID"
@@ -661,23 +561,10 @@ msgid "Barcode Source"
 msgstr "Shtrix-kod manbasi"
 
 #. module: hr_attendance
-#: model:ir.model.fields,help:hr_attendance.field_hr_attendance_overtime_rule__base_off
-#, fuzzy
-msgid ""
-"Base for overtime calculation.\n"
-"Use 'Quantity' when overtime hours are those in excess of a certain amount "
-"per day/week.\n"
-"Use 'Timing' when overtime hours happen on specific days or at specific times"
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__work_entry_source
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_version__work_entry_source
+msgid "Based on"
 msgstr ""
-"Qo‘shimcha ish vaqtini hisoblash asosi. Qo‘shimcha soatlar kunlik/haftalik "
-"ma'lum miqdordan oshganda \"Miqdor\"dan foydalaning. Qo‘shimcha ish soatlari "
-"muayyan kunlarda yoki vaqtlarda sodir bo‘lganda \"Vaqt\"dan foydalaning"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__base_off
-#, fuzzy
-msgid "Based Off"
-msgstr "Asoslangan"
 
 #. module: hr_attendance
 #: model:ir.model.fields,help:hr_attendance.field_hr_attendance__in_location
@@ -708,15 +595,15 @@ msgid "Break Management on Checkout"
 msgstr ""
 
 #. module: hr_attendance
-#. odoo-python
-#: code:addons/hr_attendance/models/hr_attendance.py:0
-msgid "Break duration cannot be negative."
+#: model:ir.actions.act_window,name:hr_attendance.hr_attendance_break_rule_action
+#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_break_rule
+msgid "Break Rules"
 msgstr ""
 
 #. module: hr_attendance
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
-msgid "Break duration cannot exceed the attendance duration."
+msgid "Break duration cannot be negative."
 msgstr ""
 
 #. module: hr_attendance
@@ -726,9 +613,28 @@ msgid "Break duration in minutes"
 msgstr ""
 
 #. module: hr_attendance
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance_break_rule.py:0
+msgid "Break rule '%(name)s': invalid employee domain %(domain)s"
+msgstr ""
+
+#. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/attendance_menu/attendance_menu.xml:0
 msgid "Break:"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__line_ids
+msgid "Breaks"
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-javascript
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+#: code:addons/hr_attendance/static/src/components/break_duration_dialog/break_duration_dialog.js:0
+msgid "Breaks cannot be longer than the attendance time"
 msgstr ""
 
 #. module: hr_attendance
@@ -737,6 +643,12 @@ msgstr ""
 #, fuzzy
 msgid "Browser"
 msgstr "Brauzer"
+
+#. module: hr_attendance
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+msgid "Browser: %(browser)s"
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -750,17 +662,9 @@ msgid "Can Edit"
 msgstr ""
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid "Can be converted as Time Off (cfr Time Off configuration)."
-msgstr ""
-"Dam olish vaqti sifatida o‘zgartirilishi mumkin (Dam olish vaqti "
-"konfiguratsiyasiga qarang)."
-
-#. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/break_duration_dialog/break_duration_dialog.xml:0
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.js:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
 msgid "Cancel"
 msgstr ""
 
@@ -809,6 +713,7 @@ msgstr ""
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/attendance_inline_form/attendance_inline_form.xml:0
+#: code:addons/hr_attendance/static/src/components/attendance_menu/attendance_menu.js:0
 #: code:addons/hr_attendance/static/src/components/attendance_menu/attendance_menu.xml:0
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__check_in
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__last_check_in
@@ -817,6 +722,11 @@ msgstr ""
 #, fuzzy
 msgid "Check In"
 msgstr "Kirish"
+
+#. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
+msgid "Check In/Out"
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -838,6 +748,25 @@ msgid "Check in"
 msgstr "Kirish"
 
 #. module: hr_attendance
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+msgid "Check in (%(mode)s)"
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+msgid "Check in from %(location)s (%(mode)s)"
+msgstr ""
+
+#. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
+msgid ""
+"Check in from the top bar when you start and check out when you leave. Your "
+"worked hours will show up here."
+msgstr ""
+
+#. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/attendance_menu/attendance_menu.xml:0
 #, fuzzy
@@ -845,8 +774,32 @@ msgid "Check out"
 msgstr "Chiqish"
 
 #. module: hr_attendance
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+msgid "Check out (%(mode)s)"
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+msgid "Check out from %(location)s (%(mode)s)"
+msgstr ""
+
+#. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__in_image
 msgid "Check-In Image"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_tolerance
+#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_tolerance
+msgid "Check-In/Out Tolerance"
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/confirmation/confirmation.xml:0
+msgid "Check-in"
 msgstr ""
 
 #. module: hr_attendance
@@ -859,6 +812,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_employee.py:0
 msgid "Check-in is recorded, but picture could not be captured"
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/confirmation/confirmation.xml:0
+msgid "Check-out"
 msgstr ""
 
 #. module: hr_attendance
@@ -898,38 +857,11 @@ msgid "Choose how to record attendances"
 msgstr ""
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
-#, fuzzy
-msgid "Close"
-msgstr "Yopish"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__color
-#, fuzzy
-msgid "Color"
-msgstr "Rang"
-
-#. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_res_company
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__company_id
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__company_id
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__company_id
 #, fuzzy
 msgid "Company"
 msgstr "Kompaniya"
-
-#. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
-#, fuzzy
-msgid "Company Logo"
-msgstr "Kompaniya logotipi"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "Condition"
-msgstr "Shart"
 
 #. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_res_config_settings
@@ -953,31 +885,9 @@ msgstr "Tasdiqlash"
 
 #. module: hr_attendance
 #. odoo-javascript
-#: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
-msgid "Connect an RFID reader, and scan a token."
-msgstr ""
-
-#. module: hr_attendance
-#. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/attendance_menu/attendance_menu.js:0
 msgid "Connection lost. Check in/out could not be recorded."
 msgstr ""
-
-#. module: hr_attendance
-#: model:ir.model.fields,help:hr_attendance.field_hr_attendance_overtime_ruleset__rate_combination_mode
-#, fuzzy
-msgid ""
-"Controls how the rates from the different rules that apply are combined.\n"
-"  Max: use the highest rate. (e.g.: combined for 150% and 120 = 150%)\n"
-"  Sum: sum the *extra* pay (i.e. above 100%).\n"
-"    e.g.: combined rate for 150% & 120% = 100% (baseline) + (150-100)% + "
-"(120-100)% = 170%\n"
-msgstr ""
-"Turli qoidalarga oid stavkalar qanday birlashtirilib hisoblanishini "
-"boshqaradi.   Maksimal: eng yuqori stavkani qo‘llash. (masalan: 150% va 120% "
-"uchun 150%) Yig‘indi: *qo‘shimcha to‘lov* yig‘indisi (ya'ni 100% dan yuqori "
-"qismi). Masalan: 150% va 120% uchun birlashtirilgan stavka = 100% (asos) + "
-"(150-100)% + (120-100)% = 170%"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -992,16 +902,14 @@ msgid "Could not update this attendance."
 msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__country_id
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_filter
-#, fuzzy
-msgid "Country"
-msgstr "Mamlakat"
-
-#. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/views/calendar/attendance_calendar_controller.js:0
 msgid "Create"
+msgstr ""
+
+#. module: hr_attendance
+#: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_break_rule_action
+msgid "Create a break rule"
 msgstr ""
 
 #. module: hr_attendance
@@ -1018,38 +926,22 @@ msgstr ""
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__create_uid
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__create_uid
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__create_uid
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__create_uid
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__create_uid
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule_line__create_uid
 #, fuzzy
 msgid "Created by"
 msgstr "Yaratuvchi:"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__create_date
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__create_date
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__create_date
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__create_date
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__create_date
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule_line__create_date
 #, fuzzy
 msgid "Created on"
 msgstr "Yaratilgan sana:"
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
-#, fuzzy
-msgid "Currently Working"
-msgstr "Hozir ishlamoqda"
-
-#. module: hr_attendance
-#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_view_dashboard
-#, fuzzy
-msgid "Dashboard"
-msgstr "Boshqaruv paneli"
-
-#. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__date
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_management_view_filter
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_filter
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 #, fuzzy
 msgid "Date"
@@ -1057,8 +949,6 @@ msgstr "Sana"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__day_of_date
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__date
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_rule__quantity_period__day
 #, fuzzy
 msgid "Day"
 msgstr "Kun"
@@ -1076,13 +966,8 @@ msgid "Define the way the user will be identified by the application."
 msgstr "Foydalanuvchi ilova tomonidan qanday aniqlanishini belgilang."
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "Definition"
-msgstr "Ta'rif"
-
-#. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_create_view_form
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_my_form_view
 msgid "Delete"
 msgstr ""
 
@@ -1092,23 +977,6 @@ msgstr ""
 #, fuzzy
 msgid "Department"
 msgstr "Bo‘lim"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__description
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__description
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "Description"
-msgstr "Tavsif"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__device_tracking_enabled
-#: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_device_tracking
-#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_device_tracking
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid "Device & Location Tracking"
-msgstr "Qurilma va joylashuvni kuzatish"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1123,41 +991,23 @@ msgid "Display Attendances"
 msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__display_extra_hours
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_employee_public__display_extra_hours
-#: model:ir.model.fields,field_description:hr_attendance.field_res_company__hr_attendance_display_overtime
-#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__hr_attendance_display_overtime
-#, fuzzy
-msgid "Display Extra Hours"
-msgstr "Qo‘shimcha soatlarni ko‘rsatish"
-
-#. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__display_name
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__display_name
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__display_name
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__display_name
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__display_name
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule_line__display_name
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee_public__display_name
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_version__display_name
 #: model:ir.model.fields,field_description:hr_attendance.field_ir_http__display_name
 #: model:ir.model.fields,field_description:hr_attendance.field_ir_websocket__display_name
+#: model:ir.model.fields,field_description:hr_attendance.field_publisher_warranty_contract__display_name
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__display_name
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:hr_attendance.field_res_groups__display_name
 #: model:ir.model.fields,field_description:hr_attendance.field_res_users__display_name
+#: model:ir.model.fields,field_description:hr_attendance.field_resource_calendar_leaves__display_name
 #, fuzzy
 msgid "Display Name"
 msgstr "Ko‘rsatiladigan nom"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-msgid "Display Overtime"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-msgid "Display Overtime in Kiosk mode and on User profile."
-msgstr ""
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -1166,27 +1016,41 @@ msgid "Display Time"
 msgstr "Ko‘rsatish vaqti"
 
 #. module: hr_attendance
-#. odoo-python
-#: code:addons/hr_attendance/models/hr_attendance.py:0
-msgid ""
-"Do not have access, user cannot edit the attendances that are not their own "
-"or if they are not the attendance manager of the employee."
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid "Early Arrivals"
 msgstr ""
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "Duration to exceed:"
-msgstr "Oshib ketish muddati:"
+#: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_tolerance_early_check_in
+#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_tolerance_early_check_in
+msgid "Early Arrivals (Minutes)"
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/attendance_dashboard/attendance_dashboard.js:0
+#: code:addons/hr_attendance/static/src/components/attendance_daterange/attendance_daterange_field.js:0
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__is_early_check_out
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
+msgid "Early Clock Out"
+msgstr ""
+
+#. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid "Early Departures"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_tolerance_early_check_out
+#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_tolerance_early_check_out
+msgid "Early Departures (Minutes)"
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/new_employee_dialog/new_employee_dialog.xml:0
 #: model:ir.model,name:hr_attendance.model_hr_employee
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__employee_id
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__employee_id
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_management_view_filter
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_filter
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_employees_view_kanban
 #, fuzzy
@@ -1214,15 +1078,8 @@ msgid "Employee PIN Identification"
 msgstr "Xodimni PIN kod orqali aniqlash"
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__employee_tolerance
-#, fuzzy
-msgid "Employee Tolerance"
-msgstr "Xodim chegarasi"
-
-#. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree_management
 #, fuzzy
 msgid "Employee attendances"
 msgstr "Xodimlar davomati"
@@ -1243,19 +1100,10 @@ msgstr "Xodim ismi kiritilishi shart."
 
 #. module: hr_attendance
 #: model:ir.actions.act_window,name:hr_attendance.hr_employee_attendance_action_kanban
-#: model:ir.actions.act_window,name:hr_attendance.hr_version_list_view
-#: model:ir.actions.act_window,name:hr_attendance.hr_version_list_view_add
-#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_employee
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_form
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__employee_domain
 #, fuzzy
 msgid "Employees"
 msgstr "Xodimlar"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__employer_tolerance
-#, fuzzy
-msgid "Employer Tolerance"
-msgstr "Ish beruvchi tomonidan ruxsat etilgan kechikish"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1273,6 +1121,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/break_duration_dialog/break_duration_dialog.js:0
 msgid "Enter the total break duration in minutes."
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/views/calendar/attendance_calendar_controller.js:0
+msgid "Error"
 msgstr ""
 
 #. module: hr_attendance
@@ -1298,39 +1152,25 @@ msgstr "Xato: tegishli xodim topilmadi."
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
-#, fuzzy
-msgid "Errors"
-msgstr "Xatolar"
+msgid "Exceeds Daily Limit"
+msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__duration
-#, fuzzy
-msgid "Extra Hours"
-msgstr "Qo‘shimcha soatlar"
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid "Exception Tolerance"
+msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__manual_duration
-#, fuzzy
-msgid "Extra Hours (encoded)"
-msgstr "Qo‘shimcha soatlar (kodlangan)"
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid ""
+"Exceptions are attendances modified by hand (not from the kiosk or the "
+"systray), late check-ins, early check-outs, overtime, undertime, missing "
+"check-outs and conflicts with time off."
+msgstr ""
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_form
-#, fuzzy
-msgid "Extra Hours Rules"
-msgstr "Qo‘shimcha soatlar qoidalari"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_overtime_validation
-#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_overtime_validation
-#, fuzzy
-msgid "Extra Hours Validation"
-msgstr "Qo‘shimcha soatlarni tekshirish"
-
-#. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/components/attendance_calendar/attendance_calendar_overview.xml:0
-msgid "Extra Time"
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__expected_hours
+msgid "Expected Hours"
 msgstr ""
 
 #. module: hr_attendance
@@ -1377,29 +1217,21 @@ msgid "For"
 msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__day_of_date__4
-msgid "Friday"
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/attendance_tz_warning/attendance_tz_warning_field.js:0
+msgid "For %(employee)s, this is %(check_in)s (%(tz)s)."
 msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__timing_start
-#, fuzzy
-msgid "From"
-msgstr "...dan"
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/attendance_tz_warning/attendance_tz_warning_field.js:0
+msgid "For %(employee)s, this is %(check_in)s – %(check_out)s (%(tz)s)."
+msgstr ""
 
 #. module: hr_attendance
-#. odoo-python
-#: code:addons/hr_attendance/models/hr_attendance.py:0
-#, fuzzy
-msgid "From %s"
-msgstr "%sdan"
-
-#. module: hr_attendance
-#. odoo-python
-#: code:addons/hr_attendance/models/hr_attendance_overtime_rule.py:0
-#, fuzzy
-msgid "From Employee"
-msgstr "Xodimdan"
+#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__day_of_date__4
+msgid "Friday"
+msgstr ""
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_barcode_source__front
@@ -1420,10 +1252,9 @@ msgid "Generate new URL"
 msgstr "Yangi URL yaratish"
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_list
-#, fuzzy
-msgid "Get working hours from contract"
-msgstr "Shartnomadan ish vaqtini olish"
+#: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_break_rule_action
+msgid "Give the attendances a minimum break, by the hours of the attendance."
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1463,14 +1294,13 @@ msgid "Has Message"
 msgstr "Xabar mavjud"
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__has_ruleset_id
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_version__has_ruleset_id
-msgid "Has Ruleset"
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
+msgid "Hold it under the reader to check in"
 msgstr ""
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/components/attendance_calendar/attendance_calendar_overview.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
 msgid "Hours"
 msgstr ""
 
@@ -1495,16 +1325,12 @@ msgid "Hours Last Month Overtime"
 msgstr "O‘tgan oydagi ortiqcha ish soatlari"
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__hours_previously_today
 #, fuzzy
 msgid "Hours Previously Today"
 msgstr "Bugun avval ishlangan soatlar"
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__hours_today
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee_public__hours_today
 #, fuzzy
@@ -1512,15 +1338,17 @@ msgid "Hours Today"
 msgstr "Bugungi soatlar"
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__expected_hours_from_contract
-#, fuzzy
-msgid "Hours from employee schedule"
-msgstr "Xodim jadvalidan olingan soatlar"
+#: model:ir.model.fields,help:hr_attendance.field_hr_attendance__expected_hours
+msgid ""
+"Hours of the working schedule of the check in day (time off deduced), shared "
+"by its attendances: each one expects the hours it worked, the last one of "
+"the day what remains."
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/confirmation/confirmation.xml:0
-msgid "Hours today:"
+msgid "Hours today"
 msgstr ""
 
 #. module: hr_attendance
@@ -1531,18 +1359,19 @@ msgstr "Davomatni qidirish"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__id
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__id
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__id
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__id
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__id
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule_line__id
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee_public__id
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_version__id
 #: model:ir.model.fields,field_description:hr_attendance.field_ir_http__id
 #: model:ir.model.fields,field_description:hr_attendance.field_ir_websocket__id
+#: model:ir.model.fields,field_description:hr_attendance.field_publisher_warranty_contract__id
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__id
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__id
 #: model:ir.model.fields,field_description:hr_attendance.field_res_groups__id
 #: model:ir.model.fields,field_description:hr_attendance.field_res_users__id
+#: model:ir.model.fields,field_description:hr_attendance.field_resource_calendar_leaves__id
 #, fuzzy
 msgid "ID"
 msgstr "ID"
@@ -1555,21 +1384,17 @@ msgid "IP Address"
 msgstr "IP manzil"
 
 #. module: hr_attendance
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+msgid "IP address: %(ip_address)s"
+msgstr ""
+
+#. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
 #, fuzzy
 msgid "Identify Manually"
 msgstr "Qo‘lda aniqlash"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid ""
-"If checked, days not covered by an attendance will be visible in the Report. "
-"Does not apply to employees with a flexible working schedule."
-msgstr ""
-"Agar belgilansa, davomat qayd etilmagan kunlar hisobotda ko‘rinadi. "
-"Moslashuvchan ish jadvaliga ega xodimlarga nisbatan qo‘llanilmaydi."
 
 #. module: hr_attendance
 #: model:ir.model.fields,help:hr_attendance.field_hr_attendance__message_needaction
@@ -1594,28 +1419,10 @@ msgid ""
 msgstr ""
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "If the employee works"
-msgstr "Agar xodim ishlasa"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "If the worked hours on a"
-msgstr "Agar ishlangan soatlar"
-
-#. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__in_location
 #, fuzzy
 msgid "In Location"
 msgstr "Joylashuv ichida"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__information_display
-#, fuzzy
-msgid "Information"
-msgstr "Ma'lumot"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
@@ -1630,11 +1437,9 @@ msgid "Input Mode (Out)"
 msgstr "Chiqish rejimi (tashqi)"
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
-#, fuzzy
-msgid "Install"
-msgstr "O‘rnatish"
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid "Installation Manual"
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-python
@@ -1660,7 +1465,6 @@ msgstr "Ergashuvchimi"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__is_manager
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__is_manager
 #, fuzzy
 msgid "Is Manager"
 msgstr "Rahbarmi"
@@ -1673,12 +1477,13 @@ msgstr ""
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__in_mode__kiosk
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__out_mode__kiosk
+#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_kiosk
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
 #, fuzzy
 msgid "Kiosk"
 msgstr "Kiosk"
 
 #. module: hr_attendance
-#: model:ir.ui.menu,name:hr_attendance.menu_action_open_form
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 #, fuzzy
 msgid "Kiosk Mode"
@@ -1686,20 +1491,14 @@ msgstr "Kiosk rejimi"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid "Kiosk Mode Adress"
-msgstr "Kiosk rejimi manzili"
+msgid "Kiosk Mode Address"
+msgstr ""
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 #, fuzzy
 msgid "Kiosk Settings"
 msgstr "Kiosk sozlamalari"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_filter
-msgid "Last 2 Months"
-msgstr ""
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
@@ -1722,21 +1521,64 @@ msgstr "So‘nggi davomatdagi ishlangan soatlar"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__write_uid
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__write_uid
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__write_uid
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__write_uid
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__write_uid
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule_line__write_uid
 #, fuzzy
 msgid "Last Updated by"
 msgstr "Oxirgi yangilovchi"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__write_date
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__write_date
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__write_date
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__write_date
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__write_date
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule_line__write_date
 #, fuzzy
 msgid "Last Updated on"
 msgstr "Oxirgi yangilangan sana"
+
+#. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid "Late Arrivals"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_tolerance_late_check_in
+#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_tolerance_late_check_in
+msgid "Late Arrivals (Minutes)"
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/attendance_dashboard/attendance_dashboard.js:0
+#: code:addons/hr_attendance/static/src/components/attendance_daterange/attendance_daterange_field.js:0
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__is_late_check_in
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
+msgid "Late Clock In"
+msgstr ""
+
+#. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid "Late Departures"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_tolerance_late_check_out
+#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_tolerance_late_check_out
+msgid "Late Departures (Minutes)"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model.fields,help:hr_attendance.field_hr_attendance__has_issue
+msgid ""
+"Late check-in, early check-out, overtime, undertime or another issue, "
+"flagged on the gantt view."
+msgstr ""
+
+#. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid ""
+"Late check-ins, early check-outs, overtime and undertime within this margin "
+"are not exceptions. The recorded times are not changed."
+msgstr ""
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__in_latitude
@@ -1745,32 +1587,7 @@ msgid "Latitude"
 msgstr "Kenglik"
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
-#, fuzzy
-msgid "Latitude (In)"
-msgstr "Kirish kengligi"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
-#, fuzzy
-msgid "Latitude (Out)"
-msgstr "Chiqish kengligi"
-
-#. module: hr_attendance
-#. odoo-python
-#: code:addons/hr_attendance/models/hr_attendance_overtime.py:0
-msgid "Linked Attendance"
-msgstr ""
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__linked_overtime_ids
-#, fuzzy
-msgid "Linked Overtime"
-msgstr "Bog‘langan qo‘shimcha ish vaqti"
-
-#. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.js:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
 msgid "Load Sample Data"
 msgstr ""
 
@@ -1781,9 +1598,13 @@ msgid "Load demo data"
 msgstr "Namoyish ma'lumotlarini yuklash"
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
 msgid "Load sample data"
+msgstr ""
+
+#. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
+msgid "Location"
 msgstr ""
 
 #. module: hr_attendance
@@ -1797,31 +1618,18 @@ msgid "Location (Out)"
 msgstr ""
 
 #. module: hr_attendance
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
+msgid "Logs"
+msgstr ""
+
+#. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__in_longitude
 #, fuzzy
 msgid "Longitude"
 msgstr "Uzunlik"
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
-#, fuzzy
-msgid "Longitude (In)"
-msgstr "Kirish uzunligi"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
-#, fuzzy
-msgid "Longitude (Out)"
-msgstr "Chiqish uzunligi"
-
-#. module: hr_attendance
-#: model:ir.actions.act_window,name:hr_attendance.hr_attendance_management_action
-#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_view_attendances_management
-#, fuzzy
-msgid "Management"
-msgstr "Boshqaruv"
-
-#. module: hr_attendance
+#: model:res.groups,name:hr_attendance.group_hr_attendance_user
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 #, fuzzy
 msgid "Manager"
@@ -1862,12 +1670,6 @@ msgid "Manually (optional PIN)"
 msgstr "Qo‘lda (ixtiyoriy PIN-kod bilan)"
 
 #. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_ruleset__rate_combination_mode__max
-#, fuzzy
-msgid "Maximum Rate"
-msgstr "Maksimal stavka"
-
-#. module: hr_attendance
 #: model:ir.actions.client,name:hr_attendance.hr_attendance_action_greeting_message
 #, fuzzy
 msgid "Message"
@@ -1890,6 +1692,11 @@ msgstr "Xabarlar"
 #, fuzzy
 msgid "Method"
 msgstr "Usul"
+
+#. module: hr_attendance
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule_line__break_hours
+msgid "Minimum Break"
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1918,31 +1725,33 @@ msgid "Monday"
 msgstr ""
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_management_view_filter
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/attendance_menu/attendance_menu.xml:0
+#: model:ir.actions.act_window,name:hr_attendance.hr_attendance_my_action
+#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_my_attendances
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_my_calendar_view
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 #, fuzzy
 msgid "My Attendances"
 msgstr "Mening davomatlarim"
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_filter
-msgid "My Overtimes"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_management_view_filter
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_filter
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 #, fuzzy
 msgid "My Team"
 msgstr "Mening jamoam"
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__name
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__name
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__name
 #, fuzzy
 msgid "Name"
 msgstr "Ism"
+
+#. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/views/calendar/attendance_calendar_controller.js:0
+msgid "New Attendance"
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1963,16 +1772,16 @@ msgid "No"
 msgstr ""
 
 #. module: hr_attendance
-#: model_terms:ir.actions.act_window,help:hr_attendance.hr_version_list_view
-#: model_terms:ir.actions.act_window,help:hr_attendance.hr_version_list_view_add
-msgid "No Records."
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/attendance_dashboard/attendance_dashboard.js:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
+msgid "No Check-Out"
 msgstr ""
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
-#: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_management_action
+#: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_action
 #: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_reporting
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
 #, fuzzy
 msgid "No attendance records found"
 msgstr "Davomat qaydlari topilmadi"
@@ -1996,11 +1805,6 @@ msgstr ""
 #, fuzzy
 msgid "No employee corresponding to Badge ID '%(barcode)s.'"
 msgstr "'%(barcode)s' nishon ID raqamiga mos keladigan xodim topilmadi"
-
-#. module: hr_attendance
-#: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_overtime_analysis
-msgid "No overtime records found"
-msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2034,45 +1838,15 @@ msgstr "Yetkazib berish xatosi bo‘lgan xabarlar soni"
 
 #. module: hr_attendance
 #. odoo-javascript
-#: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
-#, fuzzy
-msgid "Odoo Logo"
-msgstr "Odoo logotipi"
-
-#. module: hr_attendance
-#. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/hr_presence_status/hr_attendance_presence_status.js:0
 msgid "Off-Hours"
 msgstr ""
-
-#. module: hr_attendance
-#: model:res.groups,name:hr_attendance.group_hr_attendance_user
-#, fuzzy
-msgid "Officer: Manage all attendances"
-msgstr "Xodim: Barcha davomatlarni boshqarish"
 
 #. module: hr_attendance
 #: model:res.groups,name:hr_attendance.group_hr_attendance_officer
 #, fuzzy
 msgid "Officer: Manage attendances"
 msgstr "Xodim: Davomatlarni boshqarish"
-
-#. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_rule__timing_type__public_leave
-msgid "On a Public holiday"
-msgstr ""
-
-#. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_rule__timing_type__non_work_days
-#, fuzzy
-msgid "On any non-working day"
-msgstr "Istalgan dam olish kunida"
-
-#. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_rule__timing_type__work_days
-#, fuzzy
-msgid "On any working day"
-msgstr "Istalgan ish kunida"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2089,24 +1863,34 @@ msgstr "Ish boshiga kiritish"
 
 #. module: hr_attendance
 #. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/hr_version_list_view.js:0
-msgid ""
-"One or more selected records already have a ruleset assigned (highlighted in "
-"yellow). Do you want to overwrite them?"
-msgstr ""
-
-#. module: hr_attendance
-#. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/manual_selection/manual_selection.xml:0
 #, fuzzy
 msgid "Online"
 msgstr "Onlayn"
 
 #. module: hr_attendance
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+msgid ""
+"Only the attendance managers of the employees can review their attendances."
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.ui.menu,name:hr_attendance.menu_action_open_form
+msgid "Open Kiosk"
+msgstr ""
+
+#. module: hr_attendance
 #: model:ir.actions.server,name:hr_attendance.open_kiosk_url
 #, fuzzy
 msgid "Open Kiosk Url"
 msgstr "Kiosk URL manzilini ochish"
+
+#. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
+msgid "Or"
+msgstr ""
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__out_browser
@@ -2116,9 +1900,8 @@ msgstr "Brauzerdan chiqish"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__out_ip_address
-#, fuzzy
-msgid "Out Ip Address"
-msgstr "Chiqish IP manzili"
+msgid "Out IP Address"
+msgstr ""
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__out_latitude
@@ -2145,129 +1928,20 @@ msgid "Out Mode"
 msgstr "Chiqish rejimi"
 
 #. module: hr_attendance
-#. odoo-python
-#: code:addons/hr_attendance/models/hr_attendance_overtime_rule.py:0
-#, fuzzy
-msgid "Outside Schedule: %(schedule_name)s"
-msgstr "Jadvaldan tashqarida: %(schedule_name)s"
-
-#. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_rule__timing_type__schedule
-#, fuzzy
-msgid "Outside of a specific schedule"
-msgstr "Muayyan jadvaldan tashqarida"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__overtime_ids
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_list_view
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_graph
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_pivot
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/attendance_dashboard/attendance_dashboard.js:0
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__overtime_hours
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 #, fuzzy
 msgid "Overtime"
 msgstr "Ish vaqtidan tashqari"
 
 #. module: hr_attendance
-#: model:ir.actions.act_window,name:hr_attendance.hr_attendance_overtime_analysis
-#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_overtime_analysis
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_list_view
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_graph
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_pivot
-msgid "Overtime Analysis"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
-#, fuzzy
-msgid "Overtime Details"
-msgstr "Ish vaqtidan tashqari tafsilotlari"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_graph
-msgid "Overtime Encoded"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-msgid "Overtime Options"
-msgstr ""
-
-#. module: hr_attendance
-#: model:ir.model,name:hr_attendance.model_hr_attendance_overtime_rule
-#, fuzzy
-msgid "Overtime Rule"
-msgstr "Ish vaqtidan tashqari qoidasi"
-
-#. module: hr_attendance
-#: model:ir.actions.act_window,name:hr_attendance.hr_attendance_overtime_rule_action
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_form
-#, fuzzy
-msgid "Overtime Rules"
-msgstr "Ish vaqtidan tashqari qoidalari"
-
-#. module: hr_attendance
-#: model:ir.model,name:hr_attendance.model_hr_attendance_overtime_ruleset
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_filter
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_employee_form_inherit_hr_attendance
-#, fuzzy
-msgid "Overtime Ruleset"
-msgstr "Ish vaqtidan tashqari qoidalar to‘plami"
-
-#. module: hr_attendance
-#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_overtime_rulesets
-#, fuzzy
-msgid "Overtime Rulesets"
-msgstr "Ish vaqtidan tashqari qoidalar to‘plamlari"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__overtime_status
-#, fuzzy
-msgid "Overtime Status"
-msgstr "Ish vaqtidan tashqari holati"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-msgid "Overtime Validation"
-msgstr ""
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__amount_rate
-#, fuzzy
-msgid "Overtime pay rate"
-msgstr "Ish vaqtidan tashqari to‘lov stavkasi"
-
-#. module: hr_attendance
-#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_overview
+#: model:ir.actions.act_window,name:hr_attendance.hr_attendance_action
+#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_view_dashboard
 #, fuzzy
 msgid "Overview"
 msgstr "Umumiy ko‘rinish"
-
-#. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/hr_version_list_view.js:0
-msgid "Overwrite"
-msgstr ""
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__paid
-#, fuzzy
-msgid "Pay Extra Hours"
-msgstr "Qo‘shimcha soatlar uchun haq to‘lash"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_list_view
-msgid "Pay Rate"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_filter
-msgid "Pay Rate > 0"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "Pay extra hours"
-msgstr "Qo‘shimcha soatlar uchun haq to‘lash"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2298,15 +1972,29 @@ msgid "Please select an employee and enter a badge number."
 msgstr "Iltimos, xodimni tanlang va nishon raqamini kiriting."
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
-msgid "Powered by"
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__device_tracking_enabled
+#: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_device_tracking
+#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_device_tracking
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid "Precise Location Tracking"
 msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/hr_presence_status/hr_attendance_presence_status.js:0
 msgid "Present (untracked)"
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
+msgid "Previously Today"
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
+msgid "Previously Today:"
 msgstr ""
 
 #. module: hr_attendance
@@ -2328,28 +2016,15 @@ msgid "Proceed Anyway"
 msgstr ""
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_form
-#, fuzzy
-msgid "Provide a description or sources for this ruleset."
-msgstr "Bu qoidalar to‘plami uchun tavsif yoki manbalarni taqdim eting."
-
-#. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_hr_employee_public
 #, fuzzy
 msgid "Public Employee"
 msgstr "Davlat xodimi"
 
 #. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_rule__base_off__quantity
-#, fuzzy
-msgid "Quantity"
-msgstr "Miqdor"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__quantity_period
-#, fuzzy
-msgid "Quantity Period"
-msgstr "Miqdor davri"
+#: model:ir.model,name:hr_attendance.model_publisher_warranty_contract
+msgid "Publisher Warranty Contract"
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2372,25 +2047,6 @@ msgid "RFID/Badge Number"
 msgstr "RFID/Nishon raqami"
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__amount_rate
-#, fuzzy
-msgid "Rate"
-msgstr "Stavka"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__rate_combination_mode
-#, fuzzy
-msgid "Rate Combination Mode"
-msgstr "Stavka kombinatsiyasi rejimi"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_filter
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_list
-#, fuzzy
-msgid "Rate Mode"
-msgstr "Stavka rejimi"
-
-#. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__rating_ids
 #, fuzzy
 msgid "Ratings"
@@ -2403,59 +2059,23 @@ msgid "Read a badge"
 msgstr "Nishonni o‘qish"
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
 msgid "Ready to track attendances ?"
 msgstr ""
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree_management
+#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
 #, fuzzy
 msgid "Refuse"
 msgstr "Rad etish"
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
-#, fuzzy
-msgid "Refuse Extra Hours"
-msgstr "Qo‘shimcha soatlarni rad etish"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
-#, fuzzy
-msgid "Refuse all overtimes for the same employee and date"
-msgstr "Bir xil xodim va sana uchun barcha ortiqcha vaqtlarni rad etish"
-
-#. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__overtime_status__refused
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_line__status__refused
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_management_view_filter
+#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__state__refused
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 #, fuzzy
 msgid "Refused"
 msgstr "Rad etildi"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_form
-#, fuzzy
-msgid "Regenerate overtimes"
-msgstr "Qo‘shimcha vaqtlarni qayta tiklash"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_form
-#, fuzzy
-msgid "Regenerate overtimes for this ruleset"
-msgstr "Ushbu qoidalar to‘plami uchun qo‘shimcha vaqtlarni qayta tiklash"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__expected_hours
-msgid "Regular Hours"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_version_list_view_enhanced_hr_attendance
-msgid "Remove"
-msgstr ""
 
 #. module: hr_attendance
 #: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_reporting
@@ -2464,78 +2084,31 @@ msgid "Reporting"
 msgstr "Hisobot"
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__rule_ids
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_list_view
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_pivot
+#: model:ir.model,name:hr_attendance.model_resource_calendar_leaves
+msgid "Resource Time Off Detail"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_validation__manual_validation
+msgid "Review everything"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_validation__exception_validation
+msgid "Review exceptions only"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__state__validated
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
+msgid "Reviewed"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule_line__rule_id
 #, fuzzy
 msgid "Rule"
 msgstr "Qoida"
-
-#. module: hr_attendance
-#. odoo-python
-#: code:addons/hr_attendance/models/hr_attendance_overtime_rule.py:0
-#, fuzzy
-msgid "Rule '%(name)s' is based off quantity, but the period is not specified"
-msgstr "'%(name)s' qoidasi miqdorga asoslangan, ammo davr ko‘rsatilmagan"
-
-#. module: hr_attendance
-#. odoo-python
-#: code:addons/hr_attendance/models/hr_attendance_overtime_rule.py:0
-#, fuzzy
-msgid ""
-"Rule '%(name)s' is based off quantity, but the usual amount of work hours is "
-"not specified"
-msgstr ""
-"'%(name)s' qoidasi miqdorga asoslangan, lekin odatdagi ish soatlari soni "
-"ko‘rsatilmagan"
-
-#. module: hr_attendance
-#. odoo-python
-#: code:addons/hr_attendance/models/hr_attendance_overtime_rule.py:0
-#, fuzzy
-msgid ""
-"Rule '%(name)s' is based off timing, but the work schedule is not specified"
-msgstr "'%(name)s' qoidasi vaqtga asoslangan, lekin ish jadvali ko‘rsatilmagan"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "Rule Name"
-msgstr "Qoida nomi"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__rules_count
-#, fuzzy
-msgid "Rules Count"
-msgstr "Qoidalar soni"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__ruleset_id
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__ruleset_id
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_version__ruleset_id
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_list_view
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_analysis_view_pivot
-#, fuzzy
-msgid "Ruleset"
-msgstr "Qoidalar to‘plami"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_form
-#, fuzzy
-msgid "Ruleset Name"
-msgstr "Qoidalar to‘plami nomi"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_filter
-#, fuzzy
-msgid "Ruleset Search"
-msgstr "Qoidalar to‘plamini qidirish"
-
-#. module: hr_attendance
-#: model:ir.actions.act_window,name:hr_attendance.hr_attendance_overtime_ruleset_action
-#, fuzzy
-msgid "Rulesets"
-msgstr "Qoidalar to‘plamlari"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__message_has_sms_error
@@ -2551,6 +2124,7 @@ msgstr ""
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/attendance_inline_form/attendance_inline_form.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_my_form_view
 msgid "Save"
 msgstr ""
 
@@ -2593,24 +2167,11 @@ msgid "Scanner"
 msgstr "Skaner"
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__resource_calendar_id
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "Schedule"
-msgstr "Jadval"
-
-#. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/manual_selection/manual_selection.xml:0
 #, fuzzy
 msgid "Search..."
 msgstr "Qidirish..."
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_employee_form_inherit_hr_attendance
-#, fuzzy
-msgid "Select a ruleset to manage overtime."
-msgstr "Qo‘shimcha vaqtni boshqarish uchun qoidalar to‘plamini tanlang"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2620,12 +2181,7 @@ msgid "Select on Tablet"
 msgstr "Planshetda tanlash"
 
 #. module: hr_attendance
-#: model:res.groups,name:hr_attendance.group_hr_attendance_own
-msgid "Self Attendance Edit"
-msgstr ""
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__sequence
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__sequence
 #, fuzzy
 msgid "Sequence"
 msgstr "Ketma-ketlik"
@@ -2669,20 +2225,22 @@ msgid "Specific Time must be within a 24-hour range (0h 0m 0s to 23h 59m 59s)."
 msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_line__status
+#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__state
 #, fuzzy
 msgid "Status"
 msgstr "Holat"
 
 #. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_ruleset__rate_combination_mode__sum
-#, fuzzy
-msgid "Sum of all rates"
-msgstr "Barcha stavkalar yig‘indisi"
-
-#. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__day_of_date__6
 msgid "Sunday"
+msgstr ""
+
+#. module: hr_attendance
+#: model:ir.model.fields,help:hr_attendance.field_hr_employee__work_entry_source
+#: model:ir.model.fields,help:hr_attendance.field_hr_version__work_entry_source
+msgid ""
+"Synchronize attendances or planning shifts into time off through automatic "
+"rules in order to compute payslips."
 msgstr ""
 
 #. module: hr_attendance
@@ -2707,41 +2265,34 @@ msgid "Technical"
 msgstr "Texnik"
 
 #. module: hr_attendance
-#: model:ir.model.fields,help:hr_attendance.field_hr_attendance_overtime_rule__expected_hours_from_contract
-msgid ""
-"The attendance can go into negative extra hours to represent the missing "
-"hours compared to what is expected if the Absence Management setting is "
-"enabled."
-msgstr ""
-
-#. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
+#: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_action
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
 msgid "The attendance records of your employees will be displayed here."
 msgstr ""
 
 #. module: hr_attendance
-#: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_management_action
 #: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_reporting
 #, fuzzy
 msgid "The attendance reporting of your employees will be displayed here."
 msgstr "Xodimlaringizning davomat hisoboti shu yerda ko‘rsatiladi"
 
 #. module: hr_attendance
-#: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_overtime_analysis
-msgid "The overtime reporting of your employees will be displayed here."
+#: model:ir.model.constraint,message:hr_attendance.constraint_hr_attendance_break_rule_line_break_hours_valid
+msgid ""
+"The minimum break must be positive and not longer than the attendance hours "
+"of its line."
 msgstr ""
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "The rule is based on"
-msgstr "Qoida quyidagilarga asoslangan:"
+#: model:ir.model.fields,help:hr_attendance.field_hr_attendance_break_rule__employee_domain
+msgid "The rule applies to the attendances of the matching employees."
+msgstr ""
 
 #. module: hr_attendance
 #: model:ir.model.fields,help:hr_attendance.field_hr_attendance__attendance_manager_id
 #: model:ir.model.fields,help:hr_attendance.field_hr_employee__attendance_manager_id
 #: model:ir.model.fields,help:hr_attendance.field_hr_employee_public__attendance_manager_id
+#: model:ir.model.fields,help:hr_attendance.field_hr_version__attendance_manager_id
 #, fuzzy
 msgid ""
 "The user set in Attendance will access the attendance of the employee "
@@ -2781,18 +2332,7 @@ msgstr ""
 "qaydlari va hisobotlariga kirish huquqiga ega bo‘ladi"
 
 #. module: hr_attendance
-#: model_terms:ir.actions.act_window,help:hr_attendance.hr_version_list_view
-msgid "There are no employees assigned to this overtime ruleset."
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.actions.act_window,help:hr_attendance.hr_version_list_view_add
-msgid "There are no employees without this overtime ruleset."
-msgstr ""
-
-#. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.js:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
 msgid ""
 "This action will generate several fake records across multiple apps. Are you "
 "sure you want to proceed?"
@@ -2829,10 +2369,11 @@ msgstr ""
 "tarzda yaratildi."
 
 #. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_form
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/views/calendar/attendance_calendar_controller.js:0
 msgid ""
-"This will reset all manual edit on overtime period linked to those rules. Do "
-"you confirm ?"
+"This operation is not allowed as you are not linked to an employee in the "
+"current company."
 msgstr ""
 
 #. module: hr_attendance
@@ -2841,46 +2382,22 @@ msgid "Thursday"
 msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_rule__base_off__timing
-#, fuzzy
-msgid "Timing"
-msgstr "Vaqt"
-
-#. module: hr_attendance
-#: model:ir.model.constraint,message:hr_attendance.constraint_hr_attendance_overtime_rule_timing_start_is_hour
-#, fuzzy
-msgid "Timing Start is an hour of the day"
-msgstr "Boshlanish vaqti kunning ma'lum bir soati"
-
-#. module: hr_attendance
-#: model:ir.model.constraint,message:hr_attendance.constraint_hr_attendance_overtime_rule_timing_stop_is_hour
-#, fuzzy
-msgid "Timing Stop is an hour of the day"
-msgstr "Tugash vaqti kunning ma'lum bir soati"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__timing_type
-#, fuzzy
-msgid "Timing Type"
-msgstr "Vaqt turi"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__timing_stop
-#, fuzzy
-msgid "To"
-msgstr "...ga"
-
-#. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__overtime_status__to_approve
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_line__status__to_approve
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_management_view_filter
-#, fuzzy
-msgid "To Approve"
-msgstr "Tasdiqlash"
+#. odoo-javascript
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+#: code:addons/hr_attendance/static/src/components/attendance_dashboard/attendance_dashboard.js:0
+#: model:ir.actions.server,name:hr_attendance.hr_attendance_action_to_review
+#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__state__draft
+#: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_management_list
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
+#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
+msgid "To Review"
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 #, fuzzy
 msgid "Today"
 msgstr "Bugun"
@@ -2891,32 +2408,16 @@ msgid "Today Attendance"
 msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__auto_check_out_mode__tolerance
-msgid "Tolerance"
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/confirmation/confirmation.xml:0
+#: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
+msgid "Today:"
 msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_res_company__overtime_company_threshold
-#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__overtime_company_threshold
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid "Tolerance Time In Favor Of Company"
-msgstr "Kompaniya foydasiga bo‘lgan tolerantlik vaqti"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_res_company__overtime_employee_threshold
-#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__overtime_employee_threshold
-#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
-#, fuzzy
-msgid "Tolerance Time In Favor Of Employee"
-msgstr "Xodim foydasiga bo‘lgan tolerantlik vaqti"
-
-#. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
-#, fuzzy
-msgid "Total"
-msgstr "Jami"
+#: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__auto_check_out_mode__tolerance
+msgid "Tolerance"
+msgstr ""
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__total_overtime
@@ -2924,6 +2425,12 @@ msgstr "Jami"
 #, fuzzy
 msgid "Total Overtime"
 msgstr "Jami ish vaqtidan tashqari soatlar"
+
+#. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
+msgid "Total:"
+msgstr ""
 
 #. module: hr_attendance
 #: model:ir.module.module,summary:base.module_hr_attendance
@@ -2937,21 +2444,13 @@ msgid "Try kiosk"
 msgstr "Kioskni sinab ko‘ring"
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
 msgid "Try the backend and reporting:"
 msgstr ""
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
 msgid "Try the kiosk"
-msgstr ""
-
-#. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
-msgid "Try the top"
 msgstr ""
 
 #. module: hr_attendance
@@ -2971,6 +2470,13 @@ msgstr ""
 msgid ""
 "Unable to get a valid location. Do you want to proceed with your check-in/"
 "out anyway?"
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/attendance_dashboard/attendance_dashboard.js:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
+msgid "Undertime"
 msgstr ""
 
 #. module: hr_attendance
@@ -2998,6 +2504,7 @@ msgstr ""
 
 #. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_res_users
+#: model:res.groups,name:hr_attendance.group_hr_attendance_own
 #, fuzzy
 msgid "User"
 msgstr "Foydalanuvchi"
@@ -3009,17 +2516,6 @@ msgid "User: Read his own attendances"
 msgstr "Foydalanuvchi: o‘zining davomatini ko‘rish"
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_rule__expected_hours
-#, fuzzy
-msgid "Usual work hours"
-msgstr "Odatdagi ish soatlari"
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__validated_overtime_hours
-msgid "Validated Extra Hours"
-msgstr ""
-
-#. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/new_employee_dialog/new_employee_dialog.js:0
 #, fuzzy
@@ -3027,13 +2523,9 @@ msgid "Validation Error"
 msgstr "Tasdiqlash xatosi"
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__version_ids
-msgid "Version"
-msgstr ""
-
-#. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__versions_count
-msgid "Versions Count"
+#: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_validation_tolerance
+#: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_validation_tolerance
+msgid "Validation Tolerance (Minutes)"
 msgstr ""
 
 #. module: hr_attendance
@@ -3043,22 +2535,29 @@ msgid "View on Maps"
 msgstr "Xaritalarda ko‘rish"
 
 #. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/attendance_tz_warning/attendance_tz_warning_field.xml:0
+msgid "Warning"
+msgstr ""
+
+#. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__day_of_date__2
 msgid "Wednesday"
 msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_rule__quantity_period__week
-#, fuzzy
-msgid "Week"
-msgstr "Hafta"
-
-#. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
+#: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
 #, fuzzy
 msgid "Welcome"
 msgstr "Xush kelibsiz"
+
+#. module: hr_attendance
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+msgid "Welcome %(employee_name)s! Log your attendances here."
+msgstr ""
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -3073,21 +2572,13 @@ msgid "Welcome,"
 msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance_overtime_rule__timing_type__leave
-#, fuzzy
-msgid "When employee is off"
-msgstr "Xodim ishda bo‘lmaganda"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-msgid "With a tolerance in favor of the employee of"
+#: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
+msgid ""
+"When registering time from the kiosk or the systray, a check-in or a check-"
+"out within these margins is recorded at the planned time: the planning shift "
+"if any, else the working schedule. It changes the recorded times, unlike the "
+"exception tolerance."
 msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "With a tolerance in favor of the employer of"
-msgstr "Ish beruvchi foydasiga bo‘lgan tolerantlik vaqti"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -3096,28 +2587,25 @@ msgid "Worked"
 msgstr ""
 
 #. module: hr_attendance
-#: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__overtime_hours
-#, fuzzy
-msgid "Worked Extra Hours"
-msgstr "Ishlangan qo‘shimcha soatlar"
-
-#. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__worked_hours
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_graph
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_pivot
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
 #, fuzzy
 msgid "Worked Hours"
 msgstr "Ishlangan soatlar"
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/components/attendance_calendar/attendance_calendar_overview.xml:0
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
-#: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree_management
 #, fuzzy
 msgid "Worked Time"
 msgstr "Ishlangan vaqt"
+
+#. module: hr_attendance
+#: model:ir.model.fields,help:hr_attendance.field_hr_attendance__overtime_hours
+msgid ""
+"Worked hours minus expected hours. Negative when the employee worked less "
+"than expected."
+msgstr ""
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_employee_public_view_form
@@ -3144,6 +2632,22 @@ msgid "Wrong Pin"
 msgstr "Noto‘g‘ri PIN"
 
 #. module: hr_attendance
+#. odoo-javascript
+#: code:addons/hr_attendance/static/src/views/calendar/attendance_calendar_controller.js:0
+msgid ""
+"You are not linked to an employee in the current company, so you cannot view "
+"your own attendances."
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-python
+#: code:addons/hr_attendance/models/hr_attendance.py:0
+msgid ""
+"You can only assign attendances to yourself or to the employees whose "
+"attendances you manage."
+msgstr ""
+
+#. module: hr_attendance
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
 msgid "You can only set a break duration once the employee has checked out."
@@ -3165,17 +2669,17 @@ msgstr "Sizda bu harakatni bajarish huquqi yo‘q."
 
 #. module: hr_attendance
 #. odoo-javascript
+#: code:addons/hr_attendance/static/src/components/attendance_tz_warning/attendance_tz_warning_field.xml:0
+msgid "You see the hours in"
+msgstr ""
+
+#. module: hr_attendance
+#. odoo-javascript
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_employee.py:0
 #: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
 msgid "You've already checked in."
 msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "and"
-msgstr "va"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -3204,55 +2708,8 @@ msgid "check-out"
 msgstr ""
 
 #. module: hr_attendance
-#. odoo-python
-#: code:addons/hr_attendance/models/hr_attendance_overtime_rule.py:0
-#, fuzzy
-msgid "day"
-msgstr "kun"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-msgid "differs"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_form
-#, fuzzy
-msgid "e.g. Legal Rules"
-msgstr "masalan, Huquqiy qoidalar"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "e.g. Over 8 hours daily"
-msgstr "masalan, Kuniga 8 soatdan ortiq"
-
-#. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/components/confirmation/confirmation.xml:0
-msgid "for"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-msgid "from a specific duration"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-msgid "from the amount defined on the contract"
-msgstr ""
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "hours"
-msgstr "soat"
-
-#. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
-msgid "icon (e.g for work from home)"
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_break_rule_view_form
+msgid "e.g. Legal breaks"
 msgstr ""
 
 #. module: hr_attendance
@@ -3262,8 +2719,7 @@ msgid "minutes"
 msgstr ""
 
 #. module: hr_attendance
-#. odoo-javascript
-#: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
 msgid "or"
 msgstr ""
 
@@ -3273,83 +2729,8 @@ msgid "websocket message handling"
 msgstr ""
 
 #. module: hr_attendance
-#. odoo-python
-#: code:addons/hr_attendance/models/hr_attendance_overtime_rule.py:0
-#, fuzzy
-msgid "week"
-msgstr "hafta"
-
-#. module: hr_attendance
-#: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "with a rate of"
-msgstr "narxi bilan"
-
-#. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
 #, fuzzy
 msgid "with optional PIN code"
 msgstr "ixtiyoriy PIN kodi bilan"
-
-#, fuzzy
-#~ msgid "Create the name of the new employee below"
-#~ msgstr "Quyida yangi xodimning ismini kiriting"
-
-#, fuzzy
-#~ msgid "Enter Badge Number"
-#~ msgstr "Nishon raqamini kiriting"
-
-#, fuzzy
-#~ msgid "Select Employee Without Badge"
-#~ msgstr "Nishonsiz xodimni tanlash"
-
-#, fuzzy
-#~ msgid "Set-up"
-#~ msgstr "Sozlash"
-
-#, fuzzy
-#~ msgid "e.g. John Doe"
-#~ msgstr "masalan, Jon Doe"
-
-#, fuzzy
-#~ msgid "Start"
-#~ msgstr "Boshlash"
-
-#, fuzzy
-#~ msgid "Starting time should be before end time."
-#~ msgstr "Boshlanish vaqti tugash vaqtidan oldin bo‘lishi kerak"
-
-#, fuzzy
-#~ msgid "Stop"
-#~ msgstr "To‘xtatish"
-
-#, fuzzy
-#~ msgid "Theoretical Hours"
-#~ msgstr "Ishlangan qo‘shimcha soatlar"
-
-#, fuzzy
-#~ msgid "Website Messages"
-#~ msgstr "Veb-sayt xabarlari"
-
-#, fuzzy
-#~ msgid "Website communication history"
-#~ msgstr "Veb-saytdagi muloqot tarixi"
-
-#, fuzzy
-#~ msgid ""
-#~ "Automatically Check-Out Employees based on their working schedule with an "
-#~ "additional tolerance. Does not apply to employees with a flexible working "
-#~ "schedule."
-#~ msgstr ""
-#~ "Xodimlarni ish jadvaliga asosan qo‘shimcha chidamlilik bilan avtomatik "
-#~ "ravishda ro‘yxatdan chiqarish. Moslashuvchan ish jadvaliga ega xodimlarga "
-#~ "nisbatan qo‘llanilmaydi."
-
-#, fuzzy
-#~ msgid "Check IN"
-#~ msgstr "Ro‘yxatga kirish"
-
-#, fuzzy
-#~ msgid "Check OUT"
-#~ msgstr "Chiqish"

@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 15:01+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -57,17 +57,22 @@ msgid ""
 "Help your customers with this chat, and analyse their feedback.\n"
 "\n"
 msgstr ""
+"\n"
+"Supporto chat dal vivo\n"
+"==========================\n"
+"\n"
+"Consente di rilasciare widget di messaggistica istantanea su qualsiasi "
+"pagina web, che comunicano\n"
+"con il server corrente e distribuiscono le richieste dei visitatori tra\n"
+"più operatori di chat dal vivo.\n"
+"Chat di aiuto ai clienti con analisi dei loro commenti.\n"
+"\n"
 
 #. module: im_livechat
 #. odoo-python
 #: code:addons/im_livechat/models/chatbot_script_step.py:0
 msgid "\"%s\" is not a valid email."
 msgstr "\"%s\" non è una e-mail valida."
-
-#. module: im_livechat
-#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
-msgid "# Messages"
-msgstr "N. messaggi"
 
 #. module: im_livechat
 #: model:ir.model.fields,field_description:im_livechat.field_im_livechat_channel__rating_count
@@ -133,7 +138,7 @@ msgstr "%(title)s - Fase %(sequence)d"
 #. odoo-python
 #: code:addons/im_livechat/models/res_users.py:0
 msgid "%(visitor)s authenticated as %(user)s."
-msgstr ""
+msgstr "%(visitor)s autenticato come %(user)s."
 
 #. module: im_livechat
 #. odoo-python
@@ -168,6 +173,13 @@ msgid ""
 "'Show'.\n"
 "* 'Hide' hides the chat button on the pages.\n"
 msgstr ""
+"* 'Mostra' mostra il pulsante della chat sulle pagine.\n"
+"* 'Mostra con notifica' funziona come 'Mostra', con l'aggiunta di un testo "
+"fluttuante proprio accanto al pulsante.\n"
+"* 'Apri automaticamente' mostra il pulsante e apre automaticamente il "
+"riquadro della conversazione sugli schermi più grandi. Sugli schermi piccoli "
+"si comporta come 'Mostra'.\n"
+"* 'Nascondi' nasconde il pulsante della chat sulle pagine.\n"
 
 #. module: im_livechat
 #. odoo-javascript
@@ -178,12 +190,12 @@ msgstr "< 1m"
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_view_kanban
 msgid "<i class=\"oi o-me-1_5\" data-icon=\"login\" role=\"img\"/>Join"
-msgstr ""
+msgstr "<i class=\"oi o-me-1_5\" data-icon=\"login\" role=\"img\"/>Partecipa"
 
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_view_kanban
 msgid "<i class=\"oi o-me-1_5\" data-icon=\"logout\" role=\"img\"/>Leave"
-msgstr ""
+msgstr "<i class=\"oi o-me-1_5\" data-icon=\"logout\" role=\"img\"/>Esci"
 
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.chatbot_test_script_page
@@ -197,6 +209,8 @@ msgid ""
 "<i class=\"oi text-success\" data-icon=\"sentiment_satisfied\" role=\"img\" "
 "aria-label=\"Happy face\"/>"
 msgstr ""
+"<i class=\"oi text-success\" data-icon=\"sentiment_satisfied\" role=\"img\" "
+"aria-label=\"Faccia felice\"/>"
 
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_view_form
@@ -336,11 +350,13 @@ msgstr "Competenza agente"
 #: model:ir.model.fields,field_description:im_livechat.field_im_livechat_channel__user_ids
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_view_form
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 msgid "Agents"
 msgstr "Agenti"
 
 #. module: im_livechat
 #: model:ir.model.fields,field_description:im_livechat.field_discuss_channel__livechat_agent_history_ids
+#: model:ir.model.fields,field_description:im_livechat.field_im_livechat_report_channel__agent_history_ids
 msgid "Agents (History)"
 msgstr "Agenti (cronologia)"
 
@@ -477,6 +493,12 @@ msgid "Call History"
 msgstr "Cronologia chiamata"
 
 #. module: im_livechat
+#. odoo-javascript
+#: code:addons/im_livechat/static/src/core/common/livechat_command_dialog.xml:0
+msgid "Cancel"
+msgstr "Annulla"
+
+#. module: im_livechat
 #: model:ir.ui.menu,name:im_livechat.canned_responses
 msgid "Canned Responses"
 msgstr "Risposte predefinite"
@@ -514,6 +536,11 @@ msgid "Channel Name"
 msgstr "Nome canale"
 
 #. module: im_livechat
+#: model:ir.model.fields,field_description:im_livechat.field_discuss_channel_member__channel_role
+msgid "Channel Role"
+msgstr ""
+
+#. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_rule_view_form
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_form
 msgid "Channel Rule"
@@ -537,6 +564,7 @@ msgstr ""
 
 #. module: im_livechat
 #. odoo-javascript
+#: code:addons/im_livechat/static/src/embed/common/livechat_button.js:0
 #: code:addons/im_livechat/static/src/embed/common/livechat_button.xml:0
 msgid "Chat with us"
 msgstr "Chatta con noi"
@@ -544,7 +572,7 @@ msgstr "Chatta con noi"
 #. module: im_livechat
 #: model:ir.module.module,summary:base.module_im_livechat
 msgid "Chat with your website visitors"
-msgstr ""
+msgstr "Chat con i visitatori del sito web"
 
 #. module: im_livechat
 #: model_terms:ir.actions.act_window,help:im_livechat.im_livechat_channel_action
@@ -567,6 +595,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:im_livechat.selection__im_livechat_channel_member_history__livechat_member_type__bot
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_rule_view_form
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_search
 msgid "Chatbot"
 msgstr "Chatbot"
@@ -703,7 +732,7 @@ msgstr "Configura canale"
 #. odoo-javascript
 #: code:addons/im_livechat/static/src/core/public_web/messaging_menu_model_patch.js:0
 msgid "Connect"
-msgstr ""
+msgstr "Connettiti"
 
 #. module: im_livechat
 #: model:ir.model,name:im_livechat.model_res_partner
@@ -756,6 +785,7 @@ msgstr "Paesi"
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_kanban
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_search
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_agent_history_view_search
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_search
 msgid "Country"
 msgstr "Nazione"
@@ -810,6 +840,7 @@ msgstr "Data creazione"
 #: model:ir.model.fields,field_description:im_livechat.field_im_livechat_report_channel__visitor_partner_id
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_search
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 msgid "Customer"
 msgstr "Cliente"
 
@@ -820,6 +851,7 @@ msgstr "Clienti (ospiti)"
 
 #. module: im_livechat
 #: model:ir.model.fields,field_description:im_livechat.field_discuss_channel__livechat_customer_history_ids
+#: model:ir.model.fields,field_description:im_livechat.field_im_livechat_report_channel__customer_history_ids
 msgid "Customers (History)"
 msgstr "Clienti (cronologia)"
 
@@ -831,6 +863,7 @@ msgstr "Clienti (partner)"
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_agent_history_view_search
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_search
 msgid "Date"
 msgstr "Data"
@@ -990,6 +1023,7 @@ msgstr "Scarica una copia della conversazione"
 
 #. module: im_livechat
 #: model:ir.model.fields,field_description:im_livechat.field_discuss_channel__duration
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 msgid "Duration"
 msgstr "Durata"
 
@@ -1033,7 +1067,7 @@ msgstr "Abilita ChatBot"
 #. odoo-javascript
 #: code:addons/im_livechat/static/src/core/public_web/messaging_menu_model_patch.js:0
 msgid "Engage with visitors to convert leads or offer services."
-msgstr ""
+msgstr "Interagisci con i visitatori per convertire i lead o offrire servizi."
 
 #. module: im_livechat
 #. odoo-javascript
@@ -1057,6 +1091,7 @@ msgstr "Segnalato al team competente"
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_agent_history_view_search
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_view_form
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_search
 #: model_terms:ir.ui.view,arch_db:im_livechat.res_users_form_view
 #: model_terms:ir.ui.view,arch_db:im_livechat.res_users_form_view_simple_modif
@@ -1064,19 +1099,9 @@ msgid "Expertise"
 msgstr "Competenza"
 
 #. module: im_livechat
-#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
-msgid "Expertises"
-msgstr "Competenze"
-
-#. module: im_livechat
 #: model:ir.model.fields,field_description:im_livechat.field_im_livechat_report_channel__session_expertise_ids
 msgid "Expertises used in this session"
 msgstr "Competenze utilizzate in questa sessione"
-
-#. module: im_livechat
-#: model:ir.model.fields,field_description:im_livechat.field_im_livechat_report_channel__session_expertises
-msgid "Expertises used in this session (String)"
-msgstr "Competenze utilizzate in questa sessione (stringa)"
 
 #. module: im_livechat
 #. odoo-javascript
@@ -1093,6 +1118,12 @@ msgstr "PER ALTRI SITI WEB"
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_view_form
 msgid "FOR WEBSITES BUILT WITH ODOO"
 msgstr "PER SITI WEB REALIZZATI CON ODOO"
+
+#. module: im_livechat
+#. odoo-python
+#: code:addons/im_livechat/models/discuss_channel.py:0
+msgid "File"
+msgstr "File"
 
 #. module: im_livechat
 #: model:chatbot.script.answer,name:im_livechat.chatbot_script_troubleshooting_answer_firefox_demo
@@ -1155,12 +1186,10 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_view_form
 msgid ""
 "Go to <strong>Website</strong> &gt; <strong>Configuration</strong> &gt; "
-"<strong>Settings</strong> &gt; <strong>Email</strong> &amp; "
-"<strong>Marketing.</strong>"
+"<strong>Settings</strong> &gt; <strong>General.</strong>"
 msgstr ""
-"Apri l'app <strong>Sito web</strong> &gt; <strong>Configurazione</strong> "
-"&gt; <strong>Impostazioni</strong> &gt; <strong>E-mail</strong> &amp; "
-"<strong>Marketing.</strong>"
+"Vai su <strong>Sito web</strong> &gt; <strong>Configurazione</strong> &gt; "
+"<strong>Impostazioni</strong> &gt; <strong>Generale.</strong>"
 
 #. module: im_livechat
 #. odoo-javascript
@@ -1176,7 +1205,7 @@ msgstr "Ospite"
 #. module: im_livechat
 #: model:ir.model,name:im_livechat.model_ir_http
 msgid "HTTP Routing"
-msgstr ""
+msgstr "Routing HTTP"
 
 #. module: im_livechat
 #: model:ir.model.fields,field_description:im_livechat.field_im_livechat_report_channel__handled_by_agent
@@ -1251,7 +1280,7 @@ msgstr "Stato aiuto"
 #. odoo-javascript
 #: code:addons/im_livechat/static/src/core/public_web/messaging_menu_model_patch.js:0
 msgid "Help needed"
-msgstr ""
+msgstr "Ho bisogno di aiuto"
 
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.livechat_email_template
@@ -1271,6 +1300,7 @@ msgstr "Nascondi"
 
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 msgid "History"
 msgstr "Cronologia"
 
@@ -1699,6 +1729,12 @@ msgid "Live chat channel"
 msgstr "Canale live chat"
 
 #. module: im_livechat
+#. odoo-python
+#: code:addons/im_livechat/models/discuss_channel_member.py:0
+msgid "Live chat roles depend on the member type and cannot be modified."
+msgstr ""
+
+#. module: im_livechat
 #: model:chatbot.script.answer,name:im_livechat.chatbot_script_answer_livechat_demo
 #: model:im_livechat.expertise,name:im_livechat.chatbot_script_expertise_livechat_demo
 msgid "Livechat"
@@ -1823,6 +1859,12 @@ msgstr ""
 "cercando aiuto e deve essere vuota in caso contrario."
 
 #. module: im_livechat
+#. odoo-javascript
+#: code:addons/im_livechat/static/src/core/public_web/messaging_menu_item_patch.js:0
+msgid "Looking for help for: %(duration)s"
+msgstr "In attesa di aiuto da: %(duration)s"
+
+#. module: im_livechat
 #: model:ir.model,name:im_livechat.model_discuss_channel_rtc_session
 msgid "Mail RTC session"
 msgstr "Sessione RTC e-mail"
@@ -1873,6 +1915,7 @@ msgstr "Messaggio"
 
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 msgid "Messages"
 msgstr "Messaggi"
 
@@ -1953,7 +1996,7 @@ msgstr ""
 #. module: im_livechat
 #: model:res.groups.privilege,placeholder:im_livechat.res_groups_privilege_live_chat
 msgid "No"
-msgstr ""
+msgstr "No"
 
 #. module: im_livechat
 #: model:ir.model.fields,field_description:im_livechat.field_im_livechat_channel__block_assignment_during_call
@@ -1969,7 +2012,7 @@ msgstr "Nessun fallimento"
 #. odoo-javascript
 #: code:addons/im_livechat/static/src/core/public_web/messaging_menu_model_patch.js:0
 msgid "No Livechat Session!"
-msgstr ""
+msgstr "Nessuna sessione live chat!"
 
 #. module: im_livechat
 #. odoo-javascript
@@ -2219,6 +2262,7 @@ msgstr "Qweb"
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_search
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_agent_history_view_search
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_search
 msgid "Rating"
 msgstr "Valutazione"
@@ -2235,11 +2279,6 @@ msgstr "Valutazione (%)"
 #: model:ir.model.fields,field_description:im_livechat.field_im_livechat_channel__rating_percentage_satisfaction
 msgid "Rating Satisfaction"
 msgstr "Valutazione soddisfazione"
-
-#. module: im_livechat
-#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
-msgid "Rating Text"
-msgstr "Testo valutazione"
 
 #. module: im_livechat
 #. odoo-javascript
@@ -2275,6 +2314,11 @@ msgstr "Pertinente alle tue competenze"
 #: model:ir.model.fields,field_description:im_livechat.field_im_livechat_channel__remaining_session_capacity
 msgid "Remaining Session Capacity"
 msgstr "Capacità sessione rimanente"
+
+#. module: im_livechat
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_view_form
+msgid "Remove operator"
+msgstr ""
 
 #. module: im_livechat
 #: model:ir.ui.menu,name:im_livechat.menu_reporting_livechat
@@ -2405,6 +2449,7 @@ msgstr "Vedi ultime 15 pagine visitate"
 
 #. module: im_livechat
 #. odoo-javascript
+#: code:addons/im_livechat/static/src/core/common/transcript_sender.xml:0
 #: code:addons/im_livechat/static/src/embed/common/feedback_panel/feedback_panel.xml:0
 msgid "Send"
 msgstr "Invia"
@@ -2423,7 +2468,6 @@ msgstr "Sequenza"
 
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_search
-#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 msgid "Session Date"
 msgstr "Data sessione"
 
@@ -2630,6 +2674,12 @@ msgid "Thank you for your feedback"
 msgstr "Grazie per il riscontro"
 
 #. module: im_livechat
+#. odoo-python
+#: code:addons/im_livechat/models/im_livechat_channel.py:0
+msgid "The URL Regex '%(regex)s' is not valid."
+msgstr "L'espressione regolare dell'URL '%(regex)s' non è valida."
+
+#. module: im_livechat
 #: model:ir.model.fields,help:im_livechat.field_im_livechat_channel_rule__channel_id
 msgid "The channel of the rule"
 msgstr "Il canale della regola"
@@ -2639,6 +2689,13 @@ msgstr "Il canale della regola"
 #: code:addons/im_livechat/static/src/core/common/transcript_sender.xml:0
 msgid "The conversation was sent."
 msgstr "La conversazione è stata inviata."
+
+#. module: im_livechat
+#: model:ir.model.fields,help:im_livechat.field_discuss_channel_member__channel_role
+msgid ""
+"The role of the member in the channel. The owner can add and remove admins. "
+"The owner and admins can edit the channel and its members."
+msgstr ""
 
 #. module: im_livechat
 #: model:ir.model.fields,help:im_livechat.field_im_livechat_channel_rule__country_ids
@@ -2842,7 +2899,7 @@ msgstr "Illimitato"
 #. odoo-javascript
 #: code:addons/im_livechat/static/src/core/public_web/messaging_menu_model_patch.js:0
 msgid "Unread"
-msgstr ""
+msgstr "Non letto"
 
 #. module: im_livechat
 #: model_terms:digest.tip,tip_description:im_livechat.digest_tip_im_livechat_0

@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 18:21+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -38,7 +38,7 @@ msgstr "」。顯示以下結果：「"
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
 msgid "(Max."
-msgstr ""
+msgstr "(最多 "
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
@@ -88,41 +88,46 @@ msgid ""
 msgstr "<em>在此處寫下一個參加者的想法。讓您的活動更吸引人。</em>"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_pages_kanban_view
-msgid "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
-msgstr "<i class=\"oi me-1\" data-icon=\"public\" title=\"網站\"/>"
+#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"download\"/>\n"
+"            Tickets"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
 msgid ""
-"<i class=\"oi me-2 text-muted\" data-icon=\"location_on\" title=\"Location\"/"
-">"
+"<i class=\"oi me-2 text-muted\" data-icon=\"location_on\" title=\"Location\" "
+"role=\"img\" aria-label=\"Location\"/>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_slot_registration
-msgid "<i class=\"oi me-2\" data-icon=\"arrow_left\"/><small>Previous</small>"
-msgstr "<i class=\"oi me-2\" data-icon=\"arrow_left\"/><small>上一頁</small>"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"arrow_left\" role=\"img\" aria-"
+"hidden=\"true\"/><small>Previous</small>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
-msgid "<i class=\"oi me-2\" data-icon=\"block\"/>Sold Out"
-msgstr "<i class=\"oi me-2\" data-icon=\"block\"/> 售罄"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_description_full
-msgid "<i class=\"oi me-2\" data-icon=\"check\" role=\"img\"/>Registered"
-msgstr "<i class=\"oi me-2\" data-icon=\"check\" role=\"img\"/> 已登記"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"block\" role=\"img\" aria-hidden=\"true\"/"
+">Sold Out"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
-msgid "<i class=\"oi me-2\" data-icon=\"check\"/>Registered"
-msgstr "<i class=\"oi me-2\" data-icon=\"check\"/> 已報名"
+#: model_terms:ir.ui.view,arch_db:website_event.event_description_full
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/"
+">Registered"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                                    <span> Los Angeles, CA, United States</"
 "span>"
 msgstr ""
@@ -130,14 +135,22 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/>Los "
-"Los Angeles, CA, United States"
+"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"img\" aria-"
+"hidden=\"true\"/>Los Los Angeles, CA, United States"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"schedule\" role=\"presentation\"/>8:15 PM"
+"<i class=\"oi me-2\" data-icon=\"schedule\" role=\"img\" aria-"
+"hidden=\"true\"/>8:15 PM"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
+msgid ""
+"<i class=\"oi mx-1 text-muted\" data-icon=\"east\" role=\"img\" aria-"
+"label=\"until\"/>"
 msgstr ""
 
 #. module: website_event
@@ -153,24 +166,38 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid ""
-"<i class=\"oi oi-filled me-2\" data-icon=\"calendar_today\" "
-"role=\"presentation\"/>August 23, 2025"
+"<i class=\"oi oi-filled me-2\" data-icon=\"calendar_today\" role=\"img\" "
+"aria-hidden=\"true\"/>August 23, 2025"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.navbar
 msgid ""
-"<i class=\"oi\" data-icon=\"chevron_backward\"/>\n"
+"<i class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                <span>All Events</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"chevron_backward\"/>\n"
-"                <span>所有活動</span>"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.searched_tags
+msgid ""
+"<i class=\"oi\" data-icon=\"close_small\" role=\"img\" aria-label=\"Remove "
+"tag\"/>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_full
 msgid ""
-"<i class=\"oi\" data-icon=\"location_on\" title=\"Location\"/> Online event"
-msgstr "<i class=\"oi\" data-icon=\"location_on\" title=\"地點\"/> 網上進行"
+"<i class=\"oi\" data-icon=\"location_on\" role=\"img\" aria-hidden=\"true\"/"
+"> Online event"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_pages_kanban_view
+msgid ""
+"<i class=\"oi\" data-icon=\"public\" role=\"img\" aria-label=\"Website\" "
+"title=\"Website\"/>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
@@ -189,14 +216,30 @@ msgstr "<small class=\"text-muted\">加入日曆：</small>"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_slot_registration
-msgid "<small>Next</small><i class=\"oi ms-2\" data-icon=\"arrow_right\"/>"
-msgstr "<small>下一頁</small><i class=\"oi ms-2\" data-icon=\"arrow_right\"/>"
+msgid ""
+"<small>Next</small><i class=\"oi ms-2\" data-icon=\"arrow_right\" "
+"role=\"img\" aria-hidden=\"true\"/>"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid ""
+"<span class=\"d-none d-sm-inline-block\" aria-hidden=\"true\">Google "
+"Calendar</span>"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid ""
+"<span class=\"d-none d-sm-inline-block\" aria-hidden=\"true\">iCal/Outlook</"
+"span>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_entry_preview_data
 msgid ""
 "<span class=\"fs-5\"><i class=\"oi me-2\" data-icon=\"location_on\" "
-"role=\"presentation\"/>Los Angeles, CA, United States</span>"
+"role=\"img\" aria-hidden=\"true\"/>Los Angeles, CA, United States</span>"
 msgstr ""
 
 #. module: website_event
@@ -214,12 +257,12 @@ msgid ""
 "<span class=\"o_cc o_cc1 d-inline-flex justify-content-center flex-wrap "
 "gap-3 my-3 border py-2 px-3 rounded-pill\">\n"
 "                    <i class=\"oi oi-filled\" data-icon=\"calendar_today\" "
-"role=\"presentation\"/>\n"
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                    <strong>Harmony Under the Stars</strong>\n"
 "                    <span class=\"text-muted\">August 23, 2025 - 8:15 PM</"
 "span>\n"
 "                    <span class=\"text-primary\">Register <i class=\"oi\" "
-"data-icon=\"east\" role=\"presentation\"/></span>\n"
+"data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/></span>\n"
 "                </span>"
 msgstr ""
 
@@ -261,15 +304,17 @@ msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.events_list
-msgid "<span class=\"oi me-1\" data-icon=\"add\"/> Create an Event"
-msgstr "<span class=\"oi me-1\" data-icon=\"add\"/> 建立新活動"
+msgid ""
+"<span class=\"oi me-1\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/"
+"> Create an Event"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
 msgid ""
 "<span class=\"text-danger\">\n"
 "                                        <i class=\"oi me-2\" data-"
-"icon=\"block\"/>Sold Out\n"
+"icon=\"block\" role=\"img\" aria-hidden=\"true\"/>Sold Out\n"
 "                                    </span>"
 msgstr ""
 
@@ -277,28 +322,28 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_badge
 msgid ""
 "<span class=\"text-primary text-nowrap\">Register Now <i class=\"oi\" data-"
-"icon=\"east\"/></span>"
+"icon=\"east\" role=\"img\" aria-hidden=\"true\"/></span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_offset_preview_data
 msgid ""
-"<span><i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/"
-">Los Angeles, CA, United States</span>"
+"<span><i class=\"oi me-2\" data-icon=\"location_on\" role=\"img\" aria-"
+"hidden=\"true\"/>Los Angeles, CA, United States</span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_offset_preview_data
 msgid ""
-"<span><i class=\"oi me-2\" data-icon=\"schedule\" role=\"presentation\"/"
-">8:15 PM</span>"
+"<span><i class=\"oi me-2\" data-icon=\"schedule\" role=\"img\" aria-"
+"hidden=\"true\"/>8:15 PM</span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
 msgid ""
 "<span><i class=\"oi oi-filled me-2\" data-icon=\"calendar_today\" "
-"role=\"presentation\"/>August 23, 2025 at 8:15 PM</span>"
+"role=\"img\" aria-hidden=\"true\"/>August 23, 2025 at 8:15 PM</span>"
 msgstr ""
 
 #. module: website_event
@@ -423,14 +468,29 @@ msgid "About us"
 msgstr "關於我們"
 
 #. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Add"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Add a ticket"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid "Add to"
+msgstr ""
+
+#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
 msgid "Add to Google"
 msgstr "加入至 Google"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
-msgid "Add to Google Agenda"
-msgstr "加入至 Google 行事曆"
+msgid "Add to Google Calendar"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
@@ -446,11 +506,6 @@ msgstr "加入至 iCal"
 #: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
 msgid "Add to iCal/Outlook"
 msgstr "加入至 iCal / Outlook"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
-msgid "Add to your calendar"
-msgstr "加入至你的日曆"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.index_topbar
@@ -474,7 +529,7 @@ msgstr "所有活動"
 #. odoo-javascript
 #: code:addons/website_event/static/src/website_builder/event_page_option_plugin.js:0
 msgid "All events"
-msgstr ""
+msgstr "所有活動"
 
 #. module: website_event
 #: model:event.question,title:website_event.event_question_allergies
@@ -696,18 +751,14 @@ msgstr "日期"
 msgid ""
 "Defines the Visibility of the Event on the Website and searches.\n"
 "\n"
-"            Note that the EventEvent is however always available via its "
-"link."
+"            Note that the Event is however always available via its link."
 msgstr ""
-"定義在網站上及搜尋時，是否顯示該活動。\n"
-"\n"
-"            請留意，有關活動 EventEvent 始終可透過專用連結存取。"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
 #: model_terms:ir.ui.view,arch_db:website_event.registration_attendee_details
 msgid "Discard"
-msgstr ""
+msgstr "取消"
 
 #. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_event_event__display_name
@@ -755,11 +806,6 @@ msgid "Download All Tickets"
 msgstr "下載所有門票"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
-msgid "Download Tickets"
-msgstr "下載門票"
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.layout
 msgid "Drag blocks here to add them on all events"
 msgstr ""
@@ -788,18 +834,15 @@ msgid "Event Community Menus"
 msgstr "活動社區選單"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_complete
-msgid "Event Details"
-msgstr "活動詳情"
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_full
 msgid "Event Info"
 msgstr "活動資訊"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
-msgid "Event Info <i class=\"oi\" data-icon=\"chevron_right\"/>"
+msgid ""
+"Event Info <i class=\"oi\" data-icon=\"chevron_right\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
@@ -916,6 +959,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:website_event.field_website_visitor__event_ids
 #: model:ir.module.module,shortdesc:base.module_website_event
 #: model:ir.ui.menu,name:website_event.menu_event_pages
+#: model:website.menu,name:website_event.190_menu_events
+#: model:website.menu,name:website_event.191_menu_events
 #: model:website.menu,name:website_event.menu_events
 #: model_terms:ir.ui.view,arch_db:website_event.index_topbar
 #: model_terms:ir.ui.view,arch_db:website_event.snippets
@@ -991,7 +1036,9 @@ msgstr "頁尾可見"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
-msgid "Get Tickets <i class=\"oi\" data-icon=\"chevron_right\"/>"
+msgid ""
+"Get Tickets <i class=\"oi\" data-icon=\"chevron_right\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
@@ -1000,10 +1047,14 @@ msgid "Get directions"
 msgstr "取得路線"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
 msgid "Google Agenda"
 msgstr "Google 行事曆"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid "Google Calendar"
+msgstr ""
 
 #. module: website_event
 #. odoo-python
@@ -1148,16 +1199,6 @@ msgstr "正在參加"
 #: model:ir.model.fields,field_description:website_event.field_event_tag_category__is_published
 msgid "Is Published"
 msgstr "已發佈"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
-msgid "Join online"
-msgstr "線上參加"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
-msgid "Join online <i class=\"oi ms-1\" data-icon=\"public\"/>"
-msgstr "線上參加 <i class=\"oi ms-1\" data-icon=\"public\"/>"
 
 #. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_website_event_menu__write_uid
@@ -1314,6 +1355,17 @@ msgstr "未發佈"
 #: model_terms:ir.ui.view,arch_db:website_event.event_location
 msgid "Online Events"
 msgstr "網上活動"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_card
+#: model_terms:ir.ui.view,arch_db:website_event.registration_complete
+msgid "Online event"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.navbar_dropdown
+msgid "Open / Close dropdown"
+msgstr ""
 
 #. module: website_event
 #. odoo-python
@@ -1595,22 +1647,24 @@ msgstr "現在註冊"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_aside
-msgid "Register Now <i class=\"oi\" data-icon=\"east\" role=\"presentation\"/>"
+msgid ""
+"Register Now <i class=\"oi\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_card
-msgid "Register<i class=\"oi ms-2\" data-icon=\"east\" role=\"img\"/>"
-msgstr ""
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
-msgid "Register<i class=\"oi ms-2\" data-icon=\"east\" role=\"presentation\"/>"
+msgid ""
+"Register<i class=\"oi ms-2\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
-msgid "Register<i class=\"oi\" data-icon=\"east\" role=\"presentation\"/>"
+msgid ""
+"Register<i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">"
 msgstr ""
 
 #. module: website_event
@@ -1679,6 +1733,16 @@ msgstr "開始前剩餘"
 #: model:ir.model.fields,help:website_event.field_event_event__start_remaining
 msgid "Remaining time before event starts (minutes)"
 msgstr "活動開始前剩餘時間（分鐘）"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Remove"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Remove a ticket"
+msgstr ""
 
 #. module: website_event
 #: model:event.question.answer,name:website_event.event_question_working_field_answer_2
@@ -1777,6 +1841,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:website_event.field_website_event_menu__seo_name
 msgid "Seo name"
 msgstr "SEO 名稱"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.index_topbar
+msgid "Set filters"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data

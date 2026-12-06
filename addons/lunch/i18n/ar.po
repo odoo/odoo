@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-02 14:08+0000\n"
 "Last-Translator: \"Malaz Siddig Elsayed Abuidris (msea)\" <msea@odoo.com>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-s19-4/lunch/"
@@ -153,10 +153,10 @@ msgstr ""
 #: model:mail.template,body_html:lunch.lunch_order_mail_supplier
 msgid ""
 "<t>\n"
-"<t t-set=\"lines\" t-value=\"ctx.get('lines', [])\"/>\n"
-"<t t-set=\"order\" t-value=\"ctx.get('order', {})\"/>\n"
+"<t t-set=\"lines\" t-value=\"ctx.get('lines', [])\"></t>\n"
+"<t t-set=\"order\" t-value=\"ctx.get('order', {})\"></t>\n"
 "<t t-set=\"currency\" t-"
-"value=\"user.env['res.currency'].browse(order.get('currency_id'))\"/>\n"
+"value=\"user.env['res.currency'].browse(order.get('currency_id'))\"></t>\n"
 "<p>\n"
 "Dear <t t-out=\"order.get('supplier_name', '')\">Laurie Poiret</t>,\n"
 "</p><p>\n"
@@ -165,13 +165,13 @@ msgid ""
 "</p>\n"
 "\n"
 "<t t-if=\"sites\">\n"
-"    <br/>\n"
+"    <br>\n"
 "    <p>Location</p>\n"
 "    <p t-foreach=\"site\" t-as=\"site\">\n"
-"        <t t-out=\"site['name'] or ''\"/> : <t t-out=\"site['address'] or "
-"''\"/>\n"
+"        <t t-out=\"site['name'] or ''\"></t> : <t t-out=\"site['address'] or "
+"''\"></t>\n"
 "    </p>\n"
-"    <br/>\n"
+"    <br>\n"
 "</t>\n"
 "\n"
 "<table>\n"
@@ -215,10 +215,10 @@ msgid ""
 "1.00</td>\n"
 "        </tr>\n"
 "        <tr>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td/>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td></td>\n"
 "            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
 "black;\"><strong>Total</strong></td>\n"
 "            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
@@ -335,7 +335,7 @@ msgstr "التنبيهات"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Already Paid"
-msgstr ""
+msgstr "مدفوع بالفعل"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_cashmove__amount
@@ -380,7 +380,7 @@ msgstr "التوافر"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Available Balance"
-msgstr ""
+msgstr "الرصيد المتوفر"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_order__available_on_date
@@ -539,7 +539,7 @@ msgstr "المدينة"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Clear Order"
-msgstr ""
+msgstr "مسح الطلب"
 
 #. module: lunch
 #: model_terms:ir.actions.act_window,help:lunch.lunch_order_action_control_suppliers
@@ -559,7 +559,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Close"
-msgstr ""
+msgstr "إغلاق"
 
 #. module: lunch
 #: model:lunch.product,name:lunch.product_club
@@ -704,7 +704,7 @@ msgstr "التاريخ"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Decrease quantity"
-msgstr ""
+msgstr "تقليل الكمية"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__delivery
@@ -1005,7 +1005,7 @@ msgstr "صورة 512"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Increase quantity"
-msgstr ""
+msgstr "زيادة الكمية"
 
 #. module: lunch
 #: model_terms:ir.ui.view,arch_db:lunch.lunch_order_view_form
@@ -1208,32 +1208,32 @@ msgid "Lunch: Supplier Order"
 msgstr "الغداء: طلب المورد"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_alert_cron_sa_243
+#: model:ir.actions.server,name:lunch.lunch_alert_cron_sa_247
 msgid "Lunch: alert chat notification (Alert for Office 3)"
 msgstr "الغداء: إشعار تنبيه الدردشة (التنبيه للمكتب 3)"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_244
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_248
 msgid "Lunch: send automatic email to Coin gourmand"
 msgstr "الغداء: أرسل بريداً إلكترونياً تلقائياً إلى Coin Gourmand"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_239
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_243
 msgid "Lunch: send automatic email to Lunch Supplier"
 msgstr "الغداء: أرسل بريداً إلكترونياً تلقائياً لمزود الغداء"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_245
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_249
 msgid "Lunch: send automatic email to Pizza Inn"
 msgstr "الغداء: أرسل بريداً إلكترونياً تلقائياً إلى Pizza Inn"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_247
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_251
 msgid "Lunch: send automatic email to Sushi Shop"
 msgstr "الغداء: أرسل بريداً إلكترونياً تلقائياً إلى Sushi Shop"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_246
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_250
 msgid "Lunch: send automatic email to The Corner"
 msgstr "الغداء: أرسل بريداً إلكترونياً تلقائياً إلى The Corner"
 
@@ -1397,10 +1397,9 @@ msgid "No cash move yet"
 msgstr "لم يتم إنشاء حركة نقدية بعد"
 
 #. module: lunch
-#. odoo-javascript
-#: code:addons/lunch/static/src/views/no_content_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:lunch.lunch_product_view_help
 msgid "No location found"
-msgstr ""
+msgstr "لم يتم العثور على موقع"
 
 #. module: lunch
 #. odoo-javascript
@@ -1444,7 +1443,7 @@ msgstr "لا يوجد شيء لطلبه اليوم"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Nothing to order, add some meals to begin."
-msgstr ""
+msgstr "لا يوجد ما تطلبه، أضف بعض الوجبات لتبدأ."
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_alert__notification_time
@@ -1526,7 +1525,7 @@ msgstr "تجاوز الموعد النهائي للطلب"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Order Now"
-msgstr ""
+msgstr "اطلب الآن"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__automatic_email_time
@@ -1567,7 +1566,7 @@ msgstr "السحب الزائد"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Passed orders"
-msgstr ""
+msgstr "الطلبات التي تم تسليمها"
 
 #. module: lunch
 #: model:lunch.product.category,name:lunch.categ_pasta
@@ -1621,10 +1620,9 @@ msgid "Pizza Vegetarian"
 msgstr "بيتزا نباتية"
 
 #. module: lunch
-#. odoo-javascript
-#: code:addons/lunch/static/src/views/no_content_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:lunch.lunch_product_view_help
 msgid "Please create a location to start ordering."
-msgstr ""
+msgstr "يُرجى إنشاء موقع لبدء الطلب."
 
 #. module: lunch
 #: model_terms:lunch.alert,message:lunch.alert_office_3
@@ -2060,7 +2058,7 @@ msgstr "بحاجة إلى الطلب"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "To Pay"
-msgstr ""
+msgstr "للدفع"
 
 #. module: lunch
 #: model_terms:ir.ui.view,arch_db:lunch.lunch_payment_dialog
@@ -2263,7 +2261,7 @@ msgstr "عليك طلب %s واحد على الأقل"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Your Cart ("
-msgstr ""
+msgstr "عربة تسوقك ("
 
 #. module: lunch
 #. odoo-python
@@ -2349,4 +2347,4 @@ msgstr "إلى"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "x"
-msgstr ""
+msgstr "x"

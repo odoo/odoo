@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:59+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -29,6 +29,12 @@ msgid ""
 "An option on the suggested answers can be activated to make them lead-"
 "generating.\n"
 msgstr ""
+"\n"
+"Modulo ponte tra Sondaggi e CRM.\n"
+"Consente di creare un lead da un sondaggio quando il partecipante seleziona "
+"risposte che generano lead.\n"
+"È possibile attivare un'opzione sulle risposte suggerite per renderle "
+"generatrici di lead.\n"
 
 #. module: survey_crm
 #. odoo-python
@@ -133,8 +139,7 @@ msgid "Create Leads"
 msgstr "Crea lead"
 
 #. module: survey_crm
-#. odoo-python
-#: code:addons/survey_crm/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_help
 msgid "Create leads when key answers are chosen"
 msgstr "Crea lead quando vengono scelte risposte chiave"
 
@@ -204,8 +209,7 @@ msgid "Lead Generating"
 msgstr "Generazione di lead"
 
 #. module: survey_crm
-#. odoo-python
-#: code:addons/survey_crm/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_help
 msgid "Lead Qualification"
 msgstr "Qualificazione lead"
 
@@ -279,6 +283,11 @@ msgstr "La nostra azienda in passato?"
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "Reducing costs"
 msgstr "Riduzione dei costi"
+
+#. module: survey_crm
+#: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_help
+msgid "Select Lead Qualification template"
+msgstr ""
 
 #. module: survey_crm
 #: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_form
@@ -423,10 +432,3 @@ msgstr "sessione dal vivo"
 #: code:addons/survey_crm/models/survey_user_input.py:0
 msgid "survey"
 msgstr "sondaggio"
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                        <span class=\"text-muted\">Leads</span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                        <span class=\"text-muted\">Lead</span>"

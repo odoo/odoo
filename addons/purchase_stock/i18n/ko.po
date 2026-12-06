@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 17:26+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Korean <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -74,6 +74,11 @@ msgstr "<small class=\"text-muted\">요청: </small>"
 #: model_terms:ir.ui.view,arch_db:purchase_stock.res_partner_view_purchase_buttons_inherit
 msgid "<span class=\"o_stat_text\">On-time Rate</span>"
 msgstr "<span class=\"o_stat_text\">정시납기율</span>"
+
+#. module: purchase_stock
+#: model_terms:ir.ui.view,arch_db:purchase_stock.view_picking_form
+msgid "<span class=\"o_stat_text\">Purchase Order</span>"
+msgstr ""
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.stock_production_lot_view_form
@@ -324,6 +329,7 @@ msgid "Destination Location Type"
 msgstr "입고할 위치 유형"
 
 #. module: purchase_stock
+#: model:ir.model.fields,field_description:purchase_stock.field_account_move__display_name
 #: model:ir.model.fields,field_description:purchase_stock.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:purchase_stock.field_product_product__display_name
 #: model:ir.model.fields,field_description:purchase_stock.field_product_replenish__display_name
@@ -467,6 +473,7 @@ msgid "Group RFQ"
 msgstr "RFQ 그룹"
 
 #. module: purchase_stock
+#: model:ir.model.fields,field_description:purchase_stock.field_account_move__id
 #: model:ir.model.fields,field_description:purchase_stock.field_account_move_line__id
 #: model:ir.model.fields,field_description:purchase_stock.field_product_product__id
 #: model:ir.model.fields,field_description:purchase_stock.field_product_replenish__id
@@ -520,6 +527,11 @@ msgstr "배송됨"
 #: model:ir.model.fields,field_description:purchase_stock.field_res_config_settings__is_installed_sale
 msgid "Is the Sale Module Installed"
 msgstr "판매 모듈 설치 여부"
+
+#. module: purchase_stock
+#: model:ir.model,name:purchase_stock.model_account_move
+msgid "Journal Entry"
+msgstr "전표 입력"
 
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_account_move_line
@@ -620,7 +632,7 @@ msgid "No Vendor Found"
 msgstr "공급업체를 찾을 수 없습니다"
 
 #. module: purchase_stock
-#: model_terms:ir.ui.view,arch_db:purchase_stock.purchase_help_message_template
+#: model_terms:ir.ui.view,arch_db:purchase_stock.stock_picking_view_help
 msgid "No receipt yet! Automate them with purchase orders."
 msgstr "아직 입고 내역이 없습니다! 구매 주문으로 이 프로세스를 자동화하세요."
 
@@ -771,7 +783,7 @@ msgstr "발주서 내역"
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_stock_lot__purchase_order_ids
 #: model:ir.model.fields,field_description:purchase_stock.field_stock_picking__purchase_id
-#: model_terms:ir.ui.view,arch_db:purchase_stock.purchase_help_message_template
+#: model_terms:ir.ui.view,arch_db:purchase_stock.stock_picking_view_help
 #: model_terms:ir.ui.view,arch_db:purchase_stock.stock_production_lot_view_form
 msgid "Purchase Orders"
 msgstr "구매 주문"
@@ -862,6 +874,11 @@ msgstr "참조"
 #: code:addons/purchase_stock/static/src/product_catalog/search/search_panel.xml:0
 msgid "Replenish for"
 msgstr "보충 대상"
+
+#. module: purchase_stock
+#: model:ir.ui.menu,name:purchase_stock.menu_purchase_replenishment
+msgid "Replenishment"
+msgstr ""
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.res_config_settings_view_form_purchase
@@ -1058,6 +1075,15 @@ msgstr ""
 "창고 작업 유형(%(operation_type)s)이 지정된 위치(%(location)s)와 재주문 규칙"
 "(%(reordering_rule)s)을 가지고 있는 품목%(product)s과 일치하지 않습니다. 작"
 "업 유형을 조정하거나 견적 요청을 취소해 주세요."
+
+#. module: purchase_stock
+#. odoo-python
+#: code:addons/purchase_stock/models/purchase_order_line.py:0
+msgid ""
+"There is a mismatch between the company the Vendor is restricted to and the "
+"company receiving the purchased products. Please ensure the company is the "
+"same or that the Contact has no company restriction set."
+msgstr ""
 
 #. module: purchase_stock
 #. odoo-python
@@ -1306,21 +1332,3 @@ msgstr "단위"
 #: code:addons/purchase_stock/static/src/product_catalog/search/search_panel.xml:0
 msgid "x"
 msgstr ""
-
-#~ msgid "Goods Received Not Invoiced"
-#~ msgstr "품목 입고 후 청구서 미발행"
-
-#~ msgid "Journal Entry"
-#~ msgstr "전표 입력"
-
-#~ msgid "<strong>Incoterm:</strong>"
-#~ msgstr "<strong>인코텀:</strong>"
-
-#~ msgid "Incoterm Location"
-#~ msgstr "인코텀즈 지역"
-
-#~ msgid "Location from procurement"
-#~ msgstr "조달 위치"
-
-#~ msgid "Stock Valuation"
-#~ msgstr "재고 평가"

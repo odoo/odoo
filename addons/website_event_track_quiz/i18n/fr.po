@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 20:31+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -29,6 +29,13 @@ msgstr "# Questions de quiz"
 #: model_terms:ir.ui.view,arch_db:website_event_track_quiz.event_leaderboard
 msgid ". Try another search."
 msgstr ". Essayez une autre recherche."
+
+#. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.quiz_question
+msgid ""
+"<i class=\"oi oi-filled text-danger d-none\" data-icon=\"cancel\" "
+"role=\"img\" aria-label=\"Wrong answer\"/>"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model_terms:ir.ui.view,arch_db:website_event_track_quiz.all_visitor_card
@@ -66,6 +73,13 @@ msgstr "Autoriser plusieurs essais"
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_quiz_question__answer_ids
 msgid "Answer"
 msgstr "Réponse"
+
+#. module: website_event_track_quiz
+#. odoo-javascript
+#: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.quiz_question
+msgid "Answer not set"
+msgstr ""
 
 #. module: website_event_track_quiz
 #. odoo-javascript
@@ -109,6 +123,13 @@ msgstr "Bonne réponse"
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_quiz_question__correct_answer_id
 msgid "Correct Answer"
 msgstr "Bonne réponse"
+
+#. module: website_event_track_quiz
+#. odoo-javascript
+#: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.quiz_question
+msgid "Correct answer"
+msgstr ""
 
 #. module: website_event_track_quiz
 #. odoo-javascript
@@ -179,6 +200,11 @@ msgstr "Session d'événement"
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_quiz_answer__comment
 msgid "Extra Comment"
 msgstr "Commentaire supplémentaire"
+
+#. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.pager_nobox
+msgid "First page"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model_terms:ir.actions.act_window,help:website_event_track_quiz.event_quiz_question_action
@@ -256,6 +282,11 @@ msgid "Last Updated on"
 msgstr "Mis à jour le"
 
 #. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.pager_nobox
+msgid "Last page"
+msgstr ""
+
+#. module: website_event_track_quiz
 #: model:ir.model.fields,help:website_event_track_quiz.field_event_quiz__repeatable
 msgid "Let attendees reset the quiz and try again."
 msgstr "Laissez les participants réinitialiser le quiz et réessayer."
@@ -284,6 +315,11 @@ msgstr "Musique"
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_quiz__name
 msgid "Name"
 msgstr "Nom"
+
+#. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.pager_nobox
+msgid "Next page"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model:event.quiz.answer,text_value:website_event_track_quiz.event_7_track_5_question_0_1
@@ -343,6 +379,11 @@ msgstr "Points"
 #: model:event.quiz,name:website_event_track_quiz.event_7_track_13_quiz
 msgid "Pretty. Ugly. Lovely."
 msgstr "Joli. Moche. Charmant."
+
+#. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.pager_nobox
+msgid "Previous page"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_quiz_answer__question_id
@@ -421,12 +462,12 @@ msgstr "Quiz"
 #. module: website_event_track_quiz
 #: model:ir.module.module,shortdesc:base.module_website_event_track_quiz
 msgid "Quizzes on Tracks"
-msgstr ""
+msgstr "Quiz sur les sessions"
 
 #. module: website_event_track_quiz
 #: model:ir.module.module,summary:base.module_website_event_track_quiz
 msgid "Quizzes on tracks"
-msgstr ""
+msgstr "Quiz sur les sessions"
 
 #. module: website_event_track_quiz
 #. odoo-javascript
@@ -587,6 +628,12 @@ msgstr "D'où vient le bois ?"
 #: model:event.quiz.answer,text_value:website_event_track_quiz.event_7_track_1_question_0_0
 msgid "Wood"
 msgstr "Bois"
+
+#. module: website_event_track_quiz
+#. odoo-javascript
+#: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
+msgid "Wrong answer"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model:event.quiz.answer,text_value:website_event_track_quiz.event_7_track_5_question_0_0

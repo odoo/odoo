@@ -33,7 +33,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-04 12:56+0000\n"
 "Last-Translator: Burkay Yıldızhan <seyil@odoo.com>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -48,7 +48,7 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid "\" category"
-msgstr ""
+msgstr "\" kategori"
 
 #. module: website_sale
 #. odoo-python
@@ -57,28 +57,20 @@ msgid ""
 "%(product_name)s requires a minimum of %(min_qty)g; please add %"
 "(missing_qty)g more to your cart."
 msgstr ""
+"%(product_name)s minimum %(min_qty)g adet gerektirir; lütfen sepetinize %"
+"(missing_qty)g daha ekleyin."
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid "%(product_name)s was not added to your cart because it is unavailable."
-msgstr ""
+msgstr "%(product_name)s mevcut olmadığı için sepetinize eklenemedi."
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/controllers/cart.py:0
 msgid "%s days ago"
 msgstr "%s gün önce"
-
-#. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.product_title
-msgid "%s review"
-msgstr "%s incele"
-
-#. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.product_title
-msgid "%s reviews"
-msgstr "%s yorumlar"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -164,6 +156,59 @@ msgid ""
 "                }\n"
 "                }"
 msgstr ""
+".heartBeat {\n"
+"                        animasyon: heartBeat 1.3s ileri doğru kolay giriş-"
+"çıkış;\n"
+"                        animasyon-gecikmesi: 0.75s;\n"
+"                        transform-origin: 74.5px 25.5px;\n"
+"                    }\n"
+"                @keyframes heartBeat {\n"
+"                        0% {\n"
+"                        transform: scale(1);\n"
+"                        }\n"
+"\n"
+"                        14% {\n"
+"                            transform: scale(1.2);\n"
+"                        }\n"
+"\n"
+"                        28% {\n"
+"                            transform: scale(1);\n"
+"                        }\n"
+"\n"
+"                        42% {\n"
+"                            transform: scale(1.2);\n"
+"                        }\n"
+"\n"
+"                        70% {\n"
+"                            transform: scale(1);\n"
+"                        }\n"
+"                    }\n"
+"                .swing {\n"
+"                    animasyon: 1.3s ileri doğru salınım;\n"
+"                    animasyon gecikmesi: 0.75s;\n"
+"                    transform-origin: üst merkez\n"
+"                }\n"
+"                @keyframes swing {\n"
+"                    20% {\n"
+"                    transform: rotate(15deg)\n"
+"                }\n"
+"\n"
+"                40% {\n"
+"                    transform: rotate(-10deg)\n"
+"                }\n"
+"\n"
+"                60% {\n"
+"                    transform: rotate(5deg)\n"
+"                }\n"
+"\n"
+"                80% {\n"
+"                    transform: rotate(-5deg)\n"
+"                }\n"
+"\n"
+"                için {\n"
+"                    transform: rotate(0deg)\n"
+"                }\n"
+"                }"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.empty_cart_svg
@@ -258,12 +303,12 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.snippets
 msgid "/shop"
-msgstr ""
+msgstr "/shop"
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__website__prevent_sale_for__zero_price
 msgid "0 price products"
-msgstr ""
+msgstr "0 fiyatlı ürünler"
 
 #. module: website_sale
 #. odoo-javascript
@@ -285,53 +330,53 @@ msgstr "2 Sütun"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
 msgid "2 columns"
-msgstr ""
+msgstr "2 sütun"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_products_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/wishlist_page_option.xml:0
 msgid "3 Columns"
-msgstr ""
+msgstr "3 Sütun"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
 msgid "3 columns"
-msgstr ""
+msgstr "3 Sütun"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_products_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/wishlist_page_option.xml:0
 msgid "4 Columns"
-msgstr ""
+msgstr "4 Sütun"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
 msgid "4 columns"
-msgstr ""
+msgstr "4 sütun"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_products_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/wishlist_page_option.xml:0
 msgid "5 Columns"
-msgstr ""
+msgstr "5 Sütun"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
 msgid "5 columns"
-msgstr ""
+msgstr "5 sütun"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_products_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/wishlist_page_option.xml:0
 msgid "6 Columns"
-msgstr ""
+msgstr "6 Sütun"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.o_wsale_offcanvas
@@ -346,11 +391,6 @@ msgid "<b>Price Range</b>"
 msgstr "<b>Fiyat Aralığı</b>"
 
 #. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.o_wsale_offcanvas
-msgid "<b>Sort By</b>"
-msgstr "<b>Sırala</b>"
-
-#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.filter_products_tags
 #: model_terms:ir.ui.view,arch_db:website_sale.product_attribute_filters_form
 msgid "<b>Tags</b>"
@@ -361,33 +401,33 @@ msgstr "Etiketler"
 msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <t t-set=\"secondary_color\" t-"
-"value=\"object.company_id.email_secondary_color or '#875A7B'\"/>\n"
+"value=\"object.company_id.email_secondary_color or '#875A7B'\"></t>\n"
 "                    <t t-set=\"primary_color\" t-"
-"value=\"object.company_id.email_primary_color or '#FFFFFF'\"/>\n"
+"value=\"object.company_id.email_primary_color or '#FFFFFF'\"></t>\n"
 "                    <t t-if=\"'website_id' in object and object.website_id\" "
 "t-set=\"logo_src\" t-value=\"object.website_id.image_url(object.website_id, "
-"'logo')\"/>\n"
+"'logo')\"></t>\n"
 "                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
-"company=#{object.company_id.id}\"/>\n"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display: block; "
-"height: 50px; margin: 0 0 16px;\" alt=\"Logo\"/>\n"
+"height: 50px; margin: 0 0 16px;\" alt=\"Logo\">\n"
 "                    <p style=\"margin: 0 0 12px; padding: 0px; line-height: "
 "18px; font-size: 14px;\">\n"
-"                        Hello <t t-out=\"object.partner_id.display_name\"/"
-">,\n"
-"                        <br/><br/>\n"
+"                        Hello <t t-out=\"object.partner_id.display_name\"></"
+"t>,\n"
+"                        <br><br>\n"
 "                        Take a minute to rate your order!\n"
-"                        <br/>\n"
+"                        <br>\n"
 "                        <t t-if=\"not is_html_empty(object.user_id.signature)"
 "\">\n"
 "                            <div style=\"font-size: 14px; margin: 0 0 16px;"
-"\"><t t-out=\"object.user_id.signature\"/></div>\n"
+"\"><t t-out=\"object.user_id.signature\"></t></div>\n"
 "                        </t>\n"
-"                        <br/>\n"
+"                        <br>\n"
 "                        <t t-foreach=\"object.order_line.filtered(lambda l: "
 "l._is_sellable())\" t-as=\"line\">\n"
-"                            <t t-set=\"product\" t-value=\"line.product_id\"/"
-">\n"
+"                            <t t-set=\"product\" t-"
+"value=\"line.product_id\"></t>\n"
 "                            <table width=\"100%\" t-attf-style=\"font-size: "
 "14px; border-collapse: collapse; margin-bottom: 10px; max-width: 590px; "
 "{{not line_last and 'border-bottom: 1px solid #dee2e6;'}}\">\n"
@@ -398,7 +438,7 @@ msgid ""
 "product.product/{{ product.id }}/image_128\" t-attf-style=\"width: 64px; "
 "height: {{object.website_id and "
 "object.website_id._get_product_image_ratio_height() or '64px'}}; object-fit: "
-"cover; object-position: center;\" alt=\"Product image\"/>\n"
+"cover; object-position: center;\" alt=\"Product image\">\n"
 "                                    </td>\n"
 "                                    <td style=\"padding: 10px 10px 10px "
 "0;\">\n"
@@ -407,7 +447,7 @@ msgid ""
 "14px; margin-bottom: {{line.product_id.product_template_attribute_value_ids "
 "and '6px' or '0'}};\">\n"
 "                                                <strong t-attf-"
-"style=\"color: {{secondary_color}};\" t-out=\"product.name\"/>\n"
+"style=\"color: {{secondary_color}};\" t-out=\"product.name\"></strong>\n"
 "                                            </h3>\n"
 "                                        </div>\n"
 "                                        <div>\n"
@@ -416,7 +456,7 @@ msgid ""
 "#6c757d;\">\n"
 "                                                <t t-out=\"', "
 "'.join(line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                            </span>\n"
 "                                        </div>\n"
 "                                    </td>\n"
@@ -437,12 +477,89 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"                    <t t-set=\"secondary_color\" t-"
+"value=\"object.company_id.email_secondary_color or '#875A7B'\"/>\n"
+"                   <t t-set=\"primary_color\" t-"
+"value=\"object.company_id.email_primary_color or '#FFFFFF'\"/>\n"
+"                    <t t-if=\"'website_id' in object and object.website_id\" "
+"t-set=\"logo_src\" t-value=\"object.website_id.image_url(object.website_id, "
+"'logo')\"/> \n"
+"                   <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
+"company=#{object.company_id.id}\"/>\n"
+"                    <img t-att-src=\"logo_src\" style=\"display: block; "
+"height: 50px; margin: 0 0 16px;\" alt=\"Logo\"/> \n"
+"                   <p style=\"margin: 0 0 12px; padding: 0px; line-height: "
+"18px; font-size: 14px;\"> \n"
+"                        Merhaba <t t-out=\"object.partner_id.display_name\"/"
+">,\n"
+"                       <br/><br/> \n"
+"                        Bir dakikanızı ayırıp siparişinizi değerlendirin!\n"
+"                       <br/>\n"
+"                        <t t-if=\"not is_html_empty(object.user_id.signature)"
+"\"> \n"
+"                           <div style=\"font-size: 14px; margin: 0 0 16px;"
+"\"><t t-out=\"object.user_id.signature\"/> </div>\n"
+"                        </t> \n"
+"                       <br/>\n"
+"                        <t t-foreach=\"object.order_line.filtered(lambda l: "
+"l._is_sellable())\" t-as=\"line\"> \n"
+"                           <t t-set=\"product\" t-value=\"line.product_id\"/"
+">\n"
+"                            <table width=\"100%\" t-attf-style=\"font-size: "
+"14px; border-collapse: collapse; margin-bottom: 10px; max-width: 590px; "
+"{{not line_last and 'border-bottom: 1px solid #dee2e6;'}}\"> \n"
+"                               <tr>\n"
+"                                    <td style=\"width: 84px; padding: 10px "
+"10px 10px 0; vertical-align: top;\"> \n"
+"                                       <img t-attf-src=\"/web/image/"
+"product.product/{{ product.id }}/image_128\" t-attf-style=\"width: 64px; "
+"height: {{object.website_id and "
+"object.website_id._get_product_image_ratio_height() or '64px'}}; object-fit: "
+"cover; object-position: center;\" alt=\"Product image\"/>\n"
+"                                    </td> \n"
+"                                   <td style=\"padding: 10px 10px 10px "
+"0;\">\n"
+"                                        <div> \n"
+"                                           <h3 t-attf-style=\"font-size: "
+"14px; margin-bottom: {{line.product_id.product_template_attribute_value_ids "
+"and '6px' or '0'}};\">\n"
+"                                                <strong t-attf-"
+"style=\"color: {{secondary_color}};\" t-out=\"product.name\"/> \n"
+"                                           </h3>\n"
+"                                        </div> \n"
+"                                       <div>\n"
+"                                            <span t-"
+"if=\"line.product_id.product_template_attribute_value_ids\" style=\"color: "
+"#6c757d;\"> \n"
+"                                               <t t-out=\"', "
+"'.join(line.product_id.product_template_attribute_value_ids.mapped('name'))"
+"\"/>\n"
+"                                            </span> \n"
+"                                       </div>\n"
+"                                    </td> \n"
+"                                   <td style=\"padding: 10px 0; text-align: "
+"right;\">\n"
+"                                        <a t-att-"
+"href=\"product.website_absolute_url + '#o_product_page_reviews'\" t-attf-"
+"style=\"border-radius: 5px; background-color: {{secondary_color}}; padding: "
+"8px 16px 8px 16px; color: {{primary_color}}; text-decoration: none; font-"
+"size:13px; white-space: nowrap;\" target=\"_blank\"> \n"
+"                                            Şimdi Değerlendirin\n"
+"                                       </a>\n"
+"                                    </td> \n"
+"                               </tr>\n"
+"                            </table> \n"
+"                       </t>\n"
+"                    </p> \n"
+"               </div> \n"
+"            "
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.suggested_products_list
 msgid ""
-"<i class=\"oi d-md-none\" data-icon=\"shopping_cart\" role=\"presentation\"/"
-">\n"
+"<i class=\"oi d-md-none\" data-icon=\"shopping_cart\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                                <span class=\"d-none d-md-inline\">Add to "
 "cart</span>"
 msgstr ""
@@ -450,31 +567,31 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.billing_address_list
 #: model_terms:ir.ui.view,arch_db:website_sale.delivery_address_list
-msgid "<i class=\"oi me-1\" data-icon=\"add\"/>Add"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/>Add"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
-msgid "<i class=\"oi me-1\" data-icon=\"chevron_backward\"/> Back to shop"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/> Back to shop"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_re_order_btn
 msgid ""
-"<i class=\"oi me-1\" data-icon=\"redo\"/>\n"
+"<i class=\"oi me-1\" data-icon=\"redo\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                    Order Again"
 msgstr ""
-"<i class=\"oi me-1\" data-icon=\"redo\"/>\n"
-"                    Tekrar Sipariş Ver"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.navigation_buttons
 msgid ""
-"<i class=\"oi me-2 fw-light\" data-icon=\"keyboard_arrow_left\"/>\n"
+"<i class=\"oi me-2 fw-light\" data-icon=\"keyboard_arrow_left\" role=\"img\" "
+"aria-hidden=\"true\"/>\n"
 "                    Continue shopping"
 msgstr ""
-"<i class=\"oi me-2 fw-light\" data-icon=\"keyboard_arrow_left\"/>\n"
-"                    Alışverişe devam et"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_add_to_wishlist
@@ -482,61 +599,73 @@ msgid ""
 "<i class=\"oi me-2 me-lg-0\" data-icon=\"favorite\" role=\"img\" aria-"
 "label=\"Add to wishlist\"/>"
 msgstr ""
+"<i class=\"oi me-2 me-lg-0\" data-icon=\"favorite\" role=\"img\" aria-"
+"label=\"Add to wishlist\"/>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_add_to_cart
-msgid "<i class=\"oi me-2\" data-icon=\"add_shopping_cart\"/>Add to Cart"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"add_shopping_cart\" role=\"img\" aria-"
+"hidden=\"true\"/>Add to Cart"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
-msgid "<i class=\"oi me-2\" data-icon=\"article\"/>Invoice"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"article\" role=\"img\" aria-hidden=\"true\"/"
+">Invoice"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
-msgid "<i class=\"oi me-2\" data-icon=\"download\"/>Download"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"download\" role=\"img\" aria-"
+"hidden=\"true\"/>Download"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_buy_now
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"flash_on\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"flash_on\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                Buy now"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"mail\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"mail\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                    Notify me"
-msgstr ""
-
-#. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.product_compare
-msgid ""
-"<i class=\"oi me-2\" data-icon=\"shopping_cart\" aria-hidden=\"true\"/>Add "
-"to Cart"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"shopping_cart\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"shopping_cart\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                    Add to cart"
 msgstr ""
-"<i class=\"oi me-2\" data-icon=\"shopping_cart\"/>\n"
-"                    Sepete ekle"
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.product_compare
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"shopping_cart\" role=\"img\" aria-"
+"hidden=\"true\"/>Add to Cart"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
-msgid "<i class=\"oi me-2\" data-icon=\"shopping_cart_checkout\"/>Order"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"shopping_cart_checkout\" role=\"img\" aria-"
+"hidden=\"true\"/>Order"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.quick_reorder_button
-msgid "<i class=\"oi me-2\" data-icon=\"undo\"/>Quick reorder"
-msgstr "<i class=\"oi me-2\" data-icon=\"undo\"/>Hızlı yeniden sipariş"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"undo\" role=\"img\" aria-hidden=\"true\"/"
+">Quick reorder"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.shop_product_carousel
@@ -560,61 +689,70 @@ msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.address_edit_button
-msgid "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Edit"
-msgstr "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Düzenle"
+msgid ""
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>Edit"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.address_edit_button
-msgid "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Want an invoice?"
+msgid ""
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>Want an invoice?"
 msgstr ""
-"<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Fatura mı istiyorsunuz?"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
 msgid ""
-"<i class=\"oi oi-filled me-2 text-danger\" data-icon=\"circle\" aria-"
-"hidden=\"true\"/>\n"
+"<i class=\"oi oi-filled me-2 text-danger\" data-icon=\"circle\" role=\"img\" "
+"aria-hidden=\"true\"/>\n"
 "                                            Out of stock"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
 msgid ""
-"<i class=\"oi oi-filled me-2\" data-icon=\"notifications\"/>\n"
+"<i class=\"oi oi-filled me-2\" data-icon=\"notifications\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                    Subscribed"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_wishlist
 msgid ""
-"<i class=\"oi oi-filled text-danger me-1\" data-icon=\"circle\" aria-"
-"hidden=\"true\"/>\n"
+"<i class=\"oi oi-filled text-danger me-1\" data-icon=\"circle\" role=\"img\" "
+"aria-hidden=\"true\"/>\n"
 "                                            Out of stock"
+msgstr ""
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.delivery_method
+msgid ""
+"<i class=\"oi oi-filled\" data-icon=\"edit\" role=\"img\" aria-"
+"label=\"Edit\"/>"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.shop_product_buttons
 msgid ""
 "<i class=\"oi oi-fw o_not-animable\" data-icon=\"shopping_cart\" "
-"role=\"presentation\"/>\n"
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                    <span class=\"o_label small ms-1\">Add to Cart</span>"
 msgstr ""
-"<i class=\"oi oi-fw o_not-animable\" data-icon=\"shopping_cart\" "
-"role=\"presentation\"/>\n"
-"                    <span class=\"o_label small ms-1\">Sepete Ekle</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.shop_product_buttons
 msgid ""
 "<i class=\"oi oi-fw oi-filled o_not-animable\" data-icon=\"mail\" "
-"role=\"presentation\"/>\n"
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                    <span class=\"o_label small ms-1\">Contact Us</span>"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.dynamic_filter_template_product_product_products_item
 msgid ""
-"<i class=\"oi oi-fw oi-filled\" data-icon=\"mail\" role=\"presentation\"/>\n"
+"<i class=\"oi oi-fw oi-filled\" data-icon=\"mail\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                                            <span class=\"o_label small "
 "ms-1\">Contact Us</span>"
 msgstr ""
@@ -622,14 +760,23 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.dynamic_filter_template_product_product_products_item
 msgid ""
-"<i class=\"oi oi-fw\" data-icon=\"shopping_cart\" role=\"presentation\"/"
-"><span class=\"o_label small ms-1\">Add to Cart</span>"
+"<i class=\"oi oi-fw\" data-icon=\"shopping_cart\" role=\"img\" aria-"
+"hidden=\"true\"/><span class=\"o_label small ms-1\">Add to Cart</span>"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
-msgid "<i class=\"oi\" data-icon=\"east\"/> All Products"
-msgstr "<i class=\"oi\" data-icon=\"east\"/> Tüm Ürünler"
+msgid ""
+"<i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/> All "
+"Products"
+msgstr ""
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.floating_bar
+#: model_terms:ir.ui.view,arch_db:website_sale.products
+msgid ""
+"<i class=\"oi\" data-icon=\"tune\" role=\"img\" aria-label=\"Set filters\"/>"
+msgstr ""
 
 #. module: website_sale
 #. odoo-python
@@ -667,17 +814,26 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<p>\n"
+"Sipariş <t t-out=\"object.order_reference\">S00001</t> için bir cayma talebi "
+"gönderildi.\n"
+"</p>\n"
+"<div style=\"margin: 16px 0; text-align: center;\">\n"
+"    <a t-att-href=\"ctx.get('order_access_link')\" target=\"_blank\" "
+"style=\"background-color: #875A7B; padding: 8px 16px; text-decoration: none; "
+"color: #fff; border-radius: 5px; font-size: 14px; display: inline-block;\">\n"
+"        Siparişi Görüntüle\n"
+"    </a>\n"
+"</div>\n"
+"            "
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid ""
 "<small class=\"mx-auto\"><b>Clear Filters</b></small>\n"
 "                                        <i class=\"oi\" data-"
-"icon=\"close_small\" role=\"presentation\"/>"
+"icon=\"close_small\" role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
-"<small class=\"mx-auto\"><b>Filtreleri Temizle</b></small>\n"
-"                                       <i class=\"oi\" data-"
-"icon=\"close_small\" role=\"presentation\"/>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.address
@@ -686,7 +842,11 @@ msgstr "<span class=\"align-middle\">Zaten bir hesabınız var mı?</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
-msgid "<span class=\"align-middle\">to follow your order.</span>"
+msgid ""
+"<span class=\"align-middle\">or</span>\n"
+"                    <a href=\"/web/login?redirect=/shop/confirmation/"
+"link_order\" class=\"align-middle o_translate_inline\">Sign In</a>\n"
+"                    <span class=\"align-middle\">to follow your order.</span>"
 msgstr ""
 
 #. module: website_sale
@@ -701,6 +861,14 @@ msgid ""
 "                                                    </span>\n"
 "                                                </span>"
 msgstr ""
+"<span class=\"d-inline-flex align-items-baseline\">\n"
+"                                                    <i class=\"oi oi-fw "
+"o_not-animable\" data-icon=\"shopping_cart\" role=\"presentation\"/>\n"
+"                                                    <span class=\"o_label "
+"small ms-1\">\n"
+"                                                        Sepete Ekle\n"
+"                                                    </span>\n"
+"                                                </span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_wishlist
@@ -714,11 +882,19 @@ msgid ""
 "                                                    </span>\n"
 "                                                </span>"
 msgstr ""
+"<span class=\"d-inline-flex align-items-baseline\">\n"
+"                                                    <i class=\"oi oi-fw oi-"
+"filled o_not-animable\" data-icon=\"mail\" role=\"presentation\"/>\n"
+"                                                    <span class=\"o_label "
+"small ms-1\">\n"
+"                                                        Bize Ulaşın\n"
+"                                                    </span>\n"
+"                                                </span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_inline
 msgid "<span class=\"fw-bold fs-5 w-100\">Donate</span>"
-msgstr ""
+msgstr "<span class=\"fw-bold fs-5 w-100\">Bağış yap</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.delivery_method
@@ -738,7 +914,8 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.comparison_button
 msgid ""
-"<span class=\"oi oi-fw o_not-animable\" data-icon=\"swap_horiz\"/>\n"
+"<span class=\"oi oi-fw o_not-animable\" data-icon=\"swap_horiz\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "            <span class=\"o_label small ms-2\">Compare</span>"
 msgstr ""
 
@@ -753,65 +930,50 @@ msgid ""
 "<span class=\"s_badge badge text-bg-primary o_animable\" data-"
 "name=\"Badge\">\n"
 "                                    <i class=\"oi oi-fw o_not-animable\" "
-"data-icon=\"attach_money\"/> Low Prices\n"
+"data-icon=\"attach_money\" role=\"img\" aria-hidden=\"true\"/> Low Prices\n"
 "                                </span>\n"
 "                                <span class=\"s_badge badge text-bg-primary "
 "o_animable\" data-name=\"Badge\">\n"
 "                                    <i class=\"oi oi-fw o_not-animable\" "
-"data-icon=\"shopping_basket\"/>\n"
+"data-icon=\"shopping_basket\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                                    Easy Returns\n"
 "                                </span>\n"
 "                                <span class=\"s_badge badge text-bg-primary "
 "o_animable\" data-name=\"Badge\">\n"
 "                                    <i class=\"oi oi-fw o_not-animable\" "
-"data-icon=\"local_shipping\"/> Fast Shipping\n"
+"data-icon=\"local_shipping\" role=\"img\" aria-hidden=\"true\"/> Fast "
+"Shipping\n"
 "                                </span>"
 msgstr ""
-"<span class=\"s_badge badge text-bg-primary o_animable\" data-"
-"name=\"Badge\">\n"
-"                                    <i class=\"oi oi-fw o_not-animable\" "
-"data-icon=\"attach_money\"/> Düşük Fiyatlar\n"
-"                               </span>\n"
-"                                <span class=\"s_badge badge text-bg-primary "
-"o_animable\" data-name=\"Badge\">\n"
-"                                   <i class=\"oi oi-fw o_not-animable\" data-"
-"icon=\"shopping_basket\"/>\n"
-"                                    Kolay İade\n"
-"                               </span>\n"
-"                                <span class=\"s_badge badge text-bg-primary "
-"o_animable\" data-name=\"Badge\">\n"
-"                                    <i class=\"oi oi-fw o_not-animable\" "
-"data-icon=\"local_shipping\"/> Hızlı Kargo\n"
-"                               </span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_inline
 msgid "<span class=\"s_donation_currency pe-1\">$</span>"
-msgstr ""
+msgstr "<span class=\"s_donation_currency pe-1\">$</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_inline
 msgid "<span class=\"s_donation_currency pe-1\">$</span>10"
-msgstr ""
+msgstr "<span class=\"s_donation_currency pe-1\">$</span>10"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 msgid "<span class=\"s_donation_currency pe-1\">$</span>100"
-msgstr ""
+msgstr "<span class=\"s_donation_currency pe-1\">$</span>100"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_inline
 msgid "<span class=\"s_donation_currency pe-1\">$</span>25"
-msgstr ""
+msgstr "<span class=\"s_donation_currency pe-1\">$</span>25"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_inline
 msgid "<span class=\"s_donation_currency pe-1\">$</span>50"
-msgstr ""
+msgstr "<span class=\"s_donation_currency pe-1\">$</span>50"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.extra_info
@@ -834,7 +996,7 @@ msgstr "<span class=\"s_website_form_label_content\">Referansınız</span>"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_cart_lines
 msgid "<span class=\"text-300\">|</span>"
-msgstr ""
+msgstr "<span class=\"text-300\">|</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
@@ -860,7 +1022,7 @@ msgstr "<span class=\"visually-hidden\">etkin filtreler</span>"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "<span invisible=\"not default_show_availability\">units</span>"
-msgstr ""
+msgstr "<span invisible=\"not default_show_availability\">birimler</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper_boxed
@@ -897,7 +1059,7 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.documents
 msgid "<span>Documents</span>"
-msgstr ""
+msgstr "<span>Belgeler</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
@@ -933,14 +1095,14 @@ msgstr "<strong>Toplam</strong>"
 #: model:mail.template,body_html:website_sale.email_template_back_in_stock
 msgid ""
 "<t t-set=\"website\" t-value=\"object.website_id or object.env.website or "
-"object.env.website.browse(env.context.get('host_id'))\"/>\n"
+"object.env.website.browse(env.context.get('host_id'))\"></t>\n"
 "                <div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <t t-if=\"website\" t-set=\"logo_src\" t-"
-"value=\"website.image_url(website, 'logo')\"/>\n"
+"value=\"website.image_url(website, 'logo')\"></t>\n"
 "                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
-"company=#{object.company_id.id}\"/>\n"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display:block; "
-"height:50px; margin:0 0 16px;\" alt=\"Logo\"/>\n"
+"height:50px; margin:0 0 16px;\" alt=\"Logo\">\n"
 "                    <p>\n"
 "                        Hello <t t-out=\"ctx.get('customer_name')"
 "\">Customer</t>,\n"
@@ -971,7 +1133,7 @@ msgid ""
 "padding: 0 10px 10px 0; vertical-align: top;\">\n"
 "                                    <img t-att-"
 "src=\"website.image_url(object, 'image_1920')\" style=\"width: 100px; "
-"height: 100px; object-fit: contain;\" alt=\"Product image\"/>\n"
+"height: 100px; object-fit: contain;\" alt=\"Product image\">\n"
 "                                </td>\n"
 "                                <td style=\"padding-bottom: 8px; vertical-"
 "align: top;\">\n"
@@ -994,7 +1156,8 @@ msgid ""
 "                                <td width=\"19%\" align=\"right\" "
 "style=\"max-width: 100%; vertical-align: top;\">\n"
 "                                    <t t-"
-"out=\"format_amount(object.list_price, object.currency_id)\">$ 450</t>\n"
+"out=\"format_amount(ctx.get('product_price') or 0, object.currency_id)\">$ "
+"450</t>\n"
 "                                </td>\n"
 "                            </tr>\n"
 "                        </table>\n"
@@ -1002,22 +1165,102 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<t t-set=\"website\" t-value=\"object.website_id or object.env.website or "
+"object.env.website.browse(env.context.get('host_id'))\"></t>\n"
+"                <div style=\"margin: 0px; padding: 0px;\">\n"
+"                    <t t-if=\"website\" t-set=\"logo_src\" t-"
+"value=\"website.image_url(website, 'logo')\"></t>\n"
+"                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
+"company=#{object.company_id.id}\"></t>\n"
+"                    <img t-att-src=\"logo_src\" style=\"display:block; "
+"height:50px; margin:0 0 16px;\" alt=\"Logo\">\n"
+"                    <p>\n"
+"                        Merhaba <t t-out=\"ctx.get('customer_name')"
+"\">Müşteri</t>,\n"
+"                    </p>\n"
+"                    <p>Beklediğiniz ürün tekrar stoklarda!</p>\n"
+"                    <div t-if=\"not is_html_empty(user.signature)\" "
+"style=\"font-size: 14px; margin: 0 0 16px;\">\n"
+"                        <t t-out=\"user.signature or ''\">Mitchell Admin</"
+"t>\n"
+"                    </div>\n"
+"                    <div t-attf-style=\"margin-bottom: 22px; font-size: 14px;"
+"\">\n"
+"                        <a t-att-href=\"website.get_base_url() + "
+"object.website_url\" t-attf-style=\"background-color: "
+"{{website.company_id.email_secondary_color or '#875A7B'}}; padding: 8px 16px "
+"8px 16px; text-decoration: none; color: "
+"{{website.company_id.email_primary_color or '#fff'}}; border-radius: 5px; "
+"font-size:14px;\">\n"
+"                            Şimdi Sipariş Ver\n"
+"                        </a>\n"
+"                    </div>\n"
+"                    <div style=\"margin-bottom: 12px;\">\n"
+"                        <table role=\"presentation\" width=\"100%\" "
+"style=\"max-width: 590px; border-collapse: collapse; font-size: 14px;\">\n"
+"                            <tr>\n"
+"                                <td width=\"24%\" style=\"max-width: 120px; "
+"padding: 0 10px 10px 0; vertical-align: top;\">\n"
+"                                    <img t-att-"
+"src=\"website.image_url(object, 'image_1920')\" style=\"width: 100px; "
+"height: 100px; object-fit: contain;\" alt=\"Product image\">\n"
+"                                </td>\n"
+"                                <td style=\"padding-bottom: 8px; vertical-"
+"align: top;\">\n"
+"                                    <h2 t-att-style=\"'margin:0; font-"
+"size:14px; color:%s;' % ((website and "
+"website.company_id.email_secondary_color) or '#875A7B')\">\n"
+"                                        <strong t-out=\"object.name or "
+"''\">Masa Kombinasyonu</strong>\n"
+"                                    </h2>\n"
+"                                    <p t-"
+"if=\"object.product_template_attribute_value_ids\" style=\"margin: 4px "
+"0;\">\n"
+"                                        ( <t t-out=\"', "
+"'.join(object.product_template_attribute_value_ids.mapped('name'))\">Ahşap</"
+"t> )\n"
+"                                    </p>\n"
+"                                    <t t-out=\"object.description_ecommerce "
+"or ''\">Masa Açıklaması</t>\n"
+"                                </td>\n"
+"                                <td width=\"19%\" align=\"right\" "
+"style=\"max-width: 100%; vertical-align: top;\">\n"
+"                                    <t t-"
+"out=\"format_amount(ctx.get('product_price') or 0, object.currency_id)\">$ "
+"450</t>\n"
+"                                </td>\n"
+"                            </tr>\n"
+"                        </table>\n"
+"                    </div>\n"
+"                </div>\n"
+"            "
 
 #. module: website_sale
 #: model:mail.template,body_html:website_sale.mail_template_sale_withdrawal_request_confirmation
 msgid ""
 "<t>\n"
-"Hello,<br/><br/>\n"
+"Hello,<br><br>\n"
 "This email confirms that we have received your request to cancel Order <t t-"
-"out=\"object.name\">S00001</t>.<br/><br/>\n"
+"out=\"object.name\">S00001</t>.<br><br>\n"
 "Our team is currently reviewing your request. We will notify you once it is "
-"processed.<br/><br/>\n"
-"Sincerely,<br/>\n"
+"processed.<br><br>\n"
+"Sincerely,<br>\n"
 "<t t-out=\"(object.company_id or object.user_id.company_id or "
 "user.company_id).name\">YourCompany</t> Team\n"
 "</t>\n"
 "            "
 msgstr ""
+"<t>\n"
+"Merhaba,<br><br>\n"
+"Bu e-posta, <t t-out=\"object.name\">S00001</t> nolu Siparişi iptal etme "
+"talebinizi aldığımızı onaylar.<br><br>\n"
+"Ekibimiz talebinizi şu anda inceliyor. İşleme alındığında sizi "
+"bilgilendireceğiz.<br><br>\n"
+"Saygılarımızla,<br>\n"
+"<t t-out=\"(object.company_id or object.user_id.company_id or "
+"user.company_id).name\">YourCompany</t> Ekibi\n"
+"</t>\n"
+"            "
 
 #. module: website_sale
 #: model:mail.template,body_html:website_sale.mail_template_sale_cart_recovery
@@ -1034,21 +1277,21 @@ msgid ""
 "0px 0px 0px 0px; border-collapse:collapse;\" role=\"presentation\">\n"
 "                <tr><td valign=\"top\" style=\"font-size: 14px;\">\n"
 "                    <t t-set=\"color\" t-"
-"value=\"object.company_id.email_secondary_color or '#875A7B'\"/>\n"
+"value=\"object.company_id.email_secondary_color or '#875A7B'\"></t>\n"
 "                    <t t-if=\"'website_id' in object and object.website_id\" "
 "t-set=\"logo_src\" t-value=\"object.website_id.image_url(object.website_id, "
-"'logo')\"/>\n"
+"'logo')\"></t>\n"
 "                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
-"company=#{object.company_id.id}\"/>\n"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display: block; "
-"height: 50px; margin: 0 0 16px;\" alt=\"Logo\"/>\n"
+"height: 50px; margin: 0 0 16px;\" alt=\"Logo\">\n"
 "                    <p style=\"margin: 0 0 12px; line-height: 18px;\">\n"
 "                        Hello <t t-out=\"object.partner_id.display_name or "
 "''\">Johnny Tester</t>,\n"
-"                        <br/><br/>\n"
-"                        You did not complete your online order.<br/>\n"
-"                        Do you have any question about our products?<br/>\n"
-"                        Just reply to this email to discuss!<br/>\n"
+"                        <br><br>\n"
+"                        You did not complete your online order.<br>\n"
+"                        Do you have any question about our products?<br>\n"
+"                        Just reply to this email to discuss!<br>\n"
 "                    </p>\n"
 "                    <t t-if=\"not is_html_empty(user.signature)\">\n"
 "                        <div style=\"font-size: 14px; margin: 0 0 16px;\"><t "
@@ -1083,7 +1326,7 @@ msgid ""
 "120px; padding: 0 10px 10px 0; vertical-align: top;\">\n"
 "                                            <img t-attf-src=\"/web/image/"
 "product.product/{{ line.product_id.id }}/image_128\" style=\"width: 100px; "
-"height: 100px; object-fit: contain;\" alt=\"Product image\"/>\n"
+"height: 100px; object-fit: contain;\" alt=\"Product image\">\n"
 "                                        </td>\n"
 "                                        <td align=\"left\" style=\"vertical-"
 "align: top; padding-bottom: 22px;\">\n"
@@ -1097,15 +1340,15 @@ msgid ""
 "#6c757d;\">\n"
 "                                                    <t t-out=\"', "
 "'.join(line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                                </span>\n"
 "                                            </h3>\n"
 "                                            <t t-set=\"combo_line_idx\" t-"
-"value=\"0\"/>\n"
+"value=\"0\"></t>\n"
 "                                            <t t-set=\"totalComboLines\" t-"
-"value=\"0\"/>\n"
+"value=\"0\"></t>\n"
 "                                            <t t-set=\"line_idx\" t-"
-"value=\"line_index\"/>\n"
+"value=\"line_index\"></t>\n"
 "                                            <t t-"
 "foreach=\"object.order_line\" t-as=\"combo_liness\">\n"
 "                                                <t t-if=\"(not hasattr(line, "
@@ -1115,7 +1358,7 @@ msgid ""
 "if=\"combo_liness.linked_line_id.id == line.id and combo_liness.id != "
 "line.id\">\n"
 "                                                        <t t-"
-"set=\"totalComboLines\" t-value=\"totalComboLines + 1\"/>\n"
+"set=\"totalComboLines\" t-value=\"totalComboLines + 1\"></t>\n"
 "                                                    </t>\n"
 "                                                </t>\n"
 "                                            </t>\n"
@@ -1125,45 +1368,45 @@ msgid ""
 "'is_delivery') or not line.is_delivery) and (combo_line.linked_line_id.id == "
 "line.id) and combo_line.combo_item_id and line_idx == line_index\">\n"
 "                                                        <t t-"
-"set=\"borderRadiusStyle\" t-value=\"''\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"''\"></t>\n"
 "                                                        <t t-"
-"set=\"borderTopStyle\" t-value=\"''\"/>\n"
+"set=\"borderTopStyle\" t-value=\"''\"></t>\n"
 "                                                        <t t-"
-"set=\"borderBottomStyle\" t-value=\"''\"/>\n"
+"set=\"borderBottomStyle\" t-value=\"''\"></t>\n"
 "\n"
 "                                                        <t t-"
 "if=\"combo_line.linked_line_id.id == line.id and combo_line.id != "
 "line.id\">\n"
 "                                                            <t t-"
-"set=\"combo_line_idx\" t-value=\"combo_line_idx + 1\"/>\n"
+"set=\"combo_line_idx\" t-value=\"combo_line_idx + 1\"></t>\n"
 "                                                        </t>\n"
 "                                                        <t t-"
 "elif=\"combo_line.id == line.id and line_idx != line_index\">\n"
 "                                                            <t t-"
-"set=\"combo_line_idx\" t-value=\"0\"/>\n"
+"set=\"combo_line_idx\" t-value=\"0\"></t>\n"
 "                                                        </t>\n"
 "                                                        <t t-"
 "if=\"combo_line_idx == 1\">\n"
 "                                                            <t t-"
 "if=\"totalComboLines != 1\">\n"
 "                                                                <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px 6px 0 0;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px 6px 0 0;'\"></t>\n"
 "                                                                <t t-"
-"set=\"borderBottomStyle\" t-value=\"'border-bottom: none;'\"/>\n"
+"set=\"borderBottomStyle\" t-value=\"'border-bottom: none;'\"></t>\n"
 "                                                            </t>\n"
 "                                                            <t t-else=\"\">\n"
 "                                                                <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px;'\"></t>\n"
 "                                                            </t>\n"
 "                                                        </t>\n"
 "                                                        <t t-"
 "elif=\"totalComboLines == combo_line_idx\">\n"
 "                                                            <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 0 0 6px 6px;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 0 0 6px 6px;'\"></t>\n"
 "                                                            <t t-"
 "if=\"totalComboLines != 2\">\n"
 "                                                                <t t-"
-"set=\"borderTopStyle\" t-value=\"'border-top: none;'\"/>\n"
+"set=\"borderTopStyle\" t-value=\"'border-top: none;'\"></t>\n"
 "                                                            </t>\n"
 "                                                        </t>\n"
 "                                                        <div t-attf-"
@@ -1177,7 +1420,7 @@ msgid ""
 "                                                                        <t t-"
 "out=\"', "
 "'.join(combo_line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                                                    </span>\n"
 "                                                                    -\n"
 "                                                                    <span>\n"
@@ -1185,13 +1428,13 @@ msgid ""
 "out=\"int(combo_line.product_uom_qty) or ''\">10000</t>\n"
 "                                                                        <t t-"
 "out=\"combo_line.product_uom_id.name or ''\" t-"
-"if=\"combo_line.order_id.create_uid._has_group('uom.group_uom')\"/>\n"
+"if=\"combo_line.order_id.create_uid._has_group('uom.group_uom')\"></t>\n"
 "                                                                    </span>\n"
 "                                                                    <p t-"
 "if=\"hasattr(combo_line, 'is_rental') and combo_line.is_rental and "
 "combo_line.id == line.id\" style=\"color: #6c757d;\">\n"
 "                                                                        <t t-"
-"out=\"combo_line._get_rental_pricing_description() or ''\"/><br/>\n"
+"out=\"combo_line._get_rental_pricing_description() or ''\"></t><br>\n"
 "                                                                    </p>\n"
 "                                                                    <t t-"
 "if=\"(hasattr(combo_line, 'is_rental') and combo_line.is_rental) or "
@@ -1200,14 +1443,14 @@ msgid ""
 "\">\n"
 "                                                                        <t t-"
 "set=\"description_lines\" t-"
-"value=\"combo_line.get_description_following_lines()\"/>\n"
+"value=\"combo_line.get_description_following_lines()\"></t>\n"
 "                                                                        <div "
 "t-if=\"description_lines\" style=\"color: #6c757d;\">\n"
 "                                                                            <t "
 "t-foreach=\"description_lines\" t-as=\"description_line\">\n"
 "                                                                                <p "
 "t-if=\"description_line\" t-out=\"description_line\" style=\"margin: 4px 0 "
-"0;\"/>\n"
+"0;\"></p>\n"
 "                                                                            </"
 "t>\n"
 "                                                                        </"
@@ -1221,7 +1464,7 @@ msgid ""
 "'is_rental') and line.is_rental\" style=\"margin: 4px 0 0; color: #6c757d;"
 "\">\n"
 "                                                        <t t-"
-"out=\"line._get_rental_pricing_description() or ''\"/><br/>\n"
+"out=\"line._get_rental_pricing_description() or ''\"></t><br>\n"
 "                                                    </p>\n"
 "                                                    <t t-"
 "if=\"(hasattr(combo_line, 'is_rental') and combo_line.is_rental) or "
@@ -1230,14 +1473,14 @@ msgid ""
 "\">\n"
 "                                                        <t t-"
 "set=\"product_description_lines\" t-"
-"value=\"line.get_description_following_lines()\"/>\n"
+"value=\"line.get_description_following_lines()\"></t>\n"
 "                                                        <div t-"
 "if=\"product_description_lines\" style=\"color: #6c757d;\">\n"
 "                                                            <t t-"
 "foreach=\"product_description_lines\" t-as=\"product_description_line\">\n"
 "                                                                <p t-"
 "if=\"product_description_line\" t-out=\"product_description_line\" "
-"style=\"margin: 4px 0 0;\"/>\n"
+"style=\"margin: 4px 0 0;\"></p>\n"
 "                                                            </t>\n"
 "                                                        </div>\n"
 "                                                    </t>\n"
@@ -1250,7 +1493,7 @@ msgid ""
 "out=\"int(line.product_uom_qty) or ''\">10000</t>\n"
 "                                                <t t-"
 "out=\"line.product_uom_id.name or ''\" t-"
-"if=\"line.order_id.create_uid._has_group('uom.group_uom')\"/>\n"
+"if=\"line.order_id.create_uid._has_group('uom.group_uom')\"></t>\n"
 "                                            </span>\n"
 "                                        </td>\n"
 "                                        <td width=\"19%\" align=\"right\" "
@@ -1265,8 +1508,7 @@ msgid ""
 "                                                <span style=\"white-space: "
 "nowrap;\">\n"
 "                                                    <t t-"
-"if=\"object.website_id.show_line_subtotals_tax_selection == "
-"'tax_excluded'\">\n"
+"if=\"object.company_price_include == 'tax_excluded'\">\n"
 "                                                        <t t-"
 "out=\"format_amount(line.price_subtotal, object.currency_id) or ''\">$ "
 "10.00</t>\n"
@@ -1280,9 +1522,10 @@ msgid ""
 "                                            </t>\n"
 "                                            <t t-if=\"hasattr(line, "
 "'recurring_invoice') and line.recurring_invoice\">\n"
-"                                                <br/>\n"
+"                                                <br>\n"
 "                                                <t t-"
-"out=\"line.subscription_plan_id.billing_period_display_sentence or ''\"/>\n"
+"out=\"line.subscription_plan_id.billing_period_display_sentence or ''\"></"
+"t>\n"
 "                                            </t>\n"
 "                                        </td>\n"
 "                                    </tr>\n"
@@ -1314,13 +1557,14 @@ msgid ""
 "                        <t t-if=\"object.tax_totals and "
 "object.tax_totals['subtotals']\">\n"
 "                            <t t-set=\"all_tax_lines\" t-value=\"[tax for "
-"line in object.tax_totals['subtotals'] for tax in line['tax_groups']]\"/>\n"
+"line in object.tax_totals['subtotals'] for tax in line['tax_groups']]\"></"
+"t>\n"
 "                            <table width=\"100%\" t-if=\"all_tax_lines\" "
 "style=\"font-size: 14px; border-collapse:collapse;\" role=\"presentation\">\n"
 "                                <tr t-foreach=\"all_tax_lines\" t-"
 "as=\"tax_line\">\n"
 "                                    <td style=\"padding: 4px 0 8px 0; color: "
-"#495057;\"><span t-out=\"tax_line['group_name']\"/></td>\n"
+"#495057;\"><span t-out=\"tax_line['group_name']\"></span></td>\n"
 "                                    <td style=\"padding: 4px 0 8px 0; text-"
 "align: right; color: #495057;\" width=\"100px\" align=\"right\" t-"
 "out=\"format_amount(tax_line['tax_amount_currency'], object.currency_id) or "
@@ -1343,7 +1587,7 @@ msgid ""
 "                        </table>\n"
 "                    </t>\n"
 "                    <t t-set=\"company\" t-value=\"object.company_id or "
-"object.user_id.company_id or user.company_id\"/>\n"
+"object.user_id.company_id or user.company_id\"></t>\n"
 "                </td></tr>\n"
 "            </table>\n"
 "        </td>\n"
@@ -1687,7 +1931,6 @@ msgstr ""
 "            "
 
 #. module: website_sale
-#: model:ir.model.fields,help:website_sale.field_delivery_carrier__website_description
 #: model:ir.model.fields,help:website_sale.field_product_product__description_sale
 #: model:ir.model.fields,help:website_sale.field_product_template__description_sale
 msgid ""
@@ -1712,6 +1955,8 @@ msgstr ""
 msgid ""
 "A detailed, formatted description to promote your product on your eCommerce."
 msgstr ""
+"e-Ticaret sitenizde ürününüzü tanıtmak için ayrıntılı, biçimlendirilmiş bir "
+"açıklama."
 
 #. module: website_sale
 #: model_terms:ir.actions.act_window,help:website_sale.product_template_action_website
@@ -1737,11 +1982,13 @@ msgstr ""
 msgid ""
 "A stock notification can only exist once per product, website and partner."
 msgstr ""
+"Stok bildirimi ürün, web sitesi ve iş ortağı başına yalnızca bir kez "
+"oluşturulabilir."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 msgid "A year of cultural awakening."
-msgstr ""
+msgstr "Kültürel uyanış yılı."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.view_sales_order_filter_ecommerce
@@ -1763,6 +2010,11 @@ msgid "Abandoned Carts"
 msgstr "Vazgeçilen Sepetler"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_crm_team__abandoned_carts_amount
+msgid "Abandoned Carts Amount"
+msgstr ""
+
+#. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__cart_abandoned_delay
 #: model:ir.model.fields,field_description:website_sale.field_website__cart_abandoned_delay
 msgid "Abandoned Delay"
@@ -1780,9 +2032,14 @@ msgid "Accept Terms"
 msgstr "Şartları Kabul Et"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_product_pricelist__code
+msgid "Access Code"
+msgstr "Erişim Kodu"
+
+#. module: website_sale
 #: model:ir.model,name:website_sale.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Erişim Grupları"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__access_token
@@ -1792,9 +2049,11 @@ msgstr "Erişim Anahtarı"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_document__attached_on_sale
 msgid "Accessible"
-msgstr ""
+msgstr "Erişilebilir"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_product_product__accessory_product_ids
+#: model:ir.model.fields,field_description:website_sale.field_product_template__accessory_product_ids
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
 msgid "Accessories"
 msgstr "Aksesuarlar"
@@ -1813,12 +2072,6 @@ msgid ""
 msgstr ""
 "Aksesuarlar, müşteri ödeme yapmadan önce sepeti incelediğinde görünür "
 "(çapraz satış stratejisi)."
-
-#. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_product_product__accessory_product_ids
-#: model:ir.model.fields,field_description:website_sale.field_product_template__accessory_product_ids
-msgid "Accessory Products"
-msgstr "Ürün Aksesuarları"
 
 #. module: website_sale
 #. odoo-javascript
@@ -1842,20 +2095,20 @@ msgstr "Aksiyonlar"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_wishlist__active
 msgid "Active"
-msgstr ""
+msgstr "Etkin"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_variant_option.xml:0
 msgid "Add"
-msgstr ""
+msgstr "Ekle"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_tag_option.xml:0
 msgid "Add Image"
-msgstr ""
+msgstr "Resim Ekle"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_normal_form_view
@@ -1868,12 +2121,12 @@ msgstr "Medya Ekle"
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option_plugin.js:0
 msgid "Add a description here"
-msgstr ""
+msgstr "Buraya bir açıklama ekleyin"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_public_category_form_view
 msgid "Add a product"
-msgstr ""
+msgstr "Bir Ürün Ekle"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -1881,6 +2134,8 @@ msgid ""
 "Add a reference price per UoM on products (e.g $/kg), in addition to "
 "the                           sale price"
 msgstr ""
+"Satış fiyatına ek olarak ürünler için ölçü birimi (ÖB) başına bir referans "
+"fiyat (örn. $/kg) ekleyin"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_product__compare_list_price
@@ -1905,10 +2160,16 @@ msgid "Add an address"
 msgstr "Bir adres ekleyin"
 
 #. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+msgid "Add an icon to the labels of required or optional fields"
+msgstr ""
+
+#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.container_dropzone_above_product_details
 #: model_terms:ir.ui.view,arch_db:website_sale.container_dropzone_below_product_details
 msgid "Add elements to all products"
-msgstr ""
+msgstr "Tüm ürünlere öğeler ekle"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines_quantity
@@ -1934,6 +2195,7 @@ msgstr "Sepete Ekle Düğmesi"
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/product_configurator_dialog/product_configurator_dialog.xml:0
+#: model_terms:ir.ui.view,arch_db:website_sale.quick_reorder_history
 #: model_terms:ir.ui.view,arch_db:website_sale.shop_product_buttons
 msgid "Add to cart"
 msgstr "Sepete Ekle"
@@ -1942,13 +2204,13 @@ msgstr "Sepete Ekle"
 #: model_terms:ir.ui.view,arch_db:website_sale.product_add_to_compare
 #: model_terms:ir.ui.view,arch_db:website_sale.product_wishlist
 msgid "Add to compare"
-msgstr ""
+msgstr "Kıyaslamak için ekleyin"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_add_to_wishlist
 #: model_terms:ir.ui.view,arch_db:website_sale.wishlist_button
 msgid "Add to wishlist"
-msgstr ""
+msgstr "İstek listesine ekle"
 
 #. module: website_sale
 #: model:website.checkout.step,name:website_sale.checkout_step_address
@@ -1957,11 +2219,42 @@ msgid "Address"
 msgstr "Adres"
 
 #. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/website_sale_options.xml:0
+msgid "Address Form"
+msgstr ""
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_website__address_form_label_marker
+msgid "Address Form Label Marker"
+msgstr ""
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_website__address_form_label_marker_color
+msgid "Address Form Label Marker Color"
+msgstr ""
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_website__address_form_label_position
+msgid "Address Form Label Position"
+msgstr ""
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_website__address_form_label_width
+msgid "Address Form Label Width"
+msgstr ""
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_website__address_form_marked_fields
+msgid "Address Form Marked Fields"
+msgstr ""
+
+#. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_sale_order__alerts
 #: model:ir.model.fields,field_description:website_sale.field_sale_order_line__alerts
 #: model:ir.model.fields,field_description:website_sale.field_website_checkout_alert_mixin__alerts
 msgid "Alerts"
-msgstr ""
+msgstr "İkazlar"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__align_category_content
@@ -2012,7 +2305,7 @@ msgstr "Tüm Ürünler"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option_plugin.js:0
 msgid "All categories"
-msgstr ""
+msgstr "Tüm Kategoriler"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2041,11 +2334,6 @@ msgstr ""
 "yapmalarına izin verin"
 
 #. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
-msgid "Allow selection up to"
-msgstr ""
-
-#. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_pricelist__selectable
 msgid "Allow the end user to choose this price list"
 msgstr "Son kullanıcının bu fiyat listesini seçmesine izin ver"
@@ -2065,34 +2353,36 @@ msgid ""
 "page.\n"
 "e.g. this option can be useful to share Product description files."
 msgstr ""
+"Belgeyi satış içinde müşterilerinizle paylaşmanızı sağlar.\n"
+"Tekliften: Belge müşterilere gönderilir ve istedikleri zaman erişilebilir.\n"
+"Örn: Bu seçenek, Ürün açıklaması dosyalarını paylaşmak için yararlı "
+"olabilir.\n"
+"Sipariş Onayında: Belge müşterilere gönderilir ve erişilebilir olur.\n"
+"Örn: Bu seçenek, Kullanım Kılavuzu veya e-Ticaret üzerinden satın alınan "
+"dijital içerikleri paylaşmak için yararlı olabilir.\n"
+"Ürün Sayfasında: Belge, ürün sayfasında müşteriler tarafından erişilebilir "
+"olur.\n"
+"Örn: Bu seçenek, Ürün açıklaması dosyalarını paylaşmak için yararlı olabilir."
 
 #. module: website_sale
 #: model:ir.actions.server,name:website_sale.dynamic_snippet_alternative_products
-#: model:ir.model.fields,field_description:website_sale.field_product_product__alternative_product_ids
-#: model:ir.model.fields,field_description:website_sale.field_product_template__alternative_product_ids
 #: model:website.snippet.filter,name:website_sale.dynamic_filter_cross_selling_alternative_products
-#: model_terms:ir.ui.view,arch_db:website_sale.alternative_products
 msgid "Alternative Products"
 msgstr "Alternatif Ürünler"
 
 #. module: website_sale
 #. odoo-javascript
-#: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
+#: code:addons/website_sale/static/src/website_builder/donation/donation.edit.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_inline
 msgid "Amount"
-msgstr ""
-
-#. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_crm_team__abandoned_carts_amount
-msgid "Amount of Abandoned Carts"
-msgstr "İptal Edilen Sepetin Miktarı"
+msgstr "Tutar"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/product_image/attribute_value_selector/attribute_value_selector.xml:0
 msgid "And"
-msgstr ""
+msgstr "Ve"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.shop_page_empty_screen
@@ -2100,6 +2390,8 @@ msgid ""
 "Animation showing how to create a new product: Click 'New' in the top-right "
 "corner, then select 'Product'."
 msgstr ""
+"Yeni bir ürünün nasıl oluşturulacağını gösteren animasyon: Sağ üst köşedeki "
+"'Yeni' butonuna tıklayın, ardından 'Ürün' seçeneğini belirleyin."
 
 #. module: website_sale
 #. odoo-python
@@ -2120,7 +2412,7 @@ msgstr "Uygula"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.o_wsale_offcanvas
 msgid "Apply Filters"
-msgstr ""
+msgstr "Filtreleri Uygula"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -2132,7 +2424,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/product_image/attribute_value_selector/attribute_value_selector.xml:0
 msgid "Apply to attributes"
-msgstr ""
+msgstr "Özniteliklere uygula"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2160,16 +2452,15 @@ msgstr "Ek Sayısı"
 #: model:ir.actions.act_window,name:website_sale.product_attribute_category_action
 #: model:ir.ui.menu,name:website_sale.menu_attribute_category_action
 msgid "Attribute Categories"
-msgstr ""
+msgstr "Özellik Kategorileri"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_image__attribute_value_ids
 msgid "Attribute Value"
-msgstr ""
+msgstr "Nitelik Değerleri"
 
 #. module: website_sale
 #: model:ir.ui.menu,name:website_sale.menu_product_attribute_action
-#: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Attributes"
 msgstr "Nitelikler"
 
@@ -2190,7 +2481,7 @@ msgstr "Otomatik"
 #: model:ir.model.fields,field_description:website_sale.field_product_template__publish_on
 #: model:ir.model.fields,field_description:website_sale.field_website_checkout_step__publish_on
 msgid "Auto publish on"
-msgstr ""
+msgstr "Otomatik yayınla"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2202,17 +2493,17 @@ msgstr "Otomatik kırpma"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__group_automate_suggested_products
 msgid "Automate suggested products"
-msgstr ""
+msgstr "Önerilen ürünleri otomatikleştir"
 
 #. module: website_sale
 #: model:res.groups,name:website_sale.group_automate_suggested_products
 msgid "Automatically add optional, accessory and alternative products"
-msgstr ""
+msgstr "İsteğe bağlı, aksesuar ve alternatif ürünleri otomatik ekle"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Automatically add optional, accessory, and alternative products."
-msgstr ""
+msgstr "İsteğe bağlı, aksesuar ve alternatif ürünleri otomatik olarak ekleyin."
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_delivery_carrier__publish_on
@@ -2220,7 +2511,7 @@ msgstr ""
 #: model:ir.model.fields,help:website_sale.field_product_template__publish_on
 #: model:ir.model.fields,help:website_sale.field_website_checkout_step__publish_on
 msgid "Automatically publish the page on the chosen date and time."
-msgstr ""
+msgstr "Sayfayı seçilen tarih ve saatte otomatik olarak yayınlayın."
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_template__rating_avg
@@ -2263,7 +2554,7 @@ msgstr "Arkaplan Rengi"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Background Zoom"
-msgstr ""
+msgstr "Arka Plan Yakınlaştırma"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2275,7 +2566,7 @@ msgstr "Rozet"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
 msgid "Based on"
-msgstr ""
+msgstr "Buna göre"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_cabinets_bathroom
@@ -2300,7 +2591,7 @@ msgstr "Yataklar"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
 msgid "Below"
-msgstr ""
+msgstr "Altında"
 
 #. module: website_sale
 #: model:product.pricelist,name:website_sale.list_benelux
@@ -2311,7 +2602,7 @@ msgstr "Benelux"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Bento"
-msgstr ""
+msgstr "Bento"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2352,22 +2643,18 @@ msgstr "Kalın"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid ""
-"Boost your sales with multiple kinds of programs: Coupons, "
+"Boost your sales with multiple types of programs: Coupons, "
 "Promotions,                            Gift Card, Loyalty. Specific "
 "conditions can be set (products, customers,                            "
 "minimum purchase amount, period). Rewards can be discounts (% or "
 "amount)                            or free products."
 msgstr ""
-"Çok çeşitli programlarla satışlarınızı artırın: Kuponlar, Promosyonlar, "
-"Hediye Kartı, Sadakat. Belirli koşullar belirlenebilir (ürünler, müşteriler, "
-"minimum satın alma tutarı, dönem). Ödüller indirim (% or miktarı) veya "
-"ücretsiz ürünler olabilir."
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Border-Primary"
-msgstr ""
+msgstr "Sınır-Birincil"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2379,13 +2666,13 @@ msgstr "Kenarlıklı"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Bottom"
-msgstr ""
+msgstr "Alt"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Bottom of Page"
-msgstr ""
+msgstr "Sayfanın altı"
 
 #. module: website_sale
 #. odoo-python
@@ -2397,7 +2684,7 @@ msgstr "Kutu"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Boxed"
-msgstr ""
+msgstr "Kutulanmış"
 
 #. module: website_sale
 #. odoo-python
@@ -2434,7 +2721,7 @@ msgstr "Mağaza ürünleri tasarımı için CSS sınıfı"
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_website__wishlist_opt_products_design_classes
 msgid "CSS class for wishlist page design"
-msgstr ""
+msgstr "İstek listesi sayfa tasarımı için CSS sınıfı"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_cabinets
@@ -2475,7 +2762,7 @@ msgstr "Kart Tasarımı"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 msgid "Caring for a baby for 1 month."
-msgstr ""
+msgstr "1 aylık bebek bakımı."
 
 #. module: website_sale
 #. odoo-javascript
@@ -2511,6 +2798,7 @@ msgstr "Sepeti kurtarma e-postası çoktan gönderildi"
 #: model:ir.model.fields,field_description:website_sale.field_website__prevent_sale_for_categories
 #: model:ir.ui.menu,name:website_sale.menu_catalog_categories
 #: model_terms:ir.ui.view,arch_db:website_sale.filmstrip_categories
+#: model_terms:ir.ui.view,arch_db:website_sale.product_product_view_form_normalized
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_view_tree_website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.snippets
@@ -2544,7 +2832,7 @@ msgstr "Kategori Altbilgisi"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/website_sale_options.xml:0
 msgid "Category Header"
-msgstr ""
+msgstr "Kategori Başlığı"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.dynamic_filter_template_product_public_category_default
@@ -2561,7 +2849,7 @@ msgstr "Kategori Listesi"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_attribute_category__name
 msgid "Category Name"
-msgstr ""
+msgstr "Kategori Adı"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.filmstrip_categories
@@ -2575,9 +2863,10 @@ msgstr "Tavan Lambaları"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/dynamic_snippet_category_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Center"
-msgstr ""
+msgstr "Merkez"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2622,27 +2911,22 @@ msgstr "Çipler"
 
 #. module: website_sale
 #. odoo-javascript
-#: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
+#: code:addons/website_sale/static/src/website_builder/donation/donation.edit.xml:0
 msgid "Choose Your Amount"
-msgstr ""
+msgstr "Tutarınızı Seçin"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
-msgid "Choose one pre-made preset and customise it as you wish"
-msgstr "Önceden hazırlanmış bir ön ayar seçin ve dilediğiniz gibi özelleştirin"
+msgid "Choose one pre-made preset and customize it as you wish"
+msgstr ""
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/client_actions/configurator/productPageSelectionScreen.xml:0
 #: code:addons/website_sale/static/src/js/client_actions/configurator/shopPageSelectionScreen.xml:0
 msgid "Choose your"
-msgstr ""
-
-#. module: website_sale
-#: model:product.pricelist,name:website_sale.list_christmas
-msgid "Christmas"
-msgstr "Noel"
+msgstr "Seçin"
 
 #. module: website_sale
 #. odoo-python
@@ -2676,7 +2960,7 @@ msgstr "Tıkla ve Al"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/tours/website_sale_shop.js:0
 msgid "Click here to go back to block tab."
-msgstr ""
+msgstr "Engelleme sekmesine geri dönmek için buraya tıklayın."
 
 #. module: website_sale
 #. odoo-javascript
@@ -2694,13 +2978,13 @@ msgstr "Ürünü oluşturmak için <em>Kaydet'e</em> tıklayın."
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/tours/website_sale_shop.js:0
 msgid "Click on the <b>Content</b> category."
-msgstr ""
+msgstr " <b>İçerik</b> kategorisine tıklayın."
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/tours/website_sale_shop.js:0
 msgid "Click on the <b>Text - Image</b> building block."
-msgstr ""
+msgstr " <b>Metin - Resim</b> yapı bloğuna tıklayın."
 
 #. module: website_sale
 #. odoo-javascript
@@ -2717,6 +3001,7 @@ msgstr "Tıklanabilir öğeler"
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/components/alert_banner/alert_banner.xml:0
+#: code:addons/website_sale/static/src/xml/website_sale_image_viewer.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale.checkout_layout
 #: model_terms:ir.ui.view,arch_db:website_sale.quick_reorder_sidebar
 msgid "Close"
@@ -2750,7 +3035,7 @@ msgstr "Renk"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_category_options.xml:0
 msgid "Color Filter"
-msgstr ""
+msgstr "Renk Filtresi"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2772,11 +3057,6 @@ msgid "Columns"
 msgstr "Sütunlar"
 
 #. module: website_sale
-#: model:ir.ui.menu,name:website_sale.menu_product_combos
-msgid "Combo Choices"
-msgstr "Kombo Seçenekleri"
-
-#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_products_option.xml:0
 msgid ""
@@ -2789,13 +3069,13 @@ msgstr ""
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Firma"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/checkout_page_option.xml:0
 msgid "Company Details"
-msgstr ""
+msgstr "Şirket Ayrıntıları"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2810,18 +3090,18 @@ msgstr "Şirket Adı"
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale.comparison_button
 msgid "Compare"
-msgstr ""
+msgstr "Karşılaştır"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
 msgid "Compare Products"
-msgstr ""
+msgstr "Ürünleri karşılaştır"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/product_comparison_bottom_bar/product_comparison_bottom_bar.xml:0
 msgid "Compare products"
-msgstr ""
+msgstr "Ürünleri karşılaştırın"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__compare_list_price
@@ -2891,7 +3171,7 @@ msgstr "Onayla"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_list_view_ecommerce
 msgid "Confirm Orders"
-msgstr ""
+msgstr "Siparişleri Onayla"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.payment
@@ -2946,17 +3226,17 @@ msgstr "İçerik Genişliği"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Continue Selling"
-msgstr ""
+msgstr "Satışa Devam Et"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__default_allow_out_of_stock_order
 msgid "Continue selling when out-of-stock"
-msgstr ""
+msgstr "Stokta kalmadığında satışa devam et"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
 msgid "Continue shopping"
-msgstr ""
+msgstr "Alışverişe devam"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_feed_form
@@ -2989,7 +3269,7 @@ msgstr "Oluştur"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_list_view_ecommerce
 msgid "Create Invoices"
-msgstr ""
+msgstr "Faturalar Oluştur"
 
 #. module: website_sale
 #: model:ir.model,website_form_label:website_sale.model_res_partner
@@ -2999,7 +3279,7 @@ msgstr "Müşteri Oluşturma"
 #. module: website_sale
 #: model_terms:ir.actions.act_window,help:website_sale.product_attribute_category_action
 msgid "Create a new attribute category"
-msgstr ""
+msgstr "Yeni bir özellik kategorisi oluştur"
 
 #. module: website_sale
 #: model_terms:ir.actions.act_window,help:website_sale.product_template_action_website
@@ -3009,7 +3289,7 @@ msgstr "Yeni bir ürün oluştur"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid "Create your first product"
-msgstr ""
+msgstr "İlk ürününüzü oluşturun"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_attribute_category__create_uid
@@ -3052,15 +3332,16 @@ msgstr "Geçerli Kategori veya Tümü"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/donation/donation.edit.xml:0
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 msgid "Custom Amount"
-msgstr ""
+msgstr "Özel Tutar"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_inline
 msgid "Custom amount"
-msgstr ""
+msgstr "Özel tutar"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_report_view_search_website
@@ -3103,7 +3384,7 @@ msgstr "E-posta Şablonlarını Özelleştirme"
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__rating_email_delay
 #: model:ir.model.fields,field_description:website_sale.field_website__rating_email_delay
 msgid "Days After Order to Send Rating Email"
-msgstr ""
+msgstr "Değerlendirme E-postası Göndermek için Siparişten Sonraki Gün Sayısı"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3126,13 +3407,13 @@ msgstr "Varsayılan (1/1)"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 msgid "Default Amount"
-msgstr ""
+msgstr "Varsayılan Tutar"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Default Color"
-msgstr ""
+msgstr "Varsayılan Renk"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_wishlist__currency_id
@@ -3150,12 +3431,12 @@ msgstr "Varsayılan Sıralama"
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__journal_id
 #: model:ir.model.fields,field_description:website_sale.field_website__journal_id
 msgid "Default Website Journal"
-msgstr ""
+msgstr "Varsayılan Websitesi Yevmiyesi"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Default accounting journal for online orders"
-msgstr ""
+msgstr "Online siparişler için varsayılan muhasebe yevmiyesi"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -3163,6 +3444,8 @@ msgid ""
 "Default availability mode set on newly created storable products. This can "
 "be changed at the product level."
 msgstr ""
+"Yeni oluşturulan depolanabilir ürünlerde varsayılan kullanılabilirlik modu "
+"ayarlanmıştır. Bu, ürün düzeyinde değiştirilebilir."
 
 #. module: website_sale
 #: model_terms:ir.actions.act_window,help:website_sale.product_public_category_action
@@ -3173,6 +3456,11 @@ msgstr "Yeni bir kategori tanımlayın"
 #: model_terms:ir.actions.act_window,help:website_sale.product_ribbon_action
 msgid "Define a new ribbon"
 msgstr "Yeni bir şerit tanımlama"
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.website_sale_pricelist_form_view
+msgid "Defined on website"
+msgstr ""
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_ribbon__assign
@@ -3211,7 +3499,7 @@ msgstr "Şeridi Sil"
 #. module: website_sale
 #: model:ir.ui.menu,name:website_sale.menu_ecommerce_delivery
 msgid "Deliveries"
-msgstr ""
+msgstr "Teslimatlar"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.address_on_checkout
@@ -3233,22 +3521,22 @@ msgstr "Teslimat Tutarı"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__delivery_calendar_id
 msgid "Delivery Calendar"
+msgstr "Teslimat Takvimi"
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__delivery_estimate_max_days
+msgid "Delivery Estimate Max Days"
 msgstr ""
 
 #. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__delivery_estimate_lead_days
-msgid "Delivery Estimate Lead Days"
-msgstr ""
-
-#. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__delivery_estimate_range_days
-msgid "Delivery Estimate Range Days"
+#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__delivery_estimate_min_days
+msgid "Delivery Estimate Min Days"
 msgstr ""
 
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_delivery_carrier
 msgid "Delivery Method"
-msgstr ""
+msgstr "Teslim Yöntemi"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.delivery_address_list
@@ -3276,16 +3564,6 @@ msgid "Description"
 msgstr "Açıklama"
 
 #. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
-msgid "Description displayed on the eCommerce and on online quotations."
-msgstr "Açıklama eTicaret ve online sorularda görüntülenir."
-
-#. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__website_description
-msgid "Description for Online Quotations"
-msgstr "Online Teklifler için Açıklama"
-
-#. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__website_description
 #: model:ir.model.fields,field_description:website_sale.field_product_template__website_description
 msgid "Description for the website"
@@ -3295,14 +3573,14 @@ msgstr "Web sitesi için Açıklama"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 msgid "Descriptions"
-msgstr ""
+msgstr "Açıklamalar"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 #: model:product.attribute.category,name:website_sale.product_attribute_category_design
 msgid "Design"
-msgstr ""
+msgstr "Tasarım"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_services_design_and_planning
@@ -3327,7 +3605,7 @@ msgstr "Masaları"
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_products_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/wishlist_page_option.xml:0
 msgid "Desktop"
-msgstr ""
+msgstr "Masaüstü"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3360,7 +3638,7 @@ msgstr "Özet"
 #. module: website_sale
 #: model:product.attribute.category,name:website_sale.product_attribute_category_dimensions
 msgid "Dimensions"
-msgstr ""
+msgstr "Boyutlar"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3376,8 +3654,8 @@ msgstr "Engelli (misafir olarak satın alın)"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.coupon_form
-msgid "Discount code..."
-msgstr "İndirim kodu..."
+msgid "Discount code"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -3443,9 +3721,11 @@ msgstr "Ad Göster"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 msgid "Display Options"
-msgstr ""
+msgstr "Görüntüleme seçenekleri"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_res_config_settings__show_line_subtotals_tax_selection
+#: model:ir.model.fields,field_description:website_sale.field_website__show_line_subtotals_tax_selection
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Display Product Prices"
 msgstr "Ürün Fiyatlarını Göster"
@@ -3457,8 +3737,10 @@ msgid "Display Type"
 msgstr "Görünüm Türü"
 
 #. module: website_sale
-#: model:ir.model.fields,help:website_sale.field_delivery_carrier__enable_delivery_estimate
-msgid "Display estimated date to your customer. Editable if range is defined."
+#: model:ir.model.fields,help:website_sale.field_delivery_carrier__delivery_estimate_mode
+msgid ""
+"Display an estimated date to your customer. With 'User Choice', the customer "
+"picks a date inside the defined range."
 msgstr ""
 
 #. module: website_sale
@@ -3480,11 +3762,6 @@ msgstr ""
 "düzenleyici seçeneğine karşılık gelir."
 
 #. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
-msgid "Displayed in bottom of product pages"
-msgstr "Ürün sayfalarının alt kısmında görüntülenir"
-
-#. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_public_category__cover_image
 msgid "Displayed only in the Category List Snippet."
 msgstr "Yalnızca Kategori Listesi Parçacık'ında görüntülenir."
@@ -3493,36 +3770,30 @@ msgstr "Yalnızca Kategori Listesi Parçacık'ında görüntülenir."
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_inline
 msgid "Donate"
-msgstr ""
+msgstr "Bağış Yapın"
 
 #. module: website_sale
 #: model:product.template,name:website_sale.product_donation
 #: model_terms:ir.ui.view,arch_db:website_sale.snippets
 msgid "Donation"
-msgstr ""
+msgstr "Bağış"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/snippets/s_donation/donation_snippet.js:0
 msgid "Donation product not found."
-msgstr ""
-
-#. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/product_template.py:0
-msgid "Donation products cannot be archived."
-msgstr ""
+msgstr "Bağış ürünü bulunamadı."
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/product_template.py:0
 msgid "Donation products cannot be deleted."
-msgstr ""
+msgstr "Bağış ürünleri silinemez."
 
 #. module: website_sale
 #: model:product.category,name:website_sale.product_category_donations
 msgid "Donations"
-msgstr ""
+msgstr "Bağışlar"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3532,42 +3803,43 @@ msgstr "Ürününüzü tanımlayan bir resim ayarlamak için burayı çift tıkl
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
+#: model_terms:ir.ui.view,arch_db:website_sale.ecom_show_extra_fields
 msgid "Download"
-msgstr ""
+msgstr "İndir"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
 msgid "Download Invoice"
-msgstr ""
+msgstr "Faturayı İndir"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
 msgid "Download Sale Order"
-msgstr ""
+msgstr "Satış Siparişini İndir"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product
 msgid "Drag blocks here to add them on all products"
-msgstr ""
+msgstr "Tüm ürünlere eklemek için blokları buraya sürükleyin"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid "Drag blocks here to customize the Shop page header"
-msgstr ""
+msgstr "Mağaza sayfası başlığını özelleştirmek için blokları buraya sürükleyin"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid ""
 "Drag blocks here to customize the footer of\n"
 "                                    the \""
-msgstr ""
+msgstr "Altbilgisini özelleştirmek için blokları buraya sürükleyin: \""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid ""
 "Drag blocks here to customize the header of\n"
 "                                        the \""
-msgstr ""
+msgstr "Başlığını özelleştirmek için blokları buraya sürükleyin: \""
 
 #. module: website_sale
 #. odoo-python
@@ -3587,22 +3859,28 @@ msgstr "Çekmeceler"
 #: model:ir.model.fields,field_description:website_sale.field_product_product__dropzone_above_price
 #: model:ir.model.fields,field_description:website_sale.field_product_template__dropzone_above_price
 msgid "Drop Zone Above Price"
-msgstr ""
+msgstr "Fiyat Üstü Bırakma Alanı"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__dropzone_above_specification
 #: model:ir.model.fields,field_description:website_sale.field_product_template__dropzone_above_specification
 msgid "Drop Zone Above Specification"
-msgstr ""
+msgstr "Özellik Üstü Bırakma Alanı"
 
 #. module: website_sale
 #: model:ir.model.constraint,message:website_sale.constraint_product_wishlist_product_unique_partner_id
 msgid "Duplicated wishlisted product for this partner."
-msgstr ""
+msgstr "İş ortağı için çoğaltılmış talep listesi."
 
 #. module: website_sale
 #: model:product.attribute.category,name:website_sale.product_attribute_category_duration
 msgid "Duration"
+msgstr "Süre"
+
+#. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
+msgid "Dynamic Ribbons"
 msgstr ""
 
 #. module: website_sale
@@ -3616,12 +3894,7 @@ msgid "E-Commerce Extra Info Shown on product page"
 msgstr "Ürün sayfasında gösterilen E-Ticaret Ekstra Bilgisi"
 
 #. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_product_pricelist__code
-msgid "E-commerce Promotional Code"
-msgstr "E-ticaret Promosyon Kodu"
-
-#. module: website_sale
-#: model:product.pricelist,name:website_sale.list_europe
+#: model:product.pricelist,name:website_sale.list_eur
 msgid "EUR"
 msgstr "EUR"
 
@@ -3644,17 +3917,17 @@ msgstr "E-ticaret: Sepet Kurtarma"
 #. module: website_sale
 #: model:mail.template,name:website_sale.mail_template_sale_order_rating
 msgid "Ecommerce: Order Rating Request"
-msgstr ""
+msgstr "e-Ticaret: Sipariş Değerlendirme Talebi"
 
 #. module: website_sale
 #: model:mail.template,name:website_sale.mail_template_sale_withdrawal_request_confirmation
 msgid "Ecommerce: Withdrawal Request Confirmation"
-msgstr ""
+msgstr "e-Ticaret: Cayma Talebi Onayı"
 
 #. module: website_sale
 #: model:mail.template,name:website_sale.mail_template_withdrawal_request_notification
 msgid "Ecommerce: Withdrawal Request Notification"
-msgstr ""
+msgstr "e-Ticaret: Cayma Talebi Bildirimi"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3689,7 +3962,7 @@ msgstr "E-Posta"
 #: code:addons/website_sale/static/src/website_builder/website_sale_form_editor.js:0
 msgid ""
 "Email addresses of the recipients of the withdrawal request notification"
-msgstr ""
+msgstr "Cayma talebi bildiriminin alıcılarının e-posta adresleri"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3709,9 +3982,9 @@ msgid "Essentials"
 msgstr "Essentials"
 
 #. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__enable_delivery_estimate
+#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__delivery_estimate_mode
 msgid "Estimated Delivery"
-msgstr ""
+msgstr "Tahmini Teslimat"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3722,7 +3995,7 @@ msgstr "Hemen Keşfet"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_attribute__external_identifier
 msgid "External Identifier"
-msgstr ""
+msgstr "Dış Tanımlayıcı"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_attribute__external_identifier
@@ -3730,6 +4003,8 @@ msgid ""
 "External Identifier will ensure a precise matching between your attributes "
 "and attributes in SEO and other external platforms."
 msgstr ""
+"Harici Tanımlayıcı, öznitelikleriniz ile SEO ve diğer harici platformlardaki "
+"öznitelikler arasında kesin bir eşleşme sağlayacaktır."
 
 #. module: website_sale
 #: model:website.checkout.step,name:website_sale.checkout_step_extra
@@ -3751,7 +4026,7 @@ msgstr "İlave Adım"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__extra_step_category_ids
 msgid "Extra Step Categories"
-msgstr ""
+msgstr "Ekstra Adım Kategorileri"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.extra_info
@@ -3799,17 +4074,17 @@ msgstr "Dosya Çekmeceleri"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_attribute_view_form
 msgid "Filter"
-msgstr ""
+msgstr "Filtre"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.ribbon_filter_pills
 msgid "Filter by in stock products"
-msgstr ""
+msgstr "Stoktaki ürünlere göre filtrele"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.ribbon_filter_pills
 msgid "Filter by on sale products"
-msgstr ""
+msgstr "İndirimdeki ürünlere göre filtrele"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3832,20 +4107,21 @@ msgstr "Fitness"
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
+#: model:ir.model.fields.selection,name:website_sale.selection__delivery_carrier__delivery_estimate_mode__fixed
 msgid "Fixed"
-msgstr ""
+msgstr "Sabit"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Fixed - On Hover"
-msgstr ""
+msgstr "Sabit - Üzerine Gelindiğinde"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Fixed 33%"
-msgstr ""
+msgstr "Sabit 33%"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3857,7 +4133,7 @@ msgstr "Sabit 33% genişlik"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Fixed 50%"
-msgstr ""
+msgstr "Sabit 50%"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3874,6 +4150,7 @@ msgstr "Sabit 66%"
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_label_position__floating
 msgid "Floating"
 msgstr "Yüzer"
 
@@ -3907,12 +4184,12 @@ msgstr "Bizi takip et"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_abandoned_cart_search
 msgid "Follow-up Sent"
-msgstr ""
+msgstr "Takip Gönderildi"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_abandoned_cart_search
 msgid "Follow-up to Send"
-msgstr ""
+msgstr "Gönderilecek Takip"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__message_follower_ids
@@ -3940,7 +4217,7 @@ msgstr "Gıda Saklama Kutuları"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "For"
-msgstr ""
+msgstr "İçin"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3951,6 +4228,11 @@ msgstr "Ücretsiz"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_company__free_order_label
 msgid "Free Order Label"
+msgstr "Bedava Sipariş Etiketi"
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
+msgid "From"
 msgstr ""
 
 #. module: website_sale
@@ -3984,7 +4266,7 @@ msgstr "Fonksiyonel"
 #: model:product.public.category,name:website_sale.public_category_furnitures
 #: model_terms:ir.ui.view,arch_db:website_sale.s_dynamic_snippet_category_preview_data
 msgid "Furniture"
-msgstr ""
+msgstr "Mobilya"
 
 #. module: website_sale
 #. odoo-python
@@ -4017,7 +4299,7 @@ msgstr "Boşluk"
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_website__wishlist_gap
 msgid "Gap between products on the wishlist page"
-msgstr ""
+msgstr "İstek listesi sayfasındaki ürünler arasında boşluk"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4028,7 +4310,7 @@ msgstr "Genel"
 #. module: website_sale
 #: model:product.attribute.category,name:website_sale.product_attribute_category_general_features
 msgid "General Features"
-msgstr ""
+msgstr "Genel Özellikler"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_desks_glass
@@ -4040,12 +4322,12 @@ msgstr "Cam Masalar"
 #: code:addons/website_sale/static/src/js/combo_configurator_dialog/combo_configurator_dialog.xml:0
 #: code:addons/website_sale/static/src/js/product_configurator_dialog/product_configurator_dialog.xml:0
 msgid "Go to Checkout"
-msgstr ""
+msgstr "Ödeme İşlemine Git"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid "Go to Products Manager"
-msgstr ""
+msgstr "Ürün Yöneticisine Git"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__group_gmc_feed
@@ -4075,6 +4357,8 @@ msgid ""
 "Group attributes by category that will appear in the specification\n"
 "                part of a product page."
 msgstr ""
+"Bir ürün sayfasının teknik özellikler bölümünde görünecek özellikleri "
+"kategoriye göre gruplandırın."
 
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_ir_http
@@ -4084,12 +4368,12 @@ msgstr "HTTP Yönlendirme"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.wishlist_button
 msgid "Handle your wishlist from the menu icon."
-msgstr ""
+msgstr "İstek listenizi menü simgesinden yönetin."
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_image__has_attribute_value
 msgid "Has Attribute Value"
-msgstr ""
+msgstr "Öznitelik Değerine Sahip"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__has_message
@@ -4116,6 +4400,7 @@ msgstr "Gizli"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
 msgid "Hide"
@@ -4125,13 +4410,13 @@ msgstr "Gizle"
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__prevent_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__prevent_sale
 msgid "Hide Add To Cart"
-msgstr ""
+msgstr "Sepete Ekle'yi Gizle"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Hide Images"
-msgstr ""
+msgstr "Resimleri Gizle"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4232,7 +4517,7 @@ msgstr "İşaretliyse, bazı mesajlar gönderi hatası içermektedir."
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_public_category__not_in_shop
 msgid "If checked, the category will not be displayed in the main catalog page"
-msgstr ""
+msgstr "İşaretlenirse, kategori ana katalog sayfasında görüntülenmeyecektir"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_website__extra_step_category_ids
@@ -4240,6 +4525,8 @@ msgid ""
 "If set, the extra step is only shown when the cart contains products from "
 "these eCommerce categories."
 msgstr ""
+"Ayarlanırsa, ekstra adım sadece sepet bu e-Ticaret kategorilerinden ürünler "
+"içerdiğinde gösterilir."
 
 #. module: website_sale
 #: model:mail.template,description:website_sale.mail_template_sale_cart_recovery
@@ -4315,19 +4602,19 @@ msgstr "Görüntü Oranı"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Image Shadow"
-msgstr ""
+msgstr "Görüntü Gölgesi"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Image on the left"
-msgstr ""
+msgstr "Soldaki resim"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Image on the right"
-msgstr ""
+msgstr "Sağdaki resim"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4344,30 +4631,25 @@ msgid "Images Area"
 msgstr "Görüntü Alanı"
 
 #. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
-msgid "In"
-msgstr ""
-
-#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "In accordion"
-msgstr ""
+msgstr "Akordeonda"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.ribbon_filter_pills
 msgid "In stock"
-msgstr ""
+msgstr "Stokta"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.wishlist_button
 msgid "In your wishlist"
-msgstr ""
+msgstr "İstek listenizde"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.order_tax_lines
 msgid "Including"
-msgstr ""
+msgstr "Dahil olanlar"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4385,7 +4667,7 @@ msgstr "Çizgide"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 msgid "Input"
-msgstr ""
+msgstr "Giriş"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -4396,20 +4678,19 @@ msgstr "Instagram"
 #: model:ir.model.fields,help:website_sale.field_product_attribute__preview_variants
 msgid ""
 "Instantly created variants are available for selection from your /shop page."
-msgstr ""
+msgstr "Anında oluşturulan varyantlar /shop sayfanızdan seçilebilir."
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/controllers/wishlist.py:0
 msgid "Invalid Email"
-msgstr ""
+msgstr "Geçersiz e-posta"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/interactions/product_page.js:0
-#: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
 msgid "Invalid email"
-msgstr ""
+msgstr "Geçersiz e-posta"
 
 #. module: website_sale
 #. odoo-python
@@ -4432,12 +4713,12 @@ msgstr "Geçersiz video URL'si sağlandı."
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
 msgid "Inventory"
-msgstr ""
+msgstr "Envanter"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Inventory Defaults"
-msgstr ""
+msgstr "Envanter Varsayılanları"
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__website__product_page_cols_order__inverse
@@ -4452,7 +4733,7 @@ msgstr "Ödeme yapıldığında otomatik olarak fatura."
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Invoicing Journal"
-msgstr ""
+msgstr "Faturalama Yevmiyesi"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -4462,7 +4743,7 @@ msgstr "Faturalama Kuralı"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_sale_order_line__is_donation
 msgid "Is Donation"
-msgstr ""
+msgstr "Bağış mı"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__message_is_follower
@@ -4504,12 +4785,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_ribbon_options_plugin.js:0
 msgid "It will be removed from all products. Are you sure?"
-msgstr ""
+msgstr "Tüm ürünlerden kaldırılacak. Emin misiniz?"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Journal"
-msgstr ""
+msgstr "Yevmiye"
 
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_account_move
@@ -4530,6 +4811,18 @@ msgstr "Mutfak Çekmece Üniteleri"
 #: model:ir.model.fields,field_description:website_sale.field_digest_digest__kpi_website_sale_total_value
 msgid "Kpi Website Sale Total Value"
 msgstr "Kpi Web Sitesi Satış Toplam Değeri"
+
+#. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+msgid "Labels Position"
+msgstr ""
+
+#. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+msgid "Labels Width"
+msgstr ""
 
 #. module: website_sale
 #. odoo-python
@@ -4639,7 +4932,7 @@ msgstr "Geçen Yıl"
 #: model:ir.model.fields,field_description:website_sale.field_product_product__suggested_products_last_update
 #: model:ir.model.fields,field_description:website_sale.field_product_template__suggested_products_last_update
 msgid "Last update of suggested products"
-msgstr ""
+msgstr "Önerilen ürünlerin son güncellemesi"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_bins_laundry
@@ -4655,9 +4948,12 @@ msgstr "Düzen"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+#: code:addons/website_sale/static/src/website_builder/dynamic_snippet_category_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_ribbon_options.xml:0
 #: model:ir.model.fields.selection,name:website_sale.selection__product_ribbon__position__left
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_label_position__left
 msgid "Left"
 msgstr "Sol"
 
@@ -4684,21 +4980,21 @@ msgid "Lightbulb sold separately"
 msgstr "Ampul ayrı satılır"
 
 #. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_res_config_settings__show_line_subtotals_tax_selection
-#: model:ir.model.fields,field_description:website_sale.field_website__show_line_subtotals_tax_selection
-msgid "Line Subtotals Tax Display"
-msgstr "Satır Alt Toplamları Vergi Görüntüleme"
-
-#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Link Color"
-msgstr ""
+msgstr "Bağlantı Rengi"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__contact_us_link_url
 #: model:ir.model.fields,field_description:website_sale.field_website__contact_us_link_url
 msgid "Link URL"
+msgstr "Bağlantı URL'si"
+
+#. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/controllers/cart.py:0
+msgid "Linked lines must be added to the cart with their parent."
 msgstr ""
 
 #. module: website_sale
@@ -4714,7 +5010,7 @@ msgstr "Yeniden sipariş vermek için giriş yapın"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
 msgid "Long Description"
-msgstr ""
+msgstr "Uzun Açıklama"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_boxes_luxury
@@ -4729,7 +5025,7 @@ msgstr "Ana Düğme Etiketi"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation
 msgid "Make a Donation"
-msgstr ""
+msgstr "Bağış yap"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -4753,9 +5049,21 @@ msgstr "Manuel olarak"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+msgid "Marked Fields"
+msgstr ""
+
+#. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+msgid "Marker"
+msgstr ""
+
+#. module: website_sale
+#. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 msgid "Maximum"
-msgstr ""
+msgstr "Maksimum"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4785,7 +5093,7 @@ msgstr "Ortam"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_withdrawal_request__log_message
 msgid "Message"
-msgstr ""
+msgstr "Mesaj"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__message_has_error
@@ -4803,19 +5111,19 @@ msgstr "Mesajlar"
 #. odoo-python
 #: code:addons/website_sale/const.py:0
 msgid "Minimal Cards"
-msgstr ""
+msgstr "Minimal Kartlar"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 msgid "Minimum"
-msgstr ""
+msgstr "En az"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__minimum_quantity
 #: model:ir.model.fields,field_description:website_sale.field_product_template__minimum_quantity
 msgid "Minimum Quantity"
-msgstr ""
+msgstr "Min. Miktar"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4885,7 +5193,7 @@ msgstr "Sepetim"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_wishlist
 msgid "My Wishlist"
-msgstr ""
+msgstr "Wishlistim"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4955,9 +5263,9 @@ msgid "New!"
 msgstr "Yeni!"
 
 #. module: website_sale
-#: model:website.snippet.filter,name:website_sale.dynamic_filter_newest_products
+#: model:website.snippet.filter,name:website_sale.dynamic_filter_newest_arrivals
 msgid "Newest"
-msgstr ""
+msgstr "En Yeni"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4993,7 +5301,7 @@ msgstr "Terk edilmiş sepet bulunamadı"
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid "No delivery method is selected."
-msgstr ""
+msgstr "Hiçbir teslimat yöntemi seçilmedi."
 
 #. module: website_sale
 #. odoo-javascript
@@ -5024,10 +5332,13 @@ msgstr "' için sonuç bulunamadı"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_ribbon_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
+#: model:ir.model.fields.selection,name:website_sale.selection__delivery_carrier__delivery_estimate_mode__none
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_marked_fields__none
 #: model:ir.model.fields.selection,name:website_sale.selection__website__product_page_image_roundness__none
 #: model:ir.model.fields.selection,name:website_sale.selection__website__product_page_image_spacing__none
 msgid "None"
@@ -5037,7 +5348,7 @@ msgstr "Hiçbiri"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/product/product.xml:0
 msgid "Not available for sale"
-msgstr ""
+msgstr "Satış için uygun değil"
 
 #. module: website_sale
 #. odoo-javascript
@@ -5048,7 +5359,7 @@ msgstr "%s mevcut değil"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_public_category__not_in_shop
 msgid "Not in Shop"
-msgstr ""
+msgstr "Mağazada Değil"
 
 #. module: website_sale
 #. odoo-python
@@ -5059,7 +5370,7 @@ msgstr "Bu sırada hiçbir şey yeniden sıralanamaz"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_list_view_ecommerce
 msgid "Number"
-msgstr ""
+msgstr "Numara"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_crm_team__abandoned_carts_count
@@ -5076,11 +5387,13 @@ msgstr "Aksiyon Sayısı"
 #: model:ir.model.fields,help:website_sale.field_website__wishlist_mobile_columns
 msgid "Number of columns to display on mobile for the wishlist page (1 or 2)"
 msgstr ""
+"İstek listesi sayfası için mobil cihazlarda görüntülenecek sütun sayısı (1 "
+"veya 2)"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_website__wishlist_grid_columns
 msgid "Number of columns to display on the wishlist page"
-msgstr ""
+msgstr "İstek listesi sayfasında görüntülenecek sütun sayısı"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__message_has_error_counter
@@ -5292,6 +5605,187 @@ msgid ""
 "Schedule, organize, promote or sell events online; conferences, webinars, "
 "trainings, etc.\n"
 msgstr ""
+"Odoo e-Ticaret\n"
+"---------------\n"
+"\n"
+"### Harika bir çevrimiçi mağaza ile satışlarınızı optimize edin.\n"
+"\n"
+"Odoo, <A href=\"https://www.odoo.com/app/ecommerce\">Açık Kaynaklı e-"
+"Ticaret</A>\n"
+"platformudur ve daha önce gördüğünüz hiçbir şeye benzemez. Harika bir ürün "
+"kataloğu\n"
+"ve mükemmel ürün açıklama sayfalarına sahip olun.\n"
+"\n"
+"Tam özellikli, yönetim yazılımınızla entegre, tamamen\n"
+"özelleştirilebilir ve son derece kolaydır.\n"
+"\n"
+"Harika Ürün Sayfaları Oluşturun\n"
+"----------------------------\n"
+"\n"
+"Odoo’nun benzersiz *'satır içi düzenleme'* ve yapı taşları yaklaşımı, ürün "
+"sayfalarının\n"
+"oluşturulmasını şaşırtıcı derecede kolaylaştırır. \"Bir ürünün fiyatını mı "
+"değiştirmek istiyorsunuz? Ya da\n"
+"kalın harflerle mi yazmak istiyorsunuz? Belirli bir ürün için bir afiş mi "
+"eklemek istiyorsunuz?\" Sadece tıklayın ve değiştirin.\n"
+"Gördüğünüz neyse onu alırsınız. Gerçekten.\n"
+"\n"
+"İyi tasarlanmış *'Yapı Taşları'nı* sürükleyip bırakarak müşterilerinizin\n"
+"bayılacağı güzel ürün sayfaları oluşturun.\n"
+"\n"
+"Sipariş Başına Gelirinizi Artırın\n"
+"-------------------------------\n"
+"\n"
+"Yerleşik çapraz satış özelliği, müşterinin sepetine eklediği ürünle ilgili\n"
+"ek ürünler sunmanıza yardımcı olur. (örn. aksesuarlar)\n"
+"\n"
+"Odoo’nun üst satış algoritması, ziyaretçilere görüntüledikleri üründen "
+"benzer ancak daha\n"
+"pahalı ürünleri, teşvikler eşliğinde göstermenizi sağlar.\n"
+"\n"
+"Satır içi düzenleme özelliği sayesinde, tek bir tıklamayla fiyatı kolayca "
+"değiştirebilir,\n"
+"bir promosyon başlatabilir veya ürün açıklamasını ince ayar yapabilirsiniz.\n"
+"\n"
+"Temiz Bir Google Analytics Entegrasyonu\n"
+"------------------------------------\n"
+"\n"
+"Satış huniniz hakkında net bir görünürlük elde edin. Odoo'nun Google "
+"Analytics izleyicileri,\n"
+"varsayılan olarak alışveriş sepetleri, eylem çağrıları vb. ile ilgili her "
+"türlü etkinliği\n"
+"izleyecek şekilde yapılandırılmıştır.\n"
+"\n"
+"Odoo pazarlama araçları (toplu e-posta, kampanyalar vb.) da\n"
+"Google Analytics ile bağlantılı olduğundan, işletmenizin eksiksiz bir "
+"görünümünü elde edersiniz.\n"
+"\n"
+"Yeni Pazarları Hedefleyin\n"
+"------------------\n"
+"\n"
+"Websitenizi hiç çaba harcamadan birden fazla dile çevirin. Odoo,\n"
+"çevirileri otomatik olarak önerir ve tüm sayfalara yayar.\n"
+"\n"
+"\"İsteğe bağlı\" çeviri özelliğimiz, tüm değişikliklerinizi otomatik olarak\n"
+"çevirmek için profesyonel çevirmenlerden yararlanmanızı sağlar. Websitenizin "
+"herhangi bir bölümünü\n"
+"(yeni bir blog yazısı, sayfa değişikliği, ürün açıklamaları,\n"
+"...) değiştirmeniz yeterlidir; çevrilmiş sürümler yaklaşık 32 saat içinde "
+"otomatik olarak güncellenir.\n"
+"\n"
+"Kataloğunuzu İnce Ayarlayın\n"
+"----------------------\n"
+"\n"
+"Katalog sayfasında ürünlerinizi nasıl göstereceğinize dair tam kontrol "
+"sahibi olun:\n"
+"promosyon şeritleri, ürünlerin ilgili bedenleri, indirimler, varyantlar, "
+"ızgara/liste\n"
+"görünümü vb.\n"
+"\n"
+"Websitenizin müşteri ihtiyaçlarına göre gelişmesini sağlamak için herhangi "
+"bir ürünü doğrudan düzenleyin.\n"
+"\n"
+"Yeni Müşteriler Kazanın\n"
+"---------------------\n"
+"\n"
+"SEO araçları, herhangi bir yapılandırma gerektirmeden kullanıma hazırdır. "
+"Odoo,\n"
+"Google’da en çok aranan terimlere göre anahtar kelimeler önerir, Google "
+"Analytics\n"
+"alışveriş sepeti etkinliklerinizi izler, Google indekslemesi için site "
+"haritası\n"
+"otomatik olarak oluşturulur,\n"
+"vb.\n"
+"\n"
+"Hatta ürünlerinizi ve etkinliklerinizi Google’da verimli bir şekilde "
+"tanıtmak için\n"
+"yapılandırılmış içeriği otomatik olarak oluştururuz.\n"
+"\n"
+"Sosyal Medyadan Yararlanın\n"
+"---------------------\n"
+"\n"
+"Odoo'nun satır içi düzenleme özelliği ile kolayca yeni açılış sayfaları "
+"oluşturun. Dönüşümleri\n"
+"optimize etmek için farklı pazarlama kampanyalarınızın ziyaretçilerini "
+"belirli açılış sayfalarına\n"
+"yönlendirin.\n"
+"\n"
+"Bayi Ağı Yönetimi\n"
+"-------------------------\n"
+"\n"
+"Yeni pazarlara ulaşmak, yerel varlık oluşturmak veya dağıtım ağınızı\n"
+"genişletmek için bir bayi ağı yönetin. Verimli bir\n"
+"işbirliği için bayilerinize bayi portalınıza erişim izni verin.\n"
+"\n"
+"Bayilerinizi çevrimiçi olarak tanıtın, potansiyel müşterileri bayilere "
+"yönlendirin (yerleşik\n"
+"coğrafi konum belirleme özelliği ile), özel fiyat listeleri belirleyin, bir "
+"sadakat programı\n"
+"başlatın (en iyi müşterilerinize veya bayilerinize özel indirimler sunun), "
+"vb.\n"
+"\n"
+"Çevrimiçi mağazanızda Odoo’nun gücünden yararlanın: güçlü bir vergi motoru,\n"
+"esnek fiyatlandırma yapıları, gerçek bir Stok yönetimi çözümü, bir bayi\n"
+"arayüzü, farklı özelliklere sahip ürünler için destek; fiziksel ürünler,\n"
+"Etkinlikler, hizmetler, varyantlar ve seçenekler vb.\n"
+"\n"
+"Depo, satış veya Muhasebe yazılımlarınızla entegrasyon yapmanıza gerek "
+"yoktur.\n"
+"Her şey Odoo ile entegre edilmiştir. Zahmetsiz, gerçek zamanlı.\n"
+"\n"
+"Temiz Bir Ödeme Süreci\n"
+"------------------------\n"
+"\n"
+"Minimum adım sayısı ve her sayfada mükemmel kullanılabilirlik sunan temiz "
+"bir ödeme süreciyle\n"
+"ziyaretçilerin ilgisini gerçek siparişlere dönüştürün.\n"
+"\n"
+"Ödeme sürecinizi iş ihtiyaçlarınıza göre özelleştirin: ödeme yöntemleri,\n"
+"teslimat yöntemleri, çapraz satış, özel koşullar vb.\n"
+"\n"
+"Ve çok daha fazlası...\n"
+"----------------\n"
+"\n"
+"### Çevrimiçi Satış\n"
+"\n"
+"-   Mobil Arayüz\n"
+"-   Ürün, Etkinlikler veya Hizmet satışı\n"
+"-   Esnek fiyat listeleri\n"
+"-   Ürün varyantları\n"
+"-   Birden fazla mağaza\n"
+"-   Mükemmel ödeme süreci\n"
+"\n"
+"### Müşteri Hizmetleri\n"
+"\n"
+"-   Siparişleri takip etmek için Müşteri Portalı\n"
+"-   Websitesi Canlı Sohbetleri ile destekli alışveriş\n"
+"-   İade yönetimi\n"
+"-   Gelişmiş kargo kuralları\n"
+"-   Kuponlar veya hediye çekleri\n"
+"\n"
+"### Sipariş Yönetimi\n"
+"\n"
+"-   Gelişmiş depo yönetimi özellikleri\n"
+"-   Faturalama ve Muhasebe entegrasyonu\n"
+"-   Toplu e-posta gönderimi ve müşteri segmentasyonu\n"
+"-   Potansiyel müşteri otomasyonu ve pazarlama kampanyaları\n"
+"-   Kalıcı alışveriş sepeti\n"
+"\n"
+"Diğer Uygulamalarla Tam Entegrasyon\n"
+"--------------------------------\n"
+"\n"
+"### CMS\n"
+"\n"
+"Teknik bilgi gerektirmeden kolayca harika Websiteleri oluşturun.\n"
+"\n"
+"### Blog\n"
+"\n"
+"Haberler yazın, yeni ziyaretçiler çekin, müşteri sadakati oluşturun.\n"
+"\n"
+"### Çevrimiçi Etkinlikler\n"
+"\n"
+"Etkinlikleri çevrimiçi olarak planlayın, düzenleyin, tanıtın veya "
+"biletlerini satın; konferanslar, web seminerleri, eğitimler vb.\n"
 
 #. module: website_sale
 #. odoo-javascript
@@ -5308,7 +5802,7 @@ msgstr "Ofis Masaları"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "On Hover"
-msgstr ""
+msgstr "Üzerinde gezinme"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_attribute__preview_variants
@@ -5318,7 +5812,7 @@ msgstr "Ürün Kartlarında"
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_document__attached_on_sale__shown_on_product_page
 msgid "On Product Page"
-msgstr ""
+msgstr "Ürün Sayfasında"
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_ribbon__assign__sale
@@ -5328,7 +5822,7 @@ msgstr "Satışta"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.ribbon_filter_pills
 msgid "On sale"
-msgstr ""
+msgstr "İndirimde"
 
 #. module: website_sale
 #. odoo-python
@@ -5350,18 +5844,18 @@ msgstr "Bir ürün farklı özelliklere sahip olabilir (boyut, renk, vb.)"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 msgid "One year in elementary school."
-msgstr ""
+msgstr "İlkokulda bir yıl."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 msgid "One year in high school."
-msgstr ""
+msgstr "Lisede bir yıl."
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/client_actions/configurator/shopPageSelectionScreen.xml:0
 msgid "Online Catalog Template"
-msgstr ""
+msgstr "Çevrimiçi Katalog Şablonu"
 
 #. module: website_sale
 #: model:ir.ui.menu,name:website_sale.menu_report_sales
@@ -5409,7 +5903,7 @@ msgstr "Açık Satış Siparişleri"
 #. module: website_sale
 #: model:ir.actions.act_url,name:website_sale.action_open_shop_page
 msgid "Open Shop Page"
-msgstr ""
+msgstr "Mağaza Sayfasını Aç"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.brand_promotion
@@ -5417,8 +5911,11 @@ msgid "Open Source eCommerce"
 msgstr "Açık Kaynak E-Ticaret"
 
 #. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
 #: model:ir.model.fields.selection,name:website_sale.selection__res_config_settings__account_on_checkout__optional
 #: model:ir.model.fields.selection,name:website_sale.selection__website__account_on_checkout__optional
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_marked_fields__optional
 msgid "Optional"
 msgstr "İsteğe bağlı"
 
@@ -5458,12 +5955,12 @@ msgstr "Web sitesinde görüntülenen sipariş satırları"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/website_sale_form_editor.edit.js:0
 msgid "Order Number"
-msgstr ""
+msgstr "Sipariş Numarası"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_withdrawal_request__order_reference
 msgid "Order Reference"
-msgstr ""
+msgstr "Sipariş Referansı"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart
@@ -5494,19 +5991,19 @@ msgstr "Faturalanacak Siparişler"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/dashboard/dashboard.js:0
 msgid "Orders to Confirm"
-msgstr ""
+msgstr "Onaylanacak Siparişler"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/dashboard/dashboard.js:0
 msgid "Orders to Fulfill"
-msgstr ""
+msgstr "Teslim Edilecek Siparişler"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/dashboard/dashboard.js:0
 msgid "Orders to Invoice"
-msgstr ""
+msgstr "Faturalanacak Siparişler"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.price_dynamic_filter_template_product_product
@@ -5519,7 +6016,7 @@ msgstr "Orijinal fiyat"
 #: model_terms:ir.ui.view,arch_db:website_sale.accordion_specs_item
 #: model_terms:ir.ui.view,arch_db:website_sale.specifications_table
 msgid "Others"
-msgstr ""
+msgstr "Diğerleri"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -5530,7 +6027,7 @@ msgstr "Ödeme yöntemlerimiz"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/xml/website_sale_product_availability.xml:0
 msgid "Out of Stock"
-msgstr ""
+msgstr "Stokta kalmadı"
 
 #. module: website_sale
 #. odoo-javascript
@@ -5542,13 +6039,13 @@ msgstr "Stokta yok"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Out-of-Stock"
-msgstr ""
+msgstr "Stokta kalmadı"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__out_of_stock_message
 #: model:ir.model.fields,field_description:website_sale.field_product_template__out_of_stock_message
 msgid "Out-of-Stock Message"
-msgstr ""
+msgstr "Stokta Kalmadı Mesajı"
 
 #. module: website_sale
 #. odoo-javascript
@@ -5559,7 +6056,7 @@ msgstr "Katman"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_wishlist__partner_id
 msgid "Owner"
-msgstr ""
+msgstr "Sahibi"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.packaging_title
@@ -5576,6 +6073,11 @@ msgstr "Sayfa"
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Page Width"
 msgstr "Sayfa Genişliği"
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.total
+msgid "Paid"
+msgstr "Ödendi"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_public_category__parent_id
@@ -5601,7 +6103,7 @@ msgstr "Ebeveynler ve Benlik"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_stock_notification__partner_id
 msgid "Partner"
-msgstr ""
+msgstr "İş Ortağı"
 
 #. module: website_sale
 #: model:website.checkout.step,name:website_sale.checkout_step_payment
@@ -5611,12 +6113,12 @@ msgstr "Ödeme"
 #. module: website_sale
 #: model:website.checkout.step,name:website_sale.checkout_step_confirmation
 msgid "Payment Confirmation"
-msgstr ""
+msgstr "Ödeme Onayı"
 
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_payment_transaction
 msgid "Payment Transaction"
-msgstr ""
+msgstr "Ödeme İşlemi"
 
 #. module: website_sale
 #. odoo-python
@@ -5628,12 +6130,12 @@ msgstr "Ödeme halihazırda işleme alınmıştır."
 #. odoo-python
 #: code:addons/website_sale/models/payment_transaction.py:0
 msgid "Payment was not successful, please try again."
-msgstr ""
+msgstr "Ödeme başarısız oldu, lütfen tekrar deneyin."
 
 #. module: website_sale
 #: model:ir.ui.menu,name:website_sale.menu_ecommerce_payment_providers
 msgid "Payments"
-msgstr ""
+msgstr "Ödemeler"
 
 #. module: website_sale
 #. odoo-python
@@ -5668,13 +6170,13 @@ msgstr "Lütfen sepetinize ilerleyin."
 #. odoo-javascript
 #: code:addons/website_sale/static/src/snippets/s_donation/donation_snippet.js:0
 msgid "Please select or enter an amount"
-msgstr ""
+msgstr "Lütfen bir miktar seçin veya girin"
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/controllers/wishlist.py:0
 msgid "Please sign in to proceed."
-msgstr ""
+msgstr "Devam etmek için lütfen oturum açın."
 
 #. module: website_sale
 #. odoo-javascript
@@ -5696,7 +6198,7 @@ msgstr "Pozisyon"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 msgid "Pre-filled Options"
-msgstr ""
+msgstr "Önceden Doldurulmuş Seçenekler"
 
 #. module: website_sale
 #. odoo-javascript
@@ -5713,12 +6215,12 @@ msgstr "Sepete eklemek için 'Enter'a basın"
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__prevent_sale_for
 #: model:ir.model.fields,field_description:website_sale.field_website__prevent_sale_for
 msgid "Prevent Sale For"
-msgstr ""
+msgstr "Satışı Engelle"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Prevent from selling the specified packagings"
-msgstr ""
+msgstr "Belirtilen ambalajların satışını engelle"
 
 #. module: website_sale
 #. odoo-javascript
@@ -5755,9 +6257,14 @@ msgid "Price - Low to High"
 msgstr "Fiyat - Düşükten Yükseğe"
 
 #. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.website_sale_pricelist_form_view
+msgid "Price Display"
+msgstr "Fiyat Görüntüleme"
+
+#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.filter_products_price
 msgid "Price Range"
-msgstr ""
+msgstr "Fiyat Aralığı"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.dynamic_filter_template_product_product_products_item
@@ -5773,7 +6280,7 @@ msgstr "Bu E-Ticaret/Website için fiyat listesi erişilebilir"
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_wishlist__price
 msgid "Price of the product when it has been added in the wishlist"
-msgstr ""
+msgstr "Wishliste eklendiğinde ürünün fiyatı"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.total
@@ -5784,7 +6291,7 @@ msgstr "Bir teslimat yöntemi seçtikten sonra fiyat güncellenecektir"
 #: model:ir.model,name:website_sale.model_product_pricelist
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__pricelist_id
 #: model:ir.model.fields,field_description:website_sale.field_product_wishlist__pricelist_id
-#: model_terms:ir.ui.view,arch_db:website_sale.pricelist_list
+#: model:ir.model.fields,field_description:website_sale.field_website__pricelist_id
 #: model_terms:ir.ui.view,arch_db:website_sale.product_feed_search
 msgid "Pricelist"
 msgstr "Fiyat Listesi"
@@ -5795,13 +6302,24 @@ msgid "Pricelist Rule"
 msgstr "Fiyat Listesi Kuralı"
 
 #. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/footer_copyright_option.xml:0
+#: code:addons/website_sale/static/src/website_builder/header_elements_option.xml:0
+msgid "Pricelist Selector"
+msgstr "Fiyat Listesi Seçici"
+
+#. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_wishlist__pricelist_id
 msgid "Pricelist when added"
-msgstr ""
+msgstr "Eklendiğinde ki fiyat listesi"
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.pricelist_selector
+msgid "Pricelist: {{0}}"
+msgstr "Fiyat Listesi: {{0}}"
 
 #. module: website_sale
 #: model:ir.ui.menu,name:website_sale.menu_catalog_pricelists
-#: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Pricelists"
 msgstr "Fiyat Listeleri"
 
@@ -5809,12 +6327,12 @@ msgstr "Fiyat Listeleri"
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid "Prices have changed. Please review your cart."
-msgstr ""
+msgstr "Fiyatlar değişti. Lütfen sepetinizi gözden geçirin."
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_image__type__primary
 msgid "Primary"
-msgstr ""
+msgstr "Birincil"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -5855,7 +6373,7 @@ msgstr "Ürün Niteliği"
 #: model:ir.model,name:website_sale.model_product_attribute_category
 #: model_terms:ir.ui.view,arch_db:website_sale.product_attribute_category_tree_view
 msgid "Product Attribute Category"
-msgstr ""
+msgstr "Ürün Özellik Kategorisi"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.shop_product_carousel
@@ -5870,7 +6388,7 @@ msgstr "Ürün Kategorisi"
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_product_combo
 msgid "Product Combo"
-msgstr ""
+msgstr "Ürün Kombinasyonu"
 
 #. module: website_sale
 #. odoo-javascript
@@ -5972,7 +6490,7 @@ msgstr "Ürün Sayfası Resim Genişliği"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/client_actions/configurator/productPageSelectionScreen.xml:0
 msgid "Product Page Template"
-msgstr ""
+msgstr "Ürün Sayfası Şablonu"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__product_page_cols_order
@@ -6004,7 +6522,7 @@ msgstr "Ürün Şeritleri"
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_product_stock_notification
 msgid "Product Stock Notification"
-msgstr ""
+msgstr "Ürün Stok Bildirimi"
 
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_product_tag
@@ -6055,12 +6573,12 @@ msgstr "Ürün Görüntüleme Geçmişi"
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_product_wishlist
 msgid "Product Wishlist"
-msgstr ""
+msgstr "Ürün Talep Listesi"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
 msgid "Product image"
-msgstr ""
+msgstr "Ürün görüntüsü"
 
 #. module: website_sale
 #. odoo-python
@@ -6076,12 +6594,12 @@ msgstr "Ürün şeridi"
 #. module: website_sale
 #: model:mail.template,name:website_sale.email_template_back_in_stock
 msgid "Product: Back in Stock Email"
-msgstr ""
+msgstr "Ürün: Stokta Tekrar Var E-postası"
 
 #. module: website_sale
 #: model:ir.actions.server,name:website_sale.ir_cron_send_availability_email_ir_actions_server
 msgid "Product: send email regarding products availability"
-msgstr ""
+msgstr "Ürün: ürünlerin mevcudiyeti ile ilgili e-posta gönder"
 
 #. module: website_sale
 #. odoo-python
@@ -6102,7 +6620,7 @@ msgstr "Ürünler"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.snippets
 msgid "Products Carousel"
-msgstr ""
+msgstr "Ürünler Karuseli"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6114,7 +6632,7 @@ msgstr "Ürün Tasarımı"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.snippets
 msgid "Products Grid"
-msgstr ""
+msgstr "Ürünler Izgarası"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6172,7 +6690,7 @@ msgstr "Yayın Tarihi"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
 msgid "Publish on"
-msgstr ""
+msgstr "Yayınlanma tarihi"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
@@ -6187,7 +6705,7 @@ msgstr "Yayınlandı"
 #: model:ir.model.fields,field_description:website_sale.field_product_template__published_date
 #: model:ir.model.fields,field_description:website_sale.field_website_checkout_step__published_date
 msgid "Published date"
-msgstr ""
+msgstr "Yayınlanma tarihi"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6253,7 +6771,7 @@ msgstr "Değerlendirme Ort Metni"
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__rating_email_template_id
 #: model:ir.model.fields,field_description:website_sale.field_website__rating_email_template_id
 msgid "Rating Email Template"
-msgstr ""
+msgstr "Değerlendirme E-posta Şablonu"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_template__rating_last_feedback
@@ -6288,7 +6806,7 @@ msgstr "Değerlendirme sayısı"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_sale_order__is_rating_email_sent
 msgid "Rating email already sent"
-msgstr ""
+msgstr "Değerlendirme e-postası zaten gönderildi"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6309,20 +6827,20 @@ msgstr "Yeniden sipariş verin"
 #: model:ir.actions.server,name:website_sale.dynamic_snippet_latest_sold_products_action
 #: model:website.snippet.filter,name:website_sale.dynamic_filter_latest_sold_products
 msgid "Recently Sold"
-msgstr ""
+msgstr "Son Satılanlar"
 
 #. module: website_sale
 #: model:ir.actions.server,name:website_sale.dynamic_snippet_latest_viewed_products_action
 #: model:website.snippet.filter,name:website_sale.dynamic_filter_latest_viewed_products
 msgid "Recently Viewed (per user)"
-msgstr ""
+msgstr "Son Görüntülenenler (kullanıcı başına)"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/website_sale_form_editor.js:0
 #: model:ir.model.fields,field_description:website_sale.field_withdrawal_request__recipient_emails
 msgid "Recipient Emails"
-msgstr ""
+msgstr "Alıcı E-postaları"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_furnitures_recliners
@@ -6353,7 +6871,7 @@ msgstr "Ağır yükler için güçlendirilmiş"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_attribute_category__attribute_ids
 msgid "Related Attributes"
-msgstr ""
+msgstr "İlgili Özellikler"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_services_relocation_and_moving
@@ -6377,14 +6895,14 @@ msgstr "Tümünü Kaldır"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
 msgid "Remove all"
-msgstr ""
+msgstr "Hepsini kaldır"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/product_comparison_bottom_bar/product_comparison_bottom_bar.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
 msgid "Remove all products from comparison"
-msgstr ""
+msgstr "Tüm ürünleri karşılaştırmadan kaldırın"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines
@@ -6399,13 +6917,13 @@ msgstr "Son görüntülenenlerden kaldır"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_wishlist
 msgid "Remove from wishlist"
-msgstr ""
+msgstr "İstek listesinden kaldır"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_tag_image_option.xml:0
 msgid "Remove image"
-msgstr ""
+msgstr "Görseli kaldır"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6420,7 +6938,7 @@ msgstr "Birini kaldır"
 #: code:addons/website_sale/static/src/js/product_row/product_row.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
 msgid "Remove product from comparison"
-msgstr ""
+msgstr "Ürünü karşılaştırmadan kaldır"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6451,19 +6969,21 @@ msgstr "Görüntüyü değiştir"
 #. module: website_sale
 #: model:ir.model,website_form_label:website_sale.model_withdrawal_request
 msgid "Request Withdrawal"
-msgstr ""
+msgstr "Çekilme Talebi"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__send_order_rating_emails
 #: model:ir.model.fields,field_description:website_sale.field_website__send_order_rating_emails
 msgid "Request ratings"
-msgstr ""
+msgstr "Değerlendirme iste"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/checkout_page_option.xml:0
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_marked_fields__required
 msgid "Required"
-msgstr ""
+msgstr "Zorunlu"
 
 #. module: website_sale
 #: model:ir.actions.server,name:website_sale.action_invalidate_cache
@@ -6480,13 +7000,13 @@ msgstr "Duyarlı"
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__restricted_uom_ids
 #: model:ir.model.fields,field_description:website_sale.field_website__restricted_uom_ids
 msgid "Restrict Packagings"
-msgstr ""
+msgstr "Ambalajları Kısıtla"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/checkout_page_option.xml:0
 msgid "Restrict to"
-msgstr ""
+msgstr "Kısıtla"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_delivery_carrier__website_id
@@ -6522,7 +7042,7 @@ msgstr ""
 #. module: website_sale
 #: model:mail.template,subject:website_sale.mail_template_sale_order_rating
 msgid "Review your recent order!"
-msgstr ""
+msgstr "Yakın zamandaki siparişinizi değerlendirin!"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6551,13 +7071,16 @@ msgstr "Şerit Adı"
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_products_option.xml:0
 #: model:ir.ui.menu,name:website_sale.product_catalog_product_ribbons
 msgid "Ribbons"
-msgstr ""
+msgstr "Şeritler"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+#: code:addons/website_sale/static/src/website_builder/dynamic_snippet_category_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_ribbon_options.xml:0
 #: model:ir.model.fields.selection,name:website_sale.selection__product_ribbon__position__right
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_label_position__right
 msgid "Right"
 msgstr "Sağ"
 
@@ -6662,7 +7185,7 @@ msgstr "Örneklem"
 #: code:addons/website_sale/static/src/website_builder/checkout_page_option.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale.product_cart_lines
 msgid "Save for Later"
-msgstr ""
+msgstr "Sonrası için Kaydet"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6689,12 +7212,12 @@ msgstr "Küresel arama"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid "Search in {{0}}"
-msgstr ""
+msgstr "Şurada ara: {{0}}"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.filter_radio_and_multi_attributes
 msgid "Search {{0}} ({{1}})"
-msgstr ""
+msgstr "Ara {{0}} ({{1}})"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
@@ -6704,7 +7227,7 @@ msgstr "{{0}} adresini küresel olarak arayın"
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_image__type__secondary
 msgid "Secondary"
-msgstr ""
+msgstr "İkincil"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6756,24 +7279,24 @@ msgstr "Seçilebilir"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.shop_page_empty_screen
 msgid "Sell Online"
-msgstr ""
+msgstr "Çevrimiçi Satış Yap"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__allow_out_of_stock_order
 #: model:ir.model.fields,field_description:website_sale.field_product_template__allow_out_of_stock_order
 msgid "Sell when Out-of-Stock"
-msgstr ""
+msgstr "Stokta Kalmadığında Sat"
 
 #. module: website_sale
 #: model:ir.module.module,summary:base.module_website_sale
 msgid "Sell your products online"
-msgstr ""
+msgstr "Ürünlerinizi çevrimiçi satın"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__send_abandoned_cart_followup
 #: model:ir.model.fields,field_description:website_sale.field_website__send_abandoned_cart_followup
 msgid "Send Follow-up"
-msgstr ""
+msgstr "Takip Gönder"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_view_form
@@ -6783,7 +7306,7 @@ msgstr "Bir Kurtarma Epostası Gönder"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Send a rating request for each order"
-msgstr ""
+msgstr "Her sipariş için bir değerlendirme talebi gönder"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -6793,7 +7316,7 @@ msgstr "Sonra gönder"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Send automated reminders for cart recovery"
-msgstr ""
+msgstr "Sepet kurtarma için otomatik hatırlatıcılar gönderin"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_view_form
@@ -6803,18 +7326,18 @@ msgstr "E-posta ile Gönder"
 #. module: website_sale
 #: model:mail.template,description:website_sale.mail_template_sale_order_rating
 msgid "Sent to customers to request feedback on their order"
-msgstr ""
+msgstr "Müşterilere siparişleri hakkında geri bildirim istemek için gönderilir"
 
 #. module: website_sale
 #: model:mail.template,description:website_sale.mail_template_sale_withdrawal_request_confirmation
 msgid ""
 "Sent to the customer to confirm their withdrawal request has been received"
-msgstr ""
+msgstr "Müşteriye, çekilme talebinin alındığını onaylamak için gönderilir"
 
 #. module: website_sale
 #: model:mail.template,description:website_sale.mail_template_withdrawal_request_notification
 msgid "Sent to the internal team when a withdrawal request is submitted"
-msgstr ""
+msgstr "Bir çekilme talebi gönderildiğinde iç ekibe gönderilir"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_public_category__seo_name
@@ -6849,18 +7372,25 @@ msgid ""
 "Set a category to regroup similar attributes under the same section in the "
 "Comparison page of eCommerce."
 msgstr ""
+"e-Ticaret'in Karşılaştırma sayfasında benzer özellikleri aynı bölüm altında "
+"yeniden gruplandırmak için bir kategori belirleyin."
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.products
+msgid "Set filters"
+msgstr ""
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Shadow-In"
-msgstr ""
+msgstr "Shadow-In"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Shadow-Out"
-msgstr ""
+msgstr "Gölge Çıkışı"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -6872,6 +7402,8 @@ msgstr "Sevkiyat"
 #: code:addons/website_sale/controllers/main.py:0
 #: code:addons/website_sale/models/product_template.py:0
 #: model:ir.ui.menu,name:website_sale.menu_open_shop
+#: model:website.menu,name:website_sale.190_menu_shop
+#: model:website.menu,name:website_sale.191_menu_shop
 #: model:website.menu,name:website_sale.menu_shop
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
@@ -6909,7 +7441,7 @@ msgstr "Mağaza Ödeme - Ekstra Bilgiler"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
 msgid "Shop Comparator"
-msgstr ""
+msgstr "Mağaza Karşılaştırıcısı"
 
 #. module: website_sale
 #. odoo-python
@@ -6934,6 +7466,12 @@ msgid "Shop Header"
 msgstr "Mağaza Başlığı"
 
 #. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/models/website.py:0
+msgid "Shop Now"
+msgstr ""
+
+#. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__shop_page_container
 msgid "Shop Page Container"
 msgstr "Mağaza Sayfası Konteyner"
@@ -6947,7 +7485,7 @@ msgstr "Mağaza Ödemesi"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_wishlist
 msgid "Shop Wishlist"
-msgstr ""
+msgstr "Alışveriş İstek Listesi"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -6961,19 +7499,25 @@ msgid "Shopping Cart"
 msgstr "Alışveriş Sepeti"
 
 #. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.header_cart_link
+msgid "Shopping cart"
+msgstr ""
+
+#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Show \"Contact Us\" for zero-priced products or specific categories."
 msgstr ""
+"Sıfır fiyatlı ürünler veya belirli kategoriler için \"Bize Ulaşın\"ı göster."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
 msgid "Show Available Qty"
-msgstr ""
+msgstr "Uygun Miktarı Göster"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Show Available Quantity"
-msgstr ""
+msgstr "Mevcut Miktarı Göster"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__show_category_description
@@ -7000,14 +7544,14 @@ msgstr "Boş Göster"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website_checkout_step__show_in_breadcrumb
 msgid "Show In Breadcrumb"
-msgstr ""
+msgstr "İçerik Haritasında Göster"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__available_threshold
 #: model:ir.model.fields,field_description:website_sale.field_product_template__available_threshold
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__default_available_threshold
 msgid "Show Threshold"
-msgstr ""
+msgstr "Sınırı Göster"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_attribute__is_thumbnail_visible
@@ -7032,13 +7576,13 @@ msgstr "Üstte bir film şeridi gezintisi göster"
 #: model:ir.model.fields,field_description:website_sale.field_product_template__show_availability
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__default_show_availability
 msgid "Show availability Qty"
-msgstr ""
+msgstr "Uygun Miktarı Göster"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Show description"
-msgstr ""
+msgstr "Açıklamayı göster"
 
 #. module: website_sale
 #. odoo-javascript
@@ -7061,7 +7605,7 @@ msgstr "E-ticarette Göster"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/product_comparison_bottom_bar/product_comparison_bottom_bar.xml:0
 msgid "Show products added to comparison"
-msgstr ""
+msgstr "Karşılaştırmaya eklenen ürünleri göster"
 
 #. module: website_sale
 #. odoo-javascript
@@ -7081,6 +7625,11 @@ msgstr "Sergileyin"
 #. odoo-python
 #: code:addons/website_sale/const.py:0
 msgid "Showcase Grid"
+msgstr "Vitrin Izgarası"
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
+msgid "Showcased on product page"
 msgstr ""
 
 #. module: website_sale
@@ -7092,7 +7641,7 @@ msgstr "Kenar Çubuğu"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
 msgid "Sign Up"
-msgstr ""
+msgstr "Üye Ol"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.address
@@ -7105,6 +7654,17 @@ msgid "Sign in/up at checkout"
 msgstr "Ödeme sırasında giriş yap/kapat"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_product_product__alternative_product_ids
+#: model:ir.model.fields,field_description:website_sale.field_product_template__alternative_product_ids
+msgid "Similar Products"
+msgstr ""
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.alternative_products
+msgid "Similar products"
+msgstr ""
+
+#. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/website_snippet_filter.py:0
 msgid "Sit comfortably"
@@ -7113,27 +7673,14 @@ msgstr "Rahat otur"
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_category_options.xml:0
-#: code:addons/website_sale/static/src/website_builder/products_item_option.xml:0
 msgid "Size"
 msgstr "Boyut"
-
-#. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_product_product__website_size_x
-#: model:ir.model.fields,field_description:website_sale.field_product_template__website_size_x
-msgid "Size X"
-msgstr "X Boyutu"
-
-#. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_product_product__website_size_y
-#: model:ir.model.fields,field_description:website_sale.field_product_template__website_size_y
-msgid "Size Y"
-msgstr "Y Boyutu"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 msgid "Slider"
-msgstr ""
+msgstr "Slayt"
 
 #. module: website_sale
 #. odoo-javascript
@@ -7147,7 +7694,7 @@ msgstr "Küçük"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation
 msgid "Small or large, your contribution is essential."
-msgstr ""
+msgstr "Küçük veya büyük, katkınız çok önemlidir."
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_furnitures_sofas
@@ -7163,15 +7710,24 @@ msgstr "Tükendi"
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid ""
-"Some products became unavailable and your cart has been updated. We're sorry "
-"for the inconvenience."
+"Some products are no longer available and have been removed from your cart."
 msgstr ""
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
-msgid "Some products don't meet the minimum quantity required to be purchased."
+msgid ""
+"Some products became unavailable and your cart has been updated. We're sorry "
+"for the inconvenience."
 msgstr ""
+"Bazı ürünler kullanılamaz hale geldi ve sepetiniz güncellendi. Rahatsızlık "
+"için özür dileriz."
+
+#. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/models/sale_order.py:0
+msgid "Some products don't meet the minimum quantity required to be purchased."
+msgstr "Bazı ürünler satın alınması gereken minimum miktarı karşılamıyor."
 
 #. module: website_sale
 #. odoo-python
@@ -7180,6 +7736,8 @@ msgid ""
 "Some products in your cart are not available for purchase in your country. "
 "Please remove them or contact us."
 msgstr ""
+"Sepetinizdeki bazı ürünler ülkenizde satın alma için mevcut değildir. Lütfen "
+"bunları kaldırın veya bizimle iletişime geçin."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sort
@@ -7202,19 +7760,19 @@ msgstr "Aralık"
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__website__prevent_sale_for__specific_categories
 msgid "Specific categories"
-msgstr ""
+msgstr "Belirli kategoriler"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Specification"
-msgstr ""
+msgstr "Tanımlama"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.accordion_specs_item
 #: model_terms:ir.ui.view,arch_db:website_sale.product_attributes_body
 msgid "Specifications"
-msgstr ""
+msgstr "Özellikler"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_feed__pricelist_id
@@ -7232,7 +7790,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_products_option.xml:0
 msgid "Split variants"
-msgstr ""
+msgstr "Varyantları ayır"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_boxes_stackable
@@ -7253,7 +7811,7 @@ msgstr "Durumu"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 msgid "Step"
-msgstr ""
+msgstr "Adım"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_cabinets_storage
@@ -7272,13 +7830,13 @@ msgstr "Stil"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
 msgid "Subscribe"
-msgstr ""
+msgstr "Abone Ol"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Subtle"
-msgstr ""
+msgstr "İnce"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.total
@@ -7288,19 +7846,19 @@ msgstr "Ara Toplam"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__suggest_accessory_products
 #: model:ir.model.fields,field_description:website_sale.field_product_template__suggest_accessory_products
-msgid "Suggest Accessory Products"
-msgstr ""
-
-#. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_product_product__suggest_alternative_products
-#: model:ir.model.fields,field_description:website_sale.field_product_template__suggest_alternative_products
-msgid "Suggest Alternative Products"
+msgid "Suggest Accessories"
 msgstr ""
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__suggest_optional_products
 #: model:ir.model.fields,field_description:website_sale.field_product_template__suggest_optional_products
 msgid "Suggest Optional Products"
+msgstr "Opsiyonel Ürünler Öner"
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_product_product__suggest_alternative_products
+#: model:ir.model.fields,field_description:website_sale.field_product_template__suggest_alternative_products
+msgid "Suggest Similar Products"
 msgstr ""
 
 #. module: website_sale
@@ -7320,8 +7878,8 @@ msgstr "Önerilen aksesuarlar"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
-msgid "Suggested accessories in the eCommerce cart"
-msgstr "E-Ticaret sepetinde önerilen aksesuarlar"
+msgid "Suggested in the cart overview"
+msgstr ""
 
 #. module: website_sale
 #. odoo-javascript
@@ -7333,7 +7891,7 @@ msgstr "Sekmeler"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/website_sale_options.xml:0
 msgid "Tag"
-msgstr ""
+msgstr "Etiket"
 
 #. module: website_sale
 #. odoo-javascript
@@ -7351,12 +7909,19 @@ msgid "Target"
 msgstr "Hedef"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_website__tax_display
+msgid "Tax Display"
+msgstr "Vergi Görünümü"
+
+#. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__website__show_line_subtotals_tax_selection__tax_excluded
+#: model:ir.model.fields.selection,name:website_sale.selection__website__tax_display__tax_excluded
 msgid "Tax Excluded"
 msgstr "Vergi Hariç"
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__website__show_line_subtotals_tax_selection__tax_included
+#: model:ir.model.fields.selection,name:website_sale.selection__website__tax_display__tax_included
 msgid "Tax Included"
 msgstr "Vergi Dahil"
 
@@ -7369,7 +7934,7 @@ msgstr "Vergi Göstergesi"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_list_view_ecommerce
 msgid "Tax Total"
-msgstr ""
+msgstr "Vergi Toplamı"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_sale_order__amount_delivery
@@ -7377,9 +7942,13 @@ msgid "Tax included or excluded depending on the website configuration."
 msgstr "Web sitesi yapılandırmasına bağlı olarak KDV dahil veya hariçtir."
 
 #. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/product_template.py:0
-msgid "Taxes calculated at checkout."
+#: model:ir.model.fields.selection,name:website_sale.selection__product_pricelist__tax_display__tax_excluded
+msgid "Taxes Excluded"
+msgstr "Vergiler Hariç"
+
+#. module: website_sale
+#: model:ir.model.fields.selection,name:website_sale.selection__product_pricelist__tax_display__tax_included
+msgid "Taxes Included"
 msgstr ""
 
 #. module: website_sale
@@ -7460,12 +8029,19 @@ msgstr ""
 "kullanmak istediğinizden farklıdır (%(company)s)"
 
 #. module: website_sale
+#: model:ir.model.constraint,message:website_sale.constraint_delivery_carrier_check_delivery_estimate_max_days
+msgid "The delivery can't end before it starts."
+msgstr ""
+
+#. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid ""
 "The estimated delivery date was no longer possible. We apologize for any "
 "inconvenience."
 msgstr ""
+"Tahmini teslimat tarihi artık mümkün değil. Verdiğimiz rahatsızlıktan dolayı "
+"özür dileriz."
 
 #. module: website_sale
 #. odoo-python
@@ -7480,12 +8056,8 @@ msgstr ""
 "beslemeyi iyileştirmeyi düşünün."
 
 #. module: website_sale
-#: model:ir.model.fields,help:website_sale.field_product_product__website_url
-msgid "The full URL to access the document through the website."
-msgstr "Web sitesi aracılığıyla belgeye erişmek için tam URL."
-
-#. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_delivery_carrier__website_absolute_url
+#: model:ir.model.fields,help:website_sale.field_product_product__website_absolute_url
 #: model:ir.model.fields,help:website_sale.field_product_public_category__website_absolute_url
 #: model:ir.model.fields,help:website_sale.field_product_template__website_absolute_url
 #: model:ir.model.fields,help:website_sale.field_website_checkout_step__website_absolute_url
@@ -7494,6 +8066,7 @@ msgstr "Belgeye web sitesi üzerinden erişmek için tam mutlak URL."
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_delivery_carrier__website_url
+#: model:ir.model.fields,help:website_sale.field_product_product__website_url
 #: model:ir.model.fields,help:website_sale.field_product_public_category__website_url
 #: model:ir.model.fields,help:website_sale.field_product_template__website_url
 #: model:ir.model.fields,help:website_sale.field_website_checkout_step__website_url
@@ -7526,23 +8099,25 @@ msgid ""
 "The label to be displayed on the payment buttons for orders with Total "
 "Amount zero"
 msgstr ""
+"Toplam Tutar sıfır olan siparişler için ödeme düğmelerinde görüntülenecek "
+"etiket"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/snippets/s_donation/donation_snippet.js:0
 msgid "The minimum donation amount is %(amount)s"
-msgstr ""
+msgstr "Minimum bağış miktarı %(amount)s"
 
 #. module: website_sale
 #: model:ir.model.constraint,message:website_sale.constraint_product_template_minimum_quantity_non_negative
 msgid "The minimum quantity must be greater than or equal to 0."
-msgstr ""
+msgstr "Minimum miktar 0'dan büyük veya 0'a eşit olmalıdır."
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/sale_order_line.py:0
 msgid "The minimum quantity to purchase for this product is %(min_qty)s."
-msgstr ""
+msgstr "Bu ürün için minimum satınalma miktarı %(min_qty)s."
 
 #. module: website_sale
 #. odoo-python
@@ -7559,6 +8134,21 @@ msgid ""
 msgstr ""
 "Burada seçilen mod, halihazırda mevcut olan ürünler için değil, oluşturulan "
 "herhangi bir yeni ürün için faturalama politikası olarak geçerlidir."
+
+#. module: website_sale
+#: model:ir.model.constraint,message:website_sale.constraint_delivery_carrier_check_delivery_estimate_min_days
+msgid "The number of delivery days can't be negative"
+msgstr ""
+
+#. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/controllers/cart.py:0
+msgid ""
+"The number of selected combo items must match the number of available combo "
+"choices."
+msgstr ""
+"Seçilen kombo öğelerinin sayısı, mevcut kombo seçeneklerinin sayısıyla "
+"eşleşmelidir."
 
 #. module: website_sale
 #. odoo-python
@@ -7586,6 +8176,8 @@ msgid ""
 "The selected delivery date was no longer available. Please pick another "
 "delivery date."
 msgstr ""
+"Seçilen teslimat tarihi artık uygun değil. Lütfen başka bir teslimat tarihi "
+"seçin."
 
 #. module: website_sale
 #: model_terms:ir.actions.act_window,help:website_sale.action_view_abandoned_tree
@@ -7597,13 +8189,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Theme Preset n°"
-msgstr ""
+msgstr "Tema Ön Ayar n°"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Theme Preset n°1 (default)"
-msgstr ""
+msgstr "Tema Ön Ayarı n°1 (varsayılan)"
 
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_theme_utils
@@ -7614,13 +8206,13 @@ msgstr "Tema Araçları"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Theme colors"
-msgstr ""
+msgstr "Tema renkleri"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Theme default"
-msgstr ""
+msgstr "Varsayılan tema"
 
 #. module: website_sale
 #: model_terms:ir.actions.act_window,help:website_sale.action_orders_ecommerce
@@ -7641,7 +8233,7 @@ msgstr "Bu diğer ürünler ilginizi çekebilir"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option_plugin.js:0
 msgid "This category"
-msgstr ""
+msgstr "Bu kategori"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.accordion_more_information
@@ -7654,12 +8246,14 @@ msgid ""
 "This note is added to sales orders, invoices, eCommerce listing and SEO "
 "descriptions."
 msgstr ""
+"Bu not satış siparişlerine, faturalara, e-Ticaret listelemesine ve SEO "
+"açıklamalarına eklenir."
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option_plugin.js:0
 msgid "This page"
-msgstr ""
+msgstr "Bu sayfa"
 
 #. module: website_sale
 #. odoo-python
@@ -7677,13 +8271,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option_plugin.js:0
 msgid "This product"
-msgstr ""
+msgstr "Bu ürün"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/interactions/add_to_comparison.js:0
 msgid "This product has already been added to the comparison."
-msgstr ""
+msgstr "Bu ürün karşılaştırmaya çoktan eklendi."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_title
@@ -7701,18 +8295,24 @@ msgstr "Bu ürün artık mevcut değil."
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid "This product is not available (anymore) in this unit of measure."
-msgstr ""
+msgstr "Bu ürün bu ölçüm biriminde (artık) mevcut değil."
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid "This product is not available for purchase in your country."
-msgstr ""
+msgstr "Bu ürün ülkenizde satın alma için mevcut değildir."
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/controllers/wishlist.py:0
 msgid "This product is not eligible for stock notifications."
+msgstr "Bu ürün stok bildirimleri için uygun değildir."
+
+#. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/controllers/cart.py:0
+msgid "This product is part of a combo and can't be updated individually."
 msgstr ""
 
 #. module: website_sale
@@ -7722,6 +8322,7 @@ msgstr "Bu promosyon kodu mevcut değil."
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/product_attribute_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Thumbnails"
@@ -7738,6 +8339,8 @@ msgid ""
 "Time when the 'Send abandoned cart' feature was activated for emails "
 "followup."
 msgstr ""
+"'Terk edilmiş sepeti gönder' özelliğinin e-posta takibi için "
+"etkinleştirildiği zaman."
 
 #. module: website_sale
 #. odoo-javascript
@@ -7750,21 +8353,21 @@ msgstr "Başlık Stili"
 #: code:addons/website_sale/static/src/js/dashboard/dashboard.js:0
 #: model_terms:ir.ui.view,arch_db:website_sale.view_sales_order_filter_ecommerce
 msgid "To Confirm"
-msgstr ""
+msgstr "Onayla"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/dashboard/dashboard.js:0
 #: model_terms:ir.ui.view,arch_db:website_sale.view_sales_order_filter_ecommerce
 msgid "To Fulfill"
-msgstr ""
+msgstr "Karşılanacak"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/dashboard/dashboard.js:0
 #: model_terms:ir.ui.view,arch_db:website_sale.view_sales_order_filter_ecommerce
 msgid "To Invoice"
-msgstr ""
+msgstr "Faturalanacak"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -7784,10 +8387,15 @@ msgid "Today"
 msgstr "Bugün"
 
 #. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.option_collapse_categories_recursive
+msgid "Toggle {{0}} subcategories"
+msgstr ""
+
+#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/interactions/add_to_comparison.js:0
 msgid "Too many products to compare"
-msgstr ""
+msgstr "Karşılaştırılamayacak kadar çok ürün"
 
 #. module: website_sale
 #. odoo-javascript
@@ -7797,19 +8405,21 @@ msgstr "Araç Çubuğu"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_label_position__top
 msgid "Top"
 msgstr "Üst"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_list_view_ecommerce
 msgid "Total Tax Excluded"
-msgstr ""
+msgstr "Vargi Hariç Toplam"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_list_view_ecommerce
 msgid "Total Tax Included"
-msgstr ""
+msgstr "Vergili Toplam"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_website_visitor__product_count
@@ -7850,7 +8460,7 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid "Try to refine your search criteria."
-msgstr ""
+msgstr "Arama kriterlerinizi iyileştirmeyi deneyin."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -7860,7 +8470,7 @@ msgstr "Twitter"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_image__type
 msgid "Type"
-msgstr ""
+msgstr "Tip"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_image__video_url
@@ -7868,9 +8478,14 @@ msgid "URL of a video for showcasing your product."
 msgstr "Ürününüzü yayınlamak için bir videonun URL'si."
 
 #. module: website_sale
+#: model:product.pricelist,name:website_sale.list_default
+msgid "USD"
+msgstr "USD"
+
+#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
 msgid "Uncategorized"
-msgstr ""
+msgstr "Kategorisiz"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_drawers_underbed
@@ -7885,6 +8500,9 @@ msgid ""
 "does not match the amount of your cart. Please contact the responsible of "
 "the shop for more information."
 msgstr ""
+"Maalesef, ödeme tutarınız sepet tutarınızla uyuşmadığı için siparişiniz "
+"onaylanamadı. Daha fazla bilgi için lütfen mağaza sorumlusu ile iletişime "
+"geçin."
 
 #. module: website_sale
 #. odoo-python
@@ -7893,12 +8511,14 @@ msgid ""
 "Unfortunately, the delivery method that you selected is no longer available. "
 "Please update your choice. We apologize for any inconvenience."
 msgstr ""
+"Maalesef, seçtiğiniz teslimat yöntemi artık uygun değil. Lütfen seçiminizi "
+"güncelleyin. Verdiğimiz rahatsızlıktan dolayı özür dileriz."
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid "Unfortunately, there is no longer enough stock to fulfill your order."
-msgstr ""
+msgstr "Maalesef, siparişinizi karşılamak için artık yeterli stok bulunmuyor."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.view_sales_order_filter_ecommerce
@@ -7914,17 +8534,17 @@ msgstr "Ödenmemiş Siparişler"
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__group_unpublish_out_of_stock
 #: model:res.groups,name:website_sale.group_unpublish_out_of_stock
 msgid "Unpublish Out-of-Stock Products"
-msgstr ""
+msgstr "Stokta Olmayan Ürünleri Yayından Kaldır"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Unpublish out-of-stock products"
-msgstr ""
+msgstr "Stokta olmayan ürünleri yayından kaldır"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Unpublish/Republish products based on stock availability."
-msgstr ""
+msgstr "Ürünleri stok durumuna göre yayından kaldır/yayınla."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.dynamic_filter_template_product_public_category_default
@@ -7935,7 +8555,7 @@ msgstr "Yayında Değil"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
 msgid "Unschedule"
-msgstr ""
+msgstr "Planlamayı iptal et"
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__website__product_page_container__unset
@@ -7945,13 +8565,7 @@ msgstr "Ayarlanmamış"
 #. module: website_sale
 #: model:ir.actions.server,name:website_sale.action_update_suggested_products
 msgid "Update suggested products"
-msgstr ""
-
-#. module: website_sale
-#. odoo-javascript
-#: code:addons/website_sale/static/src/js/tours/website_sale_shop.js:0
-msgid "Upload a file from your local library."
-msgstr "Yerel kütüphanenizden bir dosya yükleyin."
+msgstr "Önerilen ürünleri güncelle"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__url
@@ -7967,6 +8581,12 @@ msgstr ""
 "zorlayın"
 
 #. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/product_attribute_option.xml:0
+msgid "Use product variant images instead of the attribute values"
+msgstr ""
+
+#. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_attribute__is_thumbnail_visible
 msgid "Use product variant images instead of the attribute values displays."
 msgstr ""
@@ -7975,6 +8595,11 @@ msgstr ""
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_res_users
 msgid "User"
+msgstr "Kullanıcı"
+
+#. module: website_sale
+#: model:ir.model.fields.selection,name:website_sale.selection__delivery_carrier__delivery_estimate_mode__user_choice
+msgid "User Choice"
 msgstr ""
 
 #. module: website_sale
@@ -7986,7 +8611,7 @@ msgstr "Varyant"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__variant_image_ids
 msgid "Variant Extra Images"
-msgstr ""
+msgstr "Varyant Ekstra Görselleri"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__variant_ribbon_id
@@ -8017,7 +8642,7 @@ msgstr "Video URL"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/interactions/shop_page.js:0
 msgid "View Less"
-msgstr ""
+msgstr "Daha az göster"
 
 #. module: website_sale
 #. odoo-javascript
@@ -8030,7 +8655,7 @@ msgstr "Daha Fazla Görüntüle"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/cart_notification/item_added_notification/item_added_notification.xml:0
 msgid "View cart"
-msgstr ""
+msgstr "Sepeti görüntüle"
 
 #. module: website_sale
 #. odoo-javascript
@@ -8070,7 +8695,7 @@ msgstr "Mevcut web sitesinde görülebilir"
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_website_track
 msgid "Visited Page"
-msgstr ""
+msgstr "Ziyaret Edilen Sayfa"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website_visitor__product_ids
@@ -8097,13 +8722,13 @@ msgstr "Ziyaretçinin Seçimi"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/dashboard/dashboard.js:0
 msgid "Visitors"
-msgstr ""
+msgstr "Ziyaretçiler"
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/const.py:0
 msgid "Visual Cards"
-msgstr ""
+msgstr "Görsel Kartlar"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_furnitures_wardrobes
@@ -8131,6 +8756,7 @@ msgstr ""
 msgid ""
 "We could not find any order matching this email address and order number."
 msgstr ""
+"Bu e-posta adresi ve sipariş numarası ile eşleşen bir sipariş bulamadık."
 
 #. module: website_sale
 #. odoo-python
@@ -8165,6 +8791,7 @@ msgstr "Websitesi"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__website_absolute_url
+#: model:ir.model.fields,field_description:website_sale.field_product_product__website_absolute_url
 #: model:ir.model.fields,field_description:website_sale.field_product_public_category__website_absolute_url
 #: model:ir.model.fields,field_description:website_sale.field_product_template__website_absolute_url
 #: model:ir.model.fields,field_description:website_sale.field_website_checkout_step__website_absolute_url
@@ -8172,14 +8799,9 @@ msgid "Website Absolute URL"
 msgstr "Web Sitesi Mutlak URL"
 
 #. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.product_product_view_form_normalized
-msgid "Website Category"
-msgstr "Web Sitesi Kategorisi"
-
-#. module: website_sale
 #: model:ir.model,name:website_sale.model_website_checkout_alert_mixin
 msgid "Website Checkout Alert Mixin"
-msgstr ""
+msgstr "Websitesi Ödeme Uyarısı Mixin"
 
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_website_checkout_step
@@ -8237,7 +8859,7 @@ msgstr "Websitesi Ziyaretçi"
 #. odoo-python
 #: code:addons/website_sale/controllers/product_feed.py:0
 msgid "Website does not match."
-msgstr ""
+msgstr "Websitesi eşleşmiyor."
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_public_category__website_meta_description
@@ -8287,7 +8909,7 @@ msgstr "Ne Zaman Yeni"
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_ribbon__assign__out_of_stock
 msgid "When out of stock"
-msgstr ""
+msgstr "Stok bittiğinde"
 
 #. module: website_sale
 #. odoo-python
@@ -8321,33 +8943,33 @@ msgstr "Daha Geniş (21/9)"
 #: model_terms:ir.ui.view,arch_db:website_sale.header_wishlist_link
 #: model_terms:ir.ui.view,arch_db:website_sale.product_cart_lines
 msgid "Wishlist"
-msgstr ""
+msgstr "İstek Listesi"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__wishlist_grid_columns
 msgid "Wishlist Grid Columns"
-msgstr ""
+msgstr "İstek Listesi Izgara Sütunları"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__wishlist_gap
 msgid "Wishlist Grid Gap"
-msgstr ""
+msgstr "İstek Listesi Izgara Boşluğu"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__wishlist_mobile_columns
 msgid "Wishlist Mobile Columns"
-msgstr ""
+msgstr "İstek Listesi Mobil Sütunlar"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/wishlist_page_option.xml:0
 msgid "Wishlist Page"
-msgstr ""
+msgstr "İstek Listesi Sayfası"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__wishlist_opt_products_design_classes
 msgid "Wishlist Page Design Class"
-msgstr ""
+msgstr "İstek Listesi Sayfa Tasarımı Sınıfı"
 
 #. module: website_sale
 #. odoo-python
@@ -8358,23 +8980,23 @@ msgstr "Üç ayaklı"
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_withdrawal_request
 msgid "Withdrawal Request"
-msgstr ""
+msgstr "Cayma Talebi"
 
 #. module: website_sale
 #: model:mail.template,subject:website_sale.mail_template_withdrawal_request_notification
 msgid "Withdrawal Request - {{ object.order_reference }}"
-msgstr ""
+msgstr "Cayma Talebi - {{ object.order_reference }}"
 
 #. module: website_sale
 #: model:mail.template,subject:website_sale.mail_template_sale_withdrawal_request_confirmation
 msgid "Withdrawal Request Confirmation"
-msgstr ""
+msgstr "Cayma Talebi Onayı"
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/withdrawal_request.py:0
 msgid "Withdrawal Requested"
-msgstr ""
+msgstr "Cayma Talebinde Bulunuldu"
 
 #. module: website_sale
 #. odoo-python
@@ -8392,29 +9014,13 @@ msgstr "Dün"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/xml/website_sale_product_availability.xml:0
 msgid "You already added all the available product in your cart"
-msgstr ""
-
-#. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.address
-msgid ""
-"You are editing your <b>delivery and billing</b> addresses\n"
-"                            at the same time!<br/>\n"
-"                            If you want to modify your billing address, "
-"create a\n"
-"                            <a class=\"o_translate_inline\" href=\"/shop/"
-"address?address_type=billing\">new address</a>."
-msgstr ""
-"<b>teslimat ve fatura</b> adreslerinizi düzenliyorsunuz\n"
-"                            aynı anda!<br/>\n"
-"                            Fatura adresinizi değiştirmek istiyorsanız, bir\n"
-"                           <a class=\"o_translate_inline\" href=\"/shop/"
-"address?address_type=billing\">yeni adres</a>."
+msgstr "Mevcut tüm ürünleri zaten sepetinize eklediniz"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/interactions/add_to_comparison.js:0
 msgid "You can compare up to 4 products at a time."
-msgstr ""
+msgstr "Bir seferde en fazla 4 ürünü karşılaştırabilirsiniz."
 
 #. module: website_sale
 #. odoo-python
@@ -8426,6 +9032,12 @@ msgstr "Bir videoyu ürünün ana görseli olarak kullanamazsınız."
 #. odoo-python
 #: code:addons/website_sale/models/product_template.py:0
 msgid "You can't use a video as the template's main image."
+msgstr "Bir videoyu şablonun ana görseli olarak kullanamazsınız."
+
+#. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/controllers/cart.py:0
+msgid "You cannot add a combo item separately from its combo."
 msgstr ""
 
 #. module: website_sale
@@ -8446,6 +9058,8 @@ msgid ""
 "You requested %(desired)g %(product_name)s, but only %(available)g are "
 "available in stock."
 msgstr ""
+"Talep ettiğiniz %(desired)g %(product_name)s ürününden stokta sadece %"
+"(available)g adet bulunmaktadır."
 
 #. module: website_sale
 #. odoo-python
@@ -8454,6 +9068,8 @@ msgid ""
 "You requested %(qty)g %(product_name)s, but only %(avl_qty)g are available "
 "in stock."
 msgstr ""
+"Talep ettiğiniz %(qty)g %(product_name)s ürününden stokta sadece %(avl_qty)g "
+"adet bulunmaktadır."
 
 #. module: website_sale
 #: model_terms:ir.actions.act_window,help:website_sale.action_view_abandoned_tree
@@ -8491,6 +9107,8 @@ msgid ""
 "Your billing address appears to be incomplete or invalid. Please ensure all "
 "required fields are correctly filled and try again."
 msgstr ""
+"Fatura adresiniz eksik veya geçersiz görünüyor. Lütfen tüm gerekli alanların "
+"doğru doldurulduğundan emin olun ve tekrar deneyin."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines
@@ -8506,7 +9124,7 @@ msgstr "Sepetiniz boş."
 #. module: website_sale
 #: model:mail.template,subject:website_sale.mail_template_sale_cart_recovery
 msgid "Your cart is waiting"
-msgstr ""
+msgstr "Sepetiniz sizi bekliyor"
 
 #. module: website_sale
 #. odoo-python
@@ -8515,11 +9133,21 @@ msgid ""
 "Your delivery address appears to be incomplete or invalid. Please ensure all "
 "required fields are correctly filled and try again."
 msgstr ""
+"Teslimat adresiniz eksik veya geçersiz görünüyor. Lütfen tüm gerekli "
+"alanların doğru doldurulduğundan emin olun ve tekrar deneyin."
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/payment_transaction.py:0
 msgid "Your order will be confirmed after payment is received."
+msgstr "Siparişiniz ödeme alındıktan sonra onaylanacaktır."
+
+#. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/models/payment_transaction.py:0
+msgid ""
+"Your payment of %(formatted_amount)s has been processed. Pay the remaining "
+"amount to confirm your order."
 msgstr ""
 
 #. module: website_sale
@@ -8530,7 +9158,7 @@ msgstr "Önceki sepetiniz çoktan tamamlandı."
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_wishlist
 msgid "Your wishlist is empty!"
-msgstr ""
+msgstr "İstek listeniz boş!"
 
 #. module: website_sale
 #: model:ir.ui.menu,name:website_sale.menu_delivery_zip_prefix
@@ -8547,35 +9175,35 @@ msgstr "Tıklandığında yakınlaştır"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Zoom-In"
-msgstr ""
+msgstr "Yakınlaştırma"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Zoom-In Light"
-msgstr ""
+msgstr "Yakınlaştırma (Hafif)"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Zoom-Out"
-msgstr ""
+msgstr "Uzaklaştırma"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Zoom-Out Light"
-msgstr ""
+msgstr "Uzaklaştırma (Hafif)"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "days after order confirmation"
-msgstr ""
+msgstr "sipariş onayından sonraki günler"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
 msgid "e.g. 'Will be back soon'"
-msgstr ""
+msgstr "örneğin 'Yakında döneceğim'"
 
 #. module: website_sale
 #. odoo-javascript
@@ -8595,7 +9223,6 @@ msgstr "örn. lamba, kutu"
 #: model_terms:ir.ui.view,arch_db:website_sale.product_normal_form_view
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
-#: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
 msgid "eCommerce"
 msgstr "e-Ticaret"
 
@@ -8624,6 +9251,11 @@ msgid "eCommerce Filter Visibility"
 msgstr "e-Ticaret Filtresi Görünürlüğü"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_product_pricelist__tax_display
+msgid "eCommerce Price Display"
+msgstr ""
+
+#. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_digest_digest__kpi_website_sale_total
 msgid "eCommerce Sales"
 msgstr "e-Ticaret Satışları"
@@ -8631,7 +9263,7 @@ msgstr "e-Ticaret Satışları"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_sale_order__website_id
 msgid "eCommerce Website"
-msgstr ""
+msgstr "e-Ticaret Websitesi"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.header_cart_link
@@ -8641,7 +9273,7 @@ msgstr "e-Ticaret Sepeti"
 #. module: website_sale
 #: model:ir.actions.server,name:website_sale.update_suggested_products_cron_ir_actions_server
 msgid "eCommerce: Update suggested products"
-msgstr ""
+msgstr "e-Ticaret: Önerilen ürünleri güncelle"
 
 #. module: website_sale
 #: model:ir.actions.server,name:website_sale.ir_cron_send_abandoned_email_ir_actions_server
@@ -8653,13 +9285,13 @@ msgstr ""
 #. module: website_sale
 #: model:ir.actions.server,name:website_sale.ir_cron_send_order_rating_emails_ir_actions_server
 msgid "eCommerce: send order rating request emails"
-msgstr ""
+msgstr "e-Ticaret: sipariş puanlama isteği e-postalarını gönder"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
 msgid "in"
-msgstr ""
+msgstr "inç"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
@@ -8670,13 +9302,13 @@ msgstr "kategorisinde \""
 #. odoo-javascript
 #: code:addons/website_sale/static/src/xml/website_sale_product_availability.xml:0
 msgid "in stock"
-msgstr ""
+msgstr "stokta var"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/xml/website_sale_product_availability.xml:0
 msgid "in your cart)"
-msgstr ""
+msgstr "sepetinizde)"
 
 #. module: website_sale
 #. odoo-python
@@ -8689,15 +9321,15 @@ msgstr "is_abandoned_cart"
 msgid ""
 "items - Scroll for more\n"
 "                                    <i class=\"oi ms-1\" data-icon=\"south\" "
-"aria-hidden=\"true\"/>"
+"role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_summary_content
 msgid ""
 "items - Scroll for more\n"
-"                        <i class=\"oi ms-1\" data-icon=\"south\" aria-"
-"hidden=\"true\"/>"
+"                        <i class=\"oi ms-1\" data-icon=\"south\" "
+"role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_sale
@@ -8714,6 +9346,9 @@ msgid ""
 "            o_wsale_products_opt_actions_promote o_wsale_products_opt_cc "
 "o_wsale_products_opt_cc1"
 msgstr ""
+"o_wsale_products_opt_actions_inline o_wsale_products_opt_wishlist_inline\n"
+"            o_wsale_products_opt_actions_promote o_wsale_products_opt_cc "
+"o_wsale_products_opt_cc1"
 
 #. module: website_sale
 #. odoo-javascript
@@ -8722,6 +9357,8 @@ msgid ""
 "o_wsale_products_opt_actions_onhover o_wsale_products_opt_wishlist_fixed\n"
 "            o_wsale_products_opt_actions_subtle"
 msgstr ""
+"o_wsale_products_opt_actions_onhover o_wsale_products_opt_wishlist_fixed\n"
+"            o_wsale_products_opt_actions_subtle"
 
 #. module: website_sale
 #. odoo-javascript
@@ -8735,6 +9372,13 @@ msgid ""
 "            o_wsale_products_opt_has_wishlist "
 "o_wsale_products_opt_has_comparison"
 msgstr ""
+"o_wsale_products_opt_name_color_regular\n"
+"            o_wsale_products_opt_thumb_cover "
+"o_wsale_products_opt_img_secondary_show\n"
+"            o_wsale_products_opt_img_hover_zoom_out_light "
+"o_wsale_products_opt_has_cta\n"
+"            o_wsale_products_opt_has_wishlist "
+"o_wsale_products_opt_has_comparison"
 
 #. module: website_sale
 #. odoo-javascript
@@ -8748,6 +9392,13 @@ msgid ""
 "            o_wsale_products_opt_has_wishlist "
 "o_wsale_products_opt_has_comparison"
 msgstr ""
+"o_wsale_products_opt_name_color_regular o_wsale_products_opt_thumb_2_3\n"
+"            o_wsale_products_opt_thumb_cover "
+"o_wsale_products_opt_img_secondary_show\n"
+"            o_wsale_products_opt_img_hover_zoom_out_light "
+"o_wsale_products_opt_has_cta\n"
+"            o_wsale_products_opt_has_wishlist "
+"o_wsale_products_opt_has_comparison"
 
 #. module: website_sale
 #. odoo-javascript
@@ -8758,22 +9409,26 @@ msgid ""
 "            o_wsale_products_opt_has_wishlist\n"
 "            o_wsale_products_opt_actions_inline"
 msgstr ""
+"o_wsale_products_opt_name_color_regular o_wsale_products_opt_thumb_cover\n"
+"            o_wsale_products_opt_has_cta\n"
+"            o_wsale_products_opt_has_wishlist\n"
+"            o_wsale_products_opt_actions_inline"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "only if below"
-msgstr ""
+msgstr "sadece altındaysa"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_dynamic_snippet_products_preview_data
 msgid "slide"
-msgstr ""
+msgstr "slayt"
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/withdrawal_request.py:0
 msgid "string"
-msgstr ""
+msgstr "dizi metni"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.accept_terms_and_conditions
@@ -8782,129 +9437,30 @@ msgstr "şartlar &amp; koşullar"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
-msgid "working days"
+msgid "to"
 msgstr ""
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
+msgid "working days"
+msgstr "iş günü"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_combo_item_line
 msgid "x"
-msgstr ""
+msgstr "x"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
 msgid "youremail@gmail.com"
-msgstr ""
+msgstr "youremail@gmail.com"
 
 #. module: website_sale
 #: model:mail.template,subject:website_sale.email_template_back_in_stock
 msgid "{{ object.name or 'Product' }} is back in stock"
+msgstr "{{ object.name or 'Product' }} tekrar stokta"
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.product_title
+msgid "{{0}} review(s)"
 msgstr ""
-
-#~ msgid "<i class=\"oi me-2\" data-icon=\"add\"/>Add Address"
-#~ msgstr "<i class=\"oi me-2\" data-icon=\"add\"/>Adres Ekle"
-
-#~ msgid ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">1,500.00</span>\n"
-#~ "                                            </span>"
-#~ msgstr ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">1,500.00</span>\n"
-#~ "                                            </span>"
-
-#~ msgid ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">140.00</span>\n"
-#~ "                                            </span>"
-#~ msgstr ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">140.00</span>\n"
-#~ "                                            </span>"
-
-#~ msgid ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">33.00</span>\n"
-#~ "                                            </span>"
-#~ msgstr ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">33.00</span>\n"
-#~ "                                            </span>"
-
-#~ msgid ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">750.00</span>\n"
-#~ "                                            </span>"
-#~ msgstr ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">750.00</span>\n"
-#~ "                                            </span>"
-
-#~ msgid "Cabinet with Doors"
-#~ msgstr "Kapılı Dolap"
-
-#~ msgid "Conference Chair"
-#~ msgstr "Konferans Koltuğu"
-
-#~ msgid "Customizable Desk"
-#~ msgstr "Özelleştirilebilir Masa"
-
-#~ msgid ""
-#~ "For formula or fixed pricing, the original price isn’t shown in\n"
-#~ "                    sale orders or checkout."
-#~ msgstr ""
-#~ "Formül veya sabit fiyatlandırma için orijinal fiyat\n"
-#~ "                    Satış Siparişi veya ödeme."
-
-#~ msgid "Newest Products"
-#~ msgstr "En Yeni Ürünler"
-
-#~ msgid "On the website original price is crossed out."
-#~ msgstr "Web sitesinde orijinal fiyatın üzeri çizilmiştir."
-
-#~ msgid "Payment Token"
-#~ msgstr "Ödeme Belirteci"
-
-#~ msgid "Product Names"
-#~ msgstr "Ürün İsimleri"
-
-#~ msgid "Recently Sold Products"
-#~ msgstr "Son Satılan Ürünler"
-
-#~ msgid "Recently Viewed Products (per user)"
-#~ msgstr "Son Görüntülenen Ürünler (kullanıcı başına)"
-
-#~ msgid "Show variants"
-#~ msgstr "Varyantları göster"
-
-#~ msgid "Three-Seat Sofa"
-#~ msgstr "Üçlü Koltuk"
-
-#~ msgid "Warranty (2 year)"
-#~ msgstr "Garanti (2 yıl)"
-
-#~ msgid ""
-#~ "<i class=\"oi d-md-none\" data-icon=\"shopping_cart\" "
-#~ "role=\"presentation\"/>\n"
-#~ "                                    <span class=\"d-none d-md-"
-#~ "inline\">Add to cart</span>"
-#~ msgstr ""
-#~ "<i class=\"oi d-md-none\" data-icon=\"shopping_cart\" "
-#~ "role=\"presentation\"/>\n"
-#~ "                                    <span class=\"d-none d-md-"
-#~ "inline\">Sepete ekle</span>"

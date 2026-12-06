@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:06+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Hebrew <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -159,6 +159,16 @@ msgid "A token is required to create a new payment transaction."
 msgstr "נדרש אסימון ליצירת עסקת תשלום חדשה."
 
 #. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
+msgid "Account Payable"
+msgstr ""
+
+#. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
+msgid "Account Receivable"
+msgstr ""
+
+#. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_transaction_form
 msgid "Accounting"
 msgstr ""
@@ -196,27 +206,15 @@ msgid "Amount paid"
 msgstr "סכום ששולם"
 
 #. module: account_payment
-#: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
-msgid ""
-"Are you sure you want to void the authorized transaction? This action can't "
-"be undone."
-msgstr "האם אתה בטוח שברצונך לבטל את העסקה המורשית? לא ניתן לבטל פעולה זו."
-
-#. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__authorized_transaction_ids
 #: model:ir.model.fields,field_description:account_payment.field_account_move__authorized_transaction_ids
 msgid "Authorized Transactions"
 msgstr "עסקאות מורשות"
 
 #. module: account_payment
-#: model:ir.model,name:account_payment.model_account_bank_statement_line
-msgid "Bank Statement Line"
-msgstr ""
-
-#. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
-msgid "Capture Transaction"
-msgstr "לכוד עסקה"
+msgid "Capture Payment"
+msgstr ""
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_refund_wizard_view_form
@@ -224,6 +222,11 @@ msgstr "לכוד עסקה"
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_payment_paid
 msgid "Close"
 msgstr "סגור"
+
+#. module: account_payment
+#: model:ir.model,name:account_payment.model_res_company
+msgid "Company"
+msgstr ""
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_res_config_settings
@@ -251,7 +254,6 @@ msgid "Discount Date"
 msgstr "תאריך הנחה"
 
 #. module: account_payment
-#: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__display_name
 #: model:ir.model.fields,field_description:account_payment.field_account_journal__display_name
 #: model:ir.model.fields,field_description:account_payment.field_account_move__display_name
 #: model:ir.model.fields,field_description:account_payment.field_account_payment__display_name
@@ -262,6 +264,7 @@ msgstr "תאריך הנחה"
 #: model:ir.model.fields,field_description:account_payment.field_payment_provider__display_name
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__display_name
 #: model:ir.model.fields,field_description:account_payment.field_payment_transaction__display_name
+#: model:ir.model.fields,field_description:account_payment.field_res_company__display_name
 #: model:ir.model.fields,field_description:account_payment.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "שם לתצוגה"
@@ -321,7 +324,6 @@ msgid "Has a pending refund"
 msgstr "קיים החזר ממתין"
 
 #. module: account_payment
-#: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__id
 #: model:ir.model.fields,field_description:account_payment.field_account_journal__id
 #: model:ir.model.fields,field_description:account_payment.field_account_move__id
 #: model:ir.model.fields,field_description:account_payment.field_account_payment__id
@@ -332,6 +334,7 @@ msgstr "קיים החזר ממתין"
 #: model:ir.model.fields,field_description:account_payment.field_payment_provider__id
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__id
 #: model:ir.model.fields,field_description:account_payment.field_payment_transaction__id
+#: model:ir.model.fields,field_description:account_payment.field_res_company__id
 #: model:ir.model.fields,field_description:account_payment.field_res_config_settings__id
 msgid "ID"
 msgstr "מזהה"
@@ -342,6 +345,35 @@ msgstr "מזהה"
 msgid ""
 "Impossible to pay all the overdue invoices if they don't share the same "
 "currency."
+msgstr ""
+
+#. module: account_payment
+#. odoo-python
+#: code:addons/account_payment/models/account_move.py:0
+msgid "Interco Settlement - %s"
+msgstr ""
+
+#. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
+msgid "Intercompany Clearing"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,field_description:account_payment.field_res_company__account_interco_clearing_journal_id
+#: model:ir.model.fields,field_description:account_payment.field_res_config_settings__account_interco_clearing_journal_id
+msgid "Intercompany Clearing Journal"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,field_description:account_payment.field_res_company__account_interco_payable_id
+#: model:ir.model.fields,field_description:account_payment.field_res_config_settings__account_interco_payable_id
+msgid "Intercompany Clearing Payable Account"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,field_description:account_payment.field_res_company__account_interco_receivable_id
+#: model:ir.model.fields,field_description:account_payment.field_res_config_settings__account_interco_receivable_id
+msgid "Intercompany Clearing Receivable Account"
 msgstr ""
 
 #. module: account_payment
@@ -378,6 +410,7 @@ msgstr "חשבוניות לתשלום"
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_account_journal
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
 msgid "Journal"
 msgstr "יומן"
 
@@ -631,6 +664,24 @@ msgid "The access token is invalid."
 msgstr "האסימון גישה אינו חוקי."
 
 #. module: account_payment
+#: model:ir.model.fields,help:account_payment.field_res_company__account_interco_receivable_id
+#: model:ir.model.fields,help:account_payment.field_res_config_settings__account_interco_receivable_id
+msgid "The account where Intercompany credit note payments will be cleared"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,help:account_payment.field_res_company__account_interco_payable_id
+#: model:ir.model.fields,help:account_payment.field_res_config_settings__account_interco_payable_id
+msgid "The account where Intercompany invoice payments will be cleared"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,help:account_payment.field_res_company__account_interco_clearing_journal_id
+#: model:ir.model.fields,help:account_payment.field_res_config_settings__account_interco_clearing_journal_id
+msgid "The accounting journal where Intercompany payments will be cleared"
+msgstr ""
+
+#. module: account_payment
 #. odoo-python
 #: code:addons/account_payment/wizards/payment_refund_wizard.py:0
 msgid ""
@@ -741,11 +792,6 @@ msgid "Use Electronic Payment Method"
 msgstr "השתמש באמצעי תשלום אלקטרוני"
 
 #. module: account_payment
-#: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
-msgid "Void Transaction"
-msgstr "עסקה מבוטלת"
-
-#. module: account_payment
 #. odoo-python
 #: code:addons/account_payment/models/account_payment_method_line.py:0
 msgid ""
@@ -769,6 +815,11 @@ msgstr ""
 msgid ""
 "You must first uninstall a payment provider before deleting its journal.\n"
 "Linked providers: %s"
+msgstr ""
+
+#. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.payment_status
+msgid "Your order is being processed."
 msgstr ""
 
 #. module: account_payment
