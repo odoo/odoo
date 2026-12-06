@@ -340,6 +340,22 @@ class MailControllerUpdateCommon(MailControllerCommon):
                     ):
                         self._update_content(message.id, self.alter_message_body, route_kw)
 
+    def _execute_subtests_delete_message(self, message, subtests):
+        """Deletion goes through the update route, removing the whole content."""
+        for data_user, allowed, *args in subtests:
+            route_kw = args[0] if args else {}
+            user, guest = self._authenticate_pseudo_user(data_user)
+            with self.subTest(user=user.name, guest=guest.name, route_kw=route_kw):
+                if allowed:
+                    self._update_content(message.id, "", route_kw)
+                    self.assertNotIn(self.message_body, message.body)
+                else:
+                    with self.assertRaises(
+                        JsonRpcException,
+                        msg="delete message should raise NotFound",
+                    ):
+                        self._update_content(message.id, "", route_kw)
+
     def _update_content(self, message_id, body, route_kw):
         self.make_jsonrpc_request(
             route="/mail/message/update_content",

@@ -8,6 +8,7 @@ from odoo import http
 from odoo.addons.mail.models import mail_message as mail_message_module
 from odoo.addons.test_mail_full.tests.common import TestMailFullCommon
 from odoo.addons.test_mail_sms.tests.common import TestSMSRecipients
+from odoo.exceptions import AccessError
 from odoo.tests import tagged
 from odoo.tests.common import users, warmup
 from odoo.tools import mute_logger
@@ -98,9 +99,14 @@ class TestRatingFlow(TestRatingCommon):
                 if is_rating_mixin_test:
                     self.assertEqual(record_rating.rating_last_value, 5)
 
-                # give a feedback: send notifications (notify_delay_send set to False)
-                with self.mock_mail_gateway(mail_unlink_sent=False), self.mock_mail_app():
+                # updating the customer's message is not allowed for a non-admin without sudo
+                with self.assertRaises(AccessError):
                     record_rating.rating_apply(1, token=access_token, feedback='Bad Feedback')
+
+                # give a feedback: send notifications (notify_delay_send set to False)
+                # sudo: same as the rating controller, which finds the record from the token
+                with self.mock_mail_gateway(mail_unlink_sent=False), self.mock_mail_app():
+                    record_rating.sudo().rating_apply(1, token=access_token, feedback='Bad Feedback')
 
                 # check posted message: message is updated
                 update_message = record_rating.message_ids[0]

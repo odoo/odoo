@@ -240,7 +240,15 @@ export class Message extends Record {
      * @returns {boolean}
      */
     get allowsEdition() {
-        return this.store.self_user?.is_admin || this.isSelfAuthored;
+        return this.isSelfAuthored;
+    }
+
+    /**
+     * True if the backend would technically allow deletion
+     * @returns {boolean}
+     */
+    get allowsDeletion() {
+        return this.store.self_user?.is_admin || this.allowsEdition;
     }
 
     get bubbleColor() {
@@ -267,7 +275,7 @@ export class Message extends Record {
     }
 
     get deletable() {
-        if (this.isEmpty || !this.allowsEdition) {
+        if (this.isEmpty || !this.allowsDeletion) {
             return false;
         }
         return this.message_type === "comment";

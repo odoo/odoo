@@ -339,6 +339,25 @@ test("Can edit message comment in chatter (MacOS)", async () => {
     await canEditMessageCommentInChatter({ isMacOS: true });
 });
 
+test("Admin can delete but not edit message of another author", async () => {
+    const pyEnv = await startServer();
+    const authorId = pyEnv["res.partner"].create({ name: "Other Author" });
+    const partnerId = pyEnv["res.partner"].create({ name: "TestPartner" });
+    pyEnv["mail.message"].create({
+        author_id: authorId,
+        body: "Not mine",
+        message_type: "comment",
+        model: "res.partner",
+        res_id: partnerId,
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await waitFor(".o-dropdown-item:text('Delete'):count(1)");
+    expect(".o-dropdown-item:text('Edit')").toHaveCount(0);
+});
+
 test("Can edit message using full composer", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "TestPartner" });
