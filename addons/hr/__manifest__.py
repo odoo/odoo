@@ -22,6 +22,7 @@
     'data': [
         'security/hr_security.xml',
         'data/digest_data.xml',
+        'data/mail_template_data.xml',
         'data/report_paperformat.xml',
         'wizard/mail_activity_schedule_views.xml',
         'wizard/hr_bank_account_allocation_wizard.xml',
