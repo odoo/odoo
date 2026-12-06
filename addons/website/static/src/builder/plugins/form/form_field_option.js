@@ -53,6 +53,7 @@ export class FormFieldOption extends BaseOptionComponent {
             { name: _t("Multiple Checkboxes"), value: "one2many" },
             { name: _t("Radio Buttons"), value: "selection" },
             { name: _t("Selection"), value: "many2one" },
+            { name: _t("Multi Dropdown"), value: "many2many_selection" },
             { name: _t("Date"), value: "date" },
             { name: _t("Date & Time"), value: "datetime" },
             { name: _t("File Upload"), value: "binary" },
@@ -299,7 +300,9 @@ export class FormFieldOption extends BaseOptionComponent {
         const el = this.env.getEditingElement();
         return (
             !isFieldCustom(el) &&
-            ["selection", "many2one", "many2many"].includes(el.dataset.type) &&
+            ["selection", "many2one", "many2many", "many2many_selection"].includes(
+                el.dataset.type
+            ) &&
             !el.querySelector("input[type='file']")
         );
     }
