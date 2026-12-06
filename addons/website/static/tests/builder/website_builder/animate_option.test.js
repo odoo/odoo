@@ -562,6 +562,29 @@ describe("animate text in toolbar", () => {
         expect(":iframe .test").toHaveText("abcd");
     });
 
+    test("can re-apply text animation after resetting it", async () => {
+        const websiteBuilder = await setupWebsiteBuilder(`<p class="test">abcd</p>`);
+        const editable = websiteBuilder.getEditableContent();
+        const selection = editable.ownerDocument.getSelection();
+
+        let textNode = editable.querySelector(".test").childNodes[0];
+        selection.setBaseAndExtent(textNode, 0, textNode, 4);
+
+        await expandToolbar();
+        await contains("button[title='Animate Text']").click();
+        expect(":iframe .test span.o_animated_text").toHaveText("abcd");
+
+        await contains("button[title=Reset]").click();
+        expect(":iframe .test span.o_animated_text").toHaveCount(0);
+        expect(":iframe .test").toHaveText("abcd");
+
+        textNode = editable.querySelector(".test").childNodes[0];
+        selection.setBaseAndExtent(textNode, 0, textNode, 4);
+        await expandToolbar();
+        await contains("button[title='Animate Text']").click();
+        expect(":iframe .test span.o_animated_text").toHaveText("abcd");
+    });
+
     test("clicking on animate when popover is open", async () => {
         const websiteBuilder = await setupWebsiteBuilder(
             `<p class="test">a<span class="o_animated_text">bc</span>d</p>`
