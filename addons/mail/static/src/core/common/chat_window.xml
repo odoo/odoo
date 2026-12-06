@@ -16,7 +16,7 @@
                         <button
                             t-if="this.props.chatWindow.exists()"
                             class="o-mail-ChatWindow-moreActions btn rounded-0 d-flex align-items-center o-ps-1_5 pe-0 py-1 my-0 w-100 rounded-end-0 bg-inherit"
-                            t-att-class="{ 'rounded-top-3': !this.ui.isSmall(), 'o-active': this.state.actionsMenuOpened, 'o-hover': this.actionsMenuButtonHover.isHover and !this.parentChannelHover.isHover }"
+                            t-att-class="{ 'rounded-top-3': !this.ui.isSmall(), 'o-active': this.props.chatWindow.actionsMenuOpened, 'o-hover': this.actionsMenuButtonHover.isHover and !this.parentChannelHover.isHover }"
                             t-att-disabled="this.editingName() or this.props.chatWindow.actionsDisabled"
                             t-att-title="this.actionsMenuTitleText"
                             t-ref="this.actionsMenuButtonRef"
