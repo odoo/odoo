@@ -304,7 +304,7 @@ class TestDashboardFutureLeaves(TestFutureLeavesCommon):
         self.assertAlmostEqual(work_entry_type.max_leaves, 160)
         self.assertAlmostEqual(work_entry_type.virtual_remaining_leaves, 160)
         self.assertAlmostEqual(work_entry_type.display_virtual_remaining_leaves, 144)
-        self.assertEqual(work_entry_type.remaining_leaves_label, "144 hours left")
+        self.assertEqual(work_entry_type.remaining_leaves_label, "144h left")
 
     @freeze_time('2026-09-29')
     def test_hours_selectable_type_takes_future_leaves_into_account(self):

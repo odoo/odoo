@@ -1,6 +1,6 @@
 from odoo import models
 from zoneinfo import ZoneInfo
-from odoo.tools.misc import format_date, format_duration
+from odoo.tools.misc import format_date
 
 
 class HrLeaveDisplayNameMixin(models.AbstractModel):
@@ -10,7 +10,7 @@ class HrLeaveDisplayNameMixin(models.AbstractModel):
     def _get_leave_duration_display(self, request_unit, number_of_hours, number_of_days):
         """Format duration string based on request unit (hours or days)"""
         if request_unit == 'hour':
-            return format_duration(number_of_hours)
+            return self.env['hr.work.entry.type']._format_hours(number_of_hours)
         if number_of_days <= 1:
             return self.env._("%(days)gd", days=number_of_days)
         return self.env._("%(days)g days", days=number_of_days)

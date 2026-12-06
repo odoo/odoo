@@ -1,8 +1,7 @@
 import { cookie } from "@web/core/browser/cookie";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { user } from "@web/core/user";
-import { formatNumber } from "@hr_holidays/views/hooks";
-import { formatDuration } from "@web/views/fields/formatters";
+import { formatTimeOffDuration } from "@hr_holidays/views/hooks";
 import { useService } from "@web/core/utils/hooks";
 import { Component, computed, t, useProps } from "@odoo/owl";
 export class TimeOffCardPopover extends Component {
@@ -16,6 +15,7 @@ export class TimeOffCardPopover extends Component {
         left: t.any(),
         warning: t.any(),
         closest: t.any(),
+        closestWarning: t.any(),
         unit_of_measure: t.any(),
         exceeding_duration: t.any(),
         close: t.any().optional(),
@@ -118,7 +118,6 @@ export class TimeOffCard extends Component {
         this.actionService = useService("action");
         this.lang = user.lang;
         this.isDarkTheme = cookie.get("color_scheme") === "dark";
-        this.formatNumber = formatNumber;
         const { data } = this.props;
         this.errorLeaves = Object.values(data.virtual_excess_data).map((data) => data.leave_id);
         this.errorLeavesDuration = Object.values(data.virtual_excess_data).reduce(
@@ -130,10 +129,7 @@ export class TimeOffCard extends Component {
     warning = computed(() => this.updateWarning());
 
     formatDuration(duration) {
-        if (this.props.data.unit_of_measure === "hour") {
-            return formatDuration({ hours: duration });
-        }
-        return formatNumber(this.lang, duration);
+        return formatTimeOffDuration(this.lang, duration, this.props.data.unit_of_measure);
     }
 
     updateWarning() {
@@ -155,13 +151,17 @@ export class TimeOffCard extends Component {
     getPopoverProps() {
         const { data, holidayStatusId, employeeId } = this.props;
         return {
-            allocated: formatNumber(this.lang, data.max_leaves),
-            accrual_bonus: formatNumber(this.lang, data.accrual_bonus),
-            approved: formatNumber(this.lang, data.leaves_approved),
-            planned: formatNumber(this.lang, data.leaves_requested),
-            left: formatNumber(this.lang, data.virtual_remaining_leaves),
+            allocated: this.formatDuration(data.max_leaves),
+            accrual_bonus: data.accrual_bonus ? this.formatDuration(data.accrual_bonus) : 0,
+            approved: this.formatDuration(data.leaves_approved),
+            planned: this.formatDuration(data.leaves_requested),
+            left: this.formatDuration(data.virtual_remaining_leaves),
             warning: this.warning(),
-            closest: data.closest_allocation_duration,
+            closest: this.formatDuration(data.closest_allocation_duration),
+            closestWarning: Boolean(
+                data.closest_allocation_duration &&
+                    data.closest_allocation_duration < data.virtual_remaining_leaves
+            ),
             unit_of_measure: data.unit_of_measure,
             exceeding_duration: data.exceeding_duration,
             allows_negative: data.allows_negative,

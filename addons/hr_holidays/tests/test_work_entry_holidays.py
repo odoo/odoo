@@ -649,7 +649,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
 
         self.assertEqual(working_leave.request_hour_from, 11)
         self.assertEqual(working_leave.request_hour_to, 17)
-        self.assertEqual(working_leave.with_context(leave_skip_state_check=True).duration_display, "6:00 hours")
+        self.assertEqual(working_leave.with_context(leave_skip_state_check=True).duration_display, "6h")
 
     def test_worked_time_leave_over_public_holiday(self):
         """Worked-time leaves should not duplicate overlapping public holidays.
