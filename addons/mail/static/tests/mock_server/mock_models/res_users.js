@@ -20,6 +20,8 @@ export class ResUsers extends webModels.ResUsers {
         ],
         default: "email",
     });
+    out_of_office_from = fields.Datetime();
+    out_of_office_to = fields.Datetime();
     role_ids = fields.Many2many({ relation: "res.role", string: "Roles" });
 
     /** Simulates `_init_store_data` on `res.users`. */
@@ -177,6 +179,7 @@ export class ResUsers extends webModels.ResUsers {
         res.one("partner_id", "_store_avatar_card_fields");
         res.attr("is_public", (u) => this._is_public(u.id));
         res.attr("status_message", undefined, { internal: true });
+        res.from_method("_store_out_of_office_fields", { internal: true });
         res.from_method("_store_im_status_fields", { internal: true });
     }
 
@@ -193,6 +196,13 @@ export class ResUsers extends webModels.ResUsers {
     _store_main_user_fields(res) {
         res.extend(["active", "partner_id", "share"]);
         res.attr("status_message", undefined, { internal: true });
+        res.from_method("_store_out_of_office_fields", { internal: true });
+    }
+
+    _store_out_of_office_fields(res) {
+        for (const fieldName of ["out_of_office_from", "out_of_office_to"]) {
+            res.attr(fieldName, undefined, { predicate: (u) => u.out_of_office_from && !u.share });
+        }
     }
 
     _store_init_fields(res) {

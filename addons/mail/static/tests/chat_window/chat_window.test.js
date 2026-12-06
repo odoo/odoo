@@ -30,7 +30,7 @@ import {
     setSelectionInComposer,
 } from "@mail/../tests/mail_test_helpers_composer";
 import { describe, expect, press, test, waitFor, waitForNone } from "@odoo/hoot";
-import { mockDate, tick } from "@odoo/hoot-mock";
+import { mockDate, mockTimeZone, tick } from "@odoo/hoot-mock";
 import {
     Command,
     contains,
@@ -1353,5 +1353,29 @@ test("show correspondent status message in chat window header", async () => {
     await start();
     await waitFor(
         ".o-mail-ChatWindow-header .o-mail-ChatWindow-statusSubtitle:text('Off on Wednesdays'):count(1)"
+    );
+});
+
+test("show when the correspondent is out of office in chat window header", async () => {
+    mockDate("2025-04-08 10:00:00");
+    mockTimeZone(0);
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    pyEnv["res.users"].create({
+        partner_id: partnerId,
+        out_of_office_from: "2025-04-09 09:00:00",
+        out_of_office_to: "2025-04-11 17:00:00",
+    });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    setupChatHub({ opened: [channelId] });
+    await start();
+    await waitFor(
+        ".o-mail-ChatWindow-header .o-mail-ChatWindow-statusSubtitle:text('Out of office tomorrow from 9:00 AM'):count(1)"
     );
 });

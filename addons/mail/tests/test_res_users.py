@@ -206,6 +206,29 @@ class TestUser(MailCommon):
                     })
                     self.assertFalse(portal_user.is_out_of_office, 'Portal users are never OOO')
 
+    @freeze_time("2025-06-18 08:00:00")
+    def test_out_of_office_in_formatted_display_name(self):
+        # Wednesday 10:00 in Brussels
+        now = datetime(2025, 6, 18, 8, 0)
+        for user, ooo_from, ooo_to, expected in [
+            (self.user_employee, now - timedelta(days=1), False, "Out of office"),
+            (self.user_employee, now - timedelta(days=1), datetime(2025, 6, 18, 14, 0), "Back at 4:00 PM"),
+            (self.user_employee, now - timedelta(days=1), datetime(2025, 6, 23, 7, 0), "Back on Jun 23"),
+            (self.user_employee, datetime(2025, 6, 18, 11, 0), False, "Out of office from 1:00 PM"),
+            (self.user_employee, datetime(2025, 6, 19, 6, 0), False, "Out of office tomorrow from 8:00 AM"),
+            (self.user_employee, datetime(2025, 6, 20, 6, 0), False, "Out of office on Friday from 8:00 AM"),
+            (self.user_employee, datetime(2025, 6, 25, 6, 0), False, ""),
+            (self.user_employee, now - timedelta(days=2), now - timedelta(days=1), ""),
+            (self.portal_user, now - timedelta(days=1), False, ""),
+        ]:
+            with self.subTest(user=user.name, ooo_from=ooo_from, ooo_to=ooo_to):
+                user.write({'out_of_office_from': ooo_from, 'out_of_office_to': ooo_to})
+                name = user.with_context(formatted_display_name=True, tz='Europe/Brussels').display_name
+                self.assertEqual(
+                    name.replace(" ", " "),
+                    f"{user.display_name} !!✈ {expected}!!" if expected else user.display_name,
+                )
+
     def test_web_create_users(self):
         src = [
             'POILUCHETTE@test.example.com',
