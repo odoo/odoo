@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 14:44+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -41,7 +41,7 @@ msgid ""
 "will add their specific templates and controllers to extend the customer\n"
 "portal.\n"
 "\n"
-"This module contains most code coming from odoo v10 website_portal. Purpose\n"
+"This module contains most code coming from Odoo v10 website_portal. Purpose\n"
 "of this module is to allow the display of a customer portal without having\n"
 "a dependency towards website editing and customization capabilities."
 msgstr ""
@@ -53,6 +53,30 @@ msgstr "pentru a vă valida acțiunea."
 
 #. module: portal
 #. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "\"Authorization\": f\"bearer {mcp_key}\","
+msgstr "\"Authorization\": f\"bearer {mcp_key}\","
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "\"Content-Type\": \"application/json\","
+msgstr "\"Content-Type\": \"application/json\","
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "# Store the API key securely, not in the code."
+msgstr "# Stocați cheia API în siguranță, nu în cod."
+
+#. module: portal
+#. odoo-python
+#: code:addons/portal/wizard/portal_share.py:0
+msgid "%(model_name)s shared with %(partner_names)s"
+msgstr "%(model_name)s partajat cu %(partner_names)s"
+
+#. module: portal
+#. odoo-javascript
 #: code:addons/portal/static/src/interactions/sidebar.js:0
 msgid "%s days overdue"
 msgstr "%s zile în urmă"
@@ -60,7 +84,7 @@ msgstr "%s zile în urmă"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_docs_entry
 msgid "'Icon for %s' % entry.name"
-msgstr ""
+msgstr "'Pictogramă pentru %s' % entry.name"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -89,11 +113,13 @@ msgid ""
 "<i class=\"oi m-auto ms-auto me-3\" data-icon=\"mail\" role=\"img\" aria-"
 "label=\"Send Message\"/>"
 msgstr ""
+"<i class=\"oi m-auto ms-auto me-3\" data-icon=\"mail\" role=\"img\" aria-"
+"label=\"Trimite mesaj\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "<i class=\"oi me-1\" data-icon=\"add\"/>Add"
-msgstr ""
+msgstr "<i class=\"oi me-1\" data-icon=\"add\"/>Adaugă"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_back_in_edit_mode
@@ -111,6 +137,8 @@ msgid ""
 "<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-icon=\"badge\"/> "
 "My Account"
 msgstr ""
+"<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-icon=\"badge\"/> "
+"Contul meu"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_dropdown
@@ -118,6 +146,8 @@ msgid ""
 "<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-"
 "icon=\"grid_view\"/> Apps"
 msgstr ""
+"<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-"
+"icon=\"grid_view\"/> Aplicații"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_dropdown
@@ -125,6 +155,8 @@ msgid ""
 "<i class=\"oi oi-fw small text-primary-emphasis\" data-icon=\"logout\"/> "
 "Logout"
 msgstr ""
+"<i class=\"oi oi-fw small text-primary-emphasis\" data-icon=\"logout\"/> "
+"Deconectare"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.record_pager
@@ -159,6 +191,8 @@ msgid ""
 "<span class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
 "label=\"Previous\" title=\"Previous\"/>"
 msgstr ""
+"<span class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"label=\"Anterior\" title=\"Anterior\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.pager
@@ -166,6 +200,8 @@ msgid ""
 "<span class=\"oi\" data-icon=\"chevron_forward\" role=\"img\" aria-"
 "label=\"Next\" title=\"Next\"/>"
 msgstr ""
+"<span class=\"oi\" data-icon=\"chevron_forward\" role=\"img\" aria-"
+"label=\"Următor\" title=\"Următor\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_footer
@@ -190,7 +226,7 @@ msgstr "<span class=\"small me-1 navbar-text\">Sortează după:</span>"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_contact
 msgid "<span class=\"small text-muted\">Your Contact</span>"
-msgstr ""
+msgstr "<span class=\"small text-muted\">Persoana dvs. de contact</span>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_template
@@ -224,7 +260,7 @@ msgstr "Avertizare acces"
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_details
 msgid "Account Details"
-msgstr ""
+msgstr "Detalii cont"
 
 #. module: portal
 #. odoo-python
@@ -285,10 +321,16 @@ msgid "Already Registered"
 msgstr "Deja înregistrat"
 
 #. module: portal
+#. odoo-python
+#: code:addons/portal/wizard/portal_share.py:0
+msgid "An email invitation has been sent to the selected users."
+msgstr "A fost trimisă o invitație prin e-mail utilizatorilor selectați."
+
+#. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_profile_editor.js:0
 msgid "An error occurred while saving your profile."
-msgstr ""
+msgstr "A apărut o eroare la salvarea profilului."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
@@ -319,12 +361,12 @@ msgstr "Adresă de facturare"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Billing addresses"
-msgstr ""
+msgstr "Adrese de facturare"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__category
 msgid "Category"
-msgstr ""
+msgstr "Categorie"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -338,6 +380,9 @@ msgid ""
 "Changing %(field_description)s is not allowed once document(s) have been "
 "issued for your account. Please contact us directly for this operation."
 msgstr ""
+"Modificarea câmpului %(field_description)s nu este permisă după emiterea "
+"documentelor pentru contul dvs. Contactați-ne direct pentru această "
+"operațiune."
 
 #. module: portal
 #. odoo-python
@@ -346,6 +391,8 @@ msgid ""
 "Changing country is not allowed once document(s) have been issued for your "
 "account. Please contact us directly for this operation."
 msgstr ""
+"Modificarea țării nu este permisă după emiterea documentelor pentru contul "
+"dvs. Contactați-ne direct pentru această operațiune."
 
 #. module: portal
 #. odoo-python
@@ -371,7 +418,7 @@ msgstr "Localitate"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "City..."
-msgstr ""
+msgstr "Oraș..."
 
 #. module: portal
 #. odoo-javascript
@@ -391,17 +438,17 @@ msgstr "Închide"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.message_thread
 msgid "Communication History"
-msgstr ""
+msgstr "Istoric comunicări"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Company"
-msgstr ""
+msgstr "Companie"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__is_config_card
 msgid "Config Card"
-msgstr ""
+msgstr "Card de configurare"
 
 #. module: portal
 #: model:ir.model,name:portal.model_res_config_settings
@@ -416,24 +463,18 @@ msgstr "Configurați parametrii conexiunii"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_security.js:0
-msgid "Confirm"
-msgstr "Confirmă"
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/interactions/portal_security.js:0
 msgid "Confirm Password"
 msgstr "Confirmare parolă"
 
 #. module: portal
 #: model:portal.entry,name:portal.portal_entry_base
 msgid "Connection & Security"
-msgstr ""
+msgstr "Conexiune și securitate"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Connection &amp; Security"
-msgstr "Conexiune &amp; Securitate"
+msgstr "Conexiune &amp; securitate"
 
 #. module: portal
 #: model:ir.model,name:portal.model_res_partner
@@ -451,6 +492,18 @@ msgstr "Contacte"
 
 #. module: portal
 #. odoo-javascript
+#: code:addons/portal/static/src/interactions/portal_security.js:0
+msgid "Copied to clipboard"
+msgstr "Copiat în clipboard"
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "Copy to clipboard"
+msgstr ""
+
+#. module: portal
+#. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_composer.js:0
 msgid "Could not save file %s"
 msgstr "Nu s-a putut salva fișierul %s"
@@ -464,7 +517,13 @@ msgstr "Țară"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Country..."
-msgstr ""
+msgstr "Țară..."
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/interactions/portal_security.js:0
+msgid "Create Key"
+msgstr "Creează cheia"
 
 #. module: portal
 #: model:ir.model,website_form_label:portal.model_res_partner
@@ -496,7 +555,7 @@ msgstr "Chei API client"
 #: model:ir.module.module,shortdesc:base.module_portal
 #: model:ir.module.module,summary:base.module_portal
 msgid "Customer Portal"
-msgstr ""
+msgstr "Portalul clientului"
 
 #. module: portal
 #: model:ir.model.fields,help:portal.field_portal_mixin__access_url
@@ -516,6 +575,7 @@ msgstr "Dragă"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
+#: model_terms:ir.ui.view,arch_db:portal.profile_picture_card
 msgid "Delete"
 msgstr "Șterge"
 
@@ -537,7 +597,7 @@ msgstr "Adresă de livrare"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Delivery addresses"
-msgstr ""
+msgstr "Adrese de livrare"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -547,7 +607,7 @@ msgstr "Descriere"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__description
 msgid "Description of Card"
-msgstr ""
+msgstr "Descrierea cardului"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
@@ -580,7 +640,7 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Discard"
-msgstr ""
+msgstr "Renunță"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_ir_http__display_name
@@ -601,6 +661,11 @@ msgid "Display Name"
 msgstr "Nume afișat"
 
 #. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.portal_my_security
+msgid "Documentation"
+msgstr ""
+
+#. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/sidebar.js:0
 msgid "Due in %s days"
@@ -613,6 +678,11 @@ msgid "Due today"
 msgstr "Scadentă astăzi"
 
 #. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.profile_picture_card
+msgid "Edit"
+msgstr ""
+
+#. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
 msgid "Edit this address"
 msgstr "Editați adresa"
@@ -621,7 +691,7 @@ msgstr "Editați adresa"
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__email
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Email"
-msgstr "Email"
+msgstr "E-mail"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -634,12 +704,6 @@ msgid "Email Thread"
 msgstr "Fir E-mail"
 
 #. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "Enter a description of and purpose for the key."
-msgstr "Introduceți o descriere a cheii și scopul acesteia."
-
-#. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Expiration Date"
 msgstr "Data expirării"
@@ -647,14 +711,14 @@ msgstr "Data expirării"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "Forgot password?"
-msgstr "Ați uitat parola?"
+msgid "Expires"
+msgstr "Expiră"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "Give a duration for the key's validity"
-msgstr ""
+msgid "Forgot password?"
+msgstr "Ați uitat parola?"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -681,14 +745,6 @@ msgstr "Permite acces portal"
 #: model:ir.model,name:portal.model_ir_http
 msgid "HTTP Routing"
 msgstr "Rutare HTTP"
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid ""
-"Here is your new API key, use it instead of a password for RPC access.\n"
-"                Your login is still necessary for interactive usage."
-msgstr ""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
@@ -728,18 +784,12 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "If you want to modify it, update"
-msgstr ""
+msgstr "Dacă doriți să îl modificați, actualizați"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__image
 msgid "Image"
-msgstr ""
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "Important:"
-msgstr "Important:"
+msgstr "Imagine"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -760,7 +810,7 @@ msgstr "Adresă email invalidă"
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "Invalid Email! Please enter a valid email address."
-msgstr "E-mail invalid! Te rog introdu o adresă de email validă."
+msgstr "Adresă de e-mail nevalidă. Introduceți o adresă de e-mail validă."
 
 #. module: portal
 #. odoo-python
@@ -792,10 +842,8 @@ msgstr "Este portalul"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid ""
-"It is very important that this description be clear\n"
-"                and complete,"
-msgstr ""
+msgid "Key Name — your only way to identify that key"
+msgstr "Numele cheii — singurul mod de a identifica această cheie"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__write_uid
@@ -873,13 +921,7 @@ msgstr "Adresele mele"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Name"
-msgstr ""
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "Name your key"
-msgstr "Denumiți cheia"
+msgstr "Nume"
 
 #. module: portal
 #. odoo-javascript
@@ -907,7 +949,7 @@ msgstr "Notă"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_record_sidebar
 msgid "Odoo Logo"
-msgstr "Odoo Logo"
+msgstr "Sigla Odoo"
 
 #. module: portal
 #. odoo-python
@@ -920,6 +962,7 @@ msgstr "Numai utilizatorii interni și ai portalului pot crea chei API"
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "Oops! Something went wrong. Try to reload the page and log in."
 msgstr ""
+"Hopa! Ceva n-a mers bine. Încercați să reîncărcați pagina și conectați-vă."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard__partner_ids
@@ -949,7 +992,7 @@ msgstr "Telefon"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__placeholder_count
 msgid "Placeholder Count"
-msgstr ""
+msgstr "Număr de substituenți"
 
 #. module: portal
 #. odoo-javascript
@@ -972,7 +1015,7 @@ msgstr "Adresă URL Portal"
 #. module: portal
 #: model:ir.model,name:portal.model_portal_entry
 msgid "Portal Entry"
-msgstr ""
+msgstr "Acces la portal"
 
 #. module: portal
 #: model:ir.model,name:portal.model_portal_mixin
@@ -1064,9 +1107,11 @@ msgid "Save Address"
 msgstr "Salvați adresa"
 
 #. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Scope"
-msgstr "Scope"
+msgstr "Scop"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_searchbar
@@ -1087,7 +1132,7 @@ msgstr "Controlul securitatii"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_mixin__access_token
 msgid "Security Token"
-msgstr "Security Token"
+msgstr "Token de securitate"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -1119,6 +1164,12 @@ msgid "Share Document"
 msgstr "Documente partajate"
 
 #. module: portal
+#. odoo-python
+#: code:addons/portal/wizard/portal_share.py:0
+msgid "Shared successfully"
+msgstr "Partajat cu succes"
+
+#. module: portal
 #: model:ir.model.fields,field_description:portal.field_ir_ui_view__customize_show
 msgid "Show As Optional Inherit"
 msgstr "Afișați ca moștenire opțională"
@@ -1126,6 +1177,11 @@ msgstr "Afișați ca moștenire opțională"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__show_in_portal
 msgid "Show in Portal"
+msgstr "Afișează în portal"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.portal_my_security
+msgid "Show password"
 msgstr ""
 
 #. module: portal
@@ -1162,7 +1218,7 @@ msgstr "Județ"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "State / Province..."
-msgstr ""
+msgstr "Județ / provincie..."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__email_state
@@ -1177,7 +1233,7 @@ msgstr "Stradă și număr"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__url
 msgid "Target URL"
-msgstr ""
+msgstr "Adresa URL vizată"
 
 #. module: portal
 #. odoo-javascript
@@ -1189,13 +1245,15 @@ msgstr "Mulțumesc!"
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "The %(field_description)s is managed on your company account."
-msgstr ""
+msgstr "Câmpul %(field_description)s este gestionat în contul companiei dvs."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "The %(field_description)s is managed on your main account address."
 msgstr ""
+"Câmpul %(field_description)s este gestionat la adresa principală a contului "
+"dvs."
 
 #. module: portal
 #. odoo-python
@@ -1225,6 +1283,8 @@ msgstr "Fișierul atașat nu există sau nu aveți drepturile de a-l accesa."
 #: code:addons/portal/controllers/portal.py:0
 msgid "The company billing details can only be updated on the company account."
 msgstr ""
+"Datele de facturare ale companiei pot fi actualizate doar din contul "
+"companiei."
 
 #. module: portal
 #. odoo-python
@@ -1246,18 +1306,6 @@ msgstr "Contactul „%s” nu are o adresă de e-mail validă."
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "The contact \"%s\" has the same email as an existing user"
 msgstr "Contactul „%s” are aceeași adresă de e-mail ca un utilizator existent"
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "The key cannot be retrieved later and provides"
-msgstr ""
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "The key will be deleted once this period has elapsed."
-msgstr ""
 
 #. module: portal
 #. odoo-python
@@ -1305,7 +1353,17 @@ msgstr "Acest document nu există."
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_back_in_edit_mode
 msgid "This is a preview of the customer portal."
-msgstr "Aceasta este o previzualizare pentru portalului clientului."
+msgstr "Aceasta este o previzualizare a portalului clientului."
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid ""
+"This key won't be shown again. Please copy it and store it securely. Treat "
+"it like a password, it grants full access to your account."
+msgstr ""
+"Această cheie nu va mai fi afișată. Copiați-o și păstrați-o într-un loc "
+"sigur. Tratați-o ca pe o parolă: oferă acces complet la contul dvs."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -1327,12 +1385,18 @@ msgstr ""
 #: model:ir.model.fields,help:portal.field_portal_wizard__welcome_message
 msgid "This text is included in the email sent to new users of the portal."
 msgstr ""
-"Textul este inclus in email-ul trimis noilor utilizatori ai portalului."
+"Textul este inclus în e-mailul trimis noilor utilizatori ai portalului."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__name
 msgid "Title of Card"
-msgstr ""
+msgstr "Titlul cardului"
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "To login, use the following parameters (Python):"
+msgstr "Pentru autentificare, folosiți următorii parametri (Python):"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_searchbar
@@ -1346,6 +1410,8 @@ msgid ""
 "Updating VAT number is not allowed once document(s) have been issued for "
 "your account. Please contact us directly for this operation."
 msgstr ""
+"Actualizarea codului TVA nu este permisă după emiterea documentelor pentru "
+"contul dvs. Contactați-ne direct pentru această operațiune."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__user_id
@@ -1390,12 +1456,6 @@ msgid "View"
 msgstr "Afișare"
 
 #. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "What's this key for?"
-msgstr "Pentru ce este această cheie?"
-
-#. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__wizard_id
 msgid "Wizard"
 msgstr "Asistent"
@@ -1421,19 +1481,19 @@ msgstr "Notează cheia"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Wrong password."
-msgstr "Parolă greşită"
+msgstr "Parolă greșită."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "You cannot archive your main address"
-msgstr "Nu puteți arhiva adresa principală."
+msgstr "Nu puteți arhiva adresa principală"
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "You cannot edit another user's profile."
-msgstr ""
+msgstr "Nu puteți edita profilul altui utilizator."
 
 #. module: portal
 #. odoo-python
@@ -1445,7 +1505,7 @@ msgstr "Nu puteți lăsa necompletat câmpul parolă."
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "You must be"
-msgstr ""
+msgstr "Trebuie să fii"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -1462,7 +1522,7 @@ msgstr "Ar trebui să acordați mai întâi portalului accesul partenerului „%
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "Your Account"
-msgstr ""
+msgstr "Contul dvs."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_contact
@@ -1477,8 +1537,8 @@ msgstr "Cod poștal"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "full access"
-msgstr "ACCES COMPLET"
+msgid "e.g. \"Odoo MCP\""
+msgstr "de ex. „Odoo MCP”"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_template
@@ -1488,18 +1548,26 @@ msgstr "v-a invitat să accesați următoarele"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid ""
-"it will be the only way to\n"
-"                identify the key once created"
-msgstr ""
-"va fi singura modalitate de a\n"
-"                identifica cheia odată creată"
+msgid "headers = {"
+msgstr "headers = {"
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "import requests"
+msgstr "import requests"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "logged in"
 msgstr "conectat"
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
+msgstr "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_record_sidebar
@@ -1509,30 +1577,21 @@ msgstr "odoo"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__sequence
 msgid "sequence"
-msgstr ""
+msgstr "secvență"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "to post a comment."
-msgstr ""
+msgstr "pentru a posta un comentariu."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "to your user account, it is very important to store it securely."
-msgstr ""
+msgid "url = \""
+msgstr "url = \""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "your account details"
 msgstr "detaliile contului dvs."
-
-#~ msgid "Company Name"
-#~ msgstr "Numele companiei"
-
-#~ msgid "Contact Details"
-#~ msgstr "Detalii Contact"
-
-#~ msgid "Your name"
-#~ msgstr "Numele dvs."

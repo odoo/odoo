@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-11 09:33+0000\n"
 "Last-Translator: \"Tony Ng (ngto)\" <ngto@odoo.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -158,7 +158,7 @@ msgid ""
 "                <a href=\"/\"><img t-if=\"not "
 "object.survey_id.create_uid.company_id.uses_default_logo\" t-attf-src=\"/"
 "logo.png?company={{ object.survey_id.create_uid.company_id.id }}\" "
-"style=\"vertical-align:baseline;max-width:100px;\"/></a>\n"
+"style=\"vertical-align:baseline;max-width:100px;\"></a>\n"
 "            </td><td style=\"text-align:right;vertical-align:middle;\">\n"
 "                    Certification: <t t-out=\"object.survey_id.display_name "
 "or ''\">Feedback Form</t>\n"
@@ -178,49 +178,13 @@ msgid ""
 "                    certification\n"
 "                </p>\n"
 "                <p>Congratulations for passing the test with a score of "
-"<strong t-out=\"object.scoring_percentage\"/>%!</p>\n"
+"<strong t-out=\"object.scoring_percentage\"></strong>%!</p>\n"
 "            </td></tr>\n"
 "        </tbody>\n"
 "    </table>\n"
 "</div>\n"
 "            "
 msgstr ""
-"<div style=\"background:#F0F0F0;color:#515166;padding:10px 0px;font-"
-"family:Arial,Helvetica,sans-serif;font-size:14px;\">\n"
-"    <table style=\"width:600px;margin:5px auto;\">\n"
-"        <tbody>\n"
-"            <tr><td>\n"
-"                <!-- We use the logo of the company that created the survey "
-"(to handle multi company cases) -->\n"
-"                <a href=\"/\"><img t-if=\"not "
-"object.survey_id.create_uid.company_id.uses_default_logo\" t-attf-src=\"/"
-"logo.png?company={{ object.survey_id.create_uid.company_id.id }}\" "
-"style=\"vertical-align:baseline;max-width:100px;\"/></a>\n"
-"            </td><td style=\"text-align:right;vertical-align:middle;\">\n"
-"                    認證： <t t-out=\"object.survey_id.display_name or ''\">"
-"回應表格</t>\n"
-"            </td></tr>\n"
-"        </tbody>\n"
-"    </table>\n"
-"    <table style=\"width:600px;margin:0px auto;background:white;border:1px "
-"solid #e1e1e1;\">\n"
-"        <tbody>\n"
-"            <tr><td style=\"padding:15px 20px 10px 20px;\">\n"
-"                <p><span t-out=\"object.partner_id.name or '參加者'\">參加者"
-"</span> 你好！</p>\n"
-"                <p>\n"
-"                    現附上你的\n"
-"                        <strong t-out=\"object.survey_id.display_name or "
-"''\">家具創作</strong>\n"
-"                    認證\n"
-"                </p>\n"
-"                <p>恭喜你測試合格並得分 <strong t-"
-"out=\"object.scoring_percentage\"/>%！</p>\n"
-"            </td></tr>\n"
-"        </tbody>\n"
-"    </table>\n"
-"</div>\n"
-"            "
 
 #. module: survey
 #: model:mail.template,body_html:survey.mail_template_user_input_invite
@@ -228,7 +192,7 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Dear <t t-out=\"object.partner_id.name or "
-"'participant'\">participant</t><br/><br/>\n"
+"'participant'\">participant</t><br><br>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            You have been invited to take a new certification.\n"
 "        </t>\n"
@@ -252,7 +216,7 @@ msgid ""
 "        </div>\n"
 "        <t t-if=\"object.deadline\">\n"
 "            Please answer the survey for <t t-"
-"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br/><br/>\n"
+"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br><br>\n"
 "        </t>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            We wish you good luck!\n"
@@ -264,43 +228,6 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        <t t-out=\"object.partner_id.name or '參加者'\">參加者</t> 你好！<br/"
-"><br/>\n"
-"        <t t-if=\"object.survey_id.certification\">\n"
-"            你已獲邀請參加新的認證。\n"
-"        </t>\n"
-"        <t t-else=\"\">\n"
-"            我們正在進行一項調查，希望你能抽空回應。\n"
-"        </t>\n"
-"        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
-"            <a t-att-href=\"(object.get_start_url())\" t-attf-"
-"style=\"background-color: {{user.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
-"{{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
-"font-size:13px;\">\n"
-"                <t t-if=\"object.survey_id.certification\">\n"
-"                    開始認證\n"
-"                </t>\n"
-"                <t t-else=\"\">\n"
-"                    開始回應問卷\n"
-"                </t>\n"
-"            </a>\n"
-"        </div>\n"
-"        <t t-if=\"object.deadline\">\n"
-"            請於 <t t-out=\"format_date(object.deadline) or ''\">05/05/2021</"
-"t> 之前回應問卷 / 接受認證。<br/><br/>\n"
-"        </t>\n"
-"        <t t-if=\"object.survey_id.certification\">\n"
-"            祝你好運！\n"
-"        </t>\n"
-"        <t t-else=\"\">\n"
-"            先感謝你的參與。\n"
-"        </t>\n"
-"    \n"
-"</div>\n"
-"            "
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_question_form
@@ -905,9 +832,8 @@ msgid "Ask something..."
 msgstr ""
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
 #: model:ir.model.fields.selection,name:survey.selection__survey_survey__survey_type__assessment
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Assessment"
 msgstr "評估"
 
@@ -1132,6 +1058,11 @@ msgstr "未為調查配置認證圖章%(survey_name)s"
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.certification_report_view_general
 msgid "Certification failed"
+msgstr ""
+
+#. module: survey
+#: model:ir.model.fields,field_description:survey.field_survey_user_input__certification_number
+msgid "Certification n°"
 msgstr ""
 
 #. module: survey
@@ -1727,6 +1658,12 @@ msgid "Duplicate Question"
 msgstr "複製問題"
 
 #. module: survey
+#. odoo-javascript
+#: code:addons/survey/static/src/question_page/description_page_field.xml:0
+msgid "Edit"
+msgstr ""
+
+#. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
 msgid "Edit Survey"
 msgstr "編輯問卷"
@@ -1893,8 +1830,7 @@ msgid "Gamification Challenge"
 msgstr "遊戲化挑戰"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Gather feedbacks from your employees and customers"
 msgstr "收集員工及客戶意見"
 
@@ -1947,9 +1883,8 @@ msgid "Handle existing"
 msgstr "處理現有的"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
-msgid "Handle quiz & certifications"
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Handle quiz &amp; certifications"
 msgstr ""
 
 #. module: survey
@@ -2176,7 +2111,7 @@ msgstr ""
 #: model:ir.model.fields,help:survey.field_survey_survey__users_login_required
 msgid ""
 "If checked, users have to login before answering even with a valid token."
-msgstr "如果勾選此項，使用者必須在回答之前登入並使用有效的代碼(token)。"
+msgstr "若勾選，就算使用者有有效的權杖/代碼(token)，仍須先登入才可作答。"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.question_container
@@ -2288,7 +2223,7 @@ msgstr "僅邀請人員"
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_invite__is_mail_template_editor
 msgid "Is Editor"
-msgstr "是編輯器"
+msgstr "有編輯權限"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__message_is_follower
@@ -2570,6 +2505,7 @@ msgstr "有限的嘗試次數"
 #. odoo-python
 #: code:addons/survey/models/templates/survey_survey.py:0
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Live Session"
 msgstr "實時投票"
 
@@ -2615,8 +2551,7 @@ msgid "Mail Template"
 msgstr "信件範本"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Make your presentations more fun by sharing questions live"
 msgstr "現場實時分享問題，為簡報會增添趣味"
 
@@ -2912,8 +2847,7 @@ msgid "No Questions yet!"
 msgstr "尚未設置問題！"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "No Survey Found"
 msgstr "未找到調查"
 
@@ -3181,8 +3115,8 @@ msgid ""
 "usually be a placeholder expression that provides the appropriate language, "
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
-"發送電子郵件時使用的翻譯語言（ISO 代碼），可選填。若未有設定，會使用合作夥伴"
-"的主要語言。通常，這會是佔位表達式，指示適當的語言，例如："
+"發送電子郵件所使用的翻譯語言之 ISO 代碼，可選填。若未有設定，會使用合作夥伴的"
+"主要語言。通常會是佔位表達式，指示適當的語言，例如："
 "{{ object.partner_id.lang }}。"
 
 #. module: survey
@@ -3348,8 +3282,7 @@ msgid "Pick a Template..."
 msgstr "選擇一個範本⋯"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Pick a sample or"
 msgstr ""
 
@@ -3596,7 +3529,7 @@ msgstr "已註冊"
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_invite__render_model
 msgid "Rendering Model"
-msgstr "呈現模型"
+msgstr "繪製模型"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
@@ -3850,6 +3783,21 @@ msgid "See you soon!"
 msgstr "期待很快見到你！"
 
 #. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Assessment template"
+msgstr ""
+
+#. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Live Session template"
+msgstr ""
+
+#. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Survey template"
+msgstr ""
+
+#. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_fill_header
 msgid "Select a language"
 msgstr "選擇語言"
@@ -4090,8 +4038,7 @@ msgid "Start date and time"
 msgstr "開始日期和時間"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Start from scratch"
 msgstr "由零開始"
 
@@ -4195,8 +4142,6 @@ msgid "Suggestion"
 msgstr "建議"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
 #: model:ir.model,name:survey.model_survey_survey
 #: model:ir.model.fields,field_description:survey.field_gamification_badge__survey_id
 #: model:ir.model.fields,field_description:survey.field_survey_invite__survey_id
@@ -4208,6 +4153,7 @@ msgstr "建議"
 #: model_terms:ir.ui.view,arch_db:survey.survey_question_search
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_activity
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_search
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_tree
 #: model_terms:ir.ui.view,arch_db:survey.survey_user_input_line_view_search
@@ -4448,6 +4394,12 @@ msgid "The badge for each survey should be unique!"
 msgstr "每個調查的圖章應該是獨一無二的!"
 
 #. module: survey
+#. odoo-python
+#: code:addons/survey/models/survey_user_input.py:0
+msgid "The certification number must consist only of digits."
+msgstr ""
+
+#. module: survey
 #: model:survey.question.answer,value:survey.survey_feedback_p2_q2_row4
 msgid "The checkout process is clear and secure"
 msgstr "結賬過程清晰安全"
@@ -4673,7 +4625,9 @@ msgstr ""
 msgid ""
 "This survey does not allow external people to participate. You should create "
 "user accounts or update survey access mode accordingly."
-msgstr "此調查不允許外部人員參與。 您應該建立使用者帳戶或更新調查存取模式。"
+msgstr ""
+"此調查不允許外部人員參與。你可為調查參加者建立使用者帳戶，或更改調查的存取模"
+"式。"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_closed_expired
@@ -4714,7 +4668,7 @@ msgstr "時間限制（秒）"
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_question__title
 msgid "Title"
-msgstr "稱謂"
+msgstr "標題"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_invite_view_form
@@ -5382,24 +5336,3 @@ msgid ""
 "⚠️ This question is positioned before some or all of its triggers and could "
 "be skipped."
 msgstr "⚠️ 此問題放置在它部份或全部觸發問題之前，故此可以跳過。"
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">Completed</"
-#~ "span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">已完成</"
-#~ "span>"
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-"
-#~ "muted\">Registered</span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">已註冊</"
-#~ "span>"
-
-#~ msgid "<span class=\"mx-1\">-</span>"
-#~ msgstr "<span class=\"mx-1\">-</span>"

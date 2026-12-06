@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo 9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:38+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Hindi <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -29,10 +29,9 @@ msgid ""
 "\n"
 "This application allows you to manage your employees' daily expenses. It "
 "gives you access to your employees’ fee notes and give you the right to "
-"complete and validate or refuse the notes. After validation it creates an "
-"invoice for the employee.\n"
-"Employee can encode their own expenses and the validation flow puts it "
-"automatically in the accounting after validation by managers.\n"
+"complete and validate or refuse the notes.\n"
+"Employee can encode their own expenses, and approved expenses can then be "
+"marked as paid.\n"
 "\n"
 "\n"
 "The whole flow is implemented as:\n"
@@ -40,27 +39,11 @@ msgid ""
 "* Draft expense\n"
 "* Submitted by the employee to his manager\n"
 "* Approved by his manager\n"
-"* Validation by the accountant and accounting entries creation\n"
+"* Paid\n"
 "\n"
-"This module also uses analytic accounting and is compatible with the invoice "
-"on timesheet module so that you are able to automatically re-invoice your "
-"customers' expenses if your work by project.\n"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__has_existing_bill
-msgid ""
-" - When a bill already exists, the payment will use the supplier payable "
-"account so it can be matched with the bill.\n"
-"                 - When no bill exists, the payment will be recorded "
-"directly on the expense account, as usual.\n"
-"            "
-msgstr ""
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "%(employee_name)s: %(expense_name)s"
+"This module is compatible with the Invoicing, Sale, Project and Payroll app "
+"in order to re-invoice expenses to your customers and reimburse your "
+"employees through their payslips.\n"
 msgstr ""
 
 #. module: hr_expense
@@ -98,10 +81,9 @@ msgstr "%(user)s पुष्टि करता है कि यह खर्�
 #. module: hr_expense
 #: model:ir.actions.report,print_report_name:hr_expense.action_report_hr_expense
 msgid ""
-"'Expense - %s - %s' % (object.employee_id.name, (object.name).replace('/', "
-"''))"
+"'Expense - %s - %s' % (object.employee_id.name, (object.name or "
+"'').replace('/', ''))"
 msgstr ""
-"'खर्च - %s - %s' % (object.employee_id.name, (object.name).replace('/', ''))"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
@@ -127,23 +109,9 @@ msgid "<i class=\"oi\" data-icon=\"east\"/> Setup your alias domain"
 msgstr "<i class=\"oi\" data-icon=\"east\"/> अपना एलियास डोमेन सेटअप करें"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-msgid "<span class=\"mx-1\" invisible=\"split_possible\">/</span>"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_payment_form_inherit_expense
-msgid "<span class=\"o_stat_text\">Expense</span>"
-msgstr "<span class=\"o_stat_text\">खर्च</span>"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "<span class=\"o_stat_text\">Journal Entry</span>"
-msgstr "<span class=\"o_stat_text\">जनरल एंट्री</span>"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "<span class=\"o_stat_text\">Payment</span>"
+#: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
+msgid ""
+"<span class=\"text-muted\" invisible=\"standard_price\">Per expense</span>"
 msgstr ""
 
 #. module: hr_expense
@@ -153,18 +121,13 @@ msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "<span>Date:</span>"
-msgstr "<span>तारीख:</span>"
+msgid "<span>Approver:</span>"
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "<span>Employee:</span>"
 msgstr "<span>कर्मचारी:</span>"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "<span>Manager:</span>"
-msgstr "<span>मैनेजर:</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
@@ -180,21 +143,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
 msgid "A new expense is waiting for your approval in Odoo."
 msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__account_id
-msgid "Account"
-msgstr "खाता"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "Accounting"
-msgstr "अकाउंटिंग"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-msgid "Accounting Date"
-msgstr "अकाउंटिंग की तारीख"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_needaction
@@ -238,6 +186,11 @@ msgid "Activity Types"
 msgstr "ऐक्टिविटी टाइप"
 
 #. module: hr_expense
+#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
+msgid "Add non reimbursed expenses in pay runs."
+msgstr ""
+
+#. module: hr_expense
 #: model:res.groups,name:hr_expense.group_hr_expense_manager
 msgid "Administrator"
 msgstr "एडमिन"
@@ -251,32 +204,6 @@ msgstr "एलियास"
 #: model:res.groups,name:hr_expense.group_hr_expense_user
 msgid "All Approver"
 msgstr "मंज़ूरी देने वाले सभी लोग"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "All Paid"
-msgstr "सभी चुकाया गया"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "All payment methods allowed"
-msgstr "पेमेंट के सभी तरीके की अनुमति हैं"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "All to Pay"
-msgstr "भुगतान करने के लिए कुल राशि"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "All to Post"
-msgstr "पोस्ट करने के लिए सभी"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__amount_residual
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-msgid "Amount Due"
-msgstr "बकाया रकम"
 
 #. module: hr_expense
 #. odoo-python
@@ -296,15 +223,6 @@ msgid "An error occurred during the upload"
 msgstr "अपलोड के दौरान कोई गड़बड़ी हुई"
 
 #. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__account_id
-msgid ""
-"An expense account is expected for employee paid expenses and company paid "
-"expenses without a matched bill.\n"
-"For company paid expenses with a matched bill, the account needs to be the "
-"payable account of the bill."
-msgstr ""
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/views/expense_form_view.js:0
 msgid ""
@@ -313,8 +231,6 @@ msgid ""
 msgstr ""
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split_form_view
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Analytic"
 msgstr ""
@@ -326,7 +242,6 @@ msgstr "एनालिटिक अकाउंट"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__analytic_distribution
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__analytic_distribution
 msgid "Analytic Distribution"
 msgstr "एनालिटिक डिस्ट्रिब्यूशन"
 
@@ -337,19 +252,16 @@ msgstr "एनालिटिक प्लान की ऐप्लिकेब
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__analytic_precision
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__analytic_precision
 msgid "Analytic Precision"
 msgstr "एनालिटिक प्रीसीज़न"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__approval_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__approval_date
 msgid "Approval Date"
 msgstr "अनुमति मिलने की तारीख"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__approval_state
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__approval_state
 msgid "Approval State"
 msgstr "अनुमति की स्थिति"
 
@@ -364,10 +276,14 @@ msgstr "अनुमति दें"
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__approved
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__approved
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense_split__approval_state__approved
 #: model:mail.message.subtype,name:hr_expense.mt_expense_approved
 msgid "Approved"
 msgstr "स्वीकृत"
+
+#. module: hr_expense
+#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__manager_id
+msgid "Approver"
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -415,48 +331,19 @@ msgid "Auto-validation"
 msgstr "ऑटो-वैलिडेशन"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__accounting_date
-msgid "Bill Date"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_post_wizard_view
-msgid "Bill date"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__tax_ids
-msgid ""
-"Both price-included and price-excluded taxes will behave as price-included "
-"taxes for expenses."
-msgstr ""
-"खर्चों के मामले में, वे सभी टैक्स जो कीमत में जुड़े हैं या कीमत के बाहर हैं, उन्हें कीमत में शामिल "
-"टैक्स ही माना जाएगा।"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "Business Trip"
-msgstr "बिज़नेस ट्रिप"
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_approve
 msgid "Can Approve"
 msgstr "अनुमति दे सकता है"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_edit_account
-msgid "Can Edit Account"
+#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_pay
+msgid "Can Pay"
 msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_reset
 msgid "Can Reset"
 msgstr "रीसेट कर सकता है"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Cap Reimbursement to Policy"
-msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -486,13 +373,17 @@ msgid "Communication"
 msgstr "कम्यूनिकेशन"
 
 #. module: hr_expense
-#: model:ir.model,name:hr_expense.model_res_company
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__company_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__company_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__company_id
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Company"
 msgstr "संस्था"
+
+#. module: hr_expense
+#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__company_account
+msgid "Company Card"
+msgstr ""
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_res_config_settings
@@ -508,11 +399,6 @@ msgstr "कॉन्फ़िगरेशन"
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_kanban_view
 msgid "Cost:"
 msgstr "कीमत:"
-
-#. module: hr_expense
-#: model_terms:ir.actions.act_window,help:hr_expense.action_hr_expense_account
-msgid "Create a new expense"
-msgstr "नया खर्च बनाएं"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -534,42 +420,26 @@ msgstr "आंकड़ें पाने के लिए नए खर्च�
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid ""
 "Create prepaid virtual and physical cards for both one-time and recurring "
-"expenses, integrated into Odoo through Stripe Issuing."
+"expenses,                                      integrated into Odoo through "
+"Stripe Issuing."
 msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__create_uid
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__create_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__create_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__create_uid
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__create_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__create_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__create_uid
 msgid "Created by"
 msgstr "इन्होंने बनाया"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__create_date
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__create_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__create_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__create_date
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__create_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__create_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__create_date
 msgid "Created on"
 msgstr "इस तारीख को बनाया गया"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "Credit Card"
-msgstr "क्रेडिट कार्ड"
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__currency_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__currency_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__currency_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__currency_id
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Currency"
 msgstr "करेंसी"
 
@@ -580,6 +450,7 @@ msgstr "करेंसी रेट"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__date
+#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Date"
 msgstr ""
 
@@ -594,18 +465,6 @@ msgid "Default Alias Name for Expenses"
 msgstr "खर्चों के लिए डिफ़ॉल्ट उपनाम"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_res_company__expense_journal_id
-#: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__expense_journal_id
-msgid "Default Expense Journal"
-msgstr "डिफ़ॉल्ट एक्सपेंस जर्नल"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "Default accounting journal for expenses paid by employees."
-msgstr ""
-"वह जर्नल जिसमें कर्मचारियों द्वारा किए गए खर्चों को डिफ़ॉल्ट रूप से दर्ज किया जाता है।"
-
-#. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_department
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__department_id
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -614,7 +473,6 @@ msgstr "विभाग"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__name
 msgid "Description"
 msgstr "विवरण"
 
@@ -626,33 +484,24 @@ msgstr "ओसीआर और एआई की मदद से अपनी �
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_account__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_applicability__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_move__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_move_line__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment_register__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_tax__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_department__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee_public__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__display_name
+#: model:ir.model.fields,field_description:hr_expense.field_hr_version__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_product_product__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_product_template__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_res_company__display_name
+#: model:ir.model.fields,field_description:hr_expense.field_publisher_warranty_contract__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "डिस्प्ले का नाम"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__distribution_analytic_account_ids
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__distribution_analytic_account_ids
 msgid "Distribution Analytic Account"
 msgstr "डिस्ट्रिब्यूशन एनालिटिक अकाउं"
 
@@ -692,36 +541,20 @@ msgstr ""
 
 #. module: hr_expense
 #. odoo-python
-#: code:addons/hr_expense/models/account_move.py:0
-msgid ""
-"Each expense paid by the company must have a distinct and dedicated journal "
-"entry."
-msgstr ""
-"कंपनी द्वारा दिए गए हर खर्च के लिए एक खास और अलग जर्नल एंट्री दर्ज करना ज़रूरी है।"
-
-#. module: hr_expense
+#: code:addons/hr_expense/models/ir_actions_report.py:0
 #: model:ir.model,name:hr_expense.model_hr_employee
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__employee_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__employee_id
+#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__own_account
+#: model:res.groups.privilege,placeholder:hr_expense.res_groups_privilege_expenses
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
+#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Employee"
 msgstr "कर्मचारी"
 
 #. module: hr_expense
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__own_account
-msgid "Employee (Through a Purchase Receipt)"
+#: model:ir.model,name:hr_expense.model_hr_version
+msgid "Employee Contract"
 msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "Employee Expense Journal"
-msgstr "कर्मचारी के खर्च का जर्नल"
-
-#. module: hr_expense
-#: model:ir.actions.act_window,name:hr_expense.action_hr_expense_account
-#: model:ir.ui.menu,name:hr_expense.menu_hr_expense_account_employee_expenses
-msgid "Employee Expenses"
-msgstr "कर्मचारी के खर्च"
 
 #. module: hr_expense
 #. odoo-python
@@ -738,13 +571,6 @@ msgstr ""
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
-msgid ""
-"Enter a name then choose a product and configure the amount of your expense."
-msgstr ""
-
-#. module: hr_expense
-#. odoo-javascript
-#: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Enter the total amount of the expense."
 msgstr ""
 
@@ -755,30 +581,11 @@ msgid "Enter your name to create your employee profile."
 msgstr ""
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Exceeds company limit"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__existing_bill_id
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Existing Bill"
-msgstr ""
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/webclient/share_target/expense_share_target_item.js:0
-#: model:account.journal,name:hr_expense.hr_expense_account_journal
 #: model:ir.model,name:hr_expense.model_hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_account_bank_statement_line__expense_ids
-#: model:ir.model.fields,field_description:hr_expense.field_account_move__expense_ids
-#: model:ir.model.fields,field_description:hr_expense.field_account_move_line__expense_id
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment__expense_ids
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__expense_ids
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__expense_ids
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__expense_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__expense_id
 #: model:ir.model.fields.selection,name:hr_expense.selection__account_analytic_applicability__business_domain__expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_employee_view_form_inherit_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -803,6 +610,7 @@ msgstr "डुप्लिकेट खर्च की मंज़ूरी"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__expense_manager_id
+#: model:ir.model.fields,field_description:hr_expense.field_hr_version__expense_manager_id
 msgid "Expense Approver"
 msgstr "वह व्यक्ति जो खर्चों को मंज़ूरी देता है"
 
@@ -827,16 +635,6 @@ msgid "Expense Manager"
 msgstr "एक्सपेंस मैनेजर"
 
 #. module: hr_expense
-#: model:ir.model,name:hr_expense.model_hr_expense_post_wizard
-msgid "Expense Posting Wizard"
-msgstr "एक्सपेंस पोस्टिंग विज़ॉर्ड"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_hr_expense_product_job_position_limit
-msgid "Expense Product Limit by Job Position"
-msgstr ""
-
-#. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.hr_expense_product
 #: model:ir.ui.menu,name:hr_expense.menu_hr_product
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -854,21 +652,6 @@ msgid "Expense Report Image"
 msgstr "एक्सपेंस रिपोर्ट इमेज"
 
 #. module: hr_expense
-#: model:ir.model,name:hr_expense.model_hr_expense_split
-msgid "Expense Split"
-msgstr "एक्सपेंस स्प्लिट"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__expense_split_line_ids
-msgid "Expense Split Line"
-msgstr "एक्सपेंस स्पिलिट लाइन"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_hr_expense_split_wizard
-msgid "Expense Split Wizard"
-msgstr "एक्सपेंस स्प्लिट विज़ॉर्ड"
-
-#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_approve_duplicate_view_form
 msgid "Expense Validate Duplicate"
 msgstr "खर्च के डुप्लीकेट होने को मान्य करें"
@@ -877,12 +660,6 @@ msgstr "खर्च के डुप्लीकेट होने को म�
 #: model:mail.message.subtype,description:hr_expense.mt_expense_approved
 msgid "Expense approved"
 msgstr "खर्च को मंज़ूर किया गया"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Expense created from a split."
-msgstr "बड़े खर्च को बांटकर बनाया गया खर्च।"
 
 #. module: hr_expense
 #: model:mail.message.subtype,description:hr_expense.mt_expense_paid
@@ -911,14 +688,7 @@ msgstr "खर्च को वापस ड्राफ़्ट के लि�
 
 #. module: hr_expense
 #. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Expense split"
-msgstr "खर्च का बंटवारा"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_move.py:0
-#: code:addons/hr_expense/models/account_payment.py:0
+#: code:addons/hr_expense/models/ir_actions_report.py:0
 #: model:ir.model.fields,field_description:hr_expense.field_product_product__can_be_expensed
 #: model:ir.model.fields,field_description:hr_expense.field_product_template__can_be_expensed
 #: model:ir.module.module,shortdesc:base.module_hr_expense
@@ -931,7 +701,6 @@ msgstr "खर्च का बंटवारा"
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_template_search_view_inherit_hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_form_inherit_expense
 msgid "Expenses"
 msgstr "एक्सपेंस"
 
@@ -948,12 +717,6 @@ msgstr "खर्चों का विश्लेषण"
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Expenses Report"
 msgstr "खर्चों की रिपोर्ट"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Expenses of %(employee)s"
-msgstr "%(employee)s के खर्च"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -1042,31 +805,27 @@ msgid "Gifts to customers or vendors"
 msgstr "ग्राहक या वेंडर के लिए गिफ़्ट"
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Go to Account"
-msgstr ""
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Go to the Settings tab to configure the expense approver."
 msgstr ""
 
 #. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Go to the expense"
+msgstr ""
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Go to the expenses"
+msgstr ""
+
+#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
 msgid "Guideline"
 msgstr "गाइडलाइन"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_existing_bill
-msgid "Has Existing Bill"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_expense_job_position_limit
-msgid "Has Expense Job Position Limit"
-msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_message
@@ -1084,11 +843,6 @@ msgid "Hotel, plane ticket, taxi, etc."
 msgstr "होटल, प्लेन टिकट, टैक्सी वगैरह।"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_account_tax__hr_expense_ids
-msgid "Hr Expense"
-msgstr ""
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__hr_expense_alias_domain_id
 msgid "Hr Expense Alias Domain"
 msgstr "एचआर एक्सपेंस एलियास डोमेन"
@@ -1096,26 +850,18 @@ msgstr "एचआर एक्सपेंस एलियास डोमेन
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_account__id
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_applicability__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_move__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_move_line__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment_register__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_tax__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_department__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee_public__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__id
+#: model:ir.model.fields,field_description:hr_expense.field_hr_version__id
 #: model:ir.model.fields,field_description:hr_expense.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:hr_expense.field_ir_attachment__id
 #: model:ir.model.fields,field_description:hr_expense.field_product_product__id
 #: model:ir.model.fields,field_description:hr_expense.field_product_template__id
-#: model:ir.model.fields,field_description:hr_expense.field_res_company__id
+#: model:ir.model.fields,field_description:hr_expense.field_publisher_warranty_contract__id
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__id
 msgid "ID"
 msgstr "आईडी"
@@ -1142,16 +888,6 @@ msgid "If checked, some messages have a delivery error."
 msgstr "अगर बॉक्स पर टिक है, तो कुछ मैसेज भेजने में गलती हुई है।"
 
 #. module: hr_expense
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__in_payment
-msgid "In Payment"
-msgstr "इन पेमेंट"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__tax_ids
-msgid "Included taxes"
-msgstr "टैक्स शामिल है"
-
-#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "Incoming Emails"
 msgstr "इनकमिंग ईमेल"
@@ -1173,11 +909,6 @@ msgid "Is Editable By Current User"
 msgstr "मौजूदा उपयोगकर्ता इसमें बदलाव कर सकता है"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__is_expense_exceeding_job_position_limit
-msgid "Is Expense Exceeding Job Position Limit"
-msgstr ""
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_is_follower
 msgid "Is Follower"
 msgstr "फ़ॉलोवर है"
@@ -1193,85 +924,10 @@ msgid "Is currency_id different from the company_currency_id"
 msgstr "currency_id, company_currency_id से अलग है"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__product_has_cost
-msgid "Is product with non zero cost selected"
-msgstr "गैर-शून्य लागत वाला प्रॉडक्ट चुना गया है"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "It all begins here - let's go!"
 msgstr "शुरुआत यहीं से होती है, अब आगे बढ़ते हैं!"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__expense_job_position_limit_amount
-msgid "Job Position Limit"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__expense_job_position_limit_amount_currency
-msgid "Job Position Limit in Currency"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_product_product__expense_job_position_limit_ids
-msgid "Job Position Limits"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__job_ids
-msgid "Job Positions"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__journal_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__employee_journal_id
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_post_wizard_view
-msgid "Journal"
-msgstr "पत्रिका"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_move
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__account_move_id
-msgid "Journal Entry"
-msgstr "जर्नल एंट्री"
-
-#. module: hr_expense
-#: model:mail.message.subtype,name:hr_expense.mt_expense_entry_delete
-msgid "Journal Entry Deleted"
-msgstr "जर्नल एंट्री मिटाई गई"
-
-#. module: hr_expense
-#: model:mail.message.subtype,name:hr_expense.mt_expense_entry_draft
-msgid "Journal Entry Reset to Draft"
-msgstr "जर्नल एंट्री को ड्राफ़्ट पर रीसेट करें"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_move_line
-msgid "Journal Item"
-msgstr "जर्नल आइटम"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_move.py:0
-msgid "Journal entry created from these expenses: %(links)s"
-msgstr "इन खर्चों से बनाया गया जर्नल एंट्री: %(links)s"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_move.py:0
-msgid "Journal entry created from this expense: %(link)s"
-msgstr "इस खर्च से बनाया गया जर्नल एंट्री: %(link)s"
-
-#. module: hr_expense
-#: model:mail.message.subtype,description:hr_expense.mt_expense_entry_delete
-msgid "Journal entry deleted"
-msgstr "जर्नल एंट्री मिटाई गई"
-
-#. module: hr_expense
-#: model:mail.message.subtype,description:hr_expense.mt_expense_entry_draft
-msgid "Journal entry reset to draft"
-msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__label_currency_rate
@@ -1286,22 +942,14 @@ msgstr ""
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__write_uid
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__write_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__write_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__write_uid
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__write_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__write_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__write_uid
 msgid "Last Updated by"
 msgstr "इन्होंने आखिरी बार अपडेट किया"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__write_date
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__write_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__write_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__write_date
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__write_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__write_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__write_date
 msgid "Last Updated on"
 msgstr "आखिरी बार अपडेट हुआ"
 
@@ -1309,11 +957,6 @@ msgstr "आखिरी बार अपडेट हुआ"
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Late Activities"
 msgstr "लेट एक्टिविटी"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_product_job_position_limit__job_ids
-msgid "Leave empty to define the limit for all job positions."
-msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__hr_expense_use_mailgateway
@@ -1333,21 +976,11 @@ msgid "Let's go back to your expenses."
 msgstr "चलिए, वापस आपके खर्चे पर चलते हैं।"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__limit_amount
-msgid "Limit"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
-msgid "Limits"
-msgstr ""
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__module_hr_expense_stripe
 msgid ""
-"Link your stripe issuing account to manage company credit cards for your "
+"Link your Stripe issuing account to manage company credit cards for your "
 "employees through Odoo"
-msgstr "कर्मचारियों के क्रेडिट कार्ड मैनेज करने के लिए स्ट्राइप अकाउंट को Odoo से जोड़ें"
+msgstr ""
 
 #. module: hr_expense
 #. odoo-python
@@ -1361,20 +994,10 @@ msgid "Main Attachment"
 msgstr "मेन अटैचमेंट"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__manager_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__manager_id
-msgid "Manager"
-msgstr "मैनेजर"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
-msgid ""
-"Managers can approve the expense here, then an accountant can post the "
-"accounting entries."
+msgid "Managers can approve the expense here, then it can be reimbursed."
 msgstr ""
-"मैनेजर इस जगह से खर्च को मंज़ूरी दे सकते हैं, और फिर अकाउंटेंट इससे जुड़ी अकाउंटिंग एंट्रीज़ दर्ज "
-"कर सकता है।"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -1392,6 +1015,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Marc Demo"
 msgstr "मार्क डेमो"
+
+#. module: hr_expense
+#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__marked_as_paid
+msgid "Marked as Paid"
+msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense__activity_type_icon
@@ -1424,6 +1052,24 @@ msgid "Mitchell Admin"
 msgstr "मिचेल एडमिन"
 
 #. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Multiple Approvers"
+msgstr ""
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Multiple employees"
+msgstr ""
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Multiple payment modes"
+msgstr ""
+
+#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "My Activities"
 msgstr "मेरी गतिविधि"
@@ -1453,12 +1099,6 @@ msgstr "नाम"
 
 #. module: hr_expense
 #. odoo-python
-#: code:addons/hr_expense/wizard/hr_expense_post_wizard.py:0
-msgid "New expense entries"
-msgstr "खर्च के लिए नई एंट्री"
-
-#. module: hr_expense
-#. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "New expenses waiting for your approval"
 msgstr "कुछ नए खर्च आए हैं जिन्हें आपको मंज़ूरी देनी है"
@@ -1484,16 +1124,6 @@ msgid "Next Activity Type"
 msgstr "अगली गतिविधि का प्रकार"
 
 #. module: hr_expense
-#: model:res.groups.privilege,placeholder:hr_expense.res_groups_privilege_expenses
-msgid "No"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "No (Direct Expense)"
-msgstr ""
-
-#. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "No attachment was provided"
@@ -1506,19 +1136,20 @@ msgid "No data yet!"
 msgstr "अभी तक कोई डेटा नहीं मिला!"
 
 #. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "No employee"
+msgstr ""
+
+#. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.hr_expense_product
 msgid "No expense products found. Let's create one!"
 msgstr ""
 
 #. module: hr_expense
 #. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "No work contact found for the employee %(name)s, please configure one."
-msgstr "कर्मचारी %(name)s के लिए कोई काम का संपर्क नहीं मिला, कृपया एक कॉन्फ़िगर करें।"
-
-#. module: hr_expense
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__company_account
-msgid "None (Paid by Company)"
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "None (automatic)"
 msgstr ""
 
 #. module: hr_expense
@@ -1540,17 +1171,6 @@ msgstr "ऐक्शन की संख्या"
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__nb_attachment
 msgid "Number of Attachments"
 msgstr "अटैचमेंट की संख्या"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_account_bank_statement_line__nb_expenses
-#: model:ir.model.fields,field_description:hr_expense.field_account_move__nb_expenses
-msgid "Number of Expenses"
-msgstr "खर्च की संख्या"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__split_expense_count
-msgid "Number of Split Expenses"
-msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_has_error_counter
@@ -1580,27 +1200,6 @@ msgid "Odoo"
 msgstr "Odoo"
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"Odoo had a look at your expense, its product, your company and the journal "
-"but came back with empty hands.\n"
-"Give Odoo a hand to find an account by setting up an expense account.\n"
-"%(expense)s %(expense_name)s.\n"
-msgstr ""
-"Odoo ने आपके खर्च, उसके प्रॉडक्ट, आपकी कंपनी और जर्नल की जांच की, लेकिन खाता नहीं "
-"मिला. \n"
-"खर्च खाता सेट करके Odoo की मदद करें. \n"
-"%(expense)s %(expense_name)s.\n"
-
-#. module: hr_expense
-#: model_terms:ir.actions.act_window,help:hr_expense.action_hr_expense_account
-msgid ""
-"Once you have created your expense, submit it to your manager who will "
-"validate it."
-msgstr "खर्च बनाने के बाद, इसे मंज़ूरी के लिए मैनेजर को भेज दें।"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid ""
@@ -1611,40 +1210,14 @@ msgstr "जब आपका <b>खर्च</b> पूरी तरह दर्
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"Only HR Officers, accountants, or the concerned employee can reset to draft."
-msgstr "सिर्फ़ एचआर अधिकारी, अकाउंटेंट या संबंधित कर्मचारी ही ड्राफ़्ट पर रीसेट कर सकते हैं।"
+msgid "Only approved expenses paid by the employee can be paid."
+msgstr ""
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Only draft expenses can have a total of 0."
 msgstr "सिर्फ़ वही खर्च जिनका स्टेटस अभी ड्राफ़्ट है, उनकी कुल राशि शून्य हो सकती है।"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Only expense paid by the employee can be posted with the wizard"
-msgstr ""
-"सिर्फ़ कर्मचारी द्वारा भुगतान किया गया खर्च ही विज़ार्ड के साथ पोस्ट किया जा सकता है"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Only one expense can be linked to a particular payment"
-msgstr "सिर्फ़ एक खर्च को किसी विशेष पेमेंट से जोड़ा जा सकता है"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/product_product.py:0
-msgid "Only one generic expense limit can be defined per product."
-msgstr ""
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Only submitted expenses exceeding a job position limit can be capped."
-msgstr ""
 
 #. module: hr_expense
 #. odoo-javascript
@@ -1659,25 +1232,21 @@ msgid "Open the actions menu."
 msgstr ""
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__split_expense_origin_id
-msgid "Origin Split Expense"
-msgstr "मूल विभाजित खर्च"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__split_expense_origin_id
-msgid "Original expense from a split."
-msgstr "विभाजन से आया मूल खर्च।"
-
-#. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__paid
 #: model:mail.message.subtype,name:hr_expense.mt_expense_paid
 msgid "Paid"
 msgstr "चुका दिया गया"
 
 #. module: hr_expense
+#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_mode
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "Paid by Company"
-msgstr "कंपनी ने चुकाया"
+msgid "Paid by"
+msgstr ""
+
+#. module: hr_expense
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
+msgid "Paid by Company card"
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -1685,92 +1254,16 @@ msgid "Paid by Employee"
 msgstr "कर्मचारी ने चुकाया"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-msgid "Partner"
-msgstr "साथी"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_payment_register
+#. odoo-javascript
+#: code:addons/hr_expense/static/src/views/list.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Pay"
 msgstr ""
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_payment
-msgid "Payment"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_method_line_id
-msgid "Payment Method"
-msgstr "पेमेंट के तरीके"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_payment.py:0
-msgid "Payment created for: %s"
-msgstr "इसके लिए पेमेंट बनाया गया: %s"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "Payment method allowed for expenses paid by company."
-msgstr "कंपनी के खर्चों के भुगतान के तरीके।"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "Payment methods"
-msgstr "पेमेंट करने के तरीके"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_res_company__company_expense_allowed_payment_method_line_ids
-#: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__company_expense_allowed_payment_method_line_ids
-msgid "Payment methods available for expenses paid by company"
-msgstr "कंपनी खर्चों के लिए उपलब्ध भुगतान के तरीके"
 
 #. module: hr_expense
 #: model_terms:product.template,description:hr_expense.expense_product_communication_product_template
 msgid "Phone bills, postage, etc."
 msgstr "फ़ोन बिल, पोस्टेज, वगैरह।"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"Please specify if the expenses were paid by the company, reimbursed to the "
-"employee directly, or in a payslip."
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Post"
-msgstr ""
-
-#. module: hr_expense
-#. odoo-javascript
-#: code:addons/hr_expense/static/src/views/list.xml:0
-msgid "Post Entries"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_post_wizard_view
-msgid "Post Expenses"
-msgstr "खर्चों को पोस्ट करें"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Post expenses"
-msgstr "खर्चों को पोस्ट करें"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Post expenses paid by the employee"
-msgstr "कर्मचारी द्वारा किए गए खर्चों को पोस्ट करें"
-
-#. module: hr_expense
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__posted
-msgid "Posted"
-msgstr "पोस्ट किया गया"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register_no_user
@@ -1784,10 +1277,16 @@ msgid "Price:"
 msgstr "कीमत:"
 
 #. module: hr_expense
+#. odoo-javascript
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+#: code:addons/hr_expense/static/src/views/list.xml:0
+msgid "Print"
+msgstr ""
+
+#. module: hr_expense
 #: model:ir.model,name:hr_expense.model_product_template
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__product_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__product_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__product_id
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Product"
 msgstr "उत्पाद"
@@ -1833,6 +1332,11 @@ msgid "Public Employee"
 msgstr "सार्वजनिक कर्मचारी"
 
 #. module: hr_expense
+#: model:ir.model,name:hr_expense.model_publisher_warranty_contract
+msgid "Publisher Warranty Contract"
+msgstr ""
+
+#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__quantity
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Quantity"
@@ -1870,11 +1374,6 @@ msgid "Reference"
 msgstr "रेफ़रंस"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-msgid "Refund employees via their payslips."
-msgstr "कर्मचारियों को उनके पेस्लिप के ज़रिए रिफ़ंड करें।"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/views/list.xml:0
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_approve_duplicate_view_form
@@ -1891,7 +1390,6 @@ msgstr "खर्च को अस्वीकार करें"
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__refused
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__refused
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense_split__approval_state__refused
 #: model:mail.message.subtype,name:hr_expense.mt_expense_refused
 msgid "Refused"
 msgstr "मना कर दिया"
@@ -1905,17 +1403,6 @@ msgstr "पेस्लिप में खर्चों का पैसा �
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "Reimburse in Payslip"
 msgstr "पेस्लिप में पैसा वापस दें"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_mode
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "Reimbursement"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Related"
-msgstr ""
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_ir_actions_report
@@ -1936,6 +1423,18 @@ msgstr "रिपोर्टिंग"
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Reset"
 msgstr "रीसेट करें"
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+msgid "Reset the expense to draft to change its payment mode."
+msgstr ""
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+msgid "Reset the expense to remove its payment."
+msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__activity_user_id
@@ -1986,11 +1485,6 @@ msgid "Scan"
 msgstr ""
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Select Bill..."
-msgstr ""
-
-#. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Select a product to proceed."
@@ -2010,19 +1504,13 @@ msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_employee__expense_manager_id
+#: model:ir.model.fields,help:hr_expense.field_hr_version__expense_manager_id
 msgid ""
 "Select the user responsible for approving \"Expenses\" of this employee.\n"
-"If empty, the approval is done by an Administrator or Approver (determined "
-"in settings/users)."
+"If empty, the approval is done by the department manager (if they are an "
+"expense approver), otherwise by the employee's manager. If there is none, "
+"the expense is auto-validated."
 msgstr ""
-"इस कर्मचारी के खर्चों को मंज़ूरी देने वाले उपयोगकर्ता को चुनें. \n"
-"अगर खाली है, तो मंज़ूरी किसी एडमिनिस्ट्रेटर या अप्रूवर द्वारा दी जाएगी (जो सेटिंग/"
-"उपयोगकर्ता में तय किया जाता है)।"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__selectable_payment_method_line_ids
-msgid "Selectable Payment Method Line"
-msgstr "चुनी जा सकने वाली भुगतान विधि लाइन"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -2038,11 +1526,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__module_hr_expense_extract
 msgid "Send bills to OCR to generate expenses"
 msgstr "खर्च बनाने के लिए बिल को ओसीआर (OCR) पर भेजें"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__sequence
-msgid "Sequence"
-msgstr ""
 
 #. module: hr_expense
 #. odoo-javascript
@@ -2062,43 +1545,14 @@ msgid "Show all records whose next activity date is past"
 msgstr "वह सारी जानकारी दिखाएं जिसकी अगली गतिविधि की तारीख निकल चुकी है"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-msgid "Source Document"
-msgstr "सोर्स डॉक्यूमेंट"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_post_wizard__accounting_date
-msgid "Specify the bill date of the related vendor bill."
-msgstr "संबंधित वेंडर बिल की बिल तारीख बताएं।"
-
-#. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_product_product__can_be_expensed
 #: model:ir.model.fields,help:hr_expense.field_product_template__can_be_expensed
 msgid "Specify whether the product can be selected in an expense."
 msgstr "बताएं कि प्रॉडक्ट को किसी खर्च में चुना जा सकता है या नहीं।"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Split"
-msgstr "स्प्लिट करें"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#: code:addons/hr_expense/wizard/hr_expense_split_wizard.py:0
-msgid "Split Expenses"
-msgstr "खर्चों को बांटें"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__split_possible
-msgid "Split Possible"
-msgstr "बांटना संभव है"
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__state
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
 msgid "Status"
 msgstr "स्थिति"
 
@@ -2137,7 +1591,6 @@ msgstr ""
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__submitted
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__submitted
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense_split__approval_state__submitted
 msgid "Submitted"
 msgstr "सबमिट किया गया"
 
@@ -2158,51 +1611,9 @@ msgid "Switch to the list view."
 msgstr ""
 
 #. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_tax
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__tax_ids
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split_form_view
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-msgid "Tax"
-msgstr "टैक्स"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "Tax 15%"
-msgstr "टैक्स 15%"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-msgid "Tax Excluded"
-msgstr "टैक्श शामिल नहीं हौ"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__tax_amount
-msgid "Tax amount"
-msgstr "टैक्स राशि"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__tax_amount_currency
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__tax_amount_currency
-msgid "Tax amount in Currency"
-msgstr "करेंसी में टैक्स राशि"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__tax_amount
-msgid "Tax amount in company currency"
-msgstr "कंपनी की करेंसी में टैक्स राशि"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__tax_amount_currency
-msgid "Tax amount in currency"
-msgstr "करेंसी में टैक्स राशि"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__tax_amount_currency
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "Taxes"
-msgstr "टैक्स"
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
+msgid "Taxes included"
+msgstr ""
 
 #. module: hr_expense
 #: model:res.groups,name:hr_expense.group_hr_expense_team_approver
@@ -2217,35 +1628,9 @@ msgstr ""
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-msgid "The account %(name)s (%(code)s) is archived. Activate it to continue"
-msgstr ""
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/ir_actions_report.py:0
 msgid ""
-"The attachment (%(attachment_name)s) has not been added to the report due to "
-"the following error: '%(error)s'"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_res_company__expense_journal_id
-#: model:ir.model.fields,help:hr_expense.field_res_config_settings__expense_journal_id
-msgid "The company's default journal used when an employee expense is created."
-msgstr ""
-"वह कंपनी डिफ़ॉल्ट जर्नल जिसका इस्तेमाल तब किया जाता है जब कोई कर्मचारी खर्च बनाया "
-"जाता है।"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "The current user has no related employee. Please, create one."
-msgstr "मौजूदा उपयोगकर्ता से कोई संबंधित कर्मचारी नहीं है. कृपया, एक बनाएं।"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/res_company.py:0
-msgid "The employee expense journal must be a purchase journal."
+"The current user has no related employee. Please, create one in %(company)s, "
+"or switch to a company where they have one."
 msgstr ""
 
 #. module: hr_expense
@@ -2264,47 +1649,10 @@ msgid ""
 msgstr ""
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"The following expenses payment method leads to several accounts payable and "
-"this isn't supported:\n"
-"%(expenses)s"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_post_wizard__employee_journal_id
-msgid "The journal used when the expense is paid by employee."
-msgstr ""
-"वह जर्नल जिसका इस्तेमाल तब किया जाता है जब खर्च का भुगतान कर्मचारी द्वारा किया जाता "
-"है।"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__payment_method_line_id
-msgid "The payment method used when the expense is paid by the company."
-msgstr ""
-"वह भुगतान विधि जिसका उपयोग तब किया जाता है जब खर्च का भुगतान कंपनी द्वारा किया "
-"जाता है।"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "The status of all your current expenses is visible from here."
 msgstr "आपके सभी मौजूदा खर्चों की स्थिति यहां से दिखती है।"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_split_wizard__split_possible
-msgid "The sum of after split shut remain the same"
-msgstr "बांटने के बाद, सभी हिस्सों का कुल जोड़ वही रहना चाहिए जो पहले था"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"The vendor is required for expenses using SEPA Credit Transfer as the "
-"payment method.\n"
-"Please set a vendor on the following expenses: %s"
-msgstr ""
 
 #. module: hr_expense
 #. odoo-python
@@ -2320,8 +1668,11 @@ msgid "There you go - expense management in a nutshell!"
 msgstr "बस इतना ही - खर्चों को संभालने की पूरी प्रक्रिया संक्षेप में!"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "This expense exceeds the limit of"
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid ""
+"These receipts cannot be read, replace them to print the report:\n"
+"%(receipts)s"
 msgstr ""
 
 #. module: hr_expense
@@ -2331,15 +1682,9 @@ msgid "Tip: Snap pictures of your receipts with the remote app"
 msgstr "सलाह: रिमोट ऐप से अपनी रसीदों की तस्वीरें लें"
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_help
 msgid "Tip: try sending receipts by email"
 msgstr "सलाह: रसीद को ईमेल से भेजने का प्रयास करें"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "To Post"
-msgstr "पोस्ट करने के लिए"
 
 #. module: hr_expense
 #. odoo-python
@@ -2355,55 +1700,20 @@ msgstr "आज की गतिविधियां"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__total_amount
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split_form_view
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
 msgid "Total"
 msgstr "कुल"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__total_amount_currency
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_expenses_analysis_tree
 msgid "Total Amount"
 msgstr "कुल राशइ"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__total_amount_currency
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__total_amount_currency
 msgid "Total In Currency"
 msgstr "करेंसी में कुल राशि"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_expenses_analysis_tree
-msgid "Total Taxes"
-msgstr "कुल टैक्स"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__untaxed_amount
-msgid "Total Untaxed Amount"
-msgstr "वह कुल योग जिस पर अभी टैक्स नहीं लगाया गया है"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__untaxed_amount_currency
-msgid "Total Untaxed Amount In Currency"
-msgstr "करेंसी में वह कुल योग जिस पर अभी टैक्स नहीं लगाया गया है"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Total With Conversion"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_split_wizard__total_amount_currency_original
-msgid "Total amount of the original Expense that we are splitting"
-msgstr "उस मूल खर्च (ओरिजिनल एक्सपेंस) की कुल राशि जिसे अलग-अलग हिस्सों में बांटा जा रहा है"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__total_amount_currency_original
-msgid "Total amount original"
-msgstr "कुल मूल राशि"
 
 #. module: hr_expense
 #: model:product.template,name:hr_expense.expense_product_travel_accommodation_product_template
@@ -2438,9 +1748,11 @@ msgid "Unit Price"
 msgstr "यूनिट प्राइस"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-msgid "Untaxed Amount"
-msgstr "बिना टैक्स वाली राशि"
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
+msgid "Unknown"
+msgstr ""
 
 #. module: hr_expense
 #. odoo-javascript
@@ -2510,19 +1822,9 @@ msgid ""
 msgstr ""
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__product_has_tax
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__product_has_tax
-msgid "Whether tax is defined on a selected product"
-msgstr "इस चुने हुए प्रॉडक्ट के लिए टैक्स निर्धारित किया गया है या नहीं"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__wizard_id
-msgid "Wizard"
-msgstr "विज़ार्ड"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Yes (Match to Bill)"
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+msgid "You are not allowed to pay expenses."
 msgstr ""
 
 #. module: hr_expense
@@ -2533,31 +1835,14 @@ msgstr "आप अब इसे नीचे दिए गए लिंक स�
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You can only generate an accounting entry for approved expense(s)."
-msgstr "आप सिर्फ़ मंज़ूर किए गए खर्च के लिए ही अकाउंटिंग एंट्री बना सकते हैं।"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You can't add an attachment to an expense once it has been approved."
 msgstr ""
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/ir_attachment.py:0
-msgid ""
-"You can't delete attachments from an expense once it has been submitted."
+msgid "You can't delete attachments from an expense you can no longer edit."
 msgstr ""
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"You can't post simultaneously employee-paid expenses belonging to different "
-"companies"
-msgstr ""
-"आप एक साथ उन खर्चों को पोस्ट नहीं कर सकते जिनका भुगतान कर्मचारी ने किया है, लेकिन वे "
-"अलग-अलग कंपनियों से जुड़े हैं"
 
 #. module: hr_expense
 #. odoo-python
@@ -2572,14 +1857,8 @@ msgstr ""
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You cannot cancel an expense linked to a posted journal entry"
-msgstr "आप पोस्ट की गई जर्नल एंट्री से जुड़े खर्च को रद्द नहीं कर सकते"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You cannot delete a posted or approved expense."
-msgstr "आप पोस्ट किए गए या मंज़ूर किए गए खर्च को डिलीट नहीं कर सकते।"
+msgid "You cannot delete a paid or approved expense."
+msgstr ""
 
 #. module: hr_expense
 #. odoo-python
@@ -2587,13 +1866,6 @@ msgstr "आप पोस्ट किए गए या मंज़ूर कि
 msgid "You cannot delete an analytic account that is used in an expense."
 msgstr ""
 "आप उस एनालिटिक खाते को डिलीट नहीं कर सकते जिसका उपयोग किसी खर्च में किया गया है।"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_payment.py:0
-msgid ""
-"You cannot do this modification since the payment is linked to an expense."
-msgstr "आप यह बदलाव नहीं कर सकते, क्योंकि यह भुगतान एक खर्च से जुड़ा हुआ है।"
 
 #. module: hr_expense
 #. odoo-python
@@ -2606,22 +1878,23 @@ msgstr "आप किसी खर्च के सुरक्षा फ़ी�
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid ""
 "You cannot refuse:\n"
-" %(reasons)s"
+"%(reasons)s"
 msgstr ""
-"आप अस्वीकार नहीं कर सकते: \n"
-" %(reasons)s"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You cannot reset to draft an expense linked to a posted journal entry."
-msgstr "आप पोस्ट की गई जर्नल एंट्री से जुड़े खर्च को ड्राफ़्ट में रीसेट नहीं कर सकते।"
+msgid ""
+"You cannot reset this expense to draft. You either do not have sufficient "
+"rights or the expense is too far in the validation process"
+msgstr ""
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You cannot split an expense that is already posted."
-msgstr "आप पहले से पोस्ट किए गए खर्च को विभाजित नहीं कर सकते।"
+#: model:ir.model.constraint,message:hr_expense.constraint_hr_expense_check_date_not_draft
+msgid ""
+"You cannot submit or process an expense without a date. Please set a date "
+"first."
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
@@ -2637,26 +1910,8 @@ msgstr "आपके पास इस खर्च को सबमिट कर
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You do not have the rights to edit this expense."
-msgstr "आपके पास इस खर्च को बदलने का अधिकार नहीं है।"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You don't have the access rights to modify this expense."
 msgstr ""
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/wizard/hr_expense_post_wizard.py:0
-msgid "You don't have the rights to create accounting entries."
-msgstr "आपके पास अकाउंटिंग एंट्री बनाने का अधिकार नहीं है।"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "You need to add a manual payment method on the journal (%s)"
-msgstr "आपको जर्नल (%s) पर एक मैनुअल भुगतान विधि जोड़ने की ज़रूरत है"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_refuse_reason
@@ -2669,19 +1924,9 @@ msgid "Your expense has been successfully registered."
 msgstr "आपका खर्च सफलतापूर्वक दर्ज कर लिया गया है।"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Your job position has a limit of"
-msgstr ""
-
-#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "alias"
 msgstr "उपनाम"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "defined for this job position."
-msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -2709,19 +1954,9 @@ msgid "expense"
 msgstr "खर्च"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "for this expense. You may not be fully reimbursed!"
-msgstr ""
-
-#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_refuse_reason
 msgid "has been refused"
 msgstr "अस्वीकार कर दिया गया है"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
-msgid "no taxes"
-msgstr "कोई टैक्स नहीं"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view

@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:46+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 13:57+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-master/"
@@ -32,28 +32,28 @@ msgstr " - Sur les produits avec les taxes suivantes : %(taxes)s"
 #. odoo-python
 #: code:addons/sale_loyalty/models/sale_order.py:0
 msgid "%(points_name)s Issued"
-msgstr ""
+msgstr "%(points_name)s Emis"
 
 #. module: sale_loyalty
 #. odoo-python
 #: code:addons/sale_loyalty/models/sale_order.py:0
 msgid "%(points_name)s Used"
-msgstr ""
+msgstr "%(points_name)s Utilisé"
 
 #. module: sale_loyalty
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_order_portal_loyalty_content
 msgid "<small class=\"fw-bold\">Total</small>"
-msgstr ""
+msgstr "<small class=\"fw-bold\">Total</small>"
 
 #. module: sale_loyalty
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_order_portal_loyalty_content
 msgid "<small class=\"text-muted\">Issued</small>"
-msgstr ""
+msgstr "<small class=\"text-muted\">Émis</small>"
 
 #. module: sale_loyalty
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_order_portal_loyalty_content
 msgid "<small class=\"text-muted\">Used</small>"
-msgstr ""
+msgstr "<small class=\"text-muted\">Utilisé</small>"
 
 #. module: sale_loyalty
 #. odoo-python
@@ -62,11 +62,13 @@ msgid ""
 "<span>You must <a href='/web/login?redirect=/shop/checkout'>login</a> to use "
 "this code</span>"
 msgstr ""
+"<span>Vous devez vous <a href='/web/login?redirect=/shop/"
+"checkout'>connecter</a> pour utiliser ce code</span>"
 
 #. module: sale_loyalty
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_order_portal_loyalty_content
 msgid ""
-"<strong class=\"smaller text-uppercase text-muted\">Loyalty Card</strong>"
+"<strong class=\"smaller text-uppercase text-muted\">Reward Card</strong>"
 msgstr ""
 
 #. module: sale_loyalty
@@ -104,13 +106,13 @@ msgstr "Code :"
 #. module: sale_loyalty
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_purchased_gift_card
 msgid "Copy code"
-msgstr ""
+msgstr "Copier le code"
 
 #. module: sale_loyalty
 #. odoo-javascript
 #: code:addons/sale_loyalty/static/src/interactions/gift_card.js:0
 msgid "Could not send the gift card. Please try again later."
-msgstr ""
+msgstr "Impossible d’envoyer la carte-cadeau. Veuillez réessayer plus tard."
 
 #. module: sale_loyalty
 #: model:ir.model.fields,field_description:sale_loyalty.field_sale_order_coupon_points__coupon_id
@@ -119,6 +121,8 @@ msgid "Coupon"
 msgstr "Bon de réduction"
 
 #. module: sale_loyalty
+#. odoo-javascript
+#: code:addons/sale_loyalty/static/src/xml/discount_menu_widget.xml:0
 #: model:ir.model.fields,field_description:sale_loyalty.field_sale_loyalty_coupon_wizard__coupon_code
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_order_view_form_inherit_sale_loyalty
 msgid "Coupon Code"
@@ -136,11 +140,6 @@ msgid "Coupon not found while trying to add the following reward: %s"
 msgstr ""
 "Bon de réduction non trouvé lors de la tentative d'ajout de la récompense "
 "suivante : %s"
-
-#. module: sale_loyalty
-#: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_loyalty_reward_wizard_view_form
-msgid "Coupons & Loyalty"
-msgstr "Bons de réduction & Fidélité"
 
 #. module: sale_loyalty
 #: model:ir.model.fields,field_description:sale_loyalty.field_sale_loyalty_coupon_wizard__create_uid
@@ -169,8 +168,8 @@ msgstr "Remise %(desc)s%(tax_str)s"
 
 #. module: sale_loyalty
 #: model:ir.ui.menu,name:sale_loyalty.menu_discount_loyalty_type_config
-msgid "Discount & Loyalty"
-msgstr "Remise & Fidélité"
+msgid "Discount & Rewards"
+msgstr ""
 
 #. module: sale_loyalty
 #: model:ir.model.fields,field_description:sale_loyalty.field_account_move_line__display_name
@@ -189,7 +188,7 @@ msgstr "Nom d'affichage"
 #. module: sale_loyalty
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_purchased_gift_card
 msgid "Email Address"
-msgstr ""
+msgstr "Adresse e-mail"
 
 #. module: sale_loyalty
 #: model:ir.actions.act_window,name:sale_loyalty.sale_loyalty_coupon_wizard_action
@@ -216,13 +215,13 @@ msgstr "Cartes-cadeaux"
 #. module: sale_loyalty
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_purchased_gift_card
 msgid "Gift card"
-msgstr ""
+msgstr "Carte-cadeau"
 
 #. module: sale_loyalty
 #. odoo-javascript
 #: code:addons/sale_loyalty/static/src/interactions/gift_card.js:0
 msgid "Gift card sent to %s"
-msgstr ""
+msgstr "Carte-cadeau envoyée à %s"
 
 #. module: sale_loyalty
 #: model:ir.ui.menu,name:sale_loyalty.menu_gift_ewallet_type_config
@@ -236,8 +235,8 @@ msgstr "Historique des cartes de fidélité et des portefeuilles électroniques"
 
 #. module: sale_loyalty
 #: model:ir.model.fields,help:sale_loyalty.field_sale_order_line__points_cost
-msgid "How much point this reward costs on the loyalty card."
-msgstr "Combien de points cette récompense coûte sur la carte de fidélité."
+msgid "How many points this reward costs on the reward card."
+msgstr ""
 
 #. module: sale_loyalty
 #: model:ir.model.fields,field_description:sale_loyalty.field_account_move_line__id
@@ -257,6 +256,8 @@ msgstr "ID"
 #: model:ir.module.module,description:base.module_sale_loyalty
 msgid "Integrate discount and loyalty programs mechanisms in sales orders."
 msgstr ""
+"Intègre les mécanismes de remise et de programme de fidélité dans les "
+"commandes clients."
 
 #. module: sale_loyalty
 #. odoo-python
@@ -297,7 +298,7 @@ msgstr "Mis à jour le"
 #. module: sale_loyalty
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_order_portal_template
 msgid "Loyalty Card"
-msgstr ""
+msgstr "Carte de fidélité"
 
 #. module: sale_loyalty
 #: model:ir.model,name:sale_loyalty.model_loyalty_card
@@ -400,6 +401,14 @@ msgid "Points Cost"
 msgstr "Coût des points"
 
 #. module: sale_loyalty
+#: model:ir.ui.menu,name:sale_loyalty.menu_sale_promotions
+#: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_loyalty_reward_wizard_view_form
+msgid "Promotions"
+msgstr "Promotions"
+
+#. module: sale_loyalty
+#. odoo-javascript
+#: code:addons/sale_loyalty/static/src/xml/discount_menu_widget.xml:0
 #: model:ir.model.fields,field_description:sale_loyalty.field_sale_loyalty_reward_wizard__reward_ids
 #: model:ir.model.fields,field_description:sale_loyalty.field_sale_order_line__reward_id
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_order_view_form_inherit_sale_loyalty
@@ -430,7 +439,7 @@ msgstr "Récompenses disponibles"
 #. module: sale_loyalty
 #: model:ir.module.module,shortdesc:base.module_sale_loyalty
 msgid "Sale Loyalty"
-msgstr ""
+msgstr "Ventes - Fidélité"
 
 #. module: sale_loyalty
 #: model:ir.model,name:sale_loyalty.model_sale_loyalty_coupon_wizard
@@ -483,7 +492,7 @@ msgstr "Récompense sélectionnée"
 #. module: sale_loyalty
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_purchased_gift_card
 msgid "Send as gift"
-msgstr ""
+msgstr "Envoyer en cadeau"
 
 #. module: sale_loyalty
 #. odoo-python
@@ -610,7 +619,7 @@ msgstr "Ce programme nécessite l'application d'un code."
 #. odoo-python
 #: code:addons/sale_loyalty/models/sale_order.py:0
 msgid "This promo code can only be used once."
-msgstr ""
+msgstr "Ce code promotionnel ne peut être utilisé qu’une seule fois."
 
 #. module: sale_loyalty
 #. odoo-python
@@ -625,6 +634,8 @@ msgid ""
 "To take advantage of this offer, your order must include at least %(amount)s "
 "%(currency)s of the eligible products."
 msgstr ""
+"Pour bénéficier de cette offre, votre commande doit inclure au moins %"
+"(amount)s %(currency)s de produits éligibles."
 
 #. module: sale_loyalty
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_order_view_form_inherit_sale_loyalty
@@ -637,6 +648,7 @@ msgstr ""
 #: model:ir.module.module,summary:base.module_sale_loyalty
 msgid "Use discounts and loyalty programs in sales orders"
 msgstr ""
+"Utiliser les remises et les programmes de fidélité dans les commandes clients"
 
 #. module: sale_loyalty
 #. odoo-python
@@ -659,23 +671,20 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale_loyalty/controllers/gift_card.py:0
 msgid "You've received a gift card from %s"
-msgstr ""
+msgstr "Vous avez reçu une carte-cadeau de %s"
 
 #. module: sale_loyalty
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_purchased_gift_card
 msgid "Your gift card is ready to use"
-msgstr ""
+msgstr "Votre carte-cadeau est prête à être utilisée"
 
 #. module: sale_loyalty
 #: model_terms:ir.ui.view,arch_db:sale_loyalty.sale_purchased_gift_card
 msgid "Your gift cards are ready to use"
-msgstr ""
+msgstr "Vos cartes-cadeaux sont prêtes à être utilisées"
 
 #. module: sale_loyalty
 #. odoo-python
 #: code:addons/sale_loyalty/models/sale_order.py:0
 msgid "order_id"
 msgstr "order_id"
-
-msgid "<span class=\"oi\" data-icon=\"assignment\"/> Copy"
-msgstr "<span class=\"oi\" data-icon=\"assignment\"/> Copier"

@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 13:43+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -65,11 +65,6 @@ msgstr ""
 #. module: payment_stripe
 #: model:ir.module.module,summary:base.module_payment_stripe
 msgid "An Irish-American payment provider covering the US and many others."
-msgstr ""
-
-#. module: payment_stripe
-#: model:payment.method,name:payment_stripe.payment_method_apple_pay
-msgid "Apple Pay"
 msgstr ""
 
 #. module: payment_stripe
@@ -188,11 +183,6 @@ msgid "Get your Secret and Publishable keys"
 msgstr "獲取你的秘密金鑰及可發佈密鑰"
 
 #. module: payment_stripe
-#: model:payment.method,name:payment_stripe.payment_method_google_pay
-msgid "Google Pay"
-msgstr ""
-
-#. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_grabpay
 msgid "GrabPay"
 msgstr ""
@@ -261,6 +251,11 @@ msgid "PayNow"
 msgstr ""
 
 #. module: payment_stripe
+#: model:payment.method,name:payment_stripe.payment_method_paypal
+msgid "PayPal"
+msgstr ""
+
+#. module: payment_stripe
 #: model:ir.model,name:payment_stripe.model_payment_provider
 msgid "Payment Provider"
 msgstr "付款服務商"
@@ -290,11 +285,6 @@ msgstr "付款交易"
 #: code:addons/payment_stripe/static/src/interactions/payment_form.js:0
 msgid "Payment processing failed"
 msgstr "付款處理失敗"
-
-#. module: payment_stripe
-#: model:payment.method,name:payment_stripe.payment_method_paypal
-msgid "Paypal"
-msgstr ""
 
 #. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_pix
@@ -501,16 +491,3 @@ msgstr ""
 #: model:payment.method,name:payment_stripe.payment_method_ideal_brand
 msgid "iDEAL"
 msgstr ""
-
-#~ msgid "Connect Stripe"
-#~ msgstr "連線至 Stripe"
-
-#~ msgid ""
-#~ "You cannot set the provider state to Enabled until your onboarding to "
-#~ "Stripe is completed."
-#~ msgstr "完成 Stripe 新手簡介之前，不可將服務商狀態設為「已啟用」。"
-
-#~ msgid ""
-#~ "You cannot set the provider to Test Mode while it is linked with your "
-#~ "Stripe account."
-#~ msgstr "服務商連結至你的 Stripe 帳戶時，不可將它設為測試模式。"

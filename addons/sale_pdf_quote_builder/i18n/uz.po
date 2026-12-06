@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:57+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -35,12 +35,6 @@ msgid ""
 msgstr ""
 "(object.state ('loyiha', 'yuborildi') holatida bo‘lsa 'Taklif - %s' % "
 "(object.name)) yoki 'Buyurtma - %s' % (object.name)"
-
-#. module: sale_pdf_quote_builder
-#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_kanban
-#, fuzzy
-msgid "<span class=\"pe-2\">Templates:</span>"
-msgstr "<span class=\"pe-2\">Shablonlar:</span>"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_kanban
@@ -90,6 +84,27 @@ msgid "Add By Default"
 msgstr "Standart bo‘yicha qo‘shish"
 
 #. module: sale_pdf_quote_builder
+#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.sale_order_template_form
+msgid "Add Pages"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
+#: model:ir.actions.act_window,name:sale_pdf_quote_builder.quotation_document_action
+#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order__quotation_document_ids
+#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order_template__quotation_document_ids
+#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__sale_pdf_form_field__document_type__quotation_document
+#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.res_config_settings_view_form
+msgid "Additional Pages"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
+#. odoo-python
+#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
+#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__footer
+msgid "After quote"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_search_view
 #, fuzzy
 msgid "All"
@@ -132,6 +147,13 @@ msgstr "Mavjud mahsulot hujjatlari"
 #, fuzzy
 msgid "Available Quotation Documents"
 msgstr "Mavjud taklif hujjatlari"
+
+#. module: sale_pdf_quote_builder
+#. odoo-python
+#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
+#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__header
+msgid "Before quote"
+msgstr ""
 
 #. module: sale_pdf_quote_builder
 #: model:ir.module.module,description:base.module_sale_pdf_quote_builder
@@ -279,14 +301,6 @@ msgid "File Size"
 msgstr "Fayl hajmi"
 
 #. module: sale_pdf_quote_builder
-#. odoo-python
-#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
-#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__footer
-#, fuzzy
-msgid "Footer"
-msgstr "Pastki qism"
-
-#. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_pdf_form_field__name
 #, fuzzy
 msgid "Form Field Name"
@@ -325,35 +339,6 @@ msgid "Has Thumbnail"
 msgstr "Eskizi mavjud"
 
 #. module: sale_pdf_quote_builder
-#. odoo-python
-#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
-#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__header
-#, fuzzy
-msgid "Header"
-msgstr "Sarlavha"
-
-#. module: sale_pdf_quote_builder
-#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__sale_pdf_form_field__document_type__quotation_document
-#, fuzzy
-msgid "Header/Footer"
-msgstr "Sarlavha/Pastki qism"
-
-#. module: sale_pdf_quote_builder
-#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order_template__quotation_document_ids
-#, fuzzy
-msgid "Headers and footers"
-msgstr "Sarlavhalar va pastki qismlar"
-
-#. module: sale_pdf_quote_builder
-#: model:ir.actions.act_window,name:sale_pdf_quote_builder.quotation_document_action
-#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order__quotation_document_ids
-#: model:ir.ui.menu,name:sale_pdf_quote_builder.sale_menu_quotation_document_action
-#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.res_config_settings_view_form
-#, fuzzy
-msgid "Headers/Footers"
-msgstr "Sarlavhalar/Pastki qismlar"
-
-#. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_form
 #, fuzzy
 msgid "History"
@@ -382,13 +367,8 @@ msgstr ""
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,help:sale_pdf_quote_builder.field_quotation_document__active
-#, fuzzy
-msgid ""
-"If unchecked, it will allow you to hide the header or footer without "
-"removing it."
+msgid "If unchecked, it will allow you to hide the page without removing it."
 msgstr ""
-"Agar belgilanmasa, sarlavha yoki kolontitulni o‘chirmasdan yashirish "
-"imkonini beradi."
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__image_height
@@ -497,6 +477,11 @@ msgid "Mark fields as safe to fill in the quote."
 msgstr "Iqtibosda to‘ldirish uchun maydonlarni xavfsiz deb belgilang."
 
 #. module: sale_pdf_quote_builder
+#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__mimetype
 #, fuzzy
 msgid "Mime Type"
@@ -542,14 +527,11 @@ msgstr "Yo‘l"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.actions.act_window,help:sale_pdf_quote_builder.quotation_document_action
-#, fuzzy
 msgid ""
-"Personalize your quotes with catchy header and footer pages\n"
+"Personalize your quotes with catchy additional pages\n"
 "                <br>\n"
 "                to boost your sales."
 msgstr ""
-"Sotuvlaringizni oshirish uchun iqtiboslaringizni e'tiborni tortadigan "
-"sarlavha va kolontitullar bilan bezating <br>."
 
 #. module: sale_pdf_quote_builder
 #. odoo-python
@@ -558,12 +540,6 @@ msgstr ""
 msgid "Please use only relational fields until the last value of your path."
 msgstr ""
 "Yo‘lingizning oxirgi qiymatigacha faqat munosabat maydonlaridan foydalaning."
-
-#. module: sale_pdf_quote_builder
-#. odoo-python
-#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
-msgid "Product > %s"
-msgstr ""
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model,name:sale_pdf_quote_builder.model_product_document
@@ -764,9 +740,8 @@ msgstr "Tur"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.actions.act_window,help:sale_pdf_quote_builder.quotation_document_action
-#, fuzzy
-msgid "Upload quotation headers and footers"
-msgstr "Taklif sarlavhalari va pastki sarlavhalarini yuklash"
+msgid "Upload pages to add before or after your quotations"
+msgstr ""
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__url

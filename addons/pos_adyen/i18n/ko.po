@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 14:45+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Korean <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -123,6 +123,21 @@ msgid "Event URL"
 msgstr "행사 URL"
 
 #. module: pos_adyen
+#. odoo-python
+#: code:addons/pos_adyen/models/pos_payment_method.py:0
+msgid ""
+"Failed to contact Adyen API. Please check your Adyen API key and try again."
+msgstr ""
+
+#. module: pos_adyen
+#. odoo-python
+#: code:addons/pos_adyen/models/pos_payment_method.py:0
+msgid ""
+"Failed to send image to the terminal. Please check the terminal ID is "
+"correct and it's connected."
+msgstr ""
+
+#. module: pos_adyen
 #: model:ir.model.fields,field_description:pos_adyen.field_pos_config__id
 #: model:ir.model.fields,field_description:pos_adyen.field_pos_order__id
 #: model:ir.model.fields,field_description:pos_adyen.field_pos_payment__id
@@ -161,6 +176,12 @@ msgid ""
 msgstr "%s POS에 대한 팁 상품을 구성하십시오. Adyen 팁을 지원합니다."
 
 #. module: pos_adyen
+#. odoo-python
+#: code:addons/pos_adyen/models/pos_payment_method.py:0
+msgid "Please set all of the required fields for Adyen first."
+msgstr ""
+
+#. module: pos_adyen
 #: model:ir.model,name:pos_adyen.model_pos_config
 msgid "Point of Sale Configuration"
 msgstr "POS 환경 설정"
@@ -193,6 +214,12 @@ msgstr "테스트 환경에서 트랜잭션을 실행하십시오."
 #. module: pos_adyen
 #. odoo-python
 #: code:addons/pos_adyen/models/pos_payment_method.py:0
+msgid "Successfully sent an image to the terminal %s."
+msgstr ""
+
+#. module: pos_adyen
+#. odoo-python
+#: code:addons/pos_adyen/models/pos_payment_method.py:0
 msgid ""
 "Terminal %(terminal)s is already used in company %(company)s on payment "
 "method %(payment_method)s."
@@ -209,6 +236,11 @@ msgstr ""
 "%(terminal)s 단말기가 이미 %(payment_method)s 결제 방법에 사용되고 있습니다."
 
 #. module: pos_adyen
+#: model_terms:ir.ui.view,arch_db:pos_adyen.pos_payment_method_view_form_inherit_pos_adyen
+msgid "Test"
+msgstr ""
+
+#. module: pos_adyen
 #: model:ir.model.fields,help:pos_adyen.field_pos_payment_method__adyen_merchant_account
 #, fuzzy
 msgid "The POS merchant account code used in Adyen"
@@ -218,6 +250,12 @@ msgstr "Adyen에서 사용되는 POS 판매자 계정 코드"
 #: model:ir.model.fields,help:pos_adyen.field_pos_payment_method__adyen_event_url
 msgid "This URL needs to be pasted on Adyen's portal terminal settings."
 msgstr "이 URL을 Adyen의 포털 터미널 설정에 붙여넣어야 합니다."
+
+#. module: pos_adyen
+#. odoo-python
+#: code:addons/pos_adyen/models/pos_payment_method.py:0
+msgid "Unexpected response from Adyen during a display request."
+msgstr ""
 
 #. module: pos_adyen
 #: model:ir.model.fields,help:pos_adyen.field_pos_payment_method__adyen_api_key

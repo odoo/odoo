@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:34+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -27,12 +27,15 @@ msgid ""
 "This bridge module adds some smart buttons between Purchase and "
 "Subcontracting\n"
 msgstr ""
+"\n"
+"Questo modulo monte aggiunge alcuni pulsanti intelligenti tra acquisti e "
+"subappalti\n"
 
 #. module: mrp_subcontracting_purchase
 #. odoo-python
 #: code:addons/mrp_subcontracting_purchase/models/mrp_production.py:0
 msgid "%(name)s - Subcontracting"
-msgstr ""
+msgstr "%(name)s - Subappalto"
 
 #. module: mrp_subcontracting_purchase
 #. odoo-python
@@ -44,7 +47,7 @@ msgstr "%(value)s per %(quantity)s %(unit)s da %(production)s"
 #. odoo-python
 #: code:addons/mrp_subcontracting_purchase/models/stock_rule.py:0
 msgid "+ %d days"
-msgstr ""
+msgstr "+ %d giorni"
 
 #. module: mrp_subcontracting_purchase
 #: model_terms:ir.ui.view,arch_db:mrp_subcontracting_purchase.purchase_order_form_mrp_subcontracting_purchase
@@ -84,6 +87,7 @@ msgstr "Giorni per fornire i componenti"
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_product_product__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_purchase_order__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_report_mrp_report_bom_structure__display_name
+#: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_report_mrp_report_mo_overview__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_move__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_rule__display_name
@@ -97,6 +101,7 @@ msgstr "Nome visualizzato"
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_product_product__id
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_purchase_order__id
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_report_mrp_report_bom_structure__id
+#: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_report_mrp_report_mo_overview__id
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_move__id
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_picking__id
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_rule__id
@@ -106,7 +111,7 @@ msgstr "ID"
 #. module: mrp_subcontracting_purchase
 #: model:ir.model,name:mrp_subcontracting_purchase.model_account_move
 msgid "Journal Entry"
-msgstr ""
+msgstr "Registrazione contabile"
 
 #. module: mrp_subcontracting_purchase
 #: model:ir.model,name:mrp_subcontracting_purchase.model_account_move_line
@@ -119,6 +124,14 @@ msgid ""
 "Journal entry neutralising the subcontractor bill's stock valuation, so the "
 "finished move keeps the full cost while the bill is not counted twice."
 msgstr ""
+"Registrazione contabile che neutralizza la valutazione delle azioni della "
+"fattura del subappaltatore, in modo che l’operazione completata mantenga il "
+"costo totale mentre la fattura non venga conteggiata due volte."
+
+#. module: mrp_subcontracting_purchase
+#: model:ir.model,name:mrp_subcontracting_purchase.model_report_mrp_report_mo_overview
+msgid "MO Overview Report"
+msgstr "Resoconto panoramico ordini di produzione"
 
 #. module: mrp_subcontracting_purchase
 #. odoo-python
@@ -129,7 +142,7 @@ msgstr "Tempo di risposta per produzione"
 #. module: mrp_subcontracting_purchase
 #: model:ir.model,name:mrp_subcontracting_purchase.model_mrp_production
 msgid "Manufacturing Order"
-msgstr ""
+msgstr "Ordine di produzione"
 
 #. module: mrp_subcontracting_purchase
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_picking__subcontracting_source_purchase_count
@@ -160,7 +173,7 @@ msgstr "Ordine di acquisto"
 #. module: mrp_subcontracting_purchase
 #: model:ir.module.module,shortdesc:base.module_mrp_subcontracting_purchase
 msgid "Purchase and Subcontracting Management"
-msgstr ""
+msgstr "Gestione degli acquisti e dei subappalti"
 
 #. module: mrp_subcontracting_purchase
 #. odoo-python
@@ -187,7 +200,7 @@ msgstr "Regola di giacenza"
 #. module: mrp_subcontracting_purchase
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_mrp_production__subcontract_extra_move_id
 msgid "Subcontracting Cost Entry"
-msgstr ""
+msgstr "Registrazione costi di subappalto"
 
 #. module: mrp_subcontracting_purchase
 #: model:ir.model,name:mrp_subcontracting_purchase.model_stock_picking
