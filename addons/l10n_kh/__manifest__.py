@@ -15,6 +15,7 @@
     ],
     'auto_install': ['account'],
     'data': [
+        'data/account.account.tag.csv',
         'data/form_t7001.xml',
         'data/form_wt003.xml',
         'views/res_bank_views.xml',
