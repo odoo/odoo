@@ -201,6 +201,10 @@ class TestRecruitmentSkills(TransactionCase):
         talent = self.create_talent(self.t_applicant, self.t_talent_pool)
         app_2 = self.create_applicant_from_talent(talent, self.t_job_2)
 
+        # The update is done by an interviewer, who has no access to the talent and the other applicant
+        interviewer = new_test_user(self.env, "itw", groups="hr_recruitment.group_hr_recruitment_interviewer")
+        self.t_applicant.interviewer_ids = interviewer
+        app_1_form = Form(self.t_applicant.with_user(interviewer))
         with app_1_form.current_applicant_skill_ids.edit(0) as skill:
             skill.skill_type_id = self.t_skill_type
             skill.skill_id = self.t_skill_1
