@@ -1,0 +1,14 @@
+.o_share_target_dialog {
+    .o_share_target_preview img {
+        max-height: 40vh;
+        object-fit: contain;
+    }
+
+    /* As in the form views, the label takes the focus color of its field. */
+    /* Each field sits alone with its label in a child of the item. */
+    @media screen and (max-width: 767.98px), print and (max-width: 187.98mm) {
+        .o_share_target_item > :focus-within > .o_form_label {
+            color: var(--o-action);
+        }
+    }
+}
