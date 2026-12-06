@@ -286,7 +286,11 @@ test("Share snippet options are correct", async () => {
 });
 
 test("Social Media snippets have title attribute", async () => {
-    onRpc("/website/get_suggested_links", () => ({ matching_pages: [], others: [] }));
+    onRpc("/website/get_suggested_links", () => ({
+        matching_pages: [],
+        last_modified_pages: [],
+        app_urls: [],
+    }));
     await setupSocialMediaSnippet();
 
     await click(":iframe h4");

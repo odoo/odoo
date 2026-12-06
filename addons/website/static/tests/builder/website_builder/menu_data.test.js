@@ -157,7 +157,8 @@ describe("MenuDialog", () => {
         });
         onRpc("/website/get_suggested_links", () => ({
             matching_pages: [],
-            others: [],
+            last_modified_pages: [],
+            app_urls: [],
         }));
         expect(".o-we-linkpopover:has(button.js_edit_menu)").toHaveCount(0);
         // open navbar link popover
@@ -242,7 +243,8 @@ describe("EditMenuDialog", () => {
 
         onRpc("/website/get_suggested_links", () => ({
             matching_pages: [],
-            others: [],
+            last_modified_pages: [],
+            app_urls: [],
         }));
 
         expect(".o-we-linkpopover:has(button.js_edit_menu)").toHaveCount(0);
@@ -284,7 +286,8 @@ describe("EditMenuDialog", () => {
 
         onRpc("/website/get_suggested_links", () => ({
             matching_pages: [],
-            others: [],
+            last_modified_pages: [],
+            app_urls: [],
         }));
 
         await waitFor(".o-we-linkpopover");
@@ -322,7 +325,8 @@ describe("EditMenuDialog", () => {
 
         onRpc("/website/get_suggested_links", () => ({
             matching_pages: [],
-            others: [],
+            last_modified_pages: [],
+            app_urls: [],
         }));
 
         const editor = getEditor();
