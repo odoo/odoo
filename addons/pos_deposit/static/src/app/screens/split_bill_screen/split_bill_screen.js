@@ -1,5 +1,5 @@
 import { patch } from "@web/core/utils/patch";
-import { SplitBillScreen } from "@pos_restaurant/app/screens/split_bill_screen/split_bill_screen";
+import { SplitBillScreen } from "@point_of_sale/app/screens/split_bill_screen/split_bill_screen";
 
 patch(SplitBillScreen.prototype, {
     setup() {
