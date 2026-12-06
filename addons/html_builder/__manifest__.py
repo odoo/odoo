@@ -16,6 +16,8 @@
         ],
         'web.assets_backend': [
             'html_builder/static/src/utils/keyboard_navigation.js',
+            'html_builder/static/src/plugins/link_url_parameters.js',
+            'html_builder/static/src/plugins/link_url_parameters.xml',
         ],
         # this bundle is lazy loaded when the editor is ready
         'html_builder.assets': [
