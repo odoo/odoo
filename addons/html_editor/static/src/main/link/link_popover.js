@@ -502,6 +502,16 @@ export class LinkPopover extends Component {
         return this.state.urlTitle && this.state.url && this.state.urlTitle !== this.state.url;
     }
 
+    /**
+     * The site shown atop the preview, or the link itself if it has no host.
+     */
+    get previewHost() {
+        if (!this.state.url) {
+            return "";
+        }
+        return URL.parse(this.state.url, document.URL)?.host || this.state.url;
+    }
+
     async uploadFile() {
         const { upload, getURL } = this.uploadService;
         const { resModel, resId } = this.props.recordInfo;
