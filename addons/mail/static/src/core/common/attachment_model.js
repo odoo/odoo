@@ -34,7 +34,9 @@ export class Attachment extends FileModelMixin(Record) {
                     this.setThumbnail();
                 }
             },
-            { immediate: true }
+            // Only when has_thumbnail is written: attachments inserted without it,
+            // such as uploads in progress, have no thumbnail state to act on.
+            { immediate: true, initialRun: false }
         );
     }
 
