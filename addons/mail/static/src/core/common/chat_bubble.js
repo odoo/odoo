@@ -28,7 +28,7 @@ export class ChatBubble extends Component {
         this.threadPreview = useThreadPreview(this.rootRef, {
             channel: () => this.channel,
             className: "o-mail-ChatBubble-preview",
-            position: "left-middle",
+            position: "left-start",
         });
         this.bouncing = signal(false);
         const importantCounter = computed(() => this.channel?.importantCounter ?? 0);
