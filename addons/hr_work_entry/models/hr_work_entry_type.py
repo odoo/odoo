@@ -67,8 +67,30 @@ class HrWorkEntryType(models.Model):
         related_we_types = self.search([
             ('code', 'in', self.mapped('code')),
             ('country_id', 'in', self.country_id.ids + [False]),
+<<<<<<< e2764f0ac8ce078d6544c4f546fb21ca1559f2ac
             ('id', 'not in', self.ids),
         ]).grouped(lambda wt: (wt.code, wt.country_id))
+||||||| 50eedac4c4d11070e7840194b1dea75a594eef11
+            ('id', 'not in', self.ids)
+        ])
+        for work_entry_type in self:
+            invalid_work_entry_types = similar_work_entry_types.filtered_domain([
+                ('code', '=', work_entry_type.code),
+                ('country_id', 'in', self.country_id.ids + [False]),
+            ])
+            if invalid_work_entry_types:
+                raise UserError(_("The same code cannot be associated to multiple work entry types (%s)", ', '.join(list(set(invalid_work_entry_types.mapped('code'))))))
+=======
+            ('id', 'not in', self.ids)
+        ])
+        for work_entry_type in self:
+            invalid_work_entry_types = similar_work_entry_types.filtered_domain([
+                ('code', '=', work_entry_type.code),
+                ('country_id', 'in', work_entry_type.country_id.ids + [False]),
+            ])
+            if invalid_work_entry_types:
+                raise UserError(_("The same code cannot be associated to multiple work entry types (%s)", ', '.join(list(set(invalid_work_entry_types.mapped('code'))))))
+>>>>>>> 07221f9ccf4763565c82b28a3bab6123601d7e9a
 
         for we_type in self:
             if not related_we_types.get((we_type.code, we_type.country_id)):
