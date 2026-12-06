@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-01 11:10+0000\n"
 "Last-Translator: \"Nurul Aini Akrima Sabila (nuaas)\" <nuaas@odoo.com>\n"
 "Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -60,24 +60,26 @@ msgstr "&amp;nbsp;&amp;nbsp;"
 
 #. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.partner_detail
-msgid "<i class=\"oi me-2\" data-icon=\"chevron_backward\"/>Back"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/>Back"
 msgstr ""
 
 #. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.portal_my_opportunity
-msgid "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Edit"
-msgstr "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Edit"
+msgid ""
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>Edit"
+msgstr ""
 
 #. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.index_content
 msgid ""
-"<i class=\"oi oi-filled me-2\" data-icon=\"info\"/>\n"
+"<i class=\"oi oi-filled me-2\" data-icon=\"info\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "            There are no matching partners found for the selected country. "
 "Displaying results across all countries instead."
 msgstr ""
-"<i class=\"oi oi-filled me-2\" data-icon=\"info\"/>\n"
-"            Tidak ada partner yang cocok ditemukan untuk negara terpilih. "
-"Menampilkan hasil dari semua negara di dunia."
 
 #. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.ref_country
@@ -202,10 +204,10 @@ msgstr "<strong class=\"col-12 col-sm-4\">Prioritas</strong>"
 #: model:mail.template,body_html:website_crm_partner_assign.email_template_lead_forward_mail
 msgid ""
 "<t>\n"
-"Hello,<br/>\n"
+"Hello,<br>\n"
 "We have been contacted by those prospects that are in your region. Thus, the "
 "following leads have been assigned to <t t-out=\"ctx['partner_id'].name if "
-"ctx.get('partner_id') else ''\"/>:<br/>\n"
+"ctx.get('partner_id') else ''\"></t>:<br>\n"
 "<ol>\n"
 "    <li t-foreach=\"ctx.get('partner_leads', [])\" t-as=\"lead\"><a t-att-"
 "href=\"lead['lead_link']\" t-out=\"lead['lead_id'].name or 'Subject "
@@ -215,7 +217,7 @@ msgid ""
 "lead['lead_id'].country_id.name or 'Country Undefined'\">Country Undefined</"
 "t>, <t t-out=\"lead['lead_id'].email_from or 'Email Undefined' or ''\">Email "
 "Undefined</t>, <t t-out=\"lead['lead_id'].phone or ''\">+1 650-123-4567</t> "
-"</li><br/>\n"
+"</li><br>\n"
 "</ol>\n"
 "<t t-if=\"ctx.get('partner_in_portal')\">\n"
 "    Please connect to your <a t-att-href=\"'%s?db=%s' % "
@@ -224,70 +226,27 @@ msgid ""
 "    <t t-if=\"any(lead['lead_id'].type == 'lead' for lead in "
 "ctx['partner_leads'])\">On each lead, there are two buttons that you should "
 "press after contacting the lead: \"I'm interested\" &amp; \"I'm not "
-"interested\".</t><br/>\n"
+"interested\".</t><br>\n"
 "</t>\n"
 "<t t-else=\"\">\n"
 "    You do not have yet a portal access to our database. Please contact\n"
 "    <t t-out=\"ctx.get('partner_id') and ctx['partner_id'].user_id and "
 "ctx['partner_id'].user_id.email and 'your account manager %s (%s)' % "
 "(ctx['partner_id'].user_id.name,ctx['partner_id'].user_id.email) or "
-"'us'\">us</t>.<br/>\n"
+"'us'\">us</t>.<br>\n"
 "</t>\n"
 "The lead will be sent to another partner if you do not contact the lead "
-"before 20 days.<br/><br/>\n"
-"Thank you,<br/>\n"
+"before 20 days.<br><br>\n"
+"Thank you,<br>\n"
 "<t t-out=\"ctx.get('partner_id') and ctx['partner_id'].user_id and "
-"ctx['partner_id'].user_id.signature or ''\"/>\n"
-"<br/>\n"
+"ctx['partner_id'].user_id.signature or ''\"></t>\n"
+"<br>\n"
 "<t t-if=\"not ctx.get('partner_id') or not ctx['partner_id'].user_id\">\n"
 "    PS: It looks like you do not have an account manager assigned to you, "
 "please contact us.\n"
 "</t>\n"
 "            </t>"
 msgstr ""
-"<t>\n"
-"Halo,<br/>\n"
-"Kami telah dihubungi oleh prospek di wilayah Anda. Oleh karena itu, prospek "
-"berikut ditugaskan kepada <t t-out=\"ctx['partner_id'].name if "
-"ctx.get('partner_id') else ''\"/>:<br/>\n"
-"<ol>\n"
-"    <li t-foreach=\"ctx.get('partner_leads', [])\" t-as=\"lead\"><a t-att-"
-"href=\"lead['lead_link']\" t-out=\"lead['lead_id'].name or 'Subject "
-"Undefined'\">Subjek Belum Ditetapkan</a>, <t t-"
-"out=\"lead['lead_id'].partner_name or lead['lead_id'].contact_name or "
-"'Contact Name Undefined'\">Nama Kontak Belum Ditetapkan</t>, <t t-"
-"out=\"lead['lead_id'].country_id and lead['lead_id'].country_id.name or "
-"'Country Undefined'\">Negara Belum Ditetapkan</t>, <t t-"
-"out=\"lead['lead_id'].email_from or 'Email Undefined' or ''\">Email Belum "
-"Ditetapkan</t>, <t t-out=\"lead['lead_id'].phone or ''\">+1 650-123-4567</t> "
-"</li><br/>\n"
-"</ol>\n"
-"<t t-if=\"ctx.get('partner_in_portal')\">\n"
-"    Silakan masuk ke <a t-att-href=\"'%s?db=%s' % (object.get_base_url(), "
-"object.env.cr.dbname)\">Portal Partner</a> Anda untuk mengetahui detailnya.\n"
-"    <t t-if=\"any(lead['lead_id'].type == 'lead' for lead in "
-"ctx['partner_leads'])\">Di setiap prospek, ada dua tombol yang harus ditekan "
-"setelah menghubungi prospek: \"Saya tertarik\" &amp; \"Saya tidak tertarik\"."
-"</t><br/>\n"
-"</t>\n"
-"<t t-else=\"\">\n"
-"    Anda belum memiliki akses portal ke database kami. Silakan hubungi\n"
-"    <t t-out=\"ctx.get('partner_id') and ctx['partner_id'].user_id and "
-"ctx['partner_id'].user_id.email and 'your account manager %s (%s)' % "
-"(ctx['partner_id'].user_id.name,ctx['partner_id'].user_id.email) or "
-"'us'\">kami</t>.<br/>\n"
-"</t>\n"
-"Prospek akan dikirim ke partner lain jika Anda tidak menghubunginya sebelum "
-"20 hari.<br/><br/>\n"
-"Terima kasih,<br/>\n"
-"<t t-out=\"ctx.get('partner_id') and ctx['partner_id'].user_id and "
-"ctx['partner_id'].user_id.signature or ''\"/>\n"
-"<br/>\n"
-"<t t-if=\"not ctx.get('partner_id') or not ctx['partner_id'].user_id\">\n"
-"    Catatan: Tampaknya belum ada account manager yang ditugaskan untuk Anda, "
-"silakan hubungi kami.\n"
-"</t>\n"
-"            </t>"
 
 #. module: website_crm_partner_assign
 #: model:ir.model.fields,field_description:website_crm_partner_assign.field_crm_partner_report_assign__activation
@@ -628,7 +587,7 @@ msgstr "Teruskan ke mitra"
 #. odoo-python
 #: code:addons/website_crm_partner_assign/controllers/main.py:0
 msgid "Future Activities"
-msgstr "Kegiatan - Kegiatan Mendatang"
+msgstr "Aktivitas Mendatang"
 
 #. module: website_crm_partner_assign
 #: model:mail.template,subject:website_crm_partner_assign.email_template_lead_forward_mail
@@ -658,6 +617,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:website_crm_partner_assign.field_crm_partner_report_assign__grade_id
 msgid "Grade"
 msgstr "Grade"
+
+#. module: website_crm_partner_assign
+#: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.ref_country
+msgid "Grid view"
+msgstr ""
 
 #. module: website_crm_partner_assign
 #. odoo-python
@@ -751,7 +715,7 @@ msgstr "Tanggal terakhir kasus ini diteruskan/ditugaskan ke mitra"
 #. odoo-python
 #: code:addons/website_crm_partner_assign/controllers/main.py:0
 msgid "Late Activities"
-msgstr "Aktivitas terakhir"
+msgstr "Aktivitas Terlambat"
 
 #. module: website_crm_partner_assign
 #: model:ir.model.fields,field_description:website_crm_partner_assign.field_crm_partner_report_assign__date_review
@@ -1280,7 +1244,7 @@ msgstr "Omzet"
 #. module: website_crm_partner_assign
 #: model:ir.model.fields,field_description:website_crm_partner_assign.field_crm_partner_report_assign__user_id
 msgid "User"
-msgstr "Pengguna"
+msgstr "User"
 
 #. module: website_crm_partner_assign
 #. odoo-python

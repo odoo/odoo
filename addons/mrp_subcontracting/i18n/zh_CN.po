@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 13:56+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -43,12 +43,17 @@ msgstr "分包序列%(name)s"
 #. odoo-python
 #: code:addons/mrp_subcontracting/report/mrp_report_bom_structure.py:0
 msgid "%(qty)s To %(route)s"
-msgstr ""
+msgstr "%(qty)s 至 %(route)s"
 
 #. module: mrp_subcontracting
 #: model_terms:ir.ui.view,arch_db:mrp_subcontracting.subcontracting_portal
 msgid "/my/productions"
 msgstr "/my/productions"
+
+#. module: mrp_subcontracting
+#: model_terms:ir.ui.view,arch_db:mrp_subcontracting.mrp_production_subcontracting_form_view
+msgid "<span class=\"o_stat_text\">Overview</span>"
+msgstr "<span class=\"o_stat_text\">预览</span>"
 
 #. module: mrp_subcontracting
 #. odoo-python
@@ -64,7 +69,7 @@ msgstr "为生产订单分配序列号"
 #. module: mrp_subcontracting
 #. odoo-javascript
 #: code:addons/mrp_subcontracting/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
-msgid "Availabilities on subcontract location."
+msgid "Availability on subcontract location."
 msgstr ""
 
 #. module: mrp_subcontracting
@@ -123,7 +128,7 @@ msgstr "联系人"
 #. odoo-javascript
 #: code:addons/mrp_subcontracting/static/src/components/subcontracting_production_form_controller.js:0
 msgid "Create New Production"
-msgstr ""
+msgstr "创建新制造订单"
 
 #. module: mrp_subcontracting
 #: model:ir.model,website_form_label:mrp_subcontracting.model_res_partner
@@ -160,10 +165,10 @@ msgstr "详情"
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_mrp_bom__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_mrp_production__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_mrp_production_serials__display_name
-#: model:ir.model.fields,field_description:mrp_subcontracting.field_mrp_workorder__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_product_product__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_product_supplierinfo__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_report_mrp_report_bom_structure__display_name
+#: model:ir.model.fields,field_description:mrp_subcontracting.field_report_mrp_report_mo_overview__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_res_company__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_res_partner__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_stock_location__display_name
@@ -193,10 +198,10 @@ msgstr "跟踪您必须完成的制造订单"
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_mrp_bom__id
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_mrp_production__id
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_mrp_production_serials__id
-#: model:ir.model.fields,field_description:mrp_subcontracting.field_mrp_workorder__id
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_product_product__id
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_product_supplierinfo__id
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_report_mrp_report_bom_structure__id
+#: model:ir.model.fields,field_description:mrp_subcontracting.field_report_mrp_report_mo_overview__id
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_res_company__id
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_res_partner__id
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_stock_location__id
@@ -224,8 +229,9 @@ msgstr "进货调拨"
 
 #. module: mrp_subcontracting
 #: model:ir.model,name:mrp_subcontracting.model_stock_location
+#, fuzzy
 msgid "Inventory Location"
-msgstr ""
+msgstr "库存位置"
 
 #. module: mrp_subcontracting
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_stock_quant__is_subcontract
@@ -240,6 +246,11 @@ msgid ""
 msgstr "物料清单（BOM）中使用的产品列表，用于筛选分包门户视图中的产品列表"
 
 #. module: mrp_subcontracting
+#: model:ir.model,name:mrp_subcontracting.model_report_mrp_report_mo_overview
+msgid "MO Overview Report"
+msgstr "制造订单（MO）概述报表"
+
+#. module: mrp_subcontracting
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_res_partner__production_ids
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_res_users__production_ids
 msgid "MRP Productions for which the Partner is the subcontractor"
@@ -248,7 +259,7 @@ msgstr "合作伙伴是分包商的物料需求计划（MRP）产品"
 #. module: mrp_subcontracting
 #: model:ir.module.module,shortdesc:base.module_mrp_subcontracting
 msgid "MRP Subcontracting"
-msgstr ""
+msgstr "MRP 分包"
 
 #. module: mrp_subcontracting
 #. odoo-python
@@ -301,7 +312,7 @@ msgstr "订单"
 #: code:addons/mrp_subcontracting/models/mrp_production.py:0
 msgid ""
 "Please set a lot/serial for the currently opened subcontracting MO first."
-msgstr ""
+msgstr "请先为当前打开的分包制造订单设置批号/序列号。"
 
 #. module: mrp_subcontracting
 #. odoo-python
@@ -330,8 +341,9 @@ msgstr "生产"
 
 #. module: mrp_subcontracting
 #: model:ir.model,name:mrp_subcontracting.model_stock_quant
+#, fuzzy
 msgid "Quant"
-msgstr ""
+msgstr "量化"
 
 #. module: mrp_subcontracting
 #. odoo-python
@@ -354,7 +366,7 @@ msgstr "按订单补货（订货生产（MTO））"
 #. odoo-javascript
 #: code:addons/mrp_subcontracting/static/src/components/subcontracting_production_form_controller.js:0
 msgid "Reserve"
-msgstr ""
+msgstr "预留"
 
 #. module: mrp_subcontracting
 #. odoo-python
@@ -415,12 +427,17 @@ msgstr "库存规则"
 #. module: mrp_subcontracting
 #: model:ir.module.module,summary:base.module_mrp_subcontracting
 msgid "Subcontract Productions"
-msgstr ""
+msgstr "分包生产"
 
 #. module: mrp_subcontracting
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_product_supplierinfo__is_subcontractor
 msgid "Subcontracted"
 msgstr "已分包"
+
+#. module: mrp_subcontracting
+#: model_terms:ir.ui.view,arch_db:mrp_subcontracting.stock_picking_form_view
+msgid "Subcontracted Productions"
+msgstr "已分包的生产"
 
 #. module: mrp_subcontracting
 #. odoo-python
@@ -451,7 +468,7 @@ msgstr "外包位置"
 #: code:addons/mrp_subcontracting/models/stock_move.py:0
 #: code:addons/mrp_subcontracting/models/stock_picking.py:0
 msgid "Subcontracting MOs"
-msgstr ""
+msgstr "分包制造订单"
 
 #. module: mrp_subcontracting
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_stock_warehouse__subcontracting_mto_pull_id
@@ -474,11 +491,6 @@ msgid "Subcontracting Portal"
 msgstr "分包门户网站"
 
 #. module: mrp_subcontracting
-#: model_terms:ir.ui.view,arch_db:mrp_subcontracting.stock_picking_form_view
-msgid "Subcontracting Productions"
-msgstr ""
-
-#. module: mrp_subcontracting
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_stock_warehouse__subcontracting_resupply_type_id
 msgid "Subcontracting Resupply Operation Type"
 msgstr "分包补货作业类型"
@@ -486,8 +498,9 @@ msgstr "分包补货作业类型"
 #. module: mrp_subcontracting
 #. odoo-javascript
 #: code:addons/mrp_subcontracting/static/src/components/bom_overview_special_line/mrp_bom_overview_special_line.xml:0
+#, fuzzy
 msgid "Subcontracting:"
-msgstr ""
+msgstr "分包："
 
 #. module: mrp_subcontracting
 #. odoo-python
@@ -512,9 +525,11 @@ msgstr "分包商地点"
 #. module: mrp_subcontracting
 #. odoo-javascript
 #: code:addons/mrp_subcontracting/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
+#: code:addons/mrp_subcontracting/static/src/components/mo_overview/mrp_mo_overview.xml:0
+#: model_terms:ir.ui.view,arch_db:mrp_subcontracting.mo_overview_content
 #: model_terms:ir.ui.view,arch_db:mrp_subcontracting.report_mrp_bom
 msgid "Subcontractor Stock"
-msgstr ""
+msgstr "分包商库存"
 
 #. module: mrp_subcontracting
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_mrp_bom__subcontractor_ids
@@ -552,6 +567,12 @@ msgid "There are currently no productions for your account."
 msgstr "您的账户目前无生产。"
 
 #. module: mrp_subcontracting
+#. odoo-python
+#: code:addons/mrp_subcontracting/report/mrp_report_mo_overview.py:0
+msgid "To Order"
+msgstr "待订购"
+
+#. module: mrp_subcontracting
 #: model_terms:ir.ui.view,arch_db:mrp_subcontracting.mrp_subcontracting_move_form_view
 msgid "Total Consumed"
 msgstr "已消耗总计"
@@ -560,6 +581,11 @@ msgstr "已消耗总计"
 #: model:ir.model,name:mrp_subcontracting.model_stock_picking
 #: model:ir.model.fields,field_description:mrp_subcontracting.field_mrp_production__incoming_picking
 msgid "Transfer"
+msgstr "调拨"
+
+#. module: mrp_subcontracting
+#: model_terms:ir.ui.view,arch_db:mrp_subcontracting.mrp_production_subcontracting_form_view
+msgid "Transfers"
 msgstr "调拨"
 
 #. module: mrp_subcontracting
@@ -573,11 +599,6 @@ msgid "Warehouse"
 msgstr "仓库"
 
 #. module: mrp_subcontracting
-#: model:ir.model,name:mrp_subcontracting.model_mrp_workorder
-msgid "Work Order"
-msgstr ""
-
-#. module: mrp_subcontracting
 #. odoo-python
 #: code:addons/mrp_subcontracting/models/mrp_bom.py:0
 msgid ""
@@ -589,7 +610,7 @@ msgstr "有作业或副产品线的物料清单不能设置为分包。"
 #. odoo-python
 #: code:addons/mrp_subcontracting/models/mrp_unbuild.py:0
 msgid "You can't unbuild a subcontracted Manufacturing Order."
-msgstr ""
+msgstr "您无法分解已分包的制造订单。"
 
 #. module: mrp_subcontracting
 #. odoo-python
@@ -613,9 +634,3 @@ msgstr "例如：PO0032"
 #: code:addons/mrp_subcontracting/controllers/portal.py:0
 msgid "state"
 msgstr "状态"
-
-msgid "Check Availability"
-msgstr "检查可用量"
-
-msgid "Has been recorded?"
-msgstr "已记录？"

@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 21:20+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/stock/"
@@ -218,6 +218,23 @@ msgid "%(name)s Sequence storage"
 msgstr "%(name)s Saqlash ketma-ketligi"
 
 #. module: stock
+#. odoo-javascript
+#: code:addons/stock/static/src/views/location_form/stock_location_form_view.js:0
+msgid ""
+"%(name)s now has sublocations.\n"
+"Keep storing in %(name)s itself, or only in its sublocations?"
+msgstr ""
+
+#. module: stock
+#. odoo-python
+#: code:addons/stock/models/stock_location.py:0
+msgid ""
+"%(name)s still has stocks.\n"
+"1. Empty/transfer the stock to its sublocations.\n"
+"2. Set %(name)s as \"Virtual\"."
+msgstr ""
+
+#. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 #, fuzzy
@@ -324,6 +341,11 @@ msgstr ""
 "bajarilgan miqdorlarga kiriting"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.lot_barcode_4x12_label
+msgid "&amp;nbsp;"
+msgstr ""
+
+#. module: stock
 #: model:ir.actions.report,print_report_name:stock.action_report_inventory
 #, fuzzy
 msgid "'Count Sheet'"
@@ -338,24 +360,6 @@ msgstr ""
 "object.name)"
 
 #. module: stock
-#: model:ir.actions.report,print_report_name:stock.action_report_location_barcode
-#, fuzzy
-msgid "'Location - %s' % object.name"
-msgstr "'Joylashuv - %s' % object.name"
-
-#. module: stock
-#: model:ir.actions.report,print_report_name:stock.action_report_lot_label
-#, fuzzy
-msgid "'Lot-Serial - %s' % object.name"
-msgstr "'Partiya-Seriya - %s' % object.name"
-
-#. module: stock
-#: model:ir.actions.report,print_report_name:stock.action_report_picking_type_label
-#, fuzzy
-msgid "'Operation-type - %s' % object.name"
-msgstr "'Operatsiya turi - %s' % object.name"
-
-#. module: stock
 #: model:ir.actions.report,print_report_name:stock.action_report_picking_packages
 #, fuzzy
 msgid "'Packages - %s' % (object.name)"
@@ -368,6 +372,11 @@ msgid ""
 "'Picking Operations - %s - %s' % (object.partner_id.name or '', object.name)"
 msgstr ""
 "'Tanlash amallari - %s - %s' % (object.partner_id.name yoki '', object.name)"
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.stock_package_view_form
+msgid "(computed:"
+msgstr ""
 
 #. module: stock
 #. odoo-python
@@ -506,32 +515,15 @@ msgid "1 Week"
 msgstr "1 hafta"
 
 #. module: stock
-#: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__product_label_format__2x7
-msgid "2 x 7"
+#: model:ir.model.fields.selection,name:stock.selection__lot_label_layout__print_format__4x12
+msgid "4 x 12 per page"
 msgstr ""
 
 #. module: stock
-#: model:ir.model.fields.selection,name:stock.selection__lot_label_layout__print_format__4x12
-#: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__product_label_format__4x12
-#, fuzzy
-msgid "4 x 12"
-msgstr "4 x 12"
-
-#. module: stock
-#: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__lot_label_format__4x12_lots
-#, fuzzy
-msgid "4 x 12 - One per lot/SN"
-msgstr "4 x 12 - har bir partiya/seriya raqami uchun bitta"
-
-#. module: stock
-#: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__lot_label_format__4x12_units
-#, fuzzy
-msgid "4 x 12 - One per unit"
-msgstr "4 x 12 - har bir birlik uchun bitta"
-
-#. module: stock
-#: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__product_label_format__4x7
-msgid "4 x 7"
+#: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_help
+msgid ""
+"<br/>\n"
+"                        Want to speed up operations?"
 msgstr ""
 
 #. module: stock
@@ -541,14 +533,6 @@ msgid ""
 "<br/>\n"
 "                    <strong>Current Inventory: </strong>"
 msgstr "<br/> <strong>Joriy inventar: </strong>"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.help_message_template
-#, fuzzy
-msgid ""
-"<br/>\n"
-"                Want to speed up operations?"
-msgstr "<br/> Operatsiyalarni tezlashtirmoqchimisiz?"
 
 #. module: stock
 #. odoo-python
@@ -584,12 +568,38 @@ msgstr ""
 "(destination)s</b> tomon <br/> ko‘chiriladi."
 
 #. module: stock
+#: model:mail.template,body_html:stock.mail_template_data_stock_picking_recall
+msgid ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"                <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"                    Dear <t t-out=\"object.partner_id.display_name or "
+"''\">Marc Demo</t><br><br>\n"
+"                    We would like to issue a product recall regarding the "
+"following items from your delivery\n"
+"                    <strong><t t-out=\"object.name\">WH/OUT/EXAMPLE</t></"
+"strong>:<br><br>\n"
+"\n"
+"                    <strong>Product(s):</strong><br>\n"
+"                    <t t-out=\"ctx.get('recalled_products_dict', "
+"{}).get(str(object.id))\">[EXAMPLE] Drawer</t><br><br>\n"
+"                    <strong>Lot / Serial Number(s):</strong><br>\n"
+"                    <t t-out=\"ctx.get('recalled_lots_dict', "
+"{}).get(str(object.id))\">0000000000029</t><br><br>\n"
+"\n"
+"                    We apologize for the inconvenience caused.<br><br>\n"
+"                    Best wishes,\n"
+"                </p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+
+#. module: stock
 #: model:mail.template,body_html:stock.mail_template_data_delivery_confirmation
 msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Hello <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,"
-"<br/><br/>\n"
+"<br><br>\n"
 "        <t t-if=\"hasattr(object, 'delivery_type') and object.delivery_type "
 "== 'in_store'\">\n"
 "            Your order has been collected.\n"
@@ -603,31 +613,30 @@ msgid ""
 "            <strong>\n"
 "            <t t-if=\"object.carrier_tracking_url\">\n"
 "                <t t-set=\"multiple_carrier_tracking\" t-"
-"value=\"object.get_multiple_carrier_tracking()\"/>\n"
+"value=\"object.get_multiple_carrier_tracking()\"></t>\n"
 "                <t t-if=\"multiple_carrier_tracking\">\n"
 "                    <t t-foreach=\"multiple_carrier_tracking\" t-"
 "as=\"line\">\n"
-"                        <br/><a t-att-href=\"line[1]\" target=\"_blank\" t-"
-"out=\"line[0] or ''\"/>\n"
+"                        <br><a t-att-href=\"line[1]\" target=\"_blank\" t-"
+"out=\"line[0] or ''\"></a>\n"
 "                    </t>\n"
 "                </t>\n"
 "                <t t-else=\"\">\n"
 "                    <a t-attf-href=\"{{ object.carrier_tracking_url }}\" "
-"target=\"_blank\" t-out=\"object.carrier_tracking_ref or ''\"/>.\n"
+"target=\"_blank\" t-out=\"object.carrier_tracking_ref or ''\"></a>.\n"
 "                </t>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
-"                <t t-out=\"object.carrier_tracking_ref or ''\"/>.\n"
+"                <t t-out=\"object.carrier_tracking_ref or ''\"></t>.\n"
 "            </t>\n"
 "            </strong>\n"
 "        </t>\n"
-"        <br/><br/>\n"
-"        Please find your delivery order attached for more details.<br/><br/"
-">\n"
+"        <br><br>\n"
+"        Please find your delivery order attached for more details.<br><br>\n"
 "        Thank you,\n"
 "        <t t-if=\"user.signature\">\n"
-"            <br/>\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
 "    </p>\n"
@@ -721,11 +730,6 @@ msgid "<span class=\"o_stat_text\">Location</span>"
 msgstr "<span class=\"o_stat_text\">Joylashuv</span>"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.view_warehouse
-msgid "<span class=\"o_stat_text\">Locations</span>"
-msgstr ""
-
-#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_form_view_procurement_button
 #: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_procurement_button
 #, fuzzy
@@ -804,10 +808,16 @@ msgid "<span class=\"o_stat_text\">Scraps</span>"
 msgstr ""
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.product_form_view_procurement_button
 #: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_procurement_button
 #, fuzzy
 msgid "<span class=\"o_stat_text\">Storage Capacities</span>"
 msgstr "<span class=\"o_stat_text\">Saqlash sig‘imi</span>"
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.view_warehouse
+msgid "<span class=\"o_stat_text\">Sublocations</span>"
+msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -869,12 +879,6 @@ msgstr "<span><strong>Mijoz manzili:</strong></span>"
 #, fuzzy
 msgid "<span>OBTRETU</span>"
 msgstr "<span>OBTRETU</span>"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_small
-#, fuzzy
-msgid "<span>Package Type: </span>"
-msgstr "<span>Paket turi: </span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -1326,12 +1330,6 @@ msgstr ""
 #, fuzzy
 msgid "Add a Product"
 msgstr "Mahsulot qo‘shish"
-
-#. module: stock
-#. odoo-javascript
-#: code:addons/stock/static/src/views/picking_form/stock_move_product_label.xml:0
-msgid "Add a description"
-msgstr ""
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_product_production_lot_form
@@ -1870,6 +1868,8 @@ msgid "Assigned Moves"
 msgstr "Tayinlangan harakatlar"
 
 #. module: stock
+#. odoo-python
+#: code:addons/stock/controllers/template.py:0
 #: model:ir.model.fields,field_description:stock.field_stock_quant__user_id
 #, fuzzy
 msgid "Assigned To"
@@ -1987,11 +1987,6 @@ msgid "Automatic"
 msgstr "Avtomatik"
 
 #. module: stock
-#: model:ir.model.fields,field_description:stock.field_stock_picking_type__auto_batch
-msgid "Automatic Batches"
-msgstr ""
-
-#. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_rule__auto
 #, fuzzy
 msgid "Automatic Move"
@@ -2024,13 +2019,6 @@ msgid "Automatically group batches by their source location."
 msgstr ""
 
 #. module: stock
-#: model:ir.model.fields,help:stock.field_stock_picking_type__auto_batch
-#: model:ir.model.fields,help:stock.field_stock_picking_type__batch_creation_type
-msgid ""
-"Automatically put pickings into batches as they are confirmed when possible."
-msgstr ""
-
-#. module: stock
 #. odoo-javascript
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
@@ -2043,6 +2031,12 @@ msgstr ""
 #, fuzzy
 msgid "Available"
 msgstr "Mavjud"
+
+#. module: stock
+#. odoo-javascript
+#: code:addons/stock/static/src/stock_forecasted/forecasted_details.js:0
+msgid "Available Inventory"
+msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_product_search_form_view
@@ -2134,16 +2128,9 @@ msgid "Barcode"
 msgstr "Shtrix-kod"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_small
-#, fuzzy
-msgid "Barcode Demo"
-msgstr "Shtrix-kod namoyishi"
-
-#. module: stock
 #: model:ir.ui.menu,name:stock.menu_wms_barcode_nomenclature_all
-#, fuzzy
-msgid "Barcode Nomenclatures"
-msgstr "Shtrix-kod nomenklaturalari"
+msgid "Barcode Formats"
+msgstr ""
 
 #. module: stock
 #: model:ir.model,name:stock.model_barcode_rule
@@ -2305,10 +2292,21 @@ msgid ""
 msgstr ""
 
 #. module: stock
+#. odoo-javascript
+#: code:addons/stock/static/src/views/location_form/stock_location_form_view.js:0
+msgid "Both"
+msgstr ""
+
+#. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__quant_ids
 #, fuzzy
 msgid "Bulk Content"
 msgstr "Ommaviy kontent"
+
+#. module: stock
+#: model:ir.model.fields,field_description:stock.field_stock_picking__bulk_volume
+msgid "Bulk Volume"
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__weight_bulk
@@ -2322,18 +2320,20 @@ msgid "Buy Odoo Enterprise now to get more providers."
 msgstr ""
 
 #. module: stock
+#: model:ir.model.fields.selection,name:stock.selection__product_template__store_by__lot
 #: model:ir.model.fields.selection,name:stock.selection__product_template__tracking__lot
 #, fuzzy
 msgid "By Lots"
 msgstr "Partiyalar bo‘yicha"
 
 #. module: stock
-#: model:ir.model.fields.selection,name:stock.selection__product_template__tracking__none
+#: model:ir.model.fields.selection,name:stock.selection__product_template__store_by__quantity
 #, fuzzy
 msgid "By Quantity"
 msgstr "Miqdori bo‘yicha"
 
 #. module: stock
+#: model:ir.model.fields.selection,name:stock.selection__product_template__store_by__serial
 #: model:ir.model.fields.selection,name:stock.selection__product_template__tracking__serial
 #, fuzzy
 msgid "By Unique Serial Number"
@@ -2369,6 +2369,16 @@ msgid ""
 msgstr ""
 "Faol maydonni belgilamay qo‘yish orqali joylashuvni o‘chirmasdan "
 "yashirishingiz mumkin."
+
+#. module: stock
+#: model:ir.model,name:stock.model_report_stock_fleet_report_cmr_batch
+msgid "CMR Batch Report"
+msgstr ""
+
+#. module: stock
+#: model:ir.model,name:stock.model_report_stock_fleet_report_cmr
+msgid "CMR Report"
+msgstr ""
 
 #. module: stock
 #. odoo-python
@@ -2455,14 +2465,6 @@ msgstr "Bo‘sh paketni ko‘chirish mumkin emas"
 #, fuzzy
 msgid "Cannot remove the location of a non empty package"
 msgstr "Bo‘sh bo‘lmagan paket joylashuvini olib tashlash mumkin emas"
-
-#. module: stock
-#. odoo-python
-#: code:addons/stock/models/stock_move_line.py:0
-msgid ""
-"Cannot reset move to draft.\n"
-"Quantity not enough, product might have been used in some transfer."
-msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_storage_category__capacity_ids
@@ -2758,7 +2760,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_destination_form_view
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_form
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_to_batch_form
-#: model_terms:ir.ui.view,arch_db:stock.stock_quant_relocate_view_form
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
 #: model_terms:ir.ui.view,arch_db:stock.view_product_replenish
 #: model_terms:ir.ui.view,arch_db:stock.view_scrap_move_form
@@ -2922,6 +2923,8 @@ msgid "Count Sheet"
 msgstr "Hisob varag‘i"
 
 #. module: stock
+#. odoo-python
+#: code:addons/stock/controllers/template.py:0
 #: model:ir.model.fields,field_description:stock.field_stock_quant__inventory_quantity
 #, fuzzy
 msgid "Counted"
@@ -3024,13 +3027,10 @@ msgstr "Sifat tekshiruvlari uchun moslashtiriladigan ish jadvallarini yarating"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_putaway_tree
-#, fuzzy
 msgid ""
-"Create new putaway rules to dispatch automatically specific products to "
-"their appropriate destination location upon receptions."
+"Create new putaway rules to automatically dispatch specific products to "
+"their appropriate destination locations upon receipt."
 msgstr ""
-"Qabul qilish paytida muayyan mahsulotlarni mos keladigan manzilga avtomatik "
-"ravishda yo‘naltirish uchun yangi joylash qoidalarini yarating."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -3058,6 +3058,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_conflict__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_warning__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_location__create_uid
+#: model:ir.model.fields,field_description:stock.field_stock_location_label_layout__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_lot__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_move__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__create_uid
@@ -3066,11 +3067,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock.field_stock_package__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_package_destination__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__create_uid
+#: model:ir.model.fields,field_description:stock.field_stock_package_label_layout__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_picking__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_picking_to_batch__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__create_uid
+#: model:ir.model.fields,field_description:stock.field_stock_picking_type_label_layout__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_putaway_rule__create_uid
 #: model:ir.model.fields,field_description:stock.field_stock_quant__create_uid
@@ -3106,6 +3109,7 @@ msgstr "Yaratuvchi"
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_conflict__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_warning__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_location__create_date
+#: model:ir.model.fields,field_description:stock.field_stock_location_label_layout__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_lot__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_move__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__create_date
@@ -3114,11 +3118,13 @@ msgstr "Yaratuvchi"
 #: model:ir.model.fields,field_description:stock.field_stock_package__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_package_destination__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__create_date
+#: model:ir.model.fields,field_description:stock.field_stock_package_label_layout__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_picking__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_picking_to_batch__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__create_date
+#: model:ir.model.fields,field_description:stock.field_stock_picking_type_label_layout__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_putaway_rule__create_date
 #: model:ir.model.fields,field_description:stock.field_stock_quant__create_date
@@ -3208,6 +3214,7 @@ msgid "Current stock"
 msgstr ""
 
 #. module: stock
+#: model:ir.model.fields.selection,name:stock.selection__mrp_finished_product_label_layout__move_quantity__custom
 #: model:ir.model.fields.selection,name:stock.selection__product_label_layout__move_quantity__custom
 #: model:ir.model.fields.selection,name:stock.selection__stock_orderpoint_snooze__predefined_date__custom
 #, fuzzy
@@ -3230,9 +3237,13 @@ msgid "Custom Lot/Serial"
 msgstr "Maxsus partiya/seriya"
 
 #. module: stock
+#: model:ir.model.fields,field_description:stock.field_lot_label_layout__custom_quantity
+msgid "Custom Quantity"
+msgstr ""
+
+#. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_location__usage__customer
 #: model_terms:ir.ui.view,arch_db:stock.view_location_search
-#: model_terms:ir.ui.view,arch_db:stock.view_production_lot_form
 #, fuzzy
 msgid "Customer"
 msgstr "Mijoz"
@@ -3252,6 +3263,7 @@ msgstr "Mijozlar joylashuvi"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.search_product_lot_filter
+#: model_terms:ir.ui.view,arch_db:stock.view_production_lot_form
 #, fuzzy
 msgid "Customers"
 msgstr "Mijozlar"
@@ -3958,6 +3970,12 @@ msgid "Destination route"
 msgstr "Yetkazib berish yo‘nalishi"
 
 #. module: stock
+#: model:ir.actions.act_window,name:stock.stock_quant_action
+#: model:ir.ui.menu,name:stock.menu_valuation
+msgid "Detailed Inventory"
+msgstr ""
+
+#. module: stock
 #: model:ir.actions.act_window,name:stock.action_picking_detailed_moves
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
 msgid "Detailed Moves"
@@ -3971,12 +3989,6 @@ msgstr ""
 #, fuzzy
 msgid "Detailed Operations"
 msgstr "Batafsil operatsiyalar"
-
-#. module: stock
-#: model:ir.actions.act_window,name:stock.stock_quant_action
-#: model:ir.ui.menu,name:stock.menu_valuation
-msgid "Detailed Stock"
-msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_move_view_list_from_batch
@@ -4062,9 +4074,9 @@ msgstr "Yuk xatlarida partiya va seriya raqamlarini ko‘rsatish"
 #: model:ir.model.fields,field_description:stock.field_product_removal__display_name
 #: model:ir.model.fields,field_description:stock.field_product_replenish__display_name
 #: model:ir.model.fields,field_description:stock.field_product_template__display_name
-#: model:ir.model.fields,field_description:stock.field_report_stock_label_lot_template_view__display_name
+#: model:ir.model.fields,field_description:stock.field_report_stock_fleet_report_cmr__display_name
+#: model:ir.model.fields,field_description:stock.field_report_stock_fleet_report_cmr_batch__display_name
 #: model:ir.model.fields,field_description:stock.field_report_stock_quantity__display_name
-#: model:ir.model.fields,field_description:stock.field_report_stock_report_lot_label__display_name
 #: model:ir.model.fields,field_description:stock.field_report_stock_report_stock_rule__display_name
 #: model:ir.model.fields,field_description:stock.field_res_company__display_name
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__display_name
@@ -4081,6 +4093,7 @@ msgstr "Yuk xatlarida partiya va seriya raqamlarini ko‘rsatish"
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_conflict__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_warning__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_location__display_name
+#: model:ir.model.fields,field_description:stock.field_stock_location_label_layout__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_lot__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_move__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__display_name
@@ -4089,11 +4102,13 @@ msgstr "Yuk xatlarida partiya va seriya raqamlarini ko‘rsatish"
 #: model:ir.model.fields,field_description:stock.field_stock_package__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_package_destination__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__display_name
+#: model:ir.model.fields,field_description:stock.field_stock_package_label_layout__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_picking_to_batch__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__display_name
+#: model:ir.model.fields,field_description:stock.field_stock_picking_type_label_layout__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_putaway_rule__display_name
 #: model:ir.model.fields,field_description:stock.field_stock_quant__display_name
@@ -4128,12 +4143,10 @@ msgstr "Yuk xatlarida seriya va partiya raqamini ko‘rsatish"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
-#, fuzzy
 msgid ""
-"Display instructions tailored to the customer or vendor on stock operations."
+"Display instructions tailored to the customer or vendor on inventory "
+"operations."
 msgstr ""
-"Mijoz yoki ta'minotchiga moslashtirilgan ombor operatsiyalari bo‘yicha "
-"ko‘rsatmalarni namoyish etish."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_package_type__package_use__disposable
@@ -4159,6 +4172,7 @@ msgstr "Hujjatlar"
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_batch__state__done
 #: model_terms:ir.ui.view,arch_db:stock.stock_move_line_view_search
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_filter
+#: model_terms:ir.ui.view,arch_db:stock.stock_quant_relocate_view_form
 #: model_terms:ir.ui.view,arch_db:stock.view_move_search
 #, fuzzy
 msgid "Done"
@@ -4219,12 +4233,6 @@ msgstr ""
 #, fuzzy
 msgid "Duplicated Serial Number"
 msgstr "Takrorlangan seriya raqami"
-
-#. module: stock
-#: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__product_label_format__dymo
-#, fuzzy
-msgid "Dymo"
-msgstr "Dymo"
 
 #. module: stock
 #. odoo-javascript
@@ -4305,6 +4313,12 @@ msgid "Enable Batch, Wave and Cluster Transfers"
 msgstr ""
 
 #. module: stock
+#: model:ir.model.fields,field_description:stock.field_stock_orderpoint_snooze__snoozed_until
+#: model:ir.model.fields,field_description:stock.field_stock_picking_batch__end_date
+msgid "End Date"
+msgstr ""
+
+#. module: stock
 #: model_terms:digest.tip,tip_description:stock.digest_tip_stock_0
 #, fuzzy
 msgid ""
@@ -4320,21 +4334,16 @@ msgstr ""
 "interfeysini faollashtirish uchun \"Ilovalar\" menyusiga o‘ting."
 
 #. module: stock
-#: model:ir.model.fields,help:stock.field_product_product__tracking
-#: model:ir.model.fields,help:stock.field_product_template__tracking
-#: model:ir.model.fields,help:stock.field_stock_move__has_tracking
-#: model:ir.model.fields,help:stock.field_stock_move_line__tracking
-#: model:ir.model.fields,help:stock.field_stock_quant__tracking
+#: model:ir.model.fields,help:stock.field_product_product__store_by
+#: model:ir.model.fields,help:stock.field_product_template__store_by
 #, fuzzy
 msgid "Ensure the traceability of a storable product in your warehouse."
 msgstr "Omboringizda saqlanadigan mahsulotning kuzatilishini ta'minlang"
 
 #. module: stock
-#. odoo-javascript
-#: code:addons/stock/static/src/views/picking_form/stock_move_product_label.xml:0
-#, fuzzy
-msgid "Enter a description"
-msgstr "Tavsif kiriting"
+#: model_terms:ir.ui.view,arch_db:stock.view_picking_form
+msgid "Enter a Description..."
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_orderpoint_suggest__based_on
@@ -4633,6 +4642,12 @@ msgid "Forecasted Weight"
 msgstr "Prognozlangan og‘irlik"
 
 #. module: stock
+#. odoo-javascript
+#: code:addons/stock/static/src/allocation_report/product_line/product_line.xml:0
+msgid "Forecasted report"
+msgstr ""
+
+#. module: stock
 #: model:ir.model.fields,help:stock.field_stock_replenishment_info__product_max_qty
 #: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__product_max_qty
 msgid ""
@@ -4662,13 +4677,6 @@ msgstr "Format"
 #, fuzzy
 msgid "Free Qty"
 msgstr "Erkin miqdor"
-
-#. module: stock
-#. odoo-javascript
-#: code:addons/stock/static/src/stock_forecasted/forecasted_details.js:0
-#, fuzzy
-msgid "Free Stock"
-msgstr "Erkin zaxira"
 
 #. module: stock
 #. odoo-javascript
@@ -4978,9 +4986,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock.field_product_removal__id
 #: model:ir.model.fields,field_description:stock.field_product_replenish__id
 #: model:ir.model.fields,field_description:stock.field_product_template__id
-#: model:ir.model.fields,field_description:stock.field_report_stock_label_lot_template_view__id
+#: model:ir.model.fields,field_description:stock.field_report_stock_fleet_report_cmr__id
+#: model:ir.model.fields,field_description:stock.field_report_stock_fleet_report_cmr_batch__id
 #: model:ir.model.fields,field_description:stock.field_report_stock_quantity__id
-#: model:ir.model.fields,field_description:stock.field_report_stock_report_lot_label__id
 #: model:ir.model.fields,field_description:stock.field_report_stock_report_stock_rule__id
 #: model:ir.model.fields,field_description:stock.field_res_company__id
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__id
@@ -4997,6 +5005,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_conflict__id
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_warning__id
 #: model:ir.model.fields,field_description:stock.field_stock_location__id
+#: model:ir.model.fields,field_description:stock.field_stock_location_label_layout__id
 #: model:ir.model.fields,field_description:stock.field_stock_lot__id
 #: model:ir.model.fields,field_description:stock.field_stock_move__id
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__id
@@ -5005,11 +5014,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock.field_stock_package__id
 #: model:ir.model.fields,field_description:stock.field_stock_package_destination__id
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__id
+#: model:ir.model.fields,field_description:stock.field_stock_package_label_layout__id
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__id
 #: model:ir.model.fields,field_description:stock.field_stock_picking__id
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__id
 #: model:ir.model.fields,field_description:stock.field_stock_picking_to_batch__id
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__id
+#: model:ir.model.fields,field_description:stock.field_stock_picking_type_label_layout__id
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__id
 #: model:ir.model.fields,field_description:stock.field_stock_putaway_rule__id
 #: model:ir.model.fields,field_description:stock.field_stock_quant__id
@@ -5110,6 +5121,13 @@ msgid "If checked, when this move is cancelled, cancel the linked move too"
 msgstr ""
 "Agar belgilansa, bu harakat bekor qilinganda, bog‘langan harakat ham bekor "
 "qilinadi"
+
+#. module: stock
+#: model:ir.model.fields,help:stock.field_stock_picking_type__batch_creation_type
+msgid ""
+"If set to Automatic, put pickings into batches as they are confirmed when "
+"possible."
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move_line__result_package_id
@@ -5214,6 +5232,16 @@ msgstr ""
 "tarkibini avtomatik ravishda chop etadi."
 
 #. module: stock
+#: model:ir.model.fields,help:stock.field_stock_picking_type__auto_print_product_labels
+#, fuzzy
+msgid ""
+"If this checkbox is ticked, Odoo will automatically print the product labels "
+"of a picking when it is validated."
+msgstr ""
+"Agar bu katakcha belgilansa, Odoo tasdiqlanganda mahsulot yorliqlarini "
+"avtomatik ravishda chop etadi."
+
+#. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__auto_print_reception_report_labels
 #, fuzzy
 msgid ""
@@ -5249,13 +5277,6 @@ msgstr ""
 msgid ""
 "If this checkbox is ticked, Odoo will automatically show the allocation "
 "report (if there are moves to allocate to) when validating."
-msgstr ""
-
-#. module: stock
-#: model:ir.model.fields,help:stock.field_stock_picking_type__auto_print_product_labels
-msgid ""
-"If this checkbox is ticked, Odoo will show the allocation report (if there "
-"are moves to allocate to.)"
 msgstr ""
 
 #. module: stock
@@ -5495,7 +5516,7 @@ msgid "Input Location"
 msgstr "Kirish joylashuvi"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.help_message_template
+#: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_help
 #, fuzzy
 msgid "Install"
 msgstr "O‘rnatish"
@@ -5632,11 +5653,13 @@ msgid "Inventoried Quantity"
 msgstr "Hisobga olingan miqdor"
 
 #. module: stock
+#: model:ir.actions.act_window,name:stock.action_product_stock_view
 #: model:ir.actions.server,name:stock.action_view_inventory_tree
 #: model:ir.actions.server,name:stock.action_view_quants
 #: model:ir.model.fields,field_description:stock.field_stock_move__is_inventory
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__is_inventory
 #: model:ir.module.module,shortdesc:base.module_stock
+#: model:ir.ui.menu,name:stock.menu_product_stock
 #: model:ir.ui.menu,name:stock.menu_stock_root
 #: model:res.groups.privilege,name:stock.res_groups_privilege_inventory
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -5691,9 +5714,16 @@ msgstr "Inventarizatsiya chastotasi"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_location
+#: model:ir.model.fields,field_description:stock.field_stock_replenishment_option__location_id
+#: model:ir.model.fields,field_description:stock.field_stock_warehouse__lot_stock_id
 #, fuzzy
 msgid "Inventory Location"
 msgstr "Inventarizatsiya joylashuvi"
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.view_location_search
+msgid "Inventory Locations"
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_location__usage__inventory
@@ -5707,6 +5737,16 @@ msgstr "Inventar yo‘qotish"
 #, fuzzy
 msgid "Inventory Loss Locations"
 msgstr "Inventar yo‘qotish joylashuvlari"
+
+#. module: stock
+#: model:ir.actions.act_window,name:stock.stock_move_action_outgoing
+msgid "Inventory Moves (deliveries)"
+msgstr ""
+
+#. module: stock
+#: model:ir.actions.act_window,name:stock.stock_move_action_incoming
+msgid "Inventory Moves (receipts)"
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__inventory_name
@@ -5744,6 +5784,11 @@ msgid "Inventory Route"
 msgstr ""
 
 #. module: stock
+#: model:ir.actions.act_window,name:stock.action_stock_rules_report
+msgid "Inventory Rules Report"
+msgstr ""
+
+#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_quant_form_editable
 #, fuzzy
 msgid "Inventory Valuation"
@@ -5755,6 +5800,11 @@ msgstr "Zaxiralar qiymati"
 #, fuzzy
 msgid "Inventory at Date"
 msgstr "Sanaga ko‘ra inventarizatsiya"
+
+#. module: stock
+#: model:ir.model.fields.selection,name:stock.selection__stock_picking__validate_button_style__invisible
+msgid "Invisible"
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__is_date_editable
@@ -5816,6 +5866,11 @@ msgstr ""
 #, fuzzy
 msgid "Is Signed"
 msgstr "Imzolangan"
+
+#. module: stock
+#: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__is_snoozed
+msgid "Is Snoozed"
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__is_entire_pack
@@ -6085,6 +6140,7 @@ msgstr "Oxirgi inventarizatsiya"
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_conflict__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_warning__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_location__write_uid
+#: model:ir.model.fields,field_description:stock.field_stock_location_label_layout__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_lot__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_move__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__write_uid
@@ -6093,11 +6149,13 @@ msgstr "Oxirgi inventarizatsiya"
 #: model:ir.model.fields,field_description:stock.field_stock_package__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_package_destination__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__write_uid
+#: model:ir.model.fields,field_description:stock.field_stock_package_label_layout__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_picking__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_picking_to_batch__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__write_uid
+#: model:ir.model.fields,field_description:stock.field_stock_picking_type_label_layout__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_putaway_rule__write_uid
 #: model:ir.model.fields,field_description:stock.field_stock_quant__write_uid
@@ -6133,6 +6191,7 @@ msgstr "Oxirgi yangilovchi"
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_conflict__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_warning__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_location__write_date
+#: model:ir.model.fields,field_description:stock.field_stock_location_label_layout__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_lot__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_move__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__write_date
@@ -6141,11 +6200,13 @@ msgstr "Oxirgi yangilovchi"
 #: model:ir.model.fields,field_description:stock.field_stock_package__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_package_destination__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__write_date
+#: model:ir.model.fields,field_description:stock.field_stock_package_label_layout__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_picking__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_picking_to_batch__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__write_date
+#: model:ir.model.fields,field_description:stock.field_stock_picking_type_label_layout__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_putaway_rule__write_date
 #: model:ir.model.fields,field_description:stock.field_stock_quant__write_date
@@ -6351,6 +6412,8 @@ msgid "List view of operations"
 msgstr "Operatsiyalar ro‘yxati"
 
 #. module: stock
+#. odoo-python
+#: code:addons/stock/controllers/template.py:0
 #: model:ir.model.fields,field_description:stock.field_product_product__location_id
 #: model:ir.model.fields,field_description:stock.field_product_template__location_id
 #: model:ir.model.fields,field_description:stock.field_stock_lot__location_id
@@ -6377,12 +6440,12 @@ msgid "Location"
 msgstr "Joylashuv"
 
 #. module: stock
-#: model:ir.actions.report,name:stock.action_report_location_barcode
+#: model:ir.actions.server,name:stock.action_print_location_label_pdf
 msgid "Location Barcode (PDF)"
 msgstr ""
 
 #. module: stock
-#: model:ir.actions.report,name:stock.action_label_location_template
+#: model:ir.actions.server,name:stock.action_print_location_label_zpl
 msgid "Location Barcode (ZPL)"
 msgstr ""
 
@@ -6398,15 +6461,13 @@ msgid "Location Name"
 msgstr "Joylashuv nomi"
 
 #. module: stock
-#: model:ir.model.fields,field_description:stock.field_stock_replenishment_option__location_id
-#: model:ir.model.fields,field_description:stock.field_stock_warehouse__lot_stock_id
-#, fuzzy
-msgid "Location Stock"
-msgstr "Joylashuv zaxirasi"
-
-#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Location To Name"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.view_location_search
+msgid "Location Tree"
 msgstr ""
 
 #. module: stock
@@ -6444,8 +6505,8 @@ msgstr "Joylashuv: Yetib kelganda"
 #: model:ir.actions.act_window,name:stock.action_storage_category_locations
 #: model:ir.ui.menu,name:stock.menu_action_location_form
 #: model_terms:ir.ui.view,arch_db:stock.product_product_stock_tree
-#: model_terms:ir.ui.view,arch_db:stock.report_location_barcode
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:stock.stock_location_view_hierarchy
 #: model_terms:ir.ui.view,arch_db:stock.stock_reorder_report_search
 #: model_terms:ir.ui.view,arch_db:stock.stock_storage_category_form
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -6473,6 +6534,7 @@ msgid "Logistics"
 msgstr "Logistika"
 
 #. module: stock
+#: model:ir.model.fields,field_description:stock.field_lot_label_layout__lot_ids
 #: model:ir.model.fields.selection,name:stock.selection__barcode_rule__type__lot
 #, fuzzy
 msgid "Lot"
@@ -6483,13 +6545,6 @@ msgstr "Partiya"
 #, fuzzy
 msgid "Lot Label Format to auto-print"
 msgstr "Avtomatik chop etish uchun partiya yorlig‘i formati"
-
-#. module: stock
-#: model:ir.model,name:stock.model_report_stock_label_lot_template_view
-#: model:ir.model,name:stock.model_report_stock_report_lot_label
-#, fuzzy
-msgid "Lot Label Report"
-msgstr "Partiya yorlig‘i hisoboti"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
@@ -6508,6 +6563,13 @@ msgstr "Partiya xususiyatlari"
 #, fuzzy
 msgid "Lot numbers"
 msgstr "Partiya raqamlari"
+
+#. module: stock
+#. odoo-python
+#: code:addons/stock/controllers/template.py:0
+#: model:ir.model.fields,field_description:stock.field_stock_quant__lot_name
+msgid "Lot or Serial Number"
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__picking_label_type__label_type__lots
@@ -6553,13 +6615,13 @@ msgid "Lot/Serial Number"
 msgstr "Partiya/Seriya raqami"
 
 #. module: stock
-#: model:ir.actions.report,name:stock.action_report_lot_label
+#: model:ir.actions.server,name:stock.action_print_lot_label_pdf
 #, fuzzy
 msgid "Lot/Serial Number (PDF)"
 msgstr "Partiya/Seriya raqami (PDF)"
 
 #. module: stock
-#: model:ir.actions.report,name:stock.label_lot_template
+#: model:ir.actions.server,name:stock.action_print_lot_label_zpl
 #, fuzzy
 msgid "Lot/Serial Number (ZPL)"
 msgstr "Partiya/Seriya raqami (ZPL)"
@@ -6637,9 +6699,8 @@ msgstr ""
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_product_replenish
-#, fuzzy
-msgid "Low on stock? Let's replenish."
-msgstr "Zaxira kamayganmi? Keling, to‘ldiramiz."
+msgid "Low on inventory? Let's replenish."
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__mto_pull_id
@@ -6937,6 +6998,12 @@ msgid "Mode"
 msgstr ""
 
 #. module: stock
+#. odoo-javascript
+#: code:addons/stock/static/src/widgets/popover_widget.xml:0
+msgid "More information"
+msgstr ""
+
+#. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_label_layout__move_ids
 #, fuzzy
 msgid "Move"
@@ -6987,7 +7054,7 @@ msgstr "Ko‘chirish qatorlari soni"
 
 #. module: stock
 #. odoo-javascript
-#: code:addons/stock/static/src/views/picking_form/stock_move_product_label.xml:0
+#: code:addons/stock/static/src/views/picking_form/stock_move_one2many.xml:0
 #, fuzzy
 msgid "Move a Pack"
 msgstr "Paketni ko‘chirish"
@@ -7114,12 +7181,6 @@ msgstr "Mening o‘tkazmalarim"
 #, fuzzy
 msgid "Name"
 msgstr "Nomi"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_small
-#, fuzzy
-msgid "Name Demo"
-msgstr "Namoyish nomi"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__nbr_moves_in
@@ -7297,7 +7358,7 @@ msgid "No backorder has been planned for undelivered demanded quantities: %s"
 msgstr ""
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.help_message_template
+#: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_help
 #, fuzzy
 msgid "No delivery to do!"
 msgstr "Yetkazib berish kerak emas!"
@@ -7343,10 +7404,9 @@ msgid "No putaway rule found. Let's create one!"
 msgstr "Joylashtirish qoidasi topilmadi. Keling, yangi qoida yarataylik!"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.help_message_template
-#, fuzzy
-msgid "No receipt yet! Create a new one."
-msgstr "Hali qabul qilish cheki yo‘q! Yangisini yarating."
+#: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_help
+msgid "No receipts yet! Create a new one."
+msgstr ""
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_orderpoint
@@ -7388,13 +7448,13 @@ msgstr "Ko‘rsatish uchun hech qanday zaxira yo‘q"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_picking_type_list
-#: model_terms:ir.ui.view,arch_db:stock.help_message_template
+#: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_help
 #, fuzzy
 msgid "No transfer found. Let's create one!"
 msgstr "O‘tkazma topilmadi. Keling, yangi o‘tkazma yaratamiz!"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_stock
+#: model:ir.model.fields.selection,name:stock.selection__product_template__store_by__untracked
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "None"
 msgstr ""
@@ -7434,6 +7494,20 @@ msgstr "Eslatma"
 #, fuzzy
 msgid "Notes"
 msgstr "Eslatmalar"
+
+#. module: stock
+#. odoo-python
+#: code:addons/stock/wizard/stock_quant_relocate.py:0
+msgid ""
+"Nothing to relocate: please check the selected quantities' locations and "
+"packages."
+msgstr ""
+
+#. module: stock
+#. odoo-python
+#: code:addons/stock/wizard/stock_quant_relocate.py:0
+msgid "Nothing to relocate: please check the selected quantities' locations."
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__res_company__annual_inventory_month__11
@@ -7603,6 +7677,7 @@ msgid "Operation Category"
 msgstr ""
 
 #. module: stock
+#: model:ir.model.fields.selection,name:stock.selection__mrp_finished_product_label_layout__move_quantity__move
 #: model:ir.model.fields.selection,name:stock.selection__product_label_layout__move_quantity__move
 #, fuzzy
 msgid "Operation Quantities"
@@ -7631,7 +7706,8 @@ msgid "Operation Type for Returns"
 msgstr "Qaytarishlar uchun operatsiya turi"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_picking_type_label
+#: model:ir.actions.act_window,name:stock.action_picking_type_list
+#: model:ir.ui.menu,name:stock.menu_pickingtype
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_tree
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse
@@ -7659,13 +7735,13 @@ msgid "Operation type"
 msgstr "Operatsiya turi"
 
 #. module: stock
-#: model:ir.actions.report,name:stock.action_report_picking_type_label
+#: model:ir.actions.server,name:stock.action_print_picking_type_label_pdf
 #, fuzzy
 msgid "Operation type (PDF)"
 msgstr "Operatsiya turi (PDF)"
 
 #. module: stock
-#: model:ir.actions.report,name:stock.label_picking_type
+#: model:ir.actions.server,name:stock.action_print_picking_type_label_zpl
 #, fuzzy
 msgid "Operation type (ZPL)"
 msgstr "Operatsiya turi (ZPL)"
@@ -7681,13 +7757,6 @@ msgstr "Operatsiya turi (ZPL)"
 #, fuzzy
 msgid "Operations"
 msgstr "Operatsiyalar"
-
-#. module: stock
-#: model:ir.actions.act_window,name:stock.action_picking_type_list
-#: model:ir.ui.menu,name:stock.menu_pickingtype
-#, fuzzy
-msgid "Operations Types"
-msgstr "Operatsiya turlari"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -7922,6 +7991,8 @@ msgid "Overview"
 msgstr "Umumiy ko‘rinish"
 
 #. module: stock
+#. odoo-python
+#: code:addons/stock/controllers/template.py:0
 #: model:ir.model.fields,field_description:stock.field_stock_package__owner_id
 #: model:ir.model.fields,field_description:stock.field_stock_quant__owner_id
 #: model_terms:ir.ui.view,arch_db:stock.quant_search_view
@@ -7971,13 +8042,7 @@ msgid "Pack Date"
 msgstr "O‘rash sanasi"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_small
-#, fuzzy
-msgid "Pack Date Demo"
-msgstr "O‘rash sanasi namoyishi"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_small
+#: model_terms:ir.ui.view,arch_db:stock.package_pdf_label
 #, fuzzy
 msgid "Pack Date:"
 msgstr "O‘rash sanasi:"
@@ -8031,15 +8096,15 @@ msgid "Package B"
 msgstr "B o‘rami"
 
 #. module: stock
-#: model:ir.actions.report,name:stock.action_report_package_barcode_small
-#: model:ir.actions.report,name:stock.action_report_package_history_barcode_small
+#: model:ir.actions.server,name:stock.action_print_package_history_label_pdf
+#: model:ir.actions.server,name:stock.action_print_package_label_pdf
 #, fuzzy
 msgid "Package Barcode (PDF)"
 msgstr "O‘ram shtrix-kodi (PDF)"
 
 #. module: stock
-#: model:ir.actions.report,name:stock.label_package_history_template
-#: model:ir.actions.report,name:stock.label_package_template
+#: model:ir.actions.server,name:stock.action_print_package_history_label_zpl
+#: model:ir.actions.server,name:stock.action_print_package_label_zpl
 #, fuzzy
 msgid "Package Barcode (ZPL)"
 msgstr "O‘ram shtrix-kodi (ZPL)"
@@ -8087,7 +8152,10 @@ msgid "Package Label to Print"
 msgstr "Chop etish uchun o‘ram yorlig‘i"
 
 #. module: stock
+#. odoo-python
+#: code:addons/stock/controllers/template.py:0
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__package_name
+#: model:ir.model.fields,field_description:stock.field_stock_quant__package_name
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_list
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_search
 #, fuzzy
@@ -8125,21 +8193,17 @@ msgstr "O‘ram o‘tkazmalari"
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__name
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__package_type_id
 #: model:ir.model.fields,field_description:stock.field_stock_putaway_rule__package_type_ids
+#: model:ir.model.fields,field_description:stock.field_stock_quant__package_type_id
 #: model:ir.model.fields,field_description:stock.field_stock_storage_category_capacity__package_type_id
 #: model:ir.model.fields,field_description:stock.field_uom_uom__package_type_id
 #: model_terms:ir.ui.view,arch_db:stock.package_history_search_view
+#: model_terms:ir.ui.view,arch_db:stock.quant_search_view
 #: model_terms:ir.ui.view,arch_db:stock.stock_location_route_form_view
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_type_form
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_search
 #, fuzzy
 msgid "Package Type"
 msgstr "Paket turi"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_small
-#, fuzzy
-msgid "Package Type Demo"
-msgstr "Paket turi namunasi"
 
 #. module: stock
 #. odoo-python
@@ -8149,7 +8213,7 @@ msgid "Package Type Sequence %(code)s"
 msgstr "Paket turi ketma-ketligi %(code)s"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_small
+#: model_terms:ir.ui.view,arch_db:stock.package_pdf_label
 #, fuzzy
 msgid "Package Type:"
 msgstr "Paket turi:"
@@ -8248,12 +8312,6 @@ msgstr ""
 #, fuzzy
 msgid "Packaging"
 msgstr "Qadoqlash"
-
-#. module: stock
-#: model:ir.actions.report,name:stock.label_packaging_barcode
-#, fuzzy
-msgid "Packaging Barcodes (ZPL)"
-msgstr "Qadoqlash shtrix-kodlari (ZPL)"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package_type__height
@@ -8546,6 +8604,21 @@ msgid "Prepare Batch"
 msgstr ""
 
 #. module: stock
+#: model:ir.model,name:stock.model_stock_location_label_layout
+msgid "Prepare Location Labels"
+msgstr ""
+
+#. module: stock
+#: model:ir.model,name:stock.model_stock_picking_type_label_layout
+msgid "Prepare Operation Type Labels"
+msgstr ""
+
+#. module: stock
+#: model:ir.model,name:stock.model_stock_package_label_layout
+msgid "Prepare Package Labels"
+msgstr ""
+
+#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 msgid "Presence depends on the operation category."
 msgstr ""
@@ -8568,6 +8641,7 @@ msgid "Price Unit"
 msgstr "Narx birligi"
 
 #. module: stock
+#: model:ir.model.fields.selection,name:stock.selection__stock_picking__validate_button_style__primary
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__open_button_style__primary
 msgid "Primary"
 msgstr ""
@@ -8604,10 +8678,26 @@ msgid "Print Labels"
 msgstr "Yorliqlarni chop etish"
 
 #. module: stock
+#: model:ir.model.fields,field_description:stock.field_product_label_layout__print_packaging
+msgid "Print Packaging"
+msgstr ""
+
+#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 #, fuzzy
 msgid "Print label as:"
 msgstr "Yorliqni quyidagicha chop etish:"
+
+#. module: stock
+#. odoo-javascript
+#: code:addons/stock/static/src/allocation_report/out_line/out_line.xml:0
+msgid "Print labels"
+msgstr ""
+
+#. module: stock
+#: model:ir.model.fields,help:stock.field_product_label_layout__print_packaging
+msgid "Print labels with each delivery order line's packaging."
+msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -8628,6 +8718,8 @@ msgid "Printed"
 msgstr "Chop etilgan"
 
 #. module: stock
+#. odoo-javascript
+#: code:addons/stock/static/src/stock_forecasted/forecasted_details.xml:0
 #: model:ir.model.fields,field_description:stock.field_stock_move__priority
 #: model:ir.model.fields,field_description:stock.field_stock_picking__priority
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__priority
@@ -8872,6 +8964,16 @@ msgid "Product barcode"
 msgstr "Mahsulot shtrix-kodi"
 
 #. module: stock
+#: model:mail.template,subject:stock.mail_template_data_stock_picking_recall
+msgid "Product recall for Delivery {{ object.name }}"
+msgstr ""
+
+#. module: stock
+#: model:mail.template,description:stock.mail_template_data_stock_picking_recall
+msgid "Product recall from lot/serial number"
+msgstr ""
+
+#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_production_lot_form
 #, fuzzy
 msgid ""
@@ -8893,6 +8995,18 @@ msgstr "Mahsulot o‘lchov birligi yorlig‘i"
 #, fuzzy
 msgid "Product with Tracking"
 msgstr "Kuzatuv tizimli mahsulot"
+
+#. module: stock
+#. odoo-python
+#: code:addons/stock/controllers/template.py:0
+msgid "Product/Display Name"
+msgstr ""
+
+#. module: stock
+#. odoo-python
+#: code:addons/stock/controllers/template.py:0
+msgid "Product/ID"
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__property_stock_production
@@ -9143,6 +9257,8 @@ msgstr "Qadoqlanmagan miqdorlar"
 
 #. module: stock
 #. odoo-javascript
+#. odoo-python
+#: code:addons/stock/controllers/template.py:0
 #: code:addons/stock/static/src/allocation_report/allocation_report.xml:0
 #: code:addons/stock/static/src/client_actions/stock_traceability_report_backend.xml:0
 #: model:ir.model.fields,field_description:stock.field_product_replenish__quantity
@@ -9385,10 +9501,22 @@ msgid "Ready"
 msgstr "Tayyor"
 
 #. module: stock
+#: model:ir.model.fields,field_description:stock.field_stock_orderpoint_snooze__reason
+#, fuzzy
+msgid "Reason"
+msgstr "Sabab"
+
+#. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_quant_relocate__message
 #, fuzzy
 msgid "Reason for relocation"
 msgstr "Ko‘chirish sababi"
+
+#. module: stock
+#: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__snooze_info
+#: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__snooze_reason
+msgid "Reason for snoozing this orderpoint."
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__code__incoming
@@ -9485,16 +9613,12 @@ msgid "Reception Report Labels"
 msgstr "Qabul qilish hisoboti yorliqlari"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.help_message_template
-#, fuzzy
+#: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_help
 msgid ""
 "Reduce stockouts with alerts, barcode app, replenishment propositions,\n"
-"                        locations management traceability, quality control, "
-"etc."
+"                            locations management traceability, quality "
+"control, etc."
 msgstr ""
-"Ogohlantirishlar, shtrix-kod ilovasi, to‘ldirish takliflari, joylashuvni "
-"boshqarish kuzatuvi, sifat nazorati va boshqalar yordamida zaxiralar tugab "
-"qolishini kamaytiring."
 
 #. module: stock
 #. odoo-javascript
@@ -9562,6 +9686,8 @@ msgid ""
 msgstr ""
 
 #. module: stock
+#. odoo-python
+#: code:addons/stock/models/stock_quant.py:0
 #: model:ir.actions.server,name:stock.action_stock_quant_relocate
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_quant_tree_editable
 #, fuzzy
@@ -9573,6 +9699,18 @@ msgstr "Ko‘chirish"
 #, fuzzy
 msgid "Relocate your stock"
 msgstr "Omborxonangizni ko‘chiring"
+
+#. module: stock
+#. odoo-python
+#: code:addons/stock/wizard/stock_quant_relocate.py:0
+msgid "Relocation Request"
+msgstr ""
+
+#. module: stock
+#. odoo-python
+#: code:addons/stock/wizard/stock_quant_relocate.py:0
+msgid "Relocation Request: %(message)s"
+msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
@@ -9793,6 +9931,11 @@ msgid "Reporting"
 msgstr "Hisobot berish"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.stock_quant_relocate_view_form
+msgid "Request Relocation"
+msgstr ""
+
+#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_quant_tree_inventory_editable
 #, fuzzy
 msgid "Request a Count"
@@ -9944,6 +10087,11 @@ msgid "Return Slip"
 msgstr "Qaytarish varag‘i"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
+msgid "Return Type"
+msgstr ""
+
+#. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__return_id
 #, fuzzy
 msgid "Return of"
@@ -9977,12 +10125,6 @@ msgstr "Qaytarilgan terish"
 #, fuzzy
 msgid "Returns"
 msgstr "Qaytarishlar"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
-#, fuzzy
-msgid "Returns Type"
-msgstr "Qaytarish turlari"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_package_type__package_use__reusable
@@ -10175,13 +10317,7 @@ msgid "SMS Delivery error"
 msgstr "SMS yuborishda xatolik yuz berdi"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_small
-#, fuzzy
-msgid "SSCC Demo"
-msgstr "SSCC namoyishi"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_small
+#: model_terms:ir.ui.view,arch_db:stock.package_pdf_label
 #, fuzzy
 msgid "SSCC:"
 msgstr "SSCC:"
@@ -10220,6 +10356,8 @@ msgid "Save the product form before updating the Quantity On Hand."
 msgstr "Mavjud miqdorni yangilashdan oldin mahsulot shaklini saqlang."
 
 #. module: stock
+#. odoo-python
+#: code:addons/stock/controllers/template.py:0
 #: model:ir.model.fields,field_description:stock.field_stock_quant__inventory_date
 #, fuzzy
 msgid "Scheduled"
@@ -10387,6 +10525,7 @@ msgid "Search not supported without a value."
 msgstr "Qiymat kiritilmagan holda qidiruv qo‘llab-quvvatlanmaydi."
 
 #. module: stock
+#: model:ir.model.fields.selection,name:stock.selection__stock_picking__validate_button_style__secondary
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__open_button_style__secondary
 msgid "Secondary"
 msgstr ""
@@ -10412,6 +10551,11 @@ msgstr "Yo‘nalishni tanlash"
 #, fuzzy
 msgid "Select a Package Type"
 msgstr "Paket turini tanlang"
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.view_picking_form
+msgid "Select a Product..."
+msgstr ""
 
 #. module: stock
 #. odoo-javascript
@@ -10697,6 +10841,11 @@ msgid "Shipping"
 msgstr "Yuk tashish"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.view_picking_form
+msgid "Shipping Information"
+msgstr ""
+
+#. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__move_type
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__move_type
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -10705,7 +10854,14 @@ msgid "Shipping Policy"
 msgstr "Yuk jo‘natish siyosati"
 
 #. module: stock
+#: model:ir.model.fields,field_description:stock.field_stock_package__shipping_volume
+#: model_terms:ir.ui.view,arch_db:stock.vpicktree
+msgid "Shipping Volume"
+msgstr ""
+
+#. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__shipping_weight
+#: model_terms:ir.ui.view,arch_db:stock.vpicktree
 #, fuzzy
 msgid "Shipping Weight"
 msgstr "Jo‘natma og‘irligi"
@@ -10927,16 +11083,21 @@ msgid "Snooze"
 msgstr "Kechiktirish"
 
 #. module: stock
-#: model:ir.model.fields,field_description:stock.field_stock_orderpoint_snooze__snoozed_until
-#, fuzzy
-msgid "Snooze Date"
-msgstr "Kechiktirish sanasi"
+#: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__snooze_info
+#: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
+msgid "Snooze Info"
+msgstr ""
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_orderpoint_snooze
 #, fuzzy
 msgid "Snooze Orderpoint"
 msgstr "Buyurtma nuqtasini kechiktirish"
+
+#. module: stock
+#: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__snooze_reason
+msgid "Snooze Reason"
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_orderpoint_snooze__predefined_date
@@ -11128,8 +11289,6 @@ msgstr ""
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
-#: model:ir.actions.act_window,name:stock.action_product_stock_view
-#: model:ir.ui.menu,name:stock.menu_product_stock
 #: model_terms:ir.ui.view,arch_db:stock.digest_digest_view_form
 #, fuzzy
 msgid "Stock"
@@ -11174,12 +11333,6 @@ msgid "Stock Location"
 msgstr "Zaxira joylashuvi"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.view_location_search
-#, fuzzy
-msgid "Stock Locations"
-msgstr "Zaxira joylashuvlari"
-
-#. module: stock
 #: model:ir.model,name:stock.model_stock_move
 #: model:ir.model.fields,field_description:stock.field_product_product__stock_move_ids
 #, fuzzy
@@ -11197,16 +11350,6 @@ msgstr "Zaxira harakati"
 #, fuzzy
 msgid "Stock Moves"
 msgstr "Zaxira harakatlari"
-
-#. module: stock
-#: model:ir.actions.act_window,name:stock.stock_move_action_outgoing
-msgid "Stock Moves (deliveries)"
-msgstr ""
-
-#. module: stock
-#: model:ir.actions.act_window,name:stock.stock_move_action_incoming
-msgid "Stock Moves (receipts)"
-msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_graph
@@ -11282,12 +11425,6 @@ msgstr "Zaxira hisobini so‘rash"
 #, fuzzy
 msgid "Stock Rule"
 msgstr "Zaxira qoidasi"
-
-#. module: stock
-#: model:ir.actions.act_window,name:stock.action_stock_rules_report
-#, fuzzy
-msgid "Stock Rules Report"
-msgstr "Zaxira qoidalari hisoboti"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_rules_report
@@ -11378,12 +11515,6 @@ msgid "Storage"
 msgstr "Saqlash"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.product_form_view_procurement_button
-#, fuzzy
-msgid "Storage Capacities"
-msgstr "Saqlash sig‘imlari"
-
-#. module: stock
 #: model:ir.actions.act_window,name:stock.action_storage_category
 #: model:ir.ui.menu,name:stock.menu_storage_categoty_config
 #: model_terms:ir.ui.view,arch_db:stock.stock_storage_category_tree
@@ -11470,6 +11601,19 @@ msgstr "Sublokatsiyaga saqlash"
 #, fuzzy
 msgid "Sublocation"
 msgstr "Sublokatsiya"
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.view_location_form
+#: model_terms:ir.ui.view,arch_db:stock.view_location_search
+#: model_terms:ir.ui.view,arch_db:stock.view_warehouse
+msgid "Sublocations"
+msgstr ""
+
+#. module: stock
+#. odoo-javascript
+#: code:addons/stock/static/src/views/location_form/stock_location_form_view.js:0
+msgid "Sublocations only"
+msgstr ""
 
 #. module: stock
 #. odoo-javascript
@@ -11573,6 +11717,27 @@ msgstr ""
 #, fuzzy
 msgid "Technical Information"
 msgstr "Texnik ma'lumot"
+
+#. module: stock
+#: model:ir.model.fields,help:stock.field_product_product__tracking
+#: model:ir.model.fields,help:stock.field_product_template__tracking
+#: model:ir.model.fields,help:stock.field_stock_move__has_tracking
+#: model:ir.model.fields,help:stock.field_stock_move_line__tracking
+#: model:ir.model.fields,help:stock.field_stock_quant__tracking
+msgid ""
+"Technical field holding the tracking method. False on a storable product "
+"means it's tracked by quantity only."
+msgstr ""
+
+#. module: stock
+#: model:ir.model.fields,field_description:stock.field_stock_package__weight_uom_rounding
+msgid "Technical field indicating weight's number of decimal places"
+msgstr ""
+
+#. module: stock
+#: model:ir.model.fields,field_description:stock.field_stock_package__weight_is_kg
+msgid "Technical field indicating whether weight uom is kg or not (i.e. lb)"
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__show_check_availability
@@ -12007,6 +12172,12 @@ msgstr "Bu aksiya harakatini yaratgan ombor qoidasi"
 
 #. module: stock
 #. odoo-python
+#: code:addons/stock/wizard/stock_quant_relocate.py:0
+msgid "The transfer request has been created"
+msgstr ""
+
+#. module: stock
+#. odoo-python
 #: code:addons/stock/models/stock_move_line.py:0
 #, fuzzy
 msgid "There are no inventory adjustments to revert."
@@ -12152,16 +12323,6 @@ msgstr ""
 
 #. module: stock
 #. odoo-python
-#: code:addons/stock/models/stock_location.py:0
-#, fuzzy
-msgid ""
-"This location's usage cannot be changed to view as it contains products."
-msgstr ""
-"Bu joylashuvdan foydalanishni ko‘rish rejimiga o‘zgartirib bo‘lmaydi, chunki "
-"unda mahsulotlar mavjud."
-
-#. module: stock
-#. odoo-python
 #: code:addons/stock/models/stock_move_line.py:0
 #, fuzzy
 msgid ""
@@ -12216,13 +12377,10 @@ msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_stock
-#, fuzzy
 msgid ""
-"This note is added to receipt orders (e.g. where to store the product in the "
-"warehouse)."
+"This note is added to receipt orders (e.g., where to store the product in "
+"the warehouse)."
 msgstr ""
-"Bu eslatma qabul qilish buyurtmalariga qo‘shiladi (masalan, mahsulotni "
-"omborda qayerda saqlash kerakligi haqida)."
 
 #. module: stock
 #. odoo-python
@@ -12533,10 +12691,43 @@ msgid "Total Reserved"
 msgstr "Jami band qilingan"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.vpicktree
+msgid "Total Shipping Volume"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.vpicktree
+msgid "Total Shipping Weight"
+msgstr ""
+
+#. module: stock
+#: model:ir.model.fields,help:stock.field_stock_picking__shipping_volume
+msgid ""
+"Total Volume of packages.Packages with no shipping volume specified will "
+"default to their inner pacakages' or products' total volume. "
+msgstr ""
+
+#. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_category__total_route_ids
 #, fuzzy
 msgid "Total routes"
 msgstr "Jami yo‘nalishlar"
+
+#. module: stock
+#: model:ir.model.fields,help:stock.field_stock_picking__bulk_volume
+msgid "Total volume of products which are not in a package."
+msgstr ""
+
+#. module: stock
+#: model:ir.model.fields,help:stock.field_stock_package__shipping_volume
+#: model:ir.model.fields,help:stock.field_stock_package__volume
+msgid "Total volume of the package."
+msgstr ""
+
+#. module: stock
+#: model:ir.model.fields,help:stock.field_stock_package__weight
+msgid "Total weight of all the products contained in the package."
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__shipping_weight
@@ -12562,6 +12753,11 @@ msgstr "Qadoqda bo‘lmagan mahsulotlarning umumiy og‘irligi."
 #, fuzzy
 msgid "Total weight of the package."
 msgstr "Qadoqning umumiy og‘irligi."
+
+#. module: stock
+#: model:ir.model.fields,help:stock.field_stock_picking__weight
+msgid "Total weight of the products in the picking."
+msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_stock
@@ -12633,13 +12829,19 @@ msgid "Tracked Stock"
 msgstr "Kuzatiluvchi zaxira"
 
 #. module: stock
+#: model:ir.model.fields,field_description:stock.field_product_product__store_by
+#: model:ir.model.fields,field_description:stock.field_product_template__store_by
+#, fuzzy
+msgid "Tracking"
+msgstr "Kuzatish"
+
+#. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__tracking
 #: model:ir.model.fields,field_description:stock.field_product_template__tracking
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__tracking
 #: model:ir.model.fields,field_description:stock.field_stock_quant__tracking
-#, fuzzy
-msgid "Tracking"
-msgstr "Kuzatish"
+msgid "Tracking Method"
+msgstr ""
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_picking
@@ -12695,6 +12897,11 @@ msgid "Transfer:"
 msgstr ""
 
 #. module: stock
+#: model:mail.template,name:stock.mail_template_data_stock_picking_recall
+msgid "Transfer: Product Recall"
+msgstr ""
+
+#. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__package_history_ids
 #, fuzzy
 msgid "Transfered Packages"
@@ -12736,7 +12943,7 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_get_picking_type_operations
 #: model_terms:ir.actions.act_window,help:stock.action_picking_type_list
-#: model_terms:ir.ui.view,arch_db:stock.help_message_template
+#: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_help
 #, fuzzy
 msgid "Transfers allow you to move products from one location to another."
 msgstr ""
@@ -12929,6 +13136,11 @@ msgid "Unreserve"
 msgstr "Bandni bekor qilish"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
+msgid "Unsnooze"
+msgstr ""
+
+#. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__unwanted_replenish
 #, fuzzy
 msgid "Unwanted Replenish"
@@ -13048,9 +13260,8 @@ msgid "Validate"
 msgstr "Tasdiqlash"
 
 #. module: stock
-#. odoo-javascript
-#: code:addons/stock/static/src/xml/inventory_lines.xml:0
-msgid "Validate Inventory"
+#: model:ir.model.fields,field_description:stock.field_stock_picking__validate_button_style
+msgid "Validate Button Style"
 msgstr ""
 
 #. module: stock
@@ -13127,10 +13338,26 @@ msgid "Visible to all"
 msgstr "Barchaga ko‘rinadigan"
 
 #. module: stock
+#: model:ir.model.fields,field_description:stock.field_stock_package__volume
+msgid "Volume"
+msgstr ""
+
+#. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__shipping_volume
 #, fuzzy
 msgid "Volume for Shipping"
 msgstr "Jo‘natish uchun hajm"
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.view_picking_form
+msgid "Volume for shipping"
+msgstr ""
+
+#. module: stock
+#: model:ir.model.fields,field_description:stock.field_stock_package__volume_uom_name
+#: model:ir.model.fields,field_description:stock.field_stock_picking__volume_uom_name
+msgid "Volume unit of measure label"
+msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
@@ -13151,7 +13378,6 @@ msgid "WH/Outgoing"
 msgstr "WH/Chiquvchi"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_generic_barcode
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 #, fuzzy
 msgid "WH/Stock"
@@ -13356,7 +13582,11 @@ msgid "Week %d"
 msgstr ""
 
 #. module: stock
+#: model:ir.model.fields,field_description:stock.field_stock_move__weight
+#: model:ir.model.fields,field_description:stock.field_stock_package__weight
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__base_weight
+#: model:ir.model.fields,field_description:stock.field_stock_picking__weight
+#: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 #, fuzzy
 msgid "Weight"
 msgstr "Vazn"
@@ -13366,6 +13596,11 @@ msgstr "Vazn"
 #, fuzzy
 msgid "Weight for Shipping"
 msgstr "Jo‘natish uchun vazn"
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.view_picking_form
+msgid "Weight for shipping"
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package_type__base_weight
@@ -13380,7 +13615,9 @@ msgid "Weight unit"
 msgstr "Vazn birligi"
 
 #. module: stock
+#: model:ir.model.fields,field_description:stock.field_stock_package__weight_uom_name
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__weight_uom_name
+#: model:ir.model.fields,field_description:stock.field_stock_picking__weight_uom_name
 #, fuzzy
 msgid "Weight unit of measure label"
 msgstr "Og‘irlik o‘lchov birligi yorlig‘i"
@@ -13546,10 +13783,21 @@ msgid ""
 msgstr "O‘tkazmani tasdiqlashda mahsulotlar ushbu egasidan olinadi."
 
 #. module: stock
+#. odoo-javascript
+#: code:addons/stock/static/src/views/location_form/stock_location_form_view.js:0
+msgid "Where to store products?"
+msgstr ""
+
+#. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__additional
 #, fuzzy
 msgid "Whether the move was added after the picking's confirmation"
 msgstr "Harakat tanlash tasdiqlangandan keyin qo‘shilganmi"
+
+#. module: stock
+#: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__is_snoozed
+msgid "Whether this orderpoint is snoozed or not."
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__width
@@ -13748,13 +13996,10 @@ msgstr ""
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/res_config_settings.py:0
-#, fuzzy
 msgid ""
-"You can't deactivate the multi-location if you have more than once warehouse "
-"by company"
+"You can't deactivate the multi-location feature if you have more than one "
+"warehouse per company"
 msgstr ""
-"Agar kompaniyangizda birdan ortiq ombor bo‘lsa, ko‘p joylashtirish "
-"funksiyasini o‘chira olmaysiz."
 
 #. module: stock
 #. odoo-python
@@ -13833,6 +14078,13 @@ msgstr ""
 "Ushbu o‘lchov birligining nisbatini o‘zgartira olmaysiz, chunki bu o‘lchov "
 "birligi bilan ba'zi mahsulotlar allaqachon ko‘chirilgan yoki hozirda band "
 "qilingan."
+
+#. module: stock
+#. odoo-python
+#: code:addons/stock/models/stock_quant.py:0
+msgid ""
+"You cannot create a lot number for untracked products. (%(product_name)s)"
+msgstr ""
 
 #. module: stock
 #. odoo-python
@@ -13999,6 +14251,12 @@ msgstr ""
 
 #. module: stock
 #. odoo-python
+#: code:addons/stock/wizard/stock_quant_relocate.py:0
+msgid "You need to create an internal operation type for your warehouse."
+msgstr ""
+
+#. module: stock
+#. odoo-python
 #: code:addons/stock/models/stock_move_line.py:0
 #, fuzzy
 msgid ""
@@ -14094,22 +14352,9 @@ msgstr "ZPL"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__lot_label_layout__print_format__zpl
-#: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__product_label_format__zpl
 #, fuzzy
 msgid "ZPL Labels"
 msgstr "ZPL yorliqlari"
-
-#. module: stock
-#: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__lot_label_format__zpl_lots
-#, fuzzy
-msgid "ZPL Labels - One per lot/SN"
-msgstr "ZPL yorliqlari - har bir partiya/seriya raqami uchun bittadan"
-
-#. module: stock
-#: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__lot_label_format__zpl_units
-#, fuzzy
-msgid "ZPL Labels - One per unit"
-msgstr "ZPL yorliqlari - har bir birlik uchun bittadan"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_zero_demand_confirmation
@@ -14128,6 +14373,93 @@ msgstr ""
 #, fuzzy
 msgid "]<br/>min:"
 msgstr "]<br/>min:"
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
+msgid "^A0N,44,33^FH^FDPack Date:"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
+msgid "^A0N,44,33^FH^FDPackage Type:"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
+msgid ""
+"^FO100,50\n"
+"^A0N,44,33^FH^FD"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
+msgid ""
+"^FO100,50^BY3\n"
+"^BXN,10,200\n"
+"^FH^FD"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
+msgid "^FO310,150^BY3"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
+msgid ""
+"^FO310,50\n"
+"^A0N,44,33^FH^FDSSCC:"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.location_barcode_zpl_label
+#: model_terms:ir.ui.view,arch_db:stock.picking_type_barcode_zpl_label
+msgid "^FO5,100^BY3^BCN,110,N,N,N^FH^FD"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.location_barcode_zpl_label
+msgid "^FO5,215^A0N,22,17^FB366,1,0,C^FH^FD"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.location_barcode_zpl_label
+#: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
+#: model_terms:ir.ui.view,arch_db:stock.picking_type_barcode_zpl_label
+msgid "^FS"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
+msgid ""
+"^FS\n"
+"^FO100,100^BY3\n"
+"^BCN,100,Y,N,N\n"
+"^FH^FD"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
+msgid ""
+"^FS\n"
+"^FO310,100^BY3"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.picking_type_barcode_zpl_label
+msgid ""
+"^FS\n"
+"^FO5,215^A0N,22,17^FB366,1,0,C^FH^FD"
+msgstr ""
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.location_barcode_zpl_label
+#: model_terms:ir.ui.view,arch_db:stock.picking_type_barcode_zpl_label
+msgid ""
+"^PW376\n"
+"^LL297\n"
+"^FO5,60^A0N,30,24^FB366,1,0,C^FH^FD"
+msgstr ""
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_add_to_wave__mode__new
@@ -14237,9 +14569,8 @@ msgstr "masalan: PO0032"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
-#, fuzzy
-msgid "e.g. Receptions"
-msgstr "masalan: Qabul qilish joylari"
+msgid "e.g. Receipts"
+msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_move_line_operation_tree
@@ -14386,7 +14717,7 @@ msgid "stock.putaway.rule"
 msgstr "stock.putaway.rule"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.help_message_template
+#: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_help
 #, fuzzy
 msgid "the barcode app"
 msgstr "shtrix-kod ilovasi"
@@ -14427,323 +14758,3 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} Yetkazib berish buyurtmasi (Havola "
 "{{ object.name or 'mavjud emas' }})"
-
-#, fuzzy
-#~ msgid ""
-#~ "If this checkbox is ticked, Odoo will automatically print the product "
-#~ "labels of a picking when it is validated."
-#~ msgstr ""
-#~ "Agar bu katakcha belgilansa, Odoo tasdiqlanganda mahsulot yorliqlarini "
-#~ "avtomatik ravishda chop etadi."
-
-#, fuzzy
-#~ msgid "Andrwep"
-#~ msgstr "Antverpen"
-
-#, fuzzy
-#~ msgid "DEMO_DATE"
-#~ msgstr "DEMO_DATE"
-
-#, fuzzy
-#~ msgid "DEMO_ORIGIN_DISPLAY_NAME"
-#~ msgstr "DEMO_ORIGIN_DISPLAY_NAME"
-
-#, fuzzy
-#~ msgid "DEMO_PARTNER_NAME"
-#~ msgstr "DEMO_SHERIK_NOMI"
-
-#, fuzzy
-#~ msgid "DEMO_PRODUCT_DISPLAY_NAME"
-#~ msgstr "DEMO_PRODUCT_DISPLAY_NAME"
-
-#, fuzzy
-#~ msgid "DEMO_QUANTITY"
-#~ msgstr "DEMO_MIQDORI"
-
-#, fuzzy
-#~ msgid "DEMO_SOURCE_DISPLAY_NAME"
-#~ msgstr "DEMO_SOURCE_DISPLAY_NAME"
-
-#, fuzzy
-#~ msgid "DEMO_UOM"
-#~ msgstr "DEMO_UOM"
-
-#, fuzzy
-#~ msgid "Demo Display Name"
-#~ msgstr "Namoyish ko‘rsatish nomi"
-
-#, fuzzy
-#~ msgid "Dispatch Management System"
-#~ msgstr "Jo‘natmalarni boshqarish tizimi"
-
-#, fuzzy
-#~ msgid "Expected Delivery:"
-#~ msgstr "Kutilayotgan yetkazib berish:"
-
-#, fuzzy
-#~ msgid ""
-#~ "If this checkbox is ticked, Odoo will automatically show the reception "
-#~ "report (if there are moves to allocate to) when validating."
-#~ msgstr ""
-#~ "Agar ushbu katakcha belgilangan bo‘lsa, Odoo tasdiqlash paytida qabul "
-#~ "qilish hisobotini (agar taqsimlanadigan harakatlar mavjud bo‘lsa) "
-#~ "avtomatik ravishda ko‘rsatadi."
-
-#, fuzzy
-#~ msgid "No %s selected or a delivery order selected"
-#~ msgstr "%s tanlanmagan yoki yetkazib berish buyurtmasi tanlanmagan"
-
-#, fuzzy
-#~ msgid "Print Label"
-#~ msgstr "Yorliq chop etish"
-
-#, fuzzy
-#~ msgid "Reason"
-#~ msgstr "Sabab"
-
-#, fuzzy
-#~ msgid "Show Reception Report at Validation"
-#~ msgstr "Tasdiqlashda qabul qilish hisobotini ko‘rsatish"
-
-#, fuzzy
-#~ msgid "Stock Reception Report"
-#~ msgstr "Zaxirani qabul qilish hisoboti"
-
-#, fuzzy
-#~ msgid "This report cannot be used for done and not done %s at the same time"
-#~ msgstr ""
-#~ "Bu hisobotdan bir vaqtning o‘zida bajarilgan va bajarilmagan %s uchun "
-#~ "foydalanib bo‘lmaydi"
-
-#, fuzzy
-#~ msgid "Transport management: organize packs in your fleet, or carriers."
-#~ msgstr ""
-#~ "Transport boshqaruvi: transport vositalaringiz yoki tashuvchilardagi "
-#~ "paketlarni tashkil eting."
-
-#, fuzzy
-#~ msgid "Use Reception Report"
-#~ msgstr "Qabul qilish hisobotidan foydalanish"
-
-#, fuzzy
-#~ msgid ""
-#~ "<i class=\"fa fa-exclamation-triangle\"/>\n"
-#~ "                                All products could not be reserved. Click "
-#~ "on the \"Check Availability\" button to try to reserve products."
-#~ msgstr ""
-#~ "<i class=\"fa fa-exclamation-triangle\"/> Hamma mahsulotlarni band qilib "
-#~ "bo‘lmadi. Mahsulotlarni band qilishga qayta urinish uchun \"Mavjudligini "
-#~ "tekshirish\" tugmasini bosing."
-
-#, fuzzy
-#~ msgid "Check Availability"
-#~ msgstr "Mavjudligini tekshirish"
-
-#, fuzzy
-#~ msgid "Click or press enter to add a description"
-#~ msgstr "Tavsif qo‘shish uchun bosing yoki Enter tugmasini bosing"
-
-#, fuzzy
-#~ msgid "Compute shipping costs and ship with DHL"
-#~ msgstr "Yetkazib berish xarajatlarini hisoblash va DHL orqali jo‘natish"
-
-#, fuzzy
-#~ msgid ""
-#~ "Compute shipping costs and ship with DHL<br/>\n"
-#~ "                                    <strong>(please go to Home&gt;Apps to "
-#~ "install)</strong>"
-#~ msgstr ""
-#~ "Yetkazib berish xarajatlarini hisoblash va DHL orqali jo‘natish<br/> "
-#~ "<strong>(o‘rnatish uchun Asosiy sahifa > Ilovalar bo‘limiga o‘ting)</"
-#~ "strong>"
-
-#, fuzzy
-#~ msgid "Compute shipping costs and ship with Easypost"
-#~ msgstr ""
-#~ "Yetkazib berish xarajatlarini hisoblash va Easypost orqali jo‘natish"
-
-#, fuzzy
-#~ msgid "Compute shipping costs and ship with Envia.com"
-#~ msgstr ""
-#~ "Yetkazib berish xarajatlarini hisoblash va Envia.com orqali jo‘natish"
-
-#, fuzzy
-#~ msgid "Compute shipping costs and ship with FedEx"
-#~ msgstr "Yetkazib berish xarajatlarini hisoblash va FedEx orqali jo‘natish"
-
-#, fuzzy
-#~ msgid ""
-#~ "Compute shipping costs and ship with FedEx<br/>\n"
-#~ "                                    <strong>(please go to Home&gt;Apps to "
-#~ "install)</strong>"
-#~ msgstr ""
-#~ "Yetkazib berish xarajatlarini hisoblash va FedEx orqali jo‘natish<br/> "
-#~ "<strong>(o‘rnatish uchun Asosiy sahifa > Ilovalar bo‘limiga o‘ting)</"
-#~ "strong>"
-
-#, fuzzy
-#~ msgid "Compute shipping costs and ship with Sendcloud"
-#~ msgstr ""
-#~ "Yetkazib berish xarajatlarini hisoblash va Sendcloud orqali jo‘natish"
-
-#, fuzzy
-#~ msgid "Compute shipping costs and ship with Shiprocket"
-#~ msgstr ""
-#~ "Yetkazib berish xarajatlarini hisoblash va Shiprocket orqali jo‘natish"
-
-#, fuzzy
-#~ msgid "Compute shipping costs and ship with Starshipit"
-#~ msgstr ""
-#~ "Yetkazib berish xarajatlarini hisoblash va Starshipit orqali jo‘natish"
-
-#, fuzzy
-#~ msgid "Compute shipping costs and ship with UPS"
-#~ msgstr "Yetkazib berish xarajatlarini hisoblash va UPS orqali jo‘natish"
-
-#, fuzzy
-#~ msgid ""
-#~ "Compute shipping costs and ship with UPS<br/>\n"
-#~ "                                    <strong>(please go to Home&gt;Apps to "
-#~ "install)</strong>"
-#~ msgstr ""
-#~ "Yetkazib berish xarajatlarini hisoblash va UPS orqali jo‘natish<br/> "
-#~ "<strong>(o‘rnatish uchun Asosiy sahifa > Ilovalar bo‘limiga o‘ting)</"
-#~ "strong>"
-
-#, fuzzy
-#~ msgid "Compute shipping costs and ship with USPS"
-#~ msgstr "Yetkazib berish xarajatlarini hisoblash va USPS orqali jo‘natish"
-
-#, fuzzy
-#~ msgid ""
-#~ "Compute shipping costs and ship with USPS<br/>\n"
-#~ "                                    <strong>(please go to Home&gt;Apps to "
-#~ "install)</strong>"
-#~ msgstr ""
-#~ "Yetkazib berish xarajatlarini hisoblash va USPS orqali jo‘natish<br/> "
-#~ "<strong>(o‘rnatish uchun Asosiy sahifa > Ilovalar bo‘limiga o‘ting)</"
-#~ "strong>"
-
-#, fuzzy
-#~ msgid "Compute shipping costs and ship with bpost"
-#~ msgstr "Yetkazib berish xarajatlarini hisoblash va bpost orqali jo‘natish"
-
-#, fuzzy
-#~ msgid "DHL Connector"
-#~ msgstr "DHL ulagichi"
-
-#, fuzzy
-#~ msgid "DHL Express Connector"
-#~ msgstr "DHL tezkor ulagichi"
-
-#, fuzzy
-#~ msgid "Default Return Name"
-#~ msgstr "Standart qaytarish nomi"
-
-#, fuzzy
-#~ msgid "Demo Address and Name"
-#~ msgstr "Namoyish manzili va nomi"
-
-#, fuzzy
-#~ msgid "Easypost Connector"
-#~ msgstr "Easypost ulagichi"
-
-#, fuzzy
-#~ msgid "Envia.com Connector"
-#~ msgstr "Envia.com ulagichi"
-
-#, fuzzy
-#~ msgid "FedEx Connector"
-#~ msgstr "FedEx ulagichi"
-
-#, fuzzy
-#~ msgid "Generate Serials/Lots"
-#~ msgstr "Seriyalar/partiyalar yaratish"
-
-#, fuzzy
-#~ msgid "Import Serials/Lots"
-#~ msgstr "Seriya raqamlari/Partiyalarni import qilish"
-
-#, fuzzy
-#~ msgid "Nothing to check the availability for."
-#~ msgstr "Mavjudligini tekshirish uchun hech narsa yo‘q."
-
-#, fuzzy
-#~ msgid ""
-#~ "Please put this document inside your return parcel.<br/>\n"
-#~ "                                Your parcel must be sent to this address:"
-#~ msgstr ""
-#~ "Iltimos, bu hujjatni qaytarish paketingiz ichiga joylang.<br/> Paketingiz "
-#~ "quyidagi manzilga yuborilishi shart:"
-
-#, fuzzy
-#~ msgid "Sendcloud Connector"
-#~ msgstr "Sendcloud ulagichi"
-
-#, fuzzy
-#~ msgid "Shipping Connectors"
-#~ msgstr "Yuk tashish ulagichlari"
-
-#, fuzzy
-#~ msgid "Shiprocket Connector"
-#~ msgstr "Shiprocket ulagichi"
-
-#, fuzzy
-#~ msgid "Starshipit Connector"
-#~ msgstr "Starshipit ulagichi"
-
-#, fuzzy
-#~ msgid ""
-#~ "Technical field used to compute whether the button \"Check Availability\" "
-#~ "should be displayed."
-#~ msgstr ""
-#~ "\"Mavjudligini tekshirish\" tugmasi ko‘rsatilishi kerakligini hisoblash "
-#~ "uchun ishlatiladigan texnik maydon."
-
-#, fuzzy
-#~ msgid "UPS Connector"
-#~ msgstr "UPS ulagichi"
-
-#, fuzzy
-#~ msgid "USPS Connector"
-#~ msgstr "USPS ulagichi"
-
-#, fuzzy
-#~ msgid "Website Messages"
-#~ msgstr "Veb-sayt xabarlari"
-
-#, fuzzy
-#~ msgid "Website communication history"
-#~ msgstr "Veb-sayt muloqot tarixi"
-
-#, fuzzy
-#~ msgid "bpost Connector"
-#~ msgstr "bpost ulanishi"
-
-#, fuzzy
-#~ msgid "Demo Lot/SN"
-#~ msgstr "Namoyish partiya/seriya raqami"
-
-#, fuzzy
-#~ msgid "Demo Product"
-#~ msgstr "Namoyish mahsulot"
-
-#, fuzzy
-#~ msgid "Final Location"
-#~ msgstr "Yakuniy joy"
-
-#, fuzzy
-#~ msgid ""
-#~ "The operation brings the products to the intermediate location.But this "
-#~ "operation is part of a chain of operations targeting the final location."
-#~ msgstr ""
-#~ "Bu operatsiya mahsulotlarni oraliq joyga olib keladi. Ammo bu operatsiya "
-#~ "yakuniy joyga yo‘naltirilgan operatsiyalar zanjirining bir qismidir."
-
-#, fuzzy
-#~ msgid "On hand:"
-#~ msgstr "Mavjud:"
-
-#, fuzzy
-#~ msgid "Real Quantity"
-#~ msgstr "Haqiqiy miqdor"

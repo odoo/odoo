@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 18:09+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -49,12 +49,22 @@ msgid ""
 "=============================================\n"
 "This module allows to generate a project/task from sales orders.\n"
 msgstr ""
+"\n"
+"允许从销售订单创建任务\n"
+"=============================================\n"
+"本模块允许根据销售订单生成项目/任务。\n"
+
+#. module: sale_project
+#. odoo-python
+#: code:addons/sale_project/models/project_project.py:0
+msgid "%(name)s's Forecast Margins"
+msgstr ""
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/project_project.py:0
 msgid "%(name)s's Margins"
-msgstr ""
+msgstr "%(name)s 的毛利"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
@@ -151,17 +161,22 @@ msgid ""
 "this line\n"
 "  - Stock Moves: the quantity comes from confirmed pickings\n"
 msgstr ""
+"根据产品配置，已交付数量可通过以下机制自动计算：\n"
+"  - 手动：在明细行上手动设置数量\n"
+"  - 分析来自费用：数量为已过账费用的数量合计\n"
+"  - 工时表：数量为关联到此明细行的任务上所记录工时之和\n"
+"  - 库存移动：数量来自已确认的拣货单\n"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_account_analytic_line
 msgid "Analytic Line"
-msgstr ""
+msgstr "分析行"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Based on Delivery (Manual)"
-msgstr ""
+msgstr "按交货数量（手动）"
 
 #. module: sale_project
 #. odoo-python
@@ -179,23 +194,17 @@ msgstr "计费"
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_account_analytic_line__billable_type
 msgid "Billable Type"
-msgstr ""
-
-#. module: sale_project
-#. odoo-python
-#: code:addons/sale_project/models/sale_order_line.py:0
-msgid "Cancelled"
-msgstr "已取消"
+msgstr "计费类型"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.sale_project_line_search
 msgid "Category"
-msgstr ""
+msgstr "类别"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_account_analytic_line__category_report
 msgid "Category Report"
-msgstr ""
+msgstr "类别报表"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_order_simple_form
@@ -206,7 +215,7 @@ msgstr "确认并关闭"
 #. odoo-javascript
 #: code:addons/sale_project/static/src/views/project_form/project_project_form_controller.js:0
 msgid "Confirmation Required"
-msgstr ""
+msgstr "需要确认"
 
 #. module: sale_project
 #. odoo-python
@@ -214,12 +223,12 @@ msgstr ""
 msgid ""
 "Converting this template to a regular project will unlink it from its "
 "associated products."
-msgstr ""
+msgstr "将此模板转换为常规项目会解除其与关联产品的链接。"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__category_report__costs
 msgid "Costs"
-msgstr ""
+msgstr "成本"
 
 #. module: sale_project
 #: model:ir.actions.server,name:sale_project.model_sale_order_action_create_project
@@ -230,12 +239,12 @@ msgstr "创建项目"
 #. odoo-python
 #: code:addons/sale_project/models/sale_order.py:0
 msgid "Create a Project"
-msgstr ""
+msgstr "创建项目"
 
 #. module: sale_project
 #: model:ir.model,website_form_label:sale_project.model_project_task
 msgid "Create a Task"
-msgstr ""
+msgstr "创建任务"
 
 #. module: sale_project
 #. odoo-python
@@ -286,6 +295,16 @@ msgid "Defined on quotation"
 msgstr "根据报价定义"
 
 #. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Delivered"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Delivered Qty"
+msgstr ""
+
+#. module: sale_project
 #: model:product.template,name:sale_project.product_service_create_project_only_product_template
 msgid "Digital Marketing Campaign (project)"
 msgstr "数字营销活动（项目）"
@@ -307,7 +326,7 @@ msgstr "数字营销活动（项目）"
 #: model:ir.model.fields,field_description:sale_project.field_sale_order_template_line__display_name
 #: model:ir.model.fields,field_description:sale_project.field_sale_report__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "显示名称"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__display_sale_order_button
@@ -315,20 +334,27 @@ msgid "Display Sales Order"
 msgstr "显示销售订单"
 
 #. module: sale_project
-#. odoo-python
-#: code:addons/sale_project/models/sale_order_line.py:0
-msgid "Done"
-msgstr "已完成"
-
-#. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.product_template_form_view_invoice_policy_inherit_sale_project
 msgid "Empty project"
 msgstr "空项目"
 
 #. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
+msgid "Estimated Costs"
+msgstr ""
+
+#. module: sale_project
 #: model:product.template,name:sale_project.product_product_flooring_product_template
 msgid "Flooring Services"
 msgstr "地板服务"
+
+#. module: sale_project
+#: model:ir.actions.act_window,name:sale_project.action_order_report_projected_margins
+#: model:ir.actions.act_window,name:sale_project.action_project_forecast_margin
+#: model:ir.embedded.actions,name:sale_project.project_embedded_action_project_projected_margin
+#: model:ir.ui.menu,name:sale_project.analytic_projected_margins_menu_project
+msgid "Forecast Margins"
+msgstr ""
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_account_analytic_line__id
@@ -351,12 +377,6 @@ msgstr ""
 
 #. module: sale_project
 #. odoo-python
-#: code:addons/sale_project/models/sale_order_line.py:0
-msgid "In Progress"
-msgstr "进行中"
-
-#. module: sale_project
-#. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Invoice your milestones when they are reached."
 msgstr "在达到里程碑时开具结算。"
@@ -365,6 +385,16 @@ msgstr "在达到里程碑时开具结算。"
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Invoice your time and material to customers"
 msgstr "向客户开具您的时间和材料的结算单"
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Invoiced"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Invoiced Qty"
+msgstr ""
 
 #. module: sale_project
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_invoices
@@ -391,6 +421,8 @@ msgid ""
 "create tasks in it or use it as a template. Are you sure you want to "
 "continue?"
 msgstr ""
+"将此项目设为不可计费，会解除其与所有在此项目中创建任务或将其用作模板的产品的"
+"链接。确定要继续吗？"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_product_product__service_type
@@ -412,7 +444,13 @@ msgstr ""
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_project_actual_margin
 #: model:ir.ui.menu,name:sale_project.analytic_margins_menu_project
 msgid "Margins"
-msgstr ""
+msgstr "毛利"
+
+#. module: sale_project
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
+msgid "Materials"
+msgstr "材料"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_sale_order_line__qty_delivered_method
@@ -436,6 +474,12 @@ msgstr "新销售订单行"
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.sale_project_view_form_simplified_template
 msgid "New project"
+msgstr "新项目"
+
+#. module: sale_project
+#: model_terms:ir.actions.act_window,help:sale_project.action_order_report_projected_margins
+#: model_terms:ir.actions.act_window,help:sale_project.action_project_forecast_margin
+msgid "No data to display"
 msgstr ""
 
 #. module: sale_project
@@ -456,14 +500,16 @@ msgid "Office Furniture Set (task)"
 msgstr "办公家具套装（任务）"
 
 #. module: sale_project
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__30_other_costs
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Other Costs"
-msgstr ""
+msgstr "其他成本"
 
 #. module: sale_project
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__11_other_revenues
-msgid "Other Revenues"
-msgstr ""
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
+msgid "Other Revenue"
+msgstr "其他收入"
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_product_painting_product_template
@@ -473,7 +519,7 @@ msgstr "作画"
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__partner_id
 msgid "Partner"
-msgstr ""
+msgstr "合作伙伴"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_milestone__quantity_percentage
@@ -491,7 +537,7 @@ msgstr "渠管服务"
 #. odoo-python
 #: code:addons/sale_project/models/project_task.py:0
 msgid "Portal Sale Order"
-msgstr ""
+msgstr "门户销售订单"
 
 #. module: sale_project
 #. odoo-python
@@ -501,6 +547,7 @@ msgstr "预付/固定价格"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_product_template
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
 msgid "Product"
 msgstr "产品"
 
@@ -553,7 +600,7 @@ msgstr "项目里程碑"
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_sale_order__project_required
 msgid "Project Required"
-msgstr ""
+msgstr "需要项目"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__project_template_id
@@ -565,17 +612,17 @@ msgstr "项目模板"
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__sale_warning_text
 msgid "Project Template Warning"
-msgstr ""
+msgstr "项目模板警告"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_template_create_wizard
 msgid "Project Template create Wizard"
-msgstr ""
+msgstr "项目模板创建向导"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_project__sale_warning_text
 msgid "Project Warning"
-msgstr ""
+msgstr "项目警告"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__project_sale_order_id
@@ -602,37 +649,22 @@ msgstr "报价模板行"
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Real Costs"
-msgstr ""
+msgstr "实际成本"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__category_report__revenues
-msgid "Revenues"
-msgstr ""
-
-#. module: sale_project
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__01_revenues_fixed
-msgid "Revenues (Fixed Price)"
-msgstr ""
-
-#. module: sale_project
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__07_revenues_manual
-msgid "Revenues (Manual)"
-msgstr ""
-
-#. module: sale_project
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__05_revenues_milestones
-msgid "Revenues (Milestones)"
-msgstr ""
+msgid "Revenue"
+msgstr "收入"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__role_to_users_ids
 msgid "Role To Users"
-msgstr ""
+msgstr "角色对应用户"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Sales"
-msgstr ""
+msgstr "销售"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
@@ -642,6 +674,15 @@ msgstr "销售和开票"
 #. module: sale_project
 #: model:ir.module.module,shortdesc:base.module_sale_project
 msgid "Sales - Project"
+msgstr "销售 - 项目"
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_view_graph_project_forecast_margin
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_view_pivot_project_forecast_margin
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_view_projected_margins_graph
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_view_projected_margins_pivot
+msgid "Sales Analysis"
 msgstr ""
 
 #. module: sale_project
@@ -652,7 +693,7 @@ msgstr "销售分析报表"
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Sales Items"
-msgstr ""
+msgstr "销售明细行"
 
 #. module: sale_project
 #. odoo-python
@@ -754,7 +795,7 @@ msgstr "在结算单中搜索"
 #. odoo-python
 #: code:addons/sale_project/controllers/portal.py:0
 msgid "Search in Sales Order Item"
-msgstr ""
+msgstr "在销售订单行中搜索"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_project_view_form_simplified_inherit
@@ -769,8 +810,37 @@ msgid "Service Invoicing Policy"
 msgstr "服务开票策略"
 
 #. module: sale_project
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__10_service_revenues
-msgid "Service Revenues"
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
+msgid "Service Revenue (Fixed Price)"
+msgstr "服务收入（固定价格）"
+
+#. module: sale_project
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
+msgid "Service Revenue (Manual)"
+msgstr "服务收入（手动）"
+
+#. module: sale_project
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
+msgid "Service Revenue (Milestones)"
+msgstr "服务收入（里程碑）"
+
+#. module: sale_project
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
+msgid "Service Revenue (Time & Materials)"
+msgstr "服务收入（时间与材料）"
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Sold"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Sold Qty"
 msgstr ""
 
 #. module: sale_project
@@ -793,7 +863,7 @@ msgstr "已创建任务（%(name)s）：%(link)s"
 #. module: sale_project
 #: model:ir.module.module,summary:base.module_sale_project
 msgid "Task Generation from Sales Orders"
-msgstr ""
+msgstr "根据销售订单生成任务"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_task_recurrence
@@ -809,12 +879,12 @@ msgstr "任务阶段"
 #: model:ir.model.fields,field_description:sale_project.field_product_product__task_template_id
 #: model:ir.model.fields,field_description:sale_project.field_product_template__task_template_id
 msgid "Task Template"
-msgstr ""
+msgstr "任务模板"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__sale_warning_text
 msgid "Task Warning"
-msgstr ""
+msgstr "任务警告"
 
 #. module: sale_project
 #: model:project.project,label_tasks:sale_project.so_template_project
@@ -862,24 +932,58 @@ msgstr "产品模板%s不应具有项目模板，因为它将在全局项目中�
 msgid ""
 "The project couldn't be created because you don't have the right to create a "
 "project"
+msgstr "无法创建项目，因为您没有创建项目的权限"
+
+#. module: sale_project
+#: model_terms:ir.actions.act_window,help:sale_project.action_order_report_projected_margins
+#: model_terms:ir.actions.act_window,help:sale_project.action_project_forecast_margin
+msgid "This report performs analysis on forecast margins of sales orders."
 msgstr ""
-
-#. module: sale_project
-#. odoo-python
-#: code:addons/sale_project/models/sale_order_line.py:0
-msgid "This task has been created from: %(order_link)s (%(product_name)s)"
-msgstr "此任务创建自%(order_link)s（%(product_name)s）"
-
-#. module: sale_project
-#. odoo-python
-#: code:addons/sale_project/models/sale_order_line.py:0
-msgid "To Do"
-msgstr "待办"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__task_to_invoice
 msgid "To invoice"
 msgstr "开结算单"
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Cost"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Delivered"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Delivered Qty"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Invoiced"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Invoiced Qty"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Margin"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Sold"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Sold Qty"
+msgstr ""
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__service_type
@@ -902,13 +1006,24 @@ msgid ""
 "        Make sure to use the right format and order e.g. Improve the "
 "configuration screen 5h #feature #v16 @Mitchell !"
 msgstr ""
+"在标题中使用这些关键词来设置新任务：\n"
+"\n"
+"        30h 为任务分配 30 小时\n"
+"        #标签 在任务上设置标签\n"
+"        @用户 将任务分配给用户\n"
+"        ! 将任务设为中等优先级\n"
+"        !! 将任务设为高优先级\n"
+"        !!! 将任务设为紧急优先级\n"
+"\n"
+"        请确保使用正确的格式和顺序，例如：改进配置屏幕 5h #功能 #v16 "
+"@Mitchell !"
 
 #. module: sale_project
 #. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
 #: code:addons/sale_project/models/project_project.py:0
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_vendor_bills
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_vendor_bills_dashboard
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__12_vendor_bill
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Vendor Bills"
 msgstr "供应商账单"
@@ -923,7 +1038,7 @@ msgstr "查看销售订单"
 #: model:ir.model.fields,help:sale_project.field_project_task__sale_warning_text
 #: model:ir.model.fields,help:sale_project.field_project_template_create_wizard__sale_warning_text
 msgid "Warning for the partner as set by the user."
-msgstr ""
+msgstr "用户为该业务伙伴设置的警告信息。"
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_service_create_project_and_task_product_template
@@ -949,7 +1064,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale_project/models/sale_order.py:0
 msgid "[Project] %(task_name)s"
-msgstr ""
+msgstr "[项目] %(task_name)s"
 
 #. module: sale_project
 #. odoo-python
@@ -961,4 +1076,4 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale_project/models/sale_order.py:0
 msgid "sale_line_id"
-msgstr ""
+msgstr "销售订单行"

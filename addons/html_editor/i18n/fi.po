@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 13:52+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/"
@@ -29,6 +29,10 @@ msgid ""
 "==========================\n"
 "This addon provides an extensible, maintainable editor.\n"
 msgstr ""
+"\n"
+"HTML-editori\n"
+"==========================\n"
+"Tämä lisäosa tarjoaa laajennettavan, ylläpidettävän editorin.\n"
 
 #. module: html_editor
 #. odoo-javascript
@@ -47,6 +51,12 @@ msgstr ""
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "(URL or Embed)"
 msgstr "(URL-osoite tai upotus)"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid ", as well as a direct link to an"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -81,11 +91,12 @@ msgstr "5 tähteä"
 #. module: html_editor
 #: model:ir.module.module,summary:base.module_html_editor
 msgid "A Html Editor component and plugin system."
-msgstr ""
+msgstr "HTML-editorin komponentti ja lisäosajärjestelmä."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
 msgid "Accepts"
 msgstr "Hyväksytään"
 
@@ -245,6 +256,7 @@ msgstr "Anonyymi"
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
 #: code:addons/html_editor/static/src/main/media/image_crop.xml:0
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
 msgid "Apply"
 msgstr "Käytä"
 
@@ -296,9 +308,9 @@ msgstr "Automaattinen toisto"
 
 #. module: html_editor
 #. odoo-javascript
-#: code:addons/html_editor/static/src/main/column_plugin.js:0
-msgid "Back to one column"
-msgstr "Takaisin yhteen sarakkeeseen"
+#: code:addons/html_editor/static/src/main/link/link_popover.xml:0
+msgid "Back"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -414,6 +426,12 @@ msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Canva"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/align/align_plugin.js:0
 msgid "Center align"
 msgstr ""
@@ -422,6 +440,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 msgid "Change the placeholder or the expression for an existing field"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "Checking the video…"
 msgstr ""
 
 #. module: html_editor
@@ -441,7 +465,7 @@ msgstr ""
 #: code:addons/html_editor/static/src/fields/image_field_with_media_dialog/image_field_with_media_dialog.xml:0
 #: code:addons/html_editor/static/src/fields/x2many_field/x2many_image_field.xml:0
 msgid "Clear"
-msgstr "Pyyhi"
+msgstr "Tyhjennä"
 
 #. module: html_editor
 #. odoo-javascript
@@ -493,6 +517,7 @@ msgstr "Koodi kopioitu leikepöydälle."
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/fields/html_field.js:0
+#: code:addons/html_editor/static/src/fields/html_field.xml:0
 msgid "Code view"
 msgstr "Koodinäkymä"
 
@@ -537,6 +562,12 @@ msgstr ""
 #: code:addons/html_editor/static/src/main/translate/translate_dialog.js:0
 msgid "Content generated"
 msgstr "Tuotettu sisältö"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/column_plugin.js:0
+msgid "Convert columns to regular content"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -691,6 +722,7 @@ msgstr "Suora lataus"
 #: code:addons/html_editor/static/src/main/media/image_crop.xml:0
 #: code:addons/html_editor/static/src/main/media/media_dialog/media_dialog.xml:0
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/backend/file/rename_dialog.xml:0
 msgid "Discard"
 msgstr "Hylkää"
 
@@ -726,9 +758,21 @@ msgstr "Asiakirjat"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
+msgid "Download"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/movenode_plugin.xml:0
 msgid "Drag to move"
 msgstr "Siirrä raahaamalla"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/components/history_dialog/history_dialog.js:0
+msgid "Dynamic element"
+msgstr ""
 
 #. module: html_editor
 #. odoo-python
@@ -741,6 +785,7 @@ msgstr "VIRHE: latausurlia ei saatu mediakirjastosta."
 #: code:addons/html_editor/static/src/fields/image_field_with_media_dialog/image_field_with_media_dialog.xml:0
 #: code:addons/html_editor/static/src/fields/x2many_field/x2many_image_field.xml:0
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
 msgid "Edit"
 msgstr "Muokkaa"
 
@@ -770,9 +815,21 @@ msgstr "Upota kuva"
 
 #. module: html_editor
 #. odoo-javascript
-#: code:addons/html_editor/static/src/main/youtube_plugin.js:0
-msgid "Embed Youtube Video"
-msgstr "Upota Youtube-video"
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Embed a whiteboard or a diagram"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Embed as a whiteboard or as a diagram"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Embed as whiteboard"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -788,9 +845,9 @@ msgstr "Upota kuva asiakirjaan."
 
 #. module: html_editor
 #. odoo-javascript
-#: code:addons/html_editor/static/src/main/youtube_plugin.js:0
-msgid "Embed the youtube video in the document."
-msgstr "Upota youtube-video asiakirjaan."
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Embed whiteboard"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -854,6 +911,12 @@ msgstr "Kentän html-historia"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Figma"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/upload_progress_toast/upload_progress_toast.js:0
 msgid "File could not be saved"
 msgstr "Tiedostoa ei voitu tallentaa"
@@ -884,6 +947,18 @@ msgstr "Muotoilu"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
+msgid "Full preview"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Google Docs"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "Google Drive"
 msgstr ""
@@ -897,7 +972,7 @@ msgstr "Liukuväri"
 #. module: html_editor
 #: model:ir.module.module,shortdesc:base.module_html_editor
 msgid "HTML Editor"
-msgstr ""
+msgstr "HTML-editori"
 
 #. module: html_editor
 #: model:ir.model,name:html_editor.model_ir_http
@@ -1282,11 +1357,6 @@ msgid "Justify"
 msgstr ""
 
 #. module: html_editor
-#: model:ir.model.fields.selection,name:html_editor.selection__html_editor_converter_test__selection_str__d
-msgid "La réponse D"
-msgstr ""
-
-#. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
 msgid "Label"
@@ -1364,6 +1434,12 @@ msgstr "Lataa..."
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/link/link_popover.js:0
+msgid "Logout"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "Loom"
 msgstr ""
@@ -1378,6 +1454,12 @@ msgstr "Silmukka"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "M:SS"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "MP4"
 msgstr ""
 
 #. module: html_editor
@@ -1425,6 +1507,12 @@ msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Miro"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/file_plugin.js:0
 #: code:addons/html_editor/static/src/others/embedded_components/core/file/readonly_file.js:0
 msgid "Missing File"
@@ -1458,6 +1546,7 @@ msgstr "Tasavälinen banneri"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/powerbox/search_powerbox_plugin.js:0
 #: code:addons/html_editor/static/src/others/embedded_components/backend/video/video.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
 msgid "More options"
 msgstr "Lisää vaihtoehtoja"
 
@@ -1492,6 +1581,8 @@ msgid "My Images"
 msgstr "Minun kuvani"
 
 #. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/backend/file/rename_dialog.xml:0
 #: model:ir.model.fields,field_description:html_editor.field_html_editor_converter_test_sub__name
 msgid "Name"
 msgstr "Nimi"
@@ -1578,9 +1669,21 @@ msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "Ogg"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/attachment_error.xml:0
 msgid "Ok"
 msgstr "OK"
+
+#. module: html_editor
+#. odoo-python
+#: code:addons/html_editor/controllers/main.py:0
+msgid "Only internal users can use AI text generation."
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -1597,14 +1700,14 @@ msgstr ""
 #. module: html_editor
 #. odoo-python
 #: code:addons/html_editor/controllers/main.py:0
-msgid "Oops, it looks like google translation service is unreachable!"
-msgstr ""
+msgid "Oops, it looks like our AI is unreachable!"
+msgstr "Oho, näyttää siltä, että tekoälymme ei ole tavoitettavissa!"
 
 #. module: html_editor
 #. odoo-python
 #: code:addons/html_editor/controllers/main.py:0
-msgid "Oops, it looks like our AI is unreachable!"
-msgstr "Oho, näyttää siltä, että tekoälymme ei ole tavoitettavissa!"
+msgid "Oops, it looks like the Google translation service is unreachable!"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -1660,6 +1763,12 @@ msgstr "Liitä URL-osoitteena"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Paste your URL"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/custom_color_picker/custom_color_picker.xml:0
 msgid "Pick a color from the screen"
 msgstr ""
@@ -1704,6 +1813,11 @@ msgstr "Mitä h-vettiä tuo pannukakku tekee, tabernaakkeli?"
 #: model:ir.model.fields.selection,name:html_editor.selection__html_editor_converter_test__selection_str__a
 msgid "Qu'il n'est pas arrivé à Toronto"
 msgstr "Se ei saapunut Torontoon"
+
+#. module: html_editor
+#: model:ir.model.fields.selection,name:html_editor.selection__html_editor_converter_test__selection_str__b
+msgid "Qu'il était supposé arriver à Toronto"
+msgstr "Että hänen piti saapua Torontoon"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1796,6 +1910,7 @@ msgstr "Tee uudelleen"
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/backend/video/video.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
 msgid "Remove"
 msgstr "Poista"
 
@@ -1820,9 +1935,28 @@ msgstr "Poista linkki"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
+msgid "Remove color"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/column_plugin.js:0
-msgid "Remove columns"
-msgstr "Poista sarakkeet"
+msgid "Remove column layout"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/backend/file/rename_dialog.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
+msgid "Rename"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/backend/file/rename_dialog.xml:0
+msgid "Rename file"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -2133,6 +2267,12 @@ msgid "Solid"
 msgstr ""
 
 #. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
+msgid "Sorry, the"
+msgstr ""
+
+#. module: html_editor
 #. odoo-python
 #: code:addons/html_editor/controllers/main.py:0
 msgid "Sorry, we could not generate a response. Please try again later."
@@ -2319,6 +2459,12 @@ msgstr "Tämä URL-osoite on virheellinen. Esikatselua ei voitu päivittää."
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "This URL is not supported."
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/file_selector.js:0
 msgid "This file is a public view attachment."
 msgstr "Tämä tiedosto on julkinen liitetiedosto."
@@ -2365,6 +2511,12 @@ msgstr "Vaihda lista"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/toggle_block/toggle_block.xml:0
+msgid "Toggle block"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/core/format_plugin.js:0
 msgid "Toggle bold"
 msgstr "Vaihda lihavointi"
@@ -2392,6 +2544,12 @@ msgstr "Vaihda kursiivi"
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/toggle_block_plugin/toggle_block_plugin.js:0
 msgid "Toggle list"
 msgstr "Avaa/sulje lista"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
+msgid "Toggle preview"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -2474,6 +2632,7 @@ msgstr "Kirjoita URL-osoite"
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
 msgid "URL"
 msgstr "URL"
 
@@ -2503,6 +2662,12 @@ msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/table/table_plugin.js:0
+msgid "Unmerge selected table cell"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/field_selector_popover.xml:0
 msgid "Update"
 msgstr ""
@@ -2515,6 +2680,7 @@ msgstr "Lataa asiakirja"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/link/link_popover.xml:0
 #: code:addons/html_editor/static/src/main/media/file_plugin.js:0
 msgid "Upload a file"
 msgstr "Lähetä tiedosto"
@@ -2590,6 +2756,30 @@ msgstr "Vimeo"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "WebM"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Whiteboard"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Whiteboard Popover"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Whiteboard public URL"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/powerbox/powerbox_plugin.js:0
 msgid "Widget"
 msgstr "Sovelma"
@@ -2658,6 +2848,12 @@ msgstr "Et voi käyttää tätä kuvaa kentässä"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
+msgid "You can try to insert an image and link it to that URL."
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/document_selector.xml:0
 msgid ""
 "You can upload documents with the button located in the top left of the "
@@ -2683,6 +2879,12 @@ msgstr "Sinun on määritettävä joko data tai url luodaksesi liitetiedoston."
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "YouTube"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/core/video/readonly_video.xml:0
 msgid "Your browser does not support iframe."
 msgstr "Selaimesi ei tue iframea."
@@ -2692,12 +2894,6 @@ msgstr "Selaimesi ei tue iframea."
 #: code:addons/html_editor/static/src/main/translate/translate_dialog.js:0
 msgid "Your content was successfully generated."
 msgstr "Sisältösi luotiin onnistuneesti."
-
-#. module: html_editor
-#. odoo-javascript
-#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
-msgid "Youtube"
-msgstr "Youtube"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2714,6 +2910,7 @@ msgstr "Loitonna"
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
 msgid "and"
 msgstr "ja"
 
@@ -2728,6 +2925,12 @@ msgstr ""
 #: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
 msgid "deg"
 msgstr "astetta"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "diagrams"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -2756,6 +2959,7 @@ msgstr "esim. https://www.odoo.com"
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/file_plugin.js:0
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "file"
 msgstr "tiedosto"
 
@@ -2767,13 +2971,44 @@ msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "https://docs.google.com/drawings/..."
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "https://miro.com/app/board/.../?share_link_id=..."
+msgstr "https://miro.com/app/board/.../?share_link_id=..."
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "https://www.canva.com/design/..."
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "https://www.figma.com/design/...?node-id=..."
+msgstr "https://www.figma.com/design/...?node-id=..."
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/separator_plugin.js:0
 msgid "line"
 msgstr "rivi"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/list/list_plugin.js:0
+msgid "list"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "or"
 msgstr "tai"
 
@@ -2812,55 +3047,8 @@ msgstr "websocket-viestien käsittely"
 msgid "x"
 msgstr "x"
 
-#~ msgid "Qu'il était supposé arriver à Toronto"
-#~ msgstr "Että hänen piti saapua Torontoon"
-
-#~ msgid "Insert your signature"
-#~ msgstr "Lisää allekirjoituksesi"
-
-#~ msgid "Remove Format"
-#~ msgstr "Poista muotoilu"
-
-#~ msgid "The provided url is invalid"
-#~ msgstr "Annettu url on virheellinen"
-
-#~ msgid ""
-#~ "'Alt tag' specifies an alternate text for an image, if the image cannot "
-#~ "be displayed (slow connection, missing image, screen reader ...)."
-#~ msgstr ""
-#~ "'Alt-tunniste' määrittää vaihtoehtoisen tekstin kuvalle, jos kuvaa ei "
-#~ "voida näyttää (hidas yhteys, puuttuva kuva, ruudunlukuohjelma ...)."
-
-#~ msgid "'Title tag' is shown as a tooltip when you hover the picture."
-#~ msgstr ""
-#~ "'Otsikkotunniste' näytetään vihjetekstinä viedessäsi hiiren kuvan ylle."
-
-#~ msgid "Click again to reset transformation"
-#~ msgstr "Klikkaa uudelleen nollataksesi muutokset"
-
-#~ msgid "Description"
-#~ msgstr "Kuvaus"
-
-#~ msgid "Edit media description"
-#~ msgstr "Muokkaa median kuvausta"
-
-#~ msgid "Set shape: Circle"
-#~ msgstr "Aseta muoto: Ympyrä"
-
-#~ msgid "Set shape: Rounded"
-#~ msgstr "Aseta muoto: Pyöristetty"
-
-#~ msgid "Set shape: Shadow"
-#~ msgstr "Aseta muoto: Varjo"
-
-#~ msgid "Set shape: Thumbnail"
-#~ msgstr "Aseta muoto: Pienoiskuva"
-
-#~ msgid "Tooltip"
-#~ msgstr "Työkaluvinkki"
-
-#~ msgid "Transform the picture (click twice to reset transformation)"
-#~ msgstr "Muunna kuva (nollaa muunnos napsauttamalla kahdesti)"
-
-#~ msgid "Select font style"
-#~ msgstr "Valitse fontin tyyli"
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
+msgid "you used is not recognized by this embedding feature."
+msgstr ""

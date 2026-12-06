@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 13:59+0000\n"
 "Last-Translator: \"Tony Ng (ngto)\" <ngto@odoo.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -41,12 +41,12 @@ msgid ""
 "<span class=\"o_stat_text\" invisible=\"debit_origin_move_type != "
 "'out_invoice'\">Invoice</span>\n"
 "                        <span class=\"o_stat_text\" "
-"invisible=\"debit_origin_move_type != 'in_invoice'\">Vendor Bill</span>"
-msgstr ""
-"<span class=\"o_stat_text\" invisible=\"debit_origin_move_type != "
-"'out_invoice'\">發票</span>\n"
+"invisible=\"debit_origin_move_type != 'in_invoice'\">Vendor Bill</span>\n"
 "                        <span class=\"o_stat_text\" "
-"invisible=\"debit_origin_move_type != 'in_invoice'\">供應商賬單</span>"
+"invisible=\"debit_origin_move_type != 'out_refund'\">Credit Note</span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'in_refund'\">Refund</span>"
+msgstr ""
 
 #. module: account_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_move_form_debit
@@ -67,26 +67,6 @@ msgstr "<strong>發票日期</strong>"
 #: model:ir.model,name:account_debit_note.model_account_debit_note
 msgid "Add Debit Note wizard"
 msgstr "加入借記單精靈"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Debit Note"
-msgstr "已取消借記單"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Invoice"
-msgstr "已取消發票"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Proforma Debit Note"
-msgstr "已取消形式借記單"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Proforma Invoice"
-msgstr "已取消形式發票"
 
 #. module: account_debit_note
 #: model:ir.model.fields,help:account_debit_note.field_account_journal__debit_sequence
@@ -122,7 +102,6 @@ msgid "Created on"
 msgstr "建立日期"
 
 #. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_account_move_filter_debit
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_account_move_line_filter_debit
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_move_form_debit
@@ -166,26 +145,6 @@ msgid "Display Name"
 msgstr "顯示名稱"
 
 #. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Debit Note"
-msgstr "草稿借記單"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Invoice"
-msgstr "草稿發票"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Proforma Debit Note"
-msgstr "草稿形式借記單"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Proforma Invoice"
-msgstr "草稿形式發票"
-
-#. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__id
 #: model:ir.model.fields,field_description:account_debit_note.field_account_journal__id
 #: model:ir.model.fields,field_description:account_debit_note.field_account_move__id
@@ -202,12 +161,8 @@ msgstr "若留空，會使用日記賬記項借記的日記賬。"
 msgid ""
 "In case you need to do corrections for every line, it can be in handy to "
 "copy them.  We won't copy them for debit notes from credit notes. "
-msgstr "若要修正所有資料行，複製內容會比較方便。系統不會將貸記單的內容複製至借記單。"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Invoice"
-msgstr "發票"
+msgstr ""
+"若要修正所有資料行，複製內容會比較方便。系統不會將貸記單的內容複製至借記單。"
 
 #. module: account_debit_note
 #. odoo-python
@@ -263,16 +218,6 @@ msgid "Original Invoice Debited"
 msgstr "已借記原始發票"
 
 #. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Proforma Debit Note"
-msgstr "形式借記單"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Proforma Invoice"
-msgstr "形式發票"
-
-#. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__reason
 msgid "Reason"
 msgstr "原因"
@@ -324,9 +269,3 @@ msgid ""
 "You can't make a debit note for an invoice that is already linked to a debit "
 "note."
 msgstr "不可為已經連結至借記單的發票，再建立借記單。"
-
-msgid "This debit note was created from: %s"
-msgstr "借記單建立自： %s"
-
-msgid "debit_origin_id"
-msgstr "debit_origin_id"

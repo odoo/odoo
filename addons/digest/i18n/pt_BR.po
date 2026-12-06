@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 14:32+0000\n"
 "Last-Translator: \"Maitê Dietze (madi)\" <madi@odoo.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -31,6 +31,9 @@ msgid ""
 "Send KPI Digests periodically\n"
 "=============================\n"
 msgstr ""
+"\n"
+"Envie resumos de KPI periodicamente\n"
+"=============================\n"
 
 #. module: digest
 #: model_terms:ir.ui.view,arch_db:digest.digest_mail_main
@@ -251,6 +254,12 @@ msgstr ""
 "Modo escuro."
 
 #. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__periodicity
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_search
+msgid "Frequency"
+msgstr ""
+
+#. module: digest
 #: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
 msgid "General"
 msgstr "Geral"
@@ -304,7 +313,7 @@ msgstr "KPI – Dicas de boletim"
 #. module: digest
 #: model:ir.module.module,shortdesc:base.module_digest
 msgid "KPI Digests"
-msgstr ""
+msgstr "Resumos de KPI"
 
 #. module: digest
 #: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
@@ -386,12 +395,6 @@ msgstr "Próxima data de envio"
 #: model_terms:ir.ui.view,arch_db:digest.digest_section_mobile
 msgid "Odoo Mobile"
 msgstr "Odoo Mobile"
-
-#. module: digest
-#: model:ir.model.fields,field_description:digest.field_digest_digest__periodicity
-#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_search
-msgid "Periodicity"
-msgstr "Periodicidade"
 
 #. module: digest
 #: model_terms:ir.ui.view,arch_db:digest.digest_mail_main
@@ -480,7 +483,7 @@ msgstr "Mudar para boletins semanais"
 #. module: digest
 #: model_terms:ir.ui.view,arch_db:digest.res_config_settings_view_form
 msgid "Template"
-msgstr ""
+msgstr "Modelo"
 
 #. module: digest
 #: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
@@ -673,10 +676,3 @@ msgstr "trimestralmente"
 #: code:addons/digest/models/digest.py:0
 msgid "weekly"
 msgstr "semanalmente"
-
-msgid ""
-"Type \"@\" to notify someone in a message, or \"#\" to link to a channel. "
-"Try to notify @OdooBot to test the feature."
-msgstr ""
-"Digite \"@\" para notificar alguém em uma mensagem ou \"#\" para vincular um "
-"canal. Tente notificar @OdooBot para testar o recurso."

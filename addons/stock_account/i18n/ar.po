@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 20:28+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -44,6 +44,20 @@ msgid ""
 "------------------------------------------------------\n"
 "* Stock Inventory Value at given date (support dates in the past)\n"
 msgstr ""
+"\n"
+"تطبيق المحاسبة لنظام إدارة المستودعات\n"
+"======================\n"
+"يضع هذا التطبيق الرابطة بين تطبيقي 'المخزون' و 'الحساب' ويتيح لك إنشاء "
+"القيود المحاسبية لتقييم حركات مخزونك\n"
+"\n"
+"الخصائص الأساسية\n"
+"------------\n"
+"* تقييم المخزون (دورياً أو تلقائياً)\n"
+"* الفوترة من عملية الانتقاء\n"
+"\n"
+"تشمل لوحة البيانات/ تقارير إدارة المستودعات:\n"
+"------------------------------------------------------\n"
+"* قيمة البضاعة الموجودة في المخزون في تاريخ محدد (يدعم التواريخ في الماضي)\n"
 
 #. module: stock_account
 #. odoo-python
@@ -54,14 +68,33 @@ msgstr " [تمت المحاسبة في %s]"
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_lot.py:0
-msgid "%(lot)s price update from %(old_price)s to %(new_price)s by %(user)s"
+msgid ""
+"%(lot)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by %"
+"(user)s"
 msgstr ""
+"%(lot)s تحديث التكلفة من %(old_value)s إلى %(new_value)s للكمية %(quantity)s "
+"بواسطة %(user)s"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product_value.py:0
+msgid ""
+"%(move)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by "
+"%(user)s"
+msgstr ""
+"تم تحديث تكلفة%(move)s من %(old_value)s إلى %(new_value)s للكمية %"
+"(quantity)s بواسطة %(user)s"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "%(quantity)s %(uom)s at product's cost"
-msgstr ""
+msgstr "%(quantity)s %(uom)s بسعر التكلفة"
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.view_move_form
+msgid "<span class=\"o_stat_text\">Product Value</span>"
+msgstr "<span class=\"o_stat_text\">قيمة المنتج</span>"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
@@ -85,21 +118,30 @@ msgid ""
 "A lot/serial number is required for product '%s' as it has lot valuation "
 "enabled."
 msgstr ""
+"يتطلب المنتج '%s' رقم الدفعة/الرقم التسلسلي، حيث إن ميزة تقييم الدفعة مفعَّلة "
+"له."
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__avco_value
 msgid "AVCO Value"
-msgstr ""
+msgstr "قيمة AVCO"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "مجموعات الوصول"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__account_move_id
+msgid "Account Move"
+msgstr "حركة الحساب"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_move__cogs_aml_ids
 msgid "Account move lines using this move in order to compute their COGS"
 msgstr ""
+"بنود القيد المحاسبي التي تستخدم هذا القيد لحساب تكلفة البضاعة المباعة (COGS) "
+"الخاصة بها"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_inventory_adjustment_name__accounting_date
@@ -121,7 +163,7 @@ msgstr "قم بإضافة تكلفة إضافية (المواصلات، الجم
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__quantity
 msgid "Added Quantity"
-msgstr ""
+msgstr "الكمية المضافة"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__added_value
@@ -139,13 +181,23 @@ msgstr "تعديل تقييم المخزون"
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Adjust Valuation: %(product)s"
-msgstr ""
+msgstr "تعديل تقييم المخزون: %(product)s"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Adjusted on %(date)s by %(user)s"
-msgstr ""
+msgstr "تم تعديله بتاريخ %(date)s بواسطة %(user)s"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__adjustment
+msgid "Adjustment"
+msgstr "التسوية"
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
+msgid "Adjustments"
+msgstr "التعديلات"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_res_config_settings__module_stock_landed_costs
@@ -170,7 +222,7 @@ msgstr "بند الحساب التحليلي"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_account_analytic_plan
 msgid "Analytic Plan"
-msgstr ""
+msgstr "الخطة التحليلية"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_product__avg_cost
@@ -196,24 +248,24 @@ msgstr "اللحم المقدد"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__cogs_aml_ids
 msgid "COGS lines"
-msgstr ""
+msgstr "بنود تكلفة البضاعة المباعة"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_move_line__cogs_move_ids
 msgid "COGS stock moves"
-msgstr ""
+msgstr "حركات مخزون تكلفة البضاعة المباعة"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_bank_statement_line__closing_datetime
 #: model:ir.model.fields,field_description:stock_account.field_account_move__closing_datetime
 msgid "Closing Date"
-msgstr ""
+msgstr "تاريخ الإغلاق"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/res_company.py:0
 msgid "Closing: Location Reclassification - [%(account)s]"
-msgstr ""
+msgstr "الإقفال: إعادة تصنيف الموقع - [%(account)s]"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_res_company
@@ -231,7 +283,7 @@ msgstr "عملة الشركة"
 #: model:ir.model.fields,field_description:stock_account.field_product_value__computed_value_description
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__value_computed_justification
 msgid "Computed Value Description"
-msgstr ""
+msgstr "وصف القيمة المحسوبة"
 
 #. module: stock_account
 #. odoo-python
@@ -240,6 +292,8 @@ msgid ""
 "Computed value: %(value)s\n"
 "%(description)s"
 msgstr ""
+"القيمة المحسوبة: %(value)s\n"
+"%(description)s"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_res_config_settings
@@ -260,9 +314,17 @@ msgid "Cost Method"
 msgstr "طريقة حساب التكلفة"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_res_company__account_cost_of_production_account_id
 #: model_terms:ir.ui.view,arch_db:stock_account.view_location_form_inherit
 msgid "Cost of Production"
 msgstr "تكاليف الإنتاج"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product.py:0
+msgid ""
+"Cost update from %(old_value)s to %(new_value)s for %(quantity)s by %(user)s"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_category__property_cost_method
@@ -300,12 +362,12 @@ msgstr "القيمة الحالية"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__current_value_description
 msgid "Current Value Description"
-msgstr ""
+msgstr "وصف القيمة الحالية"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__current_value_details
 msgid "Current Value Details"
-msgstr ""
+msgstr "تفاصيل القيمة الحالية"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__date
@@ -322,6 +384,13 @@ msgid ""
 msgstr ""
 "تاريخ إنشاء القيود المحاسبية في حالة التقييم التلقائي للمخزون. إذا تُرك هذا "
 "الحقل فارغاً، سيتم استخدام تاريخ المخزون."
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_res_company__account_cost_of_production_account_id
+msgid ""
+"Default account used to value stock moves to and from production locations "
+"that don't have an account set."
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__description
@@ -366,11 +435,18 @@ msgid "Display Serial & Lot Number on Invoices"
 msgstr "عرض الأرقام التسلسلية وأرقام الدفعات في الفواتير"
 
 #. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
+msgid "Done By"
+msgstr "تم بواسطة"
+
+#. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_location__valuation_account_id
 msgid ""
 "Expense account used to re-qualify products removed from stock and sent to "
 "this location"
 msgstr ""
+"حساب النفقات المستخدم لإعادة تصنيف المنتجات التي تمت إزالتها من المخزون "
+"وإرسالها إلى هذا الموقع"
 
 #. module: stock_account
 #: model:ir.model.fields.selection,name:stock_account.selection__product_category__property_cost_method__fifo
@@ -384,7 +460,7 @@ msgstr "الوارد أولاً يخرج أولاً (FIFO)"
 #. odoo-python
 #: code:addons/stock_account/models/product_value.py:0
 msgid "For %(quantity)s %(uom)s (%(price_unit)s per %(uom)s)"
-msgstr ""
+msgstr "لـ %(quantity)s %(uom)s (%(price_unit)s لكل %(uom)s)"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_analytic_account__id
@@ -418,6 +494,8 @@ msgid ""
 "If checked, the product will be valued using the Anglo-Saxon accounting "
 "method."
 msgstr ""
+"إذا تم تحديد هذه الخانة، فسيتم تقييم المنتج باستخدام طريقة المحاسبة "
+"الأنجلوساكسونية."
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_product_product__lot_valuated
@@ -427,10 +505,19 @@ msgid "If checked, the valuation will be specific by Lot/Serial number."
 msgstr "إذا تم تحديده، فسيكون التقييم محدداً حسب رقم المجموعة/الرقم التسلسلي."
 
 #. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_stock_move__order_partner_id
+msgid ""
+"If the move originates from a document from another company, contains that "
+"company's partner, otherwise the move's partner."
+msgstr ""
+"إذا كانت الحركة ناتجة عن مستند من شركة أخرى، فإنه يحتوي على شريك تلك الشركة، "
+"وإلا فشريك الحركة."
+
+#. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_location.py:0
 msgid "Invalid search operator or value"
-msgstr ""
+msgstr "مشغل البحث أو القيمة غير صالحين"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_inventory_adjustment_name
@@ -440,7 +527,7 @@ msgstr "مرجع / سبب تعديل المخزون"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_location
 msgid "Inventory Location"
-msgstr ""
+msgstr "موقع المخزون"
 
 #. module: stock_account
 #. odoo-javascript
@@ -463,34 +550,36 @@ msgstr ""
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__invoice_line_ids
 msgid "Invoice Line"
-msgstr ""
+msgstr "بند الفاتورة"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__is_dropship
 msgid "Is Dropship"
-msgstr ""
+msgstr "إحالة الشحن"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__is_in
 msgid "Is Incoming (valued)"
-msgstr ""
+msgstr "شحنة واردة (مقيَّمة)"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__is_out
 msgid "Is Outgoing (valued)"
-msgstr ""
+msgstr "شحنة صادرة (مقيَّمة)"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__is_valued
 msgid "Is Valued"
-msgstr ""
+msgstr "تم تقييمه"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_location__is_valued
 msgid "Is valued inside the company"
-msgstr ""
+msgstr "يتم التقييم داخل الشركة"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product_value.py:0
 #: model:ir.model,name:stock_account.model_account_move
 msgid "Journal Entry"
 msgstr "قيد اليومية"
@@ -503,7 +592,7 @@ msgstr "عنصر اليومية"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__justification
 msgid "Justification"
-msgstr ""
+msgstr "التبرير"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_res_config_settings__module_stock_landed_costs
@@ -543,7 +632,7 @@ msgstr "ستظهر أرقام المجموعات والأرقام التسلسل
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__value_manual
 msgid "Manual Value"
-msgstr ""
+msgstr "التقييم اليدوي"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__move_id
@@ -551,14 +640,53 @@ msgid "Move"
 msgstr "حركة"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__new_cost
+msgid "New Unit Cost"
+msgstr "تكلفة الوحدة الجديدة"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__new_value
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_form_view
 msgid "New Value"
-msgstr ""
+msgstr "قيمة جديدة"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__old_cost
+msgid "Old Unit Cost"
+msgstr "تكلفة الوحدة القديمة"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__old_value
+msgid "Old Value"
+msgstr "القيمة القديمة"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Only is set (= True) is supported in search for remaining_qty."
+msgstr "يتم دعم الإعداد Only (= True) فقط في البحث عن remaining_qty."
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_stock_move__origin_company_id
+msgid ""
+"Only set if the move is generated from a document belonging to another "
+"company"
+msgstr "يتم تعيينه فقط إذا تم إنشاء الحركة من مستند ينتمي إلى شركة أخرى"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__order_partner_id
+msgid "Order Partner"
+msgstr "شريك الطلب"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__origin_company_id
+msgid "Origin Company"
+msgstr "شركة المنشأ"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Others"
 msgstr ""
 
 #. module: stock_account
@@ -572,15 +700,10 @@ msgid "Price Unit"
 msgstr "وحدة السعر"
 
 #. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/product.py:0
-msgid "Price update from %(old_price)s to %(new_price)s by %(user)s"
-msgstr ""
-
-#. module: stock_account
 #: model:ir.model,name:stock_account.model_product_template
 #: model:ir.model.fields,field_description:stock_account.field_product_value__product_id
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__product_id
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
 msgid "Product"
 msgstr "المنتج"
 
@@ -607,10 +730,15 @@ msgid "Product Quantity Updated"
 msgstr "تم تحديث كمية المنتج"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/account_move.py:0
 #: model:ir.model,name:stock_account.model_product_value
+#: model:ir.model.fields,field_description:stock_account.field_account_bank_statement_line__product_value_id
+#: model:ir.model.fields,field_description:stock_account.field_account_move__product_value_id
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__product_value_ids
 #: model:ir.model.fields.selection,name:stock_account.selection__stock_avco_report__res_model_name__product_value
 msgid "Product Value"
-msgstr ""
+msgstr "قيمة المنتج"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_product_product
@@ -623,7 +751,7 @@ msgstr "متغير المنتج"
 msgid ""
 "Product should be passed as an argument in order to get the unit price for "
 "moves in a kit."
-msgstr ""
+msgstr "يجب تمرير المنتج كحجة للحصول على سعر الوحدة لعمليات النقل في مجموعة."
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_res_company__account_production_wip_account_id
@@ -638,7 +766,12 @@ msgstr ""
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_quant
 msgid "Quant"
-msgstr ""
+msgstr "الكمية "
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__quantity
+msgid "Quantity"
+msgstr "الكمية"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__reference
@@ -648,12 +781,12 @@ msgstr "الرقم المرجعي"
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.view_move_search
 msgid "Remaining"
-msgstr ""
+msgstr "متبقي"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__remaining_qty
 msgid "Remaining Quantity"
-msgstr ""
+msgstr "الكمية المتبقية"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__remaining_value
@@ -663,12 +796,12 @@ msgstr "القيمة المتبقية"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__res_model_name
 msgid "Resource Model Name"
-msgstr ""
+msgstr "اسم نموذج المَورِد"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_inventory_adjustment_name__should_show_accounting_date
 msgid "Should Show Accounting Date"
-msgstr ""
+msgstr "يجب إظهار تاريخ المحاسبة"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__standard_price
@@ -685,11 +818,14 @@ msgid ""
 "cost.\n"
 "        "
 msgstr ""
+"السعر القياسي: يتم تقييم المنتجات بتكلفتها القياسية المحددة في المنتج.\n"
+"        متوسط التكلفة (AVCO): يتم تقييم المنتجات بمتوسط التكلفة المرجح.\n"
+"        "
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_avco_report
 msgid "Stock AVCO Justifier"
-msgstr ""
+msgstr "مُبرِّر المتوسط المرجح لتكلفة المخزون (AVCO)"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_move
@@ -706,8 +842,6 @@ msgid "Stock Replenishment Report"
 msgstr "تقرير تجديد المخزون"
 
 #. module: stock_account
-#. odoo-javascript
-#: code:addons/stock_account/static/src/stock_account_forecasted/forecasted_header.js:0
 #: model:ir.model,name:stock_account.model_account_stock_valuation_report
 msgid "Stock Valuation"
 msgstr "تقييم المخزون"
@@ -716,6 +850,16 @@ msgstr "تقييم المخزون"
 #: model:ir.model.fields,field_description:stock_account.field_stock_location__valuation_account_id
 msgid "Stock Valuation Account"
 msgstr "حساب تقييم المخزون"
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_product_value__product_tracking
+msgid ""
+"Technical field holding the tracking method. False on a storable product "
+"means it's tracked by quantity only."
+msgstr ""
+"يُحدد هذا الحقل البرمجي طريقة تتبع المنتج داخل النظام؛ وعند اختيار القيمة "
+"(False) لمنتج قابل للتخزين، فهذا يعني أن تتبعه يتم اعتماداً على الكمية فقط "
+"(دون استخدام الأرقام التسلسلية أو أرقام المجموعات)."
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_product_product__company_currency_id
@@ -740,7 +884,7 @@ msgstr ""
 #: model:ir.model.fields,help:stock_account.field_product_value__current_value
 #: model:ir.model.fields,help:stock_account.field_stock_move__value
 msgid "The current value of the move. It's zero if the move is not valued."
-msgstr ""
+msgstr "القيمة الحالية للحركة. تكون صفرًا إذا لم يتم تقييم الحركة."
 
 #. module: stock_account
 #. odoo-javascript
@@ -755,7 +899,7 @@ msgstr ""
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_move_view_list
 msgid "Total"
-msgstr ""
+msgstr "الإجمالي "
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__total_quantity
@@ -765,7 +909,7 @@ msgstr "إجمالي الكمية"
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_move_view_list_valuation
 msgid "Total Remaining Qty"
-msgstr ""
+msgstr "إجمالي الكمية المتبقية"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_move_view_list_valuation
@@ -780,6 +924,11 @@ msgstr "إجمالي القيمة المتبقية"
 #: model_terms:ir.ui.view,arch_db:stock_account.view_stock_quant_tree_editable_inherit
 msgid "Total Value"
 msgstr "القيمة الكلية"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__product_tracking
+msgid "Tracking Method"
+msgstr "طريقة التتبع"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_picking
@@ -805,7 +954,7 @@ msgstr "تكلفة الوحدة"
 #. module: stock_account
 #: model:ir.actions.act_window,name:stock_account.stock_avco_report_action
 msgid "Unit Cost History"
-msgstr ""
+msgstr "سجل تكلفة الوحدة"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__to_refund
@@ -815,7 +964,7 @@ msgstr "تحديث الكميات في أمر البيع/أمر الشراء"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_category__anglo_saxon_accounting
 msgid "Use Anglo-Saxon Accounting"
-msgstr ""
+msgstr "استخدام المعايير المحاسبية الأنجلوساكسونية"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__user_id
@@ -830,6 +979,12 @@ msgid "Valuation"
 msgstr "التقييم"
 
 #. module: stock_account
+#: model:ir.actions.act_window,name:stock_account.product_value_list_action
+#: model:ir.ui.menu,name:stock_account.valuation_adjustments_menu
+msgid "Valuation Adjustments"
+msgstr "تعديلات تقييم المخزون"
+
+#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_product__company_currency_id
 #: model:ir.model.fields,field_description:stock_account.field_stock_lot__company_currency_id
 msgid "Valuation Currency"
@@ -840,6 +995,12 @@ msgstr "عملة التقييم"
 #: model:ir.model.fields,field_description:stock_account.field_product_template__lot_valuated
 #: model:ir.model.fields,field_description:stock_account.field_stock_lot__lot_valuated
 msgid "Valuation by Lot/Serial"
+msgstr "التقييم حسب الدفعة/الرقم التسلسلي"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Valuation correction following a cost change on: %s"
 msgstr ""
 
 #. module: stock_account
@@ -854,18 +1015,24 @@ msgstr "القيمة"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__value_justification
 msgid "Value Description"
-msgstr ""
+msgstr "وصف القيمة"
 
 #. module: stock_account
 #. odoo-javascript
 #: code:addons/stock_account/static/src/stock_account_forecasted/forecasted_header.xml:0
 msgid "Value On Hand:"
-msgstr ""
+msgstr "القيمة في اليد:"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Value based on original move %(reference)s"
+msgstr "القيمة مستندة إلى الخطوة الأصلية %(reference)s"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Value from previous move %(references)s"
 msgstr ""
 
 #. module: stock_account
@@ -882,15 +1049,20 @@ msgstr ""
 "        تُستخدم لاحتساب الهوامش في أوامر المبيعات."
 
 #. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
+msgid "View Account Move"
+msgstr "عرض حركة الحساب"
+
+#. module: stock_account
 #: model:ir.module.module,shortdesc:base.module_stock_account
 msgid "WMS Accounting"
-msgstr ""
+msgstr "المحاسبة لنظام إدارة المستودعات (WMS)"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "You can only adjust valuation for one move at a time."
-msgstr ""
+msgstr "لا يمكنك تعديل التقييم إلا لحركة واحدة في كل مرة."
 
 #. module: stock_account
 #. odoo-python
@@ -900,105 +1072,16 @@ msgid ""
 "quantities without a lot/serial number:\n"
 "%s"
 msgstr ""
-
-#. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/stock_picking.py:0
-msgid ""
-"You cannot modify the scheduled date of operation %s because it falls within "
-"a locked fiscal period."
-msgstr ""
+"لا يمكنك تمكين تقييم الدُفعات لأن المنتجات التالية تحتوي على كميات متوفرة "
+"بدون رقم دفعة أو رقم تسلسلي:\n"
+"%s"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__account_move_id
 msgid "stock_move_id"
-msgstr ""
+msgstr "stock_move_id"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
 msgid "units"
 msgstr "وحدات"
-
-#~ msgid "Account"
-#~ msgstr "الحساب"
-
-#~ msgid "Account Chart Template"
-#~ msgstr "نموذج مخطط الحساب"
-
-#~ msgid "Cogs Origin"
-#~ msgstr "أصل التروس"
-
-#~ msgid "Credit"
-#~ msgstr "الدائن"
-
-#~ msgid "Daily"
-#~ msgstr "يوميًا"
-
-#~ msgid "Debit"
-#~ msgstr "المدين"
-
-#~ msgid "Expense Account"
-#~ msgstr "حساب النفقات"
-
-#~ msgid "Initial Balance"
-#~ msgstr "الرصيد الافتتاحي"
-
-#~ msgid "Inventory Valuation"
-#~ msgstr "تقييم المخزون"
-
-#~ msgid "Journal Items"
-#~ msgstr "عناصر اليومية"
-
-#~ msgid "Manual"
-#~ msgstr "يدوي"
-
-#~ msgid "Monthly"
-#~ msgstr "شهرياً"
-
-#~ msgid "Price Difference Account"
-#~ msgstr "حساب فرق السعر"
-
-#~ msgid ""
-#~ "Standard Price: The products are valued at their standard cost defined on "
-#~ "the product.\n"
-#~ "        Average Cost (AVCO): The products are valued at weighted average "
-#~ "cost.\n"
-#~ "        First In First Out (FIFO): The products are valued supposing "
-#~ "those that enter the company first will also leave it first.\n"
-#~ "        "
-#~ msgstr ""
-#~ "السعر القياسي: يتم تقييم المنتجات بتكاليفها القياسية المحددة في المنتج.\n"
-#~ "        متوسط التكلفة (AVCO): يتم تقييم المنتجات حسب التكلفة المتوسطة "
-#~ "الموزونة.\n"
-#~ "        الوارد أولاً يخرج أولاً (FIFO): يتم تقييم المنتجات بافتراض أن "
-#~ "المنتج الذي يدخل الشركة أولاً سيخرج منها أولاً.\n"
-#~ "        "
-
-#~ msgid "Stock Journal"
-#~ msgstr "دفتر يومية المخزون"
-
-#~ msgid ""
-#~ "When automated inventory valuation is enabled on a product, this account "
-#~ "will hold the current value of the products."
-#~ msgstr ""
-#~ "عند تمكين تقييم المخزون المؤتمت لمنتج ما، سيحتوي  هذا الحساب على القيمة "
-#~ "الحالية للمنتجات."
-
-#~ msgid ""
-#~ "When doing automated inventory valuation, this is the Accounting Journal "
-#~ "in which entries will be automatically posted when stock moves are "
-#~ "processed."
-#~ msgstr ""
-#~ "عند إجراء تقييم مؤتمت للمخزون، هذا هو دفتر اليومية المحاسبي الذي سيتم "
-#~ "ترحيل القيود فيه عند معالجة حركات المخزون."
-
-#~ msgid ""
-#~ "Value of the product (automatically computed in AVCO).\n"
-#~ "        Used to value the product when the purchase cost is not known "
-#~ "(e.g. inventory adjustment).\n"
-#~ "        Used to compute margins on sale orders."
-#~ msgstr ""
-#~ "قيمة المنتج (يتم احتسابها تلقائياً في AVCO).\n"
-#~ "        تُستخدم لتحديد قيمة المنتج عندما تكون تكلفة الشراء غير معروفة "
-#~ "(مثال: تعديلات المخزون).\n"
-#~ "        تُستخدم لاحتساب الهوامش في أوامر المبيعات."
