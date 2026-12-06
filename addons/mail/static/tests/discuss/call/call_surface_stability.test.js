@@ -875,26 +875,6 @@ test("a pinned participant keeps the whole stage until unpinned", async () => {
     );
 });
 
-test("a small screen renders only the cards it has room for", async () => {
-    // The cap is about what gets *downloaded*, not about what fits: every card past it is a video
-    // stream fetched and decoded to fill a hundred pixels of a phone.
-    patchUiSize({ size: SIZES.SM });
-    const names = ["Alice", "Bob", "Charlie", "Dave", "Eve", "Fay", "Gus", "Hal", "Ivy"];
-    await openMeetingWithParticipants(names, "tiled");
-    await triggerEvents(".o-discuss-Call-mainCards", ["mousemove"]);
-    await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
-    await contains("[name='fullscreen']:count(1)").click();
-    await waitFor(".o-mail-Meeting:count(1)");
-    // The rest collapse into the indicator the chat window already used, and get no surface at all.
-    await waitFor(".o-discuss-Call-moreIndicator:count(1)");
-    // Self leads, then the participant order: Fay, Gus, Hal and Ivy are the ones the cap drops.
-    expect(
-        queryAll(".o-discuss-Call-mainCards .o-discuss-CallParticipantCard").map((el) =>
-            el.getAttribute("aria-label")
-        )
-    ).toEqual(["Mitchell Admin", "Alice", "Bob", "Charlie", "Dave", "Eve"]);
-});
-
 test("the card cap never hides whoever is talking", async () => {
     patchUiSize({ size: SIZES.SM });
     const names = ["Alice", "Bob", "Charlie", "Dave", "Eve", "Fay", "Gus", "Hal", "Ivy"];

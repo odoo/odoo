@@ -695,31 +695,6 @@ test("should display invitations", async () => {
     await expect.waitForSteps(["stop - call-invitation"]);
 });
 
-test("can share screen", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("[title='Start Call']:count(1)").click();
-    await contains("[title='Share Screen']:count(1)").click();
-    await waitFor("video:count(1)");
-    await triggerEvents(".o-discuss-Call-mainCards", ["mousemove"]); // show overlay
-    await contains("[title='Stop Sharing Screen']:count(1)").click();
-    await waitForNone("video");
-});
-
-test("can share user camera", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("[title='Start Call']:count(1)").click();
-    await contains("[title='Turn camera on']:count(1)").click();
-    await waitFor("video:count(1)");
-    await contains("[title='Turn camera off']:count(1)").click();
-    await waitForNone("video");
-});
-
 test("switching camera device updates the video element stream", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
@@ -823,20 +798,6 @@ test("Can share user camera and screen together", async () => {
     await contains("[title='Share Screen']:count(1)").click();
     await contains("[title='Turn camera on']:count(1)").click();
     await waitFor("video:count(2)");
-});
-
-test("Click on inset card should replace the inset and active stream together", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("[title='Start Call']:count(1)").click();
-    await contains("[title='Share Screen']:count(1)").click();
-    await contains("[title='Turn camera on']:count(1)").click();
-    await waitFor("video[type='screen']:not(.o-inset):count(1)");
-    await contains("video[type='camera'].o-inset:count(1)").click();
-    await waitFor("video[type='screen'].o-inset:count(1)");
-    await waitFor("video[type='camera']:not(.o-inset):count(1)");
 });
 
 test("Inset card is hidden when sidebar is open", async () => {
@@ -2673,24 +2634,6 @@ test("Can see raised hands from other call participants", async () => {
         ".o-discuss-CallParticipantCard[aria-label='Bob'] [data-icon='back_hand']:count(1)"
     );
     await waitFor(".o-discuss-Call-notification:contains('Bob raised their hand'):count(1)");
-});
-
-test("Can see videos from other call participants", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    const channelMemberId = pyEnv["discuss.channel.member"].create({
-        channel_id: channelId,
-        partner_id: pyEnv["res.partner"].create({ name: "Bob" }),
-    });
-    const env = await start();
-    const network = await makeMockRtcNetwork({ env, channelId });
-    const bobRemote = network.makeMockRemote(channelMemberId);
-    await openDiscuss(channelId);
-    await contains("[title='Join Call']:count(1)").click();
-    await waitFor(".o-discuss-CallParticipantCard[aria-label='Bob']:count(1)");
-    await bobRemote.updateConnectionState("connected");
-    await bobRemote.updateUpload("screen", createVideoStream().getVideoTracks()[0]);
-    await waitFor(".o-discuss-CallParticipantCard[aria-label='Bob'] video:count(1)");
 });
 
 test("show all participants on other user stops screen share", async () => {

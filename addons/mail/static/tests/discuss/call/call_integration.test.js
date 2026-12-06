@@ -1,3 +1,4 @@
+import { describe } from "@odoo/hoot";
 import { waitFor } from "@odoo/hoot-dom";
 import {
     start,
@@ -11,6 +12,7 @@ import { contains, getService, onRpc } from "@web/../tests/web_test_helpers";
 import { DiscussP2PPlugin } from "@mail/discuss/call/common/discuss_p2p_plugin";
 import { PeerToPeer, UPDATE_EVENT } from "@mail/discuss/call/common/peer_to_peer";
 
+describe.current.tags("desktop");
 defineMailModels();
 
 function connectionReady(p2p) {

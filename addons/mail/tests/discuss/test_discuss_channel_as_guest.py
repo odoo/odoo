@@ -63,7 +63,7 @@ class TestMailPublicPage(HttpCaseWithUserPortal):
     def _open_group_page_as_user(self, login):
         user = self.env["res.users"].search([("login", "=", login)])
         url = (
-            f"/discuss/channel/{self.channel.id}?debug=tests"
+            f"/discuss/channel/{self.group.id}?debug=tests"
             if user._is_internal()
             else self.group.invitation_url
         )
