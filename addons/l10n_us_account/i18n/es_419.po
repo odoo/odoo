@@ -23,7 +23,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_us_account/models/account_tax.py:0
 msgid "A tax cannot be its own exempt or nontaxable tax."
-msgstr ""
+msgstr "Un impuesto no puede ser su propio impuesto exento o no imponible."
 
 #. module: l10n_us_account
 #: model:ir.model,name:l10n_us_account.model_account_chart_template
@@ -37,6 +37,8 @@ msgid ""
 "An exempt or nontaxable tax cannot have exempt or nontaxable taxes of its "
 "own."
 msgstr ""
+"Un impuesto exento o no sujeto a impuestos no puede tener sus propios "
+"impuestos exentos o no sujetos a impuestos."
 
 #. module: l10n_us_account
 #: model:ir.model.fields,help:l10n_us_account.field_account_setup_bank_manual_config__intermediary_bank_bic
@@ -58,7 +60,7 @@ msgstr "Cuenta bancaria"
 #: model:ir.model.fields,field_description:l10n_us_account.field_account_tax__l10n_us_city_id
 #: model:ir.model.fields.selection,name:l10n_us_account.selection__account_tax__l10n_us_jurisdiction_type__city
 msgid "City"
-msgstr ""
+msgstr "Ciudad"
 
 #. module: l10n_us_account
 #: model:ir.model,name:l10n_us_account.model_res_config_settings
@@ -69,7 +71,7 @@ msgstr "Ajustes de configuración"
 #: model:ir.model.fields,field_description:l10n_us_account.field_account_tax__l10n_us_county_id
 #: model:ir.model.fields.selection,name:l10n_us_account.selection__account_tax__l10n_us_jurisdiction_type__county
 msgid "County"
-msgstr ""
+msgstr "County"
 
 #. module: l10n_us_account
 #: model:ir.model.fields,field_description:l10n_us_account.field_account_chart_template__display_name
@@ -82,17 +84,17 @@ msgstr "Nombre a mostrar"
 #. module: l10n_us_account
 #: model:ir.model,name:l10n_us_account.model_account_tax
 msgid "ETA tax codes mixin"
-msgstr ""
+msgstr "Mixin de códigos de impuestos ETA"
 
 #. module: l10n_us_account
 #: model:ir.model.fields,field_description:l10n_us_account.field_account_tax__l10n_us_exempt_parent_tax_id
 msgid "Exempt For"
-msgstr ""
+msgstr "Exento para"
 
 #. module: l10n_us_account
 #: model:ir.model.fields,field_description:l10n_us_account.field_account_tax__l10n_us_exempt_tax_ids
 msgid "Exempt Tax"
-msgstr ""
+msgstr "Impuesto exento"
 
 #. module: l10n_us_account
 #. odoo-python
@@ -122,17 +124,17 @@ msgstr "SWIFT intermediario"
 #. module: l10n_us_account
 #: model:ir.model.fields,field_description:l10n_us_account.field_account_tax__l10n_us_jurisdiction_type
 msgid "Jurisdiction Type"
-msgstr ""
+msgstr "Tipo de jurisdicción"
 
 #. module: l10n_us_account
 #: model:ir.model.fields,field_description:l10n_us_account.field_account_tax__l10n_us_nontaxable_parent_tax_id
 msgid "Nontaxable For"
-msgstr ""
+msgstr "No sujeto a impuestos para"
 
 #. module: l10n_us_account
 #: model:ir.model.fields,field_description:l10n_us_account.field_account_tax__l10n_us_nontaxable_tax_ids
 msgid "Nontaxable Tax"
-msgstr ""
+msgstr "No sujeto a impuestos"
 
 #. module: l10n_us_account
 #: model_terms:ir.ui.view,arch_db:l10n_us_account.res_config_settings_view_form
@@ -148,13 +150,13 @@ msgstr "Mostrar BIC del banco intermediario"
 #. module: l10n_us_account
 #: model:ir.model.fields.selection,name:l10n_us_account.selection__account_tax__l10n_us_jurisdiction_type__special
 msgid "Special"
-msgstr ""
+msgstr "Especial"
 
 #. module: l10n_us_account
 #: model:ir.model.fields,field_description:l10n_us_account.field_account_tax__l10n_us_state_id
 #: model:ir.model.fields.selection,name:l10n_us_account.selection__account_tax__l10n_us_jurisdiction_type__state
 msgid "State"
-msgstr ""
+msgstr "Estado"
 
 #. module: l10n_us_account
 #: model:account.report.column,name:l10n_us_account.column_tax
@@ -169,7 +171,7 @@ msgstr "Reporte tributario"
 #. module: l10n_us_account
 #: model:account.report.column,name:l10n_us_account.column_net
 msgid "Total Sales"
-msgstr ""
+msgstr "Ventas totales"
 
 #. module: l10n_us_account
 #: model:ir.model.fields,field_description:l10n_us_account.field_res_config_settings__module_l10n_us_direct_deposit
@@ -180,7 +182,7 @@ msgstr "Depósito directo en EE. UU. (a través de Wise)"
 #. module: l10n_us_account
 #: model_terms:ir.ui.view,arch_db:l10n_us_account.view_tax_form
 msgid "US"
-msgstr ""
+msgstr "EE. UU."
 
 #. module: l10n_us_account
 #: model:ir.ui.menu,name:l10n_us_account.menu_finance_us
@@ -191,4 +193,4 @@ msgstr "Estados Unidos"
 #. module: l10n_us_account
 #: model:ir.module.module,shortdesc:base.module_l10n_us_account
 msgid "United States - Accounting"
-msgstr ""
+msgstr "Estados Unidos - Contabilidad"

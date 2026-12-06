@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:06+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -160,9 +160,19 @@ msgid "A token is required to create a new payment transaction."
 msgstr "新しい支払い取引を作成するには、トークンが必要です。"
 
 #. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
+msgid "Account Payable"
+msgstr ""
+
+#. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
+msgid "Account Receivable"
+msgstr ""
+
+#. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_transaction_form
 msgid "Accounting"
-msgstr ""
+msgstr "会計"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_provider_form
@@ -197,27 +207,15 @@ msgid "Amount paid"
 msgstr "支払済金額"
 
 #. module: account_payment
-#: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
-msgid ""
-"Are you sure you want to void the authorized transaction? This action can't "
-"be undone."
-msgstr "承認された取引を無効にしますか?このアクションは元に戻せません。"
-
-#. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__authorized_transaction_ids
 #: model:ir.model.fields,field_description:account_payment.field_account_move__authorized_transaction_ids
 msgid "Authorized Transactions"
 msgstr "承認された取引"
 
 #. module: account_payment
-#: model:ir.model,name:account_payment.model_account_bank_statement_line
-msgid "Bank Statement Line"
-msgstr "銀行取引明細行"
-
-#. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
-msgid "Capture Transaction"
-msgstr "取引を確定する"
+msgid "Capture Payment"
+msgstr ""
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_refund_wizard_view_form
@@ -225,6 +223,11 @@ msgstr "取引を確定する"
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_payment_paid
 msgid "Close"
 msgstr "閉じる"
+
+#. module: account_payment
+#: model:ir.model,name:account_payment.model_res_company
+msgid "Company"
+msgstr ""
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_res_config_settings
@@ -252,7 +255,6 @@ msgid "Discount Date"
 msgstr "値引日"
 
 #. module: account_payment
-#: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__display_name
 #: model:ir.model.fields,field_description:account_payment.field_account_journal__display_name
 #: model:ir.model.fields,field_description:account_payment.field_account_move__display_name
 #: model:ir.model.fields,field_description:account_payment.field_account_payment__display_name
@@ -263,6 +265,7 @@ msgstr "値引日"
 #: model:ir.model.fields,field_description:account_payment.field_payment_provider__display_name
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__display_name
 #: model:ir.model.fields,field_description:account_payment.field_payment_transaction__display_name
+#: model:ir.model.fields,field_description:account_payment.field_res_company__display_name
 #: model:ir.model.fields,field_description:account_payment.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "表示名"
@@ -295,6 +298,8 @@ msgid ""
 "Enable customers to pay invoices on the portal and post payments when "
 "transactions are processed."
 msgstr ""
+"顧客がポータルで請求書を支払い、取引が処理されたときに支払いを計上できるよう"
+"にします。"
 
 #. module: account_payment
 #: model:ir.model.fields.selection,name:account_payment.selection__payment_refund_wizard__support_refund__full_only
@@ -322,7 +327,6 @@ msgid "Has a pending refund"
 msgstr "保留中の返金あり"
 
 #. module: account_payment
-#: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__id
 #: model:ir.model.fields,field_description:account_payment.field_account_journal__id
 #: model:ir.model.fields,field_description:account_payment.field_account_move__id
 #: model:ir.model.fields,field_description:account_payment.field_account_payment__id
@@ -333,6 +337,7 @@ msgstr "保留中の返金あり"
 #: model:ir.model.fields,field_description:account_payment.field_payment_provider__id
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__id
 #: model:ir.model.fields,field_description:account_payment.field_payment_transaction__id
+#: model:ir.model.fields,field_description:account_payment.field_res_company__id
 #: model:ir.model.fields,field_description:account_payment.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
@@ -345,6 +350,35 @@ msgid ""
 "currency."
 msgstr ""
 "すべて同じ通貨でなければ、すべての期限超過請求書を支払うことはできません。"
+
+#. module: account_payment
+#. odoo-python
+#: code:addons/account_payment/models/account_move.py:0
+msgid "Interco Settlement - %s"
+msgstr ""
+
+#. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
+msgid "Intercompany Clearing"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,field_description:account_payment.field_res_company__account_interco_clearing_journal_id
+#: model:ir.model.fields,field_description:account_payment.field_res_config_settings__account_interco_clearing_journal_id
+msgid "Intercompany Clearing Journal"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,field_description:account_payment.field_res_company__account_interco_payable_id
+#: model:ir.model.fields,field_description:account_payment.field_res_config_settings__account_interco_payable_id
+msgid "Intercompany Clearing Payable Account"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,field_description:account_payment.field_res_company__account_interco_receivable_id
+#: model:ir.model.fields,field_description:account_payment.field_res_config_settings__account_interco_receivable_id
+msgid "Intercompany Clearing Receivable Account"
+msgstr ""
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
@@ -380,6 +414,7 @@ msgstr "未払顧客請求書"
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_account_journal
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
 msgid "Journal"
 msgstr "仕訳帳"
 
@@ -429,7 +464,7 @@ msgstr ""
 #. module: account_payment
 #: model:ir.ui.menu,name:account_payment.payment_provider_menu
 msgid "Online Payments"
-msgstr ""
+msgstr "オンライン支払"
 
 #. module: account_payment
 #. odoo-python
@@ -511,7 +546,7 @@ msgstr "支払"
 #. module: account_payment
 #: model:ir.module.module,shortdesc:base.module_account_payment
 msgid "Payment - Account"
-msgstr ""
+msgstr "支払 - 会計"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__payment_amount
@@ -637,6 +672,24 @@ msgid "The access token is invalid."
 msgstr "アクセストークンは無効です。"
 
 #. module: account_payment
+#: model:ir.model.fields,help:account_payment.field_res_company__account_interco_receivable_id
+#: model:ir.model.fields,help:account_payment.field_res_config_settings__account_interco_receivable_id
+msgid "The account where Intercompany credit note payments will be cleared"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,help:account_payment.field_res_company__account_interco_payable_id
+#: model:ir.model.fields,help:account_payment.field_res_config_settings__account_interco_payable_id
+msgid "The account where Intercompany invoice payments will be cleared"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,help:account_payment.field_res_company__account_interco_clearing_journal_id
+#: model:ir.model.fields,help:account_payment.field_res_config_settings__account_interco_clearing_journal_id
+msgid "The accounting journal where Intercompany payments will be cleared"
+msgstr ""
+
+#. module: account_payment
 #. odoo-python
 #: code:addons/account_payment/wizards/payment_refund_wizard.py:0
 msgid ""
@@ -747,11 +800,6 @@ msgid "Use Electronic Payment Method"
 msgstr "電子決済を利用する"
 
 #. module: account_payment
-#: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
-msgid "Void Transaction"
-msgstr "無効な取引"
-
-#. module: account_payment
 #. odoo-python
 #: code:addons/account_payment/models/account_payment_method_line.py:0
 msgid ""
@@ -782,6 +830,11 @@ msgstr ""
 "支払プロバイダーの仕訳帳を削除するには、まずそのプロバイダーをアンインストー"
 "ルする必要があります。\n"
 "リンクされているプロバイダー：%s"
+
+#. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.payment_status
+msgid "Your order is being processed."
+msgstr "ご注文を処理中です。"
 
 #. module: account_payment
 #. odoo-javascript

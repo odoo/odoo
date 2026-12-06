@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 13:40+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -20,6 +20,14 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 2026.8.1\n"
+
+#. module: payment_mercado_pago
+#. odoo-python
+#: code:addons/payment_mercado_pago/models/payment_provider.py:0
+msgid ""
+"A connected Mercado Pago account cannot be switched between test and live "
+"mode. Disconnect it first."
+msgstr ""
 
 #. module: payment_mercado_pago
 #: model:ir.module.module,summary:base.module_payment_mercado_pago
@@ -39,17 +47,7 @@ msgstr ""
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_amex
 msgid "American Express"
-msgstr ""
-
-#. module: payment_mercado_pago
-#: model_terms:ir.ui.view,arch_db:payment_mercado_pago.authorization_error
-msgid "An error occurred"
-msgstr "Ett fel uppstod"
-
-#. module: payment_mercado_pago
-#: model_terms:ir.ui.view,arch_db:payment_mercado_pago.authorization_error
-msgid "An error occurred while linking your Mercado Pago account with Odoo."
-msgstr ""
+msgstr "American Express"
 
 #. module: payment_mercado_pago
 #: model_terms:ir.ui.view,arch_db:payment_mercado_pago.payment_provider_form
@@ -59,12 +57,7 @@ msgstr ""
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_argencard
 msgid "Argencard"
-msgstr ""
-
-#. module: payment_mercado_pago
-#: model_terms:ir.ui.view,arch_db:payment_mercado_pago.authorization_error
-msgid "Back to the Mercado Pago provider"
-msgstr ""
+msgstr "Argencard"
 
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_bank_transfer
@@ -94,7 +87,7 @@ msgstr ""
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_card
 msgid "Card"
-msgstr ""
+msgstr "Kort"
 
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_cencosud
@@ -133,7 +126,7 @@ msgstr "Kod"
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_codensa
 msgid "Codensa"
-msgstr ""
+msgstr "Codensa"
 
 #. module: payment_mercado_pago
 #: model_terms:ir.ui.view,arch_db:payment_mercado_pago.payment_provider_form
@@ -182,7 +175,7 @@ msgstr ""
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_hipercard
 msgid "Hipercard"
-msgstr ""
+msgstr "Hipercard"
 
 #. module: payment_mercado_pago
 #: model:ir.model.fields,field_description:payment_mercado_pago.field_payment_provider__id
@@ -210,7 +203,7 @@ msgstr ""
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_mastercard
 msgid "MasterCard"
-msgstr ""
+msgstr "MasterCard"
 
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_mercado_livre
@@ -255,14 +248,6 @@ msgstr ""
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_mercado_pago_wallet
 msgid "Mercado Pago Wallet"
-msgstr ""
-
-#. module: payment_mercado_pago
-#. odoo-python
-#: code:addons/payment_mercado_pago/models/payment_provider.py:0
-msgid ""
-"Mercado Pago credentials are missing. Click the \"Connect\" button to set up "
-"your account."
 msgstr ""
 
 #. module: payment_mercado_pago
@@ -383,7 +368,7 @@ msgstr ""
 #. module: payment_mercado_pago
 #: model:ir.model.fields,help:payment_mercado_pago.field_payment_provider__code
 msgid "The technical code of this payment provider."
-msgstr "Den tekniska koden för denna betalningsleverantör."
+msgstr "Betalningsleverantörens tekniska kod."
 
 #. module: payment_mercado_pago
 #. odoo-python
@@ -394,7 +379,7 @@ msgstr "Denna betalningsmetod hanterar inte delbetalningar."
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_visa
 msgid "VISA"
-msgstr ""
+msgstr "VISA"
 
 #. module: payment_mercado_pago
 #. odoo-python

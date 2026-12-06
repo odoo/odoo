@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 14:42+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -32,7 +32,7 @@ msgstr "API Key"
 #. module: payment_worldline
 #: model_terms:ir.ui.view,arch_db:payment_worldline.payment_provider_form
 msgid "API Secret"
-msgstr ""
+msgstr "API тайна"
 
 #. module: payment_worldline
 #: model:payment.method,name:payment_worldline.payment_method_alipay_plus
@@ -62,6 +62,11 @@ msgstr ""
 #. module: payment_worldline
 #: model:payment.method,name:payment_worldline.payment_method_cartes_bancaires
 msgid "Cartes Bancaires"
+msgstr ""
+
+#. module: payment_worldline
+#: model:payment.method,name:payment_worldline.payment_method_cetelem
+msgid "Cetelem"
 msgstr ""
 
 #. module: payment_worldline
@@ -112,6 +117,11 @@ msgid "ID"
 msgstr "ID"
 
 #. module: payment_worldline
+#: model:payment.method,name:payment_worldline.payment_method_illicado
+msgid "Illicado"
+msgstr ""
+
+#. module: payment_worldline
 #: model:payment.method,name:payment_worldline.payment_method_jcb
 msgid "JCB"
 msgstr ""
@@ -157,6 +167,16 @@ msgid "OmanNet"
 msgstr ""
 
 #. module: payment_worldline
+#: model:payment.method,name:payment_worldline.payment_method_oney
+msgid "Oney"
+msgstr ""
+
+#. module: payment_worldline
+#: model:payment.method,name:payment_worldline.payment_method_oney_financement_long
+msgid "Oney Financement Long"
+msgstr ""
+
+#. module: payment_worldline
 #: model:payment.method,name:payment_worldline.payment_method_p24
 msgid "P24"
 msgstr ""
@@ -165,6 +185,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:payment_worldline.payment_provider_form
 msgid "PSPID"
 msgstr "PSPID"
+
+#. module: payment_worldline
+#: model:payment.method,name:payment_worldline.payment_method_paypal
+msgid "PayPal"
+msgstr ""
 
 #. module: payment_worldline
 #: model:ir.model,name:payment_worldline.model_payment_provider
@@ -182,11 +207,6 @@ msgid "Payment Transaction"
 msgstr "Платежна транзакция"
 
 #. module: payment_worldline
-#: model:payment.method,name:payment_worldline.payment_method_paypal
-msgid "Paypal"
-msgstr ""
-
-#. module: payment_worldline
 #: model:payment.method,name:payment_worldline.payment_method_post_finance
 msgid "PostFinance Pay"
 msgstr ""
@@ -195,7 +215,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/payment_worldline/models/payment_transaction.py:0
 msgid "Received data with missing payment state."
-msgstr ""
+msgstr "Получени данни с липсващо състояние на плащането."
 
 #. module: payment_worldline
 #. odoo-python
@@ -204,6 +224,8 @@ msgid ""
 "Received invalid transaction status %(status)s with error code %"
 "(error_code)s."
 msgstr ""
+"Получен невалиден статус на транзакцията %(status)s с код на грешка %"
+"(error_code)s."
 
 #. module: payment_worldline
 #: model:payment.method,name:payment_worldline.payment_method_rupay
@@ -213,19 +235,19 @@ msgstr ""
 #. module: payment_worldline
 #: model:ir.model.fields,help:payment_worldline.field_payment_provider__code
 msgid "The technical code of this payment provider."
-msgstr ""
+msgstr "Техническият код на този доставчик на плащания."
 
 #. module: payment_worldline
 #. odoo-python
 #: code:addons/payment_worldline/models/payment_transaction.py:0
 msgid "Transaction cancelled with error code %(error_code)s."
-msgstr ""
+msgstr "Транзакцията е отменена с код на грешка %(error_code)s."
 
 #. module: payment_worldline
 #. odoo-python
 #: code:addons/payment_worldline/models/payment_transaction.py:0
 msgid "Transaction declined with error code %(error_code)s."
-msgstr ""
+msgstr "Транзакцията е отхвърлена с код на грешка %(error_code)s."
 
 #. module: payment_worldline
 #: model:payment.method,name:payment_worldline.payment_method_troy
@@ -255,12 +277,12 @@ msgstr ""
 #. module: payment_worldline
 #: model_terms:ir.ui.view,arch_db:payment_worldline.payment_provider_form
 msgid "Webhook Key"
-msgstr ""
+msgstr "Webhook ключ"
 
 #. module: payment_worldline
 #: model_terms:ir.ui.view,arch_db:payment_worldline.payment_provider_form
 msgid "Webhook Secret"
-msgstr ""
+msgstr "Webhook тайна"
 
 #. module: payment_worldline
 #: model:payment.method,name:payment_worldline.payment_method_wero
@@ -271,32 +293,32 @@ msgstr ""
 #. module: payment_worldline
 #: model:ir.model.fields.selection,name:payment_worldline.selection__payment_provider__code__worldline
 msgid "Worldline"
-msgstr ""
+msgstr "Worldline"
 
 #. module: payment_worldline
 #: model:ir.model.fields,field_description:payment_worldline.field_payment_provider__worldline_api_key
 msgid "Worldline API Key"
-msgstr ""
+msgstr "Worldline API ключ"
 
 #. module: payment_worldline
 #: model:ir.model.fields,field_description:payment_worldline.field_payment_provider__worldline_api_secret
 msgid "Worldline API Secret"
-msgstr ""
+msgstr "Worldline API тайна"
 
 #. module: payment_worldline
 #: model:ir.model.fields,field_description:payment_worldline.field_payment_provider__worldline_pspid
 msgid "Worldline PSPID"
-msgstr ""
+msgstr "Worldline PSPID"
 
 #. module: payment_worldline
 #: model:ir.model.fields,field_description:payment_worldline.field_payment_provider__worldline_webhook_key
 msgid "Worldline Webhook Key"
-msgstr ""
+msgstr "Worldline Webhook ключ"
 
 #. module: payment_worldline
 #: model:ir.model.fields,field_description:payment_worldline.field_payment_provider__worldline_webhook_secret
 msgid "Worldline Webhook Secret"
-msgstr ""
+msgstr "Worldline Webhook тайна"
 
 #. module: payment_worldline
 #: model:payment.method,name:payment_worldline.payment_method_cofidis
@@ -307,4 +329,9 @@ msgstr ""
 #: model:payment.method,name:payment_worldline.payment_method_ideal
 #: model:payment.method,name:payment_worldline.payment_method_ideal_brand
 msgid "iDEAL"
+msgstr ""
+
+#. module: payment_worldline
+#: model:payment.method,name:payment_worldline.payment_method_in3
+msgid "in3"
 msgstr ""

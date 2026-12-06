@@ -27,7 +27,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-02 11:57+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -172,7 +172,7 @@ msgid ""
 "                <a href=\"/\"><img t-if=\"not "
 "object.survey_id.create_uid.company_id.uses_default_logo\" t-attf-src=\"/"
 "logo.png?company={{ object.survey_id.create_uid.company_id.id }}\" "
-"style=\"vertical-align:baseline;max-width:100px;\"/></a>\n"
+"style=\"vertical-align:baseline;max-width:100px;\"></a>\n"
 "            </td><td style=\"text-align:right;vertical-align:middle;\">\n"
 "                    Certification: <t t-out=\"object.survey_id.display_name "
 "or ''\">Feedback Form</t>\n"
@@ -192,49 +192,13 @@ msgid ""
 "                    certification\n"
 "                </p>\n"
 "                <p>Congratulations for passing the test with a score of "
-"<strong t-out=\"object.scoring_percentage\"/>%!</p>\n"
+"<strong t-out=\"object.scoring_percentage\"></strong>%!</p>\n"
 "            </td></tr>\n"
 "        </tbody>\n"
 "    </table>\n"
 "</div>\n"
 "            "
 msgstr ""
-"<div style=\"background:#F0F0F0;color:#515166;padding:10px 0px;font-"
-"family:Arial,Helvetica,sans-serif;font-size:14px;\">\n"
-"    <table style=\"width:600px;margin:5px auto;\">\n"
-"        <tbody>\n"
-"            <tr><td>\n"
-"                <!-- We use the logo of the company that created the survey "
-"(to handle multi company cases) -->\n"
-"                <a href=\"/\"><img t-if=\"not "
-"object.survey_id.create_uid.company_id.uses_default_logo\" t-attf-src=\"/"
-"logo.png?company={{ object.survey_id.create_uid.company_id.id }}\" "
-"style=\"vertical-align:baseline;max-width:100px;\"/></a>\n"
-"            </td><td style=\"text-align:right;vertical-align:middle;\">\n"
-"                    Certification: <t t-out=\"object.survey_id.display_name "
-"or ''\">Feedback Form</t>\n"
-"            </td></tr>\n"
-"        </tbody>\n"
-"    </table>\n"
-"    <table style=\"width:600px;margin:0px auto;background:white;border:1px "
-"solid #e1e1e1;\">\n"
-"        <tbody>\n"
-"            <tr><td style=\"padding:15px 20px 10px 20px;\">\n"
-"                <p>Dear <span t-out=\"object.partner_id.name or "
-"'participant'\">participant</span></p>\n"
-"                <p>\n"
-"                    Please find attached your\n"
-"                        <strong t-out=\"object.survey_id.display_name or "
-"''\">Furniture Creation</strong>\n"
-"                    certification\n"
-"                </p>\n"
-"                <p>Congratulations for passing the test with a score of "
-"<strong t-out=\"object.scoring_percentage\"/>%!</p>\n"
-"            </td></tr>\n"
-"        </tbody>\n"
-"    </table>\n"
-"</div>\n"
-"            "
 
 #. module: survey
 #: model:mail.template,body_html:survey.mail_template_user_input_invite
@@ -242,7 +206,7 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Dear <t t-out=\"object.partner_id.name or "
-"'participant'\">participant</t><br/><br/>\n"
+"'participant'\">participant</t><br><br>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            You have been invited to take a new certification.\n"
 "        </t>\n"
@@ -266,7 +230,7 @@ msgid ""
 "        </div>\n"
 "        <t t-if=\"object.deadline\">\n"
 "            Please answer the survey for <t t-"
-"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br/><br/>\n"
+"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br><br>\n"
 "        </t>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            We wish you good luck!\n"
@@ -305,6 +269,7 @@ msgstr ""
 msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"share\" role=\"img\" title=\"Share\"/>"
 msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"share\" role=\"img\" title=\"Dela\"/>"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_fill_form_done
@@ -468,7 +433,7 @@ msgstr ""
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
 msgid "<span class=\"text-muted\">Average Duration</span>"
-msgstr "<span class=\"text-muted\">Genomsnittlig löptid</span>"
+msgstr "<span class=\"text-muted\">Genomsnittlig tid</span>"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_page_statistics_header
@@ -540,7 +505,7 @@ msgstr "<span>%</span>"
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
 msgid "<span>-</span>"
-msgstr ""
+msgstr "<span>-</span>"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_results_filters
@@ -555,7 +520,7 @@ msgstr "<span>Avslutade undersökningar</span>"
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
 msgid "<span>Completed</span>"
-msgstr ""
+msgstr "<span>Slutförda</span>"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_results_filters
@@ -580,7 +545,7 @@ msgstr "<span>Endast godkänt</span>"
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
 msgid "<span>Registered</span>"
-msgstr ""
+msgstr "<span>Deltagare</span>"
 
 #. module: survey
 #. odoo-python
@@ -852,7 +817,7 @@ msgstr "Svar"
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__session_answer_count
 msgid "Answers Count"
-msgstr "Svaren räknas"
+msgstr "Antal svar"
 
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_survey__access_mode__public
@@ -893,9 +858,8 @@ msgid "Ask something..."
 msgstr ""
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
 #: model:ir.model.fields.selection,name:survey.selection__survey_survey__survey_type__assessment
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Assessment"
 msgstr "Bedömning"
 
@@ -974,7 +938,7 @@ msgstr "Genomsnitt"
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__answer_duration_avg
 msgid "Average Duration"
-msgstr "Genomsnittlig varaktighet"
+msgstr "Genomsnittlig tid"
 
 #. module: survey
 #: model:ir.model.fields,help:survey.field_survey_survey__answer_duration_avg
@@ -994,7 +958,7 @@ msgstr "Avicii"
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
 msgid "Background"
-msgstr ""
+msgstr "Bakgrundsbild"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__background_image_filename
@@ -1124,6 +1088,11 @@ msgstr "Certifieringsmärket är inte konfigurerat för enkäten %(survey_name)s
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.certification_report_view_general
 msgid "Certification failed"
+msgstr ""
+
+#. module: survey
+#: model:ir.model.fields,field_description:survey.field_survey_user_input__certification_number
+msgid "Certification n°"
 msgstr ""
 
 #. module: survey
@@ -1596,7 +1565,7 @@ msgstr "Datum för svar"
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.certification_report_view_general
 msgid "Date:"
-msgstr ""
+msgstr "Datum:"
 
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_question__question_type__datetime
@@ -1724,6 +1693,12 @@ msgstr "Låda"
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
 msgid "Duplicate Question"
 msgstr "Fråga om duplicering"
+
+#. module: survey
+#. odoo-javascript
+#: code:addons/survey/static/src/question_page/description_page_field.xml:0
+msgid "Edit"
+msgstr ""
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
@@ -1864,7 +1839,7 @@ msgstr ""
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
 msgid "Free Navigation"
-msgstr ""
+msgstr "Fri navigering"
 
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_user_input_line__answer_type__text_box
@@ -1892,8 +1867,7 @@ msgid "Gamification Challenge"
 msgstr "Utmaning Gamification"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Gather feedbacks from your employees and customers"
 msgstr "Samla in feedback från dina anställda och kunder"
 
@@ -1946,9 +1920,8 @@ msgid "Handle existing"
 msgstr "Hantera befintliga"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
-msgid "Handle quiz & certifications"
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Handle quiz &amp; certifications"
 msgstr ""
 
 #. module: survey
@@ -2185,6 +2158,7 @@ msgstr "Om kryssad, kan användare backa till tidigare sidor."
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
 msgid "If checked, users can navigate back and forth between questions."
 msgstr ""
+"Om markerad, kan användare fritt navigera fram och tillbaka mellan frågor."
 
 #. module: survey
 #: model:ir.model.fields,help:survey.field_survey_invite__survey_users_login_required
@@ -2545,7 +2519,7 @@ msgstr "Lämna"
 #. module: survey
 #: model:ir.model.fields,help:survey.field_survey_survey__lang_ids
 msgid "Leave the field empty to support all installed languages."
-msgstr ""
+msgstr "Lämna fältet tomt för att stödja alla installerade språk."
 
 #. module: survey
 #: model:survey.question.answer,value:survey.vendor_certification_page_1_question_3_choice_4
@@ -2597,6 +2571,7 @@ msgstr "Begränsat antal försök"
 #. odoo-python
 #: code:addons/survey/models/templates/survey_survey.py:0
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Live Session"
 msgstr "Direktsänd session"
 
@@ -2634,7 +2609,7 @@ msgstr "Inloggning krävs"
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_question__question_type__text_box
 msgid "Long Text"
-msgstr ""
+msgstr "Lång text"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_invite__template_id
@@ -2642,8 +2617,7 @@ msgid "Mail Template"
 msgstr "E-postmall"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Make your presentations more fun by sharing questions live"
 msgstr ""
 
@@ -2657,7 +2631,7 @@ msgstr "Obligatorisk"
 #: model:ir.model.fields,help:survey.field_survey_survey__activity_type_icon
 #: model:ir.model.fields,help:survey.field_survey_user_input__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols-ikon, t.ex. checklista"
 
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_question__question_type__matrix
@@ -2822,7 +2796,7 @@ msgstr "Teideberget (Spanien - Teneriffa)"
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_question__question_type__multiple_choice
 msgid "Multi-Select"
-msgstr ""
+msgstr "Flervalsfrågor"
 
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_question__matrix_subtype__multiple
@@ -2866,7 +2840,7 @@ msgstr "Aldrig (mindre än en gång i månaden)"
 #: model:ir.model.fields.selection,name:survey.selection__survey_user_input__state__new
 #: model_terms:ir.ui.view,arch_db:survey.survey_user_input_view_search
 msgid "New"
-msgstr "Nya"
+msgstr "Ny"
 
 #. module: survey
 #: model:survey.question.answer,value:survey.survey_demo_burger_quiz_p2_q2_sug3
@@ -2895,7 +2869,7 @@ msgstr "Nästa"
 #: model:ir.model.fields,field_description:survey.field_survey_survey__activity_calendar_event_id
 #: model:ir.model.fields,field_description:survey.field_survey_user_input__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr "Nästa Kalenderhändelse för aktivitet"
+msgstr "Nästa aktivitetshändelse i kalendern"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__activity_date_deadline
@@ -2939,8 +2913,7 @@ msgid "No Questions yet!"
 msgstr "Inga frågor ännu!"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "No Survey Found"
 msgstr "Ingen undersökning hittades"
 
@@ -3039,7 +3012,7 @@ msgstr "Antal fel"
 #: model:ir.model.fields,help:survey.field_survey_survey__message_needaction_counter
 #: model:ir.model.fields,help:survey.field_survey_user_input__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr "Antal meddelanden som kräver åtgärd"
+msgstr "Antal meddelanden som kräver en åtgärd"
 
 #. module: survey
 #: model:ir.model.fields,help:survey.field_survey_survey__message_has_error_counter
@@ -3269,7 +3242,7 @@ msgstr "Sidor"
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__questions_layout
 msgid "Pagination"
-msgstr "Sidindelning"
+msgstr "Sidnumrering"
 
 #. module: survey
 #: model:survey.question.answer,value:survey.survey_demo_burger_quiz_p3_q2_sug4
@@ -3295,7 +3268,7 @@ msgstr "Deltagare"
 #: model:ir.ui.menu,name:survey.menu_survey_type_form1
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
 msgid "Participants"
-msgstr "Deltagande"
+msgstr "Deltagare"
 
 #. module: survey
 #. odoo-python
@@ -3377,8 +3350,7 @@ msgid "Pick a Template..."
 msgstr "Välj en mall..."
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Pick a sample or"
 msgstr ""
 
@@ -3517,7 +3489,7 @@ msgstr "Formulär för frågor och svar"
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__session_question_answer_count
 msgid "Question Answers Count"
-msgstr "Frågor och svar räknas"
+msgstr "Antal frågor och svar"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_question__questions_selection
@@ -3683,7 +3655,7 @@ msgstr "Begränsade till"
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
 msgid "Results"
-msgstr ""
+msgstr "Resultat"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_button_retake
@@ -3715,7 +3687,7 @@ msgstr "Rader"
 #: model:ir.model.fields,field_description:survey.field_survey_survey__message_has_sms_error
 #: model:ir.model.fields,field_description:survey.field_survey_user_input__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr "SMS leveransfel"
+msgstr "Leveransfel för sms"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_question__save_as_nickname
@@ -3883,6 +3855,21 @@ msgid "See you soon!"
 msgstr "Vi ses snart igen!"
 
 #. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Assessment template"
+msgstr ""
+
+#. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Live Session template"
+msgstr ""
+
+#. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Survey template"
+msgstr ""
+
+#. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_fill_header
 msgid "Select a language"
 msgstr "Välj ett språk"
@@ -3984,7 +3971,7 @@ msgstr "Delas med"
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_question__question_type__char_box
 msgid "Short Text"
-msgstr ""
+msgstr "Kort text"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.question_table_pagination
@@ -4051,7 +4038,7 @@ msgstr "Visa dem bilder med massor av text som de måste läsa snabbt"
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_question__question_type__simple_choice
 msgid "Single-Select"
-msgstr ""
+msgstr "Envalsfrågor"
 
 #. module: survey
 #. odoo-python
@@ -4123,8 +4110,7 @@ msgid "Start date and time"
 msgstr "Startdatum och -tid"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Start from scratch"
 msgstr ""
 
@@ -4230,8 +4216,6 @@ msgid "Suggestion"
 msgstr "Förslag"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
 #: model:ir.model,name:survey.model_survey_survey
 #: model:ir.model.fields,field_description:survey.field_gamification_badge__survey_id
 #: model:ir.model.fields,field_description:survey.field_survey_invite__survey_id
@@ -4243,6 +4227,7 @@ msgstr "Förslag"
 #: model_terms:ir.ui.view,arch_db:survey.survey_question_search
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_activity
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_search
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_tree
 #: model_terms:ir.ui.view,arch_db:survey.survey_user_input_line_view_search
@@ -4484,6 +4469,12 @@ msgstr ""
 #: model:ir.model.constraint,message:survey.constraint_survey_survey_badge_uniq
 msgid "The badge for each survey should be unique!"
 msgstr "Utmärkelsen för varje enkät ska vara unik!"
+
+#. module: survey
+#. odoo-python
+#: code:addons/survey/models/survey_user_input.py:0
+msgid "The certification number must consist only of digits."
+msgstr ""
 
 #. module: survey
 #: model:survey.question.answer,value:survey.survey_feedback_p2_q2_row4
@@ -4780,7 +4771,7 @@ msgstr ""
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_search
 msgid "Today Activities"
-msgstr "Välj ledighetstyp"
+msgstr "Dagens aktiviteter"
 
 #. module: survey
 #: model:survey.question.answer,value:survey.survey_demo_burger_quiz_p2_q2_sug2
@@ -5465,24 +5456,3 @@ msgid ""
 msgstr ""
 "⚠️ Denna fråga är placerad före några eller alla av dess triggers och kan "
 "hoppas över."
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">Completed</"
-#~ "span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">Slutförda</"
-#~ "span>"
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-"
-#~ "muted\">Registered</span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-"
-#~ "muted\">Registrerad</span>"
-
-#~ msgid "<span class=\"mx-1\">-</span>"
-#~ msgstr "<span class=\"mx-1\">-</span>"

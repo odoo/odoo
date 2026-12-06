@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 14:10+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/"
@@ -33,6 +33,11 @@ msgid ""
 "discount to a customer.\n"
 "\n"
 msgstr ""
+"\n"
+"\n"
+"Mit diesem Modul kann der Kassierer schnell prozentbasierte\n"
+"Rabatte für einen Kunden berechnen und anwenden.\n"
+"\n"
 
 #. module: pos_discount
 #: model_terms:ir.ui.view,arch_db:pos_discount.pos_session_sales_details
@@ -69,20 +74,10 @@ msgstr "Konfigurationseinstellungen"
 #. module: pos_discount
 #. odoo-javascript
 #: code:addons/pos_discount/static/src/app/screens/product_screen/control_buttons/control_buttons.js:0
+#: code:addons/pos_discount/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 #: model:product.template,name:pos_discount.product_product_consumable_product_template
 msgid "Discount"
 msgstr "Rabatt"
-
-#. module: pos_discount
-#: model_terms:ir.ui.view,arch_db:pos_discount.res_config_settings_view_form
-msgid "Discount %"
-msgstr "Rabatt %"
-
-#. module: pos_discount
-#: model:ir.model.fields,field_description:pos_discount.field_pos_config__discount_pc
-#: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__pos_discount_pc
-msgid "Discount Percentage"
-msgstr "% Rabatt"
 
 #. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_pos_config__discount_product_id
@@ -91,8 +86,16 @@ msgid "Discount Product"
 msgstr "Rabattprodukt"
 
 #. module: pos_discount
+#: model:ir.model.fields,field_description:pos_discount.field_pos_config__discount_pc
+#: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__pos_discount_pc
+#: model_terms:ir.ui.view,arch_db:pos_discount.res_config_settings_view_form
+msgid "Discount Value"
+msgstr "Rabattwert"
+
+#. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:pos_discount.field_pos_config__display_name
+#: model:ir.model.fields,field_description:pos_discount.field_pos_order_receipt__display_name
 #: model:ir.model.fields,field_description:pos_discount.field_product_template__display_name
 #: model:ir.model.fields,field_description:pos_discount.field_report_point_of_sale_report_saledetails__display_name
 #: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__display_name
@@ -102,6 +105,7 @@ msgstr "Anzeigename"
 #. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_account_move_line__id
 #: model:ir.model.fields,field_description:pos_discount.field_pos_config__id
+#: model:ir.model.fields,field_description:pos_discount.field_pos_order_receipt__id
 #: model:ir.model.fields,field_description:pos_discount.field_product_template__id
 #: model:ir.model.fields,field_description:pos_discount.field_report_point_of_sale_report_saledetails__id
 #: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__id
@@ -121,7 +125,7 @@ msgstr "Kein Rabattprodukt gefunden"
 
 #. module: pos_discount
 #. odoo-javascript
-#: code:addons/pos_discount/static/src/app/screens/ticket_screen/ticket_screen.js:0
+#: code:addons/pos_discount/static/src/app/services/pos_store.js:0
 msgid "Oh snap !"
 msgstr "Huch!"
 
@@ -143,6 +147,11 @@ msgstr "Details zum Kassensystem"
 #. module: pos_discount
 #: model:ir.module.module,shortdesc:base.module_pos_discount
 msgid "Point of Sale Discounts"
+msgstr "Kassensystem & Rabatte"
+
+#. module: pos_discount
+#: model:ir.model,name:pos_discount.model_pos_order_receipt
+msgid "Point of Sale Order Receipt Generator"
 msgstr ""
 
 #. module: pos_discount
@@ -158,14 +167,13 @@ msgstr "Produkt"
 #. module: pos_discount
 #: model:ir.module.module,summary:base.module_pos_discount
 msgid "Simple Discounts in the Point of Sale "
-msgstr ""
+msgstr "Einfache Rabatte im Kassensystem "
 
 #. module: pos_discount
 #: model:ir.model.fields,help:pos_discount.field_pos_config__discount_pc
 #: model:ir.model.fields,help:pos_discount.field_res_config_settings__pos_discount_pc
-msgid "The default discount percentage when clicking on the Discount button"
-msgstr ""
-"Der Standard-Rabattprozentsatz beim Klicken auf die Schaltfläche Rabatt."
+msgid "The default discount value when clicking on the Discount button"
+msgstr "Der Standardrabattwert beim Klicken auf die Schaltfläche „Rabatt“"
 
 #. module: pos_discount
 #. odoo-javascript
@@ -185,6 +193,6 @@ msgstr "Das Produkt wird zur Anwendung des Rabatts auf den Kassenbon benutzt."
 
 #. module: pos_discount
 #. odoo-javascript
-#: code:addons/pos_discount/static/src/app/screens/ticket_screen/ticket_screen.js:0
+#: code:addons/pos_discount/static/src/app/services/pos_store.js:0
 msgid "You cannot edit a discount line."
 msgstr "Sie können eine Rabattzeile nicht bearbeiten."

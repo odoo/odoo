@@ -26,7 +26,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 17:26+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -89,6 +89,11 @@ msgstr "<small class=\"text-muted\">Popyt: </small>"
 #: model_terms:ir.ui.view,arch_db:purchase_stock.res_partner_view_purchase_buttons_inherit
 msgid "<span class=\"o_stat_text\">On-time Rate</span>"
 msgstr "<span class=\"o_stat_text\">Wskaźnik punktualności</span>"
+
+#. module: purchase_stock
+#: model_terms:ir.ui.view,arch_db:purchase_stock.view_picking_form
+msgid "<span class=\"o_stat_text\">Purchase Order</span>"
+msgstr ""
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.stock_production_lot_view_form
@@ -356,6 +361,7 @@ msgid "Destination Location Type"
 msgstr "Typ strefy docelowej"
 
 #. module: purchase_stock
+#: model:ir.model.fields,field_description:purchase_stock.field_account_move__display_name
 #: model:ir.model.fields,field_description:purchase_stock.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:purchase_stock.field_product_product__display_name
 #: model:ir.model.fields,field_description:purchase_stock.field_product_replenish__display_name
@@ -507,6 +513,7 @@ msgid "Group RFQ"
 msgstr "Grupowe zapytanie ofertowe"
 
 #. module: purchase_stock
+#: model:ir.model.fields,field_description:purchase_stock.field_account_move__id
 #: model:ir.model.fields,field_description:purchase_stock.field_account_move_line__id
 #: model:ir.model.fields,field_description:purchase_stock.field_product_product__id
 #: model:ir.model.fields,field_description:purchase_stock.field_product_replenish__id
@@ -560,6 +567,11 @@ msgstr "Jest wysłany"
 #: model:ir.model.fields,field_description:purchase_stock.field_res_config_settings__is_installed_sale
 msgid "Is the Sale Module Installed"
 msgstr "Czy jest zainstalowany moduł sprzedaży"
+
+#. module: purchase_stock
+#: model:ir.model,name:purchase_stock.model_account_move
+msgid "Journal Entry"
+msgstr "Zapis dziennika"
 
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_account_move_line
@@ -660,7 +672,7 @@ msgid "No Vendor Found"
 msgstr "Nie znaleziono żadnego dostawcy"
 
 #. module: purchase_stock
-#: model_terms:ir.ui.view,arch_db:purchase_stock.purchase_help_message_template
+#: model_terms:ir.ui.view,arch_db:purchase_stock.stock_picking_view_help
 msgid "No receipt yet! Automate them with purchase orders."
 msgstr ""
 "Nie ma jeszcze żadnych paragonów! Zautomatyzuj je przy pomocy zamówień."
@@ -813,7 +825,7 @@ msgstr "Pozycja zamówienia zakupu"
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_stock_lot__purchase_order_ids
 #: model:ir.model.fields,field_description:purchase_stock.field_stock_picking__purchase_id
-#: model_terms:ir.ui.view,arch_db:purchase_stock.purchase_help_message_template
+#: model_terms:ir.ui.view,arch_db:purchase_stock.stock_picking_view_help
 #: model_terms:ir.ui.view,arch_db:purchase_stock.stock_production_lot_view_form
 msgid "Purchase Orders"
 msgstr "Zamówienia Zakupu"
@@ -821,7 +833,7 @@ msgstr "Zamówienia Zakupu"
 #. module: purchase_stock
 #: model:ir.module.module,summary:base.module_purchase_stock
 msgid "Purchase Orders, Receipts, Vendor Bills for Stock"
-msgstr ""
+msgstr "Zlecenia zakupu, pokwitowania, rachunki dostawców za zapasy"
 
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_purchase_report
@@ -831,7 +843,7 @@ msgstr "Raport zakupowy"
 #. module: purchase_stock
 #: model:ir.module.module,shortdesc:base.module_purchase_stock
 msgid "Purchase Stock"
-msgstr ""
+msgstr "Zakup akcji"
 
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_stock_lot__purchase_order_count
@@ -904,6 +916,11 @@ msgstr "Referencje"
 #: code:addons/purchase_stock/static/src/product_catalog/search/search_panel.xml:0
 msgid "Replenish for"
 msgstr "Uzupełnij dla"
+
+#. module: purchase_stock
+#: model:ir.ui.menu,name:purchase_stock.menu_purchase_replenishment
+msgid "Replenishment"
+msgstr ""
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.res_config_settings_view_form_purchase
@@ -1104,6 +1121,15 @@ msgstr ""
 
 #. module: purchase_stock
 #. odoo-python
+#: code:addons/purchase_stock/models/purchase_order_line.py:0
+msgid ""
+"There is a mismatch between the company the Vendor is restricted to and the "
+"company receiving the purchased products. Please ensure the company is the "
+"same or that the Contact has no company restriction set."
+msgstr ""
+
+#. module: purchase_stock
+#. odoo-python
 #: code:addons/purchase_stock/models/stock_rule.py:0
 msgid ""
 "There is no matching vendor price to generate the purchase order for product "
@@ -1191,7 +1217,7 @@ msgstr "Do zamówienia"
 #. odoo-javascript
 #: code:addons/purchase_stock/static/src/product_catalog/search/search_panel.xml:0
 msgid "Total"
-msgstr ""
+msgstr "Suma"
 
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_vendor_delay_report__qty_total
@@ -1356,21 +1382,3 @@ msgstr "jednostki"
 #: code:addons/purchase_stock/static/src/product_catalog/search/search_panel.xml:0
 msgid "x"
 msgstr ""
-
-#~ msgid "Goods Received Not Invoiced"
-#~ msgstr "Towary otrzymane bez faktury"
-
-#~ msgid "Journal Entry"
-#~ msgstr "Zapis dziennika"
-
-#~ msgid "<strong>Incoterm:</strong>"
-#~ msgstr "<strong>Incoterm:</strong>"
-
-#~ msgid "Incoterm Location"
-#~ msgstr "Lokalizacja Incoterm"
-
-#~ msgid "Location from procurement"
-#~ msgstr "Lokalizacja z zaopatrzenia"
-
-#~ msgid "Stock Valuation"
-#~ msgstr "Wycena zapasów"

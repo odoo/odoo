@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:16+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -36,9 +36,28 @@ msgstr ""
 
 #. module: auth_oauth
 #. odoo-python
+#: code:addons/auth_oauth/models/auth_oauth.py:0
+msgid ""
+"A Client Secret is required by the client authentication of provider %"
+"(name)s."
+msgstr ""
+
+#. module: auth_oauth
+#. odoo-python
+#: code:addons/auth_oauth/models/auth_oauth.py:0
+msgid "A Token URL is required to use the PKCE flow on provider %(name)s."
+msgstr ""
+
+#. module: auth_oauth
+#. odoo-python
 #: code:addons/auth_oauth/controllers/main.py:0
 msgid "Access Denied"
 msgstr "Отказан достъп"
+
+#. module: auth_oauth
+#: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__access_token_method
+msgid "Access Token Sent As"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_res_config_settings__auth_oauth_google_enabled
@@ -56,9 +75,24 @@ msgid "Allowed"
 msgstr "Позволен"
 
 #. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__flow__pkce
+msgid "Authorization Code (PKCE)"
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__access_token_method__header
+msgid "Authorization Header"
+msgstr ""
+
+#. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__auth_endpoint
 msgid "Authorization URL"
 msgstr "URL за оторизация"
+
+#. module: auth_oauth
+#: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
+msgid "Azure Entra"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__css_class
@@ -66,11 +100,36 @@ msgid "CSS class"
 msgstr "Клас CSS"
 
 #. module: auth_oauth
+#: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__client_auth_method
+msgid "Client Authentication"
+msgstr ""
+
+#. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__client_id
 #: model:ir.model.fields,field_description:auth_oauth.field_res_config_settings__auth_oauth_google_client_id
 #: model_terms:ir.ui.view,arch_db:auth_oauth.res_config_settings_view_form
 msgid "Client ID"
 msgstr "ИН на клиент"
+
+#. module: auth_oauth
+#: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
+msgid "Client Information"
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__client_secret
+msgid "Client Secret"
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__client_secret_basic
+msgid "Client Secret, Authorization Header"
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__client_secret_post
+msgid "Client Secret, POST Parameter"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_res_config_settings
@@ -95,6 +154,11 @@ msgstr ""
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__data_endpoint
 msgid "Data Endpoint"
+msgstr "Крайна точка за данни"
+
+#. module: auth_oauth
+#: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
+msgid "Disabled"
 msgstr ""
 
 #. module: auth_oauth
@@ -106,6 +170,11 @@ msgid "Display Name"
 msgstr "Име за показване"
 
 #. module: auth_oauth
+#: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
+msgid "Endpoints"
+msgstr ""
+
+#. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.res_config_settings_view_form
 msgid "Google Authentication"
 msgstr "Google автентификация"
@@ -113,6 +182,28 @@ msgstr "Google автентификация"
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_res_users__has_oauth_access_token
 msgid "Has OAuth Access Token"
+msgstr "Има OAuth токен за достъп"
+
+#. module: auth_oauth
+#: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__client_auth_method
+msgid ""
+"How Odoo authenticates to the token endpoint, the "
+"\"token_endpoint_auth_method\" the client is registered with on the provider "
+"side.\n"
+"None: public client, the code verifier alone proves the request.\n"
+"Client Secret, Authorization Header: the secret is the password of an HTTP "
+"Basic authorization header, with the client id as the user.\n"
+"Client Secret, POST Parameter: the secret is a client_secret field of the "
+"request body."
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__access_token_method
+msgid ""
+"How the access token reaches the UserInfo and data endpoints.\n"
+"Query Parameter: as an access_token field of the query string.\n"
+"Authorization Header: as a Bearer credential, which is the form modern "
+"providers are expected to support."
 msgstr ""
 
 #. module: auth_oauth
@@ -122,6 +213,35 @@ msgstr ""
 #: model:ir.model.fields,field_description:auth_oauth.field_res_users__id
 msgid "ID"
 msgstr "ID"
+
+#. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__flow__implicit
+msgid "Implicit"
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__flow
+msgid ""
+"Implicit: the provider hands over an access token directly.\n"
+"Authorization Code (PKCE): the provider hands over a single use code, "
+"exchanged for an access token on the token endpoint."
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__issuer
+msgid "Issuer"
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__issuer
+msgid ""
+"Issuer identifier of the provider, the \"issuer\" value of its OpenID "
+"discovery document. When set, every authorization response must carry it "
+"back in an \"iss\" parameter (RFC 9207), which protects against mix-up "
+"attacks between providers. Leave empty if the provider does not send "
+"\"iss\": a response carrying one is then only accepted if it comes from the "
+"origin of the Authorization URL."
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__write_uid
@@ -139,6 +259,11 @@ msgid "Link text in Login Dialog"
 msgstr "Текст на връзката в диалоговия прозорец за влизане"
 
 #. module: auth_oauth
+#: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
+msgid "Login Button Layout"
+msgstr ""
+
+#. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__body
 msgid "Login button label"
 msgstr "Етикет на бутона за влизане"
@@ -147,17 +272,27 @@ msgstr "Етикет на бутона за влизане"
 #. odoo-python
 #: code:addons/auth_oauth/models/res_users.py:0
 msgid "Missing subject identity"
+msgstr "Липсва идентичност на субекта"
+
+#. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__none
+msgid "None (public client)"
 msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_res_users__oauth_access_token
 msgid "OAuth Access Token Store"
-msgstr ""
+msgstr "Хранилище на OAuth токена за достъп"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_res_users__oauth_provider_id
 msgid "OAuth Provider"
 msgstr "Доставчик на OAuth"
+
+#. module: auth_oauth
+#: model:ir.model.fields,help:auth_oauth.field_res_users__oauth_uid
+msgid "OAuth Provider user_id"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.ui.menu,name:auth_oauth.menu_oauth_providers
@@ -181,14 +316,21 @@ msgid "OAuth2 Authentication"
 msgstr ""
 
 #. module: auth_oauth
+#: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__flow
+msgid "OAuth2 Flow"
+msgstr ""
+
+#. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_auth_oauth_provider
 msgid "OAuth2 provider"
 msgstr "Доставчик на OAuth2"
 
 #. module: auth_oauth
-#: model:ir.model.fields,help:auth_oauth.field_res_users__oauth_uid
-msgid "Oauth Provider user_id"
-msgstr "Доставчик на Oauth user_id"
+#: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__token_endpoint
+msgid ""
+"Provider endpoint trading the authorization code for an access token. "
+"Required by the PKCE flow."
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__name
@@ -199,6 +341,11 @@ msgstr "Име на доставчик"
 #: model:ir.actions.act_window,name:auth_oauth.action_oauth_provider
 msgid "Providers"
 msgstr "Доставчици"
+
+#. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__access_token_method__param
+msgid "Query Parameter"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__scope
@@ -216,19 +363,26 @@ msgid "Server uri"
 msgstr "Сървър uri"
 
 #. module: auth_oauth
+#: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__client_secret
+msgid ""
+"Shared secret of a confidential client, sent to the token endpoint along "
+"with the code verifier."
+msgstr ""
+
+#. module: auth_oauth
 #: model:auth.oauth.provider,body:auth_oauth.provider_facebook
 msgid "Sign in with Facebook"
-msgstr ""
+msgstr "Вход с Facebook"
 
 #. module: auth_oauth
 #: model:auth.oauth.provider,body:auth_oauth.provider_google
 msgid "Sign in with Google"
-msgstr ""
+msgstr "Вход с Google"
 
 #. module: auth_oauth
 #: model:auth.oauth.provider,body:auth_oauth.provider_openerp
 msgid "Sign in with Odoo.com"
-msgstr ""
+msgstr "Вход с Odoo.com"
 
 #. module: auth_oauth
 #. odoo-python
@@ -240,6 +394,17 @@ msgstr "Регистриране в тази база данни не е раз�
 #: model:ir.model,name:auth_oauth.model_ir_config_parameter
 msgid "System Parameter"
 msgstr "Системни параметри"
+
+#. module: auth_oauth
+#. odoo-python
+#: code:addons/auth_oauth/controllers/main.py:0
+msgid "This login method is not available."
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__token_endpoint
+msgid "Token URL"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_res_users
@@ -266,7 +431,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/auth_oauth/models/res_users.py:0
 msgid "You do not have permissions to remove the access token"
-msgstr ""
+msgstr "Нямате права да премахнете токена за достъп"
 
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form

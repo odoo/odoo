@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:31+0000\n"
 "Last-Translator: \"Nurul Aini Akrima Sabila (nuaas)\" <nuaas@odoo.com>\n"
 "Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -69,13 +69,13 @@ msgstr ""
 msgid ""
 "<div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
 "    Hello,\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    We confirm we successfully received your application for the job\n"
 "    \"<a t-att-href=\"hasattr(object.job_id, 'website_url') and "
 "object.job_id.website_url or ''\" style=\"color:#9A6C8E;\"><strong t-"
 "out=\"object.job_id.name or ''\">Experienced Developer</strong></a>\" at "
 "<strong t-out=\"object.company_id.name or ''\">YourCompany</strong>.\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    We will come back to you shortly.\n"
 "\n"
 "    <div t-if=\"'website_url' in object.job_id and "
@@ -89,85 +89,86 @@ msgid ""
 "\n"
 "    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
 "medium none; clear: both; display: block; font-size: 0px; min-height: 1px; "
-"line-height: 0; margin: 16px 0px 16px 0px;\"/>\n"
+"line-height: 0; margin: 16px 0px 16px 0px;\">\n"
 "    <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\">\n"
 "        <h3 style=\"color:#9A6C8E;\"><strong>Your Contact:</strong></h3>\n"
 "        <p>\n"
 "            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
-"strong><br/>\n"
+"strong><br>\n"
 "            <span>Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">admin@yourcompany.example.com</t></span><br/>\n"
+"''\">admin@yourcompany.example.com</t></span><br>\n"
 "            <span>Phone: <t t-out=\"object.recruiter_id.work_phone or "
 "''\">+1 650-123-4567</t></span>\n"
 "        </p>\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
 "border: medium none; clear: both; display: block; font-size: 0px; min-"
-"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\"/>\n"
+"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\">\n"
 "    </t>\n"
 "\n"
 "    <h3 style=\"color:#9A6C8E;\"><strong>What is the next step?</strong></"
 "h3>\n"
-"    We usually <strong>answer applications within a few days.</strong><br/"
-"><br/>\n"
+"    We usually <strong>answer applications within a few days.</"
+"strong><br><br>\n"
 "    Feel free to <strong>contact us if you want a faster\n"
 "    feedback</strong> or if you don't get news from us\n"
 "    quickly enough (just reply to this email).\n"
 "\n"
 "    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
 "medium none; clear: both; display: block; font-size: 0px; min-height: 1px; "
-"line-height: 0; margin: 17px 0px 16px 0px;\"/>\n"
-"    <t t-set=\"location\" t-value=\"''\"/>\n"
+"line-height: 0; margin: 17px 0px 16px 0px;\">\n"
+"    <t t-set=\"location\" t-value=\"''\"></t>\n"
 "    <t t-if=\"object.job_id.address_id.name\">\n"
 "        <strong t-out=\"object.job_id.address_id.name or ''\">Teksa SpA</"
-"strong><br/>\n"
+"strong><br>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.street\">\n"
 "        <t t-out=\"object.job_id.address_id.street or ''\">Puerto Madero "
-"9710</t><br/>\n"
-"        <t t-set=\"location\" t-value=\"object.job_id.address_id.street\"/>\n"
+"9710</t><br>\n"
+"        <t t-set=\"location\" t-value=\"object.job_id.address_id.street\"></"
+"t>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.street2\">\n"
 "        <t t-out=\"object.job_id.address_id.street2 or ''\">Of A15, Santiago "
-"(RM)</t><br/>\n"
+"(RM)</t><br>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.street2)\"/>\n"
+"object.job_id.address_id.street2)\"></t>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.city\">\n"
 "        <t t-out=\"object.job_id.address_id.city or ''\">Pudahuel</t>,\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.city)\"/>\n"
+"object.job_id.address_id.city)\"></t>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.state_id.name\">\n"
 "        <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</t>,\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.state_id.name)\"/>\n"
+"object.job_id.address_id.state_id.name)\"></t>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.zip\">\n"
 "        <t t-out=\"object.job_id.address_id.zip or ''\">98450</t>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.zip)\"/>\n"
+"object.job_id.address_id.zip)\"></t>\n"
 "    </t>\n"
-"    <br/>\n"
+"    <br>\n"
 "    <t t-if=\"object.job_id.address_id.country_id.name\">\n"
 "        <t t-out=\"object.job_id.address_id.country_id.name or "
-"''\">Argentina</t><br/>\n"
+"''\">Argentina</t><br>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.country_id.name)\"/>\n"
+"object.job_id.address_id.country_id.name)\"></t>\n"
 "    </t>\n"
-"    <br/>\n"
+"    <br>\n"
 "</div>\n"
 "        "
 msgstr ""
 "<div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
 "    Halo,\n"
-"    <br/><br/>\n"
-"    Kami mengonfirmasi bahwa lamaran Anda telah kami terima untuk posisi\n"
+"    <br><br>\n"
+"    Kami mengonfirmasi bahwa kami telah menerima lamaran Anda untuk posisi\n"
 "    \"<a t-att-href=\"hasattr(object.job_id, 'website_url') and "
 "object.job_id.website_url or ''\" style=\"color:#9A6C8E;\"><strong t-"
 "out=\"object.job_id.name or ''\">Experienced Developer</strong></a>\" di "
-"<strong t-out=\"object.company_id.name or ''\">PerusahaanAnda</strong>.\n"
-"    <br/><br/>\n"
-"    Kami akan segera menghubungi Anda.\n"
+"<strong t-out=\"object.company_id.name or ''\">YourCompany</strong>.\n"
+"    <br><br>\n"
+"    Kami akan segera menghubungi Anda kembali.\n"
 "\n"
 "    <div t-if=\"'website_url' in object.job_id and "
 "object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
@@ -180,72 +181,73 @@ msgstr ""
 "\n"
 "    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
 "medium none; clear: both; display: block; font-size: 0px; min-height: 1px; "
-"line-height: 0; margin: 16px 0px 16px 0px;\"/>\n"
+"line-height: 0; margin: 16px 0px 16px 0px;\">\n"
 "    <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\">\n"
 "        <h3 style=\"color:#9A6C8E;\"><strong>Kontak Anda:</strong></h3>\n"
 "        <p>\n"
 "            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
-"strong><br/>\n"
+"strong><br>\n"
 "            <span>Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">admin@yourcompany.example.com</t></span><br/>\n"
+"''\">admin@yourcompany.example.com</t></span><br>\n"
 "            <span>Telepon: <t t-out=\"object.recruiter_id.work_phone or "
 "''\">+1 650-123-4567</t></span>\n"
 "        </p>\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
 "border: medium none; clear: both; display: block; font-size: 0px; min-"
-"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\"/>\n"
+"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\">\n"
 "    </t>\n"
 "\n"
-"    <h3 style=\"color:#9A6C8E;\"><strong>Apa tahap berikutnya?</strong></"
+"    <h3 style=\"color:#9A6C8E;\"><strong>Apa langkah selanjutnya?</strong></"
 "h3>\n"
 "    Biasanya, kami <strong>menanggapi lamaran dalam beberapa hari.</"
-"strong><br/><br/>\n"
-"    Silakan <strong>hubungi kami jika Anda ingin tanggapan\n"
+"strong><br><br>\n"
+"    Silakan <strong>hubungi kami jika Anda menginginkan umpan balik\n"
 "    yang lebih cepat</strong> atau jika kami tidak kunjung\n"
 "    mengabari (cukup balas email ini).\n"
 "\n"
 "    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
 "medium none; clear: both; display: block; font-size: 0px; min-height: 1px; "
-"line-height: 0; margin: 17px 0px 16px 0px;\"/>\n"
-"    <t t-set=\"location\" t-value=\"''\"/>\n"
+"line-height: 0; margin: 17px 0px 16px 0px;\">\n"
+"    <t t-set=\"location\" t-value=\"''\"></t>\n"
 "    <t t-if=\"object.job_id.address_id.name\">\n"
 "        <strong t-out=\"object.job_id.address_id.name or ''\">Teksa SpA</"
-"strong><br/>\n"
+"strong><br>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.street\">\n"
 "        <t t-out=\"object.job_id.address_id.street or ''\">Puerto Madero "
-"9710</t><br/>\n"
-"        <t t-set=\"location\" t-value=\"object.job_id.address_id.street\"/>\n"
+"9710</t><br>\n"
+"        <t t-set=\"location\" t-value=\"object.job_id.address_id.street\"></"
+"t>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.street2\">\n"
 "        <t t-out=\"object.job_id.address_id.street2 or ''\">Of A15, Santiago "
-"(RM)</t><br/>\n"
+"(RM)</t><br>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.street2)\"/>\n"
+"object.job_id.address_id.street2)\"></t>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.city\">\n"
 "        <t t-out=\"object.job_id.address_id.city or ''\">Pudahuel</t>,\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.city)\"/>\n"
+"object.job_id.address_id.city)\"></t>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.state_id.name\">\n"
 "        <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</t>,\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.state_id.name)\"/>\n"
+"object.job_id.address_id.state_id.name)\"></t>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.zip\">\n"
 "        <t t-out=\"object.job_id.address_id.zip or ''\">98450</t>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.zip)\"/>\n"
+"object.job_id.address_id.zip)\"></t>\n"
 "    </t>\n"
-"    <br/>\n"
+"    <br>\n"
 "    <t t-if=\"object.job_id.address_id.country_id.name\">\n"
 "        <t t-out=\"object.job_id.address_id.country_id.name or "
-"''\">Argentina</t><br/>\n"
+"''\">Argentina</t><br>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.country_id.name)\"/>\n"
+"object.job_id.address_id.country_id.name)\"></t>\n"
 "    </t>\n"
-"    <br/>\n"
+"    <br>\n"
 "</div>\n"
 "        "
 
@@ -253,41 +255,41 @@ msgstr ""
 #: model:mail.template,body_html:hr_recruitment.email_template_data_applicant_refuse
 msgid ""
 "<div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
-"    Hello,<br/><br/>\n"
+"    Hello,<br><br>\n"
 "    Thank you for your interest in joining the\n"
 "    <b><t t-out=\"object.company_id.name or ''\">YourCompany</t></b> team.  "
 "We\n"
 "    wanted to let you know that, although your resume is\n"
 "    competitive, our hiring team reviewed your application\n"
 "    and <b>did not select it for further consideration</b>.\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    Please note that recruiting is hard, and we can make\n"
 "    mistakes. Do not hesitate to reply to this email if you\n"
 "    think we made a mistake, or if you want more information\n"
 "    about our decision.\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    We will, however, keep your resume on record and get in\n"
 "    touch with you about future opportunities that may be a\n"
 "    better fit for your skills and experience.\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    We wish you all the best in your job search and hope we\n"
 "    will have the chance to consider you for another role\n"
 "    in the future.\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    Thank you,\n"
 "    <div style=\"font-size: 11px; color: grey;\">\n"
 "        <t t-if=\"object.recruiter_id\">\n"
-"            -- <br/>\n"
+"            -- <br>\n"
 "            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
-"strong><br/>\n"
+"strong><br>\n"
 "            Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">admin@yourcompany.example.com</t><br/>\n"
+"''\">admin@yourcompany.example.com</t><br>\n"
 "            Phone: <t t-out=\"object.recruiter_id.work_phone or ''\">+1 "
 "650-123-4567</t>\n"
 "        </t>\n"
 "        <t t-else=\"\">\n"
-"            -- <br/>\n"
-"            <t t-out=\"object.company_id.name or ''\">YourCompany</t><br/>\n"
+"            -- <br>\n"
+"            <t t-out=\"object.company_id.name or ''\">YourCompany</t><br>\n"
 "            The HR Team\n"
 "        </t>\n"
 "    </div>\n"
@@ -295,45 +297,46 @@ msgid ""
 "        "
 msgstr ""
 "<div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
-"    Halo,<br/><br/>\n"
+"    Halo,<br><br>\n"
 "    Terima kasih atas minat Anda untuk bergabung dengan tim\n"
-"   <b><t t-out=\"object.company_id.name or ''\"> PerusahaanAnda</t></b>.  "
-"Kami\n"
-"    ingin memberi tahu bahwa, meskipun resume Anda\n"
-"    kompetitif, tim perekrutan kami telah meninjau lamaran Anda\n"
+"    <b><t t-out=\"object.company_id.name or ''\">YourCompany</t></b>. Kami\n"
+"    ingin menginformasikan bahwa, meskipun resume Anda\n"
+"    kompetitif, tim rekrutmen kami telah meninjau lamaran Anda\n"
 "    dan <b>tidak memilihnya untuk pertimbangan lebih lanjut</b>.\n"
-"   <br/><br/> \n"
-"    Perlu diingat bahwa perekrutan itu proses sulit, dan kami bisa saja\n"
-"    melakukan kesalahan. Jangan ragu untuk membalas email ini jika Anda\n"
-"    menganggap kami salah, atau jika Anda ingin informasi lebih lanjut\n"
+"    <br><br>\n"
+"    Perlu diingat bahwa perekrutan itu proses yang kompleks, dan kami bisa "
+"saja\n"
+"    membuat kesalahan. Jangan ragu untuk membalas email ini jika Anda\n"
+"    merasa kami telah membuat kesalahan, atau jika Anda menginginkan "
+"informasi lebih lanjut\n"
 "    tentang keputusan kami.\n"
-"   <br/><br/> \n"
-"    Namun, kami akan menyimpan resume Anda dalam arsip dan menghubungi\n"
-"    Anda mengenai peluang di masa depan yang mungkin lebih\n"
+"    <br><br>\n"
+"    Namun, kami akan tetap menyimpan resume Anda dalam arsip dan akan "
+"menghubungi\n"
+"    Anda terkait peluang di masa depan yang mungkin lebih\n"
 "    sesuai dengan keterampilan dan pengalaman Anda.\n"
-"   <br/><br/> \n"
-"    Semoga sukses dalam pencarian kerja Anda dan semoga\n"
-"    ada kesempatan untuk mempertimbangkan Anda untuk peran lain\n"
-"    di masa depan.\n"
-"   <br/><br/> \n"
+"    <br><br>\n"
+"    Semoga sukses dalam pencarian kerja Anda dan semoga ada\n"
+"    kesempatan lain untuk peran lain\n"
+"    ke depannya.\n"
+"    <br><br>\n"
 "    Terima kasih,\n"
-"   <div style=\"font-size: 11px; color: grey;\">\n"
-"        <t t-if=\"object.recruiter_id\"> \n"
-"            -- <br/>\n"
+"    <div style=\"font-size: 11px; color: grey;\">\n"
+"        <t t-if=\"object.recruiter_id\">\n"
+"            -- <br>\n"
 "            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
-"strong><br/>\n"
+"strong><br>\n"
 "            Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">admin@yourcompany.example.com</t><br/>\n"
+"''\">admin@yourcompany.example.com</t><br>\n"
 "            Telepon: <t t-out=\"object.recruiter_id.work_phone or ''\">+1 "
 "650-123-4567</t>\n"
 "        </t>\n"
-"       <t t-else=\"\"> \n"
-"            -- <br/>\n"
-"            <t t-out=\"object.company_id.name or ''\">PerusahaanAnda</t><br/"
-">\n"
+"        <t t-else=\"\">\n"
+"            -- <br>\n"
+"            <t t-out=\"object.company_id.name or ''\">YourCompany</t><br>\n"
 "            Tim HR\n"
-"       </t>\n"
-"    </div> \n"
+"        </t>\n"
+"    </div>\n"
 "</div>\n"
 "        "
 
@@ -342,27 +345,27 @@ msgstr ""
 msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
-"        Dear,<br/><br/>\n"
-"        We would like to thank you for your interest and your time.<br/>\n"
+"        Dear,<br><br>\n"
+"        We would like to thank you for your interest and your time.<br>\n"
 "        We wish you all the best in your future endeavors.\n"
-"        <br/><br/>\n"
-"        Best<br/>\n"
+"        <br><br>\n"
+"        Best<br>\n"
 "        <div style=\"font-size: 11px; color: grey;\">\n"
 "            <t t-if=\"object.recruiter_id and "
 "object.recruiter_id.user_id\">\n"
-"                -- <br/>\n"
+"                -- <br>\n"
 "                <strong t-out=\"object.recruiter_id.name or ''\">Marc Demo</"
-"strong><br/>\n"
+"strong><br>\n"
 "                Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">mark.brown23@example.com</t><br/>\n"
+"''\">mark.brown23@example.com</t><br>\n"
 "                Phone: <t t-out=\"object.recruiter_id.work_phone or ''\">+1 "
 "650-123-4567</t>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
-"                -- <br/>\n"
-"                <t t-out=\"object.company_id.name or ''\">YourCompany</t><br/"
-">\n"
-"                The HR Team<br/>\n"
+"                -- <br>\n"
+"                <t t-out=\"object.company_id.name or ''\">YourCompany</"
+"t><br>\n"
+"                The HR Team<br>\n"
 "            </t>\n"
 "        </div>\n"
 "    </div>\n"
@@ -371,30 +374,30 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
-"        Halo,<br/><br/>\n"
-"        Terima kasih atas minat dan waktu Anda.<br/>\n"
+"        Halo,<br><br>\n"
+"        Terima kasih atas minat dan waktu Anda.<br>\n"
 "        Semoga sukses selalu ke depannya.\n"
-"       <br/><br/> \n"
-"        Salam<br/>\n"
+"        <br><br>\n"
+"        Salam<br>\n"
 "        <div style=\"font-size: 11px; color: grey;\">\n"
-"           <t t-if=\"object.recruiter_id and "
-"object.recruiter_id.user_id\"> \n"
-"                -- <br/>\n"
+"            <t t-if=\"object.recruiter_id and "
+"object.recruiter_id.user_id\">\n"
+"                -- <br>\n"
 "                <strong t-out=\"object.recruiter_id.name or ''\">Marc Demo</"
-"strong><br/>\n"
+"strong><br>\n"
 "                Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">mark.brown23@example.com</t><br/>\n"
+"''\">mark.brown23@example.com</t><br>\n"
 "                Telepon: <t t-out=\"object.recruiter_id.work_phone or "
 "''\">+1 650-123-4567</t>\n"
 "            </t>\n"
-"           <t t-else=\"\"> \n"
-"                -- <br/>\n"
-"                <t t-out=\"object.company_id.name or ''\">PerusahaanAnda</"
-"t><br/>\n"
-"                Tim HR<br/>\n"
+"            <t t-else=\"\">\n"
+"                -- <br>\n"
+"                <t t-out=\"object.company_id.name or ''\">YourCompany</"
+"t><br>\n"
+"                Tim HR<br>\n"
 "            </t>\n"
-"       </div>\n"
-"    </div> \n"
+"        </div>\n"
+"    </div>\n"
 "</div>\n"
 "        "
 
@@ -412,7 +415,7 @@ msgid ""
 "        attention. As we think you might be great for the\n"
 "        position, your application has been short listed for a\n"
 "        call or an interview.\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        <div t-if=\"'website_url' in object.job_id and "
 "object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
 "            <a t-att-href=\"object.job_id.website_url\" t-attf-"
@@ -423,191 +426,192 @@ msgid ""
 "        </div>\n"
 "\n"
 "        <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\">\n"
-"            You will soon be contacted by:<br/>\n"
+"            You will soon be contacted by:<br>\n"
 "            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
-"strong><br/>\n"
+"strong><br>\n"
 "            <span>Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">admin@yourcompany.example.com</t></span><br/>\n"
+"''\">admin@yourcompany.example.com</t></span><br>\n"
 "            <span>Phone: <t t-out=\"object.recruiter_id.work_phone or "
 "''\">+1 650-123-4567</t></span>\n"
-"            <br/><br/>\n"
+"            <br><br>\n"
 "        </t>\n"
 "        See you soon,\n"
 "        <div style=\"font-size: 11px; color: grey;\">\n"
-"            -- <br/>\n"
+"            -- <br>\n"
 "            The HR Team\n"
 "            <t t-if=\"'website_url' in object.job_id and "
 "hasattr(object.job_id, 'website_url') and object.job_id.website_url\">\n"
 "                Discover <a href=\"/jobs\" style=\"text-"
-"decoration:none;color:#717188;\">all our jobs</a>.<br/>\n"
+"decoration:none;color:#717188;\">all our jobs</a>.<br>\n"
 "            </t>\n"
 "        </div>\n"
 "\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
 "border: medium none; clear: both; display: block; font-size: 0px; min-"
-"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\"/>\n"
+"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\">\n"
 "        <h3 style=\"color:#9A6C8E;\"><strong>What is the next step?</"
 "strong></h3>\n"
 "        We usually <strong>answer applications within a few days</strong>.\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        The next step is either a call or a meeting in our offices.\n"
-"        <br/>\n"
+"        <br>\n"
 "        Feel free to <strong>contact us if you want a faster\n"
 "        feedback</strong> or if you don't get news from us\n"
 "        quickly enough (just reply to this email).\n"
-"        <br/>\n"
+"        <br>\n"
 "\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
 "border: medium none; clear: both; display: block; font-size: 0px; min-"
-"height: 1px; line-height: 0; margin: 17px 0px 16px 0px;\"/>\n"
-"        <t t-set=\"location\" t-value=\"''\"/>\n"
+"height: 1px; line-height: 0; margin: 17px 0px 16px 0px;\">\n"
+"        <t t-set=\"location\" t-value=\"''\"></t>\n"
 "        <t t-if=\"object.job_id.address_id.name\">\n"
 "            <strong t-out=\"object.job_id.address_id.name or ''\">Teksa SpA</"
-"strong><br/>\n"
+"strong><br>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.street\">\n"
 "            <t t-out=\"object.job_id.address_id.street or ''\">Puerto Madero "
-"9710</t><br/>\n"
+"9710</t><br>\n"
 "            <t t-set=\"location\" t-"
-"value=\"object.job_id.address_id.street\"/>\n"
+"value=\"object.job_id.address_id.street\"></t>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.street2\">\n"
 "            <t t-out=\"object.job_id.address_id.street2 or ''\">Of A15, "
-"Santiago (RM)</t><br/>\n"
+"Santiago (RM)</t><br>\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.street2)\"/>\n"
+"object.job_id.address_id.street2)\"></t>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.city\">\n"
 "            <t t-out=\"object.job_id.address_id.city or ''\">Pudahuel</t>,\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.city)\"/>\n"
+"object.job_id.address_id.city)\"></t>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.state_id.name\">\n"
 "            <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</"
 "t>,\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.state_id.name)\"/>\n"
+"object.job_id.address_id.state_id.name)\"></t>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.zip\">\n"
 "            <t t-out=\"object.job_id.address_id.zip or ''\">98450</t>\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.zip)\"/>\n"
+"object.job_id.address_id.zip)\"></t>\n"
 "        </t>\n"
-"        <br/>\n"
+"        <br>\n"
 "        <t t-if=\"object.job_id.address_id.country_id.name\">\n"
 "            <t t-out=\"object.job_id.address_id.country_id.name or "
-"''\">Argentina</t><br/>\n"
+"''\">Argentina</t><br>\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.country_id.name)\"/>\n"
+"object.job_id.address_id.country_id.name)\"></t>\n"
 "        </t>\n"
-"        <br/>\n"
+"        <br>\n"
 "    </div>\n"
 "</div>\n"
 "        "
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <div style=\"text-align: center\">\n"
-"       <h2> Selamat!</h2>\n"
-"        <div style=\"color:grey;\">Tinjauan resume Anda mendapatkan hasil "
-"positif.</div>\n"
+"        <h2>Selamat!</h2>\n"
+"        <div style=\"color:grey;\">Resume Anda mendapatkan tinjauan positif."
+"</div>\n"
 "    </div>\n"
-"   <div style=\"font-size: 13px; margin: 0px; padding: 0px;\"> \n"
-"        Kami baru saja meninjau resume Anda, dan hal itu menarik\n"
-"        perhatian kami. Karena kami yakin Anda mungkin cocok untuk\n"
-"        posisi ini, lamaran Anda terpilih untuk\n"
-"        panggilan telepon atau wawancara.\n"
-"       <br/><br/> \n"
-"       <div t-if=\"'website_url' in object.job_id and "
+"    <div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
+"        Kami baru saja meninjau resume Anda, dan resume tersebut menarik\n"
+"        perhatian kami. Karena kami pikir Anda mungkin sangat cocok untuk\n"
+"        posisi ini, lamaran Anda lolos seleksi untuk melanjutkan ke tahap\n"
+"        panggilan atau wawancara.\n"
+"        <br><br>\n"
+"        <div t-if=\"'website_url' in object.job_id and "
 "object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
 "            <a t-att-href=\"object.job_id.website_url\" t-attf-"
 "style=\"background-color: {{object.company_id.email_secondary_color or "
 "'#875A7B'}}; text-decoration: none; color: "
 "{{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px "
-"8px 16px; border-radius: 5px;\"> Deskripsi Pekerjaan</a>\n"
+"8px 16px; border-radius: 5px;\">Deskripsi Pekerjaan</a>\n"
 "        </div>\n"
 "\n"
-"       <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\"> \n"
-"            Anda akan segera dihubungi oleh:<br/>\n"
+"        <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\">\n"
+"            Anda akan segera dihubungi oleh:<br>\n"
 "            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
-"strong><br/>\n"
-"           <span> Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">admin@yourcompany.example.com</t></span><br/>\n"
-"            <span> Telepon: <t t-out=\"object.recruiter_id.work_phone or "
+"strong><br>\n"
+"            <span>Email: <t t-out=\"object.recruiter_id.work_email or "
+"''\">admin@yourcompany.example.com</t></span><br>\n"
+"            <span>Telepon: <t t-out=\"object.recruiter_id.work_phone or "
 "''\">+1 650-123-4567</t></span>\n"
-"           <br/><br/> \n"
-"       </t> \n"
+"            <br><br>\n"
+"        </t>\n"
 "        Sampai jumpa,\n"
-"       <div style=\"font-size: 11px; color: grey;\"> \n"
-"            -- <br/>\n"
+"        <div style=\"font-size: 11px; color: grey;\">\n"
+"            -- <br>\n"
 "            Tim HR\n"
-"           <t t-if=\"'website_url' in object.job_id and "
-"hasattr(object.job_id, 'website_url') and object.job_id.website_url\"> \n"
-"                Temukan <a href=\"/jobs\" style=\"text-"
-"decoration:none;color:#717188;\">semua lowongan kerja kami</a>.<br/>\n"
+"            <t t-if=\"'website_url' in object.job_id and "
+"hasattr(object.job_id, 'website_url') and object.job_id.website_url\">\n"
+"                Lihat <a href=\"/jobs\" style=\"text-"
+"decoration:none;color:#717188;\">lowongan kerja lainnya</a>.<br>\n"
 "            </t>\n"
-"       </div>\n"
+"        </div>\n"
 "\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
 "border: medium none; clear: both; display: block; font-size: 0px; min-"
-"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\"/> \n"
-"       <h3 style=\"color:#9A6C8E;\"><strong> Apa langkah selanjutnya?</"
+"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\">\n"
+"        <h3 style=\"color:#9A6C8E;\"><strong>Apa langkah selanjutnya?</"
 "strong></h3>\n"
 "        Kami biasanya <strong>menanggapi lamaran dalam beberapa hari</"
 "strong>.\n"
-"       <br/><br/> \n"
+"        <br><br>\n"
 "        Langkah selanjutnya adalah panggilan telepon atau pertemuan di "
 "kantor kami.\n"
-"       <br/> \n"
-"        Jangan ragu untuk <strong>menghubungi kami jika Anda ingin\n"
-"        tanggapan lebih cepat</strong> atau jika kami tidak kunjung\n"
-"        mengabari (cukup balas email ini).\n"
-"       <br/>\n"
+"        <br>\n"
+"        Silakan <strong>hubungi kami jika Anda menginginkan umpan balik\n"
+"        yang lebih cepat</strong> atau jika Anda tidak kunjung mendapatkan "
+"kabar dari kami\n"
+"        (cukup balas email ini).\n"
+"        <br>\n"
 "\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
 "border: medium none; clear: both; display: block; font-size: 0px; min-"
-"height: 1px; line-height: 0; margin: 17px 0px 16px 0px;\"/> \n"
-"       <t t-set=\"location\" t-value=\"''\"/>\n"
-"        <t t-if=\"object.job_id.address_id.name\"> \n"
-"           <strong t-out=\"object.job_id.address_id.name or ''\"> Teksa SpA</"
-"strong><br/>\n"
-"       </t>\n"
-"        <t t-if=\"object.job_id.address_id.street\"> \n"
-"           <t t-out=\"object.job_id.address_id.street or ''\"> Puerto Madero "
-"9710</t><br/>\n"
-"           <t t-set=\"location\" t-value=\"object.job_id.address_id.street\"/"
-">\n"
-"        </t> \n"
-"       <t t-if=\"object.job_id.address_id.street2\">\n"
-"            <t t-out=\"object.job_id.address_id.street2 or ''\"> Of A15, "
-"Santiago (RM)</t><br/>\n"
-"           <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.street2)\"/>\n"
-"        </t> \n"
-"       <t t-if=\"object.job_id.address_id.city\">\n"
-"            <t t-out=\"object.job_id.address_id.city or ''\"> Pudahuel</t>,\n"
-"           <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.city)\"/>\n"
-"        </t> \n"
-"       <t t-if=\"object.job_id.address_id.state_id.name\">\n"
-"            <t t-out=\"object.job_id.address_id.state_id.name or ''\"> C1</"
-"t>,\n"
-"           <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.state_id.name)\"/>\n"
-"        </t> \n"
-"       <t t-if=\"object.job_id.address_id.zip\">\n"
-"            <t t-out=\"object.job_id.address_id.zip or ''\"> 98450</t>\n"
+"height: 1px; line-height: 0; margin: 17px 0px 16px 0px;\">\n"
+"        <t t-set=\"location\" t-value=\"''\"></t>\n"
+"        <t t-if=\"object.job_id.address_id.name\">\n"
+"            <strong t-out=\"object.job_id.address_id.name or ''\">Teksa SpA</"
+"strong><br>\n"
+"        </t>\n"
+"        <t t-if=\"object.job_id.address_id.street\">\n"
+"            <t t-out=\"object.job_id.address_id.street or ''\">Puerto Madero "
+"9710</t><br>\n"
+"            <t t-set=\"location\" t-"
+"value=\"object.job_id.address_id.street\"></t>\n"
+"        </t>\n"
+"        <t t-if=\"object.job_id.address_id.street2\">\n"
+"            <t t-out=\"object.job_id.address_id.street2 or ''\">Of A15, "
+"Santiago (RM)</t><br>\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.zip)\"/>\n"
-"       </t>\n"
-"        <br/> \n"
-"       <t t-if=\"object.job_id.address_id.country_id.name\">\n"
-"            <t t-out=\"object.job_id.address_id.country_id.name or ''\"> "
-"Argentina</t><br/>\n"
-"           <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.country_id.name)\"/>\n"
-"        </t> \n"
-"       <br/>\n"
-"    </div> \n"
+"object.job_id.address_id.street2)\"></t>\n"
+"        </t>\n"
+"        <t t-if=\"object.job_id.address_id.city\">\n"
+"            <t t-out=\"object.job_id.address_id.city or ''\">Pudahuel</t>,\n"
+"            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
+"object.job_id.address_id.city)\"></t>\n"
+"        </t>\n"
+"        <t t-if=\"object.job_id.address_id.state_id.name\">\n"
+"            <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</"
+"t>,\n"
+"            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
+"object.job_id.address_id.state_id.name)\"></t>\n"
+"        </t>\n"
+"        <t t-if=\"object.job_id.address_id.zip\">\n"
+"            <t t-out=\"object.job_id.address_id.zip or ''\">98450</t>\n"
+"            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
+"object.job_id.address_id.zip)\"></t>\n"
+"        </t>\n"
+"        <br>\n"
+"        <t t-if=\"object.job_id.address_id.country_id.name\">\n"
+"            <t t-out=\"object.job_id.address_id.country_id.name or "
+"''\">Argentina</t><br>\n"
+"            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
+"object.job_id.address_id.country_id.name)\"></t>\n"
+"        </t>\n"
+"        <br>\n"
+"    </div>\n"
 "</div>\n"
 "        "
 
@@ -627,6 +631,8 @@ msgid ""
 "<i class=\"oi oi-2x\" data-icon=\"schedule\" role=\"img\" aria-"
 "label=\"Activities\"/>"
 msgstr ""
+"<i class=\"oi oi-2x\" data-icon=\"schedule\" role=\"img\" aria-"
+"label=\"Aktivitas\"/>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
@@ -634,6 +640,8 @@ msgid ""
 "<i class=\"oi oi-filled flex-shrink-0 me-1 text-center\" data-icon=\"mail\" "
 "title=\"Email\"/>"
 msgstr ""
+"<i class=\"oi oi-filled flex-shrink-0 me-1 text-center\" data-icon=\"mail\" "
+"title=\"Email\"/>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
@@ -641,6 +649,8 @@ msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"person\" "
 "title=\"new_applications_icon\" aria-hidden=\"true\"/>"
 msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"person\" "
+"title=\"new_applications_icon\" aria-hidden=\"true\"/>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_kanban_view_applicant
@@ -654,7 +664,7 @@ msgstr ""
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_employee_view_form_inherit_applicant_button
 msgid "<span class=\"o_stat_text\">Applicant</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Pelamar</span>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -667,6 +677,20 @@ msgid ""
 "<span class=\"oi pe-1\" data-icon=\"warning\"/>\n"
 "                                    All applications will lose their hired "
 "date and hired status."
+msgstr ""
+"<span class=\"oi pe-1\" data-icon=\"warning\"/>\n"
+"                                    Semua lamaran akan kehilangan tanggal "
+"perekrutan dan status perekrutannya."
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_kanban_view_applicant
+msgid ""
+"<span class=\"position-absolute top-0 end-0 me-5 mt-2 text-warning\" "
+"invisible=\"not has_parallel_applications\">\n"
+"                            <i class=\"oi oi-lg\" data-icon=\"alt_route\" "
+"role=\"img\" title=\"Parallel applications\" aria-label=\"Parallel "
+"applications\"/>\n"
+"                        </span>"
 msgstr ""
 
 #. module: hr_recruitment
@@ -687,12 +711,12 @@ msgstr "<span invisible=\"not salary_proposed_extra\"> + </span>"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "<span> / </span>"
-msgstr ""
+msgstr "<span> / </span>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "<span> new applications</span>"
-msgstr ""
+msgstr "<span> lamaran baru</span>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
@@ -722,7 +746,7 @@ msgstr "<span>Lihat</span>"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "<span>days</span>"
-msgstr ""
+msgstr "<span>hari</span>"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_defaults
@@ -736,7 +760,7 @@ msgstr ""
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Grup Akses"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__message_needaction
@@ -870,7 +894,7 @@ msgstr "Tambahkan catatan pribadi mengenai pelamar ini..."
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_view_form
 msgid "Add to New Job"
-msgstr ""
+msgstr "Tambahkan ke Pekerjaan Baru"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
@@ -883,7 +907,7 @@ msgstr "Tambahkan ke Kelompok"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_from_job_view_form
 msgid "Add to this Job"
-msgstr ""
+msgstr "Tambahkan ke Pekerjaan ini"
 
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.mail_followers_edit_action_from_hr_recruitment
@@ -894,7 +918,7 @@ msgstr "Tambahkan/Hapus Pengikut"
 #. odoo-python
 #: code:addons/hr_recruitment/wizard/talent_pool_add_applicants.py:0
 msgid "Added the following talents to %(talent_pools)s: %(talent_names)s."
-msgstr ""
+msgstr "Menambahkan talenta berikut ke %(talent_pools)s: %(talent_names)s."
 
 #. module: hr_recruitment
 #: model:res.groups,name:hr_recruitment.group_hr_recruitment_manager
@@ -974,6 +998,7 @@ msgstr "Analisis"
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__applicant_ids
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_refuse_single__applicant_id
 #: model:ir.model.fields,field_description:hr_recruitment.field_calendar_event__applicant_id
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__applicant_id
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.ir_attachment_hr_recruitment_list_view
@@ -994,7 +1019,7 @@ msgstr "Pelamar Diterima"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_employee__applicant_name
 msgid "Applicant Name"
-msgstr ""
+msgstr "Nama Pelamar"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__applicant_notes
@@ -1116,7 +1141,7 @@ msgstr "Melamar pada tanggal"
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_from_job_view_form
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_view_form
 msgid "Apply"
-msgstr ""
+msgstr "Lamar"
 
 #. module: hr_recruitment
 #: model:ir.model,website_form_label:hr_recruitment.model_hr_applicant
@@ -1130,7 +1155,7 @@ msgstr "Lamar Kerja"
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Apply to Jobs"
-msgstr ""
+msgstr "Lamar Pekerjaan"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -1292,9 +1317,19 @@ msgid "Cases By Stage and Estimates"
 msgstr "Kasus Menurut Tahap dan Perkiraan"
 
 #. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
+msgid "Category"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_applicant_category
 msgid "Category of applicant"
 msgstr "Katagori pelamar"
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__certificate_file
+msgid "Certificate"
+msgstr ""
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -1303,6 +1338,7 @@ msgid "Choose an application email."
 msgstr "Pilih email pelamar."
 
 #. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__color
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_talent_pool__color
 msgid "Color"
 msgstr "Warna"
@@ -1318,6 +1354,7 @@ msgstr "Indeks Warna"
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_res_company
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__company_id
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__company_id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_stage__company_id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_talent_pool__company_id
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search
@@ -1328,7 +1365,7 @@ msgstr "Perusahaan"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__company_partner_id
 msgid "Company Partner"
-msgstr ""
+msgstr "Partner Perusahaan"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_res_config_settings
@@ -1453,6 +1490,7 @@ msgstr "Buat %(amount)s lamar baru untuk: %(names)s"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__create_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__create_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__create_uid
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__create_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_platform__create_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_tag__create_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_degree__create_uid
@@ -1469,6 +1507,7 @@ msgstr "Dibuat oleh"
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_refuse_single__create_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__create_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__create_date
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__create_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_platform__create_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_tag__create_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_degree__create_date
@@ -1491,6 +1530,11 @@ msgstr "Tanggal Pembuatan"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__currency_id
 msgid "Currency"
 msgstr "Mata Uang"
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__current_applicant_skill_ids
+msgid "Current Applicant Skill"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__no_of_employee
@@ -1594,6 +1638,16 @@ msgid "Degree Name"
 msgstr "Nama Gelar"
 
 #. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__degree_score
+msgid "Degree Score"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_degree_score_matching
+msgid "Degree Score Matching"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.hr_recruitment_degree_action
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_recruitment_degree
 msgid "Degrees"
@@ -1657,6 +1711,11 @@ msgstr "Digest"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
+msgid "Digitization"
+msgstr ""
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
 msgid "Digitize your résumé to extract name and email automatically."
 msgstr ""
 "Digitalisasikan résumé Anda untuk mengekstrak nama dan email secara otomatis."
@@ -1664,7 +1723,7 @@ msgstr ""
 #. module: hr_recruitment
 #: model:hr.recruitment.degree,name:hr_recruitment.degree_diploma
 msgid "Diploma"
-msgstr ""
+msgstr "Diploma"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -1689,6 +1748,7 @@ msgstr "Tampilkan CV pada formulir lamaran"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__display_name
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__display_name
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__display_name
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__display_name
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_department__display_name
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__display_name
@@ -1713,6 +1773,11 @@ msgstr "Tampilkan CV pada formulir lamaran"
 #: model:ir.model.fields,field_description:hr_recruitment.field_utm_source__display_name
 msgid "Display Name"
 msgstr "Nama Tampilan"
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__display_warning_message
+msgid "Display Warning Message"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:hr.recruitment.degree,name:hr_recruitment.degree_bac5
@@ -1773,13 +1838,13 @@ msgstr "Jumlah Duplikat"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_from_job_view_form
 msgid "Duplicates the selected Talent profile(s) for the selected Job Position"
-msgstr ""
+msgstr "Duplikat profil Talenta yang dipilih untuk Posisi Kerja yang dipilih"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_view_form
 msgid ""
 "Duplicates this Applicant/Talent profile for the selected Job Position(s)"
-msgstr ""
+msgstr "Duplikat profil Pelamar/Talenta ini untuk Posisi Kerja yang dipilih"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__email_from
@@ -1856,7 +1921,7 @@ msgstr "Nama Karyawan"
 #. module: hr_recruitment
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_recruitment_contract_type
 msgid "Employee Types"
-msgstr ""
+msgstr "Tipe Karyawan"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_hired_template
@@ -1906,11 +1971,32 @@ msgid "Expected Salary Extra"
 msgstr "Gaji Ekstra Yang Diharapkan"
 
 #. module: hr_recruitment
+#: model:ir.model.constraint,message:hr_recruitment.constraint_hr_job_expected_experience_negative
+msgid "Expected experience cannot be negative."
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__expected_employees
 msgid ""
 "Expected number of employees for this job position after new recruitment."
 msgstr ""
 "Jumlah karyawan yang diharapkan untuk jabatan ini setelah perekrutan baru."
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__experience
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__expected_experience
+msgid "Experience"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__experience_score
+msgid "Experience Score"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_experience_score_matching
+msgid "Experience Score Matching"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__extended_interviewer_ids
@@ -1920,7 +2006,7 @@ msgstr "Extended Interviewer"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__favorite_recruiter_ids
 msgid "Favorite Recruiter"
-msgstr ""
+msgstr "Perekrut Favorit"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__phone_sanitized
@@ -1944,7 +2030,7 @@ msgstr "Wawancara Pertama"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "Fold by Default"
-msgstr ""
+msgstr "Lipat secara Default"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_stage__fold
@@ -1971,12 +2057,12 @@ msgstr "Follower (Mitra)"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "For all companies"
-msgstr ""
+msgstr "Untuk semua perusahaan"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Future Activities"
-msgstr "Kegiatan - Kegiatan Mendatang"
+msgstr "Aktivitas Mendatang"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_applicant_get_refuse_reason
@@ -2003,6 +2089,11 @@ msgstr "Memiliki Domain"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_talent_pool__has_message
 msgid "Has Message"
 msgstr "Memiliki Pesan"
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__has_parallel_applications
+msgid "Has Parallel Applications"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__date_closed
@@ -2037,6 +2128,7 @@ msgstr "Jam"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__id
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_department__id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__id
@@ -2187,16 +2279,13 @@ msgid "In Progress"
 msgstr "Dalam Proses"
 
 #. module: hr_recruitment
-#: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
-msgid "In-App Purchases"
-msgstr "IAP"
-
-#. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_simple_form
 msgid ""
 "Incoming emails create applications automatically. Use it for direct "
 "applications or when posting job opportunities on LinkedIn, Monster, etc."
 msgstr ""
+"Email masuk membuat lamaran secara otomatis. Gunakan untuk lamaran langsung "
+"atau saat posting peluang kerja di LinkedIn, Monster, dsb."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__phone_blacklisted
@@ -2301,6 +2390,16 @@ msgid "Job Campaign"
 msgstr "Kampanye Kerja"
 
 #. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__job_expected_degree
+msgid "Job Degree"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__job_expected_experience
+msgid "Job Experience"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__address_id
 msgid "Job Location"
 msgstr "Lokasi Kerja"
@@ -2325,6 +2424,13 @@ msgstr "Jabatan Kerja"
 #: model:mail.message.subtype,name:hr_recruitment.mt_department_new
 msgid "Job Position Created"
 msgstr "Posisi Kerja Yang Dibuat"
+
+#. module: hr_recruitment
+#. odoo-javascript
+#: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
+msgid "Job Position Matching"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:mail.message.subtype,name:hr_recruitment.mt_job_new
@@ -2421,6 +2527,7 @@ msgstr "Update Tahap Terakhir"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__write_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__write_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__write_uid
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__write_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_platform__write_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_tag__write_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_degree__write_uid
@@ -2438,6 +2545,7 @@ msgstr "Terakhir Diperbarui oleh"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__write_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__write_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__write_date
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__write_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_platform__write_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_tag__write_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_degree__write_date
@@ -2452,7 +2560,7 @@ msgstr "Terakhir Diperbarui pada"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Late Activities"
-msgstr "Aktivitas terakhir"
+msgstr "Aktivitas Terlambat"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_job_config
@@ -2460,10 +2568,9 @@ msgid "Let's create a job position"
 msgstr "Ayo buat jabatan kerja"
 
 #. module: hr_recruitment
-#. odoo-javascript
-#: code:addons/hr_recruitment/static/src/views/recruitment_helper_view.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_help
 msgid "Let's create a job position."
-msgstr ""
+msgstr "Mari membuat posisi kerja."
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -2495,20 +2602,29 @@ msgid "Let’s go back to the dashboard."
 msgstr "Mari kembali ke dashboard."
 
 #. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__levels_count
+msgid "Levels Count"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__linkedin_profile
 msgid "LinkedIn Profile"
 msgstr "Profil LinkedIn"
 
 #. module: hr_recruitment
-#: model:ir.actions.server,name:hr_recruitment.action_load_demo_data
-msgid "Load demo data"
-msgstr "Load data demo"
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__linkedin_profile_name
+msgid "LinkedIn Profile Name"
+msgstr ""
 
 #. module: hr_recruitment
-#. odoo-javascript
-#: code:addons/hr_recruitment/static/src/views/recruitment_helper_view.xml:0
+#: model:ir.actions.server,name:hr_recruitment.action_load_demo_data
+msgid "Load demo data"
+msgstr "Muat data demo"
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_help
 msgid "Load sample data"
-msgstr ""
+msgstr "Muat data sampel"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_incoming_local
@@ -2569,6 +2685,54 @@ msgid ""
 "allowing you to easily find for specific skills and build up a database of\n"
 "profiles.\n"
 msgstr ""
+"Kelola Rekrutmen dan Lamaran Kerja\n"
+"---------------------------------------\n"
+"\n"
+"Publikasikan, promosikan, dan atur tawaran pekerjaan Anda dengan\n"
+"<a href=\"https://www.odoo.com/app/recruitment\">Aplikasi Rekrutmen Open "
+"Source</a> Odoo.\n"
+"\n"
+"Kelola situs lowongan kerja, promosikan pengumuman kerja, dan lacak kiriman "
+"lamaran dengan mudah.\n"
+"Ikuti setiap pelamar dan bangun database keterampilan dan profil dengan "
+"dokumen terindeks.\n"
+"\n"
+"Posting Lowongan Anda di Situs Lowongan Kerja Terbaik\n"
+"---------------------------------\n"
+"\n"
+"Terhubung secara otomatis ke website pencarian lowongan kerja paling "
+"ternama; linkedIn, Monster,\n"
+"Craigslist, ... Setiap posisi memiliki alamat email baru yang secara "
+"otomatis ditetapkan untuk\n"
+"mengarahkan lamaran secara otomatis ke posisi kerja yang tepat.\n"
+"\n"
+"Entah pelamar menghubungi lewat email atau menggunakan formulir online, Anda "
+"mendapatkan\n"
+"semua data terindeks secara otomatis (resume, surat motivasi) dan dapat "
+"menjawab hanya\n"
+"dengan sekali klik, menggunakan kembali template jawaban.\n"
+"\n"
+"Kustomisasi Proses Rekrutmen\n"
+"----------------------------------\n"
+"\n"
+"Gunakan tampilan kanban dan kustomisasi langkah-langkah proses rekrutmen "
+"Anda; pra-kualifikasi,\n"
+"wawancara pertama, wawancara kedua, negosiasi, ...\n"
+"\n"
+"Dapatkan statistik akurat tentang jalur rekrutmen Anda. Dapatkan laporan "
+"untuk membandingkan\n"
+"kinerja investasi Anda yang berbeda di papan pekerjaan eksternal.\n"
+"\n"
+"Sederhanakan Proses Rekrutmen\n"
+"-----------------------------------\n"
+"\n"
+"Ikuti pelamar dalam proses rekrutmen Anda dengan tampilan kanban pintar. "
+"Hemat waktu dengan\n"
+"mengotomatiskan beberapa komunikasi dengan templat email.\n"
+"\n"
+"Dokumen seperti resume dan surat motivasi diindeks secara otomatis, "
+"memungkinkan Anda untuk\n"
+"dengan mudah mencari keterampilan tertentu dan membangun database profil.\n"
 
 #. module: hr_recruitment
 #: model:hr.recruitment.degree,name:hr_recruitment.degree_licenced
@@ -2576,15 +2740,63 @@ msgid "Master Degree"
 msgstr "Gelar Magister"
 
 #. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_tree_inherit
+msgid "Matching"
+msgstr ""
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
+msgid "Matching Criteria"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__matching_skill_ids
+msgid "Matching Factors"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__matching_score
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
+msgid "Matching Score"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__applicant_matching_score
+msgid "Matching Score(%)"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__matching_applicant_skill_ids
+msgid "Matching Skills"
+msgstr ""
+
+#. module: hr_recruitment
+#. odoo-javascript
 #. odoo-python
 #: code:addons/hr_recruitment/models/hr_job.py:0
+#: code:addons/hr_recruitment/static/src/components/search_job_applicant_menu/search_job_applicant_menu.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "Matching Talents"
-msgstr ""
+msgstr "Talenta yang Cocok"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__activity_type_icon
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
+msgstr "Ikon Material Symbols, misalnya checklist"
+
+#. module: hr_recruitment
+#. odoo-javascript
+#: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
+msgid "Max Value"
+msgstr ""
+
+#. module: hr_recruitment
+#. odoo-javascript
+#: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
+msgid "Max Value Field"
 msgstr ""
 
 #. module: hr_recruitment
@@ -2601,7 +2813,7 @@ msgstr "Media"
 #. module: hr_recruitment
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_recruitment_utm_mediums
 msgid "Mediums"
-msgstr "Medium-Medium"
+msgstr "Medium"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__meeting_display_date
@@ -2639,6 +2851,16 @@ msgstr "Pesan"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__salary_min
 msgid "Minimum Salary"
 msgstr "Gaji Minimum"
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__missing_skill_ids
+msgid "Missing Factors"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__missing_applicant_skill_ids
+msgid "Missing Skills"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__monthly
@@ -2762,7 +2984,7 @@ msgstr "Meeting Berikutnya"
 #. module: hr_recruitment
 #: model:res.groups.privilege,placeholder:hr_recruitment.res_groups_privilege_recruitment
 msgid "No"
-msgstr ""
+msgstr "Tidak"
 
 #. module: hr_recruitment
 #. odoo-python
@@ -2776,8 +2998,7 @@ msgid "No Talents in the pool yet"
 msgstr "Belum ada Talenta di kelompo"
 
 #. module: hr_recruitment
-#. odoo-python
-#: code:addons/hr_recruitment/models/hr_applicant.py:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_help
 msgid "No applications found."
 msgstr "Tidak ada pelamar yang ditemukan."
 
@@ -2817,7 +3038,7 @@ msgstr "Belum ada kelompok talenta"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Non-Linked Talents"
-msgstr ""
+msgstr "Talenta Tidak Terhubung"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__priority__0
@@ -2879,6 +3100,11 @@ msgid ""
 "Number of hired employees for this job position during recruitment phase."
 msgstr ""
 "Jumlah karyawan yang direkrut untuk jabatan ini selama fase perekrutan."
+
+#. module: hr_recruitment
+#: model:ir.model.fields,help:hr_recruitment.field_hr_applicant_skill__levels_count
+msgid "Number of levels linked to this skill type"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__message_needaction_counter
@@ -2974,6 +3200,11 @@ msgid "Other benefits"
 msgstr "Tunjangan lainnya"
 
 #. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
+msgid "Parallel applications"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_parent_model_id
 msgid "Parent Model"
 msgstr "Model Induk"
@@ -3010,12 +3241,6 @@ msgid "Phone Number"
 msgstr "Nomor Telepon"
 
 #. module: hr_recruitment
-#. odoo-python
-#: code:addons/hr_recruitment/models/hr_applicant.py:0
-msgid "Please provide an applicant name."
-msgstr "Mohon sediakan nama pelamar."
-
-#. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_contact
 msgid ""
 "Policy to post a message on the document using the mailgateway.\n"
@@ -3050,6 +3275,16 @@ msgid "Process"
 msgstr "Proses :"
 
 #. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__level_progress
+msgid "Progress"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,help:hr_recruitment.field_hr_applicant_skill__level_progress
+msgid "Progress from zero knowledge (0%) to fully mastered (100%)."
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__applicant_properties
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__job_properties
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -3069,12 +3304,17 @@ msgstr "Usulan Gaji Ekstra"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
 msgid "Publish job opportunities on your website"
-msgstr ""
+msgstr "Publikasikan peluang kerja di website Anda"
 
 #. module: hr_recruitment
 #: model:hr.recruitment.stage,name:hr_recruitment.stage_job1
 msgid "Qualification"
 msgstr "Kualifikasi"
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
+msgid "Qualifications"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__rating_ids
@@ -3084,18 +3324,13 @@ msgstr "Rating"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__kanban_state__done
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Ready"
 msgstr "Siap"
 
 #. module: hr_recruitment
-#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
-msgid "Ready for Next Stage"
-msgstr "Siap untuk Tahap Berikutnya"
-
-#. module: hr_recruitment
-#. odoo-javascript
-#: code:addons/hr_recruitment/static/src/views/recruitment_helper_view.xml:0
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_job_config
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_help
 msgid "Ready to recruit more efficiently?"
 msgstr "Siap untuk merekrut dengan lebih efisien?"
 
@@ -3119,7 +3354,7 @@ msgstr "Recruiter"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__recruiter_email
 msgid "Recruiter Work Email"
-msgstr ""
+msgstr "Email Kerja Perekrut"
 
 #. module: hr_recruitment
 #: model:ir.module.module,shortdesc:base.module_hr_recruitment
@@ -3180,7 +3415,7 @@ msgstr "Rekrutmen: Tolak"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Reference"
-msgstr ""
+msgstr "Referensi"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_get_refuse_reason_view_form
@@ -3231,7 +3466,7 @@ msgstr "Tolak Alasan"
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_applicant_refuse_single
 msgid "Refuse a single applicant"
-msgstr ""
+msgstr "Tolak satu pelamar"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__application_status__refused
@@ -3271,13 +3506,19 @@ msgstr "Regex"
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__model
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_refuse_single__model
 msgid "Related Document Model"
-msgstr ""
+msgstr "Model Dokumen Terkait"
 
 #. module: hr_recruitment
 #. odoo-python
 #: code:addons/hr_recruitment/models/hr_job.py:0
 msgid "Related Employees"
 msgstr "Karyawan-Karyawan Terkait"
+
+#. module: hr_recruitment
+#. odoo-javascript
+#: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
+msgid "Remaining"
+msgstr ""
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
@@ -3332,7 +3573,7 @@ msgstr "Membusuk"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "Rotting in"
-msgstr ""
+msgstr "Membusuk dalam"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -3357,8 +3598,8 @@ msgstr "Gaji Yang Diharapkan Oleh Pelamar"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__salary_expected_extra
-msgid "Salary Expected by Applicant, extra advantages"
-msgstr "Gaji Yang Diharapkan Oleh Pelamar, fasilitas tambahan"
+msgid "Salary Expected by Applicant, extra benefits"
+msgstr ""
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -3372,12 +3613,18 @@ msgstr "Usulan Gaji Oleh Organisasi"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__salary_proposed_extra
-msgid "Salary Proposed by the Organisation, extra advantages"
-msgstr "Gaji Yang Diusulkan Oleh Organisasi, fasilitas tambahan"
+msgid "Salary Proposed by the Organisation, extra benefits"
+msgstr ""
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
 msgid "Salary Range"
+msgstr "Rentang Gaji"
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_help
+msgid ""
+"Sample job positions, applicants and interviews will be created. Continue?"
 msgstr ""
 
 #. module: hr_recruitment
@@ -3423,6 +3670,12 @@ msgid "Score"
 msgstr "Nilai"
 
 #. module: hr_recruitment
+#. odoo-javascript
+#: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
+msgid "Score Fields"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.constraint,message:hr_recruitment.constraint_hr_recruitment_degree_score_range
 msgid "Score should be between 0 and 100%"
 msgstr "Nilai harus antara 0 dan 100%"
@@ -3445,12 +3698,12 @@ msgstr "Wawancara Kedua"
 #. module: hr_recruitment
 #: model:hr.recruitment.degree,name:hr_recruitment.degree_graduate
 msgid "Secondary Education"
-msgstr ""
+msgstr "Pendidikan Menengah"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Select the campaign the applicant was part of"
-msgstr ""
+msgstr "Pilih kampanye tempat pelamar berpartisipasi"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__address_id
@@ -3490,25 +3743,14 @@ msgstr "Kirim Survei Wawancara"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
-msgid "Send SMS"
-msgstr "Kirim SMS"
-
-#. module: hr_recruitment
-#: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
 msgid ""
 "Send an Interview Survey to the applicant during the recruitment process"
 msgstr "Kirim Survei Wawancara ke pelamar selama proses rekrutmen"
 
 #. module: hr_recruitment
-#. odoo-python
-#: code:addons/hr_recruitment/models/hr_applicant.py:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_help
 msgid "Send applications to"
 msgstr "Kirim lamaran ke"
-
-#. module: hr_recruitment
-#: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
-msgid "Send texts to your contacts"
-msgstr "Kirim teks ke kontak-kontak Anda"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -3548,6 +3790,46 @@ msgstr ""
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "Show for all positions"
+msgstr "Tampilkan untuk semua posisi"
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__skill_ids
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__skill_id
+msgid "Skill"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__skill_level_id
+msgid "Skill Level"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__skill_type_id
+msgid "Skill Type"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.ui.menu,name:hr_recruitment.hr_recruitment_skill_type_menu
+msgid "Skill Types"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model,name:hr_recruitment.model_hr_applicant_skill
+msgid "Skill level for an applicant"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__applicant_skill_ids
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
+msgid "Skills"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__skills_score
+msgid "Skills Score"
 msgstr ""
 
 #. module: hr_recruitment
@@ -3564,7 +3846,7 @@ msgstr "Sumber Pelamar"
 #. module: hr_recruitment
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_recruitment_utm_sources
 msgid "Sources"
-msgstr "Sumber-Sumber"
+msgstr "Sumber"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_source_tree
@@ -3596,7 +3878,7 @@ msgstr "Tentukan Lamaran yang Ditolak..."
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Spontaneous application"
-msgstr ""
+msgstr "Lamaran spontan"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__stage_id
@@ -3640,7 +3922,7 @@ msgstr "Tahap"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
 msgid "State"
-msgstr ""
+msgstr "Status"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__activity_state
@@ -3759,7 +4041,7 @@ msgstr "Talenta-Talenta"
 #. odoo-python
 #: code:addons/hr_recruitment/wizard/talent_pool_add_applicants.py:0
 msgid "Talents Added To Talent Pool(s)"
-msgstr ""
+msgstr "Talenta Ditambahkan ke Kelompok Talenta"
 
 #. module: hr_recruitment
 #: model:ir.model.constraint,message:hr_recruitment.constraint_hr_job_platform_email_uniq
@@ -3806,11 +4088,23 @@ msgid ""
 "The company this stage is available to. If not set, it is available to all "
 "companies."
 msgstr ""
+"Perusahaan yang dapat mengakses tahap ini. Jika tidak diatur, tahap ini "
+"tersedia untuk semua perusahaan."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__availability
 msgid "The date at which the applicant will be available to start working"
 msgstr "Tanggal di mana pelamar bersedia untuk mulai bekerja"
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
+msgid "The end date must be after the start date."
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.constraint,message:hr_recruitment.constraint_hr_applicant_experience_positive
+msgid "The experience of an applicant cannot be negative."
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_model_id
@@ -3903,9 +4197,16 @@ msgid "Tip: Let candidates apply by email"
 msgstr "Tip: Biarkan kandidat melamar melalui email"
 
 #. module: hr_recruitment
+#. odoo-javascript
+#: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_talent_pool__name
 msgid "Title"
 msgstr "Judul"
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
+msgid "To"
+msgstr ""
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -3920,7 +4221,7 @@ msgstr "Total Perkiraan Karyawan"
 #. module: hr_recruitment
 #: model:ir.module.module,summary:base.module_hr_recruitment
 msgid "Track your recruitment pipeline"
-msgstr ""
+msgstr "Lacak pipeline rekrutmen Anda"
 
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.action_hr_job_sources
@@ -3967,7 +4268,7 @@ msgstr "Kampanye UTM"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__utm_reference
 msgid "UTM Reference"
-msgstr ""
+msgstr "Referensi UTM"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_utm_source
@@ -3996,7 +4297,7 @@ msgstr "Batalkan Pengarsipan"
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Unassigned"
-msgstr "Tak diserah-tugaskan"
+msgstr "Belum Ditugaskan"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -4005,9 +4306,8 @@ msgstr "Pesan Belum Dibaca"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
-msgid "Use OCR to fill data from a picture of the Résumr or the file itself"
+msgid "Use OCR to fill data from a picture of the Résumé or the file itself"
 msgstr ""
-"Gunakan OCR untuk mengisi data dari gambar Résumé atau file itu sendiri"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_job_sources
@@ -4028,7 +4328,22 @@ msgstr ""
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_res_users
 msgid "User"
-msgstr "Pengguna"
+msgstr "User"
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
+msgid "Valid from"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__valid_from
+msgid "Validity Start"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__valid_to
+msgid "Validity Stop"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__priority__2
@@ -4060,7 +4375,7 @@ msgstr "Minggu"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "What are the requirements to move an applicant to this stage?"
-msgstr ""
+msgstr "Apa saja persyaratan untuk memindahkan pelamar ke tahap ini?"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -4089,6 +4404,21 @@ msgstr "Tanpa regex: Nama pelamar akan menjadi subyek email."
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__yearly
 msgid "Year"
 msgstr "Tahun"
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
+msgid "Years"
+msgstr ""
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
+msgid "Years minimum"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__experience
+msgid "Years of experience of the applicant"
+msgstr ""
 
 #. module: hr_recruitment
 #. odoo-python
@@ -4124,7 +4454,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_recruitment/models/hr_applicant.py:0
 msgid "You cannot duplicate the talent(s)."
-msgstr ""
+msgstr "Anda tidak dapat menduplikasi talenta."
 
 #. module: hr_recruitment
 #. odoo-python
@@ -4168,14 +4498,10 @@ msgid "e.g. John Doe"
 msgstr "misalnya John Doe"
 
 #. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_platform_form
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_source_tree
 msgid "e.g. LinkedIn"
 msgstr "contoh LinkedIn"
-
-#. module: hr_recruitment
-#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_platform_form
-msgid "e.g. Linkedin"
-msgstr "contoh Linkedin"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -4185,7 +4511,7 @@ msgstr "contoh. Master"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "e.g. Qualification"
-msgstr ""
+msgstr "cth: Kualifikasi"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_simple_form
@@ -4244,20 +4570,29 @@ msgid "id"
 msgstr "id"
 
 #. module: hr_recruitment
+#: model:ir.model.fields,help:hr_recruitment.field_hr_applicant_skill__is_certification
+msgid "if checked the skill type become a certification type"
+msgstr ""
+
+#. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "in<br/><span class=\"text-nowrap\">progress</span>"
+msgstr "sedang<br/><span class=\"text-nowrap\">diproses</span>"
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
+msgid "indefinite"
 msgstr ""
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "new<br/><span class=\"text-nowrap\">applications</span>"
-msgstr ""
+msgstr "lamaran<br/><span class=\"text-nowrap\">baru</span>"
 
 #. module: hr_recruitment
-#. odoo-javascript
-#: code:addons/hr_recruitment/static/src/views/recruitment_helper_view.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_help
 msgid "or"
-msgstr ""
+msgstr "atau"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_applicant_get_refuse_reason__scheduled_date
@@ -4277,4 +4612,4 @@ msgstr "kelompok talenta"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "to<br/><span class=\"text-nowrap\">recruit</span>"
-msgstr ""
+msgstr "untuk<br/><span class=\"text-nowrap\">direkrut</span>"

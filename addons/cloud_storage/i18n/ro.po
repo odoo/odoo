@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:24+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -59,9 +59,9 @@ msgstr ""
 
 #. module: cloud_storage
 #. odoo-javascript
-#: code:addons/cloud_storage/static/src/core/common/attachment_upload_service_patch.js:0
+#: code:addons/cloud_storage/static/src/core/public_web/attachment_upload_service_patch.js:0
 msgid "Cloud storage error"
-msgstr "Eroare stocare în cloud"
+msgstr "Eroare de stocare în cloud"
 
 #. module: cloud_storage
 #: model:ir.model,name:cloud_storage.model_res_config_settings
@@ -69,6 +69,12 @@ msgid "Config Settings"
 msgstr "Setări de configurare"
 
 #. module: cloud_storage
+#: model:ir.model,name:cloud_storage.model_discuss_channel
+msgid "Discussion Channel"
+msgstr "Canal de discuții"
+
+#. module: cloud_storage
+#: model:ir.model.fields,field_description:cloud_storage.field_discuss_channel__display_name
 #: model:ir.model.fields,field_description:cloud_storage.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:cloud_storage.field_ir_http__display_name
 #: model:ir.model.fields,field_description:cloud_storage.field_res_config_settings__display_name
@@ -81,7 +87,7 @@ msgstr "Nume afișat"
 msgid ""
 "Failed to download attachment (%(id)s) from cloud: %(code)s - %(reason)s"
 msgstr ""
-"Eșec la descărcarea atașamentului (%(id)s) din cloud: %(code)s - %(reason)s"
+"Nu s-a putut descărca atașamentul (%(id)s) din cloud: %(code)s - %(reason)s"
 
 #. module: cloud_storage
 #: model:ir.model,name:cloud_storage.model_ir_http
@@ -89,6 +95,7 @@ msgid "HTTP Routing"
 msgstr "Rutare HTTP"
 
 #. module: cloud_storage
+#: model:ir.model.fields,field_description:cloud_storage.field_discuss_channel__id
 #: model:ir.model.fields,field_description:cloud_storage.field_ir_attachment__id
 #: model:ir.model.fields,field_description:cloud_storage.field_ir_http__id
 #: model:ir.model.fields,field_description:cloud_storage.field_res_config_settings__id
@@ -98,23 +105,22 @@ msgstr "ID"
 #. module: cloud_storage
 #: model_terms:ir.ui.view,arch_db:cloud_storage.cloud_storage_config_settings_view_form
 msgid "Minimum File Size"
-msgstr "Dimensiune minimă fișier"
+msgstr "Dimensiunea minimă a fișierului"
 
 #. module: cloud_storage
 #: model:ir.model.fields,field_description:cloud_storage.field_res_config_settings__cloud_storage_min_file_size_mb
 msgid "Minimum File Size (MB)"
-msgstr "Dimensiune minimă fișier (MB)"
+msgstr "Dimensiunea minimă a fișierului (MB)"
 
 #. module: cloud_storage
 #: model:ir.model.fields,field_description:cloud_storage.field_res_config_settings__cloud_storage_min_file_size
 msgid "Minimum File Size (bytes)"
-msgstr "Dimensiune minimă fișier (octeți)"
+msgstr "Dimensiunea minimă a fișierului (octeți)"
 
 #. module: cloud_storage
 #: model_terms:ir.ui.view,arch_db:cloud_storage.cloud_storage_config_settings_view_form
 msgid "Minimum size for attachments to be stored in the cloud storage"
-msgstr ""
-"Dimensiunea minimă pentru ca atașamentele să fie stocate în stocarea în cloud"
+msgstr "Dimensiunea minimă pentru stocarea atașamentelor în cloud"
 
 #. module: cloud_storage
 #. odoo-python
@@ -131,7 +137,7 @@ msgstr ""
 #. module: cloud_storage
 #: model:ir.module.module,summary:base.module_cloud_storage
 msgid "Store chatter attachments in the cloud"
-msgstr ""
+msgstr "Stochează atașamentele conversațiilor în cloud"
 
 #. module: cloud_storage
 #: model:ir.model.fields,field_description:cloud_storage.field_ir_attachment__type
@@ -141,16 +147,16 @@ msgstr "Tip"
 #. module: cloud_storage
 #: model:ir.model.fields,field_description:cloud_storage.field_res_config_settings__cloud_storage_upload_record_attachments
 msgid "Upload Record Attachments"
-msgstr ""
+msgstr "Încarcă atașamentele înregistrării"
 
 #. module: cloud_storage
 #: model_terms:ir.ui.view,arch_db:cloud_storage.cloud_storage_config_settings_view_form
 msgid "Upload record attachments to the cloud storage"
-msgstr ""
+msgstr "Încarcă atașamentele înregistrării în stocarea în cloud"
 
 #. module: cloud_storage
 #. odoo-javascript
-#: code:addons/cloud_storage/static/src/core/common/attachment_upload_service_patch.js:0
+#: code:addons/cloud_storage/static/src/core/public_web/attachment_upload_service_patch.js:0
 msgid "You are not allowed to upload file to the cloud storage"
 msgstr "Nu aveți permisiunea să încărcați fișiere în stocarea în cloud"
 

@@ -29,6 +29,12 @@ msgid ""
 "learn more about it here:\n"
 "https://wkhtmltopdf.org/\n"
 msgstr ""
+"\n"
+"本模块为 Odoo 实现了 wkhtmltopdf 与\n"
+"wlhtmltoimage 渲染引擎。\n"
+"\n"
+"在此处了解更多：\n"
+"https://wkhtmltopdf.org/\n"
 
 #. module: base_report_wkhtmltox
 #: model:ir.model.fields,field_description:base_report_wkhtmltox.field_ir_actions_report__display_name
@@ -38,7 +44,7 @@ msgstr "‎显示名称‎"
 #. module: base_report_wkhtmltox
 #: model:ir.model.fields,field_description:base_report_wkhtmltox.field_ir_actions_report__report_type
 msgid "Format"
-msgstr ""
+msgstr "格式"
 
 #. module: base_report_wkhtmltox
 #: model:ir.model.fields,field_description:base_report_wkhtmltox.field_ir_actions_report__id
@@ -58,7 +64,7 @@ msgstr "报告操作"
 #. module: base_report_wkhtmltox
 #: model:ir.module.module,shortdesc:base.module_base_report_wkhtmltox
 msgid "Report Engine: wkhtmltopdf/wkhtmltoimage"
-msgstr ""
+msgstr "报表引擎：wkhtmltopdf/wkhtmltoimage"
 
 #. module: base_report_wkhtmltox
 #: model:ir.model.fields,help:base_report_wkhtmltox.field_ir_actions_report__report_type
@@ -83,6 +89,7 @@ msgid ""
 "Wkhtmltoimage failed (error code: %(error_code)s). Message: %"
 "(error_message_end)s"
 msgstr ""
+"Wkhtmltoimage 失败（错误代码：%(error_code)s）。消息：%(error_message_end)s"
 
 #. module: base_report_wkhtmltox
 #. odoo-python
@@ -91,12 +98,14 @@ msgid ""
 "Wkhtmltopdf failed (error code: %(error_code)s). Memory limit too low or "
 "maximum file number of subprocess reached. Message : %(message)s"
 msgstr ""
+"Wkhtmltopdf 失败（错误代码：%(error_code)s）。内存限制过低，或已达到子进程的"
+"最大文件数。消息：%(message)s"
 
 #. module: base_report_wkhtmltox
 #. odoo-python
 #: code:addons/base_report_wkhtmltox/models/ir_actions_report.py:0
 msgid "Wkhtmltopdf failed (error code: %(error_code)s). Message: %(message)s"
-msgstr ""
+msgstr "Wkhtmltopdf 失败（错误代码：%(error_code)s）。消息：%(message)s"
 
 #. module: base_report_wkhtmltox
 #. odoo-python
@@ -107,4 +116,4 @@ msgstr "需要有 wkhtmltoimage 0.12.0^ 才可从 html 绘制图片"
 #. module: base_report_wkhtmltox
 #: model:ir.module.module,summary:base.module_base_report_wkhtmltox
 msgid "wkhtmltopdf rendering engine"
-msgstr ""
+msgstr "wkhtmltopdf 渲染引擎"

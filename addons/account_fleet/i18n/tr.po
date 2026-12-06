@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 12:52+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -23,7 +23,7 @@ msgstr ""
 #. module: account_fleet
 #: model_terms:ir.ui.view,arch_db:account_fleet.report_invoice_document
 msgid "1-ABC-123"
-msgstr ""
+msgstr "1-ABC-123"
 
 #. module: account_fleet
 #: model_terms:ir.ui.view,arch_db:account_fleet.fleet_vehicle_log_services_view_form
@@ -47,11 +47,14 @@ msgid ""
 "                                <span class=\"o_stat_text\">Service's Bill</"
 "span>"
 msgstr ""
+"<span class=\"o_stat_value\">Yeni \"</span>\n"
+"                                <span class=\"o_stat_text\">\" Hizmetinin "
+"Faturası</span>"
 
 #. module: account_fleet
 #: model:ir.model,name:account_fleet.model_account_account
 msgid "Account"
-msgstr ""
+msgstr "Hesap"
 
 #. module: account_fleet
 #: model:ir.model.fields,field_description:account_fleet.field_fleet_vehicle__account_move_ids
@@ -59,13 +62,22 @@ msgid "Account Move"
 msgstr "Yevmiye Kaydı"
 
 #. module: account_fleet
-#: model:ir.model.fields,field_description:account_fleet.field_fleet_vehicle_log_services__account_move_line_id
-msgid "Account Move Line"
-msgstr "Yevmiye Kalemi"
-
-#. module: account_fleet
 #: model:ir.module.module,shortdesc:base.module_account_fleet
 msgid "Accounting/Fleet bridge"
+msgstr "Muhasebe/Filo köprüsü"
+
+#. module: account_fleet
+#. odoo-python
+#: code:addons/account_fleet/models/account_move.py:0
+msgid "Additional line(s) merged from Vendor Bill: %s"
+msgstr ""
+
+#. module: account_fleet
+#. odoo-python
+#: code:addons/account_fleet/models/account_move.py:0
+msgid ""
+"Archiving record because the vehicle of its invoice lines was changed on "
+"bill %s"
 msgstr ""
 
 #. module: account_fleet
@@ -90,6 +102,8 @@ msgid ""
 "Check this box if a vehicle has to be linked to the account, when creating a "
 "bill for an expense or when creating an asset."
 msgstr ""
+"Bir masraflar faturası oluştururken veya bir varlık eklerken, aracın hesaba "
+"bağlanması gerekiyorsa bu kutuyu işaretleyin."
 
 #. module: account_fleet
 #: model:ir.model.fields,field_description:account_fleet.field_fleet_vehicle_log_services__amount
@@ -107,6 +121,11 @@ msgid "Creation Date"
 msgstr "Oluşturulma Tarihi"
 
 #. module: account_fleet
+#: model:ir.model.fields,field_description:account_fleet.field_fleet_vehicle_log_services__description
+msgid "Description"
+msgstr ""
+
+#. module: account_fleet
 #: model:ir.model.fields,field_description:account_fleet.field_account_account__display_name
 #: model:ir.model.fields,field_description:account_fleet.field_account_automatic_entry_wizard__display_name
 #: model:ir.model.fields,field_description:account_fleet.field_account_move__display_name
@@ -118,6 +137,11 @@ msgid "Display Name"
 msgstr "İsim Göster"
 
 #. module: account_fleet
+#: model:ir.model.fields,field_description:account_fleet.field_account_move_line__vehicle_log_service_id
+msgid "Fleet Service"
+msgstr ""
+
+#. module: account_fleet
 #: model:ir.model.fields,field_description:account_fleet.field_account_account__id
 #: model:ir.model.fields,field_description:account_fleet.field_account_automatic_entry_wizard__id
 #: model:ir.model.fields,field_description:account_fleet.field_account_move__id
@@ -127,6 +151,11 @@ msgstr "İsim Göster"
 #: model:ir.model.fields,field_description:account_fleet.field_fleet_vehicle_log_services__id
 msgid "ID"
 msgstr "ID"
+
+#. module: account_fleet
+#: model:ir.model.fields,field_description:account_fleet.field_fleet_vehicle_log_services__account_move_line_ids
+msgid "Invoice Lines"
+msgstr ""
 
 #. module: account_fleet
 #: model:ir.model,name:account_fleet.model_account_move
@@ -141,7 +170,7 @@ msgstr "Yevmiye Kalemi"
 #. module: account_fleet
 #: model:ir.module.module,summary:base.module_account_fleet
 msgid "Manage accounting with fleets"
-msgstr ""
+msgstr "Filolarla muhasebeyi yönetin"
 
 #. module: account_fleet
 #: model:ir.model.fields,field_description:account_fleet.field_account_move_line__need_vehicle
@@ -151,7 +180,7 @@ msgstr "Araç İhtiyacı"
 #. module: account_fleet
 #: model:ir.model.fields,field_description:account_fleet.field_account_account__is_vehicle_account
 msgid "Requires vehicle"
-msgstr ""
+msgstr "Araç gereklidir"
 
 #. module: account_fleet
 #. odoo-python
@@ -166,12 +195,20 @@ msgstr "Hizmet Tedarikçi Faturası: %s"
 #: model:ir.model.fields,field_description:account_fleet.field_account_move__service_count
 #: model_terms:ir.ui.view,arch_db:account_fleet.view_move_form
 msgid "Services"
-msgstr ""
+msgstr "Hizmetler"
 
 #. module: account_fleet
 #: model:ir.model,name:account_fleet.model_fleet_vehicle_log_services
 msgid "Services for vehicles"
 msgstr "Araçlar için Servisler"
+
+#. module: account_fleet
+#. odoo-python
+#: code:addons/account_fleet/models/account_move.py:0
+msgid ""
+"Some vehicles could not be matched when updating the bill from the matched "
+"purchase order: %s"
+msgstr ""
 
 #. module: account_fleet
 #: model:ir.model.fields,field_description:account_fleet.field_fleet_vehicle_log_services__account_move_state
@@ -181,6 +218,28 @@ msgstr "Durumu"
 #. module: account_fleet
 #: model:ir.model,name:account_fleet.model_account_tax
 msgid "Tax"
+msgstr "Vergi"
+
+#. module: account_fleet
+#. odoo-python
+#: code:addons/account_fleet/models/account_move.py:0
+msgid "The invoice lines of a fleet service must all belong to the same bill."
+msgstr ""
+
+#. module: account_fleet
+#. odoo-python
+#: code:addons/account_fleet/models/fleet_vehicle_log_services.py:0
+msgid ""
+"The vehicle of a service linked to a bill must be the one set on its invoice "
+"lines."
+msgstr ""
+
+#. module: account_fleet
+#. odoo-python
+#: code:addons/account_fleet/models/account_move.py:0
+msgid ""
+"The vehicle on the invoice line must match the vehicle on the linked fleet "
+"service."
 msgstr ""
 
 #. module: account_fleet
@@ -212,11 +271,13 @@ msgid ""
 "You cannot modify the amount of services linked to a journal item. Do it on "
 "the related accounting entry instead."
 msgstr ""
+"Bir dergi öğesine bağlı hizmet miktarını değiştiremezsiniz. Bunun yerine "
+"ilgili muhasebe kaydında bu işlemi yapın."
 
 #. module: account_fleet
 #. odoo-python
 #: code:addons/account_fleet/models/account_move.py:0
-msgid "account_move_line_id"
+msgid "id"
 msgstr ""
 
 #. module: account_fleet

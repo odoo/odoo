@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 13:45+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -43,6 +43,19 @@ msgid ""
 "It adds mail.thread.phone mixin that handles sanitation and blacklist of\n"
 "records numbers. "
 msgstr ""
+"\n"
+"Validarea numerelor de telefon\n"
+"=============================\n"
+"\n"
+"Acest modul adaugă validarea și formatarea numerelor de telefon\n"
+"în funcție de țara de destinație.\n"
+"\n"
+"Adaugă și gestionarea listei de blocare a numerelor de telefon, printr-un "
+"model\n"
+"care stochează numerele blocate.\n"
+"\n"
+"Adaugă mixinul mail.thread.phone, care normalizează numerele de telefon ale\n"
+"înregistrărilor și verifică lista de blocare. "
 
 #. module: phone_validation
 #. odoo-python
@@ -61,6 +74,21 @@ msgstr "Intervenție necesară"
 #: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist__active
 msgid "Active"
 msgstr "Activ"
+
+#. module: phone_validation
+#: model:ir.model,name:phone_validation.model_mail_activity
+msgid "Activity"
+msgstr "Activitate"
+
+#. module: phone_validation
+#: model:ir.model,name:phone_validation.model_mail_activity_mixin
+msgid "Activity Mixin"
+msgstr "Activitate Mixin"
+
+#. module: phone_validation
+#: model:ir.model,name:phone_validation.model_mail_activity_schedule
+msgid "Activity schedule plan Wizard"
+msgstr "Expert pentru programul de activități"
 
 #. module: phone_validation
 #: model_terms:ir.actions.act_window,help:phone_validation.phone_blacklist_action
@@ -157,6 +185,9 @@ msgid "Created on"
 msgstr "Creat în"
 
 #. module: phone_validation
+#: model:ir.model.fields,field_description:phone_validation.field_mail_activity__display_name
+#: model:ir.model.fields,field_description:phone_validation.field_mail_activity_mixin__display_name
+#: model:ir.model.fields,field_description:phone_validation.field_mail_activity_schedule__display_name
 #: model:ir.model.fields,field_description:phone_validation.field_mail_thread_phone__display_name
 #: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist__display_name
 #: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist_remove__display_name
@@ -198,6 +229,9 @@ msgid "Has Message"
 msgstr "Are mesaj"
 
 #. module: phone_validation
+#: model:ir.model.fields,field_description:phone_validation.field_mail_activity__id
+#: model:ir.model.fields,field_description:phone_validation.field_mail_activity_mixin__id
+#: model:ir.model.fields,field_description:phone_validation.field_mail_activity_schedule__id
 #: model:ir.model.fields,field_description:phone_validation.field_mail_thread_phone__id
 #: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist__id
 #: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist_remove__id
@@ -377,6 +411,11 @@ msgid "Phone Blacklisted"
 msgstr "Telefon pe lista neagră"
 
 #. module: phone_validation
+#: model:ir.model.fields,field_description:phone_validation.field_mail_activity_schedule__phone_formatted
+msgid "Phone Formatted"
+msgstr "Număr de telefon formatat"
+
+#. module: phone_validation
 #: model:ir.model.fields,field_description:phone_validation.field_mail_thread_phone__phone_mobile_search
 #: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist__number
 #: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist_remove__phone
@@ -389,13 +428,13 @@ msgstr "Număr telefon"
 #. module: phone_validation
 #: model:ir.module.module,shortdesc:base.module_phone_validation
 msgid "Phone Numbers Validation"
-msgstr ""
+msgstr "Validarea numerelor de telefon"
 
 #. module: phone_validation
 #. odoo-python
 #: code:addons/phone_validation/models/mail_thread_phone.py:0
 msgid "Please enter at least 3 characters when searching a Phone number."
-msgstr ""
+msgstr "Introdu cel puțin 3 caractere pentru a căuta un număr de telefon."
 
 #. module: phone_validation
 #: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist_remove__reason
@@ -422,6 +461,7 @@ msgstr "Număr sancționat"
 msgid ""
 "The phone number %s is invalid! Let's fix it - you are not dialing aliens."
 msgstr ""
+"Numărul de telefon %s nu este valid! Să-l corectăm — nu suni extratereștri."
 
 #. module: phone_validation
 #. odoo-python
@@ -448,7 +488,7 @@ msgstr "Operator"
 #. module: phone_validation
 #: model:ir.module.module,summary:base.module_phone_validation
 msgid "Validate and format phone numbers"
-msgstr ""
+msgstr "Validează și formatează numerele de telefon"
 
 #. module: phone_validation
 #. odoo-python

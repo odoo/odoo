@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.3alpha1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:17+0000\n"
+"POT-Creation-Date: 2026-12-04 18:16+0000\n"
 "PO-Revision-Date: 2026-08-31 13:59+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -69,6 +69,45 @@ msgid ""
 "Statements/Annual Listing Of VAT-Subjected Customers\n"
 "\n"
 msgstr ""
+"Ce module de base permet de gérer le plan comptable belge dans Odoo.\n"
+"==============================================================================\n"
+"\n"
+"Après l'installation de ce module, l'assistant de configuration comptable "
+"est lancé.\n"
+"    * Des modèles de comptes sont disponibles pour faciliter la génération "
+"des plans comptables.\n"
+"    * Dans cet assistant, il vous sera demandé de renseigner le nom de la "
+"société,\n"
+"      le modèle de plan comptable à utiliser, le nombre de chiffres à "
+"générer, le code de votre\n"
+"      compte comptable et de votre compte bancaire, ainsi que la devise pour "
+"créer les journaux.\n"
+"\n"
+"Une copie conforme du modèle de plan comptable est ainsi générée.\n"
+"\n"
+"Assistants fournis par ce module :\n"
+"--------------------------------\n"
+"    * Relevé intracommunautaire : répertorie les partenaires avec leurs "
+"numéros de TVA et les montants\n"
+"      facturés correspondants. Prépare un fichier au format XML.\n"
+"\n"
+"        **Chemin d'accès :** Facturation/Rapports/Rapports légaux/"
+"Déclarations belges/Relevé intracommunautaire\n"
+"    * Déclaration périodique de TVA : prépare un fichier XML pour la "
+"déclaration de TVA de\n"
+"      la société principale de l'utilisateur actuellement connecté.\n"
+"\n"
+"        **Chemin d'accès :** Facturation/Rapports/Rapports légaux/"
+"Déclarations belges/Déclaration périodique de TVA\n"
+"    * Listing annuel des clients assujettis à la TVA : prépare un fichier "
+"XML pour la\n"
+"      déclaration de TVA de la société principale de l'utilisateur "
+"actuellement connecté, sur la base de\n"
+"      l'exercice fiscal.\n"
+"\n"
+"        **Chemin d'accès :** Facturation/Rapports/Rapports légaux/"
+"Déclarations belges/Listing annuel des clients assujettis à la TVA\n"
+"\n"
 
 #. module: l10n_be
 #: model:ir.model,name:l10n_be.model_account_chart_template
@@ -100,7 +139,7 @@ msgstr "Belgique (+++000/2024/00182+++)"
 #. module: l10n_be
 #: model:ir.module.module,shortdesc:base.module_l10n_be
 msgid "Belgium - Accounting"
-msgstr ""
+msgstr "Belgique - Comptabilité"
 
 #. module: l10n_be
 #: model:ir.model.fields,field_description:l10n_be.field_account_journal__invoice_reference_model
@@ -114,10 +153,16 @@ msgid "Companies"
 msgstr "Sociétés"
 
 #. module: l10n_be
+#: model:ir.model,name:l10n_be.model_res_company
+msgid "Company"
+msgstr "Société"
+
+#. module: l10n_be
 #: model:ir.model.fields,field_description:l10n_be.field_account_chart_template__display_name
 #: model:ir.model.fields,field_description:l10n_be.field_account_journal__display_name
 #: model:ir.model.fields,field_description:l10n_be.field_account_move__display_name
 #: model:ir.model.fields,field_description:l10n_be.field_account_tax__display_name
+#: model:ir.model.fields,field_description:l10n_be.field_res_company__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
 
@@ -131,6 +176,7 @@ msgstr "Mixin des codes fiscaux ETA"
 #: model:ir.model.fields,field_description:l10n_be.field_account_journal__id
 #: model:ir.model.fields,field_description:l10n_be.field_account_move__id
 #: model:ir.model.fields,field_description:l10n_be.field_account_tax__id
+#: model:ir.model.fields,field_description:l10n_be.field_res_company__id
 msgid "ID"
 msgstr "Identifiant"
 
@@ -167,9 +213,3 @@ msgid ""
 msgstr ""
 "Vous pouvez choisir différents modèles par type de référence. Le modèle par "
 "défaut est la référence Odoo."
-
-msgid "Contact"
-msgstr "Contact"
-
-msgid "Create a Customer"
-msgstr "Créer un client"

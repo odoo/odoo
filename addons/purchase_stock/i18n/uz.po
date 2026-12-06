@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 17:27+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -79,6 +79,11 @@ msgstr ""
 msgid "<span class=\"o_stat_text\">On-time Rate</span>"
 msgstr ""
 "<span class=\"o_stat_text\">O‘z vaqtida yetkazib berish darajasi</span>"
+
+#. module: purchase_stock
+#: model_terms:ir.ui.view,arch_db:purchase_stock.view_picking_form
+msgid "<span class=\"o_stat_text\">Purchase Order</span>"
+msgstr ""
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.stock_production_lot_view_form
@@ -365,6 +370,7 @@ msgid "Destination Location Type"
 msgstr "Belgilangan joy turi"
 
 #. module: purchase_stock
+#: model:ir.model.fields,field_description:purchase_stock.field_account_move__display_name
 #: model:ir.model.fields,field_description:purchase_stock.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:purchase_stock.field_product_product__display_name
 #: model:ir.model.fields,field_description:purchase_stock.field_product_replenish__display_name
@@ -536,6 +542,7 @@ msgid "Group RFQ"
 msgstr "Guruhli narx so‘rovi"
 
 #. module: purchase_stock
+#: model:ir.model.fields,field_description:purchase_stock.field_account_move__id
 #: model:ir.model.fields,field_description:purchase_stock.field_account_move_line__id
 #: model:ir.model.fields,field_description:purchase_stock.field_product_product__id
 #: model:ir.model.fields,field_description:purchase_stock.field_product_replenish__id
@@ -594,6 +601,12 @@ msgstr "Yuborilgan"
 #, fuzzy
 msgid "Is the Sale Module Installed"
 msgstr "Sotuv moduli o‘rnatilganmi"
+
+#. module: purchase_stock
+#: model:ir.model,name:purchase_stock.model_account_move
+#, fuzzy
+msgid "Journal Entry"
+msgstr "Buxgalteriya yozuvi"
 
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_account_move_line
@@ -703,7 +716,7 @@ msgid "No Vendor Found"
 msgstr ""
 
 #. module: purchase_stock
-#: model_terms:ir.ui.view,arch_db:purchase_stock.purchase_help_message_template
+#: model_terms:ir.ui.view,arch_db:purchase_stock.stock_picking_view_help
 #, fuzzy
 msgid "No receipt yet! Automate them with purchase orders."
 msgstr "Hali chek yo‘q! Ularni xarid buyurtmalari bilan avtomatlashtiring."
@@ -879,7 +892,7 @@ msgstr "Xarid buyurtmasi qatori"
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_stock_lot__purchase_order_ids
 #: model:ir.model.fields,field_description:purchase_stock.field_stock_picking__purchase_id
-#: model_terms:ir.ui.view,arch_db:purchase_stock.purchase_help_message_template
+#: model_terms:ir.ui.view,arch_db:purchase_stock.stock_picking_view_help
 #: model_terms:ir.ui.view,arch_db:purchase_stock.stock_production_lot_view_form
 #, fuzzy
 msgid "Purchase Orders"
@@ -985,6 +998,11 @@ msgstr "Havolalar"
 #, fuzzy
 msgid "Replenish for"
 msgstr "Uchun to‘ldirish"
+
+#. module: purchase_stock
+#: model:ir.ui.menu,name:purchase_stock.menu_purchase_replenishment
+msgid "Replenishment"
+msgstr ""
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.res_config_settings_view_form_purchase
@@ -1212,6 +1230,15 @@ msgstr ""
 "qayta buyurtma qilish qoidasining (%(reordering_rule)s) joylashuvi (%"
 "(location)s) bilan mos emas. Operatsiya turini o‘zgartiring yoki narx "
 "so‘rovini bekor qiling."
+
+#. module: purchase_stock
+#. odoo-python
+#: code:addons/purchase_stock/models/purchase_order_line.py:0
+msgid ""
+"There is a mismatch between the company the Vendor is restricted to and the "
+"company receiving the purchased products. Please ensure the company is the "
+"same or that the Contact has no company restriction set."
+msgstr ""
 
 #. module: purchase_stock
 #. odoo-python
@@ -1501,27 +1528,3 @@ msgstr ""
 #: code:addons/purchase_stock/static/src/product_catalog/search/search_panel.xml:0
 msgid "x"
 msgstr ""
-
-#, fuzzy
-#~ msgid "Goods Received Not Invoiced"
-#~ msgstr "Qabul qilingan, lekin hisob-fakturasi yozilmagan tovarlar"
-
-#, fuzzy
-#~ msgid "Journal Entry"
-#~ msgstr "Buxgalteriya yozuvi"
-
-#, fuzzy
-#~ msgid "<strong>Incoterm:</strong>"
-#~ msgstr "<strong>Incoterm:</strong>"
-
-#, fuzzy
-#~ msgid "Incoterm Location"
-#~ msgstr "Inkoterm joylashuvi"
-
-#, fuzzy
-#~ msgid "Location from procurement"
-#~ msgstr "Xarid joylashuvi"
-
-#, fuzzy
-#~ msgid "Stock Valuation"
-#~ msgstr "Zaxira baholash"

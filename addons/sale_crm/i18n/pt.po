@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:46+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 15:30+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -44,6 +44,19 @@ msgid ""
 "the crm\n"
 "modules.\n"
 msgstr ""
+"\n"
+"Este módulo adiciona um atalho a uma ou várias oportunidades no CRM.\n"
+"===========================================================================\n"
+"\n"
+"Este atalho permite gerar uma encomenda de venda com base na oportunidade "
+"selecionada.\n"
+"Se estiverem abertas várias oportunidades (numa lista), será gerada uma "
+"encomenda de venda por cada oportunidade.\n"
+"A oportunidade é, em seguida, encerrada e associada à encomenda de venda "
+"gerada.\n"
+"\n"
+"Recomendamos a instalação deste módulo se tiver instalado os módulos Vendas "
+"e CRM.\n"
 
 #. module: sale_crm
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_case_form_view_oppor
@@ -92,24 +105,25 @@ msgstr "Cliente"
 #: model:ir.model.fields,field_description:sale_crm.field_crm_team__display_name
 #: model:ir.model.fields,field_description:sale_crm.field_sale_order__display_name
 msgid "Display Name"
-msgstr "Nome"
+msgstr "Nome a apresentar"
 
 #. module: sale_crm
 #: model:ir.model.fields.selection,name:sale_crm.selection__crm_quotation_partner__action__nothing
 msgid "Do not link to a customer"
-msgstr "Não relacionar com um cliente"
+msgstr "Não associar a um cliente"
 
 #. module: sale_crm
 #. odoo-python
 #: code:addons/sale_crm/models/crm_lead.py:0
 msgid "Expected revenue has been updated based on the linked Sales Orders."
 msgstr ""
-"A receita esperada foi atualizada com base nas Ordens de Venda relacionadas."
+"A receita prevista foi atualizada com base nas encomendas de venda "
+"associadas."
 
 #. module: sale_crm
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_quotation_partner_view_form
 msgid "Go to Quotation"
-msgstr ""
+msgstr "Ir para o orçamento"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_lead__id
@@ -122,17 +136,17 @@ msgstr "ID"
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_quotation_partner__write_uid
 msgid "Last Updated by"
-msgstr "Última Atualização por"
+msgstr "Última atualização por"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_quotation_partner__write_date
 msgid "Last Updated on"
-msgstr "Última Atualização em"
+msgstr "Última atualização em"
 
 #. module: sale_crm
 #: model:ir.model,name:sale_crm.model_crm_lead
 msgid "Lead"
-msgstr "Prospeto"
+msgstr "Lead"
 
 #. module: sale_crm
 #: model:ir.model.fields.selection,name:sale_crm.selection__crm_quotation_partner__action__exist
@@ -142,22 +156,17 @@ msgstr "Associar a um cliente existente"
 #. module: sale_crm
 #: model:ir.ui.menu,name:sale_crm.sale_order_menu_quotations_crm
 msgid "My Quotations"
-msgstr "As Minhas Cotações"
-
-#. module: sale_crm
-#: model_terms:ir.ui.view,arch_db:sale_crm.crm_case_form_view_oppor
-msgid "New Quotation"
-msgstr "Novo Orçamento"
+msgstr "Os meus orçamentos"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_lead__quotation_count
 msgid "Number of Quotations"
-msgstr "Número de Orçamentos"
+msgstr "Número de orçamentos"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_lead__sale_order_count
 msgid "Number of Sale Orders"
-msgstr "Número de pedidos de vendas"
+msgstr "Número de encomendas de venda"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_sale_order__opportunity_id
@@ -167,12 +176,12 @@ msgstr "Oportunidade"
 #. module: sale_crm
 #: model:ir.module.module,shortdesc:base.module_sale_crm
 msgid "Opportunity to Quotation"
-msgstr ""
+msgstr "Da oportunidade ao orçamento"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_lead__order_ids
 msgid "Orders"
-msgstr "Ordens"
+msgstr "Encomendas"
 
 #. module: sale_crm
 #: model:ir.actions.act_window,name:sale_crm.sale_action_quotations_new
@@ -182,17 +191,17 @@ msgstr "Orçamento"
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_quotation_partner__action
 msgid "Quotation Customer"
-msgstr "Cliente da cotação"
+msgstr "Cliente do orçamento"
 
 #. module: sale_crm
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_case_form_view_oppor
 msgid "Quotations"
-msgstr "Cotações"
+msgstr "Orçamentos"
 
 #. module: sale_crm
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_lead_merge_summary_inherit_sale_crm
 msgid "Sale Orders"
-msgstr "Ordens de venda"
+msgstr "Encomendas de venda"
 
 #. module: sale_crm
 #. odoo-python
@@ -203,36 +212,36 @@ msgstr "Análise de vendas"
 #. module: sale_crm
 #: model:ir.model,name:sale_crm.model_sale_order
 msgid "Sales Order"
-msgstr "Ordem de Vendas"
+msgstr "Ordem de venda"
 
 #. module: sale_crm
 #: model:ir.model,name:sale_crm.model_crm_team
 msgid "Sales Team"
-msgstr "Equipa de Vendas"
+msgstr "Equipa de vendas"
 
 #. module: sale_crm
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_quotation_partner_view_form
 msgid "Select a Customer"
-msgstr ""
+msgstr "Selecionar um cliente"
 
 #. module: sale_crm
 #: model:ir.model.fields,field_description:sale_crm.field_crm_lead__sale_amount_total
 msgid "Sum of Orders"
-msgstr "Soma das Ordens"
+msgstr "Total das encomendas"
 
 #. module: sale_crm
 #: model:ir.model.fields,help:sale_crm.field_crm_lead__sale_amount_total
 msgid "Total of Confirmed Orders"
-msgstr ""
+msgstr "Total das encomendas confirmadas"
 
 #. module: sale_crm
 #: model:ir.actions.act_window,name:sale_crm.crm_quotation_partner_action
 #: model_terms:ir.ui.view,arch_db:sale_crm.crm_quotation_partner_view_form
 msgid "Who should be linked to this new Quotation?"
-msgstr ""
+msgstr "A quem deve ser associado este novo orçamento?"
 
 #. module: sale_crm
 #. odoo-python
 #: code:addons/sale_crm/wizard/crm_opportunity_to_quotation.py:0
 msgid "You can only apply this action from a lead."
-msgstr "Você só pode aplicar esta ação à partir de um lead."
+msgstr "Só pode aplicar esta ação a partir de um lead."

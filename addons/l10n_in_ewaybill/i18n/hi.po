@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:20+0000\n"
+"POT-Creation-Date: 2026-12-04 18:18+0000\n"
 "PO-Revision-Date: 2026-08-31 15:08+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Hindi <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -69,6 +69,11 @@ msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.report_ewaybill
+msgid "(Extended)"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.report_ewaybill
 msgid "(Vehicle Type is"
 msgstr ""
 
@@ -76,6 +81,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_in_ewaybill/models/l10n_in_ewaybill.py:0
 msgid "- Country is required"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.report_ewaybill
+msgid "- In Movement"
 msgstr ""
 
 #. module: l10n_in_ewaybill
@@ -126,6 +136,11 @@ msgid ""
 msgstr ""
 
 #. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.report_ewaybill
+msgid "<br/>In Movement"
+msgstr ""
+
+#. module: l10n_in_ewaybill
 #: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.invoice_form_inherit_l10n_in_ewaybill
 msgid "<span class=\"o_stat_text\">e-Waybill</span>"
 msgstr ""
@@ -150,6 +165,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__access_warning
 msgid "Access warning"
 msgstr "ऐक्सेस वॉर्निंग"
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__extension_reason_code__4
+msgid "Accident"
+msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model,name:l10n_in_ewaybill.model_account_chart_template
@@ -209,6 +229,24 @@ msgid "Address Details"
 msgstr ""
 
 #. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__address_line1
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.view_ewaybill_extend_form
+msgid "Address Line 1"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__address_line2
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.view_ewaybill_extend_form
+msgid "Address Line 2"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__address_line3
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.view_ewaybill_extend_form
+msgid "Address Line 3"
+msgstr ""
+
+#. module: l10n_in_ewaybill
 #. odoo-python
 #: code:addons/l10n_in_ewaybill/models/error_codes.py:0
 msgid "Address Line1 is mandatory"
@@ -227,7 +265,13 @@ msgid "Address Line3 is mandatory"
 msgstr ""
 
 #. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.view_ewaybill_extend_form
+msgid "Address Lines"
+msgstr ""
+
+#. module: l10n_in_ewaybill
 #: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__mode__3
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__trans_mode__3
 msgid "Air"
 msgstr ""
 
@@ -263,13 +307,17 @@ msgid "Approx Distance:"
 msgstr ""
 
 #. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__remaining_distance
+msgid "Approximate Distance (In KM)"
+msgstr ""
+
+#. module: l10n_in_ewaybill
 #: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.l10n_in_ewaybill_form_view
 msgid "Are you sure you want to re-send the e-Waybill?"
 msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model,name:l10n_in_ewaybill.model_ir_attachment
-#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__attachment_id
 msgid "Attachment"
 msgstr "अटैचमेंट"
 
@@ -300,7 +348,7 @@ msgid "Bill From"
 msgstr ""
 
 #. module: l10n_in_ewaybill
-#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.report_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__transaction_type__3
 msgid "Bill From - Dispatch From"
 msgstr ""
 
@@ -310,7 +358,7 @@ msgid "Bill To"
 msgstr ""
 
 #. module: l10n_in_ewaybill
-#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.report_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__transaction_type__2
 msgid "Bill To - Ship To"
 msgstr ""
 
@@ -449,7 +497,7 @@ msgid "Cess value should not be negative"
 msgstr ""
 
 #. module: l10n_in_ewaybill
-#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.report_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__transaction_type__4
 msgid "Combination of 2 and 3"
 msgstr ""
 
@@ -487,6 +535,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_in_ewaybill/models/error_codes.py:0
 msgid "Consignee place is required"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.view_ewaybill_extend_form
+msgid "Consignment Info"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__consignment_status
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__consignment_status
+msgid "Consignment is"
 msgstr ""
 
 #. module: l10n_in_ewaybill
@@ -624,6 +683,7 @@ msgstr ""
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__create_uid
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_cancel__create_uid
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__create_uid
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_type__create_uid
 msgid "Created by"
 msgstr "इन्होंने बनाया"
@@ -631,6 +691,7 @@ msgstr "इन्होंने बनाया"
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__create_date
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_cancel__create_date
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__create_date
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_type__create_date
 msgid "Created on"
 msgstr "इस तारीख को बनाया गया"
@@ -639,6 +700,26 @@ msgstr "इस तारीख को बनाया गया"
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__company_currency_id
 msgid "Currency"
 msgstr "करेंसी"
+
+#. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.view_ewaybill_extend_form
+msgid "Current Location"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__from_pincode
+msgid "Current Pincode"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__from_place
+msgid "Current Place"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__from_state_id
+msgid "Current State"
+msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields,help:l10n_in_ewaybill.field_l10n_in_ewaybill__access_url
@@ -664,6 +745,11 @@ msgid "Decryption of data failed"
 msgstr ""
 
 #. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.view_ewaybill_extend_form
+msgid "Discard"
+msgstr ""
+
+#. module: l10n_in_ewaybill
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__partner_ship_from_id
 msgid "Dispatch From"
 msgstr ""
@@ -682,6 +768,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__display_name
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_cancel__display_name
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__display_name
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_type__display_name
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_res_company__display_name
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_res_config_settings__display_name
@@ -829,7 +916,19 @@ msgstr ""
 #. module: l10n_in_ewaybill
 #. odoo-python
 #: code:addons/l10n_in_ewaybill/models/l10n_in_ewaybill.py:0
-msgid "E-waybill has been successfully %s."
+msgid "E-waybill has been successfully cancelled."
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#. odoo-python
+#: code:addons/l10n_in_ewaybill/models/l10n_in_ewaybill.py:0
+msgid "E-waybill has been successfully extended."
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#. odoo-python
+#: code:addons/l10n_in_ewaybill/models/l10n_in_ewaybill.py:0
+msgid "E-waybill has been successfully sent."
 msgstr ""
 
 #. module: l10n_in_ewaybill
@@ -1047,6 +1146,7 @@ msgstr ""
 #: code:addons/l10n_in_ewaybill/models/l10n_in_ewaybill.py:0
 #: model:ir.actions.report,name:l10n_in_ewaybill.action_report_ewaybill
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_cancel__l10n_in_ewaybill_id
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__l10n_in_ewaybill_id
 #: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.l10n_in_ewaybill_form_view
 msgid "Ewaybill"
 msgstr ""
@@ -1082,6 +1182,53 @@ msgstr ""
 #: code:addons/l10n_in_ewaybill/models/error_codes.py:0
 msgid ""
 "Exception in regenration of consolidated eWayBill!!Please Contact helpdesk"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.view_ewaybill_extend_form
+msgid "Extend E-Way Bill Validity"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.view_ewaybill_extend_form
+msgid "Extend E-waybill"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#. odoo-python
+#: code:addons/l10n_in_ewaybill/models/l10n_in_ewaybill.py:0
+msgid "Extend Ewaybill"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.l10n_in_ewaybill_form_view
+msgid "Extend e-Waybill"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model,name:l10n_in_ewaybill.model_l10n_in_ewaybill_extend
+msgid "Extend validity of Ewaybill"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__state__extended
+msgid "Extended"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#. odoo-python
+#: code:addons/l10n_in_ewaybill/models/l10n_in_ewaybill.py:0
+msgid "Extended Ewaybill"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.view_ewaybill_extend_form
+msgid "Extension Details"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__extension_remarks
+msgid "Extension Remarks"
 msgstr ""
 
 #. module: l10n_in_ewaybill
@@ -1267,6 +1414,7 @@ msgstr "मैसेज है"
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_ir_attachment__id
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__id
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_cancel__id
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__id
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_type__id
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_res_company__id
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_res_config_settings__id
@@ -1316,6 +1464,25 @@ msgstr "अगर यह बॉक्स चेक है, तो नए मै�
 #: model:ir.model.fields,help:l10n_in_ewaybill.field_l10n_in_ewaybill__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "अगर बॉक्स पर टिक है, तो कुछ मैसेज भेजने में गलती हुई है।"
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__consignment_status__m
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__consignment_status__m
+msgid "In Movement"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__consignment_status__t
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__consignment_status__t
+msgid "In Transit"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.report_ewaybill
+msgid ""
+"In Transit\n"
+"                                                ("
+msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_type__allowed_supply_type__in
@@ -1926,6 +2093,7 @@ msgstr ""
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__write_uid
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_cancel__write_uid
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__write_uid
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_type__write_uid
 msgid "Last Updated by"
 msgstr "इन्होंने आखिरी बार अपडेट किया"
@@ -1933,9 +2101,15 @@ msgstr "इन्होंने आखिरी बार अपडेट क�
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__write_date
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_cancel__write_date
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__write_date
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_type__write_date
 msgid "Last Updated on"
 msgstr "आखिरी बार अपडेट हुआ"
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__extension_reason_code__2
+msgid "Law and Order Situation"
+msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields,help:l10n_in_ewaybill.field_l10n_in_ewaybill__activity_type_icon
@@ -1951,6 +2125,21 @@ msgstr "मैसेज डिलीवरी में गड़बड़ी"
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__message_ids
 msgid "Messages"
 msgstr "संदेश"
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__mode__6
+msgid "Metro Rail"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.l10n_in_ewaybill_form_view
+msgid "Metro Rail Doc Date"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.l10n_in_ewaybill_form_view
+msgid "Metro Rail Doc No"
+msgstr ""
 
 #. module: l10n_in_ewaybill
 #. odoo-python
@@ -2008,6 +2197,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "मेरी गतिविधि की डेडलाइन"
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__extension_reason_code__1
+msgid "Natural Calamity"
+msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__activity_calendar_event_id
@@ -2124,7 +2318,10 @@ msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__cancel_reason__4
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__transit_type__o
 #: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_cancel__cancel_reason__4
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__extension_reason_code__5
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__transit_type__o
 msgid "Others"
 msgstr "अन्य"
 
@@ -2200,6 +2397,12 @@ msgstr ""
 
 #. module: l10n_in_ewaybill
 #. odoo-python
+#: code:addons/l10n_in_ewaybill/wizard/l10n_in_ewaybill_extend.py:0
+msgid "Please enter a valid 6-digit pincode."
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#. odoo-python
 #: code:addons/l10n_in_ewaybill/models/l10n_in_ewaybill.py:0
 msgid "Please generate the E-Waybill to print it."
 msgstr ""
@@ -2241,6 +2444,7 @@ msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__mode__2
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__trans_mode__2
 msgid "Rail"
 msgstr ""
 
@@ -2256,8 +2460,13 @@ msgid "Reason Code, Remarks is mandatory."
 msgstr ""
 
 #. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__extension_reason_code
+msgid "Reason for Extension"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__transaction_type__1
 #: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__vehicle_type__r
-#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.report_ewaybill
 msgid "Regular"
 msgstr "रेगुलर"
 
@@ -2302,6 +2511,13 @@ msgid "Retrying to request cancellation of E-waybill on government portal."
 msgstr ""
 
 #. module: l10n_in_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__transit_type__r
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__trans_mode__1
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__transit_type__r
+msgid "Road"
+msgstr ""
+
+#. module: l10n_in_ewaybill
 #: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.report_ewaybill
 msgid "SGST Amount"
 msgstr ""
@@ -2342,6 +2558,7 @@ msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__mode__4
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__trans_mode__4
 msgid "Ship or Ship Cum Road/Rail"
 msgstr ""
 
@@ -2703,6 +2920,11 @@ msgid "TransDocNo is not required for ewaybill for gold"
 msgstr ""
 
 #. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__transaction_type
+msgid "Transaction Type"
+msgstr ""
+
+#. module: l10n_in_ewaybill
 #: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.report_ewaybill
 msgid "Transaction Type:"
 msgstr ""
@@ -2714,9 +2936,20 @@ msgid "Transaction type is mandatory"
 msgstr ""
 
 #. module: l10n_in_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__extension_reason_code__3
+msgid "Transhipment"
+msgstr ""
+
+#. module: l10n_in_ewaybill
 #. odoo-python
 #: code:addons/l10n_in_ewaybill/models/error_codes.py:0
 msgid "Transit Address is not required as the goods are in movement"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__transit_type
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__transit_type
+msgid "Transit Type"
 msgstr ""
 
 #. module: l10n_in_ewaybill
@@ -2729,6 +2962,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_in_ewaybill/models/error_codes.py:0
 msgid "Transmode is mandatory for ewaybill for gold"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__trans_mode
+msgid "Transport Mode"
 msgstr ""
 
 #. module: l10n_in_ewaybill
@@ -2771,6 +3009,7 @@ msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.report_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.view_ewaybill_extend_form
 msgid "Transportation Details"
 msgstr ""
 
@@ -2796,11 +3035,13 @@ msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__transportation_doc_date
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__trans_doc_date
 msgid "Transporter Doc Date"
 msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__transportation_doc_no
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__trans_doc_no
 msgid "Transporter Doc No"
 msgstr ""
 
@@ -2874,8 +3115,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_in_ewaybill/tools/ewaybill_api.py:0
 msgid ""
-"Unable to connect to the E-WayBill service.The web service may be temporary "
-"down. Please try again in a moment."
+"Unable to connect to the E-WayBill service. The web service may be "
+"temporarily down. Please try again in a moment."
 msgstr ""
 
 #. module: l10n_in_ewaybill
@@ -2998,6 +3239,7 @@ msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__vehicle_no
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill_extend__vehicle_no
 msgid "Vehicle Number"
 msgstr ""
 
@@ -3042,6 +3284,13 @@ msgid "Verify Username and Password"
 msgstr ""
 
 #. module: l10n_in_ewaybill
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__transit_type__w
+#: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill_extend__transit_type__w
+msgid "Warehouse"
+msgstr ""
+
+#. module: l10n_in_ewaybill
+#: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__warning
 #: model:ir.model.fields.selection,name:l10n_in_ewaybill.selection__l10n_in_ewaybill__blocking_level__warning
 msgid "Warning"
 msgstr "चेतावनी"
@@ -3220,6 +3469,7 @@ msgstr ""
 #. module: l10n_in_ewaybill
 #: model:ir.actions.act_window,name:l10n_in_ewaybill.l10n_in_ewaybill_form_action
 #: model:ir.model,name:l10n_in_ewaybill.model_l10n_in_ewaybill
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.l10n_in_ewaybill_list_view
 msgid "e-Waybill"
 msgstr ""
 
@@ -3230,6 +3480,7 @@ msgstr ""
 
 #. module: l10n_in_ewaybill
 #: model:ir.model.fields,field_description:l10n_in_ewaybill.field_l10n_in_ewaybill__name
+#: model_terms:ir.ui.view,arch_db:l10n_in_ewaybill.l10n_in_ewaybill_list_view
 msgid "e-Waybill Number"
 msgstr ""
 
@@ -3314,9 +3565,3 @@ msgstr ""
 msgid ""
 "total quantity is exceeding from multi vehicle movement initiation quantity"
 msgstr ""
-
-msgid "Website Messages"
-msgstr "वेबसाइट मैसेज"
-
-msgid "Website communication history"
-msgstr "वेबसाइट कम्यूनिकेशन हिस्ट्री"

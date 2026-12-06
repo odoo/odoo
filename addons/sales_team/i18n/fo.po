@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo 9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2015-12-22 23:50+0000\n"
 "Last-Translator: Jarnhold Nattestad <nattestads@gmail.com>\n"
 "Language-Team: Faroese (http://www.transifex.com/odoo/odoo-9/language/fo/)\n"
@@ -726,11 +726,8 @@ msgid "Working in multiple teams?"
 msgstr ""
 
 #. module: sales_team
-#. odoo-python
-#: code:addons/sales_team/models/crm_team_member.py:0
-msgid ""
-"You are trying to create duplicate membership(s). We found that %"
-"(duplicates)s already exist(s)."
+#: model:ir.model.constraint,message:sales_team.constraint_crm_team_member_unique_active_membership
+msgid "You are trying to create duplicate membership(s)"
 msgstr ""
 
 #. module: sales_team

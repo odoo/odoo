@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:33+0000\n"
 "Last-Translator: \"Anastasiia Koroleva (koan)\" <koan@odoo.com>\n"
 "Language-Team: Russian <https://translate.odoo.com/projects/odoo-s19-4/sale/"
@@ -52,6 +52,9 @@ msgid ""
 "This module contains all the common features of Sales Management and "
 "eCommerce.\n"
 msgstr ""
+"\n"
+"Этот модуль включает все основные функции управления продажами и электронной "
+"коммерции.\n"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_crm_team__sale_order_count
@@ -78,17 +81,11 @@ msgstr "%(attribute)s: %(values)s"
 #. odoo-python
 #: code:addons/sale/wizard/accrued_orders.py:0
 msgid ""
-"%(order)s - %(order_line)s; %(qty_invoiced)s invoiced, %(qty_delivered)s "
-"delivered at %(unit_price)s"
-msgstr ""
-
-#. module: sale
-#. odoo-python
-#: code:addons/sale/wizard/accrued_orders.py:0
-msgid ""
 "%(order)s - %(order_line)s; %(quantity_invoiced)s Invoiced, %"
 "(quantity_delivered)s Delivered at %(unit_price)s each"
 msgstr ""
+"%(order)s - %(order_line)s; выставлен счет: %(quantity_invoiced)s, "
+"доставлено: %(quantity_delivered)s по %(unit_price)s за ед."
 
 #. module: sale
 #. odoo-python
@@ -104,7 +101,7 @@ msgstr "&amp;nbsp;"
 #. module: sale
 #: model:ir.actions.report,print_report_name:sale.action_report_pro_forma_invoice
 msgid "'PRO FORMA - %s' % (object.name)"
-msgstr ""
+msgstr "'ПРОФОРМА - %s' % (object.name)"
 
 #. module: sale
 #: model:ir.actions.report,print_report_name:sale.action_report_saleorder
@@ -128,21 +125,21 @@ msgstr ""
 msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <t t-set=\"color\" t-"
-"value=\"object.company_id.email_secondary_color or '#875A7B'\"/>\n"
+"value=\"object.company_id.email_secondary_color or '#875A7B'\"></t>\n"
 "                    <t t-if=\"'website_id' in object and object.website_id\" "
 "t-set=\"logo_src\" t-value=\"object.website_id.image_url(object.website_id, "
-"'logo')\"/>\n"
+"'logo')\"></t>\n"
 "                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
-"company=#{object.company_id.id}\"/>\n"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display: block; "
-"height: 50px; margin: 0 0 16px;\" alt=\"Logo\"/>\n"
+"height: 50px; margin: 0 0 16px;\" alt=\"Logo\">\n"
 "                    <p style=\"margin: 0 0 12px; padding: 0px; line-height: "
 "18px; font-size: 14px;\">\n"
 "                        Hello <t t-out=\"object.partner_id.display_name or "
 "''\">Johnny Tester</t>,\n"
-"                        <br/><br/>\n"
+"                        <br><br>\n"
 "                        <t t-set=\"tx_sudo\" t-"
-"value=\"object.get_portal_last_transaction()\"/>\n"
+"value=\"object.get_portal_last_transaction()\"></t>\n"
 "                        Your order <span style=\"font-weight:bold;\" t-"
 "out=\"object.name or ''\">S00049</span>\n"
 "                        <t t-if=\"object.client_order_ref\">\n"
@@ -157,15 +154,15 @@ msgid ""
 "object.commitment_date.date() != object.date_order.date()\">\n"
 "                                    has been confirmed and will be ready on\n"
 "                                    <span t-field=\"object.commitment_date\" "
-"t-options=\"{&quot;widget&quot;: &quot;date&quot;}\"/>.<br/>\n"
+"t-options=\"{&quot;widget&quot;: &quot;date&quot;}\"></span>.<br>\n"
 "                                </t>\n"
 "                                <t t-else=\"\">\n"
 "                                    has been confirmed and will be ready "
-"soon.<br/>\n"
+"soon.<br>\n"
 "                                </t>\n"
 "                            </t>\n"
 "                            <t t-else=\"\">\n"
-"                                has been confirmed.<br/>\n"
+"                                has been confirmed.<br>\n"
 "                            </t>\n"
 "                            Thank you for your trust.\n"
 "                        </t>\n"
@@ -175,14 +172,14 @@ msgid ""
 "payment is received.\n"
 "                            <t t-if=\"object.reference\">\n"
 "                                Your payment reference is <span style=\"font-"
-"weight:bold;\" t-out=\"object.reference or ''\"/>.\n"
+"weight:bold;\" t-out=\"object.reference or ''\"></span>.\n"
 "                            </t>\n"
 "                        </t>\n"
-"                        <br/>\n"
+"                        <br>\n"
 "                        <t t-set=\"documents\" t-"
-"value=\"object._get_product_documents()\"/>\n"
+"value=\"object._get_product_documents()\"></t>\n"
 "                        <t t-if=\"documents\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <t t-if=\"len(documents)&gt;1\">\n"
 "                                Here are some additional documents that may "
 "interest you:\n"
@@ -197,7 +194,7 @@ msgid ""
 "                                    <li style=\"font-size: 14px;\">\n"
 "                                        <a t-"
 "out=\"document.ir_attachment_id.name\" t-att-href=\"object.get_portal_url('/"
-"document/' + str(document.id))\" t-att-target=\"target\"/>\n"
+"document/' + str(document.id))\" t-att-target=\"target\"></a>\n"
 "                                    </li>\n"
 "                                </t>\n"
 "                            </ul>\n"
@@ -228,7 +225,7 @@ msgid ""
 "{{ line.product_id.id }}/image_128\" t-attf-style=\"width: 64px; height: "
 "{{object.website_id and object.website_id._get_product_image_ratio_height() "
 "or '64px'}}; object-fit: cover; object-position: center;\" alt=\"Product "
-"image\"/>\n"
+"image\">\n"
 "                                            </td>\n"
 "                                            <td align=\"left\" "
 "style=\"vertical-align: top; padding-bottom: 22px;\">\n"
@@ -243,15 +240,15 @@ msgid ""
 "0.5;\">\n"
 "                                                        <t t-out=\"', "
 "'.join(line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                                    </span>\n"
 "                                                </h3>\n"
 "                                                <t t-set=\"combo_line_idx\" "
-"t-value=\"0\"/>\n"
+"t-value=\"0\"></t>\n"
 "                                                <t t-set=\"totalComboLines\" "
-"t-value=\"0\"/>\n"
+"t-value=\"0\"></t>\n"
 "                                                <t t-set=\"line_idx\" t-"
-"value=\"line_index\"/>\n"
+"value=\"line_index\"></t>\n"
 "                                                <t t-"
 "foreach=\"object.order_line\" t-as=\"combo_liness\">\n"
 "                                                    <t t-if=\"(not "
@@ -261,7 +258,7 @@ msgid ""
 "if=\"combo_liness.linked_line_id.id == line.id and combo_liness.id != "
 "line.id\">\n"
 "                                                            <t t-"
-"set=\"totalComboLines\" t-value=\"totalComboLines + 1\"/>\n"
+"set=\"totalComboLines\" t-value=\"totalComboLines + 1\"></t>\n"
 "                                                        </t>\n"
 "                                                    </t>\n"
 "                                                </t>\n"
@@ -272,46 +269,46 @@ msgid ""
 "(combo_line.linked_line_id.id == line.id) and combo_line.combo_item_id and "
 "line_idx == line_index\">\n"
 "                                                            <t t-"
-"set=\"borderRadiusStyle\" t-value=\"''\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"''\"></t>\n"
 "                                                            <t t-"
-"set=\"borderTopStyle\" t-value=\"''\"/>\n"
+"set=\"borderTopStyle\" t-value=\"''\"></t>\n"
 "                                                            <t t-"
-"set=\"borderBottomStyle\" t-value=\"''\"/>\n"
+"set=\"borderBottomStyle\" t-value=\"''\"></t>\n"
 "\n"
 "                                                            <t t-"
 "if=\"combo_line.linked_line_id.id == line.id and combo_line.id != "
 "line.id\">\n"
 "                                                                <t t-"
-"set=\"combo_line_idx\" t-value=\"combo_line_idx + 1\"/>\n"
+"set=\"combo_line_idx\" t-value=\"combo_line_idx + 1\"></t>\n"
 "                                                            </t>\n"
 "                                                            <t t-"
 "elif=\"combo_line.id == line.id and line_idx != line_index\">\n"
 "                                                                <t t-"
-"set=\"combo_line_idx\" t-value=\"0\"/>\n"
+"set=\"combo_line_idx\" t-value=\"0\"></t>\n"
 "                                                            </t>\n"
 "                                                            <t t-"
 "if=\"combo_line_idx == 1\">\n"
 "                                                                <t t-"
 "if=\"totalComboLines != 1\">\n"
 "                                                                    <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px 6px 0 0;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px 6px 0 0;'\"></t>\n"
 "                                                                    <t t-"
-"set=\"borderBottomStyle\" t-value=\"'border-bottom: none;'\"/>\n"
+"set=\"borderBottomStyle\" t-value=\"'border-bottom: none;'\"></t>\n"
 "                                                                </t>\n"
 "                                                                <t t-"
 "else=\"\">\n"
 "                                                                    <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px;'\"></t>\n"
 "                                                                </t>\n"
 "                                                            </t>\n"
 "                                                            <t t-"
 "elif=\"totalComboLines == combo_line_idx\">\n"
 "                                                                <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 0 0 6px 6px;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 0 0 6px 6px;'\"></t>\n"
 "                                                                <t t-"
 "if=\"totalComboLines != 2\">\n"
 "                                                                    <t t-"
-"set=\"borderTopStyle\" t-value=\"'border-top: none;'\"/>\n"
+"set=\"borderTopStyle\" t-value=\"'border-top: none;'\"></t>\n"
 "                                                                </t>\n"
 "                                                            </t>\n"
 "                                                            <div t-attf-"
@@ -325,7 +322,7 @@ msgid ""
 "                                                                            <t "
 "t-out=\"', "
 "'.join(combo_line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                                                        </"
 "span>\n"
 "                                                                        -\n"
@@ -334,14 +331,14 @@ msgid ""
 "t-out=\"int(combo_line.product_uom_qty) or ''\">10000</t>\n"
 "                                                                            <t "
 "t-out=\"combo_line.product_uom_id.name or ''\" t-"
-"if=\"combo_line.order_id.create_uid._has_group('uom.group_uom')\"/>\n"
+"if=\"combo_line.order_id.create_uid._has_group('uom.group_uom')\"></t>\n"
 "                                                                        </"
 "span>\n"
 "                                                                        <p t-"
 "if=\"hasattr(combo_line, 'is_rental') and combo_line.is_rental and "
 "combo_line.id == line.id\" style=\"opacity: 0.7;\">\n"
 "                                                                            <t "
-"t-out=\"combo_line._get_rental_pricing_description() or ''\"/><br/>\n"
+"t-out=\"combo_line._get_rental_pricing_description() or ''\"></t><br>\n"
 "                                                                        </"
 "p>\n"
 "                                                                        <t t-"
@@ -351,14 +348,14 @@ msgid ""
 "\">\n"
 "                                                                            <t "
 "t-set=\"description_lines\" t-"
-"value=\"combo_line.get_description_following_lines()\"/>\n"
+"value=\"combo_line.get_description_following_lines()\"></t>\n"
 "                                                                            <div "
 "t-if=\"description_lines\" style=\"opacity: 0.7;\">\n"
 "                                                                                <t "
 "t-foreach=\"description_lines\" t-as=\"description_line\">\n"
 "                                                                                    <p "
 "t-if=\"description_line\" t-out=\"description_line\" style=\"margin: 4px 0 "
-"0;\"/>\n"
+"0;\"></p>\n"
 "                                                                                </"
 "t>\n"
 "                                                                            </"
@@ -373,7 +370,7 @@ msgid ""
 "if=\"hasattr(line, 'is_rental') and line.is_rental\" style=\"margin: 4px 0 "
 "0; opacity: 0.7;\">\n"
 "                                                            <t t-"
-"out=\"line._get_rental_pricing_description() or ''\"/><br/>\n"
+"out=\"line._get_rental_pricing_description() or ''\"></t><br>\n"
 "                                                        </p>\n"
 "                                                        <t t-"
 "if=\"(hasattr(combo_line, 'is_rental') and combo_line.is_rental) or "
@@ -382,14 +379,14 @@ msgid ""
 "\">\n"
 "                                                            <t t-"
 "set=\"product_description_lines\" t-"
-"value=\"line.get_description_following_lines()\"/>\n"
+"value=\"line.get_description_following_lines()\"></t>\n"
 "                                                            <div t-"
 "if=\"product_description_lines\" style=\"opacity: 0.7;\">\n"
 "                                                                <t t-"
 "foreach=\"product_description_lines\" t-as=\"product_description_line\">\n"
 "                                                                    <p t-"
 "if=\"product_description_line\" t-out=\"product_description_line\" "
-"style=\"margin: 4px 0 0;\"/>\n"
+"style=\"margin: 4px 0 0;\"></p>\n"
 "                                                                </t>\n"
 "                                                            </div>\n"
 "                                                        </t>\n"
@@ -402,7 +399,7 @@ msgid ""
 "out=\"int(line.product_uom_qty) or ''\">10000</t>\n"
 "                                                    <t t-"
 "out=\"line.product_uom_id.name or ''\" t-"
-"if=\"line.order_id.create_uid._has_group('uom.group_uom')\"/>\n"
+"if=\"line.order_id.create_uid._has_group('uom.group_uom')\"></t>\n"
 "                                                </span>\n"
 "                                            </td>\n"
 "                                            <td width=\"19%\" "
@@ -417,8 +414,7 @@ msgid ""
 "                                                    <span style=\"white-"
 "space: nowrap;\">\n"
 "                                                        <t t-"
-"if=\"hasattr(object, 'website_id') and "
-"object.website_id.show_line_subtotals_tax_selection == 'tax_excluded'\">\n"
+"if=\"object.company_price_include == 'tax_excluded'\">\n"
 "                                                            <t t-"
 "out=\"format_amount(line.price_subtotal, object.currency_id) or ''\">$ "
 "10.00</t>\n"
@@ -432,9 +428,10 @@ msgid ""
 "                                                </t>\n"
 "                                                <t t-if=\"hasattr(line, "
 "'recurring_invoice') and line.recurring_invoice\">\n"
-"                                                    <br/>\n"
+"                                                    <br>\n"
 "                                                    <t t-"
-"out=\"line.subscription_plan_id.billing_period_display_sentence or ''\"/>\n"
+"out=\"line.subscription_plan_id.billing_period_display_sentence or ''\"></"
+"t>\n"
 "                                                </t>\n"
 "                                            </td>\n"
 "                                        </tr>\n"
@@ -478,15 +475,16 @@ msgid ""
 "                            <t t-if=\"object.tax_totals and "
 "object.tax_totals['subtotals']\">\n"
 "                                <t t-set=\"all_tax_lines\" t-value=\"[tax "
-"for line in object.tax_totals['subtotals'] for tax in line['tax_groups']]\"/"
-">\n"
+"for line in object.tax_totals['subtotals'] for tax in line['tax_groups']]"
+"\"></t>\n"
 "                                <table width=\"100%\" t-if=\"all_tax_lines\" "
 "style=\"max-width: 590px; font-size: 14px; border-spacing: 0px; white-space: "
 "nowrap;\" role=\"presentation\">\n"
 "                                    <tr t-foreach=\"all_tax_lines\" t-"
 "as=\"tax_line\">\n"
 "                                        <td style=\"width: 20%; padding-"
-"bottom: 8px;\" align=\"left\"><span t-out=\"tax_line['group_name']\"/></td>\n"
+"bottom: 8px;\" align=\"left\"><span t-out=\"tax_line['group_name']\"></"
+"span></td>\n"
 "                                        <td style=\"width: 80%;\" "
 "align=\"right\" t-out=\"format_amount(tax_line['tax_amount_currency'], "
 "object.currency_id) or ''\">$ 0.00</td>\n"
@@ -502,15 +500,6 @@ msgid ""
 "align=\"left\"><strong>Total</strong></td>\n"
 "                                    <td style=\"width: 80%; padding-top: "
 "4px; border-top: 1px solid #343a40; font-weight: bold; \" align=\"right\">\n"
-"                                        <span style=\"display: inline-block; "
-"margin-right: 4px; padding: 4px 8px; border: 1px solid #dee2e6; border-"
-"radius: 4px;\">\n"
-"                                            <span t-attf-style=\"color: "
-"#{color}; font-weight: bold;\">\n"
-"                                                <t t-"
-"out=\"tx_sudo.provider_id.sudo().name or ''\"/>\n"
-"                                            </span>\n"
-"                                        </span>\n"
 "                                        <span style=\"opacity: 0.9;\"><t t-"
 "out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
 "10.00</t></span>\n"
@@ -530,19 +519,19 @@ msgid ""
 "0.9;\">Delivery with</span>\n"
 "                                    </t>\n"
 "                                    <span t-attf-style=\"color: {{color}}; "
-"opacity: 1;\"><t t-out=\"object.carrier_id.name or ''\"/></span>\n"
+"opacity: 1;\"><t t-out=\"object.carrier_id.name or ''\"></t></span>\n"
 "                                </td>\n"
 "                            </tr>\n"
 "                            <tr>\n"
 "                                <td style=\"opacity: 0.9;\">\n"
 "                                    <t t-"
-"out=\"object.partner_shipping_id.street or ''\">1201 S Figueroa St</t><br/>\n"
+"out=\"object.partner_shipping_id.street or ''\">1201 S Figueroa St</t><br>\n"
 "                                    <t t-"
 "out=\"object.partner_shipping_id.city or ''\">Los Angeles</t>\n"
 "                                    <t t-"
 "out=\"object.partner_shipping_id.state_id.name or ''\">California</t>\n"
 "                                    <t t-"
-"out=\"object.partner_shipping_id.zip or ''\">90015</t><br/>\n"
+"out=\"object.partner_shipping_id.zip or ''\">90015</t><br>\n"
 "                                    <t t-"
 "out=\"object.partner_shipping_id.country_id.name or ''\">United States</t>\n"
 "                                </td>\n"
@@ -560,13 +549,13 @@ msgid ""
 "                            <tr>\n"
 "                                <td>\n"
 "                                    <t t-"
-"out=\"object.partner_invoice_id.street or ''\">1201 S Figueroa St</t><br/>\n"
+"out=\"object.partner_invoice_id.street or ''\">1201 S Figueroa St</t><br>\n"
 "                                    <t t-"
 "out=\"object.partner_invoice_id.city or ''\">Los Angeles</t>\n"
 "                                    <t t-"
 "out=\"object.partner_invoice_id.state_id.name or ''\">California</t>\n"
 "                                    <t t-out=\"object.partner_invoice_id.zip "
-"or ''\">90015</t><br/>\n"
+"or ''\">90015</t><br>\n"
 "                                    <t t-"
 "out=\"object.partner_invoice_id.country_id.name or ''\">United States</t>\n"
 "                                </td>\n"
@@ -578,21 +567,21 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <t t-set=\"color\" t-"
-"value=\"object.company_id.email_secondary_color or '#875A7B'\"/>\n"
+"value=\"object.company_id.email_secondary_color or '#875A7B'\"></t>\n"
 "                    <t t-if=\"'website_id' in object and object.website_id\" "
 "t-set=\"logo_src\" t-value=\"object.website_id.image_url(object.website_id, "
-"'logo')\"/>\n"
+"'logo')\"></t>\n"
 "                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
-"company=#{object.company_id.id}\"/>\n"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display: block; "
-"height: 50px; margin: 0 0 16px;\" alt=\"Logo\"/>\n"
+"height: 50px; margin: 0 0 16px;\" alt=\"Logo\">\n"
 "                    <p style=\"margin: 0 0 12px; padding: 0px; line-height: "
 "18px; font-size: 14px;\">\n"
 "                        Здравствуйте, <t t-"
 "out=\"object.partner_id.display_name or ''\">Джонни Тестер</t>!\n"
-"                        <br/><br/>\n"
+"                        <br><br>\n"
 "                        <t t-set=\"tx_sudo\" t-"
-"value=\"object.get_portal_last_transaction()\"/>\n"
+"value=\"object.get_portal_last_transaction()\"></t>\n"
 "                        Ваш заказ <span style=\"font-weight:bold;\" t-"
 "out=\"object.name or ''\">S00049</span>\n"
 "                        <t t-if=\"object.client_order_ref\">\n"
@@ -607,15 +596,15 @@ msgstr ""
 "object.commitment_date.date() != object.date_order.date()\">\n"
 "                                    был подтвержден и будет готов\n"
 "                                    <span t-field=\"object.commitment_date\" "
-"t-options=\"{&quot;widget&quot;: &quot;date&quot;}\"/>.<br/>\n"
+"t-options=\"{&quot;widget&quot;: &quot;date&quot;}\"></span>.<br>\n"
 "                                </t>\n"
 "                                <t t-else=\"\">\n"
-"                                    был подтвержден и скоро будет готов.<br/"
-">\n"
+"                                    был подтвержден и скоро будет готов."
+"<br>\n"
 "                                </t>\n"
 "                            </t>\n"
 "                            <t t-else=\"\">\n"
-"                                подтвержден.<br/>\n"
+"                                подтвержден.<br>\n"
 "                            </t>\n"
 "                            Благодарим вас за доверие!\n"
 "                        </t>\n"
@@ -625,14 +614,14 @@ msgstr ""
 "после поступления оплаты.\n"
 "                            <t t-if=\"object.reference\">\n"
 "                                Номер вашего платежа <span style=\"font-"
-"weight:bold;\" t-out=\"object.reference or ''\"/>.\n"
+"weight:bold;\" t-out=\"object.reference or ''\"></span>.\n"
 "                            </t>\n"
 "                        </t>\n"
-"                        <br/>\n"
+"                        <br>\n"
 "                        <t t-set=\"documents\" t-"
-"value=\"object._get_product_documents()\"/>\n"
+"value=\"object._get_product_documents()\"></t>\n"
 "                        <t t-if=\"documents\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <t t-if=\"len(documents)&gt;1\">\n"
 "                                Вот дополнительные документы, которые могут "
 "вас заинтересовать:\n"
@@ -647,7 +636,7 @@ msgstr ""
 "                                    <li style=\"font-size: 14px;\">\n"
 "                                        <a t-"
 "out=\"document.ir_attachment_id.name\" t-att-href=\"object.get_portal_url('/"
-"document/' + str(document.id))\" t-att-target=\"target\"/>\n"
+"document/' + str(document.id))\" t-att-target=\"target\"></a>\n"
 "                                    </li>\n"
 "                                </t>\n"
 "                            </ul>\n"
@@ -678,7 +667,7 @@ msgstr ""
 "{{ line.product_id.id }}/image_128\" t-attf-style=\"width: 64px; height: "
 "{{object.website_id and object.website_id._get_product_image_ratio_height() "
 "or '64px'}}; object-fit: cover; object-position: center;\" alt=\"Product "
-"image\"/>\n"
+"image\">\n"
 "                                            </td>\n"
 "                                            <td align=\"left\" "
 "style=\"vertical-align: top; padding-bottom: 22px;\">\n"
@@ -693,15 +682,15 @@ msgstr ""
 "0.5;\">\n"
 "                                                        <t t-out=\"', "
 "'.join(line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                                    </span>\n"
 "                                                </h3>\n"
 "                                                <t t-set=\"combo_line_idx\" "
-"t-value=\"0\"/>\n"
+"t-value=\"0\"></t>\n"
 "                                                <t t-set=\"totalComboLines\" "
-"t-value=\"0\"/>\n"
+"t-value=\"0\"></t>\n"
 "                                                <t t-set=\"line_idx\" t-"
-"value=\"line_index\"/>\n"
+"value=\"line_index\"></t>\n"
 "                                                <t t-"
 "foreach=\"object.order_line\" t-as=\"combo_liness\">\n"
 "                                                    <t t-if=\"(not "
@@ -711,7 +700,7 @@ msgstr ""
 "if=\"combo_liness.linked_line_id.id == line.id and combo_liness.id != "
 "line.id\">\n"
 "                                                            <t t-"
-"set=\"totalComboLines\" t-value=\"totalComboLines + 1\"/>\n"
+"set=\"totalComboLines\" t-value=\"totalComboLines + 1\"></t>\n"
 "                                                        </t>\n"
 "                                                    </t>\n"
 "                                                </t>\n"
@@ -722,46 +711,46 @@ msgstr ""
 "(combo_line.linked_line_id.id == line.id) and combo_line.combo_item_id and "
 "line_idx == line_index\">\n"
 "                                                            <t t-"
-"set=\"borderRadiusStyle\" t-value=\"''\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"''\"></t>\n"
 "                                                            <t t-"
-"set=\"borderTopStyle\" t-value=\"''\"/>\n"
+"set=\"borderTopStyle\" t-value=\"''\"></t>\n"
 "                                                            <t t-"
-"set=\"borderBottomStyle\" t-value=\"''\"/>\n"
+"set=\"borderBottomStyle\" t-value=\"''\"></t>\n"
 "\n"
 "                                                            <t t-"
 "if=\"combo_line.linked_line_id.id == line.id and combo_line.id != "
 "line.id\">\n"
 "                                                                <t t-"
-"set=\"combo_line_idx\" t-value=\"combo_line_idx + 1\"/>\n"
+"set=\"combo_line_idx\" t-value=\"combo_line_idx + 1\"></t>\n"
 "                                                            </t>\n"
 "                                                            <t t-"
 "elif=\"combo_line.id == line.id and line_idx != line_index\">\n"
 "                                                                <t t-"
-"set=\"combo_line_idx\" t-value=\"0\"/>\n"
+"set=\"combo_line_idx\" t-value=\"0\"></t>\n"
 "                                                            </t>\n"
 "                                                            <t t-"
 "if=\"combo_line_idx == 1\">\n"
 "                                                                <t t-"
 "if=\"totalComboLines != 1\">\n"
 "                                                                    <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px 6px 0 0;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px 6px 0 0;'\"></t>\n"
 "                                                                    <t t-"
-"set=\"borderBottomStyle\" t-value=\"'border-bottom: none;'\"/>\n"
+"set=\"borderBottomStyle\" t-value=\"'border-bottom: none;'\"></t>\n"
 "                                                                </t>\n"
 "                                                                <t t-"
 "else=\"\">\n"
 "                                                                    <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px;'\"></t>\n"
 "                                                                </t>\n"
 "                                                            </t>\n"
 "                                                            <t t-"
 "elif=\"totalComboLines == combo_line_idx\">\n"
 "                                                                <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 0 0 6px 6px;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 0 0 6px 6px;'\"></t>\n"
 "                                                                <t t-"
 "if=\"totalComboLines != 2\">\n"
 "                                                                    <t t-"
-"set=\"borderTopStyle\" t-value=\"'border-top: none;'\"/>\n"
+"set=\"borderTopStyle\" t-value=\"'border-top: none;'\"></t>\n"
 "                                                                </t>\n"
 "                                                            </t>\n"
 "                                                            <div t-attf-"
@@ -775,7 +764,7 @@ msgstr ""
 "                                                                            <t "
 "t-out=\"', "
 "'.join(combo_line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                                                        </"
 "span>\n"
 "                                                                        -\n"
@@ -784,14 +773,14 @@ msgstr ""
 "t-out=\"int(combo_line.product_uom_qty) or ''\">10000</t>\n"
 "                                                                            <t "
 "t-out=\"combo_line.product_uom_id.name or ''\" t-"
-"if=\"combo_line.order_id.create_uid._has_group('uom.group_uom')\"/>\n"
+"if=\"combo_line.order_id.create_uid._has_group('uom.group_uom')\"></t>\n"
 "                                                                        </"
 "span>\n"
 "                                                                        <p t-"
 "if=\"hasattr(combo_line, 'is_rental') and combo_line.is_rental and "
 "combo_line.id == line.id\" style=\"opacity: 0.7;\">\n"
 "                                                                            <t "
-"t-out=\"combo_line._get_rental_pricing_description() or ''\"/><br/>\n"
+"t-out=\"combo_line._get_rental_pricing_description() or ''\"></t><br>\n"
 "                                                                        </"
 "p>\n"
 "                                                                        <t t-"
@@ -801,14 +790,14 @@ msgstr ""
 "\">\n"
 "                                                                            <t "
 "t-set=\"description_lines\" t-"
-"value=\"combo_line.get_description_following_lines()\"/>\n"
+"value=\"combo_line.get_description_following_lines()\"></t>\n"
 "                                                                            <div "
 "t-if=\"description_lines\" style=\"opacity: 0.7;\">\n"
 "                                                                                <t "
 "t-foreach=\"description_lines\" t-as=\"description_line\">\n"
 "                                                                                    <p "
 "t-if=\"description_line\" t-out=\"description_line\" style=\"margin: 4px 0 "
-"0;\"/>\n"
+"0;\"></p>\n"
 "                                                                                </"
 "t>\n"
 "                                                                            </"
@@ -823,7 +812,7 @@ msgstr ""
 "if=\"hasattr(line, 'is_rental') and line.is_rental\" style=\"margin: 4px 0 "
 "0; opacity: 0.7;\">\n"
 "                                                            <t t-"
-"out=\"line._get_rental_pricing_description() or ''\"/><br/>\n"
+"out=\"line._get_rental_pricing_description() or ''\"></t><br>\n"
 "                                                        </p>\n"
 "                                                        <t t-"
 "if=\"(hasattr(combo_line, 'is_rental') and combo_line.is_rental) or "
@@ -832,14 +821,14 @@ msgstr ""
 "\">\n"
 "                                                            <t t-"
 "set=\"product_description_lines\" t-"
-"value=\"line.get_description_following_lines()\"/>\n"
+"value=\"line.get_description_following_lines()\"></t>\n"
 "                                                            <div t-"
 "if=\"product_description_lines\" style=\"opacity: 0.7;\">\n"
 "                                                                <t t-"
 "foreach=\"product_description_lines\" t-as=\"product_description_line\">\n"
 "                                                                    <p t-"
 "if=\"product_description_line\" t-out=\"product_description_line\" "
-"style=\"margin: 4px 0 0;\"/>\n"
+"style=\"margin: 4px 0 0;\"></p>\n"
 "                                                                </t>\n"
 "                                                            </div>\n"
 "                                                        </t>\n"
@@ -852,7 +841,7 @@ msgstr ""
 "out=\"int(line.product_uom_qty) or ''\">10000</t>\n"
 "                                                    <t t-"
 "out=\"line.product_uom_id.name or ''\" t-"
-"if=\"line.order_id.create_uid._has_group('uom.group_uom')\"/>\n"
+"if=\"line.order_id.create_uid._has_group('uom.group_uom')\"></t>\n"
 "                                                </span>\n"
 "                                            </td>\n"
 "                                            <td width=\"19%\" "
@@ -867,8 +856,7 @@ msgstr ""
 "                                                    <span style=\"white-"
 "space: nowrap;\">\n"
 "                                                        <t t-"
-"if=\"hasattr(object, 'website_id') and "
-"object.website_id.show_line_subtotals_tax_selection == 'tax_excluded'\">\n"
+"if=\"object.company_price_include == 'tax_excluded'\">\n"
 "                                                            <t t-"
 "out=\"format_amount(line.price_subtotal, object.currency_id) or ''\">10,00 "
 "$</t>\n"
@@ -882,9 +870,10 @@ msgstr ""
 "                                                </t>\n"
 "                                                <t t-if=\"hasattr(line, "
 "'recurring_invoice') and line.recurring_invoice\">\n"
-"                                                    <br/>\n"
+"                                                    <br>\n"
 "                                                    <t t-"
-"out=\"line.subscription_plan_id.billing_period_display_sentence or ''\"/>\n"
+"out=\"line.subscription_plan_id.billing_period_display_sentence or ''\"></"
+"t>\n"
 "                                                </t>\n"
 "                                            </td>\n"
 "                                        </tr>\n"
@@ -928,15 +917,16 @@ msgstr ""
 "                            <t t-if=\"object.tax_totals and "
 "object.tax_totals['subtotals']\">\n"
 "                                <t t-set=\"all_tax_lines\" t-value=\"[tax "
-"for line in object.tax_totals['subtotals'] for tax in line['tax_groups']]\"/"
-">\n"
+"for line in object.tax_totals['subtotals'] for tax in line['tax_groups']]"
+"\"></t>\n"
 "                                <table width=\"100%\" t-if=\"all_tax_lines\" "
 "style=\"max-width: 590px; font-size: 14px; border-spacing: 0px; white-space: "
 "nowrap;\" role=\"presentation\">\n"
 "                                    <tr t-foreach=\"all_tax_lines\" t-"
 "as=\"tax_line\">\n"
 "                                        <td style=\"width: 20%; padding-"
-"bottom: 8px;\" align=\"left\"><span t-out=\"tax_line['group_name']\"/></td>\n"
+"bottom: 8px;\" align=\"left\"><span t-out=\"tax_line['group_name']\"></"
+"span></td>\n"
 "                                        <td style=\"width: 80%;\" "
 "align=\"right\" t-out=\"format_amount(tax_line['tax_amount_currency'], "
 "object.currency_id) or ''\">0,00 $</td>\n"
@@ -952,15 +942,6 @@ msgstr ""
 "align=\"left\"><strong>Итого</strong></td>\n"
 "                                    <td style=\"width: 80%; padding-top: "
 "4px; border-top: 1px solid #343a40; font-weight: bold; \" align=\"right\">\n"
-"                                        <span style=\"display: inline-block; "
-"margin-right: 4px; padding: 4px 8px; border: 1px solid #dee2e6; border-"
-"radius: 4px;\">\n"
-"                                            <span t-attf-style=\"color: "
-"#{color}; font-weight: bold;\">\n"
-"                                                <t t-"
-"out=\"tx_sudo.provider_id.sudo().name or ''\"/>\n"
-"                                            </span>\n"
-"                                        </span>\n"
 "                                        <span style=\"opacity: 0.9;\"><t t-"
 "out=\"format_amount(object.amount_total, object.currency_id) or ''\">10,00 "
 "$</t></span>\n"
@@ -980,19 +961,19 @@ msgstr ""
 "0.9;\">Доставка компанией</span>\n"
 "                                    </t>\n"
 "                                    <span t-attf-style=\"color: {{color}}; "
-"opacity: 1;\"><t t-out=\"object.carrier_id.name or ''\"/></span>\n"
+"opacity: 1;\"><t t-out=\"object.carrier_id.name or ''\"></t></span>\n"
 "                                </td>\n"
 "                            </tr>\n"
 "                            <tr>\n"
 "                                <td style=\"opacity: 0.9;\">\n"
 "                                    <t t-"
-"out=\"object.partner_shipping_id.street or ''\">1201 S Figueroa St</t><br/>\n"
+"out=\"object.partner_shipping_id.street or ''\">1201 S Figueroa St</t><br>\n"
 "                                    <t t-"
 "out=\"object.partner_shipping_id.city or ''\">Los Angeles</t>\n"
 "                                    <t t-"
 "out=\"object.partner_shipping_id.state_id.name or ''\">California</t>\n"
 "                                    <t t-"
-"out=\"object.partner_shipping_id.zip or ''\">90015</t><br/>\n"
+"out=\"object.partner_shipping_id.zip or ''\">90015</t><br>\n"
 "                                    <t t-"
 "out=\"object.partner_shipping_id.country_id.name or ''\">United States</t>\n"
 "                                </td>\n"
@@ -1010,13 +991,13 @@ msgstr ""
 "                            <tr>\n"
 "                                <td>\n"
 "                                    <t t-"
-"out=\"object.partner_invoice_id.street or ''\">1201 S Figueroa St</t><br/>\n"
+"out=\"object.partner_invoice_id.street or ''\">1201 S Figueroa St</t><br>\n"
 "                                    <t t-"
 "out=\"object.partner_invoice_id.city or ''\">Los Angeles</t>\n"
 "                                    <t t-"
 "out=\"object.partner_invoice_id.state_id.name or ''\">California</t>\n"
 "                                    <t t-out=\"object.partner_invoice_id.zip "
-"or ''\">90015</t><br/>\n"
+"or ''\">90015</t><br>\n"
 "                                    <t t-"
 "out=\"object.partner_invoice_id.country_id.name or ''\">United States</t>\n"
 "                                </td>\n"
@@ -1032,9 +1013,9 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 12px;\">\n"
 "        <t t-set=\"transaction_sudo\" t-"
-"value=\"object.get_portal_last_transaction()\"/>\n"
+"value=\"object.get_portal_last_transaction()\"></t>\n"
 "        Hello,\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        A payment with reference\n"
 "        <span style=\"font-weight:bold;\" t-out=\"transaction_sudo.reference "
 "or ''\">SOOO49</span>\n"
@@ -1048,7 +1029,7 @@ msgid ""
 "        <t t-if=\"transaction_sudo and transaction_sudo.state == "
 "'pending'\">\n"
 "            is pending.\n"
-"            <br/>\n"
+"            <br>\n"
 "            <t t-if=\"object.currency_id.compare_amounts(object.amount_paid "
 "+ transaction_sudo.amount, object.amount_total) &gt;= 0 and object.state in "
 "('draft', 'sent')\">\n"
@@ -1066,25 +1047,81 @@ msgid ""
 "            has been confirmed.\n"
 "            <t t-if=\"object.currency_id.compare_amounts(object.amount_paid, "
 "object.amount_total) &lt; 0\">\n"
-"                <br/>\n"
+"                <br>\n"
 "                <span style=\"font-weight:bold;\" t-"
 "out=\"format_amount(object.amount_total - object.amount_paid, "
 "object.currency_id) or ''\">$ 10.00</span>\n"
 "                remains to be paid.\n"
 "            </t>\n"
 "        </t>\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        Thank you for your trust!\n"
-"        <br/>\n"
+"        <br>\n"
 "        Do not hesitate to contact us if you have any questions.\n"
 "        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"object.user_id.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
 "    </p>\n"
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 12px;\">\n"
+"        <t t-set=\"transaction_sudo\" t-"
+"value=\"object.get_portal_last_transaction()\"></t>\n"
+"        Здравствуйте!\n"
+"        <br><br>\n"
+"        Платеж\n"
+"        <span style=\"font-weight:bold;\" t-out=\"transaction_sudo.reference "
+"or ''\">SOOO49</span>\n"
+"        на сумму\n"
+"        <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(transaction_sudo.amount, object.currency_id) or "
+"''\">10,00 $</span>\n"
+"        по вашему заказу\n"
+"        <span style=\"font-weight:bold;\" t-out=\"object.name or "
+"''\">S00049</span>\n"
+"        <t t-if=\"transaction_sudo and transaction_sudo.state == "
+"'pending'\">\n"
+"            находится в обработке.\n"
+"            <br>\n"
+"            <t t-if=\"object.currency_id.compare_amounts(object.amount_paid "
+"+ transaction_sudo.amount, object.amount_total) &gt;= 0 and object.state in "
+"('draft', 'sent')\">\n"
+"                Ваш заказ будет подтвержден сразу после того, как мы получим "
+"подтверждение оплаты.\n"
+"            </t>\n"
+"            <t t-else=\"\">\n"
+"                После подтверждения текущего платежа к оплате останется\n"
+"                <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total - object.amount_paid - "
+"transaction_sudo.amount, object.currency_id) or ''\">10,00 $</span>\n"
+"                .\n"
+"            </t>\n"
+"        </t>\n"
+"        <t t-else=\"\">\n"
+"            успешно подтвержден.\n"
+"            <t t-if=\"object.currency_id.compare_amounts(object.amount_paid, "
+"object.amount_total) &lt; 0\">\n"
+"                <br>\n"
+"                К оплате осталось <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total - object.amount_paid, "
+"object.currency_id) or ''\">10,00 $</span>\n"
+"                .\n"
+"            </t>\n"
+"        </t>\n"
+"        <br><br>\n"
+"        Благодарим за доверие!\n"
+"        <br>\n"
+"        Если у вас возникнут вопросы, мы всегда готовы на них ответить.\n"
+"        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"br><t "
+"t-out=\"object.user_id.signature or ''\">Митчелл Админ</t></div>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"            "
 
 #. module: sale
 #: model:mail.template,body_html:sale.email_template_proforma
@@ -1092,7 +1129,7 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Hello,\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        <t t-if=\"object.state in ('draft', 'sent')\">\n"
 "            Your Pro forma invoice for quotation <span style=\"font-weight: "
 "bold;\" t-out=\"object.name or ''\">S00052</span>\n"
@@ -1102,7 +1139,7 @@ msgid ""
 "\" t-out=\"object.name or ''\">S00052</span>\n"
 "        </t>\n"
 "        <t t-if=\"object.origin\">\n"
-"            (with reference: <t t-out=\"object.origin or ''\"/> )\n"
+"            (with reference: <t t-out=\"object.origin or ''\"></t> )\n"
 "        </t>\n"
 "        <t t-if=\"object.client_order_ref\">\n"
 "            (<t t-out=\"object.client_order_ref or ''\">CUSTOMER REF</t>)\n"
@@ -1110,16 +1147,46 @@ msgid ""
 "        amounting in <span style=\"font-weight: bold;\" t-"
 "out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
 "10.00</span> is available.\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        Do not hesitate to contact us if you have any questions.\n"
 "        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"object.user_id.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
 "    </p>\n"
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Здравствуйте!\n"
+"        <br><br>\n"
+"        <t t-if=\"object.state in ('draft', 'sent')\">\n"
+"            Ваш счет-проформа для коммерческого предложения <span "
+"style=\"font-weight: bold;\" t-out=\"object.name or ''\">S00052</span>\n"
+"        </t>\n"
+"        <t t-else=\"\">\n"
+"            Ваш счет-проформа для заказа <span style=\"font-weight: bold;\" "
+"t-out=\"object.name or ''\">S00052</span>\n"
+"        </t>\n"
+"        <t t-if=\"object.origin\">\n"
+"            (с номером: <t t-out=\"object.origin or ''\"></t> )\n"
+"        </t>\n"
+"        <t t-if=\"object.client_order_ref\">\n"
+"            (<t t-out=\"object.client_order_ref or ''\">CUSTOMER REF</t>)\n"
+"        </t>\n"
+"        на сумму <span style=\"font-weight: bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">10,00 "
+"$</span> доступен.\n"
+"        <br><br>\n"
+"        Если у вас возникнут вопросы, пожалуйста, обращайтесь к нам.\n"
+"        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"object.user_id.signature or ''\">Митчелл Админ</t></div>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"            "
 
 #. module: sale
 #: model:mail.template,body_html:sale.email_template_edi_sale
@@ -1127,10 +1194,10 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Hello,\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        <t t-if=\"object.state in ('draft', 'sent')\">\n"
 "            Your quotation <span style=\"font-weight: bold;\" t-"
-"out=\"object.name or ''\"/>\n"
+"out=\"object.name or ''\"></span>\n"
 "            <t t-if=\"object.origin\">\n"
 "                (with reference: <t t-out=\"object.origin or ''\">S00052</"
 "t> )\n"
@@ -1145,7 +1212,7 @@ msgid ""
 "        </t>\n"
 "        <t t-else=\"\">\n"
 "            Your order <span style=\"font-weight: bold;\" t-"
-"out=\"object.name or ''\"/>\n"
+"out=\"object.name or ''\"></span>\n"
 "            <t t-if=\"object.origin\">\n"
 "                (with reference: <t t-out=\"object.origin or ''\">S00052</"
 "t> )\n"
@@ -1158,11 +1225,11 @@ msgid ""
 "out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
 "10.00</span> is ready for review.\n"
 "        </t>\n"
-"        <br/>\n"
-"        <t t-set=\"documents\" t-value=\"object._get_product_documents()\"/"
-">\n"
+"        <br>\n"
+"        <t t-set=\"documents\" t-value=\"object._get_product_documents()\"></"
+"t>\n"
 "        <t t-if=\"documents\">\n"
-"            <br/>\n"
+"            <br>\n"
 "            <t t-if=\"len(documents)&gt;1\">\n"
 "                Here are some additional documents that may interest you:\n"
 "            </t>\n"
@@ -1174,26 +1241,90 @@ msgid ""
 "                    <li style=\"font-size: 13px;\">\n"
 "                        <a t-out=\"document.ir_attachment_id.name\" t-att-"
 "href=\"object.get_portal_url('/document/' + str(document.id))\" t-att-"
-"target=\"target\"/>\n"
+"target=\"target\"></a>\n"
 "                    </li>\n"
 "                </t>\n"
 "            </ul>\n"
 "        </t>\n"
-"        <br/>\n"
+"        <br>\n"
 "        Do not hesitate to contact us if you have any questions.\n"
 "        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"object.user_id.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
 "    </p>\n"
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Здравствуйте,\n"
+"        <br><br>\n"
+"        <t t-if=\"object.state in ('draft', 'sent')\">\n"
+"            Ваше коммерческое предложение <span style=\"font-weight: bold;\" "
+"t-out=\"object.name or ''\"></span>\n"
+"            <t t-if=\"object.origin\">\n"
+"                (по документу-основанию: <t t-out=\"object.origin or "
+"''\">S00052</t> )\n"
+"            </t>\n"
+"            <t t-if=\"object.client_order_ref\">\n"
+"                (<t t-out=\"object.client_order_ref or ''\">CUSTOMER REF</"
+"t>)\n"
+"            </t>\n"
+"            на сумму <span style=\"font-weight: bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">10,00 "
+"$</span> готово к рассмотрению.\n"
+"        </t>\n"
+"        <t t-else=\"\">\n"
+"            Ваш заказ <span style=\"font-weight: bold;\" t-out=\"object.name "
+"or ''\"></span>\n"
+"            <t t-if=\"object.origin\">\n"
+"                (с номером <t t-out=\"object.origin or ''\">S00052</t> )\n"
+"            </t>\n"
+"            <t t-if=\"object.client_order_ref\">\n"
+"                (<t t-out=\"object.client_order_ref or ''\">CUSTOMER REF</"
+"t>)\n"
+"            </t>\n"
+"            на сумму <span style=\"font-weight: bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">10,00 "
+"$</span> готов к рассмотрению.\n"
+"        </t>\n"
+"        <br>\n"
+"        <t t-set=\"documents\" t-value=\"object._get_product_documents()\"></"
+"t>\n"
+"        <t t-if=\"documents\">\n"
+"            <br>\n"
+"            <t t-if=\"len(documents)&gt;1\">\n"
+"                Вот дополнительные документы, которые могут вас "
+"заинтересовать:\n"
+"            </t>\n"
+"            <t t-else=\"\">\n"
+"                Вот дополнительный документ, который может вас "
+"заинтересовать:\n"
+"            </t>\n"
+"            <ul style=\"margin-bottom: 0;\">\n"
+"                <t t-foreach=\"documents\" t-as=\"document\">\n"
+"                    <li style=\"font-size: 13px;\">\n"
+"                        <a t-out=\"document.ir_attachment_id.name\" t-att-"
+"href=\"object.get_portal_url('/document/' + str(document.id))\" t-att-"
+"target=\"target\"></a>\n"
+"                    </li>\n"
+"                </t>\n"
+"            </ul>\n"
+"        </t>\n"
+"        <br>\n"
+"        Если у вас возникнут вопросы, пожалуйста, обращайтесь к нам.\n"
+"        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"object.user_id.signature or ''\">Митчелл Админ</t></div>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
-msgid "<i class=\"oi me-1\" data-icon=\"refresh\"/>Order Again"
-msgstr ""
+msgid "<i class=\"oi me-1\" data-icon=\"redo\"/>Order Again"
+msgstr "<i class=\"oi me-1\" data-icon=\"redo\"/>Повторить заказ"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
@@ -1210,6 +1341,8 @@ msgid ""
 "<i class=\"oi oi-fw me-1\" data-icon=\"edit_square\" aria-label=\"Revenues\" "
 "role=\"img\"/>"
 msgstr ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"edit_square\" aria-label=\"Доходы\" "
+"role=\"img\"/>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.utm_campaign_view_kanban
@@ -1217,6 +1350,8 @@ msgid ""
 "<i class=\"oi oi-fw me-1\" data-icon=\"shopping_cart\" aria-"
 "label=\"Quotations\" role=\"img\"/>"
 msgstr ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"shopping_cart\" aria-"
+"label=\"Коммерческие предложения\" role=\"img\"/>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_quotations
@@ -1245,17 +1380,18 @@ msgstr ""
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "<span class=\"badge text-bg-info\">Billing</span>"
-msgstr ""
+msgstr "<span class=\"badge text-bg-info\">Выставление счетов</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "<span class=\"badge text-bg-info\">Delivery &amp; Billing</span>"
 msgstr ""
+"<span class=\"badge text-bg-info\">Доставка и выставление счетов</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "<span class=\"badge text-bg-info\">Delivery</span>"
-msgstr ""
+msgstr "<span class=\"badge text-bg-info\">Доставка</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_orders
@@ -1269,12 +1405,12 @@ msgstr ""
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_document_kanban
 msgid "<span class=\"flex-shrink-0\">Accessible</span>"
-msgstr ""
+msgstr "<span class=\"flex-shrink-0\">Доступно</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.utm_campaign_view_form
 msgid "<span class=\"o_stat_text\">Revenues</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Выручка</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_form_view_sale_order_button
@@ -1290,6 +1426,9 @@ msgid ""
 "                                Outgoing\n"
 "                            </span>"
 msgstr ""
+"<span class=\"o_stat_value text-muted\">\n"
+"                                Исходящие\n"
+"                            </span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -1305,7 +1444,7 @@ msgstr ""
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 msgid "<span class=\"text-muted fw-normal\">saved</span>"
-msgstr ""
+msgstr "<span class=\"text-muted fw-normal\">сохранено</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_pay_modal
@@ -1314,18 +1453,12 @@ msgstr "<span id=\"o_sale_portal_use_amount_total\">Оплачивая,</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sale_advance_payment_inv
-msgid ""
-"<span invisible=\"advance_payment_method != 'percentage'\" "
-"class=\"oe_inline\">% </span>"
+msgid "<span>(</span>"
 msgstr ""
-"<span invisible=\"advance_payment_method != 'percentage'\" "
-"class=\"oe_inline\">% </span>"
 
 #. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
-msgid ""
-"<span>1 Units</span>\n"
-"                                            <span>×</span>"
+#: model_terms:ir.ui.view,arch_db:sale.view_sale_advance_payment_inv
+msgid "<span>)</span>"
 msgstr ""
 
 #. module: sale
@@ -1353,12 +1486,12 @@ msgstr "<span>Диск.%</span>"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "<span>Discount</span>"
-msgstr ""
+msgstr "<span>Скидка</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "<span>Tax:</span>"
-msgstr ""
+msgstr "<span>Налоги:</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -1379,23 +1512,25 @@ msgstr "<span>Предупреждение: этот заказ может бы�
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "<span>·</span>"
-msgstr ""
+msgstr "<span>·</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "<span>×</span>"
-msgstr ""
+msgstr "<span>×</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 msgid "<strong class=\"smaller text-uppercase text-muted\">Invoices</strong>"
-msgstr ""
+msgstr "<strong class=\"smaller text-uppercase text-muted\">Счета</strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 msgid ""
 "<strong class=\"smaller text-uppercase text-muted\">Your advantage</strong>"
 msgstr ""
+"<strong class=\"smaller text-uppercase text-muted\">Ваше преимущество</"
+"strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -1404,6 +1539,9 @@ msgid ""
 "                        Invoicing Address\n"
 "                    </strong>"
 msgstr ""
+"<strong>\n"
+"                        Адрес выставления счета\n"
+"                    </strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -1412,6 +1550,9 @@ msgid ""
 "                        Shipping Address\n"
 "                    </strong>"
 msgstr ""
+"<strong>\n"
+"                        Адрес доставки\n"
+"                    </strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -1420,6 +1561,9 @@ msgid ""
 "                    Invoicing and Shipping Address\n"
 "                </strong>"
 msgstr ""
+"<strong>\n"
+"                    Адрес выставления счета и доставки\n"
+"                </strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -1524,11 +1668,6 @@ msgid "A storable product is a product for which you manage stock."
 msgstr "Складируемый товар — это товар, для которого вы управляете запасами."
 
 #. module: sale
-#: model:res.groups,name:sale.group_warning_sale
-msgid "A warning can be set on a product or a customer (Sale)"
-msgstr "Предупреждение может устанавливаться на продукт или клиент (Продажа)"
-
-#. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 msgid "Accept &amp; Pay"
 msgstr "Принять и оплатить"
@@ -1541,7 +1680,7 @@ msgstr "Принять и подписать"
 #. module: sale
 #: model:ir.model,name:sale.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Группы доступа"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__access_warning
@@ -1551,7 +1690,7 @@ msgstr "Предупреждение о доступе"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_product_document__attached_on_sale
 msgid "Accessible"
-msgstr ""
+msgstr "Доступно"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order_line__qty_delivered_method
@@ -1565,6 +1704,15 @@ msgid ""
 "this line\n"
 "  - Stock Moves: the quantity comes from confirmed pickings\n"
 msgstr ""
+"В соответствии с настройками товара доставленное количество может "
+"автоматически рассчитываться следующим механизмом:\n"
+"  - Вручную: количество указывается вручную в строке заказа\n"
+"  - Аналитика по расходам: количество рассчитывается как сумма количества из "
+"проведенных расходов\n"
+"  - Табель учета рабочего времени: количество представляет собой сумму "
+"часов, зафиксированных по связанным с этой строкой задачам\n"
+"  - Складские перемещения: количество берется из подтвержденных складских "
+"операций\n"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_product_category__property_account_invoices_to_issue_id
@@ -1573,6 +1721,9 @@ msgid ""
 "yet. With perpetual valuation, it counterbalances the stock valuation "
 "account at closing."
 msgstr ""
+"Счет для учета начисленной стоимости товаров, которые были доставлены, но по "
+"которым еще не выставлен счет. При непрерывной оценке запасов он балансирует "
+"счет оценки запасов при закрытии периода."
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_product_category__property_account_invoiced_not_delivered_id
@@ -1581,11 +1732,14 @@ msgid ""
 "yet. With perpetual valuation, it counterbalances the stock valuation "
 "account at closing."
 msgstr ""
+"Счет для учета начисленной стоимости товаров, по которым выставлен счет, но "
+"которые еще не доставлены. При непрерывной оценке запасов он балансирует "
+"счет оценки запасов при закрытии периода."
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__accrual_move_ids
 msgid "Accrual Entries"
-msgstr ""
+msgstr "Проводки начисления"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order_line__accrual_move_ids
@@ -1593,11 +1747,14 @@ msgid ""
 "Accrual entries generated for this line, so it isn't accrued again while one "
 "is still standing (posted, not yet reversed or cancelled)."
 msgstr ""
+"Проводки начислений, сформированные по данной строке (чтобы исключить "
+"повторное начисление, пока действует активная проводка: проведена, но еще не "
+"сторнирована и не отменена)."
 
 #. module: sale
 #: model:ir.model,name:sale.model_account_accrued_orders_wizard
 msgid "Accrued Orders Wizard"
-msgstr ""
+msgstr "Мастер начислений по заказам"
 
 #. module: sale
 #: model:ir.actions.server,name:sale.action_accrued_revenue_entry_sale_order_line
@@ -1608,7 +1765,7 @@ msgstr "Ввод начисленной выручки"
 #. odoo-python
 #: code:addons/sale/wizard/accrued_orders.py:0
 msgid "Accrued total"
-msgstr ""
+msgstr "Начисленная сумма"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__message_needaction
@@ -1617,7 +1774,6 @@ msgstr "Требуются действия"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__activity_ids
-#: model:ir.ui.menu,name:sale.sale_menu_config_activities
 msgid "Activities"
 msgstr "Активность"
 
@@ -1633,7 +1789,6 @@ msgstr "Оформление задачи-исключения"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__activity_plans_ids
-#: model:ir.ui.menu,name:sale.sale_menu_config_activity_plan
 msgid "Activity Plans"
 msgstr "Планы деятельности"
 
@@ -1649,20 +1804,8 @@ msgstr "Значок типа активности"
 
 #. module: sale
 #: model:ir.actions.act_window,name:sale.mail_activity_type_action_config_sale
-#: model:ir.ui.menu,name:sale.sale_menu_config_activity_type
 msgid "Activity Types"
 msgstr "Типы Активности"
-
-#. module: sale
-#: model_terms:ir.actions.act_window,help:sale.mail_activity_plan_action_sale_order
-msgid ""
-"Activity plans are used to assign a list of activities in just a few clicks\n"
-"                (e.g. \"Delivery scheduling\", \"Order Payment Follow-"
-"up\", ...)"
-msgstr ""
-"Планы дел позволяют назначать список дел в несколько кликов\n"
-"                (например, «Планирование доставки», «Контроль оплаты заказа» "
-"и т.п.)"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sales_order_filter
@@ -1678,17 +1821,17 @@ msgstr "Добавить"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Add Line"
-msgstr ""
+msgstr "Добавить строку"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Add Note"
-msgstr ""
+msgstr "Добавить примечание"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Add Section"
-msgstr ""
+msgstr "Добавить раздел"
 
 #. module: sale
 #. odoo-javascript
@@ -1703,11 +1846,6 @@ msgid "Add optional products"
 msgstr "Добавьте дополнительные продукты"
 
 #. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
-msgid "Add several variants to an order from a grid"
-msgstr "Добавление нескольких вариантов в заказ из сетки"
-
-#. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/combo_configurator_dialog/combo_configurator_dialog.xml:0
 #, fuzzy
@@ -1720,9 +1858,15 @@ msgid "Add/Remove Followers"
 msgstr "Добавить / удалить наблюдателей"
 
 #. module: sale
+#: model_terms:web_tutorial.step,message:sale.sale_tutorial_step_quotation_form_action_quotation_send
+msgid ""
+"All set? From here, you can send the quotation to your customer by email."
+msgstr ""
+
+#. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__allow_invoice_overages
 msgid "Allow Invoice Overages"
-msgstr ""
+msgstr "Разрешить превышение по счету"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__allowed_uom_ids
@@ -1732,12 +1876,12 @@ msgstr "Допуст. ед. изм."
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Allows you to send Pro Forma Invoice to your customers"
-msgstr ""
+msgstr "Позволяет отправлять клиентам счета-проформы"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_res_config_settings__group_proforma_sales
 msgid "Allows you to send pro forma invoice."
-msgstr ""
+msgstr "Позволяет отправлять счета-проформы."
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_product_document__attached_on_sale
@@ -1754,14 +1898,29 @@ msgid ""
 "page.\n"
 "e.g. this option can be useful to share Product description files."
 msgstr ""
+"Позволяет делиться документом с вашими клиентами в рамках продажи.\n"
+"Из коммерческого предложения: документ будет отправлен клиентам и доступен "
+"им в любое время.\n"
+"напр., эта опция может быть полезна для отправки файлов с описанием товара.\n"
+"При подтверждении заказа: документ будет отправлен клиентам и станет им "
+"доступен.\n"
+"напр., эта опция может быть полезна для отправки руководства пользователя "
+"или цифрового контента, купленного в интернет-магазине.\n"
+"На странице товара: документ будет доступен покупателям на странице товара.\n"
+"напр., эта опция может быть полезна для отправки файлов с описанием товара."
+
+#. module: sale
+#: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__amount_invoiced
+msgid "Already Invoiced"
+msgstr ""
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_payment_link_wizard__amount_paid
+#: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__amount_paid
 msgid "Already Paid"
 msgstr "Уже оплачено"
 
 #. module: sale
-#: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__amount_invoiced
 #: model:ir.model.fields,field_description:sale.field_sale_order__amount_invoiced
 msgid "Already invoiced"
 msgstr "Уже выставлен счет"
@@ -1782,17 +1941,24 @@ msgstr "Сумма"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__amount_unpaid
 msgid "Amount Remaining"
+msgstr "Остаток суммы"
+
+#. module: sale
+#: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__amount_total
+msgid "Amount Total"
 msgstr ""
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__amount_unpaid
 msgid "Amount left to pay to avoid double payment or double invoicing."
 msgstr ""
+"Остаток к оплате во избежание двойного платежа или повторного выставления "
+"счета."
 
 #. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
-msgid "Amount paid:"
-msgstr "Уплаченная сумма:"
+#: model:ir.model.fields,field_description:sale.field_sale_order__amount_to_pay
+msgid "Amount to Pay"
+msgstr ""
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_pay_modal
@@ -1841,28 +2007,9 @@ msgid "Apply"
 msgstr "Применить"
 
 #. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
-msgid ""
-"Apply manual discounts on sales order lines or display discounts computed "
-"from pricelists (option to activate in the pricelist configuration)."
-msgstr ""
-"Применять ручные скидки к строкам заказа на продажу или отображать скидки, "
-"рассчитанные по прейскурантам (опция активируется в конфигурации "
-"прейскуранта)."
-
-#. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.mass_cancel_orders_view_form
 msgid "Are you sure you want to cancel the selected item?"
 msgstr "Вы уверены, что хотите отменить выбранный элемент?"
-
-#. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.view_order_form
-msgid ""
-"Are you sure you want to void the authorized transaction? This action can't "
-"be undone."
-msgstr ""
-"Вы уверены, что хотите аннулировать авторизованную транзакцию? Это действие "
-"нельзя отменить."
 
 #. module: sale
 #. odoo-python
@@ -1872,11 +2019,16 @@ msgid ""
 "been used for this product, the change of unit of measure can not be done.\n"
 "If you want to change it, please archive the product and create a new one."
 msgstr ""
+"Поскольку для данного товара уже использовались другие единицы измерения "
+"(напр., %(problem_uom)s), отличные от %(uom)s, изменить единицу измерения "
+"невозможно.\n"
+"Если вы хотите изменить единицу измерения, архивируйте этот товар и создайте "
+"новый."
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__product_template__reinvoice_policy__sales_price
 msgid "At Sales price"
-msgstr ""
+msgstr "По цене продажи"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__product_template__reinvoice_policy__cost
@@ -1895,7 +2047,6 @@ msgstr "Значения атрибута"
 
 #. module: sale
 #: model:ir.ui.menu,name:sale.menu_product_attribute_action
-#: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Attributes"
 msgstr "Атрибуты"
 
@@ -1908,7 +2059,7 @@ msgstr "Разрешенные операции"
 #: model:ir.model.fields,field_description:sale.field_res_company__sale_automatic_invoice
 #: model:ir.model.fields,field_description:sale.field_res_config_settings__sale_automatic_invoice
 msgid "Automatic Invoicing"
-msgstr ""
+msgstr "Автоматическое выставление счетов"
 
 #. module: sale
 #. odoo-javascript
@@ -1954,19 +2105,16 @@ msgstr ""
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_service_material
 msgid "Bill for the work you deliver"
-msgstr ""
+msgstr "Выставляйте счета за выполненную работу"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__delivery_status
-#, fuzzy
 msgid ""
 "Blue: Not Delivered/Started\n"
 "            Orange: Partially Delivered\n"
-"            Green: Fully Delivered"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
 msgstr ""
-"Синий: Не доставлено / Не начато\n"
-"            Оранжевый: Частично доставлено\n"
-"            Зеленый: Полностью доставлено"
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_quotations
@@ -1981,15 +2129,11 @@ msgstr ""
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid ""
-"Boost your sales with multiple kinds of programs: Coupons, Promotions, Gift "
+"Boost your sales with multiple types of programs: Coupons, Promotions, Gift "
 "Card, Loyalty. Specific conditions can be set (products, customers, minimum "
 "purchase amount, period). Rewards can be discounts (% or amount) or free "
 "products."
 msgstr ""
-"Повышайте продажи с помощью различных видов программ: Купоны, Акции, "
-"Подарочные карты, Лояльность. Можно задать конкретные условия (продукты, "
-"клиенты, минимальная сумма покупки, период). В качестве вознаграждения могут "
-"выступать скидки (% or сумма) или бесплатные товары."
 
 #. module: sale
 #. odoo-javascript
@@ -2060,12 +2204,15 @@ msgid ""
 "Cancelling this order will set its status to 'Cancelled' and will update "
 "related documents and processes. Are you sure?"
 msgstr ""
+"Отмена этого заказа установит его статус в «Отменен» и обновит связанные "
+"документы и процессы. Вы уверены, что хотите продолжить?"
 
 #. module: sale
 #. odoo-python
 #: code:addons/sale/models/sale_order.py:0
 msgid "Cannot close %(orders_name)s: must be in 'Sales Order' state."
 msgstr ""
+"Невозможно закрыть %(orders_name)s: должен быть в статусе «Заказ на продажу»."
 
 #. module: sale
 #. odoo-python
@@ -2099,18 +2246,13 @@ msgstr ""
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
-msgid "Capture Transaction"
-msgstr "Захват транзакции"
+msgid "Capture Payment"
+msgstr ""
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Catalog"
 msgstr "Каталог"
-
-#. module: sale
-#: model:ir.ui.menu,name:sale.menu_product_categories
-msgid "Categories"
-msgstr "Категории"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_search
@@ -2135,6 +2277,11 @@ msgstr ""
 "деталей линий заказа. Рекоммендуем рассмотреть возможность обновления цен."
 
 #. module: sale
+#: model_terms:web_tutorial.step,message:sale.sale_tutorial_step_quotation_form_order_line_price_unit
+msgid "Check the price, and adjust it if needed."
+msgstr ""
+
+#. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/tours/sale.js:0
 msgid "Click here to add some products or services to your quotation."
@@ -2151,7 +2298,7 @@ msgstr "Нажмите, чтобы настроить"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form_sale_inherit
 msgid "Client's most used account"
-msgstr ""
+msgstr "Наиболее часто используемый счет клиента"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_pay_modal
@@ -2163,7 +2310,7 @@ msgstr "Закрыть"
 #. module: sale
 #: model:ir.actions.server,name:sale.model_sale_order_action_close_invoicing
 msgid "Close Invoicing"
-msgstr ""
+msgstr "Закрыть выставление счетов"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__collapse_composition
@@ -2176,9 +2323,10 @@ msgid "Collapse Prices"
 msgstr "Свернуть цены"
 
 #. module: sale
-#: model:ir.ui.menu,name:sale.menu_product_combos
-msgid "Combo Choices"
-msgstr "Комбинированные варианты"
+#. odoo-javascript
+#: code:addons/sale/static/src/xml/combo_menu_widget.xml:0
+msgid "Combo"
+msgstr "Комбо"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__combo_item_id
@@ -2270,12 +2418,17 @@ msgstr "Подтверждение заказов"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Confirmation"
-msgstr ""
+msgstr "Подтверждение"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_payment_link_wizard__confirmation_message
 msgid "Confirmation Message"
 msgstr "Сообщение для подтверждения"
+
+#. module: sale
+#: model:web_tutorial.tutorial,end_message:sale.sale_tutorial
+msgid "Congratulations, your first quotation is ready to be sent!"
+msgstr ""
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -2302,7 +2455,7 @@ msgstr "Консолидированный биллинг"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__consolidation_currency_id
 msgid "Consolidation Currency"
-msgstr ""
+msgstr "Валюта консолидации"
 
 #. module: sale
 #: model:ir.model,name:sale.model_res_partner
@@ -2330,6 +2483,7 @@ msgid "Create Draft"
 msgstr "Создать черновик"
 
 #. module: sale
+#: model:ir.actions.act_window,name:sale.action_view_sale_advance_payment_inv
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__advance_payment_method
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Create Invoice"
@@ -2344,11 +2498,6 @@ msgstr "Создание счетов-фактур"
 #: model:ir.model,website_form_label:sale.model_res_partner
 msgid "Create a Customer"
 msgstr "Создать клиента"
-
-#. module: sale
-#: model_terms:ir.actions.act_window,help:sale.mail_activity_plan_action_sale_order
-msgid "Create a Sale Order Activity Plan"
-msgstr "Создать план дел для заказа на продажу"
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_invoice_salesteams
@@ -2369,17 +2518,18 @@ msgid "Create a new quotation, the first step of a new sale!"
 msgstr "Создайте новое коммерческое предложение - первый шаг к новой продаже!"
 
 #. module: sale
-#: model:ir.actions.act_window,name:sale.action_view_sale_advance_payment_inv
-msgid "Create invoice(s)"
-msgstr "Создать счет(а)"
-
-#. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_invoice_salesteams
 msgid ""
 "Create invoices, register payments and keep track of the discussions with "
 "your customers."
 msgstr ""
 "Выставляйте счета, регистрируйте платежи и переписывайтесь с клиентами."
+
+#. module: sale
+#. odoo-javascript
+#: code:addons/sale/static/src/views/widgets/new_quotation_button/new_quotation_button.js:0
+msgid "Create new quotation"
+msgstr ""
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__service_tracking
@@ -2477,7 +2627,7 @@ msgstr "Индустрия клиентов"
 #: model:ir.model.fields,field_description:sale.field_account_analytic_line__order_id
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_list
 msgid "Customer Order"
-msgstr ""
+msgstr "Заказ клиента"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__access_url
@@ -2516,7 +2666,7 @@ msgstr "Клиенты"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/labeled_field_short_labels.js:0
 msgid "D%:"
-msgstr ""
+msgstr "Ск%:"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_list
@@ -2541,12 +2691,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__deduct_down_payments
 msgid "Deduct down payments"
 msgstr "Вычитайте первоначальные взносы"
-
-#. module: sale
-#: model:ir.model.fields,field_description:sale.field_res_company__quotation_validity_days
-#: model:ir.model.fields,field_description:sale.field_res_config_settings__quotation_validity_days
-msgid "Default Quotation Validity"
-msgstr "Срок действия коммерческого предложения по умолчанию"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__company_price_include
@@ -2582,10 +2726,11 @@ msgstr "Товар по умолчанию, используемый для ск
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__deferred_revenue
 msgid "Deferred Revenue"
-msgstr ""
+msgstr "Отложенная выручка"
 
 #. module: sale
 #. odoo-javascript
+#: code:addons/sale/static/src/js/combo_configurator_dialog/combo_configurator_dialog.xml:0
 #: code:addons/sale/static/src/js/sale_order_line_field/sale_order_line_field.xml:0
 msgid "Delete"
 msgstr "Удалить"
@@ -2593,7 +2738,7 @@ msgstr "Удалить"
 #. module: sale
 #: model:ir.actions.server,name:sale.model_sale_order_action_deliver_sold_quantity
 msgid "Deliver"
-msgstr ""
+msgstr "Доставить"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__qty_delivered_at_date
@@ -2605,7 +2750,7 @@ msgstr "Отгружено"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__qty_delivered_percent
 msgid "Delivered (%)"
-msgstr ""
+msgstr "Доставлено (%)"
 
 #. module: sale
 #. odoo-python
@@ -2759,11 +2904,6 @@ msgid "Discount Wizard"
 msgstr "Мастер скидок"
 
 #. module: sale
-#: model:res.groups,name:sale.group_discount_per_so_line
-msgid "Discount on lines"
-msgstr "Скидка на линии"
-
-#. module: sale
 #. odoo-python
 #: code:addons/sale/wizard/sale_order_discount.py:0
 msgid "Discount- On products with the following taxes %(taxes)s"
@@ -2775,7 +2915,8 @@ msgid "Discount:"
 msgstr "Скидка:"
 
 #. module: sale
-#: model:ir.model.fields,field_description:sale.field_res_config_settings__group_discount_per_so_line
+#. odoo-javascript
+#: code:addons/sale/static/src/xml/discount_menu_widget.xml:0
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Discounts"
 msgstr "Скидки"
@@ -2802,7 +2943,6 @@ msgstr "Отображение предупреждения о черновом 
 #: model:ir.model.fields,field_description:sale.field_product_attribute_custom_value__display_name
 #: model:ir.model.fields,field_description:sale.field_product_category__display_name
 #: model:ir.model.fields,field_description:sale.field_product_document__display_name
-#: model:ir.model.fields,field_description:sale.field_product_pricelist_item__display_name
 #: model:ir.model.fields,field_description:sale.field_product_product__display_name
 #: model:ir.model.fields,field_description:sale.field_product_template__display_name
 #: model:ir.model.fields,field_description:sale.field_res_company__display_name
@@ -2818,13 +2958,6 @@ msgstr "Отображение предупреждения о черновом 
 #: model:ir.model.fields,field_description:sale.field_utm_campaign__display_name
 msgid "Display Name"
 msgstr "Отображаемое имя"
-
-#. module: sale
-#: model:ir.model.fields,field_description:sale.field_res_company__display_product_images_on_so
-#: model:ir.model.fields,field_description:sale.field_res_config_settings__display_product_images_on_so
-#: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
-msgid "Display Product Images"
-msgstr ""
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__display_qty_widget
@@ -2843,7 +2976,7 @@ msgstr "Тип отображения"
 #: model:ir.model.fields,help:sale.field_sale_order__show_sol_numbers
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Display line numbers on Sales Orders."
-msgstr ""
+msgstr "Отображать номера строк в заказах на продажу."
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__distribution_analytic_account_ids
@@ -2854,7 +2987,7 @@ msgstr "Аналитический счет распределения"
 #: model:ir.model.fields,field_description:sale.field_sale_order__document_tax_mode
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__document_tax_mode
 msgid "Document Tax Mode"
-msgstr ""
+msgstr "Режим налогообложения документа"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
@@ -2871,6 +3004,7 @@ msgstr "Домен"
 #: code:addons/sale/models/sale_order_line.py:0
 #: code:addons/sale/wizard/sale_make_invoice_advance.py:0
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__amount
+#: model:ir.model.fields.selection,name:sale.selection__sale_advance_payment_inv__advance_payment_method__downpayment
 msgid "Down Payment"
 msgstr "Первоначальный взнос"
 
@@ -2887,11 +3021,6 @@ msgid "Down Payment (ref: %(reference)s on %(date)s)"
 msgstr "Предоплата (номер: %(reference)sот %(date)s)"
 
 #. module: sale
-#: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__fixed_amount
-msgid "Down Payment Amount (Fixed)"
-msgstr "Сумма первоначального взноса (фиксированная)"
-
-#. module: sale
 #. odoo-python
 #: code:addons/sale/models/sale_order_line.py:0
 msgid "Down Payment: %(date)s (Draft)"
@@ -2905,21 +3034,6 @@ msgid "Down Payments"
 msgstr "Авансовые платежи"
 
 #. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
-msgid "Down payment"
-msgstr "Первый взнос"
-
-#. module: sale
-#: model:ir.model.fields.selection,name:sale.selection__sale_advance_payment_inv__advance_payment_method__fixed
-msgid "Down payment (fixed amount)"
-msgstr "Первоначальный взнос (фиксированная сумма)"
-
-#. module: sale
-#: model:ir.model.fields.selection,name:sale.selection__sale_advance_payment_inv__advance_payment_method__percentage
-msgid "Down payment (percentage)"
-msgstr "Первоначальный взнос (в процентах)"
-
-#. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_pay_modal_amount_selector
 msgid "Down payment <br/>"
 msgstr "Первоначальный взнос <br/>"
@@ -2927,7 +3041,7 @@ msgstr "Первоначальный взнос <br/>"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_config_settings__downpayment_account_active
 msgid "Down payment Account Active"
-msgstr ""
+msgstr "Счет для авансовых платежей активен"
 
 #. module: sale
 #. odoo-python
@@ -2936,10 +3050,9 @@ msgid "Down payment invoice"
 msgstr "Счет на оплату аванса"
 
 #. module: sale
-#. odoo-python
-#: code:addons/sale/wizard/sale_make_invoice_advance.py:0
-msgid "Down payment of %s%%"
-msgstr "Первоначальный взнос %s%%"
+#: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
+msgid "Down payment:"
+msgstr "Авансовый платеж:"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order_line__is_downpayment
@@ -2955,7 +3068,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Download"
-msgstr ""
+msgstr "Скачать"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_company__downpayment_account_id
@@ -2981,6 +3094,11 @@ msgid "Duplicated Order"
 msgstr "Дублированный заказ"
 
 #. module: sale
+#: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
+msgid "Edit"
+msgstr ""
+
+#. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/sale_product_mixin.js:0
 msgid "Edit Configuration"
@@ -3000,7 +3118,7 @@ msgstr ""
 #. module: sale
 #: model:res.groups,name:sale.group_services_and_material
 msgid "Enable Services and Materials in Sales"
-msgstr ""
+msgstr "Включить услуги и материалы в модуле Продажи"
 
 #. module: sale
 #. odoo-javascript
@@ -3009,8 +3127,18 @@ msgid "Enter a customized value"
 msgstr "Введите настроенное значение"
 
 #. module: sale
+#: model_terms:ir.ui.view,arch_db:sale.view_order_form
+msgid "Enter a description..."
+msgstr "Введите описание..."
+
+#. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 msgid "Excl. Tax)"
+msgstr "без налога)"
+
+#. module: sale
+#: model:ir.model.fields,field_description:sale.field_sale_report__purchase_price
+msgid "Expected Cost"
 msgstr ""
 
 #. module: sale
@@ -3021,7 +3149,7 @@ msgstr "Ожидаемая дата"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_template_form_view
 msgid "Expenses, Services & Materials"
-msgstr ""
+msgstr "Расходы, услуги и материалы"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__validity_date
@@ -3042,7 +3170,7 @@ msgstr "Доп. данные по налогам"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__extra_total_fields
 msgid "Extra Total Fields"
-msgstr ""
+msgstr "Дополнительные итоговые поля"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__product_no_variant_attribute_value_ids
@@ -3103,6 +3231,8 @@ msgstr "Подписчики"
 msgid ""
 "Forbidden section quantity or section UoM on non section sale order line"
 msgstr ""
+"Запрещено указывать количество или единицу измерения для раздела в позиции "
+"заказа на продажу, не являющейся разделом"
 
 #. module: sale
 #: model:ir.model.constraint,message:sale.constraint_sale_order_line_non_accountable_null_fields
@@ -3119,7 +3249,7 @@ msgstr "Прогнозируемый остаток"
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__product_document__attached_on_sale__quotation
 msgid "From Quotation"
-msgstr ""
+msgstr "Из коммерческого предложения"
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_account_invoice_report_salesteam
@@ -3180,11 +3310,6 @@ msgid "Generated Orders"
 msgstr "Сгенерированные заказы"
 
 #. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
-msgid "Get warnings in orders for products or customers"
-msgstr "Получайте предупреждения в заказах на товары или клиентов"
-
-#. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_discount__discount_type__so_discount
 msgid "Global Discount"
 msgstr "Глобальные скидка"
@@ -3196,18 +3321,6 @@ msgid "Go ahead and send the quotation."
 msgstr "Отправьте коммерческое предложение."
 
 #. module: sale
-#. odoo-python
-#: code:addons/sale/wizard/accrued_orders.py:0
-msgid "Goods Delivered not Invoiced (perpetual valuation)"
-msgstr ""
-
-#. module: sale
-#. odoo-python
-#: code:addons/sale/wizard/accrued_orders.py:0
-msgid "Goods Invoiced not Delivered (perpetual valuation)"
-msgstr ""
-
-#. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order_line__product_type
 msgid ""
 "Goods are tangible materials and merchandise you provide.\n"
@@ -3215,11 +3328,6 @@ msgid ""
 msgstr ""
 "Товары  –  материальные изделия и продукция, которую вы поставляете.\n"
 "Услуга  –  нематериальный продукт, который вы предоставляете."
-
-#. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
-msgid "Grant discounts on sales order lines"
-msgstr "Предоставление скидок на позиции товаров в заказе на продажу"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_report__weight
@@ -3254,12 +3362,27 @@ msgstr "Есть сообщение"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__has_overages
 msgid "Has Overages"
-msgstr ""
+msgstr "Есть превышение"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__has_down_payments
 msgid "Has down payments"
 msgstr "Имеет первоначальный взнос"
+
+#. module: sale
+#: model_terms:ir.ui.view,arch_db:sale.view_order_form
+msgid "Hide Composition"
+msgstr "Скрыть состав"
+
+#. module: sale
+#: model_terms:ir.ui.view,arch_db:sale.view_order_form
+msgid "Hide Prices"
+msgstr "Скрыть цены"
+
+#. module: sale
+#: model_terms:web_tutorial.step,message:sale.sale_tutorial_step_quotation_form_order_line_product_uom_qty
+msgid "How many? Set the quantity."
+msgstr ""
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_account_accrued_orders_wizard__id
@@ -3278,7 +3401,6 @@ msgstr "Имеет первоначальный взнос"
 #: model:ir.model.fields,field_description:sale.field_product_attribute_custom_value__id
 #: model:ir.model.fields,field_description:sale.field_product_category__id
 #: model:ir.model.fields,field_description:sale.field_product_document__id
-#: model:ir.model.fields,field_description:sale.field_product_pricelist_item__id
 #: model:ir.model.fields,field_description:sale.field_product_product__id
 #: model:ir.model.fields,field_description:sale.field_product_template__id
 #: model:ir.model.fields,field_description:sale.field_res_company__id
@@ -3321,6 +3443,8 @@ msgstr "Если отмечено, некоторые сообщения име�
 #: model:ir.model.fields,help:sale.field_sale_order__invoicing_closed
 msgid "If enabled, the order is considered fully invoiced regardless of lines."
 msgstr ""
+"Если включено, заказ считается полностью выставленным к оплате независимо от "
+"содержимого строк."
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__journal_id
@@ -3330,6 +3454,12 @@ msgid ""
 msgstr ""
 "Если установлено, СЦ будет выставлять счета в этом журнале; в противном "
 "случае используется журнал продаж с наименьшей последовательностью."
+
+#. module: sale
+#. odoo-python
+#: code:addons/sale/models/sale_order_line.py:0
+msgid "If the cost is not 0, it is not possible to set the margin to 100%"
+msgstr ""
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -3346,6 +3476,8 @@ msgid ""
 "If you change the pricelist, the prices of all order lines will be updated "
 "accordingly."
 msgstr ""
+"При изменении прайс-листа цены во всех строках заказа будут обновлены "
+"автоматически."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -3356,11 +3488,6 @@ msgstr "Немедленно"
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Import Amazon orders and sync deliveries"
 msgstr "Импортируйте заказы Amazon и синхронизируйте доставку"
-
-#. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
-msgid "Import Shopee orders and sync deliveries"
-msgstr "Импорт заказов Shopee и синхронизация доставок"
 
 #. module: sale
 #. odoo-python
@@ -3474,7 +3601,7 @@ msgstr "Позиции счета"
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__invoice_overages
 #: model:ir.model.fields,field_description:sale.field_sale_order__invoice_overages
 msgid "Invoice Overages"
-msgstr ""
+msgstr "Превышения в счетах"
 
 #. module: sale
 #: model:mail.message.subtype,name:sale.mt_salesteam_invoice_paid
@@ -3509,7 +3636,7 @@ msgstr ""
 #. module: sale
 #: model:ir.model.fields,help:sale.field_account_analytic_line__reinvoice_move_id
 msgid "Invoice created from related SO line"
-msgstr ""
+msgstr "Счет создан из связанной строки заказа на продажу"
 
 #. module: sale
 #. odoo-python
@@ -3521,7 +3648,7 @@ msgstr ""
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__invoice_to_be_issued
 msgid "Invoice to be Issued"
-msgstr ""
+msgstr "Невыставленный счет"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__qty_invoiced_at_date
@@ -3538,12 +3665,12 @@ msgstr "Сумма выставленных счетов"
 #: model:ir.model.fields,field_description:sale.field_product_category__property_account_invoiced_not_delivered_id
 #: model:ir.model.fields,field_description:sale.field_res_company__account_invoiced_not_delivered_id
 msgid "Invoiced Not Delivered Account"
-msgstr ""
+msgstr "Счет для учета выставленных, но еще не доставленных товаров"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_product_category__property_account_invoiced_not_delivered_active
 msgid "Invoiced Not Delivered Account Active"
-msgstr ""
+msgstr "Счет для учета выставленных, но еще не доставленных товаров активен"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__qty_invoiced
@@ -3581,15 +3708,21 @@ msgid "Invoices Statistics"
 msgstr "Статистика по счетам"
 
 #. module: sale
+#. odoo-python
+#: code:addons/sale/models/account_move.py:0
+msgid "Invoices should be in the same currency as linked sale orders."
+msgstr ""
+
+#. module: sale
 #: model:ir.model.fields,field_description:sale.field_product_category__property_account_invoices_to_issue_id
 #: model:ir.model.fields,field_description:sale.field_res_company__account_invoices_to_issue_id
 msgid "Invoices to be Issued Account"
-msgstr ""
+msgstr "Счет для выставления счетов"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_product_category__property_account_invoices_to_issue_active
 msgid "Invoices to be Issued Account Active"
-msgstr ""
+msgstr "Счет для выставления счетов активен"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -3610,13 +3743,13 @@ msgstr "Политика выставления счетов"
 #. odoo-python
 #: code:addons/sale/models/sale_order.py:0
 msgid "Invoicing closed"
-msgstr ""
+msgstr "Выставление счетов закрыто"
 
 #. module: sale
 #. odoo-python
 #: code:addons/sale/models/sale_order.py:0
 msgid "Invoicing reopened"
-msgstr ""
+msgstr "Выставление счетов возобновлено"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_account_move_line__is_downpayment
@@ -3641,7 +3774,7 @@ msgstr "Товар в архиве"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__mandatory_product
 msgid "Is Product Mandatory"
-msgstr ""
+msgstr "Является ли товар обязательным"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__is_downpayment
@@ -3679,9 +3812,19 @@ msgid ""
 msgstr "Запрещается изменять следующие поля в заблокированном порядке: %s"
 
 #. module: sale
+#. odoo-python
+#: code:addons/sale/models/sale_order.py:0
+msgid ""
+"It seems that there is already a payment in progress for your order; you "
+"can't modify it anymore."
+msgstr ""
+"Похоже, по вашему заказу уже выполняется платеж, поэтому вы больше не можете "
+"вносить в него изменения."
+
+#. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__journal_id
 msgid "Journal"
-msgstr ""
+msgstr "Журнал"
 
 #. module: sale
 #: model:ir.model,name:sale.model_account_move
@@ -3696,31 +3839,31 @@ msgstr "Элемент журнала"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__label
 msgid "Label"
-msgstr ""
+msgstr "Метка"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/date_filter_button/date_filter_button.js:0
 msgid "Last 30 days"
-msgstr ""
+msgstr "Последние 30 дней"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/date_filter_button/date_filter_button.js:0
 msgid "Last 365 days"
-msgstr ""
+msgstr "Последние 365 дней"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/date_filter_button/date_filter_button.js:0
 msgid "Last 7 days"
-msgstr ""
+msgstr "Последние 30 дней"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/date_filter_button/date_filter_button.js:0
 msgid "Last 90 days"
-msgstr ""
+msgstr "Последние 90 дней"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__write_uid
@@ -3763,11 +3906,21 @@ msgid "Let’s create a beautiful quotation in a few clicks ."
 msgstr "Создайте красивое коммерческое предложение за несколько кликов."
 
 #. module: sale
+#: model_terms:ir.ui.view,arch_db:sale.view_order_form
+msgid "Line"
+msgstr "Строка"
+
+#. module: sale
+#: model:ir.model.fields,field_description:sale.field_sale_order_line__line_number_offset
+msgid "Line Number Offset"
+msgstr "Смещение нумерации строк"
+
+#. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_company__show_sol_numbers
 #: model:ir.model.fields,field_description:sale.field_res_config_settings__show_sol_numbers
 #: model:ir.model.fields,field_description:sale.field_sale_order__show_sol_numbers
 msgid "Line Numbers"
-msgstr ""
+msgstr "Номера строк"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__linked_line_id
@@ -3811,6 +3964,8 @@ msgid ""
 "Log your services deliveries, additional materials and expenses to invoice "
 "accurately."
 msgstr ""
+"Фиксируйте оказание услуг, дополнительные материалы и расходы для точного "
+"выставления счетов."
 
 #. module: sale
 #. odoo-javascript
@@ -3827,11 +3982,8 @@ msgstr ""
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid ""
-"Make your quote attractive by adding header pages, product descriptions and "
-"footer pages to your quote."
+"Make your quote attractive by adding pages and product details to your quote."
 msgstr ""
-"Сделайте свое предложение привлекательным, добавив к нему начальные "
-"страницы, описания товаров и нижние колонтитулы."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -3848,12 +4000,18 @@ msgstr "Управляйте планами продаж, целями кома�
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_config_settings__sale_order_mandatory_product
 msgid "Mandatory Product"
-msgstr ""
+msgstr "Обязательный товар"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_line__qty_delivered_method__manual
 msgid "Manual"
 msgstr "Руководство"
+
+#. module: sale
+#. odoo-javascript
+#: code:addons/sale/static/src/xml/discount_menu_widget.xml:0
+msgid "Manual Discount"
+msgstr "Ручная скидка"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__res_company__sale_onboarding_payment_method__manual
@@ -3863,7 +4021,7 @@ msgstr "Платёж вручную"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__invoicing_closed
 msgid "Manually Closed For Invoicing"
-msgstr ""
+msgstr "Вручную закрыто для выставления счетов"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__product_template__service_type__manual
@@ -3889,9 +4047,29 @@ msgstr ""
 "вносите в нее рабочие часы."
 
 #. module: sale
+#: model:ir.model.fields,field_description:sale.field_sale_order__margin
+#: model:ir.model.fields,field_description:sale.field_sale_order_line__margin
+#: model:ir.model.fields,field_description:sale.field_sale_report__margin
+msgid "Margin"
+msgstr ""
+
+#. module: sale
+#. odoo-python
+#: code:addons/sale/models/sale_order.py:0
+msgid "Margin (%(percent).0f%%)"
+msgstr ""
+
+#. module: sale
+#: model:ir.model.fields,field_description:sale.field_sale_order__margin_percent
+#: model:ir.model.fields,field_description:sale.field_sale_order_line__margin_percent
+#: model:ir.model.fields,field_description:sale.field_sale_report__margin_percent
+msgid "Margin (%)"
+msgstr ""
+
+#. module: sale
 #: model:ir.actions.server,name:sale.model_sale_order_action_quotation_sent
 msgid "Mark as Sent"
-msgstr ""
+msgstr "Отметить как отправленное"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.account_invoice_form
@@ -3901,12 +4079,12 @@ msgstr "Маркетинг"
 #. module: sale
 #: model:ir.ui.menu,name:sale.menu_sale_marketplaces
 msgid "Marketplaces"
-msgstr ""
+msgstr "Маркетплейсы"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Иконка Material (например, checklist)"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_account_bank_statement_line__medium_id
@@ -3951,6 +4129,12 @@ msgstr "Администратор Митчелл"
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/sale_order_line_field/sale_order_line_field.xml:0
+msgid "More options"
+msgstr ""
+
+#. module: sale
+#. odoo-javascript
+#: code:addons/sale/static/src/js/sale_order_line_field/sale_order_line_field.xml:0
 msgid "Move Down"
 msgstr "Переместить ниже"
 
@@ -3963,7 +4147,7 @@ msgstr "Переместить выше"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_search
 msgid "My"
-msgstr ""
+msgstr "Мои"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sales_order_filter
@@ -3994,12 +4178,12 @@ msgstr "Мои позиции заказа на продажу"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/dashboard/dashboard.xml:0
 msgid "N/A"
-msgstr ""
+msgstr "Нет данных"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__product_document__attached_on_sale__hidden
 msgid "Never"
-msgstr ""
+msgstr "Никогда"
 
 #. module: sale
 #. odoo-python
@@ -4008,6 +4192,8 @@ msgid "New"
 msgstr "Новый"
 
 #. module: sale
+#. odoo-javascript
+#: code:addons/sale/static/src/views/widgets/new_quotation_button/new_quotation_button.js:0
 #: model:ir.actions.act_window,name:sale.action_quotation_form
 msgid "New Quotation"
 msgstr "Новое коммерческое предложение"
@@ -4038,6 +4224,12 @@ msgid "No"
 msgstr "Нет"
 
 #. module: sale
+#. odoo-javascript
+#: code:addons/sale/static/src/xml/combo_menu_widget.xml:0
+msgid "No Combo Product Available"
+msgstr "Нет доступных комбо-товаров"
+
+#. module: sale
 #. odoo-python
 #: code:addons/sale/models/sale_order.py:0
 msgid "No attachment was provided"
@@ -4056,18 +4248,18 @@ msgstr "Больше нельзя редактировать подтвержд�
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "No, go back"
-msgstr ""
+msgstr "Нет, вернуться"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_orders
 msgid "Not Available"
-msgstr ""
+msgstr "Недоступно"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_view_search_inherit_quotation
 #: model_terms:ir.ui.view,arch_db:sale.view_order_product_search
 msgid "Not Cancelled"
-msgstr ""
+msgstr "Не отменено"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__delivery_status__pending
@@ -4105,7 +4297,7 @@ msgstr "Число действий"
 msgid ""
 "Number of days between the order confirmation and the shipping of the "
 "products"
-msgstr ""
+msgstr "Количество дней между подтверждением заказа и отгрузкой товаров"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__message_has_error_counter
@@ -4142,7 +4334,7 @@ msgstr "На все позиции заказа"
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__product_document__attached_on_sale__sale_order
 msgid "On Order Confirmation"
-msgstr ""
+msgstr "При подтверждении заказа"
 
 #. module: sale
 #. odoo-python
@@ -4152,6 +4344,9 @@ msgid ""
 "to track if something gets invoiced or delivered).\n"
 "Set the quantity to 0 instead."
 msgstr ""
+"После подтверждения заказа на продажу вы не можете удалить одну из его строк "
+"(нам нужно отслеживать, был ли выставлен счет или произведена доставка). "
+"Вместо этого установите для количества значение 0."
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.act_res_partner_2_sale_order
@@ -4218,19 +4413,16 @@ msgstr "Вариант для: %s"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_product_product__optional_product_ids
 #: model:ir.model.fields,field_description:sale.field_product_template__optional_product_ids
-msgid "Optional Products"
-msgstr "Дополнительные продукты"
+msgid "Options"
+msgstr ""
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_product_product__optional_product_ids
 #: model:ir.model.fields,help:sale.field_product_template__optional_product_ids
 msgid ""
-"Optional Products are suggested whenever the customer hits *Add to Cart* "
-"(cross-sell strategy, e.g. for computers: warranty, software, etc.)."
+"Options are suggested whenever the customer hits *Add to Cart* (cross-sell "
+"strategy, e.g. for computers: warranty, software, etc.)."
 msgstr ""
-"Дополнительные продукты предлагаются всякий раз, когда клиент попадает "
-"*Добавить в корзину * (кросс продажи стратегии, например, для компьютеров: "
-"гарантия, программное обеспечение и т.д.)."
 
 #. module: sale
 #. odoo-python
@@ -4278,7 +4470,7 @@ msgstr "Статус счета заказа"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_report__line_name
 msgid "Order Line Name"
-msgstr ""
+msgstr "Название строки заказа"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__order_line
@@ -4337,13 +4529,13 @@ msgstr "Заказы"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/dashboard/dashboard.js:0
 msgid "Orders to Confirm"
-msgstr ""
+msgstr "Заказы к подтверждению"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/dashboard/dashboard.js:0
 msgid "Orders to Deliver"
-msgstr ""
+msgstr "Заказы к доставке"
 
 #. module: sale
 #. odoo-javascript
@@ -4376,13 +4568,18 @@ msgstr "Конструктор коммерческих предложений �
 #. module: sale
 #: model:ir.actions.report,name:sale.action_report_pro_forma_invoice
 msgid "PRO FORMA Invoice"
-msgstr ""
+msgstr "Счет-проформа"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/product/product.js:0
 msgid "Packaging"
 msgstr "Упаковка"
+
+#. module: sale
+#: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
+msgid "Paid:"
+msgstr "Оплачено:"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__parent_id
@@ -4435,7 +4632,7 @@ msgstr "Оплата"
 #. module: sale
 #: model:ir.actions.act_window,name:sale.action_sale_order_generate_link
 msgid "Payment Link"
-msgstr ""
+msgstr "Ссылка для оплаты"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__preferred_payment_method_line_id
@@ -4472,7 +4669,7 @@ msgstr "Сумма платежных транзакций"
 #: model:ir.ui.menu,name:sale.payment_provider_menu
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Payments"
-msgstr ""
+msgstr "Платежи"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__pending_email_template_id
@@ -4480,6 +4677,7 @@ msgid "Pending Email Template"
 msgstr "Отложенный шаблон электронной почты"
 
 #. module: sale
+#: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__percentage
 #: model:ir.model.fields,field_description:sale.field_sale_order_discount__discount_percentage
 msgid "Percentage"
 msgstr "Процент"
@@ -4499,7 +4697,7 @@ msgstr "URL доступа к порталу"
 #: model:ir.model.fields,field_description:sale.field_res_config_settings__prepayment_percent
 #: model:ir.model.fields,field_description:sale.field_sale_order__prepayment_percent
 msgid "Prepayment"
-msgstr ""
+msgstr "Предоплата"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_payment_link_wizard__prepayment_amount
@@ -4517,7 +4715,7 @@ msgstr "Процент предоплаты должен быть действи
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Prevent selling without a linked product"
-msgstr ""
+msgstr "Запретить продажу без связанного товара"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -4527,12 +4725,12 @@ msgstr "Предпросмотр"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_product_product__previously_bought_by_customer
 msgid "Previously Bought By Customer"
-msgstr ""
+msgstr "Ранее приобретено клиентом"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_view_search_catalog
 msgid "Previously bought"
-msgstr ""
+msgstr "Ранее приобретено"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__price_reduce_taxexcl
@@ -4556,13 +4754,7 @@ msgid "Pricelist Item"
 msgstr "Позиция прайс-листа"
 
 #. module: sale
-#: model:ir.model,name:sale.model_product_pricelist_item
-msgid "Pricelist Rule"
-msgstr "Правило прейскуранта"
-
-#. module: sale
 #: model:ir.ui.menu,name:sale.menu_product_pricelist_main
-#: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Pricelists"
 msgstr "Прайс-листы"
 
@@ -4572,19 +4764,24 @@ msgid "Pricing"
 msgstr "Стоимость"
 
 #. module: sale
+#: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
+msgid "Pro Forma"
+msgstr ""
+
+#. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_config_settings__group_proforma_sales
 msgid "Pro Forma Invoice"
-msgstr ""
+msgstr "Счет-проформа"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
 msgid "Pro Forma Invoice #"
-msgstr ""
+msgstr "Счет-проформа №"
 
 #. module: sale
 #: model:res.groups,name:sale.group_proforma_sales
 msgid "Pro Forma Invoices"
-msgstr ""
+msgstr "Счета-проформы"
 
 #. module: sale
 #. odoo-javascript
@@ -4633,6 +4830,12 @@ msgid "Product Image"
 msgstr "Изображение товара"
 
 #. module: sale
+#: model:ir.model.fields,field_description:sale.field_res_company__display_product_images_on_so
+#: model:ir.model.fields,field_description:sale.field_res_config_settings__display_product_images_on_so
+msgid "Product Images"
+msgstr ""
+
+#. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__product_template_id
 msgid "Product Template"
 msgstr "Шаблон Продукта"
@@ -4664,9 +4867,14 @@ msgid "Products"
 msgstr "Товары"
 
 #. module: sale
+#: model:product.pricelist,name:sale.list_b2b
+msgid "Professional Prices"
+msgstr ""
+
+#. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__commitment_date
 msgid "Promised Delivery"
-msgstr ""
+msgstr "Плановая дата доставки"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -4676,7 +4884,7 @@ msgstr "Акции, бонусные карты и подарочные серт
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 msgid "Provide feedback"
-msgstr ""
+msgstr "Оставить отзыв"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_line_tree
@@ -4707,7 +4915,7 @@ msgstr "К-во заказанных"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__qty_overage
 msgid "Qty Overage"
-msgstr ""
+msgstr "Превышение количества"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_report__qty_to_deliver
@@ -4785,6 +4993,12 @@ msgid "Quotation Sent"
 msgstr "Коммерческое предложение отправлено"
 
 #. module: sale
+#: model:ir.model.fields,field_description:sale.field_res_company__quotation_validity_days
+#: model:ir.model.fields,field_description:sale.field_res_config_settings__quotation_validity_days
+msgid "Quotation Validity"
+msgstr ""
+
+#. module: sale
 #. odoo-python
 #: code:addons/sale/wizard/res_config_settings.py:0
 msgid "Quotation Validity is required and must be greater or equal to 0."
@@ -4806,7 +5020,7 @@ msgstr "Коммерческое предложение подтверждено
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "Quotation for"
-msgstr ""
+msgstr "Коммерческое предложение для"
 
 #. module: sale
 #: model:mail.message.subtype,description:sale.mt_order_sent
@@ -4859,7 +5073,7 @@ msgstr "Котировки для рассмотрения"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__consolidation_rate
 msgid "Rate"
-msgstr ""
+msgstr "Курс"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__rating_ids
@@ -4879,14 +5093,14 @@ msgid "Re-Invoice Policy visible"
 msgstr "Политика повторного выставления счетов видна"
 
 #. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.product_template_view_form
-msgid "Recommend when 'Adding to Cart' or quotation"
-msgstr "Рекомендуем при \"добавлении в корзину\" или предложении"
+#: model_terms:web_tutorial.step,message:sale.sale_tutorial_step_quotation_list_new
+msgid "Ready to sell? Build your first quotation right here."
+msgstr ""
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "Ref:"
-msgstr ""
+msgstr "Ссылка:"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.account_invoice_form
@@ -4902,13 +5116,13 @@ msgstr "Ссылка на документ, который породил это
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_advance_payment_inv__advance_payment_method__delivered
-msgid "Regular invoice"
-msgstr "Обычный счет"
+msgid "Regular Invoice"
+msgstr ""
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 msgid "Reject"
-msgstr ""
+msgstr "Отклонить"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
@@ -4918,7 +5132,7 @@ msgstr "Отклонить предложение"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 msgid "Reject this quotation"
-msgstr ""
+msgstr "Отклонить это коммерческое предложение"
 
 #. module: sale
 #. odoo-javascript
@@ -4936,7 +5150,7 @@ msgstr "Удалить один"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Reopen Invoicing"
-msgstr ""
+msgstr "Возобновить выставление счетов"
 
 #. module: sale
 #: model:ir.model,name:sale.model_ir_actions_report
@@ -4995,7 +5209,7 @@ msgstr "Доходы, полученные в результате кампан�
 #. module: sale
 #: model:portal.entry,description:sale.portal_quotations_to_review
 msgid "Review your quotations"
-msgstr ""
+msgstr "Просмотреть коммерческие предложения"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__message_has_sms_error
@@ -5008,16 +5222,14 @@ msgid "SO0000"
 msgstr "SO0000"
 
 #. module: sale
-#. odoo-javascript
-#: code:addons/sale/static/src/js/sale_action_helper/sale_action_helper_dialog.xml:0
+#: model_terms:ir.ui.view,arch_db:sale.sale_order_view_help
 msgid "Sale"
 msgstr "Продажа"
 
 #. module: sale
-#: model:ir.model.fields,field_description:sale.field_account_move_line__sale_line_warn_msg
-#: model:ir.model.fields,field_description:sale.field_sale_order_line__sale_line_warn_msg
-msgid "Sale Line Warn Msg"
-msgstr "Текст предупр. в строке"
+#: model_terms:ir.ui.view,arch_db:sale.view_category_property_form
+msgid "Sale Accruals"
+msgstr ""
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__sale_order_ids
@@ -5034,16 +5246,6 @@ msgstr "Заказ на продажу"
 #: model:ir.model.fields,field_description:sale.field_res_users__sale_order_count
 msgid "Sale Order Count"
 msgstr "Счетчик заказов на продажу"
-
-#. module: sale
-#: model:ir.actions.act_window,name:sale.mail_activity_plan_action_sale_order
-msgid "Sale Order Plans"
-msgstr "Планы заказов на продажу"
-
-#. module: sale
-#: model:ir.model.fields,field_description:sale.field_res_config_settings__group_warning_sale
-msgid "Sale Order Warnings"
-msgstr "Предупреждения о порядке продажи"
 
 #. module: sale
 #. odoo-python
@@ -5063,11 +5265,6 @@ msgstr "Количество заказов на продажу"
 #: model:ir.model.fields,field_description:sale.field_sale_order__sale_warning_text
 msgid "Sale Warning"
 msgstr "Предупреждение о распродаже"
-
-#. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
-msgid "Sale Warnings"
-msgstr "Предупреждения о продаже"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_company__sale_onboarding_payment_method
@@ -5130,11 +5327,6 @@ msgid "Sales Analysis Report"
 msgstr "Отчет об анализе продаж"
 
 #. module: sale
-#: model:ir.model.fields,field_description:sale.field_res_config_settings__module_sale_product_matrix
-msgid "Sales Grid Entry"
-msgstr "Sales Grid Entry"
-
-#. module: sale
 #. odoo-python
 #: code:addons/sale/models/sale_order.py:0
 #: model:ir.model,name:sale.model_sale_order
@@ -5169,8 +5361,10 @@ msgid "Sales Order Line"
 msgstr "Позиция заказа на продажу"
 
 #. module: sale
+#: model:ir.model.fields,field_description:sale.field_account_move_line__sale_line_warn_msg
 #: model:ir.model.fields,field_description:sale.field_product_product__sale_line_warn_msg
 #: model:ir.model.fields,field_description:sale.field_product_template__sale_line_warn_msg
+#: model:ir.model.fields,field_description:sale.field_sale_order_line__sale_line_warn_msg
 msgid "Sales Order Line Warning"
 msgstr "Предупреждение в строке заказа на продажу"
 
@@ -5194,7 +5388,7 @@ msgstr "Позиции заказа на продажу, связанные с �
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "Sales Order for"
-msgstr ""
+msgstr "Заказ на продажу для"
 
 #. module: sale
 #. odoo-python
@@ -5210,7 +5404,6 @@ msgstr "Заказ(ы) на продажу"
 #: model:ir.actions.act_window,name:sale.action_orders_salesteams
 #: model:ir.actions.act_window,name:sale.action_orders_to_invoice_salesteams
 #: model:ir.model.fields,field_description:sale.field_payment_transaction__sale_order_ids
-#: model:ir.ui.menu,name:sale.menu_sales_config
 #: model_terms:ir.ui.view,arch_db:sale.crm_team_view_kanban_dashboard
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_home_menu_sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_tree
@@ -5227,7 +5420,7 @@ msgstr "Заказы на продажу"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/dashboard/dashboard.js:0
 msgid "Sales Revenue"
-msgstr ""
+msgstr "Выручка от продаж"
 
 #. module: sale
 #: model:ir.model,name:sale.model_crm_team
@@ -5244,14 +5437,9 @@ msgid "Sales Team"
 msgstr "Команда продаж"
 
 #. module: sale
-#: model:ir.ui.menu,name:sale.sales_team_config
-msgid "Sales Teams"
-msgstr "Команды продаж"
-
-#. module: sale
 #: model:ir.module.module,summary:base.module_sale
 msgid "Sales internal machinery"
-msgstr ""
+msgstr "Внутренние механизмы продаж"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_account_analytic_line__so_line
@@ -5277,7 +5465,7 @@ msgstr "Продажи: Оплата произведена"
 #. module: sale
 #: model:mail.template,name:sale.email_template_proforma
 msgid "Sales: Send Pro Forma"
-msgstr ""
+msgstr "Продажи: отправить счет-проформу"
 
 #. module: sale
 #: model:mail.template,name:sale.email_template_edi_sale
@@ -5308,7 +5496,7 @@ msgstr "Продавцы"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/tours/sale.js:0
 msgid "Save the line."
-msgstr ""
+msgstr "Сохранить строку."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sales_order_filter
@@ -5318,6 +5506,7 @@ msgstr "Поиск заказа на продажу"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_line__display_type__line_section
+#: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Section"
 msgstr "Раздел"
 
@@ -5327,11 +5516,9 @@ msgid "Section Name (eg. Products, Services)"
 msgstr "Название раздела (например, продукты, услуги и т.п.)"
 
 #. module: sale
-#. odoo-javascript
-#: code:addons/sale/static/src/js/section_qty_field/section_qty_field.js:0
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__section_qty
 msgid "Section Quantity"
-msgstr ""
+msgstr "Количество в разделе"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -5342,13 +5529,7 @@ msgstr "Итог по разделу"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__section_uom_id
 msgid "Section Unit of Measure"
-msgstr ""
-
-#. module: sale
-#. odoo-javascript
-#: code:addons/sale/static/src/js/section_uom_field/section_uom_field.js:0
-msgid "Section UoM"
-msgstr ""
+msgstr "Единица измерения раздела"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__access_token
@@ -5359,7 +5540,7 @@ msgstr "Токен безопасности"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/tours/sale.js:0
 msgid "Select New Quotation."
-msgstr ""
+msgstr "Выберите «Новое коммерческое предложение»."
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__selected_combo_items
@@ -5387,12 +5568,17 @@ msgstr "Отправить"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Send PRO FORMA Invoice"
-msgstr ""
+msgstr "Отправить счет-проформу"
 
 #. module: sale
 #: model:ir.actions.server,name:sale.model_sale_order_send_mail
 msgid "Send an email"
 msgstr "Отправить электронное письмо"
+
+#. module: sale
+#: model:web_tutorial.tutorial,title:sale.sale_tutorial
+msgid "Send your first quotation"
+msgstr ""
 
 #. module: sale
 #: model:mail.template,description:sale.mail_template_sale_confirmation
@@ -5416,7 +5602,7 @@ msgstr "Последовательность"
 #: model:ir.model.fields,field_description:sale.field_account_bank_statement_line__service_line_count
 #: model:ir.model.fields,field_description:sale.field_account_move__service_line_count
 msgid "Service Line Count"
-msgstr ""
+msgstr "Количество строк услуг"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.account_invoice_form
@@ -5429,12 +5615,12 @@ msgstr "Услуги"
 #: model:ir.ui.menu,name:sale.menu_service_material
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_list
 msgid "Services & Material"
-msgstr ""
+msgstr "Услуги и материалы"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_config_settings__group_services_and_material
 msgid "Services & Materials"
-msgstr ""
+msgstr "Услуги и материалы"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -5458,7 +5644,6 @@ msgid "Share"
 msgstr "Поделиться"
 
 #. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Shipping"
 msgstr "Доставка"
@@ -5466,17 +5651,12 @@ msgstr "Доставка"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_orders
 msgid "Shipping Status"
-msgstr ""
-
-#. module: sale
-#: model:ir.model.fields,field_description:sale.field_res_config_settings__module_sale_shopee
-msgid "Shopee Sync"
-msgstr "Синхронизация Shopee"
+msgstr "Статус доставки"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__show_ship_button
 msgid "Show Ship Button"
-msgstr ""
+msgstr "Показать кнопку доставки"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sales_order_filter
@@ -5488,6 +5668,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Show product images on your PDF and online quotes."
 msgstr ""
+"Показывать изображения товаров в коммерческих предложениях (PDF и онлайн)."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
@@ -5540,6 +5721,9 @@ msgid ""
 "Sold in the last 365 days. Outgoing represents confirmed sales orders not "
 "delivered, or partially delivered"
 msgstr ""
+"Продано за последние 365 дней. В графе «Исходящие» отображаются "
+"подтвержденные заказы на продажу, которые еще не доставлены или доставлены "
+"частично"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.mass_cancel_orders_view_form
@@ -5665,13 +5849,13 @@ msgstr "Системный параметр"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/labeled_field_short_labels.js:0
 msgid "TE:"
-msgstr ""
+msgstr "Без налога:"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/labeled_field_short_labels.js:0
 msgid "TI:"
-msgstr ""
+msgstr "С налогом:"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__tag_ids
@@ -5714,7 +5898,7 @@ msgstr "Налог включен"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 msgid "Tax Included"
-msgstr ""
+msgstr "Включая налог"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_tree
@@ -5748,6 +5932,11 @@ msgstr ""
 "(sale_order_count)s. Рекомендуем отменить их или заархивировать команду."
 
 #. module: sale
+#: model:ir.ui.menu,name:sale.sales_team_config
+msgid "Teams"
+msgstr "Команды"
+
+#. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__technical_price_unit
 msgid "Technical Price Unit"
 msgstr "Техническая цена за единицу"
@@ -5765,7 +5954,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale/models/sale_order.py:0
 msgid "Template for Quotations"
-msgstr ""
+msgstr "Шаблон для коммерческих предложений"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__terms_type
@@ -5841,7 +6030,7 @@ msgstr "Сумма меньше суммы предоплаты."
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__prepayment_amount
 msgid "The amount that must be paid by the customer to confirm the order."
-msgstr ""
+msgstr "Сумма, которую клиент должен оплатить для подтверждения заказа."
 
 #. module: sale
 #. odoo-python
@@ -5862,11 +6051,6 @@ msgid ""
 msgstr ""
 "Дата доставки наступила раньше, чем предполагалось. Возможно, вы не сможете "
 "соблюсти дату доставки."
-
-#. module: sale
-#: model:ir.model.fields,help:sale.field_sale_advance_payment_inv__fixed_amount
-msgid "The fixed amount to be invoiced in advance."
-msgstr "Фиксированная сумма, на которую выставляется авансовый счет."
 
 #. module: sale
 #. odoo-python
@@ -5893,6 +6077,8 @@ msgid ""
 "The following sale orders %(invalid_orders)s can't be delivered. Cancelled "
 "all deliveries."
 msgstr ""
+"Следующие заказы на продажу %(invalid_orders)s не могут быть доставлены. Все "
+"доставки отменены."
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_res_company__sale_automatic_invoice
@@ -5948,18 +6134,13 @@ msgstr "Заказанное количество было обновлено."
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__reference
-msgid "The payment communication of this sale order."
-msgstr "Общение по платежам этого заказа на продажу."
+msgid "The payment reference of this sale order."
+msgstr ""
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
 msgid "The payment should also be transmitted with love"
 msgstr "Плата также должна передаваться с любовью"
-
-#. module: sale
-#: model:ir.model.fields,help:sale.field_sale_advance_payment_inv__amount
-msgid "The percentage of amount to be invoiced in advance."
-msgstr "Процент от суммы, которая должна быть выставлена заранее."
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_res_company__prepayment_percent
@@ -5975,6 +6156,7 @@ msgid ""
 "The percentage of the amount that must be paid by the customer to confirm "
 "the order."
 msgstr ""
+"Процент от суммы, который клиент должен оплатить для подтверждения заказа."
 
 #. module: sale
 #. odoo-python
@@ -6142,7 +6324,7 @@ msgstr ""
 #: code:addons/sale/static/src/js/dashboard/dashboard.js:0
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_view_search_inherit_quotation
 msgid "To Confirm"
-msgstr ""
+msgstr "К подтверждению"
 
 #. module: sale
 #. odoo-javascript
@@ -6150,11 +6332,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_view_search_inherit_quotation
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_view_search_inherit_sale
 msgid "To Deliver"
-msgstr ""
+msgstr "Доставить"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/dashboard/dashboard.js:0
+#: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__amount_to_invoice
+#: model:ir.model.fields,field_description:sale.field_sale_order__amount_to_invoice
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__invoice_status__to_invoice
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_line__invoice_status__to_invoice
 #: model:ir.model.fields.selection,name:sale.selection__sale_report__invoice_status__to_invoice
@@ -6210,13 +6394,13 @@ msgstr "Всего"
 #. odoo-python
 #: code:addons/sale/models/sale_order.py:0
 msgid "Total Advantage"
-msgstr ""
+msgstr "Общая выгода"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_product_sale_tree_view
 #: model_terms:ir.ui.view,arch_db:sale.product_template_sale_tree_view
 msgid "Total Free To Use"
-msgstr ""
+msgstr "Всего в наличии"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__price_tax
@@ -6260,7 +6444,7 @@ msgstr "Отслеживание"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__transaction_count
 msgid "Transaction Count"
-msgstr ""
+msgstr "Количество транзакций"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__transaction_ids
@@ -6271,6 +6455,11 @@ msgstr "Транзакции"
 #: model:ir.model.fields,field_description:sale.field_sale_order__type_name
 msgid "Type Name"
 msgstr "Ваше имя"
+
+#. module: sale
+#: model_terms:web_tutorial.step,message:sale.sale_tutorial_step_quotation_form_order_line_label
+msgid "Type a description, or search for an existing product."
+msgstr ""
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__activity_exception_decoration
@@ -6297,10 +6486,9 @@ msgstr "Кампания UTM"
 #: model:ir.model.fields,field_description:sale.field_sale_order__utm_reference
 #: model:ir.model.fields,field_description:sale.field_sale_report__utm_reference
 msgid "UTM Reference"
-msgstr ""
+msgstr "UTM-метка"
 
 #. module: sale
-#: model:ir.model.fields,field_description:sale.field_sale_order__amount_to_invoice
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__amount_to_invoice
 msgid "Un-invoiced Balance"
 msgstr "Невыставленный остаток"
@@ -6308,13 +6496,18 @@ msgstr "Невыставленный остаток"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__is_unfulfilled
 msgid "Unfulfilled Orders"
-msgstr ""
+msgstr "Невыполненные заказы"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__product_uom_id
 #: model:ir.model.fields,field_description:sale.field_sale_report__product_uom_id
 msgid "Unit"
 msgstr "Единица"
+
+#. module: sale
+#: model:ir.model.fields,field_description:sale.field_sale_order_line__purchase_price
+msgid "Unit Cost"
+msgstr ""
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__price_unit
@@ -6325,12 +6518,6 @@ msgid "Unit Price"
 msgstr "Цена за единицу"
 
 #. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.view_order_form
-msgid "Unit Price:"
-msgstr "Цена за единицу:"
-
-#. module: sale
-#: model:ir.ui.menu,name:sale.uom_uom_menu_list
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Units & Packagings"
 msgstr "Ед. изм. и упаковки"
@@ -6348,7 +6535,7 @@ msgstr "Сумма, не облагаемая налогом"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_report__untaxed_delivered_amount
 msgid "Untaxed Amount Delivered"
-msgstr ""
+msgstr "Сумма поставки без НДС"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_report__untaxed_amount_invoiced
@@ -6395,11 +6582,15 @@ msgstr "Возможность допродажи"
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Use fixed-price and cost-based services and materials for re-invoicing"
 msgstr ""
+"Использовать услуги и материалы с фиксированной ценой или по себестоимости "
+"для перевыставления счетов"
 
 #. module: sale
 #: model:mail.template,description:sale.email_template_proforma
 msgid "Used by salespeople when they send pro forma to prospects"
 msgstr ""
+"Используется менеджерами по продажам при отправке счетов-проформ "
+"потенциальным клиентам"
 
 #. module: sale
 #: model:mail.template,description:sale.email_template_edi_sale
@@ -6416,7 +6607,7 @@ msgstr "Действует до"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "Valid until"
-msgstr ""
+msgstr "Действителен до"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_sign_modal
@@ -6440,16 +6631,13 @@ msgid ""
 "Validity of the quotation. After this date, you will no longer be able to "
 "sign and pay it."
 msgstr ""
+"Срок действия коммерческого предложения. После этой даты подписать и "
+"оплатить его будет невозможно."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Values set here are company-specific."
 msgstr "Указанные здесь значения зависят от выбранной компании."
-
-#. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
-msgid "Variant Grid Entry"
-msgstr "Ввод сетки вариантов"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -6484,11 +6672,6 @@ msgid "Virtual Available At Date"
 msgstr "Виртуальный доступный на дату"
 
 #. module: sale
-#: model_terms:ir.ui.view,arch_db:sale.view_order_form
-msgid "Void Transaction"
-msgstr "Аннулировать транзакцию"
-
-#. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_report__volume
 msgid "Volume"
 msgstr "Объем"
@@ -6518,9 +6701,25 @@ msgid "Warning on Sales Orders and Invoices"
 msgstr "Предупреждение о заказах на продажу и счетах"
 
 #. module: sale
+#: model_terms:web_tutorial.step,message:sale.sale_tutorial_step_quotation_form_order_line
+msgid "What are you selling? Add a line to your quotation."
+msgstr ""
+
+#. module: sale
+#: model_terms:ir.ui.view,arch_db:sale.product_template_view_form
+msgid "When Adding to Cart or Quotation"
+msgstr ""
+
+#. module: sale
+#: model_terms:web_tutorial.step,message:sale.sale_tutorial_step_quotation_form_partner_id
+msgid ""
+"Who is it for? Type a few letters to find your customer, or create a new one."
+msgstr ""
+
+#. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Yes, cancel order"
-msgstr ""
+msgstr "Да, отменить заказ"
 
 #. module: sale
 #. odoo-python
@@ -6553,20 +6752,15 @@ msgstr ""
 
 #. module: sale
 #. odoo-python
-#: code:addons/sale/models/sale_order.py:0
-msgid "You cannot change the pricelist of a confirmed order !"
-msgstr "Вы не можете изменить прайс-лист в подтверждённом заказе!"
+#: code:addons/sale/models/sale_order_line.py:0
+msgid "You cannot change the margin of a line with a 100% discount."
+msgstr ""
 
 #. module: sale
 #. odoo-python
-#: code:addons/sale/models/product_product.py:0
-#: code:addons/sale/models/product_template.py:0
-msgid ""
-"You cannot change the product's type because it is already used in sales "
-"orders."
-msgstr ""
-"Вы не можете изменить тип продукта, поскольку он уже используется в заказах "
-"на продажу."
+#: code:addons/sale/models/sale_order.py:0
+msgid "You cannot change the pricelist of a confirmed order !"
+msgstr "Вы не можете изменить прайс-лист в подтверждённом заказе!"
 
 #. module: sale
 #. odoo-python
@@ -6582,7 +6776,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale/models/account_analytic_line.py:0
 msgid "You cannot modify already invoiced services."
-msgstr ""
+msgstr "Вы не можете изменять услуги, по которым уже выставлен счет."
 
 #. module: sale
 #. odoo-python
@@ -6594,7 +6788,7 @@ msgstr "Нельзя изменить товар в этой строке зак
 #. odoo-python
 #: code:addons/sale/models/account_analytic_line.py:0
 msgid "You cannot remove already invoiced services."
-msgstr ""
+msgstr "Вы не можете удалять услуги, по которым уже выставлен счет."
 
 #. module: sale
 #: model:ir.model.constraint,message:sale.constraint_res_company_check_quotation_validity_days
@@ -6616,17 +6810,23 @@ msgstr ""
 "                будь то хранимый продукт, расходный материал или услуга."
 
 #. module: sale
+#. odoo-python
+#: code:addons/sale/models/product_product.py:0
+#: code:addons/sale/models/product_template.py:0
+msgid ""
+"You should not change the product type because this product is already used "
+"in sales orders. Changing it may affect how the related order lines are "
+"delivered."
+msgstr ""
+"Не рекомендуется менять тип товара, так как этот товар уже используется в "
+"заказах на продажу. Изменение типа товара может повлиять на то, как "
+"поставляются связанные строки заказа."
+
+#. module: sale
 #: model:portal.entry,name:sale.portal_your_orders
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_orders
 msgid "Your Orders"
 msgstr "Ваши заказы"
-
-#. module: sale
-#. odoo-javascript
-#: code:addons/sale/static/src/js/sale_action_helper/sale_action_helper_dialog.xml:0
-#, fuzzy
-msgid "Your browser does not support iframe."
-msgstr "Ваш браузер не поддерживает iframe."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
@@ -6656,7 +6856,7 @@ msgstr "Ваш заказ не находится в состоянии, кот�
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.payment_form_hide_tokens_heading
 msgid "Your payment methods"
-msgstr ""
+msgstr "Ваши методы оплаты"
 
 #. module: sale
 #. odoo-python
@@ -6667,6 +6867,10 @@ msgid ""
 "Please change the company of your quotation or remove the products from "
 "other companies(%(bad_products)s)."
 msgstr ""
+"Ваше коммерческое предложение содержит товары компании %(product_company)s, "
+"тогда как само предложение относится к компании %(quote_company)s.\n"
+"Пожалуйста, измените компанию в коммерческом предложении или удалите товары "
+"других компаний (%(bad_products)s)."
 
 #. module: sale
 #. odoo-javascript
@@ -6732,12 +6936,6 @@ msgid "quote."
 msgstr "КП."
 
 #. module: sale
-#. odoo-python
-#: code:addons/sale/models/sale_order.py:0
-msgid "sale order"
-msgstr "заказ на продажу"
-
-#. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
 msgid "units"
 msgstr "единицы"
@@ -6753,6 +6951,8 @@ msgid ""
 "{{ object.company_id.name }} Order {{ object.name or 'n/a' }} "
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 msgstr ""
+"{{ object.company_id.name }} Заказ {{ object.name or 'н/д' }} "
+"{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 
 #. module: sale
 #: model:mail.template,subject:sale.mail_template_sale_payment_executed
@@ -6771,6 +6971,8 @@ msgid ""
 "{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and 'Pro "
 "Forma' or 'Order'}} (Ref {{ object.name or 'n/a' }})"
 msgstr ""
+"{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and 'Счет-"
+"проформа' or 'Заказ'}} (№ {{ object.name or 'н/д' }})"
 
 #. module: sale
 #: model:mail.template,subject:sale.email_template_edi_sale
@@ -6779,45 +6981,6 @@ msgid ""
 "'Quotation' or 'Order' }} {{ object.name or 'n/a' }} "
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 msgstr ""
-
-#~ msgid "Margins"
-#~ msgstr "Маржа"
-
-#~ msgid "Show margins on orders"
-#~ msgstr "Показывать маржу в заказах"
-
-#~ msgid ""
-#~ "The margin is computed as the sum of product sales prices minus the cost "
-#~ "set in their detail form."
-#~ msgstr ""
-#~ "Маржа рассчитывается как сумма отпускных цен продукта за вычетом "
-#~ "стоимости, установленной в форме продукта."
-
-#~ msgid "Translated Product Name"
-#~ msgstr "Переведенное название товара"
-
-#~ msgid ""
-#~ "<i class=\"oi oi-fw me-1\" data-icon=\"payments\" aria-"
-#~ "label=\"Quotations\" role=\"img\"/>"
-#~ msgstr ""
-#~ "<i class=\"oi oi-fw me-1\" data-icon=\"payments\" aria-"
-#~ "label=\"Quotations\" role=\"img\"/>"
-
-#~ msgid "<i class=\"oi me-1\" data-icon=\"print\"/>View Details"
-#~ msgstr "<i class=\"oi me-1\" data-icon=\"print\"/>Посмотреть детали"
-
-#~ msgid "<i class=\"oi oi-filled\" data-icon=\"chat_bubble\"/> Feedback"
-#~ msgstr ""
-#~ "<i class=\"oi oi-filled\" data-icon=\"chat_bubble\"/> Обратная связь"
-
-#~ msgid "<i class=\"oi oi-fw\" data-icon=\"check\"/> Authorized"
-#~ msgstr "<i class=\"oi oi-fw\" data-icon=\"check\"/> Уполномоченный"
-
-#~ msgid "<i class=\"oi oi-fw\" data-icon=\"check\"/> Paid"
-#~ msgstr "<i class=\"oi oi-fw\" data-icon=\"check\"/> Оплачивается"
-
-#~ msgid "<i class=\"oi oi-fw\" data-icon=\"check\"/> Reversed"
-#~ msgstr "<i class=\"oi oi-fw\" data-icon=\"check\"/> Перевернутый"
-
-#~ msgid "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> Waiting Payment"
-#~ msgstr "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> Ожидание оплаты"
+"{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and "
+"'Коммерческое предложение' or 'Заказ' }} {{ object.name or 'н/д' }} "
+"{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"

@@ -41,6 +41,22 @@ msgid ""
 "        (|(mail=%s)(uid=%s))\n"
 "    "
 msgstr ""
+"    Филтър за търсене на потребителски профили в LDAP базата. Той е    "
+"произволен LDAP филтър в текстов вид. Всеки заместител `%s`    се заменя с "
+"потребителското име (идентификатор), подадено от потребителя; филтърът    "
+"трябва да съдържа поне един такъв заместител.\n"
+"\n"
+"    Филтърът трябва да върне точно един (1) резултат, в противен случай "
+"входът ще    се счита за невалиден.\n"
+"\n"
+"    Пример (конкретните атрибути зависят от LDAP сървъра и настройката):\n"
+"\n"
+"        (&(objectCategory=person)(objectClass=user)(sAMAccountName=%s))\n"
+"\n"
+"    или\n"
+"\n"
+"        (|(mail=%s)(uid=%s))\n"
+"    "
 
 #. module: auth_ldap
 #: model:ir.module.module,description:base.module_auth_ldap
@@ -170,7 +186,7 @@ msgstr "Фирма"
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_company_ldap
 msgid "Company LDAP configuration"
-msgstr ""
+msgstr "LDAP конфигурация на фирмата"
 
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_config_settings
@@ -216,6 +232,8 @@ msgid ""
 "DN of the user search scope: all descendants of this base will be searched "
 "for users."
 msgstr ""
+"DN на обхвата за търсене на потребители: потребителите ще се търсят във "
+"всички наследници на тази база."
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company__display_name
@@ -306,6 +324,8 @@ msgstr "Данни за регистрация"
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "No local user found for LDAP login and not configured to create one"
 msgstr ""
+"Не е намерен местен потребител за LDAP входа, а създаването на такъв не е "
+"конфигурирано"
 
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form

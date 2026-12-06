@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 18:31+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -32,6 +32,10 @@ msgid ""
 "Using this application you can manage Sales Teams with CRM and/or Sales\n"
 "=======================================================================\n"
 msgstr ""
+"\n"
+"Cette application vous permet de gérer les équipes commerciales avec CRM et/"
+"ou Ventes\n"
+"=======================================================================\n"
 
 #. module: sales_team
 #. odoo-python
@@ -51,6 +55,8 @@ msgid ""
 "<i class=\"d-none d-md-block oi oi-filled\" data-icon=\"business\" "
 "title=\"Company\"/>"
 msgstr ""
+"<i class=\"d-none d-md-block oi oi-filled\" data-icon=\"business\" "
+"title=\"Sociét\"/>"
 
 #. module: sales_team
 #: model_terms:ir.ui.view,arch_db:sales_team.crm_team_member_view_form
@@ -58,6 +64,8 @@ msgid ""
 "<i class=\"d-none d-md-block oi oi-filled\" data-icon=\"group\" "
 "title=\"Sales Team\"/>"
 msgstr ""
+"<i class=\"d-none d-md-block oi oi-filled\" data-icon=\"group\" "
+"title=\"Equipe de vente\"/>"
 
 #. module: sales_team
 #: model_terms:ir.ui.view,arch_db:sales_team.crm_team_member_view_form
@@ -65,6 +73,8 @@ msgid ""
 "<i class=\"d-none d-md-block oi oi-filled\" data-icon=\"mail\" "
 "title=\"Email\"/>"
 msgstr ""
+"<i class=\"d-none d-md-block oi oi-filled\" data-icon=\"mail\" title=\"E-"
+"mail\"/>"
 
 #. module: sales_team
 #: model_terms:ir.ui.view,arch_db:sales_team.crm_team_member_view_form
@@ -72,6 +82,8 @@ msgid ""
 "<i class=\"d-none d-md-block oi oi-filled\" data-icon=\"phone\" "
 "title=\"Phone\"/>"
 msgstr ""
+"<i class=\"d-none d-md-block oi oi-filled\" data-icon=\"phone\" "
+"title=\"Téléphone\"/>"
 
 #. module: sales_team
 #: model_terms:ir.ui.view,arch_db:sales_team.crm_team_view_form
@@ -441,7 +453,7 @@ msgstr "Nom"
 #. module: sales_team
 #: model:res.groups.privilege,placeholder:sales_team.res_groups_privilege_sales
 msgid "No"
-msgstr ""
+msgstr "Non"
 
 #. module: sales_team
 #: model:ir.model.fields,field_description:sales_team.field_crm_team__message_needaction_counter
@@ -768,13 +780,9 @@ msgid "Working in multiple teams?"
 msgstr "Vous travaillez dans plusieurs équipes ?"
 
 #. module: sales_team
-#. odoo-python
-#: code:addons/sales_team/models/crm_team_member.py:0
-msgid ""
-"You are trying to create duplicate membership(s). We found that %"
-"(duplicates)s already exist(s)."
+#: model:ir.model.constraint,message:sales_team.constraint_crm_team_member_unique_active_membership
+msgid "You are trying to create duplicate membership(s)"
 msgstr ""
-"Vous essayez de créer des adhésions doubles. %(duplicates)s existent déjà."
 
 #. module: sales_team
 #: model_terms:ir.ui.view,arch_db:sales_team.crm_team_member_view_form

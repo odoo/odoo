@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 18:18+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -41,7 +41,7 @@ msgstr "'. يتم عرض النتائج لـ '"
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
 msgid "(Max."
-msgstr ""
+msgstr "(الحد الأقصى"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
@@ -56,7 +56,7 @@ msgstr "، في"
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.registration_template
 msgid "<b>Cancelled</b>"
-msgstr ""
+msgstr "<b>ملغى</b>"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.registration_complete
@@ -91,42 +91,46 @@ msgid ""
 msgstr "<em>اكتب اقتباساً هنا من أحد حاضريك. يعطي ذلك الثقة في فعالياتك.</em>"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_pages_kanban_view
-msgid "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
+#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"download\"/>\n"
+"            Tickets"
 msgstr ""
-"<i class=\"oi me-1\" data-icon=\"public\" title=\"الموقع الإلكتروني \"/>"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
 msgid ""
-"<i class=\"oi me-2 text-muted\" data-icon=\"location_on\" title=\"Location\"/"
-">"
+"<i class=\"oi me-2 text-muted\" data-icon=\"location_on\" title=\"Location\" "
+"role=\"img\" aria-label=\"Location\"/>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_slot_registration
-msgid "<i class=\"oi me-2\" data-icon=\"arrow_left\"/><small>Previous</small>"
-msgstr "<i class=\"oi me-2\" data-icon=\"arrow_left\"/><small>السابق</small>"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"arrow_left\" role=\"img\" aria-"
+"hidden=\"true\"/><small>Previous</small>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
-msgid "<i class=\"oi me-2\" data-icon=\"block\"/>Sold Out"
-msgstr "<i class=\"oi me-2\" data-icon=\"block\"/>نفدت الكمية"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_description_full
-msgid "<i class=\"oi me-2\" data-icon=\"check\" role=\"img\"/>Registered"
-msgstr "<i class=\"oi me-2\" data-icon=\"check\" role=\"img\"/>التسجيلات"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"block\" role=\"img\" aria-hidden=\"true\"/"
+">Sold Out"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
-msgid "<i class=\"oi me-2\" data-icon=\"check\"/>Registered"
-msgstr "<i class=\"oi me-2\" data-icon=\"check\"/>مسجل"
+#: model_terms:ir.ui.view,arch_db:website_event.event_description_full
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/"
+">Registered"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                                    <span> Los Angeles, CA, United States</"
 "span>"
 msgstr ""
@@ -134,14 +138,22 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/>Los "
-"Los Angeles, CA, United States"
+"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"img\" aria-"
+"hidden=\"true\"/>Los Los Angeles, CA, United States"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"schedule\" role=\"presentation\"/>8:15 PM"
+"<i class=\"oi me-2\" data-icon=\"schedule\" role=\"img\" aria-"
+"hidden=\"true\"/>8:15 PM"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
+msgid ""
+"<i class=\"oi mx-1 text-muted\" data-icon=\"east\" role=\"img\" aria-"
+"label=\"until\"/>"
 msgstr ""
 
 #. module: website_event
@@ -157,26 +169,38 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid ""
-"<i class=\"oi oi-filled me-2\" data-icon=\"calendar_today\" "
-"role=\"presentation\"/>August 23, 2025"
+"<i class=\"oi oi-filled me-2\" data-icon=\"calendar_today\" role=\"img\" "
+"aria-hidden=\"true\"/>August 23, 2025"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.navbar
 msgid ""
-"<i class=\"oi\" data-icon=\"chevron_backward\"/>\n"
+"<i class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                <span>All Events</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"chevron_backward\"/>\n"
-"                <span>كافة الفعاليات</span>"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.searched_tags
+msgid ""
+"<i class=\"oi\" data-icon=\"close_small\" role=\"img\" aria-label=\"Remove "
+"tag\"/>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_full
 msgid ""
-"<i class=\"oi\" data-icon=\"location_on\" title=\"Location\"/> Online event"
+"<i class=\"oi\" data-icon=\"location_on\" role=\"img\" aria-hidden=\"true\"/"
+"> Online event"
 msgstr ""
-"<i class=\"oi\" data-icon=\"location_on\" title=\"Location\"/> فعالية عبر "
-"الإنترنت"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_pages_kanban_view
+msgid ""
+"<i class=\"oi\" data-icon=\"public\" role=\"img\" aria-label=\"Website\" "
+"title=\"Website\"/>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
@@ -195,14 +219,30 @@ msgstr "<small class=\"text-muted\">إضافة إلى التقويم:</small>"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_slot_registration
-msgid "<small>Next</small><i class=\"oi ms-2\" data-icon=\"arrow_right\"/>"
-msgstr "<small>التالي</small><i class=\"oi ms-2\" data-icon=\"arrow_right\"/>"
+msgid ""
+"<small>Next</small><i class=\"oi ms-2\" data-icon=\"arrow_right\" "
+"role=\"img\" aria-hidden=\"true\"/>"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid ""
+"<span class=\"d-none d-sm-inline-block\" aria-hidden=\"true\">Google "
+"Calendar</span>"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid ""
+"<span class=\"d-none d-sm-inline-block\" aria-hidden=\"true\">iCal/Outlook</"
+"span>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_entry_preview_data
 msgid ""
 "<span class=\"fs-5\"><i class=\"oi me-2\" data-icon=\"location_on\" "
-"role=\"presentation\"/>Los Angeles, CA, United States</span>"
+"role=\"img\" aria-hidden=\"true\"/>Los Angeles, CA, United States</span>"
 msgstr ""
 
 #. module: website_event
@@ -211,6 +251,8 @@ msgid ""
 "<span class=\"fw-bold text-uppercase\">AUG</span>\n"
 "                            <span class=\"fw-light lh-1\">23</span>"
 msgstr ""
+"<span class=\"fw-bold text-uppercase\">23 أغسطس</span>\n"
+"                            <span class=\"fw-light lh-1\"></span>"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_badge_preview_data
@@ -218,12 +260,12 @@ msgid ""
 "<span class=\"o_cc o_cc1 d-inline-flex justify-content-center flex-wrap "
 "gap-3 my-3 border py-2 px-3 rounded-pill\">\n"
 "                    <i class=\"oi oi-filled\" data-icon=\"calendar_today\" "
-"role=\"presentation\"/>\n"
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                    <strong>Harmony Under the Stars</strong>\n"
 "                    <span class=\"text-muted\">August 23, 2025 - 8:15 PM</"
 "span>\n"
 "                    <span class=\"text-primary\">Register <i class=\"oi\" "
-"data-icon=\"east\" role=\"presentation\"/></span>\n"
+"data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/></span>\n"
 "                </span>"
 msgstr ""
 
@@ -265,15 +307,17 @@ msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.events_list
-msgid "<span class=\"oi me-1\" data-icon=\"add\"/> Create an Event"
-msgstr "<span class=\"oi me-1\" data-icon=\"add\"/> أنشئ فعالية"
+msgid ""
+"<span class=\"oi me-1\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/"
+"> Create an Event"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
 msgid ""
 "<span class=\"text-danger\">\n"
 "                                        <i class=\"oi me-2\" data-"
-"icon=\"block\"/>Sold Out\n"
+"icon=\"block\" role=\"img\" aria-hidden=\"true\"/>Sold Out\n"
 "                                    </span>"
 msgstr ""
 
@@ -281,28 +325,28 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_badge
 msgid ""
 "<span class=\"text-primary text-nowrap\">Register Now <i class=\"oi\" data-"
-"icon=\"east\"/></span>"
+"icon=\"east\" role=\"img\" aria-hidden=\"true\"/></span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_offset_preview_data
 msgid ""
-"<span><i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/"
-">Los Angeles, CA, United States</span>"
+"<span><i class=\"oi me-2\" data-icon=\"location_on\" role=\"img\" aria-"
+"hidden=\"true\"/>Los Angeles, CA, United States</span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_offset_preview_data
 msgid ""
-"<span><i class=\"oi me-2\" data-icon=\"schedule\" role=\"presentation\"/"
-">8:15 PM</span>"
+"<span><i class=\"oi me-2\" data-icon=\"schedule\" role=\"img\" aria-"
+"hidden=\"true\"/>8:15 PM</span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
 msgid ""
 "<span><i class=\"oi oi-filled me-2\" data-icon=\"calendar_today\" "
-"role=\"presentation\"/>August 23, 2025 at 8:15 PM</span>"
+"role=\"img\" aria-hidden=\"true\"/>August 23, 2025 at 8:15 PM</span>"
 msgstr ""
 
 #. module: website_event
@@ -313,7 +357,7 @@ msgstr "<span>الفعاليات عبر الإنترنت</span>"
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.registration_attendee_details
 msgid "<strong> You cannot order more than available seats</strong>"
-msgstr ""
+msgstr "<strong> لا يمكنك حجز أكثر من المقاعد المتاحة</strong>"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.registration_attendee_details
@@ -323,7 +367,7 @@ msgstr "<strong> لقد طلبت عدد تذاكر أكبر من عدد المق
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_event_upcoming_snippet_card_preview_data
 msgid "<strong>8:15 PM</strong>"
-msgstr ""
+msgstr "<strong>8:15 مساءً</strong>"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_card
@@ -340,13 +384,13 @@ msgstr "<strong>الموقع</strong>"
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_event_upcoming_snippet_card_preview_data
 msgid "<strong>Los Angeles, CA, United States</strong>"
-msgstr ""
+msgstr "<strong>لوس أنجلوس، كاليفورنيا، الولايات المتحدة</strong>"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_card
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid "<strong>Time</strong>"
-msgstr ""
+msgstr "<strong>الوقت</strong>"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_event_upcoming_snippet_preview_data
@@ -427,14 +471,29 @@ msgid "About us"
 msgstr "من نحن"
 
 #. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Add"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Add a ticket"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid "Add to"
+msgstr ""
+
+#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
 msgid "Add to Google"
 msgstr "إضافة إلى Google"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
-msgid "Add to Google Agenda"
-msgstr "إضافة إلى جدول أعمال Google"
+msgid "Add to Google Calendar"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
@@ -450,11 +509,6 @@ msgstr "إضافة إلى iCal"
 #: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
 msgid "Add to iCal/Outlook"
 msgstr "إضافة إلى iCal/Outlook"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
-msgid "Add to your calendar"
-msgstr "إضافة إلى التقويم الخاص بك"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.index_topbar
@@ -498,12 +552,12 @@ msgstr "الحاضرين"
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_offset_preview_data
 msgid "August 23, 2025"
-msgstr ""
+msgstr "23 أغسطس 2025"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_entry_preview_data
 msgid "August 23, 2025 at 8:15 PM"
-msgstr ""
+msgstr "23 أغسطس 2025 الساعة 8:15 مساءً"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.index_sidebar_quotes
@@ -700,13 +754,8 @@ msgstr "التواريخ"
 msgid ""
 "Defines the Visibility of the Event on the Website and searches.\n"
 "\n"
-"            Note that the EventEvent is however always available via its "
-"link."
+"            Note that the Event is however always available via its link."
 msgstr ""
-"يحدد ظهور الفعالية في الموقع الإلكتروني وفي عمليات البحث.\n"
-"\n"
-"            ولكن، يُرجى العلم أن الفعالية تكون متاحة دائماً عن طريق رابط "
-"الفعالية."
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
@@ -760,11 +809,6 @@ msgid "Download All Tickets"
 msgstr "تنزيل كافة التذاكر"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
-msgid "Download Tickets"
-msgstr "تنزيل التذاكر"
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.layout
 msgid "Drag blocks here to add them on all events"
 msgstr ""
@@ -793,18 +837,15 @@ msgid "Event Community Menus"
 msgstr "قوائم مجتمع الفعالية"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_complete
-msgid "Event Details"
-msgstr "تفاصيل الفعالية"
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_full
 msgid "Event Info"
 msgstr "معلومات الفعالية"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
-msgid "Event Info <i class=\"oi\" data-icon=\"chevron_right\"/>"
+msgid ""
+"Event Info <i class=\"oi\" data-icon=\"chevron_right\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
@@ -841,7 +882,7 @@ msgstr "تسجيلات الفعالية"
 #. module: website_event
 #: model:ir.model,name:website_event.model_event_slot
 msgid "Event Slot"
-msgstr ""
+msgstr "خانة الفعالية"
 
 #. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_event_event__subtitle
@@ -921,6 +962,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:website_event.field_website_visitor__event_ids
 #: model:ir.module.module,shortdesc:base.module_website_event
 #: model:ir.ui.menu,name:website_event.menu_event_pages
+#: model:website.menu,name:website_event.190_menu_events
+#: model:website.menu,name:website_event.191_menu_events
 #: model:website.menu,name:website_event.menu_events
 #: model_terms:ir.ui.view,arch_db:website_event.index_topbar
 #: model_terms:ir.ui.view,arch_db:website_event.snippets
@@ -996,7 +1039,9 @@ msgstr "التذييل مرئي"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
-msgid "Get Tickets <i class=\"oi\" data-icon=\"chevron_right\"/>"
+msgid ""
+"Get Tickets <i class=\"oi\" data-icon=\"chevron_right\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
@@ -1005,10 +1050,14 @@ msgid "Get directions"
 msgstr "احصل على الاتجاهات"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
 msgid "Google Agenda"
 msgstr "جدول أعمال Google"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid "Google Calendar"
+msgstr ""
 
 #. module: website_event
 #. odoo-python
@@ -1154,16 +1203,6 @@ msgid "Is Published"
 msgstr "تم نشره"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
-msgid "Join online"
-msgstr "الانضمام عبر الإنترنت"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
-msgid "Join online <i class=\"oi ms-1\" data-icon=\"public\"/>"
-msgstr "الانضمام عبر الإنترنت <i class=\"oi ms-1\" data-icon=\"public\"/>"
-
-#. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_website_event_menu__write_uid
 msgid "Last Updated by"
 msgstr "آخر تحديث بواسطة"
@@ -1268,7 +1307,7 @@ msgstr "التالي"
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
 msgid "Next Dates"
-msgstr ""
+msgstr "المواعيد القادمة"
 
 #. module: website_event
 #. odoo-python
@@ -1320,6 +1359,17 @@ msgstr "غير منشور"
 #: model_terms:ir.ui.view,arch_db:website_event.event_location
 msgid "Online Events"
 msgstr "الفعاليات عبر الإنترنت"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_card
+#: model_terms:ir.ui.view,arch_db:website_event.registration_complete
+msgid "Online event"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.navbar_dropdown
+msgid "Open / Close dropdown"
+msgstr ""
 
 #. module: website_event
 #. odoo-python
@@ -1601,22 +1651,24 @@ msgstr "سجل الآن"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_aside
-msgid "Register Now <i class=\"oi\" data-icon=\"east\" role=\"presentation\"/>"
+msgid ""
+"Register Now <i class=\"oi\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_card
-msgid "Register<i class=\"oi ms-2\" data-icon=\"east\" role=\"img\"/>"
-msgstr ""
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
-msgid "Register<i class=\"oi ms-2\" data-icon=\"east\" role=\"presentation\"/>"
+msgid ""
+"Register<i class=\"oi ms-2\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
-msgid "Register<i class=\"oi\" data-icon=\"east\" role=\"presentation\"/>"
+msgid ""
+"Register<i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">"
 msgstr ""
 
 #. module: website_event
@@ -1664,7 +1716,7 @@ msgstr "تم إغلاق التسجيلات"
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
 msgid "Registrations not open"
-msgstr ""
+msgstr "التسجيل غير مفتوح"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
@@ -1685,6 +1737,16 @@ msgstr "متبقي قبل البدء"
 #: model:ir.model.fields,help:website_event.field_event_event__start_remaining
 msgid "Remaining time before event starts (minutes)"
 msgstr "الوقت المتبقي قبل بدء الفعالية (بالدقائق)"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Remove"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Remove a ticket"
+msgstr ""
 
 #. module: website_event
 #: model:event.question.answer,name:website_event.event_question_working_field_answer_2
@@ -1747,7 +1809,7 @@ msgstr ""
 #: code:addons/website_event/models/event_event.py:0
 #: model_terms:ir.ui.view,arch_db:website_event.event_time
 msgid "Scheduled Events"
-msgstr ""
+msgstr "الفعاليات المقررة"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
@@ -1776,13 +1838,18 @@ msgstr "الأسئلة المحددة"
 #. odoo-javascript
 #: code:addons/website_event/static/src/interactions/website_event_slot_details.js:0
 msgid "Selected Date:"
-msgstr ""
+msgstr "التاريخ المحدد:"
 
 #. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_event_event__seo_name
 #: model:ir.model.fields,field_description:website_event.field_website_event_menu__seo_name
 msgid "Seo name"
 msgstr "اسم محسنات محرك البحث"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.index_topbar
+msgid "Set filters"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
@@ -1807,7 +1874,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_event/static/src/website_builder/dynamic_snippet_events_shared_option.xml:0
 msgid "Show location"
-msgstr ""
+msgstr "إظهار الموقع"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_tag_category_view_form
@@ -1965,7 +2032,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/website_event/models/website_visitor.py:0
 msgid "Unsupported 'Not In' operation on visitors registrations"
-msgstr ""
+msgstr "عملية \"Not In\" غير مدعومة في تسجيلات الزوار"
 
 #. module: website_event
 #: model:website.snippet.filter,name:website_event.website_snippet_filter_event_list
@@ -2175,7 +2242,7 @@ msgstr "ما إذا كانت الفعالية ستبدأ اليوم إذا لم 
 #. module: website_event
 #: model:event.question,title:website_event.event_question_working_field
 msgid "Which field are you working in?"
-msgstr ""
+msgstr "في أي مجال تعمل؟"
 
 #. module: website_event
 #. odoo-javascript

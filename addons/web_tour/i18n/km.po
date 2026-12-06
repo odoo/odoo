@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~11.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:46+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2018-09-21 13:18+0000\n"
 "Last-Translator: Sengtha Chay <sengtha@gmail.com>, 2018\n"
 "Language-Team: Khmer (https://www.transifex.com/odoo/teams/41243/km/)\n"
@@ -48,6 +48,16 @@ msgstr ""
 #. module: web_tour
 #: model:ir.model.constraint,message:web_tour.constraint_web_tour_tour_uniq_name
 msgid "A tour already exists with this name . Tour's name must be unique!"
+msgstr ""
+
+#. module: web_tour
+#: model:ir.model.fields,field_description:web_tour.field_web_tour_tour__active
+msgid "Active"
+msgstr ""
+
+#. module: web_tour
+#: model_terms:ir.ui.view,arch_db:web_tour.tour_form
+msgid "Archived"
 msgstr ""
 
 #. module: web_tour
@@ -121,13 +131,19 @@ msgstr ""
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
+msgid "Create a new %s."
+msgstr ""
+
+#. module: web_tour
+#. odoo-javascript
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Create and edit the %s."
 msgstr ""
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Create the %s."
 msgstr ""
 
@@ -155,6 +171,12 @@ msgid "Custom tour '%s' couldn't be saved!"
 msgstr ""
 
 #. module: web_tour
+#. odoo-javascript
+#: code:addons/web_tour/static/src/tour_recorder/tour_recorder.xml:0
+msgid "Delete step"
+msgstr ""
+
+#. module: web_tour
 #: model:ir.model.fields,field_description:web_tour.field_ir_http__display_name
 #: model:ir.model.fields,field_description:web_tour.field_res_users__display_name
 #: model:ir.model.fields,field_description:web_tour.field_web_tour_tour__display_name
@@ -164,19 +186,19 @@ msgstr "ឈ្មោះសំរាប់បង្ហាញ"
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_service.js:0
+#: code:addons/web_tour/static/src/tour_recorder/tour_recorder_command_provider.js:0
 msgid "Enable the tour recorder"
 msgstr ""
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Enter the %s."
 msgstr ""
 
 #. module: web_tour
-#: model:ir.actions.server,name:web_tour.tour_export_js_action
-msgid "Export JS"
+#: model:ir.actions.server,name:web_tour.tour_export_xml_action
+msgid "Export XML"
 msgstr ""
 
 #. module: web_tour
@@ -218,7 +240,7 @@ msgstr "ឈ្មោះ"
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/onboarding_item.xml:0
+#: code:addons/web_tour/static/src/widgets/onboarding_item.xml:0
 #: code:addons/web_tour/static/src/widgets/tour_start.xml:0
 #: model:ir.model.fields,field_description:web_tour.field_res_users__tour_enabled
 msgid "Onboarding"
@@ -265,7 +287,7 @@ msgstr ""
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Save the %s."
 msgstr ""
 
@@ -295,13 +317,13 @@ msgstr ""
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Search or create %s."
 msgstr ""
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Select this %s."
 msgstr ""
 

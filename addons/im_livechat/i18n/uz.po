@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 15:03+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -57,12 +57,6 @@ msgstr ""
 #, fuzzy
 msgid "\"%s\" is not a valid email."
 msgstr "\"%s\" yaroqli elektron pochta manzili emas."
-
-#. module: im_livechat
-#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
-#, fuzzy
-msgid "# Messages"
-msgstr "# Xabarlar"
 
 #. module: im_livechat
 #: model:ir.model.fields,field_description:im_livechat.field_im_livechat_channel__rating_count
@@ -351,12 +345,14 @@ msgstr "Agent malakasi"
 #: model:ir.model.fields,field_description:im_livechat.field_im_livechat_channel__user_ids
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_view_form
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #, fuzzy
 msgid "Agents"
 msgstr "Agentlar"
 
 #. module: im_livechat
 #: model:ir.model.fields,field_description:im_livechat.field_discuss_channel__livechat_agent_history_ids
+#: model:ir.model.fields,field_description:im_livechat.field_im_livechat_report_channel__agent_history_ids
 #, fuzzy
 msgid "Agents (History)"
 msgstr "Agentlar (tarix)"
@@ -517,6 +513,12 @@ msgid "Call History"
 msgstr "Qo‘ng‘iroqlar tarixi"
 
 #. module: im_livechat
+#. odoo-javascript
+#: code:addons/im_livechat/static/src/core/common/livechat_command_dialog.xml:0
+msgid "Cancel"
+msgstr ""
+
+#. module: im_livechat
 #: model:ir.ui.menu,name:im_livechat.canned_responses
 #, fuzzy
 msgid "Canned Responses"
@@ -559,6 +561,11 @@ msgid "Channel Name"
 msgstr "Kanal nomi"
 
 #. module: im_livechat
+#: model:ir.model.fields,field_description:im_livechat.field_discuss_channel_member__channel_role
+msgid "Channel Role"
+msgstr ""
+
+#. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_rule_view_form
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_form
 #, fuzzy
@@ -585,6 +592,7 @@ msgstr ""
 
 #. module: im_livechat
 #. odoo-javascript
+#: code:addons/im_livechat/static/src/embed/common/livechat_button.js:0
 #: code:addons/im_livechat/static/src/embed/common/livechat_button.xml:0
 msgid "Chat with us"
 msgstr ""
@@ -612,6 +620,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:im_livechat.selection__im_livechat_channel_member_history__livechat_member_type__bot
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_rule_view_form
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_search
 #, fuzzy
 msgid "Chatbot"
@@ -826,6 +835,7 @@ msgstr "Mamlakatlar"
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_kanban
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_search
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_agent_history_view_search
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_search
 #, fuzzy
 msgid "Country"
@@ -886,6 +896,7 @@ msgstr "Yaratilgan sana"
 #: model:ir.model.fields,field_description:im_livechat.field_im_livechat_report_channel__visitor_partner_id
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_search
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #, fuzzy
 msgid "Customer"
 msgstr "Mijoz"
@@ -898,6 +909,7 @@ msgstr "Mijozlar (Mehmonlar)"
 
 #. module: im_livechat
 #: model:ir.model.fields,field_description:im_livechat.field_discuss_channel__livechat_customer_history_ids
+#: model:ir.model.fields,field_description:im_livechat.field_im_livechat_report_channel__customer_history_ids
 #, fuzzy
 msgid "Customers (History)"
 msgstr "Mijozlar (Tarix)"
@@ -911,6 +923,7 @@ msgstr "Mijozlar (Hamkorlar)"
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_agent_history_view_search
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_search
 #, fuzzy
 msgid "Date"
@@ -1087,6 +1100,7 @@ msgstr "Ushbu suhbatning nusxasini yuklab olish"
 
 #. module: im_livechat
 #: model:ir.model.fields,field_description:im_livechat.field_discuss_channel__duration
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #, fuzzy
 msgid "Duration"
 msgstr "Davomiyligi"
@@ -1163,6 +1177,7 @@ msgstr "Keskinlashgan"
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_agent_history_view_search
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_view_form
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_search
 #: model_terms:ir.ui.view,arch_db:im_livechat.res_users_form_view
 #: model_terms:ir.ui.view,arch_db:im_livechat.res_users_form_view_simple_modif
@@ -1171,22 +1186,10 @@ msgid "Expertise"
 msgstr "Mutaxassislik"
 
 #. module: im_livechat
-#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
-#, fuzzy
-msgid "Expertises"
-msgstr "Mutaxassisliklar"
-
-#. module: im_livechat
 #: model:ir.model.fields,field_description:im_livechat.field_im_livechat_report_channel__session_expertise_ids
 #, fuzzy
 msgid "Expertises used in this session"
 msgstr "Ushbu seansda qo‘llanilgan mutaxassisliklar"
-
-#. module: im_livechat
-#: model:ir.model.fields,field_description:im_livechat.field_im_livechat_report_channel__session_expertises
-#, fuzzy
-msgid "Expertises used in this session (String)"
-msgstr "Ushbu seansda qo‘llanilgan mutaxassisliklar (Satr)"
 
 #. module: im_livechat
 #. odoo-javascript
@@ -1206,6 +1209,12 @@ msgstr "BOSHQA VEB-SAYTLAR UCHUN"
 #, fuzzy
 msgid "FOR WEBSITES BUILT WITH ODOO"
 msgstr "ODOO BILAN YARATILGAN VEB-SAYTLAR UCHUN"
+
+#. module: im_livechat
+#. odoo-python
+#: code:addons/im_livechat/models/discuss_channel.py:0
+msgid "File"
+msgstr ""
 
 #. module: im_livechat
 #: model:chatbot.script.answer,name:im_livechat.chatbot_script_troubleshooting_answer_firefox_demo
@@ -1276,15 +1285,10 @@ msgstr ""
 
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_view_form
-#, fuzzy
 msgid ""
 "Go to <strong>Website</strong> &gt; <strong>Configuration</strong> &gt; "
-"<strong>Settings</strong> &gt; <strong>Email</strong> &amp; "
-"<strong>Marketing.</strong>"
+"<strong>Settings</strong> &gt; <strong>General.</strong>"
 msgstr ""
-"<strong>Veb-sayt</strong> &gt; <strong>Konfiguratsiya</strong> &gt; "
-"<strong>Sozlamalar</strong> &gt; <strong>Elektron pochta</strong> va "
-"<strong>Marketing</strong> bo‘limiga o‘ting."
 
 #. module: im_livechat
 #. odoo-javascript
@@ -1410,6 +1414,7 @@ msgstr "Yashirish"
 
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #, fuzzy
 msgid "History"
 msgstr "Tarix"
@@ -1899,6 +1904,12 @@ msgid "Live chat channel"
 msgstr "Jonli muloqot kanali"
 
 #. module: im_livechat
+#. odoo-python
+#: code:addons/im_livechat/models/discuss_channel_member.py:0
+msgid "Live chat roles depend on the member type and cannot be modified."
+msgstr ""
+
+#. module: im_livechat
 #: model:chatbot.script.answer,name:im_livechat.chatbot_script_answer_livechat_demo
 #: model:im_livechat.expertise,name:im_livechat.chatbot_script_expertise_livechat_demo
 #, fuzzy
@@ -2039,6 +2050,12 @@ msgid ""
 msgstr ""
 
 #. module: im_livechat
+#. odoo-javascript
+#: code:addons/im_livechat/static/src/core/public_web/messaging_menu_item_patch.js:0
+msgid "Looking for help for: %(duration)s"
+msgstr ""
+
+#. module: im_livechat
 #: model:ir.model,name:im_livechat.model_discuss_channel_rtc_session
 #, fuzzy
 msgid "Mail RTC session"
@@ -2100,6 +2117,7 @@ msgstr "Xabar"
 
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #, fuzzy
 msgid "Messages"
 msgstr "Xabarlar"
@@ -2489,6 +2507,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_search
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_tree
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_agent_history_view_search
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_search
 #, fuzzy
 msgid "Rating"
@@ -2508,12 +2527,6 @@ msgstr "Baholash (%)"
 #, fuzzy
 msgid "Rating Satisfaction"
 msgstr "Baholashdan qoniqish"
-
-#. module: im_livechat
-#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
-#, fuzzy
-msgid "Rating Text"
-msgstr "Baholash matni"
 
 #. module: im_livechat
 #. odoo-javascript
@@ -2552,6 +2565,11 @@ msgstr ""
 #, fuzzy
 msgid "Remaining Session Capacity"
 msgstr "Qolgan seans sig‘imi"
+
+#. module: im_livechat
+#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_channel_view_form
+msgid "Remove operator"
+msgstr ""
 
 #. module: im_livechat
 #: model:ir.ui.menu,name:im_livechat.menu_reporting_livechat
@@ -2703,6 +2721,7 @@ msgstr "So‘nggi tashrif buyurilgan 15 ta sahifani ko‘rish"
 
 #. module: im_livechat
 #. odoo-javascript
+#: code:addons/im_livechat/static/src/core/common/transcript_sender.xml:0
 #: code:addons/im_livechat/static/src/embed/common/feedback_panel/feedback_panel.xml:0
 #, fuzzy
 msgid "Send"
@@ -2724,7 +2743,6 @@ msgstr "Ketma-ketlik"
 
 #. module: im_livechat
 #: model_terms:ir.ui.view,arch_db:im_livechat.discuss_channel_view_search
-#: model_terms:ir.ui.view,arch_db:im_livechat.im_livechat_report_channel_view_list
 #, fuzzy
 msgid "Session Date"
 msgstr "Seans sanasi"
@@ -2956,6 +2974,12 @@ msgid "Thank you for your feedback"
 msgstr "Fikr-mulohazangiz uchun tashakkur"
 
 #. module: im_livechat
+#. odoo-python
+#: code:addons/im_livechat/models/im_livechat_channel.py:0
+msgid "The URL Regex '%(regex)s' is not valid."
+msgstr ""
+
+#. module: im_livechat
 #: model:ir.model.fields,help:im_livechat.field_im_livechat_channel_rule__channel_id
 #, fuzzy
 msgid "The channel of the rule"
@@ -2967,6 +2991,13 @@ msgstr "Qoida kanali"
 #, fuzzy
 msgid "The conversation was sent."
 msgstr "Suhbat jo‘natildi."
+
+#. module: im_livechat
+#: model:ir.model.fields,help:im_livechat.field_discuss_channel_member__channel_role
+msgid ""
+"The role of the member in the channel. The owner can add and remove admins. "
+"The owner and admins can edit the channel and its members."
+msgstr ""
 
 #. module: im_livechat
 #: model:ir.model.fields,help:im_livechat.field_im_livechat_channel_rule__country_ids

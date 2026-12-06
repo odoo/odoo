@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-09 13:56+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -36,6 +36,11 @@ msgid ""
 "A default behavior can be selected in the Website settings.\n"
 "Then it can be made specific at the product level.\n"
 msgstr ""
+"\n"
+"管理产品库存，并在您的电子商务商店中显示其可用状态。\n"
+"若出现缺货，您可以选择停止销售或继续销售。\n"
+"可在网站设置中选择默认行为，\n"
+"随后还可在产品层面单独设置。\n"
 
 #. module: website_sale_stock
 #. odoo-javascript
@@ -76,17 +81,9 @@ msgstr "选择提货点"
 
 #. module: website_sale_stock
 #. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-#: code:addons/website_sale_stock/static/src/js/location_selector/map_container/map_container.js:0
+#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_component.xml:0
 msgid "Choose this location"
 msgstr "选择此位置"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_schedule/location_schedule.js:0
-#, fuzzy
-msgid "Closed"
-msgstr "已关闭"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_res_config_settings
@@ -130,6 +127,12 @@ msgid "Display Name"
 msgstr "显示名称"
 
 #. module: website_sale_stock
+#. odoo-javascript
+#: code:addons/website_sale_stock/static/src/js/pickup_location_many2one/pickup_location_many2one.xml:0
+msgid "Edit"
+msgstr ""
+
+#. module: website_sale_stock
 #: model:ir.model.fields,field_description:website_sale_stock.field_choose_delivery_carrier__id
 #: model:ir.model.fields,field_description:website_sale_stock.field_delivery_carrier__id
 #: model:ir.model.fields,field_description:website_sale_stock.field_product_product__id
@@ -151,13 +154,7 @@ msgstr "已发布"
 
 #. module: website_sale_stock
 #. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-msgid "List view"
-msgstr "列表视图"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
+#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_component.xml:0
 #, fuzzy
 msgid "Loading..."
 msgstr "正在加载..."
@@ -165,14 +162,7 @@ msgstr "正在加载..."
 #. module: website_sale_stock
 #: model:ir.module.module,summary:base.module_website_sale_stock
 msgid "Manage product inventory & availability"
-msgstr ""
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-#, fuzzy
-msgid "Map view"
-msgstr "地图视图"
+msgstr "管理产品库存与可用性"
 
 #. module: website_sale_stock
 #. odoo-python
@@ -183,18 +173,10 @@ msgstr "此送货地址没有可用的提货点。"
 
 #. module: website_sale_stock
 #. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
+#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_component.xml:0
 #, fuzzy
 msgid "No result"
 msgstr "没有结果"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location/location.js:0
-#: code:addons/website_sale_stock/static/src/js/location_selector/map_container/map_container.js:0
-#, fuzzy
-msgid "Opening hours"
-msgstr "营业时间"
 
 #. module: website_sale_stock
 #. odoo-javascript
@@ -206,7 +188,7 @@ msgstr "缺货"
 #: model:ir.model.fields,field_description:website_sale_stock.field_res_partner__pickup_delivery_method_id
 #: model:ir.model.fields,field_description:website_sale_stock.field_res_users__pickup_delivery_method_id
 msgid "Pickup Delivery Method"
-msgstr ""
+msgstr "自提方式"
 
 #. module: website_sale_stock
 #. odoo-javascript
@@ -221,33 +203,33 @@ msgstr "取货地点"
 #: model_terms:ir.ui.view,arch_db:website_sale_stock.sale_order_view_form
 #: model_terms:ir.ui.view,arch_db:website_sale_stock.view_picking_form_inherit_website_sale
 msgid "Pickup Point"
-msgstr ""
+msgstr "自提点"
 
 #. module: website_sale_stock
 #: model_terms:ir.ui.view,arch_db:website_sale_stock.pickup_address_on_checkout
 msgid "Pickup point"
-msgstr ""
+msgstr "自提点"
 
 #. module: website_sale_stock
 #. odoo-python
 #: code:addons/website_sale_stock/wizard/choose_delivery_carrier.py:0
 msgid "Please select a pickup point before adding a delivery method"
-msgstr ""
+msgstr "请先选择自提点，再添加交货方式"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_product_template
 msgid "Product"
-msgstr ""
+msgstr "产品"
 
 #. module: website_sale_stock
 #: model:ir.module.module,shortdesc:base.module_website_sale_stock
 msgid "Product Availability"
-msgstr ""
+msgstr "产品可用性"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_product_product
 msgid "Product Variant"
-msgstr ""
+msgstr "产品变体"
 
 #. module: website_sale_stock
 #: model:ir.model.fields,field_description:website_sale_stock.field_delivery_carrier__published_date
@@ -266,13 +248,6 @@ msgid "Sales Order"
 msgstr "销售订单"
 
 #. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-#, fuzzy
-msgid "Search"
-msgstr "搜索"
-
-#. module: website_sale_stock
 #: model_terms:ir.ui.view,arch_db:website_sale_stock.pickup_delivery_method
 #, fuzzy
 msgid "Select a location"
@@ -284,13 +259,13 @@ msgstr "选择一个位置"
 #: model:ir.model.fields,field_description:website_sale_stock.field_sale_order__is_pickup_required
 #: model:ir.model.fields,field_description:website_sale_stock.field_stock_picking__is_pickup_required
 msgid "Support Pickup Locations"
-msgstr ""
+msgstr "支持自提点"
 
 #. module: website_sale_stock
 #: model:ir.model.fields,help:website_sale_stock.field_res_partner__pickup_delivery_method_id
 #: model:ir.model.fields,help:website_sale_stock.field_res_users__pickup_delivery_method_id
 msgid "The delivery method that generated this pickup point."
-msgstr ""
+msgstr "生成此自提点的交货方式。"
 
 #. module: website_sale_stock
 #: model:ir.model.fields,help:website_sale_stock.field_delivery_carrier__website_absolute_url
@@ -303,13 +278,6 @@ msgstr "通过网站访问文件的完整绝对 URL。"
 #, fuzzy
 msgid "The full relative URL to access the document through the website."
 msgstr "通过网站访问文件的完整相对 URL。"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/map_container/map_container.js:0
-#, fuzzy
-msgid "There was an error loading the map"
-msgstr "加载地图时出错"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_stock_picking
@@ -357,14 +325,4 @@ msgstr "下订单的网站，适用于电子商务订单。"
 #. odoo-python
 #: code:addons/website_sale_stock/models/stock_picking.py:0
 msgid "You must select a pickup address with this delivery method."
-msgstr ""
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-msgid "Zip or City"
-msgstr ""
-
-#, fuzzy
-#~ msgid "Out of stock"
-#~ msgstr "缺货"
+msgstr "使用此交货方式时，您必须选择一个自提地址。"

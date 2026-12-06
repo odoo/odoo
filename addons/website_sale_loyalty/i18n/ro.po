@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 14:03+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -31,6 +31,13 @@ msgid ""
 "Coupon & promotion programs can be edited in the Catalog menu of the Website "
 "app.\n"
 msgstr ""
+"\n"
+"Creează cupoane, coduri promoționale, carduri cadou și programe de "
+"fidelitate pentru a-ți crește vânzările (produse gratuite,\n"
+"reduceri etc.). Clienții le pot folosi la finalizarea comenzilor eCommerce.\n"
+"\n"
+"Cupoanele și programele promoționale pot fi editate din meniul Catalog al "
+"aplicației Website.\n"
 
 #. module: website_sale_loyalty
 #. odoo-python
@@ -53,7 +60,7 @@ msgstr "Toate site-urile web"
 #. odoo-python
 #: code:addons/website_sale_loyalty/models/sale_order.py:0
 msgid "Applied rewards have changed. Please review your cart."
-msgstr ""
+msgstr "Recompensele aplicate s-au modificat. Verifică coșul."
 
 #. module: website_sale_loyalty
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_loyalty_program__ecommerce_ok
@@ -61,8 +68,6 @@ msgid "Available on Website"
 msgstr "Disponibil pe site-ul web"
 
 #. module: website_sale_loyalty
-#. odoo-javascript
-#: code:addons/website_sale_loyalty/static/src/js/portal_loyalty_card.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.modify_code_form
 msgid "Claim"
 msgstr "Reclamație"
@@ -91,6 +96,7 @@ msgstr "Cupoane -"
 #: model:ir.module.module,shortdesc:base.module_website_sale_loyalty
 msgid "Coupons, Promotions, Gift Card and Loyalty for eCommerce"
 msgstr ""
+"Cupoane, promoții, carduri cadou și program de fidelitate pentru eCommerce"
 
 #. module: website_sale_loyalty
 #: model:ir.model,name:website_sale_loyalty.model_coupon_share
@@ -115,8 +121,8 @@ msgstr "Recompense automate dezactivate"
 
 #. module: website_sale_loyalty
 #: model:ir.ui.menu,name:website_sale_loyalty.menu_discount_loyalty_type_config
-msgid "Discount & Loyalty"
-msgstr "Reduceri și loialitate"
+msgid "Discount & Rewards"
+msgstr ""
 
 #. module: website_sale_loyalty
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_coupon_share__display_name
@@ -142,12 +148,12 @@ msgstr "Data expirării:"
 #. module: website_sale_loyalty
 #: model:loyalty.program,name:website_sale_loyalty.free_shipping_promotion
 msgid "Free Shipping"
-msgstr ""
+msgstr "Livrare gratuită"
 
 #. module: website_sale_loyalty
 #: model:loyalty.reward,description:website_sale_loyalty.free_shipping_promotion_reward
 msgid "Free shipping"
-msgstr ""
+msgstr "Livrare gratuită"
 
 #. module: website_sale_loyalty
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.coupon_share_view_form
@@ -156,8 +162,8 @@ msgstr "Generați link scurt"
 
 #. module: website_sale_loyalty
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.sale_coupon_result
-msgid "Gift card or discount code..."
-msgstr "Card cadou sau cod de reducere..."
+msgid "Gift card or discount code"
+msgstr ""
 
 #. module: website_sale_loyalty
 #: model:ir.ui.menu,name:website_sale_loyalty.menu_gift_ewallet_type_config
@@ -206,11 +212,6 @@ msgid "Loyalty Program"
 msgstr "Program de loialitate"
 
 #. module: website_sale_loyalty
-#: model_terms:ir.ui.view,arch_db:website_sale_loyalty.res_config_settings_view_form_inherit_website_sale_loyalty
-msgid "Loyalty Programs"
-msgstr "Programe de fidelitate"
-
-#. module: website_sale_loyalty
 #: model:ir.model,name:website_sale_loyalty.model_loyalty_rule
 msgid "Loyalty Rule"
 msgstr "Regula de fidelitate"
@@ -219,12 +220,12 @@ msgstr "Regula de fidelitate"
 #. odoo-python
 #: code:addons/website_sale_loyalty/tests/test_shop_sale_coupon.py:0
 msgid "No reward to claim with this coupon"
-msgstr ""
+msgstr "Nu există recompense de revendicat cu acest cupon"
 
 #. module: website_sale_loyalty
 #: model:loyalty.program,portal_point_name:website_sale_loyalty.free_shipping_promotion
 msgid "Points"
-msgstr ""
+msgstr "Puncte"
 
 #. module: website_sale_loyalty
 #: model:ir.model,name:website_sale_loyalty.model_product_product
@@ -245,6 +246,11 @@ msgstr "Site-ul programului"
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_coupon_share__promo_code
 msgid "Promo Code"
 msgstr "Cod promoțional"
+
+#. module: website_sale_loyalty
+#: model_terms:ir.ui.view,arch_db:website_sale_loyalty.res_config_settings_view_form_inherit_website_sale_loyalty
+msgid "Promotions"
+msgstr "Promoții"
 
 #. module: website_sale_loyalty
 #. odoo-python
@@ -295,8 +301,8 @@ msgstr "Partajează link"
 
 #. module: website_sale_loyalty
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.coupon_share_view_form
-msgid "Share Loyalty Card"
-msgstr "Partajați cardul de fidelitate"
+msgid "Share Reward Card"
+msgstr ""
 
 #. module: website_sale_loyalty
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_loyalty_program__show_non_published_product_warning
@@ -334,6 +340,9 @@ msgid ""
 "To be able to top up eWallet from the portal, eWallet products must be\n"
 "                     published."
 msgstr ""
+"Pentru a alimenta portofelul electronic din portal, produsele eWallet "
+"trebuie să fie\n"
+"                     publicate."
 
 #. module: website_sale_loyalty
 #. odoo-javascript
@@ -352,6 +361,8 @@ msgid ""
 "Use coupon, promotion, gift cards and loyalty programs in your eCommerce "
 "store"
 msgstr ""
+"Folosește cupoane, promoții, carduri cadou și programe de fidelitate în "
+"magazinul tău eCommerce"
 
 #. module: website_sale_loyalty
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_coupon_share__website_id
@@ -368,6 +379,9 @@ msgid ""
 "                            It will be applied at checkout when the customer "
 "uses this link."
 msgstr ""
+"Poți distribui această promoție clienților tăi.\n"
+"                            Se va aplica la finalizarea comenzii când "
+"clientul accesează acest link."
 
 #. module: website_sale_loyalty
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.modify_code_form

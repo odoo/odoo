@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 21:22+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -61,33 +61,73 @@ msgstr ", provare con un'altra ricerca."
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_badges
-msgid "<i class=\"oi me-1\" data-icon=\"east\"/>All Badges"
-msgstr "<i class=\"oi me-1\" data-icon=\"east\"/>Tutti i badge"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">All Badges"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
-msgid "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>EDIT"
-msgstr "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>MODIFICA"
+msgid ""
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>EDIT"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_profile_content
-msgid "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Edit"
-msgstr "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Modifica"
+msgid ""
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>Edit"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
-msgid "<i class=\"oi oi-filled me-2\" data-icon=\"edit\"/>EDIT PROFILE"
-msgstr "<i class=\"oi oi-filled me-2\" data-icon=\"edit\"/>MODIFICA PROFILO"
+msgid ""
+"<i class=\"oi oi-filled me-2\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>EDIT PROFILE"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
+msgid ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"business\" role=\"img\" aria-"
+"label=\"Name\"/>"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
+msgid ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"location_on\" role=\"img\" aria-"
+"label=\"Country\"/>"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
+msgid ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"public\" role=\"img\" aria-"
+"label=\"Website\"/>"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_sub_nav
+msgid ""
+"<i class=\"oi small\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"label=\"Go back\"/>"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_badges
-msgid "<i class=\"oi\" data-icon=\"arrow_forward\"/> Get Badges"
-msgstr "<i class=\"oi\" data-icon=\"arrow_forward\"/> Ottieni badge"
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" role=\"img\" aria-"
+"hidden=\"true\"/> Get Badges"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_badges
-msgid "<i class=\"oi\" data-icon=\"east\"/> All Badges"
-msgstr "<i class=\"oi\" data-icon=\"east\"/> Tutti i badge"
+msgid ""
+"<i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/> All "
+"Badges"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.badge_content
@@ -148,7 +188,7 @@ msgstr "<strong class=\"mb-3 text-white me-2\">Classifica per:</strong>"
 msgid ""
 "<t>\n"
 "                            Hello <t t-out=\"object.name or ''\">Marc Demo</"
-"t>,<br/><br/>\n"
+"t>,<br><br>\n"
 "                            You have been invited to validate your email in "
 "order to get access to \"<t t-out=\"object.company_id.name or "
 "''\">YourCompany</t>\" website.\n"
@@ -168,7 +208,7 @@ msgid ""
 msgstr ""
 "<t>\n"
 "                            Ciao <t t-out=\"object.name or ''\">Marc Demo</"
-"t>,<br/><br/>\n"
+"t>,<br><br>\n"
 "                            convalida il tuo indirizzo e-mail per accedere "
 "al sito web di \"<t t-out=\"object.company_id.name or ''\">YourCompany</"
 "t>\".\n"
@@ -209,7 +249,7 @@ msgstr "Informazioni"
 #. module: website_profile
 #: model:ir.module.module,summary:base.module_website_profile
 msgid "Access the website profile of the users"
-msgstr ""
+msgstr "Accesso al profilo degli utenti nel sito web"
 
 #. module: website_profile
 #. odoo-python
@@ -234,6 +274,8 @@ msgid ""
 "Allows to access the website profile of the users and see their statistics "
 "(karma, badges, etc..)"
 msgstr ""
+"Consente di accedere al profilo degli utenti del sito web e vederne le "
+"statistiche (karma, riconoscimenti ecc...)"
 
 #. module: website_profile
 #: model:ir.model.fields,field_description:website_profile.field_gamification_badge__publish_on
@@ -357,6 +399,11 @@ msgid "Email"
 msgstr "E-mail"
 
 #. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.pager_nobox
+msgid "First page"
+msgstr ""
+
+#. module: website_profile
 #. odoo-python
 #: code:addons/website_profile/controllers/main.py:0
 msgid "Forum"
@@ -410,6 +457,11 @@ msgid "Keep learning with"
 msgstr "Apprendimento continuo con"
 
 #. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.pager_nobox
+msgid "Last page"
+msgstr ""
+
+#. module: website_profile
 #: model:ir.model.fields,field_description:website_profile.field_website__karma_profile_min
 msgid "Minimal karma to see other user's profile"
 msgstr "Karma minimo per vedere altri profili utente"
@@ -436,6 +488,11 @@ msgid "Nav"
 msgstr "Nav."
 
 #. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.pager_nobox
+msgid "Next page"
+msgstr ""
+
+#. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_profile_content
 msgid "Next rank:"
 msgstr "Prossimo livello:"
@@ -460,6 +517,11 @@ msgstr "Nessun utente trovato per"
 #: code:addons/website_profile/controllers/main.py:0
 msgid "Not have enough karma to view other users' profile."
 msgstr "Non hai abbastanza karma per vedere il proflo di altri utenti."
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.pager_nobox
+msgid "Previous page"
+msgstr ""
 
 #. module: website_profile
 #. odoo-javascript
@@ -603,7 +665,7 @@ msgstr "URL sito web"
 #. module: website_profile
 #: model:ir.module.module,shortdesc:base.module_website_profile
 msgid "Website profile"
-msgstr ""
+msgstr "Profilo sito web"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.rank_badge_main
@@ -636,6 +698,8 @@ msgid ""
 "You can score more points by answering quizzes at the end of each course "
 "content. Points can also be earned on the forum."
 msgstr ""
+"Puoi ottenere più punti rispondendo ai quiz al termine di ciascun contenuto "
+"del corso. È possibile guadagnare punti anche nel forum."
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.email_validation_banner

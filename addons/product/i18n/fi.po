@@ -38,7 +38,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 13:59+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/"
@@ -73,6 +73,26 @@ msgid ""
 "\n"
 "Print product labels with barcode.\n"
 msgstr ""
+"\n"
+"Tämä on perusmoduuli tuotteiden ja hinnastojen hallintaan Odoossa.\n"
+"========================================================================\n"
+"\n"
+"Tuotteet tukevat variantteja, eri hinnoittelutapoja, toimittajatietoja,\n"
+"varasto-/tilaus-ohjautuvaa tuotantoa sekä eri mittayksiköitä, pakkauksia ja "
+"ominaisuuksia.\n"
+"\n"
+"Hinnastot tukevat:\n"
+"-------------------\n"
+"    * Monitasoisia alennuksia (tuotteen, kategorian tai määrän perusteella)\n"
+"    * Hinnan laskemista eri kriteerien perusteella:\n"
+"        * Toinen hinnasto\n"
+"        * Hankintahinta\n"
+"        * Listahinta\n"
+"        * Myyjän hinta\n"
+"\n"
+"Hinnastot tuotteittain ja/tai kumppaneittain.\n"
+"\n"
+"Tuote-etikettien tulostaminen viivakoodilla.\n"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__product_variant_count
@@ -103,39 +123,28 @@ msgid "%(percentage)s %% %(discount_type)s on %(base)s %(extra)s"
 msgstr "%(percentage)s %% %(discount_type)s perusteena %(base)s %(extra)s"
 
 #. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_2x7_label
+#: model_terms:ir.ui.view,arch_db:product.barcode_4x12_label
+#: model_terms:ir.ui.view,arch_db:product.barcode_4x7_label
+#: model_terms:ir.ui.view,arch_db:product.barcode_dymo_label
+#: model_terms:ir.ui.view,arch_db:product.qr_2x7_label
+#: model_terms:ir.ui.view,arch_db:product.report_label_barcode
 #: model_terms:ir.ui.view,arch_db:product.report_label_contour_marks
-#: model_terms:ir.ui.view,arch_db:product.report_simple_label2x7
-#: model_terms:ir.ui.view,arch_db:product.report_simple_label4x12
-#: model_terms:ir.ui.view,arch_db:product.report_simple_label4x12_gs1
-#: model_terms:ir.ui.view,arch_db:product.report_simple_label4x7
-#: model_terms:ir.ui.view,arch_db:product.report_simple_label_dymo
+#, fuzzy
 msgid "&amp;nbsp;"
-msgstr ""
+msgstr "&amp;nbsp;"
 
 #. module: product
-#: model:ir.actions.report,print_report_name:product.report_product_template_label_2x7
-#: model:ir.actions.report,print_report_name:product.report_product_template_label_4x12
-#: model:ir.actions.report,print_report_name:product.report_product_template_label_4x7
-#: model:ir.actions.report,print_report_name:product.report_product_template_label_dymo
+#: model:ir.actions.report,print_report_name:product.action_report_product_label_dymo
+#: model:ir.actions.report,print_report_name:product.action_report_product_label_pdf
 msgid "'Products Labels - %s' % (object.name)"
 msgstr "'Tuotteiden etiketit - %s' % (object.name)"
-
-#. module: product
-#: model:ir.actions.report,print_report_name:product.report_product_packaging
-msgid "'Products packaging - %s' % (object.uom_id.name)"
-msgstr "'Tuotepakkaus - %s' % (object.uom_id.name)"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_template.py:0
 msgid "(e.g: product description, ebook, legal notice, ...)."
 msgstr "(esim. tuotekuvaus, ebook, oikeudellinen huomautus, ...)."
-
-#. module: product
-#: model_terms:ir.ui.view,arch_db:product.alternative_zpl_label
-#: model_terms:ir.ui.view,arch_db:product.normal_zpl_label
-msgid ")^FS"
-msgstr ""
 
 #. module: product
 #. odoo-python
@@ -193,8 +202,9 @@ msgid "160x80cm, with large legs"
 msgstr "160x80cm, suurilla jaloilla"
 
 #. module: product
+#: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__print_format__2x7
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__print_format__2x7
-msgid "2 x 7"
+msgid "2 x 7 per page"
 msgstr ""
 
 #. module: product
@@ -218,13 +228,15 @@ msgid "3XL"
 msgstr "3XL"
 
 #. module: product
+#: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__print_format__4x12
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__print_format__4x12
-msgid "4 x 12"
-msgstr "4 x 12"
+msgid "4 x 12 per page"
+msgstr ""
 
 #. module: product
+#: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__print_format__4x7
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__print_format__4x7
-msgid "4 x 7"
+msgid "4 x 7 per page"
 msgstr ""
 
 #. module: product
@@ -295,6 +307,8 @@ msgid ""
 "<span class=\"text-muted\" invisible=\"product_variant_count &lt;= 1\">Based "
 "on variants</span>"
 msgstr ""
+"<span class=\"text-muted\" invisible=\"product_variant_count &lt;= "
+"1\">Perustuu variantteihin</span>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_kanban_view
@@ -309,13 +323,15 @@ msgstr ""
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.report_pricelist_page
+#, fuzzy
 msgid "<span> - </span>"
-msgstr ""
+msgstr "<span> - </span>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+#, fuzzy
 msgid "<span>per</span>"
-msgstr ""
+msgstr "<span>per</span>"
 
 #. module: product
 #: model:ir.model.constraint,message:product.constraint_product_uom_barcode_uniq
@@ -405,12 +421,12 @@ msgstr "Myytävä yhdistelmä voi sisältää vain tuotteita, joita voidaan myyd
 #: model:ir.model.fields,help:product.field_product_product__is_storable
 #: model:ir.model.fields,help:product.field_product_template__is_storable
 msgid "A storable product is a product for which you manage stock."
-msgstr ""
+msgstr "Varastoitava tuote on tuote, jonka varastoa hallinnoit."
 
 #. module: product
 #: model:ir.model,name:product.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Käyttöoikeusryhmät"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__access_token
@@ -473,8 +489,9 @@ msgstr "Toimenpiteen poikkeuksen tyyli"
 #: model:ir.model.fields,field_description:product.field_product_pricelist__activity_plans_ids
 #: model:ir.model.fields,field_description:product.field_product_product__activity_plans_ids
 #: model:ir.model.fields,field_description:product.field_product_template__activity_plans_ids
+#, fuzzy
 msgid "Activity Plans"
-msgstr ""
+msgstr "Toimintasuunnitelmat"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist__activity_state
@@ -488,7 +505,7 @@ msgstr "Toimenpiteen tila"
 #: model:ir.model.fields,field_description:product.field_product_product__activity_type_icon
 #: model:ir.model.fields,field_description:product.field_product_template__activity_type_icon
 msgid "Activity Type Icon"
-msgstr "Toimenpiteen ikoni"
+msgstr "Toimenpidetyypin kuvake"
 
 #. module: product
 #. odoo-javascript
@@ -621,13 +638,16 @@ msgstr "Anna asiakkaiden asettaa oma arvonsa"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__allowed_uom_ids
 #: model:ir.model.fields,field_description:product.field_product_uom__allowed_uom_ids
+#, fuzzy
 msgid "Allowed Uom"
-msgstr ""
+msgstr "Sallitut mittayksiköt"
 
 #. module: product
+#: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__zpl_template__alternative
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__zpl_template__alternative
+#, fuzzy
 msgid "Alternative (2.00\" x 1.00\")"
-msgstr ""
+msgstr "Vaihtoehtoinen (2.00\" x 1.00\")"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_legs_aluminium
@@ -677,8 +697,9 @@ msgstr "Arkistoitu"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_supplierinfo_search_view
+#, fuzzy
 msgid "Archived Products"
-msgstr ""
+msgstr "Arkistoidut tuotteet"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_ariel
@@ -766,7 +787,6 @@ msgstr ""
 
 #. module: product
 #: model:ir.actions.act_window,name:product.attribute_action
-#: model:ir.model.fields,field_description:product.field_product_product__product_template_variant_value_ids
 #: model_terms:ir.ui.view,arch_db:product.product_template_attribute_value_view_tree
 #: model_terms:ir.ui.view,arch_db:product.product_template_search_view
 msgid "Attributes"
@@ -776,6 +796,11 @@ msgstr "Määritteet"
 #: model_terms:ir.ui.view,arch_db:product.product_template_only_form_view
 msgid "Attributes & Variants"
 msgstr "Ominaisuudet & variantit"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_label_layout__available_packaging_ids
+msgid "Available Packaging"
+msgstr ""
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__free_qty
@@ -820,10 +845,17 @@ msgid "Barcode"
 msgstr "Viivakoodi"
 
 #. module: product
+#: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__barcode_format__barcode
+#: model:ir.model.fields.selection,name:product.selection__product_label_layout__barcode_format__barcode
+msgid "Barcode 1D"
+msgstr ""
+
+#. module: product
 #: model:ir.model.fields,field_description:product.field_res_config_settings__module_product_barcodelookup
 #: model_terms:ir.ui.view,arch_db:product.res_config_settings_view_form
+#, fuzzy
 msgid "Barcode Database"
-msgstr ""
+msgstr "Viivakoodien tietokanta"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.res_config_settings_view_form
@@ -856,24 +888,27 @@ msgstr ""
 
 #. module: product
 #: model:ir.model,name:product.model_report_product_label_base
-msgid "Base Product Label Report"
+msgid "Base Label Report"
 msgstr ""
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__base_unit_name
 #: model:ir.model.fields,field_description:product.field_product_template__base_unit_name
+#, fuzzy
 msgid "Base Unit Name"
-msgstr ""
+msgstr "Perusyksikön nimi"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_res_config_settings__group_show_uom_price
+#, fuzzy
 msgid "Base Unit Price"
-msgstr ""
+msgstr "Perusyksikön hinta"
 
 #. module: product
 #: model:ir.actions.act_window,name:product.base_unit_action
+#, fuzzy
 msgid "Base Units"
-msgstr ""
+msgstr "Perusyksiköt"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__base
@@ -1020,6 +1055,23 @@ msgid "Choose the sheet layout to print the labels"
 msgstr "Valitse arkin asettelu tarrojen tulostamista varten"
 
 #. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_product_view_form_normalized
+msgid "Classic T-Shirt"
+msgstr ""
+
+#. module: product
+#. odoo-javascript
+#: code:addons/product/static/src/product_catalog/product_catalog_search_panel.xml:0
+msgid "Clear All"
+msgstr ""
+
+#. module: product
+#. odoo-javascript
+#: code:addons/product/static/src/product_catalog/product_catalog_search_panel.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: product
 #: model:product.attribute.value,name:product.pav_brand_cocacola
 msgid "Coca-Cola"
 msgstr "Coca-Cola"
@@ -1068,7 +1120,6 @@ msgid "Combo Choice"
 msgstr "Yhdistelmävalinta"
 
 #. module: product
-#: model:ir.actions.act_window,name:product.product_combo_action
 #: model:ir.model.fields,field_description:product.field_product_product__combo_ids
 #: model:ir.model.fields,field_description:product.field_product_template__combo_ids
 #: model_terms:ir.ui.view,arch_db:product.product_combo_view_tree
@@ -1225,7 +1276,7 @@ msgstr "Luo uusi tuote"
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_category_action_form
 msgid "Create a new product category"
-msgstr ""
+msgstr "Luo uusi tuotekategoria"
 
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_variant_action
@@ -1233,8 +1284,8 @@ msgid "Create a new product variant"
 msgstr "Luo uusi tuotevariaatio"
 
 #. module: product
-#. odoo-javascript
-#: code:addons/product/static/src/product_catalog/kanban_renderer.xml:0
+#: model:ir.actions.act_window,name:product.product_product_action_catalog_create
+#: model_terms:ir.ui.view,arch_db:product.product_view_help_catalog
 msgid "Create a product"
 msgstr "Luo tuote"
 
@@ -1247,7 +1298,7 @@ msgstr "Luo tilauksesta"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.res_config_settings_view_form
 msgid "Create products by scanning using"
-msgstr ""
+msgstr "Luodaksesi tuotteita skannaamalla, käytä"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute__create_uid
@@ -1352,7 +1403,7 @@ msgstr "Mukautettu"
 #: model:ir.model.fields,field_description:product.field_product_product__base_unit_id
 #: model:ir.model.fields,field_description:product.field_product_template__base_unit_id
 msgid "Custom Unit of Measure"
-msgstr ""
+msgstr "Mukautettu mittayksikkö"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute_custom_value__custom_value
@@ -1394,14 +1445,16 @@ msgstr "Tietokannan data"
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
+#, fuzzy
 msgid "Date"
-msgstr ""
+msgstr "Päivämäärä"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/product_catalog/order_line/order_line.xml:0
+#, fuzzy
 msgid "Decrease quantity"
-msgstr ""
+msgstr "Vähennä määrää"
 
 #. module: product
 #. odoo-python
@@ -1431,6 +1484,8 @@ msgstr "Kaikkien varastotoimintojen oletusyksikkö."
 #: model:ir.model.fields,help:product.field_product_template__base_unit_id
 msgid "Define a custom unit to display in the price per unit of measure field."
 msgstr ""
+"Määrittele mukautetu yksikkö 'hinta per mittayksikkö' -kenttään "
+"näytettäväksi."
 
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_tag_action
@@ -1552,13 +1607,10 @@ msgstr "Alennushinta"
 #: model:ir.model.fields,field_description:product.field_product_template_attribute_value__display_name
 #: model:ir.model.fields,field_description:product.field_product_uom__display_name
 #: model:ir.model.fields,field_description:product.field_report_product_label_base__display_name
-#: model:ir.model.fields,field_description:product.field_report_product_report_packagingbarcode__display_name
 #: model:ir.model.fields,field_description:product.field_report_product_report_pricelist__display_name
-#: model:ir.model.fields,field_description:product.field_report_product_report_producttemplatelabel2x7__display_name
-#: model:ir.model.fields,field_description:product.field_report_product_report_producttemplatelabel4x12__display_name
-#: model:ir.model.fields,field_description:product.field_report_product_report_producttemplatelabel4x7__display_name
-#: model:ir.model.fields,field_description:product.field_report_product_report_producttemplatelabel_dymo__display_name
-#: model:ir.model.fields,field_description:product.field_report_product_report_producttemplatelabel_zpl__display_name
+#: model:ir.model.fields,field_description:product.field_report_product_report_product_label_dymo__display_name
+#: model:ir.model.fields,field_description:product.field_report_product_report_product_label_pdf__display_name
+#: model:ir.model.fields,field_description:product.field_report_product_report_product_label_zpl__display_name
 #: model:ir.model.fields,field_description:product.field_res_company__display_name
 #: model:ir.model.fields,field_description:product.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:product.field_res_country_group__display_name
@@ -1590,6 +1642,8 @@ msgid ""
 "Displays the custom unit for the products if defined or the selected unit of "
 "measure otherwise."
 msgstr ""
+"Näyttää tuotteiden räätälöidyn yksikön, jos se on määritelty, tai muussa "
+"tapauksessa valitun mittayksikön."
 
 #. module: product
 #. odoo-python
@@ -1644,10 +1698,11 @@ msgstr "Ominaisuuksien arvoissa ei sallita päällekkäisiä arvoja: %s"
 
 #. module: product
 #: model:product.attribute,name:product.pa_duration
-msgid "Duration"
-msgstr "Kesto"
+msgid "Durations"
+msgstr ""
 
 #. module: product
+#: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__print_format__dymo
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__print_format__dymo
 msgid "Dymo"
 msgstr "Dymo"
@@ -1724,8 +1779,9 @@ msgstr ""
 
 #. module: product
 #: model:product.category,name:product.product_category_expenses
+#, fuzzy
 msgid "Expenses"
-msgstr ""
+msgstr "Kulut"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__name
@@ -1801,6 +1857,12 @@ msgid "File cabinets"
 msgstr "Tiedostolaatikosto"
 
 #. module: product
+#. odoo-javascript
+#: code:addons/product/static/src/product_catalog/product_catalog_search_panel.xml:0
+msgid "Filters"
+msgstr ""
+
+#. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__fixed_price
 #: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__compute_price__fixed
 msgid "Fixed Price"
@@ -1867,13 +1929,14 @@ msgstr ""
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_view_list_qty
 msgid "Forecasted"
-msgstr ""
+msgstr "Ennustettu"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__virtual_available
 #: model:ir.model.fields,field_description:product.field_product_template__virtual_available
+#, fuzzy
 msgid "Forecasted Quantity"
-msgstr ""
+msgstr "Ennustettu määrä"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__print_format
@@ -1892,8 +1955,9 @@ msgstr ""
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__free_qty
+#, fuzzy
 msgid "Free To Use Quantity "
-msgstr ""
+msgstr "Vapaasti käytettävä määrä "
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute_value__is_custom
@@ -1903,8 +1967,9 @@ msgstr "Vapaa teksti"
 
 #. module: product
 #: model:product.category,name:product.product_category_furniture
+#, fuzzy
 msgid "Furniture"
-msgstr ""
+msgstr "Huonekalut"
 
 #. module: product
 #: model:product.template,name:product.product_product_furniture_product_template
@@ -2005,8 +2070,8 @@ msgstr "Head & Shoulders"
 
 #. module: product
 #: model:product.attribute,name:product.pa_height
-msgid "Height"
-msgstr "Korkeus"
+msgid "Heights"
+msgstr ""
 
 #. module: product
 #: model:res.groups.privilege,description:product.res_groups_privilege_product
@@ -2030,8 +2095,9 @@ msgstr "Korkeaselkäinen toimistotuoli erinomaisella tuella"
 
 #. module: product
 #: model:product.category,name:product.product_category_construction
+#, fuzzy
 msgid "Home Construction"
-msgstr ""
+msgstr "Kodin rakentaminen"
 
 #. module: product
 #: model:product.template,name:product.expense_hotel_product_template
@@ -2071,13 +2137,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:product.field_product_template_attribute_value__id
 #: model:ir.model.fields,field_description:product.field_product_uom__id
 #: model:ir.model.fields,field_description:product.field_report_product_label_base__id
-#: model:ir.model.fields,field_description:product.field_report_product_report_packagingbarcode__id
 #: model:ir.model.fields,field_description:product.field_report_product_report_pricelist__id
-#: model:ir.model.fields,field_description:product.field_report_product_report_producttemplatelabel2x7__id
-#: model:ir.model.fields,field_description:product.field_report_product_report_producttemplatelabel4x12__id
-#: model:ir.model.fields,field_description:product.field_report_product_report_producttemplatelabel4x7__id
-#: model:ir.model.fields,field_description:product.field_report_product_report_producttemplatelabel_dymo__id
-#: model:ir.model.fields,field_description:product.field_report_product_report_producttemplatelabel_zpl__id
+#: model:ir.model.fields,field_description:product.field_report_product_report_product_label_dymo__id
+#: model:ir.model.fields,field_description:product.field_report_product_report_product_label_pdf__id
+#: model:ir.model.fields,field_description:product.field_report_product_report_product_label_zpl__id
 #: model:ir.model.fields,field_description:product.field_res_company__id
 #: model:ir.model.fields,field_description:product.field_res_config_settings__id
 #: model:ir.model.fields,field_description:product.field_res_country_group__id
@@ -2101,7 +2164,7 @@ msgstr "Kuvake"
 #: model:ir.model.fields,help:product.field_product_product__activity_exception_icon
 #: model:ir.model.fields,help:product.field_product_template__activity_exception_icon
 msgid "Icon to indicate an exception activity."
-msgstr "Kuvake joka kertoo poikkeustoiminnosta."
+msgstr "Poikkeustoimenpiteeseen viittaava kuvake."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_category__message_needaction
@@ -2206,14 +2269,16 @@ msgstr "Epäaktiivinen"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__incoming_qty
 #: model:ir.model.fields,field_description:product.field_product_template__incoming_qty
+#, fuzzy
 msgid "Incoming"
-msgstr ""
+msgstr "Saapuva"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/product_catalog/order_line/order_line.xml:0
+#, fuzzy
 msgid "Increase quantity"
-msgstr ""
+msgstr "Lisää määrää"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__index_content
@@ -2314,9 +2379,11 @@ msgid ""
 msgstr "Samalle ominaisuudelle ei voi tuoda eri arvoja: %s"
 
 #. module: product
+#: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__zpl_template__jewelry
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__zpl_template__jewelry
+#, fuzzy
 msgid "Jewelry (2.20\" x 0.50\")"
-msgstr ""
+msgstr "Koru (2.20\" x 0.50\")"
 
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__res_config_settings__product_weight_in_lbs__0
@@ -2337,6 +2404,21 @@ msgstr "L'Oréal"
 #: model:product.attribute.value,name:product.pav_brand_LG
 msgid "LG"
 msgstr "LG"
+
+#. module: product
+#: model:ir.model,name:product.model_report_product_report_product_label_dymo
+msgid "Label Dymo Report"
+msgstr ""
+
+#. module: product
+#: model:ir.model,name:product.model_report_product_report_product_label_pdf
+msgid "Label PDF Report"
+msgstr ""
+
+#. module: product
+#: model:ir.model,name:product.model_report_product_report_product_label_zpl
+msgid "Label ZPL Report"
+msgstr ""
 
 #. module: product
 #. odoo-python
@@ -2533,15 +2615,16 @@ msgstr "Kastanjanruskea"
 
 #. module: product
 #: model:product.attribute,name:product.pa_material
+#, fuzzy
 msgid "Material"
-msgstr ""
+msgstr "Materiaali"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist__activity_type_icon
 #: model:ir.model.fields,help:product.field_product_product__activity_type_icon
 #: model:ir.model.fields,help:product.field_product_template__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols -kuvake, esim. muistilista"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
@@ -2573,6 +2656,7 @@ msgstr "Viestin toimitusvirhe"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_category__message_ids
+#: model:ir.model.fields,field_description:product.field_product_document__message_ids
 #: model:ir.model.fields,field_description:product.field_product_pricelist__message_ids
 #: model:ir.model.fields,field_description:product.field_product_product__message_ids
 #: model:ir.model.fields,field_description:product.field_product_template__message_ids
@@ -2713,7 +2797,7 @@ msgstr "Seuraavan toimenpiteen eräpäivä"
 #: model:ir.model.fields,field_description:product.field_product_product__activity_summary
 #: model:ir.model.fields,field_description:product.field_product_template__activity_summary
 msgid "Next Activity Summary"
-msgstr "Seuraavan toimenpiteen kuvaus"
+msgstr "Seuraavan toimenpiteen yhteenveto"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist__activity_type_id
@@ -2748,10 +2832,9 @@ msgstr ""
 "ennen etiketin tulostamista."
 
 #. module: product
-#. odoo-javascript
-#: code:addons/product/static/src/product_catalog/kanban_renderer.xml:0
-msgid "No products could be found."
-msgstr "Tuotteita ei löytynyt."
+#: model_terms:ir.ui.view,arch_db:product.product_view_help_catalog
+msgid "No products could be found.<br/>"
+msgstr ""
 
 #. module: product
 #. odoo-javascript
@@ -2781,9 +2864,11 @@ msgid "None"
 msgstr ""
 
 #. module: product
+#: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__zpl_template__normal
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__zpl_template__normal
+#, fuzzy
 msgid "Normal (2.25\" x 1.25\")"
-msgstr ""
+msgstr "Tavallinen (2.25\" x 1.25\")"
 
 #. module: product
 #. odoo-python
@@ -2842,8 +2927,9 @@ msgstr "Toimitusvirheellisten viestien määrä"
 
 #. module: product
 #: model:product.category,name:product.product_category_office
+#, fuzzy
 msgid "Office"
-msgstr ""
+msgstr "Toimisto"
 
 #. module: product
 #: model:product.template,name:product.product_delivery_01_product_template
@@ -2885,7 +2971,7 @@ msgstr "Oliivi"
 #: model_terms:ir.ui.view,arch_db:product.product_template_tree_view
 #: model_terms:ir.ui.view,arch_db:product.product_view_list_qty
 msgid "On Hand"
-msgstr ""
+msgstr "Käytettävissä"
 
 #. module: product
 #. odoo-python
@@ -2912,6 +2998,12 @@ msgstr ""
 #: code:addons/product/static/src/js/product_document_kanban/upload_button/upload_button.js:0
 msgid "Oops! '%(fileName)s' didn’t upload since its format isn’t allowed."
 msgstr "'%(fileName)s' ei latautunut, koska sen muoto ei ole sallittu."
+
+#. module: product
+#. odoo-javascript
+#: code:addons/product/static/src/product_catalog/product_catalog_search_panel.xml:0
+msgid "Open filters"
+msgstr ""
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_combo_item__product_id
@@ -2948,8 +3040,9 @@ msgstr "Muu hinnasto"
 
 #. module: product
 #: model:product.category,name:product.product_category_outdoor_furniture
+#, fuzzy
 msgid "Outdoor"
-msgstr ""
+msgstr "Ulkoilma"
 
 #. module: product
 #: model:product.template,name:product.product_template_dining_table
@@ -2959,8 +3052,9 @@ msgstr "Ulkoruokapöytä"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__outgoing_qty
 #: model:ir.model.fields,field_description:product.field_product_template__outgoing_qty
+#, fuzzy
 msgid "Outgoing"
-msgstr ""
+msgstr "Lähtevä"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_options_overhead_shelves
@@ -2968,9 +3062,11 @@ msgid "Overhead shelves"
 msgstr "Ylähyllyt"
 
 #. module: product
+#: model:ir.model.fields,field_description:product.field_product_label_layout__packaging_id
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__uom_id
+#, fuzzy
 msgid "Packaging"
-msgstr ""
+msgstr "Paketointi"
 
 #. module: product
 #: model:ir.actions.act_window,name:product.product_uom_action_view_list
@@ -2978,11 +3074,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:product.product_uom_list_view
 msgid "Packaging Barcodes"
 msgstr "Pakkausten viivakoodit"
-
-#. module: product
-#: model:ir.actions.report,name:product.report_product_packaging
-msgid "Packaging Barcodes (PDF)"
-msgstr "Pakkausten viivakoodit (PDF)"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__uom_ids
@@ -3017,8 +3108,9 @@ msgstr "Ylempi polku"
 
 #. module: product
 #: model:product.attribute,name:product.pa_pattern
+#, fuzzy
 msgid "Pattern"
-msgstr ""
+msgstr "Kuvio"
 
 #. module: product
 #: model:product.template,name:product.product_product_9_product_template
@@ -3112,6 +3204,7 @@ msgstr ""
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__price
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_tree_view_from_product
+#: model_terms:ir.ui.view,arch_db:product.product_product_view_form_normalized
 msgid "Price"
 msgstr "Hinta"
 
@@ -3123,8 +3216,9 @@ msgstr "Hinnanalennus"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__base_unit_price
 #: model:ir.model.fields,field_description:product.field_product_template__base_unit_price
+#, fuzzy
 msgid "Price Per Unit"
-msgstr ""
+msgstr "Hinta per yksikkö"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__price_round
@@ -3135,7 +3229,7 @@ msgstr "Hinnan pyöristys"
 #: model:ir.actions.act_window,name:product.product_pricelist_item_action
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_tree_view
 msgid "Price Rules"
-msgstr "Hinnoittelusäännöt"
+msgstr "Hintasäännöt"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__list_price
@@ -3222,6 +3316,7 @@ msgstr "Tulosta"
 #: model:ir.actions.act_window,name:product.action_open_label_layout
 #: model:ir.actions.server,name:product.action_product_print_labels
 #: model:ir.actions.server,name:product.action_product_template_print_labels
+#: model:ir.actions.server,name:product.action_product_uom_print_labels
 msgid "Print Labels"
 msgstr "Tulosta etiketit"
 
@@ -3272,7 +3367,7 @@ msgstr "Tuotteen määrite"
 #. module: product
 #: model:ir.model,name:product.model_product_attribute_custom_value
 msgid "Product Attribute Custom Value"
-msgstr "Tuotteen määritteen mukautettu arvo"
+msgstr "Tuoteominaisuuden mukautettu arvo"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_template_attribute_line__product_template_value_ids
@@ -3304,7 +3399,7 @@ msgstr "Tuoteluettelo Mixin"
 #: model_terms:ir.ui.view,arch_db:product.product_category_list_view
 #: model_terms:ir.ui.view,arch_db:product.product_category_search_view
 msgid "Product Categories"
-msgstr "Tuoteryhmät"
+msgstr "Tuotekategoriat"
 
 #. module: product
 #: model:ir.model,name:product.model_product_category
@@ -3315,7 +3410,7 @@ msgstr "Tuoteryhmät"
 #: model_terms:ir.ui.view,arch_db:product.product_template_search_view
 #: model_terms:ir.ui.view,arch_db:product.product_view_search_catalog
 msgid "Product Category"
-msgstr "Tuoteryhmä"
+msgstr "Tuotekategoria"
 
 #. module: product
 #: model:ir.model,name:product.model_product_combo
@@ -3339,64 +3434,24 @@ msgid "Product Document"
 msgstr "Tuoteasiakirja"
 
 #. module: product
-#: model:ir.actions.report,name:product.report_product_template_label_dymo
-msgid "Product Label (PDF)"
-msgstr "Tuote-etiketti (PDF)"
-
-#. module: product
 #: model:ir.actions.report,name:product.report_product_template_label_zpl
 msgid "Product Label (ZPL)"
 msgstr "Tuote-etiketti (ZPL)"
 
 #. module: product
-#: model:ir.actions.report,name:product.report_product_template_label_2x7
-msgid "Product Label 2x7 (PDF)"
-msgstr "Tuote-etiketti 2x7 (PDF)"
+#: model:ir.actions.report,name:product.action_report_product_label_dymo
+msgid "Product Labels (Dymo)"
+msgstr ""
 
 #. module: product
-#: model:ir.actions.report,name:product.report_product_template_label_4x12
-msgid "Product Label 4x12 (PDF)"
-msgstr "Tuote-etiketti 4x12 (PDF)"
-
-#. module: product
-#: model:ir.actions.report,name:product.report_product_template_label_4x7
-msgid "Product Label 4x7 (PDF)"
-msgstr "Tuote-etiketti 4x7 (PDF)"
-
-#. module: product
-#: model:ir.model,name:product.model_report_product_report_producttemplatelabel_dymo
-msgid "Product Label Report"
-msgstr "Tuote-etiketin raportti"
-
-#. module: product
-#: model:ir.model,name:product.model_report_product_report_producttemplatelabel2x7
-msgid "Product Label Report 2x7"
-msgstr "Tuote-etiketin raportti 2x7"
-
-#. module: product
-#: model:ir.model,name:product.model_report_product_report_producttemplatelabel4x12
-msgid "Product Label Report 4x12"
-msgstr "Tuote-etiketin raportti 4x12"
-
-#. module: product
-#: model:ir.model,name:product.model_report_product_report_producttemplatelabel4x7
-msgid "Product Label Report 4x7"
-msgstr "Tuote-etiketin raportti 4x7"
-
-#. module: product
-#: model:ir.model,name:product.model_report_product_report_producttemplatelabel_zpl
-msgid "Product Label Report ZPL"
-msgstr "Tuote-etiketin raportti ZPL"
+#: model:ir.actions.report,name:product.action_report_product_label_pdf
+msgid "Product Labels (PDF)"
+msgstr ""
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_tree_view
 msgid "Product Name"
 msgstr "Tuotteen nimi"
-
-#. module: product
-#: model:ir.model,name:product.model_report_product_report_packagingbarcode
-msgid "Product Packaging Barcode Report"
-msgstr ""
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_category__product_properties_definition
@@ -3467,6 +3522,11 @@ msgid "Product Unit of Measure"
 msgstr "Tuotteen yksikkö"
 
 #. module: product
+#: model:ir.model.fields,field_description:product.field_product_label_layout__product_uom_ids
+msgid "Product Uom"
+msgstr ""
+
+#. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__import_attribute_values
 #: model:ir.model.fields,field_description:product.field_product_template__import_attribute_values
 msgid "Product Values"
@@ -3491,10 +3551,14 @@ msgid "Product Variants"
 msgstr "Tuotevariantit"
 
 #. module: product
-#. odoo-python
-#: code:addons/product/report/product_label_report.py:0
-msgid "Product model not defined, Please contact your administrator."
-msgstr "Tuotemallia ei ole määritetty, ota yhteys järjestelmänvalvojaan."
+#: model:ir.model.constraint,message:product.constraint_product_product_positive_volume
+msgid "Product volume must be positive."
+msgstr ""
+
+#. module: product
+#: model:ir.model.constraint,message:product.constraint_product_product_positive_weight
+msgid "Product weight must be positive."
+msgstr ""
 
 #. module: product
 #. odoo-python
@@ -3543,6 +3607,11 @@ msgid "Products: %(category)s"
 msgstr "Tuotteet: %(category)s"
 
 #. module: product
+#: model:product.template,description_sale:product.product_product_furniture_product_template
+msgid "Professional furniture assembly service"
+msgstr ""
+
+#. module: product
 #: model:ir.model.fields,field_description:product.field_res_config_settings__module_loyalty
 msgid "Promotions, Coupons, Gift Card & Loyalty Program"
 msgstr "Kampanjat, kupongit, lahjakortti & kanta-asiakasohjelma"
@@ -3578,6 +3647,12 @@ msgid "Purple"
 msgstr "Violetti"
 
 #. module: product
+#: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__barcode_format__qr
+#: model:ir.model.fields.selection,name:product.selection__product_label_layout__barcode_format__qr
+msgid "QR Code"
+msgstr ""
+
+#. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "Quantities"
@@ -3603,7 +3678,7 @@ msgstr "Määrä (%s mittayksikköä)"
 #: model:ir.model.fields,field_description:product.field_product_product__qty_available
 #: model:ir.model.fields,field_description:product.field_product_template__qty_available
 msgid "Quantity On Hand"
-msgstr ""
+msgstr "Käytettävissä oleva määrä"
 
 #. module: product
 #. odoo-javascript
@@ -3694,8 +3769,9 @@ msgstr "Viite"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__base_unit_count
 #: model:ir.model.fields,field_description:product.field_product_template__base_unit_count
+#, fuzzy
 msgid "Reference Unit"
-msgstr ""
+msgstr "Viiteyksikkö"
 
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_supplierinfo_type_action
@@ -3796,8 +3872,9 @@ msgstr "Sääntövihje"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
+#, fuzzy
 msgid "Rules"
-msgstr ""
+msgstr "Säännöt"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_size_s
@@ -3837,12 +3914,6 @@ msgstr "Myyntihinta"
 #: model:product.attribute.value,name:product.pav_brand_samsung
 msgid "Samsung"
 msgstr "Samsung"
-
-#. module: product
-#. odoo-javascript
-#: code:addons/product/static/src/product_name_and_description/product_name_and_description.js:0
-msgid "Search a product"
-msgstr "Hae tuotetta"
 
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__product_attribute__display_type__select
@@ -3896,8 +3967,9 @@ msgstr "Kenkien koko"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+#, fuzzy
 msgid "Short Description"
-msgstr ""
+msgstr "Lyhyt kuvaus"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_template_attribute_value__show_price_extra
@@ -3913,8 +3985,9 @@ msgstr "Nimi"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__show_qty_update_button
 #: model:ir.model.fields,field_description:product.field_product_template__show_qty_update_button
+#, fuzzy
 msgid "Show Qty Update Button"
-msgstr ""
+msgstr "Näytä \"päivitä määrä\" -painike"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__show_sales_price_page
@@ -3950,9 +4023,11 @@ msgid "Size"
 msgstr "Koko"
 
 #. module: product
+#: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__zpl_template__small
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__zpl_template__small
+#, fuzzy
 msgid "Small (1.25\" x 1.00\")"
-msgstr ""
+msgstr "Pieni (1.25\" x 1.00\")"
 
 #. module: product
 #: model:product.template,description_sale:product.product_product_9_product_template
@@ -3963,6 +4038,12 @@ msgstr "Pehmeästi sulkeutuva polkimellinen roskakori toimistokäyttöön"
 #: model:product.attribute.value,name:product.pav_brand_sony
 msgid "Sony"
 msgstr "Sony"
+
+#. module: product
+#. odoo-python
+#: code:addons/product/report/product_pricelist_report.py:0
+msgid "Sorry, you are not allowed to access this document."
+msgstr ""
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__categ_id
@@ -4014,7 +4095,7 @@ msgstr "Määrittele minimikate myyntihinnan päälle."
 #: model_terms:ir.ui.view,arch_db:product.product_normal_form_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_only_form_view
 msgid "Specify unit"
-msgstr ""
+msgstr "Tarkenna yksikkö"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__date_start
@@ -4046,10 +4127,10 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
-"Tila aktiviteetin perusteella\n"
-"Myöhässä: Eräpäivä on menneisyydessä\n"
-"Tänään: Eräpäivä on tänään\n"
-"Suunniteltu: Tulevaisuudessa."
+"Tila toimenpiteiden perusteella\n"
+"Myöhässä: Eräpäivä on jo mennyt\n"
+"Tänään: Toimenpiteen päivämäärä on tänään\n"
+"Suunniteltu: Tulevat toimenpiteet."
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_legs_steel
@@ -4307,6 +4388,8 @@ msgid ""
 "The value of Base Unit Count must be greater than 0. Use 0 to hide the price "
 "per unit on this product."
 msgstr ""
+"Perusyksikkömäärän arvon on oltava suurempi kuin 0. Käytä arvoa 0 "
+"piilottaaksesi tämän tuotteen yksikköhinnan."
 
 #. module: product
 #. odoo-python
@@ -4405,21 +4488,23 @@ msgstr "Tämän päivän toimenpiteet"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_view_list_qty
+#, fuzzy
 msgid "Total Forecasted"
-msgstr ""
+msgstr "Yhteensä ennustettu"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_product_tree_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_tree_view
 #: model_terms:ir.ui.view,arch_db:product.product_view_list_qty
+#, fuzzy
 msgid "Total On Hand"
-msgstr ""
+msgstr "Yhteensä Käytettävissä"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__is_storable
 #: model:ir.model.fields,field_description:product.field_product_template__is_storable
 msgid "Track Inventory"
-msgstr ""
+msgstr "Seuraa varastoa"
 
 #. module: product
 #: model:product.template,name:product.consu_delivery_01_product_template
@@ -4433,6 +4518,7 @@ msgstr "Kahden istuttava sohva tammipuisella rungolla"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__type
+#: model:ir.model.fields,field_description:product.field_product_label_layout__barcode_format
 msgid "Type"
 msgstr "Tyyppi"
 
@@ -4441,7 +4527,7 @@ msgstr "Tyyppi"
 #: model:ir.model.fields,help:product.field_product_product__activity_exception_decoration
 #: model:ir.model.fields,help:product.field_product_template__activity_exception_decoration
 msgid "Type of the exception activity on record."
-msgstr "Poikkeusaktiviteetin tyyppi tietueella."
+msgstr "Kirjatun poikkeustoimenpiteen tyyppi."
 
 #. module: product
 #. odoo-python
@@ -4454,12 +4540,6 @@ msgstr "Mittayksikkö"
 #: model:res.groups,name:product.group_show_uom_price
 msgid "UOM price display"
 msgstr ""
-
-#. module: product
-#. odoo-python
-#: code:addons/product/wizard/product_label_layout.py:0
-msgid "Unable to find report template for %s format"
-msgstr "Raporttimallia ei löydy %s-muodolle"
 
 #. module: product
 #. odoo-python
@@ -4526,7 +4606,7 @@ msgstr "Yksikköhinta"
 #. module: product
 #: model:ir.model,name:product.model_product_base_unit
 msgid "Unit of Measure for price per unit on products."
-msgstr ""
+msgstr "Tuotteiden yksikkökohtaisen hinnan mittayksikkö."
 
 #. module: product
 #. odoo-javascript
@@ -4548,7 +4628,7 @@ msgstr "Mittayksiköt & pakkaukset"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_view_list_qty
 msgid "Update Quantities"
-msgstr ""
+msgstr "Päivitä määrät"
 
 #. module: product
 #: model:ir.actions.act_window,name:product.product_variant_edit_qty_action
@@ -4742,6 +4822,7 @@ msgid "Variant Tags"
 msgstr "Variantin tunnisteet"
 
 #. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__product_template_variant_value_ids
 #: model_terms:ir.ui.view,arch_db:product.attribute_tree_view
 msgid "Variant Values"
 msgstr "Varianttiarvot"
@@ -4808,7 +4889,7 @@ msgstr "Toimittajat"
 #. module: product
 #: model:res.groups.privilege,placeholder:product.res_groups_privilege_product
 msgid "View"
-msgstr ""
+msgstr "Katso"
 
 #. module: product
 #: model:product.template,name:product.product_product_2_product_template
@@ -4993,6 +5074,13 @@ msgstr ""
 "Internet-linkin tiedostoon."
 
 #. module: product
+#. odoo-python
+#: code:addons/product/models/product_uom.py:0
+msgid ""
+"You can only print labels for packaging barcodes using the same packaging."
+msgstr ""
+
+#. module: product
 #: model:ir.model.fields,help:product.field_product_attribute_value__image
 #: model:ir.model.fields,help:product.field_product_template_attribute_value__image
 msgid ""
@@ -5144,16 +5232,12 @@ msgstr ""
 "arvot varianttien perusteella."
 
 #. module: product
-#. odoo-javascript
-#: code:addons/product/static/src/product_catalog/kanban_renderer.xml:0
+#: model_terms:ir.ui.view,arch_db:product.product_view_help_catalog
 msgid ""
 "You must define a product for everything you sell or purchase,\n"
-"                            whether it's a storable product, a consumable or "
-"a service."
+"                    whether it's a storable product, a consumable or a "
+"service."
 msgstr ""
-"Kaikelle myymällesi tai ostamallesi on määritettävä tuote,\n"
-"                            oli kyseessä sitten varastoitava tuote, "
-"kulutustavara tai palvelu."
 
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_template_action
@@ -5195,19 +5279,22 @@ msgid "You need to set a positive quantity."
 msgstr "Määrän on oltava positiivinen."
 
 #. module: product
+#: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__print_format__zpl
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__print_format__zpl
 msgid "ZPL Labels"
 msgstr "ZPL-etiketit"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__zpl_preview
+#, fuzzy
 msgid "ZPL Preview"
-msgstr ""
+msgstr "ZPL-esikatselu"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__zpl_template
+#, fuzzy
 msgid "ZPL Template"
-msgstr ""
+msgstr "ZPL-mallipohja"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_zara
@@ -5215,95 +5302,333 @@ msgid "Zara"
 msgstr "Zara"
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.small_zpl_label
-msgid "^FO150,165 ^A0N,25^FH ^FD"
+#: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
+msgid "^FO108,29,0^A0N,15,13^TBN,320,16^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.normal_zpl_label
-msgid "^FO150,210 ^A0N,25^FH ^FD("
+#: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
+msgid "^FO108,49,0^A0N,15,13^TBN,320,16^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.alternative_zpl_label
-msgid "^FO160,185 ^A0N,18^FH ^FD("
+#: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
+msgid "^FO108,4^A0N,20^TBN,322,21^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.alternative_zpl_label
-msgid "^FO290,165 ^A0N,30^FH ^FD"
+#: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
+msgid "^FO12,51^BY2^BCN,64,Y,N,N^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.jewelry_zpl_label
-msgid "^FO290,50 ^A0N,30^FH ^FD"
+#: model_terms:ir.ui.view,arch_db:product.qr_small_label
+msgid "^FO132,50,0^A0N,16,13^TBN,116,17^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.normal_zpl_label
-msgid "^FO300,200 ^A0N,40^FH ^FD"
+#: model_terms:ir.ui.view,arch_db:product.qr_small_label
+msgid "^FO132,72,0^A0N,16,13^TBN,116,17^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.small_zpl_label
-msgid "^FO35,50^BY1 ^BCN,80,Y,N,N ^FD"
+#: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
+msgid "^FO155,21^A0N,22^TBN,246,23^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.alternative_zpl_label
-msgid "^FO35,55^BY2 ^BCN,100,Y,N,N ^FD"
+#: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
+msgid "^FO155,44,0^A0N,16,13^TBN,246,17^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.jewelry_zpl_label
-msgid "^FO35,5^BY1 ^BCN,80,Y,N,N ^FD"
+#: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
+msgid "^FO155,64,0^A0N,16,13^TBN,246,17^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.normal_zpl_label
-msgid "^FO35,77^BY2 ^BCN,100,Y,N,N ^FD"
+#: model_terms:ir.ui.view,arch_db:product.qr_normal_label
+msgid "^FO174,35^A0N,27^TBN,277,28^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.alternative_zpl_label
-#: model_terms:ir.ui.view,arch_db:product.jewelry_zpl_label
-#: model_terms:ir.ui.view,arch_db:product.normal_zpl_label
-#: model_terms:ir.ui.view,arch_db:product.small_zpl_label
+#: model_terms:ir.ui.view,arch_db:product.qr_normal_label
+msgid "^FO174,66,0^A0N,18,15^TBN,277,19^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_normal_label
+msgid "^FO174,91,0^A0N,18,15^TBN,277,19^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
+msgid "^FO18,4^BXN,4,200,20,20^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
+msgid "^FO18,8^BY1^BCN,76,Y,N,N^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
+msgid "^FO210,29,0^A0N,15,13^TBN,232,16^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
+msgid "^FO210,44,0^A0N,15,13^TBN,232,16^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
+msgid "^FO210,8,0^A0N,20^TBN,232,21^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_small_label
+msgid "^FO248,145,1^A0N,25^TBN,108,26^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_small_label
+msgid "^FO248,170,1^A0N,14^TBN,108,15^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_small_label
+msgid "^FO249,151,1^A0N,14^TBN,108,15^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_small_label
+msgid "^FO249,151,1^A0N,25^TBN,108,26^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_small_label
+msgid "^FO249,176,1^A0N,14^TBN,108,15^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_small_label
+msgid "^FO30,46^BY1^BCN,70,Y,N,N^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
+msgid "^FO30,54^BY2^BCN,80,Y,N,N^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
+msgid "^FO401,135,1^A0N,30^TBN,187,31^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
+msgid "^FO401,153,1^A0N,30^TBN,187,31^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
+msgid "^FO401,156,1^A0N,16^TBN,187,17^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
+msgid "^FO401,160,1^A0N,16^TBN,187,17^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
+msgid "^FO401,178,1^A0N,16^TBN,187,17^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
+msgid "^FO435,64,1^A0N,24^TBN,201,25^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
+msgid "^FO435,86,1^A0N,12^TBN,201,13^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
+msgid "^FO442,60,1^A0N,24^TBN,201,25^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
+msgid "^FO442,84,1^A0N,12^TBN,201,13^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_normal_label
+msgid "^FO451,160,1^A0N,38^TBN,165,40^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_normal_label
+msgid "^FO451,195,1^A0N,18^TBN,165,19^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
+msgid "^FO452,188,1^A0N,18^TBN,165,19^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
+msgid "^FO452,188,1^A0N,38^TBN,165,40^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
+msgid "^FO452,223,1^A0N,18^TBN,165,19^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_small_label
+msgid "^FO5,151^A0N,14,12^TBN,102,15^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
+msgid "^FO5,156^A0N,16,13^TBN,172,17^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_small_label
+msgid "^FO5,166^A0N,14,12^TBN,102,15^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
+msgid "^FO5,173^A0N,16,13^TBN,172,17^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
+msgid "^FO5,188^A0N,18,15^TBN,195,19^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
+msgid "^FO5,208^A0N,18,15^TBN,195,19^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
+msgid "^FO5,21^BXN,7,200,20,20^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_normal_label
+msgid "^FO6,35^BXN,8,200,20,20^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_small_label
+msgid "^FO6,46^BXN,6,200,20,20^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
+#: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
+#: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
+#: model_terms:ir.ui.view,arch_db:product.barcode_small_label
+#: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
+#: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
+#: model_terms:ir.ui.view,arch_db:product.qr_normal_label
+#: model_terms:ir.ui.view,arch_db:product.qr_small_label
+#, fuzzy
 msgid "^FS"
-msgstr ""
+msgstr "^FS"
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.alternative_zpl_label
+#: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
 msgid ""
 "^FS\n"
-"^FT35,48^A0N,15^FD"
+"^FO13,86^A0N,12^FB94,1,0,C^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.normal_zpl_label
+#: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
 msgid ""
 "^FS\n"
-"^FT35,65^A0N,20^FD"
+"^FO5,165^A0N,16^FB140,1,0,C^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.jewelry_zpl_label
-msgid "^FT210,30^A0N,25^FD"
+#: model_terms:ir.ui.view,arch_db:product.qr_small_label
+msgid ""
+"^FS\n"
+"^FO6,173^A0N,14^FB120,1,0,C^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.small_zpl_label
-msgid "^FT35,30^A0N,15^FD"
+#: model_terms:ir.ui.view,arch_db:product.qr_normal_label
+msgid ""
+"^FS\n"
+"^FO6,200^A0N,20^FB160,1,0,C^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.alternative_zpl_label
-msgid "^FT35,30^A0N,20^FD"
+#: model_terms:ir.ui.view,arch_db:product.barcode_small_label
+msgid ""
+"^PW254\n"
+"^LL203\n"
+"^FO5,13^A0N,25^FB244,1,0,C^FH^FD"
 msgstr ""
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.normal_zpl_label
-msgid "^FT35,40^A0N,25^FD"
+#: model_terms:ir.ui.view,arch_db:product.qr_small_label
+msgid ""
+"^PW254\n"
+"^LL203\n"
+"^FO6,15^A0N,25,16^FB242,1,0,C^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
+msgid ""
+"^PW406\n"
+"^LL203"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
+msgid ""
+"^PW406\n"
+"^LL203\n"
+"^FO5,9^A0N,27^FB396,1,0,C^FH^FD"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
+#: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
+msgid ""
+"^PW447\n"
+"^LL102"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.qr_normal_label
+msgid ""
+"^PW457\n"
+"^LL254"
+msgstr ""
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
+msgid ""
+"^PW457\n"
+"^LL254\n"
+"^FO0,13^A0N,30^FB457,1,0,C^FH^FD"
 msgstr ""
 
 #. module: product
@@ -5341,7 +5666,6 @@ msgid "e.g. Burger Choice"
 msgstr "esim. Burger Choice"
 
 #. module: product
-#: model_terms:ir.ui.view,arch_db:product.product_product_view_form_normalized
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 msgid "e.g. Cheese Burger"
 msgstr "esim. juustohampurilainen"
@@ -5374,16 +5698,8 @@ msgstr "pdf"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
-#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 msgid "per"
 msgstr "per"
-
-#. module: product
-#. odoo-python
-#: code:addons/product/models/product_product.py:0
-#: code:addons/product/models/product_template.py:0
-msgid "product"
-msgstr "tuote"
 
 #. module: product
 #. odoo-python
@@ -5432,81 +5748,3 @@ msgstr "->"
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "xlsx"
 msgstr "xlsx"
-
-#~ msgid ""
-#~ "%(base)s with a %(discount)s %% %(discount_type)s and %(surcharge)s extra "
-#~ "fee\n"
-#~ "Example: %(amount)s * %(discount_charge)s + %(price_surcharge)s → %"
-#~ "(total_amount)s"
-#~ msgstr ""
-#~ "%(base)s, joka sisältää %(discount)s %% %(discount_type)s ja %"
-#~ "(surcharge)s lisämaksun\n"
-#~ "Esimerkki: %(amount)s * %(discount_charge)s + %(price_surcharge)s → %"
-#~ "(total_amount)s"
-
-#~ msgid "%(percentage)s %% discount on %(pricelist)s"
-#~ msgstr "%(percentage)s %% alennus %(pricelist)s"
-
-#~ msgid "%(percentage)s %% discount on sales price"
-#~ msgstr "%(percentage)s %% alennus myyntihinnasta"
-
-#~ msgid ""
-#~ "- Barcode \"%(barcode)s\" already assigned to product(s): %(product_list)s"
-#~ msgstr ""
-#~ "- Viivakoodi \"%(barcode)s\" on jo määritetty tuotteelle (tuotteille): %"
-#~ "(product_list)s"
-
-#~ msgid "<b>Tip: want to round at 9.99?</b>"
-#~ msgstr "<b>Vihje: haluat pyöristää 9,99:ään?</b>"
-
-#~ msgid "<span>%</span>"
-#~ msgstr "<span>%</span>"
-
-#~ msgid "<span>on</span>"
-#~ msgstr "<span>-></span>"
-
-#~ msgid "All Categories"
-#~ msgstr "Kaikki ryhmät"
-
-#~ msgid "Apply To"
-#~ msgstr "Ota käyttöön"
-
-#~ msgid "Based price"
-#~ msgstr "Perustuva hinta"
-
-#~ msgid "Display Applied On"
-#~ msgstr "Näytä mihin kohdistuu"
-
-#~ msgid "Formula"
-#~ msgstr "Kaava"
-
-#~ msgid "Markup"
-#~ msgstr "Merkintä"
-
-#~ msgid "Min Qty"
-#~ msgstr "Minimimäärä"
-
-#~ msgid "Percentage Price"
-#~ msgstr "Prosenttiosuus"
-
-#~ msgid "Price Type"
-#~ msgstr "Hintatyyppi"
-
-#~ msgid ""
-#~ "Use the discount rules and activate the discount settings in order to "
-#~ "show discount to customer."
-#~ msgstr ""
-#~ "Käytä alennussääntöjä ja aktivoi alennusasetukset, jotta voit näyttää "
-#~ "alennuksen asiakkaalle."
-
-#~ msgid "You can apply a mark-up by setting a negative discount."
-#~ msgstr "Voit soveltaa lisähintaa asettamalla negatiivisen alennuksen."
-
-#~ msgid "You can apply a mark-up on the cost"
-#~ msgstr "Voit soveltaa kustannuksiin lisähintaa"
-
-#~ msgid "markup"
-#~ msgstr "kate"
-
-#~ msgid "round off to 10.00 and set an extra at -0.01"
-#~ msgstr "pyöristetään 10.00:aan ja asetetaan ylimääräinen -0.01:een"

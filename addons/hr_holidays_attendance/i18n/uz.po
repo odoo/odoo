@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:43+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -32,13 +32,6 @@ msgid ""
 "\n"
 "Convert employee's extra hours to leave allocations.\n"
 msgstr ""
-
-#. module: hr_holidays_attendance
-#. odoo-python
-#: code:addons/hr_holidays_attendance/models/hr_work_entry_type.py:0
-#, fuzzy
-msgid "%s hours available"
-msgstr "%s soat mavjud"
 
 #. module: hr_holidays_attendance
 #: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.hr_leave_accrual_level_view_form
@@ -80,15 +73,15 @@ msgid "Archived Employees"
 msgstr "Arxivlangan xodimlar"
 
 #. module: hr_holidays_attendance
-#: model:ir.module.module,summary:base.module_hr_holidays_attendance
-msgid "Attendance Holidays"
+#: model:ir.model,name:hr_holidays_attendance.model_hr_attendance
+#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave__attendance_id
+msgid "Attendance"
 msgstr ""
 
 #. module: hr_holidays_attendance
-#: model:ir.model,name:hr_holidays_attendance.model_hr_attendance_overtime_line
-#, fuzzy
-msgid "Attendance Overtime Line"
-msgstr "Ish vaqtidan tashqari davomat qatori"
+#: model:ir.module.module,summary:base.module_hr_holidays_attendance
+msgid "Attendance Holidays"
+msgstr ""
 
 #. module: hr_holidays_attendance
 #: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.hr_leave_attendance_report_view_form
@@ -103,23 +96,20 @@ msgid "Attendance and Leave Analysis Report"
 msgstr "Davomat va ta'til tahlili hisoboti"
 
 #. module: hr_holidays_attendance
+#: model:ir.actions.server,name:hr_holidays_attendance.hr_attendance_day_time_rules_cron_ir_actions_server
+msgid "Attendance: Process daily time rules"
+msgstr ""
+
+#. module: hr_holidays_attendance
+#: model:ir.actions.server,name:hr_holidays_attendance.hr_attendance_week_time_rules_cron_ir_actions_server
+msgid "Attendance: Process weekly time rules"
+msgstr ""
+
+#. module: hr_holidays_attendance
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_attendance_report__attendance_ids
 #, fuzzy
 msgid "Attendances"
 msgstr "Davomatlar"
-
-#. module: hr_holidays_attendance
-#. odoo-javascript
-#: code:addons/hr_holidays_attendance/static/src/xml/time_off_calendar.xml:0
-#, fuzzy
-msgid "Available"
-msgstr "Mavjud"
-
-#. module: hr_holidays_attendance
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance_overtime_line__compensable_as_leave
-#, fuzzy
-msgid "Compensable as Time Off"
-msgstr "Ta'til sifatida qoplanadi"
 
 #. module: hr_holidays_attendance
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_attendance_report__date
@@ -127,20 +117,6 @@ msgstr "Ta'til sifatida qoplanadi"
 #, fuzzy
 msgid "Date"
 msgstr "Sana"
-
-#. module: hr_holidays_attendance
-#. odoo-javascript
-#: code:addons/hr_holidays_attendance/static/src/xml/time_off_calendar.xml:0
-#, fuzzy
-msgid "Days"
-msgstr "Kunlar"
-
-#. module: hr_holidays_attendance
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_work_entry_type__overtime_deductible
-#: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.hr_employee_view_form_inherit
-#, fuzzy
-msgid "Deduct Extra Hours"
-msgstr "Qo‘shimcha soatlarni ayirish"
 
 #. module: hr_holidays_attendance
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_attendance_report__department_id
@@ -156,14 +132,13 @@ msgid "Difference"
 msgstr "Farq"
 
 #. module: hr_holidays_attendance
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance_overtime_line__display_name
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance_overtime_rule__display_name
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance__display_name
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave__display_name
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_accrual_level__display_name
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_allocation__display_name
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_attendance_report__display_name
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_work_entry_type__display_name
+#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_time_rule__display_name
+#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_version__display_name
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_resource_calendar_leaves__display_name
 #, fuzzy
@@ -177,7 +152,6 @@ msgid "Duration"
 msgstr "Davomiyligi"
 
 #. module: hr_holidays_attendance
-#: model:ir.model,name:hr_holidays_attendance.model_hr_employee
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_attendance_report__employee_id
 #: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.hr_leave_attendance_report_view_search
 #, fuzzy
@@ -185,11 +159,9 @@ msgid "Employee"
 msgstr "Xodim"
 
 #. module: hr_holidays_attendance
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave__employee_overtime
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_allocation__employee_overtime
-#, fuzzy
-msgid "Employee Overtime"
-msgstr "Xodimning ish vaqtidan tashqari ishi"
+#: model:ir.model,name:hr_holidays_attendance.model_hr_version
+msgid "Employee Contract"
+msgstr ""
 
 #. module: hr_holidays_attendance
 #: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.hr_leave_attendance_report_view_search
@@ -204,24 +176,10 @@ msgid "Expected Hours"
 msgstr "Kutilayotgan soatlar"
 
 #. module: hr_holidays_attendance
-#: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.hr_attendance_holidays_hr_leave_allocation_view_form_inherit
-#: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.hr_leave_view_form
-#, fuzzy
-msgid "Extra Hours Available"
-msgstr "Mavjud qo‘shimcha soatlar"
-
-#. module: hr_holidays_attendance
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_accrual_level__frequency
 #, fuzzy
 msgid "Frequency"
 msgstr "Chastotasi"
-
-#. module: hr_holidays_attendance
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance_overtime_rule__compensable_as_leave
-#: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.hr_attendance_overtime_rule_view_form
-#, fuzzy
-msgid "Give back as time off"
-msgstr "Ta'til sifatida qaytarish"
 
 #. module: hr_holidays_attendance
 #: model:ir.module.module,shortdesc:base.module_hr_holidays_attendance
@@ -229,27 +187,23 @@ msgid "HR Attendance Holidays"
 msgstr ""
 
 #. module: hr_holidays_attendance
-#. odoo-javascript
-#: code:addons/hr_holidays_attendance/static/src/views/calendar/attendance_calendar_overview.xml:0
-#: code:addons/hr_holidays_attendance/static/src/xml/time_off_calendar.xml:0
-#, fuzzy
-msgid "Hours"
-msgstr "Soatlar"
-
-#. module: hr_holidays_attendance
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance_overtime_line__id
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance_overtime_rule__id
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_employee__id
+#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance__id
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave__id
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_accrual_level__id
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_allocation__id
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_attendance_report__id
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_work_entry_type__id
+#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_time_rule__id
+#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_version__id
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_resource_calendar_leaves__id
 #, fuzzy
 msgid "ID"
 msgstr "ID"
+
+#. module: hr_holidays_attendance
+#: model:ir.model.fields,help:hr_holidays_attendance.field_hr_time_rule__condition_work_entry_type_ids
+msgid "If set, only the selected types will be considered by this rule."
+msgstr ""
 
 #. module: hr_holidays_attendance
 #: model:ir.model.fields,help:hr_holidays_attendance.field_hr_leave_attendance_report__active
@@ -275,17 +229,6 @@ msgid "Last 2 Months"
 msgstr "Oxirgi 2 oy"
 
 #. module: hr_holidays_attendance
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance_overtime_rule__leave_compensation_rate
-msgid "Leave Compensation Rate"
-msgstr ""
-
-#. module: hr_holidays_attendance
-#. odoo-javascript
-#: code:addons/hr_holidays_attendance/static/src/views/calendar/attendance_calendar_overview.xml:0
-msgid "Left"
-msgstr ""
-
-#. module: hr_holidays_attendance
 #: model:ir.model,name:hr_holidays_attendance.model_ir_ui_menu
 #, fuzzy
 msgid "Menu"
@@ -298,56 +241,16 @@ msgid "Missing Hours"
 msgstr "Yetishmayotgan soatlar"
 
 #. module: hr_holidays_attendance
-#. odoo-javascript
-#: code:addons/hr_holidays_attendance/static/src/views/calendar/attendance_calendar_overview.xml:0
-msgid "NEW TIMEOFF REQUEST"
-msgstr ""
-
-#. module: hr_holidays_attendance
 #: model:ir.actions.act_window,name:hr_holidays_attendance.hr_leave_allocation_overtime_manager_action
 #, fuzzy
 msgid "New Allocation Request"
 msgstr "Yangi ajratish so‘rovi"
 
 #. module: hr_holidays_attendance
-#. odoo-javascript
-#: code:addons/hr_holidays_attendance/static/src/views/calendar/attendance_calendar_overview.js:0
-msgid "New Time Off"
+#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance__has_time_off_conflict
+#: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.view_attendance_search_inherit_holidays
+msgid "On Time Off"
 msgstr ""
-
-#. module: hr_holidays_attendance
-#: model:ir.model.fields,help:hr_holidays_attendance.field_hr_work_entry_type__overtime_deductible
-#, fuzzy
-msgid ""
-"Once a time off of this type is approved, extra hours in attendances will be "
-"deducted."
-msgstr ""
-"Bu turdagi ta'til tasdiqlangach, davomatdagi qo‘shimcha soatlar ayirib "
-"tashlanadi."
-
-#. module: hr_holidays_attendance
-#. odoo-python
-#: code:addons/hr_holidays_attendance/models/hr_leave_allocation.py:0
-#, fuzzy
-msgid ""
-"Only an Officer or Administrator is allowed to edit the allocation duration "
-"in this status."
-msgstr ""
-"Bu holatda faqat mansabdor shaxs yoki administrator ajratish davomiyligini "
-"tahrirlashi mumkin."
-
-#. module: hr_holidays_attendance
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave__overtime_deductible
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_allocation__overtime_deductible
-#, fuzzy
-msgid "Overtime Deductible"
-msgstr "Ish vaqtidan tashqari ayiriladigan"
-
-#. module: hr_holidays_attendance
-#: model:ir.model,name:hr_holidays_attendance.model_hr_attendance_overtime_rule
-#, fuzzy
-msgid "Overtime Rule"
-msgstr "Qo‘shimcha vaqt qoidasi"
 
 #. module: hr_holidays_attendance
 #: model:ir.model.fields.selection,name:hr_holidays_attendance.selection__hr_leave_accrual_level__frequency__worked_hours
@@ -356,8 +259,13 @@ msgid "Per Hour Worked"
 msgstr "Ishlangan har soat uchun"
 
 #. module: hr_holidays_attendance
-#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance_overtime_line__leave_compensation_rate
-msgid "Rate of leave compensation"
+#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance__related_leave_count
+msgid "Related Leave Count"
+msgstr ""
+
+#. module: hr_holidays_attendance
+#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_attendance__related_leave_ids
+msgid "Related Time Off"
 msgstr ""
 
 #. module: hr_holidays_attendance
@@ -372,30 +280,15 @@ msgid "Save"
 msgstr "Saqlash"
 
 #. module: hr_holidays_attendance
-#. odoo-python
-#: code:addons/hr_holidays_attendance/models/hr_leave.py:0
-#, fuzzy
-msgid "The employee does not have enough extra hours to request this leave."
-msgstr ""
-"Xodimda ushbu ta'tilni so‘rash uchun yetarli qo‘shimcha soatlar mavjud emas."
-
-#. module: hr_holidays_attendance
-#. odoo-python
-#: code:addons/hr_holidays_attendance/models/hr_leave_allocation.py:0
-#, fuzzy
-msgid "The employee does not have enough overtime hours to request this leave."
-msgstr ""
-"Xodimda ushbu ta'tilni so‘rash uchun yetarli qo‘shimcha ish vaqti mavjud "
-"emas."
-
-#. module: hr_holidays_attendance
-#. odoo-python
-#: code:addons/hr_holidays_attendance/models/hr_leave.py:0
-msgid "This leave request exceeds the allowed negative leave balance cap"
+#: model:ir.model.fields,help:hr_holidays_attendance.field_hr_attendance__has_time_off_conflict
+msgid "The attendance overlaps an approved time off of the employee."
 msgstr ""
 
 #. module: hr_holidays_attendance
+#. odoo-python
+#: code:addons/hr_holidays_attendance/models/hr_attendance.py:0
 #: model:ir.model,name:hr_holidays_attendance.model_hr_leave
+#: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.view_attendance_overtime_leave_form
 #, fuzzy
 msgid "Time Off"
 msgstr "Ta'til"
@@ -405,12 +298,6 @@ msgstr "Ta'til"
 #, fuzzy
 msgid "Time Off Allocation"
 msgstr "Ta'til ajratish"
-
-#. module: hr_holidays_attendance
-#: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.hr_attendance_overtime_analysis_list_view
-#: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.hr_attendance_overtime_analysis_view_filter
-msgid "Time Off Eligible"
-msgstr ""
 
 #. module: hr_holidays_attendance
 #: model:ir.actions.act_window,name:hr_holidays_attendance.hr_leave_attendance_report_action
@@ -426,7 +313,12 @@ msgid "Time Offs"
 msgstr "Ta'tillar"
 
 #. module: hr_holidays_attendance
-#: model:ir.model,name:hr_holidays_attendance.model_hr_work_entry_type
+#: model:ir.model,name:hr_holidays_attendance.model_hr_time_rule
+msgid "Time Rule"
+msgstr ""
+
+#. module: hr_holidays_attendance
+#: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_time_rule__condition_work_entry_type_ids
 msgid "Time Type"
 msgstr ""
 
@@ -436,10 +328,12 @@ msgid "Time Types"
 msgstr ""
 
 #. module: hr_holidays_attendance
-#: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.hr_leave_attendance_report_view_form
-#, fuzzy
-msgid "Worked Extra Hours"
-msgstr "Ortiqcha ishlangan soatlar"
+#: model:ir.model.fields,help:hr_holidays_attendance.field_hr_leave__attendance_id
+msgid ""
+"Validated attendance this time off is generated from: its copy for the "
+"attendance based employees with a flexible schedule, or a time rule output "
+"for the others."
+msgstr ""
 
 #. module: hr_holidays_attendance
 #: model:ir.model.fields,field_description:hr_holidays_attendance.field_hr_leave_attendance_report__worked_hours
@@ -472,19 +366,13 @@ msgstr ""
 "boshida to‘planadi."
 
 #. module: hr_holidays_attendance
-#. odoo-python
-#: code:addons/hr_holidays_attendance/models/hr_leave.py:0
-#, fuzzy
-msgid "You do not have enough extra hours to request this leave"
-msgstr "Ushbu ta'tilni so‘rash uchun yetarli qo‘shimcha soatingiz yo‘q"
-
-#. module: hr_holidays_attendance
 #. odoo-javascript
 #: code:addons/hr_holidays_attendance/static/src/components/accrual_levels/accrual_levels.xml:0
 msgid "every worked hour."
 msgstr ""
 
 #. module: hr_holidays_attendance
-#: model_terms:ir.ui.view,arch_db:hr_holidays_attendance.hr_attendance_overtime_rule_view_form
-msgid "with a rate of"
+#. odoo-python
+#: code:addons/hr_holidays_attendance/models/hr_attendance.py:0
+msgid "id"
 msgstr ""

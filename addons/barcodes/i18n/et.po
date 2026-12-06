@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:03+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Estonian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -58,16 +58,14 @@ msgstr ""
 #. module: barcodes
 #: model_terms:ir.actions.act_window,help:barcodes.action_barcode_nomenclature_form
 msgid ""
-"A barcode nomenclature defines how the point of sale identify and interprets "
+"A barcode format defines how the point of sale identify and interprets "
 "barcodes"
 msgstr ""
-"Triipkoodi nimistu määrab kuidas kassa identifitseerib ja tõlgendab "
-"triipkoode"
 
 #. module: barcodes
 #: model_terms:ir.actions.act_window,help:barcodes.action_barcode_nomenclature_form
-msgid "Add a new barcode nomenclature"
-msgstr "Lisa uus triipkoodi nimistu"
+msgid "Add a new barcode format"
+msgstr ""
 
 #. module: barcodes
 #: model:ir.model.fields,field_description:barcodes.field_barcode_rule__alias
@@ -82,13 +80,13 @@ msgstr "Alati"
 
 #. module: barcodes
 #: model:ir.model.fields,help:barcodes.field_barcode_rule__name
-msgid "An internal identification for this barcode nomenclature rule"
-msgstr "Sisemine identifikaator selle triipkoodi nimistiku reeglile"
+msgid "An internal identification for this barcode format rule"
+msgstr ""
 
 #. module: barcodes
 #: model:ir.model.fields,help:barcodes.field_barcode_nomenclature__name
-msgid "An internal identification of the barcode nomenclature"
-msgstr "Sisemine identifikaator selle triipkoodi nimistikule"
+msgid "An internal identification of the barcode format"
+msgstr ""
 
 #. module: barcodes
 #: model:ir.model.fields.selection,name:barcodes.selection__barcode_rule__encoding__any
@@ -109,18 +107,22 @@ msgid "Barcode"
 msgstr "Triipkood"
 
 #. module: barcodes
-#: model:ir.model,name:barcodes.model_barcode_nomenclature
 #: model:ir.model.fields,field_description:barcodes.field_barcode_nomenclature__name
 #: model:ir.model.fields,field_description:barcodes.field_barcode_rule__barcode_nomenclature_id
 #: model_terms:ir.ui.view,arch_db:barcodes.view_barcode_nomenclature_form
-msgid "Barcode Nomenclature"
-msgstr "Triipkoodi nomenklatuur"
+msgid "Barcode Format"
+msgstr ""
 
 #. module: barcodes
 #: model:ir.actions.act_window,name:barcodes.action_barcode_nomenclature_form
 #: model_terms:ir.ui.view,arch_db:barcodes.view_barcode_nomenclature_tree
-msgid "Barcode Nomenclatures"
-msgstr "Triipkoodi nimekirjad"
+msgid "Barcode Formats"
+msgstr ""
+
+#. module: barcodes
+#: model:ir.model,name:barcodes.model_barcode_nomenclature
+msgid "Barcode Nomenclature"
+msgstr "Triipkoodi nomenklatuur"
 
 #. module: barcodes
 #: model:ir.model.fields,field_description:barcodes.field_barcode_rule__pattern
@@ -429,6 +431,3 @@ msgid ""
 "You cannot delete '%(name)s' because it's the default barcode nomenclature."
 msgstr ""
 "Te ei saa %(name)s kustutada, sest see on vaikimisi triipkoodi nomenklatuur."
-
-#~ msgid "Enter a barcode..."
-#~ msgstr "Sisesta triipkood..."

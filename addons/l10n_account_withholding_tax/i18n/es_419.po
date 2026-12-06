@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 18:10+0000\n"
+"POT-Creation-Date: 2026-12-04 18:16+0000\n"
 "PO-Revision-Date: 2026-08-31 16:49+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -83,10 +83,18 @@ msgid "All withholding lines in self must have the same payment."
 msgstr "Todas las líneas de retención deben tener el mismo pago."
 
 #. module: l10n_account_withholding_tax
+#. odoo-javascript
+#: code:addons/l10n_account_withholding_tax/static/src/components/withhold_selector/withhold_selector.js:0
+msgid "Allowed values field"
+msgstr ""
+
+#. module: l10n_account_withholding_tax
 #: model:ir.module.module,description:base.module_l10n_account_withholding_tax
 msgid ""
 "Allows users to manage withholding taxes on invoices, bills, and payments."
 msgstr ""
+"Permite gestionar las retenciones de impuestos en facturas de cliente, "
+"facturas de proveedor y pagos."
 
 #. module: l10n_account_withholding_tax
 #: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_account_move__amount_residual
@@ -106,6 +114,12 @@ msgstr "Distribución analítica"
 #: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_account_withholding_line__analytic_precision
 msgid "Analytic Precision"
 msgstr "Precisión analítica"
+
+#. module: l10n_account_withholding_tax
+#: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_account_payment__available_withhold_values
+#: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_account_payment_register__available_withhold_values
+msgid "Available Withhold Values"
+msgstr ""
 
 #. module: l10n_account_withholding_tax
 #: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_account_payment_register_withholding_line__comodel_currency_id
@@ -153,7 +167,7 @@ msgstr "Ajustes de configuración"
 #: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_account_payment_withholding_line__country_code
 #: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_account_withholding_line__country_code
 msgid "Country Code"
-msgstr ""
+msgstr "Código del país"
 
 #. module: l10n_account_withholding_tax
 #: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_account_payment_register_withholding_line__create_uid
@@ -484,6 +498,8 @@ msgid ""
 "The ISO country code in two chars. \n"
 "You can use this field for quick search."
 msgstr ""
+"El código ISO del país en dos caracteres.\n"
+"Puedes utilizar este campo para realizar una búsqueda rápida."
 
 #. module: l10n_account_withholding_tax
 #. odoo-python
@@ -574,7 +590,7 @@ msgstr "Importe total retenido"
 #. module: l10n_account_withholding_tax
 #: model_terms:ir.ui.view,arch_db:l10n_account_withholding_tax.view_account_payment_register_form
 msgid "Total withheld:"
-msgstr ""
+msgstr "Total retenido:"
 
 #. module: l10n_account_withholding_tax
 #: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_account_payment_register_withholding_line__type_tax_use
@@ -587,13 +603,13 @@ msgstr "Uso fiscal del impuesto"
 #. odoo-python
 #: code:addons/l10n_account_withholding_tax/models/account_withholding_line.py:0
 msgid "WH Base"
-msgstr ""
+msgstr "Base de retención"
 
 #. module: l10n_account_withholding_tax
 #. odoo-python
 #: code:addons/l10n_account_withholding_tax/models/account_withholding_line.py:0
 msgid "WH Base Counterpart"
-msgstr ""
+msgstr "Contrapartida de la base de retención"
 
 #. module: l10n_account_withholding_tax
 #. odoo-python
@@ -611,7 +627,7 @@ msgstr "Base de retención: %(names)s"
 #. odoo-python
 #: code:addons/l10n_account_withholding_tax/models/account_withholding_line.py:0
 msgid "WH Tax"
-msgstr ""
+msgstr "Impuesto de retención"
 
 #. module: l10n_account_withholding_tax
 #. odoo-python
@@ -670,7 +686,7 @@ msgstr "Importe de retención deducido en moneda"
 #: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_account_payment__withholding_hide_name
 #: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_account_payment_register__withholding_hide_name
 msgid "Withholding Hide Name"
-msgstr ""
+msgstr "Ocultar nombre de la retención"
 
 #. module: l10n_account_withholding_tax
 #: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_account_payment__withholding_hide_tax_base_account
@@ -711,7 +727,7 @@ msgstr "Secuencia de retención"
 #. module: l10n_account_withholding_tax
 #: model:ir.module.module,shortdesc:base.module_l10n_account_withholding_tax
 msgid "Withholding Tax"
-msgstr ""
+msgstr "Impuesto de retención"
 
 #. module: l10n_account_withholding_tax
 #: model:ir.model.fields,field_description:l10n_account_withholding_tax.field_res_company__withholding_tax_base_account_id
@@ -747,7 +763,7 @@ msgstr "Retención:"
 #. module: l10n_account_withholding_tax
 #: model_terms:ir.ui.view,arch_db:l10n_account_withholding_tax.view_account_payment_register_form
 msgid "Withholdings"
-msgstr ""
+msgstr "Retenciones"
 
 #. module: l10n_account_withholding_tax
 #: model:ir.model,name:l10n_account_withholding_tax.model_account_withholding_line

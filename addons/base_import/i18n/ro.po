@@ -49,6 +49,33 @@ msgid ""
 "* In a module, so that administrators and users of Odoo who do not\n"
 "  need or want an online import can avoid it being available to users.\n"
 msgstr ""
+"\n"
+"Import flexibil și extensibil de fișiere în Odoo\n"
+"================================================\n"
+"\n"
+"Reimplementarea sistemului de import de fișiere din Odoo:\n"
+"\n"
+"* Pe partea de server, sistemul anterior mută cea mai mare parte a logicii "
+"în\n"
+"  client, ceea ce dublează efortul între clienți, face sistemul de import "
+"mult\n"
+"  mai greu de utilizat fără un client (apeluri RPC directe sau alte forme "
+"de\n"
+"  automatizare) și îngreunează documentarea sistemului de import/export,\n"
+"  deoarece acesta este împărțit în peste trei proiecte diferite.\n"
+"\n"
+"* Într-un mod mai extensibil, astfel încât utilizatorii și partenerii să își "
+"poată\n"
+"  crea propria interfață pentru importul altor formate (de exemplu, fișiere\n"
+"  OpenDocument), care pot fi mai ușor de gestionat în fluxul lor de lucru "
+"sau\n"
+"  proveni din sursele lor de date.\n"
+"\n"
+"* Într-un modul, astfel încât administratorii și utilizatorii Odoo care nu "
+"au\n"
+"  nevoie sau nu doresc import online să poată evita expunerea acestei "
+"funcții\n"
+"  utilizatorilor.\n"
 
 #. module: base_import
 #. odoo-javascript
@@ -66,7 +93,7 @@ msgstr "%(property_string)s (%(parent_name)s)"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "%s at multiple rows"
-msgstr "%s la multiple rânduri"
+msgstr "%s pe mai multe rânduri"
 
 #. module: base_import
 #. odoo-javascript
@@ -81,8 +108,8 @@ msgid ""
 "A single column was found in the file, this often means the file separator "
 "is incorrect."
 msgstr ""
-"În fișier a fost găsită o singură coloană, ceea ce înseamnă adesea că "
-"separatorul de fișiere este incorect."
+"În fișier a fost detectată o singură coloană; adesea, aceasta indică faptul "
+"că separatorul dintre câmpuri este incorect."
 
 #. module: base_import
 #. odoo-javascript
@@ -108,19 +135,18 @@ msgstr ""
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Attachments"
 msgstr "Atașamente"
 
 #. module: base_import
 #: model:ir.model,name:base_import.model_base
 msgid "Base"
-msgstr "Baza"
+msgstr "Bază"
 
 #. module: base_import
 #: model:ir.model,name:base_import.model_base_import_import
 msgid "Base Import"
-msgstr "Import baza"
+msgstr "Import de bază"
 
 #. module: base_import
 #: model:ir.model,name:base_import.model_base_import_mapping
@@ -130,12 +156,11 @@ msgstr "Mapare import de bază"
 #. module: base_import
 #: model:ir.module.module,shortdesc:base.module_base_import
 msgid "Base import"
-msgstr ""
+msgstr "Import de bază"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "Batch"
 msgstr "Lot"
 
@@ -143,19 +168,19 @@ msgstr "Lot"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch interval"
-msgstr ""
+msgstr "Intervalul lotului"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch max size"
-msgstr ""
+msgstr "Dimensiunea maximă a lotului"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch size"
-msgstr ""
+msgstr "Dimensiunea lotului"
 
 #. module: base_import
 #. odoo-javascript
@@ -183,7 +208,7 @@ msgstr ""
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_mapping__column_name
 msgid "Column Name"
-msgstr "Etichetă coloană"
+msgstr "Numele coloanei"
 
 #. module: base_import
 #. odoo-javascript
@@ -216,18 +241,17 @@ msgstr "Creat de"
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__create_date
 #: model:ir.model.fields,field_description:base_import.field_base_import_mapping__create_date
 msgid "Created on"
-msgstr "Creat în"
+msgstr "Creat la"
 
 #. module: base_import
 #. odoo-python
 #: code:addons/base_import/models/base_import.py:0
 msgid "Database ID"
-msgstr "ID-ul Bază date"
+msgstr "ID-ul bazei de date"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Date Format"
 msgstr "Formatul datei"
 
@@ -235,19 +259,19 @@ msgstr "Formatul datei"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Datetime Format"
-msgstr ""
+msgstr "Formatul datei și orei"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Decimals Separator"
-msgstr ""
+msgstr "Separator zecimal"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Defines how many megabytes can be imported in each batch"
-msgstr ""
+msgstr "Definește câți megabaiți pot fi importați în fiecare lot"
 
 #. module: base_import
 #. odoo-javascript
@@ -256,18 +280,21 @@ msgid ""
 "Defines the number of records that will be imported in one transaction. "
 "Reduce the batch size in case of heavy imports"
 msgstr ""
+"Definește numărul de înregistrări importate într-o singură tranzacție. "
+"Reduceți dimensiunea lotului pentru importuri mari"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Delay applied after each batch to prevent unthrottled calls"
 msgstr ""
+"Pauză aplicată după fiecare lot pentru a preveni apelurile fără limitare"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Delimiter"
-msgstr ""
+msgstr "Delimitator"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__display_name
@@ -280,7 +307,6 @@ msgstr "Nume afișat"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Documentation"
 msgstr "Documentație"
 
@@ -300,9 +326,8 @@ msgstr "Descarcă"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Encoding"
-msgstr "Codificare:"
+msgstr "Codificare"
 
 #. module: base_import
 #. odoo-python
@@ -333,8 +358,8 @@ msgid ""
 "title row has %(title_row_entries)d entries while the first row has %"
 "(first_row_entries)d. You may need to change the separator character."
 msgstr ""
-"Eroare la importul înregistrărilor: toate rândurile trebuie să aibă aceeași "
-"dimensiune, dar rândul de titlu are %(title_row_entries)d intrări iar primul "
+"Eroare la importul înregistrărilor: toate rândurile trebuie să aibă același "
+"număr de coloane, însă rândul de antet are %(title_row_entries)d, iar primul "
 "rând are %(first_row_entries)d. Poate fi necesar să schimbați caracterul "
 "separator."
 
@@ -386,19 +411,18 @@ msgstr "Tip fișier"
 #. odoo-python
 #: code:addons/base_import/models/base_import.py:0
 msgid "File size exceeds configured maximum (%s bytes)"
-msgstr "Dimensiunea fișierului depășește maximul configurat (%s bytes)"
+msgstr "Dimensiunea fișierului depășește limita configurată (%s octeți)"
 
 #. module: base_import
 #: model:ir.model.fields,help:base_import.field_base_import_import__file
 msgid "File to check and/or import"
-msgstr ""
+msgstr "Fișier de verificat și/sau importat"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "Finalizing current batch before interrupting..."
-msgstr "Finalizarea curentului lot înainte de a întrerupe..."
+msgstr "Se finalizează lotul curent înainte de întrerupere..."
 
 #. module: base_import
 #. odoo-javascript
@@ -421,14 +445,14 @@ msgid ""
 "Found invalid image data, images should be imported as either URLs or base64-"
 "encoded data."
 msgstr ""
-"Datele imaginii nu sunt valide, imaginile trebuie importate ca URL-uri sau "
-"date codificate în baza64."
+"Datele imaginii nu sunt valide; imaginile trebuie importate fie prin URL-"
+"uri, fie ca date codificate Base64."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Help"
-msgstr "Suport"
+msgstr "Ajutor"
 
 #. module: base_import
 #. odoo-javascript
@@ -450,17 +474,19 @@ msgid ""
 "If checked, the changes are tracked in the chatter and notifications can be "
 "sent to followers, which could slow down the import"
 msgstr ""
+"Dacă această casetă este bifată, modificările sunt consemnate în istoricul "
+"conversației și se pot trimite notificări urmăritorilor, ceea ce poate "
+"încetini importul"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.js:0
 msgid "If checked, the first row of the sheet will not be imported"
-msgstr ""
+msgstr "Dacă această casetă este bifată, primul rând al foii nu va fi importat"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
-#, fuzzy
 msgid ""
 "If the file contains\n"
 "                    the column names, Odoo can try auto-detecting the\n"
@@ -468,9 +494,11 @@ msgid ""
 "                    simpler especially when the file has many columns."
 msgstr ""
 "Dacă fișierul conține\n"
-"numele coloanelor, Odoo poate încerca sa detecteze automat\n"
-"câmpul corespunzător coloanei. Astfel, importurile sunt\n"
-"mai ușor de efectuat, mai ales atunci când fișierul are multe coloane."
+"                    numele coloanelor, Odoo poate încerca să detecteze "
+"automat\n"
+"                    câmpul corespunzător coloanei. Astfel, importul este mai "
+"simplu,\n"
+"                    mai ales dacă fișierul conține multe coloane."
 
 #. module: base_import
 #. odoo-javascript
@@ -484,7 +512,7 @@ msgstr "Importă"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Import failed: see errors below"
-msgstr ""
+msgstr "Importul a eșuat: consultați erorile de mai jos"
 
 #. module: base_import
 #. odoo-python
@@ -495,7 +523,6 @@ msgstr "Fișierul de import nu are conținut sau este corupt"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
-#, fuzzy
 msgid "Import preview failed due to: \""
 msgstr "Previzualizarea importului a eșuat din cauza: \""
 
@@ -503,13 +530,13 @@ msgstr "Previzualizarea importului a eșuat din cauza: \""
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "Imported records"
-msgstr ""
+msgstr "Înregistrări importate"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "Importing"
-msgstr "Importă"
+msgstr "Se importă"
 
 #. module: base_import
 #. odoo-python
@@ -527,19 +554,20 @@ msgstr ""
 #: code:addons/base_import/models/base_import.py:0
 msgid "Invalid cell value at row %(row)s, column %(col)s: %(cell_value)s"
 msgstr ""
-"Valoare invalidă a celulei la rândul %(row)s, coloana %(col)s: %(cell_value)s"
+"Valoare nevalidă în celula de la rândul %(row)s, coloana %(col)s: %"
+"(cell_value)s"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Lang:"
-msgstr ""
+msgstr "Limba:"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Language"
-msgstr ""
+msgstr "Limba"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__write_uid
@@ -551,7 +579,7 @@ msgstr "Ultima actualizare făcută de"
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__write_date
 #: model:ir.model.fields,field_description:base_import.field_base_import_mapping__write_date
 msgid "Last Updated on"
-msgstr "Ultima actualizare pe"
+msgstr "Ultima actualizare la"
 
 #. module: base_import
 #. odoo-javascript
@@ -569,7 +597,7 @@ msgstr "Se încarcă..."
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Mb"
-msgstr "Mb"
+msgstr "MB"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__res_model
@@ -579,7 +607,6 @@ msgstr "Model"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "Multiple errors occurred"
 msgstr "Au apărut mai multe erori"
 
@@ -593,13 +620,13 @@ msgstr "Fără separator"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "No date detected"
-msgstr ""
+msgstr "Nu s-a detectat nicio dată"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "No datetime detected"
-msgstr ""
+msgstr "Nu s-a detectat nicio valoare de tip dată și oră"
 
 #. module: base_import
 #. odoo-javascript
@@ -610,9 +637,8 @@ msgstr "Niciun fișier selectat"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "No matching records found for the following name"
-msgstr "Nu s-au găsit înregistrări potrivite pentru următorul nume"
+msgstr "Nu s-au găsit înregistrări care să corespundă următorului nume"
 
 #. module: base_import
 #. odoo-javascript
@@ -623,7 +649,6 @@ msgstr "Câmp Odoo"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Other"
 msgstr "Altele"
 
@@ -645,7 +670,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_options/import_data_options.js:0
 msgid "Prevent import"
-msgstr "Prevenire import"
+msgstr "Împiedică importul"
 
 #. module: base_import
 #. odoo-javascript
@@ -663,19 +688,19 @@ msgstr "Bară de progres"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 msgid "Re-Upload"
-msgstr ""
+msgstr "Reîncarcă"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.js:0
 msgid "Relation Fields"
-msgstr "Campuri de Legatura"
+msgstr "Câmpuri relaționale"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.js:0
 msgid "Required Fields"
-msgstr ""
+msgstr "Câmpuri obligatorii"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_mapping__res_model
@@ -698,14 +723,13 @@ msgstr "Căutați un câmp..."
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Search a language..."
-msgstr ""
+msgstr "Căutați o limbă..."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "See possible values"
-msgstr "A se vedea valorile posibile"
+msgstr "Vizualizați valorile posibile"
 
 #. module: base_import
 #. odoo-javascript
@@ -717,12 +741,11 @@ msgstr "Foaie selectată:"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Semicolon"
-msgstr "Punct și virgula"
+msgstr "Punct și virgulă"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Separator"
 msgstr "Separator"
 
@@ -736,19 +759,19 @@ msgstr "Setați la: %s"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_options/import_data_options.js:0
 msgid "Set to: False"
-msgstr "Setați la: False"
+msgstr "Setați la: Fals"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_options/import_data_options.js:0
 msgid "Set to: True"
-msgstr "Setați la: True"
+msgstr "Setați la: Adevărat"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_options/import_data_options.js:0
 msgid "Set value as empty"
-msgstr "Setați valoarea ca fiind goală"
+msgstr "Goliți valoarea"
 
 #. module: base_import
 #. odoo-javascript
@@ -790,7 +813,7 @@ msgstr "Câmpuri sugerate"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Tab"
-msgstr "Tab"
+msgstr "Tabulator"
 
 #. module: base_import
 #. odoo-javascript
@@ -811,6 +834,8 @@ msgid ""
 "There was an issue decoding the file using encoding “%s”.\n"
 "This encoding was automatically detected."
 msgstr ""
+"A apărut o problemă la decodarea fișierului folosind codificarea „%s”.\n"
+"Această codificare a fost detectată automat."
 
 #. module: base_import
 #. odoo-python
@@ -819,6 +844,8 @@ msgid ""
 "There was an issue decoding the file using encoding “%s”.\n"
 "This encoding was manually selected."
 msgstr ""
+"A apărut o problemă la decodarea fișierului folosind codificarea „%s”.\n"
+"Această codificare a fost selectată manual."
 
 #. module: base_import
 #. odoo-javascript
@@ -829,9 +856,8 @@ msgstr "Această coloană va fi concatenată în câmp"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Thousands Separator"
-msgstr "Separator mii"
+msgstr "Separator pentru mii"
 
 #. module: base_import
 #. odoo-javascript
@@ -843,13 +869,13 @@ msgstr "Pentru a importa mai multe valori, separați-le printr-o virgulă."
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "To import, select a field..."
-msgstr "Pentru import, selectați un câmp"
+msgstr "Pentru a importa, selectați un câmp..."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Track changes in chatter"
-msgstr ""
+msgstr "Urmăriți modificările în istoricul conversației"
 
 #. module: base_import
 #. odoo-python
@@ -866,7 +892,8 @@ msgstr ""
 msgid ""
 "Unsupported file format \"{}\", import only supports CSV, ODS, XLS and XLSX"
 msgstr ""
-"Format fișier nesuportat \"{}\", importul suportă doar CSV, ODS, XLS și XLSX"
+"Formatul de fișier „{}” nu este acceptat. Importul acceptă numai CSV, ODS, "
+"XLS și XLSX"
 
 #. module: base_import
 #. odoo-javascript
@@ -878,9 +905,8 @@ msgstr "Fără titlu"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Upload"
-msgstr "Încărcare"
+msgstr "Încarcă"
 
 #. module: base_import
 #. odoo-javascript
@@ -889,6 +915,8 @@ msgid ""
 "Upload attachments such as images or files that can be mapped with imported "
 "data"
 msgstr ""
+"Încarcă atașamente, precum imagini sau fișiere care pot fi asociate datelor "
+"importate"
 
 #. module: base_import
 #. odoo-javascript
@@ -898,10 +926,10 @@ msgid ""
 "system. You can use a custom format in addition to the suggestions provided. "
 "Leave empty to let Odoo guess the format (recommended)"
 msgstr ""
-"Utilizați HH timp de ore într-un sistem de 24 de ore, utilizați II în "
-"combinație cu „p” pentru un sistem de 12 ore. Puteți utiliza un format "
-"personalizat în plus față de sugestiile furnizate. Lăsați gol pentru a lăsa "
-"Odoo să ghicească formatul (recomandat)"
+"Folosiți HH pentru oră în format de 24 de ore; pentru formatul de 12 ore, "
+"folosiți II împreună cu „p”. Pe lângă formatele sugerate, puteți utiliza și "
+"un format personalizat. Lăsați câmpul necompletat pentru ca Odoo să "
+"detecteze formatul automat (recomandat)"
 
 #. module: base_import
 #. odoo-javascript
@@ -912,17 +940,16 @@ msgid ""
 "in addition to the suggestions provided. Leave empty to let Odoo guess the "
 "format (recommended)"
 msgstr ""
-"Utilizați aaaa pentru a reprezenta anul, LL pentru lună și ZZ pentru zi. "
-"Include separatoare, cum ar fi un punct, o bară oblică înainte sau o bară "
-"oblică. Puteți utiliza un format personalizat în plus față de sugestiile "
-"furnizate. Lăsați gol pentru a lăsa Odoo să ghicească formatul (recomandat)"
+"Folosiți YYYY pentru an, MM pentru lună și DD pentru zi. Includeți "
+"separatori precum punctul, bara oblică sau cratima. Pe lângă formatele "
+"sugerate, puteți utiliza și un format personalizat. Lăsați câmpul "
+"necompletat pentru ca Odoo să detecteze formatul automat (recomandat)"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Use first row as header"
-msgstr "Utilizați primul rând ca antet"
+msgstr "Folosiți primul rând ca antet"
 
 #. module: base_import
 #. odoo-javascript
@@ -931,11 +958,13 @@ msgid ""
 "Use unique key across objects for External ID's, for example \"lead_1\" "
 "instead of \"1\""
 msgstr ""
+"Folosiți o cheie unică între obiecte pentru ID-urile externe, de exemplu "
+"„lead_1” în loc de „1”"
 
 #. module: base_import
 #: model:ir.model,name:base_import.model_res_users
 msgid "User"
-msgstr "Operator"
+msgstr "Utilizator"
 
 #. module: base_import
 #. odoo-javascript
@@ -950,6 +979,8 @@ msgid ""
 "You can not import file via URL, check with your administrator or support "
 "for the reason."
 msgstr ""
+"Nu puteți importa fișierul prin URL; contactați administratorul sau echipa "
+"de asistență pentru a afla motivul."
 
 #. module: base_import
 #. odoo-javascript
@@ -966,21 +997,18 @@ msgstr "Trebuie să configurați cel puțin un câmp de importat"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "at multiple rows"
 msgstr "la mai multe rânduri"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "at row"
 msgstr "la rândul"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "in field"
 msgstr "în câmp"
 
@@ -993,7 +1021,6 @@ msgstr "minute"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "more"
 msgstr "mai mult(e)"
 
@@ -1001,12 +1028,11 @@ msgstr "mai mult(e)"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 msgid "or drag a file"
-msgstr ""
+msgstr "sau trageți un fișier"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "out of"
 msgstr "din"
 

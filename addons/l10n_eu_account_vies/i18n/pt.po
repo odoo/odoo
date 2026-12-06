@@ -10,6 +10,7 @@ msgstr ""
 "PO-Revision-Date: 2026-08-28 18:19+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -22,45 +23,54 @@ msgid ""
 "VAT validation for Partner's VAT numbers.\n"
 "=========================================\n"
 "\n"
-"After installing this module, values entered in the VAT field of Partners will\n"
-"be validated using VIES for all supported countries. The country is inferred from the\n"
+"After installing this module, values entered in the VAT field of Partners "
+"will\n"
+"be validated using VIES for all supported countries. The country is inferred "
+"from the\n"
 "2-letter country code that prefixes the VAT number, e.g. ``BE0477472701``\n"
 "will be validated using the Belgian rules.\n"
 "\n"
-"    * When the \"VAT VIES Check\" option is enabled (in the configuration of the user's\n"
-"      Company), VAT numbers will be submitted to the online EU VIES database,\n"
+"    * When the \"VAT VIES Check\" option is enabled (in the configuration of "
+"the user's\n"
+"      Company), VAT numbers will be submitted to the online EU VIES "
+"database,\n"
 "      which will truly verify that the number is valid and currently\n"
-"      allocated to a EU company. This is a little bit slower than the simple\n"
-"      off-line check, requires an Internet connection, and may not be available\n"
+"      allocated to a EU company. This is a little bit slower than the "
+"simple\n"
+"      off-line check, requires an Internet connection, and may not be "
+"available\n"
 "      all the time. If the service is not available or does not support the\n"
-"      requested country (e.g. for non-EU countries), a simple check will be performed\n"
+"      requested country (e.g. for non-EU countries), a simple check will be "
+"performed\n"
 "      instead.\n"
 "\n"
-"Supported countries currently include EU countries, and a few non-EU countries\n"
-"such as Chile, Colombia, Mexico, Norway or Russia. For unsupported countries,\n"
+"Supported countries currently include EU countries, and a few non-EU "
+"countries\n"
+"such as Chile, Colombia, Mexico, Norway or Russia. For unsupported "
+"countries,\n"
 "only the country code will be validated.\n"
 msgstr ""
 
 #. module: l10n_eu_account_vies
 #: model:ir.model,name:l10n_eu_account_vies.model_res_partner
 msgid "Contact"
-msgstr ""
+msgstr "Contacto"
 
 #. module: l10n_eu_account_vies
 #: model:ir.model,name:l10n_eu_account_vies.model_res_country
 msgid "Country"
-msgstr ""
+msgstr "País"
 
 #. module: l10n_eu_account_vies
 #: model:ir.model,website_form_label:l10n_eu_account_vies.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Criar um cliente"
 
 #. module: l10n_eu_account_vies
 #: model:ir.model.fields,field_description:l10n_eu_account_vies.field_res_country__display_name
 #: model:ir.model.fields,field_description:l10n_eu_account_vies.field_res_partner__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Nome a apresentar"
 
 #. module: l10n_eu_account_vies
 #: model:ir.model.fields,help:l10n_eu_account_vies.field_res_partner__vies_valid
@@ -77,7 +87,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_eu_account_vies.field_res_country__id
 #: model:ir.model.fields,field_description:l10n_eu_account_vies.field_res_partner__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: l10n_eu_account_vies
 #: model:ir.model.fields,field_description:l10n_eu_account_vies.field_res_partner__vies_valid

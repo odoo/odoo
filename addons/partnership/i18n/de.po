@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 14:05+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/"
@@ -28,6 +28,18 @@ msgid ""
 "==========================================================================================\n"
 "\n"
 "You can easily assign grade to members/partners, with a specific pricelist.\n"
+msgstr ""
+"\n"
+"Mit diesem Modul können Sie alle Vorgänge zur Verwaltung von "
+"Mitgliedschaften und Partnerschaften verwalten.\n"
+"==========================================================================================\n"
+"\n"
+"Sie können Mitgliedern/Partnern ganz einfach ein Level mit einer "
+"spezifischen Preisliste zuweisen.\n"
+
+#. module: partnership
+#: model:product.template,name:partnership.product_product_one_year_membership_product_template
+msgid "1-year Membership"
 msgstr ""
 
 #. module: partnership
@@ -112,11 +124,6 @@ msgid "Created on"
 msgstr "Erstellt am"
 
 #. module: partnership
-#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__default_pricelist_id
-msgid "Default Pricelist"
-msgstr "Standardpreisliste"
-
-#. module: partnership
 #: model:ir.model.fields,field_description:partnership.field_product_pricelist__display_name
 #: model:ir.model.fields,field_description:partnership.field_product_template__display_name
 #: model:ir.model.fields,field_description:partnership.field_res_company__display_name
@@ -174,6 +181,7 @@ msgstr "Level"
 #. odoo-python
 #: code:addons/partnership/models/res_company.py:0
 #: model:ir.ui.menu,name:partnership.crm_menu_partners
+#: model:res.partner.grade,name:partnership.res_partner_grade_members
 msgid "Members"
 msgstr "Mitglieder"
 
@@ -194,10 +202,8 @@ msgid "Name given to affiliates:"
 msgstr "Name für Mitglieder/Partner"
 
 #. module: partnership
-#: model:ir.model.fields,help:partnership.field_product_pricelist__partners_label
 #: model:ir.model.fields,help:partnership.field_res_company__partnership_label
 #: model:ir.model.fields,help:partnership.field_res_config_settings__partnership_label
-#: model:ir.model.fields,help:partnership.field_res_partner_grade__partners_label
 msgid "Name used to refer to affiliates: partners, members, alumnis, etc..."
 msgstr ""
 "Name, der für Mitglieder/Partner verwendet wird: Partner, Mitglieder, Alumni "
@@ -237,20 +243,25 @@ msgid "Partners Count"
 msgstr "Anzahl Partner"
 
 #. module: partnership
-#: model:ir.module.module,shortdesc:base.module_partnership
-msgid "Partnership / Membership"
-msgstr ""
+#: model:ir.model.fields,field_description:partnership.field_product_pricelist__partners_label
+#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__partners_label
+msgid "Partners Label"
+msgstr "Partner-Bezeichnung"
 
 #. module: partnership
-#: model:ir.model.fields,field_description:partnership.field_product_pricelist__partners_label
+#: model:ir.module.module,shortdesc:base.module_partnership
+msgid "Partnership / Membership"
+msgstr "Partnerschaft/Mitgliedschaft"
+
+#. module: partnership
 #: model:ir.model.fields,field_description:partnership.field_res_company__partnership_label
 #: model:ir.model.fields,field_description:partnership.field_res_config_settings__partnership_label
-#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__partners_label
 msgid "Partnership Label"
 msgstr "Bezeichnung der Partnerschaft"
 
 #. module: partnership
 #: model:ir.model,name:partnership.model_product_pricelist
+#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__default_pricelist_id
 #: model_terms:ir.ui.view,arch_db:partnership.view_res_partner_filter_assign
 msgid "Pricelist"
 msgstr "Preisliste"

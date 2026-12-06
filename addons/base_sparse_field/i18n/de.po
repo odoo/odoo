@@ -32,6 +32,13 @@ msgid ""
 "limitation on the number of columns in a table. The values of all sparse\n"
 "fields are stored in a \"serialized\" field in the form of a JSON mapping.\n"
 msgstr ""
+"\n"
+"Der Zweck dieses Moduls ist die Implementierung von dünnbesetzten Feldern,\n"
+"d. h. Feldern, die meist null sind. Diese Implementierung umgeht die "
+"PostgreSQL-Beschränkung\n"
+"der Anzahl der Spalten in einer Tabelle. Die Werte aller dünnbesetzten "
+"Felder werden\n"
+"in einem „serialisierten“ Feld als JSON-Zuordnung gespeichert.\n"
 
 #. module: base_sparse_field
 #: model:ir.model,name:base_sparse_field.model_base
@@ -110,7 +117,7 @@ msgstr ""
 #. module: base_sparse_field
 #: model:ir.module.module,summary:base.module_base_sparse_field
 msgid "Implementation of sparse fields."
-msgstr ""
+msgstr "Implementierung von dünnbesetzten Feldern."
 
 #. module: base_sparse_field
 #: model:ir.model.fields,field_description:base_sparse_field.field_sparse_fields_test__integer
@@ -166,7 +173,7 @@ msgstr ""
 #. module: base_sparse_field
 #: model:ir.module.module,shortdesc:base.module_base_sparse_field
 msgid "Sparse Fields"
-msgstr ""
+msgstr "Dünnbesetzte Felder"
 
 #. module: base_sparse_field
 #: model:ir.model,name:base_sparse_field.model_sparse_fields_test

@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 14:11+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-master/"
@@ -37,6 +37,13 @@ msgid ""
 "This module allow to reinvoice employee expense, by setting the SO directly "
 "on the expense.\n"
 msgstr ""
+"\n"
+"Refacturation des dépenses des employés\n"
+"==========================\n"
+"\n"
+"Créez des produits dont vous pouvez refacturer les coûts.\n"
+"Ce module permet de refacturer les dépenses des employés en définissant la "
+"commande client directement sur la dépense.\n"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_sale_order__expense_count
@@ -44,26 +51,9 @@ msgid "# of Expenses"
 msgstr "# de dépenses"
 
 #. module: sale_expense
-#. odoo-python
-#: code:addons/sale_expense/models/account_move.py:0
-msgid "%(count)s expense receipts attached from reinvoiced expenses."
-msgstr ""
-
-#. module: sale_expense
-#. odoo-python
-#: code:addons/sale_expense/models/account_move.py:0
-msgid "1 expense receipt attached from reinvoiced expenses."
-msgstr ""
-
-#. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__attach_receipts_to_invoice
 msgid "Attach receipts to future customer invoices"
-msgstr ""
-
-#. module: sale_expense
-#: model:ir.model.fields,field_description:sale_expense.field_hr_expense_post_wizard__attach_receipts_to_invoice
-msgid "Attach receipts to future related invoices"
-msgstr ""
+msgstr "Joindre les justificatifs aux futures factures clients"
 
 #. module: sale_expense
 #: model:ir.model.fields,help:sale_expense.field_hr_expense__attach_receipts_to_invoice
@@ -71,6 +61,21 @@ msgid ""
 "Attach the expense receipts to customer invoices generated later from the "
 "related sales order"
 msgstr ""
+"Joindre les justificatifs de dépenses aux factures clients générées "
+"ultérieurement à partir de la commande client associée"
+
+#. module: sale_expense
+#. odoo-javascript
+#: code:addons/sale_expense/static/src/views/attachment_selector.js:0
+#: model:ir.model,name:sale_expense.model_expense_attachment_selection_wizard
+msgid "Attachment Selection"
+msgstr "Sélection de pièce jointe"
+
+#. module: sale_expense
+#. odoo-python
+#: code:addons/sale_expense/models/sale_order.py:0
+msgid "Attachments Selection"
+msgstr "Sélection des pièces jointes"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__can_be_reinvoiced
@@ -79,10 +84,20 @@ msgid "Can be reinvoiced"
 msgstr "Peut être refacturé"
 
 #. module: sale_expense
+#: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: sale_expense
+#: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_account_move__display_name
 #: model:ir.model.fields,field_description:sale_expense.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__display_name
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__display_name
-#: model:ir.model.fields,field_description:sale_expense.field_hr_expense_post_wizard__display_name
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense_split__display_name
 #: model:ir.model.fields,field_description:sale_expense.field_product_template__display_name
 #: model:ir.model.fields,field_description:sale_expense.field_sale_order__display_name
@@ -92,6 +107,7 @@ msgstr "Nom d'affichage"
 
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_hr_expense
+#: model:ir.model.fields,field_description:sale_expense.field_sale_order_line__expense_id
 msgid "Expense"
 msgstr "Dépense"
 
@@ -100,11 +116,6 @@ msgstr "Dépense"
 #: model:ir.model.fields,field_description:sale_expense.field_product_template__expense_policy_tooltip
 msgid "Expense Policy Tooltip"
 msgstr "Infobulle politique des dépenses"
-
-#. module: sale_expense
-#: model:ir.model,name:sale_expense.model_hr_expense_post_wizard
-msgid "Expense Posting Wizard"
-msgstr ""
 
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_hr_expense_split
@@ -149,8 +160,8 @@ msgstr ""
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_account_move__id
 #: model:ir.model.fields,field_description:sale_expense.field_account_move_line__id
+#: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__id
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__id
-#: model:ir.model.fields,field_description:sale_expense.field_hr_expense_post_wizard__id
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense_split__id
 #: model:ir.model.fields,field_description:sale_expense.field_product_template__id
 #: model:ir.model.fields,field_description:sale_expense.field_sale_order__id
@@ -168,9 +179,24 @@ msgstr ""
 "refacturée sur cette commande client"
 
 #. module: sale_expense
+#: model_terms:ir.ui.view,arch_db:sale_expense.expense_attachment_selection_wizard_view
+msgid "Import Attachments"
+msgstr "Importer les pièces jointes"
+
+#. module: sale_expense
+#: model_terms:ir.ui.view,arch_db:sale_expense.sale_order_form_view_inherit
+msgid "Import Expense Attachments"
+msgstr "Importer les pièces jointes des dépenses"
+
+#. module: sale_expense
 #: model_terms:ir.ui.view,arch_db:sale_expense.product_product_view_form_inherit_sale_expense
 msgid "Invoicing"
 msgstr "Facturation"
+
+#. module: sale_expense
+#: model:ir.model.fields,field_description:sale_expense.field_sale_order__is_linked_to_expense_with_attachment
+msgid "Is Linked To Expense With Attachment"
+msgstr "Est lié à une dépense avec pièce jointe"
 
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_account_move
@@ -183,6 +209,28 @@ msgid "Journal Item"
 msgstr "Écriture comptable"
 
 #. module: sale_expense
+#: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: sale_expense
+#: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: sale_expense
+#. odoo-python
+#: code:addons/sale_expense/models/sale_order.py:0
+msgid "No attachment found to import from linked expense(s)"
+msgstr "Aucune pièce jointe à importer trouvée dans les dépenses liées"
+
+#. module: sale_expense
+#. odoo-python
+#: code:addons/sale_expense/wizard/expense_attachment_selection_wizard.py:0
+msgid "Please select at least one attachment to import."
+msgstr "Veuillez sélectionner au moins une pièce jointe à importer."
+
+#. module: sale_expense
 #: model:ir.model,name:sale_expense.model_product_template
 msgid "Product"
 msgstr "Produit"
@@ -190,13 +238,18 @@ msgstr "Produit"
 #. module: sale_expense
 #: model:ir.module.module,summary:base.module_sale_expense
 msgid "Quotation, Sales Orders, Delivery & Invoicing Control"
-msgstr ""
+msgstr "Devis, commandes clients, livraison et contrôle de la facturation"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__sale_order_id
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense_split__sale_order_id
 msgid "Reinvoice to"
 msgstr "Refacturer à"
+
+#. module: sale_expense
+#: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__sale_order_id
+msgid "Sale Order"
+msgstr "Commande client"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__sale_order_line_id
@@ -206,7 +259,7 @@ msgstr "Ligne de commande"
 #. module: sale_expense
 #: model:ir.module.module,shortdesc:base.module_sale_expense
 msgid "Sales Expense"
-msgstr ""
+msgstr "Ventes - Notes de frais"
 
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_sale_order
@@ -220,6 +273,13 @@ msgid "Sales Order Line"
 msgstr "Ligne de commande"
 
 #. module: sale_expense
-#: model:ir.model.fields,field_description:sale_expense.field_hr_expense_post_wizard__show_attach_receipts_to_invoice
-msgid "Show Attach Receipts To Invoice"
+#: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__selected_attachments
+msgid "Selected Attachments"
+msgstr "Pièces jointes sélectionnées"
+
+#. module: sale_expense
+#. odoo-python
+#: code:addons/sale_expense/wizard/expense_attachment_selection_wizard.py:0
+msgid "The following expense receipts were attached from reinvoiced expenses."
 msgstr ""
+"Les justificatifs suivants ont été joints à partir des dépenses refacturées."

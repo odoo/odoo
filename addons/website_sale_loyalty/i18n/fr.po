@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 14:02+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -31,6 +31,14 @@ msgid ""
 "Coupon & promotion programs can be edited in the Catalog menu of the Website "
 "app.\n"
 msgstr ""
+"\n"
+"Créez des bons de réduction, des codes promotionnels, des cartes-cadeaux et "
+"des programmes de fidélité pour stimuler vos ventes (produits gratuits,\n"
+"remises, etc.). Les acheteurs peuvent les utiliser lors du paiement sur "
+"votre eCommerce.\n"
+"\n"
+"Les programmes de bons de réduction et de promotions peuvent être modifiés "
+"dans le menu Catalogue de l’application Site Web.\n"
 
 #. module: website_sale_loyalty
 #. odoo-python
@@ -53,7 +61,7 @@ msgstr "Tous les sites web"
 #. odoo-python
 #: code:addons/website_sale_loyalty/models/sale_order.py:0
 msgid "Applied rewards have changed. Please review your cart."
-msgstr ""
+msgstr "Les récompenses appliquées ont changé. Veuillez vérifier votre panier."
 
 #. module: website_sale_loyalty
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_loyalty_program__ecommerce_ok
@@ -61,8 +69,6 @@ msgid "Available on Website"
 msgstr "Disponible sur le site web"
 
 #. module: website_sale_loyalty
-#. odoo-javascript
-#: code:addons/website_sale_loyalty/static/src/js/portal_loyalty_card.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.modify_code_form
 msgid "Claim"
 msgstr "Obtenir"
@@ -91,6 +97,7 @@ msgstr "Bons de réduction -"
 #: model:ir.module.module,shortdesc:base.module_website_sale_loyalty
 msgid "Coupons, Promotions, Gift Card and Loyalty for eCommerce"
 msgstr ""
+"Bons de réduction, promotions, cartes-cadeaux et fidélité pour eCommerce"
 
 #. module: website_sale_loyalty
 #: model:ir.model,name:website_sale_loyalty.model_coupon_share
@@ -116,8 +123,8 @@ msgstr "Récompenses automatiques désactivées"
 
 #. module: website_sale_loyalty
 #: model:ir.ui.menu,name:website_sale_loyalty.menu_discount_loyalty_type_config
-msgid "Discount & Loyalty"
-msgstr "Remise & Fidélité"
+msgid "Discount & Rewards"
+msgstr ""
 
 #. module: website_sale_loyalty
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_coupon_share__display_name
@@ -157,8 +164,8 @@ msgstr "Générer un lien réduit"
 
 #. module: website_sale_loyalty
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.sale_coupon_result
-msgid "Gift card or discount code..."
-msgstr "Carte-cadeau ou code de remise ..."
+msgid "Gift card or discount code"
+msgstr ""
 
 #. module: website_sale_loyalty
 #: model:ir.ui.menu,name:website_sale_loyalty.menu_gift_ewallet_type_config
@@ -207,11 +214,6 @@ msgid "Loyalty Program"
 msgstr "Programme de fidelité"
 
 #. module: website_sale_loyalty
-#: model_terms:ir.ui.view,arch_db:website_sale_loyalty.res_config_settings_view_form_inherit_website_sale_loyalty
-msgid "Loyalty Programs"
-msgstr "Programmes de fidélité"
-
-#. module: website_sale_loyalty
 #: model:ir.model,name:website_sale_loyalty.model_loyalty_rule
 msgid "Loyalty Rule"
 msgstr "Règle de fidélité"
@@ -246,6 +248,11 @@ msgstr "Site web du programme"
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_coupon_share__promo_code
 msgid "Promo Code"
 msgstr "Code promo"
+
+#. module: website_sale_loyalty
+#: model_terms:ir.ui.view,arch_db:website_sale_loyalty.res_config_settings_view_form_inherit_website_sale_loyalty
+msgid "Promotions"
+msgstr "Promotions"
 
 #. module: website_sale_loyalty
 #. odoo-python
@@ -296,8 +303,8 @@ msgstr "Partager le lien"
 
 #. module: website_sale_loyalty
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.coupon_share_view_form
-msgid "Share Loyalty Card"
-msgstr "Partager une carte de fidélité"
+msgid "Share Reward Card"
+msgstr ""
 
 #. module: website_sale_loyalty
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_loyalty_program__show_non_published_product_warning
@@ -357,6 +364,8 @@ msgid ""
 "Use coupon, promotion, gift cards and loyalty programs in your eCommerce "
 "store"
 msgstr ""
+"Utilisez des bons de réduction, des promotions, des cartes-cadeaux et des "
+"programmes de fidélité dans votre boutique eCommerce"
 
 #. module: website_sale_loyalty
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_coupon_share__website_id
@@ -380,11 +389,3 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.modify_code_form
 msgid "You have successfully applied the following code:"
 msgstr "Vous avez appliqué le code suivant avec succès :"
-
-msgid ""
-"Cannot process payment: applied reward was changed or has expired.\n"
-"Please refresh the page and try again."
-msgstr ""
-"Impossible de traiter le paiement : la récompense appliquée a été modifiée "
-"ou a expiré. \n"
-"Veuillez actualiser la page et réessayer."

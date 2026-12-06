@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 14:45+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -33,7 +33,6 @@ msgstr "Añada propina a través del terminal de pago (Adyen)"
 
 #. module: pos_adyen
 #: model_terms:ir.ui.view,arch_db:pos_adyen.pos_payment_method_view_form_inherit_pos_adyen
-#, fuzzy
 msgid "Adyen"
 msgstr "Adyen"
 
@@ -55,7 +54,6 @@ msgstr "Última respuesta de Adyen"
 
 #. module: pos_adyen
 #: model:ir.model.fields,field_description:pos_adyen.field_pos_payment_method__adyen_merchant_account
-#, fuzzy
 msgid "Adyen Merchant Account"
 msgstr "Cuenta de comerciante de Adyen"
 
@@ -126,12 +124,27 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_adyen.field_pos_payment_method__display_name
 #: model:ir.model.fields,field_description:pos_adyen.field_res_config_settings__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: pos_adyen
 #: model:ir.model.fields,field_description:pos_adyen.field_pos_payment_method__adyen_event_url
 msgid "Event URL"
 msgstr "URL del evento"
+
+#. module: pos_adyen
+#. odoo-python
+#: code:addons/pos_adyen/models/pos_payment_method.py:0
+msgid ""
+"Failed to contact Adyen API. Please check your Adyen API key and try again."
+msgstr ""
+
+#. module: pos_adyen
+#. odoo-python
+#: code:addons/pos_adyen/models/pos_payment_method.py:0
+msgid ""
+"Failed to send image to the terminal. Please check the terminal ID is "
+"correct and it's connected."
+msgstr ""
 
 #. module: pos_adyen
 #: model:ir.model.fields,field_description:pos_adyen.field_pos_config__id
@@ -145,7 +158,7 @@ msgstr "ID"
 #. module: pos_adyen
 #: model:ir.module.module,summary:base.module_pos_adyen
 msgid "Integrate your POS with an Adyen payment terminal"
-msgstr ""
+msgstr "Integra tu TPV con un terminal de pago de Adyen"
 
 #. module: pos_adyen
 #. odoo-python
@@ -162,7 +175,7 @@ msgstr "Mensaje de Adyen: %s"
 #. module: pos_adyen
 #: model:ir.module.module,shortdesc:base.module_pos_adyen
 msgid "POS Adyen"
-msgstr ""
+msgstr "TPV Adyen"
 
 #. module: pos_adyen
 #. odoo-python
@@ -174,25 +187,28 @@ msgstr ""
 "Adyen."
 
 #. module: pos_adyen
+#. odoo-python
+#: code:addons/pos_adyen/models/pos_payment_method.py:0
+msgid "Please set all of the required fields for Adyen first."
+msgstr ""
+
+#. module: pos_adyen
 #: model:ir.model,name:pos_adyen.model_pos_config
 msgid "Point of Sale Configuration"
 msgstr "Configuración del TPV"
 
 #. module: pos_adyen
 #: model:ir.model,name:pos_adyen.model_pos_order
-#, fuzzy
 msgid "Point of Sale Order"
 msgstr "Pedido del punto de venta"
 
 #. module: pos_adyen
 #: model:ir.model,name:pos_adyen.model_pos_payment
-#, fuzzy
 msgid "Point of Sale Payment"
-msgstr "Pagos en el punto de venta"
+msgstr "Pago en el punto de venta"
 
 #. module: pos_adyen
 #: model:ir.model,name:pos_adyen.model_pos_payment_method
-#, fuzzy
 msgid "Point of Sale Payment Method"
 msgstr "Método de pago del punto de venta"
 
@@ -205,6 +221,12 @@ msgstr "Solicitar propina al cliente en el TPV con Adyen"
 #: model:ir.model.fields,help:pos_adyen.field_pos_payment_method__adyen_test_mode
 msgid "Run transactions in the test environment."
 msgstr "Ejecute transacciones en el entorno de prueba."
+
+#. module: pos_adyen
+#. odoo-python
+#: code:addons/pos_adyen/models/pos_payment_method.py:0
+msgid "Successfully sent an image to the terminal %s."
+msgstr ""
 
 #. module: pos_adyen
 #. odoo-python
@@ -222,19 +244,28 @@ msgstr ""
 msgid ""
 "Terminal %(terminal)s is already used on payment method %(payment_method)s."
 msgstr ""
-"El terminal %(terminal)s a se utiliza en el método de pago %"
-"(payment_method)s."
+"El método de pago %(payment_method)s ya utiliza el terminal %(terminal)s."
+
+#. module: pos_adyen
+#: model_terms:ir.ui.view,arch_db:pos_adyen.pos_payment_method_view_form_inherit_pos_adyen
+msgid "Test"
+msgstr ""
 
 #. module: pos_adyen
 #: model:ir.model.fields,help:pos_adyen.field_pos_payment_method__adyen_merchant_account
-#, fuzzy
 msgid "The POS merchant account code used in Adyen"
-msgstr "La cuenta de comerciante del TPV que se usa en Adyen"
+msgstr "El código de cuenta de comerciante del TPV utilizado en Adyen"
 
 #. module: pos_adyen
 #: model:ir.model.fields,help:pos_adyen.field_pos_payment_method__adyen_event_url
 msgid "This URL needs to be pasted on Adyen's portal terminal settings."
 msgstr "Debe pegar esta URL en los ajustes de la terminal del portal de Adyen."
+
+#. module: pos_adyen
+#. odoo-python
+#: code:addons/pos_adyen/models/pos_payment_method.py:0
+msgid "Unexpected response from Adyen during a display request."
+msgstr ""
 
 #. module: pos_adyen
 #: model:ir.model.fields,help:pos_adyen.field_pos_payment_method__adyen_api_key

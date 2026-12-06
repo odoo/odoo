@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:06+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Korean <https://translate.odoo.com/projects/odoo-s19-4/sms/ko/"
@@ -59,42 +59,6 @@ msgstr ""
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "%s invalid recipients"
 msgstr "%s 잘못된 수신자"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            Register"
-msgstr ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            등록하기"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            Set Sender Name"
-msgstr ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            발신자 이름 설정"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"warning\"/> An error occurred with your account. "
-"Please contact the support for more information..."
-msgstr ""
-"<i class=\"oi\" data-icon=\"warning\"/> 계정에 오류가 발생했습니다. 자세한 내"
-"용은 지원팀에 문의하세요..."
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"warning\"/> You cannot send SMS while your "
-"account is not registered."
-msgstr ""
-"<i class=\"oi\" data-icon=\"warning\"/> 계정이 등록되지 않은 상태에서는 SMS"
-"를 보낼 수 없습니다."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_view_form
@@ -165,13 +129,6 @@ msgstr "이 UUID에 대한 레코드가 이미 존재합니다."
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "A scheduled date is needed to schedule a message"
 msgstr ""
-
-#. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__account_id
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__account_id
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__account_id
-msgid "Account"
-msgstr "계정"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_view_form
@@ -280,14 +237,6 @@ msgid "Choose an example"
 msgstr "예제 선택"
 
 #. module: sms
-#. odoo-python
-#: code:addons/sms/models/iap_account.py:0
-#: code:addons/sms/wizard/sms_account_code.py:0
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-msgid "Choose your sender name"
-msgstr "보낸 사람 이름 선택"
-
-#. module: sms
 #: model:ir.model,name:sms.model_res_company
 msgid "Company"
 msgstr "회사"
@@ -296,6 +245,11 @@ msgstr "회사"
 #: model:ir.model.fields,field_description:sms.field_sms_composer__composition_mode
 msgid "Composition Mode"
 msgstr "작성 모드"
+
+#. module: sms
+#: model:ir.model,name:sms.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_tsms_view_form
@@ -330,9 +284,6 @@ msgid "Create an SMS Template"
 msgstr ""
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__create_uid
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__create_uid
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_composer__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_sms__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_template__create_uid
@@ -343,9 +294,6 @@ msgid "Created by"
 msgstr "작성자"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__create_date
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__create_date
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__create_date
 #: model:ir.model.fields,field_description:sms.field_sms_composer__create_date
 #: model:ir.model.fields,field_description:sms.field_sms_sms__create_date
 #: model:ir.model.fields,field_description:sms.field_sms_template__create_date
@@ -389,7 +337,6 @@ msgid "Delivered"
 msgstr "배송완료"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_iap_account__display_name
 #: model:ir.model.fields,field_description:sms.field_ir_actions_server__display_name
 #: model:ir.model.fields,field_description:sms.field_ir_model__display_name
 #: model:ir.model.fields,field_description:sms.field_mail_followers__display_name
@@ -398,9 +345,7 @@ msgstr "배송완료"
 #: model:ir.model.fields,field_description:sms.field_mail_scheduled_message__display_name
 #: model:ir.model.fields,field_description:sms.field_mail_thread__display_name
 #: model:ir.model.fields,field_description:sms.field_res_company__display_name
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__display_name
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__display_name
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__display_name
+#: model:ir.model.fields,field_description:sms.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:sms.field_sms_composer__display_name
 #: model:ir.model.fields,field_description:sms.field_sms_sms__display_name
 #: model:ir.model.fields,field_description:sms.field_sms_template__display_name
@@ -457,15 +402,15 @@ msgid "Email Thread"
 msgstr "이메일 스레드"
 
 #. module: sms
+#: model:ir.model.fields,field_description:sms.field_ir_model__is_mail_thread_sms
+msgid "Email Thread SMS"
+msgstr ""
+
+#. module: sms
 #. odoo-javascript
 #: code:addons/sms/static/src/components/phone_field/phone_field.js:0
 msgid "Enable SMS"
 msgstr "SMS 활성화"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
-msgid "Enter a phone number to get an SMS with a verification code."
-msgstr "SMS로 인증 코드를 받을 휴대폰 번호를 입력하세요."
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__state__error
@@ -509,12 +454,6 @@ msgid "Has SMS error"
 msgstr "SMS 오류임"
 
 #. module: sms
-#: model:ir.model,name:sms.model_iap_account
-msgid "IAP Account"
-msgstr "IAP 계정"
-
-#. module: sms
-#: model:ir.model.fields,field_description:sms.field_iap_account__id
 #: model:ir.model.fields,field_description:sms.field_ir_actions_server__id
 #: model:ir.model.fields,field_description:sms.field_ir_model__id
 #: model:ir.model.fields,field_description:sms.field_mail_followers__id
@@ -523,9 +462,7 @@ msgstr "IAP 계정"
 #: model:ir.model.fields,field_description:sms.field_mail_scheduled_message__id
 #: model:ir.model.fields,field_description:sms.field_mail_thread__id
 #: model:ir.model.fields,field_description:sms.field_res_company__id
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__id
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__id
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__id
+#: model:ir.model.fields,field_description:sms.field_res_config_settings__id
 #: model:ir.model.fields,field_description:sms.field_sms_composer__id
 #: model:ir.model.fields,field_description:sms.field_sms_sms__id
 #: model:ir.model.fields,field_description:sms.field_sms_template__id
@@ -540,7 +477,6 @@ msgstr "ID"
 #: model:ir.model.fields,help:sms.field_calendar_event__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_crm_team__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_crm_team_member__message_has_sms_error
-#: model:ir.model.fields,help:sms.field_discuss_channel__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_fleet_vehicle__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_fleet_vehicle_log_contract__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_fleet_vehicle_log_services__message_has_sms_error
@@ -645,9 +581,6 @@ msgid "Language"
 msgstr "사용 언어"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__write_uid
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__write_uid
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__write_uid
 #: model:ir.model.fields,field_description:sms.field_sms_composer__write_uid
 #: model:ir.model.fields,field_description:sms.field_sms_sms__write_uid
 #: model:ir.model.fields,field_description:sms.field_sms_template__write_uid
@@ -658,9 +591,6 @@ msgid "Last Updated by"
 msgstr "최근 갱신한 사람"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__write_date
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__write_date
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__write_date
 #: model:ir.model.fields,field_description:sms.field_sms_composer__write_date
 #: model:ir.model.fields,field_description:sms.field_sms_sms__write_date
 #: model:ir.model.fields,field_description:sms.field_sms_template__write_date
@@ -686,9 +616,9 @@ msgid "Mail Notification"
 msgstr "메일 알림"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_ir_model__is_mail_thread_sms
-msgid "Mail Thread SMS"
-msgstr "메일 스레드 SMS"
+#: model_terms:ir.ui.view,arch_db:sms.res_config_settings_view_form
+msgid "Manage IAP Account"
+msgstr ""
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_sms__to_delete
@@ -757,15 +687,6 @@ msgid "Not enough credits to send SMS"
 msgstr ""
 
 #. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-msgid ""
-"Note that this is not required, if you don't set a sender name, your SMS "
-"will be sent from a short code."
-msgstr ""
-"발신자 이름을 지정하지 않으면 SMS가 짧은 코드로 전송되므로 반드시 필요한 사항"
-"은 아닙니다."
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_mail_notification__notification_type
 msgid "Notification Type"
 msgstr "알림 유형"
@@ -811,11 +732,6 @@ msgstr ""
 #: model:ir.model,name:sms.model_sms_sms
 msgid "Outgoing SMS"
 msgstr "발신 SMS"
-
-#. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__phone_number
-msgid "Phone Number"
-msgstr "전화번호"
 
 #. module: sms
 #: model:ir.model.fields,help:sms.field_sms_composer__recipient_single_number_itf
@@ -883,24 +799,6 @@ msgid "Record reference"
 msgstr "레코드 참조"
 
 #. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_code_view_form
-msgid "Register"
-msgstr "등록"
-
-#. module: sms
-#. odoo-python
-#: code:addons/sms/models/iap_account.py:0
-#: code:addons/sms/wizard/sms_account_phone.py:0
-msgid "Register Account"
-msgstr "계정 등록"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_code_view_form
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
-msgid "Register your SMS account"
-msgstr "SMS 계정 등록"
-
-#. module: sms
 #. odoo-javascript
 #: code:addons/sms/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:sms.selection__mail_notification__failure_type__sms_rejected
@@ -965,32 +863,10 @@ msgid "SMS ("
 msgstr ""
 
 #. module: sms
-#. odoo-javascript
-#: code:addons/sms/static/src/thread/message_patch.js:0
-msgid "SMS Account"
-msgstr "SMS 계정"
-
-#. module: sms
-#: model:ir.model,name:sms.model_sms_account_phone
-msgid "SMS Account Registration Phone Number Wizard"
-msgstr "SMS 계정 등록 전화번호 마법사"
-
-#. module: sms
-#: model:ir.model,name:sms.model_sms_account_sender
-msgid "SMS Account Sender Name Wizard"
-msgstr "SMS 계정 발신자 이름 마법사"
-
-#. module: sms
-#: model:ir.model,name:sms.model_sms_account_code
-msgid "SMS Account Verification Code Wizard"
-msgstr "SMS 계정 인증 코드 마법사"
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_account_analytic_account__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_calendar_event__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_crm_team__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_crm_team_member__message_has_sms_error
-#: model:ir.model.fields,field_description:sms.field_discuss_channel__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_fleet_vehicle__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_fleet_vehicle_log_contract__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_fleet_vehicle_log_services__message_has_sms_error
@@ -1258,17 +1134,6 @@ msgid "Send to numbers"
 msgstr "번호로 보내기"
 
 #. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
-msgid "Send verification code"
-msgstr "인증 코드 전송"
-
-#. module: sms
-#: model:ir.model.fields,field_description:sms.field_iap_account__sender_name
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__sender_name
-msgid "Sender Name"
-msgstr "발신자 이름"
-
-#. module: sms
 #. odoo-python
 #: code:addons/sms/models/ir_actions_server.py:0
 msgid "Sending SMS can only be done on a not transient mail.thread model"
@@ -1293,11 +1158,6 @@ msgid "Server Error"
 msgstr "서버 오류"
 
 #. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-msgid "Set sender name"
-msgstr "발신자 이름 설정"
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template__sidebar_action_id
 msgid "Sidebar action"
 msgstr "사이드바 동작"
@@ -1314,11 +1174,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sms.field_sms_composer__comment_single_recipient
 msgid "Single Mode"
 msgstr "단일 모드"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-msgid "Skip for now"
-msgstr "지금 건너뛰기"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template_preview__sms_template_id
@@ -1438,11 +1293,6 @@ msgid ""
 msgstr "이 계정에는 이미 수정할 수 없는 발신자 이름이 있습니다."
 
 #. module: sms
-#: model:ir.model.fields,help:sms.field_iap_account__sender_name
-msgid "This is the name that will be displayed as the sender of the SMS."
-msgstr "SMS 발신자로 표시되는 이름입니다."
-
-#. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.res_partner_view_form
 msgid ""
 "This phone number is blacklisted for SMS Marketing. Click to unblacklist."
@@ -1548,11 +1398,6 @@ msgstr ""
 "'user_notification': 특정 수신자를 위해 생성됩니다."
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__verification_code
-msgid "Verification Code"
-msgstr "인증 코드"
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__res_ids_count
 msgid "Visible records count"
 msgstr "보이는 레코드 수"
@@ -1631,12 +1476,6 @@ msgstr "SMS 문자 메시지에는 공백이 아닌 문자가 하나 이상 있�
 
 #. module: sms
 #. odoo-python
-#: code:addons/sms/wizard/sms_account_code.py:0
-msgid "Your SMS account has been successfully registered."
-msgstr "SMS 계정 등록이 완료되었습니다."
-
-#. module: sms
-#. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "Your country is not supported due to sender registration legislation"
 msgstr ""
@@ -1650,23 +1489,10 @@ msgstr ""
 #. module: sms
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
-#: code:addons/sms/wizard/sms_account_sender.py:0
 msgid ""
 "Your sender name must be between 3 and 11 characters long and only contain "
 "alphanumeric characters."
 msgstr "발신자 이름은 3~11자 사이여야 하며 영숫자만 포함해야 합니다."
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-msgid ""
-"Your sender name must be between 3 and 11 characters long and only contain "
-"alphanumeric characters.\n"
-"                        It must fit your company name, and you aren't "
-"allowed to modify it once you registered one, choose it carefully."
-msgstr ""
-"발신자 이름은 3~11자 사이여야 하며 영숫자로만 구성되어야 합니다.\n"
-"                        회사명과 일치해야 하며, 한 번 등록하면 변경할 수 없으"
-"므로 신중하게 선택하세요."
 
 #. module: sms
 #. odoo-python
@@ -1716,6 +1542,3 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_preview_form
 msgid "record:"
 msgstr "레코드 :"
-
-#~ msgid "To"
-#~ msgstr "종료"

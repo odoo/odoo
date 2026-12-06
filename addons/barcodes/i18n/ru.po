@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:03+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Russian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -54,16 +54,14 @@ msgstr ""
 #. module: barcodes
 #: model_terms:ir.actions.act_window,help:barcodes.action_barcode_nomenclature_form
 msgid ""
-"A barcode nomenclature defines how the point of sale identify and interprets "
+"A barcode format defines how the point of sale identify and interprets "
 "barcodes"
 msgstr ""
-"Номенклатура штрихкодов определяет, как POS распознает и интерпретирует "
-"штрихкоды"
 
 #. module: barcodes
 #: model_terms:ir.actions.act_window,help:barcodes.action_barcode_nomenclature_form
-msgid "Add a new barcode nomenclature"
-msgstr "Добавьте новую номенклатуру штрихкодов"
+msgid "Add a new barcode format"
+msgstr ""
 
 #. module: barcodes
 #: model:ir.model.fields,field_description:barcodes.field_barcode_rule__alias
@@ -78,13 +76,13 @@ msgstr "Всегда"
 
 #. module: barcodes
 #: model:ir.model.fields,help:barcodes.field_barcode_rule__name
-msgid "An internal identification for this barcode nomenclature rule"
-msgstr "Внутренняя идентификация для данного правила номенклатуры штрихкодов"
+msgid "An internal identification for this barcode format rule"
+msgstr ""
 
 #. module: barcodes
 #: model:ir.model.fields,help:barcodes.field_barcode_nomenclature__name
-msgid "An internal identification of the barcode nomenclature"
-msgstr "Внутренняя идентификация номенклатуры штрихкодов"
+msgid "An internal identification of the barcode format"
+msgstr ""
 
 #. module: barcodes
 #: model:ir.model.fields.selection,name:barcodes.selection__barcode_rule__encoding__any
@@ -105,18 +103,22 @@ msgid "Barcode"
 msgstr "Штрихкод"
 
 #. module: barcodes
-#: model:ir.model,name:barcodes.model_barcode_nomenclature
 #: model:ir.model.fields,field_description:barcodes.field_barcode_nomenclature__name
 #: model:ir.model.fields,field_description:barcodes.field_barcode_rule__barcode_nomenclature_id
 #: model_terms:ir.ui.view,arch_db:barcodes.view_barcode_nomenclature_form
-msgid "Barcode Nomenclature"
-msgstr "Номенклатура штрихкодов"
+msgid "Barcode Format"
+msgstr ""
 
 #. module: barcodes
 #: model:ir.actions.act_window,name:barcodes.action_barcode_nomenclature_form
 #: model_terms:ir.ui.view,arch_db:barcodes.view_barcode_nomenclature_tree
-msgid "Barcode Nomenclatures"
-msgstr "Номенклатуры штрихкодов"
+msgid "Barcode Formats"
+msgstr ""
+
+#. module: barcodes
+#: model:ir.model,name:barcodes.model_barcode_nomenclature
+msgid "Barcode Nomenclature"
+msgstr "Номенклатура штрихкодов"
 
 #. module: barcodes
 #: model:ir.model.fields,field_description:barcodes.field_barcode_rule__pattern
@@ -426,6 +428,3 @@ msgid ""
 msgstr ""
 "Вы не можете удалить «%(name)s», так как это номенклатура штрихкодов по "
 "умолчанию."
-
-#~ msgid "Enter a barcode..."
-#~ msgstr "Введите штрихкод..."

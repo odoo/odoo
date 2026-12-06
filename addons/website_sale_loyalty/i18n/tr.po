@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 14:03+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -33,6 +33,14 @@ msgid ""
 "Coupon & promotion programs can be edited in the Catalog menu of the Website "
 "app.\n"
 msgstr ""
+"\n"
+"Satışlarınızı artırmak için kuponlar, promosyon kodları, hediye kartları ve "
+"sadakat programları oluşturun (ücretsiz ürünler,\n"
+"indirimler vb.). Alışveriş yapanlar bunları e-Ticaret ödeme sayfasında "
+"kullanabilir.\n"
+"\n"
+"Kupon ve promosyon programları, Websitesi uygulamasının Katalog menüsünden "
+"düzenlenebilir.\n"
 
 #. module: website_sale_loyalty
 #. odoo-python
@@ -55,7 +63,7 @@ msgstr "Tüm web siteleri"
 #. odoo-python
 #: code:addons/website_sale_loyalty/models/sale_order.py:0
 msgid "Applied rewards have changed. Please review your cart."
-msgstr ""
+msgstr "Uygulanan ödüller değişti. Lütfen sepetinizi kontrol edin."
 
 #. module: website_sale_loyalty
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_loyalty_program__ecommerce_ok
@@ -63,8 +71,6 @@ msgid "Available on Website"
 msgstr "Web sitesinde mevcut"
 
 #. module: website_sale_loyalty
-#. odoo-javascript
-#: code:addons/website_sale_loyalty/static/src/js/portal_loyalty_card.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.modify_code_form
 msgid "Claim"
 msgstr "İddia"
@@ -92,7 +98,7 @@ msgstr "Kuponlar -"
 #. module: website_sale_loyalty
 #: model:ir.module.module,shortdesc:base.module_website_sale_loyalty
 msgid "Coupons, Promotions, Gift Card and Loyalty for eCommerce"
-msgstr ""
+msgstr "Kuponlar, Promosyonlar, Hediye Kartı ve e-Ticaret için Sadakat"
 
 #. module: website_sale_loyalty
 #: model:ir.model,name:website_sale_loyalty.model_coupon_share
@@ -117,8 +123,8 @@ msgstr "Otomatik Ödüller Devre Dışı Bırakıldı"
 
 #. module: website_sale_loyalty
 #: model:ir.ui.menu,name:website_sale_loyalty.menu_discount_loyalty_type_config
-msgid "Discount & Loyalty"
-msgstr "İndirim ve Sadakat"
+msgid "Discount & Rewards"
+msgstr ""
 
 #. module: website_sale_loyalty
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_coupon_share__display_name
@@ -144,12 +150,12 @@ msgstr "Geçerlilik Tarihi:"
 #. module: website_sale_loyalty
 #: model:loyalty.program,name:website_sale_loyalty.free_shipping_promotion
 msgid "Free Shipping"
-msgstr ""
+msgstr "Ücretsiz Sevkiyat"
 
 #. module: website_sale_loyalty
 #: model:loyalty.reward,description:website_sale_loyalty.free_shipping_promotion_reward
 msgid "Free shipping"
-msgstr ""
+msgstr "Ücretsiz Sevkiyat"
 
 #. module: website_sale_loyalty
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.coupon_share_view_form
@@ -158,8 +164,8 @@ msgstr "Kısa Bağlantı Oluştur"
 
 #. module: website_sale_loyalty
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.sale_coupon_result
-msgid "Gift card or discount code..."
-msgstr "Hediye çeki veya indirim kodu..."
+msgid "Gift card or discount code"
+msgstr ""
 
 #. module: website_sale_loyalty
 #: model:ir.ui.menu,name:website_sale_loyalty.menu_gift_ewallet_type_config
@@ -208,11 +214,6 @@ msgid "Loyalty Program"
 msgstr "Sadakat Programı"
 
 #. module: website_sale_loyalty
-#: model_terms:ir.ui.view,arch_db:website_sale_loyalty.res_config_settings_view_form_inherit_website_sale_loyalty
-msgid "Loyalty Programs"
-msgstr "Sadakat Programları"
-
-#. module: website_sale_loyalty
 #: model:ir.model,name:website_sale_loyalty.model_loyalty_rule
 msgid "Loyalty Rule"
 msgstr "Sadakat Kuralları"
@@ -221,12 +222,12 @@ msgstr "Sadakat Kuralları"
 #. odoo-python
 #: code:addons/website_sale_loyalty/tests/test_shop_sale_coupon.py:0
 msgid "No reward to claim with this coupon"
-msgstr ""
+msgstr "Bu kuponla talep edilecek bir ödül yok"
 
 #. module: website_sale_loyalty
 #: model:loyalty.program,portal_point_name:website_sale_loyalty.free_shipping_promotion
 msgid "Points"
-msgstr ""
+msgstr "Puanlar"
 
 #. module: website_sale_loyalty
 #: model:ir.model,name:website_sale_loyalty.model_product_product
@@ -247,6 +248,11 @@ msgstr "Program Websitesi"
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_coupon_share__promo_code
 msgid "Promo Code"
 msgstr "Promosyon kodu"
+
+#. module: website_sale_loyalty
+#: model_terms:ir.ui.view,arch_db:website_sale_loyalty.res_config_settings_view_form_inherit_website_sale_loyalty
+msgid "Promotions"
+msgstr "Promosyonlar"
 
 #. module: website_sale_loyalty
 #. odoo-python
@@ -297,8 +303,8 @@ msgstr "Bağlantı Paylaş"
 
 #. module: website_sale_loyalty
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.coupon_share_view_form
-msgid "Share Loyalty Card"
-msgstr "Sadakat Kartını Paylaş"
+msgid "Share Reward Card"
+msgstr ""
 
 #. module: website_sale_loyalty
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_loyalty_program__show_non_published_product_warning
@@ -355,6 +361,8 @@ msgid ""
 "Use coupon, promotion, gift cards and loyalty programs in your eCommerce "
 "store"
 msgstr ""
+"E-ticaret mağazanızda kupon, promosyon, hediye kartları ve sadakat "
+"programları kullanın"
 
 #. module: website_sale_loyalty
 #: model:ir.model.fields,field_description:website_sale_loyalty.field_coupon_share__website_id
@@ -378,10 +386,3 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_sale_loyalty.modify_code_form
 msgid "You have successfully applied the following code:"
 msgstr "Aşağıdaki kodu başarıyla uyguladınız:"
-
-msgid ""
-"Cannot process payment: applied reward was changed or has expired.\n"
-"Please refresh the page and try again."
-msgstr ""
-"Ödeme işlenemiyor: uygulanan ödül değiştirildi veya süresi doldu.\n"
-"Lütfen sayfayı yenileyin ve tekrar deneyin."

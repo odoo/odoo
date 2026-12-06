@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:18+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -31,6 +31,13 @@ msgid ""
 "original invoice.\n"
 "The wizard used is similar as the one for the credit note.\n"
 msgstr ""
+"\n"
+"En muchos países, una nota de débito se utiliza para aumentar los importes "
+"de una factura existente\n"
+"o, en algunos casos específicos, para cancelar una factura rectificativa.\n"
+"Es como una factura normal, pero debemos mantener el seguimiento del enlace "
+"con la factura original.\n"
+"El asistente utilizado es similar al de la factura rectificativa.\n"
 
 #. module: account_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_move_form_debit
@@ -38,13 +45,22 @@ msgid ""
 "<span class=\"o_stat_text\" invisible=\"debit_origin_move_type != "
 "'out_invoice'\">Invoice</span>\n"
 "                        <span class=\"o_stat_text\" "
-"invisible=\"debit_origin_move_type != 'in_invoice'\">Vendor Bill</span>"
+"invisible=\"debit_origin_move_type != 'in_invoice'\">Vendor Bill</span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'out_refund'\">Credit Note</span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'in_refund'\">Refund</span>"
 msgstr ""
 "<span class=\"o_stat_text\" invisible=\"debit_origin_move_type != "
-"'out_invoice'\">Factura</span>\n"
+"'out_invoice'\">Factura de cliente</span>\n"
 "                    <span class=\"o_stat_text\" "
 "invisible=\"debit_origin_move_type != 'in_invoice'\">Factura de proveedor</"
-"span>"
+"span>\n"
+"                    <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'out_refund'\">Factura rectificativa</"
+"span>\n"
+"                    <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'in_refund'\">Reembolso</span>"
 
 #. module: account_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_move_form_debit
@@ -65,26 +81,6 @@ msgstr "<strong>Fecha de factura</strong>"
 #: model:ir.model,name:account_debit_note.model_account_debit_note
 msgid "Add Debit Note wizard"
 msgstr "Asistente para añadir nota de débito"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Debit Note"
-msgstr "Nota de débito cancelada"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Invoice"
-msgstr "Factura cancelada"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Proforma Debit Note"
-msgstr "Nota de débito proforma cancelada"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Proforma Invoice"
-msgstr "Factura proforma cancelada"
 
 #. module: account_debit_note
 #: model:ir.model.fields,help:account_debit_note.field_account_journal__debit_sequence
@@ -122,7 +118,6 @@ msgid "Created on"
 msgstr "Creado el"
 
 #. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_account_move_filter_debit
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_account_move_line_filter_debit
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_move_form_debit
@@ -166,26 +161,6 @@ msgid "Display Name"
 msgstr "Nombre a mostrar"
 
 #. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Debit Note"
-msgstr "Borrador de nota de débito"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Invoice"
-msgstr "Borrador de factura"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Proforma Debit Note"
-msgstr "Borrador de nota de débito proforma"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Proforma Invoice"
-msgstr "Borrador de factura proforma"
-
-#. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__id
 #: model:ir.model.fields,field_description:account_debit_note.field_account_journal__id
 #: model:ir.model.fields,field_description:account_debit_note.field_account_move__id
@@ -207,11 +182,6 @@ msgstr ""
 "Si necesitas corregir todas las líneas, puede ser útil copiarlas. No se "
 "copiarán cuando la nota de débito se genera a partir de una factura "
 "rectificativa. "
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Invoice"
-msgstr "Factura"
 
 #. module: account_debit_note
 #. odoo-python
@@ -265,16 +235,6 @@ msgstr "Número de notas de débito"
 #: model:ir.model.fields,field_description:account_debit_note.field_account_move__debit_origin_id
 msgid "Original Invoice Debited"
 msgstr "Factura original de la nota de débito"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Proforma Debit Note"
-msgstr "Nota de débito proforma"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Proforma Invoice"
-msgstr "Factura proforma"
 
 #. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__reason
@@ -333,9 +293,3 @@ msgid ""
 msgstr ""
 "No puedes crear una nota de débito para una factura que ya tiene una nota de "
 "débito asociada."
-
-msgid "This debit note was created from: %s"
-msgstr "Esta nota de débito se creó desde: %s"
-
-msgid "debit_origin_id"
-msgstr "debit_origin_id"

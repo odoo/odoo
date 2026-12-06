@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 17:43+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -243,29 +243,29 @@ msgstr ""
 #: model:mail.template,body_html:project.rating_project_request_email_template
 msgid ""
 "<div>\n"
-"    <t t-set=\"access_token\" t-value=\"object._rating_get_access_token()\"/"
-">\n"
-"    <t t-set=\"partner\" t-value=\"object._rating_get_partner()\"/>\n"
+"    <t t-set=\"access_token\" t-value=\"object._rating_get_access_token()"
+"\"></t>\n"
+"    <t t-set=\"partner\" t-value=\"object._rating_get_partner()\"></t>\n"
 "    <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" "
 "style=\"width:100%; margin:0px auto;\">\n"
 "    <tbody>\n"
 "        <tr><td valign=\"top\" style=\"font-size: 13px;\">\n"
 "            <t t-if=\"partner.name\">\n"
 "                Hello <t t-out=\"partner.name or ''\">Brandon Freeman</t>,"
-"<br/><br/>\n"
+"<br><br>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
-"                Hello,<br/><br/>\n"
+"                Hello,<br><br>\n"
 "            </t>\n"
 "            Please take a moment to rate our services related to the <strong "
 "t-out=\"object.name or ''\">Planning and budget</strong> task\n"
 "            <t t-if=\"object._rating_get_operator().name\">\n"
 "                assigned to <strong t-"
-"out=\"object._rating_get_operator().name or ''\">Mitchell Admin</strong>.<br/"
-">\n"
+"out=\"object._rating_get_operator().name or ''\">Mitchell Admin</strong>."
+"<br>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
-"                .<br/>\n"
+"                .<br>\n"
 "            </t>\n"
 "        </td></tr>\n"
 "        <tr><td style=\"text-align: center;\">\n"
@@ -274,7 +274,7 @@ msgid ""
 "table;\">\n"
 "                <tr><td style=\"font-size: 13px;text-align:center;\">\n"
 "                    <strong>Tell us how you feel about our services</"
-"strong><br/>\n"
+"strong><br>\n"
 "                    <span style=\"font-size: 12px; opacity: 0.5; color: "
 "#454748;\">(click on one of these smileys)</span>\n"
 "                </td></tr>\n"
@@ -286,21 +286,21 @@ msgid ""
 "                                <a t-attf-href=\"/rate/{{ access_token }}/"
 "5\" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
 "                                    <img alt=\"Happy\" src=\"/rating/static/"
-"src/img/rating_5.png\" title=\"Happy\"/>\n"
+"src/img/rating_5.png\" title=\"Happy\">\n"
 "                                </a>\n"
 "                            </td>\n"
 "                            <td>\n"
 "                                <a t-attf-href=\"/rate/{{ access_token }}/"
 "3\" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
 "                                    <img alt=\"Neutral\" src=\"/rating/"
-"static/src/img/rating_3.png\" title=\"Neutral\"/>\n"
+"static/src/img/rating_3.png\" title=\"Neutral\">\n"
 "                                </a>\n"
 "                            </td>\n"
 "                            <td>\n"
 "                                <a t-attf-href=\"/rate/{{ access_token }}/"
 "1\" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
 "                                    <img alt=\"Unhappy\" src=\"/rating/"
-"static/src/img/rating_1.png\" title=\"Unhappy\"/>\n"
+"static/src/img/rating_1.png\" title=\"Unhappy\">\n"
 "                                </a>\n"
 "                            </td>\n"
 "                        </tr>\n"
@@ -311,20 +311,20 @@ msgid ""
 "        <tr><td valign=\"top\" style=\"font-size: 13px;\">\n"
 "            We appreciate your feedback. It helps us improve continuously.\n"
 "            <t t-if=\"object.stage_id.rating_status == 'stage'\">\n"
-"                <br/><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
+"                <br><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
 "color: #454748;\">This satisfaction survey has been sent because your task "
 "has been moved to the <b t-out=\"object.stage_id.name or ''\">In progress</"
 "b> stage</span>\n"
 "            </t>\n"
 "            <t t-if=\"object.stage_id.rating_status == 'periodic'\">\n"
-"                <br/><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
+"                <br><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
 "color: #454748;\">This satisfaction survey is sent <b t-"
 "out=\"object.stage_id.rating_status_period or ''\">weekly</b> as long as the "
 "task is in the <b t-out=\"object.stage_id.name or ''\">In progress</b> stage."
 "</span>\n"
 "            </t>\n"
 "        </td></tr>\n"
-"        <tr><td><br/>Best regards,</td></tr>\n"
+"        <tr><td><br>Best regards,</td></tr>\n"
 "        <tr><td>\n"
 "           <t t-out=\"object.project_id.company_id.name or ''\">YourCompany</"
 "t>\n"
@@ -351,30 +351,30 @@ msgid ""
 "            "
 msgstr ""
 "<div>\n"
-"    <t t-set=\"access_token\" t-value=\"object._rating_get_access_token()\"/"
-">\n"
-"    <t t-set=\"partner\" t-value=\"object._rating_get_partner()\"/>\n"
+"    <t t-set=\"access_token\" t-value=\"object._rating_get_access_token()"
+"\"></t>\n"
+"    <t t-set=\"partner\" t-value=\"object._rating_get_partner()\"></t>\n"
 "    <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" "
 "style=\"width:100%; margin:0px auto;\">\n"
 "    <tbody>\n"
 "        <tr><td valign=\"top\" style=\"font-size: 13px;\">\n"
 "            <t t-if=\"partner.name\">\n"
 "                Hola, <t t-out=\"partner.name or ''\">Brandon Freeman</t>:"
-"<br/><br/>\n"
+"<br><br>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
-"                Hola:<br/><br/>\n"
+"                Hola:<br><br>\n"
 "            </t>\n"
-"            Le invitamos a valorar nuestros servicios relacionados con la "
-"tarea <strong t-out=\"object.name or ''\">Planificación y presupuesto</"
-"strong> \n"
+"            Agradeceríamos que dedicases un momento a valorar el servicio "
+"relacionado con la tarea <strong t-out=\"object.name or ''\">Planificación y "
+"presupuesto</strong>\n"
 "            <t t-if=\"object._rating_get_operator().name\">\n"
 "                asignada a <strong t-"
-"out=\"object._rating_get_operator().name or ''\">Mitchell Admin</strong>.<br/"
-">\n"
+"out=\"object._rating_get_operator().name or ''\">Mitchell Admin</strong>."
+"<br>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
-"                .<br/>\n"
+"                .<br>\n"
 "            </t>\n"
 "        </td></tr>\n"
 "        <tr><td style=\"text-align: center;\">\n"
@@ -382,11 +382,10 @@ msgstr ""
 "width=\"590\" style=\"width:100%; margin: 32px 0px 32px 0px; display: inline-"
 "table;\">\n"
 "                <tr><td style=\"font-size: 13px;text-align:center;\">\n"
-"                    <strong>Agradeceríamos que compartiese con nosotros cómo "
-"ha sido su experiencia</strong><br/>\n"
+"                    <strong>Cuéntanos qué opinas sobre nuestros servicios</"
+"strong><br>\n"
 "                    <span style=\"font-size: 12px; opacity: 0.5; color: "
-"#454748;\">(haga clic en una de las caritas que aparecen a continuación)</"
-"span>\n"
+"#454748;\">(haz clic en cualquiera de estas caritas)</span>\n"
 "                </td></tr>\n"
 "                <tr><td style=\"font-size: 13px;\">\n"
 "                    <table style=\"width:100%;text-align:center;margin-"
@@ -396,21 +395,21 @@ msgstr ""
 "                                <a t-attf-href=\"/rate/{{ access_token }}/"
 "5\" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
 "                                    <img alt=\"Happy\" src=\"/rating/static/"
-"src/img/rating_5.png\" title=\"Satisfecho\"/>\n"
+"src/img/rating_5.png\" title=\"Satisfecho\">\n"
 "                                </a>\n"
 "                            </td>\n"
 "                            <td>\n"
 "                                <a t-attf-href=\"/rate/{{ access_token }}/"
 "3\" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
 "                                    <img alt=\"Neutral\" src=\"/rating/"
-"static/src/img/rating_3.png\" title=\"Neutral\"/>\n"
+"static/src/img/rating_3.png\" title=\"Neutral\">\n"
 "                                </a>\n"
 "                            </td>\n"
 "                            <td>\n"
 "                                <a t-attf-href=\"/rate/{{ access_token }}/"
 "1\" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
 "                                    <img alt=\"Unhappy\" src=\"/rating/"
-"static/src/img/rating_1.png\" title=\"Insatisfecho\"/>\n"
+"static/src/img/rating_1.png\" title=\"Insatisfecho\">\n"
 "                                </a>\n"
 "                            </td>\n"
 "                        </tr>\n"
@@ -419,24 +418,24 @@ msgstr ""
 "            </table>\n"
 "        </td></tr>\n"
 "        <tr><td valign=\"top\" style=\"font-size: 13px;\">\n"
-"            Agradecemos sus comentarios, nos ayudan a mejorar.\n"
+"            Agradecemos tus comentarios. Nos ayudan a seguir mejorando.\n"
 "            <t t-if=\"object.stage_id.rating_status == 'stage'\">\n"
-"                <br/><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
-"color: #454748;\">Ha recibido esta encuesta de satisfacción porque su ticket "
-"se ha movido a la etapa <b t-out=\"object.stage_id.name or ''\">En curso</b> "
-"</span>\n"
+"                <br><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
+"color: #454748;\">Has recibido esta encuesta de satisfacción porque tu tarea "
+"se ha movido a la etapa <b t-out=\"object.stage_id.name or ''\">En curso</"
+"b></span>\n"
 "            </t>\n"
 "            <t t-if=\"object.stage_id.rating_status == 'periodic'\">\n"
-"                <br/><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
+"                <br><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
 "color: #454748;\">Esta encuesta de satisfacción se envía <b t-"
 "out=\"object.stage_id.rating_status_period or ''\">semanalmente,</b> siempre "
-"y cuando la tarea se encuentre en la etapa <b t-out=\"object.stage_id.name "
-"or ''\">En curso</b> .</span>\n"
+"y cuando la tarea esté en la etapa <b t-out=\"object.stage_id.name or "
+"''\">En curso</b>.</span>\n"
 "            </t>\n"
 "        </td></tr>\n"
-"        <tr><td><br/>Saludos cordiales,</td></tr>\n"
+"        <tr><td><br>Saludos,</td></tr>\n"
 "        <tr><td>\n"
-"           <t t-out=\"object.project_id.company_id.name or ''\">SuEmpresa</"
+"           <t t-out=\"object.project_id.company_id.name or ''\">TuEmpresa</"
 "t>\n"
 "        </td></tr>\n"
 "        <tr><td style=\"opacity: 0.5;\">\n"
@@ -446,12 +445,12 @@ msgstr ""
 "                | <a t-attf-href=\"mailto:"
 "{{ object.project_id.company_id.email }}\" style=\"text-decoration:none; "
 "color: #454748;\" t-out=\"object.project_id.company_id.email or "
-"''\">info@suempresa.com</a>\n"
+"''\">info@yourcompany.com</a>\n"
 "            </t>\n"
 "            <t t-if=\"object.project_id.company_id.website\">\n"
 "                | <a t-attf-href=\"{{ object.project_id.company_id.website }}"
 "\" style=\"text-decoration:none; color: #454748;\" t-"
-"out=\"object.project_id.company_id.website or ''\">http://www.ejemplo.com</"
+"out=\"object.project_id.company_id.website or ''\">http://www.example.com</"
 "a>\n"
 "            </t>\n"
 "        </td></tr>\n"
@@ -465,35 +464,35 @@ msgstr ""
 msgid ""
 "<div>\n"
 "    Dear <t t-out=\"object.partner_id.name or 'customer'\">Brandon Freeman</"
-"t>,<br/>\n"
+"t>,<br>\n"
 "    It is my pleasure to let you know that we have successfully completed "
 "the project \"<strong t-out=\"object.name or ''\">Renovations</strong>\".\n"
 "    <t t-if=\"user.signature\">\n"
-"        <br/>\n"
-"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"        <br>\n"
+"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "    </t>\n"
 "</div>\n"
-"<br/><span style=\"margin: 0px 0px 0px 0px; font-size: 12px; opacity: 0.5; "
+"<br><span style=\"margin: 0px 0px 0px 0px; font-size: 12px; opacity: 0.5; "
 "color: #454748;\" groups=\"project.group_project_stages\">You are receiving "
 "this email because your project has been moved to the stage <b t-"
 "out=\"object.stage_id.name or ''\">Done</b></span>\n"
 "            "
 msgstr ""
 "<div>\n"
-"    Estimado/a <t t-out=\"object.partner_id.name or 'customer'\">Brandon "
-"Freeman</t>:<br/>\n"
-"    Es un placer informarle de que hemos completado con éxito el proyecto "
-"«<strong t-out=\"object.name or ''\">Reformas</strong>».\n"
+"    Estimado <t t-out=\"object.partner_id.name or 'customer'\">Brandon "
+"Freeman</t>:<br>\n"
+"    Nos complace informarte de que hemos completado el proyecto «<strong t-"
+"out=\"object.name or ''\">Reformas</strong>» correctamente.\n"
 "    <t t-if=\"user.signature\">\n"
-"        <br/>\n"
-"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"        <br>\n"
+"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "    </t>\n"
 "</div>\n"
-"<br/><span style=\"margin: 0px 0px 0px 0px; font-size: 12px; opacity: 0.5; "
-"color: #454748;\" groups=\"project.group_project_stages\">Ha recibido este "
-"correo electrónico porque su proyecto ha pasado a la etapa <b t-"
+"<br><span style=\"margin: 0px 0px 0px 0px; font-size: 12px; opacity: 0.5; "
+"color: #454748;\" groups=\"project.group_project_stages\">Has recibido este "
+"correo electrónico porque tu proyecto ha pasado a la etapa <b t-"
 "out=\"object.stage_id.name or ''\">Hecho</b></span>\n"
 "            "
 
@@ -502,37 +501,37 @@ msgstr ""
 msgid ""
 "<div>\n"
 "    Dear <t t-out=\"object.partner_id.name or 'customer'\">Brandon Freeman</"
-"t>,<br/><br/>\n"
+"t>,<br><br>\n"
 "    Thank you for contacting us. We appreciate your interest in our products/"
-"services.<br/>\n"
+"services.<br>\n"
 "    Our team is currently reviewing your inquiry and will respond to your "
-"email as soon as possible.<br/>\n"
+"email as soon as possible.<br>\n"
 "    If you have any further questions or concerns in the meantime, please do "
-"not hesitate to let us know. We are here to help.<br/><br/>\n"
-"    Thank you for your patience.<br/>\n"
+"not hesitate to let us know. We are here to help.<br><br>\n"
+"    Thank you for your patience.<br>\n"
 "    Best regards,\n"
 "    <t t-if=\"user.signature\">\n"
-"        <br/>\n"
-"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"        <br>\n"
+"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "    </t>\n"
 "</div>\n"
 "        "
 msgstr ""
 "<div>\n"
-"    Estimado/a <t t-out=\"object.partner_id.name or 'customer'\">Brandon "
-"Freeman</t>:<br/><br/>\n"
-"    Gracias por contactarnos. Apreciamos su interés en nuestros productos y "
-"servicios.<br/>\n"
-"    Nuestro equipo está revisando su consulta y responderá a su correo "
-"electrónico lo antes posible.<br/>\n"
-"    Si tiene más preguntas o dudas, póngase en contacto con nosotros, "
-"estamos aquí para ayudarle.<br/><br/>\n"
-"    Gracias por su paciencia.<br/>\n"
+"    Estimado <t t-out=\"object.partner_id.name or 'customer'\">Brandon "
+"Freeman</t>:<br><br>\n"
+"    Gracias por ponerte en contacto con nosotros. Apreciamos tu interés en "
+"nuestros productos y servicios.<br>\n"
+"    Nuestro equipo está revisando tu consulta y responderá a tu correo tan "
+"pronto como sea posible.<br>\n"
+"    Si tienes más preguntas, no dudes en hacérnoslo saber. Estamos aquí para "
+"ayudarte.<br><br>\n"
+"    Gracias por tu paciencia.<br>\n"
 "    Saludos,\n"
 "    <t t-if=\"user.signature\">\n"
-"        <br/>\n"
-"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"        <br>\n"
+"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "    </t>\n"
 "</div>\n"
@@ -567,9 +566,24 @@ msgid ""
 msgstr ""
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_task_view_card_side_panel
+msgid ""
+"<i class=\"o_project_task_card_empty_assignee ms-auto oi lh-1 text-muted\" "
+"data-icon=\"block\" role=\"img\" aria-label=\"Unassigned\" "
+"title=\"Unassigned\" invisible=\"user_ids\"/>"
+msgstr ""
+
+#. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_sharing_project_task_view_form
 msgid "<i class=\"oi me-1\" data-icon=\"east\"/>Back to edit mode"
 msgstr "<i class=\"oi me-1\" data-icon=\"east\"/>Volver al modo de edición"
+
+#. module: project
+#: model_terms:ir.ui.view,arch_db:project.view_project_card
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"schedule\" title=\"Dates\" data-"
+"tooltip=\"Planned Date\"/>"
+msgstr ""
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -586,10 +600,38 @@ msgid ""
 msgstr ""
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.view_project_card
+msgid ""
+"<i class=\"oi oi-filled me-2\" data-icon=\"person\" aria-label=\"Project "
+"Manager\" title=\"Project Manager\" data-tooltip=\"Project Manager\"/>"
+msgstr ""
+
+#. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_milestone_view_kanban
 msgid ""
 "<i class=\"oi oi-filled px-1 mt-1\" data-icon=\"calendar_today\" "
 "role=\"img\" aria-label=\"Deadline\"/>"
+msgstr ""
+
+#. module: project
+#: model_terms:ir.ui.view,arch_db:project.view_task_card
+msgid ""
+"<i class=\"oi oi-filled\" data-icon=\"flag\" title=\"Miltstone\" data-"
+"tooltip=\"Milestone\"/>"
+msgstr ""
+
+#. module: project
+#: model_terms:ir.ui.view,arch_db:project.view_task_card
+msgid ""
+"<i class=\"oi oi-filled\" data-icon=\"person\" title=\"Customer\" data-"
+"tooltip=\"Customer\"/>"
+msgstr ""
+
+#. module: project
+#: model_terms:ir.ui.view,arch_db:project.view_project_card
+msgid ""
+"<i class=\"oi oi-filled\" data-icon=\"task\" title=\"Tasks\" data-"
+"tooltip=\"Name of Tasks\"/>"
 msgstr ""
 
 #. module: project
@@ -634,19 +676,23 @@ msgid "<i class=\"oi pe-2\" data-icon=\"lightbulb\" title=\"Info\"/>"
 msgstr "<i class=\"oi pe-2\" data-icon=\"lightbulb\" title=\"Información\"/>"
 
 #. module: project
-#: model_terms:ir.ui.view,arch_db:project.edit_project
-msgid "<i class=\"oi pe-2\" data-icon=\"warning\" title=\"Warning\"/>"
-msgstr "<i class=\"oi pe-2\" data-icon=\"warning\" title=\"Advertencia\"/>"
+#: model_terms:ir.ui.view,arch_db:project.view_task_card
+msgid ""
+"<i class=\"oi\" data-icon=\"assignment_turned_in\" title=\"Project\" data-"
+"tooltip=\"Project\"/>"
+msgstr ""
+
+#. module: project
+#: model_terms:ir.ui.view,arch_db:project.view_task_card
+msgid ""
+"<i class=\"oi\" data-icon=\"calendar_clock\" data-tooltip=\"Deadline\" "
+"title=\"Deadline\"/>"
+msgstr ""
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_task_view_activity
 msgid "<i class=\"oi\" data-icon=\"lock\"/> Private"
 msgstr "<i class=\"oi\" data-icon=\"lock\"/> Privado"
-
-#. module: project
-#: model_terms:ir.ui.view,arch_db:project.view_task_card
-msgid "<i title=\"Private Task\" class=\"oi\" data-icon=\"lock\"/>"
-msgstr "<i title=\"Private Task\" class=\"oi\" data-icon=\"lock\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.portal_my_task
@@ -767,20 +813,6 @@ msgstr ""
 "title=\"Domain Alias\"/>"
 
 #. module: project
-#: model_terms:ir.ui.view,arch_db:project.view_project_card
-msgid "<span class=\"oi me-2\" data-icon=\"schedule\" title=\"Dates\"/>"
-msgstr "<span class=\"oi me-2\" data-icon=\"schedule\" title=\"Dates\"/>"
-
-#. module: project
-#: model_terms:ir.ui.view,arch_db:project.view_project_card
-msgid ""
-"<span class=\"oi oi-filled me-2\" data-icon=\"person\" aria-"
-"label=\"Partner\" title=\"Partner\"/>"
-msgstr ""
-"<span class=\"oi oi-filled me-2\" data-icon=\"person\" aria-"
-"label=\"Empresa\" title=\"Empresa\"/>"
-
-#. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_update_view_kanban
 msgid "<span class=\"oi oi-fw me-1\" data-icon=\"check\" title=\"Tasks\"/>"
 msgstr ""
@@ -890,12 +922,17 @@ msgid "Accept Emails From"
 msgstr "Aceptar correos electrónicos de"
 
 #. module: project
-#: model:ir.model,name:project.model_res_groups
-msgid "Access Groups"
-msgstr ""
+#: model:ir.model.fields,field_description:project.field_project_share_collaborator_wizard__access_mode
+msgid "Access"
+msgstr "Acceso"
 
 #. module: project
-#: model:ir.model.fields,field_description:project.field_project_share_collaborator_wizard__access_mode
+#: model:ir.model,name:project.model_res_groups
+msgid "Access Groups"
+msgstr "Grupos de acceso"
+
+#. module: project
+#: model:ir.model.fields,field_description:project.field_project_collaborator__access_mode
 msgid "Access Mode"
 msgstr "Modo de acceso"
 
@@ -924,6 +961,7 @@ msgstr "Activo"
 #: model:ir.model.fields,field_description:project.field_project_project__activity_ids
 #: model:ir.model.fields,field_description:project.field_project_task__activity_ids
 #: model:ir.model.fields,field_description:project.field_project_update__activity_ids
+#: model:ir.ui.menu,name:project.project_menu_config_activities
 #: model_terms:ir.ui.view,arch_db:project.project_update_default_description
 msgid "Activities"
 msgstr "Actividades"
@@ -991,14 +1029,14 @@ msgstr "Tipo de actividad"
 
 #. module: project
 #. odoo-javascript
-#: code:addons/project/static/src/components/subtask_kanban_list/subtask_kanban_list.xml:0
-msgid "Add Sub-task"
-msgstr "Añadir subtarea"
+#: code:addons/project/static/src/components/subtask_kanban_list/subtask_kanban_create/subtask_kanban_create.xml:0
+msgid "Add"
+msgstr "Añadir"
 
 #. module: project
 #. odoo-javascript
-#: code:addons/project/static/src/js/tours/project.js:0
-msgid "Add a sub-task"
+#: code:addons/project/static/src/components/subtask_kanban_list/subtask_kanban_list.xml:0
+msgid "Add Sub-task"
 msgstr "Añadir subtarea"
 
 #. module: project
@@ -1024,10 +1062,31 @@ msgid "Add extra content to display in the email"
 msgstr "Añada contenido adicional para mostrar en el correo electrónico"
 
 #. module: project
+#. odoo-python
+#: code:addons/project/models/project_project.py:0
+msgid ""
+"Add internal users as team members and invite portal users as collaborators "
+"to give them access to the project. They can also access tasks they follow."
+msgstr ""
+
+#. module: project
+#. odoo-python
+#: code:addons/project/models/project_project.py:0
+msgid ""
+"Add internal users as team members to give them access to the project. They "
+"can also access tasks they follow."
+msgstr ""
+
+#. module: project
 #: model_terms:digest.tip,tip_description:project.digest_tip_project_3
 msgid ""
 "Add project-specific property fields to tasks to better customize your "
 "project management process."
+msgstr ""
+
+#. module: project
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_task_form_tag_ids
+msgid "Add tags to find similar tasks at a glance (e.g. Design, Bug)."
 msgstr ""
 
 #. module: project
@@ -1054,6 +1113,19 @@ msgid ""
 msgstr ""
 "Administrador: puede gestionar proyectos y etapas, con acceso a informes y "
 "configuración."
+
+#. module: project
+#: model:ir.model.fields.selection,name:project.selection__project_collaborator__access_mode__advanced_edit
+#: model:ir.model.fields.selection,name:project.selection__project_share_collaborator_wizard__access_mode__advanced_edit
+msgid "Advanced Edit"
+msgstr ""
+
+#. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_share_wizard_view_form
+msgid ""
+"Advanced Edit: create and update tasks, change their priority, and move them "
+"between stages."
+msgstr ""
 
 #. module: project
 #. odoo-javascript
@@ -1134,6 +1206,19 @@ msgstr "Todos los usuarios internos"
 #. module: project
 #: model:ir.model.fields.selection,name:project.selection__project_project__privacy_visibility__portal
 msgid "All internal users and invited portal users"
+msgstr ""
+
+#. module: project
+#. odoo-python
+#: code:addons/project/models/project_project.py:0
+msgid ""
+"All internal users have access to the project. Invite portal users as "
+"collaborators to give them access. They can also access tasks they follow."
+msgstr ""
+
+#. module: project
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_project_form_action_view_tasks
+msgid "All set! Create your project and jump into its tasks."
 msgstr ""
 
 #. module: project
@@ -1280,6 +1365,16 @@ msgstr ""
 "quién asumirá cada rol."
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_sharing_project_task_view_form
+msgid "Assign to Me"
+msgstr ""
+
+#. module: project
+#: model:ir.model.fields,field_description:project.field_project_task__project_sharing_portal_user_ids
+msgid "Assignable Portal Users"
+msgstr ""
+
+#. module: project
 #: model_terms:ir.ui.view,arch_db:project.rating_rating_view_form_project
 #: model_terms:ir.ui.view,arch_db:project.rating_rating_view_search_project
 #: model_terms:ir.ui.view,arch_db:project.rating_rating_view_tree_project
@@ -1411,24 +1506,6 @@ msgid "Average Rating (1-5)"
 msgstr "Calificación media (1-5)"
 
 #. module: project
-#: model_terms:ir.ui.view,arch_db:project.view_project_card
-#: model_terms:ir.ui.view,arch_db:project.view_task_card
-msgid "Average Rating: Happy"
-msgstr "Calificación media: Satisfecho"
-
-#. module: project
-#: model_terms:ir.ui.view,arch_db:project.view_project_card
-#: model_terms:ir.ui.view,arch_db:project.view_task_card
-msgid "Average Rating: Neutral"
-msgstr "Calificación media: Neutral"
-
-#. module: project
-#: model_terms:ir.ui.view,arch_db:project.view_project_card
-#: model_terms:ir.ui.view,arch_db:project.view_task_card
-msgid "Average Rating: Unhappy"
-msgstr "Calificación media: Insatisfecho"
-
-#. module: project
 #. odoo-javascript
 #: code:addons/project/static/src/views/project_task_kanban/project_task_kanban_examples.js:0
 msgid "Backlog"
@@ -1557,8 +1634,8 @@ msgstr ""
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_share_wizard_view_form
-msgid "Choose one of the following access modes for your collaborators:"
-msgstr "Elija uno de los siguientes modos de acceso para sus colaboradores:"
+msgid "Choose the appropriate access level for your collaborators:"
+msgstr ""
 
 #. module: project
 #: model_terms:digest.tip,tip_description:project.digest_tip_project_6
@@ -1572,12 +1649,6 @@ msgstr ""
 #: code:addons/project/static/src/views/project_task_kanban/project_task_kanban_examples.js:0
 msgid "Client Review"
 msgstr "Valoración del cliente"
-
-#. module: project
-#. odoo-javascript
-#: code:addons/project/static/src/js/tours/project.js:0
-msgid "Close the sub-tasks list"
-msgstr "Cerrar la lista de subtareas"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_time_by_stage_report_view_search
@@ -1686,6 +1757,12 @@ msgid "Configuration"
 msgstr "Configuración"
 
 #. module: project
+#. odoo-javascript
+#: code:addons/project/static/src/components/project_configure_project_cog_menu/project_configure_project_cog_menu.xml:0
+msgid "Configure Project"
+msgstr ""
+
+#. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_stage_unarchive_wizard
 #: model_terms:ir.ui.view,arch_db:project.view_project_task_type_delete_confirmation_wizard
 #: model_terms:ir.ui.view,arch_db:project.view_project_task_type_unarchive_wizard
@@ -1701,6 +1778,7 @@ msgid "Confirmation"
 msgstr "Confirmación"
 
 #. module: project
+#: model:web_tutorial.tutorial,end_message:project.project_tutorial
 #: model_terms:web_tour.tour,rainbow_man_message:project.project_tour
 msgid "Congratulations, you are now a master of project management."
 msgstr "Enhorabuena, ahora es usted un maestro de la gestión de proyectos."
@@ -1820,16 +1898,15 @@ msgid "Create a new stage in the task pipeline"
 msgstr "Crear una nueva etapa en la lista de tareas"
 
 #. module: project
-#. odoo-javascript
-#: code:addons/project/static/src/js/tours/project.js:0
-msgid "Create a new sub-task"
-msgstr "Crear una nueva subtarea"
-
-#. module: project
 #: model_terms:digest.tip,tip_description:project.digest_tip_project_2
 msgid ""
 "Create a personal workflow to organize your assigned tasks and private to-"
 "dos."
+msgstr ""
+
+#. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_task_view_help
+msgid "Create new"
 msgstr ""
 
 #. module: project
@@ -1977,12 +2054,6 @@ msgstr ""
 "Los clientes proporcionan comentarios por correo electrónico y Odoo crea "
 "tareas automáticamente para que\n"
 "      usted pueda comunicarse directamente desde la tarea."
-
-#. module: project
-#. odoo-python
-#: code:addons/project/models/project_project.py:0
-msgid "Customers will be added to the followers of their project and tasks."
-msgstr "Se añadirán los clientes como seguidores de su proyecto y tareas."
 
 #. module: project
 #: model:ir.model.fields.selection,name:project.selection__project_task_type__rating_status_period__daily
@@ -2175,6 +2246,12 @@ msgid "Delete Subtask"
 msgstr "Eliminar subtarea"
 
 #. module: project
+#. odoo-javascript
+#: code:addons/project/static/src/views/components/project_template_buttons.xml:0
+msgid "Delete template"
+msgstr ""
+
+#. module: project
 #: model:ir.model.fields,help:project.field_project_task__milestone_id
 msgid ""
 "Deliver your services automatically when a milestone is reached by linking "
@@ -2295,11 +2372,12 @@ msgstr "Descartar"
 #: model:ir.model.fields,field_description:project.field_res_users_settings__display_name
 #: model:ir.model.fields,field_description:project.field_task_share_wizard__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: project
 #. odoo-javascript
 #. odoo-python
+#: code:addons/project/models/project_project.py:0
 #: code:addons/project/models/project_task.py:0
 #: code:addons/project/static/src/views/project_task_kanban/project_task_kanban_examples.js:0
 #: model:ir.model.fields,field_description:project.field_project_task_burndown_chart_report__is_done
@@ -2337,33 +2415,22 @@ msgstr ""
 "seleccionada."
 
 #. module: project
+#: model:ir.model.fields.selection,name:project.selection__project_collaborator__access_mode__edit
 #: model:ir.model.fields.selection,name:project.selection__project_share_collaborator_wizard__access_mode__edit
 #: model_terms:ir.ui.view,arch_db:project.project_role_view_kanban
 msgid "Edit"
 msgstr "Editar"
 
 #. module: project
-#: model:ir.model.fields.selection,name:project.selection__project_share_collaborator_wizard__access_mode__edit_limited
-msgid "Edit with limited access"
-msgstr "Editar con acceso limitado"
+#. odoo-javascript
+#: code:addons/project/static/src/views/components/project_template_buttons.xml:0
+msgid "Edit template"
+msgstr ""
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_share_wizard_view_form
-msgid ""
-"Edit with limited access: collaborators can view and edit tasks they follow "
-"in the Kanban view."
+msgid "Edit: can create and update tasks."
 msgstr ""
-"Editar con acceso limitado: los colaboradores pueden ver y editar las tareas "
-"que siguen en la vista de kanban."
-
-#. module: project
-#: model_terms:ir.ui.view,arch_db:project.project_share_wizard_view_form
-msgid ""
-"Edit: collaborators can view and edit all tasks in the Kanban view. "
-"Additionally, they can choose which tasks they want to follow."
-msgstr ""
-"Editar: los colaboradores pueden ver y editar todas las tareas en la vista "
-"de kanban. Además, pueden elegir las tareas que desean seguir."
 
 #. module: project
 #. odoo-javascript
@@ -2560,10 +2627,9 @@ msgstr ""
 "partes interesadas fundamentales."
 
 #. module: project
-#. odoo-javascript
-#: code:addons/project/static/src/js/tours/project.js:0
-msgid "Give the sub-task a <b>name</b>"
-msgstr "Dé un <b>nombre</b> a la subtarea"
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_project_form_name
+msgid "Give your project a name, e.g. Office move or Website redesign."
+msgstr ""
 
 #. module: project
 #. odoo-javascript
@@ -2575,29 +2641,6 @@ msgstr "Volver a „Mis proyectos“"
 #: model_terms:ir.ui.view,arch_db:project.project_share_wizard_confirm_form
 msgid "Grant Portal Access"
 msgstr "Otorgar acceso al portal"
-
-#. module: project
-#. odoo-python
-#: code:addons/project/models/project_project.py:0
-msgid ""
-"Grant employees access to your project or tasks by adding them as followers. "
-"Employees automatically get access to the tasks they are assigned to."
-msgstr ""
-"Conceda a los empleados acceso a su proyecto o tareas añadiéndolos como "
-"seguidores. Los empleados obtienen automáticamente acceso a las tareas a las "
-"que están asignados."
-
-#. module: project
-#. odoo-python
-#: code:addons/project/models/project_project.py:0
-msgid ""
-"Grant users access by adding them as followers — either to the project or "
-"individual tasks. Internal users automatically gain access to tasks they are "
-"assigned to."
-msgstr ""
-"Otorga acceso a los usuarios al añadirlos como seguidores, ya sea al "
-"proyecto o a tareas individuales. Los usuarios internos obtienen acceso "
-"automáticamente a las tareas a las cuales se les ha asignado."
 
 #. module: project
 #. odoo-javascript
@@ -2614,12 +2657,6 @@ msgstr ""
 #: code:addons/project/static/src/views/project_task_kanban/project_task_kanban_examples.js:0
 msgid "Handoff"
 msgstr "Transferencia"
-
-#. module: project
-#: model_terms:ir.ui.view,arch_db:project.view_project_card
-#: model_terms:ir.ui.view,arch_db:project.view_task_card
-msgid "Happy face"
-msgstr "Cara feliz"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_milestone__has_message
@@ -2833,6 +2870,8 @@ msgstr ""
 
 #. module: project
 #. odoo-javascript
+#. odoo-python
+#: code:addons/project/models/project_project.py:0
 #: code:addons/project/static/src/components/project_task_state_selection/project_task_state_selection.xml:0
 #: code:addons/project/static/src/views/project_task_kanban/project_task_kanban_examples.js:0
 #: model:ir.model.fields.selection,name:project.selection__project_task__state__01_in_progress
@@ -2888,17 +2927,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/project/static/src/components/subtask_kanban_list/subtask_kanban_list.js:0
 msgid "Invalid Display Name"
-msgstr "Nombre para mostrar no válido"
+msgstr "Nombre a mostrar no válido"
 
 #. module: project
-#: model:ir.model.fields.selection,name:project.selection__project_project__privacy_visibility__invited_users
-msgid "Invited internal and portal users"
-msgstr "Usuarios invitados internos y del portal"
-
-#. module: project
-#: model:ir.model.fields.selection,name:project.selection__project_project__privacy_visibility__followers
-msgid "Invited internal users"
-msgstr "Usuarios internos invitados"
+#: model_terms:ir.ui.view,arch_db:project.edit_project
+msgid "Invite Portal Users"
+msgstr ""
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_milestone__message_is_follower
@@ -2913,6 +2947,11 @@ msgstr "Es un seguidor"
 #: model:ir.model.fields,field_description:project.field_report_project_task_user__is_template
 msgid "Is Template"
 msgstr "Es una plantilla"
+
+#. module: project
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_task_form_priority
+msgid "Is it urgent? Star it so it stands out."
+msgstr ""
 
 #. module: project
 #. odoo-javascript
@@ -3068,6 +3107,12 @@ msgstr "Más tarde"
 #. module: project
 #. odoo-javascript
 #: code:addons/project/static/src/js/tours/project.js:0
+msgid "Let's add another <b>stage</b> to your project."
+msgstr ""
+
+#. module: project
+#. odoo-javascript
+#: code:addons/project/static/src/js/tours/project.js:0
 msgid "Let's create a regular <b>project</b>."
 msgstr "Creemos un <b>proyecto</b> normal."
 
@@ -3090,6 +3135,11 @@ msgid "Let's create your first <b>task</b>."
 msgstr "Creemos su primera <b>tarea</b>."
 
 #. module: project
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_project_kanban_welcome
+msgid "Let's create your first project together, it only takes a minute."
+msgstr ""
+
+#. module: project
 #. odoo-javascript
 #: code:addons/project/static/src/js/tours/project.js:0
 msgid "Let's create your second <b>stage</b>."
@@ -3104,6 +3154,12 @@ msgid ""
 msgstr ""
 "Regresemos a su <b>vista kanban</b> para tener una vista general de sus "
 "próximas tareas."
+
+#. module: project
+#. odoo-javascript
+#: code:addons/project/static/src/js/tours/project.js:0
+msgid "Let's go back to the <b>kanban view</b> to see your task."
+msgstr ""
 
 #. module: project
 #. odoo-javascript
@@ -3198,12 +3254,6 @@ msgstr "Marcar como hecho"
 
 #. module: project
 #. odoo-javascript
-#: code:addons/project/static/src/js/tours/project.js:0
-msgid "Mark the task as <b>Cancelled</b>"
-msgstr "Marque la tarea como <b>cancelada</b>"
-
-#. module: project
-#. odoo-javascript
 #: code:addons/project/static/src/views/project_task_kanban/project_task_kanban_examples.js:0
 msgid "Material Sourcing"
 msgstr "Abastecimiento de material"
@@ -3287,6 +3337,11 @@ msgstr "Hito"
 #: model_terms:ir.ui.view,arch_db:project.view_project_card
 msgid "Milestones"
 msgstr "Hitos"
+
+#. module: project
+#: model:ir.model.fields,field_description:project.field_project_project__milestone_progress
+msgid "Milestones Reached"
+msgstr ""
 
 #. module: project
 #. odoo-javascript
@@ -3377,12 +3432,6 @@ msgstr ""
 "tareas, tickets, sprints, etc."
 
 #. module: project
-#: model_terms:ir.ui.view,arch_db:project.view_project_card
-#: model_terms:ir.ui.view,arch_db:project.view_task_card
-msgid "Neutral face"
-msgstr "Cara neutral"
-
-#. module: project
 #. odoo-javascript
 #. odoo-python
 #: code:addons/project/models/project_project.py:0
@@ -3469,6 +3518,11 @@ msgstr "Resumen de la siguiente actividad"
 #: model:ir.model.fields,field_description:project.field_project_update__activity_type_id
 msgid "Next Activity Type"
 msgstr "Tipo de la siguiente actividad"
+
+#. module: project
+#: model:ir.model.fields,field_description:project.field_project_project__next_milestone_id
+msgid "Next Milestone"
+msgstr ""
 
 #. module: project
 #: model:res.groups.privilege,placeholder:project.res_groups_privilege_project
@@ -3592,6 +3646,11 @@ msgid "Note"
 msgstr "Nota"
 
 #. module: project
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_task_kanban_new
+msgid "Now, create your first task."
+msgstr ""
+
+#. module: project
 #: model:ir.model.fields,field_description:project.field_project_milestone__message_needaction_counter
 #: model:ir.model.fields,field_description:project.field_project_project__message_needaction_counter
 #: model:ir.model.fields,field_description:project.field_project_task__message_needaction_counter
@@ -3692,12 +3751,6 @@ msgid "Open Tasks"
 msgstr "Tareas abiertas"
 
 #. module: project
-#. odoo-javascript
-#: code:addons/project/static/src/js/tours/project.js:0
-msgid "Open sub-tasks notebook section"
-msgstr "Abra la sección del cuaderno de subtareas"
-
-#. module: project
 #: model:ir.model.fields,help:project.field_project_project__alias_force_thread_id
 msgid ""
 "Optional ID of a thread (record) to which all incoming messages will be "
@@ -3715,6 +3768,11 @@ msgid "Organize priorities amongst orders using the"
 msgstr "Organice las prioridades entre los pedidos con"
 
 #. module: project
+#: model:web_tutorial.tutorial,title:project.project_tutorial
+msgid "Organize your projects"
+msgstr ""
+
+#. module: project
 #: model_terms:ir.actions.act_window,help:project.action_view_all_task
 #: model_terms:ir.actions.act_window,help:project.action_view_my_task
 #: model_terms:ir.actions.act_window,help:project.project_task_action_from_partner
@@ -3726,6 +3784,13 @@ msgstr ""
 "Organiza tus tareas al distribuirlas en tu pipeline.<br>\n"
 "                    Colabora con los demás de forma eficaz mediante el chat "
 "en tiempo real o por correo electrónico."
+
+#. module: project
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_project_kanban_welcome
+msgid ""
+"Organize your work in <b>projects</b>, split it into <b>tasks</b> and follow "
+"them until they're <b>done</b>."
+msgstr ""
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_sharing_project_task_view_search
@@ -3834,6 +3899,11 @@ msgid "Personal Task Stage"
 msgstr "Etapa de la tarea personal"
 
 #. module: project
+#: model:ir.ui.menu,name:project.project_menu_config_pipeline
+msgid "Pipeline"
+msgstr ""
+
+#. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
 #: model_terms:ir.ui.view,arch_db:project.project_project_view_form_simplified
 #: model_terms:ir.ui.view,arch_db:project.project_project_view_form_simplified_template
@@ -3880,15 +3950,6 @@ msgid "Portal Sharing"
 msgstr "Compartir en el portal"
 
 #. module: project
-#. odoo-python
-#: code:addons/project/models/project_project.py:0
-msgid ""
-"Portal users will be removed from the followers of the project and its tasks."
-msgstr ""
-"Se eliminaran a los usuarios del portal como seguidores del proyecto y sus "
-"tareas."
-
-#. module: project
 #. odoo-javascript
 #: code:addons/project/static/src/xml/project_task_kanban_examples.xml:0
 msgid "Prioritize your tasks by marking important ones using the"
@@ -3926,9 +3987,19 @@ msgstr ""
 "esta función."
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.view_task_card
+msgid "Private Task"
+msgstr ""
+
+#. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form
 msgid "Private Tasks"
 msgstr "Tareas privadas"
+
+#. module: project
+#: model_terms:ir.ui.view,arch_db:project.view_task_card
+msgid "Private task"
+msgstr ""
 
 #. module: project
 #: model:project.project,name:project.project_template_1
@@ -3967,6 +4038,7 @@ msgstr "Progreso"
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_form2
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form_project_fsm_base
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_project_kanban_welcome
 msgid "Project"
 msgstr "Proyecto"
 
@@ -4059,6 +4131,88 @@ msgid ""
 "accurate reports on your team's performance.\n"
 "\n"
 msgstr ""
+"Gestión de proyectos\n"
+"------------------\n"
+"\n"
+"### Adaptable y fácil de usar.\n"
+"\n"
+"\n"
+"La <a href=\"https://www.odoo.com/app/project\">gestión de proyectos de "
+"código abierto</a> de Odoo permite colaborar en tiempo real,\n"
+"lo que ayuda a su equipo a realizar su trabajo. Lleve un control de todo, "
+"desde el panorama general\n"
+"hasta los detalles más pequeños. Desde el contrato con el cliente hasta la "
+"facturación.\n"
+"\n"
+"Diseñado para adaptarse a su proceso\n"
+"--------------------------------\n"
+"\n"
+"Organice proyectos según sus procesos. Trabaje en tareas y problemas con la\n"
+"vista kanban, programe tareas con la tabla de gantt y vea las fechas límite\n"
+"desde la vista de calendario. Puede agregar etapas específicas de cada "
+"proyecto, lo que permitirá que sus equipos\n"
+"optimicen su trabajo.\n"
+"\n"
+"Fácil de usar\n"
+"-----------\n"
+"\n"
+"La organización nunca fue tan fácil. No tardará en aprender a usar\n"
+"la interfaz y cada acción es instantánea, así que nada se interpondrá\n"
+"entre usted y su hermoso flujo de producción.\n"
+"\n"
+"Trabajo colaborativo\n"
+"-------------\n"
+"\n"
+"### Chats en tiempo real, intercambio de documentos e integración de correo "
+"electrónico\n"
+"\n"
+"Use el chatter para comunicarse con su equipo o clientes y comparta "
+"comentarios\n"
+"y documentos mediante tareas y tickets. Comience a compartir de inmediato "
+"con la integración\n"
+"de correo electrónico.\n"
+"\n"
+"Hable con otros usuarios o clientes con la función de chat en directo desde "
+"la página web.\n"
+"\n"
+"Redacción colaborativa\n"
+"---------------------\n"
+"\n"
+"### El poder del etherpad en sus tareas\n"
+"\n"
+"Edite de forma colaborativa las mismas especificaciones o minutas de "
+"reuniones dentro de\n"
+"la aplicación. La función de etherpad integrada permite que las personas\n"
+"trabajen en las mismas tareas al mismo tiempo.\n"
+"\n"
+"Esto es muy eficaz para reuniones scrum, minutas o especificaciones\n"
+"complejas. Cada usuario tiene su propio color y usted puede volver a ver\n"
+"el proceso de creación del contenido.\n"
+"\n"
+"Cumpla con sus objetivos\n"
+"-------------\n"
+"\n"
+"Reciba alertas en eventos que siga para mantenerse al día con lo que le "
+"interesa. Use\n"
+"indicadores visuales verdes o rojos para escanear lo que se ha hecho y lo "
+"que\n"
+"necesita su atención.\n"
+"\n"
+"Partes de horas, contratos y facturación\n"
+"---------------------------------\n"
+"\n"
+"Los proyectos se integran de forma automática a los contratos de los "
+"clientes, lo que le permite\n"
+"facturar según el tiempo y materiales y registrar hojas de horas con "
+"facilidad.\n"
+"\n"
+"Identifique los problemas\n"
+"------------\n"
+"\n"
+"Resuelva los problemas que surgen en un proyecto.\n"
+"Incorpore las interacciones del cliente en cada problema y obtenga\n"
+"informes completos sobre el rendimiento de su equipo.\n"
+"\n"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_project__user_id
@@ -4085,6 +4239,11 @@ msgstr "Nombre del proyecto"
 #: code:addons/project/models/project_project.py:0
 msgid "Project Overview"
 msgstr "Resumen del proyecto"
+
+#. module: project
+#: model:ir.model.fields,field_description:project.field_task_share_wizard__project_privacy_visibility
+msgid "Project Privacy Visibility"
+msgstr ""
 
 #. module: project
 #: model:ir.model,name:project.model_project_role
@@ -4168,8 +4327,6 @@ msgid "Project Template create Wizard"
 msgstr "Asistente de creación de plantillas de proyecto"
 
 #. module: project
-#. odoo-javascript
-#: code:addons/project/static/src/views/components/project_template_dropdown.xml:0
 #: model:ir.actions.act_window,name:project.open_view_project_template
 #: model:ir.ui.menu,name:project.menu_project_config_project_template
 msgid "Project Templates"
@@ -4188,60 +4345,35 @@ msgstr "Actualización del proyecto"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_task__project_privacy_visibility
-#: model:ir.model.fields,field_description:project.field_task_share_wizard__project_privacy_visibility
 msgid "Project Visibility"
 msgstr "Visibilidad del proyecto"
 
 #. module: project
 #: model:ir.model.fields,help:project.field_project_project__privacy_visibility
 #: model:ir.model.fields,help:project.field_project_task__project_privacy_visibility
-#: model:ir.model.fields,help:project.field_task_share_wizard__project_privacy_visibility
 msgid ""
-"Project and Task Visibility:\n"
-"- Invited internal users: Can access only the project or tasks they follow. "
-"Assignees automatically get access.\n"
-"- Invited internal and portal users: Same as above, extended to portal "
-"users.\n"
-"- All internal users: Full access to the project and all its tasks.\n"
-"- All internal and invited portal users: Internal users get full access. "
-"Portal users can access only the project or tasks they follow.\n"
+"Project and task visibility\n"
+"Control who can access this project:\n"
 "\n"
-"Portal Access Levels:\n"
-"- Read-only: Portal users see tasks via their portal but can’t edit them.\n"
-"- Edit (limited): Portal users access kanban/list views and can edit limited "
-"fields on followed tasks.\n"
-"- Edit: Same as above, with access to all tasks.\n"
+"• Internal users: choose whether access is limited to team members or "
+"available to everyone in your organization.\n"
+"• Portal users: choose whether invited collaborators can access the "
+"project.\n"
 "\n"
-"Other Rules:\n"
-"- Internal users can open a task from a direct link, even without project "
-"access.\n"
-"- Project admins have access to private projects, even if not followers.\n"
+"Access levels for portal users\n"
+"\n"
+"• View: can access tasks and send messages.\n"
+"• Edit: can create and update tasks.\n"
+"• Advanced Edit: create and update tasks, change their priority, and move "
+"them between stages.\n"
+"\n"
+"Other rules\n"
+"\n"
+"• Internal users can open a task from a direct link, even if they don't have "
+"access to the project application.\n"
+"• Project admins have access to private projects, even if they are not team "
+"members."
 msgstr ""
-"Visibilidad del proyecto y de las tareas:\n"
-"- Usuarios internos invitados: solo pueden acceder al proyecto o a las "
-"tareas que siguen. Los responsables o asignados obtienen acceso "
-"automáticamente.\n"
-"- Usuarios invitados internos y del portal: lo mismo que la opción anterior, "
-"pero también aplica a los usuarios del portal.\n"
-"- Todos los usuarios internos: acceso completo al proyecto y a todas sus "
-"tareas.\n"
-"- Todos los usuarios invitados, internos y del portal: los usuarios internos "
-"tienen acceso completo. Los usuarios del portal solo pueden acceder al "
-"proyecto o tareas que ellos mismos siguen.\n"
-"\n"
-"Niveles de acceso del portal:\n"
-"- Solo lectura: los usuarios del portal pueden ver las tareas a través de su "
-"portal, pero no pueden editarlas.\n"
-"- Edición (limitada): los usuarios del portal pueden acceder a las vistas "
-"kanban y lista y editar algunos campos limitados de las tareas que siguen.\n"
-"- Edición: lo mismo que la opción anterior, pero con acceso a todas las "
-"tareas.\n"
-"\n"
-"Otras reglas:\n"
-"- Los usuarios internos pueden abrir una tarea a través de un enlace "
-"directo, incluso si no tienen acceso al proyecto.\n"
-"- Los administradores del proyecto tienen acceso a los proyectos privados, "
-"aunque no sean seguidores.\n"
 
 #. module: project
 #. odoo-javascript
@@ -4490,32 +4622,6 @@ msgid "Reached"
 msgstr "Alcanzado"
 
 #. module: project
-#: model:ir.model.fields.selection,name:project.selection__project_share_collaborator_wizard__access_mode__read
-msgid "Read"
-msgstr "Leer"
-
-#. module: project
-#: model_terms:ir.ui.view,arch_db:project.project_share_wizard_view_form
-msgid "Read: collaborators can view tasks but cannot edit them."
-msgstr ""
-"Lectura: los colaboradores pueden ver las tareas, pero no pueden editarlas."
-
-#. module: project
-#: model:ir.model.fields,help:project.field_project_share_collaborator_wizard__access_mode
-msgid ""
-"Read: collaborators can view tasks but cannot edit them.\n"
-"Edit with limited access: collaborators can view and edit tasks they follow "
-"in the Kanban view.\n"
-"Edit: collaborators can view and edit all tasks in the Kanban view. "
-"Additionally, they can choose which tasks they want to follow."
-msgstr ""
-"Lectura: los colaboradores pueden ver las tareas, pero no pueden editarlas.\n"
-"Editar con acceso limitado: los colaboradores pueden ver y editar las tareas "
-"que siguen en la vista de kanban.\n"
-"Editar: los colaboradores pueden ver y editar todas las tareas en la vista "
-"de kanban. Además, pueden elegir las tareas que desean seguir."
-
-#. module: project
 #: model:mail.template,subject:project.mail_template_data_project_task
 msgid "Reception of {{ object.name }}"
 msgstr "Recepción de {{ object.name }}"
@@ -4588,6 +4694,11 @@ msgstr "Modelo de documento relacionado"
 #: code:addons/project/static/src/core/web/follower_list_patch.js:0
 msgid "Remove Collaborator"
 msgstr "Eliminar colaborador"
+
+#. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_sharing_project_task_view_form
+msgid "Remove Me"
+msgstr ""
 
 #. module: project
 #. odoo-javascript
@@ -4700,12 +4811,6 @@ msgstr "En espera/estancado"
 #: model_terms:ir.ui.view,arch_db:project.task_type_edit
 msgid "Rotting in"
 msgstr "Se marca como inactivo en"
-
-#. module: project
-#. odoo-javascript
-#: code:addons/project/static/src/components/subtask_kanban_list/subtask_kanban_create/subtask_kanban_create.xml:0
-msgid "SAVE"
-msgstr "GUARDAR"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_milestone__message_has_sms_error
@@ -4844,10 +4949,9 @@ msgid "Select Tags"
 msgstr "Seleccionar etiquetas"
 
 #. module: project
-#. odoo-javascript
-#: code:addons/project/static/src/js/tours/project.js:0
-msgid "Select an assignee from the menu"
-msgstr "Seleccione a una persona asignada en el menú"
+#: model_terms:ir.ui.view,arch_db:project.edit_project
+msgid "Select who can access"
+msgstr ""
 
 #. module: project
 #: model:ir.actions.act_window,name:project.action_send_mail_project_project
@@ -4938,14 +5042,6 @@ msgstr "Compartir proyecto"
 #: model_terms:ir.ui.view,arch_db:project.view_task_card
 msgid "Share Task"
 msgstr "Compartir tarea"
-
-#. module: project
-#. odoo-python
-#: code:addons/project/models/project_project.py:0
-#: code:addons/project/models/project_task.py:0
-msgid "Sharing is not available with this project visibility setting."
-msgstr ""
-"No es posible compartir con esta configuración de visibilidad del proyecto."
 
 #. module: project
 #. odoo-javascript
@@ -5126,6 +5222,11 @@ msgid "Start Date"
 msgstr "Fecha de inicio"
 
 #. module: project
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_project_kanban_new
+msgid "Start a new project to organize your work."
+msgstr ""
+
+#. module: project
 #: model:ir.model.fields,field_description:project.field_project_task__state
 #: model:ir.model.fields,field_description:project.field_project_task_burndown_chart_report__state
 #: model:ir.model.fields,field_description:project.field_report_project_task_user__state
@@ -5226,7 +5327,6 @@ msgstr "Etiquetas"
 #: model:ir.model.fields,field_description:project.field_project_task_recurrence__task_ids
 #: model:ir.model.fields,field_description:project.field_project_task_stage_report__task_id
 #: model:ir.model.fields,field_description:project.field_report_project_task_user__task_id
-#: model:ir.model.fields,field_description:project.field_task_share_wizard__task_id
 #: model_terms:ir.ui.view,arch_db:project.portal_my_task
 #: model_terms:ir.ui.view,arch_db:project.project_sharing_project_task_view_form
 #: model_terms:ir.ui.view,arch_db:project.rating_rating_view_form_project
@@ -5336,12 +5436,6 @@ msgid "Task Stages"
 msgstr "Etapas de la tarea"
 
 #. module: project
-#. odoo-javascript
-#: code:addons/project/static/src/views/components/project_task_template_dropdown.xml:0
-msgid "Task Templates"
-msgstr "Plantillas de tareas"
-
-#. module: project
 #: model:ir.model.fields,field_description:project.field_project_task_stage_report__name
 #: model:ir.model.fields,field_description:project.field_report_project_task_user__name
 #: model_terms:ir.ui.view,arch_db:project.project_sharing_quick_create_task_form
@@ -5403,11 +5497,6 @@ msgstr "Las plantillas de tareas no se pueden compartir."
 #: model:ir.model,name:project.model_project_task_stage_report
 msgid "Task time spent per stage"
 msgstr ""
-
-#. module: project
-#: model_terms:ir.ui.view,arch_db:project.task_track_depending_tasks
-msgid "Task:"
-msgstr "Tarea:"
 
 #. module: project
 #. odoo-python
@@ -5475,10 +5564,22 @@ msgid "Tasks in Recurrence"
 msgstr "Tareas en recurrencia"
 
 #. module: project
+#: model:ir.model.fields,field_description:project.field_project_project__allowed_internal_user_ids
 #: model:ir.model.fields,field_description:project.field_project_role__user_ids
+#: model_terms:ir.ui.view,arch_db:project.edit_project
 #: model_terms:ir.ui.view,arch_db:project.project_role_view_search
 msgid "Team Members"
 msgstr "Miembros del equipo"
+
+#. module: project
+#: model:ir.model.fields.selection,name:project.selection__project_project__privacy_visibility__invited_users
+msgid "Team members and invited portal users"
+msgstr ""
+
+#. module: project
+#: model:ir.model.fields.selection,name:project.selection__project_project__privacy_visibility__followers
+msgid "Team members only"
+msgstr ""
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_template_create_wizard__template_id
@@ -5517,6 +5618,7 @@ msgid "Template for Tasks"
 msgstr "Plantilla para tareas"
 
 #. module: project
+#: model:ir.ui.menu,name:project.project_menu_config_templates
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form_base
 msgid "Templates"
@@ -5751,6 +5853,12 @@ msgstr "Esta nueva tarea no forma parte de ningún proyecto."
 #. module: project
 #. odoo-python
 #: code:addons/project/models/project_project.py:0
+msgid "This project can’t be shared with external people."
+msgstr ""
+
+#. module: project
+#. odoo-python
+#: code:addons/project/models/project_project.py:0
 msgid ""
 "This project is associated with %(project_company)s, whereas the selected "
 "stage belongs to %(stage_company)s. There are a couple of options to "
@@ -5787,6 +5895,12 @@ msgstr ""
 "lo está a %s. Hay un par de opciones a tener en cuenta: o bien cambiar la "
 "empresa del proyecto para que coincida con la de la etapa, o bien eliminar "
 "la designación de la empresa de la etapa"
+
+#. module: project
+#. odoo-python
+#: code:addons/project/models/project_task.py:0
+msgid "This task can’t be shared with external people."
+msgstr ""
 
 #. module: project
 #. odoo-python
@@ -5935,17 +6049,6 @@ msgstr ""
 "colaborar de manera eficiente."
 
 #. module: project
-#. odoo-python
-#: code:addons/project/models/project_project.py:0
-msgid ""
-"To give portal users access to your project, add them as followers. For task "
-"access, add them as followers for each task."
-msgstr ""
-"Para dar acceso a los usuarios del portal a su proyecto, añádalos como "
-"seguidores. Para el acceso a las tareas, añádalos como seguidores para cada "
-"tarea."
-
-#. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_task_convert_to_subtask_view_form
 msgid ""
 "To transform a task into a sub-task, select a parent task. Alternatively, "
@@ -6059,12 +6162,6 @@ msgstr "Deshacer"
 #: code:addons/project/static/src/project_sharing/chatter/portal_chatter_patch.xml:0
 msgid "Unfollow"
 msgstr "Dejar de seguir"
-
-#. module: project
-#: model_terms:ir.ui.view,arch_db:project.view_project_card
-#: model_terms:ir.ui.view,arch_db:project.view_task_card
-msgid "Unhappy face"
-msgstr "Cara insatisfecha"
 
 #. module: project
 #. odoo-python
@@ -6226,6 +6323,8 @@ msgstr ""
 "él."
 
 #. module: project
+#: model:ir.model.fields.selection,name:project.selection__project_collaborator__access_mode__view
+#: model:ir.model.fields.selection,name:project.selection__project_share_collaborator_wizard__access_mode__view
 #: model_terms:ir.ui.view,arch_db:project.view_project_card
 msgid "View"
 msgstr "Vista"
@@ -6250,7 +6349,22 @@ msgid "View Tasks"
 msgstr "Ver tareas"
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_share_wizard_view_form
+msgid "View: can access tasks and send messages."
+msgstr ""
+
+#. module: project
+#: model:ir.model.fields,help:project.field_project_share_collaborator_wizard__access_mode
+msgid ""
+"View: can access tasks and send messages.\n"
+"Edit: can create and update tasks.\n"
+"Advanced Edit: create and update tasks, change their priority, and move them "
+"between stages."
+msgstr ""
+
+#. module: project
 #: model:ir.model.fields,field_description:project.field_project_project__privacy_visibility
+#: model_terms:ir.ui.view,arch_db:project.edit_project
 msgid "Visibility"
 msgstr "Visibilidad"
 
@@ -6297,9 +6411,24 @@ msgid "Weeks"
 msgstr "Semanas"
 
 #. module: project
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_project_kanban_welcome
+msgid "Welcome to <b>Project</b>!"
+msgstr ""
+
+#. module: project
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_task_form_name
+msgid "What needs to be done? Describe the task in a few words."
+msgstr ""
+
+#. module: project
 #: model:ir.model.fields.selection,name:project.selection__project_task_type__rating_status__stage
 msgid "When reaching this stage"
 msgstr "Al llegar a esta etapa"
+
+#. module: project
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_task_form_date_deadline
+msgid "When should it be done? Set a deadline."
+msgstr ""
 
 #. module: project
 #: model:ir.model.fields,help:project.field_project_task__role_ids
@@ -6311,6 +6440,11 @@ msgstr ""
 "Cuando creas un proyecto a partir de una plantilla, puedes elegir qué "
 "empleado asume cada rol. Estos empleados se añadirán a las tareas, junto con "
 "las personas que ya estén asignadas."
+
+#. module: project
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_task_form_user_ids
+msgid "Who's on it? Assign the task to yourself or a teammate."
+msgstr ""
 
 #. module: project
 #: model:project.tags,name:project.project_tags_14
@@ -6384,6 +6518,11 @@ msgid "Write a task name"
 msgstr "Escriba un nombre para la tarea"
 
 #. module: project
+#: model_terms:web_tutorial.step,message:project.project_tutorial_step_task_form_description
+msgid "Write down the details, so everyone knows what to do."
+msgstr ""
+
+#. module: project
 #. odoo-javascript
 #: code:addons/project/static/src/views/project_task_kanban/project_task_kanban_examples.js:0
 msgid "Writing"
@@ -6414,22 +6553,10 @@ msgstr ""
 "solo consiste en los proyectos vinculados a %(company_name)s."
 
 #. module: project
-#. odoo-javascript
-#: code:addons/project/static/src/js/tours/project.js:0
-msgid "You can change the sub-task state here!"
-msgstr "Puedes cambiar el estado de la subtarea aquí."
-
-#. module: project
 #. odoo-python
 #: code:addons/project/models/project_task.py:0
 msgid "You can only set a personal stage on a private task."
 msgstr "Solo se puede establecer una etapa personal en una tarea privada."
-
-#. module: project
-#. odoo-javascript
-#: code:addons/project/static/src/js/tours/project.js:0
-msgid "You can open sub-tasks from the kanban card!"
-msgstr "Puedes abrir subtareas desde la tarjeta kanban."
 
 #. module: project
 #: model:ir.model.constraint,message:project.constraint_project_task_recurring_task_has_no_parent
@@ -6504,16 +6631,11 @@ msgstr ""
 "en cualquier momento, ¿está seguro de proceder?"
 
 #. module: project
-#. odoo-javascript
-#: code:addons/project/static/src/js/tours/project.js:0
+#. odoo-python
+#: code:addons/project/models/project_task.py:0
 msgid ""
-"You have unsaved changes - no worries! Odoo will automatically save it as "
-"you navigate.<br/> You can discard these changes from here or manually save "
-"your task.<br/>Let's save it manually."
+"You need Advanced Edit access to change the stage or priority of a task."
 msgstr ""
-"Tiene cambios sin guardar - ¡no se preocupe! Odoo los guardará "
-"automáticamente mientras avanza.<br/> Puede descartar estos cambios desde "
-"aquí o guardar manualmente su tarea.<br/>Guardémoslo manualmente."
 
 #. module: project
 #. odoo-javascript
@@ -6566,6 +6688,11 @@ msgid "button."
 msgstr "."
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_task_view_help
+msgid "by sending an email to"
+msgstr ""
+
+#. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_role_view_list
 msgid "e.g. Developer"
 msgstr "p. ej. Desarrollador"
@@ -6593,7 +6720,7 @@ msgstr "p. ej., lanzamiento de producto"
 #: model_terms:ir.ui.view,arch_db:project.project_project_stage_view_form
 #: model_terms:ir.ui.view,arch_db:project.task_type_edit
 msgid "e.g. Qualification"
-msgstr "p. ej. calificación"
+msgstr "p. ej., calificación"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_sharing_quick_create_task_form

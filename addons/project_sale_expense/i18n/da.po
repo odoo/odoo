@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 14:03+0000\n"
 "Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
@@ -25,28 +25,25 @@ msgstr ""
 msgid ""
 "Adds a full traceability of reinvoice expenses on the profitability report."
 msgstr ""
+"Tilføjer fuld sporbarhed af viderefakturerede udgifter i "
+"rentabilitetsrapporten."
 
 #. module: project_sale_expense
 #: model:ir.model,name:project_sale_expense.model_account_analytic_line
 msgid "Analytic Line"
-msgstr ""
-
-#. module: project_sale_expense
-#: model:ir.model.fields,field_description:project_sale_expense.field_account_analytic_line__billable_type
-msgid "Billable Type"
-msgstr ""
+msgstr "Analytisk linje"
 
 #. module: project_sale_expense
 #: model:ir.model.fields,field_description:project_sale_expense.field_account_analytic_line__category
 msgid "Category"
-msgstr ""
+msgstr "Kategori"
 
 #. module: project_sale_expense
 #: model:ir.model.fields,field_description:project_sale_expense.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:project_sale_expense.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:project_sale_expense.field_hr_expense__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Visningsnavn"
 
 #. module: project_sale_expense
 #: model:ir.model,name:project_sale_expense.model_hr_expense
@@ -55,16 +52,23 @@ msgid "Expense"
 msgstr "Omkostning"
 
 #. module: project_sale_expense
-#: model:ir.model.fields.selection,name:project_sale_expense.selection__account_analytic_line__billable_type__13_expense
-msgid "Expenses"
-msgstr ""
+#. odoo-python
+#: code:addons/project_sale_expense/models/account_analytic_line.py:0
+msgid "Expenses (Costs)"
+msgstr "Udgifter (omkostninger)"
+
+#. module: project_sale_expense
+#. odoo-python
+#: code:addons/project_sale_expense/models/account_analytic_line.py:0
+msgid "Expenses (Revenue)"
+msgstr "Udgifter (indtægter)"
 
 #. module: project_sale_expense
 #: model:ir.model.fields,field_description:project_sale_expense.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:project_sale_expense.field_account_move_line__id
 #: model:ir.model.fields,field_description:project_sale_expense.field_hr_expense__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: project_sale_expense
 #: model:ir.model,name:project_sale_expense.model_account_move_line
@@ -74,4 +78,4 @@ msgstr "Journalpost"
 #. module: project_sale_expense
 #: model:ir.module.module,shortdesc:base.module_project_sale_expense
 msgid "Project - Sale - Expense"
-msgstr ""
+msgstr "Projekt - Salg - Udgifter"

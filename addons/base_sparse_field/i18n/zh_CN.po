@@ -32,6 +32,10 @@ msgid ""
 "limitation on the number of columns in a table. The values of all sparse\n"
 "fields are stored in a \"serialized\" field in the form of a JSON mapping.\n"
 msgstr ""
+"\n"
+"本模块旨在实现“稀疏”字段，即大多数值为空的字段。\n"
+"该实现规避了 PostgreSQL 对表中列数的限制。所有稀疏字段的值\n"
+"以 JSON 映射的形式存储在一个“序列化”字段中。\n"
 
 #. module: base_sparse_field
 #: model:ir.model,name:base_sparse_field.model_base
@@ -109,7 +113,7 @@ msgstr ""
 #. module: base_sparse_field
 #: model:ir.module.module,summary:base.module_base_sparse_field
 msgid "Implementation of sparse fields."
-msgstr ""
+msgstr "稀疏字段的实现。"
 
 #. module: base_sparse_field
 #: model:ir.model.fields,field_description:base_sparse_field.field_sparse_fields_test__integer
@@ -163,7 +167,7 @@ msgstr "未找到稀疏字段%(serialization_field)s的序列化字段 %(sparse_
 #. module: base_sparse_field
 #: model:ir.module.module,shortdesc:base.module_base_sparse_field
 msgid "Sparse Fields"
-msgstr ""
+msgstr "稀疏字段"
 
 #. module: base_sparse_field
 #: model:ir.model,name:base_sparse_field.model_sparse_fields_test

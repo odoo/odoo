@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 15:24+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -41,12 +41,21 @@ msgid ""
 "bar printers\n"
 "\n"
 msgstr ""
+"\n"
+"\n"
+"Este módulo añade diversas funcionalidades al Punto de Venta para poder "
+"gestionar un restaurante:\n"
+"- Imprimir la cuenta: permite imprimir el ticket antes de pagar el pedido.\n"
+"- Dividir la cuenta: permite dividir la cuenta en diferentes pedidos.\n"
+"- Impresión de comanda en la cocina: permite imprimir las comandas y "
+"actualizaciones en las impresoras de la cocina o el bar.\n"
+"\n"
 
 #. module: pos_restaurant
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/models/restaurant_table.js:0
 msgid "%s'"
-msgstr ""
+msgstr "%s'"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -58,13 +67,13 @@ msgstr "%s, enviado a la cocina"
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/models/restaurant_table.js:0
 msgid "%sh"
-msgstr ""
+msgstr "%sh"
 
 #. module: pos_restaurant
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/models/restaurant_table.js:0
 msgid "%sh%s'"
-msgstr ""
+msgstr "%sh%s'"
 
 #. module: pos_restaurant
 #: model_terms:ir.ui.view,arch_db:pos_restaurant.pos_order_receipt_header
@@ -101,7 +110,7 @@ msgstr ""
 #. module: pos_restaurant
 #: model_terms:ir.ui.view,arch_db:pos_restaurant.pos_order_change_receipt
 msgid "<span class=\"text-bold\">T </span>"
-msgstr ""
+msgstr "<span class=\"text-bold\">T </span>"
 
 #. module: pos_restaurant
 #: model_terms:ir.ui.view,arch_db:pos_restaurant.pos_restaurant_pos_category_kanban_view
@@ -164,6 +173,12 @@ msgid "Add a new restaurant floor"
 msgstr "Añadir una nueva sala en el restaurante"
 
 #. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_plan_editor/edit_table/edit_table.xml:0
+msgid "Add a seat"
+msgstr ""
+
+#. module: pos_restaurant
 #: model_terms:ir.actions.act_window,help:pos_restaurant.action_pos_course
 msgid "Add courses"
 msgstr "Añadir pases"
@@ -185,6 +200,24 @@ msgstr "Añadir una imagen"
 #: code:addons/pos_restaurant/static/src/app/screens/payment_screen/payment_screen_payment_lines/payment_screen_payment_lines.js:0
 msgid "Adjust Amount"
 msgstr "Ajustar cantidad"
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_plan_editor/edit_decor/edit_decor.xml:0
+msgid "Align center"
+msgstr ""
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_plan_editor/edit_decor/edit_decor.xml:0
+msgid "Align left"
+msgstr ""
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_plan_editor/edit_decor/edit_decor.xml:0
+msgid "Align right"
+msgstr ""
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -260,7 +293,7 @@ msgstr "Hamburguesa con bacon"
 #. module: pos_restaurant
 #: model:pos.config,name:pos_restaurant.pos_config_main_bar
 msgid "Bar"
-msgstr ""
+msgstr "Barra"
 
 #. module: pos_restaurant
 #: model:product.attribute.value,name:pos_restaurant.pav_sides_fries
@@ -407,6 +440,7 @@ msgstr "Pase"
 
 #. module: pos_restaurant
 #. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/models/pos_order.js:0
 #: code:addons/pos_restaurant/static/src/app/screens/split_bill_screen/split_bill_screen.js:0
 #: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
 msgid "Course "
@@ -554,7 +588,7 @@ msgstr "Duplicar"
 #. module: pos_restaurant
 #: model:ir.model.fields,field_description:pos_restaurant.field_pos_order__duration
 msgid "Duration"
-msgstr ""
+msgstr "Duración"
 
 #. module: pos_restaurant
 #: model:ir.model,name:pos_restaurant.model_pos_preset
@@ -572,6 +606,12 @@ msgstr "Editar sala"
 #: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_screen.xml:0
 msgid "Edit Floor Plan"
 msgstr "Editar plano de sala"
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/components/navbar/navbar.xml:0
+msgid "Edit Plan"
+msgstr "Editar plano"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -619,6 +659,14 @@ msgstr "Extra de queso"
 #: model:product.attribute,name:pos_restaurant.pa_extras_pizza
 msgid "Extras"
 msgstr "Extras"
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/payment_screen/payment_screen.js:0
+msgid ""
+"Failed to read data from the server. If the order was updated by someone "
+"else, you might not have the latest changes."
+msgstr ""
 
 #. module: pos_restaurant
 #: model:product.template,name:pos_restaurant.fanta_product_template
@@ -748,6 +796,7 @@ msgstr "Verduras a la plancha"
 #. module: pos_restaurant
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+#: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
 #: model:ir.model.fields,field_description:pos_restaurant.field_pos_preset__use_guest
 #: model_terms:ir.ui.view,arch_db:pos_restaurant.pos_order_change_receipt
 msgid "Guest"
@@ -806,7 +855,7 @@ msgstr "Imágenes"
 #. module: pos_restaurant
 #: model_terms:ir.ui.view,arch_db:pos_restaurant.res_config_settings_view_form
 msgid "Include the products when printing a fired course ticket"
-msgstr ""
+msgstr "Incluir los productos al imprimir un ticket de plato enviado a cocina"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1149,6 +1198,12 @@ msgid "Rectangular"
 msgstr "Rectangular"
 
 #. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_plan_editor/navbar/navbar.xml:0
+msgid "Redo"
+msgstr ""
+
+#. module: pos_restaurant
 #: model:ir.model.fields.selection,name:pos_restaurant.selection__pos_config__default_screen__register
 msgid "Register"
 msgstr "Caja"
@@ -1173,9 +1228,21 @@ msgstr "Eliminar imagen de fondo"
 
 #. module: pos_restaurant
 #. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_plan_editor/edit_table/edit_table.xml:0
+msgid "Remove a seat"
+msgstr ""
+
+#. module: pos_restaurant
+#. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/screens/product_screen/actionpad_widget/actionpad_widget.xml:0
 msgid "Reprint"
 msgstr "Reimprimir"
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/product_screen/product_screen.xml:0
+msgid "Reprint preparation tickets"
+msgstr ""
 
 #. module: pos_restaurant
 #. odoo-python
@@ -1208,7 +1275,7 @@ msgstr "Mesa del restaurante"
 #. module: pos_restaurant
 #: model:ir.module.module,summary:base.module_pos_restaurant
 msgid "Restaurant extensions for the Point of Sale "
-msgstr ""
+msgstr "Extensiones de restaurante para la aplicación Punto de venta "
 
 #. module: pos_restaurant
 #: model:ir.model.fields.selection,name:pos_restaurant.selection__restaurant_table__parent_side__right
@@ -1261,6 +1328,12 @@ msgstr "Seleccionar la forma de la mesa"
 
 #. module: pos_restaurant
 #. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_screen.xml:0
+msgid "Select a table"
+msgstr ""
+
+#. module: pos_restaurant
+#. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/components/navbar/navbar.xml:0
 msgid "Select table to transfer order"
 msgstr "Seleccionar mesa para transferir el pedido"
@@ -1289,6 +1362,8 @@ msgid ""
 "Self-orders cannot be transferred or merged, whether they are the order "
 "being moved or the one receiving it."
 msgstr ""
+"Los autopedidos no se pueden mover a otra mesa ni juntar con otros pedidos, "
+"ni al enviarlos ni al recibirlos."
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1323,6 +1398,7 @@ msgstr "Secuencia"
 
 #. module: pos_restaurant
 #. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 #: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
 msgid "Set Order Name"
 msgstr "Definir nombre del pedido"
@@ -1361,23 +1437,25 @@ msgstr "Formas"
 #: model:ir.model.fields,field_description:pos_restaurant.field_pos_config__use_show_items_on_course_ticket
 #: model:ir.model.fields,field_description:pos_restaurant.field_res_config_settings__pos_use_show_items_on_course_ticket
 msgid "Show Items on Fired Course Ticket"
-msgstr ""
+msgstr "Mostrar productos en el ticket de plato enviado a cocina"
 
 #. module: pos_restaurant
 #: model:ir.model.fields,help:pos_restaurant.field_pos_config__use_show_items_on_course_ticket
 #: model:ir.model.fields,help:pos_restaurant.field_res_config_settings__pos_use_show_items_on_course_ticket
 msgid "Show items again on the fired course ticket in preparation printer"
 msgstr ""
+"Volver a mostrar los productos en el ticket de plato enviado en la impresora "
+"de preparación"
 
 #. module: pos_restaurant
 #: model_terms:ir.ui.view,arch_db:pos_restaurant.res_config_settings_view_form
 msgid "Show items on fired course ticket"
-msgstr ""
+msgstr "Mostrar productos en el ticket de plato enviado a cocina"
 
 #. module: pos_restaurant
 #: model:ir.model.fields,help:pos_restaurant.field_pos_order__duration
 msgid "Shows how long the table has been occupied."
-msgstr ""
+msgstr "Muestra cuánto tiempo lleva ocupada la mesa."
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1402,9 +1480,21 @@ msgid "Solid"
 msgstr "Sólido"
 
 #. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/payment_screen/payment_screen.js:0
+msgid "Someone else just updated the order; please check it before paying."
+msgstr ""
+
+#. module: pos_restaurant
 #: model:product.template,name:pos_restaurant.pos_food_tuna_product_template
 msgid "Spicy Tuna Sandwich"
 msgstr "Bocadillo de atún picante"
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "Split"
+msgstr "Dividir"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1438,6 +1528,12 @@ msgstr "Combinación de sushi"
 #: model:product.attribute.value,name:pos_restaurant.pav_sides_sweet_potato
 msgid "Sweet potato fries"
 msgstr "Boniatos fritos"
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/components/navbar/navbar.xml:0
+msgid "Switch Floor View"
+msgstr "Cambiar a vista de sala"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1576,6 +1672,12 @@ msgstr "Transparencia"
 #: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_plan_editor/edit_decor/edit_decor.xml:0
 msgid "Underline"
 msgstr "Subrayado"
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_plan_editor/navbar/navbar.xml:0
+msgid "Undo"
+msgstr ""
 
 #. module: pos_restaurant
 #. odoo-python
@@ -1734,27 +1836,3 @@ msgstr "artículos"
 #: code:addons/pos_restaurant/static/src/app/screens/split_bill_screen/split_bill_screen.xml:0
 msgid "product(s) selected"
 msgstr "productos seleccionados"
-
-#~ msgid "Edit Plan"
-#~ msgstr "Editar plano"
-
-#~ msgid "Switch Floor View"
-#~ msgstr "Cambiar a vista de sala"
-
-#~ msgid "Options"
-#~ msgstr "Opciones"
-
-#~ msgid "Sides"
-#~ msgstr "Guarniciones"
-
-#~ msgid " and $1"
-#~ msgstr " y 1 dólar"
-
-#~ msgid "Message"
-#~ msgstr "Mensaje"
-
-#~ msgid "Note"
-#~ msgstr "Nota"
-
-#~ msgid "Split"
-#~ msgstr "Dividir"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 17:52+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Hebrew <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -27,9 +27,27 @@ msgid "Capture Payment"
 msgstr ""
 
 #. module: pos_stripe
+#. odoo-python
+#: code:addons/pos_stripe/models/pos_payment_method.py:0
+msgid "Connected to Stripe (simulated terminal)."
+msgstr ""
+
+#. module: pos_stripe
+#. odoo-python
+#: code:addons/pos_stripe/models/pos_payment_method.py:0
+msgid "Connected to Stripe. Terminal status: %s."
+msgstr ""
+
+#. module: pos_stripe
 #: model:ir.model.fields,field_description:pos_stripe.field_pos_payment_method__display_name
 msgid "Display Name"
 msgstr "שם לתצוגה"
+
+#. module: pos_stripe
+#. odoo-python
+#: code:addons/pos_stripe/models/pos_payment_method.py:0
+msgid "Do not have access to fetch the Stripe account"
+msgstr ""
 
 #. module: pos_stripe
 #. odoo-python
@@ -84,6 +102,12 @@ msgid "No available Stripe readers."
 msgstr ""
 
 #. module: pos_stripe
+#. odoo-python
+#: code:addons/pos_stripe/models/pos_payment_method.py:0
+msgid "No terminal with serial number %s is registered on this Stripe account."
+msgstr ""
+
+#. module: pos_stripe
 #: model:ir.module.module,shortdesc:base.module_pos_stripe
 msgid "POS Stripe"
 msgstr ""
@@ -126,6 +150,12 @@ msgstr ""
 #. module: pos_stripe
 #. odoo-python
 #: code:addons/pos_stripe/models/pos_payment_method.py:0
+msgid "Stripe connection failed: %s"
+msgstr ""
+
+#. module: pos_stripe
+#. odoo-python
+#: code:addons/pos_stripe/models/pos_payment_method.py:0
 msgid "Stripe payment provider for company %s is missing"
 msgstr ""
 
@@ -136,10 +166,31 @@ msgid "Stripe readers %s not listed in your account"
 msgstr ""
 
 #. module: pos_stripe
+#. odoo-javascript
+#: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
+msgid "Stripe's documentation"
+msgstr ""
+
+#. module: pos_stripe
 #. odoo-python
 #: code:addons/pos_stripe/models/pos_payment_method.py:0
 msgid ""
 "Terminal %(terminal)s is already used on payment method %(payment_method)s."
+msgstr ""
+
+#. module: pos_stripe
+#: model_terms:ir.ui.view,arch_db:pos_stripe.pos_payment_method_view_form_inherit_pos_stripe
+msgid "Test"
+msgstr ""
+
+#. module: pos_stripe
+#. odoo-javascript
+#: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
+msgid ""
+"Tips can't be added to this Stripe payment. Stripe only allows tips after "
+"payment (overcapture) for certain merchant categories and card brands. %"
+"(mccMessage)s To check whether your business is eligible, see %(link)s or "
+"contact Stripe support."
 msgstr ""
 
 #. module: pos_stripe
@@ -149,6 +200,18 @@ msgid "You cannot refund a non-Stripe payment via Stripe"
 msgstr ""
 
 #. module: pos_stripe
+#. odoo-javascript
+#: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
+msgid "Your current Stripe account's merchant category code (MCC) is %(mcc)s."
+msgstr ""
+
+#. module: pos_stripe
+#. odoo-javascript
+#: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
+msgid "Your current Stripe account's merchant category code (MCC) is not set."
+msgstr ""
+
+#. module: pos_stripe
 #: model:ir.model.fields,help:pos_stripe.field_pos_payment_method__stripe_serial_number
-msgid "[Serial number of the stripe terminal], for example: WSC513105011295"
+msgid "[Serial number of the Stripe terminal], for example: WSC513105011295"
 msgstr ""

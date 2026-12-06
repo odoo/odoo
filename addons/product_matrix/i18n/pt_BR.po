@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:49+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -30,6 +30,19 @@ msgid ""
 "\n"
 "Please refer to Sale Matrix or Purchase Matrix for the use of this module.\n"
 msgstr ""
+"\n"
+"Consulte a Matriz de Vendas ou a Matriz de Compras para o uso deste módulo.\n"
+
+#. module: product_matrix
+#. odoo-python
+#: code:addons/product_matrix/models/product_template.py:0
+msgid ""
+"%(products)s have more than %(limit)s attribute combinations and cannot be "
+"selected through the grid entry. Consider splitting them into several "
+"products."
+msgstr ""
+"%(products)s têm mais de %(limit)s combinações de atributos e não podem ser "
+"selecionados pela entrada em grade. Considere dividi-los em vários produtos."
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
@@ -98,7 +111,7 @@ msgstr "Produto"
 #. module: product_matrix
 #: model:ir.module.module,shortdesc:base.module_product_matrix
 msgid "Product Matrix"
-msgstr ""
+msgstr "Matriz de produtos"
 
 #. module: product_matrix
 #: model:ir.model,name:product_matrix.model_product_template_attribute_value
@@ -113,7 +126,7 @@ msgstr "Mostre o amor da sua empresa à sua volta =)."
 #. module: product_matrix
 #: model:ir.module.module,summary:base.module_product_matrix
 msgid "Technical module: Matrix Implementation"
-msgstr ""
+msgstr "Módulo técnico: Implementação de matriz"
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
@@ -123,6 +136,12 @@ msgid ""
 msgstr ""
 "A matriz de variantes do produto deste pedido será exibida aqui, se houver "
 "uma."
+
+#. module: product_matrix
+#. odoo-python
+#: code:addons/product_matrix/models/product_template.py:0
+msgid "Too many combinations"
+msgstr "Muitas combinações"
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.extra_price

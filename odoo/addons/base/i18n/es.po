@@ -1260,6 +1260,9 @@ msgid ""
 "and is used by domestic money transfer protocols (from/to bank accounts in "
 "the same country)."
 msgstr ""
+"Un código de compensación (o número de ruta) identifica a un banco, sucursal "
+"o ubicación, y se utiliza en protocolos de transferencia nacional (entre "
+"cuentas bancarias del mismo país)."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_3
@@ -1584,6 +1587,8 @@ msgstr "Número de cuenta"
 msgid ""
 "Account holder name in case it is different than the name of the partner."
 msgstr ""
+"Nombre del titular de la cuenta en caso de que sea diferente del nombre del "
+"contacto."
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_accounting
@@ -4379,7 +4384,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__bank_bic
 msgid "BIC/SWIFT"
-msgstr ""
+msgstr "BIC/SWIFT"
 
 #. module: base
 #. odoo-python
@@ -4457,7 +4462,7 @@ msgstr ""
 #. module: base
 #: model:ir.model,name:base.model_clearing_label
 msgid "Bank Account Clearing Number Label"
-msgstr ""
+msgstr "Etiqueta del número de compensación de la cuenta bancaria"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_res_partner_bank_account_form
@@ -4514,6 +4519,8 @@ msgid ""
 "Bank account type: Normal, IBAN, CLABE, or other from localization. Inferred "
 "from the bank account number."
 msgstr ""
+"Tipo de cuenta bancaria: normal, IBAN, CLABE u otro según la localización. "
+"Se deduce a partir del número de cuenta bancaria."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__bank_ids
@@ -5540,7 +5547,7 @@ msgstr "Ciudad"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__clearing_label_id
 msgid "Clearing Label"
-msgstr ""
+msgstr "Etiqueta de compensación"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__clearing_number
@@ -5838,7 +5845,7 @@ msgstr "ID de la compañía"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__logo
 msgid "Company Logo"
-msgstr "Logotipo de la compañia"
+msgstr "Logotipo de la empresa"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__name
@@ -7094,7 +7101,7 @@ msgstr "Estructura de la base de datos"
 #. module: base
 #: model:ir.module.category,name:base.module_category_services_databases
 msgid "Databases"
-msgstr ""
+msgstr "Bases de datos"
 
 #. module: base
 #. odoo-python
@@ -7693,7 +7700,7 @@ msgstr "Separar grupos"
 #: model:ir.model.fields,field_description:base.field_website__display_name
 #: model:ir.model.fields,field_description:base.field_wizard_ir_model_menu_create__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_report_paperformat__header_line
@@ -8218,7 +8225,7 @@ msgstr "Error"
 #. odoo-python
 #: code:addons/base/models/ir_module.py:0
 msgid "Error ! You cannot create recursive categories."
-msgstr "¡Error! No puede crear categorías recursivas."
+msgstr "¡Error! No se pueden crear categorías recursivas."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_constraint__message
@@ -10373,7 +10380,7 @@ msgstr "Historial"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__holder_name
 msgid "Holder Name"
-msgstr ""
+msgstr "Nombre del titular"
 
 #. module: base
 #: model:res.country,name:base.va
@@ -10447,7 +10454,7 @@ msgstr "Recursos Humanos"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Hungarian Tax ID"
-msgstr ""
+msgstr "Número de identificación fiscal húngaro"
 
 #. module: base
 #. odoo-python
@@ -14443,7 +14450,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
 #: model_terms:ir.ui.view,arch_db:base.ir_access_search_view
 msgid "Operations"
-msgstr ""
+msgstr "Operaciones"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__base_partner_merge_automatic_wizard__state__option
@@ -17002,7 +17009,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Saudi Arabia Tax Identification Number"
-msgstr ""
+msgstr "Número de identificación fiscal de Arabia Saudí"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__save_as_attachment
@@ -17597,7 +17604,7 @@ msgstr "Mostrar clave API"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__show_clearing_number
 msgid "Show Clearing Number"
-msgstr ""
+msgstr "Mostrar número de compensación"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__show_code_history
@@ -18335,7 +18342,7 @@ msgstr "Etiqueta de identificación fiscal"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Tax Identification Number"
-msgstr ""
+msgstr "Número de identificación fiscal"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_hidden
@@ -21553,15 +21560,15 @@ msgid ""
 "You are trying to install incompatible modules in category \"%(category)s\":%"
 "(module_list)s"
 msgstr ""
-"Está intentando instalar módulos incompatibles en la categoría “%"
-"(category)s”:%(module_list)s"
+"Estás intentando instalar módulos incompatibles en la categoría «%"
+"(category)s»:%(module_list)s"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_module.py:0
 msgid ""
 "You are trying to remove a module that is installed or will be installed."
-msgstr "Está intentando eliminar un módulo que está instalado o se instalará"
+msgstr "Estás intentando eliminar un módulo que está instalado o se instalará."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
@@ -22239,7 +22246,7 @@ msgstr "p. ej. director de ventas"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_model_form
 msgid "e.g. Sales Order"
-msgstr ""
+msgstr "p. ej., pedido de venta"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_mail_server_form

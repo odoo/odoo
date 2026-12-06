@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 15:30+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -42,6 +42,18 @@ msgid ""
 "    * Repair quotation report\n"
 "    * Notes for the technician and for the final customer\n"
 msgstr ""
+"\n"
+"O objetivo é ter um módulo completo para gerenciar todos os reparos de "
+"produtos.\n"
+"=====================================================================\n"
+"\n"
+"Os seguintes tópicos são abordados por este módulo:\n"
+"--------------------------------------------------\n"
+"    * Adicionar/remover produtos no reparo\n"
+"    * Impacto nos estoques\n"
+"    * Conceito de garantia\n"
+"    * Relatório de cotação de reparo\n"
+"    * Observações para o técnico e para o cliente final\n"
 
 #. module: repair
 #. odoo-python
@@ -73,6 +85,12 @@ msgid ""
 "* The 'Done' status is set when repairing is completed.\n"
 "* The 'Cancelled' status is used when user cancel repair order."
 msgstr ""
+"* O status 'Novo' é usado quando um usuário está registrando uma nova ordem "
+"de reparo ainda não confirmada.\n"
+"* O status 'Confirmado' é usado quando um usuário confirma a ordem de "
+"reparo.\n"
+"* O status 'Concluído' é definido quando o reparo é finalizado.\n"
+"* O status 'Cancelado' é usado quando o usuário cancela a ordem de reparo."
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.report_repairorder
@@ -279,14 +297,9 @@ msgid "Before"
 msgstr "Antes de"
 
 #. module: repair
-#: model_terms:ir.ui.view,arch_db:repair.product_view_search_catalog
-msgid "BoM Components"
-msgstr "Componentes da LM"
-
-#. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__can_create_extra_invoice
 msgid "Can Create Extra Invoice"
-msgstr ""
+msgstr "Pode criar fatura extra"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__can_create_sale_or_invoice
@@ -361,7 +374,7 @@ msgstr "Configuração"
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_consumption_warning_form
 msgid "Confirm"
-msgstr ""
+msgstr "Confirmar"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
@@ -379,18 +392,18 @@ msgstr "Confirmado"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_consumption_warning_line__product_consumed_qty_uom
 msgid "Consumed"
-msgstr ""
+msgstr "Consumido"
 
 #. module: repair
 #: model:ir.actions.act_window,name:repair.action_repair_consumption_warning
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_consumption_warning_form
 msgid "Consumption Warning"
-msgstr ""
+msgstr "Aviso de consumo"
 
 #. module: repair
 #: model:ir.model,name:repair.model_res_partner
 msgid "Contact"
-msgstr ""
+msgstr "Contato"
 
 #. module: repair
 #. odoo-python
@@ -402,12 +415,17 @@ msgstr "Criar reparo"
 #. module: repair
 #: model:ir.model,website_form_label:repair.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Criar um cliente"
 
 #. module: repair
 #: model_terms:ir.actions.act_window,help:repair.action_repair_order_tag
 msgid "Create a new tag"
 msgstr "Criar um novo marcador"
+
+#. module: repair
+#: model_terms:ir.ui.view,arch_db:repair.product_view_help_catalog
+msgid "Create a product"
+msgstr ""
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_product_product__service_tracking
@@ -469,7 +487,7 @@ msgstr "Detalhes"
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_consumption_warning_form
 msgid "Discard"
-msgstr ""
+msgstr "Descartar"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_account_move__display_name
@@ -499,18 +517,12 @@ msgstr "Nome exibido"
 #: model:ir.model.fields.selection,name:repair.selection__repair_order__state__done
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form_filter
 msgid "Done"
-msgstr ""
+msgstr "Feito"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "End Repair"
 msgstr "Finalizar reparo"
-
-#. module: repair
-#: model:ir.model.fields,help:repair.field_repair_order__tracking
-msgid "Ensure the traceability of a storable product in your warehouse."
-msgstr ""
-"Certifique-se da rastreabilidade de um produto estocável em seu armazém."
 
 #. module: repair
 #. odoo-python
@@ -640,6 +652,11 @@ msgid "Inventory Moves"
 msgstr "Movimentações de inventário"
 
 #. module: repair
+#: model:ir.model.fields.selection,name:repair.selection__repair_order__validate_button_style__invisible
+msgid "Invisible"
+msgstr "Invisível"
+
+#. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__invoice_ids
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "Invoice"
@@ -653,7 +670,7 @@ msgstr "Contagem de faturas"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_service_line__invoice_line_ids
 msgid "Invoice Line"
-msgstr ""
+msgstr "Linha da fatura"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
@@ -683,7 +700,7 @@ msgstr "Lançamento no diário"
 #. module: repair
 #: model:ir.model,name:repair.model_account_move_line
 msgid "Journal Item"
-msgstr ""
+msgstr "Item de diário"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.report_repairorder
@@ -736,7 +753,7 @@ msgstr ""
 #. module: repair
 #: model:ir.model,name:repair.model_repair_consumption_warning_line
 msgid "Line of issue consumption"
-msgstr ""
+msgstr "Linha de problema de consumo"
 
 #. module: repair
 #: model:ir.model,name:repair.model_stock_lot
@@ -747,7 +764,7 @@ msgstr "Lote/série"
 #. module: repair
 #: model:ir.model.fields,help:repair.field_repair_order__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Ícone de símbolos de material, por exemplo, lista de verificação"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__message_has_error
@@ -762,7 +779,7 @@ msgstr "Mensagens"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_consumption_warning_line__move_id
 msgid "Move"
-msgstr ""
+msgstr "Movimentação"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form_filter
@@ -896,7 +913,7 @@ msgstr "Pedidos"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_consumption_warning_line__repair_consumption_warning_id
 msgid "Parent Wizard"
-msgstr ""
+msgstr "Assistente principal"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__move_ids
@@ -935,6 +952,11 @@ msgstr "Tipo de separação Visível"
 #: code:addons/repair/models/repair.py:0
 msgid "Please set the first Serial Number or a default sequence"
 msgstr "Defina o primeiro número de série ou uma sequência padrão"
+
+#. module: repair
+#: model:ir.model.fields.selection,name:repair.selection__repair_order__validate_button_style__primary
+msgid "Primary"
+msgstr "Principal"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__priority
@@ -1093,7 +1115,7 @@ msgstr "Reparo"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_consumption_warning__repair_consumption_warning_line_ids
 msgid "Repair Consumption Warning Line"
-msgstr ""
+msgstr "Linha de aviso de consumo de reparo"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_stock_warehouse__repair_mto_pull_id
@@ -1129,7 +1151,7 @@ msgstr "Ordem de reparo"
 #: model:ir.model.fields,field_description:repair.field_res_partner__repair_order_count
 #: model:ir.model.fields,field_description:repair.field_res_users__repair_order_count
 msgid "Repair Order Count"
-msgstr ""
+msgstr "Contagem de ordens de reparo"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_sale_order__repair_count
@@ -1183,7 +1205,7 @@ msgstr "Solicitação de reparo"
 #: model:ir.model.fields,field_description:repair.field_account_move_line__repair_service_line_id
 #: model:ir.model.fields,field_description:repair.field_sale_order_line__repair_service_line_id
 msgid "Repair Service Line"
-msgstr ""
+msgstr "Linha de serviço de reparo"
 
 #. module: repair
 #: model:product.template,name:repair.product_service_order_repair_product_template
@@ -1198,13 +1220,13 @@ msgstr "Marcador de reparo"
 #. module: repair
 #: model:ir.module.module,summary:base.module_repair
 msgid "Repair damaged products"
-msgstr ""
+msgstr "Reparar produtos danificados"
 
 #. module: repair
 #. odoo-python
 #: code:addons/repair/models/repair.py:0
 msgid "Repair must be confirmed in order to end reparation."
-msgstr ""
+msgstr "O reparo deve ser confirmado para ser concluído."
 
 #. module: repair
 #. odoo-python
@@ -1255,7 +1277,7 @@ msgstr "Relatórios"
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "Reserve"
-msgstr ""
+msgstr "Reservas"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__user_id
@@ -1280,7 +1302,7 @@ msgstr "Erro no envio de SMS"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_service_line__sale_line_id
 msgid "Sale Line"
-msgstr ""
+msgstr "Linha de venda"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__sale_order_id
@@ -1329,9 +1351,14 @@ msgid "Search Repair Orders"
 msgstr "Buscar ordens de reparo"
 
 #. module: repair
+#: model:ir.model.fields.selection,name:repair.selection__repair_order__validate_button_style__secondary
+msgid "Secondary"
+msgstr "Secundário"
+
+#. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_service_line__sequence
 msgid "Sequence"
-msgstr ""
+msgstr "Seqüência"
 
 #. module: repair
 #. odoo-python
@@ -1342,22 +1369,22 @@ msgstr "O número de série é necessário para o produto a ser reparado: %s"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_service_line__product_id
 msgid "Service"
-msgstr ""
+msgstr "Serviço"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__repair_service_line_ids
 msgid "Service Lines"
-msgstr ""
+msgstr "Linhas de serviço"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "Services"
-msgstr ""
+msgstr "Serviços"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_consumption_warning_form
 msgid "Set Quantities & Validate"
-msgstr ""
+msgstr "Definir quantidades e validar"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
@@ -1415,6 +1442,15 @@ msgstr "Já existe um marcador com este nome."
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_tag_tree
 msgid "Tags"
 msgstr "Marcadores"
+
+#. module: repair
+#: model:ir.model.fields,help:repair.field_repair_order__tracking
+msgid ""
+"Technical field holding the tracking method. False on a storable product "
+"means it's tracked by quantity only."
+msgstr ""
+"Campo técnico que contém o método de rastreamento. False em um produto "
+"armazenável significa que ele é rastreado apenas por quantidade."
 
 #. module: repair
 #: model:ir.model.fields,help:repair.field_repair_order__reserve_visible
@@ -1505,11 +1541,14 @@ msgid ""
 "Please create a new line to link to a new invoice or reset the invoice to "
 "draft."
 msgstr ""
+"Esta linha está vinculada a uma fatura lançada e não pode ser modificada.\n"
+"Crie uma nova linha para vincular a uma nova fatura ou redefina a fatura "
+"para provisória."
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_consumption_warning_line__product_expected_qty_uom
 msgid "To Consume"
-msgstr ""
+msgstr "A ser consumido"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.stock_repair_type_kanban
@@ -1557,7 +1596,7 @@ msgstr "Tipo"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_stock_picking_type__code
 msgid "Type of Operation"
-msgstr ""
+msgstr "Tipo de operação"
 
 #. module: repair
 #: model:ir.model.fields,help:repair.field_repair_order__activity_exception_decoration
@@ -1592,6 +1631,11 @@ msgid "Urgent"
 msgstr "Urgente"
 
 #. module: repair
+#: model:ir.model.fields,field_description:repair.field_repair_order__validate_button_style
+msgid "Validate Button Style"
+msgstr "Estilo do botão Validar"
+
+#. module: repair
 #: model:ir.model,name:repair.model_stock_warehouse
 msgid "Warehouse"
 msgstr "Armazém"
@@ -1608,6 +1652,8 @@ msgid ""
 "Wizard for warning about mismatching expected vs actual component "
 "consumption quantities for ROs"
 msgstr ""
+"Assistente de aviso sobre divergência entre as quantidades de consumo de "
+"componentes esperadas e reais para ordens de reparo"
 
 #. module: repair
 #: model:ir.model.fields.selection,name:repair.selection__repair_order__search_date_category__yesterday
@@ -1659,6 +1705,8 @@ msgstr ""
 msgid ""
 "You consumed a different quantity than expected for the following products."
 msgstr ""
+"Você consumiu uma quantidade diferente da esperada para os seguintes "
+"produtos."
 
 #. module: repair
 #. odoo-python
@@ -1689,22 +1737,4 @@ msgstr "sale_order_id"
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "text"
-msgstr ""
-
-msgid "Operation Category"
-msgstr "Categoria da operação"
-
-msgid "Reserved"
-msgstr "Reservado"
-
-msgid "You can only have one invoice linked to a repair order."
-msgstr "Você só pode ter uma fatura vinculada a uma ordem de reparo."
-
-msgid "Check availability"
-msgstr "Verificar disponibilidade"
-
-msgid "Website Messages"
-msgstr "Mensagens do site"
-
-msgid "Website communication history"
-msgstr "Histórico de comunicação do site"
+msgstr "texto"

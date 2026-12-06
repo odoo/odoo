@@ -59,6 +59,30 @@ msgid ""
 "* In a module, so that administrators and users of Odoo who do not\n"
 "  need or want an online import can avoid it being available to users.\n"
 msgstr ""
+"\n"
+"Odoo için Yeni Genişletilebilir Dosya İçe Aktarma Sistemi\n"
+"======================================\n"
+"\n"
+"Odoo’nun dosya içe aktarma sistemi yeniden tasarlandı:\n"
+"\n"
+"* Sunucu tarafında, önceki sistemin mantığı büyük ölçüde istemci tarafına \n"
+"  yüklenmişti. Bu durum, farklı istemciler arasında fazladan iş yüküne  \n"
+"  neden oluyor, istemci kullanmadan (doğrudan RPC ya da diğer \n"
+"  otomasyon yöntemleriyle) içe aktarma sistemini kullanmayı zorlaştırıyor  \n"
+"  ve içe/dışa aktarma sistemine dair bilgilerin 3’ten fazla farklı projeye \n"
+"  dağılması nedeniyle bu bilgilere ulaşmayı güçleştiriyordu.\n"
+"\n"
+"* Yeni sistem, daha genişletilebilir bir yapıyla geliştirildi. Böylece \n"
+"  kullanıcılar ve iş ortakları, kendi dosya formatlarına (örneğin \n"
+"  OpenDocument dosyaları gibi) uygun özel arayüzler geliştirerek  \n"
+"  iş akışlarına ya da veri kaynaklarına daha uygun çözümler oluşturabilir.\n"
+"\n"
+"* Bu işlevsellik bir modül haline getirildi; böylece çevrim içi içe "
+"aktarma \n"
+"  özelliğine ihtiyaç duymayan ya da bu özelliği kullanmak istemeyen \n"
+"  yönetici ve kullanıcılar, bu özelliğin kullanıcılar için erişilebilir "
+"olmasını \n"
+"  engelleyebilir.\n"
 
 #. module: base_import
 #. odoo-javascript
@@ -117,7 +141,6 @@ msgstr ""
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Attachments"
 msgstr "Ekler"
 
@@ -139,12 +162,11 @@ msgstr "İçe Aktarım Haritalaması"
 #. module: base_import
 #: model:ir.module.module,shortdesc:base.module_base_import
 msgid "Base import"
-msgstr ""
+msgstr "İçe aktarım"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "Batch"
 msgstr "Batch"
 
@@ -152,19 +174,19 @@ msgstr "Batch"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch interval"
-msgstr ""
+msgstr "Toplu işlem aralığı"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch max size"
-msgstr ""
+msgstr "Maksimum toplu işlem boyutu"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch size"
-msgstr ""
+msgstr "Toplu işlem boyutu"
 
 #. module: base_import
 #. odoo-javascript
@@ -235,7 +257,6 @@ msgstr "Veritabanı ID"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Date Format"
 msgstr "Tarih Biçimi"
 
@@ -243,19 +264,19 @@ msgstr "Tarih Biçimi"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Datetime Format"
-msgstr ""
+msgstr "Tarih Saat Formatı"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Decimals Separator"
-msgstr ""
+msgstr "Ondalık Ayırıcı"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Defines how many megabytes can be imported in each batch"
-msgstr ""
+msgstr "Her toplu işlemde kaç megabaytın içe aktarılabileceğini tanımlar"
 
 #. module: base_import
 #. odoo-javascript
@@ -264,18 +285,21 @@ msgid ""
 "Defines the number of records that will be imported in one transaction. "
 "Reduce the batch size in case of heavy imports"
 msgstr ""
+"Tek bir işlemde içe aktarılacak kayıt sayısını tanımlar. Ağır içe "
+"aktarmalarda toplu işlem boyutunu düşürün"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Delay applied after each batch to prevent unthrottled calls"
 msgstr ""
+"Sınırsız çağrıları önlemek için her toplu işlemden sonra uygulanan gecikme"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Delimiter"
-msgstr ""
+msgstr "Ayırıcı"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__display_name
@@ -288,7 +312,6 @@ msgstr "İsim Göster"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Documentation"
 msgstr "Belgeleme"
 
@@ -308,7 +331,6 @@ msgstr "İndir"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Encoding"
 msgstr "Kodlama"
 
@@ -399,12 +421,11 @@ msgstr "Dosya boyutu maksimum miktarı aşıyor (%s byte)"
 #. module: base_import
 #: model:ir.model.fields,help:base_import.field_base_import_import__file
 msgid "File to check and/or import"
-msgstr ""
+msgstr "Kontrol edilecek ve/veya içe aktarılacak dosya"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "Finalizing current batch before interrupting..."
 msgstr "Kesintiye uğramadan önce mevcut parti sonlandırılıyor..."
 
@@ -456,17 +477,18 @@ msgid ""
 "If checked, the changes are tracked in the chatter and notifications can be "
 "sent to followers, which could slow down the import"
 msgstr ""
+"İşaretlenirse, değişiklikler sohbet penceresinde izlenir ve takipçilere "
+"bildirim gönderilebilir, bu da içe aktarma işlemini yavaşlatabilir"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.js:0
 msgid "If checked, the first row of the sheet will not be imported"
-msgstr ""
+msgstr "İşaretlenirse, sayfanın ilk satırı içe aktarılmaz"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
-#, fuzzy
 msgid ""
 "If the file contains\n"
 "                    the column names, Odoo can try auto-detecting the\n"
@@ -489,7 +511,7 @@ msgstr "İçe Aktar"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Import failed: see errors below"
-msgstr ""
+msgstr "İçe aktarma başarısız: aşağıdaki hatalara bakın"
 
 #. module: base_import
 #. odoo-python
@@ -500,7 +522,6 @@ msgstr "İçe aktarma dosyasında içerik yok veya bozuk"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
-#, fuzzy
 msgid "Import preview failed due to: \""
 msgstr "İçe aktarma ön izlemesi şu nedenle başarısız oldu: \""
 
@@ -537,13 +558,13 @@ msgstr "%(col)s.sütun %(row)s.satırdaki hücre değeri geçersiz : %(cell_valu
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Lang:"
-msgstr ""
+msgstr "Dil:"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Language"
-msgstr ""
+msgstr "Dil"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__write_uid
@@ -583,7 +604,6 @@ msgstr "Model"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "Multiple errors occurred"
 msgstr "Birden çok hata oluştu"
 
@@ -597,13 +617,13 @@ msgstr "Ayraç Yok"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "No date detected"
-msgstr ""
+msgstr "Tarih algılanmadı"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "No datetime detected"
-msgstr ""
+msgstr "Tarih saat algılanmadı"
 
 #. module: base_import
 #. odoo-javascript
@@ -614,7 +634,6 @@ msgstr "Dosya seçilmedi"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "No matching records found for the following name"
 msgstr "Aşağıdaki ad için eşleşen kayıt bulunamadı"
 
@@ -627,7 +646,6 @@ msgstr "Odoo Alanı"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Other"
 msgstr "Diğer"
 
@@ -667,7 +685,7 @@ msgstr "İlerleme Çubuğu"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 msgid "Re-Upload"
-msgstr ""
+msgstr "Yeniden Yükle"
 
 #. module: base_import
 #. odoo-javascript
@@ -679,7 +697,7 @@ msgstr "İlişkili Alanlar"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.js:0
 msgid "Required Fields"
-msgstr ""
+msgstr "Zorunlu Alanlar"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_mapping__res_model
@@ -702,12 +720,11 @@ msgstr "Bir alanda arayın..."
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Search a language..."
-msgstr ""
+msgstr "Bir dil arayın..."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "See possible values"
 msgstr "Olası değerleri görün"
 
@@ -726,7 +743,6 @@ msgstr "Noktalı Virgül"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Separator"
 msgstr "Ayraç"
 
@@ -815,6 +831,8 @@ msgid ""
 "There was an issue decoding the file using encoding “%s”.\n"
 "This encoding was automatically detected."
 msgstr ""
+"Dosya, %s kodlaması kullanılarak çözümlenirken bir sorun oluştu.\n"
+"Bu kodlama otomatik olarak algılandı."
 
 #. module: base_import
 #. odoo-python
@@ -823,6 +841,8 @@ msgid ""
 "There was an issue decoding the file using encoding “%s”.\n"
 "This encoding was manually selected."
 msgstr ""
+"Dosya, %s kodlaması kullanılarak çözümlenirken bir sorun oluştu.\n"
+"Bu kodlama manuel olarak seçildi."
 
 #. module: base_import
 #. odoo-javascript
@@ -833,7 +853,6 @@ msgstr "Bu sütun alanda birleştirilecek"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Thousands Separator"
 msgstr "Bin Ayraçı"
 
@@ -853,7 +872,7 @@ msgstr "İçe aktarmak için bir alan seçin..."
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Track changes in chatter"
-msgstr ""
+msgstr "Değişiklikleri sohbette takip et"
 
 #. module: base_import
 #. odoo-python
@@ -883,7 +902,6 @@ msgstr "Başlıksız"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Upload"
 msgstr "Yükle"
 
@@ -894,6 +912,8 @@ msgid ""
 "Upload attachments such as images or files that can be mapped with imported "
 "data"
 msgstr ""
+"İçe aktarılan verilerle eşleştirilebilen resimler veya dosyalar gibi ekleri "
+"yükleyin"
 
 #. module: base_import
 #. odoo-javascript
@@ -924,7 +944,6 @@ msgstr ""
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Use first row as header"
 msgstr "İlk satırı başlık olarak kullan"
 
@@ -935,6 +954,8 @@ msgid ""
 "Use unique key across objects for External ID's, for example \"lead_1\" "
 "instead of \"1\""
 msgstr ""
+"Harici Kimlikler için nesneler arasında benzersiz anahtar kullanın, örneğin "
+"\"1\" yerine \"lead_1\""
 
 #. module: base_import
 #: model:ir.model,name:base_import.model_res_users
@@ -974,21 +995,18 @@ msgstr "İçeri aktarım yapabilmek için en az bir alanı yapılandırmalısın
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "at multiple rows"
 msgstr "birden fazla satırda"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "at row"
 msgstr "satır"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "in field"
 msgstr "alanda"
 
@@ -1001,7 +1019,6 @@ msgstr "dakika"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "more"
 msgstr "daha"
 
@@ -1009,12 +1026,11 @@ msgstr "daha"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 msgid "or drag a file"
-msgstr ""
+msgstr "veya bir dosya sürükleyin"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "out of"
 msgstr "out of"
 

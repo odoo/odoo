@@ -27,23 +27,23 @@ msgid ""
 "'%(missing_plan_names)s' analytic plan(s) required on the project '%"
 "(project_name)s' linked to the stock picking."
 msgstr ""
-"'%(missing_plan_names)s' analytiska planer krävs för det projekt '%"
+"'%(missing_plan_names)s' kostnadsredovisningsplaner krävs för det projekt '%"
 "(project_name)s' som är kopplat till lagerplockningen."
 
 #. module: project_stock_account
 #: model:ir.model.fields,field_description:project_stock_account.field_stock_picking_type__analytic_costs
 msgid "Analytic Costs"
-msgstr "Analytiska kostnader"
+msgstr "Kostnadsredovisning"
 
 #. module: project_stock_account
 #: model:ir.model,name:project_stock_account.model_account_analytic_line
 msgid "Analytic Line"
-msgstr "Analytisk objektrad"
+msgstr "Kostnadsredovisningsrad"
 
 #. module: project_stock_account
 #: model:ir.model,name:project_stock_account.model_account_analytic_applicability
 msgid "Analytic Plan's Applicabilities"
-msgstr "Analytiska planers användningsområden"
+msgstr "Användbarhet för kostnadsredovisningsplaner"
 
 #. module: project_stock_account
 #: model:ir.model.fields,field_description:project_stock_account.field_account_analytic_line__category
@@ -66,7 +66,7 @@ msgstr "Domän"
 #. module: project_stock_account
 #: model:ir.module.module,summary:base.module_project_stock_account
 msgid "Handle analytics in Stock pickings with Project"
-msgstr ""
+msgstr "Hantera kostnadsredovisning av lagerplockning genom Projekt"
 
 #. module: project_stock_account
 #: model:ir.model.fields,field_description:project_stock_account.field_account_analytic_applicability__id
@@ -89,12 +89,12 @@ msgstr "Plockningstyp"
 #. module: project_stock_account
 #: model:ir.module.module,shortdesc:base.module_project_stock_account
 msgid "Project Stock Account"
-msgstr ""
+msgstr "Projekt, Lager, Bokföring"
 
 #. module: project_stock_account
 #: model:ir.model,name:project_stock_account.model_stock_move
 msgid "Stock Move"
-msgstr "Lagerflyttning"
+msgstr "Lagertransport"
 
 #. module: project_stock_account
 #: model:ir.model.fields.selection,name:project_stock_account.selection__account_analytic_applicability__business_domain__stock_picking
@@ -107,6 +107,6 @@ msgid ""
 "Validating stock pickings will generate analytic entries for the selected "
 "project. Products set for re-invoicing will also be billed to the customer."
 msgstr ""
-"Att validera lagerplockning innebär att analytiska poster skapas för det "
-"valda projektet. Produkter som ställs in för återfakturering kommer dessutom "
-"att faktureras ut till kunden."
+"Att validera lagerplockning innebär att kostnadsredovisningsverifikationer "
+"skapas för det valda projektet. Produkter som ställs in för "
+"vidarefakturering kommer dessutom att faktureras ut till kunden."

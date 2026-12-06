@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:21+0000\n"
+"POT-Creation-Date: 2026-12-04 18:19+0000\n"
 "PO-Revision-Date: 2026-08-31 12:56+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -51,6 +51,36 @@ msgid ""
 "country. The document type has a country field\n"
 "\n"
 msgstr ""
+"\n"
+"Funcional\n"
+"----------\n"
+"\n"
+"Em alguns países da América Latina, incluindo Argentina e Chile, algumas "
+"transações financeiras, como faturas e contas de fornecedor, são "
+"classificadas por tipos de documento definidos pelas autoridades fiscais "
+"governamentais (no caso da Argentina, ARCA; no caso do Chile, SII).\n"
+"\n"
+"Este módulo destina-se a ser estendido por localizações para gerenciar esses "
+"tipos de documento, sendo uma informação essencial que precisa ser exibida "
+"em relatórios impressos e facilmente identificada no conjunto de faturas e "
+"lançamentos contábeis.\n"
+"\n"
+"Cada tipo de documento possui suas próprias regras e sequência numérica; "
+"esta última é integrada ao número da fatura e à sequência do diário para "
+"facilitar o trabalho do usuário de localização. Para suportar ou não esses "
+"tipos de documento, um Diário possui uma nova opção que permite utilizar ou "
+"não documentos.\n"
+"\n"
+"Técnico\n"
+"---------\n"
+"\n"
+"Se sua localização necessitar desta lógica, será necessário adicionar este "
+"módulo como dependência e, em seu módulo de localização, estender:\n"
+"\n"
+"* o método _localization_use_documents() da empresa.\n"
+"* criar os dados dos tipos de documento existentes para o país específico. O "
+"tipo de documento possui um campo de país.\n"
+"\n"
 
 #. module: l10n_latam_invoice_document
 #: model:ir.model,name:l10n_latam_invoice_document.model_account_chart_template
@@ -95,6 +125,7 @@ msgstr "Já existe outra entrada com o mesmo nome."
 
 #. module: l10n_latam_invoice_document
 #: model_terms:ir.ui.view,arch_db:l10n_latam_invoice_document.view_document_type_filter
+#: model_terms:ir.ui.view,arch_db:l10n_latam_invoice_document.view_document_type_form
 msgid "Archived"
 msgstr "Arquivado"
 
@@ -113,12 +144,17 @@ msgstr "Código usado opor diferentes localizações"
 #. module: l10n_latam_invoice_document
 #: model:ir.model,name:l10n_latam_invoice_document.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Empresa"
 
 #. module: l10n_latam_invoice_document
 #: model:ir.model.fields,field_description:l10n_latam_invoice_document.field_l10n_latam_document_type__country_id
 msgid "Country"
 msgstr "País"
+
+#. module: l10n_latam_invoice_document
+#: model:ir.model.fields,field_description:l10n_latam_invoice_document.field_l10n_latam_document_type__country_code
+msgid "Country Code"
+msgstr ""
 
 #. module: l10n_latam_invoice_document
 #: model:ir.model.fields,help:l10n_latam_invoice_document.field_l10n_latam_document_type__country_id
@@ -255,7 +291,7 @@ msgstr "Lançamento de diário"
 #. module: l10n_latam_invoice_document
 #: model:ir.model,name:l10n_latam_invoice_document.model_account_move_reversal
 msgid "Journal Entry Reversal"
-msgstr ""
+msgstr "Reversão de lançamento no diário"
 
 #. module: l10n_latam_invoice_document
 #: model:ir.model,name:l10n_latam_invoice_document.model_account_move_line
@@ -285,12 +321,12 @@ msgstr "L10N Latam - Usar documentos"
 #. module: l10n_latam_invoice_document
 #: model:ir.module.module,shortdesc:base.module_l10n_latam_invoice_document
 msgid "LATAM Document"
-msgstr ""
+msgstr "Documento LATAM"
 
 #. module: l10n_latam_invoice_document
 #: model:ir.module.module,summary:base.module_l10n_latam_invoice_document
 msgid "LATAM Document Types"
-msgstr ""
+msgstr "Tipos de documentos LATAM"
 
 #. module: l10n_latam_invoice_document
 #: model:ir.model.fields,field_description:l10n_latam_invoice_document.field_l10n_latam_document_type__write_uid
@@ -346,6 +382,8 @@ msgid ""
 "Prefix for Documents Codes on Invoices and Journal Entries. For eg. 'FA ' "
 "will build 'FA 0001-0000001' Document Number"
 msgstr ""
+"Prefixo para códigos de documentos em notas fiscais e lançamentos contábeis. "
+"Por exemplo, “FA ” formará o número de documento “FA 0001-0000001”"
 
 #. module: l10n_latam_invoice_document
 #: model:ir.model.fields,field_description:l10n_latam_invoice_document.field_l10n_latam_document_type__sequence
@@ -361,6 +399,13 @@ msgstr "Mostrar tipos de documentos ativos"
 #: model_terms:ir.ui.view,arch_db:l10n_latam_invoice_document.view_document_type_filter
 msgid "Show archived document types"
 msgstr "Mostrar tipos de documentos arquivados"
+
+#. module: l10n_latam_invoice_document
+#: model:ir.model.fields,help:l10n_latam_invoice_document.field_l10n_latam_document_type__country_code
+msgid ""
+"The ISO country code in two chars. \n"
+"You can use this field for quick search."
+msgstr ""
 
 #. module: l10n_latam_invoice_document
 #: model:ir.model.fields,help:l10n_latam_invoice_document.field_l10n_latam_document_type__name

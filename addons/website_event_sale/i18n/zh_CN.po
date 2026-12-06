@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 13:56+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -31,6 +31,8 @@ msgid ""
 "\n"
 "Sell event tickets through eCommerce app.\n"
 msgstr ""
+"\n"
+"通过电子商务应用销售活动门票。\n"
 
 #. module: website_event_sale
 #: model_terms:ir.ui.view,arch_db:website_event_sale.event_confirmation
@@ -44,17 +46,18 @@ msgstr "<b>开始</b>"
 
 #. module: website_event_sale
 #: model_terms:ir.ui.view,arch_db:website_event_sale.event_confirmation
-msgid "<i class=\"oi me-2\" data-icon=\"check\" role=\"img\"/>Registered"
-msgstr "<i class=\"oi me-2\" data-icon=\"check\" role=\"img\"/> 已登记"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/"
+">Registered"
+msgstr ""
 
 #. module: website_event_sale
 #: model_terms:ir.ui.view,arch_db:website_event_sale.registration_attendee_details
 msgid ""
 "<span>Sign In</span>\n"
-"                <span class=\"oi\" data-icon=\"login\"/>"
+"                <span class=\"oi\" data-icon=\"login\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
-"<span>登录</span>\n"
-"                <span class=\"oi\" data-icon=\"login\"/>"
 
 #. module: website_event_sale
 #. odoo-python
@@ -84,17 +87,12 @@ msgstr "显示名称"
 #. module: website_event_sale
 #: model:ir.model,name:website_event_sale.model_event_event
 msgid "Event"
-msgstr ""
+msgstr "事件"
 
 #. module: website_event_sale
 #: model:ir.model,name:website_event_sale.model_event_sale_report
 msgid "Event Sales Report"
 msgstr "活动销售报表"
-
-#. module: website_event_sale
-#: model_terms:ir.ui.view,arch_db:website_event_sale.event_confirmation
-msgid "Event Subtitle"
-msgstr "活动副标题"
 
 #. module: website_event_sale
 #: model:ir.model,name:website_event_sale.model_event_event_ticket
@@ -142,6 +140,11 @@ msgstr "ID"
 #. module: website_event_sale
 #: model:ir.module.module,shortdesc:base.module_website_event_sale
 msgid "Online Event Ticketing"
+msgstr "在线活动售票"
+
+#. module: website_event_sale
+#: model_terms:ir.ui.view,arch_db:website_event_sale.event_confirmation
+msgid "Online event"
 msgstr ""
 
 #. module: website_event_sale
@@ -151,7 +154,6 @@ msgstr "价格表规则"
 
 #. module: website_event_sale
 #: model:ir.model,name:website_event_sale.model_product_template
-#, fuzzy
 msgid "Product"
 msgstr "产品"
 
@@ -179,7 +181,7 @@ msgstr "销售订单明细"
 #. module: website_event_sale
 #: model:ir.module.module,summary:base.module_website_event_sale
 msgid "Sell event tickets online"
-msgstr ""
+msgstr "在线销售活动门票"
 
 #. module: website_event_sale
 #. odoo-python
@@ -190,12 +192,12 @@ msgstr "很抱歉，%(ticket)s门票%(event)s事件都售完了。"
 #. module: website_event_sale
 #. odoo-python
 #: code:addons/website_event_sale/models/sale_order.py:0
-#, fuzzy
 msgid ""
 "Sorry, only %(remaining_seats)d seats are still available for the %(ticket)s "
 "ticket for the %(event)s event%(slot)s."
 msgstr ""
-"很抱歉，%(event)s活动%(slot)s的%(ticket)s门票只剩%(remaining_seats)d个座位。"
+"抱歉，%(event)s 活动的 %(ticket)s 门票仅剩 %(remaining_seats)d 个座位%"
+"(slot)s。"
 
 #. module: website_event_sale
 #. odoo-python

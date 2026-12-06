@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 13:52+0000\n"
 "Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
@@ -28,11 +28,6 @@ msgid ""
 msgstr ""
 "(object.state in ('draft', 'sent') and 'Tilbud – %s' % (object.name)) or "
 "'Ordre – %s' % (object.name)"
-
-#. module: sale_pdf_quote_builder
-#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_kanban
-msgid "<span class=\"pe-2\">Templates:</span>"
-msgstr "<span class=\"pe-2\">Skabeloner:</span>"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_kanban
@@ -73,6 +68,27 @@ msgstr "Aktiv"
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__add_by_default
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_search_view
 msgid "Add By Default"
+msgstr "Tilføj som standard"
+
+#. module: sale_pdf_quote_builder
+#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.sale_order_template_form
+msgid "Add Pages"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
+#: model:ir.actions.act_window,name:sale_pdf_quote_builder.quotation_document_action
+#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order__quotation_document_ids
+#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order_template__quotation_document_ids
+#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__sale_pdf_form_field__document_type__quotation_document
+#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.res_config_settings_view_form
+msgid "Additional Pages"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
+#. odoo-python
+#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
+#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__footer
+msgid "After quote"
 msgstr ""
 
 #. module: sale_pdf_quote_builder
@@ -110,12 +126,19 @@ msgstr "Tilgængelige produktdokumenter"
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order__available_quotation_document_ids
 msgid "Available Quotation Documents"
+msgstr "Tilgængelige tilbudsdokumenter"
+
+#. module: sale_pdf_quote_builder
+#. odoo-python
+#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
+#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__header
+msgid "Before quote"
 msgstr ""
 
 #. module: sale_pdf_quote_builder
 #: model:ir.module.module,description:base.module_sale_pdf_quote_builder
 msgid "Build nice quotations"
-msgstr ""
+msgstr "Lav flotte tilbud"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__checksum
@@ -136,7 +159,7 @@ msgstr "Virksomhed"
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.product_document_form
 msgid "Configure"
-msgstr ""
+msgstr "Konfigurer"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_form
@@ -225,7 +248,7 @@ msgstr "Redigér"
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_product_document__form_field_ids
 msgid "Fields"
-msgstr ""
+msgstr "Felter"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__raw
@@ -236,13 +259,6 @@ msgstr "Filindhold (rå)"
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__file_size
 msgid "File Size"
 msgstr "Filstørrelse"
-
-#. module: sale_pdf_quote_builder
-#. odoo-python
-#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
-#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__footer
-msgid "Footer"
-msgstr "Sidefod"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_pdf_form_field__name
@@ -274,32 +290,7 @@ msgstr "Formularfelter i dokumenter oprettet som en del af et tilbud."
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__has_thumbnail
 msgid "Has Thumbnail"
-msgstr ""
-
-#. module: sale_pdf_quote_builder
-#. odoo-python
-#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
-#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__header
-msgid "Header"
-msgstr "Sidehoved"
-
-#. module: sale_pdf_quote_builder
-#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__sale_pdf_form_field__document_type__quotation_document
-msgid "Header/Footer"
-msgstr "Sidehoved/sidefod"
-
-#. module: sale_pdf_quote_builder
-#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order_template__quotation_document_ids
-msgid "Headers and footers"
-msgstr "Sidehoved og sidefødder"
-
-#. module: sale_pdf_quote_builder
-#: model:ir.actions.act_window,name:sale_pdf_quote_builder.quotation_document_action
-#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order__quotation_document_ids
-#: model:ir.ui.menu,name:sale_pdf_quote_builder.sale_menu_quotation_document_action
-#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.res_config_settings_view_form
-msgid "Headers/Footers"
-msgstr "Sidehoved/sidefødder"
+msgstr "Har miniature"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_form
@@ -322,15 +313,13 @@ msgstr "ID"
 msgid ""
 "If checked, this header or footer will be added by default on new quotes."
 msgstr ""
+"Hvis markeret, tilføjes dette sidehoved eller denne sidefod som standard på "
+"nye tilbud."
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,help:sale_pdf_quote_builder.field_quotation_document__active
-msgid ""
-"If unchecked, it will allow you to hide the header or footer without "
-"removing it."
+msgid "If unchecked, it will allow you to hide the page without removing it."
 msgstr ""
-"Hvis feltet ikke er markeret, vil du kunne skjule sidehoved eller sidefod "
-"uden at fjerne dem."
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__image_height
@@ -425,6 +414,11 @@ msgid "Mark fields as safe to fill in the quote."
 msgstr "Markér felter som sikre for at udfylde tilbuddet."
 
 #. module: sale_pdf_quote_builder
+#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__mimetype
 msgid "Mime Type"
 msgstr "Mime-type"
@@ -449,7 +443,7 @@ msgstr "Kun PDF-dokumenter kan bruges som sidehoved eller sidefod."
 #. module: sale_pdf_quote_builder
 #: model:ir.model,name:sale_pdf_quote_builder.model_sale_order_template
 msgid "Order Templates"
-msgstr ""
+msgstr "Ordreskabeloner"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__original_id
@@ -464,25 +458,16 @@ msgstr "Sti"
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.actions.act_window,help:sale_pdf_quote_builder.quotation_document_action
 msgid ""
-"Personalize your quotes with catchy header and footer pages\n"
+"Personalize your quotes with catchy additional pages\n"
 "                <br>\n"
 "                to boost your sales."
 msgstr ""
-"Tilpas dine tilbud med iøjnefaldende sider med sidehoved og sidefod\n"
-"                <br>\n"
-"                for at øge dine salg."
 
 #. module: sale_pdf_quote_builder
 #. odoo-python
 #: code:addons/sale_pdf_quote_builder/models/sale_pdf_form_field.py:0
 msgid "Please use only relational fields until the last value of your path."
 msgstr "Brug venligst kun relationsfelter indtil stiens sidste værdi."
-
-#. module: sale_pdf_quote_builder
-#. odoo-python
-#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
-msgid "Product > %s"
-msgstr ""
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model,name:sale_pdf_quote_builder.model_product_document
@@ -545,12 +530,12 @@ msgstr "Rapportér handling"
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__res_access_read
 msgid "Res Access Read"
-msgstr ""
+msgstr "Ressourceadgang – læs"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__res_access_write
 msgid "Res Access Write"
-msgstr ""
+msgstr "Ressourceadgang – skriv"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__res_field
@@ -592,7 +577,7 @@ msgstr "Salgsordrelinje"
 #. module: sale_pdf_quote_builder
 #: model:ir.module.module,shortdesc:base.module_sale_pdf_quote_builder
 msgid "Sales PDF Quotation Builder"
-msgstr ""
+msgstr "PDF-tilbudsbygger til salg"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__sequence
@@ -646,7 +631,7 @@ msgstr "Dette dokument"
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__thumbnail
 msgid "Thumbnail"
-msgstr ""
+msgstr "Miniature"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__type
@@ -655,8 +640,8 @@ msgstr "Type"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.actions.act_window,help:sale_pdf_quote_builder.quotation_document_action
-msgid "Upload quotation headers and footers"
-msgstr "Upload sidehoveder og sidefødder til tilbud"
+msgid "Upload pages to add before or after your quotations"
+msgstr ""
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__url
@@ -666,7 +651,7 @@ msgstr "URL"
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_form
 msgid "Visible to all"
-msgstr ""
+msgstr "Kan ses af alle"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__voice_ids

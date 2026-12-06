@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 13:52+0000\n"
 "Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
@@ -39,8 +39,8 @@ msgstr "15% på din ordre"
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/order_summary/order_summary.js:0
-msgid "A coupon/loyalty card must have a unique code."
-msgstr "En rabatkupon eller et medlemskort skal have en unik kode."
+msgid "A coupon/reward card must have a unique code."
+msgstr ""
 
 #. module: pos_loyalty
 #. odoo-python
@@ -178,6 +178,7 @@ msgstr "Rabat og loyalitet"
 #: model:ir.model.fields,field_description:pos_loyalty.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_barcode_rule__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_card__display_name
+#: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_history__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_mail__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_program__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_reward__display_name
@@ -195,6 +196,7 @@ msgstr "Visningsnavn"
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.js:0
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Enter Code"
 msgstr "Indtast kode"
 
@@ -257,6 +259,11 @@ msgid "Gift cards & eWallet"
 msgstr "Gavekort og digital tegnebog"
 
 #. module: pos_loyalty
+#: model:ir.model,name:pos_loyalty.model_loyalty_history
+msgid "History for Loyalty cards and Ewallets"
+msgstr ""
+
+#. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_pos_order_line__points_cost
 msgid "How many points this reward cost."
 msgstr ""
@@ -265,6 +272,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_loyalty.field_account_move_line__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_barcode_rule__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_card__id
+#: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_history__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_mail__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_program__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_reward__id
@@ -312,7 +320,6 @@ msgstr "Loyalitetspoint"
 
 #. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_loyalty_program
-#: model:loyalty.program,name:pos_loyalty.loyalty_program
 msgid "Loyalty Program"
 msgstr "Loyalitetsprogram"
 
@@ -474,9 +481,16 @@ msgid ""
 msgstr ""
 
 #. module: pos_loyalty
+#. odoo-javascript
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order_line__reward_id
 msgid "Reward"
 msgstr "Belønning"
+
+#. module: pos_loyalty
+#: model:loyalty.program,name:pos_loyalty.loyalty_program
+msgid "Rewards Program"
+msgstr ""
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -583,11 +597,9 @@ msgstr ""
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_loyalty_mail__pos_report_print_id
 msgid ""
-"The report action to be executed when creating a coupon/gift card/loyalty "
+"The report action to be executed when creating a coupon/gift card/reward "
 "card in the PoS."
 msgstr ""
-"Den rapporthandling, der udføres, når en kupon, et gavekort eller et "
-"loyalitetskort oprettes i POS."
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -658,8 +670,8 @@ msgstr "Brug appen Digital tegnebog til at betale"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_rule__valid_product_ids
-msgid "Valid Product"
-msgstr "Gyldigt produkt"
+msgid "Valid Products"
+msgstr ""
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -693,6 +705,24 @@ msgid "You must set '%(mail_template)s' before setting '%(report)s'."
 msgstr "Du skal indstille '%(mail_template)s' før du indstiller '%(report)s'."
 
 #. module: pos_loyalty
+#. odoo-javascript
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "eWallet"
+msgstr ""
+
+#. module: pos_loyalty
+#. odoo-javascript
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "eWallet Pay"
+msgstr ""
+
+#. module: pos_loyalty
+#. odoo-javascript
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "eWallet Refund"
+msgstr ""
+
+#. module: pos_loyalty
 #: model_terms:ir.ui.view,arch_db:pos_loyalty.pos_order_receipt
 msgid "no expiration"
 msgstr ""
@@ -701,6 +731,3 @@ msgstr ""
 #: model:ir.model.fields,help:pos_loyalty.field_loyalty_rule__valid_product_ids
 msgid "these are the products that are valid for this rule."
 msgstr ""
-
-#~ msgid "Reset Programs"
-#~ msgstr "Nulstil kampagner"

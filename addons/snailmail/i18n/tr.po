@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 20:27+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -40,6 +40,9 @@ msgid ""
 "Allows users to send documents by post\n"
 "=====================================================\n"
 msgstr ""
+"\n"
+"Kullanıcıların belgeleri posta yoluyla göndermesine izin verir\n"
+"=====================================================\n"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__error_code__attachment_error
@@ -108,7 +111,7 @@ msgstr "Her iki taraf da"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "Bounced"
-msgstr ""
+msgstr "İletilmeyen"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__error_code__credit_error
@@ -124,6 +127,7 @@ msgstr "İptal"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__canceled
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Cancelled"
 msgstr "İptal Edildi"
 
@@ -181,6 +185,7 @@ msgstr "Tarafından oluşturuldu"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__create_date
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Created on"
 msgstr "Oluşturuldu"
 
@@ -188,7 +193,7 @@ msgstr "Oluşturuldu"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "Dispatched"
-msgstr ""
+msgstr "Sevk Edildi"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_ir_actions_report__display_name
@@ -223,6 +228,7 @@ msgstr "E-Posta İşlemleri"
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__error_code
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__error
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Error"
 msgstr "Hata"
 
@@ -256,6 +262,7 @@ msgstr "ID"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__pending
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "In Queue"
 msgstr "Sırada"
 
@@ -279,7 +286,7 @@ msgstr "Geçersiz alıcı adı."
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__error_code__letter_undeliverable
 msgid "LETTER_UNDELIVERABLE"
-msgstr ""
+msgstr "LETTER_UNDELIVERABLE"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__write_uid
@@ -301,13 +308,13 @@ msgstr "Mektup"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "Letter Undeliverable"
-msgstr ""
+msgstr "Mektup Teslim Edilemedi"
 
 #. module: snailmail
 #. odoo-python
-#: code:addons/snailmail/controller/snailmail_webhook.py:0
+#: code:addons/snailmail/controllers/snailmail_webhook.py:0
 msgid "Letter is delivered successfully"
-msgstr ""
+msgstr "Mektup başarıyla teslim edildi"
 
 #. module: snailmail
 #. odoo-python
@@ -317,12 +324,13 @@ msgstr "Snailmail ile posta yoluyla gönderilen mektup"
 
 #. module: snailmail
 #. odoo-python
-#: code:addons/snailmail/controller/snailmail_webhook.py:0
+#: code:addons/snailmail/controllers/snailmail_webhook.py:0
 msgid "Letter was unable to be delivered"
-msgstr ""
+msgstr "Mektup teslim edilemedi"
 
 #. module: snailmail
 #: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_list
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Letters"
 msgstr "Mektuplar"
 
@@ -339,7 +347,7 @@ msgstr "Mesaj"
 #. module: snailmail
 #: model:ir.model,name:snailmail.model_mail_notification
 msgid "Message Notification"
-msgstr ""
+msgstr "Mesaj Bildirimi"
 
 #. module: snailmail
 #. odoo-javascript
@@ -408,8 +416,9 @@ msgstr "Renkli Yazdır"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__process
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Processing"
-msgstr ""
+msgstr "İşleniyor"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__partner_id
@@ -442,6 +451,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__sent
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Sent"
 msgstr "Gönderildi"
 
@@ -454,7 +464,7 @@ msgstr "Gönderen"
 #: model:iap.service,name:snailmail.iap_service_snailmail
 #: model:ir.module.module,shortdesc:base.module_snailmail
 msgid "Snail Mail"
-msgstr ""
+msgstr "Snail Mail"
 
 #. module: snailmail
 #. odoo-python
@@ -530,7 +540,7 @@ msgstr "Snailmail Deneme Hatası"
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__mail_notification__failure_type__sn_undeliverable
 msgid "Snailmail Undeliverable"
-msgstr ""
+msgstr "Normal Posta Teslim Edilemedi"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__mail_notification__failure_type__sn_error
@@ -540,7 +550,7 @@ msgstr "Snailmail Bilinmeyen Hata"
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__letter_uid
 msgid "Snailmail letter ID"
-msgstr ""
+msgstr "Normal posta mektup kimliği"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_mail_mail__snailmail_error
@@ -565,6 +575,7 @@ msgstr "İl/Eyalet"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__state
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Status"
 msgstr "Durumu"
 
@@ -612,12 +623,14 @@ msgid ""
 "The document has been accepted by postal service provider and is being "
 "processed.<br>The tracking id is %s"
 msgstr ""
+"Belge posta hizmet sağlayıcısı tarafından kabul edildi ve işleniyor."
+"<br>Takip kimliği: %s"
 
 #. module: snailmail
 #. odoo-python
 #: code:addons/snailmail/models/snailmail_letter.py:0
 msgid "The document to be sent exceeds the maximum allowed limit of 8 pages."
-msgstr ""
+msgstr "Gönderilecek belge, izin verilen maksimum 8 sayfa sınırını aşıyor."
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_mail_mail__message_type
@@ -669,6 +682,11 @@ msgid ""
 "If not sent or delivered, it will got in state 'Error' and the error message "
 "will be displayed in the field 'Error Message'."
 msgstr ""
+"Bir mektup oluşturulduğunda durum 'Beklemede' olur.\n"
+"Mektup sağlayıcıya doğru şekilde gönderilirse durum 'işleniyor' olur.\n"
+"Sağlayıcı mektubun teslim edildiğini onaylarsa durum 'Gönderildi' olur.\n"
+"Gönderilemez veya teslim edilemezse, durum 'Hata'ya geçer ve hata mesajı "
+"'Hata Mesajı' alanında görüntülenir."
 
 #. module: snailmail
 #. odoo-python
@@ -694,18 +712,3 @@ msgstr ""
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__zip
 msgid "Zip"
 msgstr "PK"
-
-#~ msgid "The document was correctly sent by post.<br>The tracking id is %s"
-#~ msgstr ""
-#~ "Belge posta yoluyla doğru bir şekilde gönderildi.<br>İzleme kimliği: %s"
-
-#~ msgid ""
-#~ "When a letter is created, the status is 'Pending'.\n"
-#~ "If the letter is correctly sent, the status goes in 'Sent',\n"
-#~ "If not, it will got in state 'Error' and the error message will be "
-#~ "displayed in the field 'Error Message'."
-#~ msgstr ""
-#~ "Bir mektup oluşturulduğunda, durum 'Beklemede' olur.\n"
-#~ "Mektup doğru bir şekilde gönderilirse, durum 'Gönderildi' olarak geçer,\n"
-#~ "Aksi takdirde, 'Hata' durumuna geçecek ve hata mesajı 'Hata Mesajı' "
-#~ "alanında görüntülenecektir."

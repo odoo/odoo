@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.2a1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 15:23+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -20,9 +20,29 @@ msgstr ""
 "X-Generator: Weblate 2026.8.1\n"
 
 #. module: pos_mollie
+#. odoo-python
+#: code:addons/pos_mollie/models/pos_payment_method.py:0
+msgid ""
+"%(description)s\n"
+"Status: %(status)s\n"
+"Mode: %(mode)s\n"
+"Brand: %(brand)s\n"
+"Model: %(model)s\n"
+"Serial Number: %(serialNumber)s\n"
+"Supported currency: %(currency)s"
+msgstr ""
+
+#. module: pos_mollie
 #: model:ir.model.fields,field_description:pos_mollie.field_pos_payment_method__display_name
 msgid "Display Name"
 msgstr "Nome de exibição"
+
+#. module: pos_mollie
+#: model_terms:ir.ui.view,arch_db:pos_mollie.pos_payment_method_view_form_inherit_pos_mollie
+msgid ""
+"Don't forget to set the API key on the Mollie payment provider before using "
+"this payment method."
+msgstr ""
 
 #. module: pos_mollie
 #. odoo-javascript
@@ -44,6 +64,12 @@ msgstr "ID"
 #. module: pos_mollie
 #: model:ir.module.module,summary:base.module_pos_mollie
 msgid "Integrate your POS with a Mollie payment terminal"
+msgstr "Integre seu PDV com um terminal de pagamento Mollie"
+
+#. module: pos_mollie
+#. odoo-python
+#: code:addons/pos_mollie/models/pos_payment_method.py:0
+msgid "Invalid Mollie payment ID."
 msgstr ""
 
 #. module: pos_mollie
@@ -72,10 +98,18 @@ msgstr "ID do terminal Mollie"
 #: code:addons/pos_mollie/static/src/payment_mollie.js:0
 msgid "No internet connection. Waiting for recovery to confirm the payment..."
 msgstr ""
+"Sem conexão com a internet. Aguardando a recuperação para confirmar o "
+"pagamento..."
 
 #. module: pos_mollie
 #: model:ir.module.module,shortdesc:base.module_pos_mollie
 msgid "POS Mollie"
+msgstr "PDV Mollie"
+
+#. module: pos_mollie
+#. odoo-python
+#: code:addons/pos_mollie/models/pos_payment_method.py:0
+msgid "Please set Mollie credentials for the terminal id and api key %s."
 msgstr ""
 
 #. module: pos_mollie
@@ -94,6 +128,11 @@ msgid "Point of Sale Payment Method"
 msgstr "Método de pagamento no Ponto de Venda"
 
 #. module: pos_mollie
+#: model_terms:ir.ui.view,arch_db:pos_mollie.pos_payment_method_view_form_inherit_pos_mollie
+msgid "Test"
+msgstr ""
+
+#. module: pos_mollie
 #. odoo-javascript
 #: code:addons/pos_mollie/static/src/payment_mollie.js:0
 msgid "The payment failed for an unknown reason."
@@ -106,7 +145,27 @@ msgid "The payment has timed out."
 msgstr "O prazo para o pagamento expirou."
 
 #. module: pos_mollie
+#. odoo-python
+#: code:addons/pos_mollie/models/pos_payment_method.py:0
+msgid "This Mollie payment does not belong to this Point of Sale."
+msgstr ""
+
+#. module: pos_mollie
+#. odoo-python
+#: code:addons/pos_mollie/models/pos_payment_method.py:0
+msgid ""
+"This payment method is not available in an open session of this Point of "
+"Sale."
+msgstr ""
+
+#. module: pos_mollie
 #. odoo-javascript
 #: code:addons/pos_mollie/static/src/payment_mollie.js:0
 msgid "You can only refund an order that was paid for with Mollie."
 msgstr "Você só pode reembolsar um pedido que tenha sido pago com Mollie."
+
+#. module: pos_mollie
+#. odoo-python
+#: code:addons/pos_mollie/models/pos_payment_method.py:0
+msgid "You do not have the necessary permissions to access this payment."
+msgstr "Você não tem as permissões necessárias para acessar este pagamento."

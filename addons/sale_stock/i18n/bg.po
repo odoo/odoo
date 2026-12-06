@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:46+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -76,7 +76,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/sale_stock_forecasted/forecasted_details.xml:0
 msgid "1 Quotation"
-msgstr ""
+msgstr "1 оферта"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.return_label
@@ -90,6 +90,11 @@ msgstr ""
 msgid ""
 "<i class=\"oi me-1\" data-icon=\"calendar_today\"/>\n"
 "                            Expected delivery:"
+msgstr ""
+
+#. module: sale_stock
+#: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_template
+msgid "<i class=\"oi me-1\" data-icon=\"reply\"/>Return"
 msgstr ""
 
 #. module: sale_stock
@@ -128,6 +133,11 @@ msgid "<span class=\"ms-2\">days after delivery</span>"
 msgstr ""
 
 #. module: sale_stock
+#: model_terms:ir.ui.view,arch_db:sale_stock.view_picking_form
+msgid "<span class=\"o_stat_text\">Sales Order</span>"
+msgstr ""
+
+#. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.stock_production_lot_view_form
 msgid "<span class=\"o_stat_text\">Sales</span>"
 msgstr "<span class=\"o_stat_text\">Продажби</span>"
@@ -135,7 +145,7 @@ msgstr "<span class=\"o_stat_text\">Продажби</span>"
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.report_delivery_document_inherit_sale_stock
 msgid "<strong>Customer Reference</strong>"
-msgstr ""
+msgstr "<strong>Идентификатор на клиент</strong>"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.report_delivery_document_inherit_sale_stock
@@ -175,7 +185,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/widgets/qty_at_date_widget.xml:0
 msgid "All planned operations included"
-msgstr ""
+msgstr "Включени са всички планирани операции"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_res_company__allow_spontaneous_returns
@@ -192,7 +202,7 @@ msgstr ""
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_stock_rules_report__so_route_ids
 msgid "Apply specific routes"
-msgstr ""
+msgstr "Прилагане на специфични маршрути"
 
 #. module: sale_stock
 #: model:ir.model.fields.selection,name:sale_stock.selection__sale_order__picking_policy__direct
@@ -220,6 +230,20 @@ msgstr "На разположение"
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/widgets/qty_at_date_widget.xml:0
 msgid "Available in stock"
+msgstr "Налично в наличност"
+
+#. module: sale_stock
+#: model:ir.model.fields,help:sale_stock.field_sale_order__delivery_status
+msgid ""
+"Blue: Not Delivered/Started\n"
+"            Orange: Partially Delivered\n"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
+msgstr ""
+
+#. module: sale_stock
+#: model:ir.model.fields.selection,name:sale_stock.selection__sale_order__delivery_status__cancel
+msgid "Cancelled"
 msgstr ""
 
 #. module: sale_stock
@@ -233,6 +257,8 @@ msgstr ""
 #: model:ir.model.fields,help:sale_stock.field_stock_rules_report__so_route_ids
 msgid "Choose to apply SO lines specific routes."
 msgstr ""
+"Изберете да приложите специфични маршрути за редовете на поръчката за "
+"продажба."
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_res_company
@@ -243,7 +269,7 @@ msgstr "Фирма"
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_sale_order__effective_date
 msgid "Completion date of the first delivery order."
-msgstr ""
+msgstr "Дата на завършване на първата поръчка за доставка."
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_res_config_settings
@@ -269,7 +295,7 @@ msgstr ""
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.report_delivery_document_inherit_sale_stock
 msgid "Customer reference"
-msgstr ""
+msgstr "Референция на клиента"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_res_users__property_warehouse_id
@@ -288,6 +314,11 @@ msgid "Delivery Orders"
 msgstr "Поръчки за доставка"
 
 #. module: sale_stock
+#: model:ir.model.fields,field_description:sale_stock.field_sale_order__delivery_status
+msgid "Delivery Status"
+msgstr ""
+
+#. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_sale_order__expected_date
 msgid ""
 "Delivery date you can promise to the customer, computed from the minimum "
@@ -295,6 +326,11 @@ msgid ""
 "shipping, the shipping policy of the order will be taken into account to "
 "either use the minimum or maximum lead time of the order lines."
 msgstr ""
+"Дата на доставка, която можете да обещаете на клиента, изчислена според "
+"минималния срок за изпълнение на редовете в поръчката в случай на продукти "
+"тип ''Услуга''. В случай на доставка, ще се вземе предвид политиката на "
+"доставка на поръчката, за да се използва или минималният, или максималният "
+"срок за изпълнение на редовете."
 
 #. module: sale_stock
 #. odoo-javascript
@@ -330,14 +366,14 @@ msgstr "Име за показване"
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__display_qty_widget
 msgid "Display Qty Widget"
-msgstr ""
+msgstr "Показване на джаджа за количество"
 
 #. module: sale_stock
 #. odoo-python
 #: code:addons/sale_stock/models/sale_order.py:0
 msgid ""
 "Do not forget to change the partner on the following delivery orders: %s"
-msgstr ""
+msgstr "Не забравяйте да смените партньора в следните поръчки за доставка: %s"
 
 #. module: sale_stock
 #. odoo-javascript
@@ -353,7 +389,7 @@ msgstr "Реална дата"
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.exception_on_picking
 msgid "Exception(s) occurred on the picking:"
-msgstr ""
+msgstr "Възникнаха изключения по пикинга:"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.exception_on_so
@@ -401,7 +437,7 @@ msgstr "Свободно количество към момента"
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order__show_json_popover
 msgid "Has late picking"
-msgstr ""
+msgstr "Има закъсняло прехвърляне"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_account_move__id
@@ -431,7 +467,7 @@ msgstr "ID"
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.exception_on_so
 msgid "Impacted Transfer(s):"
-msgstr ""
+msgstr "Засегнати трансфер(и):"
 
 #. module: sale_stock
 #: model:return.reason,name:sale_stock.return_reason_incorrect_specs
@@ -441,7 +477,7 @@ msgstr ""
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.report_delivery_document_inherit_sale_stock
 msgid "Incoterm details"
-msgstr ""
+msgstr "Подробности за инкотермс"
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_route
@@ -451,7 +487,7 @@ msgstr ""
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__is_mto
 msgid "Is Mto"
-msgstr ""
+msgstr "Произвеждане при поръчка ли е"
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_sale_order__picking_policy
@@ -469,7 +505,7 @@ msgstr ""
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order__json_popover
 msgid "JSON data for the popover widget"
-msgstr ""
+msgstr "JSON данни за попъп прозореца"
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_account_move
@@ -495,7 +531,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order__late_availability
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_sale_order_view_search_inherit
 msgid "Late Availability"
-msgstr ""
+msgstr "Закъсняла наличност"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__customer_lead
@@ -528,8 +564,8 @@ msgstr "Може да подрябват ръчни действия."
 #: model:ir.model.fields,help:sale_stock.field_res_config_settings__use_security_lead
 msgid ""
 "Margin of error for dates promised to customers. Products will be scheduled "
-"for delivery that many days earlier than the actual promised date, to cope "
-"with unexpected delays in the supply chain."
+"for delivery that many days earlier than the promised date, to cope with "
+"unexpected delays in the supply chain."
 msgstr ""
 
 #. module: sale_stock
@@ -538,17 +574,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale_stock.res_config_settings_view_form_stock
 msgid ""
 "Margin of error for dates promised to customers. Products will be scheduled "
-"for procurement and delivery that many days earlier than the actual promised "
-"date, to cope with unexpected delays in the supply chain."
+"for procurement and delivery that many days earlier than the promised date, "
+"to cope with unexpected delays in the supply chain."
 msgstr ""
-"Марж на грешка за дати, обещани на клиентите. Продуктите ще бъдат насрочени "
-"за доставка, много дни по-рано от реалната обещана дата, за да се справят с "
-"неочаквани закъснения по доставната верига."
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__qty_delivered_method
 msgid "Method to update delivered qty"
-msgstr ""
+msgstr "Метод за актуализиране на доставеното количество"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.res_config_settings_view_form_stock
@@ -556,20 +589,25 @@ msgid "Move forward expected delivery dates by <br/>"
 msgstr ""
 
 #. module: sale_stock
-#: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
+#: model_terms:ir.ui.view,arch_db:sale_stock.stock_picking_view_help
 msgid "No delivery yet! Automate them with sales orders."
-msgstr ""
+msgstr "Все още няма доставка! Автоматизирайте ги с поръчки за продажба."
 
 #. module: sale_stock
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/widgets/qty_at_date_widget.xml:0
 msgid "No future availability"
-msgstr ""
+msgstr "Няма бъдеща наличност"
 
 #. module: sale_stock
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/return_order_dialog/return_order_dialog.xml:0
 msgid "No products are available to return."
+msgstr ""
+
+#. module: sale_stock
+#: model_terms:ir.actions.act_window,help:sale_stock.action_stock_picking_return_report
+msgid "No returns yet"
 msgstr ""
 
 #. module: sale_stock
@@ -620,7 +658,7 @@ msgstr "Продукт"
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_move_line
 msgid "Product Moves (Stock Move Line)"
-msgstr ""
+msgstr "Движения на продукти (ред за преместване на запаси)"
 
 #. module: sale_stock
 #: model:return.reason,name:sale_stock.return_reason_not_meeting_expectations
@@ -630,7 +668,7 @@ msgstr ""
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__qty_to_deliver
 msgid "Qty To Deliver"
-msgstr ""
+msgstr "Количество за доставка"
 
 #. module: sale_stock
 #: model:ir.module.module,summary:base.module_sale_stock
@@ -655,21 +693,17 @@ msgid "Received the wrong item"
 msgstr ""
 
 #. module: sale_stock
-#: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
+#: model_terms:ir.ui.view,arch_db:sale_stock.stock_picking_view_help
 msgid ""
 "Reduce back orders with reservations, locations management, smart\n"
-"                replenishment propositions, shipping connectors, barcode "
+"                    replenishment propositions, shipping connectors, barcode "
 "scanner, etc."
 msgstr ""
-"Намалете оставащите поръчки с резервации, управление на местоположения, "
-"интелигентни\n"
-"                предложения за попълване, връзки за доставка, баркод скенер "
-"и др."
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_reference
 msgid "Reference between stock documents"
-msgstr ""
+msgstr "Референция между складови документи"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order__stock_reference_ids
@@ -680,7 +714,7 @@ msgstr "Референции"
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/widgets/qty_at_date_widget.xml:0
 msgid "Remaining demand available at"
-msgstr ""
+msgstr "Оставащо търсене, налично на"
 
 #. module: sale_stock
 #. odoo-python
@@ -732,6 +766,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale_stock/controllers/return_order.py:0
 msgid "Return reason: %s"
+msgstr ""
+
+#. module: sale_stock
+#: model_terms:ir.actions.act_window,help:sale_stock.action_stock_picking_return_report
+msgid "Returned deliveries will show up here, grouped by return reason."
 msgstr ""
 
 #. module: sale_stock
@@ -794,7 +833,7 @@ msgstr "Редове от поръчка за продажба"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_stock_lot__sale_order_ids
-#: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
+#: model_terms:ir.ui.view,arch_db:sale_stock.stock_picking_view_help
 msgid "Sales Orders"
 msgstr "Поръчки за продажби"
 
@@ -811,17 +850,17 @@ msgstr ""
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.res_config_settings_view_form_stock
 msgid "Schedule deliveries earlier to avoid delays"
-msgstr ""
+msgstr "Планирай доставките по-рано, за да избегнеш забавяния"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_res_config_settings__security_lead
 msgid "Security Lead Time"
-msgstr ""
+msgstr "Резервно време за доставка"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_res_config_settings__use_security_lead
 msgid "Security Lead Time for Sales"
-msgstr ""
+msgstr "Резервно време за доставка за продажби"
 
 #. module: sale_stock
 #. odoo-javascript
@@ -864,7 +903,7 @@ msgstr "Складови движения"
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_forecasted_product_product
 msgid "Stock Replenishment Report"
-msgstr ""
+msgstr "Отчет за попълване на стоките"
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_rule
@@ -874,7 +913,7 @@ msgstr "Правило зс наличност"
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_rules_report
 msgid "Stock Rules report"
-msgstr ""
+msgstr "Отчет за правилата за запасите"
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_replenishment_info
@@ -890,7 +929,7 @@ msgstr "Отчет Правила за наличност"
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/xml/delay_alert.xml:0
 msgid "The delivery"
-msgstr ""
+msgstr "Доставката"
 
 #. module: sale_stock
 #. odoo-javascript
@@ -899,6 +938,8 @@ msgid ""
 "The ordered quantity cannot be decreased below the amount already delivered. "
 "Instead, create a return in your inventory."
 msgstr ""
+"Поръчаното количество не може да бъде намалено под вече доставеното "
+"количество. Вместо това създайте връщане в склада си."
 
 #. module: sale_stock
 #. odoo-python
@@ -907,12 +948,14 @@ msgid ""
 "The ordered quantity of a sale order line cannot be decreased below the "
 "amount already delivered. Instead, create a return in your inventory."
 msgstr ""
+"Поръчаното количество на ред от търговска поръчка не може да бъде намалено "
+"под вече доставеното количество. Вместо това създайте връщане в склада си."
 
 #. module: sale_stock
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/widgets/qty_at_date_widget.xml:0
 msgid "This product is replenished on demand."
-msgstr ""
+msgstr "Този продукт се снабдява при поискване."
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_picking
@@ -927,7 +970,7 @@ msgstr "Трансфери"
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_sale_order__late_availability
 msgid "True if any related picking has late availability"
-msgstr ""
+msgstr "Вярно, ако някое свързано получаване има закъсняла наличност"
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_res_users
@@ -964,13 +1007,14 @@ msgstr "Когато всички продукти за готови"
 #: code:addons/sale_stock/models/sale_order.py:0
 msgid ""
 "You must have a warehouse for line using a delivery in different company."
-msgstr ""
+msgstr "Трябва да имате склад за ред, използващ доставка в различна фирма."
 
 #. module: sale_stock
 #. odoo-python
 #: code:addons/sale_stock/models/sale_order.py:0
 msgid "You must set a warehouse on your sale order to proceed."
 msgstr ""
+"Трябва да зададете склад на вашата поръчка за продажба, за да продължите."
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.exception_on_so
@@ -997,28 +1041,10 @@ msgstr "поръчани вместо"
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.exception_on_picking
 msgid "processed instead of"
-msgstr ""
+msgstr "обработено вместо"
 
 #. module: sale_stock
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/xml/delay_alert.xml:0
 msgid "will be late."
-msgstr ""
-
-#~ msgid "Accrued Orders Wizard"
-#~ msgstr "Съветник за натрупани поръчки"
-
-#~ msgid "Delivered"
-#~ msgstr "Доставен"
-
-#~ msgid "Not Delivered"
-#~ msgstr "Недоставени"
-
-#~ msgid "Partially Delivered"
-#~ msgstr "Частично доставено"
-
-#~ msgid "RETURN"
-#~ msgstr "ВРЪЩАНЕ"
-
-#~ msgid "Stock Valuation"
-#~ msgstr "Оценка на запасите"
+msgstr "ще закъснее."

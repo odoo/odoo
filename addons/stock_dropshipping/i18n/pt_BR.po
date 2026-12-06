@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 18:29+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -41,6 +41,20 @@ msgid ""
 "internal transfer document is needed.\n"
 "\n"
 msgstr ""
+"\n"
+"Gerenciar pedidos de dropshipping\n"
+"=================================\n"
+"\n"
+"Este módulo adiciona um tipo de operação de dropshipping pré-configurado,\n"
+"bem como uma rota de aquisição que permite configurar produtos e pedidos\n"
+"de dropshipping.\n"
+"\n"
+"Quando o dropshipping é utilizado, as mercadorias são transferidas "
+"diretamente\n"
+"de fornecedores para clientes (entrega direta) sem passar pelo depósito\n"
+"do varejista. Neste caso, nenhum documento de transferência interna é "
+"necessário.\n"
+"\n"
 
 #. module: stock_dropshipping
 #: model:ir.model,name:stock_dropshipping.model_res_company
@@ -48,6 +62,7 @@ msgid "Company"
 msgstr "Empresa"
 
 #. module: stock_dropshipping
+#: model:ir.model.fields,field_description:stock_dropshipping.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_product_product__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_purchase_order__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_purchase_order_line__display_name
@@ -55,6 +70,7 @@ msgstr "Empresa"
 #: model:ir.model.fields,field_description:stock_dropshipping.field_sale_order__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_sale_order_line__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_lot__display_name
+#: model:ir.model.fields,field_description:stock_dropshipping.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking_type__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_replenish_mixin__display_name
@@ -66,7 +82,7 @@ msgstr "Nome exibido"
 #: model:ir.module.module,shortdesc:base.module_stock_dropshipping
 #: model:ir.module.module,summary:base.module_stock_dropshipping
 msgid "Drop Shipping"
-msgstr ""
+msgstr "Dropshipping"
 
 #. module: stock_dropshipping
 #: model:ir.model.fields.selection,name:stock_dropshipping.selection__stock_picking_type__code__dropship
@@ -90,6 +106,7 @@ msgid "Dropships"
 msgstr "Envios diretos"
 
 #. module: stock_dropshipping
+#: model:ir.model.fields,field_description:stock_dropshipping.field_account_move_line__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_product_product__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_purchase_order__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_purchase_order_line__id
@@ -97,6 +114,7 @@ msgstr "Envios diretos"
 #: model:ir.model.fields,field_description:stock_dropshipping.field_sale_order__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_sale_order_line__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_lot__id
+#: model:ir.model.fields,field_description:stock_dropshipping.field_stock_move_line__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking_type__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_replenish_mixin__id
@@ -110,6 +128,11 @@ msgid "Is a Dropship"
 msgstr "É um envio direto"
 
 #. module: stock_dropshipping
+#: model:ir.model,name:stock_dropshipping.model_account_move_line
+msgid "Journal Item"
+msgstr "Item de diário"
+
+#. module: stock_dropshipping
 #: model:ir.model,name:stock_dropshipping.model_stock_lot
 msgid "Lot/Serial"
 msgstr "Lote/série"
@@ -118,6 +141,11 @@ msgstr "Lote/série"
 #: model:ir.model,name:stock_dropshipping.model_stock_picking_type
 msgid "Picking Type"
 msgstr "Tipo de separação"
+
+#. module: stock_dropshipping
+#: model:ir.model,name:stock_dropshipping.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr "Movimentações de produto (Linha de Movimentação de Estoque)"
 
 #. module: stock_dropshipping
 #: model:ir.model,name:stock_dropshipping.model_stock_replenish_mixin
@@ -167,7 +195,4 @@ msgstr "Transferir"
 #. module: stock_dropshipping
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking_type__code
 msgid "Type of Operation"
-msgstr ""
-
-msgid "Operation Category"
-msgstr "Categoria da operação"
+msgstr "Tipo de operação"

@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:49+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -32,6 +32,18 @@ msgid ""
 "\n"
 "Please refer to Sale Matrix or Purchase Matrix for the use of this module.\n"
 msgstr ""
+"\n"
+"Consulte as Matrizes de Vendas ou de Compras para saber como utilizar este "
+"módulo.\n"
+
+#. module: product_matrix
+#. odoo-python
+#: code:addons/product_matrix/models/product_template.py:0
+msgid ""
+"%(products)s have more than %(limit)s attribute combinations and cannot be "
+"selected through the grid entry. Consider splitting them into several "
+"products."
+msgstr ""
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
@@ -39,13 +51,13 @@ msgid ""
 "<small>Switch to the \"else\" condition of this block to view or edit the "
 "table.</small>"
 msgstr ""
-"<small>Alterne para a condição “else” deste bloco para visualizar ou editar "
-"a tabela.</small>"
+"<small>Mude para a condição \"else\" deste bloco para visualizar ou editar a "
+"tabela.</small>"
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
 msgid "<strong>Product matrix block</strong>"
-msgstr "<strong>Bloco da matriz de produtos</strong>"
+msgstr "<strong>Bloco da matriz do produto</strong>"
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
@@ -67,13 +79,13 @@ msgstr "Confirmar"
 #. odoo-javascript
 #: code:addons/product_matrix/static/src/xml/product_matrix_dialog.xml:0
 msgid "Discard"
-msgstr ""
+msgstr "Descartar"
 
 #. module: product_matrix
 #: model:ir.model.fields,field_description:product_matrix.field_product_template__display_name
 #: model:ir.model.fields,field_description:product_matrix.field_product_template_attribute_value__display_name
 msgid "Display Name"
-msgstr "Nome exibido"
+msgstr "Nome a apresentar"
 
 #. module: product_matrix
 #: model:ir.model.fields,field_description:product_matrix.field_product_template__id
@@ -84,13 +96,13 @@ msgstr "ID"
 #. module: product_matrix
 #: model:product.template,name:product_matrix.matrix_product_template_shirt
 msgid "My Company Tshirt (GRID)"
-msgstr "Camiseta da minha empresa (grade)"
+msgstr "T-shirt da minha empresa (GRELHA)"
 
 #. module: product_matrix
 #. odoo-javascript
 #: code:addons/product_matrix/static/src/xml/product_matrix.xml:0
 msgid "Not available"
-msgstr ""
+msgstr "Não disponível"
 
 #. module: product_matrix
 #: model:ir.model,name:product_matrix.model_product_template
@@ -100,22 +112,22 @@ msgstr "Produto"
 #. module: product_matrix
 #: model:ir.module.module,shortdesc:base.module_product_matrix
 msgid "Product Matrix"
-msgstr ""
+msgstr "Matriz do producto"
 
 #. module: product_matrix
 #: model:ir.model,name:product_matrix.model_product_template_attribute_value
 msgid "Product Template Attribute Value"
-msgstr "Valor de atributo do modelo de produto"
+msgstr "Valor do atributo do modelo de produto"
 
 #. module: product_matrix
 #: model:product.template,description_sale:product_matrix.matrix_product_template_shirt
 msgid "Show your company love around you =)."
-msgstr "Mostre o amor da sua empresa à sua volta =)."
+msgstr "Mostre o orgulho pela sua empresa a todos à sua volta :)."
 
 #. module: product_matrix
 #: model:ir.module.module,summary:base.module_product_matrix
 msgid "Technical module: Matrix Implementation"
-msgstr ""
+msgstr "Módulo técnico: implementação da matriz"
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
@@ -123,8 +135,14 @@ msgid ""
 "The matrix of product variants of this order will be displayed here, if "
 "there are any."
 msgstr ""
-"A matriz de variantes do produto deste pedido será exibida aqui, se houver "
-"uma."
+"A matriz de variantes do produto deste pedido será apresentada aqui, caso "
+"existam variantes."
+
+#. module: product_matrix
+#. odoo-python
+#: code:addons/product_matrix/models/product_template.py:0
+msgid "Too many combinations"
+msgstr ""
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.extra_price

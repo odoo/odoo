@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:50+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Czech <https://translate.odoo.com/projects/odoo-s19-4/survey/"
@@ -47,6 +47,16 @@ msgid ""
 "answers of question and according to that survey is done. Partners are also\n"
 "sent mails with personal token for the invitation of the survey.\n"
 msgstr ""
+"\n"
+"Vytvářejte krásné průzkumy a vizualizujte odpovědi\n"
+"==============================================\n"
+"\n"
+"Závisí to na odpovědích nebo review některých otázek různých uživatelů. \n"
+"Průzkum může mít více stránek. Každá stránka může obsahovat více otázek \n"
+"a každá otázka může mít více odpovědí. Různí uživatelé mohou dát různé "
+"odpovědi \n"
+"na otázku a podle toho se průzkum provádí. Partnerům jsou také zasílány \n"
+"e-maily s osobním tokenem a pozváním k průzkumu.\n"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__question_count
@@ -165,7 +175,7 @@ msgid ""
 "                <a href=\"/\"><img t-if=\"not "
 "object.survey_id.create_uid.company_id.uses_default_logo\" t-attf-src=\"/"
 "logo.png?company={{ object.survey_id.create_uid.company_id.id }}\" "
-"style=\"vertical-align:baseline;max-width:100px;\"/></a>\n"
+"style=\"vertical-align:baseline;max-width:100px;\"></a>\n"
 "            </td><td style=\"text-align:right;vertical-align:middle;\">\n"
 "                    Certification: <t t-out=\"object.survey_id.display_name "
 "or ''\">Feedback Form</t>\n"
@@ -185,49 +195,13 @@ msgid ""
 "                    certification\n"
 "                </p>\n"
 "                <p>Congratulations for passing the test with a score of "
-"<strong t-out=\"object.scoring_percentage\"/>%!</p>\n"
+"<strong t-out=\"object.scoring_percentage\"></strong>%!</p>\n"
 "            </td></tr>\n"
 "        </tbody>\n"
 "    </table>\n"
 "</div>\n"
 "            "
 msgstr ""
-"<div style=\"background:#F0F0F0;color:#515166;padding:10px 0px;font-"
-"family:Arial,Helvetica,sans-serif;font-size:14px;\">\n"
-"    <table style=\"width:600px;margin:5px auto;\">\n"
-"        <tbody>\n"
-"            <tr><td>\n"
-"                <!-- Používáme logo společnosti, která průzkum vytvořila "
-"(pro řešení případů s více společnostmi) -->\n"
-"                <a href=\"/\"><img t-if=\"not "
-"object.survey_id.create_uid.company_id.uses_default_logo\" t-attf-src=\"/"
-"logo.png?company={{ object.survey_id.create_uid.company_id.id }}\" "
-"style=\"vertical-align:baseline;max-width:100px;\"/></a>\n"
-"            </td><td style=\"text-align:right;vertical-align:middle;\">\n"
-"                    Certifikace <t t-out=\"object.survey_id.display_name or "
-"''\">Feedback Form</t>\n"
-"            </td></tr>\n"
-"        </tbody>\n"
-"    </table>\n"
-"    <table style=\"width:600px;margin:0px auto;background:white;border:1px "
-"solid #e1e1e1;\">\n"
-"        <tbody>\n"
-"            <tr><td style=\"padding:15px 20px 10px 20px;\">\n"
-"                <p>Vážený/á <span t-out=\"object.partner_id.name or "
-"'účastníku'\">účastníku</span></p>\n"
-"                <p>\n"
-"                    Svojí certifikaci\n"
-"                        <strong t-out=\"object.survey_id.display_name or "
-"''\">Výroba nábytku</strong>\n"
-"                    najdete v příloze\n"
-"                </p>\n"
-"                <p>Gratulujeme k úspěšnému složení testu se skóre <strong t-"
-"out=\"object.scoring_percentage\"/>%!</p>\n"
-"            </td></tr>\n"
-"        </tbody>\n"
-"    </table>\n"
-"</div>\n"
-"            "
 
 #. module: survey
 #: model:mail.template,body_html:survey.mail_template_user_input_invite
@@ -235,7 +209,7 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Dear <t t-out=\"object.partner_id.name or "
-"'participant'\">participant</t><br/><br/>\n"
+"'participant'\">participant</t><br><br>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            You have been invited to take a new certification.\n"
 "        </t>\n"
@@ -259,7 +233,7 @@ msgid ""
 "        </div>\n"
 "        <t t-if=\"object.deadline\">\n"
 "            Please answer the survey for <t t-"
-"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br/><br/>\n"
+"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br><br>\n"
 "        </t>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            We wish you good luck!\n"
@@ -271,43 +245,6 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Vážený/á <t t-out=\"object.partner_id.name or "
-"'participant'\">účastníku/čko</t><br/><br/>\n"
-"        <t t-if=\"object.survey_id.certification\">\n"
-"            Byli jste pozváni k nové certifikaci.\n"
-"        </t>\n"
-"        <t t-else=\"\">\n"
-"            Provádíme průzkum a budeme rádi za vaši odpověď.\n"
-"        </t>\n"
-"        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
-"            <a t-att-href=\"(object.get_start_url())\" t-attf-"
-"style=\"background-color: {{user.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
-"{{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
-"font-size:13px;\">\n"
-"                <t t-if=\"object.survey_id.certification\">\n"
-"                    Spustit certifikaci\n"
-"                </t>\n"
-"                <t t-else=\"\">\n"
-"                    Spustit průzkum\n"
-"                </t>\n"
-"            </a>\n"
-"        </div>\n"
-"        <t t-if=\"object.deadline\">\n"
-"            Odpovězte prosím na průzkum k datu <t t-"
-"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br/><br/>\n"
-"        </t>\n"
-"        <t t-if=\"object.survey_id.certification\">\n"
-"            Přejeme hodně štěstí\n"
-"        </t>\n"
-"        <t t-else=\"\">\n"
-"            Předem děkujeme za Vaši účast.\n"
-"        </t>\n"
-"    \n"
-"</div>\n"
-"            "
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_question_form
@@ -908,9 +845,8 @@ msgid "Ask something..."
 msgstr ""
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
 #: model:ir.model.fields.selection,name:survey.selection__survey_survey__survey_type__assessment
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Assessment"
 msgstr "Posouzení"
 
@@ -1139,6 +1075,11 @@ msgstr "Certifikační odznak není pro průzkum %(survey_name)s nakonfigurován
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.certification_report_view_general
 msgid "Certification failed"
+msgstr ""
+
+#. module: survey
+#: model:ir.model.fields,field_description:survey.field_survey_user_input__certification_number
+msgid "Certification n°"
 msgstr ""
 
 #. module: survey
@@ -1739,6 +1680,12 @@ msgid "Duplicate Question"
 msgstr ""
 
 #. module: survey
+#. odoo-javascript
+#: code:addons/survey/static/src/question_page/description_page_field.xml:0
+msgid "Edit"
+msgstr ""
+
+#. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
 msgid "Edit Survey"
 msgstr "Upravit průzkum"
@@ -1905,8 +1852,7 @@ msgid "Gamification Challenge"
 msgstr "Gamifikační výzva"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Gather feedbacks from your employees and customers"
 msgstr "Získejte zpětnou vazbu od svých zaměstnanců a zákazníků"
 
@@ -1959,9 +1905,8 @@ msgid "Handle existing"
 msgstr "Zpracovat existující"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
-msgid "Handle quiz & certifications"
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Handle quiz &amp; certifications"
 msgstr ""
 
 #. module: survey
@@ -2605,6 +2550,7 @@ msgstr "Omezený počet pokusů"
 #. odoo-python
 #: code:addons/survey/models/templates/survey_survey.py:0
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Live Session"
 msgstr "Živá relace"
 
@@ -2650,8 +2596,7 @@ msgid "Mail Template"
 msgstr "Emailová šablona"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Make your presentations more fun by sharing questions live"
 msgstr ""
 
@@ -2947,8 +2892,7 @@ msgid "No Questions yet!"
 msgstr "Zatím žádné otázky!"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "No Survey Found"
 msgstr "Nebyl nalezen žádný průzkum"
 
@@ -3381,8 +3325,7 @@ msgid "Pick a Template..."
 msgstr "Vyberte si šablonu..."
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Pick a sample or"
 msgstr ""
 
@@ -3883,6 +3826,21 @@ msgid "See you soon!"
 msgstr ""
 
 #. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Assessment template"
+msgstr ""
+
+#. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Live Session template"
+msgstr ""
+
+#. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Survey template"
+msgstr ""
+
+#. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_fill_header
 msgid "Select a language"
 msgstr "Vyberte jazyk"
@@ -3921,7 +3879,7 @@ msgstr "Odeslat e-mailem"
 #. module: survey
 #: model:ir.module.module,summary:base.module_survey
 msgid "Send your surveys or share them live."
-msgstr ""
+msgstr "Posílejte své průzkumy nebo je sdílejte živě."
 
 #. module: survey
 #: model:mail.template,description:survey.mail_template_certification
@@ -3980,7 +3938,7 @@ msgstr "Sdílet průzkum"
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_search
 msgid "Shared with"
-msgstr ""
+msgstr "Sdíleno s"
 
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_question__question_type__char_box
@@ -4125,15 +4083,14 @@ msgid "Start date and time"
 msgstr "Datum a čas zahájení"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Start from scratch"
 msgstr ""
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_page_statistics_question
 msgid "Stats"
-msgstr ""
+msgstr "Statistiky"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_user_input__state
@@ -4230,8 +4187,6 @@ msgid "Suggestion"
 msgstr "Návrh"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
 #: model:ir.model,name:survey.model_survey_survey
 #: model:ir.model.fields,field_description:survey.field_gamification_badge__survey_id
 #: model:ir.model.fields,field_description:survey.field_survey_invite__survey_id
@@ -4243,6 +4198,7 @@ msgstr "Návrh"
 #: model_terms:ir.ui.view,arch_db:survey.survey_question_search
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_activity
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_search
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_tree
 #: model_terms:ir.ui.view,arch_db:survey.survey_user_input_line_view_search
@@ -4481,6 +4437,12 @@ msgstr ""
 #: model:ir.model.constraint,message:survey.constraint_survey_survey_badge_uniq
 msgid "The badge for each survey should be unique!"
 msgstr "Odznak pro každý průzkum by měl být jedinečný!"
+
+#. module: survey
+#. odoo-python
+#: code:addons/survey/models/survey_user_input.py:0
+msgid "The certification number must consist only of digits."
+msgstr ""
 
 #. module: survey
 #: model:survey.question.answer,value:survey.survey_feedback_p2_q2_row4
@@ -4763,7 +4725,7 @@ msgstr "Název"
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_invite_view_form
 msgid "To"
-msgstr ""
+msgstr "Na"
 
 #. module: survey
 #. odoo-javascript
@@ -5448,24 +5410,3 @@ msgid ""
 "⚠️ This question is positioned before some or all of its triggers and could "
 "be skipped."
 msgstr ""
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">Completed</"
-#~ "span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">Dokončeno</"
-#~ "span>"
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-"
-#~ "muted\">Registered</span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-"
-#~ "muted\">Registrováno</span>"
-
-#~ msgid "<span class=\"mx-1\">-</span>"
-#~ msgstr "<span class=\"mx-1\">-</span>"

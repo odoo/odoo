@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 15:22+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -29,30 +29,32 @@ msgstr "%s Puncte"
 #. module: pos_loyalty
 #: model:loyalty.program,name:pos_loyalty.15_pc_on_next_order
 msgid "15% on next order"
-msgstr "15% la comanda următoare"
+msgstr "Reducere de 15% la următoarea comandă"
 
 #. module: pos_loyalty
 #: model:loyalty.reward,description:pos_loyalty.15_pc_on_next_order_reward
 msgid "15% on your order"
-msgstr "15% la comanda dumneavoastrǎ"
+msgstr "Reducere de 15% la comanda dvs."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/order_summary/order_summary.js:0
-msgid "A coupon/loyalty card must have a unique code."
-msgstr "Un cupon/card de fidelitate trebuie să aibă un cod unic."
+msgid "A coupon/reward card must have a unique code."
+msgstr ""
 
 #. module: pos_loyalty
 #. odoo-python
 #: code:addons/pos_loyalty/models/loyalty_card.py:0
 msgid "A customer is required to create a %s card."
-msgstr ""
+msgstr "Este necesar un client pentru a crea un card %s."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order_line.js:0
 msgid "A gift card or eWallet top-up can't have a negative quantity."
 msgstr ""
+"Cantitatea unui card cadou sau a unei încărcări de portofel electronic nu "
+"poate fi negativă."
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -72,24 +74,24 @@ msgstr ""
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order__active_payment_programs
 msgid "Active Payment Programs"
-msgstr ""
+msgstr "Programe de plată active"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order__active_rewards
 msgid "Active Rewards"
-msgstr ""
+msgstr "Recompense active"
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/components/popups/manage_giftcard_popup/manage_giftcard_popup.xml:0
 msgid "Add Balance"
-msgstr ""
+msgstr "Adăugați sold"
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/components/popups/manage_giftcard_popup/manage_giftcard_popup.xml:0
 msgid "Add existing Gift Card"
-msgstr ""
+msgstr "Adăugați cardul cadou existent"
 
 #. module: pos_loyalty
 #: model_terms:ir.ui.view,arch_db:pos_loyalty.loyalty_program_view_form_inherit_pos_loyalty
@@ -100,7 +102,7 @@ msgstr "Toate POS-urile"
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/components/popups/manage_giftcard_popup/manage_giftcard_popup.xml:0
 msgid "Amount"
-msgstr "Sumǎ"
+msgstr "Sumă"
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -116,7 +118,7 @@ msgstr "Orice produs"
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order__applied_codes
 msgid "Applied Codes"
-msgstr ""
+msgstr "Coduri aplicate"
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -130,7 +132,7 @@ msgstr "Recompense disponibile"
 #: code:addons/pos_loyalty/receipt/pos_order_receipt.py:0
 #: code:addons/pos_loyalty/static/src/app/utils/printer/generate_printer_data.js:0
 msgid "Balance:"
-msgstr ""
+msgstr "Balanță:"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_rule__promo_barcode
@@ -145,7 +147,7 @@ msgstr "Regulă Cod de Bare"
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order_line__card_id
 msgid "Card"
-msgstr ""
+msgstr "Card bancar"
 
 #. module: pos_loyalty
 #: model:ir.model.fields.selection,name:pos_loyalty.selection__barcode_rule__type__coupon
@@ -161,12 +163,12 @@ msgstr "Punct(e) cupon"
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/order_summary/order_summary.xml:0
 msgid "Current Balance:"
-msgstr ""
+msgstr "Sold curent:"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order__disabled_program_ids
 msgid "Disabled Program"
-msgstr ""
+msgstr "Program dezactivat"
 
 #. module: pos_loyalty
 #: model:ir.ui.menu,name:pos_loyalty.menu_discount_loyalty_type_config
@@ -178,6 +180,7 @@ msgstr "Reducere și loialitate"
 #: model:ir.model.fields,field_description:pos_loyalty.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_barcode_rule__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_card__display_name
+#: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_history__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_mail__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_program__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_reward__display_name
@@ -195,6 +198,7 @@ msgstr "Nume Afișat"
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.js:0
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Enter Code"
 msgstr "Introduceți codul"
 
@@ -220,7 +224,7 @@ msgstr "Expirare"
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order_line.js:0
 msgid "Free Product - %s"
-msgstr ""
+msgstr "Produs gratuit - %s"
 
 #. module: pos_loyalty
 #: model:loyalty.reward,description:pos_loyalty.loyalty_program_reward
@@ -236,7 +240,7 @@ msgstr "Card cadou"
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order_line__gift_card_vals
 msgid "Gift Card Vals"
-msgstr ""
+msgstr "Valori ale cardurilor cadou"
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -248,7 +252,7 @@ msgstr "Card cadou sau cod de reducere"
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/utils/order_payment_validation.js:0
 msgid "Gift card printing failed"
-msgstr ""
+msgstr "Imprimarea cardului cadou a eșuat"
 
 #. module: pos_loyalty
 #: model:ir.ui.menu,name:pos_loyalty.menu_gift_ewallet_type_config
@@ -257,14 +261,20 @@ msgid "Gift cards & eWallet"
 msgstr "Carduri cadou și portofel electronic"
 
 #. module: pos_loyalty
+#: model:ir.model,name:pos_loyalty.model_loyalty_history
+msgid "History for Loyalty cards and Ewallets"
+msgstr ""
+
+#. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_pos_order_line__points_cost
 msgid "How many points this reward cost."
-msgstr ""
+msgstr "Costul acestei recompense în puncte."
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_account_move_line__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_barcode_rule__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_card__id
+#: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_history__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_mail__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_program__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_reward__id
@@ -293,7 +303,7 @@ msgstr "Este linie de recompensă"
 #. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_account_move_line
 msgid "Journal Item"
-msgstr ""
+msgstr "Element jurnal"
 
 #. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_loyalty_mail
@@ -312,7 +322,6 @@ msgstr "Puncte de loialitate"
 
 #. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_loyalty_program
-#: model:loyalty.program,name:pos_loyalty.loyalty_program
 msgid "Loyalty Program"
 msgstr "Program de loialitate"
 
@@ -330,7 +339,7 @@ msgstr "Regulă de loialitate"
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order_line.js:0
 msgid "Negative quantity not allowed"
-msgstr ""
+msgstr "Cantitatea negativă nu este permisă"
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -346,11 +355,14 @@ msgid ""
 "(needed)s, available: %(available)s). Remove the reward lines from the order "
 "and validate again."
 msgstr ""
+"Nu aveți suficiente puncte pentru a revendica recompensele programului „%"
+"(program)s” (necesare: %(needed)s, disponibile: %(available)s). Eliminați "
+"liniile de recompensă din comandă și validați din nou."
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_card__source_pos_order_id
 msgid "POS Order Reference"
-msgstr ""
+msgstr "Referință comandă POS"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_pos_order_line__gift_card_vals
@@ -359,6 +371,10 @@ msgid ""
 "expiration date) this funding line sold. The loyalty.card is created from it "
 "when the order is saved; afterwards card_id holds the durable link."
 msgstr ""
+"Doar pentru POS: programul de carduri cadou/portofel electronic (și codul "
+"fizic și data expirării, dacă există) vândut prin această linie de "
+"alimentare. La salvarea comenzii se creează loyalty.card; ulterior, card_id "
+"păstrează legătura permanentă."
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -377,7 +393,7 @@ msgstr "Vă rugăm să selectați un produs pentru această recompensă"
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/services/pos_store.js:0
 msgid "Please select a reward"
-msgstr ""
+msgstr "Selectați o recompensă"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_program__pos_order_count
@@ -392,7 +408,7 @@ msgstr "Punct de vânzare"
 #. module: pos_loyalty
 #: model:ir.module.module,shortdesc:base.module_pos_loyalty
 msgid "Point of Sale - Coupons & Loyalty"
-msgstr ""
+msgstr "Punct de vânzare - cupoane și fidelizare"
 
 #. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_pos_config
@@ -402,17 +418,17 @@ msgstr "Configurație Punct de vânzare"
 #. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_pos_order
 msgid "Point of Sale Order"
-msgstr ""
+msgstr "Comandă la punctul de vânzare"
 
 #. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_pos_order_line
 msgid "Point of Sale Order Line"
-msgstr ""
+msgstr "Linie de comandă POS"
 
 #. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_pos_order_receipt
 msgid "Point of Sale Order Receipt Generator"
-msgstr ""
+msgstr "Generator de bonuri pentru comenzi POS"
 
 #. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_pos_session
@@ -427,7 +443,7 @@ msgstr "Punct de Vânzare"
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_program__pos_ok
 msgid "Point of sale"
-msgstr ""
+msgstr "Punct de vânzare"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order_line__points_cost
@@ -472,17 +488,26 @@ msgid ""
 "Restrict publishing to those shops. Note: A program will only be used in the "
 "shops using the same currency as the program."
 msgstr ""
+"Limitează publicarea la aceste magazine. Notă: programul va fi folosit doar "
+"în magazinele care utilizează aceeași monedă ca programul."
 
 #. module: pos_loyalty
+#. odoo-javascript
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order_line__reward_id
 msgid "Reward"
 msgstr "Recompensă"
 
 #. module: pos_loyalty
+#: model:loyalty.program,name:pos_loyalty.loyalty_program
+msgid "Rewards Program"
+msgstr ""
+
+#. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.js:0
 msgid "Select a product"
-msgstr ""
+msgstr "Selectați un produs"
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -518,53 +543,53 @@ msgstr "Cheltuit:"
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_loyalty_rule__any_product
 msgid "Technical field, whether all products match"
-msgstr ""
+msgstr "Câmp tehnic care indică dacă toate produsele corespund"
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order.js:0
 msgid "That card code belongs to someone else."
-msgstr ""
+msgstr "Codul cardului aparține altei persoane."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order.js:0
 msgid "That card code has already been scanned and activated."
-msgstr ""
+msgstr "Codul cardului a fost deja scanat și activat."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order.js:0
 msgid "That card code is invalid (%s)."
-msgstr ""
+msgstr "Codul cardului este invalid (%s)."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/services/pos_store.js:0
 msgid "That card has expired (%s)."
-msgstr ""
+msgstr "Cardul a expirat (%s)."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/models/pos_order.js:0
 msgid "That card program requires a specific pricelist."
-msgstr ""
+msgstr "Programul cardului necesită o listă de prețuri specifică."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/services/pos_store.js:0
 msgid "That coupon is invalid (%s)."
-msgstr ""
+msgstr "Cuponul este invalid (%s)."
 
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_loyalty_card__source_pos_order_id
 msgid "The POS order from which coupon is generated"
-msgstr ""
+msgstr "Comanda POS din care a fost generat cuponul"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_pos_order_line__card_id
 msgid "The card used to claim that reward."
-msgstr ""
+msgstr "Cardul folosit pentru revendicarea recompensei."
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -573,21 +598,21 @@ msgid ""
 "The code is invalid. Ensure that the spelling is right or if the gift card "
 "exists."
 msgstr ""
+"Codul este invalid. Verificați dacă a fost introdus corect și dacă există "
+"cardul cadou."
 
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/utils/order_payment_validation.js:0
 msgid "The gift card could not be printed. Reprint it from the order."
-msgstr ""
+msgstr "Cardul cadou nu a putut fi imprimat. Imprimați-l din nou din comandă."
 
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_loyalty_mail__pos_report_print_id
 msgid ""
-"The report action to be executed when creating a coupon/gift card/loyalty "
+"The report action to be executed when creating a coupon/gift card/reward "
 "card in the PoS."
 msgstr ""
-"Acțiunea de raport care trebuie executată la crearea unui cupon/card cadou/"
-"card de loialitate în PoS."
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -596,6 +621,8 @@ msgid ""
 "The reward \"%s\" contains an error in its domain, your domain must be "
 "compatible with the PoS client"
 msgstr ""
+"Recompensa „%s” conține o eroare în domeniul său; domeniul trebuie să fie "
+"compatibil cu clientul POS"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_pos_order_line__reward_id
@@ -607,6 +634,7 @@ msgstr "Recompensa asociată acestei linii."
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.js:0
 msgid "This eWallet has no product available to refund to."
 msgstr ""
+"Acest portofel electronic nu are niciun produs disponibil pentru rambursare."
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -644,12 +672,14 @@ msgstr "Card cadou neachitat respins."
 #. module: pos_loyalty
 #: model_terms:ir.ui.view,arch_db:pos_loyalty.pos_order_receipt
 msgid "Until:"
-msgstr ""
+msgstr "Până la:"
 
 #. module: pos_loyalty
 #: model:ir.module.module,summary:base.module_pos_loyalty
 msgid "Use Coupons, Gift Cards and Loyalty programs in Point of Sale"
 msgstr ""
+"Folosiți cupoane, carduri cadou și programe de fidelizare în Punctul de "
+"vânzare"
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -659,8 +689,8 @@ msgstr "Folosiți eWallet pentru a plăti"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_rule__valid_product_ids
-msgid "Valid Product"
-msgstr "Produs valabil"
+msgid "Valid Products"
+msgstr ""
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -685,7 +715,7 @@ msgstr "Câștigător:"
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/order_summary/order_summary.js:0
 msgid "You cannot change the quantity or the price of a physical gift card."
-msgstr ""
+msgstr "Nu puteți modifica cantitatea sau prețul unui card cadou fizic."
 
 #. module: pos_loyalty
 #. odoo-python
@@ -694,14 +724,29 @@ msgid "You must set '%(mail_template)s' before setting '%(report)s'."
 msgstr "Trebuie să setați '%(mail_template)s' înainte de a seta '%(report)s'."
 
 #. module: pos_loyalty
+#. odoo-javascript
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "eWallet"
+msgstr "portofel electronic"
+
+#. module: pos_loyalty
+#. odoo-javascript
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "eWallet Pay"
+msgstr "Plată portofel electronic"
+
+#. module: pos_loyalty
+#. odoo-javascript
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "eWallet Refund"
+msgstr "Rambursare portofel electronic"
+
+#. module: pos_loyalty
 #: model_terms:ir.ui.view,arch_db:pos_loyalty.pos_order_receipt
 msgid "no expiration"
-msgstr ""
+msgstr "fără expirare"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_loyalty_rule__valid_product_ids
 msgid "these are the products that are valid for this rule."
-msgstr ""
-
-#~ msgid "Reset Programs"
-#~ msgstr "Resetare programe"
+msgstr "acestea sunt produsele valabile pentru această regulă."

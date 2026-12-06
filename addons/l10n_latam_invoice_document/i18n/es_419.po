@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:21+0000\n"
+"POT-Creation-Date: 2026-12-04 18:19+0000\n"
 "PO-Revision-Date: 2026-09-10 21:07+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -126,6 +126,7 @@ msgstr "Ya existe otro registro con el mismo nombre."
 
 #. module: l10n_latam_invoice_document
 #: model_terms:ir.ui.view,arch_db:l10n_latam_invoice_document.view_document_type_filter
+#: model_terms:ir.ui.view,arch_db:l10n_latam_invoice_document.view_document_type_form
 msgid "Archived"
 msgstr "Archivado"
 
@@ -150,6 +151,11 @@ msgstr "Empresa"
 #: model:ir.model.fields,field_description:l10n_latam_invoice_document.field_l10n_latam_document_type__country_id
 msgid "Country"
 msgstr "País"
+
+#. module: l10n_latam_invoice_document
+#: model:ir.model.fields,field_description:l10n_latam_invoice_document.field_l10n_latam_document_type__country_code
+msgid "Country Code"
+msgstr ""
 
 #. module: l10n_latam_invoice_document
 #: model:ir.model.fields,help:l10n_latam_invoice_document.field_l10n_latam_document_type__country_id
@@ -316,12 +322,12 @@ msgstr "Usar documentos"
 #. module: l10n_latam_invoice_document
 #: model:ir.module.module,shortdesc:base.module_l10n_latam_invoice_document
 msgid "LATAM Document"
-msgstr ""
+msgstr "Documento de LATAM"
 
 #. module: l10n_latam_invoice_document
 #: model:ir.module.module,summary:base.module_l10n_latam_invoice_document
 msgid "LATAM Document Types"
-msgstr ""
+msgstr "Tipos de documentos de LATAM"
 
 #. module: l10n_latam_invoice_document
 #: model:ir.model.fields,field_description:l10n_latam_invoice_document.field_l10n_latam_document_type__write_uid
@@ -395,6 +401,13 @@ msgstr "Mostrar tipos de documento activos"
 #: model_terms:ir.ui.view,arch_db:l10n_latam_invoice_document.view_document_type_filter
 msgid "Show archived document types"
 msgstr "Mostrar tipos de documento archivados"
+
+#. module: l10n_latam_invoice_document
+#: model:ir.model.fields,help:l10n_latam_invoice_document.field_l10n_latam_document_type__country_code
+msgid ""
+"The ISO country code in two chars. \n"
+"You can use this field for quick search."
+msgstr ""
 
 #. module: l10n_latam_invoice_document
 #: model:ir.model.fields,help:l10n_latam_invoice_document.field_l10n_latam_document_type__name

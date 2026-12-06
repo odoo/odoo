@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:17+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -32,6 +32,11 @@ msgid ""
 "==========================================================================================\n"
 "\n"
 "You can easily assign grade to members/partners, with a specific pricelist.\n"
+msgstr ""
+
+#. module: partnership
+#: model:product.template,name:partnership.product_product_one_year_membership_product_template
+msgid "1-year Membership"
 msgstr ""
 
 #. module: partnership
@@ -114,11 +119,6 @@ msgid "Created on"
 msgstr "建立於"
 
 #. module: partnership
-#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__default_pricelist_id
-msgid "Default Pricelist"
-msgstr "預設價格表"
-
-#. module: partnership
 #: model:ir.model.fields,field_description:partnership.field_product_pricelist__display_name
 #: model:ir.model.fields,field_description:partnership.field_product_template__display_name
 #: model:ir.model.fields,field_description:partnership.field_res_company__display_name
@@ -176,6 +176,7 @@ msgstr "等級"
 #. odoo-python
 #: code:addons/partnership/models/res_company.py:0
 #: model:ir.ui.menu,name:partnership.crm_menu_partners
+#: model:res.partner.grade,name:partnership.res_partner_grade_members
 msgid "Members"
 msgstr "成員"
 
@@ -196,10 +197,8 @@ msgid "Name given to affiliates:"
 msgstr "關聯人士的名稱："
 
 #. module: partnership
-#: model:ir.model.fields,help:partnership.field_product_pricelist__partners_label
 #: model:ir.model.fields,help:partnership.field_res_company__partnership_label
 #: model:ir.model.fields,help:partnership.field_res_config_settings__partnership_label
-#: model:ir.model.fields,help:partnership.field_res_partner_grade__partners_label
 msgid "Name used to refer to affiliates: partners, members, alumnis, etc..."
 msgstr "用於表示關聯人士的名稱：合作夥伴、會員、校友等"
 
@@ -235,20 +234,25 @@ msgid "Partners Count"
 msgstr "合作夥伴數目"
 
 #. module: partnership
+#: model:ir.model.fields,field_description:partnership.field_product_pricelist__partners_label
+#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__partners_label
+msgid "Partners Label"
+msgstr ""
+
+#. module: partnership
 #: model:ir.module.module,shortdesc:base.module_partnership
 msgid "Partnership / Membership"
 msgstr ""
 
 #. module: partnership
-#: model:ir.model.fields,field_description:partnership.field_product_pricelist__partners_label
 #: model:ir.model.fields,field_description:partnership.field_res_company__partnership_label
 #: model:ir.model.fields,field_description:partnership.field_res_config_settings__partnership_label
-#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__partners_label
 msgid "Partnership Label"
 msgstr "合作夥伴計劃標籤"
 
 #. module: partnership
 #: model:ir.model,name:partnership.model_product_pricelist
+#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__default_pricelist_id
 #: model_terms:ir.ui.view,arch_db:partnership.view_res_partner_filter_assign
 msgid "Pricelist"
 msgstr "價格表"

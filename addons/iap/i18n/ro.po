@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~15.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:52+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/iap/"
@@ -33,16 +33,10 @@ msgid ""
 "helpers)\n"
 "to support In-App Purchase inside Odoo. "
 msgstr ""
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-msgid "Account Information"
-msgstr "Informații cont"
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-msgid "Account Name"
-msgstr ""
+"\n"
+"Acest modul oferă instrumente standard (model de cont, manager de context și "
+"funcții ajutătoare)\n"
+"pentru a permite achizițiile în aplicație în Odoo. "
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__account_token
@@ -75,7 +69,7 @@ msgstr "Sold"
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__balance_amount
 msgid "Balance Amount"
-msgstr ""
+msgstr "Sold"
 
 #. module: iap
 #: model:ir.model.fields.selection,name:iap.selection__iap_account__state__banned
@@ -85,13 +79,7 @@ msgstr "Blocat"
 #. module: iap
 #: model:ir.module.module,summary:base.module_iap
 msgid "Basic models and helpers to support In-App Purchase."
-msgstr ""
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
-msgid "Buy Credits"
-msgstr ""
+msgstr "Modele de bază și funcții ajutătoare pentru achizițiile în aplicație."
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__company_ids
@@ -115,7 +103,7 @@ msgstr "Creat în"
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__credit
 msgid "Credit"
-msgstr ""
+msgstr "Credit"
 
 #. module: iap
 #: model:iap.service,unit_name:iap.iap_service_reveal
@@ -135,21 +123,6 @@ msgstr "Descriere"
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__display_name
 msgid "Display Name"
 msgstr "Nume afișat"
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-msgid "Email Alert"
-msgstr ""
-
-#. module: iap
-#: model:ir.model.fields,field_description:iap.field_iap_account__warning_user_ids
-msgid "Email Alert Recipients"
-msgstr "Destinatari alerte email"
-
-#. module: iap
-#: model:ir.model.fields,field_description:iap.field_iap_account__warning_threshold
-msgid "Email Alert Threshold"
-msgstr "Prag alertă email"
 
 #. module: iap
 #: model:iap.service,description:iap.iap_service_reveal
@@ -175,7 +148,7 @@ msgstr "Cont IAP"
 #. module: iap
 #: model:ir.model,name:iap.model_iap_enrich_api
 msgid "IAP Lead Enrichment API"
-msgstr ""
+msgstr "API IAP pentru îmbogățirea leadurilor"
 
 #. module: iap
 #: model:ir.model,name:iap.model_iap_service
@@ -185,7 +158,7 @@ msgstr "Serviciu IAP"
 #. module: iap
 #: model:ir.model,name:iap.model_iap_service_pack
 msgid "IAP Service Pack"
-msgstr ""
+msgstr "Pachet de servicii IAP"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__id
@@ -198,39 +171,29 @@ msgstr "ID"
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__iap_service_pack_identifier
 msgid "Iap Service Pack Identifier"
-msgstr ""
+msgstr "Identificatorul pachetului de servicii IAP"
 
 #. module: iap
 #: model:ir.module.module,shortdesc:base.module_iap
 msgid "In-App Purchase"
-msgstr ""
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-msgid "In-App Purchase Account"
-msgstr ""
+msgstr "Achiziție în aplicație"
 
 #. module: iap
 #: model:ir.actions.act_window,name:iap.iap_account_action
 #: model:ir.ui.menu,name:iap.iap_account_menu
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
 msgid "In-App Purchase Accounts"
-msgstr ""
+msgstr "Conturi pentru achiziții în aplicație"
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_service_pack_view_tree
 msgid "In-App Purchase Service Packs"
-msgstr ""
+msgstr "Pachete de servicii pentru achiziții în aplicație"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service__integer_balance
 msgid "Integer Balance"
 msgstr "Sold întreg"
-
-#. module: iap
-#: model:ir.model.fields,field_description:iap.field_iap_account__is_balance_below_warning_threshold
-msgid "Is Balance Below Warning Threshold"
-msgstr ""
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__write_uid
@@ -249,13 +212,12 @@ msgstr "Ultima actualizare pe"
 #. module: iap
 #: model:iap.service,name:iap.iap_service_reveal
 msgid "Lead Generation"
-msgstr ""
+msgstr "Generare Pistă"
 
 #. module: iap
-#. odoo-javascript
-#: code:addons/iap/static/src/action_buttons_widget/action_buttons_widget.xml:0
-msgid "Manage Service & Buy Credits"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid "Manage"
+msgstr "Gestionează"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__name
@@ -273,24 +235,7 @@ msgstr "Nu există niciun serviciu cu numele tehnic furnizat"
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.res_config_settings_view_form
 msgid "Odoo In-App Purchase"
-msgstr ""
-
-#. module: iap
-#: model:ir.model.fields,help:iap.field_iap_account__warning_threshold
-msgid ""
-"Once you have this many credits or less, the system will automatically "
-"notify the following recipients by email. Set to 0 to disable email warnings."
-msgstr ""
-
-#. module: iap
-#. odoo-python
-#: code:addons/iap/models/iap_account.py:0
-msgid ""
-"One of the email alert recipients doesn't have an email address set. Users: "
-"%s"
-msgstr ""
-"Unul dintre destinatarii alertei prin e-mail nu are o adresă de e-mail "
-"setată. Utilizatori: %s"
+msgstr "Achiziții în aplicație Odoo"
 
 #. module: iap
 #: model:ir.model.constraint,message:iap.constraint_iap_service_unique_technical_name
@@ -302,18 +247,14 @@ msgstr "Poate exista un singur serviciu cu un anumit nume_tehnic"
 msgid ""
 "Only one service pack can exist with a specific iap_service_pack_identifier"
 msgstr ""
-
-#. module: iap
-#. odoo-python
-#: code:addons/iap/models/iap_account.py:0
-msgid "Please set a positive email alert threshold."
-msgstr "Vă rugăm să setați un prag pozitiv pentru alerta prin e-mail."
+"Poate exista un singur pachet de servicii cu un anumit identificator "
+"iap_service_pack_identifier"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__service_price_description
 #: model:ir.model.fields,field_description:iap.field_iap_service__price_description
 msgid "Price Description"
-msgstr ""
+msgstr "Descrierea prețului"
 
 #. module: iap
 #: model:ir.model.fields.selection,name:iap.selection__iap_account__state__registered
@@ -321,30 +262,35 @@ msgid "Registered"
 msgstr "Înregistrat"
 
 #. module: iap
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid "Rotate"
+msgstr "Rotire"
+
+#. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__price
 msgid "Sales Price (EUR)"
-msgstr ""
+msgstr "Preț de vânzare (EUR)"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__service_id
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__service_id
 msgid "Service"
-msgstr ""
+msgstr "Serviciu"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__service_locked
 msgid "Service Locked"
-msgstr ""
+msgstr "Serviciu blocat"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service__pack_ids
 msgid "Service Packs"
-msgstr ""
+msgstr "Pachete de servicii"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__state
 msgid "State"
-msgstr ""
+msgstr "Stare"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__service_name
@@ -356,9 +302,11 @@ msgstr "Nume tehnic"
 #. odoo-python
 #: code:addons/iap/models/iap_account.py:0
 msgid ""
-"The IAP server is unreachable and the information may not be up to date.\n"
+"The IAP server is unreachable and the information may not be up to date. "
 "Please try again later."
 msgstr ""
+"Serverul IAP nu este accesibil, iar informațiile pot să nu fie actualizate. "
+"Încercați din nou mai târziu."
 
 #. module: iap
 #. odoo-python
@@ -367,9 +315,35 @@ msgid "The IAP token provided is invalid or empty."
 msgstr "Tokenul IAP furnizat este invalid sau gol."
 
 #. module: iap
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid ""
+"This is useful if you think it may have leaked. It will also deactivate auto-"
+"refill if set. Are you sure to rotate your IAP token?"
+msgstr ""
+"Această opțiune este utilă dacă suspectați că tokenul a fost compromis. De "
+"asemenea, dezactivează reîncărcarea automată, dacă este configurată. Sigur "
+"doriți să reînnoiți tokenul IAP?"
+
+#. module: iap
+#. odoo-python
+#: code:addons/iap/models/iap_account.py:0
+msgid "Unable to rotate token, another process is busy. Please try later."
+msgstr ""
+"Tokenul nu poate fi reînnoit deoarece un alt proces este în desfășurare. "
+"Încercați din nou mai târziu."
+
+#. module: iap
+#. odoo-python
+#: code:addons/iap/models/iap_account.py:0
+msgid "Unexpected while contacting IAP. Please contact the support."
+msgstr ""
+"A apărut o eroare neașteptată la contactarea IAP. Contactați serviciul de "
+"asistență."
+
+#. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service__unit_name
 msgid "Unit Name"
-msgstr ""
+msgstr "Numele unității"
 
 #. module: iap
 #: model:ir.model.fields.selection,name:iap.selection__iap_account__state__unregistered
@@ -379,23 +353,15 @@ msgstr "Neînregistrat"
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.view_iap_users_tree
 msgid "Users"
-msgstr ""
+msgstr "Utilizatori"
 
 #. module: iap
 #. odoo-javascript
 #: code:addons/iap/static/src/action_buttons_widget/action_buttons_widget.xml:0
-#: model_terms:ir.ui.view,arch_db:iap.res_config_settings_view_form
 msgid "View My Services"
 msgstr "Vizualizare Servicile mele"
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.res_config_settings_view_form
-msgid "View your IAP Services and recharge your credits"
-msgstr "Vizualizați serviciile IAP și reîncărcați creditele"
-
-msgid ""
-"The request to the service timed out. Please contact the author of the app. "
-"The URL it tried to contact was %s"
+msgid "View your IAP Services and top up your credits"
 msgstr ""
-"Cererea către serviciu a expirat. Vă rugăm să contactați autorul aplicației. "
-"Adresa URL pe care a încercat să o contacteze a fost %s"

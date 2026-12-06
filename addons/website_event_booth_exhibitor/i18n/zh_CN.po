@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 18:33+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -25,6 +25,8 @@ msgid ""
 "\n"
 "Automatically create a sponsor when renting a booth.\n"
 msgstr ""
+"\n"
+"租用展位时自动创建赞助商。\n"
 
 #. module: website_event_booth_exhibitor
 #: model_terms:ir.ui.view,arch_db:website_event_booth_exhibitor.event_booth_booked_template
@@ -55,6 +57,11 @@ msgid "<strong>Sponsor Details</strong>"
 msgstr "<strong>赞助商详情</strong>"
 
 #. module: website_event_booth_exhibitor
+#: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_sponsor__booth_ids
+msgid "Booths"
+msgstr ""
+
+#. module: website_event_booth_exhibitor
 #: model:ir.module.module,shortdesc:base.module_website_event_booth_exhibitor
 msgid "Booths/Exhibitors Bridge"
 msgstr ""
@@ -78,6 +85,7 @@ msgstr "描述"
 #. module: website_event_booth_exhibitor
 #: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_booth__display_name
 #: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_booth_category__display_name
+#: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_sponsor__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -97,6 +105,11 @@ msgid "Event Booths, automatically create a sponsor."
 msgstr ""
 
 #. module: website_event_booth_exhibitor
+#: model:ir.model,name:website_event_booth_exhibitor.model_event_sponsor
+msgid "Event Sponsor"
+msgstr ""
+
+#. module: website_event_booth_exhibitor
 #: model_terms:ir.ui.view,arch_db:website_event_booth_exhibitor.event_booth_category_view_search
 msgid "Exhibitor type"
 msgstr "参展商类型"
@@ -109,6 +122,7 @@ msgstr "我们如何展示您的公司？"
 #. module: website_event_booth_exhibitor
 #: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_booth__id
 #: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_booth_category__id
+#: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_sponsor__id
 msgid "ID"
 msgstr "ID"
 

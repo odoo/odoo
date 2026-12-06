@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:45+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:20+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -27,6 +27,9 @@ msgid ""
 "Partners Geolocation\n"
 "========================\n"
 msgstr ""
+"\n"
+"Geolocalización de los contactos\n"
+"========================\n"
 
 #. module: base_geolocalize
 #: model:ir.model.fields,field_description:base_geolocalize.field_res_config_settings__geoloc_provider_id
@@ -100,9 +103,20 @@ msgid "Geo Coder"
 msgstr "Geocodificador"
 
 #. module: base_geolocalize
+#: model:ir.model.fields,field_description:base_geolocalize.field_res_partner__geo_localization_error
+#: model:ir.model.fields,field_description:base_geolocalize.field_res_users__geo_localization_error
+msgid "Geo Localization Error"
+msgstr ""
+
+#. module: base_geolocalize
 #: model:ir.model,name:base_geolocalize.model_base_geo_provider
 msgid "Geo Provider"
 msgstr "Proveedor geográfico"
+
+#. module: base_geolocalize
+#: model:ir.actions.server,name:base_geolocalize.ir_cron_geolocalize_required_partners_ir_actions_server
+msgid "Geolocalize Partners"
+msgstr "Geolocalizar contactos"
 
 #. module: base_geolocalize
 #: model_terms:ir.ui.view,arch_db:base_geolocalize.view_crm_partner_geo_form
@@ -114,6 +128,12 @@ msgstr "Geolocalización"
 #: model:ir.model.fields,field_description:base_geolocalize.field_res_users__date_localization
 msgid "Geolocation Updated On"
 msgstr "Geolocalización actualizada el"
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/res_partner.py:0
+msgid "Geolocation failed for %(partner_names)s: %(errors)s"
+msgstr ""
 
 #. module: base_geolocalize
 #: model:ir.model.fields,field_description:base_geolocalize.field_res_config_settings__geoloc_provider_googlemap_key
@@ -129,9 +149,19 @@ msgid "ID"
 msgstr "ID"
 
 #. module: base_geolocalize
+#: model:ir.model.fields,help:base_geolocalize.field_res_partner__should_be_geolocalized
+#: model:ir.model.fields,help:base_geolocalize.field_res_users__should_be_geolocalized
+msgid ""
+"Indicates whether the partner's address has changed, so we should "
+"geolocalize them from their new address."
+msgstr ""
+"Indica si la dirección del contacto cambió, para que podamos geolocalizarlo "
+"con su nueva dirección."
+
+#. module: base_geolocalize
 #: model_terms:ir.ui.view,arch_db:base_geolocalize.res_config_settings_view_form
 msgid "Key"
-msgstr ""
+msgstr "Clave"
 
 #. module: base_geolocalize
 #: model:ir.model.fields,field_description:base_geolocalize.field_base_geo_provider__write_uid
@@ -156,6 +186,12 @@ msgstr "No se encontró coincidencia para las direcciones de %(partner_names)s."
 
 #. module: base_geolocalize
 #. odoo-python
+#: code:addons/base_geolocalize/models/res_partner.py:0
+msgid "No match found for address: %(address)s"
+msgstr ""
+
+#. module: base_geolocalize
+#. odoo-python
 #: code:addons/base_geolocalize/models/base_geocoder.py:0
 msgid "OpenStreetMap calls disabled in testing environment."
 msgstr "Llamadas de OpenStreetMap deshabilitadas en el entorno de prueba."
@@ -168,12 +204,12 @@ msgstr "Asignación de socio"
 #. module: base_geolocalize
 #: model:ir.module.module,shortdesc:base.module_base_geolocalize
 msgid "Partners Geolocation"
-msgstr ""
+msgstr "Geolocalización de los contactos"
 
 #. module: base_geolocalize
 #: model_terms:ir.ui.view,arch_db:base_geolocalize.res_config_settings_view_form
 msgid "Provider"
-msgstr ""
+msgstr "Proveedor"
 
 #. module: base_geolocalize
 #. odoo-python
@@ -183,9 +219,22 @@ msgstr ""
 "El proveedor %s no está implementado para el servicio de geolocalización."
 
 #. module: base_geolocalize
+#: model:ir.model.fields,help:base_geolocalize.field_res_partner__geo_localization_error
+#: model:ir.model.fields,help:base_geolocalize.field_res_users__geo_localization_error
+msgid ""
+"Reason of the last failed geolocation, cleared when the address changes."
+msgstr ""
+
+#. module: base_geolocalize
 #: model_terms:ir.ui.view,arch_db:base_geolocalize.view_crm_partner_geo_form
 msgid "Refresh"
 msgstr "Actualizar"
+
+#. module: base_geolocalize
+#: model:ir.model.fields,field_description:base_geolocalize.field_res_partner__should_be_geolocalized
+#: model:ir.model.fields,field_description:base_geolocalize.field_res_users__should_be_geolocalized
+msgid "Should Be Geolocalized"
+msgstr "Debe geolocalizarse"
 
 #. module: base_geolocalize
 #: model:ir.model.fields,field_description:base_geolocalize.field_base_geo_provider__tech_name
@@ -198,20 +247,13 @@ msgstr "Nombre técnico"
 #: code:addons/base_geolocalize/models/base_geocoder.py:0
 msgid ""
 "Unable to geolocate, received the error:\n"
-"%s\n"
+"%(status)s %(message)s\n"
 "\n"
 "Google made this a paid feature.\n"
 "You should first enable billing on your Google account.\n"
 "Then, go to Developer Console, and enable the APIs:\n"
 "Geocoding, Maps Static, Maps Javascript.\n"
 msgstr ""
-"No fue posible geolocalizar, ocurrió el siguiente error:\n"
-"%s\n"
-"\n"
-"Google convirtió esta función en una función de paga.\n"
-"Primero debe habilitar la facturación en su cuenta de Google.\n"
-"Luego, vaya a la Consola de desarrollador y habilite las API:\n"
-"Geocoding, Maps Static, Maps Javascript.\n"
 
 #. module: base_geolocalize
 #. odoo-python
@@ -238,3 +280,27 @@ msgstr ""
 #: code:addons/base_geolocalize/models/res_partner.py:0
 msgid "Warning"
 msgstr "Advertencia"
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/base_geocoder.py:0
+msgid "server answered with HTTP status %s"
+msgstr ""
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/base_geocoder.py:0
+msgid "server not reached"
+msgstr ""
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/base_geocoder.py:0
+msgid "timeout"
+msgstr ""
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/base_geocoder.py:0
+msgid "unexpected response format"
+msgstr ""

@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:01+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -60,6 +60,21 @@ msgid "12 days / year, including <br/>6 of your choice."
 msgstr "12 روز / سال، شامل <br/>6 روز به انتخاب شما."
 
 #. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_rating
+msgid "2 out of 5 stars"
+msgstr ""
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_rating
+msgid "4 out of 5 stars"
+msgstr ""
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_rating
+msgid "5 out of 5 stars"
+msgstr ""
+
+#. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
 msgid ""
 "<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
@@ -67,6 +82,35 @@ msgid ""
 msgstr ""
 "<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
 "target=\"_blank\"><small><b>خواندن</b></small></a>"
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.thankyou_ir_ui_view
+msgid ""
+"<i class=\"oi oi-fw oi-filled me-2\" data-icon=\"mail\" role=\"img\" aria-"
+"label=\"Email\"/>"
+msgstr ""
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.thankyou_ir_ui_view
+msgid ""
+"<i class=\"oi oi-fw oi-filled me-2\" data-icon=\"phone\" role=\"img\" aria-"
+"label=\"Phone\"/>"
+msgstr ""
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.dynamic_filter_template_hr_job_card
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_card
+msgid ""
+"<i class=\"oi oi-fw oi-filled\" data-icon=\"work\" title=\"Employment type\" "
+"role=\"img\" aria-label=\"Employment type\"/>"
+msgstr ""
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_card
+msgid ""
+"<i class=\"oi oi-fw\" data-icon=\"account_tree\" role=\"img\" aria-"
+"label=\"Department\"/>"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.dynamic_filter_template_hr_job_card
@@ -83,24 +127,18 @@ msgid ""
 msgstr ""
 
 #. module: website_hr_recruitment
-#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.dynamic_filter_template_hr_job_card
-#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_card
-msgid ""
-"<i class=\"oi oi-fw\" data-icon=\"luggage\" title=\"Employment type\" "
-"role=\"img\" aria-label=\"Employment type\"/>"
-msgstr ""
-"<i class=\"oi oi-fw\" data-icon=\"luggage\" title=\"نوع استخدام\" "
-"role=\"img\" aria-label=\"نوع استخدام\"/>"
-
-#. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.detail
-msgid "<i class=\"oi text-primary me-2\" data-icon=\"west\"/>All Jobs"
-msgstr "<i class=\"oi text-primary me-2\" data-icon=\"west\"/>همه شغل‌ها"
+msgid ""
+"<i class=\"oi text-primary me-2\" data-icon=\"west\" role=\"img\" aria-"
+"hidden=\"true\"/>All Jobs"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
-msgid "<i class=\"oi\" data-icon=\"west\"/> Job Description"
-msgstr "<i class=\"oi\" data-icon=\"west\"/> شرح شغل"
+msgid ""
+"<i class=\"oi\" data-icon=\"west\" role=\"img\" aria-hidden=\"true\"/> Job "
+"Description"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.thankyou_ir_ui_view
@@ -111,6 +149,11 @@ msgid ""
 msgstr ""
 "<span class=\"h5 fw-light\">در این میان،</span><br/> <span class=\"h3 mt8 "
 "mb32 fw-bold\">نگاهی به وب‌سایت ما بیندازید:</span>"
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
+msgid "<span class=\"s_website_form_label_content\">Company</span>"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
@@ -190,10 +233,9 @@ msgstr "<span class=\"text-muted small\">محل</span>"
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
 msgid ""
-"<span class=\"text-muted small\">Provide either a resume file or a linkedin "
+"<span class=\"text-muted small\">Provide either a resume file or a LinkedIn "
 "profile</span>"
 msgstr ""
-"<span class=\"text-muted small\">ارائه فایل رزومه یا پروفایل لینکدین</span>"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_rating
@@ -397,11 +439,17 @@ msgstr "محصولات ما را کشف کنید."
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_department__display_name
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_job__display_name
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_recruitment_source__display_name
+#: model:ir.model.fields,field_description:website_hr_recruitment.field_ir_model__display_name
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_website__display_name
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_website_page__display_name
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_website_published_multi_mixin__display_name
 msgid "Display Name"
 msgstr "نام نمایشی"
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
+msgid "Drag blocks here to add them on all job application pages"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.detail
@@ -510,6 +558,7 @@ msgstr "من احساس خوش‌شانسی دارم"
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_department__id
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_job__id
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_recruitment_source__id
+#: model:ir.model.fields,field_description:website_hr_recruitment.field_ir_model__id
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_website__id
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_website_page__id
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_website_published_multi_mixin__id
@@ -579,6 +628,8 @@ msgstr "شغل یافت نشد"
 #: code:addons/website_hr_recruitment/models/hr_job.py:0
 #: code:addons/website_hr_recruitment/models/website.py:0
 #: model:ir.ui.menu,name:website_hr_recruitment.menu_job_pages
+#: model:website.menu,name:website_hr_recruitment.190_website_menu_jobs
+#: model:website.menu,name:website_hr_recruitment.191_website_menu_jobs
 #: model:website.menu,name:website_hr_recruitment.website_menu_jobs
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
 msgid "Jobs"
@@ -617,6 +668,11 @@ msgid "Master demos of our software"
 msgstr "دموهای اصلی نرم‌افزار ما"
 
 #. module: website_hr_recruitment
+#: model:ir.model,name:website_hr_recruitment.model_ir_model
+msgid "Model"
+msgstr ""
+
+#. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
 msgid "Must Have"
 msgstr "ضروری"
@@ -642,6 +698,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.index
 msgid "No results found for '"
 msgstr "هیچ نتیجه‌ای برای این موارد یافت نشد"
+
+#. module: website_hr_recruitment
+#. odoo-javascript
+#: code:addons/website_hr_recruitment/static/src/xml/website_form_editor.xml:0
+msgid "No selected categories!"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
@@ -765,6 +827,8 @@ msgstr "مسئولیت‌ها و چالش‌های واقعی در یک شرکت
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.detail
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_card
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_filter_by_offices
 msgid "Remote"
 msgstr "از راه دور"
@@ -811,6 +875,11 @@ msgstr "جستجوی خط"
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_job__seo_name
 msgid "Seo name"
 msgstr "نام سئو"
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.topbar_customizations
+msgid "Set filters"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model:ir.model.fields,help:website_hr_recruitment.field_hr_job__website_published
@@ -882,7 +951,7 @@ msgstr ""
 #. module: website_hr_recruitment
 #. odoo-javascript
 #: code:addons/website_hr_recruitment/static/src/interactions/hr_recruitment_form.js:0
-msgid "The profile that you gave us doesn't seems like a linkedin profile"
+msgid "The profile that you gave us doesn't seem like a LinkedIn profile"
 msgstr ""
 
 #. module: website_hr_recruitment

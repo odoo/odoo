@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 15:30+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -41,6 +41,18 @@ msgid ""
 "    * Repair quotation report\n"
 "    * Notes for the technician and for the final customer\n"
 msgstr ""
+"\n"
+"Scopul este de a oferi un modul complet pentru gestionarea reparațiilor "
+"tuturor produselor.\n"
+"====================================================================\n"
+"\n"
+"Modulul acoperă următoarele aspecte:\n"
+"------------------------------------------------------\n"
+"    * Adăugarea/eliminarea produselor din reparație\n"
+"    * Impactul asupra stocurilor\n"
+"    * Conceptul de garanție\n"
+"    * Raportul de ofertă pentru reparație\n"
+"    * Note pentru tehnician și clientul final\n"
 
 #. module: repair
 #. odoo-python
@@ -72,6 +84,13 @@ msgid ""
 "* The 'Done' status is set when repairing is completed.\n"
 "* The 'Cancelled' status is used when user cancel repair order."
 msgstr ""
+"* Starea „Nouă” se folosește când utilizatorul înregistrează o comandă de "
+"reparație nouă, neconfirmată.\n"
+"* Starea „Confirmată” se folosește când utilizatorul confirmă comanda de "
+"reparație.\n"
+"* Starea „Efectuată” se setează la finalizarea reparației.\n"
+"* Starea „Anulată” se folosește când utilizatorul anulează comanda de "
+"reparație."
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.report_repairorder
@@ -161,7 +180,7 @@ msgstr "Activitate Excepție Decorare"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "Planuri de activitate"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__activity_state
@@ -248,6 +267,10 @@ msgid ""
 "been used for this product, the change of unit of measure can not be done.If "
 "you want to change it, please archive the product and create a new one."
 msgstr ""
+"Deoarece alte unități de măsură (ex: %(problem_uom)s) decât %(uom)s au fost "
+"deja utilizate pentru acest produs, schimbarea unității de măsură nu poate "
+"fi făcută.Dacă doriți să o schimbați, vă rugăm să arhivați produsul și să "
+"creați unul nou."
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__message_attachment_count
@@ -274,19 +297,14 @@ msgid "Before"
 msgstr "Înainte"
 
 #. module: repair
-#: model_terms:ir.ui.view,arch_db:repair.product_view_search_catalog
-msgid "BoM Components"
-msgstr "Componente LdM"
-
-#. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__can_create_extra_invoice
 msgid "Can Create Extra Invoice"
-msgstr ""
+msgstr "Poate crea factură suplimentară"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__can_create_sale_or_invoice
 msgid "Can Create Sale Or Invoice"
-msgstr ""
+msgstr "Poate crea o comandă de vânzare sau o factură"
 
 #. module: repair
 #. odoo-python
@@ -297,7 +315,7 @@ msgstr "Nu se poate găsi nicio locație de producție."
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "Cancel"
-msgstr ""
+msgstr "Anulează"
 
 #. module: repair
 #: model:ir.model.fields.selection,name:repair.selection__repair_order__state__cancel
@@ -356,12 +374,12 @@ msgstr "Configurare"
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_consumption_warning_form
 msgid "Confirm"
-msgstr ""
+msgstr "Confirmă"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "Confirm Repair"
-msgstr "Confirma Reparatia"
+msgstr "Confirmă reparația"
 
 #. module: repair
 #. odoo-python
@@ -374,18 +392,18 @@ msgstr "Confirmat"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_consumption_warning_line__product_consumed_qty_uom
 msgid "Consumed"
-msgstr ""
+msgstr "Consumat"
 
 #. module: repair
 #: model:ir.actions.act_window,name:repair.action_repair_consumption_warning
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_consumption_warning_form
 msgid "Consumption Warning"
-msgstr ""
+msgstr "Avertisment de consum"
 
 #. module: repair
 #: model:ir.model,name:repair.model_res_partner
 msgid "Contact"
-msgstr ""
+msgstr "Persoană de contact"
 
 #. module: repair
 #. odoo-python
@@ -397,12 +415,17 @@ msgstr "Crează reparație"
 #. module: repair
 #: model:ir.model,website_form_label:repair.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Creează un client"
 
 #. module: repair
 #: model_terms:ir.actions.act_window,help:repair.action_repair_order_tag
 msgid "Create a new tag"
 msgstr "Creați o etichetă nouă"
+
+#. module: repair
+#: model_terms:ir.ui.view,arch_db:repair.product_view_help_catalog
+msgid "Create a product"
+msgstr ""
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_product_product__service_tracking
@@ -464,7 +487,7 @@ msgstr "Detalii"
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_consumption_warning_form
 msgid "Discard"
-msgstr ""
+msgstr "Renunță"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_account_move__display_name
@@ -494,18 +517,12 @@ msgstr "Nume afișat"
 #: model:ir.model.fields.selection,name:repair.selection__repair_order__state__done
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form_filter
 msgid "Done"
-msgstr ""
+msgstr "Efectuat"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "End Repair"
-msgstr "Finalizeaza Reparatia"
-
-#. module: repair
-#: model:ir.model.fields,help:repair.field_repair_order__tracking
-msgid "Ensure the traceability of a storable product in your warehouse."
-msgstr ""
-"Asigurați trasabilitatea unui produs stocabil în depozitul dumneavoastră."
+msgstr "Finalizează reparația"
 
 #. module: repair
 #. odoo-python
@@ -637,25 +654,30 @@ msgid "Inventory Moves"
 msgstr "Mișcări stoc"
 
 #. module: repair
+#: model:ir.model.fields.selection,name:repair.selection__repair_order__validate_button_style__invisible
+msgid "Invisible"
+msgstr "Invizibil"
+
+#. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__invoice_ids
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "Invoice"
-msgstr ""
+msgstr "Factură"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__invoice_count
 msgid "Invoice Count"
-msgstr ""
+msgstr "Numărul facturilor"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_service_line__invoice_line_ids
 msgid "Invoice Line"
-msgstr ""
+msgstr "Linie factură"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "Invoices"
-msgstr ""
+msgstr "Facturi"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__message_is_follower
@@ -675,12 +697,12 @@ msgstr "John Doe"
 #. module: repair
 #: model:ir.model,name:repair.model_account_move
 msgid "Journal Entry"
-msgstr ""
+msgstr "Notă contabilă"
 
 #. module: repair
 #: model:ir.model,name:repair.model_account_move_line
 msgid "Journal Item"
-msgstr ""
+msgstr "Element jurnal"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.report_repairorder
@@ -733,7 +755,7 @@ msgstr ""
 #. module: repair
 #: model:ir.model,name:repair.model_repair_consumption_warning_line
 msgid "Line of issue consumption"
-msgstr ""
+msgstr "Linia de probleme de consum"
 
 #. module: repair
 #: model:ir.model,name:repair.model_stock_lot
@@ -744,7 +766,7 @@ msgstr "Lot/Serial"
 #. module: repair
 #: model:ir.model.fields,help:repair.field_repair_order__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Pictogramă Material Symbols, de ex., listă de verificare"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__message_has_error
@@ -759,7 +781,7 @@ msgstr "Mesaje"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_consumption_warning_line__move_id
 msgid "Move"
-msgstr ""
+msgstr "Mișcare"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form_filter
@@ -798,13 +820,13 @@ msgstr "Sumarul următoarei activități"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__activity_type_id
 msgid "Next Activity Type"
-msgstr "Tip de activitate urmatoare"
+msgstr "Tipul activității următoare"
 
 #. module: repair
 #. odoo-python
 #: code:addons/repair/models/stock_warehouse.py:0
 msgid "No location of type Inventory Loss found"
-msgstr ""
+msgstr "Nu s-a găsit nicio locație de tip Pierderi de inventar"
 
 #. module: repair
 #: model_terms:ir.actions.act_window,help:repair.action_repair_order_tree
@@ -893,7 +915,7 @@ msgstr "Comenzi"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_consumption_warning_line__repair_consumption_warning_id
 msgid "Parent Wizard"
-msgstr ""
+msgstr "Expert Părinte"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__move_ids
@@ -925,13 +947,18 @@ msgstr "Tip ridicare"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__picking_type_visible
 msgid "Picking Type Visible"
-msgstr ""
+msgstr "Tip de transfer vizibil"
 
 #. module: repair
 #. odoo-python
 #: code:addons/repair/models/repair.py:0
 msgid "Please set the first Serial Number or a default sequence"
 msgstr "Vă rugăm să setați primul număr de serie sau o secvență implicită"
+
+#. module: repair
+#: model:ir.model.fields.selection,name:repair.selection__repair_order__validate_button_style__primary
+msgid "Primary"
+msgstr "Primar"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__priority
@@ -1025,7 +1052,7 @@ msgstr "Cantitate"
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "Quote"
-msgstr ""
+msgstr "Citat"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.report_repairorder
@@ -1090,7 +1117,7 @@ msgstr "Reparare"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_consumption_warning__repair_consumption_warning_line_ids
 msgid "Repair Consumption Warning Line"
-msgstr ""
+msgstr "Linie de avertizare privind consumul la reparație"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_stock_warehouse__repair_mto_pull_id
@@ -1120,13 +1147,13 @@ msgstr "Tip operație de reparație"
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form_filter
 msgid "Repair Order"
-msgstr "Comanda de reparatie"
+msgstr "Comandă de reparație"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_res_partner__repair_order_count
 #: model:ir.model.fields,field_description:repair.field_res_users__repair_order_count
 msgid "Repair Order Count"
-msgstr ""
+msgstr "Număr de comenzi de reparație"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_sale_order__repair_count
@@ -1148,17 +1175,17 @@ msgstr "Comandă(i) de reparație"
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_graph
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_pivot
 msgid "Repair Orders"
-msgstr "Comenzi Reparatii"
+msgstr "Comenzi de reparații"
 
 #. module: repair
 #: model:ir.actions.act_window,name:repair.action_repair_order_graph
 msgid "Repair Orders Analysis"
-msgstr ""
+msgstr "Analiza comenzilor de reparație"
 
 #. module: repair
 #: model:ir.ui.menu,name:repair.repair_menu_tag
 msgid "Repair Orders Tags"
-msgstr "Etichete Comenzi Reparatii"
+msgstr "Etichete pentru comenzile de reparații"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_stock_picking_type__repair_properties_definition
@@ -1168,19 +1195,19 @@ msgstr "Proprietăți reparație"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__name
 msgid "Repair Reference"
-msgstr "Referinta reparatie"
+msgstr "Referință reparație"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__repair_request
 msgid "Repair Request"
-msgstr "Cerere de reparatie"
+msgstr "Cerere de reparație"
 
 #. module: repair
 #: model:ir.model,name:repair.model_repair_service_line
 #: model:ir.model.fields,field_description:repair.field_account_move_line__repair_service_line_id
 #: model:ir.model.fields,field_description:repair.field_sale_order_line__repair_service_line_id
 msgid "Repair Service Line"
-msgstr ""
+msgstr "Linie de serviciu pentru reparație"
 
 #. module: repair
 #: model:product.template,name:repair.product_service_order_repair_product_template
@@ -1190,18 +1217,18 @@ msgstr "Servicii Reparare"
 #. module: repair
 #: model:ir.model,name:repair.model_repair_tags
 msgid "Repair Tag"
-msgstr ""
+msgstr "Etichetă de reparație"
 
 #. module: repair
 #: model:ir.module.module,summary:base.module_repair
 msgid "Repair damaged products"
-msgstr ""
+msgstr "Reparați produsele deteriorate"
 
 #. module: repair
 #. odoo-python
 #: code:addons/repair/models/repair.py:0
 msgid "Repair must be confirmed in order to end reparation."
-msgstr ""
+msgstr "Reparația trebuie confirmată pentru a o încheia."
 
 #. module: repair
 #. odoo-python
@@ -1252,7 +1279,7 @@ msgstr "Raportare"
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "Reserve"
-msgstr ""
+msgstr "Rezervă"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__user_id
@@ -1277,7 +1304,7 @@ msgstr "Eroare livrare SMS"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_service_line__sale_line_id
 msgid "Sale Line"
-msgstr ""
+msgstr "Linie vânzare"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__sale_order_id
@@ -1326,9 +1353,14 @@ msgid "Search Repair Orders"
 msgstr "Caută comenzi de reparație"
 
 #. module: repair
+#: model:ir.model.fields.selection,name:repair.selection__repair_order__validate_button_style__secondary
+msgid "Secondary"
+msgstr "Secundar"
+
+#. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_service_line__sequence
 msgid "Sequence"
-msgstr ""
+msgstr "Secvență"
 
 #. module: repair
 #. odoo-python
@@ -1339,22 +1371,22 @@ msgstr "Numărul de serie este necesar pentru produsul de reparat : %s"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_service_line__product_id
 msgid "Service"
-msgstr ""
+msgstr "Serviciu"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__repair_service_line_ids
 msgid "Service Lines"
-msgstr ""
+msgstr "Linii de servicii"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "Services"
-msgstr ""
+msgstr "Servicii"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_consumption_warning_form
 msgid "Set Quantities & Validate"
-msgstr ""
+msgstr "Setează cantitățile și validează"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
@@ -1382,8 +1414,8 @@ msgid ""
 "Planned: Future activities."
 msgstr ""
 "Stare bazată pe activități\n"
-"Întârziată: data scadentă este deja trecută\n"
-"Astăzi: activității pentru astăzi\n"
+"Întârziată: data scadentă a trecut deja\n"
+"Astăzi: activitatea este programată pentru ziua curentă\n"
 "Planificate: activități viitoare."
 
 #. module: repair
@@ -1413,6 +1445,15 @@ msgstr "Nume etichetă existent deja!"
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_tag_tree
 msgid "Tags"
 msgstr "Etichete"
+
+#. module: repair
+#: model:ir.model.fields,help:repair.field_repair_order__tracking
+msgid ""
+"Technical field holding the tracking method. False on a storable product "
+"means it's tracked by quantity only."
+msgstr ""
+"Câmp tehnic care păstrează metoda de urmărire. Pentru un produs stocabil, "
+"valoarea False înseamnă că este urmărit numai după cantitate."
 
 #. module: repair
 #: model:ir.model.fields,help:repair.field_repair_order__reserve_visible
@@ -1450,8 +1491,8 @@ msgid ""
 "This is the default recycle destination location when you create a repair "
 "order with this operation type."
 msgstr ""
-"Aceasta este locația de destinație pentru reciclare implicită atunci când "
-"creați o comandă de reparație cu acest tip de operație."
+"Aceasta este locația implicită de destinație pentru reciclare atunci când "
+"creați o comandă de reparație de acest tip."
 
 #. module: repair
 #: model:ir.model.fields,help:repair.field_stock_picking_type__default_remove_location_dest_id
@@ -1459,8 +1500,8 @@ msgid ""
 "This is the default remove destination location when you create a repair "
 "order with this operation type."
 msgstr ""
-"Aceasta este locația de destinație pentru eliminare implicită atunci când "
-"creați o comandă de reparație cu acest tip de operație."
+"Aceasta este locația implicită de destinație pentru eliminare atunci când "
+"creați o comandă de reparație de acest tip."
 
 #. module: repair
 #: model:ir.model.fields,help:repair.field_stock_picking_type__default_product_location_src_id
@@ -1503,11 +1544,15 @@ msgid ""
 "Please create a new line to link to a new invoice or reset the invoice to "
 "draft."
 msgstr ""
+"Această linie este asociată unei facturi înregistrate și nu poate fi "
+"modificată.\n"
+"Creați o linie nouă pentru a o asocia unei facturi noi sau readuceți factura "
+"în ciornă."
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_consumption_warning_line__product_expected_qty_uom
 msgid "To Consume"
-msgstr ""
+msgstr "De consumat"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.stock_repair_type_kanban
@@ -1545,7 +1590,7 @@ msgstr "Transfer"
 #. module: repair
 #: model:ir.model.fields,help:repair.field_repair_order__picking_id
 msgid "Transfer from which the product to be repaired is picked"
-msgstr ""
+msgstr "Transferul din care este preluat produsul de reparat"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_stock_move__repair_line_type
@@ -1555,7 +1600,7 @@ msgstr "Tip"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_stock_picking_type__code
 msgid "Type of Operation"
-msgstr ""
+msgstr "Tip operație"
 
 #. module: repair
 #: model:ir.model.fields,help:repair.field_repair_order__activity_exception_decoration
@@ -1590,6 +1635,11 @@ msgid "Urgent"
 msgstr "Urgent"
 
 #. module: repair
+#: model:ir.model.fields,field_description:repair.field_repair_order__validate_button_style
+msgid "Validate Button Style"
+msgstr "Stil buton Validează"
+
+#. module: repair
 #: model:ir.model,name:repair.model_stock_warehouse
 msgid "Warehouse"
 msgstr "Depozit"
@@ -1606,6 +1656,8 @@ msgid ""
 "Wizard for warning about mismatching expected vs actual component "
 "consumption quantities for ROs"
 msgstr ""
+"Asistent de avertizare privind diferențele dintre cantitățile estimate și "
+"cele reale de componente consumate pentru comenzile de reparație"
 
 #. module: repair
 #: model:ir.model.fields.selection,name:repair.selection__repair_order__search_date_category__yesterday
@@ -1656,6 +1708,7 @@ msgstr ""
 msgid ""
 "You consumed a different quantity than expected for the following products."
 msgstr ""
+"Ați consumat o cantitate diferită de cea estimată pentru următoarele produse."
 
 #. module: repair
 #. odoo-python
@@ -1681,18 +1734,9 @@ msgstr "id"
 #. odoo-python
 #: code:addons/repair/models/sale_order.py:0
 msgid "sale_order_id"
-msgstr ""
+msgstr "sale_order_id"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
 msgid "text"
-msgstr ""
-
-msgid "Check availability"
-msgstr "Verifică disponibilitatea"
-
-msgid "Website Messages"
-msgstr "Mesaje Website"
-
-msgid "Website communication history"
-msgstr "Istoric comunicare website"
+msgstr "text"

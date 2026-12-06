@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 17:52+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -24,12 +24,30 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Capture Payment"
+msgstr "Ödemeyi Tahsil Et"
+
+#. module: pos_stripe
+#. odoo-python
+#: code:addons/pos_stripe/models/pos_payment_method.py:0
+msgid "Connected to Stripe (simulated terminal)."
+msgstr ""
+
+#. module: pos_stripe
+#. odoo-python
+#: code:addons/pos_stripe/models/pos_payment_method.py:0
+msgid "Connected to Stripe. Terminal status: %s."
 msgstr ""
 
 #. module: pos_stripe
 #: model:ir.model.fields,field_description:pos_stripe.field_pos_payment_method__display_name
 msgid "Display Name"
 msgstr "İsim Göster"
+
+#. module: pos_stripe
+#. odoo-python
+#: code:addons/pos_stripe/models/pos_payment_method.py:0
+msgid "Do not have access to fetch the Stripe account"
+msgstr "Stripe hesabını getirme erişiminiz yok"
 
 #. module: pos_stripe
 #. odoo-python
@@ -61,13 +79,13 @@ msgstr "Kaynak yüklenemedi: net::ERR_INTERNET_DISCONNECTED"
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Fetch Secret"
-msgstr ""
+msgstr "Gizli Anahtarı Getir"
 
 #. module: pos_stripe
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Fetch Token"
-msgstr ""
+msgstr "Belirteci Getir"
 
 #. module: pos_stripe
 #: model:ir.model.fields,field_description:pos_stripe.field_pos_payment_method__id
@@ -77,7 +95,7 @@ msgstr "ID"
 #. module: pos_stripe
 #: model:ir.module.module,summary:base.module_pos_stripe
 msgid "Integrate your POS with a Stripe payment terminal"
-msgstr ""
+msgstr "POS'unuzu bir Stripe ödeme terminali ile entegre edin"
 
 #. module: pos_stripe
 #. odoo-javascript
@@ -86,9 +104,15 @@ msgid "No available Stripe readers."
 msgstr "Kullanılabilir Stripe okuyucusu yok."
 
 #. module: pos_stripe
+#. odoo-python
+#: code:addons/pos_stripe/models/pos_payment_method.py:0
+msgid "No terminal with serial number %s is registered on this Stripe account."
+msgstr ""
+
+#. module: pos_stripe
 #: model:ir.module.module,shortdesc:base.module_pos_stripe
 msgid "POS Stripe"
-msgstr ""
+msgstr "POS Stripe"
 
 #. module: pos_stripe
 #. odoo-javascript
@@ -99,7 +123,7 @@ msgstr "Ödeme iptal edildi çünkü okuyucu bağlı değil"
 #. module: pos_stripe
 #: model:ir.model,name:pos_stripe.model_pos_payment_method
 msgid "Point of Sale Payment Method"
-msgstr ""
+msgstr "Satış Noktası Ödeme Yöntemi"
 
 #. module: pos_stripe
 #. odoo-javascript
@@ -128,6 +152,12 @@ msgstr "Stripe Seri Numarası"
 #. module: pos_stripe
 #. odoo-python
 #: code:addons/pos_stripe/models/pos_payment_method.py:0
+msgid "Stripe connection failed: %s"
+msgstr ""
+
+#. module: pos_stripe
+#. odoo-python
+#: code:addons/pos_stripe/models/pos_payment_method.py:0
 msgid "Stripe payment provider for company %s is missing"
 msgstr "%s şirketi için Stripe ödeme sağlayıcısı eksik."
 
@@ -136,6 +166,12 @@ msgstr "%s şirketi için Stripe ödeme sağlayıcısı eksik."
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Stripe readers %s not listed in your account"
 msgstr "Stripe okuyucu %s hesabınızda listelenmemiş."
+
+#. module: pos_stripe
+#. odoo-javascript
+#: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
+msgid "Stripe's documentation"
+msgstr "Stripe belgeleri"
 
 #. module: pos_stripe
 #. odoo-python
@@ -147,12 +183,45 @@ msgstr ""
 "kullanılmaktadır."
 
 #. module: pos_stripe
-#. odoo-javascript
-#: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
-msgid "You cannot refund a non-Stripe payment via Stripe"
+#: model_terms:ir.ui.view,arch_db:pos_stripe.pos_payment_method_view_form_inherit_pos_stripe
+msgid "Test"
 msgstr ""
 
 #. module: pos_stripe
+#. odoo-javascript
+#: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
+msgid ""
+"Tips can't be added to this Stripe payment. Stripe only allows tips after "
+"payment (overcapture) for certain merchant categories and card brands. %"
+"(mccMessage)s To check whether your business is eligible, see %(link)s or "
+"contact Stripe support."
+msgstr ""
+"Bu Stripe ödemesine bahşiş eklenemez. Stripe, yalnızca belirli üye iş yeri "
+"kategorileri ve kart markaları için ödeme sonrası bahşişlere (fazla "
+"tahsilat) izin verir. %(mccMessage)s İşletmenizin uygun olup olmadığını "
+"kontrol etmek için %(link)s kısmına bakın veya Stripe desteği ile iletişime "
+"geçin."
+
+#. module: pos_stripe
+#. odoo-javascript
+#: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
+msgid "You cannot refund a non-Stripe payment via Stripe"
+msgstr "Stripe olmayan bir ödemeyi Stripe üzerinden iade edemezsiniz"
+
+#. module: pos_stripe
+#. odoo-javascript
+#: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
+msgid "Your current Stripe account's merchant category code (MCC) is %(mcc)s."
+msgstr "Mevcut Stripe hesabınızın üye iş yeri kategori kodu (MCC) %(mcc)s."
+
+#. module: pos_stripe
+#. odoo-javascript
+#: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
+msgid "Your current Stripe account's merchant category code (MCC) is not set."
+msgstr ""
+"Mevcut Stripe hesabınızın üye iş yeri kategori kodu (MCC) ayarlanmamış."
+
+#. module: pos_stripe
 #: model:ir.model.fields,help:pos_stripe.field_pos_payment_method__stripe_serial_number
-msgid "[Serial number of the stripe terminal], for example: WSC513105011295"
-msgstr "[Stripe terminalinin seri numarası], örneğin: WSC513105011295"
+msgid "[Serial number of the Stripe terminal], for example: WSC513105011295"
+msgstr ""

@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 18:22+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -47,17 +47,18 @@ msgstr "<b>Start</b>"
 
 #. module: website_event_sale
 #: model_terms:ir.ui.view,arch_db:website_event_sale.event_confirmation
-msgid "<i class=\"oi me-2\" data-icon=\"check\" role=\"img\"/>Registered"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/"
+">Registered"
 msgstr ""
 
 #. module: website_event_sale
 #: model_terms:ir.ui.view,arch_db:website_event_sale.registration_attendee_details
 msgid ""
 "<span>Sign In</span>\n"
-"                <span class=\"oi\" data-icon=\"login\"/>"
+"                <span class=\"oi\" data-icon=\"login\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
-"<span>Logga in</span>\n"
-"                <span class=\"oi\" data-icon=\"login\"/>"
 
 #. module: website_event_sale
 #. odoo-python
@@ -83,7 +84,6 @@ msgstr "Bekräfta anmälan"
 #: model:ir.model.fields,field_description:website_event_sale.field_product_template__display_name
 #: model:ir.model.fields,field_description:website_event_sale.field_sale_order__display_name
 #: model:ir.model.fields,field_description:website_event_sale.field_sale_order_line__display_name
-#, fuzzy
 msgid "Display Name"
 msgstr "Visningsnamn"
 
@@ -96,12 +96,6 @@ msgstr ""
 #: model:ir.model,name:website_event_sale.model_event_sale_report
 msgid "Event Sales Report"
 msgstr "Försäljningsrapport för evenemang"
-
-#. module: website_event_sale
-#: model_terms:ir.ui.view,arch_db:website_event_sale.event_confirmation
-#, fuzzy
-msgid "Event Subtitle"
-msgstr "Underrubrik för evenemanget"
 
 #. module: website_event_sale
 #: model:ir.model,name:website_event_sale.model_event_event_ticket
@@ -144,7 +138,6 @@ msgstr "Gå till betalning"
 #: model:ir.model.fields,field_description:website_event_sale.field_product_template__id
 #: model:ir.model.fields,field_description:website_event_sale.field_sale_order__id
 #: model:ir.model.fields,field_description:website_event_sale.field_sale_order_line__id
-#, fuzzy
 msgid "ID"
 msgstr "ID"
 
@@ -154,13 +147,17 @@ msgid "Online Event Ticketing"
 msgstr ""
 
 #. module: website_event_sale
+#: model_terms:ir.ui.view,arch_db:website_event_sale.event_confirmation
+msgid "Online event"
+msgstr ""
+
+#. module: website_event_sale
 #: model:ir.model,name:website_event_sale.model_product_pricelist_item
 msgid "Pricelist Rule"
 msgstr "Prislistsregel"
 
 #. module: website_event_sale
 #: model:ir.model,name:website_event_sale.model_product_template
-#, fuzzy
 msgid "Product"
 msgstr "Produkt"
 

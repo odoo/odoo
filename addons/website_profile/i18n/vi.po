@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 13:59+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Vietnamese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -59,33 +59,73 @@ msgstr ". Thử tìm kiếm khác."
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_badges
-msgid "<i class=\"oi me-1\" data-icon=\"east\"/>All Badges"
-msgstr "<i class=\"oi me-1\" data-icon=\"east\"/>Tất cả huy hiệu"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">All Badges"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
-msgid "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>EDIT"
-msgstr "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>CHỈNH SỬA"
+msgid ""
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>EDIT"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_profile_content
-msgid "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Edit"
+msgid ""
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>Edit"
 msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
-msgid "<i class=\"oi oi-filled me-2\" data-icon=\"edit\"/>EDIT PROFILE"
-msgstr "<i class=\"oi oi-filled me-2\" data-icon=\"edit\"/>CHỈNH SỬA HỒ SƠ"
+msgid ""
+"<i class=\"oi oi-filled me-2\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>EDIT PROFILE"
+msgstr ""
 
 #. module: website_profile
-#: model_terms:ir.ui.view,arch_db:website_profile.user_badges
-msgid "<i class=\"oi\" data-icon=\"arrow_forward\"/> Get Badges"
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
+msgid ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"business\" role=\"img\" aria-"
+"label=\"Name\"/>"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
+msgid ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"location_on\" role=\"img\" aria-"
+"label=\"Country\"/>"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
+msgid ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"public\" role=\"img\" aria-"
+"label=\"Website\"/>"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_sub_nav
+msgid ""
+"<i class=\"oi small\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"label=\"Go back\"/>"
 msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_badges
-msgid "<i class=\"oi\" data-icon=\"east\"/> All Badges"
-msgstr "<i class=\"oi\" data-icon=\"east\"/> Tất cả huy hiệu"
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" role=\"img\" aria-"
+"hidden=\"true\"/> Get Badges"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_badges
+msgid ""
+"<i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/> All "
+"Badges"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.badge_content
@@ -146,7 +186,7 @@ msgstr "<strong class=\"mb-3 text-white me-2\">Xếp hạng theo:</strong>"
 msgid ""
 "<t>\n"
 "                            Hello <t t-out=\"object.name or ''\">Marc Demo</"
-"t>,<br/><br/>\n"
+"t>,<br><br>\n"
 "                            You have been invited to validate your email in "
 "order to get access to \"<t t-out=\"object.company_id.name or "
 "''\">YourCompany</t>\" website.\n"
@@ -164,25 +204,6 @@ msgid ""
 "                            Thanks for your participation!\n"
 "            </t>"
 msgstr ""
-"<t>\n"
-"                            Chào <t t-out=\"object.name or ''\">Marc Demo</"
-"t>,<br/><br/>\n"
-"                            Bạn đã được mời xác minh địa chỉ email của mình "
-"để truy cập vào trang web \"<t t-out=\"object.company_id.name or "
-"''\">YourCompany</t>\".\n"
-"                            Để xác minh địa chỉ email, vui lòng nhấp vào nút "
-"bên dưới:\n"
-"                           <div style=\"margin: 32px 0px 32px 0px;\">\n"
-"                                <a t-att-href=\"ctx.get('token_url')\" t-"
-"attf-style=\"background-color: {{object.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
-"{{object.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
-"font-size:13px;\"> \n"
-"                                    Xác minh tài khoản của tôi\n"
-"                               </a>\n"
-"                            </div> \n"
-"                            Cảm ơn bạn đã tham gia!\n"
-"           </t>"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.email_validation_banner
@@ -353,6 +374,11 @@ msgid "Email"
 msgstr ""
 
 #. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.pager_nobox
+msgid "First page"
+msgstr ""
+
+#. module: website_profile
 #. odoo-python
 #: code:addons/website_profile/controllers/main.py:0
 msgid "Forum"
@@ -406,6 +432,11 @@ msgid "Keep learning with"
 msgstr "Tiếp tục học với"
 
 #. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.pager_nobox
+msgid "Last page"
+msgstr ""
+
+#. module: website_profile
 #: model:ir.model.fields,field_description:website_profile.field_website__karma_profile_min
 msgid "Minimal karma to see other user's profile"
 msgstr "Karma tối thiểu để xem hồ sơ người dùng khác"
@@ -432,6 +463,11 @@ msgid "Nav"
 msgstr "Điều hướng"
 
 #. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.pager_nobox
+msgid "Next page"
+msgstr ""
+
+#. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_profile_content
 msgid "Next rank:"
 msgstr "Hạng kế tiếp:"
@@ -455,6 +491,11 @@ msgstr "Không tìm thấy người dùng cho"
 #. odoo-python
 #: code:addons/website_profile/controllers/main.py:0
 msgid "Not have enough karma to view other users' profile."
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.pager_nobox
+msgid "Previous page"
 msgstr ""
 
 #. module: website_profile

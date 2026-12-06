@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 14:30+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/mrp/uz/"
@@ -139,9 +139,8 @@ msgstr "%(name)s Ishlab chiqarishdan keyingi zaxira ketma-ketligi"
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_mo_overview.py:0
-#, fuzzy
-msgid "%(producible_qty)s Ready"
-msgstr "%(producible_qty)s Tayyor"
+msgid "%(producible_qty)s Ready To Produce"
+msgstr ""
 
 #. module: mrp
 #. odoo-python
@@ -210,12 +209,6 @@ msgstr "%s o‘chirib tashlanmaydi. Avval ularni bekor qilishga harakat qiling."
 #, fuzzy
 msgid "'Bom Overview - %s' % object.display_name"
 msgstr "'BoM sharhi - %s' % object.display_name"
-
-#. module: mrp
-#: model:ir.actions.report,print_report_name:mrp.action_report_finished_product
-#, fuzzy
-msgid "'Finished products - %s' % object.name"
-msgstr "'Tayyor mahsulotlar - %s' % object.name"
 
 #. module: mrp
 #: model:ir.actions.report,print_report_name:mrp.action_report_mrp_mo_overview
@@ -352,7 +345,7 @@ msgstr ""
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
 msgid ""
-"<i class=\"oi mx-1 mt-1\" data-icon=\"inventory_2\" role=\"img\" "
+"<i class=\"oi mx-1 mt-1\" data-icon=\"package_2\" role=\"img\" "
 "title=\"Components Availability\"/>"
 msgstr ""
 
@@ -605,6 +598,14 @@ msgstr ""
 "uchun</span>"
 
 #. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
+msgid ""
+"<span>\n"
+"                                    Serial Numbers\n"
+"                                </span>"
+msgstr ""
+
+#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 #, fuzzy
 msgid ""
@@ -612,6 +613,11 @@ msgid ""
 "            Components\n"
 "        </span>"
 msgstr "<span> Tarkibiy qismlar </span>"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
+msgid "<span>/</span>"
+msgstr ""
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_kanban
@@ -668,12 +674,6 @@ msgstr ""
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 #, fuzzy
-msgid "<strong>Barcode</strong>"
-msgstr "<strong>Shtrix-kod</strong>"
-
-#. module: mrp
-#: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
-#, fuzzy
 msgid "<strong>Deadline:</strong><br/>"
 msgstr "<strong>Muddati:</strong><br/>"
 
@@ -726,9 +726,13 @@ msgstr "<strong>Mahsulot:</strong><br/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
-#, fuzzy
-msgid "<strong>Quantity Producing:</strong><br/>"
-msgstr "<strong>Ishlab chiqarilayotgan miqdor:</strong><br/>"
+msgid "<strong>Production Date:</strong><br/>"
+msgstr ""
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
+msgid "<strong>Quantity Produced:</strong><br/>"
+msgstr ""
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
@@ -757,6 +761,11 @@ msgid "<strong>Source:</strong><br/>"
 msgstr "<strong>Manba:</strong><br/>"
 
 #. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
+msgid "<strong>Start/Stop</strong>"
+msgstr ""
+
+#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_bom
 #, fuzzy
 msgid "<strong>Unit Cost</strong>"
@@ -764,9 +773,8 @@ msgstr "<strong>Birlik narxi</strong>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
-#, fuzzy
-msgid "<strong>WorkCenter</strong>"
-msgstr "<strong>Ish markazi</strong>"
+msgid "<strong>Work Center</strong>"
+msgstr ""
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
@@ -1180,6 +1188,7 @@ msgstr "Ilova soni"
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_line/mrp_bom_overview_line.js:0
+#: code:addons/mrp/static/src/components/bom_overview_line/mrp_bom_overview_line.xml:0
 #, fuzzy
 msgid "Attachments"
 msgstr "Ilovalar"
@@ -1244,19 +1253,15 @@ msgstr ""
 
 #. module: mrp
 #. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview_display_filter/mrp_mo_overview_display_filter.js:0
-#, fuzzy
-msgid "Availabilities"
-msgstr "Mavjudlik"
-
-#. module: mrp
-#. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 #, fuzzy
 msgid "Availabilities on products."
 msgstr "Mahsulotlarning mavjudligi."
 
 #. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/components/mo_overview_display_filter/mrp_mo_overview_display_filter.js:0
+#: code:addons/mrp/static/src/mrp_forecasted/forecast_widget.xml:0
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_workcenter_productivity_loss_type__loss_type__availability
 #, fuzzy
 msgid "Availability"
@@ -1277,6 +1282,11 @@ msgstr "Mavjudlik yo‘qotishlari"
 #, fuzzy
 msgid "Available"
 msgstr "Mavjud"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__available_packaging_ids
+msgid "Available Packaging"
+msgstr ""
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__produce_delay
@@ -1401,7 +1411,6 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__barcode
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__barcode
-#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 #, fuzzy
 msgid "Barcode"
 msgstr "Shtrix-kod"
@@ -1582,25 +1591,9 @@ msgstr "Tarkibiy ro‘yxat"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_product_product__bom_line_ids
 #: model:ir.model.fields,field_description:mrp.field_product_template__bom_line_ids
-#: model_terms:ir.ui.view,arch_db:mrp.mrp_product_template_search_view
 #, fuzzy
 msgid "BoM Components"
 msgstr "Tarkibiy ro‘yxat tarkibiy qismlari"
-
-#. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-#: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
-#, fuzzy
-msgid "BoM Cost"
-msgstr "Tarkibiy ro‘yxat narxi"
-
-#. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview_display_filter/mrp_mo_overview_display_filter.js:0
-#, fuzzy
-msgid "BoM Costs"
-msgstr "Tarkibiy ro‘yxat xarajatlari"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__bom_line_id
@@ -1909,6 +1902,11 @@ msgid "Color Index"
 msgstr "Rang indeksi"
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__columns
+msgid "Columns"
+msgstr ""
+
+#. module: mrp
 #: model:ir.model,name:mrp.model_res_company
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__company_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_byproduct__company_id
@@ -1967,6 +1965,7 @@ msgstr "Qoralama IB komponenti"
 #: code:addons/mrp/models/stock_move.py:0
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__move_raw_ids
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
+#: model_terms:ir.ui.view,arch_db:mrp.mrp_product_template_search_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 #, fuzzy
@@ -2026,6 +2025,7 @@ msgid "Configuration"
 msgstr "Konfiguratsiya"
 
 #. module: mrp
+#: model:ir.actions.server,name:mrp.action_production_order_confirm
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_consumption_warning_form
 #, fuzzy
@@ -2054,11 +2054,13 @@ msgid "Conflicts"
 msgstr ""
 
 #. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__product_consumed_qty_uom
+#: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:mrp.production_message
-#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 #, fuzzy
 msgid "Consumed"
 msgstr "Sarflangan"
@@ -2082,6 +2084,11 @@ msgid "Consumed in Operation"
 msgstr "Operatsiyada sarflangan"
 
 #. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
+msgid "Consumed/To Consume"
+msgstr ""
+
+#. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_consumption_warning
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_consumption_warning_form
 #, fuzzy
@@ -2091,6 +2098,11 @@ msgstr "Iste'mol ogohlantirmasi"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__continuous
 msgid "Continuous Production"
+msgstr ""
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__custom_quantity
+msgid "Copies"
 msgstr ""
 
 #. module: mrp
@@ -2134,40 +2146,10 @@ msgid "Cost Share (%)"
 msgstr "Narx ulushi (%)"
 
 #. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-#, fuzzy
-msgid "Cost as it is currently accumulated"
-msgstr "Joriy yig‘ilgan narx"
-
-#. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__cost_mode
 #, fuzzy
 msgid "Cost based on"
 msgstr "Asosidagi narx"
-
-#. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-#, fuzzy
-msgid "Cost based on cost projection"
-msgstr "Narx prognozi asosidagi narx"
-
-#. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-#, fuzzy
-msgid "Cost based on related replenishments. Otherwise cost from product form"
-msgstr ""
-"Tegishli to‘ldirishlar asosidagi narx. Aks holda mahsulot shaklidan olingan "
-"narx"
-
-#. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-#, fuzzy
-msgid "Cost based on the BoM"
-msgstr "BoM asosidagi narx"
 
 #. module: mrp
 #. odoo-javascript
@@ -2287,6 +2269,7 @@ msgstr "Yaratilgan ishlab chiqarish buyurtmasi"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__create_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__create_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__create_uid
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__create_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__create_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__create_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__create_uid
@@ -2316,6 +2299,7 @@ msgstr "Yaratuvchi"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__create_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__create_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__create_date
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__create_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__create_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__create_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__create_date
@@ -2346,9 +2330,8 @@ msgstr "Yangi partiya raqamini yaratadi"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
-#, fuzzy
-msgid "Creates a new serial number"
-msgstr "Yangi seriya raqamini yaratadi"
+msgid "Creates new serial numbers"
+msgstr ""
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__currency_id
@@ -2536,13 +2519,10 @@ msgstr ""
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__resource_calendar_id
-#, fuzzy
 msgid ""
-"Define the working schedule of the resource. If not set, the resource will "
-"have fully flexible working hours."
+"Define the working schedule of the resource. Assign a flexible calendar for "
+"fully flexible working hours."
 msgstr ""
-"Resursning ish jadvalini aniqlang. Agar belgilanmasa, resurs to‘liq "
-"moslashuvchan ish vaqtiga ega bo‘ladi."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__delay_alert_date
@@ -2641,6 +2621,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__display_name
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__display_name
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__display_name
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__display_name
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__display_name
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__display_name
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__display_name
@@ -2663,7 +2644,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:mrp.field_product_replenish__display_name
 #: model:ir.model.fields,field_description:mrp.field_product_template__display_name
 #: model:ir.model.fields,field_description:mrp.field_product_uom__display_name
-#: model:ir.model.fields,field_description:mrp.field_report_mrp_label_production_view_pdf__display_name
 #: model:ir.model.fields,field_description:mrp.field_report_mrp_report_bom_structure__display_name
 #: model:ir.model.fields,field_description:mrp.field_report_mrp_report_mo_overview__display_name
 #: model:ir.model.fields,field_description:mrp.field_report_stock_report_stock_rule__display_name
@@ -2811,6 +2791,16 @@ msgstr ""
 "mumkin."
 
 #. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
+msgid "Edit Serial Numbers"
+msgstr ""
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
+msgid "Edit generated serial numbers"
+msgstr ""
+
+#. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse_orderpoint__effective_bom_id
 #, fuzzy
 msgid "Effective Bill of Materials"
@@ -2851,15 +2841,6 @@ msgstr "Tugash"
 #, fuzzy
 msgid "End Date"
 msgstr "Tugash sanasi"
-
-#. module: mrp
-#: model:ir.model.fields,help:mrp.field_mrp_bom_line__tracking
-#: model:ir.model.fields,help:mrp.field_mrp_production__product_tracking
-#: model:ir.model.fields,help:mrp.field_mrp_unbuild__has_tracking
-#: model:ir.model.fields,help:mrp.field_mrp_workorder__product_tracking
-#, fuzzy
-msgid "Ensure the traceability of a storable product in your warehouse."
-msgstr "Omboringizda saqlanadigan mahsulotning kuzatib borilishini ta'minlang."
 
 #. module: mrp
 #: model:mrp.workcenter.productivity.loss,name:mrp.block_reason1
@@ -2940,6 +2921,11 @@ msgid "Exploded BoM Lines"
 msgstr ""
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__extra_html
+msgid "Extra Content"
+msgstr ""
+
+#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_list
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_pivot
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_search
@@ -2959,16 +2945,21 @@ msgid "Finished Product"
 msgstr "Tayyor mahsulot"
 
 #. module: mrp
-#: model:ir.actions.report,name:mrp.action_report_finished_product
+#: model:ir.actions.server,name:mrp.action_print_finished_product_pdf
 #, fuzzy
 msgid "Finished Product Label (PDF)"
 msgstr "Tayyor mahsulot yorlig‘i (PDF)"
 
 #. module: mrp
-#: model:ir.actions.report,name:mrp.label_manufacture_template
+#: model:ir.actions.server,name:mrp.action_print_finished_product_zpl
 #, fuzzy
 msgid "Finished Product Label (ZPL)"
 msgstr "Tayyor mahsulot yorlig‘i (ZPL)"
+
+#. module: mrp
+#: model:ir.model,name:mrp.model_mrp_finished_product_label_layout
+msgid "Finished Product Label Layout"
+msgstr ""
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__move_finished_ids
@@ -3037,7 +3028,6 @@ msgstr "Prognoz"
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_line/mrp_bom_overview_line.xml:0
 #: code:addons/mrp/static/src/components/mo_overview_line/mrp_mo_overview_line.xml:0
-#: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #, fuzzy
 msgid "Forecast Report"
 msgstr "Prognoz hisoboti"
@@ -3064,6 +3054,8 @@ msgstr ""
 "saqlanayotgan tovarlarni o‘z ichiga oladi."
 
 #. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/mrp_forecasted/forecast_widget.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 #, fuzzy
 msgid "Forecasted"
@@ -3078,6 +3070,11 @@ msgstr "Prognozlangan muammo"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__forecasted_location_id
 msgid "Forecasted Location"
+msgstr ""
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__print_format
+msgid "Format"
 msgstr ""
 
 #. module: mrp
@@ -3135,17 +3132,11 @@ msgstr "Yaratish"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
-#, fuzzy
-msgid "Generate Lot"
-msgstr "Partiya yaratish"
+msgid "Generate Lot Number"
+msgstr ""
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
-#, fuzzy
-msgid "Generate Serial"
-msgstr "Seriya yaratish"
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_serials_form
 #, fuzzy
 msgid "Generate Serial Numbers"
@@ -3250,22 +3241,13 @@ msgid "Hours"
 msgstr "Soatlar"
 
 #. module: mrp
-#: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__hours_per_day
-msgid "Hours per Day"
-msgstr ""
-
-#. module: mrp
-#: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__hours_per_week
-msgid "Hours per Week"
-msgstr ""
-
-#. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_change_production_qty__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_byproduct__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__id
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__id
@@ -3288,7 +3270,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:mrp.field_product_replenish__id
 #: model:ir.model.fields,field_description:mrp.field_product_template__id
 #: model:ir.model.fields,field_description:mrp.field_product_uom__id
-#: model:ir.model.fields,field_description:mrp.field_report_mrp_label_production_view_pdf__id
 #: model:ir.model.fields,field_description:mrp.field_report_mrp_report_bom_structure__id
 #: model:ir.model.fields,field_description:mrp.field_report_mrp_report_mo_overview__id
 #: model:ir.model.fields,field_description:mrp.field_report_stock_report_stock_rule__id
@@ -3532,6 +3513,7 @@ msgstr ""
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_moves
+#: model:ir.actions.act_window,name:mrp.action_mrp_unbuild_moves
 #, fuzzy
 msgid "Inventory Moves"
 msgstr "Inventar harakatlari"
@@ -3542,12 +3524,22 @@ msgid "Inventory Route"
 msgstr ""
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_stock_warehouse__sam_loc_id
+msgid "Inventory after Manufacturing Location"
+msgstr ""
+
+#. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__move_line_ids
 #, fuzzy
 msgid "Inventory moves for which you must scan a lot number at this work order"
 msgstr ""
 "Ushbu ish buyurtmasida partiya raqamini skanerlashingiz kerak bo‘lgan "
 "inventar harakatlari"
+
+#. module: mrp
+#: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__invisible
+msgid "Invisible"
+msgstr ""
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__is_delayed
@@ -3689,6 +3681,7 @@ msgstr "16 GB tezkor xotirali noutbuk"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__write_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__write_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__write_uid
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__write_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__write_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__write_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__write_uid
@@ -3718,6 +3711,7 @@ msgstr "Oxirgi yangilagan"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__write_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__write_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__write_date
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__write_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__write_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__write_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__write_date
@@ -3822,6 +3816,12 @@ msgstr ""
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "List view of detailed operations"
+msgstr ""
+
+#. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/views/mrp_load_samples/mrp_load_samples_views.xml:0
+msgid "Load Sample Data"
 msgstr ""
 
 #. module: mrp
@@ -3991,11 +3991,6 @@ msgid "MRP Boolean Icon"
 msgstr ""
 
 #. module: mrp
-#: model:ir.model,name:mrp.model_report_mrp_label_production_view_pdf
-msgid "MRP Finished Product Label Report"
-msgstr ""
-
-#. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_res_config_settings__group_mrp_routings
 #, fuzzy
 msgid "MRP Work Orders"
@@ -4152,10 +4147,13 @@ msgstr "Ishlab chiqarish buyurtmasi"
 #: code:addons/mrp/models/mrp_workorder.py:0
 #: code:addons/mrp/models/stock_picking.py:0
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_form
+#: model:ir.actions.act_window,name:mrp.action_picking_tree_mrp_operation
+#: model:ir.actions.act_window,name:mrp.action_picking_tree_mrp_operation_graph
 #: model:ir.actions.act_window,name:mrp.mrp_production_action
 #: model:ir.actions.act_window,name:mrp.mrp_production_action_picking_deshboard
 #: model:ir.model.fields,field_description:mrp.field_stock_picking__production_ids
 #: model:ir.ui.menu,name:mrp.menu_mrp_production_action
+#: model:ir.ui.menu,name:mrp.mrp_operation_picking
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
@@ -4228,14 +4226,6 @@ msgstr ""
 "material mavjud emas."
 
 #. module: mrp
-#: model:ir.actions.act_window,name:mrp.action_picking_tree_mrp_operation
-#: model:ir.actions.act_window,name:mrp.action_picking_tree_mrp_operation_graph
-#: model:ir.ui.menu,name:mrp.mrp_operation_picking
-#, fuzzy
-msgid "Manufacturings"
-msgstr "Ishlab chiqarishlar"
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
 #, fuzzy
 msgid "Marc Demo"
@@ -4274,6 +4264,12 @@ msgstr ""
 #, fuzzy
 msgid "Max Batch Size"
 msgstr "Maksimal partiya hajmi"
+
+#. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/mrp_forecasted/forecast_widget.xml:0
+msgid "Max Producible"
+msgstr ""
 
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_production_order_merge
@@ -4330,6 +4326,7 @@ msgstr ""
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__move_id
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__move_ids
 msgid "Move"
 msgstr ""
 
@@ -5028,14 +5025,6 @@ msgid "Overall Equipment Effectiveness: no working or blocked time"
 msgstr "Uskunaning umumiy samaradorligi: ish yoki to‘xtash vaqti yo‘q"
 
 #. module: mrp
-#: model:ir.model.fields.selection,name:mrp.selection__stock_picking_type__done_mrp_lot_label_to_print__pdf
-#: model:ir.model.fields.selection,name:mrp.selection__stock_picking_type__generated_mrp_lot_label_to_print__pdf
-#: model:ir.model.fields.selection,name:mrp.selection__stock_picking_type__mrp_product_label_to_print__pdf
-#, fuzzy
-msgid "PDF"
-msgstr "PDF"
-
-#. module: mrp
 #: model:ir.model,name:mrp.model_stock_package
 msgid "Package"
 msgstr ""
@@ -5072,6 +5061,11 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__packages_count
 msgid "Packages Count"
+msgstr ""
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__packaging_id
+msgid "Packaging"
 msgstr ""
 
 #. module: mrp
@@ -5199,12 +5193,6 @@ msgid "Picking before Manufacturing Location"
 msgstr "Ishlab chiqarish joyidan oldin tanlash"
 
 #. module: mrp
-#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
-#, fuzzy
-msgid "Pieces"
-msgstr "Donalar"
-
-#. module: mrp
 #: model:ir.actions.server,name:mrp.action_plan_workorders
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
@@ -5214,8 +5202,7 @@ msgid "Plan"
 msgstr "Reja"
 
 #. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/views/mrp_workorder_kanban/mrp_workorder_kanban_controller.xml:0
+#: model_terms:ir.ui.view,arch_db:mrp.workcenter_line_kanban
 msgid "Plan MO"
 msgstr ""
 
@@ -5255,6 +5242,14 @@ msgstr "Rejalashtirilgan"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__date_start
 msgid "Planned Date"
+msgstr ""
+
+#. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
+msgid ""
+"Planned cost before the MO is done. Once the MO is done its actual cost "
+"based on consumption."
 msgstr ""
 
 #. module: mrp
@@ -5323,20 +5318,6 @@ msgid "Please specify the produced serial numbers."
 msgstr ""
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_workorder.py:0
-#, fuzzy
-msgid "Please unblock the work center to start the work order."
-msgstr "Ish buyurtmasini boshlash uchun ish markazini blokdan chiqaring."
-
-#. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_workorder.py:0
-#, fuzzy
-msgid "Please unblock the work center to validate the work order"
-msgstr "Ish buyurtmasini tasdiqlash uchun ish markazini blokdan chiqaring"
-
-#. module: mrp
 #: model:product.template,name:mrp.product_product_wood_ply_product_template
 #, fuzzy
 msgid "Ply Layer"
@@ -5382,6 +5363,16 @@ msgid "Previous Date Start"
 msgstr ""
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__pricelist_id
+msgid "Pricelist"
+msgstr ""
+
+#. module: mrp
+#: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__primary
+msgid "Primary"
+msgstr ""
+
+#. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_control_panel/mrp_bom_overview_control_panel.xml:0
 #: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
@@ -5390,15 +5381,24 @@ msgid "Print"
 msgstr "Chop etish"
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__print_packaging
+msgid "Print Packaging"
+msgstr ""
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__with_price
+msgid "Print With Price"
+msgstr ""
+
+#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Print label as:"
 msgstr ""
 
 #. module: mrp
-#: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
-#, fuzzy
-msgid "Print labels as:"
-msgstr "Yorliqlarni quyidagicha chop etish:"
+#: model:ir.model.fields,help:mrp.field_mrp_finished_product_label_layout__print_packaging
+msgid "Print labels with each delivery order line's packaging."
+msgstr ""
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
@@ -5505,6 +5505,7 @@ msgstr "Operatsiyada ishlab chiqarilgan"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__product_tmpl_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__bom_product_tmpl_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__product_id
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__product_ids
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__product_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split__product_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__product_id
@@ -5515,13 +5516,17 @@ msgstr "Operatsiyada ishlab chiqarilgan"
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_search
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_unbuild_search_view
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_bom
-#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_bom_filter
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_work_order_search
 #, fuzzy
 msgid "Product"
 msgstr "Mahsulot"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
+msgid "Product Barcode"
+msgstr ""
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__capacity_ids
@@ -5595,6 +5600,16 @@ msgstr "Mahsulotni to‘ldirish aralashmasi"
 #, fuzzy
 msgid "Product Template"
 msgstr "Mahsulot shabloni"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__product_tmpl_ids
+msgid "Product Tmpl"
+msgstr ""
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__product_uom_ids
+msgid "Product Uom"
+msgstr ""
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_product_product
@@ -5765,6 +5780,7 @@ msgstr "Unumdorlik yo‘qotishlari"
 #: model:ir.actions.act_window,name:mrp.product_template_action
 #: model:ir.ui.menu,name:mrp.menu_mrp_bom
 #: model:ir.ui.menu,name:mrp.menu_mrp_product_form
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 #, fuzzy
 msgid "Products"
 msgstr "Mahsulotlar"
@@ -5901,6 +5917,11 @@ msgstr ""
 "Mavjud komponentlar zaxirasi bilan ishlab chiqarish mumkin bo‘lgan miqdor"
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__move_quantity
+msgid "Quantity to print"
+msgstr ""
+
+#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
 #, fuzzy
 msgid "RAM"
@@ -5934,18 +5955,9 @@ msgstr "Tayyor"
 
 #. module: mrp
 #. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-#: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
-#, fuzzy
-msgid "Real Cost"
-msgstr "Haqiqiy narx"
-
-#. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview_display_filter/mrp_mo_overview_display_filter.js:0
-#, fuzzy
-msgid "Real Costs"
-msgstr "Haqiqiy xarajatlar"
+#: code:addons/mrp/static/src/mrp_forecasted/forecast_widget.xml:0
+msgid "Ready To Produce"
+msgstr ""
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__duration
@@ -6087,14 +6099,6 @@ msgid "Reserve"
 msgstr ""
 
 #. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-#: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
-#, fuzzy
-msgid "Reserved"
-msgstr "Zaxiralangan"
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Reset to Draft"
 msgstr ""
@@ -6149,6 +6153,11 @@ msgstr "Yo‘nalish liniyalari"
 #, fuzzy
 msgid "Routing Work Centers"
 msgstr "Yo‘nalish ish markazlari"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__rows
+msgid "Rows"
+msgstr ""
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_routing_action
@@ -6259,6 +6268,11 @@ msgid "Search for mrp workcenter"
 msgstr "MRP ish markazini qidirish"
 
 #. module: mrp
+#: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__secondary
+msgid "Secondary"
+msgstr ""
+
+#. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_routing.py:0
 #, fuzzy
@@ -6269,7 +6283,7 @@ msgstr "Nusxalash uchun amallarni tanlang"
 #: model:ir.model.fields,help:mrp.field_mrp_bom__allow_operation_dependencies
 #: model:ir.model.fields,help:mrp.field_mrp_routing_workcenter__allow_operation_dependencies
 msgid ""
-"Select to customise operation dependencies. When checked, operations will be "
+"Select to customize operation dependencies. When checked, operations will be "
 "in parallel by default."
 msgstr ""
 
@@ -6288,6 +6302,7 @@ msgstr "Ketma-ketlik"
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_serials_form
 #, fuzzy
 msgid "Serial Numbers"
@@ -6389,12 +6404,6 @@ msgstr ""
 #, fuzzy
 msgid "Show Details"
 msgstr "Tafsilotlarni ko‘rsatish"
-
-#. module: mrp
-#: model:ir.model.fields,field_description:mrp.field_mrp_production__show_final_lots
-#, fuzzy
-msgid "Show Final Lots"
-msgstr "Yakuniy partiyalarni ko‘rsatish"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_generate_bom
@@ -6657,12 +6666,6 @@ msgid "Stock Movements of Produced Goods"
 msgstr "Ishlab chiqarilgan tovarlar zaxira harakatlari"
 
 #. module: mrp
-#: model:ir.actions.act_window,name:mrp.action_mrp_unbuild_moves
-#, fuzzy
-msgid "Stock Moves"
-msgstr "Zaxira harakatlari"
-
-#. module: mrp
 #: model:ir.model,name:mrp.model_stock_package_history
 msgid "Stock Package History"
 msgstr ""
@@ -6678,12 +6681,6 @@ msgstr "Zaxirani to‘ldirish hisoboti"
 #, fuzzy
 msgid "Stock Rule"
 msgstr "Zaxira qoidasi"
-
-#. module: mrp
-#: model:ir.model.fields,field_description:mrp.field_stock_warehouse__sam_loc_id
-#, fuzzy
-msgid "Stock after Manufacturing Location"
-msgstr "Ishlab chiqarishdan keyingi zaxira joylashuvi"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_replenishment_info
@@ -6779,6 +6776,16 @@ msgid "Technical field for workcenter views"
 msgstr "Ish markazlari ko‘rinishlari uchun texnik maydon"
 
 #. module: mrp
+#: model:ir.model.fields,help:mrp.field_mrp_bom_line__tracking
+#: model:ir.model.fields,help:mrp.field_mrp_production__product_tracking
+#: model:ir.model.fields,help:mrp.field_mrp_unbuild__has_tracking
+#: model:ir.model.fields,help:mrp.field_mrp_workorder__product_tracking
+msgid ""
+"Technical field holding the tracking method. False on a storable product "
+"means it's tracked by quantity only."
+msgstr ""
+
+#. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__reserve_visible
 #, fuzzy
 msgid "Technical field to check when we can reserve quantities"
@@ -6864,6 +6871,12 @@ msgstr ""
 #, fuzzy
 msgid "The day after tomorrow"
 msgstr "Indinga"
+
+#. module: mrp
+#. odoo-python
+#: code:addons/mrp/models/mrp_production.py:0
+msgid "The end date cannot be set in the future."
+msgstr ""
 
 #. module: mrp
 #. odoo-python
@@ -7057,7 +7070,6 @@ msgstr ""
 
 #. module: mrp
 #. odoo-python
-#: code:addons/mrp/models/mrp_workorder.py:0
 #: code:addons/mrp/report/mrp_report_bom_structure.py:0
 #, fuzzy
 msgid "There is no defined calendar on workcenter %s."
@@ -7319,6 +7331,7 @@ msgstr ""
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
+#: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_editable_view
 #, fuzzy
 msgid "To Produce"
 msgstr "Ishlab chiqarish uchun"
@@ -7409,6 +7422,11 @@ msgid "Total Pending Orders"
 msgstr "Jami kutilayotgan buyurtmalar"
 
 #. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_view_backorders
+msgid "Total Produced"
+msgstr ""
+
+#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
 #, fuzzy
@@ -7493,9 +7511,8 @@ msgstr "Kuzatuvchanlik hisoboti"
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__product_tracking
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__has_tracking
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__product_tracking
-#, fuzzy
-msgid "Tracking"
-msgstr "Kuzatish"
+msgid "Tracking Method"
+msgstr ""
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_picking
@@ -7510,6 +7527,11 @@ msgid "Transfers"
 msgstr "O‘tkazmalar"
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__barcode_format
+msgid "Type"
+msgstr ""
+
+#. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__code
 msgid "Type of Operation"
 msgstr ""
@@ -7522,6 +7544,26 @@ msgstr ""
 #, fuzzy
 msgid "Type of the exception activity on record."
 msgstr "Hisobdagi istisno faoliyat turi"
+
+#. module: mrp
+#. odoo-python
+#: code:addons/mrp/models/mrp_bom.py:0
+msgid ""
+"Unable to load samples when you already have existing bills of materials"
+msgstr ""
+
+#. module: mrp
+#. odoo-python
+#: code:addons/mrp/models/mrp_production.py:0
+msgid ""
+"Unable to load samples when you already have existing manufacturing orders"
+msgstr ""
+
+#. module: mrp
+#. odoo-python
+#: code:addons/mrp/models/mrp_workcenter.py:0
+msgid "Unable to load samples when you already have existing work centers"
+msgstr ""
 
 #. module: mrp
 #. odoo-python
@@ -7642,8 +7684,8 @@ msgstr ""
 "uchun qo‘llaniladigan o‘lchov birligi hisoblanadi"
 
 #. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
-#: model_terms:ir.ui.view,arch_db:mrp.report_simple_label4x12
 #, fuzzy
 msgid "Units"
 msgstr "Birliklar"
@@ -7759,6 +7801,11 @@ msgid "Validate"
 msgstr "Tasdiqlash"
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_production__validate_button_style
+msgid "Validate Button Style"
+msgstr ""
+
+#. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_control_panel/mrp_bom_overview_control_panel.xml:0
 #, fuzzy
@@ -7770,6 +7817,12 @@ msgstr "Variant"
 #, fuzzy
 msgid "Vendor ABC"
 msgstr "Yetkazib beruvchi ABC"
+
+#. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/mrp_forecasted/forecast_widget.xml:0
+msgid "View Forecast"
+msgstr ""
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
@@ -7937,6 +7990,12 @@ msgid "Work Center"
 msgstr "Ish markazi"
 
 #. module: mrp
+#. odoo-python
+#: code:addons/mrp/models/mrp_workcenter.py:0
+msgid "Work Center Blocked: %s"
+msgstr ""
+
+#. module: mrp
 #: model:ir.model,name:mrp.model_mrp_workcenter_capacity
 #, fuzzy
 msgid "Work Center Capacity"
@@ -7960,6 +8019,12 @@ msgstr "Ish markazi yuklamalari"
 #, fuzzy
 msgid "Work Center Name"
 msgstr "Ish markazi nomi"
+
+#. module: mrp
+#. odoo-python
+#: code:addons/mrp/models/mrp_workcenter.py:0
+msgid "Work Center Unblocked"
+msgstr ""
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_routing_workcenter
@@ -8436,17 +8501,6 @@ msgstr ""
 "Unumdorlik yo‘qotishlari menyusidan bittasini yarating."
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_production.py:0
-#, fuzzy
-msgid ""
-"You need to supply Lot/Serial Number for products and 'consume' them: %"
-"(missing_products)s"
-msgstr ""
-"Mahsulotlar uchun partiya/seriya raqamini taqdim etishingiz va ularni "
-"\"sarflashingiz\" kerak: %(missing_products)s"
-
-#. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_backorder
 #, fuzzy
 msgid "You produced less than the initial demand"
@@ -8471,12 +8525,56 @@ msgstr ""
 "tarkibiy qismlar miqdorini yangilashingiz kerak."
 
 #. module: mrp
-#: model:ir.model.fields.selection,name:mrp.selection__stock_picking_type__done_mrp_lot_label_to_print__zpl
-#: model:ir.model.fields.selection,name:mrp.selection__stock_picking_type__generated_mrp_lot_label_to_print__zpl
-#: model:ir.model.fields.selection,name:mrp.selection__stock_picking_type__mrp_product_label_to_print__zpl
-#, fuzzy
-msgid "ZPL"
-msgstr "ZPL"
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__zpl_preview
+msgid "ZPL Preview"
+msgstr ""
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__zpl_template
+msgid "ZPL Template"
+msgstr ""
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid "^FO14,67^BY2^BCN,74,N^FH^FD"
+msgstr ""
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid "^FO14,90^A0N,22^FB378,1,0,C^FDNo barcode available^FS"
+msgstr ""
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid "^FO222,159^A0N,21,16^FB170,1,0,R^FH^FD"
+msgstr ""
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid "^FS"
+msgstr ""
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid ""
+"^FS\n"
+"^FO14,159^A0N,21,16^FB170,1,0,L^FH^FD"
+msgstr ""
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid ""
+"^FS\n"
+"^FO250,23^A0N,23,18^FB142,1,0,R^FH^FD"
+msgstr ""
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid ""
+"^PW406\n"
+"^LL203\n"
+"^FO14,23^A0N,23^FB235,1,0,L^FH^FD"
+msgstr ""
 
 #. module: mrp
 #. odoo-python
@@ -8537,13 +8635,6 @@ msgstr ""
 
 #. module: mrp
 #. odoo-python
-#: code:addons/mrp/models/mrp_production.py:0
-#, fuzzy
-msgid "manufacturing order"
-msgstr "ishlab chiqarish buyurtmasi"
-
-#. module: mrp
-#. odoo-python
 #: code:addons/mrp/report/stock_allocation_report.py:0
 msgid "manufacturing orders"
 msgstr ""
@@ -8596,196 +8687,3 @@ msgstr "haqiqiy davomiylik"
 #, fuzzy
 msgid "split"
 msgstr "ajratish"
-
-#, fuzzy
-#~ msgid "Allocation Report Labels"
-#~ msgstr "Taqsimot hisoboti yorliqlari"
-
-#, fuzzy
-#~ msgid "Allocation Report for Manufacturing Orders"
-#~ msgstr "Ishlab chiqarish buyurtmalari uchun taqsimot hisoboti"
-
-#, fuzzy
-#~ msgid "Create backorder"
-#~ msgstr "Orqa buyurtma yaratish"
-
-#, fuzzy
-#~ msgid "MRP Reception Report"
-#~ msgstr "MRP qabul qilish hisoboti"
-
-#, fuzzy
-#~ msgid "No Backorder"
-#~ msgstr "Orqa buyurtma yo‘q"
-
-#, fuzzy
-#~ msgid "Produce All"
-#~ msgstr "Barcha mahsulotlarni ishlab chiqarish"
-
-#, fuzzy
-#~ msgid "Set Quantities & Validate"
-#~ msgstr "Miqdorlarni belgilash va tasdiqlash"
-
-#, fuzzy
-#~ msgid "Show Produce"
-#~ msgstr "Ishlab chiqarishni ko‘rsatish"
-
-#, fuzzy
-#~ msgid "Show Produce All"
-#~ msgstr "Hammasini ishlab chiqarishni ko‘rsatish"
-
-#, fuzzy
-#~ msgid "Stock Reception Report"
-#~ msgstr "Zaxira qabul qilish hisoboti"
-
-#, fuzzy
-#~ msgid "Technical field to check if produce all button can be shown"
-#~ msgstr ""
-#~ "Barcha mahsulotlarni ishlab chiqarish tugmasini ko‘rsatish mumkinligini "
-#~ "tekshirish uchun texnik maydon"
-
-#, fuzzy
-#~ msgid "Technical field to check if produce button can be shown"
-#~ msgstr ""
-#~ "Ishlab chiqarish tugmasini ko‘rsatish mumkinligini tekshirish uchun "
-#~ "texnik maydon"
-
-#, fuzzy
-#~ msgid "Use Reception Report with Manufacturing Orders"
-#~ msgstr ""
-#~ "Ishlab chiqarish buyurtmalari bilan qabul qilish hisobotidan foydalanish"
-
-#, fuzzy
-#~ msgid ""
-#~ "View and allocate production quantities to customer orders or other "
-#~ "manufacturing orders"
-#~ msgstr ""
-#~ "Mijozlar buyurtmalari yoki boshqa ishlab chiqarish buyurtmalariga ishlab "
-#~ "chiqarish miqdorlarini ko‘rish va taqsimlash"
-
-#, fuzzy
-#~ msgid "Check availability"
-#~ msgstr "Mavjudligini tekshirish"
-
-#, fuzzy
-#~ msgid ""
-#~ "Create operation level dependencies that will influence both planning and "
-#~ "the status of work orders upon MO confirmation. If this feature is "
-#~ "ticked, and nothing is specified, Odoo will assume that all operations "
-#~ "can be started simultaneously."
-#~ msgstr ""
-#~ "MO tasdiqlanganda ham rejalashtirishga, ham ish buyruqlari holatiga "
-#~ "ta'sir ko‘rsatadigan operatsiyalar darajasidagi bog‘liqliklarni yarating. "
-#~ "Agar bu funksiya belgilansa va hech narsa ko‘rsatilmasa, Odoo barcha "
-#~ "operatsiyalarni bir vaqtda boshlash mumkin deb hisoblaydi."
-
-#, fuzzy
-#~ msgid "MO Cancelled"
-#~ msgstr "Ishlab chiqarish buyurtmasi bekor qilindi"
-
-#, fuzzy
-#~ msgid "MO Confirmed"
-#~ msgstr "Ishlab chiqarish buyurtmasi tasdiqlandi"
-
-#, fuzzy
-#~ msgid "MO Done"
-#~ msgstr "Ishlab chiqarish buyurtmasi bajarildi"
-
-#, fuzzy
-#~ msgid "MO Progress"
-#~ msgstr "Ishlab chiqarish buyurtmasi jarayoni"
-
-#, fuzzy
-#~ msgid "MO To Close"
-#~ msgstr "Yopilishi kerak bo‘lgan ishlab chiqarish buyurtmasi"
-
-#, fuzzy
-#~ msgid "Operation Dependencies"
-#~ msgstr "Operatsiya bog‘liqliklari"
-
-#, fuzzy
-#~ msgid ""
-#~ "Set the order that work orders should be processed in. Activate the "
-#~ "feature within each BoM's Miscellaneous tab"
-#~ msgstr ""
-#~ "Ish buyurtmalarining bajarilish tartibini o‘rnating. Bu xususiyatni har "
-#~ "bir materiallar ro‘yxatining \"Turli\" ichki oynasida faollashtiring"
-
-#, fuzzy
-#~ msgid "The number of products already handled by this work order"
-#~ msgstr ""
-#~ "Ushbu ish buyurtmasi tomonidan allaqachon qayta ishlangan mahsulotlar soni"
-
-#, fuzzy
-#~ msgid "Total To Consume"
-#~ msgstr "Jami iste'mol qilinadigan"
-
-#, fuzzy
-#~ msgid "Unbuild: %s"
-#~ msgstr "Qurilmani yechish: %s"
-
-#, fuzzy
-#~ msgid "Use Operation Dependencies"
-#~ msgstr "Operatsiya bog‘liqliklaridan foydalanish"
-
-#, fuzzy
-#~ msgid "Website Messages"
-#~ msgstr "Veb-sayt xabarlari"
-
-#, fuzzy
-#~ msgid "Website communication history"
-#~ msgstr "Veb-sayt muloqot tarixi"
-
-#, fuzzy
-#~ msgid "days"
-#~ msgstr "kun"
-
-#, fuzzy
-#~ msgid "Final Location from procurement"
-#~ msgstr "Ta'minotdan keyin oxirgi joylashuv"
-
-#, fuzzy
-#~ msgid ""
-#~ "<p class=\"o_view_nocontent_smiling_face\">\n"
-#~ "                        Upload files to your product\n"
-#~ "                    </p><p>\n"
-#~ "                        Use this feature to store any files, like "
-#~ "drawings or specifications.\n"
-#~ "                    </p>"
-#~ msgstr ""
-#~ "<p class=\"o_view_nocontent_smiling_face\">Mahsulotingizga fayllarni "
-#~ "yuklang</p><p>Chizmalar yoki xususiyatlar kabi har qanday faylni saqlash "
-#~ "uchun ushbu imkoniyatdan foydalaning.</p>"
-
-#, fuzzy
-#~ msgid "Attachments Count"
-#~ msgstr "Ilovalar soni"
-
-#, fuzzy
-#~ msgid "Files attached to the product."
-#~ msgstr "Mahsulotga biriktirilgan fayllar."
-
-#, fuzzy
-#~ msgid "Hidden"
-#~ msgstr "Yashirin"
-
-#, fuzzy
-#~ msgid ""
-#~ "Leave hidden if document only accessible on product form.\n"
-#~ "Select Bill of Materials to visualise this document as a product "
-#~ "attachment when this product is in a bill of material."
-#~ msgstr ""
-#~ "Agar hujjat faqat mahsulot shaklida mavjud bo‘lsa, yashirin qoldiring. "
-#~ "Ushbu hujjatni mahsulot materiallar ro‘yxatida bo‘lganida mahsulot "
-#~ "ilovasi sifatida ko‘rsatish uchun \"Materiallar ro‘yxati\"ni tanlang."
-
-#, fuzzy
-#~ msgid "MRP : Visible at"
-#~ msgstr "MRPda ko‘rinadi"
-
-#, fuzzy
-#~ msgid "Product Attachments"
-#~ msgstr "Mahsulot ilovalari"
-
-#, fuzzy
-#~ msgid "Product Document"
-#~ msgstr "Mahsulot hujjati"

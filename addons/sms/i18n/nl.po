@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:07+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s19-4/sms/nl/"
@@ -34,6 +34,11 @@ msgid ""
 "\n"
 "The service is provided by the In App Purchase Odoo platform.\n"
 msgstr ""
+"\n"
+"Deze module geeft een framework voor sms-berichten\n"
+"----------------------------------------------------\n"
+"\n"
+"De dienst wordt verzorgd door het Odoo-platform voor in-app aankopen.\n"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__recipient_invalid_count
@@ -60,42 +65,6 @@ msgstr ""
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "%s invalid recipients"
 msgstr "%s ongeldige ontvangers"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            Register"
-msgstr ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            Registreer"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            Set Sender Name"
-msgstr ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            Afzendernaam instellen"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"warning\"/> An error occurred with your account. "
-"Please contact the support for more information..."
-msgstr ""
-"<i class=\"oi\" data-icon=\"warning\"/> Er is een fout opgetreden in je "
-"account. Neem contact op met de klantenservice voor meer informatie..."
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"warning\"/> You cannot send SMS while your "
-"account is not registered."
-msgstr ""
-"<i class=\"oi\" data-icon=\"warning\"/> Je kunt geen sms versturen als je "
-"account niet geregistreerd is."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_view_form
@@ -127,7 +96,7 @@ msgstr ""
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
 msgid "<span class=\"text-muted\">To</span>"
-msgstr ""
+msgstr "<span class=\"text-muted\">Naar</span>"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_preview_form
@@ -155,7 +124,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "A message can only be scheduled in comment mode"
-msgstr ""
+msgstr "Een bericht kan alleen worden ingepland in de commentaarmodus"
 
 #. module: sms
 #: model:ir.model.constraint,message:sms.constraint_sms_tracker_sms_uuid_unique
@@ -166,14 +135,7 @@ msgstr "Er bestaat al een record voor deze UUID"
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "A scheduled date is needed to schedule a message"
-msgstr ""
-
-#. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__account_id
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__account_id
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__account_id
-msgid "Account"
-msgstr "Account"
+msgstr "Er is een geplande datum nodig om een bericht in te plannen"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_view_form
@@ -286,14 +248,6 @@ msgid "Choose an example"
 msgstr "Kies een voorbeeld"
 
 #. module: sms
-#. odoo-python
-#: code:addons/sms/models/iap_account.py:0
-#: code:addons/sms/wizard/sms_account_code.py:0
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-msgid "Choose your sender name"
-msgstr "Kies je afzendernaam"
-
-#. module: sms
 #: model:ir.model,name:sms.model_res_company
 msgid "Company"
 msgstr "Bedrijf"
@@ -302,6 +256,11 @@ msgstr "Bedrijf"
 #: model:ir.model.fields,field_description:sms.field_sms_composer__composition_mode
 msgid "Composition Mode"
 msgstr "Bewerkmodus"
+
+#. module: sms
+#: model:ir.model,name:sms.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_tsms_view_form
@@ -333,12 +292,9 @@ msgstr "Landspecifieke registratie vereist"
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "Create an SMS Template"
-msgstr ""
+msgstr "Sms-sjabloon aanmaken"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__create_uid
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__create_uid
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_composer__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_sms__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_template__create_uid
@@ -349,9 +305,6 @@ msgid "Created by"
 msgstr "Aangemaakt door"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__create_date
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__create_date
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__create_date
 #: model:ir.model.fields,field_description:sms.field_sms_composer__create_date
 #: model:ir.model.fields,field_description:sms.field_sms_sms__create_date
 #: model:ir.model.fields,field_description:sms.field_sms_template__create_date
@@ -395,7 +348,6 @@ msgid "Delivered"
 msgstr "Geleverd"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_iap_account__display_name
 #: model:ir.model.fields,field_description:sms.field_ir_actions_server__display_name
 #: model:ir.model.fields,field_description:sms.field_ir_model__display_name
 #: model:ir.model.fields,field_description:sms.field_mail_followers__display_name
@@ -404,9 +356,7 @@ msgstr "Geleverd"
 #: model:ir.model.fields,field_description:sms.field_mail_scheduled_message__display_name
 #: model:ir.model.fields,field_description:sms.field_mail_thread__display_name
 #: model:ir.model.fields,field_description:sms.field_res_company__display_name
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__display_name
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__display_name
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__display_name
+#: model:ir.model.fields,field_description:sms.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:sms.field_sms_composer__display_name
 #: model:ir.model.fields,field_description:sms.field_sms_sms__display_name
 #: model:ir.model.fields,field_description:sms.field_sms_template__display_name
@@ -450,12 +400,12 @@ msgstr "Dupliceren"
 #. odoo-python
 #: code:addons/sms/models/mail_scheduled_message.py:0
 msgid "Edit Scheduled SMS"
-msgstr ""
+msgstr "Geplande sms bewerken"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__mail_scheduled_message__send_method__email
 msgid "Email"
-msgstr ""
+msgstr "E-mail"
 
 #. module: sms
 #: model:ir.model,name:sms.model_mail_thread
@@ -463,16 +413,15 @@ msgid "Email Thread"
 msgstr "E-mail discussie"
 
 #. module: sms
+#: model:ir.model.fields,field_description:sms.field_ir_model__is_mail_thread_sms
+msgid "Email Thread SMS"
+msgstr ""
+
+#. module: sms
 #. odoo-javascript
 #: code:addons/sms/static/src/components/phone_field/phone_field.js:0
 msgid "Enable SMS"
 msgstr "SMS inschakelen"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
-msgid "Enter a phone number to get an SMS with a verification code."
-msgstr ""
-"Voer een telefoonnummer in om een sms met een verificatiecode te ontvangen."
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__state__error
@@ -516,12 +465,6 @@ msgid "Has SMS error"
 msgstr "Heeft SMS foutmelding"
 
 #. module: sms
-#: model:ir.model,name:sms.model_iap_account
-msgid "IAP Account"
-msgstr "IAP account"
-
-#. module: sms
-#: model:ir.model.fields,field_description:sms.field_iap_account__id
 #: model:ir.model.fields,field_description:sms.field_ir_actions_server__id
 #: model:ir.model.fields,field_description:sms.field_ir_model__id
 #: model:ir.model.fields,field_description:sms.field_mail_followers__id
@@ -530,9 +473,7 @@ msgstr "IAP account"
 #: model:ir.model.fields,field_description:sms.field_mail_scheduled_message__id
 #: model:ir.model.fields,field_description:sms.field_mail_thread__id
 #: model:ir.model.fields,field_description:sms.field_res_company__id
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__id
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__id
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__id
+#: model:ir.model.fields,field_description:sms.field_res_config_settings__id
 #: model:ir.model.fields,field_description:sms.field_sms_composer__id
 #: model:ir.model.fields,field_description:sms.field_sms_sms__id
 #: model:ir.model.fields,field_description:sms.field_sms_template__id
@@ -547,7 +488,6 @@ msgstr "ID"
 #: model:ir.model.fields,help:sms.field_calendar_event__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_crm_team__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_crm_team_member__message_has_sms_error
-#: model:ir.model.fields,help:sms.field_discuss_channel__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_fleet_vehicle__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_fleet_vehicle_log_contract__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_fleet_vehicle_log_services__message_has_sms_error
@@ -585,7 +525,7 @@ msgstr "Indien aangevinkt hebben sommige berichten een leveringsfout."
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "Impossible to determine the model for the template."
-msgstr ""
+msgstr "Het is onmogelijk om het model voor het sjabloon te bepalen."
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__state__outgoing
@@ -653,9 +593,6 @@ msgid "Language"
 msgstr "Taal"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__write_uid
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__write_uid
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__write_uid
 #: model:ir.model.fields,field_description:sms.field_sms_composer__write_uid
 #: model:ir.model.fields,field_description:sms.field_sms_sms__write_uid
 #: model:ir.model.fields,field_description:sms.field_sms_template__write_uid
@@ -666,9 +603,6 @@ msgid "Last Updated by"
 msgstr "Laatst bijgewerkt door"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__write_date
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__write_date
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__write_date
 #: model:ir.model.fields,field_description:sms.field_sms_composer__write_date
 #: model:ir.model.fields,field_description:sms.field_sms_sms__write_date
 #: model:ir.model.fields,field_description:sms.field_sms_template__write_date
@@ -694,9 +628,9 @@ msgid "Mail Notification"
 msgstr "E-mailmelding"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_ir_model__is_mail_thread_sms
-msgid "Mail Thread SMS"
-msgstr "E-mail discussie SMS"
+#: model_terms:ir.ui.view,arch_db:sms.res_config_settings_view_form
+msgid "Manage IAP Account"
+msgstr ""
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_sms__to_delete
@@ -765,15 +699,6 @@ msgid "Not enough credits to send SMS"
 msgstr "Onvoldoende credits om sms te versturen"
 
 #. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-msgid ""
-"Note that this is not required, if you don't set a sender name, your SMS "
-"will be sent from a short code."
-msgstr ""
-"Merk op dat dit niet verplicht is, als je geen afzendernaam instelt, wordt "
-"je SMS verstuurd vanaf een korte code."
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_mail_notification__notification_type
 msgid "Notification Type"
 msgstr "Soort notificatie"
@@ -821,11 +746,6 @@ msgid "Outgoing SMS"
 msgstr "Uitgaande SMS"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__phone_number
-msgid "Phone Number"
-msgstr "Telefoonnummer"
-
-#. module: sms
 #: model:ir.model.fields,help:sms.field_sms_composer__recipient_single_number_itf
 msgid ""
 "Phone number of the recipient. If changed, it will be recorded on "
@@ -838,7 +758,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "Please provide a name for the template."
-msgstr ""
+msgstr "Geef een naam op voor het sjabloon."
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_composer__composition_mode__comment
@@ -893,24 +813,6 @@ msgstr "Ontvangers (partners)"
 #: model:ir.model.fields,field_description:sms.field_sms_template_preview__resource_ref
 msgid "Record reference"
 msgstr "Record referentie"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_code_view_form
-msgid "Register"
-msgstr "Registreer"
-
-#. module: sms
-#. odoo-python
-#: code:addons/sms/models/iap_account.py:0
-#: code:addons/sms/wizard/sms_account_phone.py:0
-msgid "Register Account"
-msgstr "Registreren"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_code_view_form
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
-msgid "Register your SMS account"
-msgstr "Registreer je SMS account"
 
 #. module: sms
 #. odoo-javascript
@@ -977,32 +879,10 @@ msgid "SMS ("
 msgstr "SMS ("
 
 #. module: sms
-#. odoo-javascript
-#: code:addons/sms/static/src/thread/message_patch.js:0
-msgid "SMS Account"
-msgstr "SMS-account"
-
-#. module: sms
-#: model:ir.model,name:sms.model_sms_account_phone
-msgid "SMS Account Registration Phone Number Wizard"
-msgstr "SMS Account Registratie Telefoonnummer Wizard"
-
-#. module: sms
-#: model:ir.model,name:sms.model_sms_account_sender
-msgid "SMS Account Sender Name Wizard"
-msgstr "Wizard afzendernaam SMS account"
-
-#. module: sms
-#: model:ir.model,name:sms.model_sms_account_code
-msgid "SMS Account Verification Code Wizard"
-msgstr "SMS Account Verificatie Code Wizard"
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_account_analytic_account__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_calendar_event__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_crm_team__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_crm_team_member__message_has_sms_error
-#: model:ir.model.fields,field_description:sms.field_discuss_channel__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_fleet_vehicle__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_fleet_vehicle_log_contract__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_fleet_vehicle_log_services__message_has_sms_error
@@ -1109,7 +989,7 @@ msgstr "SMS-sjablonen zijn opnieuw gereset"
 #. module: sms
 #: model:ir.module.module,summary:base.module_sms
 msgid "SMS Text Messaging"
-msgstr ""
+msgstr "Sms-berichten"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_mail_notification__sms_tracker_ids
@@ -1124,7 +1004,7 @@ msgstr "SMS inhoud"
 #. module: sms
 #: model:ir.module.module,shortdesc:base.module_sms
 msgid "SMS gateway"
-msgstr ""
+msgstr "Sms-gateway"
 
 #. module: sms
 #. odoo-python
@@ -1157,34 +1037,35 @@ msgstr "Opgeschoond nummer"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form_template_save
 msgid "Save Template"
-msgstr ""
+msgstr "Sjabloon bewaren"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form_template_save
 msgid "Save as SMS Template"
-msgstr ""
+msgstr "Opslaan als sms-sjabloon"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
 msgid "Schedule"
-msgstr ""
+msgstr "Plannen"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__scheduled_date
 msgid "Scheduled Date"
-msgstr ""
+msgstr "Geplande datum"
 
 #. module: sms
 #: model:ir.model,name:sms.model_mail_scheduled_message
 #: model:ir.model.fields,field_description:sms.field_sms_composer__mail_scheduled_message_id
 msgid "Scheduled Message"
-msgstr ""
+msgstr "Gepland bericht"
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "Scheduling messages is only supported on mail.thread models."
 msgstr ""
+"Het inplannen van berichten wordt alleen ondersteund op mail.thread-modellen."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_sms_view_search
@@ -1196,7 +1077,7 @@ msgstr "Zoek sms-sjablonen"
 #. odoo-javascript
 #: code:addons/sms/static/src/components/sms_widget/sms_composer_template_selector.js:0
 msgid "Select a Template"
-msgstr ""
+msgstr "Selecteer een sjabloon"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
@@ -1212,7 +1093,7 @@ msgstr "Verzend %(template_name)s"
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_mail_scheduled_message__send_method
 msgid "Send Method"
-msgstr ""
+msgstr "Verzendmethode"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_sms_view_tree
@@ -1274,17 +1155,6 @@ msgid "Send to numbers"
 msgstr "Verzenden naar nummers"
 
 #. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
-msgid "Send verification code"
-msgstr "Verificatiecode verzenden"
-
-#. module: sms
-#: model:ir.model.fields,field_description:sms.field_iap_account__sender_name
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__sender_name
-msgid "Sender Name"
-msgstr "Naam van de verzender"
-
-#. module: sms
 #. odoo-python
 #: code:addons/sms/models/ir_actions_server.py:0
 msgid "Sending SMS can only be done on a not transient mail.thread model"
@@ -1310,11 +1180,6 @@ msgid "Server Error"
 msgstr "Server Error"
 
 #. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-msgid "Set sender name"
-msgstr "Afzendernaam instellen"
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template__sidebar_action_id
 msgid "Sidebar action"
 msgstr "Navigatiekolom actie"
@@ -1332,11 +1197,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sms.field_sms_composer__comment_single_recipient
 msgid "Single Mode"
 msgstr "Enkelvoudige modus"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-msgid "Skip for now"
-msgstr "Voorlopig overslaan"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template_preview__sms_template_id
@@ -1374,7 +1234,7 @@ msgstr "Sjabloon Bestandsnaam"
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__template_name
 msgid "Template Name"
-msgstr ""
+msgstr "Sjabloonnaam"
 
 #. module: sms
 #: model:ir.actions.act_window,name:sms.sms_template_preview_action
@@ -1458,11 +1318,6 @@ msgid ""
 msgstr ""
 "Dit account heeft al een bestaande afzendernaam en deze kan niet worden "
 "gewijzigd."
-
-#. module: sms
-#: model:ir.model.fields,help:sms.field_iap_account__sender_name
-msgid "This is the name that will be displayed as the sender of the SMS."
-msgstr "Dit is de naam die wordt weergegeven als de afzender van de SMS."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.res_partner_view_form
@@ -1576,11 +1431,6 @@ msgstr ""
 "'user_notification': gegenereerd voor een specifieke ontvanger"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__verification_code
-msgid "Verification Code"
-msgstr "Verificatiecode"
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__res_ids_count
 msgid "Visible records count"
 msgstr "Aantal zichtbare records"
@@ -1661,15 +1511,11 @@ msgstr "Je sms-bericht moet ten minste één niet-whitespace karakter bevatten"
 
 #. module: sms
 #. odoo-python
-#: code:addons/sms/wizard/sms_account_code.py:0
-msgid "Your SMS account has been successfully registered."
-msgstr "Je SMS account is succesvol geregistreerd."
-
-#. module: sms
-#. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "Your country is not supported due to sender registration legislation"
 msgstr ""
+"Je land wordt niet ondersteund vanwege wetgeving inzake de registratie van "
+"afzenders"
 
 #. module: sms
 #. odoo-python
@@ -1680,26 +1526,12 @@ msgstr "Je database is niet geactiveerd"
 #. module: sms
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
-#: code:addons/sms/wizard/sms_account_sender.py:0
 msgid ""
 "Your sender name must be between 3 and 11 characters long and only contain "
 "alphanumeric characters."
 msgstr ""
 "Je afzendernaam moet tussen de 3 en 11 tekens lang zijn en alleen "
 "alfanumerieke tekens bevatten."
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-msgid ""
-"Your sender name must be between 3 and 11 characters long and only contain "
-"alphanumeric characters.\n"
-"                        It must fit your company name, and you aren't "
-"allowed to modify it once you registered one, choose it carefully."
-msgstr ""
-"Je afzendernaam moet tussen de 3 en 11 tekens lang zijn en alleen "
-"alfanumerieke tekens bevatten.\n"
-"                        Hij moet passen bij je bedrijfsnaam en je mag hem "
-"niet meer wijzigen als je er eenmaal een geregistreerd hebt."
 
 #. module: sms
 #. odoo-python
@@ -1730,7 +1562,7 @@ msgstr "bijv.. en_US of {{ object.partner_id.lang }}"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form_template_save
 msgid "e.g: Send order confirmation"
-msgstr ""
+msgstr "bv: Bestelbevestiging verzenden"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
@@ -1750,6 +1582,3 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_preview_form
 msgid "record:"
 msgstr "regel:"
-
-#~ msgid "To"
-#~ msgstr "Aan"

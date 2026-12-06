@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:56+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -395,12 +395,8 @@ msgid ""
 "<span style=\"font-weight: bolder;\">\n"
 "                <font class=\"text-o-color-2\">Ctrl + Shift + T</font>\n"
 "            </span>\n"
-"            (MacOs)"
+"            (macOS)"
 msgstr ""
-"<span style=\"font-weight: bolder;\">\n"
-"                <font class=\"text-o-color-2\">Ctrl + Shift + T</font>\n"
-"            </span>\n"
-"            (MacOs)"
 
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.mail_activity_todo_create_popup
@@ -505,7 +501,7 @@ msgstr "Tidsgräns"
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_kanban
 msgid "Delete"
-msgstr "Ta bort"
+msgstr "Radera"
 
 #. module: project_todo
 #: model:ir.model.fields,field_description:project_todo.field_mail_activity_todo_create__display_name
@@ -664,7 +660,7 @@ msgstr "Taggar"
 #. module: project_todo
 #: model:ir.model,name:project_todo.model_project_task
 msgid "Task"
-msgstr "Aktivitet"
+msgstr "Uppgift"
 
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_form
@@ -677,6 +673,12 @@ msgstr ""
 msgid ""
 "The To-do description lacks any past content that could be restored at the "
 "moment."
+msgstr ""
+
+#. module: project_todo
+#. odoo-javascript
+#: code:addons/project_todo/static/src/views/todo_form/todo_form_controller.js:0
+msgid "The To-do description was empty at the time."
 msgstr ""
 
 #. module: project_todo
@@ -716,7 +718,7 @@ msgstr "Att göra-titel"
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_calendar
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_tree
 msgid "To-dos"
-msgstr "To-dos"
+msgstr "Att-göra"
 
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_search
@@ -760,6 +762,17 @@ msgid ""
 "        Make sure to use the right format and order e.g. Improve the "
 "configuration screen 5h #feature #v16 @Mitchell !"
 msgstr ""
+"Ange följande nyckelord i rubriken när du skapar nya uppgifter:\n"
+"\n"
+"        30h Tilldela 30 arbetstimmar till uppgiften\n"
+"        #tags Ange taggar på uppgiften\n"
+"        @user Tilldela uppgiften till en specifik användare\n"
+"        ! Ange uppgiftens prioritetsnivå som medel\n"
+"        !! Ange uppgiftens prioritetsnivå som hög\n"
+"        !!! Ange uppgiftens prioritetsnivå som brådskande\n"
+"\n"
+"        Var noga med att använda rätt format och ordningsföljd, t.ex. "
+"Förbättra konfigurationsskärmen 5h #funktion #v16 @Mitchell !"
 
 #. module: project_todo
 #: model_terms:ir.ui.view,arch_db:project_todo.project_task_view_todo_quick_create_form

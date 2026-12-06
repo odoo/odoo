@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 14:01+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -31,6 +31,13 @@ msgid ""
 "or in Odoo reports to analyze the efficiency of those campaigns in terms of "
 "lead generation, related revenues (sales orders), recruitment, etc.\n"
 msgstr ""
+"\n"
+"Genera enlaces cortos con rastreadores de análisis (UTM) para compartir tus "
+"páginas en campañas de marketing.\n"
+"Puedes usar esos rastreadores en Google Analytics para registrar los clics y "
+"las visitas, o en los reportes de Odoo para analizar la eficacia de las "
+"campañas en términos de generación de leads, ingresos relacionados (órdenes "
+"de venta), reclutamiento y más.\n"
 
 #. module: website_links
 #. odoo-javascript
@@ -42,30 +49,26 @@ msgstr "Número de clics"
 #: model_terms:ir.ui.view,arch_db:website_links.create_shorten_url
 msgid ""
 "<a class=\"copy-to-clipboard btn btn-success text-nowrap "
-"o_translate_inline\"><i class=\"oi me-2\" data-icon=\"content_copy\"/>Copy</"
-"a>\n"
+"o_translate_inline\"><i class=\"oi me-2\" data-icon=\"content_copy\" "
+"role=\"img\" aria-hidden=\"true\"/>Copy</a>\n"
 "                                        <a class=\"download-qr-code btn btn-"
 "info text-nowrap o_translate_inline\"><i class=\"oi align-middle me-2\" data-"
-"icon=\"qr_code\"/>Download QR Code</a>"
+"icon=\"qr_code\" role=\"img\" aria-hidden=\"true\"/>Download QR Code</a>"
 msgstr ""
-"<a class=\"copy-to-clipboard btn btn-success text-nowrap "
-"o_translate_inline\"><i class=\"oi me-2\" data-icon=\"content_copy\"/>Copiar "
-"</a>\n"
-"                                        <a class=\"download-qr-code btn btn-"
-"info text-nowrap o_translate_inline\"><i class=\"oi align-middle me-2\" data-"
-"icon=\"qr_code\"/>Descargar código QR</a>"
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.graphs
 msgid ""
-"<i class=\"oi align-middle me-2\" data-icon=\"qr_code\"/>Download QR Code"
+"<i class=\"oi align-middle me-2\" data-icon=\"qr_code\" role=\"img\" aria-"
+"hidden=\"true\"/>Download QR Code"
 msgstr ""
-"<i class=\"oi align-middle me-2\" data-icon=\"qr_code\"/>Descargar código QR"
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.graphs
-msgid "<i class=\"oi me-2\" data-icon=\"content_copy\"/>Copy"
-msgstr "<i class=\"oi me-2\" data-icon=\"content_copy\"/>copia"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"content_copy\" role=\"img\" aria-"
+"hidden=\"true\"/>Copy"
+msgstr ""
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.graphs
@@ -208,7 +211,7 @@ msgstr "Generar rastreador de enlaces"
 #. module: website_links
 #: model:ir.module.module,summary:base.module_website_links
 msgid "Generate trackable & short URLs"
-msgstr ""
+msgstr "Genera URL cortas y rastreables"
 
 #. module: website_links
 #: model:ir.model.fields,field_description:website_links.field_link_tracker__id
@@ -274,6 +277,12 @@ msgid ""
 msgstr ""
 "Solo puedes usar letras (A–Z, a–z), números (0–9), guiones bajos (_) y "
 "guiones (-) . No se permiten espacios."
+
+#. module: website_links
+#. odoo-javascript
+#: code:addons/website_links/static/src/xml/recent_link.xml:0
+msgid "Open in new tab"
+msgstr ""
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.create_shorten_url

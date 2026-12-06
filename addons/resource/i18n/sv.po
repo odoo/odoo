@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:45+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -30,6 +30,20 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 2026.8.1\n"
+
+#. module: resource
+#: model:ir.model.fields,help:resource.field_resource_calendar__calendar_type
+#: model:ir.model.fields,help:resource.field_resource_calendar_attendance__calendar_type
+msgid ""
+"\n"
+"    - Fixed: a weekly attendance pattern that repeats identically every "
+"week.\n"
+"    - Variable: attendances set on specific dates rather than a repeating "
+"weekly pattern, such as a one-off schedule or a multi-week rotation.\n"
+"    - Undefined: no predefined slots at all. The resource can work whenever "
+"it wants, optionally up to an hours target.\n"
+"        "
+msgstr ""
 
 #. module: resource
 #: model:ir.module.module,description:base.module_resource
@@ -118,6 +132,11 @@ msgid "Afternoon"
 msgstr "Eftermiddag"
 
 #. module: resource
+#: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
+msgid "All countries"
+msgstr ""
+
+#. module: resource
 #. odoo-javascript
 #: code:addons/resource/static/src/components/resource_calendar_attendance_popover/resource_calendar_attendance_popover.xml:0
 msgid "All events"
@@ -151,11 +170,18 @@ msgstr "Genomsnittligt antal timmar per dag"
 
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar__hours_per_day
+#: model:ir.model.fields,help:resource.field_resource_resource__hours_per_day
 msgid ""
 "Average hours per day a resource is supposed to work with this calendar."
 msgstr ""
 "Genomsnittligt antal timmar per dag en resurs förväntas arbeta med den här "
 "kalendern."
+
+#. module: resource
+#. odoo-python
+#: code:addons/resource/models/resource_calendar.py:0
+msgid "Average hours per day must be between 0 and 24."
+msgstr ""
 
 #. module: resource
 #. odoo-javascript
@@ -200,7 +226,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/resource/static/src/views/fields/calendar_type_confirm_radio/calendar_type_confirm_radio_field.js:0
 msgid "Continue"
-msgstr ""
+msgstr "Fortsätt"
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar_leaves__count_as
@@ -252,7 +278,7 @@ msgstr "Veckodag"
 #. module: resource
 #: model:ir.model.fields.selection,name:resource.selection__resource_calendar_attendance__recurrency_type__days
 msgid "Days"
-msgstr ""
+msgstr "Dagar"
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar__days_per_week
@@ -270,11 +296,9 @@ msgstr "Standard arbetstid"
 #: model:ir.model.fields,help:resource.field_resource_mixin__resource_calendar_id
 #: model:ir.model.fields,help:resource.field_resource_resource__calendar_id
 msgid ""
-"Define the working schedule of the resource. If not set, the resource will "
-"have fully flexible working hours."
+"Define the working schedule of the resource. Assign a flexible calendar for "
+"fully flexible working hours."
 msgstr ""
-"Definiera resursens arbetsschema. Om det inte anges kommer resursen att ha "
-"helt flexibla arbetstider."
 
 #. module: resource
 #: model_terms:ir.actions.act_window,help:resource.action_resource_calendar_form
@@ -289,13 +313,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/resource/static/src/components/resource_calendar_attendance_popover/resource_calendar_attendance_popover.xml:0
 msgid "Delete"
-msgstr ""
+msgstr "Radera"
 
 #. module: resource
 #. odoo-javascript
 #: code:addons/resource/static/src/components/resource_calendar_attendance_popover/resource_calendar_attendance_popover.xml:0
 msgid "Discard"
-msgstr ""
+msgstr "Avbryt"
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_res_company__display_name
@@ -311,7 +335,7 @@ msgstr "Visningsnamn"
 #. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_multi_create_form
 msgid "Duration"
-msgstr "Tidsperiod"
+msgstr "Tid"
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar_attendance__duration_based
@@ -390,18 +414,22 @@ msgid "Hours"
 msgstr "Timmar"
 
 #. module: resource
-#: model:ir.model.fields,field_description:resource.field_resource_mixin__hours_per_day
 #: model:ir.model.fields,field_description:resource.field_resource_resource__hours_per_day
 msgid "Hours per Day"
 msgstr ""
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar__hours_per_week
-#: model:ir.model.fields,field_description:resource.field_resource_mixin__hours_per_week
 #: model:ir.model.fields,field_description:resource.field_resource_resource__hours_per_week
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_attendance_tree
 msgid "Hours per Week"
 msgstr "Timmar per vecka"
+
+#. module: resource
+#. odoo-python
+#: code:addons/resource/models/resource_calendar.py:0
+msgid "Hours per week must be between 0 and 168."
+msgstr ""
 
 #. module: resource
 #: model:ir.model.fields.selection,name:resource.selection__resource_resource__resource_type__user
@@ -567,7 +595,7 @@ msgstr "Telefon"
 #. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_tree
 msgid "Preview"
-msgstr ""
+msgstr "Förhandsvisning"
 
 #. module: resource
 #. odoo-python
@@ -772,25 +800,12 @@ msgid ""
 "The ISO country code in two chars. \n"
 "You can use this field for quick search."
 msgstr ""
+"ISO-landskod angiven med två tecken.\n"
+"Fältet kan användas för snabbsökning."
 
 #. module: resource
 #: model:ir.model.constraint,message:resource.constraint_resource_calendar_attendance_check_duration_hours
 msgid "The attendance should have a duration between 0 and 24 hours"
-msgstr ""
-
-#. module: resource
-#. odoo-python
-#: code:addons/resource/models/resource_resource.py:0
-msgid ""
-"The average hours per day is too high compared to the number of hours per "
-"week"
-msgstr ""
-
-#. module: resource
-#. odoo-python
-#: code:addons/resource/models/resource_resource.py:0
-msgid ""
-"The average hours per day is too low compared to the number of hours per week"
 msgstr ""
 
 #. module: resource
@@ -913,6 +928,11 @@ msgid "Type"
 msgstr "Typ"
 
 #. module: resource
+#: model:ir.model.fields.selection,name:resource.selection__resource_calendar__calendar_type__undefined
+msgid "Undefined"
+msgstr ""
+
+#. module: resource
 #: model:ir.model.fields.selection,name:resource.selection__resource_calendar_attendance__recurrency_end_type__date
 msgid "Until"
 msgstr ""
@@ -931,14 +951,9 @@ msgstr ""
 
 #. module: resource
 #. odoo-javascript
-#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
-msgid "Variable (%(days)s %(dayLabel)s - %(hours)sh)"
-msgstr ""
-
-#. module: resource
-#. odoo-javascript
 #: code:addons/resource/static/src/views/fields/resource_calendar_hours_by_day/resource_calendar_hours_by_day.js:0
-msgid "Variable (%(days)s days - %(hours)sh)"
+#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
+msgid "Variable (%(hours)sh on %(days)s days / week)"
 msgstr ""
 
 #. module: resource
@@ -995,8 +1010,8 @@ msgstr "Arbeta från"
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar__work_time_rate
 msgid ""
-"Work time rate versus full time working schedule, should be between 0 and "
-"100 %."
+"Work time rate versus the full time working schedule: above 100 % when "
+"working more than the full time."
 msgstr ""
 
 #. module: resource
@@ -1015,7 +1030,7 @@ msgstr "Arbetstimmar"
 #. odoo-javascript
 #: code:addons/resource/static/src/views/fields/resource_calendar_hours_by_day/resource_calendar_hours_by_day.js:0
 msgid "Working Hours by Day"
-msgstr ""
+msgstr "Arbetstimmar per dag"
 
 #. module: resource
 #. odoo-python
@@ -1057,62 +1072,6 @@ msgid "You cannot compute the intervals without a calendar on no resource."
 msgstr ""
 
 #. module: resource
-#. odoo-javascript
-#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
-msgid "day"
-msgstr ""
-
-#. module: resource
-#. odoo-javascript
-#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
-msgid "days"
-msgstr ""
-
-#. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
 msgid "from company"
 msgstr ""
-
-#~ msgid ""
-#~ "Are you sure you want to switch to a 1-week calendar? All work entries "
-#~ "will be lost."
-#~ msgstr ""
-#~ "Är du säker på att du vill byta till en 1-veckaskalender? Alla "
-#~ "arbetsinlägg kommer att gå förlorade."
-
-#~ msgid ""
-#~ "Are you sure you want to switch to a 2-week calendar? All work entries "
-#~ "will be lost."
-#~ msgstr ""
-#~ "Är du säker på att du vill byta till en 2-veckorskalender? Alla "
-#~ "arbetsinlägg kommer att gå förlorade."
-
-#~ msgid "Attendances can't overlap."
-#~ msgstr "Närvaron får inte överlappa varandra."
-
-#~ msgid "Avg"
-#~ msgstr "Avg"
-
-#~ msgid "Calendar in 2 weeks mode"
-#~ msgstr "Kalender i 2-veckors läge"
-
-#~ msgid "Explanation"
-#~ msgstr "Förklaring"
-
-#~ msgid "First"
-#~ msgstr "Första"
-
-#~ msgid "First week"
-#~ msgstr "Första veckan"
-
-#~ msgid "Second"
-#~ msgstr "Sekund"
-
-#~ msgid "Second week"
-#~ msgstr "Andra veckan"
-
-#~ msgid "Total"
-#~ msgstr "Totalt"
-
-#~ msgid "Week Number"
-#~ msgstr "Veckonummer"

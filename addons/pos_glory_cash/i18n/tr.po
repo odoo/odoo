@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:11+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -30,7 +30,6 @@ msgstr "Para üstü hesaplanması"
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/components/cancel_dialog.xml:0
-#, fuzzy
 msgid "Cancel Operation"
 msgstr "İşlemi İptal Et"
 
@@ -54,7 +53,7 @@ msgstr "Nakit Makinesi IP"
 #. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__glory_use_lna
 msgid "Cash Machine Local Network Access"
-msgstr ""
+msgstr "Nakit Makinesi Yerel Ağ Erişimi"
 
 #. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__glory_password
@@ -69,6 +68,7 @@ msgstr "Nakit Makinesi Kullanıcı Adı"
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/components/cancel_dialog.xml:0
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
 msgid "Cash machine error"
 msgstr "Para çekme makinesi hatası"
 
@@ -76,7 +76,7 @@ msgstr "Para çekme makinesi hatası"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.js:0
 msgid "Cash machine is disconnected"
-msgstr ""
+msgstr "Nakit makinesi bağlantısı kesildi"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -87,7 +87,7 @@ msgstr "Bankamatik durumu:"
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/components/cancel_dialog.xml:0
-#, fuzzy
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
 msgid "Close"
 msgstr "Kapat"
 
@@ -100,7 +100,6 @@ msgstr "Ödeme alınma aşamasında"
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
-#, fuzzy
 msgid ""
 "Consider emptying the cash machine, the following coins/bills are nearly "
 "full:"
@@ -124,7 +123,7 @@ msgstr "Tamamlanan nakit tutarı sayılıyor"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.xml:0
 msgid "Current cash machine status:"
-msgstr ""
+msgstr "Mevcut nakit makinesi durumu:"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -146,7 +145,6 @@ msgstr "İsim Göster"
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.xml:0
-#, fuzzy
 msgid "Download Logs"
 msgstr "Logları İndir"
 
@@ -158,9 +156,21 @@ msgstr "Hata"
 
 #. module: pos_glory_cash
 #. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
+msgid "Error code:"
+msgstr "Hata kodu:"
+
+#. module: pos_glory_cash
+#. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/utils/constants.js:0
 msgid "Failed to authenticate"
 msgstr "Kimlik doğrulama başarısız"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid "Failed to cancel cash machine transaction: %s."
+msgstr ""
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -188,6 +198,12 @@ msgid "Glory Settings"
 msgstr "Glory Ayarları"
 
 #. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
+msgid "Glory error animation."
+msgstr ""
+
+#. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__id
 msgid "ID"
 msgstr "ID"
@@ -207,7 +223,17 @@ msgstr "Başlatılıyor"
 #. module: pos_glory_cash
 #: model:ir.module.module,summary:base.module_pos_glory_cash
 msgid "Integrate your POS with a Glory automatic cash payment device"
+msgstr "Satış Noktası'nızı Glory otomatik nakit ödeme cihazı ile entegre edin"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/utils/socket_io.js:0
+msgid ""
+"Local Network Access for the Glory machine is not supported on this browser. "
+"Please update your browser or disable Local Network Access."
 msgstr ""
+"Glory makinesi için Yerel Ağ Erişimi bu tarayıcıda desteklenmiyor. Lütfen "
+"tarayıcınızı güncelleyin veya Yerel Ağ Erişimini devre dışı bırakın."
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -219,35 +245,50 @@ msgstr "Bankamatikten sadece yöneticiler nakit para çekebilir."
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.xml:0
 msgid "Open Admin Page"
-msgstr ""
+msgstr "Yönetici Sayfasını Aç"
 
 #. module: pos_glory_cash
 #: model:ir.module.module,shortdesc:base.module_pos_glory_cash
 msgid "POS Glory Cash Machines"
-msgstr ""
+msgstr "Satış Noktası Glory Nakit Makinaları"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.js:0
 msgid "Please configure the IP address before opening the admin page"
+msgstr "Yönetici sayfasını açmadan önce lütfen IP adresini yapılandırın"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"Please remove the cash from the exit of the cash machine before starting a "
+"transaction."
 msgstr ""
+"Lütfen bir işleme başlamadan önce nakit makinesinin çıkışındaki parayı alın."
 
 #. module: pos_glory_cash
 #: model:ir.model,name:pos_glory_cash.model_pos_payment_method
 msgid "Point of Sale Payment Method"
-msgstr ""
+msgstr "Satış Noktası Ödeme Yöntemi"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
+msgid "Reset"
+msgstr "Sıfırla"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.xml:0
 msgid "Reset Cash Machine"
-msgstr ""
+msgstr "Nakit Makinesini Sıfırla"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.js:0
 msgid "Reset complete"
-msgstr ""
+msgstr "Sıfırlama tamamlandı"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -259,13 +300,19 @@ msgstr "Sıfırlama"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.js:0
 msgid "Resetting cash machine..."
-msgstr ""
+msgstr "Nakit makinesi sıfırlanıyor..."
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/utils/constants.js:0
 msgid "Starting payment"
 msgstr "Başlangıç ödemesi"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
+msgid "The Glory machine is in an unknown error state."
+msgstr ""
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -276,9 +323,18 @@ msgstr "Bankamatikte bir hata var, lütfen ayrıntılar için ekranına bakın."
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
-#, fuzzy
 msgid "The cash machine has run out of the following coins/bills:"
 msgstr "Bankamatikte aşağıdaki bozuk paralar/faturalar bitmiştir:"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"The cash machine is busy counting its inventory, please wait a few seconds "
+"and retry."
+msgstr ""
+"Nakit makinesi stoğunu saymakla meşgul, lütfen birkaç saniye bekleyip tekrar "
+"deneyin."
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -311,15 +367,33 @@ msgstr "Para çekme makinesi başka bir Satış Noktası tarafından kullanılı
 
 #. module: pos_glory_cash
 #. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"The cash machine is not ready to start a transaction. Check all the covers "
+"are closed and then try again."
+msgstr ""
+"Nakit makinesi işlem başlatmaya hazır değil. Tüm kapakların kapalı "
+"olduğundan emin olun ve tekrar deneyin."
+
+#. module: pos_glory_cash
+#. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
-#, fuzzy
 msgid "The cash machine is running low on the following coins/bills:"
 msgstr "Bankamatikte aşağıdaki bozuk paralar/faturalar azalıyor:"
 
 #. module: pos_glory_cash
 #. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"The cash machine is unable to return the inserted cash, please refund the "
+"client %s via another method."
+msgstr ""
+"Nakit makinesi yatırılan nakdi iade edemiyor, lütfen müşteriye %s tutarını "
+"başka bir yöntemle iade edin."
+
+#. module: pos_glory_cash
+#. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
-#, fuzzy
 msgid "The cash machine must be emptied, the following coins/bills are full:"
 msgstr "Bankamatik boşaltılmalıdır, aşağıdaki bozuk paralar/faturalar doludur:"
 
@@ -337,13 +411,29 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
 msgid "The payment failed for an unknown reason: %s"
-msgstr ""
+msgstr "Ödeme bilinmeyen bir nedenle başarısız oldu: %s"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
-msgid "There is insufficient cash in the machine to give change."
-msgstr "Para üstü vermek için makinede yeterli nakit yok."
+msgid ""
+"There is an error with the bill or coin device. The machine will now be "
+"reset and the contents verified. Once this is complete, the amount that must "
+"be returned to the customer will be displayed."
+msgstr ""
+"Kağıt veya madeni para cihazında bir hata var. Makine şimdi sıfırlanacak ve "
+"içerik doğrulanacak. Bu işlem tamamlandığında, müşteriye iade edilmesi "
+"gereken tutar görüntülenecektir."
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"There is insufficient cash in the machine to give change. You will need to "
+"refund %s via another method."
+msgstr ""
+"Makinede para üstü vermek için yeterli nakit yok. %s tutarını başka bir "
+"yöntemle iade etmeniz gerekecek."
 
 #. module: pos_glory_cash
 #. odoo-javascript

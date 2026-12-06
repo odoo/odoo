@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:45+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 13:59+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -30,6 +30,9 @@ msgid ""
 "Partners Geolocation\n"
 "========================\n"
 msgstr ""
+"\n"
+"合作伙伴地理位置\n"
+"========================\n"
 
 #. module: base_geolocalize
 #: model:ir.model.fields,field_description:base_geolocalize.field_res_config_settings__geoloc_provider_id
@@ -103,9 +106,20 @@ msgid "Geo Coder"
 msgstr "地理编码器"
 
 #. module: base_geolocalize
+#: model:ir.model.fields,field_description:base_geolocalize.field_res_partner__geo_localization_error
+#: model:ir.model.fields,field_description:base_geolocalize.field_res_users__geo_localization_error
+msgid "Geo Localization Error"
+msgstr ""
+
+#. module: base_geolocalize
 #: model:ir.model,name:base_geolocalize.model_base_geo_provider
 msgid "Geo Provider"
 msgstr "地理提供商"
+
+#. module: base_geolocalize
+#: model:ir.actions.server,name:base_geolocalize.ir_cron_geolocalize_required_partners_ir_actions_server
+msgid "Geolocalize Partners"
+msgstr "对合作伙伴进行地理定位"
 
 #. module: base_geolocalize
 #: model_terms:ir.ui.view,arch_db:base_geolocalize.view_crm_partner_geo_form
@@ -116,6 +130,12 @@ msgstr "地理位置"
 #: model:ir.model.fields,field_description:base_geolocalize.field_res_partner__date_localization
 #: model:ir.model.fields,field_description:base_geolocalize.field_res_users__date_localization
 msgid "Geolocation Updated On"
+msgstr "地理位置更新时间"
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/res_partner.py:0
+msgid "Geolocation failed for %(partner_names)s: %(errors)s"
 msgstr ""
 
 #. module: base_geolocalize
@@ -132,9 +152,17 @@ msgid "ID"
 msgstr "ID"
 
 #. module: base_geolocalize
+#: model:ir.model.fields,help:base_geolocalize.field_res_partner__should_be_geolocalized
+#: model:ir.model.fields,help:base_geolocalize.field_res_users__should_be_geolocalized
+msgid ""
+"Indicates whether the partner's address has changed, so we should "
+"geolocalize them from their new address."
+msgstr "表示合作伙伴的地址是否已更改，若是则应根据其新地址重新进行地理定位。"
+
+#. module: base_geolocalize
 #: model_terms:ir.ui.view,arch_db:base_geolocalize.res_config_settings_view_form
 msgid "Key"
-msgstr ""
+msgstr "密钥"
 
 #. module: base_geolocalize
 #: model:ir.model.fields,field_description:base_geolocalize.field_base_geo_provider__write_uid
@@ -159,6 +187,12 @@ msgstr "找不到 %(partner_names)s 地址的匹配项(es)。"
 
 #. module: base_geolocalize
 #. odoo-python
+#: code:addons/base_geolocalize/models/res_partner.py:0
+msgid "No match found for address: %(address)s"
+msgstr ""
+
+#. module: base_geolocalize
+#. odoo-python
 #: code:addons/base_geolocalize/models/base_geocoder.py:0
 msgid "OpenStreetMap calls disabled in testing environment."
 msgstr "测试环境中禁用 OpenStreetMap 调用。"
@@ -171,12 +205,12 @@ msgstr "合作伙伴分配"
 #. module: base_geolocalize
 #: model:ir.module.module,shortdesc:base.module_base_geolocalize
 msgid "Partners Geolocation"
-msgstr ""
+msgstr "合作伙伴地理位置"
 
 #. module: base_geolocalize
 #: model_terms:ir.ui.view,arch_db:base_geolocalize.res_config_settings_view_form
 msgid "Provider"
-msgstr ""
+msgstr "提供商"
 
 #. module: base_geolocalize
 #. odoo-python
@@ -185,9 +219,22 @@ msgid "Provider %s is not implemented for geolocation service."
 msgstr "未为地理位置服务实现提供程序 %s。"
 
 #. module: base_geolocalize
+#: model:ir.model.fields,help:base_geolocalize.field_res_partner__geo_localization_error
+#: model:ir.model.fields,help:base_geolocalize.field_res_users__geo_localization_error
+msgid ""
+"Reason of the last failed geolocation, cleared when the address changes."
+msgstr ""
+
+#. module: base_geolocalize
 #: model_terms:ir.ui.view,arch_db:base_geolocalize.view_crm_partner_geo_form
 msgid "Refresh"
 msgstr "刷新"
+
+#. module: base_geolocalize
+#: model:ir.model.fields,field_description:base_geolocalize.field_res_partner__should_be_geolocalized
+#: model:ir.model.fields,field_description:base_geolocalize.field_res_users__should_be_geolocalized
+msgid "Should Be Geolocalized"
+msgstr "应进行地理定位"
 
 #. module: base_geolocalize
 #: model:ir.model.fields,field_description:base_geolocalize.field_base_geo_provider__tech_name
@@ -200,20 +247,13 @@ msgstr "技术名称"
 #: code:addons/base_geolocalize/models/base_geocoder.py:0
 msgid ""
 "Unable to geolocate, received the error:\n"
-"%s\n"
+"%(status)s %(message)s\n"
 "\n"
 "Google made this a paid feature.\n"
 "You should first enable billing on your Google account.\n"
 "Then, go to Developer Console, and enable the APIs:\n"
 "Geocoding, Maps Static, Maps Javascript.\n"
 msgstr ""
-"无法进行地理定位，收到错误：\n"
-"%s\n"
-"\n"
-"谷歌将这个功能作为付费功能。\n"
-"您应首先在您的 谷歌 帐户上启用计费。\n"
-"然后，转到开发人员控制台，并启用 API：\n"
-"地理编码，静态地图，地图Java脚本。\n"
 
 #. module: base_geolocalize
 #. odoo-python
@@ -240,3 +280,27 @@ msgstr ""
 #: code:addons/base_geolocalize/models/res_partner.py:0
 msgid "Warning"
 msgstr "警告"
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/base_geocoder.py:0
+msgid "server answered with HTTP status %s"
+msgstr ""
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/base_geocoder.py:0
+msgid "server not reached"
+msgstr ""
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/base_geocoder.py:0
+msgid "timeout"
+msgstr ""
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/base_geocoder.py:0
+msgid "unexpected response format"
+msgstr ""

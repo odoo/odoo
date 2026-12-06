@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:34+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -29,24 +29,27 @@ msgid ""
 "This bridge module adds some smart buttons between Purchase and "
 "Subcontracting\n"
 msgstr ""
+"\n"
+"Bu köprü modülü, Satın Alma ve Taşeronluk arasına bazı akıllı düğmeler "
+"ekler\n"
 
 #. module: mrp_subcontracting_purchase
 #. odoo-python
 #: code:addons/mrp_subcontracting_purchase/models/mrp_production.py:0
 msgid "%(name)s - Subcontracting"
-msgstr ""
+msgstr "%(name)s - Fason Üretim"
 
 #. module: mrp_subcontracting_purchase
 #. odoo-python
 #: code:addons/mrp_subcontracting_purchase/models/stock_move.py:0
 msgid "%(value)s for %(quantity)s %(unit)s from %(production)s"
-msgstr ""
+msgstr "%(value)s için %(quantity)s %(unit)s adresinden %(production)s"
 
 #. module: mrp_subcontracting_purchase
 #. odoo-python
 #: code:addons/mrp_subcontracting_purchase/models/stock_rule.py:0
 msgid "+ %d days"
-msgstr ""
+msgstr "+ %d gün"
 
 #. module: mrp_subcontracting_purchase
 #: model_terms:ir.ui.view,arch_db:mrp_subcontracting_purchase.purchase_order_form_mrp_subcontracting_purchase
@@ -86,6 +89,7 @@ msgstr "Bileşenlerin Tedarik Edileceği Günler"
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_product_product__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_purchase_order__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_report_mrp_report_bom_structure__display_name
+#: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_report_mrp_report_mo_overview__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_move__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_rule__display_name
@@ -99,6 +103,7 @@ msgstr "İsim Göster"
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_product_product__id
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_purchase_order__id
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_report_mrp_report_bom_structure__id
+#: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_report_mrp_report_mo_overview__id
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_move__id
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_picking__id
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_rule__id
@@ -108,7 +113,7 @@ msgstr "ID"
 #. module: mrp_subcontracting_purchase
 #: model:ir.model,name:mrp_subcontracting_purchase.model_account_move
 msgid "Journal Entry"
-msgstr ""
+msgstr "Yevmiye Kaydı"
 
 #. module: mrp_subcontracting_purchase
 #: model:ir.model,name:mrp_subcontracting_purchase.model_account_move_line
@@ -121,6 +126,13 @@ msgid ""
 "Journal entry neutralising the subcontractor bill's stock valuation, so the "
 "finished move keeps the full cost while the bill is not counted twice."
 msgstr ""
+"Fason fatura stok değerlemesini etkisizleştiren yevmiye kaydı; böylece "
+"fatura iki kez sayılmazken tamamlanan hareket tam maliyeti korur."
+
+#. module: mrp_subcontracting_purchase
+#: model:ir.model,name:mrp_subcontracting_purchase.model_report_mrp_report_mo_overview
+msgid "MO Overview Report"
+msgstr "ÜE Genel Raporu"
 
 #. module: mrp_subcontracting_purchase
 #. odoo-python
@@ -131,7 +143,7 @@ msgstr "Üretim Teslim Süresi"
 #. module: mrp_subcontracting_purchase
 #: model:ir.model,name:mrp_subcontracting_purchase.model_mrp_production
 msgid "Manufacturing Order"
-msgstr ""
+msgstr "Üretim Emri"
 
 #. module: mrp_subcontracting_purchase
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_stock_picking__subcontracting_source_purchase_count
@@ -162,7 +174,7 @@ msgstr "Satınalma Siparişi"
 #. module: mrp_subcontracting_purchase
 #: model:ir.module.module,shortdesc:base.module_mrp_subcontracting_purchase
 msgid "Purchase and Subcontracting Management"
-msgstr ""
+msgstr "Satınalma ve Fason Yönetimi"
 
 #. module: mrp_subcontracting_purchase
 #. odoo-python
@@ -189,7 +201,7 @@ msgstr "Stok Kuralı"
 #. module: mrp_subcontracting_purchase
 #: model:ir.model.fields,field_description:mrp_subcontracting_purchase.field_mrp_production__subcontract_extra_move_id
 msgid "Subcontracting Cost Entry"
-msgstr ""
+msgstr "Fason Üretim Maliyet Kaydı"
 
 #. module: mrp_subcontracting_purchase
 #: model:ir.model,name:mrp_subcontracting_purchase.model_stock_picking

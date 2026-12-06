@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 18:32+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -870,15 +870,9 @@ msgid "Working in multiple teams?"
 msgstr "Bir nechta jamoada ishlayapsizmi?"
 
 #. module: sales_team
-#. odoo-python
-#: code:addons/sales_team/models/crm_team_member.py:0
-#, fuzzy
-msgid ""
-"You are trying to create duplicate membership(s). We found that %"
-"(duplicates)s already exist(s)."
+#: model:ir.model.constraint,message:sales_team.constraint_crm_team_member_unique_active_membership
+msgid "You are trying to create duplicate membership(s)"
 msgstr ""
-"Siz takroriy a'zolik(lar) yaratmoqchi bo‘lyapsiz. Biz %(duplicates)s "
-"allaqachon mavjudligini aniqladik."
 
 #. module: sales_team
 #: model_terms:ir.ui.view,arch_db:sales_team.crm_team_member_view_form

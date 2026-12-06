@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-09 13:53+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/"
@@ -35,6 +35,13 @@ msgid ""
 "A default behavior can be selected in the Website settings.\n"
 "Then it can be made specific at the product level.\n"
 msgstr ""
+"\n"
+"Verwalten Sie den Bestand Ihrer Produkte und zeigen Sie deren "
+"Verfügbarkeitsstatus in Ihrem Onlineshop an.\n"
+"Im Falle eines Ausverkaufs können Sie entscheiden, ob Sie weitere Verkäufe "
+"blockieren oder weiterverkaufen möchten.\n"
+"Ein Standardverhalten kann in den Website-Einstellungen ausgewählt werden.\n"
+"Dann kann es auf Produktebene spezifisch eingestellt werden\n"
 
 #. module: website_sale_stock
 #. odoo-javascript
@@ -77,16 +84,9 @@ msgstr "Wählen Sie einen Abholort aus"
 
 #. module: website_sale_stock
 #. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-#: code:addons/website_sale_stock/static/src/js/location_selector/map_container/map_container.js:0
+#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_component.xml:0
 msgid "Choose this location"
 msgstr "Diesen Standort auswählen"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_schedule/location_schedule.js:0
-msgid "Closed"
-msgstr "Geschlossen"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_res_config_settings
@@ -127,6 +127,12 @@ msgid "Display Name"
 msgstr "Anzeigename"
 
 #. module: website_sale_stock
+#. odoo-javascript
+#: code:addons/website_sale_stock/static/src/js/pickup_location_many2one/pickup_location_many2one.xml:0
+msgid "Edit"
+msgstr ""
+
+#. module: website_sale_stock
 #: model:ir.model.fields,field_description:website_sale_stock.field_choose_delivery_carrier__id
 #: model:ir.model.fields,field_description:website_sale_stock.field_delivery_carrier__id
 #: model:ir.model.fields,field_description:website_sale_stock.field_product_product__id
@@ -146,26 +152,14 @@ msgstr "Ist veröffentlicht"
 
 #. module: website_sale_stock
 #. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-msgid "List view"
-msgstr "Listenansicht"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
+#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_component.xml:0
 msgid "Loading..."
 msgstr "Lädt …"
 
 #. module: website_sale_stock
 #: model:ir.module.module,summary:base.module_website_sale_stock
 msgid "Manage product inventory & availability"
-msgstr ""
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-msgid "Map view"
-msgstr "Kartenansicht"
+msgstr "Warenbestand und -verfügbarkeit verwalten"
 
 #. module: website_sale_stock
 #. odoo-python
@@ -175,16 +169,9 @@ msgstr "Es sind keine Abholorte für diese Lieferadresse verfügbar."
 
 #. module: website_sale_stock
 #. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
+#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_component.xml:0
 msgid "No result"
 msgstr "Kein Ergebnis"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location/location.js:0
-#: code:addons/website_sale_stock/static/src/js/location_selector/map_container/map_container.js:0
-msgid "Opening hours"
-msgstr "Öffnungszeiten"
 
 #. module: website_sale_stock
 #. odoo-javascript
@@ -227,17 +214,17 @@ msgstr ""
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_product_template
 msgid "Product"
-msgstr ""
+msgstr "Produkt"
 
 #. module: website_sale_stock
 #: model:ir.module.module,shortdesc:base.module_website_sale_stock
 msgid "Product Availability"
-msgstr ""
+msgstr "Produktverfügbarkeit"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_product_product
 msgid "Product Variant"
-msgstr ""
+msgstr "Produktvariante"
 
 #. module: website_sale_stock
 #: model:ir.model.fields,field_description:website_sale_stock.field_delivery_carrier__published_date
@@ -253,12 +240,6 @@ msgstr "Auf eine bestimmte Website beschränken."
 #: model:ir.model,name:website_sale_stock.model_sale_order
 msgid "Sales Order"
 msgstr "Verkaufsauftrag"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-msgid "Search"
-msgstr "Suchen"
 
 #. module: website_sale_stock
 #: model_terms:ir.ui.view,arch_db:website_sale_stock.pickup_delivery_method
@@ -292,12 +273,6 @@ msgid "The full relative URL to access the document through the website."
 msgstr ""
 "Die vollständige relative URL, um über die Website auf das Dokument "
 "zuzugreifen."
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/map_container/map_container.js:0
-msgid "There was an error loading the map"
-msgstr "Beim Laden der Karte ist ein Fehler aufgetreten"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_stock_picking
@@ -344,12 +319,3 @@ msgstr ""
 #: code:addons/website_sale_stock/models/stock_picking.py:0
 msgid "You must select a pickup address with this delivery method."
 msgstr "Bei dieser Liefermethode müssen Sie eine Abholadresse auswählen."
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-msgid "Zip or City"
-msgstr ""
-
-#~ msgid "Out of stock"
-#~ msgstr "Nicht vorrätig"

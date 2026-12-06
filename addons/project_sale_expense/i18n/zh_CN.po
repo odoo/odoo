@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:56+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -24,17 +24,12 @@ msgstr ""
 #: model:ir.module.module,description:base.module_project_sale_expense
 msgid ""
 "Adds a full traceability of reinvoice expenses on the profitability report."
-msgstr ""
+msgstr "在盈利能力报告中为转开票费用提供完整的可追溯性。"
 
 #. module: project_sale_expense
 #: model:ir.model,name:project_sale_expense.model_account_analytic_line
 msgid "Analytic Line"
-msgstr ""
-
-#. module: project_sale_expense
-#: model:ir.model.fields,field_description:project_sale_expense.field_account_analytic_line__billable_type
-msgid "Billable Type"
-msgstr "计费类型"
+msgstr "分析行"
 
 #. module: project_sale_expense
 #: model:ir.model.fields,field_description:project_sale_expense.field_account_analytic_line__category
@@ -55,9 +50,16 @@ msgid "Expense"
 msgstr "费用"
 
 #. module: project_sale_expense
-#: model:ir.model.fields.selection,name:project_sale_expense.selection__account_analytic_line__billable_type__13_expense
-msgid "Expenses"
-msgstr "费用"
+#. odoo-python
+#: code:addons/project_sale_expense/models/account_analytic_line.py:0
+msgid "Expenses (Costs)"
+msgstr "费用（成本）"
+
+#. module: project_sale_expense
+#. odoo-python
+#: code:addons/project_sale_expense/models/account_analytic_line.py:0
+msgid "Expenses (Revenue)"
+msgstr "费用（收入）"
 
 #. module: project_sale_expense
 #: model:ir.model.fields,field_description:project_sale_expense.field_account_analytic_line__id
@@ -74,4 +76,4 @@ msgstr "日记账项目"
 #. module: project_sale_expense
 #: model:ir.module.module,shortdesc:base.module_project_sale_expense
 msgid "Project - Sale - Expense"
-msgstr ""
+msgstr "项目 - 销售 - 费用"

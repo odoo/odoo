@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~11.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 15:18+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Korean <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -384,6 +384,11 @@ msgid "PayNow"
 msgstr ""
 
 #. module: payment_adyen
+#: model:payment.method,name:payment_adyen.payment_method_paypal
+msgid "PayPal"
+msgstr ""
+
+#. module: payment_adyen
 #: model:payment.method,name:payment_adyen.payment_method_paysafecard
 msgid "PaySafeCard"
 msgstr ""
@@ -418,11 +423,6 @@ msgstr "지불 거래"
 #: code:addons/payment_adyen/static/src/interactions/payment_form.js:0
 msgid "Payment processing failed"
 msgstr "결제 프로세스 실패"
-
-#. module: payment_adyen
-#: model:payment.method,name:payment_adyen.payment_method_paypal
-msgid "Paypal"
-msgstr ""
 
 #. module: payment_adyen
 #: model:payment.method,name:payment_adyen.payment_method_paytm
@@ -630,6 +630,3 @@ msgstr ""
 #: model:payment.method,name:payment_adyen.payment_method_ideal_brand
 msgid "iDEAL"
 msgstr ""
-
-msgid "Received data with missing payment state."
-msgstr "결제 상태가 누락된 데이터가 수신되었습니다."

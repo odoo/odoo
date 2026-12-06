@@ -25,7 +25,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:45+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -40,6 +40,20 @@ msgstr ""
 "X-Generator: Weblate 2026.8.1\n"
 
 #. module: resource
+#: model:ir.model.fields,help:resource.field_resource_calendar__calendar_type
+#: model:ir.model.fields,help:resource.field_resource_calendar_attendance__calendar_type
+msgid ""
+"\n"
+"    - Fixed: a weekly attendance pattern that repeats identically every "
+"week.\n"
+"    - Variable: attendances set on specific dates rather than a repeating "
+"weekly pattern, such as a one-off schedule or a multi-week rotation.\n"
+"    - Undefined: no predefined slots at all. The resource can work whenever "
+"it wants, optionally up to an hours target.\n"
+"        "
+msgstr ""
+
+#. module: resource
 #: model:ir.module.module,description:base.module_resource
 msgid ""
 "\n"
@@ -52,6 +66,14 @@ msgid ""
 "calendar\n"
 "associated to every resource. It also manages the leaves of every resource.\n"
 msgstr ""
+"\n"
+"Moduł do zarządzania zasobami.\n"
+"===============================\n"
+"\n"
+"Zasób reprezentuje coś, co można zaplanować (programista w zadaniu lub\n"
+"centrum pracy przy zamówieniach produkcyjnych). Ten moduł zarządza "
+"kalendarzem zasobów\n"
+"powiązanym z każdym zasobem. Zarządza także urlopami dla każdego zasobu.\n"
 
 #. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_tree
@@ -126,6 +148,11 @@ msgid "Afternoon"
 msgstr "Popołudnie"
 
 #. module: resource
+#: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
+msgid "All countries"
+msgstr ""
+
+#. module: resource
 #. odoo-javascript
 #: code:addons/resource/static/src/components/resource_calendar_attendance_popover/resource_calendar_attendance_popover.xml:0
 msgid "All events"
@@ -159,9 +186,16 @@ msgstr "Średnia liczba godzin dziennie"
 
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar__hours_per_day
+#: model:ir.model.fields,help:resource.field_resource_resource__hours_per_day
 msgid ""
 "Average hours per day a resource is supposed to work with this calendar."
 msgstr "Średnia dzienna liczba godzin pracy zasobu w tym kalendarzu."
+
+#. module: resource
+#. odoo-python
+#: code:addons/resource/models/resource_calendar.py:0
+msgid "Average hours per day must be between 0 and 24."
+msgstr ""
 
 #. module: resource
 #. odoo-javascript
@@ -183,7 +217,7 @@ msgstr "Dni zamknięcia"
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_resource__color
 msgid "Color"
-msgstr ""
+msgstr "Kolor"
 
 #. module: resource
 #: model:ir.model,name:resource.model_res_company
@@ -206,7 +240,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/resource/static/src/views/fields/calendar_type_confirm_radio/calendar_type_confirm_radio_field.js:0
 msgid "Continue"
-msgstr ""
+msgstr "Kontynuuj"
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar_leaves__count_as
@@ -258,7 +292,7 @@ msgstr "Dzień tygodnia"
 #. module: resource
 #: model:ir.model.fields.selection,name:resource.selection__resource_calendar_attendance__recurrency_type__days
 msgid "Days"
-msgstr ""
+msgstr "Dni"
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar__days_per_week
@@ -276,11 +310,9 @@ msgstr "Domyślne godziny pracy"
 #: model:ir.model.fields,help:resource.field_resource_mixin__resource_calendar_id
 #: model:ir.model.fields,help:resource.field_resource_resource__calendar_id
 msgid ""
-"Define the working schedule of the resource. If not set, the resource will "
-"have fully flexible working hours."
+"Define the working schedule of the resource. Assign a flexible calendar for "
+"fully flexible working hours."
 msgstr ""
-"Zdefiniuj plan pracy zasobu. Jeśli nie zostanie ustawiony, zasób będzie mieć "
-"w pełni elastyczne godziny pracy."
 
 #. module: resource
 #: model_terms:ir.actions.act_window,help:resource.action_resource_calendar_form
@@ -295,13 +327,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/resource/static/src/components/resource_calendar_attendance_popover/resource_calendar_attendance_popover.xml:0
 msgid "Delete"
-msgstr ""
+msgstr "Usuń"
 
 #. module: resource
 #. odoo-javascript
 #: code:addons/resource/static/src/components/resource_calendar_attendance_popover/resource_calendar_attendance_popover.xml:0
 msgid "Discard"
-msgstr ""
+msgstr "Odrzuć"
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_res_company__display_name
@@ -317,7 +349,7 @@ msgstr "Nazwa wyświetlana"
 #. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_multi_create_form
 msgid "Duration"
-msgstr ""
+msgstr "Czas trwania"
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar_attendance__duration_based
@@ -397,18 +429,22 @@ msgid "Hours"
 msgstr "Godziny"
 
 #. module: resource
-#: model:ir.model.fields,field_description:resource.field_resource_mixin__hours_per_day
 #: model:ir.model.fields,field_description:resource.field_resource_resource__hours_per_day
 msgid "Hours per Day"
 msgstr "Godziny dziennie"
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar__hours_per_week
-#: model:ir.model.fields,field_description:resource.field_resource_mixin__hours_per_week
 #: model:ir.model.fields,field_description:resource.field_resource_resource__hours_per_week
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_attendance_tree
 msgid "Hours per Week"
 msgstr "Godziny tygodniowo"
+
+#. module: resource
+#. odoo-python
+#: code:addons/resource/models/resource_calendar.py:0
+msgid "Hours per week must be between 0 and 168."
+msgstr ""
 
 #. module: resource
 #: model:ir.model.fields.selection,name:resource.selection__resource_resource__resource_type__user
@@ -715,7 +751,7 @@ msgstr "Sobota"
 #. odoo-javascript
 #: code:addons/resource/static/src/components/resource_calendar_attendance_popover/resource_calendar_attendance_popover.xml:0
 msgid "Save"
-msgstr ""
+msgstr "Zapisz"
 
 #. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_tree
@@ -786,25 +822,6 @@ msgstr ""
 #: model:ir.model.constraint,message:resource.constraint_resource_calendar_attendance_check_duration_hours
 msgid "The attendance should have a duration between 0 and 24 hours"
 msgstr ""
-
-#. module: resource
-#. odoo-python
-#: code:addons/resource/models/resource_resource.py:0
-msgid ""
-"The average hours per day is too high compared to the number of hours per "
-"week"
-msgstr ""
-"Średnia liczba godzin dziennie jest zbyt wysoka w porównaniu z liczbą godzin "
-"tygodniowo."
-
-#. module: resource
-#. odoo-python
-#: code:addons/resource/models/resource_resource.py:0
-msgid ""
-"The average hours per day is too low compared to the number of hours per week"
-msgstr ""
-"Średnia liczba godzin dziennie jest zbyt niska w porównaniu z liczbą godzin "
-"tygodniowo."
 
 #. module: resource
 #: model:ir.model.constraint,message:resource.constraint_resource_calendar_attendance_check_count
@@ -928,6 +945,11 @@ msgid "Type"
 msgstr "Typ"
 
 #. module: resource
+#: model:ir.model.fields.selection,name:resource.selection__resource_calendar__calendar_type__undefined
+msgid "Undefined"
+msgstr ""
+
+#. module: resource
 #: model:ir.model.fields.selection,name:resource.selection__resource_calendar_attendance__recurrency_end_type__date
 msgid "Until"
 msgstr ""
@@ -946,14 +968,9 @@ msgstr ""
 
 #. module: resource
 #. odoo-javascript
-#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
-msgid "Variable (%(days)s %(dayLabel)s - %(hours)sh)"
-msgstr ""
-
-#. module: resource
-#. odoo-javascript
 #: code:addons/resource/static/src/views/fields/resource_calendar_hours_by_day/resource_calendar_hours_by_day.js:0
-msgid "Variable (%(days)s days - %(hours)sh)"
+#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
+msgid "Variable (%(hours)sh on %(days)s days / week)"
 msgstr ""
 
 #. module: resource
@@ -972,7 +989,7 @@ msgstr "Środa"
 #. module: resource
 #: model:ir.model.fields.selection,name:resource.selection__resource_calendar_attendance__recurrency_type__weeks
 msgid "Weeks"
-msgstr ""
+msgstr "Tygodnie"
 
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar_leaves__count_as
@@ -1011,11 +1028,9 @@ msgstr "Pracuje od"
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar__work_time_rate
 msgid ""
-"Work time rate versus full time working schedule, should be between 0 and "
-"100 %."
+"Work time rate versus the full time working schedule: above 100 % when "
+"working more than the full time."
 msgstr ""
-"Wskaźnik czasu pracy w stosunku do pełnego harmonogramu pracy powinien "
-"wynosić od 0 do 100%."
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar_attendance__hour_to
@@ -1075,117 +1090,6 @@ msgid "You cannot compute the intervals without a calendar on no resource."
 msgstr "Nie można obliczyć odstępów czasu bez kalendarza w żadnym źródle."
 
 #. module: resource
-#. odoo-javascript
-#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
-msgid "day"
-msgstr ""
-
-#. module: resource
-#. odoo-javascript
-#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
-msgid "days"
-msgstr ""
-
-#. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
 msgid "from company"
 msgstr ""
-
-#~ msgid "2 Week's Calendar"
-#~ msgstr "Kalendarz na 2 tygodnie"
-
-#~ msgid "<span class=\"ms-2\">hours/day</span>"
-#~ msgstr "<span class=\"ms-2\">godzin/dzień</span>"
-
-#~ msgid "<span class=\"ms-2\">hours/week</span>"
-#~ msgstr "<span class=\"ms-2\">godzin/tydzień</span>"
-
-#~ msgid "<span>hours/week</span>"
-#~ msgstr "<span>godzin/tydzień</span>"
-
-#~ msgid ""
-#~ "Are you sure you want to switch to a 1-week calendar? All work entries "
-#~ "will be lost."
-#~ msgstr ""
-#~ "Czy na pewno chcesz przejść na kalendarz tygodniowy? Wszystkie wpisy "
-#~ "dotyczące pracy zostaną utracone."
-
-#~ msgid ""
-#~ "Are you sure you want to switch to a 2-week calendar? All work entries "
-#~ "will be lost."
-#~ msgstr ""
-#~ "Czy na pewno chcesz przejść na kalendarz 2-tygodniowy? Wszystkie wpisy "
-#~ "dotyczące pracy zostaną utracone."
-
-#~ msgid "Attendances can't overlap."
-#~ msgstr "Obecności nie mogą się pokrywać."
-
-#~ msgid "Avg"
-#~ msgstr "Średnia"
-
-#~ msgid "Calendar in 2 weeks mode"
-#~ msgstr "Kalendarz w trybie 2-tygodniowym"
-
-#~ msgid "Explanation"
-#~ msgstr "Wyjaśnienie"
-
-#~ msgid "First"
-#~ msgstr "Pierwszy"
-
-#~ msgid "First week"
-#~ msgstr "Pierwszy tydzień"
-
-#~ msgid "Required Full Time"
-#~ msgstr "Wymagany pełny etat"
-
-#~ msgid "Second"
-#~ msgstr "Drugi"
-
-#~ msgid "Second week"
-#~ msgstr "Drugi tydzień"
-
-#~ msgid "Switch"
-#~ msgstr "Przełącznik"
-
-#~ msgid "Switch to 1-week calendar"
-#~ msgstr "Przełącz na kalendarz 1-tygodniowy"
-
-#~ msgid "Switch to 2-weeks calendar"
-#~ msgstr "Przełącz na kalendarz 2-tygodniowy"
-
-#~ msgid ""
-#~ "The current week (from %(first_day)s to %(last_day)s) corresponds to %"
-#~ "(number)s week."
-#~ msgstr ""
-#~ "Bieżący tydzień (od %(first_day)s do %(last_day)s) odpowiada tygodniowi %"
-#~ "(number)s."
-
-#~ msgid "Total"
-#~ msgstr "Suma"
-
-#~ msgid "Week 1 Working Hours"
-#~ msgstr "Tydzień 1 Godziny pracy"
-
-#~ msgid "Week 2 Working Hours"
-#~ msgstr "Godziny pracy tydzień 2"
-
-#~ msgid "Week Number"
-#~ msgstr "Numer tygodnia"
-
-#~ msgid "Working Time 1st Week"
-#~ msgstr "Czas pracy w pierwszym tygodniu"
-
-#~ msgid "Working Time 2nd Week"
-#~ msgstr "Czas pracy w drugim tygodniu"
-
-#~ msgid ""
-#~ "You cannot define hours and duration based attendances for the same day."
-#~ msgstr ""
-#~ "Nie można zdefiniować obecności opartej na godzinach i czasie trwania dla "
-#~ "tego samego dnia."
-
-#~ msgid "even"
-#~ msgstr "parzyste"
-
-#~ msgid "odd"
-#~ msgstr "nieparzyste"

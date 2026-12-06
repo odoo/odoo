@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:14+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -38,6 +38,15 @@ msgid ""
 "operations\n"
 "that have no counterpart in the general financial accounts.\n"
 msgstr ""
+"\n"
+"Module permettant de définir un objet de comptabilité analytique.\n"
+"=============================================================\n"
+"\n"
+"Dans Odoo, les comptes analytiques sont liés aux comptes généraux, mais sont "
+"traités\n"
+"de manière totalement indépendante. Vous pouvez donc encoder différentes "
+"opérations analytiques\n"
+"qui n’ont pas de contrepartie dans la comptabilité générale.\n"
 
 #. module: analytic
 #. odoo-python
@@ -68,7 +77,7 @@ msgstr ""
 #. module: analytic
 #: model:ir.model,name:analytic.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Groupes d’accès"
 
 #. module: analytic
 #. odoo-javascript
@@ -1000,6 +1009,12 @@ msgid ""
 msgstr ""
 "Attention ! Cette modification entraînerait l'effacement de vos données "
 "actuelles. Faisons en sorte d'éviter cela !"
+
+#. module: analytic
+#. odoo-python
+#: code:addons/analytic/models/analytic_mixin.py:0
+msgid "Wrong analytic distribution format"
+msgstr "Format de distribution analytique incorrect"
 
 #. module: analytic
 #. odoo-python

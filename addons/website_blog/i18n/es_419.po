@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-10 18:11+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -35,7 +35,7 @@ msgstr "'. Mostrando resultados para '"
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.post_published_info
 msgid "(Updated"
-msgstr ""
+msgstr "(Actualizado"
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.date_selector
@@ -152,15 +152,24 @@ msgid "<em>No tags defined</em>"
 msgstr "<em>No hay etiquetas definidas</em>"
 
 #. module: website_blog
+#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_content_mobile_toc
+#: model_terms:ir.ui.view,arch_db:website_blog.opt_blog_post_toc_display
+msgid "<em>No titles in the blog post</em>"
+msgstr ""
+
+#. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.blogs_nav
 msgid ""
-"<i class=\"oi me-1\" data-icon=\"chevron_backward\" role=\"img\"/>All blogs"
+"<i class=\"oi me-1\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/>All blogs"
 msgstr ""
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.blog_post_view_kanban
-msgid "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
-msgstr "<i class=\"oi me-1\" data-icon=\"public\" title=\"Sitio web\"/>"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"public\" role=\"img\" aria-"
+"label=\"Website\" title=\"Website\"/>"
+msgstr ""
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.blog_post_view_kanban
@@ -170,17 +179,6 @@ msgid ""
 msgstr ""
 "<i class=\"oi me-1\" data-icon=\"schedule\" role=\"img\" aria-label=\"Fecha "
 "de publicación\" title=\"Fecha de publicación\"/>"
-
-#. module: website_blog
-#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_card
-#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_list_card
-#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_minimal_list_card
-#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_split_sticky_card
-#: model_terms:ir.ui.view,arch_db:website_blog.post_cover_image
-#: model_terms:ir.ui.view,arch_db:website_blog.posts_loop
-msgid ""
-"<i class=\"oi me-2\" data-icon=\"block\" role=\"presentation\"/>Unpublished"
-msgstr ""
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_card_preview_data
@@ -206,9 +204,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_blog.blog_post_next_full_cover
 msgid ""
 "<span class=\"h4 d-inline-block py-1 px-2 rounded-1 cursor-pointer\">\n"
-"                        <i class=\"oi oi-3x text-white\" data-"
-"icon=\"keyboard_arrow_right\" aria-label=\"Read next\" title=\"Read Next\"/"
-">\n"
+"                        <i class=\"oi oi-3x\" data-"
+"icon=\"keyboard_arrow_right\" role=\"img\" aria-label=\"Read next\" "
+"title=\"Read Next\"/>\n"
 "                    </span>"
 msgstr ""
 
@@ -226,7 +224,7 @@ msgid ""
 "                        <span class=\"text-muted\">Marc Demo in Lifestyle</"
 "span>\n"
 "                        <span class=\"text-primary\">Read Now <i "
-"class=\"oi\" data-icon=\"east\" role=\"presentation\"/></span>\n"
+"class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/></span>\n"
 "                    </span>\n"
 "                </span>"
 msgstr ""
@@ -250,14 +248,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_blog.dynamic_filter_template_blog_post_single_badge
 msgid ""
 "<span class=\"text-primary text-nowrap\">Read Now <i class=\"oi\" data-"
-"icon=\"east\"/></span>"
+"icon=\"east\" role=\"img\" aria-hidden=\"true\"/></span>"
 msgstr ""
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
 msgid ""
 "<span class=\"w-100 w-md-auto\"><i class=\"oi me-2\" data-"
-"icon=\"account_circle\" role=\"presentation\"/>Marc Demo</span>\n"
+"icon=\"account_circle\" role=\"img\" aria-hidden=\"true\"/>Marc Demo</span>\n"
 "                    <span class=\"d-none d-sm-inline mx-sm-2\">•</span>\n"
 "                    <span class=\"text-muted\">August 5, 2026</span>"
 msgstr ""
@@ -266,7 +264,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
 msgid ""
 "<span class=\"w-100 w-md-auto\"><i class=\"oi me-2\" data-"
-"icon=\"account_circle\" role=\"presentation\"/>Marc Demo</span>\n"
+"icon=\"account_circle\" role=\"img\" aria-hidden=\"true\"/>Marc Demo</span>\n"
 "                    <span class=\"d-none d-sm-inline mx-sm-2\">•</span>\n"
 "                    <span class=\"text-muted\">July 1, 2026</span>"
 msgstr ""
@@ -275,7 +273,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
 msgid ""
 "<span class=\"w-100 w-md-auto\"><i class=\"oi me-2\" data-"
-"icon=\"account_circle\" role=\"presentation\"/>Marc Demo</span>\n"
+"icon=\"account_circle\" role=\"img\" aria-hidden=\"true\"/>Marc Demo</span>\n"
 "                    <span class=\"d-none d-sm-inline mx-sm-2\">•</span>\n"
 "                    <span class=\"text-muted\">July 11, 2026</span>"
 msgstr ""
@@ -284,7 +282,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
 msgid ""
 "<span class=\"w-100 w-md-auto\"><i class=\"oi me-2\" data-"
-"icon=\"account_circle\" role=\"presentation\"/>Marc Demo</span>\n"
+"icon=\"account_circle\" role=\"img\" aria-hidden=\"true\"/>Marc Demo</span>\n"
 "                    <span class=\"d-none d-sm-inline mx-sm-2\">•</span>\n"
 "                    <span class=\"text-muted\">July 26, 2026</span>"
 msgstr ""
@@ -293,7 +291,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
 msgid ""
 "<span class=\"w-100 w-md-auto\"><i class=\"oi me-2\" data-"
-"icon=\"account_circle\" role=\"presentation\"/>Marc Demo</span>\n"
+"icon=\"account_circle\" role=\"img\" aria-hidden=\"true\"/>Marc Demo</span>\n"
 "                    <span class=\"d-none d-sm-inline mx-sm-2\">•</span>\n"
 "                    <span class=\"text-muted\">Jun 1, 2026</span>"
 msgstr ""
@@ -302,7 +300,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
 msgid ""
 "<span class=\"w-100 w-md-auto\"><i class=\"oi me-2\" data-"
-"icon=\"account_circle\" role=\"presentation\"/>Marc Demo</span>\n"
+"icon=\"account_circle\" role=\"img\" aria-hidden=\"true\"/>Marc Demo</span>\n"
 "                    <span class=\"d-none d-sm-inline mx-sm-2\">•</span>\n"
 "                    <span class=\"text-muted\">Jun 11, 2026</span>"
 msgstr ""
@@ -312,7 +310,8 @@ msgstr ""
 msgid ""
 "<span class=\"w-100 w-sm-auto\">\n"
 "                                <span><i class=\"oi me-2\" data-"
-"icon=\"account_circle\" role=\"presentation\"/> Marc Demo</span>\n"
+"icon=\"account_circle\" role=\"img\" aria-hidden=\"true\"/> Marc Demo</"
+"span>\n"
 "                            </span>\n"
 "                            <span class=\"d-none d-sm-inline text-muted\">•</"
 "span>\n"
@@ -325,7 +324,8 @@ msgstr ""
 msgid ""
 "<span class=\"w-100 w-sm-auto\">\n"
 "                        <span><i class=\"oi me-2\" data-"
-"icon=\"account_circle\"/> Marc Demo</span>\n"
+"icon=\"account_circle\" role=\"img\" aria-hidden=\"true\"/> Marc Demo</"
+"span>\n"
 "                    </span>\n"
 "                    <span class=\"d-none d-sm-inline text-muted\">•</span>\n"
 "                    <span class=\"text-muted\">July 26, 2026</span>\n"
@@ -337,7 +337,7 @@ msgstr ""
 msgid ""
 "<span class=\"w-100 w-sm-auto\">\n"
 "                    <span><i class=\"oi me-2\" data-icon=\"account_circle\" "
-"role=\"presentation\"/> Marc Demo</span>\n"
+"role=\"img\" aria-hidden=\"true\"/> Marc Demo</span>\n"
 "                </span>\n"
 "                <span class=\"d-none d-sm-inline text-muted mx-sm-2\">•</"
 "span>\n"
@@ -356,8 +356,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_card_preview_data
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_horizontal_preview_data
 msgid ""
-"<span><i class=\"oi me-2\" data-icon=\"account_circle\" "
-"role=\"presentation\"/> Marc Demo</span>"
+"<span><i class=\"oi me-2\" data-icon=\"account_circle\" role=\"img\" aria-"
+"hidden=\"true\"/> Marc Demo</span>"
 msgstr ""
 
 #. module: website_blog
@@ -513,7 +513,7 @@ msgstr "Nueva publicación"
 #. module: website_blog
 #: model:blog.tag,name:website_blog.blog_tag_19
 msgid "AI"
-msgstr ""
+msgstr "IA"
 
 #. module: website_blog
 #: model:blog.post,subtitle:website_blog.blog_post_4
@@ -552,6 +552,12 @@ msgid ""
 "Some travelers even arrange house-sitting or volunteer stays, exchanging "
 "help for free lodging and meals."
 msgstr ""
+"El alojamiento es otra área en la que puedes reducir gastos y disfrutar de "
+"una experiencia más auténtica. Las casas de huéspedes, los hostales y los "
+"alquileres vacacionales suelen ofrecer una conexión más cercana con la vida "
+"local y cuestan mucho menos que los hoteles tradicionales. Algunos viajeros "
+"incluso cuidan casas o participan en estancias de voluntariado a cambio de "
+"alojamiento y comidas gratis."
 
 #. module: website_blog
 #: model:ir.model.fields,field_description:website_blog.field_blog_blog__message_needaction
@@ -568,7 +574,7 @@ msgstr "Activo"
 #. module: website_blog
 #. odoo-javascript
 #: code:addons/website_blog/static/src/website_builder/blog_page_option.xml:0
-msgid "Adapt the size of the blog post content"
+msgid "Adapt the size of the blog post page"
 msgstr ""
 
 #. module: website_blog
@@ -596,6 +602,7 @@ msgstr "Todos los blogs"
 #. module: website_blog
 #. odoo-javascript
 #: code:addons/website_blog/static/src/website_builder/blog_page_option_plugin.js:0
+#: model_terms:ir.ui.view,arch_db:website_blog.blogs_nav
 msgid "All blog posts"
 msgstr ""
 
@@ -613,7 +620,7 @@ msgstr "Increíble artículo de blog: %(title)s Véalo publicado: %(url)s"
 #. module: website_blog
 #. odoo-javascript
 #: code:addons/website_blog/static/src/website_builder/blog_page_option.xml:0
-#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_content
+#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_content_footer_archive
 #: model_terms:ir.ui.view,arch_db:website_blog.opt_blog_post_archive_display
 msgid "Archive"
 msgstr "Archivo"
@@ -652,6 +659,12 @@ msgid ""
 "assistants in our homes to personalized recommendations on our devices, AI "
 "is shaping the future in ways we are just beginning to understand."
 msgstr ""
+"La inteligencia artificial (IA) ya no es un concepto lejano perteneciente a "
+"la ciencia ficción. Se integra con rapidez en nuestra vida cotidiana y está "
+"transformando nuestra forma de vivir, trabajar e interactuar. Desde los "
+"asistentes inteligentes en nuestros hogares hasta las recomendaciones "
+"personalizadas en nuestros dispositivos, la IA está dando forma al futuro de "
+"maneras que apenas empezamos a comprender."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
@@ -670,6 +683,12 @@ msgid ""
 "with healthcare diagnostics. These advancements promise to make daily life "
 "more efficient, convenient, and tailored to individual needs."
 msgstr ""
+"A medida que la tecnología de IA evoluciona, sus aplicaciones en la vida "
+"cotidiana se amplían. Los sistemas automatizados ya realizan tareas "
+"complejas, como gestionar el consumo energético del hogar, optimizar el "
+"tráfico urbano e incluso ayudar en el diagnóstico médico. Estos avances "
+"prometen hacer que la vida diaria sea más eficiente, cómoda y adaptada a las "
+"necesidades individuales."
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_3
@@ -678,13 +697,17 @@ msgid ""
 "professional space is more relevant than ever. With the right approach, "
 "working from home can support not just productivity, but well-being too."
 msgstr ""
+"A medida que la cultura laboral evoluciona, convertir el hogar en un espacio "
+"de trabajo profesional cobra cada vez más importancia. Con el enfoque "
+"adecuado, trabajar desde casa puede favorecer tanto la productividad como el "
+"bienestar."
 
 #. module: website_blog
 #. odoo-python
 #: code:addons/website_blog/models/website_snippet_filter.py:0
 #: model:blog.tag,name:website_blog.blog_tag_12
 msgid "Asia"
-msgstr ""
+msgstr "Asia"
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_6
@@ -694,6 +717,11 @@ msgid ""
 "tourist trails lie hidden gems that offer just as much charm, culture, and "
 "adventure, often with fewer crowds and a more authentic experience."
 msgstr ""
+"Asia alberga algunos de los destinos turísticos más emblemáticos del mundo, "
+"desde las concurridas calles de Tokio hasta las arenas blancas de Bali. Sin "
+"embargo, más allá de las rutas turísticas habituales, hay joyas escondidas "
+"que ofrecen el mismo encanto, cultura y aventura, a menudo con menos gente y "
+"experiencias más auténticas."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
@@ -702,6 +730,10 @@ msgid ""
 "bustling streets of Tokyo to the white sands of Bali. But beyond the usual "
 "tourist trails lie hidden gems that offer just as..."
 msgstr ""
+"Asia alberga algunos de los destinos turísticos más emblemáticos del mundo, "
+"desde las concurridas calles de Tokio hasta las arenas blancas de Bali. Sin "
+"embargo, más allá de las rutas turísticas habituales, hay joyas escondidas "
+"que ofrecen..."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_card_preview_data
@@ -719,6 +751,13 @@ msgid ""
 "can leave more time for meaningful work or connection. Even a decluttered "
 "digital life can lead to better focus and fewer distractions."
 msgstr ""
+"En esencia, el minimalismo nos invita a preguntarnos: ¿qué necesito de "
+"verdad? Al dejar atrás lo superfluo, tanto en el plano físico como en el "
+"mental, creamos espacio para lo que aporta valor. Un hogar ordenado puede "
+"reducir el estrés y mejorar la concentración. Una agenda más sencilla puede "
+"dejar más tiempo para el trabajo más importante o para conectar con otras "
+"personas. Incluso una vida digital sin desorden puede ayudarnos a "
+"concentrarnos mejor y reducir las distracciones."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.blog_post_short
@@ -775,7 +814,7 @@ msgstr ""
 #. module: website_blog
 #: model:blog.tag,name:website_blog.blog_tag_16
 msgid "Blockchain"
-msgstr ""
+msgstr "Blockchain"
 
 #. module: website_blog
 #. odoo-python
@@ -785,6 +824,8 @@ msgstr ""
 #: model:ir.module.module,shortdesc:base.module_website_blog
 #: model:ir.ui.menu,name:website_blog.menu_website_blog_root_global
 #: model:res.groups.privilege,name:website_blog.res_groups_privilege_blog
+#: model:website.menu,name:website_blog.190_menu_blog
+#: model:website.menu,name:website_blog.191_menu_blog
 #: model:website.menu,name:website_blog.menu_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.blog_blog_view_search
 #: model_terms:ir.ui.view,arch_db:website_blog.view_blog_blog_form
@@ -798,6 +839,12 @@ msgstr "Blog"
 #: code:addons/website_blog/models/website_blog.py:0
 msgid "Blog Articles"
 msgstr "Artículos del blog"
+
+#. module: website_blog
+#: model_terms:ir.ui.view,arch_db:website_blog.opt_blog_cover_post
+#: model_terms:ir.ui.view,arch_db:website_blog.opt_blog_cover_post_fullwidth_design
+msgid "Blog Cover"
+msgstr ""
 
 #. module: website_blog
 #: model:res.groups,name:website_blog.group_website_blog_manager
@@ -826,6 +873,10 @@ msgstr "Publicación de blog"
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.blog_post_complete
+#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_next_compact
+#: model_terms:ir.ui.view,arch_db:website_blog.opt_blog_post_regular_cover
+#: model_terms:ir.ui.view,arch_db:website_blog.opt_blog_post_split_cover
+#: model_terms:ir.ui.view,arch_db:website_blog.post_cover_image
 msgid "Blog Post Cover"
 msgstr "Portada de la publicación del blog"
 
@@ -866,7 +917,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:website_blog.field_res_users__blog_post_ids
 #: model:ir.model.fields,field_description:website_blog.field_website_visitor__blog_post_ids
 #: model:ir.ui.menu,name:website_blog.menu_blog_post_pages
-#: model_terms:ir.ui.view,arch_db:website_blog.blogs_nav
 #: model_terms:ir.ui.view,arch_db:website_blog.website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.website_blog_visitor_page_view_search
 msgid "Blog Posts"
@@ -1017,7 +1067,7 @@ msgstr ""
 #. module: website_blog
 #. odoo-javascript
 #: code:addons/website_blog/static/src/tours/website_blog.js:0
-msgid "Click on the cover to edit it."
+msgid "Click on the <b>cover</b> to edit it."
 msgstr ""
 
 #. module: website_blog
@@ -1029,6 +1079,11 @@ msgstr "Color"
 #: model_terms:ir.ui.view,arch_db:website_blog.blog_post_comment_count
 msgid "Comment"
 msgstr "Comentario"
+
+#. module: website_blog
+#: model:ir.model.fields,field_description:website_blog.field_blog_post__comment_count
+msgid "Comment count"
+msgstr ""
 
 #. module: website_blog
 #. odoo-javascript
@@ -1047,6 +1102,11 @@ msgid ""
 "like messaging apps or task managers, can keep everyone on the same page "
 "without constant video calls or micromanaging."
 msgstr ""
+"La comunicación también es fundamental, sobre todo cuando colaboras con "
+"otras personas. Las reuniones periódicas, las expectativas claras y las "
+"herramientas adecuadas, como las aplicaciones de mensajería o los gestores "
+"de tareas, ayudan a que todos estén al tanto sin necesidad de hacer "
+"videollamadas constantes ni supervisar cada detalle."
 
 #. module: website_blog
 #. odoo-javascript
@@ -1074,6 +1134,12 @@ msgid ""
 "media, blogs, and community groups provide inexpensive ways to promote your "
 "business and connect with potential clients."
 msgstr ""
+"Las limitaciones suelen impulsar la innovación. Cuando no tienes fondos, "
+"debes pensar de forma creativa: puedes usar plataformas gratuitas en línea "
+"para promocionarte, intercambiar habilidades por servicios y crear alianzas "
+"para reducir costos. Las redes sociales, los blogs y los grupos comunitarios "
+"ofrecen formas económicas de promocionar tu negocio y conectar con posibles "
+"clientes."
 
 #. module: website_blog
 #: model:ir.model,name:website_blog.model_res_partner
@@ -1162,13 +1228,7 @@ msgstr "Fecha (de más antiguos a más recientes)"
 #. odoo-python
 #: code:addons/website_blog/models/website_snippet_filter.py:0
 msgid "Decoration"
-msgstr ""
-
-#. module: website_blog
-#. odoo-javascript
-#: code:addons/website_blog/static/src/website_builder/blog_page_option.xml:0
-msgid "Default"
-msgstr ""
+msgstr "Decoración"
 
 #. module: website_blog
 #. odoo-javascript
@@ -1208,6 +1268,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_blog/static/src/website_builder/blog_post_page_option.xml:0
 msgid "Display the number of comments and views for each blog post"
+msgstr "Muestra el número de comentarios y visitas de cada entrada del blog"
+
+#. module: website_blog
+#. odoo-javascript
+#: code:addons/website_blog/static/src/website_builder/blog_post_page_option.xml:0
+msgid "Display the title on the 'All blogs' page"
 msgstr ""
 
 #. module: website_blog
@@ -1289,7 +1355,7 @@ msgstr ""
 #. module: website_blog
 #: model:blog.tag,name:website_blog.blog_tag_17
 msgid "Finance"
-msgstr ""
+msgstr "Finanzas"
 
 #. module: website_blog
 #: model:blog.blog,subtitle:website_blog.blog_blog_1
@@ -1335,6 +1401,10 @@ msgid ""
 "can aren't just budget-friendly, they often lead to the most memorable "
 "moments of a trip."
 msgstr ""
+"La comida y el transporte también son excelentes oportunidades para ahorrar. "
+"Cocinar tus propias comidas cuando sea posible, usar el transporte público y "
+"caminar siempre que puedas no solo te ayuda a cuidar tu presupuesto, sino "
+"que también puede darte algunos de los recuerdos más especiales de un viaje."
 
 #. module: website_blog
 #: model:ir.model.fields,field_description:website_blog.field_blog_post__footer_visible
@@ -1349,6 +1419,10 @@ msgid ""
 "becomes easier to listen to your own needs, goals, and values, and act on "
 "them with purpose."
 msgstr ""
+"Para muchas personas, el minimalismo también aporta beneficios emocionales. "
+"Tener menos cosas significa menos responsabilidades y menos decisiones que "
+"tomar. Con menos distracciones, resulta más fácil escuchar tus propias "
+"necesidades, objetivos y valores, y actuar con determinación."
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_1
@@ -1358,6 +1432,11 @@ msgid ""
 "rewarding. Whether you're planning a quick escape or a long-term journey, "
 "these ideas will help you get started without overspending."
 msgstr ""
+"Desde elegir los destinos adecuados hasta buscar opciones inteligentes de "
+"alojamiento y transporte, tienes muchas formas de viajar sin gastar "
+"demasiado y disfrutar de la experiencia. Tanto si planeas una escapada corta "
+"como un viaje de larga duración, estas ideas te ayudarán a dar los primeros "
+"pasos sin exceder tu presupuesto."
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_2
@@ -1367,6 +1446,11 @@ msgid ""
 "as a convenience has quickly evolved into a lifestyle shift, transforming "
 "how we interact with our living spaces."
 msgstr ""
+"Desde controlar las luces con un toque en el teléfono hasta automatizar el "
+"café de la mañana, la tecnología para hogares inteligentes ya forma parte de "
+"la vida cotidiana. Lo que comenzó como una comodidad se ha convertido con "
+"rapidez en un cambio en el estilo de vida que transforma nuestra forma de "
+"interactuar con los espacios donde vivimos."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_single_full_preview_data
@@ -1375,6 +1459,9 @@ msgid ""
 "coffee, smart home technology has become part of everyday life. What started "
 "as a convenience has quickly evolved into a lifestyle..."
 msgstr ""
+"Desde controlar las luces con un toque en el teléfono hasta automatizar el "
+"café de la mañana, la tecnología para hogares inteligentes ya forma parte de "
+"la vida diaria. Lo que comenzó como una comodidad..."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
@@ -1383,6 +1470,10 @@ msgid ""
 "coffee, smart home technology has become part of everyday life. What started "
 "as a convenience has quickly evolved into..."
 msgstr ""
+"Desde controlar las luces con un toque en el teléfono hasta automatizar el "
+"café de la mañana, la tecnología para hogares inteligentes ya forma parte de "
+"la vida diaria. Lo que comenzó como una comodidad pronto evolucionó hasta "
+"convertirse en..."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_card_preview_data
@@ -1399,12 +1490,17 @@ msgid ""
 "same sense of wonder and discovery, often with more warmth, authenticity, "
 "and room to breathe."
 msgstr ""
+"Desde montañas remotas hasta refugios junto a la costa, Asia está llena de "
+"destinos que pasan desapercibidos para el turista promedio. Estos lugares "
+"poco conocidos ofrecen la misma sensación de asombro y descubrimiento, a "
+"menudo con más calidez, autenticidad y espacio para respirar."
 
 #. module: website_blog
 #. odoo-javascript
+#: code:addons/website_blog/static/src/website_builder/blog_page_option.xml:0
 #: code:addons/website_blog/static/src/website_builder/blog_post_page_option.xml:0
 msgid "Full"
-msgstr ""
+msgstr "Completo"
 
 #. module: website_blog
 #. odoo-javascript
@@ -1421,7 +1517,7 @@ msgstr ""
 #. module: website_blog
 #: model:blog.tag,name:website_blog.blog_tag_11
 msgid "Future"
-msgstr ""
+msgstr "Futuro"
 
 #. module: website_blog
 #. odoo-javascript
@@ -1462,7 +1558,7 @@ msgstr ""
 #: model:blog.post,name:website_blog.blog_post_7
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
 msgid "How to start your own business with no money"
-msgstr ""
+msgstr "Cómo iniciar tu propio negocio sin dinero"
 
 #. module: website_blog
 #. odoo-python
@@ -1494,6 +1590,12 @@ msgid ""
 "keeping human values at the forefront. Addressing these challenges will "
 "determine how beneficial AI ultimately is in everyday life."
 msgstr ""
+"Sin embargo, estos avances también plantean preguntas importantes sobre la "
+"privacidad, la ética y el impacto en el empleo. A medida que los sistemas de "
+"IA adquieren más autonomía, es fundamental garantizar que se diseñen y "
+"utilicen de forma responsable, con los valores humanos como prioridad. La "
+"forma en que abordemos estos desafíos determinará cuánto beneficio aportará "
+"la IA a nuestra vida cotidiana."
 
 #. module: website_blog
 #: model:ir.model.fields,field_description:website_blog.field_blog_blog__id
@@ -1544,6 +1646,10 @@ msgid ""
 "control. But minimalism isn't just about having fewer things, it's about "
 "making room for what truly matters."
 msgstr ""
+"En un mundo lleno de ruido, distracciones y listas interminables de tareas "
+"pendientes, muchas personas recurren al minimalismo para recuperar la "
+"claridad y el control. Sin embargo, el minimalismo no consiste solo en tener "
+"menos cosas, sino en hacer espacio para lo que de verdad importa."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
@@ -1563,12 +1669,12 @@ msgstr ""
 #. module: website_blog
 #: model:blog.tag,name:website_blog.blog_tag_18
 msgid "Innovation"
-msgstr ""
+msgstr "Innovación"
 
 #. module: website_blog
 #: model:blog.tag,name:website_blog.blog_tag_10
 msgid "IoT"
-msgstr ""
+msgstr "IoT"
 
 #. module: website_blog
 #: model:ir.model.fields,field_description:website_blog.field_blog_blog__message_is_follower
@@ -1583,8 +1689,6 @@ msgstr "Está publicado"
 
 #. module: website_blog
 #. odoo-javascript
-#: code:addons/website_blog/static/src/website_builder/blog_cover_properties_option.js:0
-#: code:addons/website_blog/static/src/website_builder/blog_page_option.xml:0
 #: code:addons/website_blog/static/src/website_builder/blog_post_page_option.xml:0
 msgid "Large"
 msgstr "Grande"
@@ -1625,6 +1729,12 @@ msgid ""
 "successful entrepreneur started somewhere, often with just an idea and "
 "determination."
 msgstr ""
+"Emprender un negocio sin dinero exige resiliencia, creatividad y disposición "
+"para aprender y adaptarse. Si aprovechas los recursos gratuitos, te enfocas "
+"en tus fortalezas y construyes relaciones valiosas, podrás superar las "
+"barreras financieras y crear un negocio sostenible. Recuerda que todos los "
+"emprendedores exitosos empezaron en algún lugar, a menudo con una sola idea "
+"y mucha determinación."
 
 #. module: website_blog
 #. odoo-javascript
@@ -1652,7 +1762,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_horizontal_preview_data
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_single_aside_preview_data
 msgid "Lifestyle"
-msgstr ""
+msgstr "Estilo de vida"
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_1
@@ -1664,18 +1774,18 @@ msgid ""
 "experiences for just a fraction of the cost you'd expect in more touristy "
 "regions."
 msgstr ""
+"Muchos viajeros descubren que ser flexibles con sus planes puede ayudarles a "
+"ahorrar mucho. Viajar fuera de temporada, volar entre semana o visitar "
+"destinos menos conocidos puede hacer una gran diferencia en el precio. Por "
+"ejemplo, los países del sudeste asiático, Europa del Este y Centroamérica "
+"ofrecen experiencias enriquecedoras por una fracción del costo que pagarías "
+"en regiones más turísticas."
 
 #. module: website_blog
 #. odoo-javascript
 #: code:addons/website_blog/static/src/website_builder/dynamic_snippet_blog_posts_shared_option.xml:0
 msgid "Marley"
 msgstr "Marley"
-
-#. module: website_blog
-#. odoo-javascript
-#: code:addons/website_blog/static/src/website_builder/blog_cover_properties_option.js:0
-msgid "Medium"
-msgstr "Medio"
 
 #. module: website_blog
 #. odoo-python
@@ -1714,12 +1824,12 @@ msgstr "Meta título"
 #. odoo-javascript
 #: code:addons/website_blog/static/src/website_builder/blog_post_page_option.xml:0
 msgid "Minimal"
-msgstr ""
+msgstr "Mínimo"
 
 #. module: website_blog
 #: model:blog.tag,name:website_blog.blog_tag_14
 msgid "Minimalism"
-msgstr ""
+msgstr "Minimalismo"
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_5
@@ -1729,6 +1839,10 @@ msgid ""
 "This shift often leads to smarter spending, less waste, and a stronger sense "
 "of gratitude."
 msgstr ""
+"El minimalismo también ayuda a romper el ciclo del consumismo. Cuando dejas "
+"de perseguir la siguiente compra o actualización, empiezas a valorar lo que "
+"ya tienes. Este cambio suele llevarte a gastar con más criterio, generar "
+"menos residuos y sentir mayor gratitud."
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_5
@@ -1738,6 +1852,11 @@ msgid ""
 "starting to declutter or already living with less, the benefits go far "
 "beyond a clean space."
 msgstr ""
+"El minimalismo no es una tendencia ni un conjunto estricto de reglas. Es una "
+"forma de pensar que te ayuda a enfocarte en lo que importa y a dejar atrás "
+"lo que no. Tanto si apenas empiezas a ordenar tus cosas como si ya llevas "
+"una vida con menos pertenencias, sus beneficios van mucho más allá de tener "
+"un espacio limpio."
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_4
@@ -1748,6 +1867,12 @@ msgid ""
 "connect more easily. This growing accessibility highlights AI's potential to "
 "create a more inclusive and connected world."
 msgstr ""
+"Además, la influencia de la IA va más allá de la comodidad y fomenta "
+"conexiones humanas más profundas. Los compañeros virtuales y las "
+"herramientas de traducción de idiomas eliminan las barreras de comunicación "
+"y permiten que personas de distintos orígenes se conecten con más facilidad. "
+"Esta creciente accesibilidad demuestra el potencial de la IA para crear un "
+"mundo más inclusivo y conectado."
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_7
@@ -1757,6 +1882,11 @@ msgid ""
 "overhead and can generate revenue quickly. By focusing on what you already "
 "know and who you know, you maximize your chances of early success."
 msgstr ""
+"Además, aprovechar las habilidades y los contactos que ya tienes puede "
+"marcar una gran diferencia. Ofrecer servicios de consultoría, tutorías o "
+"servicios digitales requiere poca inversión y puede generar ingresos con "
+"rapidez. Si te enfocas en lo que ya sabes y en las personas que conoces, "
+"aumentarás tus posibilidades de tener éxito desde el principio."
 
 #. module: website_blog
 #: model:website.snippet.filter,name:website_blog.dynamic_filter_most_viewed_blog_posts
@@ -2141,6 +2271,11 @@ msgid ""
 "side projects or freelance services, allowing founders to test the market "
 "and build a customer base without heavy financial risk."
 msgstr ""
+"Uno de los primeros pasos consiste en identificar un servicio o producto que "
+"requiera una inversión mínima y resuelva un problema real. Hoy en día, "
+"muchos negocios comienzan como proyectos paralelos o servicios "
+"independientes, lo que permite a sus fundadores probar el mercado y crear "
+"una base de clientes sin asumir grandes riesgos financieros."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.opt_sidebar_blog_index_tags
@@ -2194,6 +2329,12 @@ msgid "Picture Size"
 msgstr "Tamaño de la imagen"
 
 #. module: website_blog
+#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_next_compact
+#: model_terms:ir.ui.view,arch_db:website_blog.post_published_info
+msgid "Planned for"
+msgstr ""
+
+#. module: website_blog
 #: model:ir.model.fields,field_description:website_blog.field_blog_blog__blog_post_count
 #: model:ir.model.fields,field_description:website_blog.field_blog_tag__post_ids
 msgid "Posts"
@@ -2208,11 +2349,16 @@ msgid ""
 "stricter security standards, shaping how future devices will be designed and "
 "connected."
 msgstr ""
+"La privacidad y la interoperabilidad también son cada vez más importantes. "
+"Los consumidores buscan sistemas que protejan sus datos y funcionen "
+"fácilmente con otros dispositivos, sin importar la marca. Esto impulsa el "
+"cambio hacia plataformas más abiertas y normas de seguridad más estrictas, "
+"que definirán el diseño y la conexión de los dispositivos del futuro."
 
 #. module: website_blog
 #: model:blog.tag,name:website_blog.blog_tag_7
 msgid "Productivity"
-msgstr ""
+msgstr "Productividad"
 
 #. module: website_blog
 #. odoo-javascript
@@ -2264,34 +2410,50 @@ msgid "RSS"
 msgstr "RSS"
 
 #. module: website_blog
+#: model_terms:ir.ui.view,arch_db:website_blog.sidebar_blog_index
+msgid "RSS Feed"
+msgstr ""
+
+#. module: website_blog
 #: model:ir.model.fields,field_description:website_blog.field_blog_blog__rating_ids
 #: model:ir.model.fields,field_description:website_blog.field_blog_post__rating_ids
 msgid "Ratings"
 msgstr "Calificaciones"
 
 #. module: website_blog
+#. odoo-python
+#: code:addons/website_blog/models/website.py:0
+msgid "Read Blog"
+msgstr ""
+
+#. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_single_aside_preview_data
 msgid ""
-"Read Now <i class=\"oi ms-2\" data-icon=\"east\" role=\"presentation\"/>"
+"Read Now <i class=\"oi ms-2\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
+msgstr ""
+
+#. module: website_blog
+#: model_terms:ir.ui.view,arch_db:website_blog.dynamic_filter_template_blog_post_single_full
+#: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_single_circle_preview_data
+#: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_single_full_preview_data
+msgid ""
+"Read Now <i class=\"oi\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.dynamic_filter_template_blog_post_single_aside
 #: model_terms:ir.ui.view,arch_db:website_blog.dynamic_filter_template_blog_post_single_circle
-#: model_terms:ir.ui.view,arch_db:website_blog.dynamic_filter_template_blog_post_single_full
-#: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_single_circle_preview_data
-msgid "Read Now <i class=\"oi\" data-icon=\"east\" role=\"presentation\"/>"
-msgstr ""
-
-#. module: website_blog
-#: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_single_full_preview_data
-msgid "Read Now <i class=\"oi\" data-icon=\"east\"/>"
+msgid ""
+"Read Now <i class=\"oi\" data-icon=\"east\" role=\"presentation\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.blog_post_next_compact
 msgid "Recommended"
-msgstr ""
+msgstr "Recomendado"
 
 #. module: website_blog
 #: model:ir.model.fields,field_description:website_blog.field_blog_post__recommended_next_post_id
@@ -2306,6 +2468,7 @@ msgstr "Publicación recomendada"
 
 #. module: website_blog
 #. odoo-javascript
+#: code:addons/website_blog/static/src/website_builder/blog_page_option.xml:0
 #: code:addons/website_blog/static/src/website_builder/blog_post_page_option.xml:0
 msgid "Regular"
 msgstr ""
@@ -2313,6 +2476,11 @@ msgstr ""
 #. module: website_blog
 #: model:blog.tag,name:website_blog.blog_tag_8
 msgid "Remote work"
+msgstr ""
+
+#. module: website_blog
+#: model_terms:ir.ui.view,arch_db:website_blog.tags_list
+msgid "Remove tag"
 msgstr ""
 
 #. module: website_blog
@@ -2361,7 +2529,7 @@ msgstr "Muestra"
 #. module: website_blog
 #: model:blog.tag,name:website_blog.blog_tag_6
 msgid "Savings"
-msgstr ""
+msgstr "Ahorros"
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.blog_post_view_kanban
@@ -2418,9 +2586,9 @@ msgstr "Establezca la <b>portada</b> de una publicación del blog."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.blog_post_content_footer_share_links
-#: model_terms:ir.ui.view,arch_db:website_blog.opt_blog_post_regular_cover
+#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_regular_cover_share_links
+#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_split_cover_share_links
 #: model_terms:ir.ui.view,arch_db:website_blog.opt_blog_post_share_links_display
-#: model_terms:ir.ui.view,arch_db:website_blog.opt_blog_post_split_cover
 msgid "Share"
 msgstr "Compartir"
 
@@ -2434,6 +2602,12 @@ msgstr "Compartir enlaces"
 #: model_terms:ir.ui.view,arch_db:website_blog.opt_blog_post_share_links_display
 msgid "Share this post"
 msgstr "Compartir"
+
+#. module: website_blog
+#. odoo-javascript
+#: code:addons/website_blog/static/src/website_builder/blog_post_page_option.xml:0
+msgid "Show Title"
+msgstr ""
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.view_blog_post_form
@@ -2457,7 +2631,13 @@ msgstr "Silly-Chico"
 #. odoo-javascript
 #: code:addons/website_blog/static/src/website_builder/blog_post_page_option.xml:0
 msgid "Size"
-msgstr ""
+msgstr "Tamaño"
+
+#. module: website_blog
+#. odoo-javascript
+#: code:addons/website_blog/static/src/website_builder/blog_page_option.xml:0
+msgid "Small"
+msgstr "Pequeño"
 
 #. module: website_blog
 #. odoo-javascript
@@ -2491,6 +2671,12 @@ msgid ""
 "the heart of this evolution, enabling homes to learn from behavior patterns "
 "and anticipate needs in real time."
 msgstr ""
+"Los hogares inteligentes han evolucionado. Lo que comenzó con sencillos "
+"asistentes de voz y focos conectados se ha convertido en sistemas integrados "
+"que gestionan desde el consumo de energía hasta la seguridad del hogar. La "
+"inteligencia artificial es el motor de esta evolución: permite que los "
+"hogares aprendan de los patrones de comportamiento y anticipen las "
+"necesidades en tiempo real."
 
 #. module: website_blog
 #: model:blog.post,subtitle:website_blog.blog_post_2
@@ -2517,7 +2703,7 @@ msgstr "Redes sociales"
 #. odoo-javascript
 #: code:addons/website_blog/static/src/website_builder/blog_post_page_option.xml:0
 msgid "Split"
-msgstr ""
+msgstr "Dividir"
 
 #. module: website_blog
 #. odoo-javascript
@@ -2540,6 +2726,11 @@ msgid ""
 "With the right mindset and strategy, you can turn an idea into a viable "
 "business even with little to no money."
 msgstr ""
+"Emprender sin capital inicial puede parecer imposible, pero innumerables "
+"emprendedores lo han conseguido. La clave está en la creatividad, el ingenio "
+"y el aprovechamiento de las herramientas y redes disponibles. Con la "
+"mentalidad y la estrategia adecuadas, puedes convertir una idea en un "
+"negocio viable con poco dinero o incluso sin él."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
@@ -2565,6 +2756,8 @@ msgstr ""
 msgid ""
 "Stay ahead of the curve with the latest tech insights, trends, and how-tos."
 msgstr ""
+"Mantente al día con las últimas novedades tecnológicas, tendencias y guías "
+"prácticas."
 
 #. module: website_blog
 #. odoo-python
@@ -2579,6 +2772,10 @@ msgid ""
 "environment, routines, and habits. When done thoughtfully, remote work can "
 "lead to greater autonomy, improved focus, and better overall satisfaction."
 msgstr ""
+"Mantener la productividad al trabajar desde casa depende de crear el "
+"entorno, las rutinas y los hábitos adecuados. Si se organiza bien, el "
+"trabajo remoto puede ofrecer mayor autonomía, más concentración y una mejor "
+"satisfacción general."
 
 #. module: website_blog
 #. odoo-javascript
@@ -2610,7 +2807,7 @@ msgid "Table of Contents"
 msgstr ""
 
 #. module: website_blog
-#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_content
+#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_content_mobile_toc
 msgid "Table of contents"
 msgstr ""
 
@@ -2693,7 +2890,7 @@ msgstr "Contenido del avance"
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_single_circle_preview_data
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_single_full_preview_data
 msgid "Technology"
-msgstr ""
+msgstr "Tecnología"
 
 #. module: website_blog
 #. odoo-javascript
@@ -2739,6 +2936,13 @@ msgid ""
 "can harness its power to improve lives while preserving the values that make "
 "us human."
 msgstr ""
+"El futuro de la IA en la vida cotidiana ofrece posibilidades extraordinarias "
+"para mejorar la comodidad, la eficiencia y las relaciones humanas de formas "
+"sin precedentes. Sin embargo, para hacer realidad estos beneficios, debemos "
+"considerar cuidadosamente las implicaciones éticas y comprometernos con una "
+"innovación responsable. Si integramos la IA en nuestros entornos cotidianos "
+"de forma reflexiva, podremos aprovechar su potencial para mejorar la vida "
+"sin renunciar a los valores que nos hacen humanos."
 
 #. module: website_blog
 #: model:blog.post,name:website_blog.blog_post_4
@@ -2755,6 +2959,11 @@ msgid ""
 "help separate professional time from personal time, even when both happen in "
 "the same place."
 msgstr ""
+"Los trabajadores remotos más eficaces suelen seguir un principio sencillo: "
+"tratar el hogar como una oficina. Definir una rutina constante, empezar a la "
+"misma hora cada día, tomar descansos con regularidad y definir con claridad "
+"el horario laboral puede ayudar a separar el tiempo profesional del "
+"personal, aunque ambos ocurran en el mismo lugar."
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_2
@@ -2765,6 +2974,12 @@ msgid ""
 "usage, and suggests optimizations. As sensors become more sophisticated and "
 "data becomes more actionable, homes are getting smarter, and greener."
 msgstr ""
+"La próxima ola de innovación apunta a una personalización y sostenibilidad "
+"aún mayor. Imagina una casa que no solo sabe cuándo apagar las luces, sino "
+"que también ajusta la calefacción, revisa la calidad del aire, registra tu "
+"consumo de energía y propone mejoras. A medida que los sensores se vuelven "
+"más sofisticados y los datos permiten tomar mejores decisiones, los hogares "
+"son cada vez más inteligentes y ecológicos."
 
 #. module: website_blog
 #: model:blog.post,name:website_blog.blog_post_2
@@ -2785,6 +3000,11 @@ msgid ""
 "live more efficiently. As technology continues to evolve, homes will become "
 "more intuitive, sustainable, and secure."
 msgstr ""
+"El hogar inteligente ya no se limita a los dispositivos tecnológicos, sino "
+"que consiste en crear un entorno que responda a tus necesidades, se adapte a "
+"tu estilo de vida y te ayude a vivir de forma más eficiente. A medida que la "
+"tecnología evolucione, los hogares serán más intuitivos, sostenibles y "
+"seguros."
 
 #. module: website_blog
 #. odoo-javascript
@@ -2795,24 +3015,18 @@ msgstr ""
 #. module: website_blog
 #: model:blog.tag,name:website_blog.blog_tag_2
 msgid "Threats"
-msgstr ""
+msgstr "Amenazas"
 
 #. module: website_blog
 #. odoo-javascript
 #: code:addons/website_blog/static/src/website_builder/blog_post_page_option.xml:0
 msgid "Thumbnails"
-msgstr ""
-
-#. module: website_blog
-#. odoo-javascript
-#: code:addons/website_blog/static/src/website_builder/blog_cover_properties_option.js:0
-msgid "Tiny"
-msgstr "Pequeño"
+msgstr "Miniaturas"
 
 #. module: website_blog
 #: model:blog.tag,name:website_blog.blog_tag_5
 msgid "Tips"
-msgstr ""
+msgstr "Consejos"
 
 #. module: website_blog
 #: model:ir.model.fields,field_description:website_blog.field_blog_post__name
@@ -2878,6 +3092,10 @@ msgid ""
 "and experience daily life rather than rushing from one attraction to the "
 "next."
 msgstr ""
+"Viajar sin prisas y pasar más tiempo en cada lugar también reduce los gastos "
+"y fortalece tu conexión con la cultura local. Tendrás tiempo para aprender, "
+"adaptarte y conocer la vida cotidiana, en lugar de correr de una atracción a "
+"otra."
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_1
@@ -2887,16 +3105,15 @@ msgid ""
 "mindset, it's possible to explore new places, meet new people, and "
 "experience different cultures, without draining your savings."
 msgstr ""
+"Viajar por el mundo puede parecer un lujo, pero no tiene por qué costar una "
+"fortuna. Con algunas estrategias prácticas y una mentalidad flexible, puedes "
+"explorar nuevos lugares, conocer gente y descubrir otras culturas sin "
+"acabarte tus ahorros."
 
 #. module: website_blog
 #. odoo-python
 #: code:addons/website_blog/models/website_snippet_filter.py:0
 msgid "Underrated destinations"
-msgstr ""
-
-#. module: website_blog
-#: model_terms:ir.ui.view,arch_db:website_blog.posts_loop
-msgid "Unpublished"
 msgstr ""
 
 #. module: website_blog
@@ -2915,6 +3132,8 @@ msgid ""
 "Upgrade your daily routine with ideas on wellness, productivity, and modern "
 "living."
 msgstr ""
+"Mejora tu rutina diaria con ideas sobre bienestar, productividad y vida "
+"moderna."
 
 #. module: website_blog
 #. odoo-javascript
@@ -3019,6 +3238,10 @@ msgid ""
 "further without overspending. With the right approach, traveling the world "
 "becomes not just affordable, but deeply rewarding."
 msgstr ""
+"Tanto si viajas por tu cuenta, como si planeas tu próxima aventura en pareja "
+"o persigues un sueño de toda la vida, existen herramientas que te ayudan a "
+"llegar más lejos sin gastar de más. Con el enfoque adecuado, viajar por el "
+"mundo no solo resulta asequible, sino también muy gratificante."
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_2
@@ -3028,6 +3251,11 @@ msgid ""
 "full of potential. The next chapter isn’t just about making homes smarter, "
 "it's about making them more human."
 msgstr ""
+"Tanto si te apasiona la tecnología como si tu empresa explora nuevos "
+"mercados o simplemente sientes curiosidad por el futuro, las casas "
+"inteligentes tienen un enorme potencial. El próximo capítulo no consiste "
+"solo en hacer que los hogares sean más inteligentes, sino en hacerlos más "
+"humanos."
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_3
@@ -3037,6 +3265,11 @@ msgid ""
 "right habits and a bit of structure, working remotely can be just as "
 "efficient, if not more, than working in an office."
 msgstr ""
+"Tanto si trabajas por tu cuenta, diriges una pequeña empresa o gestionas un "
+"equipo remoto, crear un entorno productivo para trabajar desde casa es "
+"fundamental. Con los hábitos adecuados y algo de organización, trabajar a "
+"distancia puede ser tan eficiente como trabajar en una oficina, o incluso "
+"más."
 
 #. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_6
@@ -3054,6 +3287,12 @@ msgid ""
 msgstr ""
 
 #. module: website_blog
+#: model_terms:ir.ui.view,arch_db:website_blog.blog_post_minimal_list_card
+#: model_terms:ir.ui.view,arch_db:website_blog.post_published_info
+msgid "Will be published on {{0}}"
+msgstr ""
+
+#. module: website_blog
 #: model_terms:blog.post,content:website_blog.blog_post_2
 msgid ""
 "With new devices constantly hitting the market and major tech players "
@@ -3061,6 +3300,11 @@ msgid ""
 "concept. But as these systems become more integrated and intelligent, the "
 "big question is: what's coming next?"
 msgstr ""
+"Con la llegada constante de nuevos dispositivos al mercado y las grandes "
+"empresas tecnológicas que invierten cada vez más en la automatización del "
+"hogar, las casas inteligentes ya no son un concepto futurista. Sin embargo, "
+"a medida que estos sistemas se integran más y adquieren mayor inteligencia, "
+"surge una gran pregunta: ¿qué viene después?"
 
 #. module: website_blog
 #: model:blog.post,subtitle:website_blog.blog_post_3
@@ -3077,6 +3321,10 @@ msgid ""
 "the world. While it offers flexibility and eliminates the daily commute, it "
 "also brings unique challenges when it comes to staying focused and organized."
 msgstr ""
+"Trabajar desde casa se ha convertido en la nueva normalidad para muchos "
+"profesionales de todo el mundo. Aunque ofrece flexibilidad y elimina el "
+"traslado diario, también plantea desafíos particulares a la hora de mantener "
+"la concentración y la organización."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_single_aside_preview_data
@@ -3085,6 +3333,10 @@ msgid ""
 "the world. While it offers flexibility and eliminates the daily commute, it "
 "also brings unique challenges when it comes to staying..."
 msgstr ""
+"Trabajar desde casa se ha convertido en la nueva normalidad para muchos "
+"profesionales de todo el mundo. Aunque ofrece flexibilidad y elimina los "
+"traslados diarios, también plantea desafíos particulares a la hora de "
+"mantener..."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
@@ -3093,6 +3345,9 @@ msgid ""
 "the world. While it offers flexibility and eliminates the daily commute, it "
 "also brings unique challenges when it comes..."
 msgstr ""
+"Trabajar desde casa se ha convertido en la nueva normalidad para muchos "
+"profesionales de todo el mundo. Aunque ofrece flexibilidad y elimina los "
+"traslados diarios, también plantea desafíos particulares..."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_card_preview_data
@@ -3119,6 +3374,11 @@ msgid ""
 "the unknown. Budget travel isn't about cutting corners, it's about making "
 "intentional choices that let you experience more with less."
 msgstr ""
+"No necesitas un gran presupuesto para recorrer el mundo. Lo que necesitas es "
+"planificar de forma creativa, dejar de lado las expectativas rígidas y "
+"aceptar lo desconocido. Viajar con poco presupuesto no consiste en renunciar "
+"a todo, sino en tomar decisiones conscientes que te permitan vivir más "
+"experiencias con menos dinero."
 
 #. module: website_blog
 #: model:blog.post,subtitle:website_blog.blog_post_7
@@ -3135,6 +3395,11 @@ msgid ""
 "Even if you don't have a home office, carving out a small, intentional space "
 "can signal to your brain that it's time to work."
 msgstr ""
+"Tu espacio de trabajo también importa. Contar con un lugar propio, "
+"tranquilo, cómodo y sin distracciones ayuda mucho a mantener la "
+"concentración. Aunque no tengas una oficina en casa, reservar un pequeño "
+"espacio para trabajar puede indicarle a tu cerebro que ha llegado el momento "
+"de ponerse manos a la obra."
 
 #. module: website_blog
 #: model_terms:ir.ui.view,arch_db:website_blog.blog_post_template_new_post
@@ -3180,35 +3445,3 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_blog.s_dynamic_snippet_blog_posts_list_preview_data
 msgid "• Travel"
 msgstr "• Viajes"
-
-#~ msgid ""
-#~ "<i class=\"oi oi-3x text-white\" data-icon=\"keyboard_arrow_down\" aria-"
-#~ "label=\"To blog content\" title=\"To blog content\"/>"
-#~ msgstr ""
-#~ "<i class=\"oi oi-3x text-white\" data-icon=\"keyboard_arrow_down\" aria-"
-#~ "label=\"Al contenido del blog\" title=\"Al contenido del blog\"/>"
-
-#~ msgid ""
-#~ "<span class=\"h4 d-inline-block py-1 px-2 rounded-1 text-white\">\n"
-#~ "                                    <i class=\"oi oi-3x text-white\" data-"
-#~ "icon=\"keyboard_arrow_right\" aria-label=\"Read next\" title=\"Read "
-#~ "Next\"/>\n"
-#~ "                                </span>"
-#~ msgstr ""
-#~ "<span class=\"h4 d-inline-block py-1 px-2 rounded-1 text-white\">\n"
-#~ "                                    <i class=\"oi oi-3x text-white\" data-"
-#~ "icon=\"keyboard_arrow_right\" aria-label=\"Leer siguiente\" title=\"Leer "
-#~ "siguiente\"/>\n"
-#~ "                                </span>"
-
-#~ msgid "Read more <i class=\"oi ms-2\" data-icon=\"chevron_forward\"/>"
-#~ msgstr "Leer más <i class=\"oi ms-2\" data-icon=\"chevron_forward\"/>"
-
-#~ msgid ""
-#~ "|\n"
-#~ "            <i class=\"oi oi-filled ms-1 text-muted\" data-"
-#~ "icon=\"chat_bubble\"/>"
-#~ msgstr ""
-#~ "|\n"
-#~ "            <i class=\"oi oi-filled ms-1 text-muted\" data-"
-#~ "icon=\"chat_bubble\"/>"

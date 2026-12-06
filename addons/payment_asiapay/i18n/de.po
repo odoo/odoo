@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-09 14:05+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/"
@@ -39,11 +39,18 @@ msgstr "American Express"
 #: model:ir.module.module,summary:base.module_payment_asiapay
 msgid "An payment provider based in Hong Kong covering most Asian countries."
 msgstr ""
+"Ein Zahlungsanbieter mit Sitz in Hongkong, der die meisten asiatischen "
+"Länder abdeckt."
 
 #. module: payment_asiapay
 #: model:ir.model.fields.selection,name:payment_asiapay.selection__payment_provider__code__asiapay
 msgid "AsiaPay"
 msgstr "AsiaPay"
+
+#. module: payment_asiapay
+#: model:ir.model.fields,field_description:payment_asiapay.field_payment_provider__asiapay_brand
+msgid "AsiaPay Brand"
+msgstr ""
 
 #. module: payment_asiapay
 #: model:ir.model.fields,field_description:payment_asiapay.field_payment_provider__asiapay_merchant_id
@@ -65,11 +72,6 @@ msgstr "Secure-Hash-Geheimnis von AsiaPay"
 #: code:addons/payment_asiapay/models/payment_provider.py:0
 msgid "AsiaPay does not support the following currencies: %(currencies)s."
 msgstr "AsiaPay unterstützt folgende Währungen nicht: %(currencies)s."
-
-#. module: payment_asiapay
-#: model:ir.model.fields,field_description:payment_asiapay.field_payment_provider__asiapay_brand
-msgid "Asiapay Brand"
-msgstr "Asiapay-Marke"
 
 #. module: payment_asiapay
 #: model:payment.method,name:payment_asiapay.payment_method_atome
@@ -242,7 +244,7 @@ msgstr "Zahlungsanbieter"
 #. module: payment_asiapay
 #: model:ir.module.module,shortdesc:base.module_payment_asiapay
 msgid "Payment Provider: AsiaPay"
-msgstr ""
+msgstr "Zahlungsanbieter: AsiaPay"
 
 #. module: payment_asiapay
 #: model:ir.model,name:payment_asiapay.model_payment_transaction
@@ -306,6 +308,7 @@ msgstr "SiamPay"
 msgid ""
 "Success code: %(success_code)s. Primary response code: %(response_code)s."
 msgstr ""
+"Erfolgscode: %(success_code)s. Primärer Antwortcode: %(response_code)s."
 
 #. module: payment_asiapay
 #: model:payment.method,name:payment_asiapay.payment_method_tmb

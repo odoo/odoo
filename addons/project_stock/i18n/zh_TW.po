@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 14:52+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -24,6 +24,8 @@ msgstr ""
 
 #. module: project_stock
 #: model:ir.model.fields,field_description:project_stock.field_project_project__display_name
+#: model:ir.model.fields,field_description:project_stock.field_stock_move__display_name
+#: model:ir.model.fields,field_description:project_stock.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:project_stock.field_stock_picking__display_name
 msgid "Display Name"
 msgstr "顯示名稱"
@@ -38,9 +40,17 @@ msgstr "從倉庫"
 
 #. module: project_stock
 #: model:ir.model.fields,field_description:project_stock.field_project_project__id
+#: model:ir.model.fields,field_description:project_stock.field_stock_move__id
+#: model:ir.model.fields,field_description:project_stock.field_stock_move_line__id
 #: model:ir.model.fields,field_description:project_stock.field_stock_picking__id
 msgid "ID"
 msgstr "識別號"
+
+#. module: project_stock
+#: model:ir.embedded.actions,name:project_stock.project_embedded_action_all_pickings
+#: model:ir.embedded.actions,name:project_stock.project_embedded_action_all_pickings_dashboard
+msgid "Inventory Moves"
+msgstr ""
 
 #. module: project_stock
 #: model:ir.module.module,summary:base.module_project_stock
@@ -48,8 +58,17 @@ msgid "Link Stock pickings to Project"
 msgstr ""
 
 #. module: project_stock
+#: model:ir.model,name:project_stock.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr ""
+
+#. module: project_stock
 #: model:ir.model,name:project_stock.model_project_project
+#: model:ir.model.fields,field_description:project_stock.field_stock_move__project_id
+#: model:ir.model.fields,field_description:project_stock.field_stock_move_line__project_id
 #: model:ir.model.fields,field_description:project_stock.field_stock_picking__project_id
+#: model_terms:ir.ui.view,arch_db:project_stock.stock_move_line_view_search
+#: model_terms:ir.ui.view,arch_db:project_stock.view_move_search
 msgid "Project"
 msgstr "專案"
 
@@ -59,10 +78,13 @@ msgid "Project Stock"
 msgstr ""
 
 #. module: project_stock
+#: model:ir.model,name:project_stock.model_stock_move
+msgid "Stock Move"
+msgstr ""
+
+#. module: project_stock
 #. odoo-python
 #: code:addons/project_stock/models/project_project.py:0
-#: model:ir.embedded.actions,name:project_stock.project_embedded_action_all_pickings
-#: model:ir.embedded.actions,name:project_stock.project_embedded_action_all_pickings_dashboard
 msgid "Stock Moves"
 msgstr "庫存移動"
 

@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.4a1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 14:57+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -30,12 +30,16 @@ msgid ""
 "be\n"
 "used by the website builder and mass mailing editor.\n"
 msgstr ""
+"\n"
+"Este complemento incluye una aplicación genérica para crear HTML. Está "
+"diseñada para \n"
+"su uso en el creador de sitios web y el editor de correos masivos.\n"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/rating_option_plugin.js:0
 msgid "%(nbActiveIcons)s out of %(nbTotalIcons)s stars"
-msgstr ""
+msgstr "%(nbActiveIcons)s de %(nbTotalIcons)s estrellas"
 
 #. module: html_builder
 #. odoo-javascript
@@ -72,6 +76,48 @@ msgid "'Title tag' is shown as a tooltip when you hover the picture."
 msgstr ""
 "La etiqueta \"Title\" aparece como descripción emergente al pasar el cursor "
 "sobre la imagen."
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/sidebar/invisible_elements_panel.xml:0
+msgid "(Click to hide)"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/sidebar/invisible_elements_panel.xml:0
+msgid "(Click to show)"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
+msgid "1x"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
+msgid "2x"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
+msgid "3x"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
+msgid "4x"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
+msgid "5x"
+msgstr ""
 
 #. module: html_builder
 #. odoo-javascript
@@ -138,6 +184,12 @@ msgstr "Agregar imagen de fondo"
 #: code:addons/html_builder/static/src/core/building_blocks/builder_list.xml:0
 msgid "Add a record to the list"
 msgstr "Agregar registro a la lista"
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/core/building_blocks/builder_list.xml:0
+msgid "Add all available records to the list and sort it alphabetically"
+msgstr ""
 
 #. module: html_builder
 #. odoo-javascript
@@ -244,28 +296,10 @@ msgstr "Alinear inferior"
 
 #. module: html_builder
 #. odoo-javascript
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
-msgid "Align Center"
-msgstr "Alinear al centro"
-
-#. module: html_builder
-#. odoo-javascript
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
-msgid "Align Left"
-msgstr "Alinear a la izquierda"
-
-#. module: html_builder
-#. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/vertical_alignment_option.xml:0
 #: code:addons/html_builder/static/src/plugins/vertical_justify_option.xml:0
 msgid "Align Middle"
 msgstr "Alinear medio"
-
-#. module: html_builder
-#. odoo-javascript
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
-msgid "Align Right"
-msgstr "Alinear a la derecha"
 
 #. module: html_builder
 #. odoo-javascript
@@ -277,7 +311,6 @@ msgstr "Alinear superior"
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/block_alignment_option.xml:0
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
 #: code:addons/html_builder/static/src/plugins/separator_option.xml:0
 #: code:addons/html_builder/static/src/plugins/text_alignment_option.xml:0
 msgid "Alignment"
@@ -298,12 +331,8 @@ msgstr "Etiqueta alternativa"
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/core/anchor/anchor_plugin.js:0
-msgid ""
-"Anchor copied to clipboard%(br)s%(open_span)sLink: %(anchor_link)s%"
-"(close_span)s"
-msgstr ""
-"Ancla copiada al portapapeles%(br)s%(open_span)sEnlace: %(anchor_link)s%"
-"(close_span)s"
+msgid "Anchor copied to clipboard"
+msgstr "Ancla copiada al portapapeles"
 
 #. module: html_builder
 #. odoo-javascript
@@ -410,6 +439,12 @@ msgstr "Auto"
 #: code:addons/html_builder/static/src/plugins/background_option/background_option.xml:0
 msgid "Background"
 msgstr "Fondo"
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
+msgid "Background Color"
+msgstr ""
 
 #. module: html_builder
 #. odoo-javascript
@@ -724,25 +759,25 @@ msgstr "Desenfoque 08"
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Blurry 09"
-msgstr ""
+msgstr "Desenfoque 09"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Blurry 10"
-msgstr ""
+msgstr "Desenfoque 10"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Blurry 11"
-msgstr ""
+msgstr "Desenfoque 11"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Blurry 12"
-msgstr ""
+msgstr "Desenfoque 12"
 
 #. module: html_builder
 #. odoo-javascript
@@ -906,7 +941,6 @@ msgstr "Botón"
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/block_alignment_option.xml:0
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
 #: code:addons/html_builder/static/src/plugins/separator_option.xml:0
 #: code:addons/html_builder/static/src/plugins/text_alignment_option.xml:0
 msgid "Center"
@@ -958,6 +992,7 @@ msgstr "Trébol (R)"
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background/background_color_option.xml:0
 #: code:addons/html_builder/static/src/plugins/font/text_effect_selector.xml:0
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
 #: code:addons/html_builder/static/src/plugins/image/image_filter_option.xml:0
 #: code:addons/html_builder/static/src/plugins/shadow_option.xml:0
 msgid "Color"
@@ -1286,7 +1321,7 @@ msgstr "Rayado"
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/date_time_field_option.xml:0
 msgid "Date"
-msgstr ""
+msgstr "Fecha"
 
 #. module: html_builder
 #. odoo-javascript
@@ -1497,22 +1532,16 @@ msgstr "Editar"
 
 #. module: html_builder
 #. odoo-javascript
-#: code:addons/html_builder/static/src/plugins/button_style_option.xml:0
-msgid "Edit color in Theme Tab"
-msgstr ""
-
-#. module: html_builder
-#. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_image.xml:0
 msgid "Edit image"
 msgstr "Editar imagen"
 
 #. module: html_builder
 #. odoo-javascript
+#: code:addons/html_builder/static/src/core/building_blocks/builder_select_item.xml:0
 #: code:addons/html_builder/static/src/core/building_blocks/color_picker_theme_tab.xml:0
-#: code:addons/html_builder/static/src/plugins/shadow_option.xml:0
 msgid "Edit in Theme Tab"
-msgstr ""
+msgstr "Edita en la pestaña Tema"
 
 #. module: html_builder
 #. odoo-javascript
@@ -1650,43 +1679,43 @@ msgstr "Gema (R)"
 #. module: html_builder
 #: model:ir.module.module,summary:base.module_html_builder
 msgid "Generic html builder"
-msgstr ""
+msgstr "Creador genérico de HTML"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Geometric"
-msgstr ""
+msgstr "Geométrico"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Geometric 01"
-msgstr ""
+msgstr "Geométrico 01"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Geometric 02"
-msgstr ""
+msgstr "Geométrico 02"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Geometric 03"
-msgstr ""
+msgstr "Geométrico 03"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Geometric 04"
-msgstr ""
+msgstr "Geométrico 04"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Geometric 05"
-msgstr ""
+msgstr "Geométrico 05"
 
 #. module: html_builder
 #. odoo-javascript
@@ -1770,13 +1799,13 @@ msgstr "Cuadrícula 08"
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Grid 09"
-msgstr ""
+msgstr "Cuadrícula 09"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Grid 10"
-msgstr ""
+msgstr "Cuadrícula 10"
 
 #. module: html_builder
 #. odoo-javascript
@@ -1787,7 +1816,7 @@ msgstr "Cuadrículas"
 #. module: html_builder
 #: model:ir.module.module,shortdesc:base.module_html_builder
 msgid "HTML Builder"
-msgstr ""
+msgstr "Creador de HTML"
 
 #. module: html_builder
 #. odoo-javascript
@@ -1805,13 +1834,13 @@ msgstr "Medio Galaxy S"
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/image/image_shapes_definition.js:0
 msgid "Half MacBook"
-msgstr ""
+msgstr "Media MacBook"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/image/image_shapes_definition.js:0
 msgid "Half iPhone"
-msgstr ""
+msgstr "Medio iPhone"
 
 #. module: html_builder
 #. odoo-javascript
@@ -1869,17 +1898,17 @@ msgstr "Hexágono (R)"
 
 #. module: html_builder
 #. odoo-javascript
-#: code:addons/html_builder/static/src/plugins/font/text_effect_selector.xml:0
-#: code:addons/html_builder/static/src/plugins/shadow_option.xml:0
-msgid "Horizontal and Vertical offset"
-msgstr "Desplazamiento horizontal y vertical"
-
-#. module: html_builder
-#. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shape_option.xml:0
 #: code:addons/html_builder/static/src/plugins/image/image_shape_option.xml:0
 msgid "Horizontal flip"
 msgstr "Voltear de forma horizontal"
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/font/text_effect_selector.xml:0
+#: code:addons/html_builder/static/src/plugins/shadow_option.xml:0
+msgid "Horizontal offset"
+msgstr ""
 
 #. module: html_builder
 #: model:ir.model.fields,field_description:html_builder.field_ir_qweb__id
@@ -1994,6 +2023,8 @@ msgid ""
 "It might cause/have caused problems during the editing. Please drag the new "
 "version from the snippet panel to update it."
 msgstr ""
+"Esto podría causar o haber causado problemas durante la edición. Arrastra la "
+"nueva versión desde el panel de elementos para actualizarla."
 
 #. module: html_builder
 #. odoo-javascript
@@ -2015,6 +2046,7 @@ msgstr "Laberinto"
 
 #. module: html_builder
 #. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/border_configurator_option.js:0
 #: code:addons/html_builder/static/src/plugins/rating_option.xml:0
 #: code:addons/html_builder/static/src/plugins/shadow_option.xml:0
 #: code:addons/html_builder/static/src/plugins/size_option.xml:0
@@ -2030,7 +2062,6 @@ msgstr "En capas"
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/block_alignment_option.xml:0
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
 #: code:addons/html_builder/static/src/plugins/rating_option.xml:0
 #: code:addons/html_builder/static/src/plugins/separator_option.xml:0
 #: code:addons/html_builder/static/src/plugins/text_alignment_option.xml:0
@@ -2061,48 +2092,54 @@ msgstr "Aclarar"
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Line 01"
-msgstr ""
+msgstr "Línea 01"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Line 02"
-msgstr ""
+msgstr "Línea 02"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Line 03"
-msgstr ""
+msgstr "Línea 03"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Line 04"
-msgstr ""
+msgstr "Línea 04"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Line 05"
-msgstr ""
+msgstr "Línea 05"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Line 06"
-msgstr ""
+msgstr "Línea 06"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Line 07"
-msgstr ""
+msgstr "Línea 07"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Line 08"
+msgstr "Línea 08"
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
+msgid "Line 09"
 msgstr ""
 
 #. module: html_builder
@@ -2110,6 +2147,24 @@ msgstr ""
 #: code:addons/html_builder/static/src/plugins/image/image_shapes_definition.js:0
 msgid "Line 1"
 msgstr "Línea 1"
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
+msgid "Line 10"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
+msgid "Line 11"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
+msgid "Line 12"
+msgstr ""
 
 #. module: html_builder
 #. odoo-javascript
@@ -2127,7 +2182,7 @@ msgstr "Lineal"
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Lines"
-msgstr ""
+msgstr "Líneas"
 
 #. module: html_builder
 #. odoo-javascript
@@ -2407,7 +2462,6 @@ msgstr "No se encontraron snippets"
 #: code:addons/html_builder/static/src/plugins/background_option/background_shape_option.js:0
 #: code:addons/html_builder/static/src/plugins/image/image_filter_option.xml:0
 #: code:addons/html_builder/static/src/plugins/image/image_shape_option_plugin.js:0
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
 #: code:addons/html_builder/static/src/plugins/rating_option.xml:0
 #: code:addons/html_builder/static/src/plugins/shadow_option.xml:0
 msgid "None"
@@ -2415,6 +2469,7 @@ msgstr "Ninguno"
 
 #. module: html_builder
 #. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/border_configurator_option.js:0
 #: code:addons/html_builder/static/src/plugins/image/image_filter_option.xml:0
 #: code:addons/html_builder/static/src/plugins/shadow_option.xml:0
 msgid "Normal"
@@ -2517,12 +2572,6 @@ msgstr "Óvalo en cebra"
 #: code:addons/html_builder/static/src/plugins/image/image_filter_option.xml:0
 msgid "Overlay"
 msgstr "Superponer"
-
-#. module: html_builder
-#. odoo-javascript
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
-msgid "Padding"
-msgstr "Padding"
 
 #. module: html_builder
 #. odoo-javascript
@@ -2720,7 +2769,14 @@ msgstr ""
 
 #. module: html_builder
 #. odoo-javascript
+#: code:addons/html_builder/static/src/builder.xml:0
+msgid "Redo"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
 #: code:addons/html_builder/static/src/core/anchor/anchor_dialog.xml:0
+#: code:addons/html_builder/static/src/core/building_blocks/basic_many2many.xml:0
 #: code:addons/html_builder/static/src/snippets/snippet_viewer.xml:0
 msgid "Remove"
 msgstr "Eliminar"
@@ -2839,7 +2895,6 @@ msgstr "Restablecer transformación"
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/block_alignment_option.xml:0
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
 #: code:addons/html_builder/static/src/plugins/rating_option.xml:0
 #: code:addons/html_builder/static/src/plugins/separator_option.xml:0
 #: code:addons/html_builder/static/src/plugins/text_alignment_option.xml:0
@@ -2921,6 +2976,12 @@ msgstr "Busca un bloque"
 
 #. module: html_builder
 #. odoo-javascript
+#: code:addons/html_builder/static/src/core/building_blocks/builder_search_select.xml:0
+msgid "Search for items..."
+msgstr "Buscar elementos..."
+
+#. module: html_builder
+#. odoo-javascript
 #: code:addons/html_builder/static/src/core/building_blocks/select_many2x.xml:0
 msgid "Search for records..."
 msgstr "Busca registros..."
@@ -2929,7 +2990,7 @@ msgstr "Busca registros..."
 #. odoo-javascript
 #: code:addons/html_builder/static/src/core/building_blocks/select_many2x.xml:0
 msgid "Search more"
-msgstr ""
+msgstr "Buscar más"
 
 #. module: html_builder
 #. odoo-javascript
@@ -2952,6 +3013,12 @@ msgstr "Selecciona un bloque de tu página para darle estilo."
 
 #. module: html_builder
 #. odoo-javascript
+#: code:addons/html_builder/static/src/core/building_blocks/builder_search_select.js:0
+msgid "Select an option..."
+msgstr "Selecciona una opción..."
+
+#. module: html_builder
+#. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/image/image_filter_option.xml:0
 msgid "Sepia"
 msgstr "Sepia"
@@ -2960,11 +3027,10 @@ msgstr "Sepia"
 #. odoo-javascript
 #: code:addons/html_builder/static/src/core/building_blocks/builder_datetimepicker.xml:0
 msgid "Set today as a relative date"
-msgstr ""
+msgstr "Establecer hoy como fecha relativa"
 
 #. module: html_builder
 #. odoo-javascript
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
 #: code:addons/html_builder/static/src/plugins/shadow_option.xml:0
 msgid "Shadow"
 msgstr "Sombra"
@@ -2976,24 +3042,6 @@ msgstr "Sombra"
 #: code:addons/html_builder/static/src/plugins/image/image_shape_option.xml:0
 msgid "Shape"
 msgstr "Forma"
-
-#. module: html_builder
-#. odoo-javascript
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
-msgid "Shape: Circle"
-msgstr "Forma: Círculo"
-
-#. module: html_builder
-#. odoo-javascript
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
-msgid "Shape: Rounded"
-msgstr "Forma: Redonda"
-
-#. module: html_builder
-#. odoo-javascript
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
-msgid "Shape: Thumbnail"
-msgstr "Forma: Miniatura"
 
 #. module: html_builder
 #. odoo-javascript
@@ -3022,6 +3070,7 @@ msgstr "Shuriken (R)"
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/button_style_option.xml:0
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
 #: code:addons/html_builder/static/src/plugins/image/image_size.xml:0
 #: code:addons/html_builder/static/src/plugins/image/media_size_option.xml:0
 #: code:addons/html_builder/static/src/plugins/rating_option.xml:0
@@ -3031,12 +3080,43 @@ msgstr "Tamaño"
 
 #. module: html_builder
 #. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
+msgid "Size 1x"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
+msgid "Size 2x"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
+msgid "Size 3x"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
+msgid "Size 4x"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/icon_option.xml:0
+msgid "Size 5x"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/image/image_shapes_definition.js:0
 msgid "Slanted"
 msgstr "Inclinado"
 
 #. module: html_builder
 #. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/border_configurator_option.js:0
 #: code:addons/html_builder/static/src/plugins/font/font_plugin.js:0
 #: code:addons/html_builder/static/src/plugins/rating_option.xml:0
 #: code:addons/html_builder/static/src/plugins/shadow_option.xml:0
@@ -3260,7 +3340,6 @@ msgstr "Estirar para igualar altura"
 #. odoo-javascript
 #: code:addons/html_builder/static/src/builder.xml:0
 #: code:addons/html_builder/static/src/plugins/badge_option.xml:0
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
 msgid "Style"
 msgstr "Estilo"
 
@@ -3405,7 +3484,7 @@ msgstr "Tostadora"
 #. odoo-javascript
 #: code:addons/html_builder/static/src/core/building_blocks/builder_datetimepicker.js:0
 msgid "Today"
-msgstr ""
+msgstr "Hoy"
 
 #. module: html_builder
 #. odoo-javascript
@@ -3491,13 +3570,13 @@ msgstr "Viajes 06"
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Travel 07"
-msgstr ""
+msgstr "Viajes 07"
 
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shapes_definition.js:0
 msgid "Travel 08"
-msgstr ""
+msgstr "Viajes 08"
 
 #. module: html_builder
 #. odoo-javascript
@@ -3544,9 +3623,9 @@ msgstr "Tipo"
 
 #. module: html_builder
 #. odoo-javascript
-#: code:addons/html_builder/static/src/plugins/image/image_tool_option.xml:0
-msgid "Unalign"
-msgstr "Desalinear"
+#: code:addons/html_builder/static/src/builder.xml:0
+msgid "Undo"
+msgstr ""
 
 #. module: html_builder
 #. odoo-javascript
@@ -3557,9 +3636,8 @@ msgstr "Desmarcar"
 #. module: html_builder
 #. odoo-javascript
 #: code:addons/html_builder/static/src/core/building_blocks/builder_list.xml:0
-msgid "Update the list with all records and sort it alphabetically"
+msgid "Update the listed records with the latest data"
 msgstr ""
-"Actualizar la lista con todos los registros y ordenarla de forma alfabética"
 
 #. module: html_builder
 #. odoo-javascript
@@ -3583,10 +3661,24 @@ msgstr "Alineación vertical"
 
 #. module: html_builder
 #. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/font/text_effect_selector.xml:0
+#: code:addons/html_builder/static/src/plugins/shadow_option.xml:0
+msgid "Vertical and Horizontal offset"
+msgstr ""
+
+#. module: html_builder
+#. odoo-javascript
 #: code:addons/html_builder/static/src/plugins/background_option/background_shape_option.xml:0
 #: code:addons/html_builder/static/src/plugins/image/image_shape_option.xml:0
 msgid "Vertical flip"
 msgstr "Voltear de forma vertical"
+
+#. module: html_builder
+#. odoo-javascript
+#: code:addons/html_builder/static/src/plugins/font/text_effect_selector.xml:0
+#: code:addons/html_builder/static/src/plugins/shadow_option.xml:0
+msgid "Vertical offset"
+msgstr ""
 
 #. module: html_builder
 #. odoo-javascript
@@ -3902,6 +3994,3 @@ msgstr "o"
 #: code:addons/html_builder/static/src/snippets/snippet_viewer.xml:0
 msgid "or the arrow keys. Select with"
 msgstr "o las teclas de dirección. Selecciona con"
-
-#~ msgid "www.example.com"
-#~ msgstr "www.ejemplo.com"

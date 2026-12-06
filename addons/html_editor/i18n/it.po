@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:41+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -30,6 +30,10 @@ msgid ""
 "==========================\n"
 "This addon provides an extensible, maintainable editor.\n"
 msgstr ""
+"\n"
+"Editor HTML\n"
+"==========================\n"
+"Questo componente aggiuntivo fornisce un editor estensibile e mantenibile.\n"
 
 #. module: html_editor
 #. odoo-javascript
@@ -48,6 +52,12 @@ msgstr "versione di"
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "(URL or Embed)"
 msgstr "(URL o incorporato)"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid ", as well as a direct link to an"
+msgstr ", così come un link diretto a un"
 
 #. module: html_editor
 #. odoo-javascript
@@ -82,11 +92,12 @@ msgstr "5 Stelle"
 #. module: html_editor
 #: model:ir.module.module,summary:base.module_html_editor
 msgid "A Html Editor component and plugin system."
-msgstr ""
+msgstr "Sistema plug-in e componente editor HTML."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
 msgid "Accepts"
 msgstr "Accettati"
 
@@ -246,6 +257,7 @@ msgstr "Anonimo"
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
 #: code:addons/html_editor/static/src/main/media/image_crop.xml:0
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
 msgid "Apply"
 msgstr "Applica"
 
@@ -297,9 +309,9 @@ msgstr "Riproduzione automatica"
 
 #. module: html_editor
 #. odoo-javascript
-#: code:addons/html_editor/static/src/main/column_plugin.js:0
-msgid "Back to one column"
-msgstr "Torna a una colonna"
+#: code:addons/html_editor/static/src/main/link/link_popover.xml:0
+msgid "Back"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -415,6 +427,12 @@ msgstr "Annulla caricamento"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Canva"
+msgstr "Canva"
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/align/align_plugin.js:0
 msgid "Center align"
 msgstr "Allinea al centro"
@@ -424,6 +442,12 @@ msgstr "Allinea al centro"
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 msgid "Change the placeholder or the expression for an existing field"
 msgstr "Modifica il segnaposto o l'espressione di un campo esistente"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "Checking the video…"
+msgstr "Verifica del video in corso…"
 
 #. module: html_editor
 #. odoo-javascript
@@ -496,6 +520,7 @@ msgstr "Codice copiato negli appunti."
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/fields/html_field.js:0
+#: code:addons/html_editor/static/src/fields/html_field.xml:0
 msgid "Code view"
 msgstr "Vista codice"
 
@@ -540,6 +565,12 @@ msgstr "Conico"
 #: code:addons/html_editor/static/src/main/translate/translate_dialog.js:0
 msgid "Content generated"
 msgstr "Contenuto generato"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/column_plugin.js:0
+msgid "Convert columns to regular content"
+msgstr "Converti le colonne in contenuto regolare"
 
 #. module: html_editor
 #. odoo-javascript
@@ -647,13 +678,13 @@ msgstr "Dati"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Date"
-msgstr ""
+msgstr "Data"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Date and Time"
-msgstr ""
+msgstr "Data e ora"
 
 #. module: html_editor
 #. odoo-javascript
@@ -694,6 +725,7 @@ msgstr "Download diretto"
 #: code:addons/html_editor/static/src/main/media/image_crop.xml:0
 #: code:addons/html_editor/static/src/main/media/media_dialog/media_dialog.xml:0
 #: code:addons/html_editor/static/src/main/table/mobile_table_picker.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/backend/file/rename_dialog.xml:0
 msgid "Discard"
 msgstr "Abbandona"
 
@@ -729,9 +761,21 @@ msgstr "Documenti"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
+msgid "Download"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/movenode_plugin.xml:0
 msgid "Drag to move"
 msgstr "Trascina per spostare"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/components/history_dialog/history_dialog.js:0
+msgid "Dynamic element"
+msgstr "Elemento dinamico"
 
 #. module: html_editor
 #. odoo-python
@@ -744,6 +788,7 @@ msgstr "ERRORE: impossibile ottenere gli URL dal catalogo multimediale."
 #: code:addons/html_editor/static/src/fields/image_field_with_media_dialog/image_field_with_media_dialog.xml:0
 #: code:addons/html_editor/static/src/fields/x2many_field/x2many_image_field.xml:0
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
 msgid "Edit"
 msgstr "Modifica"
 
@@ -773,9 +818,21 @@ msgstr "Incorpora immagine"
 
 #. module: html_editor
 #. odoo-javascript
-#: code:addons/html_editor/static/src/main/youtube_plugin.js:0
-msgid "Embed Youtube Video"
-msgstr "Incorpora video Youtube"
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Embed a whiteboard or a diagram"
+msgstr "Inserisci una lavagna o un diagramma"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Embed as a whiteboard or as a diagram"
+msgstr "Inserisci come lavagna o diagramma"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Embed as whiteboard"
+msgstr "Inserisci come lavagna"
 
 #. module: html_editor
 #. odoo-javascript
@@ -791,9 +848,9 @@ msgstr "Incorpora l'immagine nel documento."
 
 #. module: html_editor
 #. odoo-javascript
-#: code:addons/html_editor/static/src/main/youtube_plugin.js:0
-msgid "Embed the youtube video in the document."
-msgstr "Incorpora il video di Youtube nel documento."
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Embed whiteboard"
+msgstr "Inserisci lavagna"
 
 #. module: html_editor
 #. odoo-javascript
@@ -857,6 +914,12 @@ msgstr "Cronologia campo HTML"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Figma"
+msgstr "Figma"
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/upload_progress_toast/upload_progress_toast.js:0
 msgid "File could not be saved"
 msgstr "Non è stato possibile salvare il file"
@@ -887,6 +950,18 @@ msgstr "Formatta"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
+msgid "Full preview"
+msgstr "Anteprima completa"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Google Docs"
+msgstr "Documenti Google"
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "Google Drive"
 msgstr "Google Drive"
@@ -900,7 +975,7 @@ msgstr "Sfumatura"
 #. module: html_editor
 #: model:ir.module.module,shortdesc:base.module_html_editor
 msgid "HTML Editor"
-msgstr ""
+msgstr "Editor HTML"
 
 #. module: html_editor
 #: model:ir.model,name:html_editor.model_ir_http
@@ -1029,7 +1104,7 @@ msgstr "Metadati cronologia"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Hour"
-msgstr ""
+msgstr "Ora"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1198,13 +1273,13 @@ msgstr "Inserisci banner informazioni"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Insert any date"
-msgstr ""
+msgstr "Inserisci qualsiasi data"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Insert any date and time"
-msgstr ""
+msgstr "Inserisci qualsiasi data e ora"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1246,13 +1321,13 @@ msgstr "Inserisci a destra"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Insert the current time"
-msgstr ""
+msgstr "Inserisci l'orario attuale"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Insert today's date"
-msgstr ""
+msgstr "Inserisci la data di oggi"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1283,11 +1358,6 @@ msgstr "Corsivo (Ctrl + I)"
 #: code:addons/html_editor/static/src/main/align/align_plugin.js:0
 msgid "Justify"
 msgstr "Giustificato"
-
-#. module: html_editor
-#: model:ir.model.fields.selection,name:html_editor.selection__html_editor_converter_test__selection_str__d
-msgid "La réponse D"
-msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -1368,6 +1438,12 @@ msgstr "Caricamento..."
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/link/link_popover.js:0
+msgid "Logout"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "Loom"
 msgstr "Loom"
@@ -1383,6 +1459,12 @@ msgstr "Ciclo continuo"
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "M:SS"
 msgstr "M:SS"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "MP4"
+msgstr "MP4"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1413,7 +1495,7 @@ msgstr "Unisci celle"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/table/table_plugin.js:0
 msgid "Merge selected table cells"
-msgstr ""
+msgstr "Unisci le celle selezionate della tabella"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1427,6 +1509,12 @@ msgstr "Le colonne unite non possono essere spostate a sinistra o a destra."
 msgid "Merged rows cannot be moved up or down."
 msgstr ""
 "Le righe unite non possono essere spostate verso l'alto o verso il basso."
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Miro"
+msgstr "Miro"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1463,6 +1551,7 @@ msgstr "Banner monospazio"
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/powerbox/search_powerbox_plugin.js:0
 #: code:addons/html_editor/static/src/others/embedded_components/backend/video/video.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
 msgid "More options"
 msgstr "Più opzioni"
 
@@ -1497,6 +1586,8 @@ msgid "My Images"
 msgstr "Le mie immagini"
 
 #. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/backend/file/rename_dialog.xml:0
 #: model:ir.model.fields,field_description:html_editor.field_html_editor_converter_test_sub__name
 msgid "Name"
 msgstr "Nome"
@@ -1583,34 +1674,48 @@ msgstr "Elenco numerato (Ctrl + Maiusc + 7)"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "Ogg"
+msgstr "Ogg"
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/attachment_error.xml:0
 msgid "Ok"
 msgstr "Ok"
+
+#. module: html_editor
+#. odoo-python
+#: code:addons/html_editor/controllers/main.py:0
+msgid "Only internal users can use AI text generation."
+msgstr ""
+"Solo gli utenti interni possono utilizzare la generazione di testi con AI."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 msgid "Oops! Select a model for this template before editing fields."
 msgstr ""
+"Ops! Seleziona un modello per questo template prima di modificare i campi."
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/dynamic_field_plugin.js:0
 msgid "Oops! Select a model for this template before inserting fields."
 msgstr ""
-
-#. module: html_editor
-#. odoo-python
-#: code:addons/html_editor/controllers/main.py:0
-msgid "Oops, it looks like google translation service is unreachable!"
-msgstr ""
-"Ops, sembra che il servizio di traduzione di Google non sia raggiungibile!"
+"Ops! Seleziona un modello per questo template prima di inserire i campi."
 
 #. module: html_editor
 #. odoo-python
 #: code:addons/html_editor/controllers/main.py:0
 msgid "Oops, it looks like our AI is unreachable!"
 msgstr "Ops, sembra che l'AI non sia disponibile!"
+
+#. module: html_editor
+#. odoo-python
+#: code:addons/html_editor/controllers/main.py:0
+msgid "Oops, it looks like the Google translation service is unreachable!"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -1666,6 +1771,12 @@ msgstr "Incolla come URL"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Paste your URL"
+msgstr "Incolla l'URL"
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/components/color_picker/custom_color_picker/custom_color_picker.xml:0
 msgid "Pick a color from the screen"
 msgstr "Scegli un colore dallo schermo"
@@ -1710,6 +1821,11 @@ msgstr "Che diavolo sta facendo quel dannato pancake, maledizione?"
 #: model:ir.model.fields.selection,name:html_editor.selection__html_editor_converter_test__selection_str__a
 msgid "Qu'il n'est pas arrivé à Toronto"
 msgstr "Che non è arrivato a Toronto"
+
+#. module: html_editor
+#: model:ir.model.fields.selection,name:html_editor.selection__html_editor_converter_test__selection_str__b
+msgid "Qu'il était supposé arriver à Toronto"
+msgstr "Che doveva arrivare a Toronto"
 
 #. module: html_editor
 #. odoo-javascript
@@ -1802,6 +1918,7 @@ msgstr "Ripeti"
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/backend/video/video.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
 msgid "Remove"
 msgstr "Rimuovi"
 
@@ -1826,9 +1943,28 @@ msgstr "Elimina collegamento"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
+msgid "Remove color"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/column_plugin.js:0
-msgid "Remove columns"
-msgstr "Rimuovi colonne"
+msgid "Remove column layout"
+msgstr "Elimina struttura colonna"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/backend/file/rename_dialog.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
+msgid "Rename"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/backend/file/rename_dialog.xml:0
+msgid "Rename file"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -2139,6 +2275,12 @@ msgid "Solid"
 msgstr "Tinta unita"
 
 #. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
+msgid "Sorry, the"
+msgstr "Scusa, l'elemento"
+
+#. module: html_editor
 #. odoo-python
 #: code:addons/html_editor/controllers/main.py:0
 msgid "Sorry, we could not generate a response. Please try again later."
@@ -2327,6 +2469,12 @@ msgstr "Questo URL non è valido. L'anteprima non può essere aggiornata."
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "This URL is not supported."
+msgstr "L'URL non è supportato."
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/file_selector.js:0
 msgid "This file is a public view attachment."
 msgstr "Questo file è un allegato di una vista pubblica."
@@ -2363,13 +2511,19 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/date_plugin/date_plugin.js:0
 msgid "Today"
-msgstr ""
+msgstr "Oggi"
 
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/list/list_plugin.js:0
 msgid "Toggle List"
 msgstr "Attiva elenco"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/toggle_block/toggle_block.xml:0
+msgid "Toggle block"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -2400,6 +2554,12 @@ msgstr "Attiva corsivo"
 #: code:addons/html_editor/static/src/others/embedded_components/plugins/toggle_block_plugin/toggle_block_plugin.js:0
 msgid "Toggle list"
 msgstr "Attiva elenco"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/file/file_settings.xml:0
+msgid "Toggle preview"
+msgstr ""
 
 #. module: html_editor
 #. odoo-javascript
@@ -2482,6 +2642,7 @@ msgstr "Digita URL"
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
 msgid "URL"
 msgstr "URL"
 
@@ -2511,6 +2672,12 @@ msgstr "Unificato"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/table/table_plugin.js:0
+msgid "Unmerge selected table cell"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/backend/dynamic_field/field_selector_popover.xml:0
 msgid "Update"
 msgstr "Aggiorna"
@@ -2523,6 +2690,7 @@ msgstr "Carica documento"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/link/link_popover.xml:0
 #: code:addons/html_editor/static/src/main/media/file_plugin.js:0
 msgid "Upload a file"
 msgstr "Carica un file"
@@ -2602,6 +2770,30 @@ msgstr "Vimeo"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "WebM"
+msgstr "WebM"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/embedded_whiteboard_plugin.js:0
+msgid "Whiteboard"
+msgstr "Lavagna"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Whiteboard Popover"
+msgstr "Finestra a comparsa lavagna"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "Whiteboard public URL"
+msgstr "URL pubblico lavagna"
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/powerbox/powerbox_plugin.js:0
 msgid "Widget"
 msgstr "Widget"
@@ -2670,6 +2862,12 @@ msgstr "Non puoi utilizzare quest'immagine in un campo"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
+msgid "You can try to insert an image and link it to that URL."
+msgstr "Puoi provare a inserire un'immagine e collegarla a questo URL."
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/document_selector.xml:0
 msgid ""
 "You can upload documents with the button located in the top left of the "
@@ -2696,6 +2894,12 @@ msgstr "Per creare un allegato è necessario specificare un file o un URL."
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+msgid "YouTube"
+msgstr ""
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/others/embedded_components/core/video/readonly_video.xml:0
 msgid "Your browser does not support iframe."
 msgstr "Il tuo browser non supporta iframe."
@@ -2705,12 +2909,6 @@ msgstr "Il tuo browser non supporta iframe."
 #: code:addons/html_editor/static/src/main/translate/translate_dialog.js:0
 msgid "Your content was successfully generated."
 msgstr "Il contenuto è stato generato con successo,"
-
-#. module: html_editor
-#. odoo-javascript
-#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
-msgid "Youtube"
-msgstr "YouTube"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2727,6 +2925,7 @@ msgstr "Zoom indietro"
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
 msgid "and"
 msgstr "e"
 
@@ -2741,6 +2940,12 @@ msgstr "di"
 #: code:addons/html_editor/static/src/components/color_picker/gradient_picker/gradient_picker.xml:0
 msgid "deg"
 msgstr "grado"
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "diagrams"
+msgstr "diagrammi"
 
 #. module: html_editor
 #. odoo-javascript
@@ -2769,6 +2974,7 @@ msgstr "es. https://www.odoo.com"
 #. module: html_editor
 #. odoo-javascript
 #: code:addons/html_editor/static/src/main/media/file_plugin.js:0
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "file"
 msgstr "file"
 
@@ -2780,13 +2986,44 @@ msgstr "esadecimale"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "https://docs.google.com/drawings/..."
+msgstr "https://docs.google.com/drawings/..."
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "https://miro.com/app/board/.../?share_link_id=..."
+msgstr "https://miro.com/app/board/.../?share_link_id=..."
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "https://www.canva.com/design/..."
+msgstr "https://www.canva.com/design/..."
+
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/plugins/embedded_whiteboard_plugin/whiteboard_popover.xml:0
+msgid "https://www.figma.com/design/...?node-id=..."
+msgstr "https://www.figma.com/design/...?node-id=..."
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/separator_plugin.js:0
 msgid "line"
 msgstr "riga"
 
 #. module: html_editor
 #. odoo-javascript
+#: code:addons/html_editor/static/src/main/list/list_plugin.js:0
+msgid "list"
+msgstr "elenco"
+
+#. module: html_editor
+#. odoo-javascript
 #: code:addons/html_editor/static/src/main/link/link_popover.xml:0
+#: code:addons/html_editor/static/src/main/media/media_dialog/video_selector.xml:0
 msgid "or"
 msgstr "oppure"
 
@@ -2825,61 +3062,8 @@ msgstr "gestione messaggio websocket"
 msgid "x"
 msgstr "x"
 
-#~ msgid "Qu'il était supposé arriver à Toronto"
-#~ msgstr "Che doveva arrivare a Toronto"
-
-#~ msgid "Insert your signature"
-#~ msgstr "Inserisci la tua firma"
-
-#~ msgid "MM:SS"
-#~ msgstr "MM:SS"
-
-#~ msgid "Remove Format"
-#~ msgstr "Elimina formato"
-
-#~ msgid "The provided url is invalid"
-#~ msgstr "L'url fornito non è valido"
-
-#~ msgid ""
-#~ "'Alt tag' specifies an alternate text for an image, if the image cannot "
-#~ "be displayed (slow connection, missing image, screen reader ...)."
-#~ msgstr ""
-#~ "Il tag \"alt\" indica un testo alternativo per l'immagine se non può "
-#~ "essere visualizzata (connessione lenta, immagine mancante, lettore a "
-#~ "schermo...)."
-
-#~ msgid "'Title tag' is shown as a tooltip when you hover the picture."
-#~ msgstr ""
-#~ "Il tag \"title\" viene mostrato come suggerimento quando il mouse viene "
-#~ "posizionato sull'immagine."
-
-#~ msgid "Click again to reset transformation"
-#~ msgstr "Fai clic di nuovo per resettare la trasformazione"
-
-#~ msgid "Description"
-#~ msgstr "Descrizione"
-
-#~ msgid "Edit media description"
-#~ msgstr "Modifica descrizione di media"
-
-#~ msgid "Set shape: Circle"
-#~ msgstr "Imposta forma: cerchio"
-
-#~ msgid "Set shape: Rounded"
-#~ msgstr "Configura forma: arrotondata"
-
-#~ msgid "Set shape: Shadow"
-#~ msgstr "Configura forma: ombra"
-
-#~ msgid "Set shape: Thumbnail"
-#~ msgstr "Configura forma: miniatura"
-
-#~ msgid "Tooltip"
-#~ msgstr "Suggerimento"
-
-#~ msgid "Transform the picture (click twice to reset transformation)"
-#~ msgstr ""
-#~ "Trasforma l'immagine (fai doppio clic per resettare la trasformazione)"
-
-#~ msgid "Select font style"
-#~ msgstr "Seleziona stile carattere"
+#. module: html_editor
+#. odoo-javascript
+#: code:addons/html_editor/static/src/others/embedded_components/core/whiteboard/whiteboard.xml:0
+msgid "you used is not recognized by this embedding feature."
+msgstr "che hai utilizzato non è compatibile con la funzione di inserimento."

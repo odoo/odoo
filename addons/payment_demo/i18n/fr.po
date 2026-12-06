@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 14:36+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -21,62 +21,22 @@ msgstr ""
 "X-Generator: Weblate 2026.8.1\n"
 
 #. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small><b>City</b></small>"
-msgstr "<small><b>Ville</b></small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small><b>Country</b></small>"
-msgstr "<small><b>Pays</b></small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small><b>Name</b></small>"
-msgstr "<small><b>Nom</b></small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small><b>Street and Number</b></small>"
-msgstr "<small><b>Rue et numéro</b></small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small><b>Zip Code</b></small>"
-msgstr "<small><b>Code postal</b></small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small>Email</small>"
-msgstr "<small>E-mail</small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.payment_details
-msgid "<small>Payment Details (test data)</small>"
-msgstr "<small>Données de paiement (données test)</small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.payment_details
-msgid "<small>Payment Status</small>"
-msgstr "<small>Statut du paiement</small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small>Street 2</small>"
-msgstr "<small>Rue 2</small>"
-
-#. module: payment_demo
 #: model_terms:ir.ui.view,arch_db:payment_demo.express_checkout_form
 msgid ""
 "<span class=\"badge rounded-pill text-bg-warning ms-1\">\n"
 "                                Test Mode\n"
 "                            </span>"
 msgstr ""
+"<span class=\"badge rounded-pill text-bg-warning ms-1\">\n"
+"                                Mode test\n"
+"                            </span>"
 
 #. module: payment_demo
 #: model:ir.module.module,summary:base.module_payment_demo
 msgid "A payment provider for running fake payment flows for demo purposes."
 msgstr ""
+"Un fournisseur de paiement permettant de simuler des flux de paiement à des "
+"fins de démonstration."
 
 #. module: payment_demo
 #: model_terms:ir.ui.view,arch_db:payment_demo.payment_transaction_form
@@ -104,6 +64,11 @@ msgid "Cancelled"
 msgstr "Annulé"
 
 #. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "City"
+msgstr ""
+
+#. module: payment_demo
 #: model_terms:ir.ui.view,arch_db:payment_demo.express_checkout_form
 msgid "Close"
 msgstr "Fermer"
@@ -124,6 +89,11 @@ msgid "Confirmed"
 msgstr "Confirmé"
 
 #. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "Country"
+msgstr ""
+
+#. module: payment_demo
 #: model:ir.model.fields.selection,name:payment_demo.selection__payment_provider__code__demo
 #: model:payment.method,name:payment_demo.payment_method_demo
 msgid "Demo"
@@ -139,6 +109,7 @@ msgstr "Démo paiement rapide"
 #: code:addons/payment_demo/models/payment_provider.py:0
 msgid "Demo providers must never be set in live mode."
 msgstr ""
+"Les fournisseurs démo ne doivent jamais être configurés en mode production."
 
 #. module: payment_demo
 #: model:ir.model.fields,field_description:payment_demo.field_payment_provider__display_name
@@ -146,6 +117,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:payment_demo.field_payment_transaction__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
+
+#. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "Email"
+msgstr ""
 
 #. module: payment_demo
 #: model:ir.model.fields.selection,name:payment_demo.selection__payment_token__demo_simulated_state__error
@@ -156,7 +132,7 @@ msgstr "Erreur"
 #. module: payment_demo
 #: model:payment.method,name:payment_demo.payment_method_unknown
 msgid "Express Checkout"
-msgstr ""
+msgstr "Paiement rapide"
 
 #. module: payment_demo
 #: model:ir.model.fields,field_description:payment_demo.field_payment_provider__id
@@ -164,6 +140,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:payment_demo.field_payment_transaction__id
 msgid "ID"
 msgstr "ID"
+
+#. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "Name"
+msgstr ""
 
 #. module: payment_demo
 #. odoo-javascript
@@ -182,6 +163,11 @@ msgid "Pay with Demo"
 msgstr "Payer avec Démo"
 
 #. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.payment_details
+msgid "Payment Details (test data)"
+msgstr ""
+
+#. module: payment_demo
 #: model:ir.model,name:payment_demo.model_payment_provider
 msgid "Payment Provider"
 msgstr "Fournisseur de paiement"
@@ -189,6 +175,11 @@ msgstr "Fournisseur de paiement"
 #. module: payment_demo
 #: model:ir.module.module,shortdesc:base.module_payment_demo
 msgid "Payment Provider: Demo"
+msgstr "Fournisseur de paiement : Démo"
+
+#. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.payment_details
+msgid "Payment Status"
 msgstr ""
 
 #. module: payment_demo
@@ -275,6 +266,16 @@ msgid "Simulated State"
 msgstr "Statut simulé"
 
 #. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "Street 2"
+msgstr ""
+
+#. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "Street and Number"
+msgstr ""
+
+#. module: payment_demo
 #: model_terms:ir.ui.view,arch_db:payment_demo.payment_details
 msgid "Successful"
 msgstr "Succès"
@@ -318,8 +319,7 @@ msgstr "XXXX XXXX XXXX XXXX"
 msgid "You selected the following demo payment status: %s"
 msgstr "Vous avez sélectionné le statut de paiement démo suivant : %s"
 
-msgid "Demo providers should never be enabled."
-msgstr "Les fournisseurs démo ne devraient jamais être activés."
-
-msgid "Test Mode"
-msgstr "Mode test"
+#. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "Zip Code"
+msgstr ""

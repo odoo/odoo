@@ -31,11 +31,14 @@ msgid ""
 "\n"
 "Shorten URLs and use them to track clicks and UTMs\n"
 msgstr ""
+"\n"
+"Scurtați URL-urile și folosiți-le pentru a urmări clicurile și parametrii "
+"UTM\n"
 
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_tree
 msgid "# Clicks"
-msgstr ""
+msgstr "# Clicuri"
 
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.utm_campaign_view_kanban
@@ -43,11 +46,13 @@ msgid ""
 "<i class=\"oi oi-fw\" data-icon=\"arrow_selector_tool\" aria-"
 "label=\"Clicks\" role=\"img\"/>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"arrow_selector_tool\" aria-"
+"label=\"Clicuri\" role=\"img\"/>"
 
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "<span class=\"o_stat_text\">Visit Page</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Vizitează pagina</span>"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__absolute_url
@@ -57,7 +62,7 @@ msgstr "URL Absolut"
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__label
 msgid "Button label"
-msgstr ""
+msgstr "Etichetă buton"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__campaign_id
@@ -82,7 +87,7 @@ msgstr "Clicuri"
 #. module: link_tracker
 #: model:ir.model.constraint,message:link_tracker.constraint_link_tracker_code_code
 msgid "Code must be unique."
-msgstr "Codul trebuie să fie unic"
+msgstr "Codul trebuie să fie unic."
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__link_code_ids
@@ -98,6 +103,10 @@ msgid ""
 "The following combinations are already used: \n"
 "- %(error_lines)s"
 msgstr ""
+"Combinațiile valorilor Link Tracker (URL, campanie, mediu, sursă, referință "
+"și etichetă) trebuie să fie unice.\n"
+"Următoarele combinații sunt deja folosite: \n"
+"- %(error_lines)s"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker_click__country_id
@@ -108,7 +117,7 @@ msgstr "Țară"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_tree
 msgid "Create Date"
-msgstr ""
+msgstr "Data creării"
 
 #. module: link_tracker
 #: model_terms:ir.actions.act_window,help:link_tracker.link_tracker_action
@@ -134,7 +143,7 @@ msgstr "Creat în"
 #. odoo-python
 #: code:addons/link_tracker/models/link_tracker.py:0
 msgid "Creating a Link Tracker without URL is not possible"
-msgstr ""
+msgstr "Nu se poate crea un Link Tracker fără URL"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__display_name
@@ -148,7 +157,7 @@ msgstr "Nume afișat"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "Download QR Code"
-msgstr ""
+msgstr "Descarcă codul QR"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__short_url_host
@@ -247,7 +256,7 @@ msgstr "Mediu"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "New Link Tracker"
-msgstr ""
+msgstr "Link Tracker nou"
 
 #. module: link_tracker
 #: model_terms:ir.actions.act_window,help:link_tracker.link_tracker_click_action_statistics
@@ -273,7 +282,7 @@ msgstr "Titlul pagină"
 #. odoo-python
 #: code:addons/link_tracker/models/link_tracker.py:0
 msgid "Please enter valid short URL code."
-msgstr ""
+msgstr "Introduceți un cod URL scurt valid."
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__redirected_url
@@ -283,7 +292,7 @@ msgstr "Adresă URL redirecționată"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "Reference"
-msgstr ""
+msgstr "Referință"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker_code__code
@@ -309,7 +318,7 @@ msgstr "Statistici ale clicurilor"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "Target Link"
-msgstr ""
+msgstr "Link țintă"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__url
@@ -370,7 +379,7 @@ msgstr "Campanie UTM"
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__utm_reference
 msgid "UTM Reference"
-msgstr ""
+msgstr "Referință UTM"
 
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
@@ -386,10 +395,12 @@ msgstr "Accesați pagina web"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "Website Link"
-msgstr "Website Link"
+msgstr "Link către site"
 
 #. module: link_tracker
 #. odoo-python
 #: code:addons/link_tracker/models/link_tracker.py:0
 msgid "“%s” is not a valid link, links cannot redirect to the current page."
 msgstr ""
+"„%s” nu este un link valid; linkurile nu pot redirecționa către pagina "
+"curentă."

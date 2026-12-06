@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:57+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -28,11 +28,6 @@ msgid ""
 msgstr ""
 "(object.state in ('draft', 'sent') and 'Cotație - %s' % (object.name)) or "
 "'Comandă - %s' % (object.name)"
-
-#. module: sale_pdf_quote_builder
-#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_kanban
-msgid "<span class=\"pe-2\">Templates:</span>"
-msgstr "<span class=\"pe-2\">Șabloane:</span>"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_kanban
@@ -76,6 +71,27 @@ msgid "Add By Default"
 msgstr "Adăugat implicit"
 
 #. module: sale_pdf_quote_builder
+#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.sale_order_template_form
+msgid "Add Pages"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
+#: model:ir.actions.act_window,name:sale_pdf_quote_builder.quotation_document_action
+#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order__quotation_document_ids
+#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order_template__quotation_document_ids
+#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__sale_pdf_form_field__document_type__quotation_document
+#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.res_config_settings_view_form
+msgid "Additional Pages"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
+#. odoo-python
+#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
+#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__footer
+msgid "After quote"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_search_view
 msgid "All"
 msgstr "Toate"
@@ -113,9 +129,16 @@ msgid "Available Quotation Documents"
 msgstr "Documente de cotație disponibile"
 
 #. module: sale_pdf_quote_builder
+#. odoo-python
+#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
+#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__header
+msgid "Before quote"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
 #: model:ir.module.module,description:base.module_sale_pdf_quote_builder
 msgid "Build nice quotations"
-msgstr ""
+msgstr "Creează oferte atractive"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__checksum
@@ -136,7 +159,7 @@ msgstr "Companie"
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.product_document_form
 msgid "Configure"
-msgstr ""
+msgstr "Configurează"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_form
@@ -225,7 +248,7 @@ msgstr "Editează"
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_product_document__form_field_ids
 msgid "Fields"
-msgstr ""
+msgstr "Câmpuri"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__raw
@@ -236,13 +259,6 @@ msgstr "Conținut fișier (raw)"
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__file_size
 msgid "File Size"
 msgstr "Dimensiune fișier"
-
-#. module: sale_pdf_quote_builder
-#. odoo-python
-#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
-#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__footer
-msgid "Footer"
-msgstr "Subsol"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_pdf_form_field__name
@@ -279,31 +295,6 @@ msgid "Has Thumbnail"
 msgstr "Are miniatură"
 
 #. module: sale_pdf_quote_builder
-#. odoo-python
-#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
-#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__quotation_document__document_type__header
-msgid "Header"
-msgstr "Antet"
-
-#. module: sale_pdf_quote_builder
-#: model:ir.model.fields.selection,name:sale_pdf_quote_builder.selection__sale_pdf_form_field__document_type__quotation_document
-msgid "Header/Footer"
-msgstr "Antet/Subsol"
-
-#. module: sale_pdf_quote_builder
-#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order_template__quotation_document_ids
-msgid "Headers and footers"
-msgstr "Antete și subsoluri"
-
-#. module: sale_pdf_quote_builder
-#: model:ir.actions.act_window,name:sale_pdf_quote_builder.quotation_document_action
-#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order__quotation_document_ids
-#: model:ir.ui.menu,name:sale_pdf_quote_builder.sale_menu_quotation_document_action
-#: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.res_config_settings_view_form
-msgid "Headers/Footers"
-msgstr "Antete/Subsoluri"
-
-#. module: sale_pdf_quote_builder
 #: model_terms:ir.ui.view,arch_db:sale_pdf_quote_builder.quotation_document_form
 msgid "History"
 msgstr "Istoric"
@@ -329,12 +320,8 @@ msgstr ""
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,help:sale_pdf_quote_builder.field_quotation_document__active
-msgid ""
-"If unchecked, it will allow you to hide the header or footer without "
-"removing it."
+msgid "If unchecked, it will allow you to hide the page without removing it."
 msgstr ""
-"Dacă este debifat, vă va permite să ascundeți antetul sau subsolul fără a îl "
-"elimina."
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__image_height
@@ -363,8 +350,8 @@ msgid ""
 "Invalid form field name %(field_name)s. A form field name in a header or a "
 "footer can not start with \"sol_id_\"."
 msgstr ""
-"Invalid form field name %(field_name)s. A form field name in a header or a "
-"footer can not start with \"sol_id_\"."
+"Numele câmpului de formular %(field_name)s nu este valid. Numele unui câmp "
+"de formular din antet sau subsol nu poate începe cu „sol_id_”."
 
 #. module: sale_pdf_quote_builder
 #. odoo-python
@@ -373,8 +360,8 @@ msgid ""
 "Invalid form field name %(field_name)s. It should only contain "
 "alphanumerics, hyphens or underscores."
 msgstr ""
-"Invalid form field name %(field_name)s. It should only contain "
-"alphanumerics, hyphens or underscores."
+"Numele câmpului de formular %(field_name)s nu este valid. Acesta poate "
+"conține doar caractere alfanumerice, cratime și caractere de subliniere."
 
 #. module: sale_pdf_quote_builder
 #. odoo-python
@@ -383,8 +370,8 @@ msgid ""
 "Invalid path %(path)s. It should only contain alphanumerics, hyphens, "
 "underscores or points."
 msgstr ""
-"Invalid path %(path)s. It should only contain alphanumerics, hyphens, "
-"underscores or points."
+"Calea %(path)s nu este validă. Poate conține doar caractere alfanumerice, "
+"cratime, caractere de subliniere sau puncte."
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_sale_order__is_pdf_quote_builder_available
@@ -429,6 +416,11 @@ msgid "Mark fields as safe to fill in the quote."
 msgstr "Marcați câmpurile ca sigure pentru a le completa în cotație."
 
 #. module: sale_pdf_quote_builder
+#: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__mimetype
 msgid "Mime Type"
 msgstr "Tip Mime"
@@ -453,7 +445,7 @@ msgstr "Numai documentele PDF pot fi utilizate ca antet sau subsol."
 #. module: sale_pdf_quote_builder
 #: model:ir.model,name:sale_pdf_quote_builder.model_sale_order_template
 msgid "Order Templates"
-msgstr ""
+msgstr "Șabloane de comandă"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__original_id
@@ -468,13 +460,10 @@ msgstr "Cale"
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.actions.act_window,help:sale_pdf_quote_builder.quotation_document_action
 msgid ""
-"Personalize your quotes with catchy header and footer pages\n"
+"Personalize your quotes with catchy additional pages\n"
 "                <br>\n"
 "                to boost your sales."
 msgstr ""
-"Personalizați cotațiile dvs. cu pagini de antet și subsol atractive\n"
-"                <br>\n"
-"                pentru a vă stimula vânzările."
 
 #. module: sale_pdf_quote_builder
 #. odoo-python
@@ -482,12 +471,6 @@ msgstr ""
 msgid "Please use only relational fields until the last value of your path."
 msgstr ""
 "Vă rugăm să utilizați doar câmpuri relaționale până la ultima valoare a căii."
-
-#. module: sale_pdf_quote_builder
-#. odoo-python
-#: code:addons/sale_pdf_quote_builder/models/sale_order.py:0
-msgid "Product > %s"
-msgstr ""
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model,name:sale_pdf_quote_builder.model_product_document
@@ -550,12 +533,12 @@ msgstr "Acțiune raport"
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__res_access_read
 msgid "Res Access Read"
-msgstr ""
+msgstr "Acces citire înregistrare"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__res_access_write
 msgid "Res Access Write"
-msgstr ""
+msgstr "Acces scriere înregistrare"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__res_field
@@ -597,7 +580,7 @@ msgstr "Linie comandă de vânzare"
 #. module: sale_pdf_quote_builder
 #: model:ir.module.module,shortdesc:base.module_sale_pdf_quote_builder
 msgid "Sales PDF Quotation Builder"
-msgstr ""
+msgstr "Generator de oferte de vânzare în format PDF"
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__sequence
@@ -660,8 +643,8 @@ msgstr "Tip"
 
 #. module: sale_pdf_quote_builder
 #: model_terms:ir.actions.act_window,help:sale_pdf_quote_builder.quotation_document_action
-msgid "Upload quotation headers and footers"
-msgstr "Încărcați antetele și subsolurile cotației"
+msgid "Upload pages to add before or after your quotations"
+msgstr ""
 
 #. module: sale_pdf_quote_builder
 #: model:ir.model.fields,field_description:sale_pdf_quote_builder.field_quotation_document__url

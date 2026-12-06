@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-09 13:59+0000\n"
 "Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
@@ -29,6 +29,13 @@ msgstr "# Quizspørgsmål"
 #: model_terms:ir.ui.view,arch_db:website_event_track_quiz.event_leaderboard
 msgid ". Try another search."
 msgstr ". Prøv en anden søgning."
+
+#. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.quiz_question
+msgid ""
+"<i class=\"oi oi-filled text-danger d-none\" data-icon=\"cancel\" "
+"role=\"img\" aria-label=\"Wrong answer\"/>"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model_terms:ir.ui.view,arch_db:website_event_track_quiz.all_visitor_card
@@ -70,6 +77,13 @@ msgstr "Svar"
 #. module: website_event_track_quiz
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.quiz_question
+msgid "Answer not set"
+msgstr ""
+
+#. module: website_event_track_quiz
+#. odoo-javascript
+#: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
 msgid "Check answers"
 msgstr "Tjek svar"
 
@@ -77,7 +91,7 @@ msgstr "Tjek svar"
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
 msgid "Check your answers"
-msgstr ""
+msgstr "Tjek dine svar"
 
 #. module: website_event_track_quiz
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_track_visitor__quiz_completed
@@ -93,7 +107,7 @@ msgstr "Mur af betonblokke"
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
 msgid "Congratulations, you scored a total of"
-msgstr ""
+msgstr "Tillykke, du fik i alt"
 
 #. module: website_event_track_quiz
 #: model:ir.model,name:website_event_track_quiz.model_event_quiz_question
@@ -113,8 +127,15 @@ msgstr "Korrekt svar"
 #. module: website_event_track_quiz
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
-msgid "Correct."
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.quiz_question
+msgid "Correct answer"
 msgstr ""
+
+#. module: website_event_track_quiz
+#. odoo-javascript
+#: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
+msgid "Correct."
+msgstr "Rigtigt."
 
 #. module: website_event_track_quiz
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_quiz__create_uid
@@ -180,6 +201,11 @@ msgid "Extra Comment"
 msgstr "Yderligere kommentar"
 
 #. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.pager_nobox
+msgid "First page"
+msgstr ""
+
+#. module: website_event_track_quiz
 #: model_terms:ir.actions.act_window,help:website_event_track_quiz.event_quiz_question_action
 msgid ""
 "From here you will be able to examine all quiz questions you have linked to "
@@ -233,7 +259,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
 msgid "Incorrect."
-msgstr ""
+msgstr "Forkert."
 
 #. module: website_event_track_quiz
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_track__is_quiz_completed
@@ -253,6 +279,11 @@ msgstr "Sidst opdateret af"
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_quiz_question__write_date
 msgid "Last Updated on"
 msgstr "Sidst opdateret den"
+
+#. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.pager_nobox
+msgid "Last page"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model:ir.model.fields,help:website_event_track_quiz.field_event_quiz__repeatable
@@ -285,6 +316,11 @@ msgid "Name"
 msgstr "Navn"
 
 #. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.pager_nobox
+msgid "Next page"
+msgstr ""
+
+#. module: website_event_track_quiz
 #: model:event.quiz.answer,text_value:website_event_track_quiz.event_7_track_5_question_0_1
 msgid "No"
 msgstr "Nej"
@@ -313,7 +349,7 @@ msgstr "Antal point"
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
 msgid "Oopsie, you did not score any point on this quiz."
-msgstr ""
+msgstr "Ups, du fik ingen point i denne quiz."
 
 #. module: website_event_track_quiz
 #: model:event.quiz.answer,text_value:website_event_track_quiz.event_7_track_1_question_0_2
@@ -342,6 +378,11 @@ msgstr "Point"
 #: model:event.quiz,name:website_event_track_quiz.event_7_track_13_quiz
 msgid "Pretty. Ugly. Lovely."
 msgstr "Pæn. Grim. Yndig."
+
+#. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.pager_nobox
+msgid "Previous page"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_quiz_answer__question_id
@@ -422,18 +463,18 @@ msgstr "Quizzer"
 #. module: website_event_track_quiz
 #: model:ir.module.module,shortdesc:base.module_website_event_track_quiz
 msgid "Quizzes on Tracks"
-msgstr ""
+msgstr "Quizzer på spor"
 
 #. module: website_event_track_quiz
 #: model:ir.module.module,summary:base.module_website_event_track_quiz
 msgid "Quizzes on tracks"
-msgstr ""
+msgstr "Quizzer på spor"
 
 #. module: website_event_track_quiz
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
 msgid "Reset"
-msgstr ""
+msgstr "Nulstil"
 
 #. module: website_event_track_quiz
 #: model:event.quiz.answer,text_value:website_event_track_quiz.event_7_track_5_question_1_2
@@ -485,7 +526,7 @@ msgstr "Tag quizzen"
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
 msgid "The correct answer was:"
-msgstr ""
+msgstr "Det rigtige svar var:"
 
 #. module: website_event_track_quiz
 #: model_terms:ir.ui.view,arch_db:website_event_track_quiz.event_leaderboard
@@ -586,6 +627,12 @@ msgstr "Hvor kommer tømmer fra?"
 #: model:event.quiz.answer,text_value:website_event_track_quiz.event_7_track_1_question_0_0
 msgid "Wood"
 msgstr "Træ"
+
+#. module: website_event_track_quiz
+#. odoo-javascript
+#: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
+msgid "Wrong answer"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model:event.quiz.answer,text_value:website_event_track_quiz.event_7_track_5_question_0_0

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.4a1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 15:36+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -28,52 +28,58 @@ msgid ""
 "This module adds a new view called to be able to define a view to display\n"
 "an organization such as an Organization Chart for employees for instance.\n"
 msgstr ""
+"\n"
+"ມຸມມອງລຳດັບຂັ້ນເທິງເວັບຂອງ Odoo\n"
+"=======================\n"
+"\n"
+"ໂມດູນນີ້ເພີ່ມມຸມມອງໃໝ່ເພື່ອໃຫ້ສາມາດກຳນົດມຸມມອງໃນການສະແດງ\n"
+"ໂຄງຮ່າງການຈັດຕັ້ງ ເຊັ່ນ: ຜັງການຈັດຕັ້ງສຳລັບພະນັກງານ.\n"
 
 #. module: web_hierarchy
 #: model:ir.model,name:web_hierarchy.model_ir_actions_act_window_view
 msgid "Action Window View"
-msgstr ""
+msgstr "ມຸມມອງໜ້າຕ່າງການດຳເນີນການ"
 
 #. module: web_hierarchy
 #: model:ir.model,name:web_hierarchy.model_base
 msgid "Base"
-msgstr ""
+msgstr "ພື້ນຖານ"
 
 #. module: web_hierarchy
 #. odoo-javascript
 #: code:addons/web_hierarchy/static/src/hierarchy_model.js:0
 msgid "Cannot change the parent because it will cause a cyclic."
-msgstr ""
+msgstr "ບໍ່ສາມາດປ່ຽນລໍາດັບຂັ້ນແມ່ໄດ້ ເພາະມັນຈະເຮັດໃຫ້ເກີດການວົນຊ້ຳ."
 
 #. module: web_hierarchy
 #: model:ir.model.fields,field_description:web_hierarchy.field_ir_actions_act_window_view__display_name
 #: model:ir.model.fields,field_description:web_hierarchy.field_ir_ui_view__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "ຊື່ທີ່ສະແດງ"
 
 #. module: web_hierarchy
 #: model:ir.model.fields.selection,name:web_hierarchy.selection__ir_actions_act_window_view__view_mode__hierarchy
 #: model:ir.model.fields.selection,name:web_hierarchy.selection__ir_ui_view__type__hierarchy
 msgid "Hierarchy"
-msgstr ""
+msgstr "ລຳດັບຂັ້ນ"
 
 #. module: web_hierarchy
 #. odoo-python
 #: code:addons/web_hierarchy/models/ir_ui_view.py:0
 msgid "Hierarchy child can only be field or template, got %s"
-msgstr ""
+msgstr "ລູກຂອງລໍາດັບຂັ້ນສາມາດເປັນໄດ້ພຽງແຕ່ ຟິວ ຫຼື ແບບຢ່າງ ເທົ່ານັ້ນ, ແຕ່ລະບົບໄດ້ຮັບ %s"
 
 #. module: web_hierarchy
 #. odoo-python
 #: code:addons/web_hierarchy/models/ir_ui_view.py:0
 msgid "Hierarchy view can contain only one templates tag"
-msgstr ""
+msgstr "ມຸມມອງລໍາດັບຂັ້ນສາມາດມີແທັກແບບຢ່າງ (templates tag) ໄດ້ພຽງແຕ່ອັນດຽວເທົ່ານັ້ນ"
 
 #. module: web_hierarchy
 #: model:ir.model.fields,field_description:web_hierarchy.field_ir_actions_act_window_view__id
 #: model:ir.model.fields,field_description:web_hierarchy.field_ir_ui_view__id
 msgid "ID"
-msgstr ""
+msgstr "ລະຫັດ"
 
 #. module: web_hierarchy
 #. odoo-javascript
@@ -81,7 +87,7 @@ msgstr ""
 msgid ""
 "Impossible to update the parent node of the dragged node because no parent "
 "has been found."
-msgstr ""
+msgstr "ບໍ່ສາມາດອັບເດດໂນດແມ່ຂອງໂນດທີ່ລາກມາໄດ້ ເພາະບໍ່ພົບໂນດແມ່."
 
 #. module: web_hierarchy
 #. odoo-python
@@ -90,11 +96,19 @@ msgid ""
 "Invalid attributes (%(invalid_attributes)s) in hierarchy view. Attributes "
 "must be in (%(valid_attributes)s)"
 msgstr ""
+"ຄຸນລັກສະນະ (%(invalid_attributes)s) ໃນມຸມມອງລໍາດັບຂັ້ນບໍ່ຖືກຕ້ອງ. ຄຸນລັກສະນະຕ້ອງຢູ່ໃນ (%"
+"(valid_attributes)s)"
 
 #. module: web_hierarchy
 #. odoo-javascript
 #: code:addons/web_hierarchy/static/src/hierarchy_controller.xml:0
 msgid "New"
+msgstr "ໃໝ່"
+
+#. module: web_hierarchy
+#. odoo-javascript
+#: code:addons/web_hierarchy/static/src/hierarchy_card.xml:0
+msgid "Show the parent"
 msgstr ""
 
 #. module: web_hierarchy
@@ -104,25 +118,26 @@ msgid ""
 "The parent of \"%s\" was successfully updated. Reloading records to account "
 "for other changes."
 msgstr ""
+"ລໍາດັບຂັ້ນແມ່ຂອງ \"%s\" ໄດ້ຮັບການອັບເດດສຳເລັດແລ້ວ. ກໍາລັງໂຫຼດຂໍ້ມູນຄືນໃໝ່ເພື່ອໃຫ້ກົງກັບການປ່ຽນແປງອື່ນໆ."
 
 #. module: web_hierarchy
 #. odoo-javascript
 #: code:addons/web_hierarchy/static/src/hierarchy_model.js:0
 msgid "The parent record cannot be the record dragged."
-msgstr ""
+msgstr "ຂໍ້ມູນແມ່ບໍ່ສາມາດເປັນຂໍ້ມູນດຽວກັນກັບຂໍ້ມູນທີ່ຖືກລາກມາ."
 
 #. module: web_hierarchy
 #: model:ir.model,name:web_hierarchy.model_ir_ui_view
 msgid "View"
-msgstr ""
+msgstr "ມຸມມອງ"
 
 #. module: web_hierarchy
 #: model:ir.model.fields,field_description:web_hierarchy.field_ir_actions_act_window_view__view_mode
 #: model:ir.model.fields,field_description:web_hierarchy.field_ir_ui_view__type
 msgid "View Type"
-msgstr ""
+msgstr "ປະເພດມຸມມອງ"
 
 #. module: web_hierarchy
 #: model:ir.module.module,shortdesc:base.module_web_hierarchy
 msgid "Web Hierarchy"
-msgstr ""
+msgstr "ລຳດັບຂັ້ນເວັບ"

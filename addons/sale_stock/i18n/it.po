@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:46+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -42,6 +42,20 @@ msgid ""
 "* Incoterms: International Commercial terms\n"
 "\n"
 msgstr ""
+"\n"
+"Gestione preventivi e ordini\n"
+"==================================\n"
+"\n"
+"Questo module mette in relazione le vendite e le applicazioni di gestione "
+"del magazzino.\n"
+"\n"
+"Preferenze\n"
+"-----------\n"
+"* Spedizioni: scelta tra la spedizione unica o parziale\n"
+"* Fatturazione: scelta del metodo di pagamento\n"
+"* Incoterms: International Commercial terms (termini dei scambi commerciali "
+"al livello internazionale)\n"
+"\n"
 
 #. module: sale_stock
 #: model:ir.actions.report,print_report_name:sale_stock.action_report_return_label
@@ -90,11 +104,18 @@ msgid ""
 "<i class=\"oi me-1\" data-icon=\"calendar_today\"/>\n"
 "                            Expected delivery:"
 msgstr ""
+"<i class=\"oi me-1\" data-icon=\"calendar_today\"/>\n"
+"                            Consegna prevista:"
+
+#. module: sale_stock
+#: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_template
+msgid "<i class=\"oi me-1\" data-icon=\"reply\"/>Return"
+msgstr "<i class=\"oi me-1\" data-icon=\"reply\"/>Reso"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_template
 msgid "<i class=\"oi me-2\" data-icon=\"reply\"/>Return"
-msgstr ""
+msgstr "<i class=\"oi me-2\" data-icon=\"reply\"/>Torna indietro"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_content_inherit_sale_stock
@@ -109,7 +130,7 @@ msgstr "<i class=\"oi oi-fw\" data-icon=\"local_shipping\"/> Ricevuto"
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_content_inherit_sale_stock
 msgid "<i class=\"oi oi-fw\" data-icon=\"local_shipping\"/> Shipped"
-msgstr ""
+msgstr "<i class=\"oi oi-fw\" data-icon=\"local_shipping\"/> Spedito"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_content_inherit_sale_stock
@@ -119,12 +140,17 @@ msgstr "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> In attesa dell'arrivo"
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_content_inherit_sale_stock
 msgid "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> Preparation"
-msgstr ""
+msgstr "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> Preparazione"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.res_config_settings_view_form_stock
 msgid "<span class=\"ms-2\">days after delivery</span>"
 msgstr "<span class=\"ms-2\">giorni dopo la consegna</span>"
+
+#. module: sale_stock
+#: model_terms:ir.ui.view,arch_db:sale_stock.view_picking_form
+msgid "<span class=\"o_stat_text\">Sales Order</span>"
+msgstr ""
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.stock_production_lot_view_form
@@ -155,7 +181,7 @@ msgstr "<strong>Prodotti restituiti</strong>"
 #. odoo-python
 #: code:addons/sale_stock/controllers/return_order.py:0
 msgid "A return label has been downloaded for the following products:"
-msgstr ""
+msgstr "Un'etichetta di reso è stata scaricata per i seguenti prodotti:"
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_sale_order_line__qty_delivered_method
@@ -215,7 +241,7 @@ msgstr "Disponibilità"
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_stock_replenishment_info__sale_delay
 msgid "Availability Time"
-msgstr ""
+msgstr "Tempo di disponibilità"
 
 #. module: sale_stock
 #. odoo-javascript
@@ -230,11 +256,28 @@ msgid "Available in stock"
 msgstr "Disponibile a magazzino"
 
 #. module: sale_stock
+#: model:ir.model.fields,help:sale_stock.field_sale_order__delivery_status
+msgid ""
+"Blue: Not Delivered/Started\n"
+"            Orange: Partially Delivered\n"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
+msgstr ""
+
+#. module: sale_stock
+#: model:ir.model.fields.selection,name:sale_stock.selection__sale_order__delivery_status__cancel
+msgid "Cancelled"
+msgstr ""
+
+#. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_stock_replenishment_info__sale_delay
 msgid ""
 "Choose the maximum number of days within which the product should be "
 "available for delivery to a customer or for use in other situations."
 msgstr ""
+"Scegli il numero massimo di giorni nei quali il prodotto deve essere "
+"disponibile per la consegna a un cliente o per l'utilizzo in altre "
+"situazioni."
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_stock_rules_report__so_route_ids
@@ -292,6 +335,11 @@ msgstr "Consegna"
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order__delivery_count
 msgid "Delivery Orders"
 msgstr "Ordini di consegna"
+
+#. module: sale_stock
+#: model:ir.model.fields,field_description:sale_stock.field_sale_order__delivery_status
+msgid "Delivery Status"
+msgstr ""
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_sale_order__expected_date
@@ -391,7 +439,7 @@ msgstr "Consegna attesa"
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_content_inherit_sale_stock
 msgid "Expected delivery"
-msgstr ""
+msgstr "Consegna prevista"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__forecast_expected_date
@@ -536,12 +584,9 @@ msgstr "Richieste possibili azioni manuali."
 #: model:ir.model.fields,help:sale_stock.field_res_config_settings__use_security_lead
 msgid ""
 "Margin of error for dates promised to customers. Products will be scheduled "
-"for delivery that many days earlier than the actual promised date, to cope "
-"with unexpected delays in the supply chain."
+"for delivery that many days earlier than the promised date, to cope with "
+"unexpected delays in the supply chain."
 msgstr ""
-"Margine di errore per date promesse ai clienti. Per superare ritardi "
-"imprevisti nella catena di fornitura, la consegna dei prodotti viene "
-"programmata con alcuni giorni di anticipo sull'attuale data promessa."
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_res_company__security_lead
@@ -549,13 +594,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale_stock.res_config_settings_view_form_stock
 msgid ""
 "Margin of error for dates promised to customers. Products will be scheduled "
-"for procurement and delivery that many days earlier than the actual promised "
-"date, to cope with unexpected delays in the supply chain."
+"for procurement and delivery that many days earlier than the promised date, "
+"to cope with unexpected delays in the supply chain."
 msgstr ""
-"Margine di errore per date promesse ai clienti. Per superare ritardi "
-"imprevisti nella catena di fornitura, l'approvvigionamento e la consegna dei "
-"prodotti vengono programmate con alcuni giorni di anticipo sull'attuale data "
-"promessa."
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__qty_delivered_method
@@ -568,7 +609,7 @@ msgid "Move forward expected delivery dates by <br/>"
 msgstr "Anticipa le date di consegna attese di <br/>"
 
 #. module: sale_stock
-#: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
+#: model_terms:ir.ui.view,arch_db:sale_stock.stock_picking_view_help
 msgid "No delivery yet! Automate them with sales orders."
 msgstr "Ancora nessuna consegna! Automatizzale con gli ordini di vendita."
 
@@ -583,6 +624,11 @@ msgstr "Nessuna disponibilità futura"
 #: code:addons/sale_stock/static/src/return_order_dialog/return_order_dialog.xml:0
 msgid "No products are available to return."
 msgstr "Nessun prodotto disponibile per il reso."
+
+#. module: sale_stock
+#: model_terms:ir.actions.act_window,help:sale_stock.action_stock_picking_return_report
+msgid "No returns yet"
+msgstr ""
 
 #. module: sale_stock
 #. odoo-javascript
@@ -648,7 +694,7 @@ msgstr "Q.tà da consegnare"
 #. module: sale_stock
 #: model:ir.module.module,summary:base.module_sale_stock
 msgid "Quotation, Sales Orders, Delivery & Invoicing Control"
-msgstr ""
+msgstr "Controllo di preventivi, ordini di vendita, consegne e fatture"
 
 #. module: sale_stock
 #. odoo-javascript
@@ -667,16 +713,12 @@ msgid "Received the wrong item"
 msgstr "Articolo ricevuto errato"
 
 #. module: sale_stock
-#: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
+#: model_terms:ir.ui.view,arch_db:sale_stock.stock_picking_view_help
 msgid ""
 "Reduce back orders with reservations, locations management, smart\n"
-"                replenishment propositions, shipping connectors, barcode "
+"                    replenishment propositions, shipping connectors, barcode "
 "scanner, etc."
 msgstr ""
-"Riduci gli ordini residui grazie a prenotazioni, gestione delle ubicazioni, "
-"proposte\n"
-"                di rifornimento intelligenti, connettori di spedizione, "
-"scanner di codici a barre, ecc."
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_reference
@@ -747,6 +789,11 @@ msgid "Return reason: %s"
 msgstr "Motivo reso: %s"
 
 #. module: sale_stock
+#: model_terms:ir.actions.act_window,help:sale_stock.action_stock_picking_return_report
+msgid "Returned deliveries will show up here, grouped by return reason."
+msgstr ""
+
+#. module: sale_stock
 #: model:ir.actions.act_window,name:sale_stock.action_stock_picking_return_report
 #: model:ir.ui.menu,name:sale_stock.menu_stock_picking_return_report
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_content_inherit_sale_stock
@@ -786,7 +833,7 @@ msgstr "Resoconto di analisi vendite"
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.view_stock_replenishment_info_sale_stock_inherit
 msgid "Sales Availability Time"
-msgstr ""
+msgstr "Tempo di disponibilità delle vendite"
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_sale_order
@@ -806,7 +853,7 @@ msgstr "Righe ordine di vendita"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_stock_lot__sale_order_ids
-#: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
+#: model_terms:ir.ui.view,arch_db:sale_stock.stock_picking_view_help
 msgid "Sales Orders"
 msgstr "Ordini di vendita"
 
@@ -818,7 +865,7 @@ msgstr "Giorni di sicurezza per vendite"
 #. module: sale_stock
 #: model:ir.module.module,shortdesc:base.module_sale_stock
 msgid "Sales and Warehouse Management"
-msgstr ""
+msgstr "Gestione di vendite e magazzini"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.res_config_settings_view_form_stock
@@ -891,7 +938,7 @@ msgstr "Resoconto regole di giacenza"
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_replenishment_info
 msgid "Stock delivery time information"
-msgstr ""
+msgstr "Informazioni sul tempo di consegna delle scorte"
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_report_stock_report_stock_rule
@@ -1022,46 +1069,3 @@ msgstr "elaborati al posto di"
 #: code:addons/sale_stock/static/src/xml/delay_alert.xml:0
 msgid "will be late."
 msgstr "è in ritardo."
-
-#~ msgid "Accrued Orders Wizard"
-#~ msgstr "Procedura guidata per gli ordini maturati"
-
-#~ msgid "Delivered"
-#~ msgstr "Consegnato"
-
-#~ msgid "Goods Delivered Not Invoiced"
-#~ msgstr "Merce consegnata non fatturata"
-
-#~ msgid "Not Available"
-#~ msgstr "Non disponibile"
-
-#~ msgid "Not Delivered"
-#~ msgstr "Non consegnato"
-
-#~ msgid "Partially Delivered"
-#~ msgstr "Consegnato parzialmente"
-
-#~ msgid "Shipping Status"
-#~ msgstr "Stato spedizione"
-
-#~ msgid "Started"
-#~ msgstr "Iniziata"
-
-#~ msgid "<i class=\"oi oi-fw\" data-icon=\"close\"/>Cancelled"
-#~ msgstr "<i class=\"oi oi-fw\" data-icon=\"close\"/>Annullato"
-
-#~ msgid "<i class=\"oi oi-fw\" data-icon=\"schedule\"/>Preparation"
-#~ msgstr "<i class=\"oi oi-fw\" data-icon=\"schedule\"/>Preparazione"
-
-#~ msgid ""
-#~ "<span class=\"small badge rounded-pill text-bg-success "
-#~ "orders_label_text_align\">\n"
-#~ "                                        <i class=\"oi oi-fw\" data-"
-#~ "icon=\"local_shipping\"/> Shipped\n"
-#~ "                                    </span>"
-#~ msgstr ""
-#~ "<span class=\"small badge rounded-pill text-bg-success "
-#~ "orders_label_text_align\">\n"
-#~ "                                        <i class=\"oi oi-fw\" data-"
-#~ "icon=\"local_shipping\"/> Spedito\n"
-#~ "                                    </span>"

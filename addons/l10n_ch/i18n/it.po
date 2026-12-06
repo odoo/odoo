@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.1alpha1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 18:11+0000\n"
+"POT-Creation-Date: 2026-12-04 18:17+0000\n"
 "PO-Revision-Date: 2026-08-31 14:02+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -45,6 +45,28 @@ msgid ""
 "sending by mail.\n"
 "\n"
 msgstr ""
+"\n"
+"Localizzazione Svizzera\n"
+"==================\n"
+"Questo modulo definisce un piano contabile per la Svizzera (Swiss PME/KMU "
+"2015), le imposte e consente di generare una fattura QR quando si stampa una "
+"fattura o la si invia per posta.\n"
+"Il codice QR è allegato alla fattura stessa e ne facilita il pagamento.\n"
+"\n"
+"La fattura con codice QR verrà generata se:\n"
+"    - Il partner indicato nella fattura ha un indirizzo completo (via, "
+"città, codice postale e Paese) in Svizzera.\n"
+"    - L'opzione per generare il codice QR svizzero è selezionata sulla "
+"fattura (per impostazione predefinita).\n"
+"    - Il numero di conto/QR IBAN è impostato correttamente sul giornale "
+"bancario.\n"
+"    - (quando si utilizza un QR-IBAN): il riferimento di pagamento della "
+"fattura è un riferimento QR\n"
+"\n"
+"La generazione della fattura con codice QR è automatica se si soddisfano i "
+"criteri precedenti. La fattura QR sarà allegata alla fattura quando viene "
+"stampata o inviata per posta.\n"
+"\n"
 
 #. module: l10n_ch
 #. odoo-python
@@ -125,8 +147,8 @@ msgstr "Modello piano dei conti"
 #. module: l10n_ch
 #: model_terms:ir.ui.view,arch_db:l10n_ch.res_config_settings_view_form
 msgid ""
-"Add a QR-code to your invoices so that your customers can pay instantly with "
-"their mobile banking application."
+"Add a SEPA QR code to your invoices for foreign customers when the QR-bill "
+"doesn't apply."
 msgstr ""
 
 #. module: l10n_ch
@@ -206,6 +228,8 @@ msgstr "Nome visualizzato"
 #: code:addons/l10n_ch/models/account_move_send.py:0
 msgid "Errors occured during the generation of the \"Swiss QR bill\" QR-code."
 msgstr ""
+"Si sono verificati errori durante la generazione del codice QR della "
+"\"polizza QR svizzera\"."
 
 #. module: l10n_ch
 #: model:ir.model,name:l10n_ch.model_l10n_ch_qr_invoice_wizard
@@ -371,11 +395,6 @@ msgid "QR-bill"
 msgstr "QR-fattura"
 
 #. module: l10n_ch
-#: model_terms:ir.ui.view,arch_db:l10n_ch.res_config_settings_view_form
-msgid "QR-bill & SEPA QR Codes"
-msgstr ""
-
-#. module: l10n_ch
 #: model:ir.actions.act_window,name:l10n_ch.l10n_ch_qr_invoice_wizard
 msgid "Qr Batch error Wizard"
 msgstr "Procedura guidata errore batch QR"
@@ -391,9 +410,14 @@ msgid "Report Action"
 msgstr "Azione resoconto"
 
 #. module: l10n_ch
+#: model_terms:ir.ui.view,arch_db:l10n_ch.res_config_settings_view_form
+msgid "SEPA QR Codes"
+msgstr ""
+
+#. module: l10n_ch
 #: model:ir.model,name:l10n_ch.model_account_move_send
 msgid "Shared Send Invoice Wizard Functions"
-msgstr ""
+msgstr "Funzioni condivise procedura guidata invio fatture"
 
 #. module: l10n_ch
 #. odoo-python
@@ -420,12 +444,18 @@ msgstr "Svizzera (12 34560 00103 88500 1000 19188)"
 #. module: l10n_ch
 #: model:ir.module.module,shortdesc:base.module_l10n_ch
 msgid "Switzerland - Accounting"
-msgstr ""
+msgstr "Svizzera - Contabilità"
 
 #. module: l10n_ch
 #: model:account.report,name:l10n_ch.tax_report
 msgid "Tax Report"
 msgstr "Resoconti fiscali"
+
+#. module: l10n_ch
+#. odoo-python
+#: code:addons/l10n_ch/models/res_bank.py:0
+msgid "The IBAN isn't a Swiss or Liechtenstein IBAN."
+msgstr ""
 
 #. module: l10n_ch
 #. odoo-python
@@ -458,6 +488,8 @@ msgid ""
 "The partner must have the necessary postal address information (zip, city "
 "and country)."
 msgstr ""
+"Il partner deve avere le informazioni necessarie sull'indirizzo postale "
+"(CAP, città e Paese)."
 
 #. module: l10n_ch
 #. odoo-python
@@ -466,6 +498,9 @@ msgid ""
 "The partner set on the bank account meant to receive the payment (%s) must "
 "have the necessary postal address information (zip, city and country)."
 msgstr ""
+"Il partner impostato sul conto bancario destinato a ricevere il pagamento "
+"(%s) deve avere le informazioni necessarie sull'indirizzo postale (CAP, "
+"città e Paese)."
 
 #. module: l10n_ch
 #: model_terms:ir.ui.view,arch_db:l10n_ch.l10n_ch_qr_invoice_wizard_form
@@ -490,7 +525,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ch/models/account_move_send.py:0
 msgid "View Partner(s)"
-msgstr ""
+msgstr "Visualizza partner"
 
 #. module: l10n_ch
 #. odoo-python
@@ -515,19 +550,4 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ch/models/account_move_send.py:0
 msgid "You might want to specify an address on the following partner(s)."
-msgstr ""
-
-#~ msgid ""
-#~ "The partner must have a complete postal address (street, zip, city and "
-#~ "country)."
-#~ msgstr ""
-#~ "Il partner deve avere un indirizzo postale completo (via, codice postale, "
-#~ "città e Paese)."
-
-#~ msgid ""
-#~ "The partner set on the bank account meant to receive the payment (%s) "
-#~ "must have a complete postal address (street, zip, city and country)."
-#~ msgstr ""
-#~ "Il partner indicato sul conto bancario destinato a ricevere il pagamento "
-#~ "(%s) deve avere un indirizzo postale completo (via, codice postale, città "
-#~ "e Paese)."
+msgstr "Potresti voler specificare un indirizzo per i seguenti partner."

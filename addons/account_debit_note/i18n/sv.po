@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:18+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -32,6 +32,13 @@ msgid ""
 "original invoice.\n"
 "The wizard used is similar as the one for the credit note.\n"
 msgstr ""
+"\n"
+"I flera länder används ändringsfakturor för att öka belopp i befintliga "
+"fakturor\n"
+"eller i vissa specifika fall för att annullera en kreditfaktura.\n"
+"De fungerar som vanliga fakturor, men behöver vara kopplade via en länk till "
+"den ursprungliga fakturan.\n"
+"Verktygsguiden som används liknar den som används för kreditfakturor.\n"
 
 #. module: account_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_move_form_debit
@@ -39,13 +46,21 @@ msgid ""
 "<span class=\"o_stat_text\" invisible=\"debit_origin_move_type != "
 "'out_invoice'\">Invoice</span>\n"
 "                        <span class=\"o_stat_text\" "
-"invisible=\"debit_origin_move_type != 'in_invoice'\">Vendor Bill</span>"
+"invisible=\"debit_origin_move_type != 'in_invoice'\">Vendor Bill</span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'out_refund'\">Credit Note</span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'in_refund'\">Refund</span>"
 msgstr ""
 "<span class=\"o_stat_text\" invisible=\"debit_origin_move_type != "
 "'out_invoice'\">Faktura</span>\n"
 "                        <span class=\"o_stat_text\" "
 "invisible=\"debit_origin_move_type != 'in_invoice'\">Leverantörsfaktura</"
-"span>"
+"span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'out_refund'\">Kreditfaktura</span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"debit_origin_move_type != 'in_refund'\">Återbetalning</span>"
 
 #. module: account_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_move_form_debit
@@ -66,26 +81,6 @@ msgstr "<strong>Fakturadatum</strong>"
 #: model:ir.model,name:account_debit_note.model_account_debit_note
 msgid "Add Debit Note wizard"
 msgstr "Guide till att skapa ändringsfakturor"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Debit Note"
-msgstr "Avbruten ändringsfaktura"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Invoice"
-msgstr "Avbruten faktura"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Proforma Debit Note"
-msgstr "Avbruten proforma ändringsfaktura"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Cancelled Proforma Invoice"
-msgstr "Avbruten proformafaktura"
 
 #. module: account_debit_note
 #: model:ir.model.fields,help:account_debit_note.field_account_journal__debit_sequence
@@ -123,7 +118,6 @@ msgid "Created on"
 msgstr "Skapad den"
 
 #. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_account_move_filter_debit
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_account_move_line_filter_debit
 #: model_terms:ir.ui.view,arch_db:account_debit_note.view_move_form_debit
@@ -167,26 +161,6 @@ msgid "Display Name"
 msgstr "Visningsnamn"
 
 #. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Debit Note"
-msgstr "Utkast till ändringsfaktura"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Invoice"
-msgstr "Fakturautkast"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Proforma Debit Note"
-msgstr "Utkast till proforma ändringsfaktura"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Draft Proforma Invoice"
-msgstr "Utkast till proformafaktura"
-
-#. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__id
 #: model:ir.model.fields,field_description:account_debit_note.field_account_journal__id
 #: model:ir.model.fields,field_description:account_debit_note.field_account_move__id
@@ -209,11 +183,6 @@ msgstr ""
 "Om du behöver göra ändringar för varje rad så kan det vara praktiskt att "
 "kopiera dem.  Det är inte möjligt att kopiera och klistra in rader mellan "
 "ändringsfakturor och kreditfakturor. "
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Invoice"
-msgstr "Faktura"
 
 #. module: account_debit_note
 #. odoo-python
@@ -269,16 +238,6 @@ msgid "Original Invoice Debited"
 msgstr "Ursprungliga fakturan har ändrats"
 
 #. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Proforma Debit Note"
-msgstr "Proforma ändringsfaktura"
-
-#. module: account_debit_note
-#: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
-msgid "Proforma Invoice"
-msgstr "Proformafaktura"
-
-#. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__reason
 msgid "Reason"
 msgstr "Anledning"
@@ -289,8 +248,8 @@ msgid ""
 "The ISO country code in two chars. \n"
 "You can use this field for quick search."
 msgstr ""
-"ISO-kod med två tecken.\n"
-"Fältet används för snabbsökning."
+"ISO-landskod angiven med två tecken.\n"
+"Fältet kan användas för snabbsökning."
 
 #. module: account_debit_note
 #: model:ir.model.fields,help:account_debit_note.field_account_bank_statement_line__debit_note_ids
@@ -335,9 +294,3 @@ msgid ""
 msgstr ""
 "Det går inte att skapa en ändringsfaktura för en faktura som redan är "
 "kopplad till en ändringsfaktura."
-
-msgid "This debit note was created from: %s"
-msgstr "Ändringsfakturan skapades från: %s"
-
-msgid "debit_origin_id"
-msgstr "debit_origin_id"

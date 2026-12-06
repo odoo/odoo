@@ -16,7 +16,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 19:17+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -83,23 +83,15 @@ msgstr "Escolher um ponto de retirada"
 
 #. module: website_sale_stock
 #. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-#: code:addons/website_sale_stock/static/src/js/location_selector/map_container/map_container.js:0
+#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_component.xml:0
 #, fuzzy
 msgid "Choose this location"
 msgstr "Escolher este local"
 
 #. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_schedule/location_schedule.js:0
-#, fuzzy
-msgid "Closed"
-msgstr "Encerrado"
-
-#. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_res_config_settings
 msgid "Config Settings"
-msgstr "Configurações"
+msgstr "Definições"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_res_partner
@@ -115,9 +107,8 @@ msgstr "Criar um cliente"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_delivery_carrier
-#, fuzzy
 msgid "Delivery Method"
-msgstr "Método de Entrega"
+msgstr "Método de entrega"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_choose_delivery_carrier
@@ -134,9 +125,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:website_sale_stock.field_sale_order__display_name
 #: model:ir.model.fields,field_description:website_sale_stock.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:website_sale_stock.field_website__display_name
-#, fuzzy
 msgid "Display Name"
-msgstr "Nome a Exibir"
+msgstr "Nome a apresentar"
+
+#. module: website_sale_stock
+#. odoo-javascript
+#: code:addons/website_sale_stock/static/src/js/pickup_location_many2one/pickup_location_many2one.xml:0
+msgid "Edit"
+msgstr ""
 
 #. module: website_sale_stock
 #: model:ir.model.fields,field_description:website_sale_stock.field_choose_delivery_carrier__id
@@ -160,14 +156,7 @@ msgstr "Está Publicado"
 
 #. module: website_sale_stock
 #. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-#, fuzzy
-msgid "List view"
-msgstr "Vista de lista"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
+#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_component.xml:0
 #, fuzzy
 msgid "Loading..."
 msgstr "A carregar..."
@@ -178,13 +167,6 @@ msgid "Manage product inventory & availability"
 msgstr ""
 
 #. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-#, fuzzy
-msgid "Map view"
-msgstr "Visualização de mapa"
-
-#. module: website_sale_stock
 #. odoo-python
 #: code:addons/website_sale_stock/models/delivery_carrier.py:0
 msgid "No pick-up points are available for this delivery address."
@@ -192,18 +174,10 @@ msgstr ""
 
 #. module: website_sale_stock
 #. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
+#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_component.xml:0
 #, fuzzy
 msgid "No result"
 msgstr "Nenhum resultado"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location/location.js:0
-#: code:addons/website_sale_stock/static/src/js/location_selector/map_container/map_container.js:0
-#, fuzzy
-msgid "Opening hours"
-msgstr "Horário de funcionamento"
 
 #. module: website_sale_stock
 #. odoo-javascript
@@ -246,7 +220,7 @@ msgstr ""
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_product_template
 msgid "Product"
-msgstr ""
+msgstr "Produto"
 
 #. module: website_sale_stock
 #: model:ir.module.module,shortdesc:base.module_website_sale_stock
@@ -256,7 +230,7 @@ msgstr ""
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_product_product
 msgid "Product Variant"
-msgstr ""
+msgstr "Variante de produto"
 
 #. module: website_sale_stock
 #: model:ir.model.fields,field_description:website_sale_stock.field_delivery_carrier__published_date
@@ -273,14 +247,7 @@ msgstr "Restringir a um site específico."
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_sale_order
 msgid "Sales Order"
-msgstr "Ordem de Vendas"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-#, fuzzy
-msgid "Search"
-msgstr "Procurar"
+msgstr "Ordem de venda"
 
 #. module: website_sale_stock
 #: model_terms:ir.ui.view,arch_db:website_sale_stock.pickup_delivery_method
@@ -313,13 +280,6 @@ msgstr "O URL absoluto completo para acessar o documento pelo site."
 #, fuzzy
 msgid "The full relative URL to access the document through the website."
 msgstr "O URL relativo completo para acessar o documento pelo site."
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/map_container/map_container.js:0
-#, fuzzy
-msgid "There was an error loading the map"
-msgstr "Ocorreu um erro ao carregar o mapa"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_stock_picking
@@ -368,13 +328,3 @@ msgstr "Site onde esse pedido foi feito, para pedidos de e-commerce."
 #: code:addons/website_sale_stock/models/stock_picking.py:0
 msgid "You must select a pickup address with this delivery method."
 msgstr ""
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-msgid "Zip or City"
-msgstr ""
-
-#, fuzzy
-#~ msgid "Out of stock"
-#~ msgstr "Esgotado"

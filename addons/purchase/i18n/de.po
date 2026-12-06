@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 14:12+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/"
@@ -70,23 +70,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/purchase/wizard/accrued_orders.py:0
 msgid ""
-"%(order)s - %(order_line)s; %(qty_billed)s billed, %(qty_received)s received "
-"at %(unit_price)s"
-msgstr ""
-
-#. module: purchase
-#. odoo-python
-#: code:addons/purchase/wizard/accrued_orders.py:0
-msgid ""
 "%(order)s - %(order_line)s; %(quantity_billed)s Billed, %"
 "(quantity_received)s Received at %(unit_price)s each"
 msgstr ""
+"%(order)s - %(order_line)s; %(quantity_billed)s abgerechnet, %"
+"(quantity_received)s erhalten zu je %(unit_price)s"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/wizard/accrued_orders.py:0
 msgid "%(order)s - %(order_line)s; price difference for %(product)s"
-msgstr ""
+msgstr "%(order)s - %(order_line)s; Preisdifferenz für %(product)s"
 
 #. module: purchase
 #. odoo-python
@@ -152,7 +146,7 @@ msgid ""
 "            (<t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
 "Interior</t>)\n"
 "        </t>\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        Here is a reminder that the delivery of the purchase order <span "
 "style=\"font-weight:bold;\" t-out=\"object.name or ''\">P00015</span>\n"
 "        <t t-if=\"object.partner_ref\">\n"
@@ -168,18 +162,18 @@ msgid ""
 "            <span style=\"font-weight:bold;\">undefined</span>.\n"
 "        </t>\n"
 "        Could you please confirm it will be delivered on time?\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        <a t-att-href=\"object.get_acknowledge_url()\" target=\"_blank\" "
 "style=\"padding: 5px 10px; color: #FFFFFF; text-decoration: none; background-"
 "color: #875A7B; border: 1px solid #875A7B; border-radius: 3px\">\n"
 "            Acknowledge</a>\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
-"            <br/><br/>\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <br><br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"object.user_id.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "    </p>\n"
 "</div>"
 msgstr ""
@@ -191,7 +185,7 @@ msgstr ""
 "            (<t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
 "Interior</t>)\n"
 "        </t>\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        Dies ist eine Erinnerung daran, dass die Lieferung der Bestellung "
 "<span style=\"font-weight:bold;\" t-out=\"object.name or ''\">P00015</span>\n"
 "        <t t-if=\"object.partner_ref\">\n"
@@ -201,25 +195,25 @@ msgstr ""
 "        voraussichtlich am\n"
 "        <t t-if=\"object.date_planned\">\n"
 "            <span style=\"font-weight:bold;\" t-"
-"out=\"format_date(object.date_planned) or ''\">05/05/2021</span> ankommt.\n"
+"out=\"format_date(object.date_planned) or ''\">05.05.2021</span> ankommt.\n"
 "        </t>\n"
 "         <t t-else=\"\">\n"
 "            <span style=\"font-weight:bold;\">noch nicht definiert</span> "
 "ist.\n"
 "        </t>\n"
 "        Könnten Sie uns bestätigen, dass sie fristgerecht geliefert wird?\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        <a t-att-href=\"object.get_acknowledge_url()\" target=\"_blank\" "
 "style=\"padding: 5px 10px; color: #FFFFFF; text-decoration: none; background-"
 "color: #875A7B; border: 1px solid #875A7B; border-radius: 3px\">\n"
 "            Bestätigen</a>\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
-"            <br/><br/>\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <br><br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"object.user_id.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "    </p>\n"
 "</div>"
 
@@ -233,7 +227,7 @@ msgid ""
 "            (<t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
 "Interior</t>)\n"
 "        </t>\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        Here is in attachment a purchase order <span style=\"font-"
 "weight:bold;\" t-out=\"object.name or ''\">P00015</span>\n"
 "        <t t-if=\"object.partner_ref\">\n"
@@ -244,24 +238,24 @@ msgid ""
 "out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
 "10.00</span>\n"
 "        from <t t-out=\"object.company_id.name or ''\">YourCompany</t>. \n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        <t t-if=\"object.date_planned\">\n"
 "            The receipt is expected for <span style=\"font-weight:bold;\" t-"
 "out=\"format_date(object.date_planned) or ''\">05/05/2021</span>.\n"
-"            <br/><br/>\n"
+"            <br><br>\n"
 "            Could you please acknowledge the receipt of this order?\n"
-"            <br/><br/>\n"
+"            <br><br>\n"
 "            <a t-att-href=\"object.get_acknowledge_url()\" target=\"_blank\" "
 "style=\"padding: 5px 10px; color: #FFFFFF; text-decoration: none; background-"
 "color: #875A7B; border: 1px solid #875A7B; border-radius: 3px\">\n"
 "                Acknowledge</a>\n"
 "        </t>\n"
 "        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
-"            <br/><br/>\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <br><br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"object.user_id.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "    </p>\n"
 "</div>"
 msgstr ""
@@ -273,7 +267,7 @@ msgstr ""
 "            (<t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
 "Interior</t>)\n"
 "        </t>\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        In der Anlage erhalten Sie eine Bestellung <span style=\"font-"
 "weight:bold;\" t-out=\"object.name or ''\">P00015</span>\n"
 "        <t t-if=\"object.partner_ref\">\n"
@@ -284,24 +278,24 @@ msgstr ""
 "out=\"format_amount(object.amount_total, object.currency_id) or ''\">10,00 "
 "€</span>\n"
 "        von <t t-out=\"object.company_id.name or ''\">IhrUnternehmen</t>. \n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        <t t-if=\"object.date_planned\">\n"
 "            Die Lieferung wird am <span style=\"font-weight:bold;\" t-"
 "out=\"format_date(object.date_planned) or ''\">05/05/2021</span> erwartet.\n"
 "            <br/><br/>\n"
 "            Könnten Sie den Eingang dieser Bestellung bitte bestätigen?\n"
-"            <br/><br/>\n"
+"            <br><br>\n"
 "            <a t-att-href=\"object.get_acknowledge_url()\" target=\"_blank\" "
 "style=\"padding: 5px 10px; color: #FFFFFF; text-decoration: none; background-"
 "color: #875A7B; border: 1px solid #875A7B; border-radius: 3px\">\n"
 "                Bestätigen</a>\n"
 "        </t>\n"
 "        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
-"            <br/><br/>\n"
+"            <br><br>\n"
 "            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
 "out=\"object.user_id.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
-"        <br/><br/>\n"
+"        <br/><br>\n"
 "    </p>\n"
 "</div>"
 
@@ -315,7 +309,7 @@ msgid ""
 "            (<t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
 "Interior</t>)\n"
 "        </t>\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        Here is in attachment a request for quotation <span style=\"font-"
 "weight:bold;\" t-out=\"object.name or ''\">P00015</span>\n"
 "        <t t-if=\"object.partner_ref\">\n"
@@ -323,13 +317,13 @@ msgid ""
 "t>\n"
 "        </t>\n"
 "        from <t t-out=\"object.company_id.name or ''\">YourCompany</t>.\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        If you have any questions, please do not hesitate to contact us.\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        Best regards,\n"
 "        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
-"            <br/><br/>\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <br><br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"object.user_id.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
 "    </p>\n"
@@ -343,7 +337,7 @@ msgstr ""
 "            (<t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
 "Interior</t>)\n"
 "        </t>\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        In der Anlage erhalten Sie eine Angebotsanfrage <span style=\"font-"
 "weight:bold;\" t-out=\"object.name or ''\">P00015</span>\n"
 "        <t t-if=\"object.partner_ref\">\n"
@@ -351,13 +345,13 @@ msgstr ""
 "t>\n"
 "        </t>\n"
 "        von <t t-out=\"object.company_id.name or ''\">IhrUnternehmen</t>.\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        Sollten Sie hierzu Fragen haben, kommen Sie gerne auf uns zu..\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        Mit freundlichen Grüßen\n"
 "        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
-"            <br/><br/>\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <br><br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"object.user_id.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
 "    </p>\n"
@@ -652,7 +646,7 @@ msgstr ""
 #. module: purchase
 #: model:ir.model,name:purchase.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Zugriffsgruppen"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__access_warning
@@ -684,6 +678,9 @@ msgid ""
 "With perpetual valuation, it counterbalances the stock valuation account at "
 "closing."
 msgstr ""
+"Konto, auf dem der abgegrenzte Wert der in Rechnung gestellten, aber noch "
+"nicht erhaltenen Waren verbucht wird. Bei fortlaufender Bewertung dient es "
+"am Bilanzstichtag als Gegenposten zum Bestandsbewertungskonto."
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_product_category__property_account_bills_to_receive_id
@@ -692,11 +689,14 @@ msgid ""
 "With perpetual valuation, it counterbalances the stock valuation account at "
 "closing."
 msgstr ""
+"Konto, auf dem der abgegrenzte Wert der erhaltenen, aber noch nicht in "
+"Rechnung gestellten Waren verbucht wird. Bei fortlaufender Bewertung dient "
+"es am Bilanzstichtag als Gegenposten zum Bestandsbewertungskonto."
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__accrual_move_ids
 msgid "Accrual Entries"
-msgstr ""
+msgstr "Abgrenzungsbuchungen"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order_line__accrual_move_ids
@@ -704,6 +704,9 @@ msgid ""
 "Accrual entries generated for this line, so it isn't accrued again while one "
 "is still standing (posted, not yet reversed or cancelled)."
 msgstr ""
+"Für diese Zeile wurden Abgrenzungsbuchungen generiert, sodass sie nicht "
+"erneut abgegrenzt wird, solange eine davon noch besteht (gebucht, noch nicht "
+"storniert oder rückgebucht)."
 
 #. module: purchase
 #: model:ir.actions.server,name:purchase.action_accrued_expense_entry_purchase_order_line
@@ -713,13 +716,13 @@ msgstr "Abgegrenzte Kostenbuchung"
 #. module: purchase
 #: model:ir.model,name:purchase.model_account_accrued_orders_wizard
 msgid "Accrued Orders Wizard"
-msgstr ""
+msgstr "Assistent für abgegrenzte Aufträge"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/wizard/accrued_orders.py:0
 msgid "Accrued total"
-msgstr ""
+msgstr "Insgesamt abgegrenzt"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -1089,7 +1092,7 @@ msgstr "Rechnung zur Bestellung"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__bill_to_receive
 msgid "Bill to Receive"
-msgstr ""
+msgstr "Zu erhaltene Rechnung"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__qty_invoiced_at_date
@@ -1107,12 +1110,12 @@ msgstr "Abgerechneter Nettobetrag"
 #: model:ir.model.fields,field_description:purchase.field_product_category__property_account_billed_not_received_id
 #: model:ir.model.fields,field_description:purchase.field_res_company__account_billed_not_received_id
 msgid "Billed Not Received Account"
-msgstr ""
+msgstr "Konto für abgerechnete, aber nicht erhaltene Waren"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_product_category__property_account_billed_not_received_active
 msgid "Billed Not Received Account Active"
-msgstr ""
+msgstr "Konto für abgerechnete, aber nicht erhaltene Waren (aktiv)"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__qty_invoiced
@@ -1149,12 +1152,12 @@ msgstr "Erhaltene Rechnungen"
 #: model:ir.model.fields,field_description:purchase.field_product_category__property_account_bills_to_receive_id
 #: model:ir.model.fields,field_description:purchase.field_res_company__account_bills_to_receive_id
 msgid "Bills to Receive Account"
-msgstr ""
+msgstr "Konto für zu erhaltene Rechnungen"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_product_category__property_account_bills_to_receive_active
 msgid "Bills to Receive Account Active"
-msgstr ""
+msgstr "Konto für zu erhaltene Rechnungen (aktiv)"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__user_id
@@ -1215,6 +1218,11 @@ msgid "Close"
 msgstr "Schließen"
 
 #. module: purchase
+#: model:ir.model.fields,field_description:purchase.field_purchase_order_tag__color
+msgid "Color"
+msgstr ""
+
+#. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_report__commercial_partner_id
 msgid "Commercial Entity"
 msgstr "Handelsgesellschaft"
@@ -1271,7 +1279,7 @@ msgstr "Bestellung in einem Schritt bestätigen"
 #. odoo-javascript
 #: code:addons/purchase/static/src/js/tours/purchase.js:0
 msgid "Confirm the price."
-msgstr ""
+msgstr "Bestätigen Sie den Preis."
 
 #. module: purchase
 #. odoo-javascript
@@ -1339,8 +1347,7 @@ msgid "Create a Customer"
 msgstr "Kunden erstellen"
 
 #. module: purchase
-#. odoo-javascript
-#: code:addons/purchase/static/src/product_catalog/kanban_renderer.xml:0
+#: model_terms:ir.ui.view,arch_db:purchase.product_view_help_catalog_purchase
 msgid "Create a product"
 msgstr "Ein Produkt erstellen"
 
@@ -1348,6 +1355,7 @@ msgstr "Ein Produkt erstellen"
 #: model:ir.model.fields,field_description:purchase.field_bill_to_po_wizard__create_uid
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__create_uid
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__create_uid
+#: model:ir.model.fields,field_description:purchase.field_purchase_order_tag__create_uid
 msgid "Created by"
 msgstr "Erstellt von"
 
@@ -1355,6 +1363,7 @@ msgstr "Erstellt von"
 #: model:ir.model.fields,field_description:purchase.field_bill_to_po_wizard__create_date
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__create_date
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__create_date
+#: model:ir.model.fields,field_description:purchase.field_purchase_order_tag__create_date
 msgid "Created on"
 msgstr "Erstellt am"
 
@@ -1531,6 +1540,7 @@ msgstr "Passendes Stichwort anzeigen"
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_union__display_name
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__display_name
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__display_name
+#: model:ir.model.fields,field_description:purchase.field_purchase_order_tag__display_name
 #: model:ir.model.fields,field_description:purchase.field_purchase_report__display_name
 #: model:ir.model.fields,field_description:purchase.field_res_company__display_name
 #: model:ir.model.fields,field_description:purchase.field_res_config_settings__display_name
@@ -1607,6 +1617,11 @@ msgid "Duplicated Order"
 msgstr "Duplizierter Auftrag"
 
 #. module: purchase
+#: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
+msgid "Enter a Description..."
+msgstr "Beschreibung eingeben …"
+
+#. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__date_planned
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__date_planned
 msgid "Expected Arrival"
@@ -1661,7 +1676,7 @@ msgstr "Verbotene Werte in nicht buchungspflichtigen Bestellzeilen"
 #: model_terms:ir.ui.view,arch_db:purchase.product_product_purchase_tree_view
 #: model_terms:ir.ui.view,arch_db:purchase.product_template_purchase_tree_view
 msgid "Forecasted"
-msgstr ""
+msgstr "Prognostiziert"
 
 #. module: purchase
 #. odoo-python
@@ -1709,18 +1724,6 @@ msgstr ""
 "Erhalten Sie Warnungen bei Bestellungen von Produkten oder Lieferanten."
 
 #. module: purchase
-#. odoo-python
-#: code:addons/purchase/wizard/accrued_orders.py:0
-msgid "Goods Billed not Received (perpetual valuation)"
-msgstr ""
-
-#. module: purchase
-#. odoo-python
-#: code:addons/purchase/wizard/accrued_orders.py:0
-msgid "Goods Received not Billed (perpetual valuation)"
-msgstr ""
-
-#. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order_line__product_type
 msgid ""
 "Goods are tangible materials and merchandise you provide.\n"
@@ -1761,6 +1764,7 @@ msgstr "Stornierte Positionen ausblenden"
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_union__id
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__id
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__id
+#: model:ir.model.fields,field_description:purchase.field_purchase_order_tag__id
 #: model:ir.model.fields,field_description:purchase.field_purchase_report__id
 #: model:ir.model.fields,field_description:purchase.field_res_company__id
 #: model:ir.model.fields,field_description:purchase.field_res_config_settings__id
@@ -1768,6 +1772,11 @@ msgstr "Stornierte Positionen ausblenden"
 #: model:ir.model.fields,field_description:purchase.field_res_partner__id
 msgid "ID"
 msgstr "ID"
+
+#. module: purchase
+#: model:purchase.order.tag,name:purchase.purchase_tag_2
+msgid "IT Equipment"
+msgstr ""
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__activity_exception_icon
@@ -1921,12 +1930,13 @@ msgstr "Buchungszeile"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__label
 msgid "Label"
-msgstr ""
+msgstr "Bezeichnung"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_bill_to_po_wizard__write_uid
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__write_uid
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__write_uid
+#: model:ir.model.fields,field_description:purchase.field_purchase_order_tag__write_uid
 msgid "Last Updated by"
 msgstr "Zuletzt aktualisiert von"
 
@@ -1934,6 +1944,7 @@ msgstr "Zuletzt aktualisiert von"
 #: model:ir.model.fields,field_description:purchase.field_bill_to_po_wizard__write_date
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__write_date
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__write_date
+#: model:ir.model.fields,field_description:purchase.field_purchase_order_tag__write_date
 msgid "Last Updated on"
 msgstr "Zuletzt aktualisiert am"
 
@@ -2090,7 +2101,7 @@ msgstr "Passende Rechnungen"
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material-Symbols-Icon, z. B. Checkliste"
 
 #. module: purchase
 #: model:ir.actions.server,name:purchase.action_merger
@@ -2207,6 +2218,7 @@ msgstr "Meine ausstehenden Angebotsanfragen"
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/controllers/portal.py:0
+#: model:ir.model.fields,field_description:purchase.field_purchase_order_tag__name
 msgid "Name"
 msgstr "Name"
 
@@ -2258,11 +2270,10 @@ msgstr "Nächster Aktivitätstyp"
 #. module: purchase
 #: model:res.groups.privilege,placeholder:purchase.res_groups_privilege_purchase
 msgid "No"
-msgstr ""
+msgstr "Nein"
 
 #. module: purchase
-#. odoo-javascript
-#: code:addons/purchase/static/src/product_catalog/kanban_renderer.xml:0
+#: model_terms:ir.ui.view,arch_db:purchase.product_view_help_catalog_purchase
 msgid "No Products for the selected Vendor."
 msgstr "Keine Produkte für den ausgewählten Lieferanten."
 
@@ -2456,6 +2467,95 @@ msgid ""
 "etc.\n"
 "\n"
 msgstr ""
+"Odoo Lieferkette\n"
+"-----------------\n"
+"\n"
+"Automatisieren Sie die Zahlungsanforderung und kontrollieren Sie die "
+"Rechnungsstellung mit der\n"
+"<a href=\"https://www.odoo.com/app/purchase\">Open-Source-Lieferkette</a> "
+"von Odoo.\n"
+"\n"
+"Automatisieren Sie Beschaffungsvorschläge, starten Sie Angebotsanfragen, "
+"verfolgen\n"
+"Sie Bestellungen, verwalten Sie Lieferantenangaben, kontrollieren Sie den "
+"Wareneingang und\n"
+"prüfen Sie Lieferantenrechnungen.\n"
+"\n"
+"Automatisierte Beschaffungsangebote\n"
+"----------------------------------\n"
+"\n"
+"Reduzieren Sie den Lagerbestand mit Beschaffungsregeln. Holen Sie sich den "
+"richtigen Kaufvorschlag\n"
+"zur richtigen Zeit, um Ihren Lagerbestand zu reduzieren. Verbessern Sie "
+"Ihre\n"
+"Einkaufs- und Bestandsleistung mit Beschaffungsregeln in Abhängigkeit von "
+"Lagerbeständen, Logistikregeln, Verkaufsaufträgen, prognostizierten "
+"Fertigungsaufträgen usw.\n"
+"\n"
+"Senden Sie Angebotsanfragen oder Bestellungen mit einem Klick an Ihren "
+"Lieferanten.\n"
+"Greifen Sie über Ihre Bestellung auf Wareneingänge und Rechnungen zu.\n"
+"\n"
+"Ausschreibungen\n"
+"----------------\n"
+"\n"
+"Ausschreibungen starten, Antworten der Anbieter in den Prozess integrieren "
+"und\n"
+"Angebote vergleichen. Wählen Sie das beste Angebot aus und versenden Sie "
+"problemlos Bestellungen.\n"
+"Nutzen Sie das Berichterstattungssystem, um die Qualität von Dienstleistern "
+"im Nachhinein zu analysieren.\n"
+"\n"
+"\n"
+"E-Mail-Integration\n"
+"------------------\n"
+"\n"
+"Integrieren Sie alle Mitteilungen der Lieferanten zu den Bestellungen (oder "
+"Ausschreibungen), um\n"
+"die Rückverfolgbarkeit der Verhandlungen oder des Kundendienstes zu "
+"gewährleisten. Verwenden Sie das\n"
+"Forderungsmanagementmodul, um Probleme im Zusammenhang mit Lieferanten zu "
+"verfolgen.\n"
+"\n"
+"Standardpreis, Durchschnittspreis, FIFO\n"
+"-----------------------------------\n"
+"\n"
+"Verwenden Sie die Kalkulationsmethode, die Ihrem Geschäft entspricht: "
+"Standardpreis, Durchschnittspreis, FIFO oder LIFO. Sie erhalten Ihre "
+"Buchhaltungseinträge und die korrekte Bestandsbewertung in Echtzeit; Odoo "
+"verwaltet alles für Sie, auf transparente Weise.\n"
+"\n"
+"Lieferantenpreislisten importieren\n"
+"--------------------------\n"
+"\n"
+"Treffen Sie intelligente Kaufentscheidungen anhand der besten Preise. "
+"Importieren Sie mühelos die Preislisten\n"
+"Ihrer Lieferanten, um intelligentere Kaufentscheidungen auf der Grundlage "
+"von Sonderangeboten, Mengenrabatten und speziellen Vertragsbedingungen "
+"fällen zu können. Sie können sogar Ihren\n"
+"Verkaufspreis von den Preisen Ihres Lieferanten abhängig machen.\n"
+"\n"
+"Produkt- und Rechnungskontrolle\n"
+"-----------------------------\n"
+"\n"
+"Kein Produkt und keine Bestellung wird vergessen, die Bestandskontrolle "
+"ermöglicht Ihnen die Verwaltung von\n"
+"Lieferrückständen, Rückerstattungen, Produktannahmen und Qualitätskontrolle. "
+"Wählen Sie die richtige\n"
+"Kontrollmethode nach Ihrem Bedarf.\n"
+"\n"
+"Kontrollieren Sie ganz leicht Lieferantenrechnungen. Wählen Sie die richtige "
+"Methode je nach\n"
+"Bedarf: Generieren Sie Rechnungsentwürfe auf Basis von Bestellungen oder "
+"gelieferten Produkten, erstellen Sie Rechnungen manuell und importieren Sie "
+"Zeilen aus Bestellungen\n"
+"usw.\n"
+"\n"
+
+#. module: purchase
+#: model:purchase.order.tag,name:purchase.purchase_tag_1
+msgid "Office Supplies"
+msgstr ""
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__product_template__purchase_method__purchase
@@ -2497,6 +2597,12 @@ msgid ""
 msgstr ""
 "Sobald Sie Ihre Produkte bei Ihrem Lieferanten bestellt haben, bestätigen "
 "Sie Ihre Angebotsanfrage, die dann in eine Bestellung umgewandelt wird."
+
+#. module: purchase
+#. odoo-python
+#: code:addons/purchase/models/purchase_order.py:0
+msgid "Only a purchase manager can approve this purchase order."
+msgstr "Nur ein Einkaufsmanager kann diese Bestellung genehmigen."
 
 #. module: purchase
 #. odoo-python
@@ -2639,6 +2745,12 @@ msgid "Please select bill lines with the same vendor."
 msgstr "Wählen Sie Rechnungszeilen mit demselben Lieferanten aus."
 
 #. module: purchase
+#. odoo-python
+#: code:addons/purchase/models/purchase_bill_line_match.py:0
+msgid "Please select purchase order lines with the same vendor."
+msgstr "Bitte wählen Sie Bestellzeilen mit demselben Lieferanten aus."
+
+#. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__pol_id
 msgid "Pol"
 msgstr "Bestellzeile"
@@ -2651,7 +2763,7 @@ msgstr "Portalzugriffs-URL"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__prepaid_expense
 msgid "Prepaid Expense"
-msgstr ""
+msgstr "Vorausbezahlte Ausgabe"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -2679,6 +2791,11 @@ msgstr "Drucken"
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__priority
 msgid "Priority"
 msgstr "Priorität"
+
+#. module: purchase
+#: model:ir.ui.menu,name:purchase.menu_purchase_procurement
+msgid "Procurement"
+msgstr ""
 
 #. module: purchase
 #: model:ir.model,name:purchase.model_product_template
@@ -2760,6 +2877,11 @@ msgstr "Einen doppelten Validierungsmechanismus für Einkäufe ermöglichen"
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
 msgid "Purchase"
 msgstr "Einkauf"
+
+#. module: purchase
+#: model_terms:ir.ui.view,arch_db:purchase.view_category_property_form
+msgid "Purchase Accruals"
+msgstr ""
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_res_config_settings__module_purchase_requisition
@@ -2932,9 +3054,21 @@ msgid "Purchase Order Name"
 msgstr "Bestellname"
 
 #. module: purchase
+#: model:ir.model,name:purchase.model_purchase_order_tag
+#: model_terms:ir.ui.view,arch_db:purchase.purchase_order_tag_form_view
+msgid "Purchase Order Tag"
+msgstr ""
+
+#. module: purchase
+#: model_terms:ir.ui.view,arch_db:purchase.purchase_order_tag_tree_view
+msgid "Purchase Order Tags"
+msgstr ""
+
+#. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/analytic_account.py:0
 #: model:ir.actions.act_window,name:purchase.purchase_form_action
+#: model:ir.model.fields,field_description:purchase.field_purchase_order_tag__purchase_order_ids
 #: model:ir.ui.menu,name:purchase.menu_purchase_form_action
 #: model_terms:ir.ui.view,arch_db:purchase.account_analytic_account_view_form_purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_home_menu_purchase
@@ -2981,7 +3115,7 @@ msgstr "Bestellungen mit nicht abgerechneten Positionen."
 #. module: purchase
 #: model:ir.module.module,summary:base.module_purchase
 msgid "Purchase orders, tenders and agreements"
-msgstr ""
+msgstr "Bestellungen, Ausschreibungen und Verträge"
 
 #. module: purchase
 #: model:ir.actions.server,name:purchase.purchase_send_reminder_mail_ir_actions_server
@@ -3108,6 +3242,8 @@ msgid ""
 "Quantity on hand minus outgoing quantity from Sales Orders plus incoming "
 "quantity from Purchase Orders"
 msgstr ""
+"Vorrätige Menge abzüglich der ausgehenden Menge aus Verkaufsaufträgen "
+"zuzüglich der eingehenden Menge aus Bestellungen"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -3344,7 +3480,7 @@ msgstr "SMS-Zustellungsfehler"
 #. odoo-javascript
 #: code:addons/purchase/static/src/js/tours/purchase.js:0
 msgid "Save the line."
-msgstr ""
+msgstr "Speichern Sie die Zeile."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_portal_content
@@ -3387,6 +3523,11 @@ msgstr ""
 "hinzuzufügen"
 
 #. module: purchase
+#: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
+msgid "Select a Product"
+msgstr "Produkt auswählen"
+
+#. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_move_form_inherit_purchase
 msgid "Select a purchase document"
 msgstr "Ein Einkaufsbeleg auswählen"
@@ -3395,7 +3536,7 @@ msgstr "Ein Einkaufsbeleg auswählen"
 #. odoo-javascript
 #: code:addons/purchase/static/src/js/tours/purchase.js:0
 msgid "Select price"
-msgstr ""
+msgstr "Preis auswählen"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__selected_seller_id
@@ -3610,6 +3751,25 @@ msgid "Supplier Pricelist"
 msgstr "Lieferantenpreisliste"
 
 #. module: purchase
+#: model_terms:ir.ui.view,arch_db:purchase.purchase_order_tag_tree_view
+msgid "Tag Name"
+msgstr ""
+
+#. module: purchase
+#: model:ir.model.constraint,message:purchase.constraint_purchase_order_tag_name_uniq
+msgid "Tag name already exists!"
+msgstr ""
+
+#. module: purchase
+#: model:ir.model.fields,field_description:purchase.field_purchase_order__tag_ids
+#: model_terms:ir.ui.view,arch_db:purchase.purchase_order_kpis_tree
+#: model_terms:ir.ui.view,arch_db:purchase.purchase_order_view_search
+#: model_terms:ir.ui.view,arch_db:purchase.purchase_order_view_tree
+#: model_terms:ir.ui.view,arch_db:purchase.view_purchase_order_filter
+msgid "Tags"
+msgstr ""
+
+#. module: purchase
 #: model:ir.model,name:purchase.model_account_tax
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__price_tax
 msgid "Tax"
@@ -3745,6 +3905,14 @@ msgid "The ordered quantity has been updated."
 msgstr "Die bestellte Menge wurde aktualisiert."
 
 #. module: purchase
+#. odoo-python
+#: code:addons/purchase/models/res_partner.py:0
+msgid "The partner cannot be deleted because it is used as a dropship address"
+msgstr ""
+"Der Partner kann nicht gelöscht werden, da er als Streckengeschäftsadresse "
+"verwendet wird"
+
+#. module: purchase
 #: model_terms:ir.actions.act_window,help:purchase.act_res_partner_2_purchase_order
 msgid ""
 "The request for quotation is the first step of the purchases flow. Once\n"
@@ -3878,7 +4046,7 @@ msgstr "Insgesamt berechnet"
 #: model_terms:ir.ui.view,arch_db:purchase.product_product_purchase_tree_view
 #: model_terms:ir.ui.view,arch_db:purchase.product_template_purchase_tree_view
 msgid "Total Forecasted"
-msgstr ""
+msgstr "Insgesamt prognostiziert"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_tree
@@ -3926,10 +4094,11 @@ msgid "Total purchased amount"
 msgstr "Insgesamt eingekaufter Betrag"
 
 #. module: purchase
-#. odoo-javascript
-#: code:addons/purchase/static/src/product_catalog/kanban_renderer.xml:0
-msgid "Try removing the top filter to broaden your search"
-msgstr "Entfernen Sie den Filter oben, um Ihre Suche zu erweitern"
+#: model_terms:ir.ui.view,arch_db:purchase.product_view_help_catalog_purchase
+msgid ""
+"Try removing the top filter to broaden your search\n"
+"                        <br/>"
+msgstr ""
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order__activity_exception_decoration
@@ -4318,6 +4487,11 @@ msgid "billing"
 msgstr "Abrechnung"
 
 #. module: purchase
+#: model_terms:ir.ui.view,arch_db:purchase.purchase_order_tag_form_view
+msgid "e.g. IT Equipment"
+msgstr ""
+
+#. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_product_supplier_inherit
 msgid "e.g. There is a newer version of this product."
 msgstr "z. B. Es gibt eine neuere Version dieses Produkts."
@@ -4352,8 +4526,8 @@ msgstr "res_id"
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
-msgid "res_model_id"
-msgstr "res_model_id"
+msgid "res_model"
+msgstr "res_model"
 
 #. module: purchase
 #. odoo-python
@@ -4399,6 +4573,3 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} Angebotsanfrage (Ref. {{ object.name or 'k. "
 "A.' }})"
-
-#~ msgid "Translated Product Name"
-#~ msgstr "Übersetzter Produktname"

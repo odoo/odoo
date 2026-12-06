@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 14:04+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/"
@@ -109,6 +109,8 @@ msgid ""
 "Allows organizing deliveries by dock, assigning drivers and vehicles, and "
 "printing the associated consignment notes."
 msgstr ""
+"Ermöglicht die Organisation von Lieferungen nach Laderampe, die Zuweisung "
+"von Fahrern und Fahrzeugen sowie den Druck der zugehörigen Frachtbriefe."
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -118,7 +120,7 @@ msgstr "Beigefügte Dokumente"
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__auto_print_cmr_report
 msgid "Auto Print Consignment Note (CMR)"
-msgstr ""
+msgstr "Frachtbrief (CMR) automatisch drucken"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -137,19 +139,9 @@ msgid "Batches by Route"
 msgstr "Stapel nach Route"
 
 #. module: stock_fleet
-#: model:ir.model,name:stock_fleet.model_report_stock_fleet_report_cmr_batch
-msgid "CMR Batch Report"
-msgstr "CMR-Sammelbericht"
-
-#. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "CMR INTERNATIONAL CONSIGNMENT NOTE"
 msgstr "CMR-FRACHTBRIEF"
-
-#. module: stock_fleet
-#: model:ir.model,name:stock_fleet.model_report_stock_fleet_report_cmr
-msgid "CMR Report"
-msgstr "CMR-Bericht"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_type_kanban_inherit_stock_fleet
@@ -236,8 +228,6 @@ msgstr "Versandabwicklung"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__display_name
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr__display_name
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr_batch__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__display_name
@@ -282,11 +272,6 @@ msgstr ""
 "Wellenformansicht und in der Kanban-Übersicht der Vorgänge anzuzeigen."
 
 #. module: stock_fleet
-#: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__end_date
-msgid "End Date"
-msgstr "Enddatum"
-
-#. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "Established in / on"
 msgstr "Ausgefertigt in/am"
@@ -313,8 +298,6 @@ msgstr "Bruttogewicht in kg"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__id
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr__id
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr_batch__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__id
@@ -328,6 +311,8 @@ msgid ""
 "If this checkbox is ticked, Odoo will automatically print the Consignment "
 "Note (CMR) of a delivery when it is validated."
 msgstr ""
+"Wenn dieses Kontrollkästchen aktiviert ist, druckt Odoo den Frachtbrief "
+"(CMR) einer Lieferung automatisch, sobald sie validiert wird."
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -455,16 +440,6 @@ msgid "Sequence"
 msgstr "Sequenz"
 
 #. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Shipping Volume"
-msgstr "Versandvolumen"
-
-#. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Shipping Weight"
-msgstr "Versandgewicht"
-
-#. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "Signature and stamp of the carrier"
 msgstr "Unterschrift und Stempel des Frachtführers"
@@ -497,12 +472,12 @@ msgstr "Statistik"
 #. module: stock_fleet
 #: model:ir.module.module,shortdesc:base.module_stock_fleet
 msgid "Stock Transport"
-msgstr ""
+msgstr "Bestandstransport"
 
 #. module: stock_fleet
 #: model:ir.module.module,summary:base.module_stock_fleet
 msgid "Stock Transport Management"
-msgstr ""
+msgstr "Lager- und Transportmanagement"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -553,16 +528,6 @@ msgstr "Zu zahlen durch"
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
 msgid "Tomorrow"
 msgstr "Morgen"
-
-#. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Total Shipping Volume"
-msgstr "Gesamtversandvolumen"
-
-#. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Total Shipping Weight"
-msgstr "Gesamtversandgewicht"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -662,6 +627,3 @@ msgstr "PLZ"
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_form
 msgid "semi-truck"
 msgstr "Sattelzug"
-
-#~ msgid "Operation Type"
-#~ msgstr "Vorgangsart"

@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 14:01+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -37,6 +37,13 @@ msgid ""
 "or in Odoo reports to analyze the efficiency of those campaigns in terms of "
 "lead generation, related revenues (sales orders), recruitment, etc.\n"
 msgstr ""
+"\n"
+"Generează linkuri scurte cu parametri de urmărire analitică (UTM) pentru a "
+"distribui paginile în campanii de marketing.\n"
+"Parametrii pot fi folosiți în Google Analytics pentru a urmări clicurile și "
+"vizitatorii sau în rapoartele Odoo pentru a analiza eficiența campaniilor "
+"privind generarea de oportunități, veniturile asociate (comenzi de vânzare), "
+"recrutarea etc.\n"
 
 #. module: website_links
 #. odoo-javascript
@@ -48,23 +55,26 @@ msgstr "# de click-uri"
 #: model_terms:ir.ui.view,arch_db:website_links.create_shorten_url
 msgid ""
 "<a class=\"copy-to-clipboard btn btn-success text-nowrap "
-"o_translate_inline\"><i class=\"oi me-2\" data-icon=\"content_copy\"/>Copy</"
-"a>\n"
+"o_translate_inline\"><i class=\"oi me-2\" data-icon=\"content_copy\" "
+"role=\"img\" aria-hidden=\"true\"/>Copy</a>\n"
 "                                        <a class=\"download-qr-code btn btn-"
 "info text-nowrap o_translate_inline\"><i class=\"oi align-middle me-2\" data-"
-"icon=\"qr_code\"/>Download QR Code</a>"
+"icon=\"qr_code\" role=\"img\" aria-hidden=\"true\"/>Download QR Code</a>"
 msgstr ""
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.graphs
 msgid ""
-"<i class=\"oi align-middle me-2\" data-icon=\"qr_code\"/>Download QR Code"
+"<i class=\"oi align-middle me-2\" data-icon=\"qr_code\" role=\"img\" aria-"
+"hidden=\"true\"/>Download QR Code"
 msgstr ""
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.graphs
-msgid "<i class=\"oi me-2\" data-icon=\"content_copy\"/>Copy"
-msgstr "<i class=\"oi me-2\" data-icon=\"content_copy\"/>Copiază"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"content_copy\" role=\"img\" aria-"
+"hidden=\"true\"/>Copy"
+msgstr ""
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.graphs
@@ -78,6 +88,14 @@ msgid ""
 "a>\n"
 "                                    </span>"
 msgstr ""
+"<span class=\"o_website_links_edit_tools\">\n"
+"                                        <a role=\"button\" "
+"class=\"o_website_links_ok_edit btn btn-sm btn-primary o_translate_inline\" "
+"href=\"#\">ok</a> sau\n"
+"                                        <a "
+"class=\"o_website_links_cancel_edit o_translate_inline\" "
+"href=\"#\">anulează</a>\n"
+"                                    </span>"
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.create_shorten_url
@@ -95,6 +113,18 @@ msgid ""
 "a>\n"
 "                                        </span>"
 msgstr ""
+"<span class=\"o_website_links_short_url d-flex align-items-center text-"
+"nowrap text-truncate\" id=\"short_url\"><span id=\"short-url-host\" "
+"class=\"text-truncate\"/><span id=\"o_website_links_code\"/></span>\n"
+"                                        <span "
+"class=\"o_website_links_edit_tools text-nowrap d-none\">\n"
+"                                            <a role=\"button\" "
+"class=\"o_website_links_ok_edit btn btn-sm btn-primary o_translate_inline\" "
+"href=\"#\">ok</a> sau\n"
+"                                            <a "
+"class=\"o_website_links_cancel_edit o_translate_inline\" "
+"href=\"#\">anulează</a>\n"
+"                                        </span>"
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.create_shorten_url
@@ -166,7 +196,7 @@ msgstr "Creează un alt tracker"
 #. odoo-javascript
 #: code:addons/website_links/static/src/xml/website_links_tags_wrapper.xml:0
 msgid "Create option \""
-msgstr ""
+msgstr "Creează opțiunea \""
 
 #. module: website_links
 #: model:ir.model.fields,field_description:website_links.field_link_tracker__display_name
@@ -187,7 +217,7 @@ msgstr "Generează tracker de link"
 #. module: website_links
 #: model:ir.module.module,summary:base.module_website_links
 msgid "Generate trackable & short URLs"
-msgstr ""
+msgstr "Generează URL-uri scurte și urmăribile"
 
 #. module: website_links
 #: model:ir.model.fields,field_description:website_links.field_link_tracker__id
@@ -250,6 +280,14 @@ msgstr "Nr. Click-uri"
 msgid ""
 "Only letters (A–Z, a–z), numbers (0–9), underscores (_) and hyphens (-) are "
 "allowed. No spaces."
+msgstr ""
+"Sunt permise doar litere (A–Z, a–z), cifre (0–9), caractere de subliniere "
+"(_) și cratime (-). Fără spații."
+
+#. module: website_links
+#. odoo-javascript
+#: code:addons/website_links/static/src/xml/recent_link.xml:0
+msgid "Open in new tab"
 msgstr ""
 
 #. module: website_links
@@ -349,7 +387,7 @@ msgstr "clicuri"
 #. odoo-javascript
 #: code:addons/website_links/static/src/interactions/website_links_charts.js:0
 msgid "countries"
-msgstr ""
+msgstr "țări"
 
 #. module: website_links
 #: model_terms:ir.ui.view,arch_db:website_links.create_shorten_url

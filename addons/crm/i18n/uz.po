@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 12:56+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/crm/uz/"
@@ -328,21 +328,21 @@ msgstr ""
 msgid ""
 "<t>\n"
 "Hi <t t-out=\"object.partner_id and object.partner_id.name or ''\">Acme "
-"Corporation</t>,<br/><br/>\n"
+"Corporation</t>,<br><br>\n"
 "Welcome to <t t-out=\"object.company_id.name or ''\">My Company (San "
 "Francisco)</t>.\n"
 "It's great to meet you! Now that you're on board, you'll discover what <t t-"
 "out=\"object.company_id.name or ''\">My Company (San Francisco)</t> has to "
 "offer. My name is <t t-out=\"object.user_id.name or ''\">Marc Demo</t> and "
-"I'll help you get the most out of Odoo. Could we plan a quick demo soon?<br/"
-">\n"
-"Feel free to reach out at any time!<br/><br/>\n"
-"Best,<br/>\n"
+"I'll help you get the most out of Odoo. Could we plan a quick demo soon?"
+"<br>\n"
+"Feel free to reach out at any time!<br><br>\n"
+"Best,<br>\n"
 "<t t-if=\"object.user_id\">\n"
 "    <b><t t-out=\"object.user_id.name or ''\">Marc Demo</t></b>\n"
-"    <br/>Email: <t t-out=\"object.user_id.email or "
+"    <br>Email: <t t-out=\"object.user_id.email or "
 "''\">mark.brown23@example.com</t>\n"
-"    <br/>Phone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
+"    <br>Phone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
 "</t>\n"
 "<t t-else=\"\">\n"
 "    <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</"
@@ -559,6 +559,12 @@ msgid "Add a qualification step before the creation of an opportunity"
 msgstr "Imkoniyat yaratishdan oldin malaka bosqichini qo‘shing"
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_tag_ids
+msgid ""
+"Add tags to sort your opportunities at a glance (e.g. Product, Services)."
+msgstr ""
+
+#. module: crm
 #: model:ir.actions.act_window,name:crm.mail_followers_edit_action_from_lead
 #, fuzzy
 msgid "Add/Remove Followers"
@@ -644,7 +650,7 @@ msgstr "Taxallusli model"
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/components/team_switcher/team_switcher.js:0
-msgid "All Sales Teams"
+msgid "All Teams"
 msgstr ""
 
 #. module: crm
@@ -671,8 +677,7 @@ msgid "Archived"
 msgstr "Arxivlangan"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid ""
 "As you are a member of no Sales Team, you are showed the entire Pipeline.<br/"
 ">"
@@ -1049,6 +1054,7 @@ msgid "Configuration"
 msgstr "Konfiguratsiya"
 
 #. module: crm
+#: model:web_tutorial.tutorial,end_message:crm.crm_tutorial
 #: model_terms:web_tour.tour,rainbow_man_message:crm.crm_tour
 #, fuzzy
 msgid "Congrats, best of luck catching such big fish! :)"
@@ -1259,10 +1265,9 @@ msgstr ""
 "yarating."
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 #: model_terms:ir.actions.act_window,help:crm.crm_case_form_view_salesteams_lead
 #: model_terms:ir.actions.act_window,help:crm.crm_case_form_view_salesteams_opportunity
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 #, fuzzy
 msgid "Create a new lead"
 msgstr "Yangi potensial mijoz yaratish"
@@ -1274,9 +1279,8 @@ msgid "Create an Opportunity"
 msgstr "Imkoniyat yarating"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 #, fuzzy
 msgid "Create an opportunity to start playing with your pipeline."
 msgstr "Quvuringiz bilan ishlashni boshlash uchun imkoniyat yarating."
@@ -1407,6 +1411,13 @@ msgstr "O‘tkazib yuborish muddati"
 #, fuzzy
 msgid "Deadline: %s"
 msgstr "Muhlat: %s"
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_won
+msgid ""
+"Deal closed? Mark the opportunity as won. If it's lost, mark it as lost "
+"instead, to keep track of why."
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_defaults
@@ -1941,6 +1952,11 @@ msgid "Go, go, go! Congrats for your first deal."
 msgstr "Oldinga! Birinchi bitimingiz bilan tabriklaymiz."
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_new
+msgid "Got a new lead? Click here to create your first opportunity."
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__has_message
 #, fuzzy
 msgid "Has Message"
@@ -1984,6 +2000,11 @@ msgstr "Tarixiy g‘alaba ko‘rsatkichi"
 #, fuzzy
 msgid "Hours"
 msgstr "Soatlar"
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_expected_revenue
+msgid "How much could this deal bring in? Enter the expected revenue."
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_calendar_event__id
@@ -2187,6 +2208,11 @@ msgstr "G‘alaba bosqichimi?"
 #, fuzzy
 msgid "Is automated probability?"
 msgstr "Avtomatlashtirilgan ehtimollikmi?"
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_priority
+msgid "Is it a promising one? Add stars to make it stand out in your pipeline."
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__duration_tracking
@@ -2657,6 +2683,11 @@ msgid "Located in"
 msgstr "Joylashgan joy"
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_edit
+msgid "Looking good! Now open the opportunity to see all its details."
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_action_my_activities
 #, fuzzy
 msgid "Looks like nothing is planned."
@@ -2749,6 +2780,12 @@ msgid "Mail plugins"
 msgstr ""
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_stage_id
+msgid ""
+"Making progress? Move the opportunity to the next stage of your pipeline."
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
 #, fuzzy
 msgid "Manage Recurring Plans"
@@ -2765,6 +2802,11 @@ msgstr ""
 msgid ""
 "Manage members or partners. Members get levels and pricelists, partners "
 "allow lead assignment and commission plans."
+msgstr ""
+
+#. module: crm
+#: model:web_tutorial.tutorial,title:crm.crm_tutorial
+msgid "Manage your sales pipeline"
 msgstr ""
 
 #. module: crm
@@ -3185,6 +3227,11 @@ msgid "Not specified"
 msgstr "Ko‘rsatilmagan"
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_description
+msgid "Note what your customer needs, so nothing gets forgotten."
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__description
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 #, fuzzy
@@ -3506,6 +3553,7 @@ msgstr "Menga biriktirilgan imkoniyatlar"
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead__type__opportunity
 #: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_tree_view_oppor
+#: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_team_view_kanban_dashboard
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 #, fuzzy
@@ -4202,13 +4250,10 @@ msgstr "Ketma-ketlik"
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_recurring_plan_action
-#, fuzzy
 msgid ""
 "Set Recurring Plans on Opportunities to display the contracts' renewal "
-"periodicity<br>(e.g: Monthly, Yearly)."
+"frequency<br>(e.g: Monthly, Yearly)."
 msgstr ""
-"Shartnomalarning yangilanish davriyligini ko‘rsatish uchun imkoniyatlarga "
-"takrorlanuvchi rejalar o‘rnating<br>(masalan: oylik, yillik)."
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_stage_action
@@ -4796,16 +4841,12 @@ msgstr ""
 "(max_length)s guruhlar bo‘yicha birlashtirilishi mumkin."
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
-msgid ""
-"To work with the CRM, you should <a name=\"%d\" type=\"action\" "
-"tabindex=\"-1\">join a Team.</a>"
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
+msgid "To work with the CRM, you should"
 msgstr ""
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "To work with the CRM, you should be added to a Team."
 msgstr ""
 
@@ -5007,20 +5048,10 @@ msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 #, fuzzy
 msgid "Use the <i>New</i> button, or send an email to"
 msgstr "<i>Yangi</i> tugmasidan foydalaning yoki email yuboring"
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
-#, fuzzy
-msgid ""
-"Use the <i>New</i> button, or send an email to %(email_link)s to test the "
-"email gateway."
-msgstr ""
-"<i>Yangi</i> tugmasidan foydalaning yoki elektron pochta shlyuzini sinab "
-"ko‘rish uchun %(email_link)s manziliga xat yuboring."
 
 #. module: crm
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_7
@@ -5145,6 +5176,19 @@ msgstr ""
 #, fuzzy
 msgid "What went wrong?"
 msgstr "Nima noto‘g‘ri ketdi?"
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_name
+msgid ""
+"What's the deal about? Name your opportunity, or keep the one made from the "
+"customer."
+msgstr ""
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_partner_id
+msgid ""
+"Who is it for? Type a few letters to find your customer, or create a new one."
+msgstr ""
 
 #. module: crm
 #. odoo-javascript
@@ -5386,6 +5430,11 @@ msgid "incoming email"
 msgstr "kiruvchi xat"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
+msgid "join a Team."
+msgstr ""
+
+#. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lost_reason.py:0
 #, fuzzy
@@ -5442,6 +5491,7 @@ msgstr "bu potensial mijoz"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 #, fuzzy
 msgid "to test the email gateway."
 msgstr "elektron pochta shlyuzini sinash uchun."
@@ -5481,11 +5531,3 @@ msgstr "haqiqiy elektron pochta manzili"
 #, fuzzy
 msgid "valid phone number"
 msgstr "haqiqiy telefon raqami"
-
-#, fuzzy
-#~ msgid "Website Messages"
-#~ msgstr "Veb-sayt xabarlari"
-
-#, fuzzy
-#~ msgid "Website communication history"
-#~ msgstr "Veb-sayt orqali muloqot tarixi"

@@ -29,13 +29,13 @@ msgstr ""
 #. module: auth_password_policy
 #: model:ir.model,name:auth_password_policy.model_res_config_settings
 msgid "Config Settings"
-msgstr "Configurações"
+msgstr "Definições"
 
 #. module: auth_password_policy
 #: model:ir.model.fields,field_description:auth_password_policy.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:auth_password_policy.field_res_users__display_name
 msgid "Display Name"
-msgstr "Nome"
+msgstr "Nome a apresentar"
 
 #. module: auth_password_policy
 #: model:ir.model.fields,field_description:auth_password_policy.field_res_config_settings__id
@@ -47,6 +47,8 @@ msgstr "ID"
 #: model:ir.module.module,summary:base.module_auth_password_policy
 msgid "Implement basic password policy configuration & check"
 msgstr ""
+"Implemente uma política básica de configuração e verificação de palavras-"
+"passe"
 
 #. module: auth_password_policy
 #. odoo-javascript
@@ -64,18 +66,19 @@ msgstr "Tamanho minimo da palavra-passe"
 msgid ""
 "Minimum number of characters passwords must contain, set to 0 to disable."
 msgstr ""
-"Número mínimo de caracteres que senhas devem conter. Use 0 para desabilitar."
+"Número mínimo de caracteres que as palavras-passe devem conter. Defina como "
+"0 para desativar."
 
 #. module: auth_password_policy
 #. odoo-javascript
 #: code:addons/auth_password_policy/static/src/password_field.js:0
 msgid "Password"
-msgstr "Senha"
+msgstr "Palavra-passe"
 
 #. module: auth_password_policy
 #: model:ir.module.module,shortdesc:base.module_auth_password_policy
 msgid "Password Policy"
-msgstr ""
+msgstr "Política de palavra-passe"
 
 #. module: auth_password_policy
 #. odoo-javascript
@@ -88,14 +91,15 @@ msgid ""
 msgstr ""
 "Obrigatório: %s\n"
 "\n"
-"Dica: para aumentar a segurança da senha, use várias palavras e carateres "
-"não alfabéticos."
+"Sugestão: para aumentar a segurança da palavra-passe, aumente o seu "
+"comprimento, utilize várias palavras e inclua caracteres que não sejam "
+"letras."
 
 #. module: auth_password_policy
 #. odoo-javascript
 #: code:addons/auth_password_policy/static/src/password_meter.js:0
 msgid "Strong"
-msgstr ""
+msgstr "Forte"
 
 #. module: auth_password_policy
 #: model:ir.model,name:auth_password_policy.model_res_users
@@ -106,7 +110,7 @@ msgstr "Utilizador"
 #. odoo-javascript
 #: code:addons/auth_password_policy/static/src/password_meter.js:0
 msgid "Weak"
-msgstr ""
+msgstr "Fraca"
 
 #. module: auth_password_policy
 #. odoo-python
@@ -115,6 +119,8 @@ msgid ""
 "Your password must contain at least %(minimal_length)d characters and only "
 "has %(current_count)d."
 msgstr ""
+"A sua palavra-passe deve conter pelo menos %(minimal_length)d caracteres, "
+"mas contém apenas %(current_count)d."
 
 #. module: auth_password_policy
 #. odoo-javascript
@@ -138,4 +144,4 @@ msgstr "pelo menos %s palavras"
 #. odoo-javascript
 #: code:addons/auth_password_policy/static/src/password_meter.js:0
 msgid "no requirements"
-msgstr ""
+msgstr "sem requisitos"

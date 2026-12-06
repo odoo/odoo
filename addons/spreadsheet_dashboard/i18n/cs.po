@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 20:25+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Czech <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -48,7 +48,7 @@ msgstr ""
 #. module: spreadsheet_dashboard
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard__group_ids
 msgid "Access Groups"
-msgstr ""
+msgstr "Přístupové skupiny"
 
 #. module: spreadsheet_dashboard
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard_share__access_token
@@ -60,7 +60,7 @@ msgstr "Přístupový token"
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard_share__active
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_share_view_search
 msgid "Active"
-msgstr ""
+msgstr "Aktivní"
 
 #. module: spreadsheet_dashboard
 #: model:res.groups,name:spreadsheet_dashboard.group_dashboard_manager
@@ -70,7 +70,7 @@ msgstr "Admin"
 #. module: spreadsheet_dashboard
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_favorite_filters_view_form
 msgid "All users"
-msgstr ""
+msgstr "Všichni uživatelé"
 
 #. module: spreadsheet_dashboard
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard__allowed_user_ids
@@ -87,7 +87,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_favorite_filters_view_form
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_favorite_filters_view_search
 msgid "Archived"
-msgstr ""
+msgstr "Archivováno"
 
 #. module: spreadsheet_dashboard
 #. odoo-javascript
@@ -108,6 +108,12 @@ msgstr "Vyberte dashboard...."
 
 #. module: spreadsheet_dashboard
 #. odoo-javascript
+#: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_action/dashboard_filter_list/dashboard_filter_list.xml:0
+msgid "Clear filter"
+msgstr ""
+
+#. module: spreadsheet_dashboard
+#. odoo-javascript
 #: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_action/dashboard_action.xml:0
 msgid "Close sidebar"
 msgstr ""
@@ -122,6 +128,12 @@ msgstr "Společnosti"
 #: model:ir.ui.menu,name:spreadsheet_dashboard.spreadsheet_dashboard_menu_configuration
 msgid "Configuration"
 msgstr "Konfigurace"
+
+#. module: spreadsheet_dashboard
+#. odoo-javascript
+#: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_share_button/dashboard_share_button.js:0
+msgid "Copied"
+msgstr ""
 
 #. module: spreadsheet_dashboard
 #: model:ir.model,name:spreadsheet_dashboard.model_spreadsheet_dashboard_share
@@ -195,13 +207,13 @@ msgstr "Dashboardy"
 #. module: spreadsheet_dashboard
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard_favorite_filters__is_default
 msgid "Default Filter"
-msgstr ""
+msgstr "Výchozí filtr"
 
 #. module: spreadsheet_dashboard
 #. odoo-javascript
 #: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_action/dashboard_search_bar_menu/dashboard_search_bar_menu.xml:0
 msgid "Discard"
-msgstr ""
+msgstr "Zrušit"
 
 #. module: spreadsheet_dashboard
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard__display_name
@@ -237,12 +249,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_action/dashboard_search_bar_menu/dashboard_search_bar_menu.xml:0
 msgid "Filter"
-msgstr ""
+msgstr "Filtr"
 
 #. module: spreadsheet_dashboard
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard_favorite_filters__name
 msgid "Filter Name"
-msgstr ""
+msgstr "Název filtru"
 
 #. module: spreadsheet_dashboard
 #. odoo-javascript
@@ -254,17 +266,17 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet_dashboard/static/src/public/public_dashboard.xml:0
 msgid "Filters"
-msgstr ""
+msgstr "Filtry"
 
 #. module: spreadsheet_dashboard
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_favorite_filters_view_search
 msgid "Filters shared with all users"
-msgstr ""
+msgstr "Filtry sdílené se všemi uživateli"
 
 #. module: spreadsheet_dashboard
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_favorite_filters_view_search
 msgid "Filters shared with myself"
-msgstr ""
+msgstr "Filtry sdílené se mnou"
 
 #. module: spreadsheet_dashboard
 #: model:spreadsheet.dashboard.group,name:spreadsheet_dashboard.spreadsheet_dashboard_group_finance
@@ -272,9 +284,21 @@ msgid "Finance"
 msgstr "Finance"
 
 #. module: spreadsheet_dashboard
+#. odoo-javascript
+#: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_share_button/dashboard_share_button.xml:0
+msgid "Frozen version - Anyone can view"
+msgstr ""
+
+#. module: spreadsheet_dashboard
+#. odoo-javascript
+#: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_share_button/dashboard_share_button.xml:0
+msgid "Generating sharing link"
+msgstr ""
+
+#. module: spreadsheet_dashboard
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_favorite_filters_view_search
 msgid "Global"
-msgstr ""
+msgstr "Globální"
 
 #. module: spreadsheet_dashboard
 #. odoo-javascript
@@ -304,7 +328,7 @@ msgstr "ID"
 #. module: spreadsheet_dashboard
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_share_view_search
 msgid "Inactive"
-msgstr ""
+msgstr "Neaktivní"
 
 #. module: spreadsheet_dashboard
 #: model:ir.model.fields,help:spreadsheet_dashboard.field_spreadsheet_dashboard__is_favorite
@@ -368,7 +392,7 @@ msgstr ""
 #. module: spreadsheet_dashboard
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_favorite_filters_view_search
 msgid "My filters"
-msgstr ""
+msgstr "Moje filtry"
 
 #. module: spreadsheet_dashboard
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard__name
@@ -376,6 +400,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard_share__name
 msgid "Name"
 msgstr "Název"
+
+#. module: spreadsheet_dashboard
+#. odoo-javascript
+#: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_action/dashboard_date_filter/dashboard_date_filter.xml:0
+msgid "Next period"
+msgstr ""
 
 #. module: spreadsheet_dashboard
 #. odoo-javascript
@@ -416,6 +446,12 @@ msgid "Open sidebar"
 msgstr ""
 
 #. module: spreadsheet_dashboard
+#. odoo-javascript
+#: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_action/dashboard_date_filter/dashboard_date_filter.xml:0
+msgid "Previous period"
+msgstr ""
+
+#. module: spreadsheet_dashboard
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard__is_published
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_view_search
 msgid "Published"
@@ -436,6 +472,12 @@ msgstr "Odebrat"
 #: model:spreadsheet.dashboard.group,name:spreadsheet_dashboard.spreadsheet_dashboard_group_sales
 msgid "Sales"
 msgstr "Prodej"
+
+#. module: spreadsheet_dashboard
+#. odoo-javascript
+#: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_action/dashboard_search_bar/dashboard_search_bar.xml:0
+msgid "Search"
+msgstr ""
 
 #. module: spreadsheet_dashboard
 #. odoo-javascript
@@ -480,15 +522,27 @@ msgid "Services"
 msgstr "Servisní služby"
 
 #. module: spreadsheet_dashboard
+#. odoo-javascript
+#: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_share_button/dashboard_share_button.xml:0
+msgid "Share"
+msgstr ""
+
+#. module: spreadsheet_dashboard
 #: model:ir.actions.act_window,name:spreadsheet_dashboard.spreadsheet_dashboard_share_action_configuration_share_links
 #: model:ir.ui.menu,name:spreadsheet_dashboard.spreadsheet_dashboard_share_menu_configuration_share_links
 msgid "Share links"
 msgstr ""
 
 #. module: spreadsheet_dashboard
+#. odoo-javascript
+#: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_share_button/dashboard_share_button.xml:0
+msgid "Share to web"
+msgstr ""
+
+#. module: spreadsheet_dashboard
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_favorite_filters_view_form
 msgid "Shared with"
-msgstr ""
+msgstr "Sdíleno s"
 
 #. module: spreadsheet_dashboard
 #. odoo-javascript
@@ -500,7 +554,7 @@ msgstr ""
 #: model:ir.module.module,description:base.module_spreadsheet_dashboard
 #: model:ir.module.module,summary:base.module_spreadsheet_dashboard
 msgid "Spreadsheet"
-msgstr ""
+msgstr "Tabulka"
 
 #. module: spreadsheet_dashboard
 #: model:ir.model,name:spreadsheet_dashboard.model_spreadsheet_dashboard
@@ -522,7 +576,7 @@ msgstr ""
 #. module: spreadsheet_dashboard
 #: model:ir.module.module,shortdesc:base.module_spreadsheet_dashboard
 msgid "Spreadsheet dashboard"
-msgstr ""
+msgstr "Tabulky - Ovládací panely"
 
 #. module: spreadsheet_dashboard
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard__spreadsheet_binary_data
@@ -532,11 +586,19 @@ msgid "Spreadsheet file"
 msgstr ""
 
 #. module: spreadsheet_dashboard
+#. odoo-javascript
+#: code:addons/spreadsheet_dashboard/static/src/bundle/dashboard_share_button/dashboard_share_button.xml:0
+msgid "Spreadsheet published"
+msgstr ""
+
+#. module: spreadsheet_dashboard
 #: model:ir.model.fields,help:spreadsheet_dashboard.field_spreadsheet_dashboard_favorite_filters__user_ids
 msgid ""
 "The users the filter is shared with. If empty, the filter is shared with all "
 "users."
 msgstr ""
+"Uživatelé, se kterými je filtr sdělen. Pokud je pole prázdné, je filtr "
+"sdělen se všemi uživateli."
 
 #. module: spreadsheet_dashboard
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard__thumbnail
@@ -560,7 +622,7 @@ msgstr "URL"
 #: model:res.groups.privilege,placeholder:spreadsheet_dashboard.res_groups_privilege_dashboard
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_favorite_filters_view_search
 msgid "User"
-msgstr ""
+msgstr "Uživatel"
 
 #. module: spreadsheet_dashboard
 #: model:ir.actions.act_window,name:spreadsheet_dashboard.actions_spreadsheet_dashboard_favorite_filters_view
@@ -571,7 +633,7 @@ msgstr ""
 #. module: spreadsheet_dashboard
 #: model:ir.model.fields,field_description:spreadsheet_dashboard.field_spreadsheet_dashboard_favorite_filters__user_ids
 msgid "Users"
-msgstr ""
+msgstr "Uživatelé"
 
 #. module: spreadsheet_dashboard
 #: model:ir.model.fields,help:spreadsheet_dashboard.field_spreadsheet_dashboard__allowed_user_ids
@@ -586,7 +648,7 @@ msgstr ""
 #. module: spreadsheet_dashboard
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_view_list
 msgid "View"
-msgstr ""
+msgstr "Zobrazení"
 
 #. module: spreadsheet_dashboard
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_view_form
@@ -622,7 +684,7 @@ msgstr ""
 #: code:addons/spreadsheet_dashboard/controllers/share.py:0
 msgid ""
 "You don't have the rights to export data. Please contact an Administrator."
-msgstr ""
+msgstr "Nemáte práva na export dat. Obraťte se na správce."
 
 #. module: spreadsheet_dashboard
 #: model_terms:ir.ui.view,arch_db:spreadsheet_dashboard.spreadsheet_dashboard_view_form

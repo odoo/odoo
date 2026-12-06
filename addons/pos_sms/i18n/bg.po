@@ -29,6 +29,12 @@ msgid ""
 "{{ object.pos_reference }}  for further reference\n"
 "            "
 msgstr ""
+"\n"
+"                {{ object.company_id.name }} : Вашата поръчка с референция: "
+"{{ object.pos_reference }} беше обработена успешно на стойност "
+"{{  object.currency_id.format(object.amount_total) }}. Използвайте "
+"{{ object.pos_reference }}  за бъдеща справка\n"
+"            "
 
 #. module: pos_sms
 #: model:ir.model,name:pos_sms.model_res_config_settings
@@ -57,7 +63,7 @@ msgstr ""
 #. module: pos_sms
 #: model:sms.template,name:pos_sms.sms_template_data_point_of_sale
 msgid "POS: Sent Order Confirmation via Text"
-msgstr ""
+msgstr "POS: Изпратено потвърждение на поръчка чрез текстово съобщение"
 
 #. module: pos_sms
 #: model:ir.model,name:pos_sms.model_pos_config
@@ -72,19 +78,19 @@ msgstr ""
 #. module: pos_sms
 #: model_terms:ir.ui.view,arch_db:pos_sms.pos_sms_res_config_settings_view_form
 msgid "Receipt template"
-msgstr ""
+msgstr "Шаблон за касова бележка"
 
 #. module: pos_sms
 #: model:ir.model.fields,help:pos_sms.field_pos_config__sms_receipt_template_id
 #: model:ir.model.fields,help:pos_sms.field_res_config_settings__pos_sms_receipt_template_id
 msgid "SMS will be sent to the customer based on this template"
-msgstr ""
+msgstr "SMS ще бъде изпратен на клиента въз основа на този шаблон"
 
 #. module: pos_sms
 #: model:ir.model.fields,field_description:pos_sms.field_pos_config__sms_receipt_template_id
 #: model:ir.model.fields,field_description:pos_sms.field_res_config_settings__pos_sms_receipt_template_id
 msgid "Sms Receipt template"
-msgstr ""
+msgstr "Шаблон за SMS касова бележка"
 
 #. module: pos_sms
 #: model:ir.module.module,description:base.module_pos_sms

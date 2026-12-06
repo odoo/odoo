@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:11+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -52,7 +52,7 @@ msgstr "现金设备 IP 地址"
 #. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__glory_use_lna
 msgid "Cash Machine Local Network Access"
-msgstr ""
+msgstr "现金设备局域网访问"
 
 #. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__glory_password
@@ -67,6 +67,7 @@ msgstr "现金设备用户名"
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/components/cancel_dialog.xml:0
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
 msgid "Cash machine error"
 msgstr "现金设备错误"
 
@@ -74,7 +75,7 @@ msgstr "现金设备错误"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.js:0
 msgid "Cash machine is disconnected"
-msgstr ""
+msgstr "现金设备已断开连接"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -85,6 +86,7 @@ msgstr "现金设备状态："
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/components/cancel_dialog.xml:0
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
 msgid "Close"
 msgstr "关闭"
 
@@ -92,7 +94,7 @@ msgstr "关闭"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/utils/constants.js:0
 msgid "Collection in progress"
-msgstr ""
+msgstr "正在回收现金"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -112,13 +114,13 @@ msgstr "正在点数"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/utils/constants.js:0
 msgid "Counting replenished cash"
-msgstr ""
+msgstr "正在清点补充的现金"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.xml:0
 msgid "Current cash machine status:"
-msgstr ""
+msgstr "当前现金设备状态："
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -151,6 +153,12 @@ msgstr "错误"
 
 #. module: pos_glory_cash
 #. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
+msgid "Error code:"
+msgstr ""
+
+#. module: pos_glory_cash
+#. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/utils/constants.js:0
 msgid "Failed to authenticate"
 msgstr "认证失败"
@@ -158,10 +166,16 @@ msgstr "认证失败"
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid "Failed to cancel cash machine transaction: %s."
+msgstr "取消现金机交易失败：%s。"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
 msgid ""
 "Failed to connect to Glory cash machine, please ensure it is switched on and "
 "connected to the network."
-msgstr ""
+msgstr "无法连接到 Glory 现金设备，请确保其已开机并连接到网络。"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -175,6 +189,12 @@ msgstr "无法登录 Glory 自动取款机，请检查配置的用户名和密�
 #: model_terms:ir.ui.view,arch_db:pos_glory_cash.pos_payment_method_view_form_inherit_pos_glory_cash
 msgid "Glory Settings"
 msgstr "Glory 设置"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
+msgid "Glory error animation."
+msgstr ""
 
 #. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__id
@@ -197,7 +217,16 @@ msgstr "正在初始化"
 #. module: pos_glory_cash
 #: model:ir.module.module,summary:base.module_pos_glory_cash
 msgid "Integrate your POS with a Glory automatic cash payment device"
+msgstr "将您的 POS 与 Glory 自动现金支付设备集成"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/utils/socket_io.js:0
+msgid ""
+"Local Network Access for the Glory machine is not supported on this browser. "
+"Please update your browser or disable Local Network Access."
 msgstr ""
+"此浏览器不支持Glory设备的本地网络访问。请更新您的浏览器或禁用本地网络访问。"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -214,13 +243,21 @@ msgstr "打开管理页面"
 #. module: pos_glory_cash
 #: model:ir.module.module,shortdesc:base.module_pos_glory_cash
 msgid "POS Glory Cash Machines"
-msgstr ""
+msgstr "POS Glory 现金设备"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.js:0
 msgid "Please configure the IP address before opening the admin page"
-msgstr ""
+msgstr "打开管理页面前请先配置 IP 地址"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"Please remove the cash from the exit of the cash machine before starting a "
+"transaction."
+msgstr "开始交易前，请先从现金机出钞口取走现金。"
 
 #. module: pos_glory_cash
 #: model:ir.model,name:pos_glory_cash.model_pos_payment_method
@@ -230,15 +267,21 @@ msgstr "POS 销售点付款方式"
 
 #. module: pos_glory_cash
 #. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
+msgid "Reset"
+msgstr ""
+
+#. module: pos_glory_cash
+#. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.xml:0
 msgid "Reset Cash Machine"
-msgstr ""
+msgstr "重置现金设备"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.js:0
 msgid "Reset complete"
-msgstr ""
+msgstr "重置完成"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -250,13 +293,19 @@ msgstr "正在重置"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.js:0
 msgid "Resetting cash machine..."
-msgstr ""
+msgstr "正在重置现金设备..."
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/utils/constants.js:0
 msgid "Starting payment"
 msgstr "正在启动支付"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
+msgid "The Glory machine is in an unknown error state."
+msgstr "Glory设备处于未知错误状态。"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -275,6 +324,14 @@ msgstr "现金设备中的以下硬币/纸币已耗尽："
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
 msgid ""
+"The cash machine is busy counting its inventory, please wait a few seconds "
+"and retry."
+msgstr "现金机正在盘点库存，请稍等几秒后重试。"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
 "The cash machine is busy with another operation. Do you want to cancel it?"
 msgstr "现金设备正在忙于另一项操作。您想取消吗？"
 
@@ -284,7 +341,7 @@ msgstr "现金设备正在忙于另一项操作。您想取消吗？"
 msgid ""
 "The cash machine is currently in collection/replenishment mode, please "
 "finish this process on the machine before making a payment."
-msgstr ""
+msgstr "现金设备当前处于回收/补充模式，请先在设备上完成该过程再进行支付。"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -300,10 +357,26 @@ msgstr "现金设备正被另一台销售终端使用。"
 
 #. module: pos_glory_cash
 #. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"The cash machine is not ready to start a transaction. Check all the covers "
+"are closed and then try again."
+msgstr "现金机尚未就绪，无法开始交易。请检查所有机盖是否已关闭，然后重试。"
+
+#. module: pos_glory_cash
+#. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
 #, fuzzy
 msgid "The cash machine is running low on the following coins/bills:"
 msgstr "现金设备中的以下硬币/纸币即将不足："
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"The cash machine is unable to return the inserted cash, please refund the "
+"client %s via another method."
+msgstr "现金机无法退回已投入的现金，请通过其他方式向客户退还%s。"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -324,13 +397,26 @@ msgstr "由于不可恢复的错误，支付失败 - 详情请查看现金设备
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
 msgid "The payment failed for an unknown reason: %s"
-msgstr ""
+msgstr "支付因未知原因失败：%s"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
-msgid "There is insufficient cash in the machine to give change."
-msgstr "设备内现金不足，无法进行找零。"
+msgid ""
+"There is an error with the bill or coin device. The machine will now be "
+"reset and the contents verified. Once this is complete, the amount that must "
+"be returned to the customer will be displayed."
+msgstr ""
+"纸币或硬币装置出现错误。设备即将重置并核验机内现金。完成后，将显示需退还给客"
+"户的金额。"
+
+#. module: pos_glory_cash
+#. odoo-javascript
+#: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
+msgid ""
+"There is insufficient cash in the machine to give change. You will need to "
+"refund %s via another method."
+msgstr "机内现金不足，无法找零。您需要通过其他方式退还%s。"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -356,13 +442,13 @@ msgstr "正在等待取走现金"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/utils/constants.js:0
 msgid "Waiting for cash to be replenished"
-msgstr ""
+msgstr "正在等待补充现金"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/utils/constants.js:0
 msgid "Waiting for coin overflow removal"
-msgstr ""
+msgstr "正在等待清除硬币溢出"
 
 #. module: pos_glory_cash
 #. odoo-javascript

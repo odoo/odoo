@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~12.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 13:43+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -32,7 +32,7 @@ msgstr "Addebito diretto ACH"
 #. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_acss_direct_debit
 msgid "ACSS direct debit"
-msgstr ""
+msgstr "Addebito diretto ACSS"
 
 #. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_affirm
@@ -68,11 +68,8 @@ msgstr "American Express"
 #: model:ir.module.module,summary:base.module_payment_stripe
 msgid "An Irish-American payment provider covering the US and many others."
 msgstr ""
-
-#. module: payment_stripe
-#: model:payment.method,name:payment_stripe.payment_method_apple_pay
-msgid "Apple Pay"
-msgstr "Apple Pay"
+"Un fornitore di pagamenti irlandese-americano che copre gli Stati Uniti e "
+"molti altri Paesi."
 
 #. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_bacs_direct_debit
@@ -190,11 +187,6 @@ msgid "Get your Secret and Publishable keys"
 msgstr "Ottieni chiavi secret e pubblicabili"
 
 #. module: payment_stripe
-#: model:payment.method,name:payment_stripe.payment_method_google_pay
-msgid "Google Pay"
-msgstr "Google Pay"
-
-#. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_grabpay
 msgid "GrabPay"
 msgstr "GrabPay"
@@ -263,6 +255,11 @@ msgid "PayNow"
 msgstr "PayNow"
 
 #. module: payment_stripe
+#: model:payment.method,name:payment_stripe.payment_method_paypal
+msgid "PayPal"
+msgstr ""
+
+#. module: payment_stripe
 #: model:ir.model,name:payment_stripe.model_payment_provider
 msgid "Payment Provider"
 msgstr "Fornitore di pagamento"
@@ -270,7 +267,7 @@ msgstr "Fornitore di pagamento"
 #. module: payment_stripe
 #: model:ir.module.module,shortdesc:base.module_payment_stripe
 msgid "Payment Provider: Stripe"
-msgstr ""
+msgstr "Fornitore di pagamenti: Stripe"
 
 #. module: payment_stripe
 #: model:ir.actions.act_window,name:payment_stripe.action_payment_provider_onboarding
@@ -292,11 +289,6 @@ msgstr "Transazione di pagamento"
 #: code:addons/payment_stripe/static/src/interactions/payment_form.js:0
 msgid "Payment processing failed"
 msgstr "Elaborazione del pagamento non riuscita"
-
-#. module: payment_stripe
-#: model:payment.method,name:payment_stripe.payment_method_paypal
-msgid "Paypal"
-msgstr "PayPal"
 
 #. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_pix
@@ -513,20 +505,3 @@ msgstr "CAP"
 #: model:payment.method,name:payment_stripe.payment_method_ideal_brand
 msgid "iDEAL"
 msgstr "iDEAL"
-
-#~ msgid "Connect Stripe"
-#~ msgstr "Connect Stripe"
-
-#~ msgid ""
-#~ "You cannot set the provider state to Enabled until your onboarding to "
-#~ "Stripe is completed."
-#~ msgstr ""
-#~ "Non è possibile impostare lo stato del fornitore su Disabilitato fino a "
-#~ "quando la configurazione iniziale su Stripe non sarà completata."
-
-#~ msgid ""
-#~ "You cannot set the provider to Test Mode while it is linked with your "
-#~ "Stripe account."
-#~ msgstr ""
-#~ "Non è possibile configurare il fornitore in modalità di prova mentre è "
-#~ "collegato all'account Stripe."

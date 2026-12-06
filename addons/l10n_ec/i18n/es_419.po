@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.5alpha1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 18:11+0000\n"
+"POT-Creation-Date: 2026-12-04 18:17+0000\n"
 "PO-Revision-Date: 2026-09-10 21:07+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -145,7 +145,7 @@ msgstr "Formato del número de cheque EC"
 #. odoo-python
 #: code:addons/l10n_ec/tools/partner_identifiers.py:0
 msgid "Citizenship card or Identity Card."
-msgstr ""
+msgstr "Cédula de Ciudadanía o Cédula de Identidad."
 
 #. module: l10n_ec
 #: model:ir.model.fields,field_description:l10n_ec.field_l10n_ec_sri_payment__code
@@ -230,12 +230,22 @@ msgstr "Tarjeta de Crédito"
 #. odoo-python
 #: code:addons/l10n_ec/tools/partner_identifiers.py:0
 msgid "Cédula"
-msgstr ""
+msgstr "Cédula"
 
 #. module: l10n_ec
 #: model:l10n_ec.sri.payment,name:l10n_ec.P16
 msgid "Debit Card"
 msgstr "Tarjeta de Débito"
+
+#. module: l10n_ec
+#: model_terms:ir.ui.view,arch_db:l10n_ec.account_tax_form_view
+msgid ""
+"Disabling \"Affect Base of Subsequent Taxes\" means the ICE amount will not "
+"be included in the tax base used to calculate subsequent taxes, such as VAT "
+"(IVA).\n"
+"                    This may result in incorrect tax calculations according "
+"to Ecuadorian tax regulations."
+msgstr ""
 
 #. module: l10n_ec
 #: model:ir.model.fields,field_description:l10n_ec.field_account_chart_template__display_name
@@ -249,6 +259,11 @@ msgstr "Tarjeta de Débito"
 #: model:ir.model.fields,field_description:l10n_ec.field_res_partner__display_name
 msgid "Display Name"
 msgstr "Mostrar nombre"
+
+#. module: l10n_ec
+#: model:ir.model.fields,field_description:l10n_ec.field_res_company__l10n_ec_final_consumer_limit
+msgid "EC Final Consumer Max Amount"
+msgstr ""
 
 #. module: l10n_ec
 #: model:ir.model,name:l10n_ec.model_account_tax
@@ -269,6 +284,13 @@ msgstr "Ecuador: Número de entidad emisora que otorga el SRI."
 #: model:ir.model.fields,help:l10n_ec.field_account_journal__l10n_ec_emission
 msgid "Ecuador: Emission point number that is given by the SRI."
 msgstr "Ecuador: Número de punto de emisión que da el SRI."
+
+#. module: l10n_ec
+#: model:ir.model.fields,help:l10n_ec.field_account_tax__l10n_ec_code_ice
+msgid ""
+"Ecuador: ICE rate code (codigoPorcentaje), conforming table 18 of the SRI "
+"electronic documents technical sheet."
+msgstr ""
 
 #. module: l10n_ec
 #: model:ir.model.fields,help:l10n_ec.field_account_tax__l10n_ec_code_ats
@@ -306,12 +328,7 @@ msgstr ""
 #. module: l10n_ec
 #: model:ir.module.module,shortdesc:base.module_l10n_ec
 msgid "Ecuadorian Accounting"
-msgstr ""
-
-#. module: l10n_ec
-#: model_terms:ir.ui.view,arch_db:l10n_ec.view_document_type_conf_form
-msgid "Ecuadorian Configuration"
-msgstr "Configuración ecuatoriana"
+msgstr "Contabilidad ecuatoriana"
 
 #. module: l10n_ec
 #. odoo-python
@@ -325,6 +342,7 @@ msgid "Ecuadorian SRI"
 msgstr "Ecuatoriano SRI"
 
 #. module: l10n_ec
+#: model:ir.model.fields,help:l10n_ec.field_account_tax__l10n_ec_tax_group_type
 #: model:ir.model.fields,help:l10n_ec.field_account_tax_group__l10n_ec_type
 msgid "Ecuadorian taxes subtype"
 msgstr "Subtipo de impuestos ecuatorianos"
@@ -364,6 +382,11 @@ msgstr "Mensaje de error al validar la Cédula/RUC Ecuatoriana"
 #: model:ir.model.fields.selection,name:l10n_ec.selection__account_tax_group__l10n_ec_type__outflows_tax
 msgid "Exchange Outflows"
 msgstr "Salidas de divisas"
+
+#. module: l10n_ec
+#: model:ir.model.fields,field_description:l10n_ec.field_account_tax__l10n_ec_code_ice
+msgid "ICE Code"
+msgstr ""
 
 #. module: l10n_ec
 #: model:ir.model.fields,field_description:l10n_ec.field_account_chart_template__id
@@ -422,6 +445,13 @@ msgstr "Sin utilización del sistema financiero"
 #: model:l10n_ec.sri.payment,name:l10n_ec.P15
 msgid "Offset of Debts"
 msgstr "Compensación de Deudas"
+
+#. module: l10n_ec
+#: model:ir.model.fields,help:l10n_ec.field_res_company__l10n_ec_final_consumer_limit
+msgid ""
+"Order total above which an Ecuadorian buyer without a RUC must provide their "
+"Cédula. Set by the SRI for sales to an unidentified Consumidor Final."
+msgstr ""
 
 #. module: l10n_ec
 #: model:ir.model.fields.selection,name:l10n_ec.selection__account_tax_group__l10n_ec_type__other
@@ -525,6 +555,7 @@ msgstr ""
 "Verdadero si hay que fijar una entidad y un punto de emisión en el diario"
 
 #. module: l10n_ec
+#: model:ir.model.fields,field_description:l10n_ec.field_account_tax__l10n_ec_tax_group_type
 #: model:ir.model.fields,field_description:l10n_ec.field_account_tax_group__l10n_ec_type
 msgid "Type Ecuadorian Tax"
 msgstr "Tipo Impuesto ecuatoriano"
@@ -609,19 +640,3 @@ msgstr "Valor retenido (3640)"
 #: model:ir.model.fields.selection,name:l10n_ec.selection__l10n_latam_document_type__internal_type__withhold
 msgid "Withhold"
 msgstr "Retención"
-
-#~ msgid "If your identification type is %s, it must be 10 digits"
-#~ msgstr "Si su tipo de identificación es %s, debe tener 10 dígitos"
-
-#~ msgid "RUC"
-#~ msgstr "RUC"
-
-#~ msgid "Single Taxpayer Registration"
-#~ msgstr "Registro Único de Contribuyente"
-
-#~ msgid ""
-#~ "The VAT %s seems to be invalid as the tenth digit doesn't comply with the "
-#~ "validation algorithm (could be an old VAT number)"
-#~ msgstr ""
-#~ "La Cédula %s parece no ser válida ya que el décimo dígito no cumple con "
-#~ "el algoritmo de validación (podría ser un número de cédula antiguo)"

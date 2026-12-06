@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 14:05+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-master/lunch/"
@@ -46,6 +46,25 @@ msgid ""
 "If you want to save your employees' time and avoid them to always have coins "
 "in their pockets, this module is essential.\n"
 msgstr ""
+"\n"
+"De basismodule om lunch te beheren.\n"
+"================================\n"
+"\n"
+"Veel bedrijven bestellen broodjes, pizza's en andere dingen van leveranciers "
+"om hun werknemers meer te kunnen bieden.\n"
+"\n"
+"Maar lunchbeheer binnen het bedrijf vereist goede administratie, vooral bij "
+"een groot aantal werknemers of leveranciers.\n"
+"\n"
+"De Lunch-module is ontwikkeld om dit beheer te vereenvoudigen, maar ook om "
+"werknemers meer tools en gebruiksvriendelijkheid te bieden.\n"
+"\n"
+"Bovenop een volledig beheer van maaltijden en leveranciers biedt deze module "
+"de mogelijkheid om waarschuwingen te tonen en snelle bestelopties gebaseerd "
+"op de voorkeuren van de werknemer.\n"
+"\n"
+"Deze module is ideaal als je wilt dat werknemers tijd besparen en niet "
+"altijd geld op zak moeten hebben.\n"
 
 #. module: lunch
 #: model_terms:lunch.product,description:lunch.product_temaki
@@ -151,10 +170,10 @@ msgstr ""
 #: model:mail.template,body_html:lunch.lunch_order_mail_supplier
 msgid ""
 "<t>\n"
-"<t t-set=\"lines\" t-value=\"ctx.get('lines', [])\"/>\n"
-"<t t-set=\"order\" t-value=\"ctx.get('order', {})\"/>\n"
+"<t t-set=\"lines\" t-value=\"ctx.get('lines', [])\"></t>\n"
+"<t t-set=\"order\" t-value=\"ctx.get('order', {})\"></t>\n"
 "<t t-set=\"currency\" t-"
-"value=\"user.env['res.currency'].browse(order.get('currency_id'))\"/>\n"
+"value=\"user.env['res.currency'].browse(order.get('currency_id'))\"></t>\n"
 "<p>\n"
 "Dear <t t-out=\"order.get('supplier_name', '')\">Laurie Poiret</t>,\n"
 "</p><p>\n"
@@ -163,13 +182,13 @@ msgid ""
 "</p>\n"
 "\n"
 "<t t-if=\"sites\">\n"
-"    <br/>\n"
+"    <br>\n"
 "    <p>Location</p>\n"
 "    <p t-foreach=\"site\" t-as=\"site\">\n"
-"        <t t-out=\"site['name'] or ''\"/> : <t t-out=\"site['address'] or "
-"''\"/>\n"
+"        <t t-out=\"site['name'] or ''\"></t> : <t t-out=\"site['address'] or "
+"''\"></t>\n"
 "    </p>\n"
-"    <br/>\n"
+"    <br>\n"
 "</t>\n"
 "\n"
 "<table>\n"
@@ -213,10 +232,10 @@ msgid ""
 "1.00</td>\n"
 "        </tr>\n"
 "        <tr>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td/>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td></td>\n"
 "            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
 "black;\"><strong>Total</strong></td>\n"
 "            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
@@ -231,10 +250,10 @@ msgid ""
 "        </t>"
 msgstr ""
 "<t>\n"
-"<t t-set=\"lines\" t-value=\"ctx.get('lines', [])\"/>\n"
-"<t t-set=\"order\" t-value=\"ctx.get('order', {})\"/>\n"
+"<t t-set=\"lines\" t-value=\"ctx.get('lines', [])\"></t>\n"
+"<t t-set=\"order\" t-value=\"ctx.get('order', {})\"></t>\n"
 "<t t-set=\"currency\" t-"
-"value=\"user.env['res.currency'].browse(order.get('currency_id'))\"/>\n"
+"value=\"user.env['res.currency'].browse(order.get('currency_id'))\"></t>\n"
 "<p>\n"
 "Beste <t t-out=\"order.get('supplier_name', '')\">Laurie Poiret</t>,\n"
 "</p><p>\n"
@@ -243,13 +262,13 @@ msgstr ""
 "</p>\n"
 "\n"
 "<t t-if=\"sites\">\n"
-"    <br/>\n"
+"    <br>\n"
 "    <p>Locatie</p>\n"
 "    <p t-foreach=\"site\" t-as=\"site\">\n"
-"        <t t-out=\"site['name'] or ''\"/> : <t t-out=\"site['address'] or "
-"''\"/>\n"
+"        <t t-out=\"site['name'] or ''\"></t> : <t t-out=\"site['address'] or "
+"''\"></t>\n"
 "    </p>\n"
-"    <br/>\n"
+"    <br>\n"
 "</t>\n"
 "\n"
 "<table>\n"
@@ -262,7 +281,7 @@ msgstr ""
 "            <th style=\"width: 100%; min-width: 96px; font-size: 13px;"
 "\"><strong>Persoon</strong></th>\n"
 "            <th style=\"width: 100%; min-width: 96px; font-size: 13px;"
-"\"><strong>Site</strong></th>\n"
+"\"><strong>Locatie</strong></th>\n"
 "            <th style=\"width: 100%; min-width: 96px; font-size: 13px;\" "
 "align=\"center\"><strong>Aantal</strong></th>\n"
 "            <th style=\"width: 100%; min-width: 96px; font-size: 13px;\" "
@@ -285,7 +304,7 @@ msgstr ""
 "            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" t-"
 "out=\"line['username'] or ''\">lap</td>\n"
 "            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" t-"
-"out=\"line['site'] or ''\">Office 1</td>\n"
+"out=\"line['site'] or ''\">Kantoor 1</td>\n"
 "            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" "
 "align=\"right\" t-out=\"line['quantity'] or ''\">10</td>\n"
 "            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" "
@@ -293,10 +312,10 @@ msgstr ""
 "1,00</td>\n"
 "        </tr>\n"
 "        <tr>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td/>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td></td>\n"
 "            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
 "black;\"><strong>Totaal</strong></td>\n"
 "            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
@@ -307,7 +326,7 @@ msgstr ""
 "    </tbody>\n"
 "</table>\n"
 "\n"
-"<p>Neem gerust contact met ons op bij eventuele vragen.</p>\n"
+"<p>Aarzel niet om contact met ons op te nemen als je vragen hebt.</p>\n"
 "        </t>"
 
 #. module: lunch
@@ -333,7 +352,7 @@ msgstr ""
 #. module: lunch
 #: model:ir.model,name:lunch.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Toegangsgroepen"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__message_needaction
@@ -1301,32 +1320,32 @@ msgid "Lunch: Supplier Order"
 msgstr "Lunch: Leveranciersorders"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_alert_cron_sa_243
+#: model:ir.actions.server,name:lunch.lunch_alert_cron_sa_247
 msgid "Lunch: alert chat notification (Alert for Office 3)"
 msgstr "Lunch: waarschuwing chatbericht (bericht voor kantoor 3)"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_244
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_248
 msgid "Lunch: send automatic email to Coin gourmand"
 msgstr "Lunch: stuur automatische e-mail naar Coin gourmand"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_239
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_243
 msgid "Lunch: send automatic email to Lunch Supplier"
 msgstr "Lunch: stuur automatische e-mail naar lunch leverancier"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_245
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_249
 msgid "Lunch: send automatic email to Pizza Inn"
 msgstr "Lunch: stuur automatische e-mail naar Pizza Inn"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_247
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_251
 msgid "Lunch: send automatic email to Sushi Shop"
 msgstr "Lunch: stuur automatische e-mail naar Sushi Shop"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_246
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_250
 msgid "Lunch: send automatic email to The Corner"
 msgstr "Lunch: stuur automatische e-mail naar The Corner"
 
@@ -1343,7 +1362,7 @@ msgstr "Manager"
 #. module: lunch
 #: model:ir.model.fields,help:lunch.field_lunch_supplier__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols icoon, bv. checklist"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_res_config_settings__company_lunch_minimum_threshold
@@ -1490,8 +1509,7 @@ msgid "No cash move yet"
 msgstr "Nog geen kasboeking"
 
 #. module: lunch
-#. odoo-javascript
-#: code:addons/lunch/static/src/views/no_content_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:lunch.lunch_product_view_help
 msgid "No location found"
 msgstr "Er is geen locatie gevonden"
 
@@ -1716,8 +1734,7 @@ msgid "Pizza Vegetarian"
 msgstr "Pizza Vegetarisch"
 
 #. module: lunch
-#. odoo-javascript
-#: code:addons/lunch/static/src/views/no_content_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:lunch.lunch_product_view_help
 msgid "Please create a location to start ordering."
 msgstr "Maak een locatie aan om te kunnen bestellen."
 

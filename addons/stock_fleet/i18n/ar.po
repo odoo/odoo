@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:56+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -72,6 +72,9 @@ msgid ""
 "                        <span class=\"fw-bold\" invisible=\"code "
 "=='outgoing'\">To</span>"
 msgstr ""
+"<span class=\"fw-bold\" invisible=\"code !='outgoing'\">من</span>\n"
+"                        <span class=\"fw-bold\" invisible=\"code "
+"=='outgoing'\">إلى</span>"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_picking_batch_inherit
@@ -96,7 +99,7 @@ msgstr ""
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__allowed_dock_ids
 msgid "Allowed Docks"
-msgstr ""
+msgstr "الأرصفة المسموح بها"
 
 #. module: stock_fleet
 #: model:ir.module.module,description:base.module_stock_fleet
@@ -132,18 +135,8 @@ msgid "Batches by Route"
 msgstr "المجموعات حسب المسار"
 
 #. module: stock_fleet
-#: model:ir.model,name:stock_fleet.model_report_stock_fleet_report_cmr_batch
-msgid "CMR Batch Report"
-msgstr ""
-
-#. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "CMR INTERNATIONAL CONSIGNMENT NOTE"
-msgstr ""
-
-#. module: stock_fleet
-#: model:ir.model,name:stock_fleet.model_report_stock_fleet_report_cmr
-msgid "CMR Report"
 msgstr ""
 
 #. module: stock_fleet
@@ -231,8 +224,6 @@ msgstr "إدارة الشحنات"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__display_name
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr__display_name
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr_batch__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__display_name
@@ -243,7 +234,6 @@ msgstr "اسم العرض"
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__dock_id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__dock_ids
-#, fuzzy
 msgid "Dock"
 msgstr "الرصيف"
 
@@ -260,7 +250,7 @@ msgstr "موقع المنصة"
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.view_picking_type_form
 msgid "Dock Locations"
-msgstr ""
+msgstr "مواقع الرصيف"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__driver_id
@@ -276,11 +266,6 @@ msgid ""
 msgstr ""
 "قم بتفعيل هذا الخيار لعرض التفاصيل المتعلقة بإدارة الشحن في الدفعة/الموجة في "
 "نافذة عرض \"الاستمارة\"، وعرض العمليات في نافذة عرض \"كانبان\"."
-
-#. module: stock_fleet
-#: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__end_date
-msgid "End Date"
-msgstr "تاريخ الانتهاء"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -309,8 +294,6 @@ msgstr ""
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__id
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr__id
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr_batch__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__id
@@ -451,16 +434,6 @@ msgid "Sequence"
 msgstr "تسلسل"
 
 #. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Shipping Volume"
-msgstr "حجم الشحن"
-
-#. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Shipping Weight"
-msgstr "الوزن عند الشحن"
-
-#. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "Signature and stamp of the carrier"
 msgstr ""
@@ -547,16 +520,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_filter
 msgid "Tomorrow"
 msgstr "غدًا"
-
-#. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Total Shipping Volume"
-msgstr "إجمالي حجم الشحن"
-
-#. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Total Shipping Weight"
-msgstr "إجمالي وزن الشحن"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
@@ -656,6 +619,3 @@ msgstr "الرمز البريدي"
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_form
 msgid "semi-truck"
 msgstr "نصف شاحنة"
-
-#~ msgid "Operation Type"
-#~ msgstr "نوع العملية"

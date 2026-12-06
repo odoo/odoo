@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:57+0000\n"
 "Last-Translator: \"Tiffany Chang (tic)\" <tic@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -130,7 +130,7 @@ msgstr ""
 #: model:ir.model,name:stock_fleet.model_stock_picking_batch
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_pivot
 msgid "Batch Transfer"
-msgstr "一括転送"
+msgstr "バッチ移動"
 
 #. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_type_kanban_inherit_stock_fleet
@@ -138,18 +138,8 @@ msgid "Batches by Route"
 msgstr "ルートごとのバッチ"
 
 #. module: stock_fleet
-#: model:ir.model,name:stock_fleet.model_report_stock_fleet_report_cmr_batch
-msgid "CMR Batch Report"
-msgstr ""
-
-#. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "CMR INTERNATIONAL CONSIGNMENT NOTE"
-msgstr ""
-
-#. module: stock_fleet
-#: model:ir.model,name:stock_fleet.model_report_stock_fleet_report_cmr
-msgid "CMR Report"
 msgstr ""
 
 #. module: stock_fleet
@@ -237,8 +227,6 @@ msgstr "配送管理"
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__display_name
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr__display_name
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr_batch__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__display_name
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__display_name
@@ -283,11 +271,6 @@ msgstr ""
 "んばんの概要に、配送管理に関する詳細が表示されます。"
 
 #. module: stock_fleet
-#: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__end_date
-msgid "End Date"
-msgstr "終了日"
-
-#. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "Established in / on"
 msgstr ""
@@ -314,8 +297,6 @@ msgstr ""
 
 #. module: stock_fleet
 #: model:ir.model.fields,field_description:stock_fleet.field_fleet_vehicle_model_category__id
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr__id
-#: model:ir.model.fields,field_description:stock_fleet.field_report_stock_fleet_report_cmr_batch__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_batch__id
 #: model:ir.model.fields,field_description:stock_fleet.field_stock_picking_type__id
@@ -456,16 +437,6 @@ msgid "Sequence"
 msgstr "シーケンス"
 
 #. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Shipping Volume"
-msgstr "配送容量"
-
-#. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Shipping Weight"
-msgstr "荷物重量"
-
-#. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "Signature and stamp of the carrier"
 msgstr ""
@@ -554,16 +525,6 @@ msgid "Tomorrow"
 msgstr "明日"
 
 #. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Total Shipping Volume"
-msgstr "合計配送容量"
-
-#. module: stock_fleet
-#: model_terms:ir.ui.view,arch_db:stock_fleet.vpicktree
-msgid "Total Shipping Weight"
-msgstr "合計配送重量"
-
-#. module: stock_fleet
 #: model_terms:ir.ui.view,arch_db:stock_fleet.report_cmr_translated_label
 msgid "Total to be paid"
 msgstr ""
@@ -581,7 +542,7 @@ msgstr ""
 #. module: stock_fleet
 #: model:ir.model,name:stock_fleet.model_stock_picking
 msgid "Transfer"
-msgstr "転送"
+msgstr "移動"
 
 #. module: stock_fleet
 #: model:fleet.vehicle.tag,name:stock_fleet.vehicle_tag_transport
@@ -661,6 +622,3 @@ msgstr "郵便番号"
 #: model_terms:ir.ui.view,arch_db:stock_fleet.stock_picking_batch_form
 msgid "semi-truck"
 msgstr "半トラック"
-
-#~ msgid "Operation Type"
-#~ msgstr "オペレーションタイプ"

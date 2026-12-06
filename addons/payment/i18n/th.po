@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:45+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 20:35+0000\n"
 "Last-Translator: Nusara Boonma <nuboo@odoo.com>\n"
 "Language-Team: Thai <https://translate.odoo.com/projects/odoo-s19-4/payment/"
@@ -35,14 +35,10 @@ msgstr "<i class=\"oi me-1\" data-icon=\"east\"></i> กำหนดค่าผ
 #: model_terms:ir.ui.view,arch_db:payment.payment_capture_wizard_view_form
 msgid ""
 "<i class=\"oi oe_inline\" data-icon=\"info\" "
-"invisible=\"support_partial_capture != 'full_only'\" title=\"Some of the "
-"transactions you intend to capture can only be captured in full. Handle the "
-"transactions individually to capture a partial amount.\"/>"
+"invisible=\"support_partial_capture\" title=\"Partial capture is not "
+"supported for some of the selected transactions. You can only capture the "
+"full available amount or release it entirely.\"/>"
 msgstr ""
-"<i class=\"oi oe_inline\" data-icon=\"info\" "
-"invisible=\"support_partial_capture != 'full_only'\" "
-"title=\"ธุรกรรมบางรายการที่คุณตั้งใจจะบันทึกสามารถบันทึกได้ทั้งหมดเท่านั้น "
-"จัดการธุรกรรมทีละรายการเพื่อบันทึกจำนวนเงินบางส่วน\"/>"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.token_form
@@ -169,13 +165,6 @@ msgstr ""
 "                    ค้างอยู่หลังจากผ่านไปไม่กี่นาทีหรือไม่"
 
 #. module: payment
-#: model_terms:ir.ui.view,arch_db:payment.payment_capture_wizard_view_form
-msgid ""
-"<strong>Warning!</strong> You can not capture a negative amount nor more\n"
-"                    than"
-msgstr "<strong>คำเตือน!</strong> คุณไม่สามารถจับยอดติดลบได้ไม่เกิน"
-
-#. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
 msgid ""
 "<strong>Warning:</strong> Creating a payment provider from scratch is not\n"
@@ -253,6 +242,11 @@ msgid "Allow Saving Payment Methods"
 msgstr "อนุญาตให้บันทึกวิธีการชำระเงิน"
 
 #. module: payment
+#: model:ir.model.fields,help:payment.field_payment_method__allow_amount_selection
+msgid "Allow splitting payments across several payment methods."
+msgstr ""
+
+#. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__captured_amount
 msgid "Already Captured"
 msgstr "จับภาพแล้ว"
@@ -270,6 +264,7 @@ msgstr "บริการชำระเงินของ Amazon"
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_link_wizard__amount
 #: model:ir.model.fields,field_description:payment.field_payment_transaction__amount
+#: model_terms:ir.ui.view,arch_db:payment.amount_input
 #: model_terms:ir.ui.view,arch_db:payment.confirm
 #: model_terms:ir.ui.view,arch_db:payment.pay
 #: model_terms:ir.ui.view,arch_db:payment.payment_status
@@ -277,15 +272,30 @@ msgid "Amount"
 msgstr "จำนวน"
 
 #. module: payment
+#: model:ir.model.fields,field_description:payment.field_payment_method__allow_amount_selection
+msgid "Amount Selection"
+msgstr ""
+
+#. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__amount_to_capture
 msgid "Amount To Capture"
 msgstr "จำนวนเงินที่จะรับ"
+
+#. module: payment
+#: model_terms:ir.ui.view,arch_db:payment.authorization_error
+msgid "An error occurred"
+msgstr ""
 
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
 msgid "An error occurred during the processing of your payment."
 msgstr "เกิดข้อผิดพลาดระหว่างการประมวลผลการชำระเงินของคุณ"
+
+#. module: payment
+#: model_terms:ir.ui.view,arch_db:payment.authorization_error
+msgid "An error occurred while linking your account with Odoo."
+msgstr ""
 
 #. module: payment
 #. odoo-python
@@ -308,16 +318,9 @@ msgid "Are you sure you want to delete this payment method?"
 msgstr "คุณแน่ใจหรือไม่ว่าต้องการลบวิธีการชำระเงินนี้"
 
 #. module: payment
-#: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
-msgid ""
-"Are you sure you want to void the authorized transaction? "
-"This                                  action can't be undone."
-msgstr ""
-
-#. module: payment
 #: model:payment.provider,name:payment.payment_provider_asiapay
-msgid "Asiapay"
-msgstr "Asiapay"
+msgid "AsiaPay"
+msgstr ""
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_provider__auth_msg
@@ -341,6 +344,7 @@ msgstr "จำนวนเงินที่ได้รับอนุญาต
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.availability_report
+#: model_terms:ir.ui.view,arch_db:payment.availability_report_button
 msgid "Availability report"
 msgstr ""
 
@@ -348,6 +352,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:payment.payment_method_search
 msgid "Available methods"
 msgstr "วิธีการที่มีอยู่"
+
+#. module: payment
+#: model_terms:ir.ui.view,arch_db:payment.authorization_error
+msgid "Back to the provider"
+msgstr ""
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_method__brand_ids
@@ -386,6 +395,7 @@ msgstr "ไม่สามารถบันทึกวิธีการชำ
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
 #: model_terms:ir.ui.view,arch_db:payment.payment_capture_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
 msgid "Capture"
 msgstr "การตัดวงเงิน"
 
@@ -394,11 +404,6 @@ msgstr "การตัดวงเงิน"
 #: model:ir.model.fields,field_description:payment.field_payment_transaction__capture_manually
 msgid "Capture Amount Manually"
 msgstr "การตัดจำนวนเงินด้วยตนเอง"
-
-#. module: payment
-#: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
-msgid "Capture Transaction"
-msgstr "จับการทำธุรกรรม"
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_provider__capture_manually
@@ -594,6 +599,11 @@ msgstr ""
 #: model:ir.model.fields,help:payment.field_payment_provider__sequence
 msgid "Define the display order"
 msgstr "กำหนดลำดับการแสดง"
+
+#. module: payment
+#: model_terms:ir.ui.view,arch_db:payment.token_form
+msgid "Delete"
+msgstr ""
 
 #. module: payment
 #: model:payment.provider,name:payment.payment_provider_demo
@@ -1080,12 +1090,6 @@ msgstr "การชำระเงินออนไลน์พร้อมก
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
-msgid "Only authorized transactions can be voided."
-msgstr "เฉพาะธุรกรรมที่ได้รับอนุญาตเท่านั้นที่สามารถถือเป็นโมฆะได้"
-
-#. module: payment
-#. odoo-python
-#: code:addons/payment/models/payment_transaction.py:0
 msgid "Only confirmed transactions can be refunded."
 msgstr "เฉพาะธุรกรรมที่ยืนยันแล้วเท่านั้นที่สามารถขอคืนเงินได้"
 
@@ -1353,8 +1357,8 @@ msgid ""
 msgstr ""
 
 #. module: payment
-#: model:ir.actions.server,name:payment.cron_post_process_payment_tx_ir_actions_server
-msgid "Payment: Post-process transactions"
+#: model:ir.actions.server,name:payment.post_processing_cron_ir_actions_server
+msgid "Payment: Run Post-processing"
 msgstr ""
 
 #. module: payment
@@ -1500,6 +1504,11 @@ msgid "Published"
 msgstr "เผยแพร่แล้ว"
 
 #. module: payment
+#: model:payment.provider,name:payment.payment_provider_qfpay
+msgid "QFPay"
+msgstr ""
+
+#. module: payment
 #: model:ir.model.fields.selection,name:payment.selection__res_company__onboarding_payment_module__razorpay
 #: model:payment.provider,name:payment.payment_provider_razorpay
 msgid "Razorpay"
@@ -1565,6 +1574,11 @@ msgstr "รหัสเอกสารที่เกี่ยวข้อง"
 #: model:ir.model.fields,field_description:payment.field_payment_link_wizard__res_model
 msgid "Related Document Model"
 msgstr "รูปแบบเอกสารที่เกี่ยวข้อง"
+
+#. module: payment
+#: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__release_remaining
+msgid "Release Remaining"
+msgstr ""
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
@@ -1639,6 +1653,11 @@ msgstr "สถานะ"
 #: model:payment.provider,name:payment.payment_provider_stripe
 msgid "Stripe"
 msgstr "Stripe"
+
+#. module: payment
+#: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__suggested_amount
+msgid "Suggested Amount"
+msgstr ""
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__support_partial_capture
@@ -2074,6 +2093,18 @@ msgstr ""
 "                     แนะนำให้ตั้งค่าอีเมลสำหรับพาร์ทเนอร์รายนี้"
 
 #. module: payment
+#. odoo-python
+#: code:addons/payment/controllers/portal.py:0
+msgid "This payment method is not available."
+msgstr ""
+
+#. module: payment
+#. odoo-python
+#: code:addons/payment/controllers/portal.py:0
+msgid "This payment provider is not available."
+msgstr ""
+
+#. module: payment
 #: model_terms:ir.actions.act_window,help:payment.action_payment_provider
 msgid "To add a provider to the current company:"
 msgstr ""
@@ -2186,16 +2217,6 @@ msgid "Validation of the payment method"
 msgstr "การตรวจสอบความถูกต้องของวิธีการชำระเงิน"
 
 #. module: payment
-#: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__void_remaining_amount
-msgid "Void Remaining Amount"
-msgstr "จำนวนเงินคงเหลือเป็นโมฆะ"
-
-#. module: payment
-#: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
-msgid "Void Transaction"
-msgstr "ธุรกรรมที่เป็นโมฆะ"
-
-#. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_method.py:0
 #: code:addons/payment/models/payment_provider.py:0
@@ -2260,6 +2281,11 @@ msgid "Xendit"
 msgstr "Xendit"
 
 #. module: payment
+#: model_terms:ir.ui.view,arch_db:payment.payment_capture_wizard_view_form
+msgid "You can not capture more than"
+msgstr ""
+
+#. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_token.py:0
 msgid ""
@@ -2304,11 +2330,6 @@ msgstr ""
 "                                    ไม่กี่นาที"
 
 #. module: payment
-#: model_terms:ir.ui.view,arch_db:payment.payment_status
-msgid "Your order is being processed."
-msgstr ""
-
-#. module: payment
 #: model_terms:payment.provider,done_msg:payment.payment_provider_pay_on_invoice
 msgid "Your order is confirmed, you will receive your invoice shortly."
 msgstr ""
@@ -2333,6 +2354,7 @@ msgstr ""
 #: model_terms:payment.provider,auth_msg:payment.payment_provider_paymob
 #: model_terms:payment.provider,auth_msg:payment.payment_provider_paypal
 #: model_terms:payment.provider,auth_msg:payment.payment_provider_payu
+#: model_terms:payment.provider,auth_msg:payment.payment_provider_qfpay
 #: model_terms:payment.provider,auth_msg:payment.payment_provider_razorpay
 #: model_terms:payment.provider,auth_msg:payment.payment_provider_redsys
 #: model_terms:payment.provider,auth_msg:payment.payment_provider_sepa_direct_debit
@@ -2364,6 +2386,7 @@ msgstr "การชำระเงินของคุณได้รับก
 #: model_terms:payment.provider,cancel_msg:payment.payment_provider_paymob
 #: model_terms:payment.provider,cancel_msg:payment.payment_provider_paypal
 #: model_terms:payment.provider,cancel_msg:payment.payment_provider_payu
+#: model_terms:payment.provider,cancel_msg:payment.payment_provider_qfpay
 #: model_terms:payment.provider,cancel_msg:payment.payment_provider_razorpay
 #: model_terms:payment.provider,cancel_msg:payment.payment_provider_redsys
 #: model_terms:payment.provider,cancel_msg:payment.payment_provider_sepa_direct_debit
@@ -2395,6 +2418,7 @@ msgstr "การชำระเงินของคุณถูกยกเล
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_paymob
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_paypal
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_payu
+#: model_terms:payment.provider,pending_msg:payment.payment_provider_qfpay
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_razorpay
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_redsys
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_sepa_direct_debit
@@ -2424,6 +2448,7 @@ msgstr ""
 #: model_terms:payment.provider,done_msg:payment.payment_provider_paymob
 #: model_terms:payment.provider,done_msg:payment.payment_provider_paypal
 #: model_terms:payment.provider,done_msg:payment.payment_provider_payu
+#: model_terms:payment.provider,done_msg:payment.payment_provider_qfpay
 #: model_terms:payment.provider,done_msg:payment.payment_provider_razorpay
 #: model_terms:payment.provider,done_msg:payment.payment_provider_redsys
 #: model_terms:payment.provider,done_msg:payment.payment_provider_sepa_direct_debit
@@ -2484,8 +2509,8 @@ msgstr ""
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_transaction__partner_zip
-msgid "Zip"
-msgstr "รหัสไปรษณีย์"
+msgid "Zip Code"
+msgstr ""
 
 #. module: payment
 #. odoo-python

@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:34+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -45,13 +45,24 @@ msgid ""
 "\n"
 "Allows to contact directly the employee in case of unjustified absence.\n"
 msgstr ""
+"\n"
+"Çalışanın Mevcudiyetini Kontrol Etme\n"
+"==========================\n"
+"\n"
+"Aşağıdakilere dayanır:\n"
+"    * IP Adresi\n"
+"    * Kullanıcı Oturumu\n"
+"    * Gönderilen e-postalar\n"
+"\n"
+"Gerekçesiz devamsızlık durumunda çalışanla doğrudan iletişime geçilmesini "
+"sağlar.\n"
 
 #. module: hr_presence
 #: model:mail.template,body_html:hr_presence.mail_template_presence
 msgid ""
 "<div>\n"
 "                    Dear <t t-out=\"object.name or ''\">Abigail Peterson</t>,"
-"<br/><br/>\n"
+"<br><br>\n"
 "We hope this message finds you well. It has come to our attention that you "
 "are currently not present at work, and there is no record of a time off "
 "request from you. If this absence is due to an oversight on our part, we "
@@ -60,13 +71,13 @@ msgid ""
 "you have any questions or need assistance, do not hesitate to reach out to "
 "your manager or the HR department at your earliest convenience.\n"
 "Thank you for your prompt attention to this matter.\n"
-"                    <br/>Best Regards,<br/><br/>\n"
+"                    <br>Best Regards,<br><br>\n"
 "                </div>\n"
 "            "
 msgstr ""
 "<div>\n"
 "                    Sayın <t t-out=\"object.name or ''\">Abigail Peterson</"
-"t>,<br/><br/>\n"
+"t>,<br><br>\n"
 "Umarız her şey yolundadır. Şu anda iş yerinde bulunmadığınızı ve sizden "
 "gelen bir izin talebi kaydı olmadığını fark ettik. Bu durum bizim "
 "tarafımızdan bir dikkatsizlikten kaynaklanıyorsa, karışıklık için içtenlikle "
@@ -75,7 +86,7 @@ msgstr ""
 "Herhangi bir sorunuz olması veya yardıma ihtiyaç duymanız halinde, en kısa "
 "sürede yöneticinize veya İK departmanına ulaşmaktan çekinmeyin.\n"
 "Bu konu ile acilen ilgilendiğiniz için teşekkür ederiz.\n"
-"                    <br/>Saygılarımızla,<br/><br/>\n"
+"                    <br>Saygılarımızla,<br><br>\n"
 "                </div>\n"
 "            "
 
@@ -87,17 +98,12 @@ msgstr "Mevcut Değil"
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Firma"
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_res_config_settings
 msgid "Config Settings"
 msgstr "Yapılandırma Ayarları"
-
-#. module: hr_presence
-#: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_time_off
-msgid "Create a Time Off"
-msgstr "İzin oluşturun"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__display_name
@@ -123,7 +129,7 @@ msgstr "Çalışan"
 #. module: hr_presence
 #: model:ir.module.module,shortdesc:base.module_hr_presence
 msgid "Employee Presence Control"
-msgstr ""
+msgstr "Çalışan Durum Kontrolü"
 
 #. module: hr_presence
 #: model:sms.template,name:hr_presence.sms_template_data_hr_presence
@@ -178,24 +184,6 @@ msgid "Ip Connected"
 msgstr "IP Bağlantılı"
 
 #. module: hr_presence
-#: model:ir.model.fields,field_description:hr_presence.field_hr_employee__manually_set_presence
-#: model:ir.model.fields,field_description:hr_presence.field_hr_employee_public__manually_set_presence
-msgid "Manually Set Presence"
-msgstr "Manuel Olarak Ayarlanmış Mevcudiyet"
-
-#. module: hr_presence
-#: model:ir.model.fields,field_description:hr_presence.field_hr_employee__manually_set_present
-#: model:ir.model.fields,field_description:hr_presence.field_hr_employee_public__manually_set_present
-msgid "Manually Set Present"
-msgstr "Manuel olarak Ayarla"
-
-#. module: hr_presence
-#. odoo-javascript
-#: code:addons/hr_presence/static/src/presence_cog_menu/presence_cog_menu.xml:0
-msgid "Presence Control"
-msgstr "Çalışan Mevcudiyet Kontrolü"
-
-#. module: hr_presence
 #: model:ir.model,name:hr_presence.model_hr_employee_public
 msgid "Public Employee"
 msgstr "Herkese Açık Personel"
@@ -217,25 +205,9 @@ msgstr ""
 "modülünde manuel olarak gönderilir."
 
 #. module: hr_presence
-#: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_absent
-msgid "Set Absent"
-msgstr "'Mevcut Değil' olarak ayarlayın"
-
-#. module: hr_presence
-#: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_present
-msgid "Set Present"
-msgstr "'Mevcut' olarak ayarlayın"
-
-#. module: hr_presence
 #: model:mail.template,subject:hr_presence.mail_template_presence
 msgid "Unexpected Absence"
 msgstr "Beklenmedik Devamsızlık"
-
-#. module: hr_presence
-#. odoo-python
-#: code:addons/hr_presence/models/hr_employee.py:0
-msgid "Unplanned Absence"
-msgstr "Önceden Planlanmamış Devamsızlık"
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_res_users_log

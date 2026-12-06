@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-09 13:59+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-master/"
@@ -43,10 +43,10 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Dear <t t-out=\"object.partner_id.name or 'participant' or "
-"''\">participant</t><br/><br/>\n"
+"''\">participant</t><br><br>\n"
 "        Unfortunately, you have failed the certification and are no longer a "
 "member of the course: <t t-out=\"object.slide_partner_id.channel_id.name or "
-"''\">Basics of Gardening</t>.<br/><br/>\n"
+"''\">Basics of Gardening</t>.<br><br>\n"
 "        Don't hesitate to enroll again!\n"
 "        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
 "            <a t-att-"
@@ -65,13 +65,13 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Bonjour <t t-out=\"object.partner_id.name or 'participant' or "
-"''\">participant(e)</t><br/><br/>\n"
-"        Malheureusement, vous n'avez pas réussi la certification et vous "
-"n'êtes plus membre du cours : <t t-"
+"        Cher/Chère <t t-out=\"object.partner_id.name or 'participant' or "
+"''\">participant</t><br><br>\n"
+"        Malheureusement, vous n'avez pas réussi la certification et vous ne "
+"faites plus partie du cours : <t t-"
 "out=\"object.slide_partner_id.channel_id.name or ''\">Les bases du "
-"jardinage</t>.<br/><br/>\n"
-"        N'hésitez pas à vous réinscrire !\n"
+"jardinage</t>.<br><br>\n"
+"        N'hésitez pas à vous inscrire à nouveau !\n"
 "        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
 "            <a t-att-"
 "href=\"(object.slide_partner_id.channel_id.website_absolute_url)\" t-attf-"
@@ -89,27 +89,31 @@ msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.slide_content_detailed
-msgid "<i class=\"oi me-1\" data-icon=\"east\"/>Add Questions to this Survey"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">Add Questions to this Survey"
 msgstr ""
-"<i class=\"oi me-1\" data-icon=\"east\"/>Ajouter des questions à ce sondage"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.display_certificate
-msgid "<i class=\"oi me-1\" data-icon=\"east\"/>All Certifications"
-msgstr "<i class=\"oi me-1\" data-icon=\"east\"/>Toutes les certifications"
-
-#. module: website_slides_survey
-#: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_fill_form_done_inherit_website_slides
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"chevron_backward\" aria-hidden=\"true\"/>Go "
-"back to course"
+"<i class=\"oi me-1\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">All Certifications"
 msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_fill_form_done_inherit_website_slides
 msgid ""
-"<i class=\"oi oi-filled d-none d-md-inline\" data-icon=\"share\" aria-"
-"label=\"Share certification\" title=\"Share certification\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/>Go back to course"
+msgstr ""
+
+#. module: website_slides_survey
+#: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_fill_form_done_inherit_website_slides
+msgid ""
+"<i class=\"oi oi-filled d-none d-md-inline\" data-icon=\"share\" "
+"role=\"img\" aria-label=\"Share certification\" title=\"Share "
+"certification\"/>\n"
 "                        <span class=\"d-md-none\">Share certification</span>"
 msgstr ""
 
@@ -126,32 +130,31 @@ msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.display_certificate
-msgid "<i class=\"oi\" data-icon=\"arrow_forward\"/> Get Certified"
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" role=\"img\" aria-"
+"hidden=\"true\"/> Get Certified"
 msgstr ""
-"<i class=\"oi\" data-icon=\"arrow_forward\"/> Obtenir une certification"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.display_certificate
 msgid ""
-"<i class=\"oi\" data-icon=\"download\" aria-label=\"Download certification\" "
-"title=\"Download Certification\"/>"
+"<i class=\"oi\" data-icon=\"download\" role=\"img\" aria-label=\"Download "
+"certification\" title=\"Download Certification\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"download\" aria-label=\"Télécharger la "
-"certification\" title=\"Télécharger la certification\"/>"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.user_profile_content
-msgid "<i class=\"oi\" data-icon=\"east\"/> See Certifications"
-msgstr "<i class=\"oi\" data-icon=\"east\"/> Voir les certifications"
+msgid ""
+"<i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/> See "
+"Certifications"
+msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.display_certificate
 msgid ""
-"<i class=\"oi\" data-icon=\"family_history\" aria-label=\"Share\" "
-"title=\"Share\"/>"
+"<i class=\"oi\" data-icon=\"family_history\" role=\"img\" aria-"
+"label=\"Share\" title=\"Share\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"family_history\" aria-label=\"Partager\" "
-"title=\"Partager\"/>"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.badge_content
@@ -181,16 +184,14 @@ msgstr "<span class=\"text-muted\">Certifications</span>"
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_survey_view_kanban
 msgid "<span>Courses</span>"
-msgstr ""
+msgstr "<span>Cours</span>"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.course_main
 msgid ""
 "<span>Start Now</span><i class=\"oi ms-2 align-middle\" data-"
-"icon=\"chevron_forward\"/>"
+"icon=\"chevron_forward\" role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
-"<span>Démarrer maintenant</span><i class=\"oi ms-2 align-middle\" data-"
-"icon=\"chevron_forward\"/>"
 
 #. module: website_slides_survey
 #: model:ir.model.constraint,message:website_slides_survey.constraint_slide_slide_check_survey_id
@@ -223,7 +224,7 @@ msgstr "Ajouter une nouvelle certification"
 #. module: website_slides_survey
 #: model:ir.module.module,summary:base.module_website_slides_survey
 msgid "Add certification capabilities to your courses"
-msgstr ""
+msgstr "Ajouter des fonctionnalités de certification à vos cours"
 
 #. module: website_slides_survey
 #: model:ir.model.fields,field_description:website_slides_survey.field_slide_slide__is_preview
@@ -396,7 +397,7 @@ msgstr "Cours"
 #. module: website_slides_survey
 #: model:ir.module.module,shortdesc:base.module_website_slides_survey
 msgid "Course Certifications"
-msgstr ""
+msgstr "Certifications des cours"
 
 #. module: website_slides_survey
 #. odoo-python
@@ -610,11 +611,9 @@ msgstr "Information sur l'abonné"
 #. module: website_slides_survey
 #: model:ir.model.fields,help:website_slides_survey.field_slide_slide__slide_type
 msgid ""
-"Subtype of the slide category, allows more precision on the actual file "
-"type / source type."
+"Subtype of the slide category, allowing more precision on the specific file "
+"type or source type."
 msgstr ""
-"Sous-type de la catégorie de diapositives, permet plus de précision sur le "
-"type de fichier / type de source réel."
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_survey_view_tree_slides
@@ -693,6 +692,8 @@ msgid ""
 "This module lets you use the full power of certifications within your "
 "courses."
 msgstr ""
+"Ce module vous permet d'exploiter toutes les fonctionnalités des "
+"certifications dans vos cours."
 
 #. module: website_slides_survey
 #: model:ir.model.fields,field_description:website_slides_survey.field_slide_slide__name
@@ -760,10 +761,3 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.user_profile_content
 msgid "You have not taken any certification yet."
 msgstr "Vous n'avez pas encore passé de certification."
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                        <span class=\"text-muted\">Courses</span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                        <span class=\"text-muted\">Cours</span>"

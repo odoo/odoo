@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 18:36+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Czech <https://translate.odoo.com/projects/odoo-s19-4/website/"
@@ -98,6 +98,36 @@ msgstr "\" výstraha s"
 #: code:addons/website/controllers/form.py:0
 msgid "\"%(company)s form submission\" <%(email)s>"
 msgstr "\"%(company)s odeslání formuláře\" <%(email)s>"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.js:0
+msgid "\"%(keyword)s\" is not used in page content"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.js:0
+msgid "\"%(keyword)s\" is not used in page description"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.js:0
+msgid "\"%(keyword)s\" is not used in page first level heading"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.js:0
+msgid "\"%(keyword)s\" is not used in page second level heading"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.js:0
+msgid "\"%(keyword)s\" is not used in page title"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -269,9 +299,21 @@ msgid "$ 32M"
 msgstr "$ 32M"
 
 #. module: website
-#. odoo-python
-#: code:addons/website/models/ir_ui_view.py:0
-msgid "%(error)s (website: %(website_id)s)"
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.js:0
+msgid "%(count)s/%(limit)s chars max."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.js:0
+msgid "%(count)s/%(limit)s chars min."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_colors_preview_dialog.js:0
+msgid "%(group)s, %(text)s, Low contrast"
 msgstr ""
 
 #. module: website
@@ -367,6 +409,12 @@ msgstr ""
 msgid ""
 "'Alt tag' specifies an alternate text for an image, if the image cannot be "
 "displayed (slow connection, missing image, screen reader ...)."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/translation/options/attribute_translation_plugin.js:0
+msgid "'Aria label' adds context for people using screen readers."
 msgstr ""
 
 #. module: website
@@ -508,7 +556,6 @@ msgstr "15 km"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
 msgid "1x"
 msgstr "1x"
@@ -573,7 +620,6 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
 msgid "2x"
 msgstr "2x"
@@ -626,7 +672,6 @@ msgstr "3575 Fake Buena Vista Avenue"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
 msgid "3x"
 msgstr "3x"
@@ -662,7 +707,6 @@ msgstr "404 Nenalezeno"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
 msgid "4x"
 msgstr "4x"
@@ -721,7 +765,6 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
 msgid "5x"
 msgstr "5x"
@@ -768,6 +811,25 @@ msgid "<Head> and <body>"
 msgstr ""
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_hero_404_ghost
+msgid ""
+"<a class=\"btn btn-primary mb-2 o_translate_inline\" href=\"/\">Home</a>\n"
+"                        <a class=\"btn btn-primary mb-2 o_translate_inline\" "
+"href=\"/contactus\">Contact Us</a>"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_hero_404_box
+msgid ""
+"<a class=\"btn btn-primary mb-2 o_translate_inline\" href=\"/\">Homepage</"
+"a>&amp;nbsp;\n"
+"                        <a class=\"btn btn-primary mb-2 o_translate_inline\" "
+"href=\"/contactus\">Contact Us</a>&amp;nbsp;\n"
+"                        <a class=\"btn btn-primary mb-2 o_translate_inline\" "
+"href=\"/#\">About Us</a>"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
 msgid "<a class=\"o_translate_inline\" href=\"#\">Link</a>"
 msgstr ""
@@ -776,14 +838,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_faq_horizontal
 msgid ""
 "<a class=\"o_translate_inline\" href=\"#\">Read More <i class=\"oi\" data-"
-"icon=\"keyboard_arrow_right\" role=\"img\"/></a>"
+"icon=\"keyboard_arrow_right\" role=\"img\" aria-hidden=\"true\"/></a>"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_references
 msgid ""
 "<a class=\"o_translate_inline\" href=\"#\">See our case studies <i "
-"class=\"oi ms-2\" data-icon=\"east\"/></a>"
+"class=\"oi ms-2\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/></a>"
 msgstr ""
 
 #. module: website
@@ -937,6 +999,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega
 msgid "<b>Designed</b> for companies"
 msgstr "<b>Určeno</b> pro firmy"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_hero_404_ghost
+msgid ""
+"<b>Don't panic.</b> If you think it's our mistake, please send us a message "
+"on"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.template_footer_descriptive
@@ -1117,13 +1186,16 @@ msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.website_pages_kanban_view
-msgid "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
-msgstr "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"public\" role=\"img\" aria-"
+"label=\"Website\" title=\"Website\"/>"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.header_text_element
 msgid ""
-"<i class=\"oi oi-1x oi-fw i-filled me-1\" data-icon=\"phone\"/>\n"
+"<i class=\"oi oi-1x oi-fw i-filled me-1\" data-icon=\"phone\" role=\"img\" "
+"aria-hidden=\"true\"/>\n"
 "                        <span class=\"o_force_ltr\"><small>+1 555-555-5556</"
 "small></span>"
 msgstr ""
@@ -1131,52 +1203,48 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.header_text_element
 msgid ""
-"<i class=\"oi oi-1x oi-fw oi-filled me-1\" data-icon=\"phone\"/>\n"
+"<i class=\"oi oi-1x oi-fw oi-filled me-1\" data-icon=\"phone\" role=\"img\" "
+"aria-hidden=\"true\"/>\n"
 "                        <span class=\"o_force_ltr\"><small>+1 555-555-5556</"
 "small></span>"
 msgstr ""
-"<i class=\"oi oi-1x oi-fw oi-filled me-1\" data-icon=\"phone\"/>\n"
-"                        <span class=\"o_force_ltr\"><small>+1 555-555-5556</"
-"small></span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.header_text_element
-msgid "<i class=\"oi oi-1x oi-fw oi-filled me-1\" data-icon=\"phone\"/>͏"
-msgstr "<i class=\"oi oi-1x oi-fw oi-filled me-1\" data-icon=\"phone\"/>͏"
+msgid ""
+"<i class=\"oi oi-1x oi-fw oi-filled me-1\" data-icon=\"phone\" role=\"img\" "
+"aria-hidden=\"true\"/>͏"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.website_controller_pages_kanban_view
 msgid ""
-"<i class=\"oi oi-2x text-primary\" data-icon=\"arrow_forward\" title=\"URL\"/"
-">"
+"<i class=\"oi oi-2x text-primary\" data-icon=\"arrow_forward\" title=\"URL\" "
+"aria-label=\"URL\" role=\"img\"/>"
 msgstr ""
-"<i class=\"oi oi-2x text-primary\" data-icon=\"arrow_forward\" title=\"URL\"/"
-">"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.protected_403
 msgid ""
-"<i class=\"oi oi-2x\" data-icon=\"lock\"/><br/>\n"
+"<i class=\"oi oi-2x\" data-icon=\"lock\" role=\"img\" aria-hidden=\"true\"/"
+"><br/>\n"
 "                            <span class=\"mt-1\">A password is required to "
 "access this page.</span>"
 msgstr ""
-"<i class=\"oi oi-2x\" data-icon=\"lock\"/><br/>\n"
-"                            <span class=\"mt-1\">Pro přístup na tuto stránku "
-"je vyžadováno heslo.</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.protected_403
 msgid ""
-"<i class=\"oi oi-2x\" data-icon=\"lock\"/><br/>\n"
+"<i class=\"oi oi-2x\" data-icon=\"lock\" role=\"img\" aria-hidden=\"true\"/"
+"><br/>\n"
 "                            <span class=\"mt-1\">Wrong password</span>"
 msgstr ""
-"<i class=\"oi oi-2x\" data-icon=\"lock\"/><br/>\n"
-"                            <span class=\"mt-1\">Nesprávné heslo</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.res_config_settings_view_form
 msgid ""
-"<i class=\"oi oi-filled me-1\" data-icon=\"info\"/>\n"
+"<i class=\"oi oi-filled me-1\" data-icon=\"info\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                                Supported formats for social share images "
 "are PNG, JPG, WEBP, or GIF."
 msgstr ""
@@ -1185,171 +1253,180 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.website_visitor_view_form
 msgid ""
 "<i class=\"oi oi-filled oi-fw o_button_icon text-danger\" data-"
-"icon=\"circle\" title=\"Offline\"/>"
+"icon=\"circle\" role=\"img\" aria-hidden=\"true\" title=\"Offline\"/>"
 msgstr ""
-"<i class=\"oi oi-filled oi-fw o_button_icon text-danger\" data-"
-"icon=\"circle\" title=\"Offline\"/>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.website_visitor_view_form
 msgid ""
 "<i class=\"oi oi-filled oi-fw o_button_icon text-success\" data-"
-"icon=\"circle\" title=\"Connected\"/>"
+"icon=\"circle\" role=\"img\" aria-hidden=\"true\" title=\"Connected\"/>"
 msgstr ""
-"<i class=\"oi oi-filled oi-fw o_button_icon text-success\" data-"
-"icon=\"circle\" title=\"Připojeno\"/>"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_age_verification_popup
+msgid ""
+"<i class=\"oi oi-filled oi-stack d-flex align-items-center justify-content-"
+"center me-2 rounded-1 s_alert_icon oe_unremovable\" data-icon=\"error\" "
+"role=\"img\" aria-label=\"Error\"/>"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_cta_badge
 #: model_terms:ir.ui.view,arch_db:website.s_discovery
 #: model_terms:ir.ui.view,arch_db:website.s_empowerment
 msgid ""
-"<i class=\"oi oi-fw o_not-animable\" data-icon=\"info\" role=\"img\"/> "
-"What's new ?"
+"<i class=\"oi oi-fw o_not-animable\" data-icon=\"info\" role=\"img\" aria-"
+"hidden=\"true\"/> What's new ?"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_website_form_info
 msgid ""
 "<i class=\"oi oi-fw oi-filled o_not-animable\" data-icon=\"mail\" "
-"role=\"img\"/>\n"
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                      yourcompany@example.com\n"
 "                    <br/>\n"
 "                    <br/>\n"
 "                    <i class=\"oi oi-fw oi-filled o_not-animable\" data-"
-"icon=\"phone\" role=\"img\"/>\n"
+"icon=\"phone\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                       +32(0)499 123 456\n"
 "                    <br/>\n"
 "                    <br/>\n"
 "                    <i class=\"oi oi-fw o_not-animable\" data-"
-"icon=\"location_on\" role=\"img\"/>\n"
+"icon=\"location_on\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                      Brussels, Belgium"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_contact_info
 msgid ""
-"<i class=\"oi oi-fw oi-filled\" data-icon=\"phone\" role=\"presentation\"/>\n"
+"<i class=\"oi oi-fw oi-filled\" data-icon=\"phone\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                        Phone"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_contact_info
 msgid ""
-"<i class=\"oi oi-fw\" data-icon=\"business\" role=\"presentation\"/>\n"
+"<i class=\"oi oi-fw\" data-icon=\"business\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                        Office"
-msgstr ""
-
-#. module: website
-#: model_terms:ir.ui.view,arch_db:website.s_website_form_bold
-msgid ""
-"<i class=\"oi oi-fw\" data-icon=\"mail\" role=\"img\"/>\n"
-"                          yourcompany@example.com\n"
-"                        <br/>\n"
-"                        <i class=\"oi oi-fw\" data-icon=\"phone\" "
-"role=\"img\"/>\n"
-"                          +32(0)499 123 456\n"
-"                        <br/>\n"
-"                        <i class=\"oi oi-fw\" data-icon=\"location_on\" "
-"role=\"img\"/>\n"
-"                          Brussels, Belgium"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_contact_info
 msgid ""
-"<i class=\"oi oi-fw\" data-icon=\"mail\" role=\"presentation\"/>\n"
+"<i class=\"oi oi-fw\" data-icon=\"mail\" role=\"img\" aria-hidden=\"true\"/"
+">\n"
 "                        Email"
 msgstr ""
 
 #. module: website
-#: model_terms:ir.ui.view,arch_db:website.s_comparisons
+#: model_terms:ir.ui.view,arch_db:website.s_website_form_bold
 msgid ""
-"<i class=\"oi text-danger\" data-icon=\"close\" role=\"img\"/>  No "
-"customization"
+"<i class=\"oi oi-fw\" data-icon=\"mail\" role=\"img\" aria-hidden=\"true\"/"
+">\n"
+"                          yourcompany@example.com\n"
+"                        <br/>\n"
+"                        <i class=\"oi oi-fw\" data-icon=\"phone\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
+"                          +32(0)499 123 456\n"
+"                        <br/>\n"
+"                        <i class=\"oi oi-fw\" data-icon=\"location_on\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
+"                          Brussels, Belgium"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
 msgid ""
-"<i class=\"oi text-danger\" data-icon=\"close\" role=\"img\"/>  No support"
+"<i class=\"oi text-danger\" data-icon=\"close\" role=\"img\" aria-"
+"hidden=\"true\"/>  No customization"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
 msgid ""
-"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\"/>  24/7 toll-"
-"free support"
+"<i class=\"oi text-danger\" data-icon=\"close\" role=\"img\" aria-"
+"hidden=\"true\"/>  No support"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
 msgid ""
-"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\"/>  Access all "
-"modules"
+"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  24/7 toll-free support"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
 msgid ""
-"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\"/>  Account "
-"management"
+"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  Access all modules"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
 msgid ""
-"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\"/>  All modules "
-"&amp; features"
+"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  Account management"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
 msgid ""
-"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\"/>  Complete "
-"CRM for any team"
+"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  All modules &amp; features"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
 msgid ""
-"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\"/>  Email "
-"support"
+"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  Complete CRM for any team"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
 msgid ""
-"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\"/>  Limited "
-"customization"
+"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  Email support"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
 msgid ""
-"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\"/>  Sales &amp; "
-"marketing for 2"
+"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  Limited customization"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
 msgid ""
-"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\"/>  Unlimited "
-"CRM support"
+"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  Sales &amp; marketing for 2"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
 msgid ""
-"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\"/>  Unlimited "
-"customization"
+"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  Unlimited CRM support"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_comparisons
+msgid ""
+"<i class=\"oi text-success\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  Unlimited customization"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_little_icons
 msgid ""
 "<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-"
-"icon=\"handshake\"/>\n"
+"icon=\"handshake\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                            <b>Services</b>"
 msgstr ""
 
@@ -1357,15 +1434,15 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_little_icons
 msgid ""
 "<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-"
-"icon=\"headphones\"/>\n"
+"icon=\"headphones\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                            <b>Help center</b>"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_little_icons
 msgid ""
-"<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-icon=\"map\"/"
-">\n"
+"<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-icon=\"map\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                            <b>Guides</b>"
 msgstr ""
 
@@ -1373,23 +1450,23 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_little_icons
 msgid ""
 "<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-"
-"icon=\"newspaper\"/>\n"
+"icon=\"newspaper\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                            <b>Our blog</b>"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_little_icons
 msgid ""
-"<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-icon=\"sell\"/"
-">\n"
+"<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-icon=\"sell\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                            <b>Products</b>"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_little_icons
 msgid ""
-"<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-icon=\"star\"/"
-">\n"
+"<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-icon=\"star\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                            <b>Customers</b>"
 msgstr ""
 
@@ -1397,7 +1474,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_little_icons
 msgid ""
 "<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-"
-"icon=\"visibility\"/>\n"
+"icon=\"visibility\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                            <b>About us</b>"
 msgstr ""
 
@@ -1405,7 +1482,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_little_icons
 msgid ""
 "<i class=\"s_mega_menu_little_icons_icon oi oi-fw oi-filled me-2\" data-"
-"icon=\"calendar_today\"/>\n"
+"icon=\"calendar_today\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                            <b>Events</b>"
 msgstr ""
 
@@ -1413,36 +1490,36 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_little_icons
 msgid ""
 "<i class=\"s_mega_menu_little_icons_icon oi oi-fw oi-filled me-2\" data-"
-"icon=\"group\"/>\n"
+"icon=\"group\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                            <b>Partners</b>"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_thumbnails
 msgid ""
-"<i class=\"s_mega_menu_thumbnails_icon oi me-2\" data-icon=\"deployed_code\"/"
-"> Free returns"
+"<i class=\"s_mega_menu_thumbnails_icon oi me-2\" data-icon=\"deployed_code\" "
+"role=\"img\" aria-hidden=\"true\"/> Free returns"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_thumbnails
 msgid ""
 "<i class=\"s_mega_menu_thumbnails_icon oi me-2\" data-"
-"icon=\"local_shipping\"/> Express delivery"
+"icon=\"local_shipping\" role=\"img\" aria-hidden=\"true\"/> Express delivery"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_thumbnails
 msgid ""
 "<i class=\"s_mega_menu_thumbnails_icon oi me-2\" data-"
-"icon=\"shopping_basket\"/> Pickup in store"
+"icon=\"shopping_basket\" role=\"img\" aria-hidden=\"true\"/> Pickup in store"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_thumbnails
 msgid ""
 "<i class=\"s_mega_menu_thumbnails_icon oi oi-filled me-2\" data-"
-"icon=\"forum\"/> Contact us"
+"icon=\"forum\" role=\"img\" aria-hidden=\"true\"/> Contact us"
 msgstr ""
 
 #. module: website
@@ -1456,35 +1533,20 @@ msgstr "<p>Přiložené soubory: </p>"
 msgid ""
 "<small class=\"d-flex align-items-center\">\n"
 "                        <i class=\"oi oi-1x oi-fw oi-stack me-1\" data-"
-"icon=\"attach_money\"/>\n"
+"icon=\"attach_money\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Low Price Guarantee\n"
 "                    </small>\n"
 "                    <small class=\"d-flex align-items-center\">\n"
 "                        <i class=\"oi oi-1x oi-fw oi-stack me-1\" data-"
-"icon=\"shopping_basket\"/>\n"
+"icon=\"shopping_basket\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        30 Days Online Returns\n"
 "                    </small>\n"
 "                    <small class=\"d-flex align-items-center\">\n"
 "                        <i class=\"oi oi-1x oi-fw oi-stack me-1\" data-"
-"icon=\"local_shipping\"/>\n"
+"icon=\"local_shipping\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        Standard Shipping\n"
 "                    </small>"
 msgstr ""
-"<small class=\"d-flex align-items-center\">\n"
-"                        <i class=\"oi oi-1x oi-fw oi-stack me-1\" data-"
-"icon=\"attach_money\"/>\n"
-"                        Garance nízké ceny\n"
-"                    </small>\n"
-"                    <small class=\"d-flex align-items-center\">\n"
-"                        <i class=\"oi oi-1x oi-fw oi-stack me-1\" data-"
-"icon=\"shopping_basket\"/>\n"
-"                        30 dnů na vrácení online\n"
-"                    </small>\n"
-"                    <small class=\"d-flex align-items-center\">\n"
-"                        <i class=\"oi oi-1x oi-fw oi-stack me-1\" data-"
-"icon=\"local_shipping\"/>\n"
-"                        Standardní doprava\n"
-"                    </small>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons
@@ -1649,15 +1711,10 @@ msgstr ""
 msgid ""
 "<small>\n"
 "                            <i class=\"oi oi-1x oi-fw oi-filled me-1\" data-"
-"icon=\"mail\"/>\n"
+"icon=\"mail\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                            info@yourcompany.example.com\n"
 "                        </small>"
 msgstr ""
-"<small>\n"
-"                            <i class=\"oi oi-1x oi-fw oi-filled me-1\" data-"
-"icon=\"mail\"/>\n"
-"                            info@yourcompany.example.com\n"
-"                        </small>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.option_header_disclaimer
@@ -1667,11 +1724,9 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.header_text_element
 msgid ""
-"<small><i class=\"oi oi-1x oi-fw oi-filled me-1\" data-icon=\"mail\"/> "
-"info@yourcompany.example.com</small>"
+"<small><i class=\"oi oi-1x oi-fw oi-filled me-1\" data-icon=\"mail\" "
+"role=\"img\" aria-hidden=\"true\"/> info@yourcompany.example.com</small>"
 msgstr ""
-"<small><i class=\"oi oi-1x oi-fw oi-filled me-1\" data-icon=\"mail\"/> "
-"info@yourcompany.example.com</small>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.header_text_element
@@ -1700,6 +1755,28 @@ msgid "<span class=\"badge bg-primary\">14</span>"
 msgstr "<span class=\"badge bg-primary\">14</span>"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
+msgid ""
+"<span class=\"badge o_website_theme_colors_preview_label align-self-start "
+"mb-2\" style=\"--badge-border-color: #cccccc; --badge-bg: white; --badge-"
+"color: black;\">\n"
+"                            UI elements\n"
+"                        </span>"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
+msgid ""
+"<span class=\"badge text-bg-success\">Success</span>\n"
+"                                    <span class=\"badge text-bg-info\">Info</"
+"span>\n"
+"                                    <span class=\"badge text-bg-"
+"warning\">Warning</span>\n"
+"                                    <span class=\"badge text-bg-"
+"danger\">Error</span>"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_projects_list
 msgid "<span class=\"base-fs\">Design &amp; Development</span>"
 msgstr ""
@@ -1724,7 +1801,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_carousel_intro
 #: model_terms:ir.ui.view,arch_db:website.s_quotes_carousel_compact
 msgid ""
-"<span class=\"carousel-control-next-icon\" aria-hidden=\"true\"/>\n"
+"<span class=\"carousel-control-next-icon\" role=\"img\" aria-hidden=\"true\"/"
+">\n"
 "                                <span class=\"visually-hidden\">Next slide</"
 "span>"
 msgstr ""
@@ -1732,7 +1810,8 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_image_gallery
 msgid ""
-"<span class=\"carousel-control-next-icon\" aria-hidden=\"true\"/>\n"
+"<span class=\"carousel-control-next-icon\" role=\"img\" aria-hidden=\"true\"/"
+">\n"
 "                        <span class=\"visually-hidden\">Next slide</span>"
 msgstr ""
 
@@ -1741,7 +1820,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_quotes_carousel
 #: model_terms:ir.ui.view,arch_db:website.s_quotes_carousel_minimal
 msgid ""
-"<span class=\"carousel-control-next-icon\" aria-hidden=\"true\"/>\n"
+"<span class=\"carousel-control-next-icon\" role=\"img\" aria-hidden=\"true\"/"
+">\n"
 "                <span class=\"visually-hidden\">Next slide</span>"
 msgstr ""
 
@@ -1750,7 +1830,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_carousel_intro
 #: model_terms:ir.ui.view,arch_db:website.s_quotes_carousel_compact
 msgid ""
-"<span class=\"carousel-control-prev-icon\" aria-hidden=\"true\"/>\n"
+"<span class=\"carousel-control-prev-icon\" role=\"img\" aria-hidden=\"true\"/"
+">\n"
 "                                <span class=\"visually-hidden\">Previous "
 "slide</span>"
 msgstr ""
@@ -1758,7 +1839,8 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_image_gallery
 msgid ""
-"<span class=\"carousel-control-prev-icon\" aria-hidden=\"true\"/>\n"
+"<span class=\"carousel-control-prev-icon\" role=\"img\" aria-hidden=\"true\"/"
+">\n"
 "                        <span class=\"visually-hidden\">Previous slide</span>"
 msgstr ""
 
@@ -1766,14 +1848,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_quotes_carousel
 #: model_terms:ir.ui.view,arch_db:website.s_quotes_carousel_minimal
 msgid ""
-"<span class=\"carousel-control-prev-icon\" aria-hidden=\"true\"/>\n"
+"<span class=\"carousel-control-prev-icon\" role=\"img\" aria-hidden=\"true\"/"
+">\n"
 "                    <span class=\"visually-hidden\">Previous slide</span>"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_carousel
 msgid ""
-"<span class=\"carousel-control-prev-icon\" aria-hidden=\"true\"/>\n"
+"<span class=\"carousel-control-prev-icon\" role=\"img\" aria-hidden=\"true\"/"
+">\n"
 "                <span class=\"visually-hidden\">Previous slide</span>"
 msgstr ""
 
@@ -1900,6 +1984,11 @@ msgstr ""
 "                        Udržení zákazníků"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_animated_number
+msgid "<span class=\"h2-fs\">Clients</span>"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_bento_grid
 msgid ""
 "<span class=\"h3-fs\">\n"
@@ -1922,14 +2011,16 @@ msgstr "<span class=\"me-1\">Dne:</span>"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_dynamic_snippet_carousel_preview_data
 msgid ""
-"<span class=\"o_carousel_arrow oi p-3\" data-icon=\"chevron_backward\"/>\n"
+"<span class=\"o_carousel_arrow oi p-3\" data-icon=\"chevron_backward\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                    <span class=\"visually-hidden\">Previous</span>"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_dynamic_snippet_carousel_preview_data
 msgid ""
-"<span class=\"o_carousel_arrow oi p-3\" data-icon=\"chevron_forward\"/>\n"
+"<span class=\"o_carousel_arrow oi p-3\" data-icon=\"chevron_forward\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                    <span class=\"visually-hidden\">Next</span>"
 msgstr ""
 
@@ -1939,8 +2030,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_image_gallery
 #: model_terms:ir.ui.view,arch_db:website.s_quotes_carousel_compact
 msgid ""
-"<span class=\"o_carousel_pause_icon oi oi-filled\" data-icon=\"pause\" aria-"
-"hidden=\"true\"/>\n"
+"<span class=\"o_carousel_pause_icon oi oi-filled\" data-icon=\"pause\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                        <span class=\"visually-hidden\">Pause slides</span>"
 msgstr ""
 
@@ -1949,8 +2040,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_quotes_carousel
 #: model_terms:ir.ui.view,arch_db:website.s_quotes_carousel_minimal
 msgid ""
-"<span class=\"o_carousel_pause_icon oi oi-filled\" data-icon=\"pause\" aria-"
-"hidden=\"true\"/>\n"
+"<span class=\"o_carousel_pause_icon oi oi-filled\" data-icon=\"pause\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                <span class=\"visually-hidden\">Pause slides</span>"
 msgstr ""
 
@@ -2057,6 +2148,23 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_columns
 msgid "<span class=\"o_force_ltr\">+1 555-555-5556</span>"
 msgstr "<span class=\"o_force_ltr\">+1 555-555-5556</span>"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_animated_cover
+#: model_terms:ir.ui.view,arch_db:website.s_references_carousel
+msgid ""
+"<span class=\"o_marquee_pause_icon oi oi-filled\" data-icon=\"pause\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
+"                    <span class=\"visually-hidden\">Pause animation</span>"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_announcement_scroll
+msgid ""
+"<span class=\"o_marquee_pause_icon oi oi-filled\" data-icon=\"pause\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
+"            <span class=\"visually-hidden\">Pause animation</span>"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_hero_about
@@ -2202,50 +2310,72 @@ msgstr "<span class=\"o_stat_text\">Offline</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
-msgid "<span class=\"oi\" data-icon=\"check_circle\"/>  24/7 Support"
-msgstr ""
-
-#. module: website
-#: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
-msgid "<span class=\"oi\" data-icon=\"check_circle\"/>  Access all modules"
+msgid ""
+"<span class=\"oi\" data-icon=\"check_circle\" role=\"img\" aria-"
+"hidden=\"true\"/>  24/7 Support"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
 msgid ""
-"<span class=\"oi\" data-icon=\"check_circle\"/>  All modules &amp; features"
+"<span class=\"oi\" data-icon=\"check_circle\" role=\"img\" aria-"
+"hidden=\"true\"/>  Access all modules"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
 msgid ""
-"<span class=\"oi\" data-icon=\"check_circle\"/>  Complete CRM for any team"
-msgstr ""
-
-#. module: website
-#: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
-msgid "<span class=\"oi\" data-icon=\"check_circle\"/>  Email support"
-msgstr ""
-
-#. module: website
-#: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
-msgid "<span class=\"oi\" data-icon=\"check_circle\"/>  Limited Customization"
-msgstr ""
-
-#. module: website
-#: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
-msgid "<span class=\"oi\" data-icon=\"check_circle\"/>  PaaS Access"
-msgstr ""
-
-#. module: website
-#: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
-msgid "<span class=\"oi\" data-icon=\"check_circle\"/>  Unlimited CRM support"
+"<span class=\"oi\" data-icon=\"check_circle\" role=\"img\" aria-"
+"hidden=\"true\"/>  All modules &amp; features"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
 msgid ""
-"<span class=\"oi\" data-icon=\"check_circle\"/>  Unlimited customization"
+"<span class=\"oi\" data-icon=\"check_circle\" role=\"img\" aria-"
+"hidden=\"true\"/>  Complete CRM for any team"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
+msgid ""
+"<span class=\"oi\" data-icon=\"check_circle\" role=\"img\" aria-"
+"hidden=\"true\"/>  Email support"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
+msgid ""
+"<span class=\"oi\" data-icon=\"check_circle\" role=\"img\" aria-"
+"hidden=\"true\"/>  Limited Customization"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
+msgid ""
+"<span class=\"oi\" data-icon=\"check_circle\" role=\"img\" aria-"
+"hidden=\"true\"/>  PaaS Access"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
+msgid ""
+"<span class=\"oi\" data-icon=\"check_circle\" role=\"img\" aria-"
+"hidden=\"true\"/>  Unlimited CRM support"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
+msgid ""
+"<span class=\"oi\" data-icon=\"check_circle\" role=\"img\" aria-"
+"hidden=\"true\"/>  Unlimited customization"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_animated_number
+msgid ""
+"<span class=\"s_animated_number_value oe_unremovable o_not_editable\" "
+"contenteditable=\"false\">0</span>"
 msgstr ""
 
 #. module: website
@@ -2253,8 +2383,8 @@ msgstr ""
 msgid ""
 "<span class=\"s_badge badge text-bg-secondary o_animable\" data-"
 "name=\"Badge\" data-vxml=\"001\">\n"
-"        <i class=\"oi oi-fw oi-filled o_not-animable\" data-icon=\"folder\"/"
-">Category\n"
+"        <i class=\"oi oi-fw oi-filled o_not-animable\" data-icon=\"folder\" "
+"role=\"img\" aria-hidden=\"true\"/>Category\n"
 "    </span>"
 msgstr ""
 
@@ -2477,7 +2607,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_countdown_text_template
 msgid ""
 "<span>\n"
-"                <i class=\"oi\" data-icon=\"schedule\"/> Sale ends in\n"
+"                <i class=\"oi\" data-icon=\"schedule\" role=\"img\" aria-"
+"hidden=\"true\"/> Sale ends in\n"
 "            </span>"
 msgstr ""
 
@@ -2670,6 +2801,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_numbers_inline
 msgid "<strong>More leads</strong>"
 msgstr "<strong>Více leadů</strong>"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_hero_404_box
+msgid "<strong>Oops! Page not found</strong>"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_numbers_inline
@@ -2940,7 +3076,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/floating_blocks/floating_blocks_option.xml:0
+#: code:addons/website/static/src/builder/plugins/floating_blocks/floating_blocks.edit.xml:0
 msgid "A great subtitle"
 msgstr ""
 
@@ -2983,6 +3119,13 @@ msgid "A second item"
 msgstr "Druhá položka"
 
 #. module: website
+#: model:ir.model.fields,help:website.field_website__brief
+msgid ""
+"A short description of what this website is about: industry, aim of the "
+"website, vibe. AI features read it to tailor their output."
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_product_catalog
 msgid ""
 "A spiced cake loaded with grated carrots, nuts, and a hint of cinnamon, "
@@ -2998,7 +3141,7 @@ msgstr "Třetí položka"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/timeline_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/timeline.edit.xml:0
 #: model_terms:ir.ui.view,arch_db:website.s_timeline
 #: model_terms:ir.ui.view,arch_db:website.s_timeline_images
 msgid ""
@@ -3089,7 +3232,7 @@ msgstr ""
 #. module: website
 #: model:ir.model,name:website.model_ir_access
 msgid "Access"
-msgstr ""
+msgstr "Přístup"
 
 #. module: website
 #. odoo-python
@@ -3100,7 +3243,7 @@ msgstr "Přístup zamítnut"
 #. module: website
 #: model:ir.model,name:website.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Přístupové skupiny"
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_website_visitor__access_token
@@ -3203,7 +3346,7 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/card_image_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
-#: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "Add"
 msgstr "Přidat"
@@ -3231,6 +3374,12 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/header/header_template_option.xml:0
+msgid "Add Banner"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/floating_blocks/floating_blocks_option.xml:0
 msgid "Add Card"
 msgstr ""
@@ -3251,12 +3400,6 @@ msgstr "Přidat soubory"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
 msgid "Add Image"
-msgstr ""
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/interactions/image_gallery.edit.xml:0
-msgid "Add Images"
 msgstr ""
 
 #. module: website
@@ -3317,6 +3460,12 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/references_carousel_option.xml:0
+msgid "Add Reference"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/chart_option.xml:0
 msgid "Add Row"
 msgstr "Přidat řádek"
@@ -3326,7 +3475,7 @@ msgstr "Přidat řádek"
 #: code:addons/website/static/src/builder/plugins/options/faq_horizontal_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/table_of_content_option.xml:0
 msgid "Add Section"
-msgstr ""
+msgstr "Přidat sekci"
 
 #. module: website
 #. odoo-javascript
@@ -3438,6 +3587,15 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/location_selector_component/location_selector_component.xml:0
+msgid ""
+"Add at least one location using the \"Store Locations\" selector in this "
+"block's\n"
+"                    options to display the map."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/chart_option.xml:0
 msgid "Add context for people using screen readers."
 msgstr ""
@@ -3543,6 +3701,12 @@ msgid ""
 msgstr ""
 "Přidání jazyka vyžaduje opuštění editoru. Tato akce uloží všechny vaše "
 "změny. Jste si jistí, že chcete pokračovat?"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/map_container/map_container.xml:0
+msgid "Additional details:"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_faq_horizontal
@@ -3680,12 +3844,14 @@ msgstr "Zarovnat dole"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/timeline_list_option.xml:0
 msgid "Align Center"
 msgstr "Zarovnat na střed"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/header/header_navigation_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/timeline_list_option.xml:0
 msgid "Align Left"
@@ -3701,6 +3867,7 @@ msgstr "Zarovnat na střed"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/header/header_navigation_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/timeline_list_option.xml:0
 msgid "Align Right"
@@ -3716,6 +3883,8 @@ msgstr "Zarovnat horní část"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/avatars_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/blockquote_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/card_width_option.xml:0
@@ -3776,6 +3945,12 @@ msgid "All Websites"
 msgstr "Všechny webové stránky"
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "All images are optimized"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_big_icons_subtitles
 msgid "All informations you need"
 msgstr "Všechny potřebné informace"
@@ -3784,6 +3959,12 @@ msgstr "Všechny potřebné informace"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/navtabs_images_style_option.xml:0
 msgid "All items"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "All links are valid"
 msgstr ""
 
 #. module: website
@@ -3811,7 +3992,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website.cookies_bar.xml:0
+#: code:addons/website/static/src/builder/plugins/options/cookies_bar.edit.xml:0
 msgid "Allow all cookies"
 msgstr "Povolit všechna cookies"
 
@@ -3823,7 +4004,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website.cookies_bar.xml:0
+#: code:addons/website/static/src/builder/plugins/options/cookies_bar.edit.xml:0
 msgid "Allow the use of cookies from this website on this browser?"
 msgstr ""
 
@@ -3833,6 +4014,12 @@ msgstr ""
 #: model:ir.model.fields,help:website.field_website_page__track
 msgid "Allow to specify for one page of the website to be trackable or not"
 msgstr "Určete zda bude jedna stránka webu sledovatelná nebo ne"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/marquee_option.xml:0
+msgid "Allow your visitors to pause the animation"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -3849,12 +4036,6 @@ msgstr "Povoleno používat ve formulářích"
 #: model_terms:ir.ui.view,arch_db:website.res_config_settings_view_form
 msgid "Allows your visitors to chat with you"
 msgstr "Umožňuje vašim návštěvníkům chatovat s vámi"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
-msgid "Already installed"
-msgstr "Již nainstalováno"
 
 #. module: website
 #. odoo-javascript
@@ -3969,6 +4150,12 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_advanced_option.xml:0
+msgid "Angular shape, with sharp corners"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/animate_option_plugin.js:0
 msgid "Animate Text"
 msgstr ""
@@ -3982,6 +4169,11 @@ msgstr "Animovaný"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid "Animated Cover"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.snippets
+msgid "Animated Number"
 msgstr ""
 
 #. module: website
@@ -4148,13 +4340,20 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_carousel_option.xml:0
-msgid "Arrow Position"
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
+msgid "Area"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/translation/options/attribute_translation_plugin.js:0
+msgid "Aria label"
 msgstr ""
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/carousel_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
 msgid "Arrows"
 msgstr "Šipky"
@@ -4170,7 +4369,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/countdown.edit.xml:0
 msgid "As promised, we will offer 4 free tickets to our next summit."
 msgstr "Jak jsme slíbili, nabídneme 4 vstupenky zdarma na náš příští summit."
 
@@ -4258,6 +4457,7 @@ msgstr "Oprávněné skupiny"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/cover_properties_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_font_weight_option.xml:0
 msgid "Auto"
@@ -4321,7 +4521,7 @@ msgstr "K dispozici na webových stránkách"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/whatsapp_option.xml:0
 msgid "Avatar"
-msgstr ""
+msgstr "Avatar"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_animated_cover
@@ -4380,7 +4580,6 @@ msgstr "Pozadí"
 #: code:addons/website/static/src/builder/plugins/options/header/header_template_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/navtabs_images_style_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/navtabs_style_option.xml:0
-#: code:addons/website/static/src/builder/plugins/section_background_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
 msgid "Background"
@@ -4388,7 +4587,6 @@ msgstr "Pozadí"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/breadcrumb_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/icon_list_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/map_description_option.xml:0
@@ -4417,7 +4615,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website.background.video.xml:0
+#: code:addons/website/static/src/interactions/video/background_video.xml:0
 msgid "Background video"
 msgstr "Video pozadí"
 
@@ -4705,6 +4903,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
 #: code:addons/website/static/src/builder/plugins/options/header/header_navigation_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_font_weight_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab_plugin.js:0
@@ -4730,7 +4929,7 @@ msgstr "Šablony založené na Bootstrapu"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/floating_blocks/floating_blocks_option.xml:0
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
+#: code:addons/website/static/src/builder/plugins/icon_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/avatars_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/bento_border_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/blockquote_option.xml:0
@@ -4753,6 +4952,7 @@ msgstr "Dolní okraj"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/chart_option.js:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 msgid "Border Color"
 msgstr "Barva ohraničení"
@@ -4765,7 +4965,7 @@ msgstr "Poloměr hranice"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/chart_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/chart_option.js:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_button_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
 msgid "Border Width"
@@ -4805,9 +5005,9 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/card_image_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/chart_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/popup_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_headings_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
 #: model_terms:ir.ui.view,arch_db:website.template_header_sales_four
@@ -4827,12 +5027,14 @@ msgstr ""
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_carousel_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/popup_option.xml:0
 msgid "Bottom Left"
 msgstr ""
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_carousel_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/popup_option.xml:0
 msgid "Bottom Right"
 msgstr ""
 
@@ -4903,6 +5105,11 @@ msgid "Breadcrumb Visible"
 msgstr ""
 
 #. module: website
+#: model:ir.model.fields,field_description:website.field_website__brief
+msgid "Brief"
+msgstr ""
+
+#. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "Broken Links"
@@ -4916,9 +5123,9 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
-msgid "Build my website"
-msgstr "Vytvořit mé webové stránky"
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
+msgid "Browse all on Google Fonts"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_services_pack
@@ -4967,7 +5174,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/floating_blocks/floating_blocks_option.xml:0
+#: code:addons/website/static/src/builder/plugins/floating_blocks/floating_blocks.edit.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab_plugin.js:0
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
@@ -5015,7 +5222,6 @@ msgstr "Ve výchozím nastavení jsou domény sledujících služeb již blokov�
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
 #: code:addons/website/static/src/components/website_loader/website_loader.xml:0
 msgid "C"
 msgstr ""
@@ -5152,8 +5358,8 @@ msgstr "Nelze deaktivovat jazyk, který je aktuálně používán na webu."
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/services/google_maps_service.js:0
-msgid "Cannot load google map."
-msgstr "Nelze načíst mapu Google."
+msgid "Cannot load Google Maps."
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_pricelist_cafe
@@ -5185,7 +5391,7 @@ msgstr "Tým karty"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/floating_blocks/floating_blocks_option.xml:0
+#: code:addons/website/static/src/builder/plugins/floating_blocks/floating_blocks.edit.xml:0
 msgid "Card Title"
 msgstr ""
 
@@ -5245,6 +5451,11 @@ msgid "Career"
 msgstr "Kariéra"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_collage_template
+msgid "Careers"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_services_grid
 msgid ""
 "Careful design, consistent typography, and polished visuals make every "
@@ -5274,6 +5485,7 @@ msgid "Carrot Cake"
 msgstr "Mrkvový koláč"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_collage_template
 #: model_terms:ir.ui.view,arch_db:website.template_footer_links
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_columns
@@ -5304,6 +5516,8 @@ msgstr "Kategorie souborů cookie"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/avatars_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/blockquote_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/card_width_option.xml:0
@@ -5445,7 +5659,7 @@ msgstr "Chatujte s návštěvníky a zlepšete jejich přilákání."
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "Check"
-msgstr ""
+msgstr "Šekový"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_popup
@@ -5471,6 +5685,7 @@ msgstr "Zkontrolujte připojení a zkuste to znovu"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 msgid "Checkbox"
 msgstr "Zaškrtávací pole"
@@ -5586,9 +5801,9 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
-msgid "Choose from list"
-msgstr "Vyberte ze seznamu"
+#: code:addons/website/static/src/components/location_selector/map_container/map_container.js:0
+msgid "Choose this location"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -5696,6 +5911,12 @@ msgid "Click on \"Edit/Translate\" to apply changes made on default language."
 msgstr ""
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
+msgid "Click on 'Add' to start adding locations"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_embed_code
 msgid ""
 "Click on <b>\"Edit\"</b> in the right panel to replace this with your own "
@@ -5716,12 +5937,6 @@ msgid "Click to choose more images"
 msgstr "Kliknutím vyberte více obrázků"
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
-msgid "Click to select"
-msgstr "Klikněte pro výběr"
-
-#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_bento_features
 msgid "Clients first"
 msgstr ""
@@ -5733,13 +5948,13 @@ msgstr "Klienti s našimi službami ušetřili 32 milionů dolarů."
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/cookies_bar.edit.xml:0
 #: code:addons/website/static/src/client_actions/website_preview/create_page_message.xml:0
 #: code:addons/website/static/src/components/resource_editor/resource_editor.xml:0
 #: code:addons/website/static/src/components/resource_editor/resource_editor_warning.xml:0
 #: code:addons/website/static/src/components/views/theme_preview.xml:0
+#: code:addons/website/static/src/components/website_loader/website_loader.xml:0
 #: code:addons/website/static/src/interactions/image_lightbox.xml:0
-#: code:addons/website/static/src/xml/website.cookies_bar.xml:0
-#: code:addons/website/static/src/xml/website.xml:0
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
 #: model_terms:ir.ui.view,arch_db:website.cookies_bar
 #: model_terms:ir.ui.view,arch_db:website.qweb_500
@@ -5747,6 +5962,7 @@ msgstr "Klienti s našimi službami ušetřili 32 milionů dolarů."
 #: model_terms:ir.ui.view,arch_db:website.show_website_info
 #: model_terms:ir.ui.view,arch_db:website.template_header_hamburger
 #: model_terms:ir.ui.view,arch_db:website.template_header_mobile
+#: model_terms:ir.ui.view,arch_db:website.website_info
 msgid "Close"
 msgstr "Zavřít"
 
@@ -5761,6 +5977,12 @@ msgstr "Barva tlačítka zavřít"
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_whatsapp/whatsapp_chatbox.xml:0
 msgid "Close chat"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/location_schedule/location_schedule.js:0
+msgid "Closed"
 msgstr ""
 
 #. module: website
@@ -5812,7 +6034,6 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/highlight/highlight_configurator.xml:0
 #: code:addons/website/static/src/builder/plugins/options/animate_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
@@ -5838,6 +6059,7 @@ msgstr "Filtr barev"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 #: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
 msgid "Color Palette"
 msgstr ""
@@ -5862,6 +6084,11 @@ msgstr ""
 "Přidáním obrázků nebo ikon můžete bloky přizpůsobit."
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
+msgid "Color preset #"
+msgstr ""
+
+#. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/accordion_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/footer_copyright_option.xml:0
@@ -5870,6 +6097,18 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 msgid "Colors"
 msgstr "Barvy"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_colors_preview_dialog.xml:0
+msgid "Colors Preview"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
+msgid "Colors preview"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -6093,6 +6332,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_cta_centered
 #: model_terms:ir.ui.view,arch_db:website.s_floating_blocks
 #: model_terms:ir.ui.view,arch_db:website.s_image_hexagonal
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_featured_template
 #: model_terms:ir.ui.view,arch_db:website.s_website_form_info
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_cards
 msgid "Contact Us"
@@ -6105,6 +6345,8 @@ msgid "Contact Visitor"
 msgstr "Kontaktujte návštěvníka"
 
 #. module: website
+#. odoo-python
+#: code:addons/website/models/website.py:0
 #: model_terms:ir.ui.view,arch_db:website.contactus
 #: model_terms:ir.ui.view,arch_db:website.footer_custom
 #: model_terms:ir.ui.view,arch_db:website.s_call_to_action
@@ -6177,7 +6419,7 @@ msgstr "Šířka obsahu"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "Content ideas based on Google searches"
+msgid "Content checks"
 msgstr ""
 
 #. module: website
@@ -6201,7 +6443,15 @@ msgstr "Pokračovat"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_media_list
-msgid "Continue reading <i class=\"oi align-middle ms-1\" data-icon=\"east\"/>"
+msgid ""
+"Continue reading <i class=\"oi align-middle ms-1\" data-icon=\"east\" "
+"role=\"img\" aria-hidden=\"true\"/>"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_colors_preview_dialog.js:0
+msgid "Contrast: %(actualRatio)s (minimum %(thresholdRatio)s)"
 msgstr ""
 
 #. module: website
@@ -6209,6 +6459,14 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
 msgid "Control"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid ""
+"Control how this page appears in search results and when shared on social "
+"media"
 msgstr ""
 
 #. module: website
@@ -6226,7 +6484,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website.cookies_bar.xml:0
+#: code:addons/website/static/src/builder/plugins/options/cookies_bar.edit.xml:0
 #: model_terms:ir.ui.view,arch_db:website.cookie_policy
 msgid "Cookie Policy"
 msgstr "Zásady používání souborů cookie"
@@ -6362,11 +6620,13 @@ msgstr "Odpočet"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/countdown.edit.xml:0
 msgid "Countdown is over - Firework"
 msgstr "Odpočítávání skončilo - ohňostroj"
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/visibility_option.xml:0
 #: model:ir.model.fields,field_description:website.field_website_visitor__country_id
 #: model_terms:ir.ui.view,arch_db:website.website_visitor_view_search
 msgid "Country"
@@ -6396,7 +6656,6 @@ msgstr "Obálka"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/card_image_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_option.xml:0
-#: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "Cover Image"
 msgstr "Úvodní obrázek"
 
@@ -6415,6 +6674,18 @@ msgstr "Vlastnosti Úvodní strany"
 #: model:ir.model,name:website.model_website_cover_properties_mixin
 msgid "Cover Properties Website Mixin"
 msgstr "Mixin vlastností webových stránek"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Cover image"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Cover image option"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_striped_center_top
@@ -6557,6 +6828,12 @@ msgstr "Croissant"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+msgid "Currency"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/accordion_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/card_image_option.xml:0
 #: code:addons/website/static/src/components/dialog/seo.xml:0
@@ -6577,16 +6854,10 @@ msgstr "Vlastní kód"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 #: code:addons/website/static/src/builder/plugins/form/form_option_plugin.js:0
 msgid "Custom Field"
 msgstr "Vlastní pole"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
-msgid "Custom Font"
-msgstr "Vlastní písmo"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -6621,6 +6892,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:website.field_website__custom_code_footer
 msgid "Custom end of <body> code"
 msgstr "Vlastní konec <body> kódu"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
+msgid "Custom font"
+msgstr ""
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_res_config_settings__auth_signup_uninvited
@@ -6692,7 +6969,6 @@ msgstr ""
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
-#: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "D"
 msgstr ""
 
@@ -6724,39 +7000,14 @@ msgstr "Data"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/chart_option.js:0
-msgid "Data Border"
-msgstr "Datová hranice"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/chart_option.js:0
-msgid "Data Color"
-msgstr "Datová barva"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/chart_option.js:0
-msgid "Dataset Border"
-msgstr "Hranice datové sady"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/chart_option.js:0
-msgid "Dataset Color"
-msgstr "Barva datové sady"
-
-#. module: website
-#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
-#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 #: model_terms:ir.ui.view,arch_db:website.website_visitor_page_view_search
 msgid "Date"
 msgstr "Datum"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 msgid "Date & Time"
 msgstr "Datum a čas"
 
@@ -6779,7 +7030,7 @@ msgstr "Ladění"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 msgid "Decimal Number"
 msgstr "Desetinné číslo"
 
@@ -6838,6 +7089,8 @@ msgid "Default Layout"
 msgstr "Výchozí rozložení"
 
 #. module: website
+#: model:website.menu,name:website.190_main_menu
+#: model:website.menu,name:website.191_main_menu
 #: model:website.menu,name:website.main_menu
 msgid "Default Main Menu"
 msgstr "Výchozí hlavní nabídka"
@@ -6888,6 +7141,12 @@ msgid "Default radio"
 msgstr "Výchozí radio"
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_advanced_option.xml:0
+msgid "Default style, with a mix of rounded and sharp corners"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
 msgid "Default switch checkbox input"
 msgstr "Výchozí zaškrtávací políčko přepínače"
@@ -6895,7 +7154,7 @@ msgstr "Výchozí zaškrtávací políčko přepínače"
 #. module: website
 #. odoo-python
 #: code:addons/website/models/website.py:0
-msgid "Default website changed"
+msgid "Default website changed to %(default_website_name)s."
 msgstr ""
 
 #. module: website
@@ -6920,7 +7179,7 @@ msgstr "Zpoždění"
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/page_properties.xml:0
 msgid "Delete"
-msgstr ""
+msgstr "Smazat"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_features_grid
@@ -6938,6 +7197,12 @@ msgstr "Smazaat položku nabídky"
 #: code:addons/website/static/src/components/dialog/page_properties.xml:0
 msgid "Delete Page"
 msgstr "Smazat stranu"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/snippets/s_website_form/form.xml:0
+msgid "Delete file"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_three_columns
@@ -7002,7 +7267,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/utils.js:0
+#: code:addons/website/static/src/builder/plugins/form/form.edit.xml:0
 msgid "Describe your field here."
 msgstr "Popište svoje pole zde."
 
@@ -7065,6 +7330,13 @@ msgstr ""
 "firemních stránek až po osobní blogy."
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/client_actions/configurator/configurator.js:0
+msgid ""
+"Design a website for my %(industry)s business with a _______ positioning."
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_table_of_content
 msgid "Design features"
 msgstr "Designové vlastnosti"
@@ -7122,6 +7394,8 @@ msgid "Desktop computers"
 msgstr "Stolní počítače"
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
 #: model_terms:ir.ui.view,arch_db:website.website_visitor_view_form
 msgid "Details"
 msgstr "Podrobnosti"
@@ -7144,8 +7418,8 @@ msgstr ""
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/animate_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/avatars_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/marquee_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/navtabs_style_option.xml:0
 msgid "Direction"
 msgstr "Směr"
@@ -7194,7 +7468,6 @@ msgstr "Zmizí"
 #: code:addons/website/static/src/components/dialog/edit_menu.xml:0
 #: code:addons/website/static/src/components/dialog/page_properties.xml:0
 #: code:addons/website/static/src/components/edit_head_body_dialog/edit_head_body_dialog.xml:0
-#: code:addons/website/static/src/xml/website.xml:0
 #: model_terms:ir.ui.view,arch_db:website.qweb_500
 msgid "Discard"
 msgstr "Zrušit"
@@ -7262,7 +7535,9 @@ msgstr "Objevte více"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_media_list
-msgid "Discover more <i class=\"oi align-middle ms-1\" data-icon=\"east\"/>"
+msgid ""
+"Discover more <i class=\"oi align-middle ms-1\" data-icon=\"east\" "
+"role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
 
 #. module: website
@@ -7316,6 +7591,11 @@ msgstr "Objevte naše realizace"
 #: model_terms:ir.ui.view,arch_db:website.s_discovery
 msgid "Discover our solutions"
 msgstr "Objevte naše řešení"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_featured_template
+msgid "Discover our story, our values and the people behind every project."
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_images_subtitles
@@ -7433,6 +7713,12 @@ msgstr "Zobrazit dole"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+msgid "Display Currency"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/progress_bar_option.xml:0
 msgid "Display Inside"
 msgstr "Zobrazit uvnitř"
@@ -7456,6 +7742,7 @@ msgstr "Zobrazit uvnitř"
 #: model:ir.model.fields,field_description:website.field_ir_qweb_field_html__display_name
 #: model:ir.model.fields,field_description:website.field_ir_ui_menu__display_name
 #: model:ir.model.fields,field_description:website.field_ir_ui_view__display_name
+#: model:ir.model.fields,field_description:website.field_mail_message__display_name
 #: model:ir.model.fields,field_description:website.field_portal_wizard_user__display_name
 #: model:ir.model.fields,field_description:website.field_res_company__display_name
 #: model:ir.model.fields,field_description:website.field_res_config_settings__display_name
@@ -7502,6 +7789,18 @@ msgid "Display Name"
 msgstr "Zobrazovací název"
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
+msgid "Display Searchbar"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
+msgid "Display Sidebar"
+msgstr ""
+
+#. module: website
 #: model:ir.model.fields,help:website.field_res_config_settings__website_cookies_bar
 #: model:ir.model.fields,help:website.field_website__cookies_bar
 msgid "Display a customizable cookies bar on your website."
@@ -7512,6 +7811,12 @@ msgstr "Zobrazte na svém webu přizpůsobitelnou lištu cookies."
 msgid ""
 "Display a customizable cookies bar on your website. Please ensure your site "
 "is GDPR-compliant (e.g. Google Fonts usage)."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
+msgid "Display all locations in a sidebar next to the map"
 msgstr ""
 
 #. module: website
@@ -7578,8 +7883,6 @@ msgid "Do you want to install the \"%s\" App?"
 msgstr "Chcete nainstalovat aplikaci \"%s\"?"
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
 #: model_terms:ir.ui.view,arch_db:website.template_footer_links
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_columns
@@ -7590,7 +7893,7 @@ msgstr "Dokumentace"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 msgid "Documents"
-msgstr ""
+msgstr "Dokumenty"
 
 #. module: website
 #. odoo-javascript
@@ -7672,6 +7975,18 @@ msgstr "Poklepáním na ikonu jej nahradíte ikonou, kterou si zvolíte."
 #: code:addons/website/static/src/builder/plugins/options/chart_option.xml:0
 msgid "Doughnut"
 msgstr "Kobliha"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/social_media_links.xml:0
+msgid "Drag Handle"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/popup_option_plugin.js:0
+msgid "Drag blocks here"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_dropzone
@@ -7762,6 +8077,7 @@ msgstr "Duplikujte bloky a přidejte další kroky."
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/animate_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
 msgid "Duration"
 msgstr "Trvání"
 
@@ -8036,7 +8352,9 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
 #: model:ir.model.fields,field_description:website.field_website_visitor__email
 #: model_terms:ir.ui.view,arch_db:website.s_share
 #: model_terms:ir.ui.view,arch_db:website.website_visitor_view_kanban
@@ -8120,20 +8438,19 @@ msgstr "Povolit funkci Tvůrce formulářů pro tento model."
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/google_maps_option/google_maps_api_key_dialog.xml:0
-msgid "Enable the right google map APIs in your google account"
+msgid "Enable the right Google Maps APIs in your Google account"
 msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/carousel_slides_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/clickable_card_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/clickable_element_option.xml:0
 msgid "Enable this to open the link in a new browser tab"
 msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/carousel_slides_option.xml:0
-msgid "Enable to make the slide clickable"
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
+msgid "End Value"
 msgstr ""
 
 #. module: website
@@ -8249,13 +8566,13 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/age_verification_popup_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/age_verification_popup.edit.xml:0
 msgid "Enter your birth date"
 msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/age_verification_popup_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/age_verification_popup.edit.xml:0
 msgid "Enter your birth year"
 msgstr ""
 
@@ -8322,7 +8639,7 @@ msgstr ""
 #. module: website
 #: model:ir.module.module,summary:base.module_website
 msgid "Enterprise website builder"
-msgstr ""
+msgstr "Tvůrce webstránek"
 
 #. module: website
 #. odoo-javascript
@@ -8339,7 +8656,7 @@ msgstr ""
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
-#: code:addons/website/static/src/xml/website_form.xml:0
+#: code:addons/website/static/src/snippets/s_website_form/form.xml:0
 msgid "Error"
 msgstr "Chyba"
 
@@ -8387,6 +8704,7 @@ msgstr "Nadpis události"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/facebook_option.xml:0
 #: model:website.configurator.feature,name:website.feature_module_event
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_collage_template
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_big_icons_subtitles
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_cards
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_images_subtitles
@@ -8449,7 +8767,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 msgid "Existing fields"
 msgstr ""
 
@@ -8558,12 +8876,6 @@ msgstr ""
 "> Počínaje identifikací jejích potřeb a konče překonáním jejích očekávání."
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
-msgid "Explore on"
-msgstr ""
-
-#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_pricelist_cafe
 msgid ""
 "Explore our curated selection of coffee, tea, and more. Delight in every sip!"
@@ -8585,7 +8897,9 @@ msgstr "Prozkoumejte naše<br/>klíčové statistiky"
 #: model_terms:ir.ui.view,arch_db:website.s_cta_badge
 #: model_terms:ir.ui.view,arch_db:website.s_discovery
 #: model_terms:ir.ui.view,arch_db:website.s_empowerment
-msgid "Explore <i class=\"oi\" data-icon=\"east\" role=\"img\"/>"
+msgid ""
+"Explore <i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">"
 msgstr ""
 
 #. module: website
@@ -8600,6 +8914,12 @@ msgstr "Zobrazení rozšíření"
 #: model:ir.model.fields,field_description:website.field_website_page__xml_id
 msgid "External ID"
 msgstr "Externí ID"
+
+#. module: website
+#. odoo-python
+#: code:addons/website/models/ir_ui_view.py:0
+msgid "External ID can not be loaded: %(error)s (website: %(website_id)s)"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -8671,7 +8991,7 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/options/social_media_option_plugin.js:0
 #: code:addons/website/static/src/snippets/s_facebook_page/facebook_page.js:0
 #: model_terms:ir.ui.view,arch_db:website.footer_custom
-#: model_terms:ir.ui.view,arch_db:website.header_social_links
+#: model_terms:ir.ui.view,arch_db:website.header_social_links_unbranded
 #: model_terms:ir.ui.view,arch_db:website.s_facebook_page
 #: model_terms:ir.ui.view,arch_db:website.s_hero_maintenance
 #: model_terms:ir.ui.view,arch_db:website.s_launch_countdown
@@ -8681,8 +9001,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_social_media
 #: model_terms:ir.ui.view,arch_db:website.snippets
 #: model_terms:ir.ui.view,arch_db:website.template_footer_centered
+#: model_terms:ir.ui.view,arch_db:website.template_footer_descriptive
 #: model_terms:ir.ui.view,arch_db:website.template_footer_headline
 #: model_terms:ir.ui.view,arch_db:website.template_footer_links
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_cards
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_columns
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_links
+#: model_terms:ir.ui.view,arch_db:website.template_footer_minimalist
 msgid "Facebook"
 msgstr "Facebook"
 
@@ -8742,8 +9068,6 @@ msgid "Feature Url"
 msgstr "Vlastnost Url"
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid "Features"
 msgstr "Vlastnosti"
@@ -8792,7 +9116,7 @@ msgstr "Načtené prvky"
 #. module: website
 #: model:ir.model,name:website.model_ir_model_fields
 msgid "Field"
-msgstr ""
+msgstr "Pole"
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_website_snippet_filter__field_names
@@ -8827,7 +9151,7 @@ msgstr "Soubor '%s' nebyl rozpoznán jako písmo"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 msgid "File Upload"
 msgstr "Nahrát soubor"
 
@@ -8857,6 +9181,7 @@ msgstr "Vyplnit"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/chart_option.js:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 msgid "Fill Color"
 msgstr ""
@@ -8866,12 +9191,6 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/options/navtabs_style_option.xml:0
 msgid "Fill and Justify"
 msgstr "Vyplňte a zdůvodněte"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "Fill with AI"
-msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -8993,15 +9312,15 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
-msgid "Fit content"
-msgstr "Přizpůsobit obsah"
+#: code:addons/website/static/src/builder/plugins/options/cover_properties_option.xml:0
+msgid "Fit Content"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/cover_properties_option.js:0
-msgid "Fit text"
-msgstr "Přizpůsobit text"
+#: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
+msgid "Fit content"
+msgstr "Přizpůsobit obsah"
 
 #. module: website
 #. odoo-javascript
@@ -9015,7 +9334,7 @@ msgstr "Fixní hodnota"
 #: code:addons/website/static/src/builder/plugins/options/footer_copyright_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/language_selector_option.xml:0
 msgid "Flag"
-msgstr ""
+msgstr "Vlaječka"
 
 #. module: website
 #. odoo-javascript
@@ -9066,7 +9385,7 @@ msgstr "Sledujte nás"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.footer_custom
-#: model_terms:ir.ui.view,arch_db:website.header_social_links
+#: model_terms:ir.ui.view,arch_db:website.header_social_links_unbranded
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_odoo_menu
 #: model_terms:ir.ui.view,arch_db:website.template_footer_centered
 #: model_terms:ir.ui.view,arch_db:website.template_footer_contact
@@ -9082,6 +9401,7 @@ msgstr "Následuj nás"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/chart_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/header/header_font_option.xml:0
 msgid "Font"
 msgstr "Font"
@@ -9326,7 +9646,7 @@ msgstr "Úplný"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/cover_properties_option.js:0
+#: code:addons/website/static/src/builder/plugins/options/cover_properties_option.xml:0
 msgid "Full Screen"
 msgstr "Celoobrazovkový režim"
 
@@ -9377,6 +9697,7 @@ msgstr "Hraní"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/portal_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/references_carousel_option.xml:0
 msgid "Gap"
 msgstr ""
 
@@ -9384,6 +9705,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.res_config_settings_view_form
 msgid "General"
 msgstr "Obecný"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Generate"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -9404,6 +9731,12 @@ msgid "Generating inspiring text..."
 msgstr "Generování inspirujícího textu..."
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option_plugin.js:0
+msgid "Geolocation Failed"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_process_steps
 msgid "Get Delivered"
 msgstr "Doručení"
@@ -9422,6 +9755,11 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_hours_and_place
 msgid "Get directions"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_collage_template
+msgid "Get in Touch"
 msgstr ""
 
 #. module: website
@@ -9518,6 +9856,11 @@ msgstr ""
 #: code:addons/website/static/src/components/views/theme_preview.xml:0
 msgid "Go Back"
 msgstr "Zpět"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.submenu
+msgid "Go back to main menu"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -9635,6 +9978,12 @@ msgid "Google Tag Manager/Google Analytics"
 msgstr ""
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
+msgid "Google font"
+msgstr ""
+
+#. module: website
 #: model:ir.model.fields,help:website.field_res_config_settings__google_search_console
 #: model:ir.model.fields,help:website.field_website__google_search_console
 msgid "Google key, or Enable to access first reply"
@@ -9688,6 +10037,12 @@ msgid "Grid"
 msgstr "Mřížka"
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/chart_option.xml:0
+msgid "Grid Color"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
 msgid "Group"
 msgstr "Skupina"
@@ -9722,15 +10077,9 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "H1"
-msgstr "H1"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "H2"
-msgstr "H2"
+#: code:addons/website/static/src/components/dialog/seo.js:0
+msgid "H1 tag is missing"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.color_combinations_debug_view
@@ -9759,7 +10108,7 @@ msgstr "HTTP Routing"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/cover_properties_option.js:0
+#: code:addons/website/static/src/builder/plugins/options/cover_properties_option.xml:0
 msgid "Half Screen"
 msgstr "Poloviční obrazovka"
 
@@ -9776,7 +10125,7 @@ msgstr "Ručně vyráběné pochoutky: Všechno domácí, jen pro vás."
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/countdown.edit.xml:0
 msgid "Happy Odoo Anniversary!"
 msgstr "Šťastné výročí Odoo!"
 
@@ -9876,9 +10225,16 @@ msgstr "Nadpis 1"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.js:0
+msgid "Heading elements should appear in a sequentially-descending order"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab_plugin.js:0
+#: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "Headings"
 msgstr "Nadpisy"
 
@@ -9911,6 +10267,20 @@ msgstr "Nadpis 5"
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
 msgid "Headings 6"
 msgstr "Nadpis 6"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Headings are well structured"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid ""
+"Headings outline your page for search engines and screen readers. Use a "
+"single H1 for the page title, then H2, H3... without skipping a level."
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -9991,6 +10361,16 @@ msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
+msgid "Hero 404 Error Box"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.snippets
+msgid "Hero 404 Error Ghost"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.snippets
 msgid "Hero About"
 msgstr ""
 
@@ -10031,6 +10411,7 @@ msgstr "Skryté pro"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/chart_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/progress_bar_option.xml:0
 msgid "Hide"
@@ -10062,6 +10443,12 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
+msgid "Hide Offscreen"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/visibility_option.xml:0
 msgid "Hide on Desktop"
 msgstr ""
@@ -10081,6 +10468,12 @@ msgstr "Skrýt tuto stránku z výsledků vyhledávání"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/http_error_option.xml:0
 msgid "Hides an error message."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
+msgid "Hides elements outside the current map view"
 msgstr ""
 
 #. module: website
@@ -10159,9 +10552,23 @@ msgstr "Historie"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/map/map.js:0
+msgid "Hold Ctrl and scroll to zoom"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/map/map.js:0
+msgid "Hold ⌘ and scroll to zoom"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #. odoo-python
 #: code:addons/website/models/mixins.py:0
 #: code:addons/website/static/src/components/dialog/edit_menu.xml:0
+#: model:website.menu,name:website.190_menu_home
+#: model:website.menu,name:website.191_menu_home
 #: model:website.menu,name:website.menu_home
 #: model:website.page,name:website.homepage_page
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
@@ -10173,6 +10580,7 @@ msgstr "Historie"
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_columns
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_links
 #: model_terms:ir.ui.view,arch_db:website.template_footer_minimalist
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
 msgid "Home"
 msgstr "Domovská stránka"
 
@@ -10231,7 +10639,21 @@ msgstr ""
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/theme/theme_shadow_option.xml:0
-msgid "Horizontal and Vertical offset"
+msgid "Horizontal offset"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/layout_option/grid_column_option.xml:0
+#: code:addons/website/static/src/builder/plugins/theme/theme_button_option.xml:0
+#: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
+msgid "Horizontal padding"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/layout_option/spacing_option.xml:0
+msgid "Horizontal spacing"
 msgstr ""
 
 #. module: website
@@ -10253,7 +10675,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/marquee_option.xml:0
 msgid "Hover effect"
 msgstr ""
 
@@ -10307,10 +10729,16 @@ msgstr "Hybrid"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website.cookies_bar.xml:0
+#: code:addons/website/static/src/builder/plugins/options/cookies_bar.edit.xml:0
 #: model_terms:ir.ui.view,arch_db:website.cookies_bar
 msgid "I agree"
 msgstr "souhlasím"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form.edit.xml:0
+msgid "I agree to the"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -10343,6 +10771,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:website.field_ir_qweb_field_html__id
 #: model:ir.model.fields,field_description:website.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:website.field_ir_ui_view__id
+#: model:ir.model.fields,field_description:website.field_mail_message__id
 #: model:ir.model.fields,field_description:website.field_portal_wizard_user__id
 #: model:ir.model.fields,field_description:website.field_res_company__id
 #: model:ir.model.fields,field_description:website.field_res_config_settings__id
@@ -10430,7 +10859,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/accordion_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/icon_list_option.xml:0
-#: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
+#: code:addons/website/static/src/builder/plugins/theme/theme_advanced_option.xml:0
 msgid "Icons"
 msgstr "Ikony"
 
@@ -10549,6 +10978,7 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/options/cover_properties_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/media_list_item_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/navbar_logo_option.xml:0
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
 #: model:ir.model.fields,field_description:website.field_website_visitor__partner_image
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -10680,6 +11110,12 @@ msgstr "Výchozí obrázek"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Image description"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/carousel_cards_option.xml:0
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
@@ -10692,6 +11128,12 @@ msgstr "Obrázky"
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid "Images Constellation"
 msgstr "Konstelace obrázků"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Images Descriptions"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -10736,6 +11178,12 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Improve your metadata with relevant SEO keywords (not mandatory)."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/animate_option.xml:0
 msgid "In"
 msgstr "V"
@@ -10752,7 +11200,7 @@ msgstr "V nabídce"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website_form_editor.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form.edit.xml:0
 msgid "In the meantime we invite you to visit our"
 msgstr ""
 
@@ -10829,6 +11277,12 @@ msgstr "Indikátory mimo"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_achievements_list
 msgid "Industry-Specific Award"
+msgstr ""
+
+#. module: website
+#. odoo-python
+#: code:addons/website/models/website.py:0
+msgid "Industry: %s"
 msgstr ""
 
 #. module: website
@@ -11036,7 +11490,7 @@ msgstr "Postřehy, statistiky a metriky"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/social_media_option_plugin.js:0
 #: code:addons/website/static/src/snippets/s_instagram_page/instagram_page.js:0
-#: model_terms:ir.ui.view,arch_db:website.header_social_links
+#: model_terms:ir.ui.view,arch_db:website.header_social_links_unbranded
 #: model_terms:ir.ui.view,arch_db:website.s_company_team_detail
 #: model_terms:ir.ui.view,arch_db:website.s_hero_maintenance
 #: model_terms:ir.ui.view,arch_db:website.s_launch_countdown
@@ -11044,8 +11498,15 @@ msgstr "Postřehy, statistiky a metriky"
 #: model_terms:ir.ui.view,arch_db:website.s_references_social
 #: model_terms:ir.ui.view,arch_db:website.s_social_media
 #: model_terms:ir.ui.view,arch_db:website.snippets
+#: model_terms:ir.ui.view,arch_db:website.template_footer_contact
+#: model_terms:ir.ui.view,arch_db:website.template_footer_descriptive
 #: model_terms:ir.ui.view,arch_db:website.template_footer_headline
 #: model_terms:ir.ui.view,arch_db:website.template_footer_links
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_cards
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_columns
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_links
+#: model_terms:ir.ui.view,arch_db:website.template_footer_minimalist
 msgid "Instagram"
 msgstr "Instagram"
 
@@ -11676,6 +12137,12 @@ msgstr "Klávesnice"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Keyword"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "Keywords"
 msgstr "Klíčová slova"
 
@@ -11800,6 +12267,8 @@ msgid "Language from the website when visitor has been created"
 msgstr "Jazyk z webu po vytvoření návštěvníka"
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/visibility_option.xml:0
 #: model:ir.model.fields,field_description:website.field_res_config_settings__language_ids
 #: model:ir.model.fields,field_description:website.field_website__language_ids
 #: model_terms:ir.ui.view,arch_db:website.res_config_settings_view_form
@@ -11944,10 +12413,15 @@ msgstr "Datum zobrazení poslední stránky"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/timeline_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/timeline.edit.xml:0
 #: model_terms:ir.ui.view,arch_db:website.s_timeline
 msgid "Latest Feature"
 msgstr "Nejnovější funkce"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_collage_template
+msgid "Latest News"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_timeline
@@ -12007,7 +12481,7 @@ msgstr "Vedení budoucnosti pomocí inovací a strategie"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_carousel_cards
 msgid "Learn More"
-msgstr ""
+msgstr "Další informace"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_image_text_box
@@ -12029,6 +12503,8 @@ msgstr ""
 "podrobnému procesu registrace."
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_colors_preview_dialog.xml:0
 #: model_terms:ir.ui.view,arch_db:website.s_hero_minimalist
 msgid "Learn more"
 msgstr ""
@@ -12037,8 +12513,9 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/carousel_cards_option.xml:0
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/accordion_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/avatars_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/blockquote_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/card_image_option.xml:0
@@ -12050,12 +12527,15 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/options/embed_code_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/footer_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/header/header_navigation_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/marquee_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/media_list_item_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/navtabs_style_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/references_carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/social_media_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/table_of_content_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/timeline_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/whatsapp_option.xml:0
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
 msgid "Left"
@@ -12126,6 +12606,7 @@ msgstr "Knihovna"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
 #: code:addons/website/static/src/builder/plugins/options/searchbar_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_font_weight_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab_plugin.js:0
@@ -12157,10 +12638,22 @@ msgstr "Řádek"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/chart_option.js:0
+msgid "Line Color"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/theme/theme_headings_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
 msgid "Line Height"
 msgstr "Výška řádku"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/chart_option.js:0
+msgid "Line Width"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -12198,7 +12691,7 @@ msgstr "Odkaz na produkt"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/social_media_option_plugin.js:0
 #: model_terms:ir.ui.view,arch_db:website.footer_custom
-#: model_terms:ir.ui.view,arch_db:website.header_social_links
+#: model_terms:ir.ui.view,arch_db:website.header_social_links_unbranded
 #: model_terms:ir.ui.view,arch_db:website.s_company_team_detail
 #: model_terms:ir.ui.view,arch_db:website.s_hero_maintenance
 #: model_terms:ir.ui.view,arch_db:website.s_launch_countdown
@@ -12206,18 +12699,21 @@ msgstr "Odkaz na produkt"
 #: model_terms:ir.ui.view,arch_db:website.s_share
 #: model_terms:ir.ui.view,arch_db:website.s_social_media
 #: model_terms:ir.ui.view,arch_db:website.template_footer_centered
+#: model_terms:ir.ui.view,arch_db:website.template_footer_contact
+#: model_terms:ir.ui.view,arch_db:website.template_footer_descriptive
+#: model_terms:ir.ui.view,arch_db:website.template_footer_links
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_cards
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_columns
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_links
 msgid "LinkedIn"
 msgstr "LinkedIn"
-
-#. module: website
-#: model_terms:ir.ui.view,arch_db:website.template_footer_links
-msgid "Linkedin"
-msgstr "Linkedin"
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/footer_option_plugin.js:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
+#: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "Links"
 msgstr "Odkazy"
 
@@ -12244,6 +12740,12 @@ msgstr "Vypište a popište klíčové funkce vašeho řešení nebo služby."
 #: model:ir.model.fields,field_description:website.field_website__blocked_third_party_domains
 msgid "List of blocked 3rd-party domains"
 msgstr "Seznam blokovaných domén třetích stran"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/location_selector_component/location_selector_component.xml:0
+msgid "List view"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
@@ -12289,7 +12791,15 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/client_actions/website_preview/website_switcher_systray_item.xml:0
+msgid "Load another website"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
 #: code:addons/website/static/src/client_actions/website_preview/edit_website_systray_item.xml:0
+#: code:addons/website/static/src/components/dialog/add_page_dialog.xml:0
 msgid "Loading"
 msgstr "Načítání"
 
@@ -12302,12 +12812,19 @@ msgstr ""
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/builder_urlpicker.js:0
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.js:0
 #: code:addons/website/static/src/components/dialog/add_page_dialog.js:0
+#: code:addons/website/static/src/interactions/video/background_video.xml:0
 #: code:addons/website/static/src/js/editor/html_editor.js:0
 #: code:addons/website/static/src/snippets/s_searchbar/000.xml:0
-#: code:addons/website/static/src/xml/website.background.video.xml:0
 msgid "Loading..."
 msgstr "Načítání..."
+
+#. module: website
+#: model:ir.actions.act_window,name:website.res_partner_action_location
+#: model:ir.ui.menu,name:website.res_partner_menu_location
+msgid "Locations"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -12315,6 +12832,12 @@ msgstr "Načítání..."
 #: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
 msgid "Logo"
 msgstr "Logo"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/references_carousel_option.xml:0
+msgid "Logo Size"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -12338,7 +12861,7 @@ msgstr "Loga"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 msgid "Long Text"
 msgstr "Dlouhý text"
 
@@ -12388,12 +12911,11 @@ msgstr "Hlavní menu"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_services_pack
 msgid "Maintenance"
-msgstr ""
+msgstr "Údržba"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/carousel_slides_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/clickable_card_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/clickable_element_option.xml:0
 msgid "Make it clickable"
 msgstr ""
 
@@ -12419,10 +12941,10 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/clickable_card_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/clickable_element_option.xml:0
 msgid ""
-"Make the entire card clickable. All inner links will not be accessible by "
-"the user."
+"Make the entire element clickable. Inner links will not be accessible by the "
+"user."
 msgstr ""
 
 #. module: website
@@ -12461,6 +12983,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_google_map/google_map.js:0
 msgid "Map Marker"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/location_selector_component/location_selector_component.xml:0
+msgid "Map view"
 msgstr ""
 
 #. module: website
@@ -12566,6 +13094,16 @@ msgid "Max File Size"
 msgstr "Maximální velikost souboru"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_hero_404_ghost
+msgid "Maybe you were looking for one of these <b>popular pages?</b>"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_hero_404_box
+msgid "Maybe you were looking for one of these popular pages?"
+msgstr ""
+
+#. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/media_list_option.xml:0
 #: code:addons/website/static/src/builder/plugins/translation/options/media_translation_option.xml:0
@@ -12608,6 +13146,11 @@ msgstr "Médium"
 #: model_terms:ir.ui.view,arch_db:website.s_company_team_detail
 msgid "Meet our team"
 msgstr "Seznamte se s naším týmem"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_featured_template
+msgid "Meet the Team"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -12758,6 +13301,11 @@ msgstr "Průvodce sloučením partnerů"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Merlot"
+msgstr ""
+
+#. module: website
+#: model:ir.model,name:website.model_mail_message
+msgid "Message"
 msgstr ""
 
 #. module: website
@@ -13143,7 +13691,7 @@ msgstr "Multi-webstránka"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 msgid "Multiple Checkboxes"
 msgstr "Více zaškrtávacích políček"
 
@@ -13226,12 +13774,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_links
 msgid "Navigation"
 msgstr "Navigace"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "Need help to optimize?"
-msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.contactus
@@ -13379,13 +13921,13 @@ msgstr "Další"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/timeline_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/timeline.edit.xml:0
 msgid "Next Feature"
 msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/image_gallery.edit.xml:0
 #: code:addons/website/static/src/interactions/image_lightbox.xml:0
 #: model_terms:ir.ui.view,arch_db:website.s_carousel
 #: model_terms:ir.ui.view,arch_db:website.s_carousel_cards
@@ -13412,7 +13954,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/age_verification_popup_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/age_verification_popup.edit.xml:0
 #: model:res.groups.privilege,placeholder:website.res_groups_privilege_website
 #: model_terms:ir.ui.view,arch_db:website.s_age_verification_popup
 msgid "No"
@@ -13445,7 +13987,7 @@ msgstr "Ještě žádní návštěvníci!"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "No broken link"
+msgid "No broken links"
 msgstr ""
 
 #. module: website
@@ -13461,8 +14003,23 @@ msgid "No links referring to this page have been found. You may delete it."
 msgstr ""
 
 #. module: website
+#: model_terms:ir.actions.act_window,help:website.res_partner_action_location
+msgid ""
+"No locations are available. Only contacts with a full address are considered "
+"potential locations for the Store Locator snippet."
+msgstr ""
+
+#. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website_form_editor.xml:0
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
+msgid ""
+"No locations were found. To be listed here, a contact must have a complete "
+"address."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form.edit.xml:0
 msgid "No matching record!"
 msgstr "Žádný odpovídající záznam!"
 
@@ -13503,7 +14060,14 @@ msgstr "Nenalezeny žádné výsledky. Zkuste prosím jiné hledání."
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/location_selector_component/location_selector_component.xml:0
+msgid "No store locations have been added yet."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/references_carousel_option.xml:0
 msgid "No title"
 msgstr "Bez názvu"
 
@@ -13529,16 +14093,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/accordion_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/animate_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/blockquote_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/cover_properties_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/footer_copyright_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/marquee_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/navbar_logo_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/parallax_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/references_carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/social_media_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_button_option.xml:0
@@ -13549,7 +14115,7 @@ msgstr "Žádné"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/theme/theme_shadow_option.xml:0
 msgid "Normal"
-msgstr ""
+msgstr "Normální"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.website_pages_kanban_view
@@ -13559,6 +14125,12 @@ msgstr "Není zveřejněno"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.website_pages_view_search
 msgid "Not SEO optimized"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
+msgid "Not available for this font"
 msgstr ""
 
 #. module: website
@@ -13617,6 +14189,19 @@ msgid "Note: To hide this page, uncheck it from the Style tab in edit mode."
 msgstr ""
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.website_info
+msgid ""
+"Note: To view the website information, enable it from the Style tab in edit "
+"mode."
+msgstr ""
+
+#. module: website
+#: model:ir.model.fields,field_description:website.field_website_controller_page__notes
+#: model:ir.model.fields,field_description:website.field_website_page__notes
+msgid "Notes"
+msgstr "Poznámky"
+
+#. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
@@ -13625,7 +14210,7 @@ msgstr "Nic"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 msgid "Number"
 msgstr "Číslo"
 
@@ -13856,6 +14441,146 @@ msgid ""
 "Schedule, organize, promote or sell events online; conferences, trainings, "
 "webinars, etc.\n"
 msgstr ""
+"Odoo Website Builder\n"
+"--------------------\n"
+"\n"
+"Získejte úžasný <a href=\"https://www.odoo.com/app/website\">website zdarma</"
+"a>,\n"
+"jednoduše upravitelný s Odoo <a href=\"https://www.odoo.com/app/"
+"website\">website builder</a>.\n"
+"\n"
+"Vytvářejte profesionální webové stránky s úžasně jednoduchým designérem. "
+"Používejte \n"
+"dobře navržené stavební bloky a editujte vše přímo na místě.\n"
+"\n"
+"Benefitujte z vestavěných podnikových funkcí; e-commerce, události, blogy, "
+"inzerce\n"
+"pracovních míst, reference zákazníků, výzvy k akci a pod.\n"
+"\n"
+"Upravujte cokoliv inline\n"
+"--------------------\n"
+"\n"
+"Vytvářejte překrásné webovky bez technických znalostí. Odoo unikátní "
+"*'editovat\n"
+"inline'* přístup dělá tvorbu webu překvapivě jednoduchou. Již žádný "
+"komplexní\n"
+"backend; pro změnu jakéhokoliv obsahu stačí jednoduše kliknout.\n"
+"\n"
+"\"Chcete změnit cenu produktu? Nebo změnit písmo na tučné? Chcete změnit "
+"titulek\n"
+"blogu?\" Stačí jen kliknout a změnit. Co vidíte, to dostanete. Opravdu.\n"
+"\n"
+"Úžasné. Ohromně krásné.\n"
+"---------------------------------\n"
+"\n"
+"Odoo stavební bloky umožňují vytvořit moderní website, které by nebyly "
+"možné\n"
+"s tradičními WYSIWYG editory stránek.\n"
+"\n"
+"Ať je to popis produktu, blog nebo statická stránka, nemusíte být \n"
+"profesionáním designérem abyste vytvořili čistý obsah. Stačí chytnout, "
+"potáhnout a \n"
+"upravit předdefinované stavební bloky.\n"
+"\n"
+"Připraven k podnikání, ihned\n"
+"--------------------------------\n"
+"\n"
+"Jednoduchým kliknutím aktivujte připravené funkce pro podnikání; e-"
+"commerce,\n"
+"výzvy k akci, inzerce pracovnách pozic, události, reference zákazníků, blogy "
+"atd.\n"
+"\n"
+"Tradiční eCommerce a CMS systémy mají nedostatčně navžen backend, který "
+"není \n"
+"v centru jejich zájmu. S integrovaným Odoo, získáváte výhody z nejlepšího "
+"software\n"
+"pro správu vašich objednávek, uchazečů o zaměstnání, potenciálních zákazníků "
+"atd.\n"
+"\n"
+"Vynikající mobilní zkušenost\n"
+"-------------------------\n"
+"\n"
+"Získejte web přizpůsobený mobilním zařízením díky našemu responsivnímu "
+"designu \n"
+"založenému na bootstrap. Všechny vaše stránky se automaticky přizpůsobí "
+"velikosti obrazovky \n"
+"(mobilní telefony, tablety, stolní počítače). Nemusíte se strachovat o "
+"mobilní obsah, \n"
+"funguje hned a vždy.\n"
+"\n"
+"SEO nástroje na dosah ruky\n"
+"-----------------------------\n"
+"\n"
+"Nástroje na *podporu* navrhují klíčová slova podle nejvíce hledaných termínů "
+"na Google.\n"
+"Nástroje optimalizace pro vyhledávače jsou připraveny k použití bez "
+"nutnosti \n"
+"konfigurace.\n"
+"\n"
+"Google Analytics sleduje události v nakupním košíku. Mapa stránek a\n"
+"strukturovaný obsah jsou vytvořeny automaticky a k dispozici pro Google "
+"indexaci.\n"
+"\n"
+"Více jazyčnost jednoduše\n"
+"-------------------------\n"
+"\n"
+"Získejte překlad vašeho webu do více jazyků bez námahy. Odoo navrhuje\n"
+"a podporuje překlady automaticky napříč stránkami, s ohledem na to co "
+"upravujete\n"
+"na hlavní stránce.\n"
+"\n"
+"Šablony přívětivé designérům\n"
+"---------------------------\n"
+"\n"
+"Šablony jsou úžasné a jednoduše navrhovatelné. Pro vytvoření nových\n"
+"stránek, témat a stavebních bloku nemusíte programovat. Používáme čisté "
+"HTML,\n"
+"a [bootstrap](http://getbootstrap.com/) CSS.\n"
+"\n"
+"Upravte každou stránku s vestavěným editorem šablony. Rozšiřte\n"
+"svou práci jednoduše jako Odoo modul.\n"
+"\n"
+"Rozvrhování s plovoucí mřížkou\n"
+"--------------------\n"
+"\n"
+"Navrhujte perfekjtní stránky chytnutím, přetažením a upuštěním stavebního "
+"bloku. \n"
+"Posuňte a změňte velikost abyste dosáhli rozložení jaké hledáte.\n"
+"\n"
+"Stavební bloky jsou postaveny na responsivním systému s plovoucí mřížkou, "
+"přívětivé \n"
+"mobilním zařízením, který se odpovídajícím způsobem škáluje až na 12 sloupců "
+"podle změny \n"
+"velikosti zobrazovacího zařízení.\n"
+"\n"
+"Profesionální témy\n"
+"-------------------\n"
+"\n"
+"Navrhujte vlastní témata nebo používejte předdefinovaná témata pro "
+"přizpůsobení \n"
+"vzhledu a pocitu z vašeho webu.\n"
+"\n"
+"Jednoduše otestuje nové barevné schéma;  jednoduchým kliknutí můžete téma \n"
+"kdykoliv změnit .\n"
+"\n"
+"Integrované s Odoo aplikacemi\n"
+"-------------------------\n"
+"\n"
+"### e-Commerce\n"
+"\n"
+"Podpořte své produkty, prodávejte on-line optimalizujte nákupní zkušenost "
+"návštěvníků.\n"
+"\n"
+"\n"
+"### Blog\n"
+"\n"
+"Pište novinky, přilákejte nové návštěvníky, budujte loajalitu zákazníků.\n"
+"\n"
+"\n"
+"### Online události\n"
+"\n"
+"Plánujte, organizujte podpořte nebo prodávejte události online; konference, "
+"školení, webináře atd.\n"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_key_images
@@ -13975,6 +14700,12 @@ msgid "One"
 msgstr ""
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.js:0
+msgid "One and only one H1 tag should be present in your page"
+msgstr ""
+
+#. module: website
 #. odoo-python
 #: code:addons/website/models/website_configurator_feature.py:0
 msgid ""
@@ -13982,6 +14713,14 @@ msgid ""
 "set"
 msgstr ""
 "Mělo by být nastaveno pouze jedno ze dvou polí 'page_view_id' a 'module_id'"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option_plugin.js:0
+msgid ""
+"One or more selected locations could not be geolocalized and have not been "
+"added. Please make sure that the addresses are complete and correct."
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -14026,7 +14765,7 @@ msgstr "Pouze pohledy"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website.cookies_bar.xml:0
+#: code:addons/website/static/src/builder/plugins/options/cookies_bar.edit.xml:0
 msgid "Only allow essential cookies"
 msgstr "Povolit pouze nezbytná cookies"
 
@@ -14059,7 +14798,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website.cookies_bar.xml:0
+#: code:addons/website/static/src/builder/plugins/options/cookies_bar.edit.xml:0
 #: model_terms:ir.ui.view,arch_db:website.cookies_bar
 msgid "Only essentials"
 msgstr "Pouze nezbytné"
@@ -14081,8 +14820,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/carousel_slides_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/clickable_card_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/clickable_element_option.xml:0
 msgid "Open in New Tab"
 msgstr ""
 
@@ -14114,6 +14852,10 @@ msgid "Opening behavior of dropdown menus"
 msgstr ""
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/location/location.js:0
+#: code:addons/website/static/src/components/location_selector/location/location.xml:0
+#: code:addons/website/static/src/components/location_selector/map_container/map_container.js:0
 #: model_terms:ir.ui.view,arch_db:website.s_hours_and_place
 msgid "Opening hours"
 msgstr ""
@@ -14130,11 +14872,15 @@ msgid "Operations Manager"
 msgstr "Operační manažer"
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/client_actions/website_preview/publish_website_systray_item.js:0
 #: model:ir.ui.menu,name:website.menu_optimize_seo
 msgid "Optimize SEO"
 msgstr "Nastavení SEO"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Optimize this page with AI"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -14173,6 +14919,12 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form_option_plugin.js:0
+msgid "Options are based on existing data and can't be edited here."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Orbit"
 msgstr ""
@@ -14181,7 +14933,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/avatars_option.xml:0
 msgid "Order"
-msgstr ""
+msgstr "Objednávka"
 
 #. module: website
 #. odoo-javascript
@@ -14218,7 +14970,7 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 #: code:addons/website/static/src/snippets/s_website_form/add_other_option.js:0
 msgid "Other"
-msgstr ""
+msgstr "Ostatní"
 
 #. module: website
 #. odoo-python
@@ -14238,6 +14990,11 @@ msgid "Our Company"
 msgstr "Naše společnost"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_collage_template
+msgid "Our Expertise"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_showcase_square
 msgid "Our Features"
 msgstr ""
@@ -14255,11 +15012,13 @@ msgstr "Naše ceny"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.new_page_template_portfolio_s_title_split
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_featured_template
 msgid "Our Projects"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.new_page_template_services_s_title_split
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_featured_template
 #: model_terms:ir.ui.view,arch_db:website.s_services_grid
 #: model_terms:ir.ui.view,arch_db:website.s_services_pack
 msgid "Our Services"
@@ -14478,7 +15237,7 @@ msgstr "Náš tým"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website_form_editor.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form.edit.xml:0
 msgid "Our team will message you back as soon as possible."
 msgstr "Náš tým vám co nejdříve zašle zprávu."
 
@@ -14523,6 +15282,12 @@ msgstr "Obrys"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_advanced_option.xml:0
+msgid "Outlined"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
 msgid "Outside, at left"
 msgstr "Mimo, vlevo"
@@ -14553,6 +15318,7 @@ msgstr "Překrytí"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
 #: code:addons/website/static/src/builder/plugins/layout_option/grid_column_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_button_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
@@ -14672,21 +15438,9 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/client_actions/website_preview/publish_website_systray_item.js:0
-msgid "Page description not set."
-msgstr "Popis stránky nebyl nastaven."
-
-#. module: website
-#. odoo-javascript
 #: code:addons/website/static/src/components/dialog/edit_menu.xml:0
 msgid "Page not found"
 msgstr ""
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/client_actions/website_preview/publish_website_systray_item.js:0
-msgid "Page title not set."
-msgstr "Titul stránky nebyl nastaven."
 
 #. module: website
 #: model:ir.model.fields,help:website.field_res_config_settings__cookie_policy_id
@@ -14700,11 +15454,9 @@ msgid "Page using a copy of me"
 msgstr "Stránka s použitím mé kopie"
 
 #. module: website
-#. odoo-javascript
 #. odoo-python
 #: code:addons/website/models/website.py:0
 #: code:addons/website/models/website_page.py:0
-#: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
 #: model:ir.ui.menu,name:website.menu_website_pages_list
 #: model_terms:ir.ui.view,arch_db:website.list_website_public_pages
 #: model_terms:ir.ui.view,arch_db:website.website_visitor_page_view_search
@@ -14766,7 +15518,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/marquee_option.xml:0
 #: code:addons/website/static/src/builder/snippet_model.js:0
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid "Parallax"
@@ -14843,19 +15595,29 @@ msgstr "Cesta"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/marquee_option.xml:0
 msgid "Pause"
 msgstr "Pozastavit"
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/carousel_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/marquee_option.xml:0
 msgid "Pause Button"
 msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
+#: code:addons/website/static/src/interactions/marquee.js:0
+#: model_terms:ir.ui.view,arch_db:website.s_animated_cover
+#: model_terms:ir.ui.view,arch_db:website.s_announcement_scroll
+#: model_terms:ir.ui.view,arch_db:website.s_references_carousel
+msgid "Pause animation"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/image_gallery.edit.xml:0
 #: code:addons/website/static/src/interactions/carousel/carousel_slider.js:0
 #: model_terms:ir.ui.view,arch_db:website.s_carousel
 #: model_terms:ir.ui.view,arch_db:website.s_carousel_cards
@@ -14875,7 +15637,7 @@ msgstr "Zaplatit"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/social_media_option_plugin.js:0
-msgid "Paypal"
+msgid "PayPal"
 msgstr ""
 
 #. module: website
@@ -14912,6 +15674,7 @@ msgstr "Pete Bluestork"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
 #: code:addons/website/static/src/js/send_mail_form.edit.js:0
 msgid "Phone Number"
 msgstr "Telefonní číslo"
@@ -14963,6 +15726,7 @@ msgstr "Pinterest"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/age_verification_popup_option.xml:0
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
 #: code:addons/website/static/src/builder/plugins/translation/options/attribute_translation_plugin.js:0
 msgid "Placeholder"
 msgstr "Ukázka"
@@ -15006,6 +15770,12 @@ msgstr "Ověřovací klíč Plausible"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/interactions/marquee.js:0
+msgid "Play animation"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/interactions/carousel/carousel_slider.js:0
 msgid "Play slides"
 msgstr ""
@@ -15033,6 +15803,12 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/snippets/s_website_form/form.js:0
+msgid "Please select at least one option."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Plum"
 msgstr ""
@@ -15042,6 +15818,12 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/options/accordion_option.xml:0
 msgid "Plus / minus"
 msgstr "Plus / mínus"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/chart_option.js:0
+msgid "Point Color"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_big_icons_subtitles
@@ -15087,6 +15869,7 @@ msgstr "Portfolio"
 #: code:addons/website/static/src/builder/plugins/image/grid_image_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/accordion_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/card_image_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/popup_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/table_of_content_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/whatsapp_option.xml:0
@@ -15170,14 +15953,14 @@ msgstr "Náhled"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "Preview image"
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
+msgid "Preview font size"
 msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
-msgid "Preview of"
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Preview image"
 msgstr ""
 
 #. module: website
@@ -15202,7 +15985,7 @@ msgstr "Architektura předchozího pohledu"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/image_gallery.edit.xml:0
 #: code:addons/website/static/src/interactions/image_lightbox.xml:0
 #: model_terms:ir.ui.view,arch_db:website.s_carousel
 #: model_terms:ir.ui.view,arch_db:website.s_carousel_cards
@@ -15244,6 +16027,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/header/header_font_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
 msgid "Primary"
 msgstr "Hlavní"
 
@@ -15412,15 +16196,15 @@ msgid "Promotions"
 msgstr "Propagace"
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/xml/website.xml:0
-msgid "Prompt Dialog"
-msgstr ""
-
-#. module: website
 #: model:ir.ui.menu,name:website.menu_page_properties
 msgid "Properties"
 msgstr "Vlastnosti"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/add_page_dialog.xml:0
+msgid "Properties\"."
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_achievements_list
@@ -15552,7 +16336,7 @@ msgstr "Kvadrant"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_services_grid
 msgid "Quality"
-msgstr ""
+msgstr "Kvalita"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_cards_grid
@@ -15639,7 +16423,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 msgid "Radio Buttons"
 msgstr "Přepínací tlačítka"
 
@@ -15679,6 +16463,12 @@ msgstr "Společně dosahujeme nových výšin"
 #: model_terms:ir.ui.view,arch_db:website.s_carousel_cards
 msgid "Read More"
 msgstr "Přečtěte si více"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Read more"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -15748,9 +16538,25 @@ msgid "Redirects"
 msgstr "Přesměrování"
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/references_carousel_option.xml:0
+msgid "Reference"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_references_carousel
+msgid "Reference logos"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid "References"
 msgstr "Odkazy"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.snippets
+msgid "References Carousel"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -15781,6 +16587,7 @@ msgstr "Obnovit seznam tras"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/content_width_option.xml:0
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
 #: code:addons/website/static/src/builder/plugins/options/base_visibility_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/footer_option.xml:0
@@ -15796,6 +16603,12 @@ msgstr "Běžný"
 msgid ""
 "Regular feedback loops and steady refinements turn early ideas into stronger "
 "outcomes, improving quality without slowing momentum."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Related Google searches"
 msgstr ""
 
 #. module: website
@@ -15830,21 +16643,17 @@ msgstr "Spolehlivost"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
-msgid "Rely on Google servers to serve font"
+msgid "Rely on Google servers to serve the font"
 msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.cookie_policy
 msgid ""
 "Remember information about the preferred look or behavior of the website, "
-"such as your preferred language or region."
+"such as your preferred language, region or timezone."
 msgstr ""
-"Pamatujte si informace o upřednostňovaném vzhledu nebo chování webu, "
-"například preferovaný jazyk nebo oblast."
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
 #: model:ir.model.fields.selection,name:website.selection__theme_ir_asset__directive__remove
 msgid "Remove"
 msgstr "Odebrat"
@@ -15905,18 +16714,6 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
-msgid "Remove all"
-msgstr ""
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
-msgid "Remove all images"
-msgstr ""
-
-#. module: website
-#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/social_media_links.xml:0
 msgid "Remove link"
 msgstr "Odebrat odkaz"
@@ -15925,6 +16722,12 @@ msgstr "Odebrat odkaz"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/background_option.xml:0
 msgid "Remove the background video"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Remove the link but keep its content"
 msgstr ""
 
 #. module: website
@@ -16005,6 +16808,18 @@ msgid "Replace Media"
 msgstr ""
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
+msgid "Replace all"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
+msgid "Replace all images"
+msgstr ""
+
+#. module: website
 #: model:ir.ui.menu,name:website.menu_reporting
 msgid "Reporting"
 msgstr "Výkazy"
@@ -16077,7 +16892,7 @@ msgstr "Zdroje"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website.cookies_bar.xml:0
+#: code:addons/website/static/src/builder/plugins/options/cookies_bar.edit.xml:0
 msgid "Respecting your privacy is our priority."
 msgstr ""
 
@@ -16178,8 +16993,9 @@ msgstr "Přepsat"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/carousel_cards_option.xml:0
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/accordion_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/avatars_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/blockquote_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/card_image_option.xml:0
@@ -16191,12 +17007,15 @@ msgstr "Přepsat"
 #: code:addons/website/static/src/builder/plugins/options/embed_code_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/footer_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/header/header_navigation_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/marquee_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/media_list_item_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/navtabs_style_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/references_carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/social_media_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/table_of_content_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/timeline_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/whatsapp_option.xml:0
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
 msgid "Right"
@@ -16281,7 +17100,7 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
-#: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
+#: code:addons/website/static/src/builder/plugins/theme/theme_advanced_option.xml:0
 msgid "Rounded"
 msgstr "Zaoblené"
 
@@ -16391,7 +17210,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/countdown.edit.xml:0
 #: model_terms:ir.ui.view,arch_db:website.s_countdown
 msgid "Sale begins in:"
 msgstr ""
@@ -16530,7 +17349,7 @@ msgstr "Efekt posouvání"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/marquee_option.xml:0
 msgid "Scroll Speed"
 msgstr ""
 
@@ -16572,14 +17391,22 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/location_selector_component/location_selector_component.xml:0
 #: code:addons/website/static/src/js/backend/view_hierarchy/hierarchy_navbar.xml:0
 #: code:addons/website/static/src/snippets/s_searchbar/000.xml:0
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
 #: model_terms:ir.ui.view,arch_db:website.snippets
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
 #: model_terms:ir.ui.view,arch_db:website.website_search_box
 #: model_terms:ir.ui.view,arch_db:website.website_search_box_input
 msgid "Search"
 msgstr "Vyhledávání"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Search & sharing"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -16615,6 +17442,12 @@ msgid "Search Visitor"
 msgstr "Hledat návštěvníka"
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
+msgid "Search for a Google font..."
+msgstr ""
+
+#. module: website
 #: model_terms:digest.tip,tip_description:website.digest_tip_website_1
 msgid ""
 "Search in the media dialogue when you need photos to illustrate your "
@@ -16639,6 +17472,7 @@ msgid "Search within"
 msgstr "Hledat v rámci"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
 #: model_terms:ir.ui.view,arch_db:website.website_search_box_input
 msgid "Search..."
 msgstr ""
@@ -16691,6 +17525,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/header/header_font_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
 msgid "Secondary"
 msgstr "Sekundární"
 
@@ -16752,7 +17587,7 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_services_grid
 msgid "Security"
-msgstr ""
+msgstr "Zabezpečení"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_cards
@@ -16762,7 +17597,9 @@ msgstr "bezpečnostních zásad"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_dynamic_snippet_template
-msgid "See All <i class=\"oi ms-2\" data-icon=\"east\" role=\"img\"/>"
+msgid ""
+"See All <i class=\"oi ms-2\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website
@@ -16789,9 +17626,21 @@ msgstr "Podívejte se na případy použití"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
+msgid "Select"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
-msgid "Select a Google Font..."
-msgstr "Vyberte písmo Google..."
+msgid "Select a Google font or upload a custom font to see a preview."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Select a cover image for social sharing."
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -16811,7 +17660,7 @@ msgstr "Vyberte a odstraňte bloky, abyste odebrali některé kroky."
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/age_verification_popup_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/age_verification_popup.edit.xml:0
 msgid "Select your birth date"
 msgstr ""
 
@@ -16822,7 +17671,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 msgid "Selection"
 msgstr "Výběr"
 
@@ -16887,7 +17736,7 @@ msgstr "SEO jméno"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/form/utils.js:0
+#: code:addons/website/static/src/builder/plugins/form/form.edit.xml:0
 msgid "Separate email addresses with a comma."
 msgstr "E-mailové adresy oddělte čárkou."
 
@@ -16995,6 +17844,7 @@ msgstr "Nastavení na této stránce se bude vztahovat na tyto webové stránky"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab_plugin.js:0
 msgid "Shadow"
 msgstr ""
@@ -17028,6 +17878,32 @@ msgstr "Tvar obrázku"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_advanced_option.xml:0
+msgid ""
+"Shape of the corners of the icons used across the website. Some icons may "
+"not change."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
+msgid "Shape: Circle"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
+msgid "Shape: Rounded"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
+msgid "Shape: Thumbnail"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/snippets_powerbox_plugin.js:0
 #: model_terms:ir.ui.view,arch_db:website.s_share
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -17051,7 +17927,7 @@ msgstr "Sdílený ověřovací odkaz"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
+#: code:addons/website/static/src/builder/plugins/theme/theme_advanced_option.xml:0
 msgid "Sharp"
 msgstr ""
 
@@ -17132,15 +18008,16 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/header/header_template_option.xml:0
-msgid "Show Disclaimer"
-msgstr ""
-
-#. module: website
-#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/theme/theme_advanced_option.xml:0
 msgid "Show Header"
 msgstr "Zobrazit záhlaví"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/footer_copyright_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/language_selector_option.xml:0
+msgid "Show Icon"
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -17188,6 +18065,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/visibility_option.xml:0
 msgid "Show on Mobile"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.protected_403
+msgid "Show password"
 msgstr ""
 
 #. module: website
@@ -17261,6 +18143,12 @@ msgstr "Sidebar"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
+msgid "Sidebar Location"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/header/header_elements_option.xml:0
 msgid "Sign In"
 msgstr "Přihlásit se"
@@ -17319,7 +18207,6 @@ msgstr "Stránka"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/avatars_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/cover_properties_option.xml:0
@@ -17332,35 +18219,30 @@ msgstr "Velikost"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
 msgid "Size 1x"
 msgstr "Velikost 1x"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
 msgid "Size 2x"
 msgstr "Velikost 2x"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
 msgid "Size 3x"
 msgstr "Velikost 3x"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
 msgid "Size 4x"
 msgstr "Velikost 4x"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font_awesome_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/scroll_button_option.xml:0
 msgid "Size 5x"
 msgstr "Velikost 5x"
@@ -17499,7 +18381,7 @@ msgstr "Rychlost posuvníku"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/marquee_option.xml:0
 msgid "Slowdown"
 msgstr ""
 
@@ -17542,6 +18424,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_odoo_menu
 msgid "Smartphones"
 msgstr "Chytré telefony"
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/chart_option.xml:0
+msgid "Smooth curves"
+msgstr ""
 
 #. module: website
 #: model:website.page,name:website.snippets_debug_page
@@ -17587,8 +18475,26 @@ msgstr ""
 "Nadýchané těsto s vrstvami skořice a cukru, korunované smetanovou polevou."
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_advanced_option.xml:0
+msgid "Softer shape, with fully rounded corners"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_services_pack
 msgid "Software Delivery"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Some images need a description"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Some links are broken"
 msgstr ""
 
 #. module: website
@@ -17604,6 +18510,14 @@ msgid ""
 msgstr ""
 "Několik rychlých příkladů textu, který lze použít jako základ pro název "
 "karty a který tvoří většinu obsahu karty."
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_colors_preview_dialog.xml:0
+msgid ""
+"Some texts have low contrast, which many users find hard to read. Hover a "
+"flagged text to see its contrast ratio."
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
@@ -17642,7 +18556,7 @@ msgstr "Kváskový chléb"
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/add_page_dialog.xml:0
 msgid "Space"
-msgstr ""
+msgstr "Prostor"
 
 #. module: website
 #. odoo-javascript
@@ -17767,7 +18681,14 @@ msgstr "Standardní"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
+msgid "Start / End"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/animate_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
 msgid "Start After"
 msgstr "Začít po"
 
@@ -17786,7 +18707,15 @@ msgstr "Začněte hned"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_banner
-msgid "Start Now <span class=\"oi ms-2\" data-icon=\"keyboard_arrow_right\"/>"
+msgid ""
+"Start Now <span class=\"oi ms-2\" data-icon=\"keyboard_arrow_right\" "
+"role=\"img\" aria-hidden=\"true\"/>"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
+msgid "Start Value"
 msgstr ""
 
 #. module: website
@@ -17797,7 +18726,9 @@ msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_bento_grid_avatars
-msgid "Start saving  <span class=\"oi\" data-icon=\"east\" role=\"img\"/>"
+msgid ""
+"Start saving  <span class=\"oi\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website
@@ -17875,6 +18806,18 @@ msgid "Storage"
 msgstr "Úložiště"
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
+msgid "Store Locations"
+msgstr ""
+
+#. module: website
+#: model:ir.ui.menu,name:website.res_partner_menu_store_locator
+#: model_terms:ir.ui.view,arch_db:website.snippets
+msgid "Store Locator"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_carousel
 msgid "Storytelling is powerful.<br/> It draws readers in and engages them."
 msgstr "Vyprávění je mocné.<br/> Přitahuje čtenáře a zapojuje je."
@@ -17941,10 +18884,18 @@ msgstr "Struktura"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid ""
+"Structure your headings, describe your images and fix broken links to "
+"improve accessibility and SEO"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/carousel_option.xml:0
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/accordion_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/blockquote_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/language_selector_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/navtabs_style_option.xml:0
@@ -17987,9 +18938,9 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form.edit.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
-#: code:addons/website/static/src/xml/website_form.xml:0
-#: code:addons/website/static/src/xml/website_form_editor.xml:0
+#: code:addons/website/static/src/snippets/s_website_form/form.xml:0
 msgid "Success"
 msgstr "Úspěch"
 
@@ -18030,7 +18981,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/marquee_option.xml:0
 msgid "Swap Direction"
 msgstr ""
 
@@ -18050,12 +19001,6 @@ msgstr ""
 #: model:ir.actions.act_window,name:website.action_website_technical_pages
 #: model:ir.ui.menu,name:website.menu_website_technical_pages
 msgid "System Pages"
-msgstr ""
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "T"
 msgstr ""
 
 #. module: website
@@ -18193,12 +19138,19 @@ msgid "Teas"
 msgstr "Čaje"
 
 #. module: website
+#: model:ir.model.fields,field_description:website.field_website_controller_page__technical_usage
+#: model:ir.model.fields,field_description:website.field_website_page__technical_usage
+msgid "Technical Usage"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.show_website_info
 msgid "Technical name:"
 msgstr "Technický název:"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 msgid "Telephone"
 msgstr "Telefon"
@@ -18235,9 +19187,21 @@ msgid "Template fallback"
 msgstr "Záložní záložka"
 
 #. module: website
+#. odoo-python
+#: code:addons/website/models/ir_ui_view.py:0
+msgid "Template not found: '%(error)s' (website: %(website_id)s)"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form.edit.xml:0
+msgid "Terms & Conditions"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.new_page_template_utility_1_s_title_split
 msgid "Terms &amp; Conditions"
-msgstr ""
+msgstr "Smluvní podmínky"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega
@@ -18275,6 +19239,7 @@ msgstr "Otestujte soubor robots.txt pomocí Google Search Console"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 #: code:addons/website/static/src/builder/plugins/highlight/highlight_picker.xml:0
 #: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
@@ -18342,6 +19307,11 @@ msgid "Text Highlight"
 msgstr "Zvýraznění textu"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
+msgid "Text Input"
+msgstr ""
+
+#. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/media_list_item_option.xml:0
 msgid "Text Position"
@@ -18364,7 +19334,7 @@ msgstr "Děkujeme"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website_form_editor.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form.edit.xml:0
 msgid "Thank you for your feedback!"
 msgstr "Děkujeme za vaši zpětnou vazbu!"
 
@@ -18489,15 +19459,15 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website_form.xml:0
-msgid "The form has been sent successfully."
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
+msgid "The font definition does not provide this font weight."
 msgstr ""
 
 #. module: website
-#. odoo-python
-#: code:addons/website/controllers/form.py:0
-msgid "The form's specified model does not exist"
-msgstr "Specifikovaný model formuláře neexistuje"
+#. odoo-javascript
+#: code:addons/website/static/src/snippets/s_website_form/form.xml:0
+msgid "The form has been sent successfully."
+msgstr ""
 
 #. module: website
 #: model:ir.model.fields,help:website.field_ir_actions_server__website_url
@@ -18533,6 +19503,12 @@ msgid "The full relative URL to access the document through the website."
 msgstr ""
 "Úplná relativní adresa URL pro přístup k dokumentu prostřednictvím webové "
 "stránky."
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "The headings structure can be improved"
+msgstr ""
 
 #. module: website
 #. odoo-python
@@ -18622,25 +19598,10 @@ msgid "The name of the page usable in a URL"
 msgstr "Název stránky použitelný v adrese URL"
 
 #. module: website
-#. odoo-python
-#: code:addons/website/models/website.py:0
-msgid "The new default website is %(default_website_name)s."
-msgstr ""
-
-#. module: website
-#. odoo-python
-#: code:addons/website/models/website.py:0
+#: model_terms:ir.ui.view,arch_db:website.s_hero_404_box
 msgid ""
-"The new default website is %(default_website_name)s. The following default "
-"settings were copied from the old default website to the new one: %"
-"(transferred_settings)s. Note that these settings are still present on the "
-"old default website."
-msgstr ""
-
-#. module: website
-#. odoo-python
-#: code:addons/website/models/website.py:0
-msgid "The provided website domain is not a valid URL."
+"The page you are looking for might have been removed or is temporarily "
+"unavailable."
 msgstr ""
 
 #. module: website
@@ -18762,6 +19723,12 @@ msgstr "S tímto návštěvníkem není spojen žádný kontakt a / nebo žádn�
 #: code:addons/website/static/src/builder/plugins/form/form_option_plugin.js:0
 msgid "There is no field available for this option."
 msgstr "Pro tuto možnost není k dispozici žádné pole."
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/map_container/map_container.js:0
+msgid "There was an error loading the map"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_big_icons_subtitles
@@ -18916,6 +19883,13 @@ msgid "This font is missing font weight"
 msgstr ""
 
 #. module: website
+#. odoo-python
+#: code:addons/website/controllers/form.py:0
+msgid ""
+"This form cannot be submitted. Please contact the website administrator."
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
 msgid "This is a \""
 msgstr "Toto je \""
@@ -18954,6 +19928,11 @@ msgstr ""
 "další obsah. Tento obsah je o něco delší."
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
+msgid "This is how text and"
+msgstr ""
+
+#. module: website
 #: model:ir.ui.view,website_meta_description:website.contactus
 msgid "This is the contact us page of the website"
 msgstr "Toto je kontaktní stránka webu"
@@ -18966,6 +19945,12 @@ msgstr "Toto je domovská stránka webu"
 #. module: website
 #: model:ir.ui.view,website_meta_description:website.privacy_policy
 msgid "This is the privacy policy page of the website"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "This keyword is not used on this page"
 msgstr ""
 
 #. module: website
@@ -19004,7 +19989,7 @@ msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.view_website_rewrite_form
-msgid "This redirection will not have any effect since the URL '"
+msgid "This redirection might not have any effect since the URL '"
 msgstr ""
 
 #. module: website
@@ -19012,12 +19997,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_numbers_framed
 msgid "This section allows to highlight key statistics."
 msgstr "Tato sekce umožňuje zvýrazňovat klíčové statistiky."
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/translation/translation_plugin.js:0
-msgid "This translation is not editable."
-msgstr "Tento překlad není upravitelný."
 
 #. module: website
 #. odoo-javascript
@@ -19204,10 +20183,12 @@ msgstr "Tip: použijte fotografie bez licenčních poplatků"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/ecomm_categories_showcase_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/references_carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
 #: code:addons/website/static/src/components/dialog/edit_menu.xml:0
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 #: model_terms:ir.ui.view,arch_db:website.snippets
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
 msgid "Title"
 msgstr "Název"
 
@@ -19223,6 +20204,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/social_media_option.xml:0
 msgid "Title Position"
@@ -19253,9 +20235,7 @@ msgstr ""
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/add_page_dialog.xml:0
-msgid ""
-"To add your page to this category, open the page properties: \"Site -> "
-"Properties\"."
+msgid "To add your page to this category, open the page properties: \"Site"
 msgstr ""
 
 #. module: website
@@ -19285,7 +20265,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website.cookies_warning.xml:0
+#: code:addons/website/static/src/interactions/cookies/cookies_warning.xml:0
 msgid "To see the interactive content, you need to accept optional cookies."
 msgstr ""
 
@@ -19327,19 +20307,8 @@ msgstr "Tony Fred, CEO"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.js:0
-msgid "Too long (max 160 chars)"
-msgstr ""
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.js:0
-msgid "Too short (min 50 chars)"
-msgstr ""
-
-#. module: website
-#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/chart_option.xml:0
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
 #: code:addons/website/static/src/builder/plugins/translation/options/attribute_translation_plugin.js:0
 msgid "Tooltip"
 msgstr "Kontextová nápověda"
@@ -19347,10 +20316,11 @@ msgstr "Kontextová nápověda"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/animated_number_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/card_image_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/chart_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/popup_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/references_carousel_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/social_media_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/table_of_content_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_headings_option.xml:0
@@ -19375,10 +20345,16 @@ msgid "Top Industry Recognition 2022 &amp; 2024"
 msgstr ""
 
 #. module: website
-#. odoo-python
-#: code:addons/website/models/website.py:0
-msgid "Top Menu for Website %s"
-msgstr "Nejlepší nabídka pro web%s"
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/popup_option.xml:0
+msgid "Top Left"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/popup_option.xml:0
+msgid "Top Right"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_accordion_image
@@ -19498,12 +20474,6 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/translation/translation_plugin.js:0
-msgid "Translate header in the text. Menu is generated automatically."
-msgstr "Záhlaví překladu v textu. Nabídka je generována automaticky."
-
-#. module: website
-#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/translation/options/translate_webpage_option.xml:0
 msgid "Translate to"
 msgstr ""
@@ -19577,6 +20547,7 @@ msgid ""
 msgstr ""
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_references_carousel
 #: model_terms:ir.ui.view,arch_db:website.s_references_grid
 msgid "Trusted references"
 msgstr ""
@@ -19655,6 +20626,12 @@ msgstr ""
 "    "
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
+msgid "Type your own preview text"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_services_pack
 msgid "UI/UX design"
 msgstr ""
@@ -19696,8 +20673,32 @@ msgstr "URL na"
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/visibility_option.xml:0
+msgid "UTM Campaign"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/visibility_option.xml:0
+msgid "UTM Medium"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/visibility_option.xml:0
+msgid "UTM Source"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/card_image_option.xml:0
 msgid "Ultrawide - 21/9"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/image/image_and_icon_option.xml:0
+msgid "Unalign"
 msgstr ""
 
 #. module: website
@@ -19774,6 +20775,12 @@ msgid "Unschedule"
 msgstr ""
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
+msgid "Unused"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid "Unveil"
 msgstr ""
@@ -19816,7 +20823,7 @@ msgstr ""
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
-msgid "Upload a zip with multiple weights for best results."
+msgid "Upload a zip with multiple weights for best results"
 msgstr ""
 
 #. module: website
@@ -19827,6 +20834,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form_field_option.js:0
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 #: model:ir.model.fields,field_description:website.field_theme_ir_attachment__url
 #: model:ir.model.fields,field_description:website.field_theme_website_menu__url
@@ -19956,36 +20964,6 @@ msgid "Used in FormBuilder Registry"
 msgstr "Používá se v registru FormBuilder"
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "Used in page content"
-msgstr "Používá se v obsahu stránky"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "Used in page description"
-msgstr "Používá se v popisu stránky"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "Used in page first level heading"
-msgstr "Používá se v hlavičce první stránky"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "Used in page second level heading"
-msgstr "Používá se v hlavičce druhé stránky"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/dialog/seo.xml:0
-msgid "Used in page title"
-msgstr "Používá se v názvu stránky"
-
-#. module: website
 #: model_terms:ir.ui.view,arch_db:website.cookie_policy
 msgid ""
 "Used to collect information about your interactions with the website, the "
@@ -20101,7 +21079,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/age_verification_popup_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/age_verification_popup.edit.xml:0
 msgid "Verify"
 msgstr ""
 
@@ -20132,6 +21110,12 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_shadow_option.xml:0
+msgid "Vertical and Horizontal offset"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/layout_option/grid_column_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_button_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
@@ -20142,6 +21126,32 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/layout_option/spacing_option.xml:0
 msgid "Vertical and Horizontal spacing"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/theme/theme_shadow_option.xml:0
+msgid "Vertical offset"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/layout_option/grid_column_option.xml:0
+#: code:addons/website/static/src/builder/plugins/theme/theme_button_option.xml:0
+#: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
+msgid "Vertical padding"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/layout_option/spacing_option.xml:0
+msgid "Vertical spacing"
+msgstr ""
+
+#. module: website
+#. odoo-python
+#: code:addons/website/models/website.py:0
+msgid "Vibe: %s"
 msgstr ""
 
 #. module: website
@@ -20159,6 +21169,8 @@ msgid "Videos"
 msgstr "Videa"
 
 #. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/seo.xml:0
 #: model:ir.model,name:website.model_ir_ui_view
 #: model:ir.model.fields,field_description:website.field_theme_website_page__view_id
 #: model:ir.model.fields,field_description:website.field_website_page__view_id
@@ -20195,12 +21207,6 @@ msgid "View inheritance mode"
 msgstr "Zobrazit režim dědičnosti"
 
 #. module: website
-#: model:ir.model.fields,field_description:website.field_website_controller_page__technical_usage
-#: model:ir.model.fields,field_description:website.field_website_page__technical_usage
-msgid "View's Technical Usage"
-msgstr ""
-
-#. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/components/resource_editor/resource_editor.js:0
 msgid "Views and Assets bundles"
@@ -20225,6 +21231,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/visibility_option.xml:0
 #: model:ir.model.fields,field_description:website.field_ir_ui_view__visibility
 #: model:ir.model.fields,field_description:website.field_website_controller_page__visibility
@@ -20313,7 +21320,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/countdown.edit.xml:0
 msgid "Visit our Facebook page to know if you are one of the lucky winners."
 msgstr ""
 "Navštivte naši stránku na Facebooku a zjistěte, zda patříte mezi šťastné "
@@ -20422,6 +21429,7 @@ msgstr ""
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/theme/theme_colors_option.xml:0
+#: code:addons/website/static/src/client_actions/website_preview/website_switcher_systray_item.xml:0
 msgid "Warning"
 msgstr "Varování"
 
@@ -20581,6 +21589,11 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/options/facebook_option_plugin.js:0
 msgid "We couldn't find the Facebook page"
 msgstr "Nemůžeme najít Facebookovou stránku"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_hero_404_ghost
+msgid "We couldn't find the page you're looking for!"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.contactus
@@ -20776,7 +21789,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website.cookies_bar.xml:0
+#: code:addons/website/static/src/builder/plugins/options/cookies_bar.edit.xml:0
 msgid ""
 "We use cookies to provide improved experience on this website. You can learn "
 "more about our cookies and how we use them in our"
@@ -20784,7 +21797,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website.cookies_bar.xml:0
+#: code:addons/website/static/src/builder/plugins/options/cookies_bar.edit.xml:0
 msgid "We use cookies to provide you a better user experience on this website."
 msgstr ""
 "Cookies používáme, abychom vám poskytli lepší uživatelský komfort na tomto "
@@ -20837,6 +21850,7 @@ msgstr ""
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/snippets_powerbox_plugin.js:0
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
 #: code:addons/website/static/src/components/fields/redirect_field.xml:0
 #: model:ir.actions.act_url,name:website.action_website
 #: model:ir.model,name:website.model_website
@@ -20945,7 +21959,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website.cookies_bar.xml:0
+#: code:addons/website/static/src/builder/plugins/options/cookies_bar.edit.xml:0
 #: model:ir.model.fields,field_description:website.field_res_config_settings__website_logo
 #: model:ir.model.fields,field_description:website.field_website__logo
 msgid "Website Logo"
@@ -21096,6 +22110,12 @@ msgstr "Návštěvník webu #%s"
 #: model:ir.actions.server,name:website.website_visitor_cron_ir_actions_server
 msgid "Website Visitor : clean inactive visitors"
 msgstr "Webový návštěvník: vyčistit neaktivní návštěvníky"
+
+#. module: website
+#. odoo-python
+#: code:addons/website/models/website.py:0
+msgid "Website aim: %s"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.menu_tree
@@ -21260,16 +22280,12 @@ msgid "What's new"
 msgstr "Co je nového"
 
 #. module: website
-#: model_terms:ir.ui.view,arch_db:website.s_share
-msgid "WhatsApp"
-msgstr "WhatsApp"
-
-#. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/social_media_option_plugin.js:0
+#: model_terms:ir.ui.view,arch_db:website.s_share
 #: model_terms:ir.ui.view,arch_db:website.snippets
-msgid "Whatsapp"
-msgstr "Whatsapp"
+msgid "WhatsApp"
+msgstr "WhatsApp"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_masonry_block_alternation_image_text_template
@@ -21282,6 +22298,16 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_picture
 msgid "Where innovation meets performance"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_featured_template
+msgid "Who We Are"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.s_masonry_block_featured_template
+msgid "Who<br/>We Are"
 msgstr ""
 
 #. module: website
@@ -21427,7 +22453,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/social_media_option_plugin.js:0
 #: model_terms:ir.ui.view,arch_db:website.footer_custom
-#: model_terms:ir.ui.view,arch_db:website.header_social_links
+#: model_terms:ir.ui.view,arch_db:website.header_social_links_unbranded
 #: model_terms:ir.ui.view,arch_db:website.s_hero_maintenance
 #: model_terms:ir.ui.view,arch_db:website.s_launch_countdown
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_odoo_menu
@@ -21435,14 +22461,21 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_share
 #: model_terms:ir.ui.view,arch_db:website.s_social_media
 #: model_terms:ir.ui.view,arch_db:website.template_footer_centered
+#: model_terms:ir.ui.view,arch_db:website.template_footer_contact
+#: model_terms:ir.ui.view,arch_db:website.template_footer_descriptive
 #: model_terms:ir.ui.view,arch_db:website.template_footer_headline
 #: model_terms:ir.ui.view,arch_db:website.template_footer_links
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_cards
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_columns
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_links
+#: model_terms:ir.ui.view,arch_db:website.template_footer_minimalist
 msgid "X"
 msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/age_verification_popup_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/age_verification_popup.edit.xml:0
 #: model_terms:ir.ui.view,arch_db:website.s_age_verification_popup
 msgid "Yes"
 msgstr ""
@@ -21559,8 +22592,15 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/options/image_gallery_option_plugin.js:0
+msgid "You cannot remove the last element. Replace it instead."
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/floating_blocks/floating_blocks_block_option_plugin.js:0
 #: code:addons/website/static/src/builder/plugins/options/ecomm_categories_showcase_option_plugin.js:0
+#: code:addons/website/static/src/builder/plugins/options/references_carousel_option_plugin.js:0
 #: code:addons/website/static/src/builder/plugins/options/timeline_list_option_plugin.js:0
 #: code:addons/website/static/src/builder/plugins/options/timeline_option_plugin.js:0
 #: code:addons/website/static/src/builder/plugins/timeline_images_option_plugin.js:0
@@ -21598,6 +22638,13 @@ msgid "You don't have the necessary access rights to access this dashboard."
 msgstr ""
 
 #. module: website
+#. odoo-python
+#: code:addons/website/models/website.py:0
+msgid ""
+"You don't have the necessary access rights to use the website configurator."
+msgstr ""
+
+#. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid ""
@@ -21630,17 +22677,15 @@ msgstr "Získáte výsledky z blogových příspěvků, produktů atd"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
-msgid "You'll be able to create your pages later on."
-msgstr "Své stránky budete moci vytvořit později."
-
-#. module: website
-#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/social_media_option_plugin.js:0
 #: model_terms:ir.ui.view,arch_db:website.s_hero_maintenance
 #: model_terms:ir.ui.view,arch_db:website.s_launch_countdown
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_odoo_menu
 #: model_terms:ir.ui.view,arch_db:website.s_social_media
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_cards
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_columns
+#: model_terms:ir.ui.view,arch_db:website.template_footer_mega_links
 msgid "YouTube"
 msgstr "YouTube"
 
@@ -21718,8 +22763,7 @@ msgstr "Vaše otázka"
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/carousel_slides_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/clickable_card_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/clickable_element_option.xml:0
 msgid "Your URL"
 msgstr "Vaše URL"
 
@@ -21800,8 +22844,16 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
+#: code:addons/website/static/src/components/location_selector/location_selector_component/location_selector_component.js:0
+msgid "Zip or City"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/google_maps_option/google_maps_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/map_option.xml:0
+#: code:addons/website/static/src/builder/plugins/store_locator_option.xml:0
 msgid "Zoom"
 msgstr "Zoom"
 
@@ -21863,6 +22915,13 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/map/map.xml:0
+#: code:addons/website/static/src/components/location_selector/map_container/map_container.xml:0
+msgid "address"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
 #: code:addons/website/static/src/snippets/s_whatsapp/whatsapp_chatbox.xml:0
 msgid "agent"
 msgstr ""
@@ -21884,12 +22943,6 @@ msgstr "e-learningová platforma"
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "an event website"
 msgstr "událost webu"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
-msgid "and"
-msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -21984,7 +23037,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/image_gallery.edit.xml:0
 #: code:addons/website/static/src/interactions/image_lightbox.xml:0
 #: code:addons/website/static/src/snippets/s_dynamic_snippet_carousel/000.xml:0
 #: model_terms:ir.ui.view,arch_db:website.s_carousel
@@ -22237,6 +23290,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid ""
 "customers, clients, sponsors, partners, logos, brands, supporters, "
+"collaborators, associations, trusted, references, carousel, marquee, scroll, "
+"animated"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.snippets
+msgid ""
+"customers, clients, sponsors, partners, logos, brands, supporters, "
 "collaborators, associations, trusted, references, tiles"
 msgstr ""
 
@@ -22285,8 +23346,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/carousel_slides_option.xml:0
-#: code:addons/website/static/src/builder/plugins/options/clickable_card_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/clickable_element_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 msgid "e.g. /page or URL"
 msgstr ""
@@ -22320,8 +23380,11 @@ msgid "eLearning"
 msgstr "eLearning"
 
 #. module: website
+#. odoo-javascript
 #. odoo-python
 #: code:addons/website/controllers/form.py:0
+#: code:addons/website/static/src/components/location_selector/map/map.xml:0
+#: code:addons/website/static/src/components/location_selector/map_container/map_container.xml:0
 msgid "email"
 msgstr "e-mail"
 
@@ -22366,12 +23429,6 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
-msgid "fonts.google.com"
-msgstr "fonts.google.com"
-
-#. module: website
-#. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
 msgid "for my"
 msgstr ""
@@ -22404,8 +23461,10 @@ msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.cookie_policy
-msgid "frontend_lang (Odoo)"
-msgstr "frontend_lang (Odoo)"
+msgid ""
+"frontend_lang (Odoo)<br/>\n"
+"                                            tz (Odoo)"
+msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -22525,6 +23584,13 @@ msgstr ""
 msgid ""
 "heroes, categories, ecommerce, shop, illustration, buy, photos, shop, "
 "products, grids, pictures"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.snippets
+msgid ""
+"heroes, headline, headers, centered, 404, error, page not found, not found, "
+"fullscreen, missing page, dead link, lost, oops,  back to home"
 msgstr ""
 
 #. module: website
@@ -22770,10 +23836,21 @@ msgid "link"
 msgstr "link"
 
 #. module: website
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
+msgid "links"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid ""
 "logos, brands, clients, partners, sponsors, customers, trust, social proof, "
 "trusted by"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/location_selector/map_container/map_container.xml:0
+msgid "mail"
 msgstr ""
 
 #. module: website
@@ -22788,6 +23865,12 @@ msgstr ""
 msgid ""
 "masonry, grids, columns, pictures, photos, albums, showcase, visuals, "
 "portfolios, mosaic, collages, arrangement, collections, visual-grid"
+msgstr ""
+
+#. module: website
+#. odoo-javascript
+#: code:addons/website/static/src/components/dialog/add_page_dialog.xml:0
+msgid "menu, then"
 msgstr ""
 
 #. module: website
@@ -22836,6 +23919,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
+#: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
 #: code:addons/website/static/src/components/dialog/add_page_dialog.xml:0
 msgid "or"
 msgstr ""
@@ -22898,6 +23982,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/website_preview/website_builder_action.xml:0
 #: code:addons/website/static/src/components/fields/widget_iframe.xml:0
+#: code:addons/website/static/src/components/location_selector/map/map.xml:0
+#: code:addons/website/static/src/components/location_selector/map_container/map_container.xml:0
 msgid "phone"
 msgstr "telefon"
 
@@ -22930,6 +24016,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
 msgid "positioning"
+msgstr ""
+
+#. module: website
+#. odoo-python
+#: code:addons/website/models/website.py:0
+msgid "present the business and get contacted"
 msgstr ""
 
 #. module: website
@@ -22968,6 +24060,12 @@ msgid ""
 msgstr ""
 
 #. module: website
+#. odoo-python
+#: code:addons/website/models/website.py:0
+msgid "promote events and sell tickets"
+msgstr ""
+
+#. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid ""
 "promotion, characteristics, quality, highlights, specs, advantages, "
@@ -22996,6 +24094,12 @@ msgid ""
 "promotion, characteristics, quality, highlights, specs, advantages, "
 "functionalities, features, exhibit, details, capabilities, attributes, "
 "promotion, headline, content, overview, spotlight"
+msgstr ""
+
+#. module: website
+#. odoo-python
+#: code:addons/website/models/website.py:0
+msgid "publish blog posts"
 msgstr ""
 
 #. module: website
@@ -23059,15 +24163,21 @@ msgid "rows"
 msgstr "řádky"
 
 #. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/resource_editor/resource_editor.xml:0
-msgid "scope.data.label"
-msgstr ""
-
-#. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid ""
 "scrolling, depth, effect, backgrounds, layer, visual, movement, parallax"
+msgstr ""
+
+#. module: website
+#. odoo-python
+#: code:addons/website/models/website.py:0
+msgid "sell and deliver online courses"
+msgstr ""
+
+#. module: website
+#. odoo-python
+#: code:addons/website/models/website.py:0
+msgid "sell products online"
 msgstr ""
 
 #. module: website
@@ -23111,7 +24221,7 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
+#: code:addons/website/static/src/builder/plugins/options/image_gallery.edit.xml:0
 #: code:addons/website/static/src/interactions/image_lightbox.xml:0
 #: code:addons/website/static/src/snippets/s_dynamic_snippet_carousel/000.xml:0
 #: model_terms:ir.ui.view,arch_db:website.s_carousel
@@ -23201,6 +24311,11 @@ msgstr ""
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
+msgid "store locator, partner, locations, find us, map, stores"
+msgstr ""
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.snippets
 msgid ""
 "store, locator, maps, address, hours, opening hours, directions, location, "
 "visit us, find us, contacts"
@@ -23239,14 +24354,9 @@ msgstr "theme.ir.ui.view"
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_countdown/000.xml:0
+#: model_terms:ir.ui.view,arch_db:website.s_hero_404_ghost
 msgid "this page"
 msgstr "tato strana"
-
-#. module: website
-#. odoo-javascript
-#: code:addons/website/static/src/components/resource_editor/resource_editor.xml:0
-msgid "this.state.type === 'xml' ? resource.name : resource.label"
-msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -23261,10 +24371,17 @@ msgstr ""
 
 #. module: website
 #. odoo-javascript
-#: code:addons/website/static/src/xml/website_form_editor.xml:0
+#: code:addons/website/static/src/builder/plugins/form/form.edit.xml:0
+#: code:addons/website/static/src/components/location_selector/map/map.xml:0
+#: code:addons/website/static/src/components/location_selector/map_container/map_container.xml:0
 #: model:ir.model.fields,field_description:website.field_res_config_settings__website_id
 msgid "website"
 msgstr "webstránka"
+
+#. module: website
+#: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
+msgid "will look with this color preset."
+msgstr ""
 
 #. module: website
 #. odoo-javascript
@@ -23348,12 +24465,3 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_key_benefits
 msgid "✽  What We Offer"
 msgstr ""
-
-#~ msgid ""
-#~ "Changing theme requires to leave the editor. This will save all your "
-#~ "changes, are you sure you want to proceed? Be careful that changing the "
-#~ "theme will reset all your color customizations."
-#~ msgstr ""
-#~ "Změna motivu vyžaduje opuštění editoru. Tím uložíte všechny své změny. "
-#~ "Opravdu chcete pokračovat? Buďte opatrní, že změnou motivu obnovíte "
-#~ "všechna přizpůsobení barev."

@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~14.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:00+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -39,24 +39,27 @@ msgid ""
 "========================\n"
 "\n"
 msgstr ""
+"\n"
+"Odoo Web turları\n"
+"\n"
 
 #. module: web_tour
 #. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.js:0
 msgid "'%s' created"
-msgstr ""
+msgstr "'%s' oluşturuldu"
 
 #. module: web_tour
 #. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.xml:0
 msgid "(recording keyboard)"
-msgstr ""
+msgstr "(kayıt klavyesi)"
 
 #. module: web_tour
 #. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.xml:0
 msgid "(run:"
-msgstr ""
+msgstr "(çalıştır:"
 
 #. module: web_tour
 #: model:ir.model.constraint,message:web_tour.constraint_web_tour_tour_uniq_name
@@ -66,6 +69,11 @@ msgstr "Bu isimde bir tur zaten mevcut. Turun adı benzersiz olmalıdır!"
 #. module: web_tour
 #: model:ir.model.fields,field_description:web_tour.field_web_tour_tour__active
 msgid "Active"
+msgstr "Etkin"
+
+#. module: web_tour
+#: model_terms:ir.ui.view,arch_db:web_tour.tour_form
+msgid "Archived"
 msgstr ""
 
 #. module: web_tour
@@ -75,6 +83,8 @@ msgid ""
 "Are you sure you want to clear all steps?\n"
 "All steps will be lost."
 msgstr ""
+"Tüm adımları temizlemek istediğinizden emin misiniz?\n"
+"Tüm adımlar kaybolacak."
 
 #. module: web_tour
 #. odoo-javascript
@@ -83,6 +93,8 @@ msgid ""
 "Are you sure you want to close the tour recorder?\n"
 "All changes will be lost."
 msgstr ""
+"Tur kaydediciyi kapatmak istediğinizden emin misiniz?\n"
+"Tüm değişiklikler kaybolacak."
 
 #. module: web_tour
 #: model:ir.model.fields.selection,name:web_tour.selection__web_tour_tour_step__tooltip_position__bottom
@@ -93,20 +105,20 @@ msgstr "Alt"
 #. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.js:0
 msgid "Cancel"
-msgstr ""
+msgstr "İptal"
 
 #. module: web_tour
 #. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.js:0
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.xml:0
 msgid "Clear"
-msgstr ""
+msgstr "Temizle"
 
 #. module: web_tour
 #. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.js:0
 msgid "Clear all steps?"
-msgstr ""
+msgstr "Tüm adımlar temizlensin mi?"
 
 #. module: web_tour
 #. odoo-javascript
@@ -118,19 +130,19 @@ msgstr "Uygulamalar arasında gezinmek için sol üst köşeye tıklayın."
 #. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.xml:0
 msgid "Close"
-msgstr ""
+msgstr "Kapat"
 
 #. module: web_tour
 #. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.js:0
 msgid "Close recorder"
-msgstr ""
+msgstr "Kaydediciyi kapat"
 
 #. module: web_tour
 #. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.js:0
 msgid "Close tour recorder?"
-msgstr ""
+msgstr "Tur kaydedici kapatılsın mı?"
 
 #. module: web_tour
 #: model:ir.model.fields,field_description:web_tour.field_web_tour_tour_step__content
@@ -139,15 +151,21 @@ msgstr "İçerik"
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
-msgid "Create and edit the %s."
-msgstr ""
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
+msgid "Create a new %s."
+msgstr "Yeni bir %s oluşturun."
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
+msgid "Create and edit the %s."
+msgstr "%s oluşturun ve düzenleyin."
+
+#. module: web_tour
+#. odoo-javascript
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Create the %s."
-msgstr ""
+msgstr "%s oluşturun."
 
 #. module: web_tour
 #: model:ir.model.fields,field_description:web_tour.field_web_tour_tour__create_uid
@@ -173,6 +191,12 @@ msgid "Custom tour '%s' couldn't be saved!"
 msgstr "Özel tur '%s' kurtarılamadı!"
 
 #. module: web_tour
+#. odoo-javascript
+#: code:addons/web_tour/static/src/tour_recorder/tour_recorder.xml:0
+msgid "Delete step"
+msgstr ""
+
+#. module: web_tour
 #: model:ir.model.fields,field_description:web_tour.field_ir_http__display_name
 #: model:ir.model.fields,field_description:web_tour.field_res_users__display_name
 #: model:ir.model.fields,field_description:web_tour.field_web_tour_tour__display_name
@@ -184,18 +208,18 @@ msgstr "İsim Göster"
 #. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder_command_provider.js:0
 msgid "Enable the tour recorder"
-msgstr ""
+msgstr "Tur kaydediciyi etkinleştir"
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Enter the %s."
-msgstr ""
+msgstr "%s girin."
 
 #. module: web_tour
-#: model:ir.actions.server,name:web_tour.tour_export_js_action
-msgid "Export JS"
-msgstr "JS'yi Dışa Aktar"
+#: model:ir.actions.server,name:web_tour.tour_export_xml_action
+msgid "Export XML"
+msgstr ""
 
 #. module: web_tour
 #: model:ir.model,name:web_tour.model_ir_http
@@ -257,7 +281,7 @@ msgstr "Gökkuşağı Adam Mesajı..."
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.xml:0
 #: code:addons/web_tour/static/src/views/tour_controller.xml:0
 msgid "Record"
-msgstr ""
+msgstr "Kayıt"
 
 #. module: web_tour
 #. odoo-javascript
@@ -283,9 +307,9 @@ msgstr "Kaydet"
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Save the %s."
-msgstr ""
+msgstr "%s kaydedin."
 
 #. module: web_tour
 #. odoo-javascript
@@ -313,15 +337,15 @@ msgstr "Bir sonraki adıma ulaşmak için yukarı kaydırın."
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Search or create %s."
-msgstr ""
+msgstr "Arayın veya %s oluşturun."
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Select this %s."
-msgstr ""
+msgstr "Bu %s öğesini seçin."
 
 #. module: web_tour
 #: model:ir.model.fields,field_description:web_tour.field_web_tour_tour__sequence
@@ -375,7 +399,7 @@ msgstr "Test Turu"
 #. odoo-javascript
 #: code:addons/web_tour/static/src/widgets/tour_start.xml:0
 msgid "Testing"
-msgstr ""
+msgstr "Test"
 
 #. module: web_tour
 #: model_terms:ir.ui.view,arch_db:web_tour.tour_search
@@ -431,7 +455,7 @@ msgstr "Tüketilen Kullanıcı"
 #. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.js:0
 msgid "View tour"
-msgstr ""
+msgstr "Turu görüntüle"
 
 #. module: web_tour
 #: model_terms:ir.ui.view,arch_db:web_tour.tour_form

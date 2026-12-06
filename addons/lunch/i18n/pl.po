@@ -30,7 +30,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 15:13+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/lunch/"
@@ -67,6 +67,25 @@ msgid ""
 "If you want to save your employees' time and avoid them to always have coins "
 "in their pockets, this module is essential.\n"
 msgstr ""
+"\n"
+"Podstawowy moduł do zarządzania lunchem.\n"
+"================================\n"
+"\n"
+"Wiele firm zamawia kanapki, pizze i inne, od zwykłych dostawców, dla swoich "
+"pracowników, aby zaoferować im więcej udogodnień.\n"
+"\n"
+"Jednak zarządzanie posiłkami w firmie wymaga odpowiedniej administracji, "
+"szczególnie gdy liczy się liczba pracowników lub dostawców.\n"
+"\n"
+"Moduł \"Zamawianie lunchu\" został opracowany, aby ułatwić to zarządzanie, a "
+"także zaoferować pracownikom więcej narzędzi i możliwości zastosowania.\n"
+"\n"
+"Oprócz pełnego zarządzania posiłkami i dostawcami, moduł ten oferuje "
+"możliwość wyświetlania ostrzeżeń i zapewnia szybki wybór zamówień w oparciu "
+"o preferencje pracownika.\n"
+"\n"
+"Jeżeli chcesz zaoszczędzić czas swoim pracownikom i sprawić, by uniknęli "
+"konieczności noszenia zawsze drobnych w kieszeni, ten moduł jest niezbędny.\n"
 
 #. module: lunch
 #: model_terms:lunch.product,description:lunch.product_temaki
@@ -173,10 +192,10 @@ msgstr ""
 #: model:mail.template,body_html:lunch.lunch_order_mail_supplier
 msgid ""
 "<t>\n"
-"<t t-set=\"lines\" t-value=\"ctx.get('lines', [])\"/>\n"
-"<t t-set=\"order\" t-value=\"ctx.get('order', {})\"/>\n"
+"<t t-set=\"lines\" t-value=\"ctx.get('lines', [])\"></t>\n"
+"<t t-set=\"order\" t-value=\"ctx.get('order', {})\"></t>\n"
 "<t t-set=\"currency\" t-"
-"value=\"user.env['res.currency'].browse(order.get('currency_id'))\"/>\n"
+"value=\"user.env['res.currency'].browse(order.get('currency_id'))\"></t>\n"
 "<p>\n"
 "Dear <t t-out=\"order.get('supplier_name', '')\">Laurie Poiret</t>,\n"
 "</p><p>\n"
@@ -185,13 +204,13 @@ msgid ""
 "</p>\n"
 "\n"
 "<t t-if=\"sites\">\n"
-"    <br/>\n"
+"    <br>\n"
 "    <p>Location</p>\n"
 "    <p t-foreach=\"site\" t-as=\"site\">\n"
-"        <t t-out=\"site['name'] or ''\"/> : <t t-out=\"site['address'] or "
-"''\"/>\n"
+"        <t t-out=\"site['name'] or ''\"></t> : <t t-out=\"site['address'] or "
+"''\"></t>\n"
 "    </p>\n"
-"    <br/>\n"
+"    <br>\n"
 "</t>\n"
 "\n"
 "<table>\n"
@@ -235,10 +254,10 @@ msgid ""
 "1.00</td>\n"
 "        </tr>\n"
 "        <tr>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td/>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td></td>\n"
+"            <td></td>\n"
 "            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
 "black;\"><strong>Total</strong></td>\n"
 "            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
@@ -252,85 +271,6 @@ msgid ""
 "<p>Do not hesitate to contact us if you have any questions.</p>\n"
 "        </t>"
 msgstr ""
-"<t>\n"
-"<t t-set=\"lines\" t-value=\"ctx.get('lines', [])\"/>\n"
-"<t t-set=\"order\" t-value=\"ctx.get('order', {})\"/>\n"
-"<t t-set=\"currency\" t-"
-"value=\"user.env['res.currency'].browse(order.get('currency_id'))\"/>\n"
-"<p>\n"
-"Dzień dobry <t t-out=\"order.get('supplier_name', '')\">Laurie Poiret</t>,\n"
-"</p><p>\n"
-"Oto dzisiejsze zamówienia dla <t t-out=\"order.get('company_name', '')"
-"\">LunchCompany</t>:\n"
-"</p>\n"
-"\n"
-"<t t-if=\"sites\">\n"
-"    <br/>\n"
-"    <p>Lokacja</p>\n"
-"    <p t-foreach=\"site\" t-as=\"site\">\n"
-"        <t t-out=\"site['name'] or ''\"/> : <t t-out=\"site['address'] or "
-"''\"/>\n"
-"    </p>\n"
-"    <br/>\n"
-"</t>\n"
-"\n"
-"<table>\n"
-"    <thead>\n"
-"        <tr style=\"background-color:rgb(233,232,233);\">\n"
-"            <th style=\"width: 100%; min-width: 96px; font-size: 13px;"
-"\"><strong>Produkt</strong></th>\n"
-"            <th style=\"width: 100%; min-width: 96px; font-size: 13px;"
-"\"><strong>Komentarze</strong></th>\n"
-"            <th style=\"width: 100%; min-width: 96px; font-size: 13px;"
-"\"><strong>Osoba</strong></th>\n"
-"            <th style=\"width: 100%; min-width: 96px; font-size: 13px;"
-"\"><strong>Miejsce</strong></th>\n"
-"            <th style=\"width: 100%; min-width: 96px; font-size: 13px;\" "
-"align=\"center\"><strong>Ilość</strong></th>\n"
-"            <th style=\"width: 100%; min-width: 96px; font-size: 13px;\" "
-"align=\"center\"><strong>Cena</strong></th>\n"
-"        </tr>\n"
-"    </thead>\n"
-"    <tbody>\n"
-"        <tr t-foreach=\"lines\" t-as=\"line\">\n"
-"            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" t-"
-"out=\"line['product'] or ''\">Sushi z łososia</td>\n"
-"            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\">\n"
-"            <t t-if=\"line['toppings']\">\n"
-"                <t t-out=\"line['toppings'] or ''\">Sos sojowy</t>\n"
-"            </t>\n"
-"            <t t-if=\"line['note']\">\n"
-"                <div style=\"color: rgb(173,181,189);\" t-out=\"line['note'] "
-"or ''\">Z wasabi.</div>\n"
-"            </t>\n"
-"            </td>\n"
-"            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" t-"
-"out=\"line['username'] or ''\">lap</td>\n"
-"            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" t-"
-"out=\"line['site'] or ''\">Biuro 1</td>\n"
-"            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" "
-"align=\"right\" t-out=\"line['quantity'] or ''\">10</td>\n"
-"            <td style=\"width: 100%; font-size: 13px;\" valign=\"top\" "
-"align=\"right\" t-out=\"format_amount(line['price'], currency) or ''\">$ "
-"1.00</td>\n"
-"        </tr>\n"
-"        <tr>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td/>\n"
-"            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
-"black;\"><strong>Suma</strong></td>\n"
-"            <td style=\"width: 100%; font-size: 13px; border-top: 1px solid "
-"black;\" align=\"right\"><strong t-out=\"order.get('amount_total') and "
-"format_amount(order['amount_total'], currency) or ''\">$ 10.00</strong></"
-"td>\n"
-"        </tr>\n"
-"    </tbody>\n"
-"</table>\n"
-"\n"
-"<p>W przypadku jakichkolwiek pytań, nie wahaj się z nami skontaktować.</p>\n"
-"        </t>"
 
 #. module: lunch
 #: model_terms:ir.actions.act_window,help:lunch.lunch_cashmove_report_action_control_accounts
@@ -352,7 +292,7 @@ msgstr "Produkt jest definiowany przez nazwę, kategorie, cenę i dostawcę."
 #. module: lunch
 #: model:ir.model,name:lunch.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Grupy dostępu"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__message_needaction
@@ -434,7 +374,7 @@ msgstr "Ostrzeżenia"
 #. odoo-javascript
 #: code:addons/lunch/static/src/components/lunch_dashboard.xml:0
 msgid "Already Paid"
-msgstr ""
+msgstr "Już zapłacono"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_cashmove__amount
@@ -1007,7 +947,7 @@ msgstr "Szynka, ser, warzywa"
 #. module: lunch
 #: model:ir.module.module,summary:base.module_lunch
 msgid "Handle lunch orders of your employees"
-msgstr ""
+msgstr "Obsługuj zamówienia na lunch swoich pracowników"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__has_message
@@ -1320,32 +1260,32 @@ msgid "Lunch: Supplier Order"
 msgstr "Lunch: Zamówienie dostawcy"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_alert_cron_sa_243
+#: model:ir.actions.server,name:lunch.lunch_alert_cron_sa_247
 msgid "Lunch: alert chat notification (Alert for Office 3)"
 msgstr "Lunch: powiadomienie o czacie (Alert dla Biura 3)"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_244
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_248
 msgid "Lunch: send automatic email to Coin gourmand"
 msgstr "Lunch: wyślij automatyczną wiadomość e-mail do Coin gourmand"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_239
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_243
 msgid "Lunch: send automatic email to Lunch Supplier"
 msgstr "Lunch: wyślij automatyczną wiadomość e-mail do dostawcy lunchu"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_245
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_249
 msgid "Lunch: send automatic email to Pizza Inn"
 msgstr "Lunch: wyślij automatyczną wiadomość e-mail do Pizza Inn"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_247
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_251
 msgid "Lunch: send automatic email to Sushi Shop"
 msgstr "Lunch: wyślij automatyczną wiadomość e-mail do Sushi Shop"
 
 #. module: lunch
-#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_246
+#: model:ir.actions.server,name:lunch.lunch_supplier_cron_sa_250
 msgid "Lunch: send automatic email to The Corner"
 msgstr "Lunch: wyślij automatyczną wiadomość e-mail do The Corner"
 
@@ -1476,22 +1416,22 @@ msgstr "Nowy Do"
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr "Następna Czynność wydarzenia w kalendarzu"
+msgstr "Następna aktywność wydarzenia w kalendarzu"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__activity_date_deadline
 msgid "Next Activity Deadline"
-msgstr "Termin kolejnej czynności"
+msgstr "Termin kolejnej aktywności"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__activity_summary
 msgid "Next Activity Summary"
-msgstr "Podsumowanie kolejnej czynności"
+msgstr "Podsumowanie kolejnej aktywności"
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__activity_type_id
 msgid "Next Activity Type"
-msgstr "Typ następnej czynności"
+msgstr "Typ następnej aktywności"
 
 #. module: lunch
 #: model:res.groups.privilege,placeholder:lunch.res_groups_privilege_lunch
@@ -1509,8 +1449,7 @@ msgid "No cash move yet"
 msgstr "Brak ruchu gotówkowego"
 
 #. module: lunch
-#. odoo-javascript
-#: code:addons/lunch/static/src/views/no_content_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:lunch.lunch_product_view_help
 msgid "No location found"
 msgstr ""
 
@@ -1735,8 +1674,7 @@ msgid "Pizza Vegetarian"
 msgstr "Pizza wegetariańska"
 
 #. module: lunch
-#. odoo-javascript
-#: code:addons/lunch/static/src/views/no_content_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:lunch.lunch_product_view_help
 msgid "Please create a location to start ordering."
 msgstr ""
 
@@ -1997,10 +1935,10 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
-"Status na podstawie czynności\n"
+"Status na podstawie aktywności\n"
 "Zaległe: Termin już minął\n"
-"Dzisiaj: Data czynności przypada na dzisiaj\n"
-"Zaplanowane: Przyszłe czynności."
+"Dzisiaj: Data aktywności przypada na dzisiaj\n"
+"Zaplanowane: Przyszłe aktywności."
 
 #. module: lunch
 #: model:ir.model.fields,field_description:lunch.field_lunch_supplier__street

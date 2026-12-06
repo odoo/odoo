@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 13:53+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -40,7 +40,7 @@ msgid ""
 "\n"
 " * Integrated course and lesson management\n"
 " * Fullscreen navigation\n"
-" * Support Youtube videos, Google documents, PDF, images, articles\n"
+" * Support YouTube videos, Google documents, PDF, images, articles\n"
 " * Test knowledge with quizzes\n"
 " * Filter and Tag\n"
 " * Statistics\n"
@@ -250,7 +250,7 @@ msgstr "<b>未分类</b>"
 msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Hello<br/><br/>\n"
+"        Hello<br><br>\n"
 "        You have been enrolled to a new course: <t t-"
 "out=\"object.channel_id.name or ''\">Basics of Gardening</t>.\n"
 "    </p>\n"
@@ -269,33 +269,13 @@ msgid ""
 "<div>&amp;nbsp;</div>\n"
 "            "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        您好<br/><br/>\n"
-"        您已注册了一门新课程：<t t-out=\"object.channel_id.name or ''\">园艺"
-"基础</t> 。\n"
-"   </p>\n"
-"</div> \n"
-"<div style=\"margin: 32px 0px 32px 0px;\">\n"
-"    <a t-att-href=\"object.invitation_link\" style=\"background-color: "
-"#875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; "
-"border-radius: 5px; font-size:13px;\">\n"
-"       <t t-if=\"enroll_mode\"> 点击此处开始课程</t> <t t-else=\"\"> 点击此处"
-"开始</t>\n"
-"    </a>\n"
-"</div>\n"
-"<div style=\"margin: 0px; padding: 0px; font-size:13px;\">\n"
-"    尽情享受这些独家内容吧！\n"
-"</div>\n"
-"<div>&amp;nbsp;</div> \n"
-"            "
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.mail_template_slide_channel_invite
 msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Hello<br/><br/>\n"
+"        Hello<br><br>\n"
 "        You have been invited to check out this course: <t t-"
 "out=\"object.channel_id.name or ''\">Basics of Gardening</t>.\n"
 "    </p>\n"
@@ -314,26 +294,6 @@ msgid ""
 "<div>&amp;nbsp;</div>\n"
 "            "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        您好<br/><br/>\n"
-"        您已被邀请查看这门课程：<t t-out=\"object.channel_id.name or ''\">园"
-"艺基础</t>.\n"
-"   </p>\n"
-"</div> \n"
-"<div style=\"margin: 32px 0px 32px 0px;\">\n"
-"    <a t-att-href=\"object.invitation_link\" style=\"background-color: "
-"#875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; "
-"border-radius: 5px; font-size:13px;\">\n"
-"       <t t-if=\"enroll_mode\"> 点击此处开始课程</t> <t t-else=\"\"> 点击此处"
-"开始</t>\n"
-"    </a>\n"
-"</div>\n"
-"<div style=\"margin: 0px; padding: 0px; font-size:13px;\">\n"
-"    尽情享受这些独家内容吧！\n"
-"</div>\n"
-"<div>&amp;nbsp;</div> \n"
-"            "
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.mail_template_channel_completed
@@ -342,11 +302,11 @@ msgid ""
 "                    <div style=\"margin: 0px; padding: 0px; font-size: 13px;"
 "\">\n"
 "                        <p style=\"margin: 0px;\">Hello <t t-"
-"out=\"object.partner_id.name or ''\">Brandon Freeman</t>,</p><br/>\n"
+"out=\"object.partner_id.name or ''\">Brandon Freeman</t>,</p><br>\n"
 "                        <p><b>Congratulations!</b></p>\n"
 "                        <p>You've completed the course <b t-"
 "out=\"object.channel_id.name or ''\">Basics of Gardening</b></p>\n"
-"                        <p>Check out the other available courses.</p><br/>\n"
+"                        <p>Check out the other available courses.</p><br>\n"
 "\n"
 "                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
 "center;\">\n"
@@ -360,45 +320,15 @@ msgid ""
 "                        </div>\n"
 "                        Enjoy this exclusive content!\n"
 "                        <t t-if=\"object.channel_id.user_id.signature\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"object.channel_id.user_id.signature or ''\">Mitchell "
+"quote=\"1\"><t t-out=\"object.channel_id.user_id.signature or ''\">Mitchell "
 "Admin</t></div>\n"
 "                        </t>\n"
 "                    </div>\n"
 "                </div>\n"
 "            "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px;\">\n"
-"                    <div style=\"margin: 0px; padding: 0px; font-size: 13px;"
-"\">\n"
-"                       <p style=\"margin: 0px;\"> 您好<t t-"
-"out=\"object.partner_id.name or ''\">Brandon Freeman</t>,</p><br/>\n"
-"                       <p><b> 恭喜！</b></p>\n"
-"                       <p> 您已完成课程<b t-out=\"object.channel_id.name or "
-"''\">园艺基础</b></p>\n"
-"                       <p> 查看其他可用课程。</p><br/>\n"
-"\n"
-"                       <div style=\"padding: 16px 8px 16px 8px; text-align: "
-"center;\">\n"
-"                            <a href=\"/slides\" t-attf-style=\"background-"
-"color: {{object.channel_id.user_id.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
-"{{object.channel_id.user_id.company_id.email_primary_color or '#FFFFFF'}}; "
-"border-radius: 5px;\"> \n"
-"                                探索课程\n"
-"                           </a>\n"
-"                        </div> \n"
-"                        尽情享受这些独家内容！\n"
-"                       <t t-if=\"object.channel_id.user_id.signature\">\n"
-"                            <br/> \n"
-"                           <div data-o-mail-quote=\"1\"> --<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"object.channel_id.user_id.signature or ''\">Mitchell "
-"Admin</t></div>\n"
-"                       </t>\n"
-"                    </div> \n"
-"               </div> \n"
-"            "
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.mail_template_channel_shared
@@ -406,7 +336,7 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
 "\">\n"
-"                        Hello<br/><br/>\n"
+"                        Hello<br><br>\n"
 "                        <t t-out=\"user.name or ''\">Mitchell Admin</t> "
 "shared the <strong t-out=\"object.name or ''\">document</strong> with you!\n"
 "                        </p><div style=\"margin: 16px 8px 16px 8px; text-"
@@ -414,7 +344,7 @@ msgid ""
 "                            <a t-att-href=\"object.website_absolute_url\">\n"
 "                                <img t-att-alt=\"object.name\" t-attf-"
 "src=\"{{ ctx.get('base_url') }}/web/image/slide.channel/{{ object.id }}/"
-"image_256\" style=\"height:auto; width:150px; margin: 16px;\"/>\n"
+"image_256\" style=\"height:auto; width:150px; margin: 16px;\">\n"
 "                            </a>\n"
 "                        </div>\n"
 "                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
@@ -428,46 +358,14 @@ msgid ""
 "''\">Document</strong></a>\n"
 "                        </div>\n"
 "                        <t t-if=\"user.signature\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "                        </t>\n"
 "                    \n"
 "                </div>\n"
 "            "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px;\">\n"
-"                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
-"\">\n"
-"                        您好<br/><br/>\n"
-"                        <t t-out=\"user.name or ''\">Mitchell Admin</t> 向您"
-"分享了文档：<strong t-out=\"object.name or ''\">document</strong>。\n"
-"                        </p><div style=\"margin: 16px 8px 16px 8px; text-"
-"align: center;\">\n"
-"                            <a t-att-href=\"object.website_absolute_url\">\n"
-"                                <img t-att-alt=\"object.name\" t-attf-"
-"src=\"{{ ctx.get('base_url') }}/web/image/slide.channel/{{ object.id }}/"
-"image_256\" style=\"height:auto; width:150px; margin: 16px;\"/>\n"
-"                            </a>\n"
-"                        </div>\n"
-"                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
-"center;\">\n"
-"                            <a t-att-href=\"object.website_absolute_url\" t-"
-"attf-style=\"background-color: {{user.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px;                                 "
-"text-decoration: none; color: {{user.company_id.email_primary_color or "
-"'#FFFFFF'}}; border-radius: 5px;\">\n"
-"                                查看 <strong t-out=\"object.name or ''\">文档"
-"</strong></a>\n"
-"                        </div>\n"
-"                        <t t-if=\"user.signature\">\n"
-"                            <br/>\n"
-"                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
-"                        </t>\n"
-"                    \n"
-"                </div>\n"
-"            "
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.slide_template_shared
@@ -475,7 +373,7 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
 "\">\n"
-"                        Hello<br/><br/>\n"
+"                        Hello<br><br>\n"
 "                        <t t-out=\"user.name or ''\">Mitchell Admin</t> "
 "shared the <t t-out=\"object.slide_category or ''\">document</t> <strong t-"
 "out=\"object.name or ''\">Trees</strong> with you!\n"
@@ -483,9 +381,9 @@ msgid ""
 "align: center;\">\n"
 "                            <a t-att-href=\"(object.website_share_url + '?"
 "fullscreen=1') if ctx.get('fullscreen') else object.website_share_url\">\n"
-"                                <img t-att-alt=\"object.name\" t-attf-"
-"src=\"{{ ctx.get('base_url') }}/web/image/slide.slide/{{ object.id }}/"
-"image_1024\" style=\"height:auto; width:150px; margin: 16px;\"/>\n"
+"                                <img t-att-alt=\"object.name\" t-att-"
+"src=\"object.get_image_1024_src()\" style=\"height:auto; width:150px; "
+"margin: 16px;\">\n"
 "                            </a>\n"
 "                        </div>\n"
 "                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
@@ -498,47 +396,14 @@ msgid ""
 "\">View <strong t-out=\"object.name or ''\">Trees</strong></a>\n"
 "                        </div>\n"
 "                        <t t-if=\"user.signature\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "                        </t>\n"
 "                    \n"
 "                </div>\n"
 "            "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px;\">\n"
-"                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
-"\">\n"
-"                        您好<br/><br/>\n"
-"                        <t t-out=\"user.name or ''\">Mitchell Admin</t> 向您"
-"分享了 <t t-out=\"object.slide_category or ''\">文档</t> <strong t-"
-"out=\"object.name or ''\">Trees</strong>！\n"
-"                        </p><div style=\"margin: 16px 8px 16px 8px; text-"
-"align: center;\">\n"
-"                            <a t-att-href=\"(object.website_share_url + '?"
-"fullscreen=1') if ctx.get('fullscreen') else object.website_share_url\">\n"
-"                                <img t-att-alt=\"object.name\" t-attf-"
-"src=\"{{ ctx.get('base_url') }}/web/image/slide.slide/{{ object.id }}/"
-"image_1024\" style=\"height:auto; width:150px; margin: 16px;\"/>\n"
-"                            </a>\n"
-"                        </div>\n"
-"                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
-"center;\">\n"
-"                            <a t-att-href=\"(object.website_share_url + '?"
-"fullscreen=1') if ctx.get('fullscreen') else object.website_share_url\" t-"
-"attf-style=\"background-color: {{user.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
-"{{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px;\">"
-"查看 <strong t-out=\"object.name or ''\">Trees</strong></a>\n"
-"                        </div>\n"
-"                        <t t-if=\"user.signature\">\n"
-"                            <br/>\n"
-"                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
-"                        </t>\n"
-"                    \n"
-"                </div>\n"
-"            "
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.slide_template_published
@@ -546,19 +411,19 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
 "\">\n"
-"                        Hello<br/><br/>\n"
+"                        Hello<br><br>\n"
 "                        There is something new in the course <strong t-"
 "out=\"object.channel_id.name or ''\">Trees, Wood and Gardens</strong> you "
-"are following:<br/><br/>\n"
+"are following:<br><br>\n"
 "                        </p><center><strong t-out=\"object.name or "
 "''\">Trees</strong></center>\n"
 "                        <t t-if=\"object.image_1024\">\n"
 "                            <div style=\"padding: 16px 8px 16px 8px; text-"
 "align: center;\">\n"
 "                                <a t-att-href=\"object.website_share_url\">\n"
-"                                <img t-att-alt=\"object.name\" t-attf-"
-"src=\"{{ ctx.get('base_url') }}/web/image/slide.slide/{{ object.id }}/"
-"image_1024\" style=\"height:auto; width:150px; margin: 16px;\"/>\n"
+"                                <img t-att-alt=\"object.name\" t-att-"
+"src=\"object.get_image_1024_src()\" style=\"height:auto; width:150px; "
+"margin: 16px;\">\n"
 "                            </a>\n"
 "                        </div>\n"
 "                        </t>\n"
@@ -573,134 +438,124 @@ msgid ""
 "                        </div>\n"
 "                        Enjoy this exclusive content!\n"
 "                        <t t-if=\"user.signature\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "                        </t>\n"
 "                    \n"
 "                </div>\n"
 "            "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px;\">\n"
-"                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
-"\">\n"
-"                        您好<br/><br/>\n"
-"                        您正在学习的课程 <strong t-"
-"out=\"object.channel_id.name or ''\">树木、木材与园艺</strong>有新内容更新："
-"<br/><br/>\n"
-"                        </p><center><strong t-out=\"object.name or ''\">树木"
-"</strong></center>\n"
-"                        <t t-if=\"object.image_1024\">\n"
-"                            <div style=\"padding: 16px 8px 16px 8px; text-"
-"align: center;\">\n"
-"                                <a t-att-href=\"object.website_share_url\">\n"
-"                                <img t-att-alt=\"object.name\" t-attf-"
-"src=\"{{ ctx.get('base_url') }}/web/image/slide.slide/{{ object.id }}/"
-"image_1024\" style=\"height:auto; width:150px; margin: 16px;\"/>\n"
-"                            </a>\n"
-"                        </div>\n"
-"                        </t>\n"
-"                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
-"center;\">\n"
-"                            <a t-att-href=\"object.website_share_url\" t-"
-"attf-style=\"background-color: "
-"{{object.user_id.company_id.email_secondary_color or '#875A7B'}}; padding: "
-"8px 16px 8px 16px; text-decoration: none; color: "
-"{{object.user_id.company_id.email_primary_color or '#FFFFFF'}}; border-"
-"radius: 5px;\">查看内容</a>\n"
-"                        </div>\n"
-"                        祝您学习愉快！\n"
-"                        <t t-if=\"user.signature\">\n"
-"                            <br/>\n"
-"                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
-"                        </t>\n"
-"                    \n"
-"                </div>\n"
-"            "
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_question
+msgid ""
+"<i class=\"o_wslides_js_quiz_icon o_wslides_js_quiz_edit_question oi p-1 "
+"text-muted\" data-icon=\"pencil_square\" role=\"button\" aria-label=\"Edit "
+"question\"/>\n"
+"                <i class=\"o_wslides_js_quiz_icon "
+"o_wslides_js_quiz_delete_question oi oi-filled p-1 text-muted\" data-"
+"icon=\"delete\" role=\"button\" aria-label=\"Delete question\"/>"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list
 msgid ""
-"<i class=\"oi me-1\" data-icon=\"add\"/> <span class=\"d-none d-md-inline-"
-"block\">Add Content</span>"
+"<i class=\"oi me-1\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/> "
+"<span class=\"d-none d-md-inline-block\">Add Content</span>"
 msgstr ""
-"<i class=\"oi me-1\" data-icon=\"add\"/><span class=\"d-none d-md-inline-"
-"block\">添加内容</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list
-msgid "<i class=\"oi me-1\" data-icon=\"add\"/><span>Add Content</span>"
-msgstr "<i class=\"oi me-1\" data-icon=\"add\"/><span>添加内容</span>"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/"
+"><span>Add Content</span>"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.lesson_card
-msgid "<i class=\"oi me-1\" data-icon=\"check\"/>Completed"
-msgstr "<i class=\"oi me-1\" data-icon=\"check\"/>已完成"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.course_slides_cards
-msgid "<i class=\"oi me-1\" data-icon=\"cloud_upload\"/>Add Content"
-msgstr "<i class=\"oi me-1\" data-icon=\"cloud_upload\"/>添加内容"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.user_profile_content
-msgid "<i class=\"oi me-1\" data-icon=\"east\"/>All Courses"
-msgstr "<i class=\"me-1 fa-arrow-right fa\" data-icon=\"east\"/>所有课程"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list
-msgid "<i class=\"oi me-1\" data-icon=\"folder\"/><span>Add Section</span>"
-msgstr "<i class=\"oi me-1\" data-icon=\"folder\"/><span>添加章节</span>"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.course_slides_cards
-msgid "<i class=\"oi me-1\" data-icon=\"folder\"/>Add a section"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/"
+">Completed"
 msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_cards
-msgid "<i class=\"oi me-1\" data-icon=\"ink_eraser\"/>Clear filters"
-msgstr "<i class=\"oi me-1\" data-icon=\"ink_eraser\"/>清除筛选"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"cloud_upload\" role=\"img\" aria-"
+"hidden=\"true\"/>Add Content"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen_sidebar_category
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"download\" role=\"img\" aria-"
+"label=\"Download\"/>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.user_profile_content
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">All Courses"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"folder\" role=\"img\" aria-hidden=\"true\"/"
+"><span>Add Section</span>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.course_slides_cards
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"folder\" role=\"img\" aria-hidden=\"true\"/"
+">Add a section"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.course_slides_cards
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"ink_eraser\" role=\"img\" aria-"
+"hidden=\"true\"/>Clear filters"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_pages_kanban_view
-msgid "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
-msgstr "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"public\" role=\"img\" aria-"
+"label=\"Website\" title=\"Website\"/>"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_search_tags
 msgid ""
-"<i class=\"oi me-2 text-muted\" data-icon=\"label\"/>\n"
+"<i class=\"oi me-2 text-muted\" data-icon=\"label\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "          My Courses"
 msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_add_buttons
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"add\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/>\n"
 "            <span>Add Question</span>"
 msgstr ""
-"<i class=\"oi me-2\" data-icon=\"add\"/>\n"
-"            <span>添加问题</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_add_buttons
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"add\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/>\n"
 "            <span>Add Quiz</span>"
 msgstr ""
-"<i class=\"oi me-2\" data-icon=\"add\"/>\n"
-"            <span>添加测试</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"chevron_backward\"/> <span class=\"d-none d-"
-"sm-inline-block\">Prev</span>"
+"<i class=\"oi me-2\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/> <span class=\"d-none d-sm-inline-block\">Prev</span>"
 msgstr ""
-"<i class=\"oi me-2\" data-icon=\"chevron_backward\"/> <span class=\"d-none d-"
-"sm-inline-block\">上一页</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
@@ -710,200 +565,245 @@ msgid ""
 msgstr ""
 "<i class=\"oi me-2\" data-icon=\"code\" aria-label=\"article\" role=\"img\" "
 "title=\"Article\"/>"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
-msgid ""
-"<i class=\"oi me-2\" data-icon=\"help\" aria-label=\"Number of Questions\" "
-"role=\"img\" title=\"Number of Questions\"/>"
-msgstr ""
-"<i class=\"oi me-2\" data-icon=\"help\" aria-label=\"Number of Questions\" "
-"role=\"img\" title=\"Number of Questions\"/>"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
-msgid ""
-"<i class=\"oi me-2\" data-icon=\"image\" aria-label=\"Infographic\" "
-"role=\"img\" title=\"Infographic\"/>"
-msgstr ""
-"<i class=\"oi me-2\" data-icon=\"image\" aria-label=\"Infographic\" "
-"role=\"img\" title=\"Infographic\"/>"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
-msgid ""
-"<i class=\"oi me-2\" data-icon=\"movie\" aria-label=\"Video\" role=\"img\" "
-"title=\"Video\"/>"
-msgstr ""
-"<i class=\"oi me-2\" data-icon=\"movie\" aria-label=\"Video\" role=\"img\" "
-"title=\"Video\"/>"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
-msgid ""
-"<i class=\"oi me-2\" data-icon=\"picture_as_pdf\" aria-label=\"Document\" "
-"role=\"img\" title=\"Document\"/>"
-msgstr ""
-"<i class=\"oi me-2\" data-icon=\"picture_as_pdf\" aria-label=\"Document\" "
-"role=\"img\" title=\"Document\"/>"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
-msgid ""
-"<i class=\"oi me-2\" data-icon=\"schedule\" aria-label=\"Duration\" "
-"role=\"img\" title=\"Duration\"/>"
-msgstr ""
-"<i class=\"oi me-2\" data-icon=\"schedule\" aria-label=\"Duration\" "
-"role=\"img\" title=\"Duration\"/>"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
-msgid ""
-"<i class=\"oi me-2\" data-icon=\"visibility\" aria-label=\"Views\" "
-"role=\"img\" title=\"Views\"/>"
-msgstr ""
-"<i class=\"oi me-2\" data-icon=\"visibility\" aria-label=\"Views\" "
-"role=\"img\" title=\"Views\"/>"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
-msgid ""
-"<i class=\"oi me-xl-2 my-1\" data-icon=\"desktop_windows\"/>\n"
-"                <span class=\"d-none d-xl-inline-block\">Fullscreen</span>"
-msgstr ""
-"<i class=\"oi me-xl-2 my-1\" data-icon=\"desktop_windows\"/>\n"
-"                <span class=\"d-none d-xl-inline-block\">全屏</span>"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
-msgid ""
-"<i class=\"oi me-xl-2 my-1\" data-icon=\"family_history\"/>\n"
-"                <span class=\"d-none d-xl-inline-block\">Share</span>"
-msgstr ""
-"<i class=\"oi me-xl-2 my-1\" data-icon=\"family_history\"/>\n"
-"                <span class=\"d-none d-xl-inline-block\">分享</span>"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
-msgid ""
-"<i class=\"oi oi-filled me-2\" data-icon=\"flag\" aria-label=\"Quiz\" "
-"role=\"img\" title=\"Quiz\"/>"
-msgstr ""
-"<i class=\"oi oi-filled me-2\" data-icon=\"flag\" aria-label=\"Quiz\" "
-"role=\"img\" title=\"Quiz\"/>"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_aside_training_category
-msgid "<i class=\"oi oi-filled text-warning\" data-icon=\"flag\"/> Quiz"
-msgstr "<i class=\"oi oi-filled text-warning\" data-icon=\"flag\"/> 测验"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
-msgid "<i class=\"oi oi-filled\" data-icon=\"forum\"/> Comments"
-msgstr ""
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.embed_slide
-msgid "<i class=\"oi oi-spin me-2\" data-icon=\"autorenew\"/><b>Loading...</b>"
-msgstr "<i class=\"oi oi-spin me-2\" data-icon=\"autorenew\"/><b>加载中……</b>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen_sidebar_category
-msgid "<i class=\"oi text-warning\" data-icon=\"sports_score\"/>Quiz"
-msgstr "<i class=\"oi text-warning\" data-icon=\"sports_score\"/>测验"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"download\" role=\"img\" aria-"
+"label=\"Download\"/>"
+msgstr ""
 
 #. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.user_profile_content
-msgid "<i class=\"oi\" data-icon=\"arrow_forward\"/> Start Learning"
-msgstr "<i class=\"oi\" data-icon=\"arrow_forward\"/> 开始学习"
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"help\" aria-label=\"Number of Questions\" "
+"role=\"img\" title=\"Number of Questions\"/>"
+msgstr ""
+"<i class=\"oi me-2\" data-icon=\"help\" aria-label=\"Number of Questions\" "
+"role=\"img\" title=\"Number of Questions\"/>"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"image\" aria-label=\"Infographic\" "
+"role=\"img\" title=\"Infographic\"/>"
+msgstr ""
+"<i class=\"oi me-2\" data-icon=\"image\" aria-label=\"Infographic\" "
+"role=\"img\" title=\"Infographic\"/>"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen_sidebar_category
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"link\" role=\"img\" aria-label=\"Link\"/>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"movie\" aria-label=\"Video\" role=\"img\" "
+"title=\"Video\"/>"
+msgstr ""
+"<i class=\"oi me-2\" data-icon=\"movie\" aria-label=\"Video\" role=\"img\" "
+"title=\"Video\"/>"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"picture_as_pdf\" aria-label=\"Document\" "
+"role=\"img\" title=\"Document\"/>"
+msgstr ""
+"<i class=\"oi me-2\" data-icon=\"picture_as_pdf\" aria-label=\"Document\" "
+"role=\"img\" title=\"Document\"/>"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"schedule\" aria-label=\"Duration\" "
+"role=\"img\" title=\"Duration\"/>"
+msgstr ""
+"<i class=\"oi me-2\" data-icon=\"schedule\" aria-label=\"Duration\" "
+"role=\"img\" title=\"Duration\"/>"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"visibility\" aria-label=\"Views\" "
+"role=\"img\" title=\"Views\"/>"
+msgstr ""
+"<i class=\"oi me-2\" data-icon=\"visibility\" aria-label=\"Views\" "
+"role=\"img\" title=\"Views\"/>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
-msgid "<i class=\"oi\" data-icon=\"bar_chart\"/> Statistics"
-msgstr "<i class=\"oi\" data-icon=\"bar_chart\"/> 统计"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.course_card
-msgid "<i class=\"oi\" data-icon=\"check\" aria-hidden=\"true\"/> Completed"
-msgstr ""
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.course_join
-#: model_terms:ir.ui.view,arch_db:website_slides.courses_my
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
-msgid "<i class=\"oi\" data-icon=\"check\"/> Completed"
-msgstr "<i class=\"oi\" data-icon=\"check\"/>已完成"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
 msgid ""
-"<i class=\"oi\" data-icon=\"family_history\"/>\n"
-"                        <span class=\"d-none d-md-inline-block ms-2\">Share</"
-"span>"
+"<i class=\"oi me-xl-2 my-1\" data-icon=\"desktop_windows\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
+"                <span class=\"d-none d-xl-inline-block\">Fullscreen</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"family_history\"/>\n"
-"                       <span class=\"d-none d-md-inline-block ms-2\">分享</"
-"span>"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.course_sidebar
-msgid "<i class=\"oi\" data-icon=\"family_history\"/> Share"
-msgstr "<i class=\"oi\" data-icon=\"family_history\"/> 分享"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
-msgid "<i class=\"oi\" data-icon=\"home\"/> About"
-msgstr "<i class=\"oi\" data-icon=\"home\"/> 关于"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.course_main
-msgid "<i class=\"oi\" data-icon=\"home\"/> Course"
-msgstr "<i class=\"oi\" data-icon=\"home\"/> 课程"
-
-#. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
 msgid ""
-"<i class=\"oi\" data-icon=\"home\"/><span class=\"d-none d-md-inline-block "
-"ms-1\">Back to course</span>"
+"<i class=\"oi me-xl-2 my-1\" data-icon=\"family_history\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
+"                <span class=\"d-none d-xl-inline-block\">Share</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"home\"/><span class=\"d-none d-md-inline-block "
-"ms-1\">回到课程</span>"
 
 #. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.course_join
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_main
 msgid ""
-"<i class=\"oi\" data-icon=\"lock\"/>\n"
-"                        <span>Course Locked</span>"
+"<i class=\"oi oi-filled m-0 ms-2 p-0 text-black-50\" data-icon=\"trophy\" "
+"role=\"img\" aria-label=\"Completion\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"lock\"/>\n"
-"                        <span>课程已锁定</span>"
 
 #. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
 msgid ""
-"<i class=\"oi\" data-icon=\"logout\"/><span class=\"d-none d-md-inline-block "
-"ms-1\">Exit Fullscreen</span>"
+"<i class=\"oi oi-filled me-2\" data-icon=\"flag\" aria-label=\"Quiz\" "
+"role=\"img\" title=\"Quiz\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"logout\"/><span class=\"d-none d-md-inline-block "
-"ms-1\">退出全屏</span>"
+"<i class=\"oi oi-filled me-2\" data-icon=\"flag\" aria-label=\"Quiz\" "
+"role=\"img\" title=\"Quiz\"/>"
 
 #. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_question
 msgid ""
-"<i class=\"oi\" data-icon=\"menu\"/><span class=\"d-none d-md-inline-block "
-"ms-1\">Lessons</span>"
+"<i class=\"oi oi-filled text-danger d-none\" data-icon=\"cancel\" "
+"role=\"img\" aria-label=\"Wrong answer\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"menu\"/><span class=\"d-none d-md-inline-block "
-"ms-1\">课程</span>"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_aside_training_category
+msgid ""
+"<i class=\"oi oi-filled text-warning\" data-icon=\"flag\" role=\"img\" aria-"
+"hidden=\"true\"/> Quiz"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
+msgid ""
+"<i class=\"oi oi-filled\" data-icon=\"forum\" role=\"img\" aria-"
+"hidden=\"true\"/> Comments"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_aside_training_category
+msgid ""
+"<i class=\"oi oi-fw\" data-icon=\"download\" role=\"img\" aria-"
+"label=\"Download\"/>"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.embed_slide
 msgid ""
-"<i class=\"oi\" data-icon=\"share\" aria-label=\"Share\" title=\"Share\"/>\n"
+"<i class=\"oi oi-spin me-2\" data-icon=\"autorenew\" role=\"img\" aria-"
+"hidden=\"true\"/><b>Loading...</b>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen_sidebar_category
+msgid ""
+"<i class=\"oi text-warning\" data-icon=\"sports_score\" role=\"img\" aria-"
+"hidden=\"true\"/>Quiz"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.user_profile_content
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" role=\"img\" aria-"
+"hidden=\"true\"/> Start Learning"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
+msgid ""
+"<i class=\"oi\" data-icon=\"bar_chart\" role=\"img\" aria-hidden=\"true\"/> "
+"Statistics"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.course_card
+#: model_terms:ir.ui.view,arch_db:website_slides.course_join
+#: model_terms:ir.ui.view,arch_db:website_slides.courses_my
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
+msgid ""
+"<i class=\"oi\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/> "
+"Completed"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
+msgid ""
+"<i class=\"oi\" data-icon=\"family_history\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
+"                        <span class=\"d-none d-md-inline-block ms-2\">Share</"
+"span>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.course_sidebar
+msgid ""
+"<i class=\"oi\" data-icon=\"family_history\" role=\"img\" aria-"
+"hidden=\"true\"/> Share"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
+msgid ""
+"<i class=\"oi\" data-icon=\"home\" role=\"img\" aria-hidden=\"true\"/> About"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.course_main
+msgid ""
+"<i class=\"oi\" data-icon=\"home\" role=\"img\" aria-hidden=\"true\"/> Course"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
+msgid ""
+"<i class=\"oi\" data-icon=\"home\" role=\"img\" aria-hidden=\"true\"/><span "
+"class=\"d-none d-md-inline-block ms-1\">Back to course</span>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_question
+msgid "<i class=\"oi\" data-icon=\"info\" role=\"img\" aria-label=\"Info\"/>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_aside_training_category
+msgid "<i class=\"oi\" data-icon=\"link\" role=\"img\" aria-label=\"Link\"/>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.course_join
+msgid ""
+"<i class=\"oi\" data-icon=\"lock\" role=\"img\" aria-hidden=\"true\"/>\n"
+"                        <span>Course Locked</span>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
+msgid ""
+"<i class=\"oi\" data-icon=\"logout\" role=\"img\" aria-hidden=\"true\"/"
+"><span class=\"d-none d-md-inline-block ms-1\">Exit Fullscreen</span>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
+msgid ""
+"<i class=\"oi\" data-icon=\"menu\" role=\"img\" aria-hidden=\"true\"/><span "
+"class=\"d-none d-md-inline-block ms-1\">Lessons</span>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.embed_slide
+msgid ""
+"<i class=\"oi\" data-icon=\"share\" role=\"img\" aria-label=\"Share\" "
+"title=\"Share\"/>\n"
 "                                            Share"
 msgstr ""
-"<i class=\"oi\" data-icon=\"share\" aria-label=\"Share\" title=\"Share\"/>\n"
-"                                           分享"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.embed_slide_forbidden
@@ -918,7 +818,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_my
 msgid ""
 "<small class=\"text-muted d-none d-md-inline\"><i class=\"oi me-1\" data-"
-"icon=\"check\" role=\"img\"/>You are enrolled</small>"
+"icon=\"check\" role=\"img\" aria-hidden=\"true\"/>You are enrolled</small>"
 msgstr ""
 
 #. module: website_slides
@@ -936,23 +836,17 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_main
 msgid ""
 "<small><span class=\"badge text-bg-success fw-normal\"><i class=\"oi\" data-"
-"icon=\"check\"/> Completed</span></small>"
+"icon=\"check\" role=\"img\" aria-hidden=\"true\"/> Completed</span></small>"
 msgstr ""
-"<small><span class=\"badge text-bg-success fw-normal\"><i class=\"oi\" data-"
-"icon=\"check\"/> 已完成</span></small>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list_sample
 msgid ""
 "<span class=\"badge fw-bold m-1 text-bg-warning\">\n"
 "                            <i class=\"oi oi-filled oi-fw\" data-"
-"icon=\"flag\"/> 10 xp\n"
+"icon=\"flag\" role=\"img\" aria-hidden=\"true\"/> 10 xp\n"
 "                        </span>"
 msgstr ""
-"<span class=\"badge fw-bold m-1 text-bg-warning\">\n"
-"                            <i class=\"oi oi-filled oi-fw\" data-"
-"icon=\"flag\"/> 10 xp\n"
-"                        </span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list_sample
@@ -987,17 +881,15 @@ msgstr "<span class=\"badge text-bg-success fw-normal m-1\">预览</span>"
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_my
 msgid ""
 "<span class=\"d-none d-md-inline me-2 me-md-0\">Start now</span><i "
-"class=\"oi d-md-none\" data-icon=\"east\" aria-hidden=\"true\"/>"
+"class=\"oi d-md-none\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
 msgid ""
 "<span class=\"d-none d-sm-inline-block\">Next</span> <i class=\"oi ms-2\" "
-"data-icon=\"chevron_forward\"/>"
+"data-icon=\"chevron_forward\" role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
-"<span class=\"d-none d-sm-inline-block\">下一个</span> <i class=\"oi ms-2\" "
-"data-icon=\"chevron_forward\"/>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_main
@@ -1008,7 +900,7 @@ msgstr "<span class=\"fw-normal\">最新更新：</span>"
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_my
 msgid ""
 "<span class=\"me-2 d-none d-md-inline\">Continue</span><i class=\"oi\" data-"
-"icon=\"east\" aria-hidden=\"true\"/>"
+"icon=\"east\" role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_slides
@@ -1038,7 +930,7 @@ msgstr "<span class=\"o_stat_text\">嵌入视图</span>"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.res_config_settings_view_form
 msgid ""
-"<span class=\"oi\" data-icon=\"east\"/>\n"
+"<span class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                                        Create a Google Project and Get a Key"
 msgstr ""
 
@@ -1050,8 +942,8 @@ msgstr "<span class=\"p-2\">课程内容</span>"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_card_information_badge
 msgid ""
-"<span class=\"position-absolute top-0 badge bg-secondary mt-2 ms-2\">New "
-"Content</span>"
+"<span class=\"position-absolute pe-none top-0 badge bg-secondary mt-2 "
+"ms-2\">New Content</span>"
 msgstr ""
 
 #. module: website_slides
@@ -1074,7 +966,7 @@ msgstr "<span class=\"text-muted fw-bold col-4 col-md-3\">外部来源</span>"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
 msgid "<span class=\"text-muted fw-bold me-3\">Rating</span>"
-msgstr "<span class=\"text-muted fw-bold me-3\">额定值</span>"
+msgstr "<span class=\"text-muted fw-bold me-3\">评分</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_view_kanban
@@ -1116,31 +1008,20 @@ msgstr "<span class=\"text-muted\">计算机科学的各个部分</span>"
 msgid ""
 "<span id=\"first\" class=\"me-1 me-sm-2\" title=\"First slide\" aria-"
 "label=\"First slide\" role=\"button\"><i class=\"oi\" data-"
-"icon=\"skip_previous\"/></span>\n"
+"icon=\"skip_previous\" role=\"img\" aria-hidden=\"true\"/></span>\n"
 "                                        <span id=\"previous\" class=\"mx-1 "
 "mx-sm-2\" title=\"Previous slide\" aria-label=\"Previous slide\" "
-"role=\"button\"><i class=\"oi oi-filled\" data-icon=\"arrow_circle_left\"/></"
-"span>\n"
+"role=\"button\"><i class=\"oi oi-filled\" data-icon=\"arrow_circle_left\" "
+"role=\"img\" aria-hidden=\"true\"/></span>\n"
 "                                        <span id=\"next\" class=\"mx-1 mx-"
 "sm-2\" title=\"Next slide\" aria-label=\"Next slide\" role=\"button\"><i "
-"class=\"oi oi-filled\" data-icon=\"arrow_circle_right\"/></span>\n"
+"class=\"oi oi-filled\" data-icon=\"arrow_circle_right\" role=\"img\" aria-"
+"hidden=\"true\"/></span>\n"
 "                                        <span id=\"last\" class=\"mx-1 mx-"
 "sm-2\" title=\"Last slide\" aria-label=\"Last slide\" role=\"button\"><i "
-"class=\"oi\" data-icon=\"skip_next\"/></span>"
+"class=\"oi\" data-icon=\"skip_next\" role=\"img\" aria-hidden=\"true\"/></"
+"span>"
 msgstr ""
-"<span id=\"first\" class=\"me-1 me-sm-2\" title=\"First slide\" aria-"
-"label=\"First slide\" role=\"button\"><i class=\"oi\" data-"
-"icon=\"skip_previous\"/></span>\n"
-"                                         <span id=\"previous\" class=\"mx-1 "
-"mx-sm-2\" title=\"Previous slide\" aria-label=\"Previous slide\" "
-"role=\"button\"><i class=\"oi oi-filled\" data-icon=\"arrow_circle_left\"/></"
-"span>\n"
-"                                         <span id=\"next\" class=\"mx-1 mx-"
-"sm-2\" title=\"Next slide\" aria-label=\"Next slide\" role=\"button\"><i "
-"class=\"oi oi-filled\" data-icon=\"arrow_circle_right\"/></span>\n"
-"                                         <span id=\"last\" class=\"mx-1 mx-"
-"sm-2\" title=\"Last slide\" aria-label=\"Last slide\" role=\"button\"><i "
-"class=\"oi\" data-icon=\"skip_next\"/></span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.embed_slide
@@ -1148,14 +1029,9 @@ msgid ""
 "<span id=\"fullscreen\" class=\"ms-1 ms-sm-2\" title=\"View fullscreen\" "
 "aria-label=\"Fullscreen\" role=\"button\">\n"
 "                                            <i class=\"oi\" data-"
-"icon=\"open_with\"/>\n"
+"icon=\"open_with\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                                        </span>"
 msgstr ""
-"<span id=\"fullscreen\" class=\"ms-1 ms-sm-2\" title=\"View fullscreen\" "
-"aria-label=\"Fullscreen\" role=\"button\">\n"
-"                                            <i class=\"oi\" data-"
-"icon=\"open_with\"/>\n"
-"                                        </span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.embed_slide
@@ -1163,24 +1039,14 @@ msgid ""
 "<span id=\"zoomout\" class=\"d-inline ms-2 me-2\" title=\"Zoom out\" aria-"
 "label=\"Zoom out\" role=\"button\">\n"
 "                                            <i class=\"oi\" data-"
-"icon=\"zoom_out\"/>\n"
+"icon=\"zoom_out\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                                        </span>\n"
 "                                        <span id=\"zoomin\" class=\"d-"
 "inline\" title=\"Zoom in\" aria-label=\"Zoom in\" role=\"button\">\n"
 "                                            <i class=\"oi\" data-"
-"icon=\"zoom_in\"/>\n"
+"icon=\"zoom_in\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                                        </span>"
 msgstr ""
-"<span id=\"zoomout\" class=\"d-inline ms-2 me-2\" title=\"Zoom out\" aria-"
-"label=\"Zoom out\" role=\"button\">\n"
-"                                            <i class=\"oi\" data-"
-"icon=\"zoom_out\"/>\n"
-"                                        </span>\n"
-"                                        <span id=\"zoomin\" class=\"d-"
-"inline\" title=\"Zoom in\" aria-label=\"Zoom in\" role=\"button\">\n"
-"                                            <i class=\"oi\" data-"
-"icon=\"zoom_in\"/>\n"
-"                                        </span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_view_kanban
@@ -1281,7 +1147,7 @@ msgstr "<strong>还没有参会者！</strong>"
 #. module: website_slides
 #: model_terms:ir.actions.act_window,help:website_slides.slide_channel_partner_action_report_certified
 msgid "<strong>No Certified Attendees Yet!</strong>"
-msgstr ""
+msgstr "<strong>暂无已认证的参与者！</strong>"
 
 #. module: website_slides
 #: model:slide.slide,name:website_slides.slide_slide_demo_2_1
@@ -1423,7 +1289,7 @@ msgstr "访问权限"
 #. module: website_slides
 #: model:portal.entry,description:website_slides.portal_slides_client
 msgid "Access all your e-learning courses"
-msgstr ""
+msgstr "访问您的所有在线学习课程"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_partner_view_tree
@@ -1634,16 +1500,10 @@ msgid ""
 "All the courses you attend will appear here. <br/>\n"
 "                        <a href=\"/slides/\" class=\"btn-link "
 "o_translate_inline\">\n"
-"                            <i class=\"oi\" data-icon=\"arrow_forward\"/> "
-"Start Learning\n"
+"                            <i class=\"oi\" data-icon=\"arrow_forward\" "
+"role=\"img\" aria-hidden=\"true\"/> Start Learning\n"
 "                        </a>"
 msgstr ""
-"您参加的所有课程，会在此处显示。<br/>\n"
-"                        <a href=\"/slides/\" class=\"btn-link "
-"o_translate_inline\">\n"
-"                            <i class=\"oi\" data-icon=\"arrow_forward\"/> 开"
-"始学习\n"
-"                        </a>"
 
 #. module: website_slides
 #: model_terms:slide.channel,description:website_slides.slide_channel_demo_5_furn2
@@ -1724,6 +1584,13 @@ msgid "Answer"
 msgstr "答案"
 
 #. module: website_slides
+#. odoo-javascript
+#: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_question
+msgid "Answer not set"
+msgstr ""
+
+#. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.view_slide_slide_form
 msgid "Answers"
 msgstr "答案"
@@ -1770,14 +1637,12 @@ msgstr "已归档"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/interactions/slide_archive.js:0
-#: code:addons/website_slides/static/src/xml/slide_management.xml:0
 msgid "Are you sure you want to archive this content?"
 msgstr "您确定要将此内容存档吗？"
 
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/interactions/category_delete.js:0
-#: code:addons/website_slides/static/src/xml/slide_management.xml:0
 msgid "Are you sure you want to delete this category?"
 msgstr "您确定要删除此类别吗？"
 
@@ -1785,7 +1650,7 @@ msgstr "您确定要删除此类别吗？"
 #. odoo-javascript
 #: code:addons/website_slides/static/src/interactions/slides_course_quiz_edit.js:0
 msgid "Are you sure you want to delete this question \"%(title)s\"?"
-msgstr ""
+msgstr "您确定要删除问题“%(title)s”吗？"
 
 #. module: website_slides
 #. odoo-javascript
@@ -1829,7 +1694,7 @@ msgstr "參加者"
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_digest_digest__kpi_nbr_of_new_attendees
 msgid "Attendee Registrations"
-msgstr ""
+msgstr "参与者报名"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel_partner__member_status
@@ -1939,6 +1804,12 @@ msgid "Body content is the same as the template"
 msgstr "正文内容与模板相同"
 
 #. module: website_slides
+#. odoo-python
+#: code:addons/website_slides/models/website.py:0
+msgid "Browse Courses"
+msgstr ""
+
+#. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__can_comment
 msgid "Can Comment"
 msgstr "可评论的"
@@ -2031,7 +1902,7 @@ msgstr "认证"
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_digest_digest__kpi_nbr_of_certified_attendees
 msgid "Certified Attendees"
-msgstr ""
+msgstr "已认证参与者"
 
 #. module: website_slides
 #: model:gamification.badge,name:website_slides.badge_data_certification
@@ -2042,7 +1913,7 @@ msgstr "认证知识"
 #. module: website_slides
 #: model:ir.actions.act_window,name:website_slides.slide_channel_partner_action_report_certified
 msgid "Certified attendees"
-msgstr ""
+msgstr "已认证参与者"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide_partner__channel_id
@@ -2077,7 +1948,7 @@ msgstr "频道类型"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_slide_channel_tag_group
 msgid "Channel/Course Group"
-msgstr ""
+msgstr "频道/课程组"
 
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_slide_channel_tag
@@ -2257,12 +2128,6 @@ msgid "Community hero"
 msgstr "社区英雄"
 
 #. module: website_slides
-#: model:ir.model.fields,field_description:website_slides.field_res_partner__slide_channel_company_count
-#: model:ir.model.fields,field_description:website_slides.field_res_users__slide_channel_company_count
-msgid "Company Course Count"
-msgstr "公司课程计数"
-
-#. module: website_slides
 #: model:slide.slide,name:website_slides.slide_slide_demo_3_0
 #: model_terms:slide.slide,description:website_slides.slide_slide_demo_3_0
 msgid "Comparing Hardness of Wood Species"
@@ -2282,6 +2147,7 @@ msgstr "填写个人资料"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide_partner__completed
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_card
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_partner_view_search
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_partner_view_search
 msgid "Completed"
@@ -2319,7 +2185,7 @@ msgstr "完成时间"
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel_partner__completion_date
 #: model:ir.model.fields,help:website_slides.field_slide_channel_partner__completion_date
 msgid "Completion date"
-msgstr ""
+msgstr "完成日期"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_invite_view_form
@@ -2497,6 +2363,12 @@ msgid "Copy the shareable link"
 msgstr "复制分享链接"
 
 #. module: website_slides
+#. odoo-javascript
+#: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
+msgid "Correct answer"
+msgstr ""
+
+#. module: website_slides
 #: model:slide.answer,comment:website_slides.slide_slide_demo_1_4_question_0_0
 #: model:slide.answer,comment:website_slides.slide_slide_demo_2_0_question_0_1
 #: model:slide.answer,comment:website_slides.slide_slide_demo_2_0_question_1_1
@@ -2522,6 +2394,11 @@ msgstr "正确！恭喜您，您有时间放松"
 #: model:slide.answer,comment:website_slides.slide_slide_demo_5_3_question_0_0
 msgid "Correct! You did it!"
 msgstr "正确！您做到了！"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_question
+msgid "Correst answer"
+msgstr ""
 
 #. module: website_slides
 #. odoo-python
@@ -2617,7 +2494,7 @@ msgstr "设为未完成的课程"
 #. odoo-python
 #: code:addons/website_slides/models/slide_slide.py:0
 msgid "Course Slides"
-msgstr ""
+msgstr "课程幻灯片"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_tag_view_form
@@ -2657,12 +2534,12 @@ msgstr "课程类型"
 #: model:ir.model.fields,field_description:website_slides.field_website_visitor__visitor_slide_channel_count
 #: model_terms:ir.ui.view,arch_db:website_slides.website_slides_visitor_view_form
 msgid "Course Views"
-msgstr ""
+msgstr "课程浏览量"
 
 #. module: website_slides
 #: model:ir.actions.act_window,name:website_slides.website_slides_visitor_slide_channel_action
 msgid "Course Views History"
-msgstr ""
+msgstr "课程浏览历史"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__karma_gen_channel_finish
@@ -2704,6 +2581,8 @@ msgstr "课程:%s"
 #: model:ir.ui.menu,name:website_slides.website_slides_menu_courses_courses
 #: model:ir.ui.menu,name:website_slides.website_slides_menu_report_courses
 #: model:portal.entry,name:website_slides.portal_slides_client
+#: model:website.menu,name:website_slides.190_website_menu_slides
+#: model:website.menu,name:website_slides.191_website_menu_slides
 #: model:website.menu,name:website_slides.website_menu_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_nav
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_search_bar
@@ -2866,7 +2745,7 @@ msgstr "定义将在课程主页上推广的内容"
 msgid ""
 "Defines the course type (e.g., \"Training\" for interactive learning, or "
 "\"Documentation\" for resources and guides)."
-msgstr ""
+msgstr "定义课程类型（例如“培训”用于互动学习，“文档”用于资料和指南）。"
 
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_channel__publish_template_id
@@ -3108,7 +2987,7 @@ msgstr "下载 URL"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
 msgid "Drag blocks here to add them on all lessons"
-msgstr ""
+msgstr "将区块拖到此处，即可添加到所有课时"
 
 #. module: website_slides
 #: model:slide.slide,name:website_slides.slide_slide_demo_4_10
@@ -3267,6 +3146,12 @@ msgstr "至少要输入两个可能的<b>答案</b>。"
 #: code:addons/website_slides/static/src/js/tours/slides_tour.js:0
 msgid "Enter your <b>Question</b>. Be clear and concise."
 msgstr "输入您的<b>问题</b>。要清楚和简洁。"
+
+#. module: website_slides
+#. odoo-javascript
+#: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
+msgid "Error"
+msgstr ""
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_question__answers_validation_error
@@ -4117,12 +4002,12 @@ msgstr "了解木材特性是一项要求，以便知道在特定情况下使用
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_digest_digest__kpi_nbr_of_certified_attendees_value
 msgid "Kpi Nbr Of Certified Attendees Value"
-msgstr ""
+msgstr "KPI 已认证参与者数量值"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_digest_digest__kpi_nbr_of_new_attendees_value
 msgid "Kpi Nbr Of New Attendees Value"
-msgstr ""
+msgstr "KPI 新参与者数量值"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel_invite__lang
@@ -4195,7 +4080,7 @@ msgstr "最新成就"
 #. module: website_slides
 #: model:website.snippet.filter,name:website_slides.dynamic_filter_latest_courses
 msgid "Latest eLearning Courses"
-msgstr ""
+msgstr "最新在线学习课程"
 
 #. module: website_slides
 #. odoo-javascript
@@ -4221,7 +4106,7 @@ msgstr "学习园艺基础知识！"
 #. module: website_slides
 #: model_terms:slide.slide,description:website_slides.slide_slide_demo_5_1
 msgid "Learn to identify quality wood in order to create solid furniture."
-msgstr ""
+msgstr "学习辨别优质木材，以打造坚固的家具。"
 
 #. module: website_slides
 #. odoo-javascript
@@ -4332,7 +4217,7 @@ msgstr "主要树种分类"
 #. module: website_slides
 #: model:ir.module.module,summary:base.module_website_slides
 msgid "Manage and publish an eLearning platform"
-msgstr ""
+msgstr "管理并发布在线学习平台"
 
 #. module: website_slides
 #: model:res.groups,name:website_slides.group_website_slides_manager
@@ -4374,7 +4259,7 @@ msgstr "勾选<b>正确</b>的答案，标出正确的标记。"
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_channel__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols 图标，例如 checklist"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_sidebar
@@ -4407,7 +4292,7 @@ msgstr "合并业务伙伴向导"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_mail_message
 msgid "Message"
-msgstr ""
+msgstr "信息"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__message_has_error
@@ -4531,7 +4416,7 @@ msgstr "新建"
 #. odoo-javascript
 #: code:addons/website_slides/static/src/website_builder/courses_list_page_option.xml:0
 msgid "New Content Badge"
-msgstr ""
+msgstr "新内容徽章"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__publish_template_id
@@ -4643,7 +4528,7 @@ msgstr "找不到使用您的搜索内容"
 #. module: website_slides
 #: model_terms:ir.actions.act_window,help:website_slides.website_slides_visitor_slide_channel_action
 msgid "No course views yet for this visitor"
-msgstr ""
+msgstr "该访客尚无课程浏览记录"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_search_results
@@ -4699,7 +4584,7 @@ msgstr "未发布"
 #: model:ir.model.fields.selection,name:website_slides.selection__slide_channel_partner__member_status__joined
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_partner_view_search
 msgid "Not Started"
-msgstr ""
+msgstr "未开始"
 
 #. module: website_slides
 #. odoo-python
@@ -4904,12 +4789,14 @@ msgid ""
 "Please %(a_login_open)slogin%(a_login_close)s or %(a_signup_open)screate an "
 "account%(a_signup_close)s to vote for this lesson"
 msgstr ""
+"请 %(a_login_open)s登录%(a_login_close)s 或 %(a_signup_open)s创建账户%"
+"(a_signup_close)s，以便为该课时投票"
 
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/interactions/slide_like.js:0
 msgid "Please %(a_login_open)slogin%(a_login_close)s to vote for this lesson"
-msgstr ""
+msgstr "请 %(a_login_open)s登录%(a_login_close)s，以便为该课时投票"
 
 #. module: website_slides
 #. odoo-python
@@ -5233,6 +5120,11 @@ msgid "Rendering Model"
 msgstr "渲染模型"
 
 #. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_question
+msgid "Reorder question"
+msgstr ""
+
+#. module: website_slides
 #: model:ir.ui.menu,name:website_slides.website_slides_menu_report
 msgid "Reporting"
 msgstr "报表"
@@ -5442,7 +5334,7 @@ msgstr "搜索内容"
 #: model_terms:ir.ui.view,arch_db:website_slides.course_nav
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_search_bar
 msgid "Search courses..."
-msgstr ""
+msgstr "搜索课程..."
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_cards
@@ -5599,6 +5491,11 @@ msgid "Set file permissions to"
 msgstr "将文件访问权限设为"
 
 #. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.courses_search_bar
+msgid "Set filters"
+msgstr ""
+
+#. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_dialog.xml:0
 #, fuzzy
@@ -5673,8 +5570,8 @@ msgstr "分享至社交媒体"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_share_dialog/slide_share_dialog.xml:0
-msgid "Share on Whatsapp"
-msgstr "分享至 Whatsapp"
+msgid "Share on WhatsApp"
+msgstr ""
 
 #. module: website_slides
 #. odoo-javascript
@@ -5709,6 +5606,11 @@ msgstr "表格(Excel, 谷歌表格，……)"
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__description_short
 msgid "Short Description"
 msgstr "简要说明"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_aside_training
+msgid "Show / Hide course content"
+msgstr ""
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__visibility
@@ -5759,12 +5661,12 @@ msgstr "幻灯片/合作伙伴装饰为 多对多m2m"
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_website_track__slide_channel_id
 msgid "Slide Channel"
-msgstr ""
+msgstr "幻灯片频道"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide__slide_icon_class
 msgid "Slide Icon oi-class"
-msgstr ""
+msgstr "幻灯片图标 oi-class"
 
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_slide_answer
@@ -5919,9 +5821,9 @@ msgstr "订阅者信息"
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_slide__slide_type
 msgid ""
-"Subtype of the slide category, allows more precision on the actual file "
-"type / source type."
-msgstr "幻灯片类别的子类型，允许对实际文件类型/源类型进行更精确的分析。"
+"Subtype of the slide category, allowing more precision on the specific file "
+"type or source type."
+msgstr ""
 
 #. module: website_slides
 #. odoo-javascript
@@ -6314,7 +6216,7 @@ msgstr "总浏览"
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_website_visitor__visitor_slide_channel_count
 msgid "Total number of views on courses"
-msgstr ""
+msgstr "课程的总浏览量"
 
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_gamification_karma_tracking
@@ -6578,7 +6480,7 @@ msgstr "查看课程"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.dynamic_filter_template_slide_channel_card
 msgid "View {{0}}"
-msgstr ""
+msgstr "查看 {{0}}"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_view_kanban
@@ -6619,12 +6521,12 @@ msgstr "在当前网站显示"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_website_track
 msgid "Visited Page"
-msgstr ""
+msgstr "已访问页面"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.website_slides_visitor_page_view_tree
 msgid "Visitor Course Views History"
-msgstr ""
+msgstr "访客课程浏览历史"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__total_views
@@ -6703,7 +6605,7 @@ msgstr "网站网址"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_website_visitor
 msgid "Website Visitor"
-msgstr ""
+msgstr "网页访问者"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__website_meta_description
@@ -6828,6 +6730,12 @@ msgstr ""
 
 #. module: website_slides
 #. odoo-javascript
+#: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
+msgid "Wrong answer"
+msgstr ""
+
+#. module: website_slides
+#. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_quiz_finish_dialog/slide_quiz_finish_dialog.xml:0
 #: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
 #: model_terms:ir.ui.view,arch_db:website_slides.slides_home_user_profile_small
@@ -6931,7 +6839,7 @@ msgstr ""
 msgid ""
 "You cannot merge these contacts because multiple contacts are enrolled in "
 "the same courses: %s"
-msgstr ""
+msgstr "无法合并这些联系人，因为多个联系人报名了相同的课程：%s"
 
 #. module: website_slides
 #. odoo-python
@@ -7051,13 +6959,13 @@ msgstr "YouTube："
 #. odoo-python
 #: code:addons/website_slides/wizard/slide_channel_invite.py:0
 msgid "Your %s"
-msgstr ""
+msgstr "您的 %s"
 
 #. module: website_slides
 #. odoo-python
 #: code:addons/website_slides/wizard/slide_channel_invite.py:0
 msgid "Your document"
-msgstr ""
+msgstr "您的文档"
 
 #. module: website_slides
 #: model_terms:ir.actions.act_window,help:website_slides.slide_channel_action_overview

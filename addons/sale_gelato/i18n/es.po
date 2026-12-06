@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 18:10+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -27,17 +27,17 @@ msgstr ""
 msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "                Hello <t t-out=\"object.partner_id.name or ''\">Brandon "
-"Freeman</t>,<br/><br/>\n"
+"Freeman</t>,<br><br>\n"
 "                <!-- Order in transit body -->\n"
 "                <t t-if=\"ctx.get('tracking_data')\">\n"
 "                    We are glad to inform you that your order is in "
 "transit.\n"
 "                    <t t-if=\"len(ctx['tracking_data']) == 1\">\n"
 "                        <t t-set=\"tracking_url\" t-"
-"value=\"list(ctx['tracking_data'].keys())[0]\"/>\n"
+"value=\"list(ctx['tracking_data'].keys())[0]\"></t>\n"
 "                        Your tracking number is <a t-att-"
-"href=\"tracking_url\" t-out=\"ctx['tracking_data'][tracking_url]\"/>.\n"
-"                        <br/><br/>\n"
+"href=\"tracking_url\" t-out=\"ctx['tracking_data'][tracking_url]\"></a>.\n"
+"                        <br><br>\n"
 "                    </t>\n"
 "                    <t t-else=\"\">\n"
 "                        Your tracking numbers are:\n"
@@ -45,7 +45,7 @@ msgid ""
 "                            <li t-foreach=\"ctx['tracking_data']\" t-"
 "as=\"tracking_url\">\n"
 "                                <a t-att-href=\"tracking_url\" t-"
-"out=\"ctx['tracking_data'][tracking_url]\"/>\n"
+"out=\"ctx['tracking_data'][tracking_url]\"></a>\n"
 "                            </li>\n"
 "                        </ul>\n"
 "                    </t>\n"
@@ -54,30 +54,29 @@ msgid ""
 "                <t t-if=\"ctx.get('order_delivered')\">\n"
 "                    We are glad to inform you that your order has been "
 "delivered.\n"
-"                    <br/><br/>\n"
+"                    <br><br>\n"
 "                </t>\n"
 "                Thank you,\n"
 "                <t t-if=\"object.user_id.name\">\n"
-"                    <br/>\n"
+"                    <br>\n"
 "                    <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"object.user_id.name or ''\">Mitchell Admin</t></"
-"div>\n"
+"quote=\"1\"><t t-out=\"object.user_id.name or ''\">Mitchell Admin</t></div>\n"
 "                </t>\n"
 "            </div>\n"
 "        "
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"                Hola, <t t-out=\"object.partner_id.name or ''\">Brandon "
-"Freeman</t>:<br/><br/>\n"
+"                Hello <t t-out=\"object.partner_id.name or ''\">Brandon "
+"Freeman</t>:<br><br>\n"
 "                <!-- Order in transit body -->\n"
 "                <t t-if=\"ctx.get('tracking_data')\">\n"
 "                    Te informamos de que tu pedido está en camino.\n"
 "                    <t t-if=\"len(ctx['tracking_data']) == 1\">\n"
 "                        <t t-set=\"tracking_url\" t-"
-"value=\"list(ctx['tracking_data'].keys())[0]\"/>\n"
+"value=\"list(ctx['tracking_data'].keys())[0]\"></t>\n"
 "                        Tu número de seguimiento es <a t-att-"
-"href=\"tracking_url\" t-out=\"ctx['tracking_data'][tracking_url]\"/>.\n"
-"                        <br/><br/>\n"
+"href=\"tracking_url\" t-out=\"ctx['tracking_data'][tracking_url]\"></a>.\n"
+"                        <br><br>\n"
 "                    </t>\n"
 "                    <t t-else=\"\">\n"
 "                        Tus números de seguimiento son:\n"
@@ -85,7 +84,7 @@ msgstr ""
 "                            <li t-foreach=\"ctx['tracking_data']\" t-"
 "as=\"tracking_url\">\n"
 "                                <a t-att-href=\"tracking_url\" t-"
-"out=\"ctx['tracking_data'][tracking_url]\"/>\n"
+"out=\"ctx['tracking_data'][tracking_url]\"></a>\n"
 "                            </li>\n"
 "                        </ul>\n"
 "                    </t>\n"
@@ -93,14 +92,13 @@ msgstr ""
 "                <!-- Order delivered body -->\n"
 "                <t t-if=\"ctx.get('order_delivered')\">\n"
 "                    Te informamos de que tu pedido se ha enviado.\n"
-"                    <br/><br/>\n"
+"                    <br><br>\n"
 "                </t>\n"
 "                Gracias,\n"
 "                <t t-if=\"object.user_id.name\">\n"
-"                    <br/>\n"
+"                    <br>\n"
 "                    <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"object.user_id.name or ''\">Mitchell Admin</t></"
-"div>\n"
+"quote=\"1\"><t t-out=\"object.user_id.name or ''\">Mitchell Admin</t></div>\n"
 "                </t>\n"
 "            </div>\n"
 "        "
@@ -128,7 +126,7 @@ msgstr "Clave API"
 #. module: sale_gelato
 #: model:ir.model,name:sale_gelato.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Compañía"
 
 #. module: sale_gelato
 #: model:ir.model,name:sale_gelato.model_res_config_settings
@@ -160,7 +158,7 @@ msgstr "Crear un cliente"
 #. module: sale_gelato
 #: model:ir.model,name:sale_gelato.model_delivery_carrier
 msgid "Delivery Method"
-msgstr ""
+msgstr "Método de entrega"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_delivery_carrier__display_name
@@ -173,7 +171,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_gelato.field_sale_order__display_name
 #: model:ir.model.fields,field_description:sale_gelato.field_sale_order_line__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: sale_gelato
 #: model:delivery.carrier,name:sale_gelato.express_delivery
@@ -230,7 +228,7 @@ msgstr "Referencia de la plantilla de Gelato"
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_product_product__gelato_variant_image_ids
 msgid "Gelato Variant Print Images"
-msgstr ""
+msgstr "Imprimir imágenes de variantes en Gelato"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_res_company__gelato_webhook_secret
@@ -268,7 +266,7 @@ msgstr "Gelato: actualización del estado del pedido"
 #. module: sale_gelato
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_product_normal_form
 msgid "Generate Print Images"
-msgstr ""
+msgstr "Generar imágenes para impresión"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_delivery_carrier__id
@@ -309,7 +307,7 @@ msgstr "Imágenes de impresión que faltan"
 #. odoo-python
 #: code:addons/sale_gelato/models/product_product.py:0
 msgid "Missing images have been successfully created."
-msgstr ""
+msgstr "Se han creado las imágenes que faltaban."
 
 #. module: sale_gelato
 #. odoo-python
@@ -320,7 +318,7 @@ msgstr "Se han creado las variantes e imágenes de productos que faltaban."
 #. module: sale_gelato
 #: model:ir.module.module,summary:base.module_sale_gelato
 msgid "Place orders through Gelato's print-on-demand service"
-msgstr ""
+msgstr "Haga pedidos mediante el servicio de impresión bajo demanda de Gelato"
 
 #. module: sale_gelato
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_product_normal_form
@@ -398,7 +396,7 @@ msgstr "Se ha sincronizado correctamente con Gelato"
 #. odoo-python
 #: code:addons/sale_gelato/models/product_product.py:0
 msgid "Successfully updated print images."
-msgstr ""
+msgstr "Se han actualizado las imágenes de impresión."
 
 #. module: sale_gelato
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_product_normal_form
@@ -421,7 +419,7 @@ msgstr "Referencia de la plantilla"
 #. odoo-python
 #: code:addons/sale_gelato/models/sale_order.py:0
 msgid "The address is incorrect."
-msgstr ""
+msgstr "La dirección es incorrecta."
 
 #. module: sale_gelato
 #. odoo-python
@@ -433,7 +431,7 @@ msgstr "El método de envío no está disponible para este pedido."
 #. odoo-python
 #: code:addons/sale_gelato/models/res_partner.py:0
 msgid "The following address fields are too long: %s"
-msgstr ""
+msgstr "Los siguientes campos de dirección son demasiado largos: %s"
 
 #. module: sale_gelato
 #. odoo-python
@@ -465,6 +463,8 @@ msgid ""
 "To ensure a good printing result, upload a PNG of the entire printing area "
 "with your graphics correctly placed on it."
 msgstr ""
+"Para garantizar una buena impresión, sube un PNG de toda el área de "
+"impresión con tus gráficas correctamente colocadas."
 
 #. module: sale_gelato
 #. odoo-python
@@ -472,6 +472,8 @@ msgstr ""
 msgid ""
 "Unable to confirm the order %(order_reference)s on Gelato.%(error_message)s"
 msgstr ""
+"No se ha podido confirmar el pedido %(order_reference)s en Gelato. %"
+"(error_message)s"
 
 #. module: sale_gelato
 #. odoo-python
@@ -479,6 +481,8 @@ msgstr ""
 msgid ""
 "Unable to delete the order %(order_reference)s on Gelato.%(error_message)s"
 msgstr ""
+"No se ha podido eliminar el pedido %(order_reference)s en Gelato. %"
+"(error_message)s"
 
 #. module: sale_gelato
 #: model_terms:ir.ui.view,arch_db:sale_gelato.res_config_settings_form
@@ -497,7 +501,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale_gelato/models/sale_order_line.py:0
 msgid "You cannot order unconfigured Gelato products."
-msgstr ""
+msgstr "No puedes pedir productos de Gelato no configurados."
 
 #. module: sale_gelato
 #: model:mail.template,subject:sale_gelato.order_status_update

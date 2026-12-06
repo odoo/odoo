@@ -27,7 +27,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:38+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -56,6 +56,19 @@ msgid ""
 "might\n"
 "trigger an automatic reminder email.\n"
 msgstr ""
+"\n"
+"Ten moduł umożliwia implementację reguł automatyzacji dla dowolnego "
+"obiektu.\n"
+"============================================================\n"
+"\n"
+"Używaj automatycznych działań, aby automatycznie uruchamiać akcje dla "
+"różnych ekranów.\n"
+"\n"
+"**Przykład:** Lead utworzony przez określonego użytkownika może zostać "
+"automatycznie ustawiony na konkretny\n"
+"zespół sprzedaży lub okazja, która nadal ma status oczekujący po 14 dniach, "
+"może\n"
+"wywołać automatyczny e-mail z przypomnieniem.\n"
 
 #. module: base_automation
 #. odoo-javascript
@@ -200,9 +213,8 @@ msgstr "Dekoracja wyjątku aktywności"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_plans_ids
-#, fuzzy
 msgid "Activity Plans"
-msgstr "Plany aktywności"
+msgstr "Plany działań"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_state
@@ -420,8 +432,8 @@ msgstr "Następujące działania podrzędne mają ostrzeżenie: %(children)s"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__model_is_mail_thread
-msgid "Has Mail Thread"
-msgstr "Posiada wątek mailowy"
+msgid "Has Email Thread"
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__has_message
@@ -592,22 +604,22 @@ msgstr "Ostateczny termin moich aktywności"
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr "Następna Czynność wydarzenia w kalendarzu"
+msgstr "Następna aktywność wydarzenia w kalendarzu"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_date_deadline
 msgid "Next Activity Deadline"
-msgstr "Termin kolejnej czynności"
+msgstr "Termin kolejnej aktywności"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_summary
 msgid "Next Activity Summary"
-msgstr "Podsumowanie kolejnej czynności"
+msgstr "Podsumowanie kolejnej aktywności"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_type_id
 msgid "Next Activity Type"
-msgstr "Typ następnej czynności"
+msgstr "Typ następnej aktywności"
 
 #. module: base_automation
 #. odoo-python
@@ -839,10 +851,10 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
-"Status na podstawie czynności\n"
+"Status na podstawie aktywności\n"
 "Zaległe: Termin już minął\n"
-"Dzisiaj: Data czynności przypada na dzisiaj\n"
-"Zaplanowane: Przyszłe czynności."
+"Dzisiaj: Data aktywności przypada na dzisiaj\n"
+"Zaplanowane: Przyszłe aktywności."
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_tag_set

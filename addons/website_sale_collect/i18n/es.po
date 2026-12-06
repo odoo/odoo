@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:16+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -28,6 +28,9 @@ msgid ""
 "Allows customers to check in-store stock, pay on site, and pick up their "
 "orders at the shop.\n"
 msgstr ""
+"\n"
+"Permite que los clientes conozcan la disponibilidad en la tienda, paguen de "
+"manera presencial y recojan sus pedidos en la tienda.\n"
 
 #. module: website_sale_collect
 #. odoo-python
@@ -37,7 +40,9 @@ msgstr ""
 
 #. module: website_sale_collect
 #: model_terms:ir.ui.view,arch_db:website_sale_collect.unavailable_products_warning
-msgid "<i class=\"oi oi-fw oi-filled\" data-icon=\"favorite\"/> In wishlist"
+msgid ""
+"<i class=\"oi oi-fw oi-filled\" data-icon=\"favorite\" role=\"img\" aria-"
+"hidden=\"true\"/> In wishlist"
 msgstr ""
 
 #. module: website_sale_collect
@@ -55,15 +60,21 @@ msgid "<span class=\"small\">|</span>"
 msgstr "<span class=\"small\">|</span>"
 
 #. module: website_sale_collect
+#: model_terms:ir.ui.view,arch_db:website_sale_collect.delivery_carrier_form
+msgid "Add a store"
+msgstr ""
+
+#. module: website_sale_collect
 #. odoo-javascript
 #: code:addons/website_sale_collect/static/src/js/location_selector/location/location.xml:0
 msgid "Available"
 msgstr "Disponible"
 
 #. module: website_sale_collect
-#: model:ir.module.module,shortdesc:base.module_website_sale_collect
-msgid "Click & Collect"
-msgstr ""
+#. odoo-javascript
+#: code:addons/website_sale_collect/static/src/js/click_and_collect_availability/click_and_collect_availability.xml:0
+msgid "Change store"
+msgstr "Cambiar tienda"
 
 #. module: website_sale_collect
 #: model:ir.model,name:website_sale_collect.model_res_config_settings
@@ -117,6 +128,7 @@ msgstr "Método de envío"
 
 #. module: website_sale_collect
 #: model:ir.model.fields,field_description:website_sale_collect.field_delivery_carrier__display_name
+#: model:ir.model.fields,field_description:website_sale_collect.field_ir_module_module__display_name
 #: model:ir.model.fields,field_description:website_sale_collect.field_payment_method__display_name
 #: model:ir.model.fields,field_description:website_sale_collect.field_payment_provider__display_name
 #: model:ir.model.fields,field_description:website_sale_collect.field_payment_transaction__display_name
@@ -127,7 +139,7 @@ msgstr "Método de envío"
 #: model:ir.model.fields,field_description:website_sale_collect.field_stock_warehouse__display_name
 #: model:ir.model.fields,field_description:website_sale_collect.field_website__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: website_sale_collect
 #. odoo-javascript
@@ -143,6 +155,7 @@ msgstr ""
 
 #. module: website_sale_collect
 #: model:ir.model.fields,field_description:website_sale_collect.field_delivery_carrier__id
+#: model:ir.model.fields,field_description:website_sale_collect.field_ir_module_module__id
 #: model:ir.model.fields,field_description:website_sale_collect.field_payment_method__id
 #: model:ir.model.fields,field_description:website_sale_collect.field_payment_provider__id
 #: model:ir.model.fields,field_description:website_sale_collect.field_payment_transaction__id
@@ -170,6 +183,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/website_sale_collect/models/payment_provider.py:0
 msgid "In-store not allowed to pay less than the order remaining balance"
+msgstr ""
+
+#. module: website_sale_collect
+#: model:ir.module.module,summary:base.module_website_sale_collect
+msgid "Let customers collect their online orders in your stores."
+msgstr ""
+
+#. module: website_sale_collect
+#: model:ir.model,name:website_sale_collect.model_ir_module_module
+msgid "Module"
 msgstr ""
 
 #. module: website_sale_collect
@@ -225,6 +248,7 @@ msgstr "Transacción de pago"
 #. module: website_sale_collect
 #: model:delivery.carrier,name:website_sale_collect.carrier_pick_up_in_store
 #: model:ir.model.fields.selection,name:website_sale_collect.selection__delivery_carrier__delivery_type__in_store
+#: model:ir.module.module,shortdesc:base.module_website_sale_collect
 #: model:product.template,name:website_sale_collect.product_pick_up_in_store_product_template
 msgid "Pick up in store"
 msgstr "Recogida en la tienda"
@@ -284,6 +308,12 @@ msgstr "Línea del pedido de venta"
 #: code:addons/website_sale_collect/static/src/interactions/checkout.js:0
 msgid "Same as contact details"
 msgstr "Igual que los datos de contacto"
+
+#. module: website_sale_collect
+#. odoo-javascript
+#: code:addons/website_sale_collect/static/src/js/click_and_collect_availability/click_and_collect_availability.xml:0
+msgid "See the store on the map"
+msgstr ""
 
 #. module: website_sale_collect
 #. odoo-javascript
@@ -427,19 +457,3 @@ msgstr "en stock"
 #: code:addons/website_sale_collect/static/src/js/location_selector/map_container/map_container.xml:0
 msgid "to"
 msgstr ""
-
-#~ msgid "Change store"
-#~ msgstr "Cambiar tienda"
-
-#~ msgid "Select store"
-#~ msgstr "Seleccione una tienda"
-
-#, fuzzy
-#~ msgid "Your payment has been processed but is waiting for approval."
-#~ msgstr "Su pago ha sido procesado pero está en espera de su aprobación."
-
-#~ msgid "Sorry, we are unable to ship your order."
-#~ msgstr "Lo sentimos, no podemos enviar tu pedido."
-
-#~ msgid "no in-store delivery methods available"
-#~ msgstr "no hay métodos de recogida en la tienda disponibles"

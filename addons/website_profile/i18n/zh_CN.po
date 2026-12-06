@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-09 14:06+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -58,33 +58,73 @@ msgstr ".尝试其他搜索。"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_badges
-msgid "<i class=\"oi me-1\" data-icon=\"east\"/>All Badges"
-msgstr "<i class=\"oi me-1\" data-icon=\"east\"/>所有奖章"
-
-#. module: website_profile
-#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
-msgid "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>EDIT"
-msgstr "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>编辑"
-
-#. module: website_profile
-#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_content
-msgid "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Edit"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">All Badges"
 msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
-msgid "<i class=\"oi oi-filled me-2\" data-icon=\"edit\"/>EDIT PROFILE"
-msgstr "<i class=\"oi oi-filled me-2\" data-icon=\"edit\"/>编辑个人资料"
+msgid ""
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>EDIT"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_content
+msgid ""
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>Edit"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
+msgid ""
+"<i class=\"oi oi-filled me-2\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>EDIT PROFILE"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
+msgid ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"business\" role=\"img\" aria-"
+"label=\"Name\"/>"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
+msgid ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"location_on\" role=\"img\" aria-"
+"label=\"Country\"/>"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_header
+msgid ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"public\" role=\"img\" aria-"
+"label=\"Website\"/>"
+msgstr ""
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.user_profile_sub_nav
+msgid ""
+"<i class=\"oi small\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"label=\"Go back\"/>"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_badges
-msgid "<i class=\"oi\" data-icon=\"arrow_forward\"/> Get Badges"
-msgstr "<i class=\"oi\" data-icon=\"arrow_forward\"/> 获取奖章"
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" role=\"img\" aria-"
+"hidden=\"true\"/> Get Badges"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_badges
-msgid "<i class=\"oi\" data-icon=\"east\"/> All Badges"
-msgstr "<i class=\"oi\" data-icon=\"east\"/>所有奖章"
+msgid ""
+"<i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/> All "
+"Badges"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.badge_content
@@ -144,7 +184,7 @@ msgstr "<strong class=\"mb-3 text-white me-2\">排名：</strong>"
 msgid ""
 "<t>\n"
 "                            Hello <t t-out=\"object.name or ''\">Marc Demo</"
-"t>,<br/><br/>\n"
+"t>,<br><br>\n"
 "                            You have been invited to validate your email in "
 "order to get access to \"<t t-out=\"object.company_id.name or "
 "''\">YourCompany</t>\" website.\n"
@@ -162,23 +202,6 @@ msgid ""
 "                            Thanks for your participation!\n"
 "            </t>"
 msgstr ""
-"<t>\n"
-"                            您好 <t t-out=\"object.name or ''\">Marc Demo</"
-"t>，<br/><br/>\n"
-"                            现邀请您完成邮箱验证以正常访问 \"<t t-"
-"out=\"object.company_id.name or ''\">YourCompany</t>\" 官网。\n"
-"                            请点击下方按钮完成验证操作：\n"
-"                            <div style=\"margin: 32px 0px 32px 0px;\">\n"
-"                                <a t-att-href=\"ctx.get('token_url')\" t-"
-"attf-style=\"background-color: {{object.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
-"{{object.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
-"font-size:13px;\">\n"
-"                                    验证账户\n"
-"                                </a>\n"
-"                            </div>\n"
-"                            感谢您的配合！\n"
-"            </t>"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.email_validation_banner
@@ -203,13 +226,13 @@ msgstr "关于"
 #. module: website_profile
 #: model:ir.module.module,summary:base.module_website_profile
 msgid "Access the website profile of the users"
-msgstr ""
+msgstr "访问用户的网站个人资料"
 
 #. module: website_profile
 #. odoo-python
 #: code:addons/website_profile/controllers/main.py:0
 msgid "All Courses"
-msgstr ""
+msgstr "所有课程"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.users_page_header
@@ -227,17 +250,17 @@ msgstr "整天"
 msgid ""
 "Allows to access the website profile of the users and see their statistics "
 "(karma, badges, etc..)"
-msgstr ""
+msgstr "允许访问用户的网站个人资料并查看其统计数据（贡献值、徽标等）。"
 
 #. module: website_profile
 #: model:ir.model.fields,field_description:website_profile.field_gamification_badge__publish_on
 msgid "Auto publish on"
-msgstr ""
+msgstr "自动发布于"
 
 #. module: website_profile
 #: model:ir.model.fields,help:website_profile.field_gamification_badge__publish_on
 msgid "Automatically publish the page on the chosen date and time."
-msgstr ""
+msgstr "在选定的日期和时间，自动发布页面。"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.badge_content
@@ -285,13 +308,15 @@ msgid ""
 "Changing the country is not allowed once document(s) have been issued for "
 "your account. Please contact us directly for this operation."
 msgstr ""
+"您的账户一旦签发过文件，就不允许更改国家/地区。如需执行此操作，请直接联系我"
+"们。"
 
 #. module: website_profile
 #. odoo-javascript
 #: code:addons/website_profile/static/src/components/profile_dialog/profile_dialog.xml:0
 #: model:ir.model.fields,field_description:website_profile.field_res_users__city
 msgid "City"
-msgstr ""
+msgstr "城市"
 
 #. module: website_profile
 #. odoo-javascript
@@ -309,26 +334,26 @@ msgstr "关闭"
 #: code:addons/website_profile/static/src/components/profile_dialog/profile_dialog.xml:0
 #: model:ir.model.fields,field_description:website_profile.field_res_users__country_id
 msgid "Country"
-msgstr ""
+msgstr "国家/地区"
 
 #. module: website_profile
 #. odoo-javascript
 #: code:addons/website_profile/static/src/components/profile_dialog/profile_dialog.xml:0
 msgid "Country..."
-msgstr ""
+msgstr "国家/地区..."
 
 #. module: website_profile
 #. odoo-javascript
 #: code:addons/website_profile/static/src/components/profile_dialog/profile_dialog.xml:0
 msgid "Discard"
-msgstr ""
+msgstr "丢弃"
 
 #. module: website_profile
 #: model:ir.model.fields,field_description:website_profile.field_gamification_badge__display_name
 #: model:ir.model.fields,field_description:website_profile.field_res_users__display_name
 #: model:ir.model.fields,field_description:website_profile.field_website__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "显示名称"
 
 #. module: website_profile
 #. odoo-javascript
@@ -349,10 +374,15 @@ msgid "Email"
 msgstr "电子邮件"
 
 #. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.pager_nobox
+msgid "First page"
+msgstr ""
+
+#. module: website_profile
 #. odoo-python
 #: code:addons/website_profile/controllers/main.py:0
 msgid "Forum"
-msgstr ""
+msgstr "论坛"
 
 #. module: website_profile
 #: model:mail.template,name:website_profile.validation_email
@@ -389,7 +419,7 @@ msgstr "如何获得更多积分？"
 #: model:ir.model.fields,field_description:website_profile.field_res_users__id
 #: model:ir.model.fields,field_description:website_profile.field_website__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: website_profile
 #: model:ir.model.fields,field_description:website_profile.field_gamification_badge__is_published
@@ -400,6 +430,11 @@ msgstr "已发布"
 #: model_terms:ir.ui.view,arch_db:website_profile.rank_badge_main
 msgid "Keep learning with"
 msgstr "继续学习"
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.pager_nobox
+msgid "Last page"
+msgstr ""
 
 #. module: website_profile
 #: model:ir.model.fields,field_description:website_profile.field_website__karma_profile_min
@@ -420,12 +455,17 @@ msgstr "更多信息"
 #. odoo-javascript
 #: code:addons/website_profile/static/src/components/profile_dialog/profile_dialog.xml:0
 msgid "Name"
-msgstr ""
+msgstr "名称"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_profile_sub_nav
 msgid "Nav"
 msgstr "导航"
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.pager_nobox
+msgid "Next page"
+msgstr ""
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.user_profile_content
@@ -451,6 +491,11 @@ msgstr "找不到用户"
 #. odoo-python
 #: code:addons/website_profile/controllers/main.py:0
 msgid "Not have enough karma to view other users' profile."
+msgstr "贡献值不足，无法查看其他用户的个人资料。"
+
+#. module: website_profile
+#: model_terms:ir.ui.view,arch_db:website_profile.pager_nobox
+msgid "Previous page"
 msgstr ""
 
 #. module: website_profile
@@ -473,7 +518,7 @@ msgstr "等级"
 #. odoo-python
 #: code:addons/website_profile/controllers/main.py:0
 msgid "Ranks and Badges"
-msgstr ""
+msgstr "等级与徽标"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.profile_access_denied
@@ -503,7 +548,7 @@ msgstr "通过网站访问文件的完整绝对 URL。"
 #. module: website_profile
 #: model:ir.model.fields,help:website_profile.field_gamification_badge__website_url
 msgid "The full relative URL to access the document through the website."
-msgstr ""
+msgstr "通过网站访问文件的完整相对 URL。"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.users_page_header
@@ -542,7 +587,7 @@ msgstr "用户"
 #. odoo-python
 #: code:addons/website_profile/controllers/main.py:0
 msgid "User Profiles"
-msgstr ""
+msgstr "用户个人资料"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.top3_user_card
@@ -575,17 +620,17 @@ msgstr "网站"
 #. module: website_profile
 #: model:ir.model.fields,field_description:website_profile.field_gamification_badge__website_absolute_url
 msgid "Website Absolute URL"
-msgstr ""
+msgstr "网站绝对地址"
 
 #. module: website_profile
 #: model:ir.model.fields,field_description:website_profile.field_res_users__website
 msgid "Website Link"
-msgstr ""
+msgstr "网站链接"
 
 #. module: website_profile
 #: model:ir.model.fields,field_description:website_profile.field_res_users__website_description
 msgid "Website Partner Full Description"
-msgstr ""
+msgstr "网站业务伙伴的详细说明"
 
 #. module: website_profile
 #: model:ir.model.fields,field_description:website_profile.field_gamification_badge__website_url
@@ -595,7 +640,7 @@ msgstr "网站网址"
 #. module: website_profile
 #: model:ir.module.module,shortdesc:base.module_website_profile
 msgid "Website profile"
-msgstr ""
+msgstr "网站个人资料"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.rank_badge_main
@@ -606,7 +651,7 @@ msgstr "当您完成课程或达到里程碑时，您将获得徽标。"
 #. odoo-javascript
 #: code:addons/website_profile/static/src/components/profile_dialog/profile_dialog.js:0
 msgid "Write a few words about yourself..."
-msgstr ""
+msgstr "写几句话介绍自己..."
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.all_user_card
@@ -618,7 +663,7 @@ msgstr "经验值"
 #. odoo-python
 #: code:addons/website_profile/controllers/main.py:0
 msgid "You are not allowed to edit this user"
-msgstr ""
+msgstr "您无权编辑此用户"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.rank_badge_main
@@ -626,6 +671,7 @@ msgid ""
 "You can score more points by answering quizzes at the end of each course "
 "content. Points can also be earned on the forum."
 msgstr ""
+"您可以通过回答每节课程内容末尾的测验获得更多积分。在论坛上也可获得积分。"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.email_validation_banner
@@ -660,7 +706,7 @@ msgstr "积分"
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.rank_badge_main
 msgid "s"
-msgstr ""
+msgstr "s"
 
 #. module: website_profile
 #. odoo-python

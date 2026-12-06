@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 14:06+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-master/"
@@ -30,12 +30,34 @@ msgid ""
 "Allow users to login through OAuth2 Provider.\n"
 "=============================================\n"
 msgstr ""
+"\n"
+"Gebruikers toestaan in te loggen via een OAuth2 Provider.\n"
+"========================================================\n"
+
+#. module: auth_oauth
+#. odoo-python
+#: code:addons/auth_oauth/models/auth_oauth.py:0
+msgid ""
+"A Client Secret is required by the client authentication of provider %"
+"(name)s."
+msgstr ""
+
+#. module: auth_oauth
+#. odoo-python
+#: code:addons/auth_oauth/models/auth_oauth.py:0
+msgid "A Token URL is required to use the PKCE flow on provider %(name)s."
+msgstr ""
 
 #. module: auth_oauth
 #. odoo-python
 #: code:addons/auth_oauth/controllers/main.py:0
 msgid "Access Denied"
 msgstr "Toegang geweigerd"
+
+#. module: auth_oauth
+#: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__access_token_method
+msgid "Access Token Sent As"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_res_config_settings__auth_oauth_google_enabled
@@ -53,9 +75,24 @@ msgid "Allowed"
 msgstr "Toegestaan"
 
 #. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__flow__pkce
+msgid "Authorization Code (PKCE)"
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__access_token_method__header
+msgid "Authorization Header"
+msgstr ""
+
+#. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__auth_endpoint
 msgid "Authorization URL"
 msgstr "Autorisatie-URL"
+
+#. module: auth_oauth
+#: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
+msgid "Azure Entra"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__css_class
@@ -63,11 +100,36 @@ msgid "CSS class"
 msgstr "CSS klasse"
 
 #. module: auth_oauth
+#: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__client_auth_method
+msgid "Client Authentication"
+msgstr ""
+
+#. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__client_id
 #: model:ir.model.fields,field_description:auth_oauth.field_res_config_settings__auth_oauth_google_client_id
 #: model_terms:ir.ui.view,arch_db:auth_oauth.res_config_settings_view_form
 msgid "Client ID"
 msgstr "Client-ID"
+
+#. module: auth_oauth
+#: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
+msgid "Client Information"
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__client_secret
+msgid "Client Secret"
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__client_secret_basic
+msgid "Client Secret, Authorization Header"
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__client_secret_post
+msgid "Client Secret, POST Parameter"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_res_config_settings
@@ -87,12 +149,17 @@ msgstr "Aangemaakt op"
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__icon
 msgid "Custom Material Symbols Icon"
-msgstr ""
+msgstr "Aangepast icoon Material Symbols"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__data_endpoint
 msgid "Data Endpoint"
 msgstr "Data Eindpunt"
+
+#. module: auth_oauth
+#: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
+msgid "Disabled"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__display_name
@@ -101,6 +168,11 @@ msgstr "Data Eindpunt"
 #: model:ir.model.fields,field_description:auth_oauth.field_res_users__display_name
 msgid "Display Name"
 msgstr "Weergavenaam"
+
+#. module: auth_oauth
+#: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
+msgid "Endpoints"
+msgstr ""
 
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.res_config_settings_view_form
@@ -113,12 +185,63 @@ msgid "Has OAuth Access Token"
 msgstr "Heeft OAuth-toegangstoken"
 
 #. module: auth_oauth
+#: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__client_auth_method
+msgid ""
+"How Odoo authenticates to the token endpoint, the "
+"\"token_endpoint_auth_method\" the client is registered with on the provider "
+"side.\n"
+"None: public client, the code verifier alone proves the request.\n"
+"Client Secret, Authorization Header: the secret is the password of an HTTP "
+"Basic authorization header, with the client id as the user.\n"
+"Client Secret, POST Parameter: the secret is a client_secret field of the "
+"request body."
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__access_token_method
+msgid ""
+"How the access token reaches the UserInfo and data endpoints.\n"
+"Query Parameter: as an access_token field of the query string.\n"
+"Authorization Header: as a Bearer credential, which is the form modern "
+"providers are expected to support."
+msgstr ""
+
+#. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__id
 #: model:ir.model.fields,field_description:auth_oauth.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:auth_oauth.field_res_config_settings__id
 #: model:ir.model.fields,field_description:auth_oauth.field_res_users__id
 msgid "ID"
 msgstr "ID"
+
+#. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__flow__implicit
+msgid "Implicit"
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__flow
+msgid ""
+"Implicit: the provider hands over an access token directly.\n"
+"Authorization Code (PKCE): the provider hands over a single use code, "
+"exchanged for an access token on the token endpoint."
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__issuer
+msgid "Issuer"
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__issuer
+msgid ""
+"Issuer identifier of the provider, the \"issuer\" value of its OpenID "
+"discovery document. When set, every authorization response must carry it "
+"back in an \"iss\" parameter (RFC 9207), which protects against mix-up "
+"attacks between providers. Leave empty if the provider does not send "
+"\"iss\": a response carrying one is then only accepted if it comes from the "
+"origin of the Authorization URL."
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__write_uid
@@ -136,6 +259,11 @@ msgid "Link text in Login Dialog"
 msgstr "Link tekst in login dialoog"
 
 #. module: auth_oauth
+#: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
+msgid "Login Button Layout"
+msgstr ""
+
+#. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__body
 msgid "Login button label"
 msgstr "Label inlogknop"
@@ -147,6 +275,11 @@ msgid "Missing subject identity"
 msgstr "Ontbrekende subject-identiteit"
 
 #. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__none
+msgid "None (public client)"
+msgstr ""
+
+#. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_res_users__oauth_access_token
 msgid "OAuth Access Token Store"
 msgstr "Opslag OAuth-toegangstoken"
@@ -155,6 +288,11 @@ msgstr "Opslag OAuth-toegangstoken"
 #: model:ir.model.fields,field_description:auth_oauth.field_res_users__oauth_provider_id
 msgid "OAuth Provider"
 msgstr "OAuth Provider"
+
+#. module: auth_oauth
+#: model:ir.model.fields,help:auth_oauth.field_res_users__oauth_uid
+msgid "OAuth Provider user_id"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.ui.menu,name:auth_oauth.menu_oauth_providers
@@ -178,14 +316,21 @@ msgid "OAuth2 Authentication"
 msgstr ""
 
 #. module: auth_oauth
+#: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__flow
+msgid "OAuth2 Flow"
+msgstr ""
+
+#. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_auth_oauth_provider
 msgid "OAuth2 provider"
 msgstr "OAuth2 provider"
 
 #. module: auth_oauth
-#: model:ir.model.fields,help:auth_oauth.field_res_users__oauth_uid
-msgid "Oauth Provider user_id"
-msgstr "Oauth Provider user_id"
+#: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__token_endpoint
+msgid ""
+"Provider endpoint trading the authorization code for an access token. "
+"Required by the PKCE flow."
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__name
@@ -196,6 +341,11 @@ msgstr "Naam provider"
 #: model:ir.actions.act_window,name:auth_oauth.action_oauth_provider
 msgid "Providers"
 msgstr "Providers"
+
+#. module: auth_oauth
+#: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__access_token_method__param
+msgid "Query Parameter"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__scope
@@ -211,6 +361,13 @@ msgstr "Reeks"
 #: model:ir.model.fields,field_description:auth_oauth.field_res_config_settings__server_uri_google
 msgid "Server uri"
 msgstr "Server url"
+
+#. module: auth_oauth
+#: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__client_secret
+msgid ""
+"Shared secret of a confidential client, sent to the token endpoint along "
+"with the code verifier."
+msgstr ""
 
 #. module: auth_oauth
 #: model:auth.oauth.provider,body:auth_oauth.provider_facebook
@@ -237,6 +394,17 @@ msgstr "Aanmelden is niet toegestaan binnen deze database."
 #: model:ir.model,name:auth_oauth.model_ir_config_parameter
 msgid "System Parameter"
 msgstr "Systeemparameter"
+
+#. module: auth_oauth
+#. odoo-python
+#: code:addons/auth_oauth/controllers/main.py:0
+msgid "This login method is not available."
+msgstr ""
+
+#. module: auth_oauth
+#: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__token_endpoint
+msgid "Token URL"
+msgstr ""
 
 #. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_res_users

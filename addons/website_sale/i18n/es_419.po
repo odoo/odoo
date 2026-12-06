@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-11 22:32+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -34,6 +34,8 @@ msgid ""
 "%(product_name)s requires a minimum of %(min_qty)g; please add %"
 "(missing_qty)g more to your cart."
 msgstr ""
+"%(product_name)s requiere una cantidad mínima de %(min_qty)g. Agrega %"
+"(missing_qty)g más a tu carrito."
 
 #. module: website_sale
 #. odoo-python
@@ -46,16 +48,6 @@ msgstr "No agregamos %(product_name)s a tu carrito porque no está disponible."
 #: code:addons/website_sale/controllers/cart.py:0
 msgid "%s days ago"
 msgstr "Hace %s días"
-
-#. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.product_title
-msgid "%s review"
-msgstr "%s reseña"
-
-#. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.product_title
-msgid "%s reviews"
-msgstr "%s reseñas"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -374,11 +366,6 @@ msgid "<b>Price Range</b>"
 msgstr "<b>Rango de precio</b>"
 
 #. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.o_wsale_offcanvas
-msgid "<b>Sort By</b>"
-msgstr "<b>Ordenar por</b>"
-
-#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.filter_products_tags
 #: model_terms:ir.ui.view,arch_db:website_sale.product_attribute_filters_form
 msgid "<b>Tags</b>"
@@ -389,33 +376,33 @@ msgstr "<b>Etiquetas</b>"
 msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <t t-set=\"secondary_color\" t-"
-"value=\"object.company_id.email_secondary_color or '#875A7B'\"/>\n"
+"value=\"object.company_id.email_secondary_color or '#875A7B'\"></t>\n"
 "                    <t t-set=\"primary_color\" t-"
-"value=\"object.company_id.email_primary_color or '#FFFFFF'\"/>\n"
+"value=\"object.company_id.email_primary_color or '#FFFFFF'\"></t>\n"
 "                    <t t-if=\"'website_id' in object and object.website_id\" "
 "t-set=\"logo_src\" t-value=\"object.website_id.image_url(object.website_id, "
-"'logo')\"/>\n"
+"'logo')\"></t>\n"
 "                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
-"company=#{object.company_id.id}\"/>\n"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display: block; "
-"height: 50px; margin: 0 0 16px;\" alt=\"Logo\"/>\n"
+"height: 50px; margin: 0 0 16px;\" alt=\"Logo\">\n"
 "                    <p style=\"margin: 0 0 12px; padding: 0px; line-height: "
 "18px; font-size: 14px;\">\n"
-"                        Hello <t t-out=\"object.partner_id.display_name\"/"
-">,\n"
-"                        <br/><br/>\n"
+"                        Hello <t t-out=\"object.partner_id.display_name\"></"
+"t>,\n"
+"                        <br><br>\n"
 "                        Take a minute to rate your order!\n"
-"                        <br/>\n"
+"                        <br>\n"
 "                        <t t-if=\"not is_html_empty(object.user_id.signature)"
 "\">\n"
 "                            <div style=\"font-size: 14px; margin: 0 0 16px;"
-"\"><t t-out=\"object.user_id.signature\"/></div>\n"
+"\"><t t-out=\"object.user_id.signature\"></t></div>\n"
 "                        </t>\n"
-"                        <br/>\n"
+"                        <br>\n"
 "                        <t t-foreach=\"object.order_line.filtered(lambda l: "
 "l._is_sellable())\" t-as=\"line\">\n"
-"                            <t t-set=\"product\" t-value=\"line.product_id\"/"
-">\n"
+"                            <t t-set=\"product\" t-"
+"value=\"line.product_id\"></t>\n"
 "                            <table width=\"100%\" t-attf-style=\"font-size: "
 "14px; border-collapse: collapse; margin-bottom: 10px; max-width: 590px; "
 "{{not line_last and 'border-bottom: 1px solid #dee2e6;'}}\">\n"
@@ -426,7 +413,7 @@ msgid ""
 "product.product/{{ product.id }}/image_128\" t-attf-style=\"width: 64px; "
 "height: {{object.website_id and "
 "object.website_id._get_product_image_ratio_height() or '64px'}}; object-fit: "
-"cover; object-position: center;\" alt=\"Product image\"/>\n"
+"cover; object-position: center;\" alt=\"Product image\">\n"
 "                                    </td>\n"
 "                                    <td style=\"padding: 10px 10px 10px "
 "0;\">\n"
@@ -435,7 +422,7 @@ msgid ""
 "14px; margin-bottom: {{line.product_id.product_template_attribute_value_ids "
 "and '6px' or '0'}};\">\n"
 "                                                <strong t-attf-"
-"style=\"color: {{secondary_color}};\" t-out=\"product.name\"/>\n"
+"style=\"color: {{secondary_color}};\" t-out=\"product.name\"></strong>\n"
 "                                            </h3>\n"
 "                                        </div>\n"
 "                                        <div>\n"
@@ -444,7 +431,7 @@ msgid ""
 "#6c757d;\">\n"
 "                                                <t t-out=\"', "
 "'.join(line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                            </span>\n"
 "                                        </div>\n"
 "                                    </td>\n"
@@ -467,32 +454,33 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <t t-set=\"secondary_color\" t-"
-"value=\"object.company_id.email_secondary_color or '#875A7B'\"/>\n"
+"value=\"object.company_id.email_secondary_color or '#875A7B'\"></t>\n"
 "                    <t t-set=\"primary_color\" t-"
-"value=\"object.company_id.email_primary_color or '#FFFFFF'\"/>\n"
+"value=\"object.company_id.email_primary_color or '#FFFFFF'\"></t>\n"
 "                    <t t-if=\"'website_id' in object and object.website_id\" "
 "t-set=\"logo_src\" t-value=\"object.website_id.image_url(object.website_id, "
-"'logo')\"/>\n"
+"'logo')\"></t>\n"
 "                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
-"company=#{object.company_id.id}\"/>\n"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display: block; "
-"height: 50px; margin: 0 0 16px;\" alt=\"Logotipo\"/>\n"
+"height: 50px; margin: 0 0 16px;\" alt=\"Logotipo\">\n"
 "                    <p style=\"margin: 0 0 12px; padding: 0px; line-height: "
 "18px; font-size: 14px;\">\n"
-"                        Hola <t t-out=\"object.partner_id.display_name\"/>,\n"
-"                        <br/><br/>\n"
+"                        Hola <t t-out=\"object.partner_id.display_name\"></"
+"t>,\n"
+"                        <br><br>\n"
 "                        ¿Nos ayudarías a calificar tu orden?\n"
-"                        <br/>\n"
+"                        <br>\n"
 "                        <t t-if=\"not is_html_empty(object.user_id.signature)"
 "\">\n"
 "                            <div style=\"font-size: 14px; margin: 0 0 16px;"
-"\"><t t-out=\"object.user_id.signature\"/></div>\n"
+"\"><t t-out=\"object.user_id.signature\"></t></div>\n"
 "                        </t>\n"
-"                        <br/>\n"
+"                        <br>\n"
 "                        <t t-foreach=\"object.order_line.filtered(lambda l: "
 "l._is_sellable())\" t-as=\"line\">\n"
-"                            <t t-set=\"product\" t-value=\"line.product_id\"/"
-">\n"
+"                            <t t-set=\"product\" t-"
+"value=\"line.product_id\"></t>\n"
 "                            <table width=\"100%\" t-attf-style=\"font-size: "
 "14px; border-collapse: collapse; margin-bottom: 10px; max-width: 590px; "
 "{{not line_last and 'border-bottom: 1px solid #dee2e6;'}}\">\n"
@@ -503,7 +491,7 @@ msgstr ""
 "product.product/{{ product.id }}/image_128\" t-attf-style=\"width: 64px; "
 "height: {{object.website_id and "
 "object.website_id._get_product_image_ratio_height() or '64px'}}; object-fit: "
-"cover; object-position: center;\" alt=\"Imagen del producto\"/>\n"
+"cover; object-position: center;\" alt=\"Imagen del producto\">\n"
 "                                    </td>\n"
 "                                    <td style=\"padding: 10px 10px 10px "
 "0;\">\n"
@@ -512,7 +500,7 @@ msgstr ""
 "14px; margin-bottom: {{line.product_id.product_template_attribute_value_ids "
 "and '6px' or '0'}};\">\n"
 "                                                <strong t-attf-"
-"style=\"color: {{secondary_color}};\" t-out=\"product.name\"/>\n"
+"style=\"color: {{secondary_color}};\" t-out=\"product.name\"></strong>\n"
 "                                            </h3>\n"
 "                                        </div>\n"
 "                                        <div>\n"
@@ -521,7 +509,7 @@ msgstr ""
 "#6c757d;\">\n"
 "                                                <t t-out=\"', "
 "'.join(line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                            </span>\n"
 "                                        </div>\n"
 "                                    </td>\n"
@@ -545,8 +533,8 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.suggested_products_list
 msgid ""
-"<i class=\"oi d-md-none\" data-icon=\"shopping_cart\" role=\"presentation\"/"
-">\n"
+"<i class=\"oi d-md-none\" data-icon=\"shopping_cart\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                                <span class=\"d-none d-md-inline\">Add to "
 "cart</span>"
 msgstr ""
@@ -554,31 +542,31 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.billing_address_list
 #: model_terms:ir.ui.view,arch_db:website_sale.delivery_address_list
-msgid "<i class=\"oi me-1\" data-icon=\"add\"/>Add"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/>Add"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
-msgid "<i class=\"oi me-1\" data-icon=\"chevron_backward\"/> Back to shop"
-msgstr "<i class=\"oi me-1\" data-icon=\"chevron_backward\"/> Seguir comprando"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/> Back to shop"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_re_order_btn
 msgid ""
-"<i class=\"oi me-1\" data-icon=\"redo\"/>\n"
+"<i class=\"oi me-1\" data-icon=\"redo\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                    Order Again"
 msgstr ""
-"<i class=\"oi me-1\" data-icon=\"redo\"/>\n"
-"                    Ordenar de nuevo"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.navigation_buttons
 msgid ""
-"<i class=\"oi me-2 fw-light\" data-icon=\"keyboard_arrow_left\"/>\n"
+"<i class=\"oi me-2 fw-light\" data-icon=\"keyboard_arrow_left\" role=\"img\" "
+"aria-hidden=\"true\"/>\n"
 "                    Continue shopping"
 msgstr ""
-"<i class=\"oi me-2 fw-light\" data-icon=\"keyboard_arrow_left\"/>\n"
-"                    Seguir comprando"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_add_to_wishlist
@@ -591,62 +579,68 @@ msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_add_to_cart
-msgid "<i class=\"oi me-2\" data-icon=\"add_shopping_cart\"/>Add to Cart"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"add_shopping_cart\" role=\"img\" aria-"
+"hidden=\"true\"/>Add to Cart"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
-msgid "<i class=\"oi me-2\" data-icon=\"article\"/>Invoice"
-msgstr "<i class=\"oi me-2\" data-icon=\"article\"/>Factura"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"article\" role=\"img\" aria-hidden=\"true\"/"
+">Invoice"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
-msgid "<i class=\"oi me-2\" data-icon=\"download\"/>Download"
-msgstr "<i class=\"oi me-2\" data-icon=\"download\"/>Descargar"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"download\" role=\"img\" aria-"
+"hidden=\"true\"/>Download"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_buy_now
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"flash_on\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"flash_on\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                Buy now"
 msgstr ""
-"<i class=\"oi me-2\" data-icon=\"flash_on\"/>\n"
-"                Comprar ahora"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"mail\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"mail\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                    Notify me"
+msgstr ""
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"shopping_cart\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
+"                    Add to cart"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"shopping_cart\" aria-hidden=\"true\"/>Add "
-"to Cart"
+"<i class=\"oi me-2\" data-icon=\"shopping_cart\" role=\"img\" aria-"
+"hidden=\"true\"/>Add to Cart"
 msgstr ""
-"<i class=\"oi me-2\" data-icon=\"shopping_cart\" aria-hidden=\"true\"/"
-">Agregar al carrito"
-
-#. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
-msgid ""
-"<i class=\"oi me-2\" data-icon=\"shopping_cart\"/>\n"
-"                    Add to cart"
-msgstr ""
-"<i class=\"oi me-2\" data-icon=\"shopping_cart\"/>\n"
-"                    Agregar al carrito"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
-msgid "<i class=\"oi me-2\" data-icon=\"shopping_cart_checkout\"/>Order"
-msgstr "<i class=\"oi me-2\" data-icon=\"shopping_cart_checkout\"/>Orden"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"shopping_cart_checkout\" role=\"img\" aria-"
+"hidden=\"true\"/>Order"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.quick_reorder_button
-msgid "<i class=\"oi me-2\" data-icon=\"undo\"/>Quick reorder"
-msgstr "<i class=\"oi me-2\" data-icon=\"undo\"/>Reordenado rápido"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"undo\" role=\"img\" aria-hidden=\"true\"/"
+">Quick reorder"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.shop_product_carousel
@@ -671,67 +665,70 @@ msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.address_edit_button
-msgid "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Edit"
-msgstr "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Editar"
+msgid ""
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>Edit"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.address_edit_button
-msgid "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>Want an invoice?"
-msgstr "<i class=\"oi oi-filled me-1\" data-icon=\"edit\"/>¿Necesita factura?"
+msgid ""
+"<i class=\"oi oi-filled me-1\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>Want an invoice?"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
 msgid ""
-"<i class=\"oi oi-filled me-2 text-danger\" data-icon=\"circle\" aria-"
-"hidden=\"true\"/>\n"
+"<i class=\"oi oi-filled me-2 text-danger\" data-icon=\"circle\" role=\"img\" "
+"aria-hidden=\"true\"/>\n"
 "                                            Out of stock"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
 msgid ""
-"<i class=\"oi oi-filled me-2\" data-icon=\"notifications\"/>\n"
+"<i class=\"oi oi-filled me-2\" data-icon=\"notifications\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                    Subscribed"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_wishlist
 msgid ""
-"<i class=\"oi oi-filled text-danger me-1\" data-icon=\"circle\" aria-"
-"hidden=\"true\"/>\n"
+"<i class=\"oi oi-filled text-danger me-1\" data-icon=\"circle\" role=\"img\" "
+"aria-hidden=\"true\"/>\n"
 "                                            Out of stock"
 msgstr ""
-"<i class=\"oi oi-filled text-danger me-1\" data-icon=\"circle\" aria-"
-"hidden=\"true\"/>\n"
-"                                            Agotado"
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.delivery_method
+msgid ""
+"<i class=\"oi oi-filled\" data-icon=\"edit\" role=\"img\" aria-"
+"label=\"Edit\"/>"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.shop_product_buttons
 msgid ""
 "<i class=\"oi oi-fw o_not-animable\" data-icon=\"shopping_cart\" "
-"role=\"presentation\"/>\n"
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                    <span class=\"o_label small ms-1\">Add to Cart</span>"
 msgstr ""
-"<i class=\"oi oi-fw o_not-animable\" data-icon=\"shopping_cart\" "
-"role=\"presentation\"/>\n"
-"                    <span class=\"o_label small ms-1\">Agregar al carrito</"
-"span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.shop_product_buttons
 msgid ""
 "<i class=\"oi oi-fw oi-filled o_not-animable\" data-icon=\"mail\" "
-"role=\"presentation\"/>\n"
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                    <span class=\"o_label small ms-1\">Contact Us</span>"
 msgstr ""
-"<i class=\"oi oi-fw oi-filled o_not-animable\" data-icon=\"mail\" "
-"role=\"presentation\"/>\n"
-"                    <span class=\"o_label small ms-1\">Contáctanos</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.dynamic_filter_template_product_product_products_item
 msgid ""
-"<i class=\"oi oi-fw oi-filled\" data-icon=\"mail\" role=\"presentation\"/>\n"
+"<i class=\"oi oi-fw oi-filled\" data-icon=\"mail\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                                            <span class=\"o_label small "
 "ms-1\">Contact Us</span>"
 msgstr ""
@@ -739,14 +736,23 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.dynamic_filter_template_product_product_products_item
 msgid ""
-"<i class=\"oi oi-fw\" data-icon=\"shopping_cart\" role=\"presentation\"/"
-"><span class=\"o_label small ms-1\">Add to Cart</span>"
+"<i class=\"oi oi-fw\" data-icon=\"shopping_cart\" role=\"img\" aria-"
+"hidden=\"true\"/><span class=\"o_label small ms-1\">Add to Cart</span>"
 msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
-msgid "<i class=\"oi\" data-icon=\"east\"/> All Products"
-msgstr "<i class=\"oi\" data-icon=\"east\"/> Todos los productos"
+msgid ""
+"<i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/> All "
+"Products"
+msgstr ""
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.floating_bar
+#: model_terms:ir.ui.view,arch_db:website_sale.products
+msgid ""
+"<i class=\"oi\" data-icon=\"tune\" role=\"img\" aria-label=\"Set filters\"/>"
+msgstr ""
 
 #. module: website_sale
 #. odoo-python
@@ -784,17 +790,26 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<p>\n"
+"Se envió una solicitud de retirada para la orden <t t-"
+"out=\"object.order_reference\">S00001</t>.\n"
+"</p>\n"
+"<div style=\"margin: 16px 0; text-align: center;\">\n"
+"    <a t-att-href=\"ctx.get('order_access_link')\" target=\"_blank\" "
+"style=\"background-color: #875A7B; padding: 8px 16px; text-decoration: none; "
+"color: #fff; border-radius: 5px; font-size: 14px; display: inline-block;\">\n"
+"        Ver orden\n"
+"    </a>\n"
+"</div>\n"
+"            "
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid ""
 "<small class=\"mx-auto\"><b>Clear Filters</b></small>\n"
 "                                        <i class=\"oi\" data-"
-"icon=\"close_small\" role=\"presentation\"/>"
+"icon=\"close_small\" role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
-"<small class=\"mx-auto\"><b>Limpiar filtros</b></small>\n"
-"                                        <i class=\"oi\" data-"
-"icon=\"close_small\" role=\"presentation\"/>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.address
@@ -803,8 +818,12 @@ msgstr "<span class=\"align-middle\">¿Ya tienes una cuenta?</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
-msgid "<span class=\"align-middle\">to follow your order.</span>"
-msgstr "<span class=\"align-middle\">para dar seguimiento a tu orden.</span>"
+msgid ""
+"<span class=\"align-middle\">or</span>\n"
+"                    <a href=\"/web/login?redirect=/shop/confirmation/"
+"link_order\" class=\"align-middle o_translate_inline\">Sign In</a>\n"
+"                    <span class=\"align-middle\">to follow your order.</span>"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_wishlist
@@ -871,11 +890,10 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.comparison_button
 msgid ""
-"<span class=\"oi oi-fw o_not-animable\" data-icon=\"swap_horiz\"/>\n"
+"<span class=\"oi oi-fw o_not-animable\" data-icon=\"swap_horiz\" "
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "            <span class=\"o_label small ms-2\">Compare</span>"
 msgstr ""
-"<span class=\"oi oi-fw o_not-animable\" data-icon=\"swap_horiz\"/>\n"
-"            <span class=\"o_label small ms-2\">Comparar</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.navigation_buttons
@@ -888,36 +906,21 @@ msgid ""
 "<span class=\"s_badge badge text-bg-primary o_animable\" data-"
 "name=\"Badge\">\n"
 "                                    <i class=\"oi oi-fw o_not-animable\" "
-"data-icon=\"attach_money\"/> Low Prices\n"
+"data-icon=\"attach_money\" role=\"img\" aria-hidden=\"true\"/> Low Prices\n"
 "                                </span>\n"
 "                                <span class=\"s_badge badge text-bg-primary "
 "o_animable\" data-name=\"Badge\">\n"
 "                                    <i class=\"oi oi-fw o_not-animable\" "
-"data-icon=\"shopping_basket\"/>\n"
+"data-icon=\"shopping_basket\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                                    Easy Returns\n"
 "                                </span>\n"
 "                                <span class=\"s_badge badge text-bg-primary "
 "o_animable\" data-name=\"Badge\">\n"
 "                                    <i class=\"oi oi-fw o_not-animable\" "
-"data-icon=\"local_shipping\"/> Fast Shipping\n"
+"data-icon=\"local_shipping\" role=\"img\" aria-hidden=\"true\"/> Fast "
+"Shipping\n"
 "                                </span>"
 msgstr ""
-"<span class=\"s_badge badge text-bg-primary o_animable\" data-"
-"name=\"Badge\">\n"
-"                                    <i class=\"oi oi-fw o_not-animable\" "
-"data-icon=\"attach_money\"/> Precios bajos\n"
-"                                </span>\n"
-"                                <span class=\"s_badge badge text-bg-primary "
-"o_animable\" data-name=\"Badge\">\n"
-"                                    <i class=\"oi oi-fw o_not-animable\" "
-"data-icon=\"shopping_basket\"/>\n"
-"                                    Devoluciones fáciles\n"
-"                                </span>\n"
-"                                <span class=\"s_badge badge text-bg-primary "
-"o_animable\" data-name=\"Badge\">\n"
-"                                    <i class=\"oi oi-fw o_not-animable\" "
-"data-icon=\"local_shipping\"/> Envíos rápidos\n"
-"                                </span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
@@ -1030,7 +1033,7 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.documents
 msgid "<span>Documents</span>"
-msgstr ""
+msgstr "<span>Documentos</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
@@ -1066,14 +1069,14 @@ msgstr "<strong>Total</strong>"
 #: model:mail.template,body_html:website_sale.email_template_back_in_stock
 msgid ""
 "<t t-set=\"website\" t-value=\"object.website_id or object.env.website or "
-"object.env.website.browse(env.context.get('host_id'))\"/>\n"
+"object.env.website.browse(env.context.get('host_id'))\"></t>\n"
 "                <div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <t t-if=\"website\" t-set=\"logo_src\" t-"
-"value=\"website.image_url(website, 'logo')\"/>\n"
+"value=\"website.image_url(website, 'logo')\"></t>\n"
 "                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
-"company=#{object.company_id.id}\"/>\n"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display:block; "
-"height:50px; margin:0 0 16px;\" alt=\"Logo\"/>\n"
+"height:50px; margin:0 0 16px;\" alt=\"Logo\">\n"
 "                    <p>\n"
 "                        Hello <t t-out=\"ctx.get('customer_name')"
 "\">Customer</t>,\n"
@@ -1104,7 +1107,7 @@ msgid ""
 "padding: 0 10px 10px 0; vertical-align: top;\">\n"
 "                                    <img t-att-"
 "src=\"website.image_url(object, 'image_1920')\" style=\"width: 100px; "
-"height: 100px; object-fit: contain;\" alt=\"Product image\"/>\n"
+"height: 100px; object-fit: contain;\" alt=\"Product image\">\n"
 "                                </td>\n"
 "                                <td style=\"padding-bottom: 8px; vertical-"
 "align: top;\">\n"
@@ -1127,7 +1130,8 @@ msgid ""
 "                                <td width=\"19%\" align=\"right\" "
 "style=\"max-width: 100%; vertical-align: top;\">\n"
 "                                    <t t-"
-"out=\"format_amount(object.list_price, object.currency_id)\">$ 450</t>\n"
+"out=\"format_amount(ctx.get('product_price') or 0, object.currency_id)\">$ "
+"450</t>\n"
 "                                </td>\n"
 "                            </tr>\n"
 "                        </table>\n"
@@ -1136,20 +1140,20 @@ msgid ""
 "            "
 msgstr ""
 "<t t-set=\"website\" t-value=\"object.website_id or object.env.website or "
-"object.env.website.browse(env.context.get('host_id'))\"/>\n"
+"object.env.website.browse(env.context.get('host_id'))\"></t>\n"
 "                <div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <t t-if=\"website\" t-set=\"logo_src\" t-"
-"value=\"website.image_url(website, 'logo')\"/>\n"
+"value=\"website.image_url(website, 'logo')\"></t>\n"
 "                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
-"company=#{object.company_id.id}\"/>\n"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display:block; "
-"height:50px; margin:0 0 16px;\" alt=\"Logo\"/>\n"
+"height:50px; margin:0 0 16px;\" alt=\"Logotipo\">\n"
 "                    <p>\n"
-"                        Hola <t t-out=\"ctx.get('customer_name')\">cliente</"
+"                        Hola, <t t-out=\"ctx.get('customer_name')\">cliente</"
 "t>,\n"
 "                    </p>\n"
-"                    <p>¡El producto que esperabas ya está disponible otra "
-"vez!</p>\n"
+"                    <p>¡El producto que estabas esperando está disponible "
+"otra vez!</p>\n"
 "                    <div t-if=\"not is_html_empty(user.signature)\" "
 "style=\"font-size: 14px; margin: 0 0 16px;\">\n"
 "                        <t t-out=\"user.signature or ''\">Mitchell Admin</"
@@ -1174,7 +1178,7 @@ msgstr ""
 "padding: 0 10px 10px 0; vertical-align: top;\">\n"
 "                                    <img t-att-"
 "src=\"website.image_url(object, 'image_1920')\" style=\"width: 100px; "
-"height: 100px; object-fit: contain;\" alt=\"Imagen del producto\"/>\n"
+"height: 100px; object-fit: contain;\" alt=\"Imagen del producto\">\n"
 "                                </td>\n"
 "                                <td style=\"padding-bottom: 8px; vertical-"
 "align: top;\">\n"
@@ -1182,14 +1186,14 @@ msgstr ""
 "size:14px; color:%s;' % ((website and "
 "website.company_id.email_secondary_color) or '#875A7B')\">\n"
 "                                        <strong t-out=\"object.name or "
-"''\">Combinación de escritorio</strong>\n"
+"''\">Paquete de escritorio</strong>\n"
 "                                    </h2>\n"
 "                                    <p t-"
 "if=\"object.product_template_attribute_value_ids\" style=\"margin: 4px "
 "0;\">\n"
-"                                        ( <t t-out=\"', "
+"                                        (<t t-out=\"', "
 "'.join(object.product_template_attribute_value_ids.mapped('name'))\">Madera</"
-"t> )\n"
+"t>)\n"
 "                                    </p>\n"
 "                                    <t t-out=\"object.description_ecommerce "
 "or ''\">Descripción del escritorio</t>\n"
@@ -1197,7 +1201,8 @@ msgstr ""
 "                                <td width=\"19%\" align=\"right\" "
 "style=\"max-width: 100%; vertical-align: top;\">\n"
 "                                    <t t-"
-"out=\"format_amount(object.list_price, object.currency_id)\">$450</t>\n"
+"out=\"format_amount(ctx.get('product_price') or 0, object.currency_id)"
+"\">$4500</t>\n"
 "                                </td>\n"
 "                            </tr>\n"
 "                        </table>\n"
@@ -1209,17 +1214,28 @@ msgstr ""
 #: model:mail.template,body_html:website_sale.mail_template_sale_withdrawal_request_confirmation
 msgid ""
 "<t>\n"
-"Hello,<br/><br/>\n"
+"Hello,<br><br>\n"
 "This email confirms that we have received your request to cancel Order <t t-"
-"out=\"object.name\">S00001</t>.<br/><br/>\n"
+"out=\"object.name\">S00001</t>.<br><br>\n"
 "Our team is currently reviewing your request. We will notify you once it is "
-"processed.<br/><br/>\n"
-"Sincerely,<br/>\n"
+"processed.<br><br>\n"
+"Sincerely,<br>\n"
 "<t t-out=\"(object.company_id or object.user_id.company_id or "
 "user.company_id).name\">YourCompany</t> Team\n"
 "</t>\n"
 "            "
 msgstr ""
+"<t>\n"
+"Hola,<br><br>\n"
+"Este correo confirma que recibimos tu solicitud para cancelar la orden <t t-"
+"out=\"object.name\">S00001</t>.<br><br>\n"
+"Nuestro equipo está revisando tu solicitud. Te avisaremos cuando la "
+"procesemos.<br><br>\n"
+"Saludos,<br>\n"
+"El equipo de <t t-out=\"(object.company_id or object.user_id.company_id or "
+"user.company_id).name\">TuEmpresa</t>\n"
+"</t>\n"
+"            "
 
 #. module: website_sale
 #: model:mail.template,body_html:website_sale.mail_template_sale_cart_recovery
@@ -1236,21 +1252,21 @@ msgid ""
 "0px 0px 0px 0px; border-collapse:collapse;\" role=\"presentation\">\n"
 "                <tr><td valign=\"top\" style=\"font-size: 14px;\">\n"
 "                    <t t-set=\"color\" t-"
-"value=\"object.company_id.email_secondary_color or '#875A7B'\"/>\n"
+"value=\"object.company_id.email_secondary_color or '#875A7B'\"></t>\n"
 "                    <t t-if=\"'website_id' in object and object.website_id\" "
 "t-set=\"logo_src\" t-value=\"object.website_id.image_url(object.website_id, "
-"'logo')\"/>\n"
+"'logo')\"></t>\n"
 "                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
-"company=#{object.company_id.id}\"/>\n"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display: block; "
-"height: 50px; margin: 0 0 16px;\" alt=\"Logo\"/>\n"
+"height: 50px; margin: 0 0 16px;\" alt=\"Logo\">\n"
 "                    <p style=\"margin: 0 0 12px; line-height: 18px;\">\n"
 "                        Hello <t t-out=\"object.partner_id.display_name or "
 "''\">Johnny Tester</t>,\n"
-"                        <br/><br/>\n"
-"                        You did not complete your online order.<br/>\n"
-"                        Do you have any question about our products?<br/>\n"
-"                        Just reply to this email to discuss!<br/>\n"
+"                        <br><br>\n"
+"                        You did not complete your online order.<br>\n"
+"                        Do you have any question about our products?<br>\n"
+"                        Just reply to this email to discuss!<br>\n"
 "                    </p>\n"
 "                    <t t-if=\"not is_html_empty(user.signature)\">\n"
 "                        <div style=\"font-size: 14px; margin: 0 0 16px;\"><t "
@@ -1285,7 +1301,7 @@ msgid ""
 "120px; padding: 0 10px 10px 0; vertical-align: top;\">\n"
 "                                            <img t-attf-src=\"/web/image/"
 "product.product/{{ line.product_id.id }}/image_128\" style=\"width: 100px; "
-"height: 100px; object-fit: contain;\" alt=\"Product image\"/>\n"
+"height: 100px; object-fit: contain;\" alt=\"Product image\">\n"
 "                                        </td>\n"
 "                                        <td align=\"left\" style=\"vertical-"
 "align: top; padding-bottom: 22px;\">\n"
@@ -1299,15 +1315,15 @@ msgid ""
 "#6c757d;\">\n"
 "                                                    <t t-out=\"', "
 "'.join(line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                                </span>\n"
 "                                            </h3>\n"
 "                                            <t t-set=\"combo_line_idx\" t-"
-"value=\"0\"/>\n"
+"value=\"0\"></t>\n"
 "                                            <t t-set=\"totalComboLines\" t-"
-"value=\"0\"/>\n"
+"value=\"0\"></t>\n"
 "                                            <t t-set=\"line_idx\" t-"
-"value=\"line_index\"/>\n"
+"value=\"line_index\"></t>\n"
 "                                            <t t-"
 "foreach=\"object.order_line\" t-as=\"combo_liness\">\n"
 "                                                <t t-if=\"(not hasattr(line, "
@@ -1317,7 +1333,7 @@ msgid ""
 "if=\"combo_liness.linked_line_id.id == line.id and combo_liness.id != "
 "line.id\">\n"
 "                                                        <t t-"
-"set=\"totalComboLines\" t-value=\"totalComboLines + 1\"/>\n"
+"set=\"totalComboLines\" t-value=\"totalComboLines + 1\"></t>\n"
 "                                                    </t>\n"
 "                                                </t>\n"
 "                                            </t>\n"
@@ -1327,45 +1343,45 @@ msgid ""
 "'is_delivery') or not line.is_delivery) and (combo_line.linked_line_id.id == "
 "line.id) and combo_line.combo_item_id and line_idx == line_index\">\n"
 "                                                        <t t-"
-"set=\"borderRadiusStyle\" t-value=\"''\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"''\"></t>\n"
 "                                                        <t t-"
-"set=\"borderTopStyle\" t-value=\"''\"/>\n"
+"set=\"borderTopStyle\" t-value=\"''\"></t>\n"
 "                                                        <t t-"
-"set=\"borderBottomStyle\" t-value=\"''\"/>\n"
+"set=\"borderBottomStyle\" t-value=\"''\"></t>\n"
 "\n"
 "                                                        <t t-"
 "if=\"combo_line.linked_line_id.id == line.id and combo_line.id != "
 "line.id\">\n"
 "                                                            <t t-"
-"set=\"combo_line_idx\" t-value=\"combo_line_idx + 1\"/>\n"
+"set=\"combo_line_idx\" t-value=\"combo_line_idx + 1\"></t>\n"
 "                                                        </t>\n"
 "                                                        <t t-"
 "elif=\"combo_line.id == line.id and line_idx != line_index\">\n"
 "                                                            <t t-"
-"set=\"combo_line_idx\" t-value=\"0\"/>\n"
+"set=\"combo_line_idx\" t-value=\"0\"></t>\n"
 "                                                        </t>\n"
 "                                                        <t t-"
 "if=\"combo_line_idx == 1\">\n"
 "                                                            <t t-"
 "if=\"totalComboLines != 1\">\n"
 "                                                                <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px 6px 0 0;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px 6px 0 0;'\"></t>\n"
 "                                                                <t t-"
-"set=\"borderBottomStyle\" t-value=\"'border-bottom: none;'\"/>\n"
+"set=\"borderBottomStyle\" t-value=\"'border-bottom: none;'\"></t>\n"
 "                                                            </t>\n"
 "                                                            <t t-else=\"\">\n"
 "                                                                <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px;'\"></t>\n"
 "                                                            </t>\n"
 "                                                        </t>\n"
 "                                                        <t t-"
 "elif=\"totalComboLines == combo_line_idx\">\n"
 "                                                            <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 0 0 6px 6px;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 0 0 6px 6px;'\"></t>\n"
 "                                                            <t t-"
 "if=\"totalComboLines != 2\">\n"
 "                                                                <t t-"
-"set=\"borderTopStyle\" t-value=\"'border-top: none;'\"/>\n"
+"set=\"borderTopStyle\" t-value=\"'border-top: none;'\"></t>\n"
 "                                                            </t>\n"
 "                                                        </t>\n"
 "                                                        <div t-attf-"
@@ -1379,7 +1395,7 @@ msgid ""
 "                                                                        <t t-"
 "out=\"', "
 "'.join(combo_line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                                                    </span>\n"
 "                                                                    -\n"
 "                                                                    <span>\n"
@@ -1387,13 +1403,13 @@ msgid ""
 "out=\"int(combo_line.product_uom_qty) or ''\">10000</t>\n"
 "                                                                        <t t-"
 "out=\"combo_line.product_uom_id.name or ''\" t-"
-"if=\"combo_line.order_id.create_uid._has_group('uom.group_uom')\"/>\n"
+"if=\"combo_line.order_id.create_uid._has_group('uom.group_uom')\"></t>\n"
 "                                                                    </span>\n"
 "                                                                    <p t-"
 "if=\"hasattr(combo_line, 'is_rental') and combo_line.is_rental and "
 "combo_line.id == line.id\" style=\"color: #6c757d;\">\n"
 "                                                                        <t t-"
-"out=\"combo_line._get_rental_pricing_description() or ''\"/><br/>\n"
+"out=\"combo_line._get_rental_pricing_description() or ''\"></t><br>\n"
 "                                                                    </p>\n"
 "                                                                    <t t-"
 "if=\"(hasattr(combo_line, 'is_rental') and combo_line.is_rental) or "
@@ -1402,14 +1418,14 @@ msgid ""
 "\">\n"
 "                                                                        <t t-"
 "set=\"description_lines\" t-"
-"value=\"combo_line.get_description_following_lines()\"/>\n"
+"value=\"combo_line.get_description_following_lines()\"></t>\n"
 "                                                                        <div "
 "t-if=\"description_lines\" style=\"color: #6c757d;\">\n"
 "                                                                            <t "
 "t-foreach=\"description_lines\" t-as=\"description_line\">\n"
 "                                                                                <p "
 "t-if=\"description_line\" t-out=\"description_line\" style=\"margin: 4px 0 "
-"0;\"/>\n"
+"0;\"></p>\n"
 "                                                                            </"
 "t>\n"
 "                                                                        </"
@@ -1423,7 +1439,7 @@ msgid ""
 "'is_rental') and line.is_rental\" style=\"margin: 4px 0 0; color: #6c757d;"
 "\">\n"
 "                                                        <t t-"
-"out=\"line._get_rental_pricing_description() or ''\"/><br/>\n"
+"out=\"line._get_rental_pricing_description() or ''\"></t><br>\n"
 "                                                    </p>\n"
 "                                                    <t t-"
 "if=\"(hasattr(combo_line, 'is_rental') and combo_line.is_rental) or "
@@ -1432,14 +1448,14 @@ msgid ""
 "\">\n"
 "                                                        <t t-"
 "set=\"product_description_lines\" t-"
-"value=\"line.get_description_following_lines()\"/>\n"
+"value=\"line.get_description_following_lines()\"></t>\n"
 "                                                        <div t-"
 "if=\"product_description_lines\" style=\"color: #6c757d;\">\n"
 "                                                            <t t-"
 "foreach=\"product_description_lines\" t-as=\"product_description_line\">\n"
 "                                                                <p t-"
 "if=\"product_description_line\" t-out=\"product_description_line\" "
-"style=\"margin: 4px 0 0;\"/>\n"
+"style=\"margin: 4px 0 0;\"></p>\n"
 "                                                            </t>\n"
 "                                                        </div>\n"
 "                                                    </t>\n"
@@ -1452,7 +1468,7 @@ msgid ""
 "out=\"int(line.product_uom_qty) or ''\">10000</t>\n"
 "                                                <t t-"
 "out=\"line.product_uom_id.name or ''\" t-"
-"if=\"line.order_id.create_uid._has_group('uom.group_uom')\"/>\n"
+"if=\"line.order_id.create_uid._has_group('uom.group_uom')\"></t>\n"
 "                                            </span>\n"
 "                                        </td>\n"
 "                                        <td width=\"19%\" align=\"right\" "
@@ -1467,8 +1483,7 @@ msgid ""
 "                                                <span style=\"white-space: "
 "nowrap;\">\n"
 "                                                    <t t-"
-"if=\"object.website_id.show_line_subtotals_tax_selection == "
-"'tax_excluded'\">\n"
+"if=\"object.company_price_include == 'tax_excluded'\">\n"
 "                                                        <t t-"
 "out=\"format_amount(line.price_subtotal, object.currency_id) or ''\">$ "
 "10.00</t>\n"
@@ -1482,9 +1497,10 @@ msgid ""
 "                                            </t>\n"
 "                                            <t t-if=\"hasattr(line, "
 "'recurring_invoice') and line.recurring_invoice\">\n"
-"                                                <br/>\n"
+"                                                <br>\n"
 "                                                <t t-"
-"out=\"line.subscription_plan_id.billing_period_display_sentence or ''\"/>\n"
+"out=\"line.subscription_plan_id.billing_period_display_sentence or ''\"></"
+"t>\n"
 "                                            </t>\n"
 "                                        </td>\n"
 "                                    </tr>\n"
@@ -1516,13 +1532,14 @@ msgid ""
 "                        <t t-if=\"object.tax_totals and "
 "object.tax_totals['subtotals']\">\n"
 "                            <t t-set=\"all_tax_lines\" t-value=\"[tax for "
-"line in object.tax_totals['subtotals'] for tax in line['tax_groups']]\"/>\n"
+"line in object.tax_totals['subtotals'] for tax in line['tax_groups']]\"></"
+"t>\n"
 "                            <table width=\"100%\" t-if=\"all_tax_lines\" "
 "style=\"font-size: 14px; border-collapse:collapse;\" role=\"presentation\">\n"
 "                                <tr t-foreach=\"all_tax_lines\" t-"
 "as=\"tax_line\">\n"
 "                                    <td style=\"padding: 4px 0 8px 0; color: "
-"#495057;\"><span t-out=\"tax_line['group_name']\"/></td>\n"
+"#495057;\"><span t-out=\"tax_line['group_name']\"></span></td>\n"
 "                                    <td style=\"padding: 4px 0 8px 0; text-"
 "align: right; color: #495057;\" width=\"100px\" align=\"right\" t-"
 "out=\"format_amount(tax_line['tax_amount_currency'], object.currency_id) or "
@@ -1545,7 +1562,7 @@ msgid ""
 "                        </table>\n"
 "                    </t>\n"
 "                    <t t-set=\"company\" t-value=\"object.company_id or "
-"object.user_id.company_id or user.company_id\"/>\n"
+"object.user_id.company_id or user.company_id\"></t>\n"
 "                </td></tr>\n"
 "            </table>\n"
 "        </td>\n"
@@ -1566,21 +1583,22 @@ msgstr ""
 "0px 0px 0px 0px; border-collapse:collapse;\" role=\"presentation\">\n"
 "                <tr><td valign=\"top\" style=\"font-size: 14px;\">\n"
 "                    <t t-set=\"color\" t-"
-"value=\"object.company_id.email_secondary_color or '#875A7B'\"/>\n"
+"value=\"object.company_id.email_secondary_color or '#875A7B'\"></t>\n"
 "                    <t t-if=\"'website_id' in object and object.website_id\" "
 "t-set=\"logo_src\" t-value=\"object.website_id.image_url(object.website_id, "
-"'logo')\"/>\n"
+"'logo')\"></t>\n"
 "                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
-"company=#{object.company_id.id}\"/>\n"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display: block; "
-"height: 50px; margin: 0 0 16px;\" alt=\"Logo\"/>\n"
+"height: 50px; margin: 0 0 16px;\" alt=\"Logo\">\n"
 "                    <p style=\"margin: 0 0 12px; line-height: 18px;\">\n"
-"                        Hola <t t-out=\"object.partner_id.display_name or "
-"''\">Juan Pruebas</t>,\n"
-"                        <br/><br/>\n"
-"                        No completaste tu orden en línea.<br/>\n"
-"                        ¿Tienes preguntas sobre nuestros productos?<br/>\n"
-"                        ¡Responde a este correo y conversemos!<br/>\n"
+"                        Hola, <t t-out=\"object.partner_id.display_name or "
+"''\">Juan Pruebas</t>:\n"
+"                        <br><br>\n"
+"                        No completaste tu orden en línea.<br>\n"
+"                        ¿Tienes alguna pregunta sobre nuestros productos?"
+"<br>\n"
+"                        ¡Responde a este correo y conversemos!<br>\n"
 "                    </p>\n"
 "                    <t t-if=\"not is_html_empty(user.signature)\">\n"
 "                        <div style=\"font-size: 14px; margin: 0 0 16px;\"><t "
@@ -1614,7 +1632,7 @@ msgstr ""
 "120px; padding: 0 10px 10px 0; vertical-align: top;\">\n"
 "                                            <img t-attf-src=\"/web/image/"
 "product.product/{{ line.product_id.id }}/image_128\" style=\"width: 100px; "
-"height: 100px; object-fit: contain;\" alt=\"Imagen del producto\"/>\n"
+"height: 100px; object-fit: contain;\" alt=\"Imagen del producto\">\n"
 "                                        </td>\n"
 "                                        <td align=\"left\" style=\"vertical-"
 "align: top; padding-bottom: 22px;\">\n"
@@ -1629,15 +1647,15 @@ msgstr ""
 "#6c757d;\">\n"
 "                                                    <t t-out=\"', "
 "'.join(line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                                </span>\n"
 "                                            </h3>\n"
 "                                            <t t-set=\"combo_line_idx\" t-"
-"value=\"0\"/>\n"
+"value=\"0\"></t>\n"
 "                                            <t t-set=\"totalComboLines\" t-"
-"value=\"0\"/>\n"
+"value=\"0\"></t>\n"
 "                                            <t t-set=\"line_idx\" t-"
-"value=\"line_index\"/>\n"
+"value=\"line_index\"></t>\n"
 "                                            <t t-"
 "foreach=\"object.order_line\" t-as=\"combo_liness\">\n"
 "                                                <t t-if=\"(not hasattr(line, "
@@ -1647,7 +1665,7 @@ msgstr ""
 "if=\"combo_liness.linked_line_id.id == line.id and combo_liness.id != "
 "line.id\">\n"
 "                                                        <t t-"
-"set=\"totalComboLines\" t-value=\"totalComboLines + 1\"/>\n"
+"set=\"totalComboLines\" t-value=\"totalComboLines + 1\"></t>\n"
 "                                                    </t>\n"
 "                                                </t>\n"
 "                                            </t>\n"
@@ -1657,45 +1675,45 @@ msgstr ""
 "'is_delivery') or not line.is_delivery) and (combo_line.linked_line_id.id == "
 "line.id) and combo_line.combo_item_id and line_idx == line_index\">\n"
 "                                                        <t t-"
-"set=\"borderRadiusStyle\" t-value=\"''\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"''\"></t>\n"
 "                                                        <t t-"
-"set=\"borderTopStyle\" t-value=\"''\"/>\n"
+"set=\"borderTopStyle\" t-value=\"''\"></t>\n"
 "                                                        <t t-"
-"set=\"borderBottomStyle\" t-value=\"''\"/>\n"
+"set=\"borderBottomStyle\" t-value=\"''\"></t>\n"
 "\n"
 "                                                        <t t-"
 "if=\"combo_line.linked_line_id.id == line.id and combo_line.id != "
 "line.id\">\n"
 "                                                            <t t-"
-"set=\"combo_line_idx\" t-value=\"combo_line_idx + 1\"/>\n"
+"set=\"combo_line_idx\" t-value=\"combo_line_idx + 1\"></t>\n"
 "                                                        </t>\n"
 "                                                        <t t-"
 "elif=\"combo_line.id == line.id and line_idx != line_index\">\n"
 "                                                            <t t-"
-"set=\"combo_line_idx\" t-value=\"0\"/>\n"
+"set=\"combo_line_idx\" t-value=\"0\"></t>\n"
 "                                                        </t>\n"
 "                                                        <t t-"
 "if=\"combo_line_idx == 1\">\n"
 "                                                            <t t-"
 "if=\"totalComboLines != 1\">\n"
 "                                                                <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px 6px 0 0;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px 6px 0 0;'\"></t>\n"
 "                                                                <t t-"
-"set=\"borderBottomStyle\" t-value=\"'border-bottom: none;'\"/>\n"
+"set=\"borderBottomStyle\" t-value=\"'border-bottom: none;'\"></t>\n"
 "                                                            </t>\n"
 "                                                            <t t-else=\"\">\n"
 "                                                                <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 6px;'\"></t>\n"
 "                                                            </t>\n"
 "                                                        </t>\n"
 "                                                        <t t-"
 "elif=\"totalComboLines == combo_line_idx\">\n"
 "                                                            <t t-"
-"set=\"borderRadiusStyle\" t-value=\"'border-radius: 0 0 6px 6px;'\"/>\n"
+"set=\"borderRadiusStyle\" t-value=\"'border-radius: 0 0 6px 6px;'\"></t>\n"
 "                                                            <t t-"
 "if=\"totalComboLines != 2\">\n"
 "                                                                <t t-"
-"set=\"borderTopStyle\" t-value=\"'border-top: none;'\"/>\n"
+"set=\"borderTopStyle\" t-value=\"'border-top: none;'\"></t>\n"
 "                                                            </t>\n"
 "                                                        </t>\n"
 "                                                        <div t-attf-"
@@ -1710,7 +1728,7 @@ msgstr ""
 "                                                                        <t t-"
 "out=\"', "
 "'.join(combo_line.product_id.product_template_attribute_value_ids.mapped('name'))"
-"\"/>\n"
+"\"></t>\n"
 "                                                                    </span>\n"
 "                                                                    -\n"
 "                                                                    <span>\n"
@@ -1718,13 +1736,13 @@ msgstr ""
 "out=\"int(combo_line.product_uom_qty) or ''\">10000</t>\n"
 "                                                                        <t t-"
 "out=\"combo_line.product_uom_id.name or ''\" t-"
-"if=\"combo_line.order_id.create_uid._has_group('uom.group_uom')\"/>\n"
+"if=\"combo_line.order_id.create_uid._has_group('uom.group_uom')\"></t>\n"
 "                                                                    </span>\n"
 "                                                                    <p t-"
 "if=\"hasattr(combo_line, 'is_rental') and combo_line.is_rental and "
 "combo_line.id == line.id\" style=\"color: #6c757d;\">\n"
 "                                                                        <t t-"
-"out=\"combo_line._get_rental_pricing_description() or ''\"/><br/>\n"
+"out=\"combo_line._get_rental_pricing_description() or ''\"></t><br>\n"
 "                                                                    </p>\n"
 "                                                                    <t t-"
 "if=\"(hasattr(combo_line, 'is_rental') and combo_line.is_rental) or "
@@ -1733,14 +1751,14 @@ msgstr ""
 "\">\n"
 "                                                                        <t t-"
 "set=\"description_lines\" t-"
-"value=\"combo_line.get_description_following_lines()\"/>\n"
+"value=\"combo_line.get_description_following_lines()\"></t>\n"
 "                                                                        <div "
 "t-if=\"description_lines\" style=\"color: #6c757d;\">\n"
 "                                                                            <t "
 "t-foreach=\"description_lines\" t-as=\"description_line\">\n"
 "                                                                                <p "
 "t-if=\"description_line\" t-out=\"description_line\" style=\"margin: 4px 0 "
-"0;\"/>\n"
+"0;\"></p>\n"
 "                                                                            </"
 "t>\n"
 "                                                                        </"
@@ -1754,7 +1772,7 @@ msgstr ""
 "'is_rental') and line.is_rental\" style=\"margin: 4px 0 0; color: #6c757d;"
 "\">\n"
 "                                                        <t t-"
-"out=\"line._get_rental_pricing_description() or ''\"/><br/>\n"
+"out=\"line._get_rental_pricing_description() or ''\"></t><br>\n"
 "                                                    </p>\n"
 "                                                    <t t-"
 "if=\"(hasattr(combo_line, 'is_rental') and combo_line.is_rental) or "
@@ -1763,14 +1781,14 @@ msgstr ""
 "\">\n"
 "                                                        <t t-"
 "set=\"product_description_lines\" t-"
-"value=\"line.get_description_following_lines()\"/>\n"
+"value=\"line.get_description_following_lines()\"></t>\n"
 "                                                        <div t-"
 "if=\"product_description_lines\" style=\"color: #6c757d;\">\n"
 "                                                            <t t-"
 "foreach=\"product_description_lines\" t-as=\"product_description_line\">\n"
 "                                                                <p t-"
 "if=\"product_description_line\" t-out=\"product_description_line\" "
-"style=\"margin: 4px 0 0;\"/>\n"
+"style=\"margin: 4px 0 0;\"></p>\n"
 "                                                            </t>\n"
 "                                                        </div>\n"
 "                                                    </t>\n"
@@ -1783,7 +1801,7 @@ msgstr ""
 "out=\"int(line.product_uom_qty) or ''\">10000</t>\n"
 "                                                <t t-"
 "out=\"line.product_uom_id.name or ''\" t-"
-"if=\"line.order_id.create_uid._has_group('uom.group_uom')\"/>\n"
+"if=\"line.order_id.create_uid._has_group('uom.group_uom')\"></t>\n"
 "                                            </span>\n"
 "                                        </td>\n"
 "                                        <td width=\"19%\" align=\"right\" "
@@ -1792,30 +1810,30 @@ msgstr ""
 "'combo'\">\n"
 "                                                <span t-"
 "out=\"format_amount(line._get_cart_display_price(), object.currency_id) or "
-"''\">$ 10.00</span>\n"
+"''\">$10.00</span>\n"
 "                                            </t>\n"
 "                                            <t t-else=\"\">\n"
 "                                                <span style=\"white-space: "
 "nowrap;\">\n"
 "                                                    <t t-"
-"if=\"object.website_id.show_line_subtotals_tax_selection == "
-"'tax_excluded'\">\n"
+"if=\"object.company_price_include == 'tax_excluded'\">\n"
 "                                                        <t t-"
-"out=\"format_amount(line.price_subtotal, object.currency_id) or ''\">$ "
-"10.00</t>\n"
+"out=\"format_amount(line.price_subtotal, object.currency_id) or ''\">$10.00</"
+"t>\n"
 "                                                    </t>\n"
 "                                                    <t t-else=\"\">\n"
 "                                                        <t t-"
-"out=\"format_amount(line.price_total, object.currency_id) or ''\">$ 10.00</"
+"out=\"format_amount(line.price_total, object.currency_id) or ''\">$10.00</"
 "t>\n"
 "                                                    </t>\n"
 "                                                </span>\n"
 "                                            </t>\n"
 "                                            <t t-if=\"hasattr(line, "
 "'recurring_invoice') and line.recurring_invoice\">\n"
-"                                                <br/>\n"
+"                                                <br>\n"
 "                                                <t t-"
-"out=\"line.subscription_plan_id.billing_period_display_sentence or ''\"/>\n"
+"out=\"line.subscription_plan_id.billing_period_display_sentence or ''\"></"
+"t>\n"
 "                                            </t>\n"
 "                                        </td>\n"
 "                                    </tr>\n"
@@ -1847,17 +1865,18 @@ msgstr ""
 "                        <t t-if=\"object.tax_totals and "
 "object.tax_totals['subtotals']\">\n"
 "                            <t t-set=\"all_tax_lines\" t-value=\"[tax for "
-"line in object.tax_totals['subtotals'] for tax in line['tax_groups']]\"/>\n"
+"line in object.tax_totals['subtotals'] for tax in line['tax_groups']]\"></"
+"t>\n"
 "                            <table width=\"100%\" t-if=\"all_tax_lines\" "
 "style=\"font-size: 14px; border-collapse:collapse;\" role=\"presentation\">\n"
 "                                <tr t-foreach=\"all_tax_lines\" t-"
 "as=\"tax_line\">\n"
 "                                    <td style=\"padding: 4px 0 8px 0; color: "
-"#495057;\"><span t-out=\"tax_line['group_name']\"/></td>\n"
+"#495057;\"><span t-out=\"tax_line['group_name']\"></span></td>\n"
 "                                    <td style=\"padding: 4px 0 8px 0; text-"
 "align: right; color: #495057;\" width=\"100px\" align=\"right\" t-"
 "out=\"format_amount(tax_line['tax_amount_currency'], object.currency_id) or "
-"''\">$ 0.00</td>\n"
+"''\">$0.00</td>\n"
 "                                </tr>\n"
 "                            </table>\n"
 "                        </t>\n"
@@ -1876,7 +1895,7 @@ msgstr ""
 "                        </table>\n"
 "                    </t>\n"
 "                    <t t-set=\"company\" t-value=\"object.company_id or "
-"object.user_id.company_id or user.company_id\"/>\n"
+"object.user_id.company_id or user.company_id\"></t>\n"
 "                </td></tr>\n"
 "            </table>\n"
 "        </td>\n"
@@ -1886,7 +1905,6 @@ msgstr ""
 "            "
 
 #. module: website_sale
-#: model:ir.model.fields,help:website_sale.field_delivery_carrier__website_description
 #: model:ir.model.fields,help:website_sale.field_product_product__description_sale
 #: model:ir.model.fields,help:website_sale.field_product_template__description_sale
 msgid ""
@@ -1939,6 +1957,8 @@ msgstr ""
 msgid ""
 "A stock notification can only exist once per product, website and partner."
 msgstr ""
+"Solo puede existir una notificación de disponibilidad por producto, sitio "
+"web y contacto."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
@@ -1965,6 +1985,11 @@ msgid "Abandoned Carts"
 msgstr "Carritos abandonados"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_crm_team__abandoned_carts_amount
+msgid "Abandoned Carts Amount"
+msgstr ""
+
+#. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__cart_abandoned_delay
 #: model:ir.model.fields,field_description:website_sale.field_website__cart_abandoned_delay
 msgid "Abandoned Delay"
@@ -1982,9 +2007,14 @@ msgid "Accept Terms"
 msgstr "Aceptar términos"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_product_pricelist__code
+msgid "Access Code"
+msgstr "Código de acceso"
+
+#. module: website_sale
 #: model:ir.model,name:website_sale.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Grupos de acceso"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__access_token
@@ -1994,9 +2024,11 @@ msgstr "Token de acceso"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_document__attached_on_sale
 msgid "Accessible"
-msgstr ""
+msgstr "Accesible"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_product_product__accessory_product_ids
+#: model:ir.model.fields,field_description:website_sale.field_product_template__accessory_product_ids
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
 msgid "Accessories"
 msgstr "Accesorios"
@@ -2015,12 +2047,6 @@ msgid ""
 msgstr ""
 "Los accesorios aparecerán cuando el cliente revise el carrito antes de pagar "
 "(estrategia de venta cruzada)."
-
-#. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_product_product__accessory_product_ids
-#: model:ir.model.fields,field_description:website_sale.field_product_template__accessory_product_ids
-msgid "Accessory Products"
-msgstr "Accesorios"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2057,7 +2083,7 @@ msgstr "Agregar"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_tag_option.xml:0
 msgid "Add Image"
-msgstr ""
+msgstr "Agregar imagen"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_normal_form_view
@@ -2109,10 +2135,16 @@ msgid "Add an address"
 msgstr "Agrega una dirección"
 
 #. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+msgid "Add an icon to the labels of required or optional fields"
+msgstr ""
+
+#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.container_dropzone_above_product_details
 #: model_terms:ir.ui.view,arch_db:website_sale.container_dropzone_below_product_details
 msgid "Add elements to all products"
-msgstr ""
+msgstr "Agregar elementos a todos los productos"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines_quantity
@@ -2138,6 +2170,7 @@ msgstr "Botón de Agregar al carrito"
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/product_configurator_dialog/product_configurator_dialog.xml:0
+#: model_terms:ir.ui.view,arch_db:website_sale.quick_reorder_history
 #: model_terms:ir.ui.view,arch_db:website_sale.shop_product_buttons
 msgid "Add to cart"
 msgstr "Agregar al carrito"
@@ -2159,6 +2192,37 @@ msgstr "Agregar a la lista de deseos"
 #: model:website.checkout.step,name:website_sale.checkout_step_delivery
 msgid "Address"
 msgstr "Dirección"
+
+#. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/website_sale_options.xml:0
+msgid "Address Form"
+msgstr ""
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_website__address_form_label_marker
+msgid "Address Form Label Marker"
+msgstr ""
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_website__address_form_label_marker_color
+msgid "Address Form Label Marker Color"
+msgstr ""
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_website__address_form_label_position
+msgid "Address Form Label Position"
+msgstr ""
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_website__address_form_label_width
+msgid "Address Form Label Width"
+msgstr ""
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_website__address_form_marked_fields
+msgid "Address Form Marked Fields"
+msgstr ""
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_sale_order__alerts
@@ -2216,7 +2280,7 @@ msgstr "Todos los productos"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option_plugin.js:0
 msgid "All categories"
-msgstr ""
+msgstr "Todas las categorías"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2243,11 +2307,6 @@ msgid ""
 msgstr ""
 "Permite que los clientes recojan sus compras en línea en su tienda y paguen "
 "en persona."
-
-#. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
-msgid "Allow selection up to"
-msgstr "Permitir selección hasta"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_pricelist__selectable
@@ -2285,31 +2344,23 @@ msgstr ""
 
 #. module: website_sale
 #: model:ir.actions.server,name:website_sale.dynamic_snippet_alternative_products
-#: model:ir.model.fields,field_description:website_sale.field_product_product__alternative_product_ids
-#: model:ir.model.fields,field_description:website_sale.field_product_template__alternative_product_ids
 #: model:website.snippet.filter,name:website_sale.dynamic_filter_cross_selling_alternative_products
-#: model_terms:ir.ui.view,arch_db:website_sale.alternative_products
 msgid "Alternative Products"
 msgstr "Productos alternos"
 
 #. module: website_sale
 #. odoo-javascript
-#: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
+#: code:addons/website_sale/static/src/website_builder/donation/donation.edit.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_inline
 msgid "Amount"
 msgstr "Importe"
 
 #. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_crm_team__abandoned_carts_amount
-msgid "Amount of Abandoned Carts"
-msgstr "Cantidad de carritos abandonados"
-
-#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/product_image/attribute_value_selector/attribute_value_selector.xml:0
 msgid "And"
-msgstr ""
+msgstr "Y"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.shop_page_empty_screen
@@ -2351,7 +2402,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/product_image/attribute_value_selector/attribute_value_selector.xml:0
 msgid "Apply to attributes"
-msgstr ""
+msgstr "Aplicar a los atributos"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2384,11 +2435,10 @@ msgstr "Categorías de atributos"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_image__attribute_value_ids
 msgid "Attribute Value"
-msgstr ""
+msgstr "Valor del atributo"
 
 #. module: website_sale
 #: model:ir.ui.menu,name:website_sale.menu_product_attribute_action
-#: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Attributes"
 msgstr "Atributos"
 
@@ -2573,18 +2623,12 @@ msgstr "Negrita"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid ""
-"Boost your sales with multiple kinds of programs: Coupons, "
+"Boost your sales with multiple types of programs: Coupons, "
 "Promotions,                            Gift Card, Loyalty. Specific "
 "conditions can be set (products, customers,                            "
 "minimum purchase amount, period). Rewards can be discounts (% or "
 "amount)                            or free products."
 msgstr ""
-"Aumenta tus ventas con varios tipos de programas: cupones, "
-"promociones,                             tarjetas de regalo y programas de "
-"lealtad. Puedes definir condiciones específicas (productos, "
-"clientes,                            importe mínimo de compra, periodo). Las "
-"recompensas pueden ser descuentos (en porcentaje o en "
-"importe)                            o productos gratis."
 
 #. module: website_sale
 #. odoo-javascript
@@ -2673,7 +2717,7 @@ msgstr "Vencimiento de la caché"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_image__can_image_1024_be_zoomed
 msgid "Can Image 1024 be zoomed"
-msgstr "La imagen 1024 puede agrandarse"
+msgstr "La imagen 1024 puede ampliarse"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__can_publish
@@ -2734,6 +2778,7 @@ msgstr "Ya se ha enviado el correo electrónico para recuperar el carrito"
 #: model:ir.model.fields,field_description:website_sale.field_website__prevent_sale_for_categories
 #: model:ir.ui.menu,name:website_sale.menu_catalog_categories
 #: model_terms:ir.ui.view,arch_db:website_sale.filmstrip_categories
+#: model_terms:ir.ui.view,arch_db:website_sale.product_product_view_form_normalized
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_view_tree_website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.snippets
@@ -2798,6 +2843,7 @@ msgstr "Lampas de techo"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/dynamic_snippet_category_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Center"
 msgstr "Centro"
@@ -2845,15 +2891,15 @@ msgstr "Chips"
 
 #. module: website_sale
 #. odoo-javascript
-#: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
+#: code:addons/website_sale/static/src/website_builder/donation/donation.edit.xml:0
 msgid "Choose Your Amount"
 msgstr "Elige tu importe"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
-msgid "Choose one pre-made preset and customise it as you wish"
-msgstr "Elige un diseño predefinido y personalízalo como quieras"
+msgid "Choose one pre-made preset and customize it as you wish"
+msgstr ""
 
 #. module: website_sale
 #. odoo-javascript
@@ -2861,11 +2907,6 @@ msgstr "Elige un diseño predefinido y personalízalo como quieras"
 #: code:addons/website_sale/static/src/js/client_actions/configurator/shopPageSelectionScreen.xml:0
 msgid "Choose your"
 msgstr "Elige tu"
-
-#. module: website_sale
-#: model:product.pricelist,name:website_sale.list_christmas
-msgid "Christmas"
-msgstr "Navidad"
 
 #. module: website_sale
 #. odoo-python
@@ -2940,6 +2981,7 @@ msgstr "Elementos en los que se puede hacer clic"
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/components/alert_banner/alert_banner.xml:0
+#: code:addons/website_sale/static/src/xml/website_sale_image_viewer.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale.checkout_layout
 #: model_terms:ir.ui.view,arch_db:website_sale.quick_reorder_sidebar
 msgid "Close"
@@ -2973,7 +3015,7 @@ msgstr "Color"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_category_options.xml:0
 msgid "Color Filter"
-msgstr ""
+msgstr "Filtro de color"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2995,11 +3037,6 @@ msgid "Columns"
 msgstr "Columnas"
 
 #. module: website_sale
-#: model:ir.ui.menu,name:website_sale.menu_product_combos
-msgid "Combo Choices"
-msgstr "Opciones de los combos"
-
-#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_products_option.xml:0
 msgid ""
@@ -3018,7 +3055,7 @@ msgstr "Empresa"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/checkout_page_option.xml:0
 msgid "Company Details"
-msgstr ""
+msgstr "Datos de la empresa"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3275,6 +3312,7 @@ msgstr "Categoría actual o todo"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/donation/donation.edit.xml:0
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
 msgid "Custom Amount"
@@ -3400,6 +3438,11 @@ msgid "Define a new ribbon"
 msgstr "Defina una nueva cinta de opciones"
 
 #. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.website_sale_pricelist_form_view
+msgid "Defined on website"
+msgstr "Definido en el sitio web"
+
+#. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_ribbon__assign
 msgid ""
 "Defines how this ribbon is assigned to products:\n"
@@ -3460,14 +3503,14 @@ msgid "Delivery Calendar"
 msgstr "Calendario de entrega"
 
 #. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__delivery_estimate_lead_days
-msgid "Delivery Estimate Lead Days"
-msgstr "Plazo estimado de entrega"
+#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__delivery_estimate_max_days
+msgid "Delivery Estimate Max Days"
+msgstr ""
 
 #. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__delivery_estimate_range_days
-msgid "Delivery Estimate Range Days"
-msgstr "Rango estimado de entrega en días"
+#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__delivery_estimate_min_days
+msgid "Delivery Estimate Min Days"
+msgstr ""
 
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_delivery_carrier
@@ -3498,17 +3541,6 @@ msgstr "Método de entrega"
 #: model_terms:ir.ui.view,arch_db:website_sale.product_public_category_form_view
 msgid "Description"
 msgstr "Descripción"
-
-#. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
-msgid "Description displayed on the eCommerce and on online quotations."
-msgstr ""
-"Descripción mostrada en Comercio electrónico y en las cotizaciones en línea."
-
-#. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__website_description
-msgid "Description for Online Quotations"
-msgstr "Descripción de las cotizaciones en línea"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__website_description
@@ -3602,8 +3634,8 @@ msgstr "Deshabilitado (comprar como invitado)"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.coupon_form
-msgid "Discount code..."
-msgstr "Código de descuento..."
+msgid "Discount code"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -3672,6 +3704,8 @@ msgid "Display Options"
 msgstr "Mostrar opciones"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_res_config_settings__show_line_subtotals_tax_selection
+#: model:ir.model.fields,field_description:website_sale.field_website__show_line_subtotals_tax_selection
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Display Product Prices"
 msgstr "Mostrar los precios de los productos"
@@ -3683,11 +3717,11 @@ msgid "Display Type"
 msgstr "Mostrar tipo"
 
 #. module: website_sale
-#: model:ir.model.fields,help:website_sale.field_delivery_carrier__enable_delivery_estimate
-msgid "Display estimated date to your customer. Editable if range is defined."
+#: model:ir.model.fields,help:website_sale.field_delivery_carrier__delivery_estimate_mode
+msgid ""
+"Display an estimated date to your customer. With 'User Choice', the customer "
+"picks a date inside the defined range."
 msgstr ""
-"Muestra la fecha estimada a tu cliente. Se puede editar si el rango está "
-"definido."
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_website__show_category_description
@@ -3706,11 +3740,6 @@ msgid ""
 msgstr ""
 "Muestra el título de la categoría en la página de la tienda. Corresponde a "
 "la opción \"Mostrar título\" del editor."
-
-#. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
-msgid "Displayed in bottom of product pages"
-msgstr "Aparecen en la parte inferior de las páginas de los productos."
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_public_category__cover_image
@@ -3738,12 +3767,6 @@ msgstr "No encontramos el producto de donación."
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/product_template.py:0
-msgid "Donation products cannot be archived."
-msgstr "No puedes archivar los productos de donación."
-
-#. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/product_template.py:0
 msgid "Donation products cannot be deleted."
 msgstr "No puedes eliminar los productos de donación."
 
@@ -3761,6 +3784,7 @@ msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
+#: model_terms:ir.ui.view,arch_db:website_sale.ecom_show_extra_fields
 msgid "Download"
 msgstr "Descargar"
 
@@ -3821,13 +3845,13 @@ msgstr "Cajones"
 #: model:ir.model.fields,field_description:website_sale.field_product_product__dropzone_above_price
 #: model:ir.model.fields,field_description:website_sale.field_product_template__dropzone_above_price
 msgid "Drop Zone Above Price"
-msgstr ""
+msgstr "Zona de colocación sobre el precio"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__dropzone_above_specification
 #: model:ir.model.fields,field_description:website_sale.field_product_template__dropzone_above_specification
 msgid "Drop Zone Above Specification"
-msgstr ""
+msgstr "Zona de colocación sobre las especificaciones"
 
 #. module: website_sale
 #: model:ir.model.constraint,message:website_sale.constraint_product_wishlist_product_unique_partner_id
@@ -3838,6 +3862,12 @@ msgstr "Producto duplicado en la lista de deseos de este contacto."
 #: model:product.attribute.category,name:website_sale.product_attribute_category_duration
 msgid "Duration"
 msgstr "Duración"
+
+#. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
+msgid "Dynamic Ribbons"
+msgstr ""
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__shop_extra_field_ids
@@ -3852,12 +3882,7 @@ msgstr ""
 "del producto"
 
 #. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_product_pricelist__code
-msgid "E-commerce Promotional Code"
-msgstr "Código promocional de comercio electrónico"
-
-#. module: website_sale
-#: model:product.pricelist,name:website_sale.list_europe
+#: model:product.pricelist,name:website_sale.list_eur
 msgid "EUR"
 msgstr "EUR"
 
@@ -3885,12 +3910,12 @@ msgstr "eCommerce: Petición de calificación de la orden"
 #. module: website_sale
 #: model:mail.template,name:website_sale.mail_template_sale_withdrawal_request_confirmation
 msgid "Ecommerce: Withdrawal Request Confirmation"
-msgstr ""
+msgstr "Comercio electrónico: Confirmación de solicitud de retiro"
 
 #. module: website_sale
 #: model:mail.template,name:website_sale.mail_template_withdrawal_request_notification
 msgid "Ecommerce: Withdrawal Request Notification"
-msgstr ""
+msgstr "Comercio electrónico: Notificación de solicitud de retiro"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3926,6 +3951,8 @@ msgstr "Correo electrónico"
 msgid ""
 "Email addresses of the recipients of the withdrawal request notification"
 msgstr ""
+"Direcciones de correo electrónico de los destinatarios de la notificación de "
+"solicitud de retiro"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3945,7 +3972,7 @@ msgid "Essentials"
 msgstr "Indispensables"
 
 #. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__enable_delivery_estimate
+#: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__delivery_estimate_mode
 msgid "Estimated Delivery"
 msgstr "Entrega estimada"
 
@@ -3989,7 +4016,7 @@ msgstr "Paso adicional"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__extra_step_category_ids
 msgid "Extra Step Categories"
-msgstr ""
+msgstr "Categorías del paso adicional"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.extra_info
@@ -4070,6 +4097,7 @@ msgstr "Estado físico"
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
+#: model:ir.model.fields.selection,name:website_sale.selection__delivery_carrier__delivery_estimate_mode__fixed
 msgid "Fixed"
 msgstr "Fijo"
 
@@ -4112,6 +4140,7 @@ msgstr "Ancho fijo al 66%"
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_label_position__floating
 msgid "Floating"
 msgstr "Flotante"
 
@@ -4145,12 +4174,12 @@ msgstr "Síguenos"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_abandoned_cart_search
 msgid "Follow-up Sent"
-msgstr ""
+msgstr "Seguimiento enviado"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_abandoned_cart_search
 msgid "Follow-up to Send"
-msgstr ""
+msgstr "Seguimiento por enviar"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__message_follower_ids
@@ -4192,6 +4221,11 @@ msgid "Free Order Label"
 msgstr "Etiqueta para orden gratis"
 
 #. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
+msgid "From"
+msgstr ""
+
+#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.view_sales_order_filter_ecommerce
 msgid "From Website"
 msgstr "Del sitio web"
@@ -4222,7 +4256,7 @@ msgstr "Funcional"
 #: model:product.public.category,name:website_sale.public_category_furnitures
 #: model_terms:ir.ui.view,arch_db:website_sale.s_dynamic_snippet_category_preview_data
 msgid "Furniture"
-msgstr ""
+msgstr "Muebles"
 
 #. module: website_sale
 #. odoo-python
@@ -4329,7 +4363,7 @@ msgstr "Gestiona tu lista de deseos desde el icono del menú."
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_image__has_attribute_value
 msgid "Has Attribute Value"
-msgstr ""
+msgstr "Tiene valor de atributo"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__has_message
@@ -4356,6 +4390,7 @@ msgstr "Oculto"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
 msgid "Hide"
@@ -4482,6 +4517,8 @@ msgid ""
 "If set, the extra step is only shown when the cart contains products from "
 "these eCommerce categories."
 msgstr ""
+"Si esta opción está activada, el paso adicional solo aparecerá cuando el "
+"carrito contenga productos de estas categorías de Comercio electrónico."
 
 #. module: website_sale
 #: model:mail.template,description:website_sale.mail_template_sale_cart_recovery
@@ -4586,11 +4623,6 @@ msgid "Images Area"
 msgstr "Área de imágenes"
 
 #. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
-msgid "In"
-msgstr "Entrada"
-
-#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "In accordion"
@@ -4651,7 +4683,6 @@ msgstr "Correo electrónico no válido"
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/interactions/product_page.js:0
-#: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
 msgid "Invalid email"
 msgstr "Correo electrónico no válido"
 
@@ -4774,6 +4805,18 @@ msgstr "Unidades de cajones de cocina"
 #: model:ir.model.fields,field_description:website_sale.field_digest_digest__kpi_website_sale_total_value
 msgid "Kpi Website Sale Total Value"
 msgstr "Valor total de los KPI de ventas del sitio web"
+
+#. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+msgid "Labels Position"
+msgstr ""
+
+#. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+msgid "Labels Width"
+msgstr ""
 
 #. module: website_sale
 #. odoo-python
@@ -4899,9 +4942,12 @@ msgstr "Diseño"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+#: code:addons/website_sale/static/src/website_builder/dynamic_snippet_category_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_ribbon_options.xml:0
 #: model:ir.model.fields.selection,name:website_sale.selection__product_ribbon__position__left
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_label_position__left
 msgid "Left"
 msgstr "Izquierda"
 
@@ -4928,12 +4974,6 @@ msgid "Lightbulb sold separately"
 msgstr "El foco se vende por separado"
 
 #. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_res_config_settings__show_line_subtotals_tax_selection
-#: model:ir.model.fields,field_description:website_sale.field_website__show_line_subtotals_tax_selection
-msgid "Line Subtotals Tax Display"
-msgstr "Pantalla de línea de impuestos subtotales"
-
-#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Link Color"
@@ -4944,6 +4984,14 @@ msgstr "Color del enlace"
 #: model:ir.model.fields,field_description:website_sale.field_website__contact_us_link_url
 msgid "Link URL"
 msgstr "URL del enlace"
+
+#. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/controllers/cart.py:0
+msgid "Linked lines must be added to the cart with their parent."
+msgstr ""
+"Las líneas vinculadas deben agregarse al carrito junto con su elemento "
+"principal."
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__website__ecommerce_access__logged_in
@@ -4997,6 +5045,18 @@ msgstr "Manual"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+msgid "Marked Fields"
+msgstr ""
+
+#. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+msgid "Marker"
+msgstr ""
+
+#. module: website_sale
+#. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 msgid "Maximum"
 msgstr "Máximo"
@@ -5029,7 +5089,7 @@ msgstr "Medio"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_withdrawal_request__log_message
 msgid "Message"
-msgstr ""
+msgstr "Mensaje"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__message_has_error
@@ -5059,7 +5119,7 @@ msgstr "Mínimo"
 #: model:ir.model.fields,field_description:website_sale.field_product_product__minimum_quantity
 #: model:ir.model.fields,field_description:website_sale.field_product_template__minimum_quantity
 msgid "Minimum Quantity"
-msgstr ""
+msgstr "Cantidad mínima"
 
 #. module: website_sale
 #. odoo-javascript
@@ -5199,9 +5259,9 @@ msgid "New!"
 msgstr "¡Nuevo!"
 
 #. module: website_sale
-#: model:website.snippet.filter,name:website_sale.dynamic_filter_newest_products
+#: model:website.snippet.filter,name:website_sale.dynamic_filter_newest_arrivals
 msgid "Newest"
-msgstr ""
+msgstr "Más reciente"
 
 #. module: website_sale
 #. odoo-javascript
@@ -5268,10 +5328,13 @@ msgstr "No se encontraron resultados para \""
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/donation/donation_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_ribbon_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
+#: model:ir.model.fields.selection,name:website_sale.selection__delivery_carrier__delivery_estimate_mode__none
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_marked_fields__none
 #: model:ir.model.fields.selection,name:website_sale.selection__website__product_page_image_roundness__none
 #: model:ir.model.fields.selection,name:website_sale.selection__website__product_page_image_spacing__none
 msgid "None"
@@ -5756,7 +5819,7 @@ msgstr "Tarjetas de producto"
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_document__attached_on_sale__shown_on_product_page
 msgid "On Product Page"
-msgstr ""
+msgstr "En la página del producto"
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_ribbon__assign__sale
@@ -5855,8 +5918,11 @@ msgid "Open Source eCommerce"
 msgstr "Comercio electrónico de código abierto"
 
 #. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
 #: model:ir.model.fields.selection,name:website_sale.selection__res_config_settings__account_on_checkout__optional
 #: model:ir.model.fields.selection,name:website_sale.selection__website__account_on_checkout__optional
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_marked_fields__optional
 msgid "Optional"
 msgstr "Opcional"
 
@@ -5896,12 +5962,12 @@ msgstr "Líneas de orden mostradas en el sitio web"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/website_sale_form_editor.edit.js:0
 msgid "Order Number"
-msgstr ""
+msgstr "Número de orden"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_withdrawal_request__order_reference
 msgid "Order Reference"
-msgstr ""
+msgstr "Referencia de la orden"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart
@@ -6016,6 +6082,11 @@ msgid "Page Width"
 msgstr "Ancho de la página"
 
 #. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.total
+msgid "Paid"
+msgstr "Pagado"
+
+#. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_public_category__parent_id
 msgid "Parent"
 msgstr "Principal"
@@ -6039,7 +6110,7 @@ msgstr "Principal y propia"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_stock_notification__partner_id
 msgid "Partner"
-msgstr ""
+msgstr "Contacto"
 
 #. module: website_sale
 #: model:website.checkout.step,name:website_sale.checkout_step_payment
@@ -6193,6 +6264,11 @@ msgid "Price - Low to High"
 msgstr "Precio - Bajo a alto"
 
 #. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.website_sale_pricelist_form_view
+msgid "Price Display"
+msgstr "Visualización de precios"
+
+#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.filter_products_price
 msgid "Price Range"
 msgstr "Rango de precios"
@@ -6222,7 +6298,7 @@ msgstr "El precio se actualizará después de seleccionar un método de entrega"
 #: model:ir.model,name:website_sale.model_product_pricelist
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__pricelist_id
 #: model:ir.model.fields,field_description:website_sale.field_product_wishlist__pricelist_id
-#: model_terms:ir.ui.view,arch_db:website_sale.pricelist_list
+#: model:ir.model.fields,field_description:website_sale.field_website__pricelist_id
 #: model_terms:ir.ui.view,arch_db:website_sale.product_feed_search
 msgid "Pricelist"
 msgstr "Lista de precios"
@@ -6233,13 +6309,24 @@ msgid "Pricelist Rule"
 msgstr "Regla de la lista de precios"
 
 #. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/footer_copyright_option.xml:0
+#: code:addons/website_sale/static/src/website_builder/header_elements_option.xml:0
+msgid "Pricelist Selector"
+msgstr "Selector de listas de precios"
+
+#. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_wishlist__pricelist_id
 msgid "Pricelist when added"
 msgstr "Lista de precios cuando se agregó"
 
 #. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.pricelist_selector
+msgid "Pricelist: {{0}}"
+msgstr "Lista de precios: {{0}}"
+
+#. module: website_sale
 #: model:ir.ui.menu,name:website_sale.menu_catalog_pricelists
-#: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Pricelists"
 msgstr "Listas de precios"
 
@@ -6252,7 +6339,7 @@ msgstr "Los precios cambiaron. Revisa tu carrito."
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_image__type__primary
 msgid "Primary"
-msgstr ""
+msgstr "Principal"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -6443,7 +6530,7 @@ msgstr "Cintas de opciones del producto"
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_product_stock_notification
 msgid "Product Stock Notification"
-msgstr ""
+msgstr "Notificación de disponibilidad del producto"
 
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_product_tag
@@ -6542,7 +6629,7 @@ msgstr "Productos"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.snippets
 msgid "Products Carousel"
-msgstr ""
+msgstr "Carrusel de productos"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6554,7 +6641,7 @@ msgstr "Diseño de los productos"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.snippets
 msgid "Products Grid"
-msgstr ""
+msgstr "Cuadrícula de productos"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6750,20 +6837,20 @@ msgstr "Reordenar"
 #: model:ir.actions.server,name:website_sale.dynamic_snippet_latest_sold_products_action
 #: model:website.snippet.filter,name:website_sale.dynamic_filter_latest_sold_products
 msgid "Recently Sold"
-msgstr ""
+msgstr "Vendidos recientemente"
 
 #. module: website_sale
 #: model:ir.actions.server,name:website_sale.dynamic_snippet_latest_viewed_products_action
 #: model:website.snippet.filter,name:website_sale.dynamic_filter_latest_viewed_products
 msgid "Recently Viewed (per user)"
-msgstr ""
+msgstr "Vistos recientemente (por usuario)"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/website_sale_form_editor.js:0
 #: model:ir.model.fields,field_description:website_sale.field_withdrawal_request__recipient_emails
 msgid "Recipient Emails"
-msgstr ""
+msgstr "Correos electrónicos de los destinatarios"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_furnitures_recliners
@@ -6846,7 +6933,7 @@ msgstr "Eliminar de la lista de deseos"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_tag_image_option.xml:0
 msgid "Remove image"
-msgstr ""
+msgstr "Eliminar imagen"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6892,7 +6979,7 @@ msgstr "Reemplazar imagen"
 #. module: website_sale
 #: model:ir.model,website_form_label:website_sale.model_withdrawal_request
 msgid "Request Withdrawal"
-msgstr ""
+msgstr "Solicitar retiro"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__send_order_rating_emails
@@ -6902,9 +6989,11 @@ msgstr "Solicitar calificaciones"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/checkout_page_option.xml:0
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_marked_fields__required
 msgid "Required"
-msgstr ""
+msgstr "Obligatorio"
 
 #. module: website_sale
 #: model:ir.actions.server,name:website_sale.action_invalidate_cache
@@ -6927,7 +7016,7 @@ msgstr "Restringir paquetes"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/checkout_page_option.xml:0
 msgid "Restrict to"
-msgstr ""
+msgstr "Restringir a"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_delivery_carrier__website_id
@@ -6996,9 +7085,12 @@ msgstr "Cintas"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
+#: code:addons/website_sale/static/src/website_builder/dynamic_snippet_category_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_ribbon_options.xml:0
 #: model:ir.model.fields.selection,name:website_sale.selection__product_ribbon__position__right
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_label_position__right
 msgid "Right"
 msgstr "Derecha"
 
@@ -7145,7 +7237,7 @@ msgstr "Buscar {{0}} de forma general"
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_image__type__secondary
 msgid "Secondary"
-msgstr ""
+msgstr "Secundario"
 
 #. module: website_sale
 #. odoo-javascript
@@ -7208,13 +7300,13 @@ msgstr "Vender cuando no haya existencias"
 #. module: website_sale
 #: model:ir.module.module,summary:base.module_website_sale
 msgid "Sell your products online"
-msgstr ""
+msgstr "Vende tus productos en línea"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__send_abandoned_cart_followup
 #: model:ir.model.fields,field_description:website_sale.field_website__send_abandoned_cart_followup
 msgid "Send Follow-up"
-msgstr ""
+msgstr "Enviar seguimiento"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_view_form
@@ -7234,7 +7326,7 @@ msgstr "Enviar después"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Send automated reminders for cart recovery"
-msgstr ""
+msgstr "Envía recordatorios automáticos para recuperar carritos abandonados"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_view_form
@@ -7251,11 +7343,12 @@ msgstr "Enviado a clientes para solicitar comentarios en el pedido"
 msgid ""
 "Sent to the customer to confirm their withdrawal request has been received"
 msgstr ""
+"Se envía al cliente para confirmar que recibimos su solicitud de retiro"
 
 #. module: website_sale
 #: model:mail.template,description:website_sale.mail_template_withdrawal_request_notification
 msgid "Sent to the internal team when a withdrawal request is submitted"
-msgstr ""
+msgstr "Se envía al equipo interno cuando se presenta una solicitud de retiro"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_public_category__seo_name
@@ -7294,6 +7387,11 @@ msgstr ""
 "sección en la página comparativa de Comercio electrónico."
 
 #. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.products
+msgid "Set filters"
+msgstr ""
+
+#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Shadow-In"
@@ -7315,6 +7413,8 @@ msgstr "Envío"
 #: code:addons/website_sale/controllers/main.py:0
 #: code:addons/website_sale/models/product_template.py:0
 #: model:ir.ui.menu,name:website_sale.menu_open_shop
+#: model:website.menu,name:website_sale.190_menu_shop
+#: model:website.menu,name:website_sale.191_menu_shop
 #: model:website.menu,name:website_sale.menu_shop
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
@@ -7377,6 +7477,12 @@ msgid "Shop Header"
 msgstr "Encabezado de la tienda"
 
 #. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/models/website.py:0
+msgid "Shop Now"
+msgstr ""
+
+#. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__shop_page_container
 msgid "Shop Page Container"
 msgstr "Contenedor de la página de la tienda"
@@ -7402,6 +7508,11 @@ msgstr "Tienda, productos, carrito y visibilidad de la lista de deseos"
 #: code:addons/website_sale/static/src/website_builder/website_sale_show_empty_option.xml:0
 msgid "Shopping Cart"
 msgstr "Carrito de compras"
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.header_cart_link
+msgid "Shopping cart"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -7530,6 +7641,11 @@ msgid "Showcase Grid"
 msgstr "Mostrar cuadrícula"
 
 #. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
+msgid "Showcased on product page"
+msgstr ""
+
+#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
 msgid "Sidebar"
@@ -7551,6 +7667,17 @@ msgid "Sign in/up at checkout"
 msgstr "Iniciar sesión o registrarse al pagar"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_product_product__alternative_product_ids
+#: model:ir.model.fields,field_description:website_sale.field_product_template__alternative_product_ids
+msgid "Similar Products"
+msgstr ""
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.alternative_products
+msgid "Similar products"
+msgstr ""
+
+#. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/website_snippet_filter.py:0
 msgid "Sit comfortably"
@@ -7559,21 +7686,8 @@ msgstr "Siéntese cómodamente"
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_category_options.xml:0
-#: code:addons/website_sale/static/src/website_builder/products_item_option.xml:0
 msgid "Size"
 msgstr "Tamaño"
-
-#. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_product_product__website_size_x
-#: model:ir.model.fields,field_description:website_sale.field_product_template__website_size_x
-msgid "Size X"
-msgstr "Tamaño X"
-
-#. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_product_product__website_size_y
-#: model:ir.model.fields,field_description:website_sale.field_product_template__website_size_y
-msgid "Size Y"
-msgstr "Tamaño Y"
 
 #. module: website_sale
 #. odoo-javascript
@@ -7609,6 +7723,13 @@ msgstr "Agotado"
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid ""
+"Some products are no longer available and have been removed from your cart."
+msgstr ""
+
+#. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/models/sale_order.py:0
+msgid ""
 "Some products became unavailable and your cart has been updated. We're sorry "
 "for the inconvenience."
 msgstr ""
@@ -7620,6 +7741,8 @@ msgstr ""
 #: code:addons/website_sale/models/sale_order.py:0
 msgid "Some products don't meet the minimum quantity required to be purchased."
 msgstr ""
+"Algunos productos no cumplen con la cantidad mínima necesaria para "
+"comprarlos."
 
 #. module: website_sale
 #. odoo-python
@@ -7628,6 +7751,8 @@ msgid ""
 "Some products in your cart are not available for purchase in your country. "
 "Please remove them or contact us."
 msgstr ""
+"Algunos productos de tu carrito no están disponibles para su compra en tu "
+"país. Elimínalos o contáctanos."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sort
@@ -7681,7 +7806,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_products_option.xml:0
 msgid "Split variants"
-msgstr ""
+msgstr "Dividir variantes"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_boxes_stackable
@@ -7721,7 +7846,7 @@ msgstr "Estilo"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
 msgid "Subscribe"
-msgstr ""
+msgstr "Suscríbete"
 
 #. module: website_sale
 #. odoo-javascript
@@ -7737,20 +7862,20 @@ msgstr "Subtotal"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__suggest_accessory_products
 #: model:ir.model.fields,field_description:website_sale.field_product_template__suggest_accessory_products
-msgid "Suggest Accessory Products"
-msgstr "Sugerir productos accesorios"
-
-#. module: website_sale
-#: model:ir.model.fields,field_description:website_sale.field_product_product__suggest_alternative_products
-#: model:ir.model.fields,field_description:website_sale.field_product_template__suggest_alternative_products
-msgid "Suggest Alternative Products"
-msgstr "Sugerir productos alternos"
+msgid "Suggest Accessories"
+msgstr ""
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__suggest_optional_products
 #: model:ir.model.fields,field_description:website_sale.field_product_template__suggest_optional_products
 msgid "Suggest Optional Products"
 msgstr "Sugerir productos opcionales"
+
+#. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_product_product__suggest_alternative_products
+#: model:ir.model.fields,field_description:website_sale.field_product_template__suggest_alternative_products
+msgid "Suggest Similar Products"
+msgstr ""
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_product__alternative_product_ids
@@ -7769,8 +7894,8 @@ msgstr "Accesorios sugeridos"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
-msgid "Suggested accessories in the eCommerce cart"
-msgstr "Accesorios sugeridos en el carrito de comercio electrónico"
+msgid "Suggested in the cart overview"
+msgstr ""
 
 #. module: website_sale
 #. odoo-javascript
@@ -7782,7 +7907,7 @@ msgstr "Pestañas"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/website_sale_options.xml:0
 msgid "Tag"
-msgstr ""
+msgstr "Etiqueta"
 
 #. module: website_sale
 #. odoo-javascript
@@ -7800,12 +7925,19 @@ msgid "Target"
 msgstr "Objetivo"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_website__tax_display
+msgid "Tax Display"
+msgstr "Mostrar impuestos"
+
+#. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__website__show_line_subtotals_tax_selection__tax_excluded
+#: model:ir.model.fields.selection,name:website_sale.selection__website__tax_display__tax_excluded
 msgid "Tax Excluded"
 msgstr "Impuestos no incluidos"
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__website__show_line_subtotals_tax_selection__tax_included
+#: model:ir.model.fields.selection,name:website_sale.selection__website__tax_display__tax_included
 msgid "Tax Included"
 msgstr "Impuestos incluidos"
 
@@ -7827,10 +7959,14 @@ msgstr ""
 "Impuestos incluidos o excluidos en función de la configuración del sitio web."
 
 #. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/product_template.py:0
-msgid "Taxes calculated at checkout."
-msgstr "Los impuestos se calculan al momento del pago."
+#: model:ir.model.fields.selection,name:website_sale.selection__product_pricelist__tax_display__tax_excluded
+msgid "Taxes Excluded"
+msgstr "Impuestos excluidos"
+
+#. module: website_sale
+#: model:ir.model.fields.selection,name:website_sale.selection__product_pricelist__tax_display__tax_included
+msgid "Taxes Included"
+msgstr "Impuestos incluidos"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_product__variants_default_code
@@ -7911,6 +8047,11 @@ msgstr ""
 "es diferente de la que quieres usar (%(company)s)"
 
 #. module: website_sale
+#: model:ir.model.constraint,message:website_sale.constraint_delivery_carrier_check_delivery_estimate_max_days
+msgid "The delivery can't end before it starts."
+msgstr ""
+
+#. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid ""
@@ -7933,12 +8074,8 @@ msgstr ""
 "productos para mejorar el feed."
 
 #. module: website_sale
-#: model:ir.model.fields,help:website_sale.field_product_product__website_url
-msgid "The full URL to access the document through the website."
-msgstr "La URL completa para acceder al documento a través del sitio web."
-
-#. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_delivery_carrier__website_absolute_url
+#: model:ir.model.fields,help:website_sale.field_product_product__website_absolute_url
 #: model:ir.model.fields,help:website_sale.field_product_public_category__website_absolute_url
 #: model:ir.model.fields,help:website_sale.field_product_template__website_absolute_url
 #: model:ir.model.fields,help:website_sale.field_website_checkout_step__website_absolute_url
@@ -7948,6 +8085,7 @@ msgstr ""
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_delivery_carrier__website_url
+#: model:ir.model.fields,help:website_sale.field_product_product__website_url
 #: model:ir.model.fields,help:website_sale.field_product_public_category__website_url
 #: model:ir.model.fields,help:website_sale.field_product_template__website_url
 #: model:ir.model.fields,help:website_sale.field_website_checkout_step__website_url
@@ -7994,13 +8132,13 @@ msgstr "El importe mínimo de donación es %(amount)s"
 #. module: website_sale
 #: model:ir.model.constraint,message:website_sale.constraint_product_template_minimum_quantity_non_negative
 msgid "The minimum quantity must be greater than or equal to 0."
-msgstr ""
+msgstr "La cantidad mínima debe ser mayor o igual a 0."
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/sale_order_line.py:0
 msgid "The minimum quantity to purchase for this product is %(min_qty)s."
-msgstr ""
+msgstr "La cantidad mínima para comprar este producto es %(min_qty)s."
 
 #. module: website_sale
 #. odoo-python
@@ -8018,6 +8156,21 @@ msgstr ""
 "El modo que selecciones aquí se aplica como política de facturación de "
 "cualquier producto nuevo                            que crees, pero no "
 "afecta a los productos que ya existen."
+
+#. module: website_sale
+#: model:ir.model.constraint,message:website_sale.constraint_delivery_carrier_check_delivery_estimate_min_days
+msgid "The number of delivery days can't be negative"
+msgstr ""
+
+#. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/controllers/cart.py:0
+msgid ""
+"The number of selected combo items must match the number of available combo "
+"choices."
+msgstr ""
+"El número de artículos seleccionados del combo debe coincidir con el número "
+"de opciones disponibles."
 
 #. module: website_sale
 #. odoo-python
@@ -8172,7 +8325,7 @@ msgstr "Este producto (ya) no está disponible en esta unidad de medida."
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid "This product is not available for purchase in your country."
-msgstr ""
+msgstr "Este producto no está disponible para su compra en tu país."
 
 #. module: website_sale
 #. odoo-python
@@ -8181,12 +8334,20 @@ msgid "This product is not eligible for stock notifications."
 msgstr "Este producto no es compatible con las notificaciones de existencias."
 
 #. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/controllers/cart.py:0
+msgid "This product is part of a combo and can't be updated individually."
+msgstr ""
+"Este producto forma parte de un combo y no puedes actualizarlo por separado."
+
+#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.coupon_form
 msgid "This promo code is not available."
 msgstr "Este código de promoción no está disponible."
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/product_attribute_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Thumbnails"
@@ -8203,6 +8364,8 @@ msgid ""
 "Time when the 'Send abandoned cart' feature was activated for emails "
 "followup."
 msgstr ""
+"Hora en que se activó la función 'Enviar carrito abandonado' para los "
+"correos de seguimiento."
 
 #. module: website_sale
 #. odoo-javascript
@@ -8250,6 +8413,11 @@ msgid "Today"
 msgstr "Hoy"
 
 #. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.option_collapse_categories_recursive
+msgid "Toggle {{0}} subcategories"
+msgstr ""
+
+#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/interactions/add_to_comparison.js:0
 msgid "Too many products to compare"
@@ -8263,7 +8431,9 @@ msgstr "Barra de herramientas"
 
 #. module: website_sale
 #. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/address_form_options.xml:0
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
+#: model:ir.model.fields.selection,name:website_sale.selection__website__address_form_label_position__top
 msgid "Top"
 msgstr "Arriba"
 
@@ -8316,7 +8486,7 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid "Try to refine your search criteria."
-msgstr ""
+msgstr "Intenta refinar los criterios de búsqueda."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -8326,12 +8496,17 @@ msgstr "Twitter/X"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_image__type
 msgid "Type"
-msgstr ""
+msgstr "Tipo"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_image__video_url
 msgid "URL of a video for showcasing your product."
 msgstr "URL de un video para promocionar su producto."
+
+#. module: website_sale
+#: model:product.pricelist,name:website_sale.list_default
+msgid "USD"
+msgstr "USD"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
@@ -8387,17 +8562,19 @@ msgstr "Órdenes sin pagar"
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__group_unpublish_out_of_stock
 #: model:res.groups,name:website_sale.group_unpublish_out_of_stock
 msgid "Unpublish Out-of-Stock Products"
-msgstr ""
+msgstr "Despublicar productos sin existencias"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Unpublish out-of-stock products"
-msgstr ""
+msgstr "Despublica productos sin existencias"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Unpublish/Republish products based on stock availability."
 msgstr ""
+"Despublicar o volver a publicar productos según la disponibilidad de sus "
+"existencias."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.dynamic_filter_template_product_public_category_default
@@ -8421,12 +8598,6 @@ msgid "Update suggested products"
 msgstr "Actualizar productos sugeridos"
 
 #. module: website_sale
-#. odoo-javascript
-#: code:addons/website_sale/static/src/js/tours/website_sale_shop.js:0
-msgid "Upload a file from your local library."
-msgstr "Suba un archivo de su biblioteca local."
-
-#. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__url
 msgid "Url"
 msgstr "URL"
@@ -8440,6 +8611,12 @@ msgstr ""
 "pestaña\"Tema\""
 
 #. module: website_sale
+#. odoo-javascript
+#: code:addons/website_sale/static/src/website_builder/product_attribute_option.xml:0
+msgid "Use product variant images instead of the attribute values"
+msgstr ""
+
+#. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_attribute__is_thumbnail_visible
 msgid "Use product variant images instead of the attribute values displays."
 msgstr ""
@@ -8451,6 +8628,11 @@ msgid "User"
 msgstr "Usuario"
 
 #. module: website_sale
+#: model:ir.model.fields.selection,name:website_sale.selection__delivery_carrier__delivery_estimate_mode__user_choice
+msgid "User Choice"
+msgstr ""
+
+#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/add_to_cart_option.xml:0
 msgid "Variant"
@@ -8459,7 +8641,7 @@ msgstr "Variante"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__variant_image_ids
 msgid "Variant Extra Images"
-msgstr ""
+msgstr "Imágenes adicionales de variantes"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__variant_ribbon_id
@@ -8605,6 +8787,8 @@ msgstr ""
 msgid ""
 "We could not find any order matching this email address and order number."
 msgstr ""
+"No encontramos ninguna orden que coincida con esta dirección de correo "
+"electrónico y este número de orden."
 
 #. module: website_sale
 #. odoo-python
@@ -8640,16 +8824,12 @@ msgstr "Sitio web"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_delivery_carrier__website_absolute_url
+#: model:ir.model.fields,field_description:website_sale.field_product_product__website_absolute_url
 #: model:ir.model.fields,field_description:website_sale.field_product_public_category__website_absolute_url
 #: model:ir.model.fields,field_description:website_sale.field_product_template__website_absolute_url
 #: model:ir.model.fields,field_description:website_sale.field_website_checkout_step__website_absolute_url
 msgid "Website Absolute URL"
 msgstr "URL absoluta del sitio web"
-
-#. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.product_product_view_form_normalized
-msgid "Website Category"
-msgstr "Categoría del sitio web"
 
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_website_checkout_alert_mixin
@@ -8837,23 +9017,23 @@ msgstr "De 91 cm"
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_withdrawal_request
 msgid "Withdrawal Request"
-msgstr ""
+msgstr "Solicitud de retiro"
 
 #. module: website_sale
 #: model:mail.template,subject:website_sale.mail_template_withdrawal_request_notification
 msgid "Withdrawal Request - {{ object.order_reference }}"
-msgstr ""
+msgstr "Solicitud de retiro - {{ object.order_reference }}"
 
 #. module: website_sale
 #: model:mail.template,subject:website_sale.mail_template_sale_withdrawal_request_confirmation
 msgid "Withdrawal Request Confirmation"
-msgstr ""
+msgstr "Confirmación de solicitud de retiro"
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/withdrawal_request.py:0
 msgid "Withdrawal Requested"
-msgstr ""
+msgstr "Retiro solicitado"
 
 #. module: website_sale
 #. odoo-python
@@ -8874,23 +9054,6 @@ msgid "You already added all the available product in your cart"
 msgstr "Ya agregaste todos los productos disponibles a tu carrito"
 
 #. module: website_sale
-#: model_terms:ir.ui.view,arch_db:website_sale.address
-msgid ""
-"You are editing your <b>delivery and billing</b> addresses\n"
-"                            at the same time!<br/>\n"
-"                            If you want to modify your billing address, "
-"create a\n"
-"                            <a class=\"o_translate_inline\" href=\"/shop/"
-"address?address_type=billing\">new address</a>."
-msgstr ""
-"Estás editando las direcciones de <b>entrega y facturación</b>\n"
-"                            al mismo tiempo.<br/>\n"
-"                            Crea una\n"
-"                            <a class=\"o_translate_inline\" href=\"/shop/"
-"address?address_type=billing\">nueva dirección</a> si quieres modificar la "
-"dirección de facturación."
-
-#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/interactions/add_to_comparison.js:0
 msgid "You can compare up to 4 products at a time."
@@ -8906,7 +9069,13 @@ msgstr "No puede usar un video como la imagen principal de un producto."
 #. odoo-python
 #: code:addons/website_sale/models/product_template.py:0
 msgid "You can't use a video as the template's main image."
-msgstr ""
+msgstr "No puedes usar un video como imagen principal de la plantilla."
+
+#. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/controllers/cart.py:0
+msgid "You cannot add a combo item separately from its combo."
+msgstr "No puedes agregar un artículo de un combo por separado."
 
 #. module: website_sale
 #: model_terms:ir.actions.act_window,help:website_sale.sale_report_action_carts
@@ -9007,7 +9176,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/website_sale/models/payment_transaction.py:0
 msgid "Your order will be confirmed after payment is received."
+msgstr "Confirmaremos tu orden cuando recibamos el pago."
+
+#. module: website_sale
+#. odoo-python
+#: code:addons/website_sale/models/payment_transaction.py:0
+msgid ""
+"Your payment of %(formatted_amount)s has been processed. Pay the remaining "
+"amount to confirm your order."
 msgstr ""
+"Procesamos tu pago de %(formatted_amount)s. Paga el importe restante para "
+"confirmar tu orden."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart
@@ -9082,7 +9261,6 @@ msgstr "por ejemplo: lámpara, contenedor"
 #: model_terms:ir.ui.view,arch_db:website_sale.product_normal_form_view
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
-#: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
 msgid "eCommerce"
 msgstr "Comercio electrónico"
 
@@ -9111,6 +9289,11 @@ msgid "eCommerce Filter Visibility"
 msgstr "Visibilidad del filtro de comercio electrónico"
 
 #. module: website_sale
+#: model:ir.model.fields,field_description:website_sale.field_product_pricelist__tax_display
+msgid "eCommerce Price Display"
+msgstr "Visualización de precios de Comercio electrónico"
+
+#. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_digest_digest__kpi_website_sale_total
 msgid "eCommerce Sales"
 msgstr "Ventas del comercio electrónico"
@@ -9118,7 +9301,7 @@ msgstr "Ventas del comercio electrónico"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_sale_order__website_id
 msgid "eCommerce Website"
-msgstr ""
+msgstr "Comercio electrónico y Sitio web"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.header_cart_link
@@ -9177,22 +9360,16 @@ msgstr "is_abandoned_cart"
 msgid ""
 "items - Scroll for more\n"
 "                                    <i class=\"oi ms-1\" data-icon=\"south\" "
-"aria-hidden=\"true\"/>"
+"role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
-"artículos - Deslízate para ver más\n"
-"                                    <i class=\"oi ms-1\" data-icon=\"south\" "
-"aria-hidden=\"true\"/>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_summary_content
 msgid ""
 "items - Scroll for more\n"
-"                        <i class=\"oi ms-1\" data-icon=\"south\" aria-"
-"hidden=\"true\"/>"
+"                        <i class=\"oi ms-1\" data-icon=\"south\" "
+"role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
-"artículos - Deslízate para ver más\n"
-"                                    <i class=\"oi ms-1\" data-icon=\"south\" "
-"aria-hidden=\"true\"/>"
 
 #. module: website_sale
 #. odoo-python
@@ -9290,12 +9467,17 @@ msgstr "diapositiva"
 #. odoo-python
 #: code:addons/website_sale/models/withdrawal_request.py:0
 msgid "string"
-msgstr ""
+msgstr "cadena"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.accept_terms_and_conditions
 msgid "terms &amp; conditions"
 msgstr "términos y condiciones"
+
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
+msgid "to"
+msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
@@ -9317,121 +9499,7 @@ msgstr "tucorreo@gmail.com"
 msgid "{{ object.name or 'Product' }} is back in stock"
 msgstr "{{ object.name or 'El producto' }} ya está disponible de nuevo"
 
-#~ msgid "<i class=\"oi me-2\" data-icon=\"add\"/>Add Address"
-#~ msgstr "<i class=\"oi me-2\" data-icon=\"add\"/>Agregar dirección"
-
-#~ msgid ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">1,500.00</span>\n"
-#~ "                                            </span>"
-#~ msgstr ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">1,500.00</span>\n"
-#~ "                                            </span>"
-
-#~ msgid ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">140.00</span>\n"
-#~ "                                            </span>"
-#~ msgstr ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">140.00</span>\n"
-#~ "                                            </span>"
-
-#~ msgid ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">33.00</span>\n"
-#~ "                                            </span>"
-#~ msgstr ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">33.00</span>\n"
-#~ "                                            </span>"
-
-#~ msgid ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">750.00</span>\n"
-#~ "                                            </span>"
-#~ msgstr ""
-#~ "<span class=\"fw-bold\" name=\"product_price\" data-oe-type=\"monetary\" "
-#~ "data-oe-expression=\"data['price']\">\n"
-#~ "                                                <span "
-#~ "class=\"oe_currency_value\">750.00</span>\n"
-#~ "                                            </span>"
-
-#~ msgid "Added to your wishlist"
-#~ msgstr "Agregado a tu lista de deseos"
-
-#~ msgid "Cabinet with Doors"
-#~ msgstr "Gabinete con puertas"
-
-#~ msgid "Conference Chair"
-#~ msgstr "Silla de conferencias"
-
-#~ msgid "Customizable Desk"
-#~ msgstr "Escritorio personalizable"
-
-#~ msgid ""
-#~ "For formula or fixed pricing, the original price isn’t shown in\n"
-#~ "                    sale orders or checkout."
-#~ msgstr ""
-#~ "Para precios con fórmula o fijos, el precio original no aparece en\n"
-#~ "                    las órdenes de venta ni en el pago."
-
-#~ msgid "Get notified when back in stock"
-#~ msgstr ""
-#~ "Reciba una notificación cuando el producto vuelva a estar disponible"
-
-#~ msgid "Newest Products"
-#~ msgstr "Productos más recientes"
-
-#~ msgid "On the website original price is crossed out."
-#~ msgstr "El precio original aparece tachado en el sitio web."
-
-#~ msgid "Payment Token"
-#~ msgstr "Token de pago"
-
-#~ msgid "Product Names"
-#~ msgstr "Nombres de los productos"
-
-#~ msgid "Recently Sold Products"
-#~ msgstr "Productos vendidos recientemente"
-
-#~ msgid "Recently Viewed Products (per user)"
-#~ msgstr "Productos vistos recientemente (por usuario)"
-
-#~ msgid "Show variants"
-#~ msgstr "Mostrar variantes"
-
-#~ msgid "Three-Seat Sofa"
-#~ msgstr "Sofá de tres asientos"
-
-#~ msgid "Warranty (2 year)"
-#~ msgstr "Garantía (2 años)"
-
-#~ msgid "We'll notify you once the product is back in stock"
-#~ msgstr "Te avisaremos cuando el producto vuelva a estar disponible"
-
-#~ msgid ""
-#~ "<i class=\"oi d-md-none\" data-icon=\"shopping_cart\" "
-#~ "role=\"presentation\"/>\n"
-#~ "                                    <span class=\"d-none d-md-"
-#~ "inline\">Add to cart</span>"
-#~ msgstr ""
-#~ "<i class=\"oi d-md-none\" data-icon=\"shopping_cart\" "
-#~ "role=\"presentation\"/>\n"
-#~ "                                    <span class=\"d-none d-md-"
-#~ "inline\">Agregar al carrito</span>"
+#. module: website_sale
+#: model_terms:ir.ui.view,arch_db:website_sale.product_title
+msgid "{{0}} review(s)"
+msgstr ""

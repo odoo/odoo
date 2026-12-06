@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:04+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/bus/"
@@ -28,7 +28,7 @@ msgstr ""
 #. module: bus
 #: model:ir.model,name:bus.model_res_groups
 msgid "Access Groups"
-msgstr "Acces Grupuri"
+msgstr "Grupuri de acces"
 
 #. module: bus
 #: model:ir.model,name:bus.model_ir_attachment
@@ -42,6 +42,8 @@ msgid ""
 "Bus logs contain confidential information and must only be shared with "
 "trusted recipients."
 msgstr ""
+"Jurnalele Bus conțin informații confidențiale și trebuie partajate doar cu "
+"destinatari de încredere."
 
 #. module: bus
 #: model:ir.model,name:bus.model_bus_listener_mixin
@@ -66,7 +68,7 @@ msgstr "Contact"
 #. module: bus
 #: model:ir.model.fields,field_description:bus.field_bus_bus__create_date
 msgid "Create Date"
-msgstr ""
+msgstr "Data creării"
 
 #. module: bus
 #: model:ir.model,website_form_label:bus.model_res_partner
@@ -82,6 +84,7 @@ msgstr "Creat de"
 #: model:ir.model.fields,field_description:bus.field_bus_bus__display_name
 #: model:ir.model.fields,field_description:bus.field_bus_listener_mixin__display_name
 #: model:ir.model.fields,field_description:bus.field_ir_attachment__display_name
+#: model:ir.model.fields,field_description:bus.field_ir_cron__display_name
 #: model:ir.model.fields,field_description:bus.field_ir_http__display_name
 #: model:ir.model.fields,field_description:bus.field_ir_model__display_name
 #: model:ir.model.fields,field_description:bus.field_ir_qweb__display_name
@@ -97,7 +100,7 @@ msgstr "Nume afișat"
 #. odoo-javascript
 #: code:addons/bus/static/src/debug/bus_logs_menu_item.js:0
 msgid "Download"
-msgstr ""
+msgstr "Descarcă"
 
 #. module: bus
 #. odoo-javascript
@@ -109,7 +112,7 @@ msgstr "Descarcă jurnale"
 #. odoo-javascript
 #: code:addons/bus/static/src/debug/bus_logs_menu_item.xml:0
 msgid "Enable Bus Logging"
-msgstr ""
+msgstr "Activează jurnalizarea Bus"
 
 #. module: bus
 #: model:ir.model,name:bus.model_ir_http
@@ -120,6 +123,7 @@ msgstr "Rutare HTTP"
 #: model:ir.model.fields,field_description:bus.field_bus_bus__id
 #: model:ir.model.fields,field_description:bus.field_bus_listener_mixin__id
 #: model:ir.model.fields,field_description:bus.field_ir_attachment__id
+#: model:ir.model.fields,field_description:bus.field_ir_cron__id
 #: model:ir.model.fields,field_description:bus.field_ir_http__id
 #: model:ir.model.fields,field_description:bus.field_ir_model__id
 #: model:ir.model.fields,field_description:bus.field_ir_qweb__id
@@ -134,12 +138,14 @@ msgstr "ID"
 #. module: bus
 #: model:ir.module.module,shortdesc:base.module_bus
 msgid "IM Bus"
-msgstr ""
+msgstr "Bus de mesagerie instantanee"
 
 #. module: bus
 #: model:ir.module.module,description:base.module_bus
 msgid "Instant Messaging Bus allow you to send messages to users, in live."
 msgstr ""
+"Magistrala de mesagerie instantanee vă permite să trimiteți mesaje "
+"utilizatorilor în timp real."
 
 #. module: bus
 #: model:ir.model.fields,field_description:bus.field_bus_bus__write_uid
@@ -149,7 +155,7 @@ msgstr "Ultima actualizare făcută de"
 #. module: bus
 #: model:ir.model.fields,field_description:bus.field_bus_bus__write_date
 msgid "Last Updated on"
-msgstr "Ultima actualizare pe"
+msgstr "Ultima actualizare la"
 
 #. module: bus
 #: model:ir.model.fields,field_description:bus.field_bus_bus__message
@@ -159,18 +165,23 @@ msgstr "Mesaj"
 #. module: bus
 #: model:ir.model,name:bus.model_ir_model
 msgid "Model"
-msgstr ""
+msgstr "Model"
 
 #. module: bus
 #: model:ir.model,name:bus.model_ir_qweb
 msgid "Qweb"
-msgstr ""
+msgstr "QWeb"
 
 #. module: bus
 #. odoo-javascript
 #: code:addons/bus/static/src/services/assets_watchdog_plugin.js:0
 msgid "Refresh"
-msgstr "Actualizare"
+msgstr "Reîmprospătează"
+
+#. module: bus
+#: model:ir.model,name:bus.model_ir_cron
+msgid "Scheduled Action"
+msgstr ""
 
 #. module: bus
 #. odoo-javascript
@@ -181,7 +192,7 @@ msgstr "Pagina pare să nu fie actualizată."
 #. module: bus
 #: model:ir.model,name:bus.model_res_users
 msgid "User"
-msgstr "Operator"
+msgstr "Utilizator"
 
 #. module: bus
 #: model:ir.model,name:bus.model_res_users_settings
@@ -192,7 +203,7 @@ msgstr "Setări utilizator"
 #. odoo-javascript
 #: code:addons/bus/static/src/debug/bus_logs_menu_item.js:0
 msgid "You're about to download the bus logs"
-msgstr ""
+msgstr "Sunteți pe cale să descărcați jurnalele bus"
 
 #. module: bus
 #. odoo-python
@@ -202,21 +213,11 @@ msgid ""
 "users it is important to change it immediately for security reasons. I will "
 "keep nagging you about it!"
 msgstr ""
-"Parola dvs. este implicită (administrator)! Dacă acest sistem este expus "
-"utilizatorilor de încredere, este important să îl schimbați imediat din "
-"motive de securitate. Voi continua să te enervez în legătură cu asta!"
+"Parola dvs. este cea implicită („admin”)! Dacă acest sistem este expus "
+"utilizatorilor de neîncredere, este important să o schimbați imediat din "
+"motive de securitate. Vă voi reaminti periodic acest lucru!"
 
 #. module: bus
 #: model:ir.model,name:bus.model_ir_websocket
 msgid "websocket message handling"
-msgstr "gestionarea mesajelor websocket"
-
-msgid ""
-"Save your work and refresh to get the latest updates and avoid potential "
-"issues."
-msgstr ""
-"Salvați-vă munca și reîmprospătați pentru a primi cele mai recente "
-"actualizări și pentru a evita eventualele probleme."
-
-msgid "The page is out of date"
-msgstr "Pagina este depășită"
+msgstr "gestionarea mesajelor WebSocket"

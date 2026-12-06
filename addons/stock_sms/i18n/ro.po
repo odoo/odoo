@@ -42,11 +42,23 @@ msgid ""
 "'carrier_tracking_ref') and object.carrier_tracking_ref else '') }}\n"
 "            "
 msgstr ""
+"\n"
+"                {{ (object.company_id.name + ': Comanda dvs. nr. ' + "
+"object.origin + ' a fost ridicată.' if object.origin else "
+"object.company_id.name + ': Comanda dvs. a fost ridicată.') if "
+"hasattr(object, 'delivery_type') and object.delivery_type == 'in_store' else "
+"(object.company_id.name + ': Avem plăcerea să vă informăm că am expediat "
+"comanda dvs. nr. ' + object.origin + '.' if object.origin else "
+"object.company_id.name + ': Avem plăcerea să vă informăm că am expediat "
+"comanda dvs.') + (' Referința pentru urmărirea livrării este ' + "
+"(object.carrier_tracking_ref) + '.' if hasattr(object, "
+"'carrier_tracking_ref') and object.carrier_tracking_ref else '') }}\n"
+"            "
 
 #. module: stock_sms
 #: model:ir.model,name:stock_sms.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Companie"
 
 #. module: stock_sms
 #: model:ir.model,name:stock_sms.model_res_config_settings
@@ -142,12 +154,12 @@ msgstr "SMS trimis clientului odată ce comanda este livrată."
 #: model:ir.module.module,description:base.module_stock_sms
 #: model:ir.module.module,summary:base.module_stock_sms
 msgid "Send text messages when final stock move"
-msgstr ""
+msgstr "Trimite mesaje text la finalizarea mișcării de stoc"
 
 #. module: stock_sms
 #: model:ir.module.module,shortdesc:base.module_stock_sms
 msgid "Stock - SMS"
-msgstr ""
+msgstr "Stoc - SMS"
 
 #. module: stock_sms
 #: model:ir.model,name:stock_sms.model_stock_picking

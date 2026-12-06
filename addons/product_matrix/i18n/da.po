@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 14:11+0000\n"
 "Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
@@ -29,6 +29,19 @@ msgid ""
 "\n"
 "Please refer to Sale Matrix or Purchase Matrix for the use of this module.\n"
 msgstr ""
+"\n"
+"Se Salgsmatrix eller Indkøbsmatrix for brug af dette modul.\n"
+
+#. module: product_matrix
+#. odoo-python
+#: code:addons/product_matrix/models/product_template.py:0
+msgid ""
+"%(products)s have more than %(limit)s attribute combinations and cannot be "
+"selected through the grid entry. Consider splitting them into several "
+"products."
+msgstr ""
+"%(products)s har mere end %(limit)s attributkombinationer og kan ikke vælges "
+"via gitterindtastningen. Overvej at opdele dem i flere produkter."
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
@@ -36,21 +49,23 @@ msgid ""
 "<small>Switch to the \"else\" condition of this block to view or edit the "
 "table.</small>"
 msgstr ""
+"<small>Skift til blokkens \"else\"-betingelse for at se eller redigere "
+"tabellen.</small>"
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
 msgid "<strong>Product matrix block</strong>"
-msgstr ""
+msgstr "<strong>Produktmatrixblok</strong>"
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
 msgid "Cell name"
-msgstr ""
+msgstr "Cellenavn"
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
 msgid "Column name"
-msgstr ""
+msgstr "Kolonnenavn"
 
 #. module: product_matrix
 #. odoo-javascript
@@ -62,7 +77,7 @@ msgstr "Bekræft"
 #. odoo-javascript
 #: code:addons/product_matrix/static/src/xml/product_matrix_dialog.xml:0
 msgid "Discard"
-msgstr ""
+msgstr "Kassér"
 
 #. module: product_matrix
 #: model:ir.model.fields,field_description:product_matrix.field_product_template__display_name
@@ -85,7 +100,7 @@ msgstr "Min virksomheds Tshirt (GITTER)"
 #. odoo-javascript
 #: code:addons/product_matrix/static/src/xml/product_matrix.xml:0
 msgid "Not available"
-msgstr ""
+msgstr "Ikke tilgængelig"
 
 #. module: product_matrix
 #: model:ir.model,name:product_matrix.model_product_template
@@ -95,7 +110,7 @@ msgstr "Produkt"
 #. module: product_matrix
 #: model:ir.module.module,shortdesc:base.module_product_matrix
 msgid "Product Matrix"
-msgstr ""
+msgstr "Produktmatrix"
 
 #. module: product_matrix
 #: model:ir.model,name:product_matrix.model_product_template_attribute_value
@@ -110,16 +125,22 @@ msgstr "Vis din virksomheds kærlighed omkring dig =)."
 #. module: product_matrix
 #: model:ir.module.module,summary:base.module_product_matrix
 msgid "Technical module: Matrix Implementation"
-msgstr ""
+msgstr "Teknisk modul: matriximplementering"
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
 msgid ""
 "The matrix of product variants of this order will be displayed here, if "
 "there are any."
-msgstr ""
+msgstr "Matrixen med ordrens produktvarianter vises her, hvis der er nogen."
+
+#. module: product_matrix
+#. odoo-python
+#: code:addons/product_matrix/models/product_template.py:0
+msgid "Too many combinations"
+msgstr "For mange kombinationer"
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.extra_price
 msgid "Variant price"
-msgstr ""
+msgstr "Variantpris"

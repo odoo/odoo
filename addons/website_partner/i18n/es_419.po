@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 20:36+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -27,6 +27,9 @@ msgid ""
 "This is a base module. It holds website-related stuff for Contact model "
 "(res.partner).\n"
 msgstr ""
+"\n"
+"Este es un módulo base. Incluye todo lo relacionado con el sitio web para el "
+"modelo de contacto (res.partner).\n"
 
 #. module: website_partner
 #: model:ir.model,name:website_partner.model_res_partner
@@ -40,6 +43,7 @@ msgstr "Crear un cliente"
 
 #. module: website_partner
 #: model:ir.model.fields,field_description:website_partner.field_res_partner__display_name
+#: model:ir.model.fields,field_description:website_partner.field_res_users__display_name
 msgid "Display Name"
 msgstr "Mostrar nombre"
 
@@ -56,6 +60,7 @@ msgstr "Buscar distribuidores"
 
 #. module: website_partner
 #: model:ir.model.fields,field_description:website_partner.field_res_partner__id
+#: model:ir.model.fields,field_description:website_partner.field_res_users__id
 msgid "ID"
 msgstr "ID"
 
@@ -78,7 +83,7 @@ msgstr "Contacto sin publicar"
 #. module: website_partner
 #: model:ir.module.module,summary:base.module_website_partner
 msgid "Partner module for website"
-msgstr ""
+msgstr "Módulo del contacto para el sitio web"
 
 #. module: website_partner
 #: model:mail.message.subtype,name:website_partner.mt_partner_published
@@ -107,9 +112,14 @@ msgid "Seo name"
 msgstr "Nombre SEO"
 
 #. module: website_partner
+#: model:ir.model,name:website_partner.model_res_users
+msgid "User"
+msgstr "Usuario"
+
+#. module: website_partner
 #: model:ir.module.module,shortdesc:base.module_website_partner
 msgid "Website Partner"
-msgstr ""
+msgstr "Contacto del sitio web"
 
 #. module: website_partner
 #: model:ir.model.fields,field_description:website_partner.field_res_partner__website_description

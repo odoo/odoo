@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 15:22+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Korean <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -39,8 +39,8 @@ msgstr "주문 시 15%"
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/order_summary/order_summary.js:0
-msgid "A coupon/loyalty card must have a unique code."
-msgstr "쿠폰/적립 카드에는 고유 코드가 있어야 합니다."
+msgid "A coupon/reward card must have a unique code."
+msgstr ""
 
 #. module: pos_loyalty
 #. odoo-python
@@ -178,6 +178,7 @@ msgstr "할인 및 적립"
 #: model:ir.model.fields,field_description:pos_loyalty.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_barcode_rule__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_card__display_name
+#: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_history__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_mail__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_program__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_reward__display_name
@@ -195,6 +196,7 @@ msgstr "표시명"
 #. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.js:0
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Enter Code"
 msgstr "코드를 입력하세요"
 
@@ -257,6 +259,11 @@ msgid "Gift cards & eWallet"
 msgstr "기프트 카드 및 e월렛"
 
 #. module: pos_loyalty
+#: model:ir.model,name:pos_loyalty.model_loyalty_history
+msgid "History for Loyalty cards and Ewallets"
+msgstr ""
+
+#. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_pos_order_line__points_cost
 msgid "How many points this reward cost."
 msgstr ""
@@ -265,6 +272,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_loyalty.field_account_move_line__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_barcode_rule__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_card__id
+#: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_history__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_mail__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_program__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_reward__id
@@ -312,7 +320,6 @@ msgstr "로열티 포인트"
 
 #. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_loyalty_program
-#: model:loyalty.program,name:pos_loyalty.loyalty_program
 msgid "Loyalty Program"
 msgstr "로열티 프로그램"
 
@@ -474,9 +481,16 @@ msgid ""
 msgstr ""
 
 #. module: pos_loyalty
+#. odoo-javascript
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 #: model:ir.model.fields,field_description:pos_loyalty.field_pos_order_line__reward_id
 msgid "Reward"
 msgstr "보상"
+
+#. module: pos_loyalty
+#: model:loyalty.program,name:pos_loyalty.loyalty_program
+msgid "Rewards Program"
+msgstr ""
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -583,11 +597,9 @@ msgstr ""
 #. module: pos_loyalty
 #: model:ir.model.fields,help:pos_loyalty.field_loyalty_mail__pos_report_print_id
 msgid ""
-"The report action to be executed when creating a coupon/gift card/loyalty "
+"The report action to be executed when creating a coupon/gift card/reward "
 "card in the PoS."
 msgstr ""
-"POS에서 쿠폰이나 기프트카드, 적립 카드를 생성할 때 실행되는 리포트 작업입니"
-"다."
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -656,8 +668,8 @@ msgstr "e월렛을 사용하여 결제"
 
 #. module: pos_loyalty
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_rule__valid_product_ids
-msgid "Valid Product"
-msgstr "사용 가능한 품목"
+msgid "Valid Products"
+msgstr ""
 
 #. module: pos_loyalty
 #. odoo-javascript
@@ -691,6 +703,24 @@ msgid "You must set '%(mail_template)s' before setting '%(report)s'."
 msgstr "'%(mail_template)s'를 설정하기 전에 '%(report)s'을 설정해야 합니다."
 
 #. module: pos_loyalty
+#. odoo-javascript
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "eWallet"
+msgstr ""
+
+#. module: pos_loyalty
+#. odoo-javascript
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "eWallet Pay"
+msgstr ""
+
+#. module: pos_loyalty
+#. odoo-javascript
+#: code:addons/pos_loyalty/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "eWallet Refund"
+msgstr ""
+
+#. module: pos_loyalty
 #: model_terms:ir.ui.view,arch_db:pos_loyalty.pos_order_receipt
 msgid "no expiration"
 msgstr ""
@@ -699,6 +729,3 @@ msgstr ""
 #: model:ir.model.fields,help:pos_loyalty.field_loyalty_rule__valid_product_ids
 msgid "these are the products that are valid for this rule."
 msgstr ""
-
-#~ msgid "Reset Programs"
-#~ msgstr "프로그램 재설정"

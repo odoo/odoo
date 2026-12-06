@@ -61,7 +61,7 @@ msgstr "Събитие - управление аларми"
 #. odoo-python
 #: code:addons/calendar_sms/models/calendar_event.py:0
 msgid "Event reminder: %(name)s, %(time)s."
-msgstr ""
+msgstr "Напомняне за събитие: %(name)s, %(time)s."
 
 #. module: calendar_sms
 #: model:sms.template,body:calendar_sms.sms_template_data_calendar_reminder
@@ -69,6 +69,8 @@ msgid ""
 "Event reminder: {{ object.name }}, "
 "{{ object.get_display_time_tz(object.partner_id.tz) }}"
 msgstr ""
+"Напомняне за събитие: {{ object.name }}, "
+"{{ object.get_display_time_tz(object.partner_id.tz) }}"
 
 #. module: calendar_sms
 #: model:ir.model.fields,field_description:calendar_sms.field_calendar_alarm__id

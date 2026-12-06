@@ -22,7 +22,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 14:02+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/"
@@ -49,6 +49,19 @@ msgid ""
 "might\n"
 "trigger an automatic reminder email.\n"
 msgstr ""
+"\n"
+"Tämä moduuli mahdollistaa automaatiosääntöjen käyttöönoton mille tahansa "
+"kohteelle.\n"
+"================================================================\n"
+"\n"
+"Hyödynnä automaatiosääntöjä käynnistääksesi toimintoja automaattisesti eri "
+"näytöillä.\n"
+"\n"
+"**Esimerkki:** Tietyn käyttäjän luoman liidin voi määrittää automaattisesti "
+"tietylle\n"
+"myyntitiimille, tai 14 päivän jälkeen edelleen \"odottaa\"-tilassa oleva "
+"myyntimahdollisuus saattaa\n"
+"käynnistää automaattisen muistutussähköpostin lähettämisen.\n"
 
 #. module: base_automation
 #. odoo-javascript
@@ -202,7 +215,7 @@ msgstr "Toiminnon tila"
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_type_icon
 msgid "Activity Type Icon"
-msgstr "Toimintotyypin kuvake"
+msgstr "Toimenpidetyypin kuvake"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trg_date_range_mode__after
@@ -410,8 +423,8 @@ msgstr "Seuraavilla alisteisilla toiminnoilla on varoituksia: %(children)s"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__model_is_mail_thread
-msgid "Has Mail Thread"
-msgstr "On sähköpostin ketju"
+msgid "Has Email Thread"
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__has_message
@@ -438,7 +451,7 @@ msgstr "Kuvake"
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__activity_exception_icon
 msgid "Icon to indicate an exception activity."
-msgstr "Kuvake, joka kertoo poikkeustoiminnosta."
+msgstr "Poikkeustoimenpiteeseen viittaava kuvake."
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__message_needaction
@@ -511,7 +524,7 @@ msgstr "Viimeksi päivitetty"
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__log_webhook_calls
 msgid "Log Calls"
-msgstr "Kutsuloki"
+msgstr "Puheluden kirjaaminen"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -531,7 +544,7 @@ msgstr ""
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols -kuvake, esim. muistilista"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__message_has_error
@@ -591,7 +604,7 @@ msgstr "Seuraavan toiminnon määräaika"
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_summary
 msgid "Next Activity Summary"
-msgstr "Seuraavan toiminnon kuvaus"
+msgstr "Seuraavan toimenpiteen yhteenveto"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_type_id
@@ -724,12 +737,12 @@ msgstr "Tekstiviestin toimitusvirhe"
 #: code:addons/base_automation/models/base_automation.py:0
 #: model:ir.model,name:base_automation.model_ir_cron
 msgid "Scheduled Action"
-msgstr "Ajoitettu toiminto"
+msgstr "Aikataulutettu toiminto"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Scheduled action"
-msgstr "Ajastettu toiminto"
+msgstr "Aikataulutettu toiminto"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -828,10 +841,10 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
-"Tila aktiviteetin perusteella\n"
-"Myöhässä: Eräpäivä on menneisyydessä\n"
-"Tänään: Eräpäivä on tänään\n"
-"Suunniteltu: Toimintoja tulevaisuudessa."
+"Tila toimenpiteiden perusteella\n"
+"Myöhässä: Eräpäivä on jo mennyt\n"
+"Tänään: Toimenpiteen päivämäärä on tänään\n"
+"Suunniteltu: Tulevat toimenpiteet."
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_tag_set
@@ -938,7 +951,7 @@ msgstr "Laukaisimen viite"
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__activity_exception_decoration
 msgid "Type of the exception activity on record."
-msgstr "Kirjattu poikkeustoimenpiteen tyyppi."
+msgstr "Kirjatun poikkeustoimenpiteen tyyppi."
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__url

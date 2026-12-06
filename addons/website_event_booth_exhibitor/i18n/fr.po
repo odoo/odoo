@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 18:33+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -25,6 +25,8 @@ msgid ""
 "\n"
 "Automatically create a sponsor when renting a booth.\n"
 msgstr ""
+"\n"
+"Créez automatiquement un sponsor lors de la location d’un stand.\n"
 
 #. module: website_event_booth_exhibitor
 #: model_terms:ir.ui.view,arch_db:website_event_booth_exhibitor.event_booth_booked_template
@@ -55,9 +57,14 @@ msgid "<strong>Sponsor Details</strong>"
 msgstr "<strong>Informations du sponsor</strong>"
 
 #. module: website_event_booth_exhibitor
+#: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_sponsor__booth_ids
+msgid "Booths"
+msgstr ""
+
+#. module: website_event_booth_exhibitor
 #: model:ir.module.module,shortdesc:base.module_website_event_booth_exhibitor
 msgid "Booths/Exhibitors Bridge"
-msgstr ""
+msgstr "Module passerelle entre les stands et les exposants"
 
 #. module: website_event_booth_exhibitor
 #: model_terms:ir.ui.view,arch_db:website_event_booth_exhibitor.event_booth_registration_details
@@ -79,6 +86,7 @@ msgstr "Description"
 #. module: website_event_booth_exhibitor
 #: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_booth__display_name
 #: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_booth_category__display_name
+#: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_sponsor__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
 
@@ -95,6 +103,11 @@ msgstr "Catégorie de stand d'événement"
 #. module: website_event_booth_exhibitor
 #: model:ir.module.module,summary:base.module_website_event_booth_exhibitor
 msgid "Event Booths, automatically create a sponsor."
+msgstr "Stands d’événement, créez automatiquement un sponsor."
+
+#. module: website_event_booth_exhibitor
+#: model:ir.model,name:website_event_booth_exhibitor.model_event_sponsor
+msgid "Event Sponsor"
 msgstr ""
 
 #. module: website_event_booth_exhibitor
@@ -110,6 +123,7 @@ msgstr "Comment pouvons-nous présenter votre société ?"
 #. module: website_event_booth_exhibitor
 #: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_booth__id
 #: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_booth_category__id
+#: model:ir.model.fields,field_description:website_event_booth_exhibitor.field_event_sponsor__id
 msgid "ID"
 msgstr "ID"
 

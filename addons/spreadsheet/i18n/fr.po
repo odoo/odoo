@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:23+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -79,32 +79,20 @@ msgstr "% du total de la ligne"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "%(axis_name)s: %(value)s"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(col2Header)s vs %(col1Header)s"
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "%(count)s matches in '%(sheetName)s'"
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "%(count)s matches in all sheets"
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "%(count)s matches in range %(range)s of '%(sheetName)s'"
-msgstr ""
+msgstr "%(col2Header)s par rapport à %(col1Header)s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(header)s over time"
-msgstr ""
+msgstr "%(header)s au fil du temps"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -134,7 +122,7 @@ msgstr "%(list_name)s (Liste #%(list_id)s)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(milliseconds)s ms"
-msgstr ""
+msgstr "%(milliseconds)s ms"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -152,37 +140,37 @@ msgstr "%(newPivotName)s (Pivot #%(formulaId)s)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(num1Header)s vs %(num2Header)s by %(catHeader)s"
-msgstr ""
+msgstr "%(num1Header)s par rapport à %(num2Header)s par %(catHeader)s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(numHeader)s by %(cat1Header)s and %(cat2Header)s"
-msgstr ""
+msgstr "%(numHeader)s par %(cat1Header)s et %(cat2Header)s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(numHeader)s by %(catHeader)s over %(dateHeader)s"
-msgstr ""
+msgstr "%(numHeader)s par %(catHeader)s au fil de %(dateHeader)s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(numberHeader)s by %(categoryHeader)s"
-msgstr ""
+msgstr "%(numberHeader)s par %(categoryHeader)s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(numberHeader)s by %(labelHeader)s"
-msgstr ""
+msgstr "%(numberHeader)s par %(labelHeader)s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(percentageHeader)s by %(categoryHeader)s"
-msgstr ""
+msgstr "%(percentageHeader)s par %(categoryHeader)s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -211,12 +199,30 @@ msgstr "%(second_number)s''"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(seconds)s s"
-msgstr ""
+msgstr "%(seconds)s s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(seriesHeader)s over time"
+msgstr "%(seriesHeader)s au fil du temps"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "%(total)s matches in '%(sheetName)s'"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "%(total)s matches in all sheets"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "%(total)s matches in range %(rangeString)s of '%(sheetName)s'"
 msgstr ""
 
 #. module: spreadsheet
@@ -458,6 +464,8 @@ msgid ""
 "1 = paired, 2 = two-sample equal variance, 3 = two-sample unequal variance "
 "(Welch)."
 msgstr ""
+"1 = apparié, 2 = deux échantillons de même variance, 3 = deux échantillons "
+"de variances différentes (Welch)."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -469,24 +477,30 @@ msgstr "1 colonne"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "1 for one-tailed, 2 for two-tailed."
-msgstr ""
+msgstr "1 pour un test unilatéral, 2 pour un test bilatéral."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "1 is hidden"
+msgstr "1 est masqué"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "1 match in '%(sheetName)s'"
-msgstr ""
+msgstr "1 correspondance dans '%(sheetName)s'"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "1 match in all sheets"
-msgstr ""
+msgstr "1 correspondance dans toutes les feuilles"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "1 match in range %(range)s of '%(sheetName)s'"
+msgid "1 match in range %(rangeString)s of '%(sheetName)s'"
 msgstr ""
 
 #. module: spreadsheet
@@ -835,7 +849,7 @@ msgstr "MOYENNE"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Absolute count per category."
-msgstr ""
+msgstr "Nombre absolu par catégorie."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -958,7 +972,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Add a description text"
-msgstr ""
+msgstr "Ajouter un texte descriptif"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -970,7 +984,7 @@ msgstr "Ajouter une description de valeur clé"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Add a redirection link"
-msgstr ""
+msgstr "Ajouter un lien de redirection"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1078,6 +1092,8 @@ msgstr ""
 msgid ""
 "All ranges in [[FUNCTION_NAME]] must have the same number of rows (got %s)."
 msgstr ""
+"Toutes les plages de [[FUNCTION_NAME]] doivent avoir le même nombre de "
+"lignes (%s obtenu)."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1104,7 +1120,6 @@ msgstr "Toutes les plages doivent avoir les mêmes dimensions."
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/global_filters/components/date_filter_dropdown/date_filter_dropdown.js:0
-#: code:addons/spreadsheet/static/src/global_filters/components/default_date_value/default_date_value.js:0
 #: code:addons/spreadsheet/static/src/global_filters/helpers.js:0
 msgid "All time"
 msgstr "De tous les temps"
@@ -1113,7 +1128,7 @@ msgstr "De tous les temps"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Alpha must be between 0 and 1."
-msgstr ""
+msgstr "Alpha doit être compris entre 0 et 1."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1258,12 +1273,6 @@ msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Analyze performance"
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Angle from the X axis to a point (x,y), in radians."
 msgstr "L'angle de l'axe X à un point (x,y), en radians."
@@ -1272,7 +1281,7 @@ msgstr "L'angle de l'axe X à un point (x,y), en radians."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Annotation"
-msgstr ""
+msgstr "Annotation"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1395,6 +1404,12 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Appends strings to one another."
 msgstr "Ajoute des chaînes de caractères les unes aux autres."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Apply"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1522,7 +1537,7 @@ msgstr "Au moins un délimiteur doit être fourni."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "At least one measure/dimension and/or filter is not correct."
-msgstr ""
+msgstr "Au moins une mesure/dimension et/ou un filtre est incorrect."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1551,8 +1566,8 @@ msgstr "Automatique"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Automatic evaluation is disabled. Press F9 to recalculate."
-msgstr ""
+msgid "Automatic evaluation is disabled. Press"
+msgstr "L'évaluation automatique est désactivée. Appuyez sur"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1578,6 +1593,8 @@ msgstr "Ampleur moyenne des déviations par rapport à la moyenne."
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Average of a dataset after discarding a fraction of data from the ends."
 msgstr ""
+"Moyenne d'un ensemble de données après exclusion d'une fraction des données "
+"à chaque extrémité."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1671,12 +1688,14 @@ msgstr "Barre"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Bar for the first series, line for the second — good for mixed scales."
 msgstr ""
+"Barres pour la première série, courbe pour la seconde — idéal pour les "
+"échelles différentes."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Bar for the primary metric, line for the others."
-msgstr ""
+msgstr "Barres pour l'indicateur principal, courbes pour les autres."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1718,13 +1737,13 @@ msgstr "Début de la période"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Best for visualizing time-series trends."
-msgstr ""
+msgstr "Idéal pour visualiser les tendances des séries temporelles."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Better when category labels are long."
-msgstr ""
+msgstr "Préférable lorsque les libellés des catégories sont longs."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1823,37 +1842,37 @@ msgstr "En bas à droite"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Bubble"
-msgstr ""
+msgstr "Bulle"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Bubble chart design"
-msgstr ""
+msgstr "Conception du graphique à bulles"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Bubble color"
-msgstr ""
+msgstr "Couleur des bulles"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Bubble labels"
-msgstr ""
+msgstr "Libellés des bulles"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Bubble sizes"
-msgstr ""
+msgstr "Tailles des bulles"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "By %(header)s"
-msgstr ""
+msgid "By %(title)s"
+msgstr "Par %(title)s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2019,7 +2038,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Calculation"
-msgstr ""
+msgstr "Calcul"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2087,6 +2106,8 @@ msgstr "Impossible d'ouvrir le lien car la feuille liée est masquée."
 msgid ""
 "Cannot perform this action on merged cells. Unmerge the cells and try again."
 msgstr ""
+"Impossible d'effectuer cette action sur des cellules fusionnées. Dissociez "
+"les cellules et réessayez."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2186,6 +2207,12 @@ msgstr "Sensible à la casse (par défaut)"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Categories"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Categories / Labels"
 msgstr "Catégories / Libellés"
@@ -2219,7 +2246,7 @@ msgstr "Valeurs des cellules"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Cells"
-msgstr ""
+msgstr "Cellules"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2237,13 +2264,13 @@ msgstr "Rayon central"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Change grid color"
-msgstr ""
+msgstr "Modifier la couleur de la grille"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Change tab color"
-msgstr ""
+msgstr "Modifier la couleur de l'onglet"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2275,7 +2302,7 @@ msgstr "Graphique"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/index.js:0
+#: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
 msgid "Chart #%(odooChartId)s"
 msgstr "Graphique n°%(odooChartId)s"
 
@@ -2283,19 +2310,25 @@ msgstr "Graphique n°%(odooChartId)s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Chart Info"
-msgstr ""
+msgstr "Informations sur le graphique"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/chart/odoo_link/chart_menu.js:0
+#: code:addons/spreadsheet/static/src/chart/odoo_link/components/chart_menu.js:0
 msgid "Chart Odoo Link"
-msgstr ""
+msgstr "Lien Odoo du graphique"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Chart copied to clipboard"
 msgstr "Graphique copié dans le presse-papiers"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Chart options"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2359,7 +2392,7 @@ msgstr "Cividis"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Classic category-vs-value comparison."
-msgstr ""
+msgstr "Comparaison classique des valeurs par catégorie."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2498,7 +2531,7 @@ msgstr "Couleur vers le haut"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Color mode"
-msgstr ""
+msgstr "Mode de couleur"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2600,12 +2633,6 @@ msgstr "Colonne à droite"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "Column statistics"
-msgstr "Statistiques des colonnes"
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Columns"
 msgstr "Colonnes"
@@ -2644,19 +2671,19 @@ msgstr "Compare deux valeurs numériques, en renvoyant 1 si elles sont égales."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Compares all percentage values side-by-side."
-msgstr ""
+msgstr "Compare tous les pourcentages côte à côte."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Compares individual values side-by-side."
-msgstr ""
+msgstr "Compare les valeurs individuelles côte à côte."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Comparison of completion rates across categories."
-msgstr ""
+msgstr "Comparaison des taux d'achèvement entre catégories."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2672,7 +2699,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Composition per period over time."
-msgstr ""
+msgstr "Composition par période au fil du temps."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2775,7 +2802,7 @@ msgstr "Concaténation de deux valeurs."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Concise format (default)"
-msgstr ""
+msgstr "Format concis (par défaut)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2810,7 +2837,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Contribution of inner categories per outer category."
-msgstr ""
+msgstr "Contribution des catégories internes par catégorie externe."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2900,12 +2927,6 @@ msgstr "Convertit année/mois/jour en une date."
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/components/share_button/share_button.js:0
-msgid "Copied"
-msgstr "Copié"
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Copy"
 msgstr "Copier"
@@ -2931,6 +2952,12 @@ msgstr "Copier le graphique en tant qu’image"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Copy formula to clipboard"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Copy of %s"
 msgstr "Copie de %s"
 
@@ -2939,6 +2966,8 @@ msgstr "Copie de %s"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Correlation between the two numeric metrics across entities."
 msgstr ""
+"Corrélation entre les deux indicateurs numériques pour les différentes "
+"entités."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2961,6 +2990,7 @@ msgstr "Cotangente d'un angle défini en radians."
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 #: code:addons/spreadsheet/static/src/pivot/pivot_helpers.js:0
 msgid "Count"
 msgstr "Nombre"
@@ -3021,7 +3051,7 @@ msgstr "Compte les valeurs d'une plage de type tableau."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Create carousel"
-msgstr ""
+msgstr "Créer un carrousel"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3206,6 +3236,12 @@ msgstr "Séparateur personnalisé"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Custom size"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Cut"
 msgstr "Couper"
 
@@ -3249,7 +3285,7 @@ msgstr "Validation des données"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Data analysis"
-msgstr ""
+msgstr "Analyse des données"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3271,6 +3307,10 @@ msgid ""
 "referenced cell). Please verify the formula or retry later. Contact odoo.com/"
 "help if the problem persists."
 msgstr ""
+"Le chargement des données a échoué en raison d'une erreur du serveur ou d'un "
+"problème de formule (éventuellement dans une cellule référencée). Veuillez "
+"vérifier la formule ou réessayer ultérieurement. Contactez odoo.com/help si "
+"le problème persiste."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3308,12 +3348,6 @@ msgstr "Source de données supprimée"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Data validation"
 msgstr "Validation des données"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Data visualization"
-msgstr "Visualisation des données"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3498,6 +3532,12 @@ msgstr "Jour de la semaine de la date fournie (sous forme de numéro)."
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Day of week"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_feature_plugin.js:0
 msgid "Days"
 msgstr "Jours"
@@ -3549,7 +3589,7 @@ msgstr "Diplôme"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Degrees of freedom must be >= 1."
-msgstr ""
+msgstr "Les degrés de liberté doivent être >= 1."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3646,7 +3686,7 @@ msgstr "Supprimer les lignes %s - %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Delete selected items"
-msgstr ""
+msgstr "Supprimer les éléments sélectionnés"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3936,7 +3976,7 @@ msgstr "Affiché comme total cumulatif basé sur \"%s\""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displays a key performance indicator."
-msgstr ""
+msgstr "Affiche un indicateur clé de performance."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4046,12 +4086,6 @@ msgstr "Distance"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "Distribution"
-msgstr "Distribution"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Division by zero"
 msgstr "Division par zéro"
 
@@ -4065,7 +4099,7 @@ msgstr "Ne pas passer à l’amortissement linéaire"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Domain"
-msgstr ""
+msgstr "Domaine"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4125,6 +4159,12 @@ msgstr "Ex. 1234567 -> %(value)s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Each range must contain at least 2 numeric values."
+msgstr "Chaque plage doit contenir au moins 2 valeurs numériques."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Earliest date"
 msgstr ""
 
 #. module: spreadsheet
@@ -4186,12 +4226,24 @@ msgstr "Sinon"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Emphasizes total accumulation over the range."
-msgstr ""
+msgstr "Met en évidence le cumul total sur la plage."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Emphasizes total volume over time."
+msgstr "Met en évidence le volume total au fil du temps."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Empty value fits height to content"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Empty value resets width to %s px"
 msgstr ""
 
 #. module: spreadsheet
@@ -4222,13 +4274,13 @@ msgstr "Ingénierie"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/global_filters/helpers.js:0
 msgid "Enter a value"
-msgstr ""
+msgstr "Saisir une valeur"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/global_filters/helpers.js:0
 msgid "Enter one or several values"
-msgstr ""
+msgstr "Saisir une ou plusieurs valeurs"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4321,7 +4373,7 @@ msgstr "Nombre exact d'années entre deux dates."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Excess kurtosis of a dataset."
-msgstr ""
+msgstr "Excès d'aplatissement d'un ensemble de données."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4424,6 +4476,12 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Extract text from a string based on the supplied regular expression."
 msgstr "Extraire le texte d’une chaîne selon l’expression régulière fournie."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "FALSE"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4575,7 +4633,7 @@ msgstr "Premier code de devise."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "First day of the month a date falls in."
-msgstr ""
+msgstr "Premier jour du mois auquel appartient une date."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4626,6 +4684,12 @@ msgstr "Premier quartile (25e percentile)"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Fit to data"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Fit to height"
 msgstr "Ajuster à la hauteur"
 
@@ -4661,6 +4725,12 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Flip axes"
 msgstr "Inverser les axes"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Font"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4764,19 +4834,13 @@ msgstr "Formules"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Fraction of data to trim from each end (0 to 0.5)."
-msgstr ""
+msgstr "Fraction de données à exclure à chaque extrémité (0 à 0,5)."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Freeze"
 msgstr "Figer"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Frequency"
-msgstr "Fréquence"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4800,12 +4864,6 @@ msgstr "Le vendredi/samedi sont des jours de week-end"
 #: model_terms:ir.ui.view,arch_db:spreadsheet.public_spreadsheet_layout
 msgid "Frozen and copied on"
 msgstr "Figé et copié vers"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/components/share_button/share_button.xml:0
-msgid "Frozen version - Anyone can view"
-msgstr "Version figée - Tout le monde peut voir"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4909,7 +4967,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Function calls"
-msgstr ""
+msgstr "Appels de fonction"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4945,7 +5003,7 @@ msgstr "Valeur future d'un principal d'une série de taux."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "GEOMEAN requires strictly positive values."
-msgstr ""
+msgstr "GEOMEAN nécessite des valeurs strictement positives."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4962,6 +5020,12 @@ msgstr "Design jauge"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Gauge Metric"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "General"
 msgstr "Général"
 
@@ -4970,12 +5034,6 @@ msgstr "Général"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "General statistics"
 msgstr "Statistiques générales"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/components/share_button/share_button.xml:0
-msgid "Generating sharing link"
-msgstr "En train de générer un lien de partage"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4993,7 +5051,7 @@ msgstr "Options du graphique géographique"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Geometric mean of a dataset."
-msgstr ""
+msgstr "Moyenne géométrique d'un ensemble de données."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5109,33 +5167,33 @@ msgstr "Aller à %(label)s"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/chart/odoo_link/figure_component.js:0
+#: code:addons/spreadsheet/static/src/chart/odoo_link/components/figure_component.js:0
 msgid "Go to Baseline record"
-msgstr ""
+msgstr "Accéder à l'enregistrement de référence"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/chart/odoo_link/figure_component.js:0
+#: code:addons/spreadsheet/static/src/chart/odoo_link/components/figure_component.js:0
 msgid "Go to Baseline records"
-msgstr ""
+msgstr "Accéder aux enregistrements de référence"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/chart/odoo_link/figure_component.js:0
+#: code:addons/spreadsheet/static/src/chart/odoo_link/components/figure_component.js:0
 msgid "Go to Key record"
-msgstr ""
+msgstr "Accéder à l'enregistrement clé"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/chart/odoo_link/figure_component.js:0
+#: code:addons/spreadsheet/static/src/chart/odoo_link/components/figure_component.js:0
 msgid "Go to Key records"
-msgstr ""
+msgstr "Accéder aux enregistrements clés"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/chart/odoo_link/figure_component.js:0
+#: code:addons/spreadsheet/static/src/chart/odoo_link/components/figure_component.js:0
 msgid "Go to link"
-msgstr ""
+msgstr "Accéder au lien"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5238,7 +5296,7 @@ msgstr "Regrouper les lignes %s - %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Grouped bars per entity for direct metric comparison."
-msgstr ""
+msgstr "Barres groupées par entité pour comparer directement les indicateurs."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5250,7 +5308,7 @@ msgstr "Groupes"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "HARMEAN requires strictly positive values."
-msgstr ""
+msgstr "HARMEAN nécessite des valeurs strictement positives."
 
 #. module: spreadsheet
 #: model:ir.model,name:spreadsheet.model_ir_http
@@ -5264,6 +5322,8 @@ msgid ""
 "Half-width of the confidence interval for a population mean (normal "
 "distribution)."
 msgstr ""
+"Demi-largeur de l'intervalle de confiance pour la moyenne d'une population "
+"(distribution normale)."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5271,12 +5331,14 @@ msgstr ""
 msgid ""
 "Half-width of the confidence interval for a population mean (t-distribution)."
 msgstr ""
+"Demi-largeur de l'intervalle de confiance pour la moyenne d'une population "
+"(distribution de Student)."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Harmonic mean of a dataset."
-msgstr ""
+msgstr "Moyenne harmonique d'un ensemble de données."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5295,6 +5357,18 @@ msgstr "En-têtes"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Headers and labels"
 msgstr "En-têtes et étiquettes"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Heatmap"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Heatmap options"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5368,19 +5442,19 @@ msgstr "Hiérarchie"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Highlights the most recent value compared to the previous one."
-msgstr ""
+msgstr "Met en évidence la valeur la plus récente par rapport à la précédente."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Highlights the most recent value for the named entity."
-msgstr ""
+msgstr "Met en évidence la valeur la plus récente de l'entité nommée."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Highlights the second metric compared to the first one."
-msgstr ""
+msgstr "Met en évidence le deuxième indicateur par rapport au premier."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5405,7 +5479,7 @@ msgstr "Axe horizontal"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Horizontal axis values"
-msgstr ""
+msgstr "Valeurs de l'axe horizontal"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5624,7 +5698,7 @@ msgstr "Inclure les cellules vides (par défaut)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Include hidden results"
-msgstr ""
+msgstr "Inclure les résultats masqués"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5811,6 +5885,12 @@ msgstr "Insérer une ligne en-dessous"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Insert scorecard"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Insert sheet"
 msgstr "Insérer une feuille"
 
@@ -5836,7 +5916,7 @@ msgstr "Taux d'intérêt d'un placement de rente."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/public_spreadsheet/odoo_menu_fill.js:0
 msgid "Internal link"
-msgstr ""
+msgstr "Lien interne"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6144,13 +6224,13 @@ msgstr "Juin"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "KURT requires at least 4 values."
-msgstr ""
+msgstr "KURT nécessite au moins 4 valeurs."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "KURT requires non-constant data."
-msgstr ""
+msgstr "KURT nécessite des données non constantes."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6245,7 +6325,7 @@ msgstr "Dernier jour du mois avant ou après une date."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Last day of the month a date falls in."
-msgstr ""
+msgstr "Dernier jour du mois auquel appartient une date."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6259,6 +6339,12 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Last day of the year a specific date falls in."
 msgstr "Le dernier jour de l'année correspond à une date précise."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Latest date"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6312,13 +6398,13 @@ msgstr "Letter (216 x 279 mm)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Level 1"
-msgstr ""
+msgstr "Niveau 1"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Level 2"
-msgstr ""
+msgstr "Niveau 2"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6377,7 +6463,7 @@ msgstr "Lier une feuille"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/index.js:0
+#: code:addons/spreadsheet/static/src/list/plugins/list_core_global_filter_plugin.js:0
 msgid "List #%(list_id)s"
 msgstr "Liste #%(list_id)s"
 
@@ -6507,13 +6593,13 @@ msgstr "Gérer les plages nommées"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Manual"
-msgstr ""
+msgstr "Manuel"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Manual calculation"
-msgstr ""
+msgstr "Calcul manuel"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6553,7 +6639,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Matches in the following hidden sheets:"
-msgstr ""
+msgstr "Correspondances dans les feuilles masquées suivantes :"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6966,13 +7052,13 @@ msgstr "Déplacer à droite"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Multi-series By %(categoryHeader)s"
-msgstr ""
+msgstr "Plusieurs séries par %(categoryHeader)s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Multiple colors"
-msgstr ""
+msgstr "Plusieurs couleurs"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7015,13 +7101,13 @@ msgstr "Named_Range"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Natural fit for a 0–100% range."
-msgstr ""
+msgstr "Adapté à une plage de 0 à 100 %."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Natural fit for symmetric or opposing values per category."
-msgstr ""
+msgstr "Adapté aux valeurs symétriques ou opposées par catégorie."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7062,6 +7148,7 @@ msgstr "Nouveau tableau croisé dynamique"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/global_filters/components/date_filter_dropdown/date_filter_dropdown.xml:0
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Next"
 msgstr "Suivant"
@@ -7083,6 +7170,12 @@ msgstr "Non"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "No Color"
 msgstr "Aucune couleur"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "No Data"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7108,7 +7201,7 @@ msgstr "Aucun groupe capturé trouvé."
 msgid ""
 "No chart suggestions available for the selected data. Note that the order of "
 "selected\n"
-"        columns can impact chart suggestions."
+"            columns can impact chart suggestions."
 msgstr ""
 
 #. module: spreadsheet
@@ -7133,7 +7226,7 @@ msgstr "Aucune légende disponible"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No match found in DGET evaluation."
-msgstr ""
+msgstr "Aucune correspondance trouvée lors de l'évaluation de DGET."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7156,8 +7249,8 @@ msgstr "Aucune correspondance trouvée."
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "No numeric values to display."
-msgstr "Aucune valeur numérique à afficher."
+msgid "No region is available"
+msgstr "Aucune région disponible"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7217,13 +7310,13 @@ msgstr "Aucune valeur unique trouvée"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "No unused data source in this category."
-msgstr ""
+msgstr "Aucune source de données inutilisée dans cette catégorie."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "No values to display."
-msgstr "Aucune valeur à afficher."
+msgid "Non-empty cells"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7420,6 +7513,24 @@ msgstr "OFFSET est évalué sur une plage hors sélection."
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Occurrences"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Occurrences by"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Occurrences of \"%s\""
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/helpers/geo_json_service.js:0
 msgid "Oceania"
 msgstr "Océanie"
@@ -7553,7 +7664,7 @@ msgstr "Une ou plusieurs des valeurs de critères fournies sont manquantes."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "One series per inner category, grouped by outer category."
-msgstr ""
+msgstr "Une série par catégorie interne, regroupée par catégorie externe."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7625,7 +7736,7 @@ msgstr "Autres"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Overall shape/profile across all metrics."
-msgstr ""
+msgstr "Forme/profil global de tous les indicateurs."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7643,13 +7754,13 @@ msgstr "Paint Format"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Paired t-test requires at least 2 pairs."
-msgstr ""
+msgstr "Le test t apparié nécessite au moins 2 paires."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Paired t-test requires equal-length ranges."
-msgstr ""
+msgstr "Le test t apparié nécessite des plages de même longueur."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7713,7 +7824,7 @@ msgstr "Pour cent"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Percent must be between 0 (inclusive) and 0.5 (exclusive)."
-msgstr ""
+msgstr "Le pourcentage doit être compris entre 0 (inclus) et 0,5 (exclu)."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7737,25 +7848,25 @@ msgstr "Percentile"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Performance"
-msgstr ""
+msgstr "Performance"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Period × category side-by-side comparison."
-msgstr ""
+msgstr "Comparaison côte à côte des périodes × catégories."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Period-by-period comparison."
-msgstr ""
+msgstr "Comparaison période par période."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Period-by-period grouped comparison."
-msgstr ""
+msgstr "Comparaison groupée période par période."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7795,7 +7906,7 @@ msgstr "Pivot #%(formulaId)s"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/index.js:0
+#: code:addons/spreadsheet/static/src/pivot/plugins/pivot_core_global_filter_plugin.js:0
 msgid "Pivot #%(pivot_id)s"
 msgstr "Tableau croisé dynamique #%(pivot_id)s"
 
@@ -7898,7 +8009,7 @@ msgstr "Pyramide des âges"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Population skewness of a dataset."
-msgstr ""
+msgstr "Coefficient d'asymétrie d'une population de données."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7958,6 +8069,14 @@ msgstr "Valeur actuelle d'un placement de rente."
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid ""
+"Press the \"Re-analyze\" button too see the performance profile. This may "
+"take a while."
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Pressure"
 msgstr "Pression"
@@ -7973,6 +8092,12 @@ msgstr "Aperçu"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Preview text"
 msgstr "Aperçu du texte"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/global_filters/components/date_filter_dropdown/date_filter_dropdown.xml:0
+msgid "Previous"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8014,7 +8139,7 @@ msgstr "Imprimer le contenu"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Print preview"
-msgstr ""
+msgstr "Aperçu avant impression"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8044,19 +8169,19 @@ msgstr "Couleur des barres de progression"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Progress-bar style per category."
-msgstr ""
+msgstr "Style de barre de progression par catégorie."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Proportional area — good for many categories."
-msgstr ""
+msgstr "Surface proportionnelle — idéal pour de nombreuses catégories."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Proportional nested area weighted by value."
-msgstr ""
+msgstr "Surface imbriquée proportionnelle pondérée par la valeur."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8119,6 +8244,30 @@ msgstr "Trimestre %s"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Quarter & Year"
 msgstr "Trimestre & Année"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Quarter 1"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Quarter 2"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Quarter 3"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Quarter 4"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8220,13 +8369,13 @@ msgstr "Classement du plus petit au plus grand"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Re-analyze"
-msgstr ""
+msgstr "Relancer l'analyse"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Re-enable"
-msgstr ""
+msgstr "Réactiver"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8281,6 +8430,12 @@ msgstr "Référence à la cellule dont le vide sera vérifié."
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Region"
 msgstr "Région"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Region %(region)s is not available"
+msgstr "La région %(region)s n'est pas disponible"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8347,7 +8502,7 @@ msgstr "Supprimer les filtres sélectionnés"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Remove unused data sources"
-msgstr ""
+msgstr "Supprimer les sources de données inutilisées"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8416,6 +8571,18 @@ msgstr "Réinitialiser la taille"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Resize column"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Resize row"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Result couldn't be automatically expanded."
 msgstr "Le résultat n'a pas pu être étendu automatiquement."
 
@@ -8454,6 +8621,7 @@ msgstr "Renvoyer la valeur actuelle d'un filtre de feuille de calcul."
 #: code:addons/spreadsheet/static/src/pivot/pivot_functions.js:0
 msgid "Return the label of the current value of a spreadsheet filter."
 msgstr ""
+"Renvoie le libellé de la valeur actuelle d'un filtre de feuille de calcul."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8674,7 +8842,7 @@ msgstr "Renvoie l'inverse multiplicatif d'une matrice carrée."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Returns the p-value of a Student's t-test."
-msgstr ""
+msgstr "Renvoie la valeur p d'un test t de Student."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8683,6 +8851,8 @@ msgid ""
 "Returns the p-value of a chi-square test for independence, comparing actual "
 "to expected values."
 msgstr ""
+"Renvoie la valeur p d'un test d'indépendance du khi-deux, comparant les "
+"valeurs observées aux valeurs attendues."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8704,6 +8874,8 @@ msgid ""
 "Returns the two-tailed p-value of an F-test comparing the variances of two "
 "datasets."
 msgstr ""
+"Renvoie la valeur p bilatérale d'un test F comparant les variances de deux "
+"ensembles de données."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8736,7 +8908,7 @@ msgstr "Renvoie une valeur en fonction de l'expression logique."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Reveals correlation between two numeric variables."
-msgstr ""
+msgstr "Révèle la corrélation entre deux variables numériques."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8831,12 +9003,6 @@ msgstr "Lignes"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Rows to ignore"
-msgstr "Lignes à ignorer"
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Running total"
 msgstr "Total en cours"
@@ -8845,25 +9011,25 @@ msgstr "Total en cours"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "SKEW requires at least 3 values."
-msgstr ""
+msgstr "SKEW nécessite au moins 3 valeurs."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "SKEW requires non-constant data."
-msgstr ""
+msgstr "SKEW nécessite des données non constantes."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "SKEW.P requires at least 3 values."
-msgstr ""
+msgstr "SKEW.P nécessite au moins 3 valeurs."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "SKEW.P requires non-constant data."
-msgstr ""
+msgstr "SKEW.P nécessite des données non constantes."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8876,6 +9042,8 @@ msgstr "SOMME"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Same as pie, cleaner proportional look."
 msgstr ""
+"Identique au graphique en secteurs, avec une représentation proportionnelle "
+"plus épurée."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8955,7 +9123,7 @@ msgstr "Scorecard"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Scorecard Design"
-msgstr ""
+msgstr "Conception de la carte de score"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9029,13 +9197,13 @@ msgstr "Deuxième code de devise."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "See more"
-msgstr ""
+msgstr "Voir plus"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "See more link"
-msgstr ""
+msgstr "Lien Voir plus"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9058,12 +9226,6 @@ msgstr "Voir les enregistrements"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Select a single column to view statistics."
-msgstr "Sélectionnez une seule colonne pour afficher les statistiques."
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Select all"
 msgstr "Tout sélectionner"
 
@@ -9071,16 +9233,16 @@ msgstr "Tout sélectionner"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid ""
-"Select cells containing data to see chart suggestions. Note that the order "
-"of selected\n"
-"        columns can impact chart suggestions."
+"Select cells containing data to see suggestions. Note that the order of "
+"selected\n"
+"      columns can impact suggestions."
 msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/global_filters/helpers.js:0
 msgid "Select one or several criteria"
-msgstr ""
+msgstr "Sélectionner un ou plusieurs critères"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9146,49 +9308,38 @@ msgstr "Paramètres"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shape comparison across metrics (best for ≤ 10 rows)."
-msgstr ""
+msgstr "Comparaison des formes entre indicateurs (idéal pour ≤ 10 lignes)."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shape-based comparison across labeled items."
-msgstr ""
+msgstr "Comparaison des formes entre éléments libellés."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shape-based comparison when rows represent named entities."
 msgstr ""
+"Comparaison des formes lorsque les lignes représentent des entités nommées."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shape/profile comparison across metrics for each entity."
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/components/share_button/share_button.xml:0
-msgid "Share"
-msgstr "Partager"
+msgstr "Comparaison des formes/profils des indicateurs pour chaque entité."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Share of total per category."
-msgstr ""
+msgstr "Part du total par catégorie."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Share of total percentage across categories."
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/components/share_button/share_button.xml:0
-msgid "Share to web"
-msgstr "Partager sur internet"
+msgstr "Part du pourcentage total entre catégories."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9303,7 +9454,7 @@ msgstr "Afficher les titres des mesures :"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Show semi-transparent bubbles"
-msgstr ""
+msgstr "Afficher des bulles semi-transparentes"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9321,7 +9472,7 @@ msgstr "Afficher les sous-totaux à la fin des séries"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Show totals"
-msgstr ""
+msgstr "Afficher les totaux"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9351,85 +9502,92 @@ msgstr "Afficher les valeurs sous forme de"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shows completion against total."
-msgstr ""
+msgstr "Affiche le taux d'achèvement par rapport au total."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shows composition and total per category."
-msgstr ""
+msgstr "Affiche la composition et le total par catégorie."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shows intensity variation across days of the year."
-msgstr ""
+msgstr "Affiche les variations d'intensité selon les jours de l'année."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Shows occurrences for each time slot."
+msgstr "Affiche les occurrences pour chaque créneau horaire."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shows the evolution of all values over the range."
-msgstr ""
+msgstr "Affiche l'évolution de toutes les valeurs sur la plage."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shows the last date value."
-msgstr ""
+msgstr "Affiche la valeur à la dernière date."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shows the last percentage value with its baseline."
-msgstr ""
+msgstr "Affiche le dernier pourcentage avec sa référence."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shows the position of the last value within the data's min-max range."
 msgstr ""
+"Affiche la position de la dernière valeur dans la plage min-max des données."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shows the share of each category."
-msgstr ""
+msgstr "Affiche la part de chaque catégorie."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shows total and composition per category."
-msgstr ""
+msgstr "Affiche le total et la composition par catégorie."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Side-by-side comparison across categories for each series."
-msgstr ""
+msgstr "Comparaison côte à côte des catégories pour chaque série."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Side-by-side comparison of all numeric metrics."
-msgstr ""
+msgstr "Comparaison côte à côte de tous les indicateurs numériques."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Side-by-side comparison of both metrics per category."
-msgstr ""
+msgstr "Comparaison côte à côte des deux indicateurs par catégorie."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Side-by-side comparison of two numeric series."
-msgstr ""
+msgstr "Comparaison côte à côte de deux séries numériques."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Side-by-side per entity — works well for long labels."
-msgstr ""
+msgstr "Côte à côte par entité — idéal pour les libellés longs."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9459,19 +9617,31 @@ msgstr "Valeur unique d'une plage de type tableau."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Size must be >= 1."
-msgstr ""
+msgstr "La taille doit être >= 1."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Size must be >= 2."
+msgstr "La taille doit être >= 2."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Size must be an integer"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Size must be between %(min)s and %(max)s pixels"
 msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Skewness of a dataset."
-msgstr ""
+msgstr "Coefficient d'asymétrie d'un ensemble de données."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9529,7 +9699,7 @@ msgstr "Trier les plages"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Sorted by measure"
-msgstr ""
+msgstr "Trié par mesure"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9651,7 +9821,7 @@ msgstr "Le fractionnement écrasera le contenu existant"
 #: model:ir.module.module,shortdesc:base.module_spreadsheet
 #: model:ir.module.module,summary:base.module_spreadsheet
 msgid "Spreadsheet"
-msgstr ""
+msgstr "Feuille de calcul"
 
 #. module: spreadsheet
 #: model:ir.model.fields,field_description:spreadsheet.field_spreadsheet_mixin__spreadsheet_data
@@ -9672,12 +9842,6 @@ msgstr "Fichier de feuille de calcul"
 #: model:ir.model,name:spreadsheet.model_spreadsheet_mixin
 msgid "Spreadsheet mixin"
 msgstr "Mixin de feuille de calcul"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/components/share_button/share_button.xml:0
-msgid "Spreadsheet published"
-msgstr "Feuille de calcul publiée"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9743,7 +9907,7 @@ msgstr "Standard"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Standard deviation must be positive."
-msgstr ""
+msgstr "L'écart-type doit être positif."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9864,7 +10028,7 @@ msgstr "Sous-totaux"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Suggested charts"
-msgstr ""
+msgstr "Graphiques suggérés"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9877,7 +10041,7 @@ msgstr "Somme"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/pivot/pivot_helpers.js:0
 msgid "Sum (Currency)"
-msgstr ""
+msgstr "Somme (devise)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9935,18 +10099,6 @@ msgstr "Le dimanche/lundi sont des jours de week-end"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Switch to next column"
-msgstr "Passer à la colonne suivante"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Switch to previous column"
-msgstr "Passer à la colonne précédente"
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Switch to straight-line depreciation"
 msgstr "Passer à l’amortissement linéaire"
@@ -9961,6 +10113,12 @@ msgstr "Symbole"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "T.TEST requires non-constant data."
+msgstr "T.TEST nécessite des données non constantes."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "TRUE"
 msgstr ""
 
 #. module: spreadsheet
@@ -9983,7 +10141,7 @@ msgstr "Tableau"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Tails must be 1 or 2."
-msgstr ""
+msgstr "Le nombre de côtés doit être 1 ou 2."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10457,7 +10615,7 @@ msgstr "La base de laquelle il faut convertir la valeur."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The bubble sizes range is invalid"
-msgstr ""
+msgstr "La plage des tailles des bulles est invalide"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10544,6 +10702,12 @@ msgstr "Le caractère dans text_to_search où commencer la recherche."
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The chart definition is invalid for an unknown reason"
 msgstr "Le graphique n'est pas valide pour une raison inconnue"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "The chart is deactivated"
+msgstr "Le graphique est désactivé"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10664,14 +10828,8 @@ msgstr ""
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "The data range is invalid"
-msgstr "La plage de données n'est pas valide"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The data to average."
-msgstr ""
+msgstr "Les données dont calculer la moyenne."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10842,7 +11000,7 @@ msgstr "Le day_count_convention (%s) doit être compris entre 0 et 4 inclus."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The degrees of freedom."
-msgstr ""
+msgstr "Les degrés de liberté."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11151,7 +11309,7 @@ msgstr "Le premier nombre à comparer."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The first sample."
-msgstr ""
+msgstr "Le premier échantillon."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11362,7 +11520,7 @@ msgstr "L'extrémité supérieure de la plage aléatoire."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The horizontal axis values range is invalid"
-msgstr ""
+msgstr "La plage des valeurs de l'axe horizontal est invalide"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11501,7 +11659,7 @@ msgstr "La last_period (%s) doit être strictement positive."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The length (%s) must be positive or zero."
-msgstr ""
+msgstr "La longueur (%s) doit être positive ou nulle."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12209,7 +12367,7 @@ msgstr "Le number_of_characters (%s) doit être positif ou nul."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The number_of_characters (%s) must be positive or zero."
-msgstr ""
+msgstr "Le number_of_characters (%s) doit être positif ou nul."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12350,7 +12508,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The population standard deviation."
-msgstr ""
+msgstr "L'écart-type de la population."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12433,13 +12591,13 @@ msgstr "La plage contenant l'ensemble de données à considérer."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The range containing the expected values."
-msgstr ""
+msgstr "La plage contenant les valeurs attendues."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The range containing the observed values."
-msgstr ""
+msgstr "La plage contenant les valeurs observées."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12700,7 +12858,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The ranges must contain at least 2 values."
-msgstr ""
+msgstr "Les plages doivent contenir au moins 2 valeurs."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12879,13 +13037,13 @@ msgstr "La covariance de l'échantillon d'un ensemble de données."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The sample size."
-msgstr ""
+msgstr "La taille de l'échantillon."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The sample standard deviation."
-msgstr ""
+msgstr "L'écart-type de l'échantillon."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12953,7 +13111,7 @@ msgstr "Le deuxième nombre à comparer."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The second sample."
-msgstr ""
+msgstr "Le deuxième échantillon."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13023,13 +13181,13 @@ msgstr "Le nom de la feuille ne peut pas être vide."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The sheet on which the range is defined is hidden."
-msgstr ""
+msgstr "La feuille sur laquelle la plage est définie est masquée."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The significance level (e.g. 0.05 for 95% CI)."
-msgstr ""
+msgstr "Le seuil de signification (p. ex. 0,05 pour un IC de 95 %)."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13355,7 +13513,7 @@ msgstr "Le moment où les paiements sont dus pour chaque période."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The two ranges must have the same dimensions."
-msgstr ""
+msgstr "Les deux plages doivent avoir les mêmes dimensions."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13861,7 +14019,7 @@ msgstr "La valeur à vérifier comme un texte."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value to evaluate."
-msgstr ""
+msgstr "La valeur à évaluer."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14034,8 +14192,14 @@ msgstr ""
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "The vertical axis values range is invalid"
+msgid "The values range is invalid"
 msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "The vertical axis values range is invalid"
+msgstr "La plage des valeurs de l'axe vertical est invalide"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14068,7 +14232,7 @@ msgstr "La fenêtre est trop petite pour afficher plusieurs panneaux latéraux."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The wrap_count (%s) must be strictly positive."
-msgstr ""
+msgstr "Le wrap_count (%s) doit être strictement positif."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14189,12 +14353,6 @@ msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "This may take a while."
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "This operation is not allowed due to an overlapping frozen pane."
 msgstr ""
@@ -14278,6 +14436,7 @@ msgstr "Millier"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Three metrics in one view: X position, Y position and bubble size."
 msgstr ""
+"Trois indicateurs dans une vue : position X, position Y et taille des bulles."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14353,15 +14512,9 @@ msgstr "Total des lignes"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "Total rows"
-msgstr "Nombre total de lignes"
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Total time"
-msgstr ""
+msgstr "Temps total"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14409,13 +14562,13 @@ msgstr "Couleurs carte arborescente"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Trend comparison across all metrics."
-msgstr ""
+msgstr "Comparaison des tendances de tous les indicateurs."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Trend comparison across multiple metrics over time."
-msgstr ""
+msgstr "Comparaison des tendances de plusieurs indicateurs au fil du temps."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14439,13 +14592,13 @@ msgstr "Ligne de tendance pour %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Trend of values over time."
-msgstr ""
+msgstr "Évolution des valeurs au fil du temps."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Trend per series across categories."
-msgstr ""
+msgstr "Tendance par série entre catégories."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14493,7 +14646,7 @@ msgstr "Désactiver"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Two-level hierarchy weighted by value."
-msgstr ""
+msgstr "Hiérarchie à deux niveaux pondérée par la valeur."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14505,7 +14658,7 @@ msgstr "Type"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Type must be 1, 2, or 3."
-msgstr ""
+msgstr "Le type doit être 1, 2 ou 3."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14694,13 +14847,13 @@ msgstr "Feuille de calcul sans titre"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Unused data sources"
-msgstr ""
+msgstr "Sources de données inutilisées"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Unused pivots"
-msgstr ""
+msgstr "Tableaux croisés dynamiques inutilisés"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14730,7 +14883,7 @@ msgstr "Valeur de la borne supérieure"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Upper tail of the chi-square distribution."
-msgstr ""
+msgstr "Queue supérieure de la distribution du khi-deux."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15052,7 +15205,7 @@ msgstr "Valeurs"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Values to include."
-msgstr ""
+msgstr "Valeurs à inclure."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15124,15 +15277,21 @@ msgstr "Position de l'axe vertical"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "Vertical comparison across named items."
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Vertical axis values"
 msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Vertical comparison across named items."
+msgstr "Comparaison verticale des éléments nommés."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Vertical comparison of rates per category."
-msgstr ""
+msgstr "Comparaison verticale des taux par catégorie."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15162,19 +15321,19 @@ msgstr "Volume"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Volume and composition across categories."
-msgstr ""
+msgstr "Volume et composition entre catégories."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Volume composition over time."
-msgstr ""
+msgstr "Composition du volume au fil du temps."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Volume contribution over time."
-msgstr ""
+msgstr "Contribution au volume au fil du temps."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15291,7 +15450,7 @@ msgstr "Moyenne pondérée."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "When both metrics contribute to a total."
-msgstr ""
+msgstr "Lorsque les deux indicateurs contribuent à un total."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15508,7 +15667,7 @@ msgstr "Fenêtre"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Works well for named entities with long labels."
-msgstr ""
+msgstr "Adapté aux entités nommées avec des libellés longs."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15827,6 +15986,12 @@ msgstr "date exacte"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "here"
+msgstr "ici"
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "in the past month"
 msgstr "au cours du mois dernier"
@@ -15930,6 +16095,12 @@ msgstr "ou"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "or F9 to recalculate."
+msgstr "ou sur F9 pour recalculer."
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "order 1 (Linear)"
 msgstr "ordre 1 (linéaire)"
@@ -16003,19 +16174,19 @@ msgstr "search_mode doit être une valeur comprise entre [-1, 1, -2, 2]."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "showing %s items"
-msgstr ""
+msgstr "affichage de %s éléments"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "showing 1 item"
-msgstr ""
+msgstr "affichage de 1 élément"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "showing all items"
-msgstr ""
+msgstr "affichage de tous les éléments"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -16079,51 +16250,10 @@ msgstr "demain"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "x must be non-negative."
-msgstr ""
+msgstr "x doit être positif ou nul."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "yesterday"
 msgstr "hier"
-
-#~ msgid "Currency not available for this company."
-#~ msgstr "Devise non disponible pour cette société."
-
-#~ msgid ""
-#~ "This operation is not possible due to a merge. Please remove the merges "
-#~ "first than try again."
-#~ msgstr ""
-#~ "Cette opération n'est pas possible en raison d'une fusion. Veuillez "
-#~ "d'abord supprimer les fusions avant de réessayer."
-
-#~ msgid "%(matches)s matches in %(sheetName)s"
-#~ msgstr "%(matches)s correspondances dans %(sheetName)s"
-
-#~ msgid "%(matches)s matches in range %(range)s of %(sheetName)s"
-#~ msgstr ""
-#~ "%(matches)s correspondances dans la plage %(range)s de %(sheetName)s"
-
-#~ msgid "%s matches in all sheets"
-#~ msgstr "%s correspondances dans toutes les feuilles"
-
-#~ msgid "At least one measure and/or dimension is not correct."
-#~ msgstr "Au moins une mesure et/ou dimension n'est pas correcte."
-
-#~ msgid "Change color"
-#~ msgstr "Changer la couleur"
-
-#~ msgid "Filters"
-#~ msgstr "Filtres"
-
-#~ msgid "First day of the month preceding a date."
-#~ msgstr "Premier jour du mois précédant une date."
-
-#~ msgid "Last day of the month following a date."
-#~ msgstr "Dernier jour du mois suivant une date."
-
-#~ msgid "Show Filters"
-#~ msgstr "Afficher les filtres"
-
-#~ msgid "x"
-#~ msgstr "x"

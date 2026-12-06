@@ -48,6 +48,27 @@ msgid ""
 "* In a module, so that administrators and users of Odoo who do not\n"
 "  need or want an online import can avoid it being available to users.\n"
 msgstr ""
+"\n"
+"Neuer erweiterbarer Datei-Import für Odoo\n"
+"======================================\n"
+"\n"
+"Neuimplementierung des Datei-Import-Systems von Odoo: \n"
+"\n"
+"* Auf der Server-Seite zwingt das Vorgängersystem die meiste Logik in den "
+"Client, was den Aufwand zwischen Clients dupliziert, wodurch das Import-"
+"System ohne Client (direktes RPC oder andere Formen der Automatisierung) "
+"viel schwieriger zu verwenden ist und das Wissen über das Import-/Export-"
+"System viel schwieriger zu erfassen ist, da es über mehr als 3 "
+"unterschiedliche Projekte verteilt ist.\n"
+"\n"
+"* Auf erweiterbare Weise können Benutzer und Partner ihr eigenes Frontend "
+"zum Import von anderen Dateiformaten entwickeln (z. B. OpenDocument-"
+"Dateien), deren Handhabung im Arbeitsablauf einfacher sein kann, oder von "
+"ihren Datenproduktionsquellen.\n"
+"\n"
+"* In einem Modul, damit Administratoren und Benutzer von Odoo, die keinen "
+"Online-Import benötigen oder möchten, verhindern können, dass er für sie "
+"verfügbar ist.\n"
 
 #. module: base_import
 #. odoo-javascript
@@ -128,7 +149,7 @@ msgstr "Basisimportzuordnung"
 #. module: base_import
 #: model:ir.module.module,shortdesc:base.module_base_import
 msgid "Base import"
-msgstr ""
+msgstr "Basis-Import"
 
 #. module: base_import
 #. odoo-javascript

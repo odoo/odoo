@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 13:53+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-master/survey/"
@@ -40,6 +40,16 @@ msgid ""
 "answers of question and according to that survey is done. Partners are also\n"
 "sent mails with personal token for the invitation of the survey.\n"
 msgstr ""
+"\n"
+"Maak mooie enquêtes en visualiseer antwoorden\n"
+"==================================================\n"
+"\n"
+"Verzamel antwoorden of beoordelingen van verschillende gebruikers.\n"
+"Een enquête kan meerdere pagina's hebben. Elke pagina mag meerdere vragen "
+"bevatten en elke vraag mag meerdere antwoorden hebben. Verschillende "
+"gebruikers mogen verschillende antwoorden geven om de enquête in te vullen. "
+"Partners krijgen ook een e-mail toegestuurd met een persoonlijk token om "
+"deel te nemen aan de enquête.\n"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__question_count
@@ -158,7 +168,7 @@ msgid ""
 "                <a href=\"/\"><img t-if=\"not "
 "object.survey_id.create_uid.company_id.uses_default_logo\" t-attf-src=\"/"
 "logo.png?company={{ object.survey_id.create_uid.company_id.id }}\" "
-"style=\"vertical-align:baseline;max-width:100px;\"/></a>\n"
+"style=\"vertical-align:baseline;max-width:100px;\"></a>\n"
 "            </td><td style=\"text-align:right;vertical-align:middle;\">\n"
 "                    Certification: <t t-out=\"object.survey_id.display_name "
 "or ''\">Feedback Form</t>\n"
@@ -178,7 +188,7 @@ msgid ""
 "                    certification\n"
 "                </p>\n"
 "                <p>Congratulations for passing the test with a score of "
-"<strong t-out=\"object.scoring_percentage\"/>%!</p>\n"
+"<strong t-out=\"object.scoring_percentage\"></strong>%!</p>\n"
 "            </td></tr>\n"
 "        </tbody>\n"
 "    </table>\n"
@@ -190,15 +200,15 @@ msgstr ""
 "    <table style=\"width:600px;margin:5px auto;\">\n"
 "        <tbody>\n"
 "            <tr><td>\n"
-"                <!-- We gebruiken het logo van het bedrijf dat de enquête "
-"heeft gemaakt (om meerdere bedrijven te ondersteunen) -->\n"
+"                <!-- We use the logo of the company that created the survey "
+"(to handle multi company cases) -->\n"
 "                <a href=\"/\"><img t-if=\"not "
 "object.survey_id.create_uid.company_id.uses_default_logo\" t-attf-src=\"/"
 "logo.png?company={{ object.survey_id.create_uid.company_id.id }}\" "
-"style=\"vertical-align:baseline;max-width:100px;\"/></a>\n"
+"style=\"vertical-align:baseline;max-width:100px;\"></a>\n"
 "            </td><td style=\"text-align:right;vertical-align:middle;\">\n"
-"                    Certificering: <t t-out=\"object.survey_id.display_name "
-"or ''\">Feedbackformulier</t>\n"
+"                    Certificaat: <t t-out=\"object.survey_id.display_name or "
+"''\">Feedbackformulier</t>\n"
 "            </td></tr>\n"
 "        </tbody>\n"
 "    </table>\n"
@@ -209,13 +219,12 @@ msgstr ""
 "                <p>Beste <span t-out=\"object.partner_id.name or "
 "'participant'\">deelnemer</span></p>\n"
 "                <p>\n"
-"                    Je vindt hierbij je certificaat in verband met\n"
+"                    Hierbij vind je je certificaat voor\n"
 "                        <strong t-out=\"object.survey_id.display_name or "
-"''\">Meubelcreatie</strong>\n"
-"                    .\n"
+"''\">Meubelontwerp</strong>\n"
 "                </p>\n"
 "                <p>Gefeliciteerd met het behalen van de test met een score "
-"van <strong t-out=\"object.scoring_percentage\"/>%!</p>\n"
+"van <strong t-out=\"object.scoring_percentage\"></strong>%!</p>\n"
 "            </td></tr>\n"
 "        </tbody>\n"
 "    </table>\n"
@@ -228,7 +237,7 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Dear <t t-out=\"object.partner_id.name or "
-"'participant'\">participant</t><br/><br/>\n"
+"'participant'\">participant</t><br><br>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            You have been invited to take a new certification.\n"
 "        </t>\n"
@@ -252,7 +261,7 @@ msgid ""
 "        </div>\n"
 "        <t t-if=\"object.deadline\">\n"
 "            Please answer the survey for <t t-"
-"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br/><br/>\n"
+"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br><br>\n"
 "        </t>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            We wish you good luck!\n"
@@ -267,12 +276,12 @@ msgstr ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Beste <t t-out=\"object.partner_id.name or "
-"'participant'\">deelnemer</t><br/><br/>\n"
+"'participant'\">deelnemer</t><br><br>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
-"            Je bent uitgenodigd om een nieuwe certificering te behalen.\n"
+"            Je bent uitgenodigd om een nieuw certificaat te behalen.\n"
 "        </t>\n"
 "        <t t-else=\"\">\n"
-"            We voeren een enquête uit en jouw antwoord wordt gewaardeerd.\n"
+"            We voeren een enquête uit en jouw reactie wordt gewaardeerd.\n"
 "        </t>\n"
 "        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
 "            <a t-att-href=\"(object.get_start_url())\" t-attf-"
@@ -290,7 +299,7 @@ msgstr ""
 "        </div>\n"
 "        <t t-if=\"object.deadline\">\n"
 "            Beantwoord de enquête voor <t t-"
-"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br/><br/>\n"
+"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br><br>\n"
 "        </t>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            We wensen je veel succes!\n"
@@ -946,9 +955,8 @@ msgid "Ask something..."
 msgstr "Stel een vraag..."
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
 #: model:ir.model.fields.selection,name:survey.selection__survey_survey__survey_type__assessment
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Assessment"
 msgstr "Beoordeling"
 
@@ -1183,6 +1191,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:survey.certification_report_view_general
 msgid "Certification failed"
 msgstr "Certificering niet gehaald"
+
+#. module: survey
+#: model:ir.model.fields,field_description:survey.field_survey_user_input__certification_number
+msgid "Certification n°"
+msgstr ""
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__certification_report_layout
@@ -1792,6 +1805,12 @@ msgid "Duplicate Question"
 msgstr "Dupliceer vraag"
 
 #. module: survey
+#. odoo-javascript
+#: code:addons/survey/static/src/question_page/description_page_field.xml:0
+msgid "Edit"
+msgstr ""
+
+#. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
 msgid "Edit Survey"
 msgstr "Enquête bewerken"
@@ -1958,8 +1977,7 @@ msgid "Gamification Challenge"
 msgstr "Gamificatie uitdaging"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Gather feedbacks from your employees and customers"
 msgstr "Verzamel feedback van je werknemers en klanten"
 
@@ -2012,10 +2030,9 @@ msgid "Handle existing"
 msgstr "Bestaande uitnodiging"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
-msgid "Handle quiz & certifications"
-msgstr "Quizzen en certificeringen beheren"
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Handle quiz &amp; certifications"
+msgstr ""
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__has_message
@@ -2665,6 +2682,7 @@ msgstr "Beperkt aantal pogingen"
 #. odoo-python
 #: code:addons/survey/models/templates/survey_survey.py:0
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Live Session"
 msgstr "Live sessie"
 
@@ -2710,8 +2728,7 @@ msgid "Mail Template"
 msgstr "E-mailsjabloon"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Make your presentations more fun by sharing questions live"
 msgstr "Maak je presentaties leuker door vragen live te delen"
 
@@ -2725,7 +2742,7 @@ msgstr "Verplicht antwoord"
 #: model:ir.model.fields,help:survey.field_survey_survey__activity_type_icon
 #: model:ir.model.fields,help:survey.field_survey_user_input__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols, bv. checklist"
 
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_question__question_type__matrix
@@ -3007,8 +3024,7 @@ msgid "No Questions yet!"
 msgstr "Nog geen vragen!"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "No Survey Found"
 msgstr "Geen enquête gevonden"
 
@@ -3447,8 +3463,7 @@ msgid "Pick a Template..."
 msgstr "Kies een sjabloon..."
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Pick a sample or"
 msgstr "Maak een selectie of"
 
@@ -3956,6 +3971,21 @@ msgid "See you soon!"
 msgstr "Tot gauw!"
 
 #. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Assessment template"
+msgstr ""
+
+#. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Live Session template"
+msgstr ""
+
+#. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Survey template"
+msgstr ""
+
+#. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_fill_header
 msgid "Select a language"
 msgstr "Selecteer een taal"
@@ -4197,8 +4227,7 @@ msgid "Start date and time"
 msgstr "Startdatum en tijd"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Start from scratch"
 msgstr "Begin vanaf nul"
 
@@ -4306,8 +4335,6 @@ msgid "Suggestion"
 msgstr "Suggestie"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
 #: model:ir.model,name:survey.model_survey_survey
 #: model:ir.model.fields,field_description:survey.field_gamification_badge__survey_id
 #: model:ir.model.fields,field_description:survey.field_survey_invite__survey_id
@@ -4319,6 +4346,7 @@ msgstr "Suggestie"
 #: model_terms:ir.ui.view,arch_db:survey.survey_question_search
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_activity
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_search
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_tree
 #: model_terms:ir.ui.view,arch_db:survey.survey_user_input_line_view_search
@@ -4560,6 +4588,12 @@ msgstr ""
 #: model:ir.model.constraint,message:survey.constraint_survey_survey_badge_uniq
 msgid "The badge for each survey should be unique!"
 msgstr "De badge moet voor elke enquete uniek zijn!"
+
+#. module: survey
+#. odoo-python
+#: code:addons/survey/models/survey_user_input.py:0
+msgid "The certification number must consist only of digits."
+msgstr ""
 
 #. module: survey
 #: model:survey.question.answer,value:survey.survey_feedback_p2_q2_row4
@@ -5388,7 +5422,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/survey/static/src/interactions/survey_image_zoomer_templates.xml:0
 msgid "Zoom in"
-msgstr "In zoomen"
+msgstr "Inzoomen"
 
 #. module: survey
 #. odoo-javascript
@@ -5520,13 +5554,12 @@ msgstr "uitgereikt aan"
 
 #. module: survey
 #: model:ir.model.fields,help:survey.field_survey_invite__scheduled_date
-#, fuzzy
 msgid ""
 "send emails after that date. This date is considered as being in UTC "
 "timezone."
 msgstr ""
-"stuur e-mails na deze datum. Deze datum wordt beschouwd als zijnde in de UTC-"
-"tijdzone."
+"e-mails sturen na deze datum. Deze datum wordt beschouwd als zijnde in de "
+"UTC-tijdzone."
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_closed_expired
@@ -5556,24 +5589,3 @@ msgid ""
 msgstr ""
 "⚠️ Deze vraag wordt vóór sommige of alle triggers geplaatst en kan worden "
 "overgeslagen."
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">Completed</"
-#~ "span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">Voltooid</"
-#~ "span>"
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-"
-#~ "muted\">Registered</span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-"
-#~ "muted\">Geregistreerd</span>"
-
-#~ msgid "<span class=\"mx-1\">-</span>"
-#~ msgstr "<span class=\"mx-1\">-</span>"

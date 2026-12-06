@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:37+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -23,13 +23,25 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
 msgid " for this slot"
+msgstr " за този слот"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+msgid "%s limit exceeded"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "(tax excl.)"
 msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 msgid "--- Select ---"
-msgstr ""
+msgstr "--- Избери ---"
 
 #. module: pos_event
 #: model_terms:ir.ui.view,arch_db:pos_event.pos_order_form_view_inherit
@@ -48,17 +60,11 @@ msgstr ""
 #. module: pos_event
 #: model_terms:ir.ui.view,arch_db:pos_event.event_registration_ticket_view_form
 msgid "<span class=\"o_stat_text\">PoS Order</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">PoS поръчка</span>"
 
 #. module: pos_event
 #: model_terms:ir.ui.view,arch_db:pos_event.event_event_view_form_inherit_pos_event
 msgid "<span class=\"o_stat_text\">PoS Sales</span>"
-msgstr ""
-
-#. module: pos_event
-#. odoo-javascript
-#: code:addons/pos_event/static/src/app/screens/product_screen/product_screen.js:0
-msgid "All slots are booked out for this event."
 msgstr ""
 
 #. module: pos_event
@@ -79,11 +85,29 @@ msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.xml:0
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 #: code:addons/pos_event/static/src/app/components/popup/event_slot_selection_popup/event_slot_selection_popup.xml:0
 msgid "Confirm"
 msgstr "Потвърждение"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Date:"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Description"
+msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
@@ -101,6 +125,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_event.field_event_registration__display_name
 #: model:ir.model.fields,field_description:pos_event.field_event_registration_answer__display_name
 #: model:ir.model.fields,field_description:pos_event.field_event_slot__display_name
+#: model:ir.model.fields,field_description:pos_event.field_event_tag__display_name
 #: model:ir.model.fields,field_description:pos_event.field_pos_config__display_name
 #: model:ir.model.fields,field_description:pos_event.field_pos_order__display_name
 #: model:ir.model.fields,field_description:pos_event.field_pos_order_line__display_name
@@ -112,9 +137,12 @@ msgstr "Име за Показване"
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_slot_selection_popup/event_slot_selection_popup.js:0
 msgid "Error"
-msgstr ""
+msgstr "Грешка"
 
 #. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
 #: model:ir.model,name:pos_event.model_event_event
 msgid "Event"
 msgstr "Събитие"
@@ -122,12 +150,12 @@ msgstr "Събитие"
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_question
 msgid "Event Question"
-msgstr ""
+msgstr "Въпрос за събитие"
 
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_question_answer
 msgid "Event Question Answer"
-msgstr ""
+msgstr "Отговор на въпрос за събитие"
 
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_registration
@@ -137,7 +165,7 @@ msgstr "Регистрация на събитие"
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_registration_answer
 msgid "Event Registration Answer"
-msgstr ""
+msgstr "Отговор за регистрация за събитие"
 
 #. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_pos_order_line__event_registration_ids
@@ -147,6 +175,11 @@ msgstr "Регистрация на събития"
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_slot
 msgid "Event Slot"
+msgstr "Слот за събитие"
+
+#. module: pos_event
+#: model:ir.model,name:pos_event.model_event_tag
+msgid "Event Tag"
 msgstr ""
 
 #. module: pos_event
@@ -159,7 +192,7 @@ msgstr "Билет за събитие"
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/screens/product_screen/order_summary/order_summary.xml:0
 msgid "Event name"
-msgstr ""
+msgstr "Име на събитие"
 
 #. module: pos_event
 #: model:pos.category,name:pos_event.pos_category_event
@@ -176,7 +209,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 msgid "Global questions"
-msgstr ""
+msgstr "Глобални въпроси"
 
 #. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_event_event__id
@@ -186,6 +219,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_event.field_event_registration__id
 #: model:ir.model.fields,field_description:pos_event.field_event_registration_answer__id
 #: model:ir.model.fields,field_description:pos_event.field_event_slot__id
+#: model:ir.model.fields,field_description:pos_event.field_event_tag__id
 #: model:ir.model.fields,field_description:pos_event.field_pos_config__id
 #: model:ir.model.fields,field_description:pos_event.field_pos_order__id
 #: model:ir.model.fields,field_description:pos_event.field_pos_order_line__id
@@ -202,23 +236,28 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_slot_selection_popup/event_slot_selection_popup.xml:0
 msgid "No Slot Selected"
-msgstr ""
+msgstr "Няма избран слот"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/screens/product_screen/product_screen.js:0
 msgid "No more seats available for this event"
-msgstr ""
+msgstr "Няма свободни места за това събитие"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/product_card/product_card.xml:0
 msgid "No slots"
+msgstr "Няма слотове"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "No tickets available for this event."
 msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
-#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.js:0
 msgid "Oh snap !"
 msgstr ""
@@ -232,28 +271,28 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.js:0
 msgid "Please fill in all required fields"
-msgstr ""
+msgstr "Моля, попълнете всички задължителни полета"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_slot_selection_popup/event_slot_selection_popup.js:0
 msgid "Please select a slot."
-msgstr ""
+msgstr "Моля, изберете слот."
 
 #. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_event_event__image_1024
 msgid "PoS Image"
-msgstr ""
+msgstr "POS изображение"
 
 #. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_event_registration__pos_order_id
 msgid "PoS Order"
-msgstr ""
+msgstr "POS поръчка"
 
 #. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_event_registration__pos_order_line_id
 msgid "PoS Order Line"
-msgstr ""
+msgstr "Ред от POS поръчка"
 
 #. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_event_event__pos_price_total
@@ -284,18 +323,30 @@ msgstr "Сесия на център за продажби"
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_slot_selection_popup/event_slot_selection_popup.js:0
 msgid "Select a slot for %(event)s"
-msgstr ""
+msgstr "Изберете слот за %(event)s"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
 msgid "Select tickets for %(event)s"
-msgstr ""
+msgstr "Изберете билети за %(event)s"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
 msgid "Select tickets for %(event)s (%(seats)s seats available%(suffix)s)"
+msgstr "Изберете билети за %(event)s (%(seats)s налични места%(suffix)s)"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+msgid "Slot"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Slots:"
 msgstr ""
 
 #. module: pos_event
@@ -303,6 +354,12 @@ msgstr ""
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.xml:0
 #: code:addons/pos_event/static/src/app/components/product_card/product_card.xml:0
 msgid "Sold out"
+msgstr "Разпродадено"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Tags:"
 msgstr ""
 
 #. module: pos_event
@@ -310,22 +367,29 @@ msgstr ""
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
 msgid ""
 "The selected ticket (%s) is not available. Please select a different ticket."
-msgstr ""
+msgstr "Избраният тикет (%s) не е наличен. Моля, изберете друг тикет."
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 msgid "Ticket #"
-msgstr ""
+msgstr "Тикет #"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/models/pos_order_line.js:0
 msgid "Ticket error"
+msgstr "Грешка в тикета"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+msgid "Ticket limit exceeded"
 msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 msgid "Tickets"
 msgstr "Тикети"
@@ -339,7 +403,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.xml:0
 msgid "Unlimited"
-msgstr ""
+msgstr "Неограничено"
 
 #. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_event_registration__uuid
@@ -349,21 +413,36 @@ msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Venue:"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
 #: code:addons/pos_event/static/src/app/models/pos_order_line.js:0
 msgid "You cannot change quantity for a line linked with an event registration"
+msgstr ""
+"Не можете да промените количеството за ред, свързан с регистрация за събитие"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+msgid ""
+"You selected more tickets than available seats (max %s). Please select a "
+"smaller amount."
 msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 msgid "for"
-msgstr ""
+msgstr "за"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.xml:0
 msgid "left"
-msgstr ""
+msgstr "ляво"
 
 #. module: pos_event
 #. odoo-javascript
@@ -375,10 +454,10 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/product_card/product_card.xml:0
 msgid "slot"
-msgstr ""
+msgstr "слот"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/product_card/product_card.xml:0
 msgid "slots"
-msgstr ""
+msgstr "слотове"

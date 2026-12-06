@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:04+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/bus/uz/"
@@ -91,6 +91,7 @@ msgstr "Yaratuvchi"
 #: model:ir.model.fields,field_description:bus.field_bus_bus__display_name
 #: model:ir.model.fields,field_description:bus.field_bus_listener_mixin__display_name
 #: model:ir.model.fields,field_description:bus.field_ir_attachment__display_name
+#: model:ir.model.fields,field_description:bus.field_ir_cron__display_name
 #: model:ir.model.fields,field_description:bus.field_ir_http__display_name
 #: model:ir.model.fields,field_description:bus.field_ir_model__display_name
 #: model:ir.model.fields,field_description:bus.field_ir_qweb__display_name
@@ -132,6 +133,7 @@ msgstr "HTTP yo‘naltirish"
 #: model:ir.model.fields,field_description:bus.field_bus_bus__id
 #: model:ir.model.fields,field_description:bus.field_bus_listener_mixin__id
 #: model:ir.model.fields,field_description:bus.field_ir_attachment__id
+#: model:ir.model.fields,field_description:bus.field_ir_cron__id
 #: model:ir.model.fields,field_description:bus.field_ir_http__id
 #: model:ir.model.fields,field_description:bus.field_ir_model__id
 #: model:ir.model.fields,field_description:bus.field_ir_qweb__id
@@ -190,6 +192,11 @@ msgid "Refresh"
 msgstr "Yangilash"
 
 #. module: bus
+#: model:ir.model,name:bus.model_ir_cron
+msgid "Scheduled Action"
+msgstr ""
+
+#. module: bus
 #. odoo-javascript
 #: code:addons/bus/static/src/services/assets_watchdog_plugin.js:0
 #, fuzzy
@@ -232,15 +239,3 @@ msgstr ""
 #, fuzzy
 msgid "websocket message handling"
 msgstr "websocket xabarlarini qayta ishlash"
-
-#, fuzzy
-msgid ""
-"Save your work and refresh to get the latest updates and avoid potential "
-"issues."
-msgstr ""
-"Oxirgi yangilanishlarni olish va yuzaga kelishi mumkin bo‘lgan muammolarning "
-"oldini olish uchun ishingizni saqlang va sahifani yangilang."
-
-#, fuzzy
-msgid "The page is out of date"
-msgstr "Sahifa eskirgan"

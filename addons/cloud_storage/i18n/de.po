@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 14:04+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/"
@@ -58,7 +58,7 @@ msgstr ""
 
 #. module: cloud_storage
 #. odoo-javascript
-#: code:addons/cloud_storage/static/src/core/common/attachment_upload_service_patch.js:0
+#: code:addons/cloud_storage/static/src/core/public_web/attachment_upload_service_patch.js:0
 msgid "Cloud storage error"
 msgstr "Cloud-Speicher-Fehler"
 
@@ -68,6 +68,12 @@ msgid "Config Settings"
 msgstr "Konfigurationseinstellungen"
 
 #. module: cloud_storage
+#: model:ir.model,name:cloud_storage.model_discuss_channel
+msgid "Discussion Channel"
+msgstr "Diskussionskanal"
+
+#. module: cloud_storage
+#: model:ir.model.fields,field_description:cloud_storage.field_discuss_channel__display_name
 #: model:ir.model.fields,field_description:cloud_storage.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:cloud_storage.field_ir_http__display_name
 #: model:ir.model.fields,field_description:cloud_storage.field_res_config_settings__display_name
@@ -89,6 +95,7 @@ msgid "HTTP Routing"
 msgstr "HTTP-Routing"
 
 #. module: cloud_storage
+#: model:ir.model.fields,field_description:cloud_storage.field_discuss_channel__id
 #: model:ir.model.fields,field_description:cloud_storage.field_ir_attachment__id
 #: model:ir.model.fields,field_description:cloud_storage.field_ir_http__id
 #: model:ir.model.fields,field_description:cloud_storage.field_res_config_settings__id
@@ -130,7 +137,7 @@ msgstr ""
 #. module: cloud_storage
 #: model:ir.module.module,summary:base.module_cloud_storage
 msgid "Store chatter attachments in the cloud"
-msgstr ""
+msgstr "Speicherung von Chatter-Anhängen in der Cloud"
 
 #. module: cloud_storage
 #: model:ir.model.fields,field_description:cloud_storage.field_ir_attachment__type
@@ -149,7 +156,7 @@ msgstr "Anhänge zu Datensätzen in den Cloud-Speicher hochladen"
 
 #. module: cloud_storage
 #. odoo-javascript
-#: code:addons/cloud_storage/static/src/core/common/attachment_upload_service_patch.js:0
+#: code:addons/cloud_storage/static/src/core/public_web/attachment_upload_service_patch.js:0
 msgid "You are not allowed to upload file to the cloud storage"
 msgstr ""
 "Sie sind nicht berechtigt, eine Datei in den Cloud-Speicher hochzuladen"

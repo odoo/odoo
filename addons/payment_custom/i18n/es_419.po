@@ -23,22 +23,22 @@ msgstr ""
 #. module: payment_custom
 #: model_terms:ir.ui.view,arch_db:payment_custom.custom_payment_transfer_details
 msgid "<b>Amount:</b>"
-msgstr ""
+msgstr "<b>Importe:</b>"
 
 #. module: payment_custom
 #: model_terms:ir.ui.view,arch_db:payment_custom.custom_payment_transfer_details
 msgid "<b>Bank Account:</b>"
-msgstr ""
+msgstr "<b>Cuenta bancaria:</b>"
 
 #. module: payment_custom
 #: model_terms:ir.ui.view,arch_db:payment_custom.custom_payment_transfer_details
 msgid "<b>Beneficiary:</b>"
-msgstr ""
+msgstr "<b>Beneficiario:</b>"
 
 #. module: payment_custom
 #: model_terms:ir.ui.view,arch_db:payment_custom.custom_payment_transfer_details
 msgid "<b>Communication:</b>"
-msgstr ""
+msgstr "<b>Comunicación:</b>"
 
 #. module: payment_custom
 #: model_terms:ir.ui.view,arch_db:payment_custom.custom_payment_transfer_details
@@ -47,11 +47,16 @@ msgid ""
 "                            Scan me in your banking app\n"
 "                        </small>"
 msgstr ""
+"<small class=\"text-center text-wrap lh-sm\">\n"
+"                            Escanéame en tu aplicación bancaria\n"
+"                       </small>"
 
 #. module: payment_custom
 #: model:ir.module.module,summary:base.module_payment_custom
 msgid "A payment provider for custom flows like wire transfers."
 msgstr ""
+"Un proveedor de pagos para flujos personalizados como transferencias "
+"bancarias."
 
 #. module: payment_custom
 #: model:ir.model.fields,field_description:payment_custom.field_payment_provider__partner_bank_id
@@ -115,12 +120,12 @@ msgstr ""
 #. module: payment_custom
 #: model_terms:ir.ui.view,arch_db:payment_custom.payment_provider_form
 msgid "Others"
-msgstr ""
+msgstr "Otros"
 
 #. module: payment_custom
 #: model:ir.model.fields,field_description:payment_custom.field_payment_provider__company_partner_id
 msgid "Partner"
-msgstr ""
+msgstr "Contacto"
 
 #. module: payment_custom
 #: model:ir.model.fields.selection,name:payment_custom.selection__payment_provider__custom_mode__pay_on_invoice
@@ -136,7 +141,7 @@ msgstr "Proveedor de pago"
 #. module: payment_custom
 #: model:ir.module.module,shortdesc:base.module_payment_custom
 msgid "Payment Provider: Custom Payment Modes"
-msgstr ""
+msgstr "Proveedor de pago: modos de pago personalizados"
 
 #. module: payment_custom
 #: model:ir.model,name:payment_custom.model_payment_transaction
@@ -159,6 +164,3 @@ msgstr "El código técnico de este proveedor de pagos."
 #: model:payment.method,name:payment_custom.payment_method_wire_transfer
 msgid "Wire Transfer"
 msgstr "Transferencia bancaria"
-
-#~ msgid "Payment Method"
-#~ msgstr "Método de pago"

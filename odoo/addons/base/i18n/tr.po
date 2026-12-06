@@ -66,6 +66,11 @@ msgid ""
 "        can't be used for endpoints requiring any other scope than 'A'.\n"
 "        "
 msgstr ""
+"\n"
+"        'A' kapsamına sahip bir belirteç, yalnızca 'A' kapsamında bir "
+"taşıyıcı belirteç gerektiren uç noktalar için kullanılabilir ve 'A' dışında "
+"herhangi bir kapsam gerektiren uç noktalar için kullanılamaz.\n"
+"        "
 
 #. module: base
 #. odoo-python
@@ -74,6 +79,8 @@ msgid ""
 "\n"
 "Example: %(example)s"
 msgstr ""
+"\n"
+"Örnek: %(example)s"
 
 #. module: base
 #. odoo-python
@@ -103,6 +110,9 @@ msgid ""
 "User: %(user)s\n"
 "Groups: %(allowed_groups_msg)s"
 msgstr ""
+"\n"
+"Kullanıcı: %(user)s\n"
+"Gruplar: %(allowed_groups_msg)s"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__time_format__%i:%m:%s_%p
@@ -128,7 +138,7 @@ msgstr "# Gruplar"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
 msgid "# Records"
-msgstr ""
+msgstr "Kayıt Sayısı"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__all_users_count
@@ -145,7 +155,7 @@ msgstr "%(action_name)s geçerli bir işlem değil%(model_name)s"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "%(date_label)s - %(author)s"
-msgstr ""
+msgstr "%(date_label)s - %(author)s"
 
 #. module: base
 #. odoo-python
@@ -177,6 +187,9 @@ msgid ""
 "\n"
 "Implicitly accessed through '%(document_kind)s' (%(document_model)s)."
 msgstr ""
+"%(previous_message)s\n"
+"\n"
+"Örtülü olarak '%(document_kind)s' (%(document_model)s) üzerinden erişilir."
 
 #. module: base
 #. odoo-python
@@ -314,7 +327,7 @@ msgstr "'yeni’, rezerve edilmiştir ve yol olarak kullanılamaz."
 #. odoo-python
 #: code:addons/fields.py:0
 msgid "(Record: %(record)s, User: %(user)s)"
-msgstr ""
+msgstr "(Kayıt: %(record)s, Kullanıcı: %(user)s)"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -349,6 +362,8 @@ msgid ""
 "- Only a root company can be set on “%(record)s”. Currently set to “%"
 "(company)s”"
 msgstr ""
+"- Yalnızca bir kök şirket “%(record)s” üzerinde ayarlanabilir. Şu anda “%"
+"(company)s” olarak ayarlı"
 
 #. module: base
 #. odoo-python
@@ -357,6 +372,8 @@ msgid ""
 "- Record is company “%(company)s” while “%(field)s” (%(fname)s: %(values)s) "
 "belongs to another company."
 msgstr ""
+"- Kayıt şirketi “%(company)s” iken, “%(field)s” (%(fname)s: %(values)s) "
+"başka bir şirkete aittir."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.report_irmodeloverview
@@ -418,17 +435,19 @@ msgid ""
 "- “%(record)s” belongs to company “%(company)s” while “%(field)s” (%"
 "(fname)s: %(values)s) belongs to another company."
 msgstr ""
+"- “%(record)s”, “%(company)s” şirketine aittir; oysa “%(field)s” (%(fname)s: "
+"%(values)s) başka bir şirkete aittir."
 
 #. module: base
 #: model:website,contact_us_link_url:base.default_website
 msgid "/contactus"
-msgstr ""
+msgstr "/bizimle iletişime geç"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "0123456789016 or 1234545678781 [13 digits]"
-msgstr ""
+msgstr "0123456789016 veya 1234545678781 [13 hane]"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__base_enable_profiling_wizard__duration__days_1
@@ -450,7 +469,7 @@ msgstr "1 Ay"
 #: code:addons/base/models/res_partner.py:0
 #: code:addons/partner_identifiers.py:0
 msgid "1-01-85004-3 or 101850043"
-msgstr ""
+msgstr "1-01-85004-3 veya 101850043"
 
 #. module: base
 #. odoo-python
@@ -458,25 +477,27 @@ msgstr ""
 #: code:addons/partner_identifiers.py:0
 msgid "10XXXXXXXXY or 20XXXXXXXXY or 15XXXXXXXXY or 16XXXXXXXXY or 17XXXXXXXXY"
 msgstr ""
+"10XXXXXXXXY veya 20XXXXXXXXY veya 15XXXXXXXXY veya 16XXXXXXXXY veya "
+"17XXXXXXXXY"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 #: code:addons/partner_identifiers.py:0
 msgid "11111111111 (NIN) or 2222222222 (VKN)"
-msgstr ""
+msgstr "11111111111 (TCKN) veya 2222222222 (VKN)"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "123-45-67890 or 1234567890"
-msgstr ""
+msgstr "123-45-67890 veya 1234567890"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "1234567 or 1234567-8 or 12345-1234567-8"
-msgstr ""
+msgstr "1234567 veya 1234567-8 veya 12345-1234567-8"
 
 #. module: base
 #. odoo-python
@@ -485,45 +506,46 @@ msgstr ""
 msgid ""
 "12345678 or UA12345678 (EDRPOU), 1234567890 (RNOPP) or 123456789012 (IPN)"
 msgstr ""
+"12345678 veya UA12345678 (EDRPOU), 1234567890 (RNOPP) veya 123456789012 (IPN)"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "123456782 or 123456782RT0001"
-msgstr ""
+msgstr "123456782 veya 123456782RT0001"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "123456789 (TIN) or 12345678901234 (PINFL)"
-msgstr ""
+msgstr "123456789 (TIN) veya 12345678901234 (PINFL)"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 #: code:addons/partner_identifiers.py:0
 msgid "1792060346001 or 1792060346"
-msgstr ""
+msgstr "1792060346001 veya 1792060346"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "3002707692 [Tax identification number]"
-msgstr ""
+msgstr "3002707692 [Vergi kimlik numarası]"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 #: code:addons/partner_identifiers.py:0
 msgid "310175397400003 [Fifteen digits, first and last digits should be \"3\"]"
-msgstr ""
+msgstr "310175397400003 [On beş hane, ilk ve son haneler \"3\" olmalı]"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 #: code:addons/partner_identifiers.py:0
 msgid "49-098-576 or 49098576"
-msgstr ""
+msgstr "49-098-576 veya 49098576"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__base_enable_profiling_wizard__duration__minutes_5
@@ -534,7 +556,7 @@ msgstr "5 Dakika"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "700 Number"
-msgstr ""
+msgstr "700 Numarası"
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_1
@@ -544,6 +566,8 @@ msgstr ""
 msgid ""
 "<a href=\"#\" class=\"btn btn-primary o_translate_inline\">Discover more</a>"
 msgstr ""
+"<a href=\"#\" class=\"btn btn-primary o_translate_inline\">Daha fazlasını "
+"keşfedin</a>"
 
 #. module: base
 #: model_terms:ir.actions.act_window,help:base.action_ir_mail_server_list
@@ -676,6 +700,7 @@ msgstr ""
 msgid ""
 "<i class=\"oi d-none d-md-block\" data-icon=\"luggage\" title=\"Position\"/>"
 msgstr ""
+"<i class=\"oi d-none d-md-block\" data-icon=\"luggage\" title=\"Konum\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -684,6 +709,8 @@ msgid ""
 "<i class=\"oi d-none d-md-inline-flex\" data-icon=\"business\" "
 "title=\"Company\"/>"
 msgstr ""
+"<i class=\"oi d-none d-md-inline-flex\" data-icon=\"business\" "
+"title=\"Şirket\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -692,6 +719,8 @@ msgid ""
 "<i class=\"oi oi-filled d-none d-md-block\" data-icon=\"mail\" "
 "title=\"Email\"/>"
 msgstr ""
+"<i class=\"oi oi-filled d-none d-md-block\" data-icon=\"mail\" title=\"E-"
+"posta\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
@@ -701,6 +730,10 @@ msgid ""
 "                                    <i class=\"oi d-none d-md-block\" data-"
 "icon=\"key\" title=\"Login\" invisible=\"login == email\"/>"
 msgstr ""
+"<i class=\"oi oi-filled d-none d-md-block\" data-icon=\"mail\" "
+"title=\"Giriş / E-posta\" invisible=\"login != email\"/>\n"
+"                                    <i class=\"oi d-none d-md-block\" data-"
+"icon=\"key\" title=\"Giriş\" invisible=\"login == email\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -709,6 +742,8 @@ msgid ""
 "<i class=\"oi oi-filled d-none d-md-block\" data-icon=\"phone\" "
 "title=\"Phone\"/>"
 msgstr ""
+"<i class=\"oi oi-filled d-none d-md-block\" data-icon=\"phone\" "
+"title=\"Telefon\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -717,6 +752,8 @@ msgid ""
 "<i class=\"oi oi-filled d-none d-md-inline-flex\" data-icon=\"mail\" "
 "title=\"Email\"/>"
 msgstr ""
+"<i class=\"oi oi-filled d-none d-md-inline-flex\" data-icon=\"mail\" "
+"title=\"E-posta\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -725,6 +762,8 @@ msgid ""
 "<i class=\"oi oi-filled d-none d-md-inline-flex\" data-icon=\"phone\" "
 "title=\"Phone\"/>"
 msgstr ""
+"<i class=\"oi oi-filled d-none d-md-inline-flex\" data-icon=\"phone\" "
+"title=\"Telefon\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_res_users_kanban
@@ -732,6 +771,8 @@ msgid ""
 "<i class=\"oi oi-filled me-1\" data-icon=\"mail\" role=\"img\" aria-"
 "label=\"Login\"/>"
 msgstr ""
+"<i class=\"oi oi-filled me-1\" data-icon=\"mail\" role=\"img\" aria-"
+"label=\"Giriş\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_res_users_kanban
@@ -739,6 +780,8 @@ msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"circle\" role=\"img\" aria-"
 "label=\"Invalid\" title=\"Invalid\"/>"
 msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"circle\" role=\"img\" aria-"
+"label=\"Geçersiz\" title=\"Geçersiz\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_res_users_kanban
@@ -746,18 +789,20 @@ msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"circle\" role=\"img\" aria-"
 "label=\"Ok\" title=\"Ok\"/>"
 msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"circle\" role=\"img\" aria-"
+"label=\"Tamam\" title=\"Tamam\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_partner_kanban_view
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid ""
 "<i class=\"oi oi-fw me-1\" data-icon=\"location_on\" title=\"Location\"/>"
-msgstr ""
+msgstr "<i class=\"oi oi-fw me-1\" data-icon=\"location_on\" title=\"Konum\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "<i class=\"oi oi-fw me-1\" data-icon=\"luggage\" title=\"Position\"/>"
-msgstr ""
+msgstr "<i class=\"oi oi-fw me-1\" data-icon=\"luggage\" title=\"Konum\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
@@ -765,6 +810,8 @@ msgid ""
 "<i class=\"oi oi-fw o_button_icon\" data-icon=\"east\"/>\n"
 "                                Access rights documentation"
 msgstr ""
+"<i class=\"oi oi-fw o_button_icon\" data-icon=\"east\"/>\n"
+"                                 Erişim hakları belgelendirmesi"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
@@ -772,6 +819,8 @@ msgid ""
 "<i class=\"oi oi-fw oi-filled d-none d-md-inline-flex\" data-icon=\"mail\" "
 "title=\"Email\"/>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled d-none d-md-inline-flex\" data-icon=\"mail\" "
+"title=\"E-posta\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
@@ -779,6 +828,8 @@ msgid ""
 "<i class=\"oi oi-fw oi-filled d-none d-md-inline-flex\" data-icon=\"phone\" "
 "title=\"Phone\"/>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled d-none d-md-inline-flex\" data-icon=\"phone\" "
+"title=\"Telefon\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_partner_kanban_view
@@ -786,6 +837,8 @@ msgid ""
 "<i class=\"oi oi-fw oi-filled me-1 text-muted\" data-icon=\"mail\" "
 "title=\"Email\"/>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled me-1 text-muted\" data-icon=\"mail\" title=\"E-"
+"posta\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_partner_kanban_view
@@ -793,6 +846,8 @@ msgid ""
 "<i class=\"oi oi-fw oi-filled me-1 text-muted\" data-icon=\"phone\" "
 "title=\"Phone\"/>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled me-1 text-muted\" data-icon=\"phone\" "
+"title=\"Telefon\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -800,6 +855,7 @@ msgstr ""
 msgid ""
 "<i class=\"oi oi-fw oi-filled me-1\" data-icon=\"mail\" title=\"Email\"/>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled me-1\" data-icon=\"mail\" title=\"E-posta\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -807,11 +863,12 @@ msgstr ""
 msgid ""
 "<i class=\"oi oi-fw oi-filled me-1\" data-icon=\"phone\" title=\"Phone\"/>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled me-1\" data-icon=\"phone\" title=\"Telefon\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "<i class=\"oi pe-2\" data-icon=\"warning\" title=\"Warning\"/>"
-msgstr ""
+msgstr "<i class=\"oi pe-2\" data-icon=\"warning\" title=\"Uyarı\"/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_currency_kanban
@@ -821,12 +878,12 @@ msgstr "<span class=\"badge rounded-pill bg-light border\">etkin değil</span>"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_access_kanban_view
 msgid "<span class=\"me-1\">For</span>"
-msgstr ""
+msgstr "<span class=\"me-1\">İçin</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_access_kanban_view
 msgid "<span class=\"me-1\">On</span>"
-msgstr ""
+msgstr "<span class=\"me-1\">Açık</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_update
@@ -994,6 +1051,8 @@ msgid ""
 "<span invisible=\"evaluation_type != 'value' or value_field_to_show != "
 "'x2many'\">by</span>"
 msgstr ""
+"<span invisible=\"evaluation_type != 'value' or value_field_to_show != "
+"'x2many'\">tarafından</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -1003,6 +1062,10 @@ msgid ""
 "                                <span invisible=\"evaluation_type != "
 "'sequence'\">with</span>"
 msgstr ""
+"<span invisible=\"evaluation_type != 'value' or value_field_to_show == "
+"'x2many'\">ile</span>\n"
+"                                <span invisible=\"evaluation_type != "
+"'sequence'\">ile</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
@@ -1010,6 +1073,8 @@ msgid ""
 "<span invisible=\"impacted_application_count == 1\"> apps</span><span "
 "invisible=\"impacted_application_count &gt; 1\"> app</span>"
 msgstr ""
+"<span invisible=\"impacted_application_count == 1\"> uygulamalar</span><span "
+"invisible=\"impacted_application_count &gt; 1\"> uygulama</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
@@ -1017,6 +1082,8 @@ msgid ""
 "<span invisible=\"impacted_module_count == 1\"> modules</span><span "
 "invisible=\"impacted_module_count &gt; 1\"> module</span>"
 msgstr ""
+"<span invisible=\"impacted_module_count == 1\"> modüller</span><span "
+"invisible=\"impacted_module_count &gt; 1\"> modül</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
@@ -1024,6 +1091,8 @@ msgid ""
 "<span invisible=\"model_count == 1\"> models</span><span "
 "invisible=\"model_count &gt; 1\"> model</span>"
 msgstr ""
+"<span invisible=\"model_count == 1\"> modeller</span><span "
+"invisible=\"model_count &gt; 1\"> model</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.reset_view_arch_wizard_view
@@ -1063,7 +1132,7 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "<span> days</span>"
-msgstr ""
+msgstr "<span> gün </span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.report_irmodulereference
@@ -1279,6 +1348,9 @@ msgid ""
 "and is used by domestic money transfer protocols (from/to bank accounts in "
 "the same country)."
 msgstr ""
+"Takas numarası (veya yönlendirme numarası), bir bankayı, şubeyi veya konumu "
+"ifade eder ve yerel para transferi protokolleri tarafından (aynı ülkedeki "
+"banka hesaplarına/hesaplarından) kullanılır."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_3
@@ -1290,6 +1362,11 @@ msgid ""
 "and\n"
 "                    turbomachinery and propulsion)."
 msgstr ""
+"Kar amacı gütmeyen uluslararası bir eğitim ve bilim\n"
+"                    organizasyon, üç bölüme ev sahipliği yapıyor (havacılık "
+"ve\n"
+"                    havacılık, çevre ve uygulamalı akışkanlar dinamiği, ve\n"
+"                    turbo makine ve tahrik)."
 
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_3
@@ -1298,6 +1375,9 @@ msgid ""
 "three departments (aeronautics and aerospace, environmental and applied "
 "fluid dynamics, and turbomachinery and propulsion)."
 msgstr ""
+"Üç bölüm (havacılık ve uzay, çevresel ve uygulamalı akışkan dinamiği, "
+"türbomakine ve itki sistemleri) barındıran, kar amacı gütmeyen uluslararası "
+"bir eğitim ve bilim kuruluşudur."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
@@ -1308,12 +1388,17 @@ msgid ""
 "group                                             that is constrained by "
 "their domain and the restrictions"
 msgstr ""
+"Bir kısıtlama (restriction), gruba bağlı olmayan, küresel olarak uygulanan "
+"ve atlatılamayan bir                                               erişim "
+"hakkıdır. Bir izin (permission) ise alan adı (domain) ve kısıtlamalarla "
+"sınırlandırılmış,                                               bir grubla "
+"ilişkili bir erişim hakkıdır."
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "A sequence must only be used with character fields."
-msgstr ""
+msgstr "Bir dizi yalnızca karakter alanları ile kullanılmalıdır."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_partner_merge_automatic_wizard__exclude_contact
@@ -1345,7 +1430,7 @@ msgstr "A0  5   841 x 1189 mm"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "A00012345"
-msgstr ""
+msgstr "A00012345"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__a1
@@ -1401,7 +1486,7 @@ msgstr "ABN"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "ACN"
-msgstr ""
+msgstr "ACN"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_ai
@@ -1480,7 +1565,7 @@ msgstr "Erişim Kontrolu"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__access_count
 msgid "Access Count"
-msgstr ""
+msgstr "Erişim Sayısı"
 
 #. module: base
 #: model:ir.model,name:base.model_res_groups
@@ -1495,7 +1580,7 @@ msgstr "Erişim Menüsü"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_access_search_view
 msgid "Access Right"
-msgstr ""
+msgstr "Erişim Hakkı"
 
 #. module: base
 #. odoo-python
@@ -1526,7 +1611,7 @@ msgstr "Erişim Hakları Tutarsızlığı"
 #: code:addons/base/models/res_groups.py:0
 #: model:ir.model.fields,field_description:base.field_res_groups__access_ids
 msgid "Access Rules"
-msgstr ""
+msgstr "Erişim Kuralları"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_attachment__access_token
@@ -1536,7 +1621,7 @@ msgstr "Erişim Anahtarı"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
 msgid "Access name..."
-msgstr ""
+msgstr "Erişim adı..."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
@@ -1546,16 +1631,19 @@ msgid ""
 "                            Access rights associated with a group grant "
 "permissions. These are constrained by their domain and the restrictions."
 msgstr ""
+"Grupsuz erişim hakları, aşılamayacak genel kısıtlamalar uygular.<br/>\n"
+"                             Bir gruba bağlı erişim hakları izinler tanır. "
+"Bunlar kendi etki alanları ve kısıtlamalar tarafından sınırlandırılır."
 
 #. module: base
 #: model:res.groups,comment:base.group_user
 msgid "Access to the home menu with limited access"
-msgstr ""
+msgstr "Sınırlı erişimle ana menüye erişim"
 
 #. module: base
 #: model:res.groups,comment:base.group_user_regular
 msgid "Access to the home menu with regular access"
-msgstr ""
+msgstr "Normal erişimle ana menüye erişim"
 
 #. module: base
 #: model:res.groups,comment:base.group_system
@@ -1566,13 +1654,15 @@ msgstr "Uygulamaları yapılandırmak için ayarlara erişim"
 #. odoo-python
 #: code:addons/environments.py:0
 msgid "Access to unauthorized or invalid companies."
-msgstr ""
+msgstr "Yetkisiz veya geçersiz şirketlere erişim."
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_access.py:0
 msgid "Accesses with domain can not be applied on model Access itself."
 msgstr ""
+"Etki alanına sahip erişimler, doğrudan Erişim modelinin kendisine "
+"uygulanamaz."
 
 #. module: base
 #. odoo-python
@@ -1594,7 +1684,7 @@ msgstr "Hesap Numarası"
 #: model:ir.model.fields,help:base.field_res_partner_bank__holder_name
 msgid ""
 "Account holder name in case it is different than the name of the partner."
-msgstr ""
+msgstr "Ortak adından farklı olması durumunda hesap sahibi adı."
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_accounting
@@ -1610,6 +1700,9 @@ msgid ""
 "productive,\n"
 "                responsive and profitable."
 msgstr ""
+"Acme Corporation, müşterilerimizi daha verimli, duyarlı ve kârlı kılmak için "
+"İK ve Tedarik Zinciri süreçlerini tasarlar, geliştirir, entegre eder ve "
+"destekler."
 
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_2
@@ -1619,6 +1712,9 @@ msgid ""
 "Chain processes in order to make our customers more productive, responsive "
 "and profitable."
 msgstr ""
+"Acme Corporation, müşterilerimizin daha üretken, hızlı tepki veren ve kârlı "
+"olmalarını sağlamak amacıyla İK ve Tedarik Zinciri süreçlerini tasarlar, "
+"geliştirir, entegre eder ve destekler."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_2
@@ -1628,6 +1724,10 @@ msgid ""
 "                with Open Sources software to manage their businesses. Our\n"
 "                consultants are experts in the following areas:"
 msgstr ""
+"Acme Corporation, KOBİ'lerin işlerini yönetmeleri için Açık Kaynaklı "
+"yazılımlarla destek sağlar ve Küresel Şirketler için ERP\n"
+"                  entegrasyonu yapar. \n"
+"                 Danışmanlarımız aşağıdaki alanlarda uzmandır:"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_actions_actions
@@ -1839,7 +1939,7 @@ msgstr "Yön bilgisi ekleme (dijital için kullanılmaz)"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Add to the 'Print' menu"
-msgstr ""
+msgstr "'Yazdır' menüsüne ekle"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__update_m2m_operation__add
@@ -1849,7 +1949,7 @@ msgstr "Ekleme"
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_address_31
 msgid "Addison Olson is a mighty sales representative at Acme Corporation."
-msgstr ""
+msgstr "Addison Olson, Acme Corporation'da başarılı bir satış temsilcisidir."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_address_31
@@ -1858,13 +1958,17 @@ msgid ""
 "    notably for selling mouse traps. With that trick he cut\n"
 "    IT budget by almost half within the last 2 years."
 msgstr ""
+"Addison Olson <b>10 yıldan beri</b> bilişim sektöründe çalışmaktadır. O "
+"bilinir\n"
+"    özellikle fare tuzakları satmak için. Bu numarayla kesti\n"
+"    IT bütçesi son 2 yılda neredeyse yarı yarıya."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__additional_identifiers
 #: model:ir.model.fields,field_description:base.field_res_partner__additional_identifiers
 #: model:ir.model.fields,field_description:base.field_res_users__additional_identifiers
 msgid "Additional Identifiers"
-msgstr ""
+msgstr "Ek Tanımlayıcılar"
 
 #. module: base
 #. odoo-python
@@ -1881,7 +1985,7 @@ msgstr "Adres"
 #: model:ir.model.fields,field_description:base.field_res_partner__address
 #: model:ir.model.fields,field_description:base.field_res_users__address
 msgid "Address (without name)"
-msgstr ""
+msgstr "Adres (isim hariç)"
 
 #. module: base
 #: model:ir.model,name:base.model_format_address_mixin
@@ -1909,7 +2013,7 @@ msgstr "Adres formatı..."
 #: model:ir.model.fields,field_description:base.field_res_partner__address_inline
 #: model:ir.model.fields,field_description:base.field_res_users__address_inline
 msgid "Address inline (without name)"
-msgstr ""
+msgstr "Satır içi adres (isim hariç)"
 
 #. module: base
 #. odoo-python
@@ -1927,7 +2031,7 @@ msgstr "Yönetim"
 #: model:ir.model.fields,help:base.field_res_country_state__name
 msgid ""
 "Administrative divisions of a country. E.g. Fed. State, Department, Canton"
-msgstr ""
+msgstr "Bir ülkenin idari bölümleri. Örn. Fed. Devlet, Departman, Kanton"
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_N
@@ -2290,6 +2394,8 @@ msgstr ""
 msgid ""
 "All our contractual relations will be governed exclusively by Indonesia law."
 msgstr ""
+"Tüm sözleşmeye dayalı ilişkilerimiz münhasıran Endonezya yasalarına tabi "
+"olacaktır."
 
 #. module: base
 #: model_terms:res.company,invoice_terms_html:base.main_company
@@ -2297,6 +2403,8 @@ msgid ""
 "All our contractual relations will be governed exclusively by United States "
 "law."
 msgstr ""
+"Tüm sözleşme ilişkilerimiz münhasıran Amerika Birleşik Devletleri yasalarına "
+"tabi olacaktır."
 
 #. module: base
 #. odoo-python
@@ -2335,7 +2443,7 @@ msgstr "İzin Verilen Gruplar"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__allowed_index_types
 msgid "Allowed Index Types"
-msgstr ""
+msgstr "İzin Verilen Dizin Türleri"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__allowed_states
@@ -3216,6 +3324,8 @@ msgid ""
 "An error occurred while evaluating the domain:\n"
 "%(error)s"
 msgstr ""
+"Etki alanı değerlendirilirken bir hata oluştu:\n"
+"%(error)s"
 
 #. module: base
 #. odoo-python
@@ -3252,6 +3362,11 @@ msgid ""
 "Thanks to the following constraint: %(field_display)s\n"
 "How about archiving the record instead?"
 msgstr ""
+"Silmeye çalıştığınız kayıt başka bir model tarafından kullanılıyor.\n"
+"\n"
+"Sorunlu olan: %(model_display)s\n"
+"Aşağıdaki kısıt nedeniyle: %(field_display)s\n"
+"Bunun yerine kaydı arşivlemeye ne dersiniz?"
 
 #. module: base
 #. odoo-python
@@ -3356,7 +3471,7 @@ msgstr "Yükseltme Programı Uygula"
 #: model:ir.actions.act_window,name:base.action_view_base_module_upgrade
 #: model:ir.ui.menu,name:base.menu_view_base_module_upgrade
 msgid "Apply Schedule Upgrades"
-msgstr ""
+msgstr "Planlanmış Yükseltmeleri Uygula"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_services_appointment
@@ -3494,7 +3609,7 @@ msgstr "Aruba"
 #: model_terms:res.partner,website_description:base.res_partner_12
 #: model_terms:res.partner,website_description:base.res_partner_5
 msgid "As a team, we are happy to contribute to this event."
-msgstr ""
+msgstr "Ekip olarak bu etkinliğe katkıda bulunmaktan mutluluk duyuyoruz."
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_partner__tz__asia/aden
@@ -4041,7 +4156,7 @@ msgstr "Ek"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__attachment
 msgid "Attachment Name"
-msgstr ""
+msgstr "Ek Adı"
 
 #. module: base
 #. odoo-python
@@ -4147,7 +4262,7 @@ msgstr "Avustralya/Yancowinna"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Australian Company Number."
-msgstr ""
+msgstr "Avustralya Şirket Numarası."
 
 #. module: base
 #: model:res.country,name:base.at
@@ -4158,7 +4273,7 @@ msgstr "Avusturya"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Austrian company ID number (UID)."
-msgstr ""
+msgstr "Avusturya şirket kimlik numarası (UID)."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users_identitycheck__auth_method
@@ -4234,7 +4349,7 @@ msgstr "Otomasyon"
 #: model:ir.model.fields,field_description:base.field_res_partner__available_additional_identifiers_metadata
 #: model:ir.model.fields,field_description:base.field_res_users__available_additional_identifiers_metadata
 msgid "Available Additional Identifiers Metadata"
-msgstr ""
+msgstr "Kullanılabilir Ek Tanımlayıcıların Meta Verileri"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__available_model_ids
@@ -4245,7 +4360,7 @@ msgstr "Mevcut Modeller"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys_description__available_scopes_count
 msgid "Available Scopes Count"
-msgstr ""
+msgstr "Kullanılabilir Kapsam Sayısı"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_avatar_mixin__avatar_1920
@@ -4299,6 +4414,8 @@ msgid ""
 "Azure Interior brings honesty and seriousness to wood industry while helping "
 "customers deal with trees, flowers and fungi."
 msgstr ""
+"Azure Interior, ahşap sektörüne dürüstlük ve ciddiyet getirirken "
+"müşterilerin ağaçlar, çiçekler ve mantarlarla başa çıkmasına yardımcı oluyor."
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_B
@@ -4308,12 +4425,12 @@ msgstr "B MADENCİLİĞİ VE ÇIKARICILIĞI"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__index__btree
 msgid "B-tree"
-msgstr ""
+msgstr "B-ağacı"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__index__btree_not_null
 msgid "B-tree, excluding nulls"
-msgstr ""
+msgstr "B-ağacı, boş değerler hariç"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__b0
@@ -4374,24 +4491,24 @@ msgstr "B9  23  33 x 62 mm"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "BCE/KBO"
-msgstr ""
+msgstr "BCE/KBO"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__bank_bic
 msgid "BIC/SWIFT"
-msgstr ""
+msgstr "BIC/SWIFT"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0 model:res.country,vat_label:base.hk
 msgid "BRN"
-msgstr ""
+msgstr "BRN"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_partner_bank.py:0
 msgid "BSB is not valid (expected format is \"NNN-NNN\"). Please rectify."
-msgstr ""
+msgstr "BSB geçerli değil (beklenen format \"NNN-NNN\"). Lütfen düzeltin."
 
 #. module: base
 #. odoo-python
@@ -4402,7 +4519,7 @@ msgstr "Kötü dosya biçimi: %s"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__barcode
 msgid "Badge ID"
-msgstr ""
+msgstr "Rozet ID"
 
 #. module: base
 #: model:res.country,name:base.bs
@@ -4452,12 +4569,12 @@ msgstr "Banka"
 #. module: base
 #: model:ir.model,name:base.model_res_partner_bank
 msgid "Bank Account"
-msgstr ""
+msgstr "Banka Hesabı"
 
 #. module: base
 #: model:ir.model,name:base.model_clearing_label
 msgid "Bank Account Clearing Number Label"
-msgstr ""
+msgstr "Banka Hesabı Takas Numarası Etiketi"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_res_partner_bank_account_form
@@ -4475,7 +4592,7 @@ msgstr "Banka Adresi"
 #. odoo-python
 #: code:addons/base/models/res_partner_bank.py:0
 msgid "Bank Code length must be 3."
-msgstr ""
+msgstr "Banka Kodu uzunluğu 3 olmalıdır."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner_bank__bank_bic
@@ -4484,11 +4601,14 @@ msgid ""
 "letters) + Country Code (2 letters) + Location Code (2 letters/numbers) + "
 "Optional Branch Code (3 letters/numbers)."
 msgstr ""
+"Uluslararası havaleler için Banka Kimlik Kodu, Banka Kodu (4 harf) + Ülke "
+"Kodu (2 harf) + Konum Kodu (2 harf/rakam) + İsteğe Bağlı Şube Kodu (3 harf/"
+"rakam) biçimindedir."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
 msgid "Bank Information"
-msgstr ""
+msgstr "Banka Bilgileri"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__bank_name
@@ -4501,7 +4621,7 @@ msgstr "Banka Adı"
 #. odoo-python
 #: code:addons/base/models/res_partner_bank.py:0
 msgid "Bank SARIE ID must consist of 4 upper case English letter."
-msgstr ""
+msgstr "Banka SARIE Kimliği, 4 büyük İngilizce harften oluşmalıdır."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
@@ -4514,6 +4634,8 @@ msgid ""
 "Bank account type: Normal, IBAN, CLABE, or other from localization. Inferred "
 "from the bank account number."
 msgstr ""
+"Banka hesabı türü: Normal, IBAN, CLABE veya yerelleştirmeden gelen diğer "
+"türler. Banka hesap numarasından çıkarılır."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__bank_ids
@@ -4563,7 +4685,7 @@ msgstr "Temel"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_currency_form
 msgid "Base Currency"
-msgstr ""
+msgstr "Temel Para Birimi"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__state__base
@@ -4589,7 +4711,7 @@ msgstr "Temel görünüm"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_currency_form
 msgid "Base/Unit"
-msgstr ""
+msgstr "Temel/Birim"
 
 #. module: base
 #: model:ir.actions.server,name:base.autovacuum_job_ir_actions_server
@@ -4640,13 +4762,13 @@ msgstr "Belarus"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Belgian Crossroads Bank for Enterprises number."
-msgstr ""
+msgstr "Belçika Crossroads İşletme Bankası numarası."
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Belgian national identification number."
-msgstr ""
+msgstr "Belçika ulusal kimlik numarası."
 
 #. module: base
 #: model:res.country,name:base.be
@@ -4732,11 +4854,13 @@ msgid ""
 "Blame the following accesses:\n"
 "%s"
 msgstr ""
+"Aşağıdaki erişimler için suçlama:\n"
+"%s"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__report_tables_id__bold
 msgid "Bold"
-msgstr ""
+msgstr "Kalın"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.VEF
@@ -4787,25 +4911,25 @@ msgstr "Bouvet Adası"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__report_tables_id__boxed
 msgid "Boxed"
-msgstr ""
+msgstr "Kutulanmış"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Branch Code"
-msgstr ""
+msgstr "Şube Kodu"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Branch Number"
-msgstr ""
+msgstr "Şube Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Branch Number of your company, leave empty for headquarters."
-msgstr ""
+msgstr "Şirketinizin şube numarası, genel merkez için boş bırakın."
 
 #. module: base
 #. odoo-python
@@ -4822,6 +4946,9 @@ msgid ""
 "                notably for selling mouse traps. With that trick he cut\n"
 "                IT budget by almost half within the last 2 years."
 msgstr ""
+"Brandon <b>10 yıldan beri</b> bilişim sektöründe çalışmaktadır. O bilinir\n"
+"                özellikle fare tuzakları satmak için. Bu numarayla kesti\n"
+"                BT bütçesi son 2 yılda neredeyse yarı yarıya."
 
 #. module: base
 #: model:res.country,name:base.br
@@ -4832,7 +4959,7 @@ msgstr "Brezilya"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Brazilian company identification number. 14 digits."
-msgstr ""
+msgstr "Brezilya şirket kimlik numarası. 14 haneli."
 
 #. module: base
 #: model:res.country,name:base.io
@@ -4849,13 +4976,13 @@ msgstr "Tarayıcı"
 #: model:ir.model.fields,field_description:base.field_res_device__browser_language
 #: model:ir.model.fields,field_description:base.field_res_session__browser_language
 msgid "Browser Language"
-msgstr ""
+msgstr "Tarayıcı Dili"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_device__browser_version
 #: model:ir.model.fields,field_description:base.field_res_session__browser_version
 msgid "Browser Version"
-msgstr ""
+msgstr "Tarayıcı Sürümü"
 
 #. module: base
 #: model:res.country,name:base.bn
@@ -4866,12 +4993,12 @@ msgstr "Brunei"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Brønnøysund nr"
-msgstr ""
+msgstr "Brønnøysund numarası"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__report_tables_id__bubble
 msgid "Bubble"
-msgstr ""
+msgstr "Kabarcık"
 
 #. module: base
 #: model:res.country,name:base.bg
@@ -4897,19 +5024,19 @@ msgstr "Burundi"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Business ID"
-msgstr ""
+msgstr "İşletme Kimliği"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Business ID (Y-tunnus)."
-msgstr ""
+msgstr "İşletme Kimliği (Y-tunnus)."
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Business Registration Number."
-msgstr ""
+msgstr "İşletme Kayıt Numarası."
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.GMD
@@ -4947,7 +5074,7 @@ msgstr "C5E 24  163 x 229 mm"
 #: code:addons/base/models/res_partner.py:0
 #: code:addons/partner_identifiers.py:0
 msgid "CHE-123.456.788 TVA or CHE-123.456.788 MWST or CHE-123.456.788 IVA"
-msgstr ""
+msgstr "CHE-123.456.788 TVA veya CHE-123.456.788 MWST or CHE-123.456.788 IVA"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_accounting_localizations_uk_cis
@@ -4958,13 +5085,13 @@ msgstr "İnşaat Sektörü Vergi Sistemi"
 #. odoo-python
 #: code:addons/bank_account_number.py:0
 msgid "CLABE should be a string of 18 digits."
-msgstr ""
+msgstr "CLABE, 18 basamaklı bir dize olmalıdır."
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0 model:res.country,vat_label:base.br
 msgid "CNPJ"
-msgstr ""
+msgstr "CNPJ"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_profile__cpu_duration
@@ -5013,7 +5140,7 @@ msgstr "CUIT"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "CVR"
-msgstr ""
+msgstr "CVR"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_act_window_view__view_mode__calendar
@@ -5103,7 +5230,7 @@ msgstr "Yapılandırmasını çoğaltması yamazsınız!"
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Cannot grab a lock on records"
-msgstr ""
+msgstr "Kayıtlar üzerinde kilitlenemedi"
 
 #. module: base
 #. odoo-python
@@ -5121,13 +5248,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/ir_attachment.py:0
 msgid "Cannot search, too many attachments"
-msgstr ""
+msgstr "Aranamıyor, çok fazla ek var"
 
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Cannot update a record without specifying its id or xml_id"
-msgstr ""
+msgstr "Kimlik (id) veya xml_id belirtilmeden kayıt güncellenemez"
 
 #. module: base
 #. odoo-python
@@ -5143,7 +5270,7 @@ msgstr "Cape Verde"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__card
 msgid "Card"
-msgstr ""
+msgstr "Kart"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__on_delete__cascade
@@ -5311,6 +5438,13 @@ msgid ""
 "and does not include any costs relating to the legislation of the country in "
 "which the client is located."
 msgstr ""
+"Bazı ülkeler, kendi iç mevzuatlarına uygun olarak fatura tutarı üzerinden "
+"kaynakta vergi kesintisi uygular. Kaynakta yapılan her türlü vergi "
+"kesintisi, müşteri tarafından vergi dairesine ödenecektir. ID Company, "
+"hiçbir koşulda bir ülkenin mevzuatıyla ilgili maliyetlere dahil olamaz. Bu "
+"nedenle fatura tutarının tamamı ID Company'ye ödenmesi gereken tutardır ve "
+"müşterinin bulunduğu ülkenin mevzuatıyla ilgili herhangi bir maliyeti "
+"içermez."
 
 #. module: base
 #: model_terms:res.company,invoice_terms_html:base.main_company
@@ -5323,6 +5457,13 @@ msgid ""
 "(San Francisco) in its entirety and does not include any costs relating to "
 "the legislation of the country in which the client is located."
 msgstr ""
+"Certain countries apply withholding at source on the amount of invoices, in "
+"accordance with their internal legislation. Any withholding at source will "
+"be paid by the client to the tax authorities. Under no circumstances can My "
+"Company (San Francisco) become involved in costs related to a country's "
+"legislation. The amount of the invoice will therefore be due to My Company "
+"(San Francisco) in its entirety and does not include any costs relating to "
+"the legislation of the country in which the client is located."
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_ir_mail_server_certificate_requires_tls
@@ -5510,7 +5651,7 @@ msgstr "Christmas Adası"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Citizen Identification"
-msgstr ""
+msgstr "T.C. Kimlik Numarası"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__city
@@ -5530,7 +5671,7 @@ msgstr "Semt/İlçe"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__clearing_label_id
 msgid "Clearing Label"
-msgstr ""
+msgstr "Etiketi Temizle"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__clearing_number
@@ -5625,6 +5766,10 @@ msgid ""
 "                notably for selling mouse traps. With that trick he cut\n"
 "                IT budget by almost half within the last 2 years."
 msgstr ""
+"Colleen Diaz, <b>10 yıldan beri</b> bilişim sektöründe çalışmaktadır. O "
+"bilinir\n"
+"                özellikle fare tuzakları satmak için. Bu numarayla kesti\n"
+"                BT bütçesi son 2 yılda neredeyse yarı yarıya."
 
 #. module: base
 #: model:res.country,name:base.co
@@ -5658,7 +5803,7 @@ msgstr "Renk"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__report_tables_id__column
 msgid "Column"
-msgstr ""
+msgstr "Sütun"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__column1
@@ -5686,7 +5831,7 @@ msgstr "Model tablosundaki kayda başvuran sütun"
 #: model_terms:res.partner,website_description:base.res_partner_12
 #: model_terms:res.partner,website_description:base.res_partner_5
 msgid "Come see us live, we hope to meet you!"
-msgstr ""
+msgstr "Bizi canlı görün, sizinle tanışmayı umuyoruz!"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__comm10e
@@ -5733,7 +5878,7 @@ msgstr "Ticari Varlık"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Commercial Registration Number"
-msgstr ""
+msgstr "Ticari Sicil Numarası"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_sales_commission
@@ -5753,7 +5898,7 @@ msgstr "Komorlar"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__report_tables_id__compact
 msgid "Compact"
-msgstr ""
+msgstr "Özet"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_res_company_form
@@ -5798,7 +5943,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__company_currency_id
 msgid "Company Currency"
-msgstr ""
+msgstr "Şirket Para Birimi"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__company_dependent
@@ -5813,7 +5958,7 @@ msgstr "Şirket Ayrıntıları"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "Company Employer"
-msgstr ""
+msgstr "Şirket İşvereni"
 
 #. module: base
 #. odoo-python
@@ -5856,7 +6001,7 @@ msgstr "Şirket Sloganı"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Company identification number"
-msgstr ""
+msgstr "Şirket kimlik numarası"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_company__report_header
@@ -5874,6 +6019,8 @@ msgid ""
 "Company used for the original currency (only used for t-out). By default use "
 "the user company"
 msgstr ""
+"Orijinal para birimi için kullanılan şirket (yalnızca t-out için "
+"kullanılır). Varsayılan olarak kullanıcı şirketi kullanılır"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_reset_view_arch_wizard__compare_view_id
@@ -5895,7 +6042,7 @@ msgstr "Tam Adres"
 #: model:ir.model.fields,field_description:base.field_res_partner__contact_address_inline
 #: model:ir.model.fields,field_description:base.field_res_users__contact_address_inline
 msgid "Complete Address inline"
-msgstr ""
+msgstr "Tam adres satır içi"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_data__complete_name
@@ -5994,7 +6141,7 @@ msgstr "Ayarlar"
 #. module: base
 #: model:ir.model,name:base.model_ir_actions_todo
 msgid "Configuration Wizard"
-msgstr ""
+msgstr "Yapılandırma Sihirbazı"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.act_ir_actions_todo_form
@@ -6013,7 +6160,7 @@ msgstr "Onayla"
 #: model:res.company,free_order_label:base.demo_company_id
 #: model:res.company,free_order_label:base.main_company
 msgid "Confirm Order"
-msgstr ""
+msgstr "Siparişi Onayla"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
@@ -6128,13 +6275,13 @@ msgstr "Yap"
 #. module: base
 #: model:res.partner.category,name:base.res_partner_category_8
 msgid "Consulting Services"
-msgstr ""
+msgstr "Danışmanlık Hizmetleri"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Consumer Identification"
-msgstr ""
+msgstr "Tüketici Kimliği"
 
 #. module: base
 #: model:ir.model,name:base.model_res_partner
@@ -6254,6 +6401,9 @@ msgid ""
 "have a 'company_id' or 'company_ids' field, and isn't company-dependent "
 "either."
 msgstr ""
+"%s alanı için şirkete bağlı bir etki alanı oluşturulamadı. Modelde "
+"'company_id' veya 'company_ids' alanı bulunmuyor ve model de şirkete bağlı "
+"değil."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model__count
@@ -6349,7 +6499,7 @@ msgstr "Oluştur"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Create %(model_name)s"
-msgstr ""
+msgstr "Oluştur %(model_name)s"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -6462,37 +6612,37 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_access__operation__cd
 msgid "Create, Delete"
-msgstr ""
+msgstr "Oluştur, Sil"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_access__operation__cr
 msgid "Create, Read"
-msgstr ""
+msgstr "Oluştur, Oku"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_access__operation__crd
 msgid "Create, Read, Delete"
-msgstr ""
+msgstr "Oluştur, Oku, Sil"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_access__operation__cru
 msgid "Create, Read, Update"
-msgstr ""
+msgstr "Oluştur, Oku, Güncelle"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_access__operation__crud
 msgid "Create, Read, Update, Delete"
-msgstr ""
+msgstr "Oluştur, Oku, Güncelle, Sil"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_access__operation__cu
 msgid "Create, Update"
-msgstr ""
+msgstr "Oluştur, Güncelle"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_access__operation__cud
 msgid "Create, Update, Delete"
-msgstr ""
+msgstr "Oluştur, Güncelle, Sil"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.module_form
@@ -6707,7 +6857,7 @@ msgstr "Hırvatistan"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Croatian company ID number."
-msgstr ""
+msgstr "Hırvatistan şirket kimlik numarası."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_cron_progress__cron_id
@@ -6745,6 +6895,9 @@ msgid ""
 "take action. More information can be found in the server logs around %"
 "(time)s."
 msgstr ""
+"Cron işi %(name)s (%(id)s) başarısız oluyor ve işlem yapmazsanız devre dışı "
+"bırakılacak. Daha fazla bilgiye %(time)s civarındaki sunucu günlüklerinden "
+"ulaşabilirsiniz."
 
 #. module: base
 #: model:res.country,name:base.cu
@@ -6854,7 +7007,7 @@ msgstr "Para Birimi işareti, tutarları yazarken kullanılan."
 #: model:ir.model.fields,field_description:base.field_res_device__is_current
 #: model:ir.model.fields,field_description:base.field_res_session__is_current
 msgid "Current"
-msgstr ""
+msgstr "Güncel Değer"
 
 #. module: base
 #. odoo-python
@@ -6923,7 +7076,7 @@ msgstr "Müşteri Adı Pozisyonu"
 #: model_terms:res.partner,website_description:base.res_partner_2
 #: model_terms:res.partner,website_description:base.res_partner_4
 msgid "Customer Relationship Management"
-msgstr ""
+msgstr "Müşteri İlişkileri Yönetimi (CRM)"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_partner_customer_form
@@ -6940,7 +7093,7 @@ msgstr "Özelleştirmeler"
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
 #: model_terms:ir.ui.view,arch_db:base.view_model_form
 msgid "Customize"
-msgstr ""
+msgstr "Özelleştirme"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_ui_view_custom
@@ -6974,7 +7127,7 @@ msgstr "Çek Cumhuriyeti"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Czech business identification number (IČO)."
-msgstr ""
+msgstr "Çek iş yeri kimlik numarası (IČO)."
 
 #. module: base
 #: model:res.country,name:base.ci
@@ -6991,7 +7144,7 @@ msgstr "D - ELEKTRİK, GAZ, BUHAR VE İKLİMLENDİRME TEDARİĞİ"
 #: code:addons/base/models/res_partner.py:0
 #: code:addons/partner_identifiers.py:0
 msgid "DE123456788 or 12/345/67890"
-msgstr ""
+msgstr "DE123456788 veya 12/345/67890"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__dle
@@ -7007,7 +7160,7 @@ msgstr "DOM-TOM"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "DUNS"
-msgstr ""
+msgstr "DUNS"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.GMD
@@ -7018,13 +7171,13 @@ msgstr "Dalasi"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Danish Central Business Register number."
-msgstr ""
+msgstr "Danimarka Merkezi İşletme Sicil numarası."
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Danish tax entity number (SE-nummer)."
-msgstr ""
+msgstr "Danimarka vergi mükellefi numarası (SE-nummer)."
 
 #. module: base
 #. odoo-python
@@ -7079,7 +7232,7 @@ msgstr "Veritaban Yapısı"
 #. module: base
 #: model:ir.module.category,name:base.module_category_services_databases
 msgid "Databases"
-msgstr ""
+msgstr "Veritabanları"
 
 #. module: base
 #. odoo-python
@@ -7137,6 +7290,8 @@ msgid ""
 "Date used for the original currency (only used for t-out). by default use "
 "the current date."
 msgstr ""
+"Orijinal para birimi için kullanılan tarih (yalnızca t-out için kullanılır). "
+"Varsayılan olarak geçerli tarih kullanılır."
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_cron__interval_type__days
@@ -7220,7 +7375,7 @@ msgstr "Varsayılan Filtre"
 #. module: base
 #: model:ir.model,name:base.model_ir_default
 msgid "Default Value"
-msgstr ""
+msgstr "Öntanımlı Değer"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_default__json_value
@@ -7235,12 +7390,12 @@ msgstr "Varsayılan Görünüm"
 #. module: base
 #: model:res.groups,name:base.default_user_group
 msgid "Default access for new light users"
-msgstr ""
+msgstr "Yeni hafif kullanıcılar için varsayılan erişim"
 
 #. module: base
 #: model:res.groups,name:base.default_user_regular_group
 msgid "Default access for new regular users"
-msgstr ""
+msgstr "Yeni normal kullanıcılar için varsayılan erişim"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_embedded_actions__filter_ids
@@ -7270,13 +7425,15 @@ msgstr "Tanımlı Çıktılar"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Defined in the general settings"
-msgstr ""
+msgstr "Genel ayarlarda tanımlanmıştır"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid ""
 "Defines the number of days the API keys will be alive for users in this group"
 msgstr ""
+"Bu gruptaki kullanıcılar için API anahtarlarının geçerli kalacağı gün "
+"sayısını belirler"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_constraint__definition
@@ -7309,6 +7466,8 @@ msgid ""
 "Deleting the public user is not allowed. Deleting this profile will "
 "compromise critical functionalities."
 msgstr ""
+"Şablon kullanıcılarını silmeye izin verilmez. Bu profili silmek kritik "
+"işlevleri tehlikeye atacaktır."
 
 #. module: base
 #. odoo-python
@@ -7426,7 +7585,7 @@ msgstr "Açıklama HTML"
 #. module: base
 #: model:res.partner.category,name:base.res_partner_category_14
 msgid "Desk Manufacturers"
-msgstr ""
+msgstr "Masa Üreticileri"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_partner_merge_automatic_wizard__dst_partner_id
@@ -7468,7 +7627,7 @@ msgstr ""
 #: model:ir.model,name:base.model_res_device
 #: model:ir.model.fields,field_description:base.field_res_session__device_ids
 msgid "Device"
-msgstr ""
+msgstr "Cihaz"
 
 #. module: base
 #: model:ir.model,name:base.model_res_device_log
@@ -7878,6 +8037,7 @@ msgstr "Dong"
 #: model:res.partner,website_short_description:base.res_partner_address_3
 msgid "Douglas Fletcher is a mighty functional consultant at Acme Corporation"
 msgstr ""
+"Douglas Fletcher, Acme Corporation'da güçlü bir fonksiyonel danışmandır"
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_address_3
@@ -7886,6 +8046,10 @@ msgid ""
 "    notably for selling mouse traps. With that trick he cut\n"
 "    IT budget by almost half within the last 2 years."
 msgstr ""
+"Douglas Fletcher, <b>10 yıldan beri</b> bilişim sektöründe çalışmaktadır. O "
+"bilinir\n"
+"    özellikle fare tuzakları satmak için. Bu numarayla kesti\n"
+"    BT bütçesi son 2 yılda neredeyse yarı yarıya."
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_act_url__target__download
@@ -7901,19 +8065,19 @@ msgstr "Dram"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Dun & Bradstreet unique 9-digit business identifier."
-msgstr ""
+msgstr "Dun & Bradstreet benzersiz 9 haneli işletme tanımlayıcısı."
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Duplicate %(record)s"
-msgstr ""
+msgstr "Yinelenen %(record)s"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Duplicate ..."
-msgstr ""
+msgstr "Yinelenen ..."
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__object_copy
@@ -7929,7 +8093,7 @@ msgstr "Şuradan çoğaltın"
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
 #: model_terms:ir.ui.view,arch_db:base.view_model_form
 msgid "Duplicate this access to customize it"
-msgstr ""
+msgstr "Özelleştirmek için bu erişimi çoğaltın"
 
 #. module: base
 #. odoo-python
@@ -7950,13 +8114,13 @@ msgstr "Süre"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Dutch Chamber of Commerce registration number."
-msgstr ""
+msgstr "Hollanda Ticaret Odası kayıt numarası."
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Dutch government Organisation Identification Number."
-msgstr ""
+msgstr "Hollanda hükümeti Organizasyon Kimlik Numarası."
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_E
@@ -7966,13 +8130,13 @@ msgstr "E - SU TEMINI; KANALIZASYON, ATIK YÖNETIMI VE IYILEŞTIRME FAALIYETLERI
 #. module: base
 #: model:ir.model.fields,help:base.field_website__domain
 msgid "E.g. https://www.mydomain.com"
-msgstr ""
+msgstr "Örneğin https://www.mydomain.com"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "EAN/GLN"
-msgstr ""
+msgstr "EAN/GLN"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_accounting_localizations_edi
@@ -8027,7 +8191,7 @@ msgstr "El Salvador"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Electronic address for French e-invoicing platforms (PDP/PPF)."
-msgstr ""
+msgstr "Fransız e-fatura platformları için elektronik adres (PDP/PPF)."
 
 #. module: base
 #. odoo-python
@@ -8160,6 +8324,8 @@ msgid ""
 "Enter a description of and purpose for the key. <strong>it will be the only "
 "way to identify the key once created</strong>"
 msgstr ""
+"Anahtar için bir açıklama ve amaç girin. <strong>oluşturulduktan sonra "
+"anahtarı tanımlamanın tek yolu bu olacaktır</strong>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
@@ -8266,7 +8432,7 @@ msgstr "Estonya"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Estonian business registry code."
-msgstr ""
+msgstr "Estonya ticari sicil kodu."
 
 #. module: base
 #: model:res.country,name:base.sz
@@ -8794,6 +8960,8 @@ msgstr "Python kodu örneği:"
 msgid ""
 "Example: '219999830019' (format: 12 digits, all numbers, valid check digit)"
 msgstr ""
+"Örnek: '219999830019' (format: 12 haneli, sadece rakam, geçerli kontrol "
+"hanesi)"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__rate
@@ -8801,11 +8969,13 @@ msgid ""
 "Exchange rate expressed as reference-currency units per 1 unit of this "
 "currency"
 msgstr ""
+"Referans para birimi birimi başına bu para biriminin 1 birimi olarak ifade "
+"edilen döviz kuru"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__inverse_company_rate
 msgid "Exchange rate from the company currency to this currency"
-msgstr ""
+msgstr "Şirket para biriminden bu para birimine döviz kuru"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.base_partner_merge_automatic_wizard_form
@@ -8857,7 +9027,7 @@ msgstr "Grupları Genişletme"
 #. odoo-python
 #: code:addons/base/models/ir_binary.py:0
 msgid "Expected singleton: %(record)s"
-msgstr ""
+msgstr "Beklenen tekil kayıt: %(record)s"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_human_resources_expenses
@@ -8889,7 +9059,7 @@ msgstr "Son kullanma tarihi:"
 #: model_terms:ir.ui.view,arch_db:base.view_client_action_form
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "Explanation"
-msgstr ""
+msgstr "Açıklama"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_report_paperformat__report_ids
@@ -9061,7 +9231,7 @@ msgstr "Bazı modüller için demo verileri yüklenemedi, demo devre dışı"
 #. odoo-python
 #: code:addons/fields_relational.py:0
 msgid "Failed to write field %s"
-msgstr ""
+msgstr "Alan yazılamadı: %s"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_cron__failure_count
@@ -9135,6 +9305,9 @@ msgid ""
 "Field \"%(field_name)s\" in related path \"%(related_field)s\" is not "
 "searchable. Non-searchable fields cannot be used in related fields."
 msgstr ""
+"İlişkili yoldaki \"%(related_field)s\" yolu üzerinde bulunan \"%"
+"(field_name)s\" alanı aranamaz. Aranamayan alanlar ilişkili alanlarda "
+"kullanılamaz."
 
 #. module: base
 #. odoo-python
@@ -9243,6 +9416,8 @@ msgid ""
 "Field “%(field)s” is type “%(field_type)s” but it is only possible to stream "
 "Binary or Image fields."
 msgstr ""
+"“%(field)s” alanı “%(field_type)s” türündedir ancak yalnızca İkili (Binary) "
+"veya Resim (Image) alanları akış olarak aktarılabilir."
 
 #. module: base
 #. odoo-python
@@ -9494,7 +9669,7 @@ msgstr "Filo"
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_address_4
 msgid "Floyd Steward is a mighty analyst at Acme Corporation."
-msgstr ""
+msgstr "Floyd Steward, Acme Corporation'da güçlü bir analisttir."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_address_4
@@ -9503,6 +9678,10 @@ msgid ""
 "    notably for selling mouse traps. With that trick he cut\n"
 "    IT budget by almost half within the last 2 years."
 msgstr ""
+"Floyd Steward, <b>10 yıldan beri</b> bilişim sektöründe çalışmaktadır. O "
+"bilinir\n"
+"    özellikle fare tuzakları satmak için. Bu numarayla kesti\n"
+"    BT bütçesi son 2 yılda neredeyse yarı yarıya."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model__fold_name
@@ -9518,7 +9697,7 @@ msgstr "Folio 27  210 x 330 mm"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Following child actions have warnings: %(children)s"
-msgstr ""
+msgstr "Aşağıdaki çocuk eylemlerinin uyarıları vardır: %(children)s"
 
 #. module: base
 #. odoo-python
@@ -9527,6 +9706,8 @@ msgid ""
 "Following child actions should have the same groups (%(groups)s): %"
 "(children)s"
 msgstr ""
+"Aşağıdaki alt eylemler aynı gruplara sahip olmalıdır (%(groups)s): %"
+"(children)s"
 
 #. module: base
 #. odoo-python
@@ -9534,6 +9715,7 @@ msgstr ""
 msgid ""
 "Following child actions should have the same model (%(model)s): %(children)s"
 msgstr ""
+"Aşağıdaki alt eylemler aynı modele sahip olmalıdır (%(model)s): %(children)s"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__font
@@ -9576,6 +9758,7 @@ msgid ""
 "For many2one_reference fields, the field that stores the technical name of "
 "the target model"
 msgstr ""
+"many2one_reference alanları için, hedef modelin teknik adını saklayan alan"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
@@ -9589,6 +9772,8 @@ msgid ""
 "For one2many fields, the field on the target model that implements the "
 "opposite many2one relationship"
 msgstr ""
+"one2many alanlar için, hedef model üzerinde karşıt many2one ilişkisini "
+"uygulayan alan"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__relation
@@ -9673,6 +9858,8 @@ msgid ""
 "Found more than 10 errors and more than one error per 10 records, "
 "interrupted to avoid showing too many errors."
 msgstr ""
+"10'dan fazla hata ve 10 kayıt başına birden fazla hata bulundu, çok fazla "
+"hata gösterilmesini önlemek için kesintiye uğradı."
 
 #. module: base
 #. odoo-python
@@ -9707,13 +9894,13 @@ msgstr "Fransa"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "France FRCTC Electronic Address"
-msgstr ""
+msgstr "Fransa FRCTC Elektronik Adresi"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "France Register of legal persons"
-msgstr ""
+msgstr "Fransa Tüzel Kişiler Sicili"
 
 #. module: base
 #. odoo-python
@@ -9725,13 +9912,13 @@ msgstr "Ücretsiz erişim"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "French 14-digit establishment identification number (SIREN + NIC)."
-msgstr ""
+msgstr "Fransız 14 haneli işyeri tanımlama numarası (SIREN + NIC)."
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "French 9-digit business identification number."
-msgstr ""
+msgstr "Fransız 9 haneli işletme tanımlama numarası."
 
 #. module: base
 #: model:res.country,name:base.gf
@@ -9752,7 +9939,7 @@ msgstr "Fransız Güney Toprakları"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "French national identification number (NIR)."
-msgstr ""
+msgstr "Fransız ulusal kimlik numarası (NIR)."
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__week_start__5
@@ -9779,7 +9966,7 @@ msgstr "Resepsiyon"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_access_search_view
 msgid "Full"
-msgstr ""
+msgstr "Tam"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__full_name
@@ -9815,25 +10002,25 @@ msgstr ""
 #: code:addons/base/models/res_partner.py:0
 #: code:addons/partner_identifiers.py:0
 msgid "GB123456782 or XI123456782"
-msgstr ""
+msgstr "GB123456782 veya XI123456782"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "GCC ID"
-msgstr ""
+msgstr "GCC Kimliği"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "GCC ID Number"
-msgstr ""
+msgstr "GCC Kimlik Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "GEBA"
-msgstr ""
+msgstr "GEBA"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_partner__tz__gmt
@@ -9844,7 +10031,7 @@ msgstr "GMT"
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "GODE561231GR8"
-msgstr ""
+msgstr "GODE561231GR8"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__gpl-2
@@ -9915,7 +10102,7 @@ msgstr "Key Oluştur"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__attachment_use
 msgid "Generate new file each time the report is printed"
-msgstr ""
+msgstr "Rapor her yazdırıldığında yeni bir dosya oluştur"
 
 #. module: base
 #: model:res.country,name:base.ge
@@ -9926,13 +10113,13 @@ msgstr "Gürcistan"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "German Commercial Register (Handelsregister) number."
-msgstr ""
+msgstr "Alman Ticari Sicil (Handelsregister) numarası."
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "German Electronic Business Address."
-msgstr ""
+msgstr "Alman Elektronik İş Adresi."
 
 #. module: base
 #: model:res.country,name:base.de
@@ -9964,6 +10151,7 @@ msgstr "Global"
 #: code:addons/partner_identifiers.py:0
 msgid "Global Location Number, used to identify parties and locations."
 msgstr ""
+"Tarafları ve konumları tanımlamak için kullanılan Kresel Konum Numarası."
 
 #. module: base
 #. odoo-python
@@ -9985,6 +10173,11 @@ msgid ""
 "                IT budget by almost half within the last 2 years.\n"
 "                Famous Senior Consultant."
 msgstr ""
+"Gordon Owens, <b>10 yıldan beri</b> bilişim sektöründe çalışmaktadır. O "
+"bilinir\n"
+"                özellikle fare tuzakları satmak için. Bu numarayla kesti\n"
+"                BT bütçesi son 2 yılda neredeyse yarı yarıya.\n"
+"                Ünlü Kıdemli Danışman."
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.HTG
@@ -10045,12 +10238,16 @@ msgid ""
 "remove the following fields from the webhook payload:\n"
 "%(restricted_fields)s"
 msgstr ""
+"Grup kısıtlamalı alanlar, herhangi bir kullanıcının yanlışlıkla hassas "
+"bilgileri sızdırmasına izin verebileceğinden web kancası yüklerine dahil "
+"edilemez. Aşağıdaki alanları web kancası yükünden kaldırmanız gerekecektir:\n"
+"%(restricted_fields)s"
 
 #. module: base
 #. odoo-python
 #: code:addons/fields_properties.py:0
 msgid "Grouping by HTML properties is not supported."
-msgstr ""
+msgstr "HTML özelliklerine göre gruplandırma desteklenmemektedir."
 
 #. module: base
 #. odoo-python
@@ -10081,6 +10278,11 @@ msgid ""
 "interact with,\n"
 "                    or enforce strict record-level security rules."
 msgstr ""
+"Gruplar, kullanıcı erişim haklarını merkezileştirmeye ve yönetmeye olanak "
+"tanır.<br>\n"
+"                    Kullanıcıların hangi modeller, menüler ve görünümlerle "
+"etkileşime girebileceğini tanımlayın,\n"
+"                    veya sıkı kayıt düzeyi güvenlik kuralları uygulayın."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__all_group_ids
@@ -10179,7 +10381,7 @@ msgstr "Birleşik Krallık Vergi Dairesi"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "HRB Nr"
-msgstr ""
+msgstr "HRB No"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_report__report_type__qweb-html
@@ -10201,7 +10403,7 @@ msgstr "HTTP Yönlendirme"
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "HU12345676 or 12345678-1-11 or 8071592153"
-msgstr ""
+msgstr "HU12345676 veya 12345678-1-11 veya 8071592153"
 
 #. module: base
 #: model:res.country,name:base.ht
@@ -10224,7 +10426,7 @@ msgstr "Halers"
 #: model_terms:res.partner,website_description:base.res_partner_12
 #: model_terms:res.partner,website_description:base.res_partner_5
 msgid "Happy to be Sponsor"
-msgstr ""
+msgstr "Sponsor olmaktan mutluluk duyuyoruz"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_reset_view_arch_wizard__has_diff
@@ -10236,7 +10438,7 @@ msgstr "Has Diff"
 #: model:ir.model.fields,field_description:base.field_res_partner__has_vat
 #: model:ir.model.fields,field_description:base.field_res_users__has_vat
 msgid "Has Tax ID"
-msgstr ""
+msgstr "Vergi Kimlik Numarası Var"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_report_paperformat__header_spacing
@@ -10332,7 +10534,7 @@ msgstr "Geçmiş"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__holder_name
 msgid "Holder Name"
-msgstr ""
+msgstr "Sahip Adı"
 
 #. module: base
 #: model:res.country,name:base.va
@@ -10406,13 +10608,13 @@ msgstr "İnsan Kaynakları"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Hungarian Tax ID"
-msgstr ""
+msgstr "Macaristan Vergi Kimlik Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Hungarian company ID number."
-msgstr ""
+msgstr "Macaristan şirket kimlik numarası."
 
 #. module: base
 #: model:res.country,name:base.hu
@@ -10431,6 +10633,8 @@ msgid ""
 "I'll be happy to send a webhook for you, but you really need to give me a "
 "URL to reach out to..."
 msgstr ""
+"Sizin için memnuniyetle bir webhook gönderirim ama gerçekten erişebileceğim "
+"bir URL vermeniz gerekiyor..."
 
 #. module: base
 #. odoo-python
@@ -10438,12 +10642,14 @@ msgstr ""
 msgid ""
 "I'm sorry to say that JSON fields (such as '%s') are currently not supported."
 msgstr ""
+"JSON alanlarının ('%s' gibi) şu anda desteklenmediğini söylemekten üzüntü "
+"duyuyorum."
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "ICE"
-msgstr ""
+msgstr "ICE"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field__unknown__id
@@ -10584,6 +10790,13 @@ msgid ""
 "as a third party in the context of any claim for damages filed against the "
 "client by an end consumer."
 msgstr ""
+"ID Company, üzerinde anlaşmaya varılan süreklere uygun olarak, zamanında ve "
+"yüksek performanslı hizmetler sunmak için azami gayreti göstermeyi taahhüt "
+"eder. Bununla birlikte, yükümlülüklerinin hiçbirisi kesin bir sonuç elde "
+"etme taahhüdü (sonuç taahhüdü) olarak değerlendirilemez. ID Company, hiçbir "
+"koşulda, son tüketici tarafından müşteriye karşı açılan herhangi bir "
+"tazminat davası kapsamında müşteri tarafından üçüncü taraf olarak mahkemeye "
+"veya benzeri bir konuma çağrılmaya zorlanamaz."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_server__xml_id
@@ -10604,13 +10817,13 @@ msgstr "XML dosyasında tanımlanan tablo görünümünün ID si"
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users__barcode
 msgid "ID used for employee identification."
-msgstr ""
+msgstr "Personel kimliği için kullanılan ID."
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "IIN"
-msgstr ""
+msgstr "IIN"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_device__ip_address
@@ -10648,7 +10861,7 @@ msgstr "BT/İletişim"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "IVA"
-msgstr ""
+msgstr "IVA"
 
 #. module: base
 #: model:res.country,name:base.is
@@ -10688,6 +10901,10 @@ msgid ""
 "payment date, ID Company reserves the right to call on the services of a "
 "debt recovery company. All legal expenses will be payable by the client."
 msgstr ""
+"Bir ödeme, vade tarihinden itibaren altmış (60) günden daha uzun bir süre "
+"boyunca hala ödenmemişse, ID Company bir borç tahsilat şirketinin "
+"hizmetlerine başvurma hakkını saklı tutar. Tüm yasal Masraflar müşteri "
+"tarafından ödenecektir."
 
 #. module: base
 #: model_terms:res.company,invoice_terms_html:base.main_company
@@ -10697,6 +10914,10 @@ msgid ""
 "services of a debt recovery company. All legal expenses will be payable by "
 "the client."
 msgstr ""
+"Bir ödeme, vadesi gelen ödeme tarihinden altmış (60) günden daha uzun bir "
+"süre sonra hala Bekleyen durumdaysa, Şirketim (San Francisco) bir borç "
+"kurtarma şirketinin hizmetlerini çağırma hakkını saklı tutar. Tüm yasal "
+"masraflar müşteri tarafından ödenecektir."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__group_expand
@@ -10811,6 +11032,7 @@ msgstr ""
 msgid ""
 "If you are trying to input a European number, this is the expected format: "
 msgstr ""
+"Eğer bir Avrupa numarası girmeye çalışıyorsanız, beklenen format budur: "
 
 #. module: base
 #: model:ir.model.fields,help:base.field_base_language_install__overwrite
@@ -10905,7 +11127,7 @@ msgstr "Görüntü Karışımı"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__impacted_application_count
 msgid "Impacted Application Count"
-msgstr ""
+msgstr "Etkilenen Uygulama Sayısı"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_upgrade
@@ -10915,12 +11137,12 @@ msgstr "Etkilenen Uygulamalar"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__impacted_module_count
 msgid "Impacted Module Count"
-msgstr ""
+msgstr "Etkilenen Modül Sayısı"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__impacted_application_ids
 msgid "Impacted applications"
-msgstr ""
+msgstr "Etkilenen uygulamalar"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__impacted_module_ids
@@ -10935,17 +11157,17 @@ msgstr "Uygulama"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__implied_by_count
 msgid "Implied By Count"
-msgstr ""
+msgstr "Sayıya Göre İmalı"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__implied_count
 msgid "Implied Count"
-msgstr ""
+msgstr "İmalı Sayı"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_search
 msgid "Implied Group"
-msgstr ""
+msgstr "İmalı Grup"
 
 #. module: base
 #. odoo-python
@@ -10963,7 +11185,7 @@ msgstr "Zımni gruplar"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_search
 msgid "Implying Group"
-msgstr ""
+msgstr "İma Eden Grup"
 
 #. module: base
 #. odoo-python
@@ -11013,6 +11235,10 @@ msgid ""
 "by means of a letter sent by recorded delivery to its registered office "
 "within 8 days of the delivery of the goods or the provision of the services."
 msgstr ""
+"Bir talebin kabul edilebilir olması için, ID Company'ye herhangi bir "
+"itirazın, mal teslimi veya hizmet sunumundan itibaren 8 gün içinde kayıtlı "
+"posta yoluyla kayıtlı merkezine gönderilen bir mektupla bildirilmesi "
+"zorunludur."
 
 #. module: base
 #: model_terms:res.company,invoice_terms_html:base.main_company
@@ -11022,6 +11248,10 @@ msgid ""
 "registered office within 8 days of the delivery of the goods or the "
 "provision of the services."
 msgstr ""
+"Kabul edilebilir olması için, My Company (San Francisco), malların "
+"tesliminden veya hizmetlerin sağlanmasından sonraki 8 gün içinde kayıtlı "
+"ofisine kayıtlı teslimat yoluyla gönderilen bir mektup aracılığıyla herhangi "
+"bir talepten haberdar edilmelidir."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_currency_search
@@ -11043,6 +11273,8 @@ msgstr "Dahil"
 #: model:res.groups,comment:base.group_everyone
 msgid "Includes all users. This makes group restrictions more convenient."
 msgstr ""
+"Tüm kullanıcıları kapsar. Bu, grup kısıtlamalarını daha kullanışlı hale "
+"getirir."
 
 #. module: base
 #. odoo-python
@@ -11050,6 +11282,7 @@ msgstr ""
 msgid ""
 "Inconsistent values: model=%(model)s does not match model_id=%(model_id)s."
 msgstr ""
+"Tutarsız değerler: model=%(model)s, model_id=%(model_id)s ile eşleşmiyor."
 
 #. module: base
 #. odoo-python
@@ -11064,7 +11297,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__index
 msgid "Index"
-msgstr ""
+msgstr "Endeks"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_attachment__index_content
@@ -11143,6 +11376,8 @@ msgid ""
 "Indicates that the group is used external data sharing prupose (e.g., portal "
 "access to specific records)"
 msgstr ""
+"Grubun harici veri paylaşımı amacıyla kullanıldığını belirtir (örn. belirli "
+"kayıtlara portal erişimi)"
 
 #. module: base
 #: model:res.country,name:base.id
@@ -11197,6 +11432,8 @@ msgid ""
 "Inherited view cannot have '%(attr)s' defined on the record. Use '%(attr)s' "
 "attributes inside the view definition"
 msgstr ""
+"Devralınan görünüm, kayıtta tanımlanmış '%(attr)s' öğesine sahip olamaz. "
+"Görünüm tanımı içinde '%(attr)s' özniteliklerini kullanın"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_profile__init_stack_trace
@@ -11300,6 +11537,9 @@ msgid ""
 "separated list of valid field names (optionally followed by asc/desc for the "
 "direction)"
 msgstr ""
+"Geçersiz \"sipariş\" belirtildi (%s). Geçerli bir \"sipariş\" belirtimi, "
+"geçerli alan adlarının virgülle ayrılmış bir listesidir (isteğe bağlı olarak "
+"yön için asc/desc ile takip edilir)"
 
 #. module: base
 #. odoo-python
@@ -11378,7 +11618,7 @@ msgstr "Tarih filtresi için geçersiz varsayılan dönem %(default_period)s"
 #. odoo-python
 #: code:addons/base/models/ir_access.py:0
 msgid "Invalid domain %(domain)s: %(error)s"
-msgstr ""
+msgstr "Geçersiz alan adı %(domain)s: %(error)s"
 
 #. module: base
 #. odoo-python
@@ -11392,6 +11632,7 @@ msgstr "Geçersiz alan %(model)s.%(field)s"
 msgid ""
 "Invalid identifier: %(identifier_value)s%(identifier_label)s.%(example)s"
 msgstr ""
+"Geçersiz tanımlayıcı: %(identifier_value)s%(identifier_label)s.%(example)s"
 
 #. module: base
 #. odoo-python
@@ -11488,7 +11729,7 @@ msgstr "Geçersiz şablon kullanıcısı. Silinmiş gibi görünüyor."
 #. odoo-python
 #: code:addons/base/models/res_users.py:0
 msgid "Invalid user group."
-msgstr ""
+msgstr "Geçersiz kullanıcı grubu."
 
 #. module: base
 #. odoo-python
@@ -11513,6 +11754,8 @@ msgid ""
 "Invalid value in Default Value field. Expected type '%(field_type)s' for '%"
 "(model_name)s.%(field_name)s'."
 msgstr ""
+"Varsayılan Değer alanında geçersiz değer. '%(model_name)s.%(field_name)s' "
+"için beklenen tür '%(field_type)s'."
 
 #. module: base
 #. odoo-python
@@ -11547,7 +11790,7 @@ msgstr "Stok"
 #: model_terms:res.partner,website_description:base.res_partner_2
 #: model_terms:res.partner,website_description:base.res_partner_4
 msgid "Inventory and Warehouse management"
-msgstr ""
+msgstr "Stok ve Depo yönetimi"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__inverse_company_rate
@@ -11584,13 +11827,13 @@ msgstr "Nesnelerin İnterneti"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Iqama ID Number"
-msgstr ""
+msgstr "İkame Kimlik Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Iqama Number"
-msgstr ""
+msgstr "İkame Numarası"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_menu_ir_profile
@@ -11621,7 +11864,7 @@ msgstr "İrlanda"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Ireland Personal Public Service Number."
-msgstr ""
+msgstr "İrlanda Kişisel Kamu Hizmeti Numarası."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_partner_merge_automatic_wizard__group_by_is_company
@@ -11652,7 +11895,7 @@ msgstr "Genel"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_access__is_standard
 msgid "Is Standard"
-msgstr ""
+msgstr "Standarttır"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner__is_company
@@ -11693,6 +11936,12 @@ msgid ""
 "                    series) and encourages \"training in research through\n"
 "                    research\"."
 msgstr ""
+"Akışkanlar dinamiği alanında lisansüstü eğitim vermektedir.\n"
+"                    (akışkanlar dinamiği araştırma ustası, eski \"Diploma\"\n"
+"                    Ders\", doktora programı, stagiaire programı ve öğretim "
+"programı\n"
+"                    serisi) ve \"araştırma yoluyla eğitim\n"
+"                    araştırma\"."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_3
@@ -11713,6 +11962,19 @@ msgid ""
 "well\n"
 "                    as industries."
 msgstr ""
+"Akışkanlar mekaniği alanında araştırma yapmayı ve bu alanı teşvik etmeyi\n"
+"                    amaçlamaktadır. Bunların arasında dünyada benzersiz veya "
+"en büyük olanların da\n"
+"                    bulunduğu yaklaşık elli farklı rüzgar tüneli, "
+"türbomakine ve\n"
+"                    diğer özel test tesislerine sahiptir. Gaz ve sıvı\n"
+"                    akışlarının deneysel, hesaplamalı ve teorik yönleri \n"
+"                    üzerine kapsamlı araştırmalar, fakülte üyeleri ve\n"
+"                    araştırma mühendisleri gözetiminde yürütülmekte; bu "
+"çalışmalar\n"
+"                    ağırlıklı olarak kamu kurumları, uluslararası kuruluşlar "
+"ve sanayi \n"
+"                    tarafından desteklenmektedir."
 
 #. module: base
 #: model:res.country,name:base.it
@@ -11723,7 +11985,7 @@ msgstr "İtalya"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "IČO"
-msgstr ""
+msgstr "IČO"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_J
@@ -11744,7 +12006,7 @@ msgstr "Japonya"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Japanese corporate number (Specified Subject to Tax)."
-msgstr ""
+msgstr "Japon şirket numarası (Vergiye Tabi Belirlenmiş Kurum)."
 
 #. module: base
 #: model:res.country,name:base.je
@@ -11793,7 +12055,7 @@ msgstr "K - FİNANS VE SİGORTA FAALİYETLERİ"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "KVK"
-msgstr ""
+msgstr "KVK"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_act_window_view__view_mode__kanban
@@ -11822,21 +12084,22 @@ msgstr "Kullanıcının sisteme bağlanmasını istemiyorsanız boş tutun."
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
 msgid "Keep track of what this access right does and why it exists..."
 msgstr ""
+"Bu erişim hakkının ne işe yaradığını ve neden var olduğunu takip edin..."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "Keep track of what this groups does and why it exists..."
-msgstr ""
+msgstr "Bu grubun ne işe yaradığını ve neden var olduğunu takip edin..."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Keep track of what this report action does and why it exists..."
-msgstr ""
+msgstr "Bu rapor eyleminin ne yaptığını ve neden var olduğunu takip edin..."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_res_groups_privilege_form
 msgid "Keep track of what this scope does and why it exists..."
-msgstr ""
+msgstr "Bu kapsamın ne yaptığını ve neden var olduğunu takip edin..."
 
 #. module: base
 #: model:res.country,name:base.ke
@@ -11870,7 +12133,7 @@ msgstr "Kina"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_access__kind
 msgid "Kind"
-msgstr ""
+msgstr "Tür"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.LAK
@@ -11974,7 +12237,7 @@ msgstr "L - GAYRİMENKUL FAALİYETLERİ"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "LEI"
-msgstr ""
+msgstr "LEI"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__lgpl-3
@@ -11991,6 +12254,8 @@ msgstr "Laari"
 msgid ""
 "Label displayed when the user does not belong of any group of that scope."
 msgstr ""
+"Kullanıcı bu kapsamdaki herhangi bir gruba ait olmadığında görüntülenen "
+"etiket."
 
 #. module: base
 #. odoo-python
@@ -12072,7 +12337,7 @@ msgstr "Son Yürütme Tarihi"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency__rate_date
 msgid "Last Rate Update"
-msgstr ""
+msgstr "Son Kur Güncellemesi"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_enable_profiling_wizard__write_uid
@@ -12268,7 +12533,7 @@ msgstr "Son Versiyon"
 #: model:ir.model.fields,field_description:base.field_res_partner__partner_latitude
 #: model:ir.model.fields,field_description:base.field_res_users__partner_latitude
 msgid "Latitude"
-msgstr ""
+msgstr "Enlem"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__font__lato
@@ -12289,7 +12554,7 @@ msgstr "Letonya"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Latvian unified registration number."
-msgstr ""
+msgstr "Letonya birleşik kayıt numarası."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.config_wizard_step_view_form
@@ -12342,7 +12607,7 @@ msgstr "Legal 3 8.5 x 14 inç, 215.9 x 355.6 mm"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Legal Entity Identifier"
-msgstr ""
+msgstr "Tüzel Kişi Tanımlayıcısı (LEI)"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.sequence_view
@@ -12353,7 +12618,7 @@ msgstr "Gösterge (Ön ve Son ekler için)"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Leitweg-ID"
-msgstr ""
+msgstr "Leitweg-ID"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.ALL
@@ -12421,12 +12686,12 @@ msgstr "Lihtenştayn"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__report_tables_id__light
 msgid "Light"
-msgstr ""
+msgstr "Açık"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_users__role__group_user
 msgid "Light User"
-msgstr ""
+msgstr "Hafif Kullanıcı"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.SZL
@@ -12442,7 +12707,7 @@ msgstr "Limit"
 #. odoo-python
 #: code:addons/base/models/res_users.py:0
 msgid "Limit of %s API keys is reached for programmatic creation"
-msgstr ""
+msgstr "Programatik oluşturma için %s API anahtarı limitine ulaşıldı"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_logging__line
@@ -12469,12 +12734,12 @@ msgstr "Bağlantı Alanı"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__linked_view_ids
 msgid "Linked View"
-msgstr ""
+msgstr "Bağlantılı Görünüm"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__linked_view_count
 msgid "Linked View Count"
-msgstr ""
+msgstr "Bağlı Görünüm Sayısı"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.HRK
@@ -12531,7 +12796,7 @@ msgstr "Litvanya"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Lithuanian legal entity code (JAK)."
-msgstr ""
+msgstr "Litvanya tüzel kişilik kodu (JAK)."
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_website_live_chat
@@ -12562,7 +12827,7 @@ msgstr "Yerelleştirme"
 #: model:ir.module.category,name:base.module_category_point_of_sale_localizations
 #: model:ir.module.category,name:base.module_category_website_sale_localizations
 msgid "Localizations"
-msgstr ""
+msgstr "Yerelleştirmeler"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_logging_form_view
@@ -12620,7 +12885,7 @@ msgstr "Long"
 #: model:ir.model.fields,field_description:base.field_res_partner__partner_longitude
 #: model:ir.model.fields,field_description:base.field_res_users__partner_longitude
 msgid "Longitude"
-msgstr ""
+msgstr "Meridyen"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.LSL
@@ -12646,7 +12911,7 @@ msgstr "Lüksemburg"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Luxembourg business registry number."
-msgstr ""
+msgstr "Lüksemburg ticari sicil numarası."
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_M
@@ -12657,37 +12922,37 @@ msgstr "M - MESLEKİ, BİLİMSEL VE TEKNİK FAALİYETLER"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "MHRSD License"
-msgstr ""
+msgstr "MHRSD Lisansı"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "MHRSD License Number"
-msgstr ""
+msgstr "MHRSD Lisans Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "MISA License"
-msgstr ""
+msgstr "MISA Lisansı"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "MISA License Number"
-msgstr ""
+msgstr "MISA Lisans Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "MOMRAH License"
-msgstr ""
+msgstr "MOMRAH Lisansı"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "MOMRAH License Number"
-msgstr ""
+msgstr "MOMRAH Lisans Numarası"
 
 #. module: base
 #: model:res.country,name:base.mo
@@ -12766,7 +13031,7 @@ msgstr "Malezya"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Malaysian company registration number."
-msgstr ""
+msgstr "Malezya şirket kayıt numarası."
 
 #. module: base
 #: model:res.country,name:base.mv
@@ -12786,7 +13051,7 @@ msgstr "Malta"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "Manage Scopes"
-msgstr ""
+msgstr "Kapsamları Yönet"
 
 #. module: base
 #: model_terms:ir.actions.act_window,help:base.grant_menu_access
@@ -12878,7 +13143,7 @@ msgstr "Ana Veri"
 #: model_terms:res.partner,website_description:base.res_partner_2
 #: model_terms:res.partner,website_description:base.res_partner_4
 msgid "Materials Management"
-msgstr ""
+msgstr "Malzeme Yönetimi"
 
 #. module: base
 #: model:res.country,name:base.mr
@@ -12889,7 +13154,7 @@ msgstr "Moritanya"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Mauritian Business Registration Number."
-msgstr ""
+msgstr "Mauritius İş Kayıt Numarası."
 
 #. module: base
 #: model:res.country,name:base.mu
@@ -12982,7 +13247,7 @@ msgstr "Elle İşaretleyerek Birleştir"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Mersis Number"
-msgstr ""
+msgstr "Mersis Numarası"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_logging__message
@@ -13039,7 +13304,7 @@ msgstr "Diğer"
 #. odoo-python
 #: code:addons/template_inheritance.py:0
 msgid "Missing 'expr' attribute in xpath specification"
-msgstr ""
+msgstr "xpath belirtiminde 'expr' özniteliği eksik"
 
 #. module: base
 #. odoo-python
@@ -13058,6 +13323,7 @@ msgstr ""
 #: code:addons/models.py:0
 msgid "Missing required field %(field_display)s for model %(model_display)s"
 msgstr ""
+"%(model_display)s modeli için gerekli olan %(field_display)s alanı eksik"
 
 #. module: base
 #. odoo-python
@@ -13134,7 +13400,7 @@ msgstr "Model Kısıtlamaları"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__model_count
 msgid "Model Count"
-msgstr ""
+msgstr "Model Sayısı"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_model_data
@@ -13223,7 +13489,7 @@ msgstr "Modeller yalnızca bir kez başka bir modeli miras alabilir"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__model_ids
 msgid "Models to be deleted"
-msgstr ""
+msgstr "Silinecek modeller"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__arch_updated
@@ -13374,7 +13640,7 @@ msgstr "Montserrat"
 #: code:addons/partner_identifiers.py:0
 msgid ""
 "Moroccan joint business identifier (Identifiant Commun de l'Entreprise)."
-msgstr ""
+msgstr "Fas ortak iş tanımlayıcısı (Identifiant Commun de l'Entreprise)."
 
 #. module: base
 #: model:res.country,name:base.ma
@@ -13411,6 +13677,12 @@ msgid ""
 "required by the client to appear as a third party in the context of any "
 "claim for damages filed against the client by an end consumer."
 msgstr ""
+"My Company (San Francisco), üzerinde mutabık kalınan zaman çizelgesine uygun "
+"şekilde, zamanında ve etkin hizmetler sunmak için elinden gelenin en iyisini "
+"yapmayı taahhüt eder. Ancak, hiçbir yükümlülüğü sonuç garantisi olarak kabul "
+"edilemez. My Company (San Francisco), hiçbir koşulda, son kullanıcı "
+"tarafından müşteriye karşı açılan herhangi bir tazminat davasında üçüncü "
+"taraf olarak yer almak zorunda bırakılamaz."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_search
@@ -13435,7 +13707,7 @@ msgstr "N - İDARİ VE DESTEK HİZMET FAALİYETLERİ"
 #. module: base
 #: model:res.country,vat_label:base.ci
 msgid "NCC"
-msgstr ""
+msgstr "NCC"
 
 #. module: base
 #: model:res.country,vat_label:base.co model:res.country,vat_label:base.gt
@@ -13445,7 +13717,7 @@ msgstr "NIT"
 #. module: base
 #: model:res.country,vat_label:base.id
 msgid "NPWP/NIK"
-msgstr ""
+msgstr "NPWP/NIK"
 
 #. module: base
 #: model:res.country,vat_label:base.pk
@@ -13455,13 +13727,13 @@ msgstr "NTN"
 #. module: base
 #: model:res.country,vat_label:base.mz
 msgid "NUIT"
-msgstr ""
+msgstr "NUIT"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "NZBN"
-msgstr ""
+msgstr "NZBN"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.NGN
@@ -13518,12 +13790,12 @@ msgstr "Adı"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "Name (company or person)"
-msgstr ""
+msgstr "İsim (şirket veya kişi)"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Name in the 'Print' menu..."
-msgstr ""
+msgstr "'Yazdır' menüsündeki adı..."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__currency_field
@@ -13571,7 +13843,7 @@ msgstr "Dar"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "National ID"
-msgstr ""
+msgstr "Ulusal Kimlik No"
 
 #. module: base
 #: model:res.country,name:base.nr
@@ -13582,7 +13854,7 @@ msgstr "Nauru"
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Need groupby or aggregates."
-msgstr ""
+msgstr "Gruplandırma veya toplamlar gerekiyor."
 
 #. module: base
 #: model:res.country,name:base.np
@@ -13632,7 +13904,7 @@ msgstr "Yeni Zelanda"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "New Zealand Business Number."
-msgstr ""
+msgstr "Yeni Zelanda İşletme Numarası."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_cron__nextcall
@@ -13689,6 +13961,9 @@ msgid ""
 "Nicole is <b>author of several books</b>, including Amazon best seller\n"
 "                \"How Azure and Odoo will change the business world!\"."
 msgstr ""
+"Nicole, Amazon'un en çok satanları da dahil olmak üzere <b>birçok kitabın "
+"yazarıdır</b>.\n"
+"                \"Azure ve Odoo iş dünyasını nasıl değiştirecek!\"."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_address_16
@@ -13700,6 +13975,12 @@ msgid ""
 "                from 1 to 55 employees mostly by reselling services on\n"
 "                Odoo."
 msgstr ""
+"Nicole <b>20 yıldan beri</b> bilişim sektöründe çalışmaktadır. O\n"
+"                web sitelerinin geliştirilmesine yardımcı olacak yazılımlar "
+"geliştirir.  Onu sattı\n"
+"                30 yaşında ilk şirket ve Azure İç Mekan'ı büyütmeyi başardı\n"
+"                1 ila 55 çalışan, çoğunlukla hizmetleri yeniden satarak\n"
+"                Odoo."
 
 #. module: base
 #: model:res.country,name:base.ne
@@ -13722,7 +14003,7 @@ msgstr "Niue"
 #: model:res.groups.privilege,placeholder:base.res_groups_privilege_contact
 #: model:res.groups.privilege,placeholder:base.res_groups_privilege_export
 msgid "No"
-msgstr ""
+msgstr "Hayır"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__update_boolean_value__false
@@ -13759,18 +14040,19 @@ msgstr "Şu anda hiçbir grup bu işleme izin vermiyor."
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__placeholder
 msgid "No group label"
-msgstr ""
+msgstr "Grup etiketi yok"
 
 #. module: base
 #: model_terms:ir.actions.act_window,help:base.action_res_groups
 msgid "No groups found. Let's create one!"
-msgstr ""
+msgstr "Grup bulunamadı. Hadi bir tane oluşturalım!"
 
 #. module: base
 #. odoo-python
 #: code:addons/fields_relational.py:0
 msgid "No inverse field \"%(inverse_field)s\" found for \"%(comodel)s\""
 msgstr ""
+"\"%(comodel)s\" modelinde \"%(inverse_field)s\" için ters alan bulunamadı"
 
 #. module: base
 #. odoo-python
@@ -13809,6 +14091,7 @@ msgstr "Görünümler"
 msgid ""
 "No record found for xmlid=%(xmlid)s, res_model=%(res_model)s, id=%(res_id)s"
 msgstr ""
+"xmlid=%(xmlid)s, res_model=%(res_model)s, id=%(res_id)s için kayıt bulunamadı"
 
 #. module: base
 #. odoo-python
@@ -13824,7 +14107,7 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "No scope"
-msgstr ""
+msgstr "Kapsam yok"
 
 #. module: base
 #. odoo-python
@@ -13841,7 +14124,7 @@ msgstr "Güncellenemez"
 #. odoo-python
 #: code:addons/base/models/ir_sequence.py:0
 msgid "Non-ASCII characters in %s"
-msgstr ""
+msgstr "%s içinde ASCII olmayan karakterler"
 
 #. module: base
 #. odoo-python
@@ -13909,7 +14192,7 @@ msgstr "Norveç"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Norwegian Register of Legal Entities (Brønnøysund Register Center)"
-msgstr ""
+msgstr "Norveç Tüzel Kişilikler Sicili (Brønnøysund Sicil Merkezi)"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__uninstalled
@@ -13932,6 +14215,8 @@ msgid ""
 "Not enough workers to generate the PDF. Please try another engine or upgrade "
 "your setup."
 msgstr ""
+"PDF oluşturmak için yeterli çalışan yok. Lütfen başka bir motor deneyin veya "
+"kurulumunuzu yükseltin."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_access__note
@@ -13943,7 +14228,7 @@ msgstr "Not"
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "Note: the expected format is %(expected_format)s"
-msgstr ""
+msgstr "Not: beklenen format şudur %(expected_format)s"
 
 #. module: base
 #. odoo-python
@@ -13952,6 +14237,8 @@ msgid ""
 "Note: this might be a multi-company issue. Switching company may help - in "
 "Odoo, not in real life!"
 msgstr ""
+"Not: bu çoklu şirket ile ilgili bir sorun olabilir. Şirket değiştirmek "
+"yardımcı olabilir - Odoo'da, gerçek hayatta değil!"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__comment
@@ -13969,7 +14256,7 @@ msgstr "Notlar"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__font__noto_sans_mono
 msgid "Noto Sans Mono"
-msgstr ""
+msgstr "Noto Sans Mono"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__companies_count
@@ -14010,19 +14297,19 @@ msgstr "O - KAMU YÖNETIMI VE SAVUNMA; ZORUNLU SOSYAL GÜVENLIK"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "OB"
-msgstr ""
+msgstr "OB"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "OB-number cannot be computed from the VAT for sole proprietorships."
-msgstr ""
+msgstr "Şahıs şirketleri için OB numarası KDV'den hesaplanamaz."
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "OIN"
-msgstr ""
+msgstr "OIN"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -14042,7 +14329,7 @@ msgstr "Nesne:"
 #. module: base
 #: model:ir.module.category,name:base.module_category_supply_chain_obox
 msgid "Obox"
-msgstr ""
+msgstr "Obox"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__oeel-1
@@ -14128,7 +14415,7 @@ msgstr ""
 #. module: base
 #: model:res.partner.category,name:base.res_partner_category_12
 msgid "Office Supplies"
-msgstr ""
+msgstr "Büro Malzemeleri"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.demo_failures_dialog
@@ -14191,7 +14478,7 @@ msgstr "Online Randevu"
 #: model:ir.model.fields,help:base.field_ir_access__active
 msgid ""
 "Only active accesses are taken into account when checking access rights."
-msgstr ""
+msgstr "Erişim hakları denetlenirken yalnızca aktif erişimler dikkate alınır."
 
 #. module: base
 #. odoo-python
@@ -14209,7 +14496,7 @@ msgstr "Bu eylemi yalnızca yöneticiler yürütür."
 #. odoo-python
 #: code:addons/fields_binary.py:0
 msgid "Only admins can upload SVG files."
-msgstr ""
+msgstr "Yalnızca yöneticiler SVG dosyaları yükleyebilir."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_view__mode
@@ -14265,7 +14552,7 @@ msgstr "Her kullanım için sadece bir değer tanımlanabilir !"
 #. odoo-python
 #: code:addons/base/models/ir_model.py:0
 msgid "Only stored fields with a database column can be indexed."
-msgstr ""
+msgstr "Yalnızca veritabanı sütunu olan depolanmış alanlar indekslenebilir."
 
 #. module: base
 #. odoo-python
@@ -14330,17 +14617,19 @@ msgid ""
 "OpenWood brings honesty and seriousness to wood industry while helping "
 "customers deal with trees, flowers and fungi."
 msgstr ""
+"OpenWood, müşterilerin ağaçlar, çiçekler ve mantarlarla başa çıkmasına "
+"yardımcı olurken ahşap endüstrisine dürüstlük ve ciddiyet getirir."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_access__operation
 msgid "Operation"
-msgstr ""
+msgstr "Operasyon"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
 #: model_terms:ir.ui.view,arch_db:base.ir_access_search_view
 msgid "Operations"
-msgstr ""
+msgstr "Operasyonlar"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__base_partner_merge_automatic_wizard__state__option
@@ -14442,13 +14731,13 @@ msgstr "Diğer Ekstra Yetkileri"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Other ID"
-msgstr ""
+msgstr "Diğer Kimlik"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Other ID Number"
-msgstr ""
+msgstr "Diğer Kimlik Numarası"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__other_osi_approved_licence
@@ -14500,6 +14789,11 @@ msgid ""
 "                installed IT software into account. That is why Idealis\n"
 "                Consulting delivers excellence in HR and SC Management."
 msgstr ""
+"Uzmanlarımız buluşan çözümler icat eder, hayal eder ve geliştirir\n"
+"                iş gereksinimleriniz. Yeni bir teknik inşa ediyorlar\n"
+"                Şirketiniz için ortam, ancak her zaman zaten\n"
+"                BT yazılımını hesaba kattı. Bu yüzden Idealis\n"
+"                Danışmanlık, İK ve SC Yönetiminde mükemmellik sağlar."
 
 #. module: base
 #: model_terms:res.company,invoice_terms_html:base.demo_company_id
@@ -14511,6 +14805,12 @@ msgid ""
 "will be authorized to suspend any provision of services without prior "
 "warning in the event of late payment."
 msgstr ""
+"Faturalarımız, fatura veya siparişte başka bir ödeme süresi belirtilmediği "
+"sürece 21 iş günü içinde ödenebilir. Vadesinde ödeme yapılmaması durumunda "
+"ID Company, kalan tutarın %'si (yüzde 10) tutarında sabit bir gecikme faizi "
+"talep etme hakkını saklı tutar. Gecikmiş ödeme durumunda ID Company, "
+"herhangi bir ön uyarıda bulunmaksızın her türlü hizmet sunumunu askıya alma "
+"yetkisine sahip olacaktır."
 
 #. module: base
 #: model_terms:res.company,invoice_terms_html:base.main_company
@@ -14522,6 +14822,12 @@ msgid ""
 "due. My Company (San Francisco) will be authorized to suspend any provision "
 "of services without prior warning in the event of late payment."
 msgstr ""
+"Faturalarımız, fatura veya siparişte farklı bir ödeme süresi belirtilmediği "
+"sürece, 21 iş günü içinde ödenmelidir. Son ödeme tarihinde ödeme yapılmaması "
+"durumunda, My Company (San Francisco), kalan borç tutarının %10’u oranında "
+"sabit faiz talep etme hakkını saklı tutar. Geç ödeme halinde, My Company "
+"(San Francisco), önceden bildirimde bulunmaksızın herhangi bir hizmet "
+"sağlamayı durdurma yetkisine sahiptir."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_ir_mail_server_search
@@ -14584,7 +14890,7 @@ msgstr "PO Düzenle"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "PPSN"
-msgstr ""
+msgstr "PPSN"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.TOP
@@ -14833,7 +15139,7 @@ msgstr "Pakistan"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Pakistani Computerized National Identity Card number (CNIC), 13 digits."
-msgstr ""
+msgstr "Pakistan Bilgisayarize Ulusal Kimlik Kartı numarası (CNIC), 13 haneli."
 
 #. module: base
 #: model:res.country,name:base.pw
@@ -14864,7 +15170,7 @@ msgstr "Sayfa Biçimi Genel Yapılandırma"
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__paperformat_id
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_search_view
 msgid "Paper Size"
-msgstr ""
+msgstr "Kağıt Boyutu"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__paperformat_id
@@ -14946,7 +15252,7 @@ msgstr "Üst Menü"
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "Parent Name is required at this point"
-msgstr ""
+msgstr "Bu aşamada Üst Ad gerekli"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__parent_path
@@ -14971,7 +15277,7 @@ msgstr "İş Ortağı"
 #. module: base
 #: model:ir.model,name:base.model_res_partner_category
 msgid "Partner Tag"
-msgstr ""
+msgstr "İş Ortağı Etiketi"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__active_partner
@@ -15006,19 +15312,19 @@ msgstr "Partners: %(category)s"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Passport"
-msgstr ""
+msgstr "Pasaport"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Passport ID"
-msgstr ""
+msgstr "Pasaport No"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Passport number."
-msgstr ""
+msgstr "Pasaport numarası."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_mail_server__smtp_pass
@@ -15094,7 +15400,7 @@ msgstr "Biçimlendirilecek desen"
 #: model:res.company,pay_now_label:base.demo_company_id
 #: model:res.company,pay_now_label:base.main_company
 msgid "Pay now"
-msgstr ""
+msgstr "Şimdi Öde"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_accounting_payment
@@ -15104,7 +15410,7 @@ msgstr "Ödeme"
 #. module: base
 #: model:ir.module.category,name:base.module_category_accounting_payment_custom
 msgid "Payment Custom"
-msgstr ""
+msgstr "Özel Ödeme"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_accounting_payment_providers
@@ -15133,13 +15439,13 @@ msgstr "Peni"
 #: model:ir.model.fields.selection,name:base.selection__ir_access__kind__permission
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
 msgid "Permission"
-msgstr ""
+msgstr "İzin"
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_2
 #: model_terms:res.partner,website_description:base.res_partner_4
 msgid "Personnel Administration"
-msgstr ""
+msgstr "Personel Yönetimi"
 
 #. module: base
 #: model:res.country,name:base.pe
@@ -15150,7 +15456,7 @@ msgstr "Peru"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Peruvian unique taxpayer registry number (RUC)."
-msgstr ""
+msgstr "Peru benzersiz vergi mükellefi kayıt numarası (RUC)."
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.GHS
@@ -15240,6 +15546,8 @@ msgstr "Platform"
 msgid ""
 "Please add your own bank account manually: %(account_number)s (%(partner)s)"
 msgstr ""
+"Lütfen kendi banka hesabınızı manuel olarak ekleyin: %(account_number)s (%"
+"(partner)s)"
 
 #. module: base
 #. odoo-python
@@ -15279,7 +15587,7 @@ msgstr "Satış Noktası"
 #. module: base
 #: model:ir.module.category,name:base.module_category_point_of_sale
 msgid "Point of sale"
-msgstr ""
+msgstr "Satış Noktası"
 
 #. module: base
 #: model:res.country,name:base.pl
@@ -15479,7 +15787,7 @@ msgstr "Profil oluşturma"
 #. module: base
 #: model:ir.model,name:base.model_ir_profile
 msgid "Profiling Result"
-msgstr ""
+msgstr "Profilleme Sonucu"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.enable_profiling_wizard
@@ -15520,12 +15828,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/res_users.py:0
 msgid "Programmatic API keys are not enabled"
-msgstr ""
+msgstr "Programatik API anahtarları etkin değil"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_cron_progress
 msgid "Progress of Scheduled Action"
-msgstr ""
+msgstr "Zamanlanmış Eylemin İlerlemesi"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_services_project
@@ -15579,23 +15887,23 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__property_selection
 #: model:ir.model.fields,field_description:base.field_ir_cron__property_selection
 msgid "Property Selection"
-msgstr ""
+msgstr "Özellik Seçimi"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__update_property
 #: model:ir.model.fields,field_description:base.field_ir_cron__update_property
 msgid "Property to Update"
-msgstr ""
+msgstr "Güncellenecek Özellik"
 
 #. module: base
 #: model:res.partner.category,name:base.res_partner_category_2
 msgid "Prospects"
-msgstr ""
+msgstr "Potansiyel"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_model_form
 msgid "Provide a verbose explanation of the model's purpose..."
-msgstr ""
+msgstr "Modelin amacına dair ayrıntılı bir açıklama yapın..."
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_O
@@ -15605,7 +15913,7 @@ msgstr "Kamu Yönetimi"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_website__user_id
 msgid "Public User"
-msgstr ""
+msgstr "Genel Kullanıcılar"
 
 #. module: base
 #: model:res.groups,comment:base.group_public
@@ -15615,6 +15923,10 @@ msgid ""
 "                They usually do not belong to the usual Odoo groups.\n"
 "                This makes group restrictions more convenient."
 msgstr ""
+"Genel kullanıcılar belirli erişim haklarına sahiptir (örneğin kayıt "
+"kuralları ve kısıtlı menüler).\n"
+"                Genellikle normal Odoo gruplarına dahil değildirler.\n"
+"                Bu, grup kısıtlamalarını daha kullanışlı hale getirir."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_module__published_version
@@ -15639,7 +15951,7 @@ msgstr "Puls"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_website__domain_punycode
 msgid "Punycode Domain"
-msgstr ""
+msgstr "Punycode alan adı"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_accounting_localizations_purchase
@@ -15816,7 +16128,7 @@ msgstr "Qweb alanı many2many"
 #. module: base
 #: model:ir.model,name:base.model_ir_qweb_field_one2many
 msgid "Qweb field one2many"
-msgstr ""
+msgstr "Qweb one2many alanı"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_R
@@ -15827,7 +16139,7 @@ msgstr "R SANAT, EĞLENCE VE REKREASYON"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "RC123456"
-msgstr ""
+msgstr "RC123456"
 
 #. module: base
 #: model:res.country,vat_label:base.mx
@@ -15843,12 +16155,12 @@ msgstr "RNC"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "RO1234567897 or 8001011234567 or 9000123456789"
-msgstr ""
+msgstr "RO1234567897 veya 8001011234567 veya 9000123456789"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_users_apikeys_description__scope__rpc
 msgid "RPC"
-msgstr ""
+msgstr "RPC"
 
 #. module: base
 #: model:res.country,vat_label:base.hn
@@ -15899,17 +16211,17 @@ msgstr "Oku"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_access__operation__rd
 msgid "Read, Delete"
-msgstr ""
+msgstr "Oku, Sil"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_access__operation__ru
 msgid "Read, Update"
-msgstr ""
+msgstr "Oku, Güncelle"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_access__operation__rud
 msgid "Read, Update, Delete"
-msgstr ""
+msgstr "Oku, Güncelle, Sil"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__readonly
@@ -15959,13 +16271,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/fields.py:0
 msgid "Record does not exist or has been deleted."
-msgstr ""
+msgstr "Kayıt mevcut değil veya silinmiş."
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_binary.py:0
 msgid "Record has no field “%s”"
-msgstr ""
+msgstr "Kayıtta “%s” alanı yok"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__crud_model_id
@@ -15988,7 +16300,7 @@ msgstr "Modül bağımlılıklarında döngüsel hata!"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Recursion found in child server actions"
-msgstr ""
+msgstr "Özyineleme alt sunucu eylemleri bulundu"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_data__reference
@@ -16013,7 +16325,7 @@ msgstr "Yönlendirmeler"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Registrikood"
-msgstr ""
+msgstr "Kayıt kodu"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner__parent_id
@@ -16025,7 +16337,7 @@ msgstr "İlişkili Şirket"
 #: model:ir.model.fields,field_description:base.field_res_partner__child_ids
 #: model:ir.model.fields,field_description:base.field_res_users__child_ids
 msgid "Related Contacts"
-msgstr ""
+msgstr "İlgili Kişi Bilgileri"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__related_field_id
@@ -16074,7 +16386,7 @@ msgstr "İlişki Modeli"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__relation_model_field
 msgid "Relation Model Field"
-msgstr ""
+msgstr "İlişki Modeli Alanı"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_relation__name
@@ -16099,7 +16411,7 @@ msgstr "Kalan"
 #. module: base
 #: model:ir.module.category,name:base.module_category_human_resources_remote_work
 msgid "Remote Work"
-msgstr ""
+msgstr "Uzaktan Çalışma"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_asset__directive__remove
@@ -16119,7 +16431,7 @@ msgstr "Bağlamsal Eylemi Kaldır"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Remove from the 'Print' menu"
-msgstr ""
+msgstr "'Yazdır' menüsünden kaldır"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
@@ -16170,7 +16482,7 @@ msgstr "Rapor işlemi"
 #: model:ir.actions.act_window,name:base.ir_action_report
 #: model:ir.ui.menu,name:base.menu_ir_action_report
 msgid "Report Actions"
-msgstr ""
+msgstr "Rapor Eylemleri"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__report_footer
@@ -16238,12 +16550,12 @@ msgstr "Zorunlu"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_attachment__res_access_read
 msgid "Res Access Read"
-msgstr ""
+msgstr "Res Erişim Okuma"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_attachment__res_access_write
 msgid "Res Access Write"
-msgstr ""
+msgstr "Okuma Yazma"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__res_users_settings_ids
@@ -16284,7 +16596,7 @@ msgstr "Dosya sürümüne sıfırla (donanımdan sıfırlama)."
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Resolve other errors first"
-msgstr ""
+msgstr "Önce diğer sorunları çözünüz"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_exports__resource
@@ -16330,12 +16642,12 @@ msgstr "Kısıtlama"
 #: model:ir.model.fields.selection,name:base.selection__ir_access__kind__restriction
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
 msgid "Restriction"
-msgstr ""
+msgstr "Kısıtlama"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
 msgid "Restriction globally applied"
-msgstr ""
+msgstr "Kısıtlama küresel olarak uygulandı"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_access_form_view
@@ -16346,6 +16658,11 @@ msgid ""
 "                            If a user belongs to several groups, the "
 "permissions are combined with a logical OR operator."
 msgstr ""
+"Kısıtlamalar mantıksal VE (AND) operatörü ile birleştirilir.<br/>\n"
+"                            İzinler mantıksal VEYA (OR) operatörü ile "
+"birleştirilir.<br/>\n"
+"                            Bir kullanıcı birden fazla gruba aitse, izinler "
+"mantıksal VEYA (OR) operatörü ile birleştirilir."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_server_action_history_wizard__revision
@@ -16420,12 +16737,12 @@ msgstr "Rol / Yönetici"
 #. module: base
 #: model:res.groups,name:base.group_everyone
 msgid "Role / Everyone"
-msgstr ""
+msgstr "Rol / Herkes"
 
 #. module: base
 #: model:res.groups,name:base.group_user
 msgid "Role / Light User"
-msgstr ""
+msgstr "Rol / Basit Kullanıcı"
 
 #. module: base
 #: model:res.groups,name:base.group_portal
@@ -16483,13 +16800,14 @@ msgstr "Yuvarlama ünitesi"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Routing ID for invoicing German public authorities."
-msgstr ""
+msgstr "Alman kamu kurumlarına Faturalama için yönlendirme kimliği."
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_partner_bank.py:0
 msgid "Routing Number should only contain numbers (maximum 9 digits)."
 msgstr ""
+"Yönlendirme Numarası yalnızca rakamlardan oluşmalıdır (maksimum 9 hane)."
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.RUB
@@ -16574,7 +16892,7 @@ msgstr "S - DİĞER HİZMET FAALİYETLERİ"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "SE"
-msgstr ""
+msgstr "SE"
 
 #. module: base
 #: model:res.country.group,name:base.sepa_zone
@@ -16585,13 +16903,13 @@ msgstr "SEPA Ülkeleri"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "SIREN"
-msgstr ""
+msgstr "SIREN"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "SIRET"
-msgstr ""
+msgstr "SIRET"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_mail_server__smtp_port
@@ -16666,7 +16984,7 @@ msgstr "SSL/TLS, yalnızca şifreleme"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "SST"
-msgstr ""
+msgstr "SST"
 
 #. module: base
 #: model_terms:res.company,invoice_terms_html:base.demo_company_id
@@ -16730,7 +17048,7 @@ msgstr "Satış & Satınalma"
 #: model_terms:res.partner,website_description:base.res_partner_2
 #: model_terms:res.partner,website_description:base.res_partner_4
 msgid "Sales and Distribution"
-msgstr ""
+msgstr "Satış ve Dağıtım"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner__user_id
@@ -16820,77 +17138,77 @@ msgstr "Suudi Arabistan"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Saudi Arabia 700 Number"
-msgstr ""
+msgstr "Suudi Arabistan 700 Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Saudi Arabia Commercial Registration Number"
-msgstr ""
+msgstr "Suudi Arabistan Ticari Kayıt Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Saudi Arabia GCC ID Number"
-msgstr ""
+msgstr "Suudi Arabistan GCC Kimlik Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Saudi Arabia Iqama ID Number"
-msgstr ""
+msgstr "Suudi Arabistan Iqama Kimlik Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Saudi Arabia MHRSD License Number"
-msgstr ""
+msgstr "Suudi Arabistan MHRSD Lisans Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Saudi Arabia MISA License Number"
-msgstr ""
+msgstr "Suudi Arabistan MISA Lisans Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Saudi Arabia MOMRAH License Number"
-msgstr ""
+msgstr "Suudi Arabistan MOMRAH Lisans Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Saudi Arabia National ID Number"
-msgstr ""
+msgstr "Suudi Arabistan Ulusal Kimlik Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Saudi Arabia Other ID Number"
-msgstr ""
+msgstr "Suudi Arabistan Diğer Kimlik Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Saudi Arabia Passport ID Number"
-msgstr ""
+msgstr "Suudi Arabistan Pasaport Numarası"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Saudi Arabia Tax Identification Number"
-msgstr ""
+msgstr "Suudi Arabistan Vergi Kimlik Numarası"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__save_as_attachment
 msgid "Save As Attachment"
-msgstr ""
+msgstr "Ek Olarak Kaydet"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Save as attachment"
-msgstr ""
+msgstr "Ek olarak kaydet"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_cron
@@ -16944,7 +17262,7 @@ msgstr "Kapsam:"
 #: model:ir.actions.act_window,name:base.action_res_groups_privilege
 #: model:ir.ui.menu,name:base.menu_action_res_groups_privilege
 msgid "Scopes"
-msgstr ""
+msgstr "Kapsamlar"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__search
@@ -17020,7 +17338,7 @@ msgstr "Tüm olası değerleri gömer"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "Select Field:"
-msgstr ""
+msgstr "Alan Seç:"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_report_paperformat__format
@@ -17035,7 +17353,7 @@ msgstr "Kaydı bağlamak için bir alan seçin"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
 msgid "Select a scope"
-msgstr ""
+msgstr "Bir kapsam seçin"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -17295,6 +17613,8 @@ msgstr "Sunucu eylemi"
 msgid ""
 "Server action %(action_name)s has one or more warnings, address them first."
 msgstr ""
+"Sunucu eylemi %(action_name)s bir veya daha fazla uyarıya sahiptir, önce "
+"bunları ele alın."
 
 #. module: base
 #. odoo-python
@@ -17328,7 +17648,7 @@ msgstr "Oturum Tanımlayıcı"
 #: model:ir.model.fields,field_description:base.field_res_device__session_identifier
 #: model:ir.model.fields,field_description:base.field_res_session__session_identifier
 msgid "Session identifier"
-msgstr ""
+msgstr "Oturum tanımlayıcı"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__on_delete__set_null
@@ -17343,7 +17663,7 @@ msgstr "Parola Ayarla"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Set a technical name to call the report in the code"
-msgstr ""
+msgstr "Raporu kod içerisinde çağırmak için bir teknik ad belirleyin"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -17364,12 +17684,14 @@ msgstr "Yapılacak Ayarla"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Set the name of the file that will be saved on the computer"
-msgstr ""
+msgstr "Bilgisayara kaydedilecek dosyanın adını belirleyin"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "Sets in which scope this group appears on the users access rights page"
 msgstr ""
+"Bu grubun kullanıcı erişim hakları sayfasında hangi kapsamda görüneceğini "
+"ayarlar"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_act_url__binding_model_id
@@ -17470,7 +17792,7 @@ msgstr "API Anahtarını Göster"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__show_clearing_number
 msgid "Show Clearing Number"
-msgstr ""
+msgstr "Temizleme Numarasını Göster"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__show_code_history
@@ -17533,7 +17855,7 @@ msgstr "Singapur"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Singapore Unique Entity Number."
-msgstr ""
+msgstr "Singapur Benzersiz Varlık Numarası."
 
 #. module: base
 #: model:res.country,name:base.sx
@@ -17563,6 +17885,9 @@ msgid ""
 "(field_names)s are set as company-dependent, but the model doesn't have a "
 "`company_id` or `company_ids` field!"
 msgstr ""
+"%(model_name)s modeli için şirket kontrolü atlanıyor. Alanları %"
+"(field_names)s şirket bağımlı olarak ayarlanmış, ancak modelin company_id "
+"veya company_ids alanı yok!"
 
 #. module: base
 #. odoo-python
@@ -17574,7 +17899,7 @@ msgstr "Slash"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Slovak company identification number (IČO)."
-msgstr ""
+msgstr "Slovakya şirket kimlik numarası (IČO)."
 
 #. module: base
 #: model:res.country,name:base.sk
@@ -17622,13 +17947,13 @@ msgstr "Somali"
 #. odoo-python
 #: code:addons/fields_textual.py:0
 msgid "Some of the languages are not active: %s"
-msgstr ""
+msgstr "Bazı diller etkin değil: %s"
 
 #. module: base
 #. odoo-python
 #: code:addons/fields_textual.py:0
 msgid "Some of the translations are False: %s"
-msgstr ""
+msgstr "Çevirilerin bazıları Yanlış: %s"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.TJS
@@ -17894,6 +18219,8 @@ msgid ""
 "Stringified Python variable value. Supported types: str, bool, int, float. "
 "Blank means undefined."
 msgstr ""
+"Dizgi haline getirilmiş Python değişken değeri. Desteklenen türler: str, "
+"bool, int, float. Boş bırakılması tanımsız olduğunu belirtir."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__strip_classes
@@ -17908,7 +18235,7 @@ msgstr "Stil Öz Niteliğini Kaldır"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__report_tables_id__striped
 msgid "Striped"
-msgstr ""
+msgstr "Çizgili"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_customizations_studio
@@ -17918,7 +18245,7 @@ msgstr "Studio"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_res_partner_filter
 msgid "Subject to VAT"
-msgstr ""
+msgstr "KDV'ye tabi"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.edit_menu_access
@@ -17994,13 +18321,13 @@ msgstr "İsveç"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Swedish organization number (Organisationsnummer)."
-msgstr ""
+msgstr "İsveç organizasyon numarası (Organisationsnummer)."
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Swiss company identification number (UIDB)."
-msgstr ""
+msgstr "İsviçre şirket kimlik numarası (UIDB)."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.language_install_view_form_lang_switch
@@ -18096,7 +18423,7 @@ msgstr "Vergi Kimlik Numarası"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "TKU"
-msgstr ""
+msgstr "TKU"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__starttls_strict
@@ -18121,7 +18448,7 @@ msgstr "TRN"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__report_tables_id
 msgid "Table Design"
-msgstr ""
+msgstr "Tablo Tasarımı"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__tabloid
@@ -18168,7 +18495,7 @@ msgstr "Tala"
 #: model_terms:res.partner,website_description:base.res_partner_2
 #: model_terms:res.partner,website_description:base.res_partner_4
 msgid "Talent Management"
-msgstr ""
+msgstr "Yetenek Yönetimi"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.MWK
@@ -18217,7 +18544,7 @@ msgstr "Vergi No Etiketi"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Tax Identification Number"
-msgstr ""
+msgstr "Vergi Kimlik Numarası"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_hidden
@@ -18272,6 +18599,8 @@ msgid ""
 "Technical field indicating whether the Tax ID is not a placeholder.Returns "
 "False for placeholder values such as '/', 'NA', 'na', or an empty string."
 msgstr ""
+"Vergi Kimliğinin bir yer tutucu olup olmadığını belirten teknik alan. '/', "
+"'NA', 'na' veya boş dize gibi yer tutucu değerler için Yanlış döndürür."
 
 #. module: base
 #: model:ir.actions.report,name:base.ir_module_reference_print
@@ -18282,7 +18611,7 @@ msgstr "Teknik klavuz"
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "Template for Contacts"
-msgstr ""
+msgstr "Kontaklar için şablon"
 
 #. module: base
 #. odoo-python
@@ -18367,6 +18696,9 @@ msgid ""
 "this sequence may be printed as Code128 barcodes in reports, which only "
 "support ASCII characters."
 msgstr ""
+"%(field)s %(value)s, ASCII olmayan karakterler içeriyor. Bu dizi tarafından "
+"oluşturulan isimler, raporlarda sadece ASCII karakterleri destekleyen "
+"Code128 barkodu olarak yazdırılabilir."
 
 #. module: base
 #. odoo-python
@@ -18375,6 +18707,7 @@ msgid ""
 "The %(vat_label)s number [%(wrong_vat)s] does not seem to be valid. %"
 "(expected_note)s"
 msgstr ""
+"%(vat_label)s numarası [%(wrong_vat)s] geçerli görünmüyor. %(expected_note)s"
 
 #. module: base
 #. odoo-python
@@ -18383,6 +18716,8 @@ msgid ""
 "The %(vat_label)s number [%(wrong_vat)s] for %(record_label)s does not seem "
 "to be valid. %(expected_note)s"
 msgstr ""
+"%(record_label)s için %(vat_label)s numarası [%(wrong_vat)s] geçerli "
+"görünmüyor. %(expected_note)s"
 
 #. module: base
 #. odoo-python
@@ -18397,6 +18732,8 @@ msgid ""
 "The 5-digit branch code as registered with the Revenue Department. Leave "
 "empty for Head Office."
 msgstr ""
+"Gelir İdaresi Departmanında kayıtlı 5 haneli şube kodu. Merkez Ofis için boş "
+"bırakın."
 
 #. module: base
 #. odoo-python
@@ -18416,6 +18753,8 @@ msgid ""
 "The API key will only be valid for the selected scope and can't be used for "
 "other scopes."
 msgstr ""
+"API anahtarı yalnızca seçilen kapsam için geçerli olacak ve diğer kapsamlar "
+"için kullanılamayacaktır."
 
 #. module: base
 #. odoo-python
@@ -18426,12 +18765,14 @@ msgid ""
 "Where B = National bank code, S = Branch code, C = Account No, k = Check "
 "digit"
 msgstr ""
+"IBAN doğru görünmüyor. %s gibi bir şey girmiş olmalısınız. \n"
+"B = Ulusal banka kodu, S = Şube kodu, C = Hesap No, k = Kontrol hanesi"
 
 #. module: base
 #. odoo-python
 #: code:addons/bank_account_number.py:0
 msgid "The IBAN is invalid, it should begin with the country code"
-msgstr ""
+msgstr "IBAN geçersizdir, ülke kodu ile başlamalıdır"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_clearing_label__country_code
@@ -18462,6 +18803,9 @@ msgid ""
 "The Jackson Group brings honesty and seriousness to wood industry while "
 "helping customers deal with trees, flowers and fungi."
 msgstr ""
+"Jackson Group, ahşap endüstrisine dürüstlük ve ciddiyet getirirken, "
+"müşterilerin ağaçlar, çiçekler ve mantarlarla başa çıkmalarına yardımcı "
+"oluyor."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_lang__url_code
@@ -18710,6 +19054,10 @@ msgid ""
 "with higher privileges previously modified it, and you are therefore not "
 "able to modify it yourself while preserving the content."
 msgstr ""
+"Kaydettiğiniz alan değeri (%(model)s %(field)s)(%(record)s) güvenlik "
+"nedenleriyle kısıtlanmış içerik barındırmaktadır. Daha önce daha yüksek "
+"yetkilere sahip biri tarafından değiştirilmiş olması mümkündür, bu nedenle "
+"içeriği koruyarak kendiniz değiştiremezsiniz."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_cron__first_failure_date
@@ -18722,7 +19070,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/models.py:0
 msgid "The following languages are not activated: %(missing_names)s"
-msgstr ""
+msgstr "Aşağıdaki diller etkin değil: %(missing_names)s"
 
 #. module: base
 #. odoo-python
@@ -18776,6 +19124,10 @@ msgid ""
 "most values are empty; trigram indexes speed up text pattern searches. "
 "Leaving this empty does not remove an index that already exists."
 msgstr ""
+"Bu alan için istenen veritabanı dizini türü. B-tree dizinleri eşitlik ve "
+"aralık aramalarını destekler; boş değerleri hariç tutmak, değerlerin çoğu "
+"boş olduğunda dizini küçültür; trigram dizinleri metin deseni aramalarını "
+"hızlandırır. Bunu boş bırakmak, halihazırda mevcut olan bir dizini kaldırmaz."
 
 #. module: base
 #. odoo-python
@@ -18928,7 +19280,7 @@ msgstr "Sonraki adım dosya biçimine bağlıdır:"
 #: code:addons/fields_textual.py:0
 msgid ""
 "The non translatable content of the written value are not consistent: %s"
-msgstr ""
+msgstr "Yazılı değerin çevrilemez içeriği tutarlı değil: %s"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_cron__failure_count
@@ -18956,6 +19308,7 @@ msgstr "Sadece önceden tanımlanmış değişkenler"
 #: model:ir.model.fields,help:base.field_ir_access__domain
 msgid "The operations will only be allowed for records in this domain"
 msgstr ""
+"İşlemlere yalnızca bu alan içerisindeki kayıtlar için izin verilecektir"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__domain
@@ -18977,6 +19330,10 @@ msgid ""
 "You can't traverse non-relational fields (even in the quantum realm). Make "
 "sure only the last field in the path is non-relational."
 msgstr ""
+"'%(searched_field)s' alanının içerdiği yol, yoldaki son alan olmayan "
+"ilişkisel olmayan bir alan (%(current_field)s) içerir. İlişkisel olmayan "
+"alanları geçemezsiniz (kuantum aleminde bile). Yoldaki yalnızca son alanın "
+"ilişkisel olmadığından emin olun."
 
 #. module: base
 #. odoo-python
@@ -18992,7 +19349,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/ir_actions_report.py:0
 msgid "The pdf engine on this system is not working."
-msgstr ""
+msgstr "Bu sistemdeki PDF motoru çalışmıyor."
 
 #. module: base
 #. odoo-python
@@ -19041,13 +19398,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/res_users.py:0
 msgid "The provided API key is invalid or does not belong to the current user."
-msgstr ""
+msgstr "Sağlanan API anahtarı geçersiz veya mevcut kullanıcıya ait değil."
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_users.py:0
 msgid "The provided API key is invalid."
-msgstr ""
+msgstr "Sağlanan API anahtarı geçersiz."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency__rate
@@ -19065,6 +19422,12 @@ msgid ""
 "For example, __import__, resulting in the external id __import__.%"
 "(record_id)s."
 msgstr ""
+"Kayıt %(xml_id)s modül öneki %(module_name)s içermektedir. Bu, harici "
+"kimlikteki '.' işaretinden önce gelen kısımdır. Önek mevcut bir modüle "
+"atıfta bulunduğundan, modül yükseltildiğinde kayıt silinecektir. Ya hiç önek "
+"ve nokta kullanmayın ya da mevcut bir modül olmayan bir önek kullanın. "
+"Örneğin, harici kimliği __import__.%(record_id)s ile sonuçlanan __import__ "
+"gibi."
 
 #. module: base
 #. odoo-python
@@ -19158,6 +19521,9 @@ msgid ""
 "rendering method. HTML means the report will be opened directly in your "
 "browser, PDF means the report will be generated and downloaded by the user."
 msgstr ""
+"Oluşturulacak raporun türü; her birinin kendi oluşturma yöntemi vardır. "
+"HTML, raporun doğrudan tarayıcınızda açılacağı anlamına gelir; PDF ise "
+"raporun kullanıcı tarafından oluşturulup indirileceğini belirtir."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_filters__user_ids
@@ -19182,6 +19548,9 @@ msgid ""
 "\n"
 "Detail: %(detail)s\n"
 msgstr ""
+"%(field_display)s için değer zaten mevcut.\n"
+"\n"
+"Ayrıntı: %(detail)s\n"
 
 #. module: base
 #. odoo-python
@@ -19231,7 +19600,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/bank_account_number.py:0
 msgid "There is no IBAN code."
-msgstr ""
+msgstr "IBAN kodu yok."
 
 #. module: base
 #: model:ir.actions.act_url,name:base.action_third_party
@@ -19244,12 +19613,13 @@ msgstr "Üçüncü Taraf Uygulamaları"
 #: code:addons/bank_account_number.py:0
 msgid "This CLABE does not pass the checksum check, please verify it."
 msgstr ""
+"Bu CLABE, sağlama toplamı kontrolünden geçememiştir; lütfen kontrol ediniz."
 
 #. module: base
 #. odoo-python
 #: code:addons/bank_account_number.py:0
 msgid "This IBAN does not pass the validation check, please verify it."
-msgstr ""
+msgstr "Bu IBAN onay kontrolünü geçemez, lütfen doğrulayın."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_lang__iso_code
@@ -19380,7 +19750,7 @@ msgstr "Bu, şirketinizin para birimidir."
 #. odoo-python
 #: code:addons/base/models/res_groups.py:0
 msgid "This makes a group imply two disjoint groups."
-msgstr ""
+msgstr "Bu, bir grubun iki ayrık grubu ima etmesine neden olur."
 
 #. module: base
 #. odoo-python
@@ -19410,6 +19780,8 @@ msgid ""
 "This seems to be a multi-company issue, but you do not have access to the "
 "proper company to access the record anyhow."
 msgstr ""
+"Bu çoklu şirket sorunu gibi görünüyor, ancak kayda erişmek için zaten ilgili "
+"şirkete erişim yetkiniz yok."
 
 #. module: base
 #. odoo-python
@@ -19418,6 +19790,8 @@ msgid ""
 "This seems to be a multi-company issue, you might be able to access the "
 "record by switching to the company: %s."
 msgstr ""
+"Bu çoklu şirket sorunu gibi görünüyor, şu şirkete geçiş yaparak kayda "
+"erişebilirsiniz: %s."
 
 #. module: base
 #. odoo-python
@@ -19443,7 +19817,7 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
 msgid "This will remove:"
-msgstr ""
+msgstr "Bu işlem şunları kaldıracaktır:"
 
 #. module: base
 #. odoo-python
@@ -19524,7 +19898,7 @@ msgstr "Yapılacak"
 #. odoo-python
 #: code:addons/models.py:0
 msgid "To avoid a mess, no company crossover is allowed!"
-msgstr ""
+msgstr "Karışıklığı önlemek için şirketler arası geçişe izin verilmez!"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__to_install
@@ -19552,6 +19926,8 @@ msgstr "Yükseltilecek"
 #: code:addons/base/models/res_partner.py:0
 msgid "To explicitly indicate no (valid) VAT, use '/', 'na' or 'NA' instead. "
 msgstr ""
+"KDV olmadığını (geçerli olmadığını) açıkça belirtmek için bunun yerine '/', "
+"'na' veya 'NA' kullanın. "
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -19608,6 +19984,11 @@ msgid ""
 "                IT budget by almost half within the last 2 years.\n"
 "                Famous Managing Partner."
 msgstr ""
+"Toni Rhodes <b>10 yıldan beri</b> bilişim sektöründe çalışmaktadır. O "
+"bilinir\n"
+"                özellikle fare tuzakları satmak için. Bu numarayla kesti\n"
+"                BT bütçesi son 2 yılda neredeyse yarı yarıya.\n"
+"                Ünlü Yönetici Ortak."
 
 #. module: base
 #. odoo-python
@@ -19651,7 +20032,7 @@ msgstr "İzler Asenkronize"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "Trade Registry Number"
-msgstr ""
+msgstr "Ticaret Sicil Numarası"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_model_search
@@ -19712,7 +20093,7 @@ msgstr "Bir bütün olarak çevir"
 #. odoo-python
 #: code:addons/base/models/ir_model.py:0
 msgid "Translated fields only support trigram indexes."
-msgstr ""
+msgstr "Çevrilmiş alanlar yalnızca trigram indekslerini destekler."
 
 #. module: base
 #: model:ir.ui.menu,name:base.menu_translation
@@ -19726,6 +20107,8 @@ msgid ""
 "Translations %(translations)s for field %(field)s has None value for "
 "language '%(language)s'"
 msgstr ""
+"%(field)s alanı için %(translations)s çevirileri, '%(language)s' dili için "
+"Boş (None) değerine sahip"
 
 #. module: base
 #. odoo-python
@@ -19734,6 +20117,8 @@ msgid ""
 "Translations %(translations)s for field %(field)s has invalid language '%"
 "(language)s'"
 msgstr ""
+"%(field)s alanı için %(translations)s çevirileri geçersiz '%(language)s' "
+"diline sahip"
 
 #. module: base
 #. odoo-python
@@ -19742,19 +20127,22 @@ msgid ""
 "Translations %(translations)s for field %(field)s has technical language %"
 "(technical_language)s but not corresponding language '%(language)s'"
 msgstr ""
+"%(field)s alanı için %(translations)s çevirileri %(technical_language)s "
+"teknik diline sahip ancak karşılık gelen '%(language)s' dili bulunmuyor"
 
 #. module: base
 #. odoo-python
 #: code:addons/translate.py:0
 msgid ""
 "Translations %(translations)s for field %(field)s have different structures"
-msgstr ""
+msgstr "%(field)s alanı için %(translations)s çevirileri farklı yapılara sahip"
 
 #. module: base
 #. odoo-python
 #: code:addons/translate.py:0
 msgid "Translations %(translations)s for field %(field)s must have 'en_US'"
 msgstr ""
+"%(field)s alanı için %(translations)s çevirileri 'en_US' değerini içermelidir"
 
 #. module: base
 #. odoo-python
@@ -19762,6 +20150,8 @@ msgstr ""
 msgid ""
 "Translations for model translated fields only accept falsy values and str"
 msgstr ""
+"Modellerin çevrilmiş alanlarındaki çeviriler yalnızca sahte (falsy) değerler "
+"ve str kabul eder"
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_H
@@ -19771,12 +20161,12 @@ msgstr "Ulaşım/Lojistik"
 #. module: base
 #: model:ir.model,name:base.model_ir_cron_trigger
 msgid "Triggered Action"
-msgstr ""
+msgstr "Tetiklenen Eylem"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__index__trigram
 msgid "Trigram"
-msgstr ""
+msgstr "Trigram"
 
 #. module: base
 #. odoo-python
@@ -19784,12 +20174,14 @@ msgstr ""
 msgid ""
 "Trigram indexes are only supported on stored Char, Text, and HTML fields."
 msgstr ""
+"Trigram dizinleri yalnızca saklanan Char, Text ve HTML alanlarında "
+"desteklenir."
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_model.py:0
 msgid "Trigram indexes require the PostgreSQL pg_trgm extension."
-msgstr ""
+msgstr "Trigram dizinleri PostgreSQL pg_trgm uzantısını gerektirir."
 
 #. module: base
 #: model:res.country,name:base.tt
@@ -19799,7 +20191,7 @@ msgstr "Trinidad ve Tobago"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
 msgid "Trust bank account"
-msgstr ""
+msgstr "Banka hesabına güven"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__week_start__2
@@ -19912,13 +20304,13 @@ msgstr "U - ÜLKE DIŞINDAKİ KURUM VE KURULUŞLARIN FAALİYETLERİ"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "UEN"
-msgstr ""
+msgstr "UEN"
 
 #. module: base
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "UIDB"
-msgstr ""
+msgstr "UIDB"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_accounting_localizations_uk
@@ -19942,7 +20334,7 @@ msgstr "URL Kodu"
 #. odoo-python
 #: code:addons/base/models/ir_attachment.py:0
 msgid "URL attachment (%s) shouldn't be migrated to local."
-msgstr ""
+msgstr "URL eki (%s) yerel sürüme taşınmamalıdır."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_server__webhook_url
@@ -19986,7 +20378,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Uh-oh! You’ve got some company inconsistencies here:"
-msgstr ""
+msgstr "Tüh! Burada bazı şirket tutarsızlıkları var:"
 
 #. module: base
 #: model:res.country,name:base.ua
@@ -20000,13 +20392,15 @@ msgid ""
 "Unable to delete %(record)s because it is used as the default value of %"
 "(field)s"
 msgstr ""
+"%(record)s silinemiyor çünkü %(field)s alanının varsayılan değeri olarak "
+"kullanılıyor"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_actions_report.py:0
 msgid ""
 "Unable to find the pdf engine on this system. The PDF can not be created."
-msgstr ""
+msgstr "Bu sistemde pdf motoru bulunamadı. PDF oluşturulamıyor."
 
 #. module: base
 #. odoo-python
@@ -20102,7 +20496,7 @@ msgstr "Kaldırılamaz"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
 msgid "Uninstallation"
-msgstr ""
+msgstr "Kaldırma"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__uninstalled_l10n_module_ids
@@ -20115,6 +20509,8 @@ msgid ""
 "Uninstalling modules can be risky. We recommend to try it on a testing "
 "environment first."
 msgstr ""
+"Modülleri kaldırmak riskli olabilir. Bunu önce bir test ortamında denemenizi "
+"öneririz."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.module_view_kanban
@@ -20124,7 +20520,7 @@ msgstr "Kaldır…"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_currency_form
 msgid "Unit/Base"
-msgstr ""
+msgstr "Birim/Temel"
 
 #. module: base
 #: model:res.country,name:base.ae
@@ -20154,19 +20550,20 @@ msgstr "Bilinmeyen"
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Unknown database error: '%s'"
-msgstr ""
+msgstr "Bilinmeyen veritabanı hatası:'%s'"
 
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Unknown database identifier '%s'"
-msgstr ""
+msgstr "Bilinmeyen veritabanı identifier '%s'"
 
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Unknown error during import: %(error_type)s: %(error_message)s"
 msgstr ""
+"İçe aktarma sırasında bilinmeyen hata: %(error_type)s: %(error_message)s"
 
 #. module: base
 #. odoo-python
@@ -20271,7 +20668,7 @@ msgstr "Güncelle"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Update %(model_name)s"
-msgstr ""
+msgstr "Güncelleme %(model_name)s"
 
 #. module: base
 #: model:ir.ui.menu,name:base.menu_view_base_module_update
@@ -20307,7 +20704,7 @@ msgstr "İlgili Modeli Güncelle"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_access__operation__ud
 msgid "Update, Delete"
-msgstr ""
+msgstr "Güncelle, Sil"
 
 #. module: base
 #. odoo-python
@@ -20316,6 +20713,8 @@ msgid ""
 "Updating records with different property fields definitions is not "
 "supported. Update by separate definition instead."
 msgstr ""
+"Farklı özellik alanı tanımlarına sahip kayıtların güncellenmesi "
+"desteklenmemektedir. Bunun yerine ayrı tanımlarla güncelleyin."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.module_form
@@ -20497,14 +20896,14 @@ msgstr "Kullanıcı %(user)s aynı anda %(groups)s özel gruplarında bulunamaz.
 #. module: base
 #: model:ir.model,name:base.model_res_users_apikeys
 msgid "User API Key"
-msgstr ""
+msgstr "Kullanıcı API Anahtarı"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_device__user_agent
 #: model:ir.model.fields,field_description:base.field_res_device_log__user_agent
 #: model:ir.model.fields,field_description:base.field_res_session__user_agent
 msgid "User Agent"
-msgstr ""
+msgstr "Kullanıcı Aracısı"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_user_device
@@ -20531,7 +20930,7 @@ msgstr "Kullanıcı Girişi"
 #: model:ir.actions.act_window,name:base.action_user_session
 #: model:ir.ui.menu,name:base.menu_action_user_session
 msgid "User Sessions"
-msgstr ""
+msgstr "Kullanıcı Oturumları"
 
 #. module: base
 #: model:ir.model,name:base.model_res_users_settings
@@ -20551,7 +20950,7 @@ msgstr "Kullanıcı log girişleri"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__session_ids
 msgid "User sessions"
-msgstr ""
+msgstr "Kullanıcı Oturumları"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_embedded_actions__user_id
@@ -20644,11 +21043,13 @@ msgstr "Doğrudan bu gruptaki kullanıcılar"
 #: model:ir.model.fields,help:base.field_res_groups__implied_by_ids
 msgid "Users in implying groups are implicitly part of the current group"
 msgstr ""
+"Kapsayan gruplardaki kullanıcılar, mevcut grubun dolaylı bir parçasıdır"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups__implied_ids
 msgid "Users in the current group are implicitly part of the implied groups"
 msgstr ""
+"Mevcut gruptaki kullanıcılar, kapsanan grupların dolaylı bir parçasıdır"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups__disjoint_ids
@@ -20656,6 +21057,8 @@ msgid ""
 "Users in the current group cannot be added in disjoint groups. For example, "
 "a user cannot be in the \"Internal\" and \"Portal\" groups at the same time."
 msgstr ""
+"Mevcut gruptaki kullanıcılar ayrık gruplara eklenemez. Örneğin, bir "
+"kullanıcı aynı anda hem \"Dahili\" hem de \"Portal\" gruplarında olamaz."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__uses_default_logo
@@ -20700,7 +21103,7 @@ msgstr "VKN/TCKN"
 #. odoo-python
 #: code:addons/partner_identifiers.py:0
 msgid "VAT Registry (VAT ID)"
-msgstr ""
+msgstr "KDV Kaydı (KDV No)"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__value
@@ -20731,7 +21134,7 @@ msgstr "Değer Türü"
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__company_rate
 msgid "Value of 1 unit of this currency in the company currency"
-msgstr ""
+msgstr "Bu para biriminin 1 biriminin şirket para birimi cinsinden değeri"
 
 #. module: base
 #: model:res.country,name:base.vu
@@ -20751,7 +21154,7 @@ msgstr "Vatu"
 #. module: base
 #: model:res.partner.category,name:base.res_partner_category_0
 msgid "Vendor"
-msgstr ""
+msgstr "Tedarikçi"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_partner_supplier_form
@@ -20766,7 +21169,7 @@ msgstr "Venezuela"
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model__explanation
 msgid "Verbose description of what is this model for"
-msgstr ""
+msgstr "Bu modelin ne için kullanıldığına dair ayrıntılı açıklama"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_act_url__explanation
@@ -20778,7 +21181,7 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_ir_actions_server__explanation
 #: model:ir.model.fields,help:base.field_ir_cron__explanation
 msgid "Verbose description of what this action actually does"
-msgstr ""
+msgstr "Bu eylemin tam olarak ne yaptığına dair ayrıntılı açıklama"
 
 #. module: base
 #. odoo-python
@@ -20867,7 +21270,7 @@ msgstr "Görünüm devralma modu"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__technical_usage
 msgid "View's Technical Usage"
-msgstr ""
+msgstr "Görünümün Teknik Kullanımı"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_ui_view
@@ -20933,12 +21336,12 @@ msgstr "Herkes tarafından görülebilir"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Visible to all groups"
-msgstr ""
+msgstr "Tüm gruplar için görünür"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Visible to all records"
-msgstr ""
+msgstr "Tüm kayıtlar için görünür"
 
 #. module: base
 #: model:res.country,name:base.wf
@@ -20978,6 +21381,9 @@ msgid ""
 "enhancing solutions through the use of advanced software for our clients "
 "worldwide. At Lumber Inc we bring operational experience combined..."
 msgstr ""
+"Dünya çapındaki müşterilerimiz için gelişmiş yazılımlar kullanarak değer "
+"artırıcı çözümler üreten bir teknoloji danışmanlığı ve stratejik danışmanlık "
+"firmasıyız. Lumber Inc'de operasyonel deneyimi bir araya getiriyoruz..."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_18
@@ -20994,6 +21400,17 @@ msgid ""
 "it contributes to the goals of the company, we then optimize it, and design "
 "the software solutions to best support it."
 msgstr ""
+"Biz, dünya çapındaki müşterilerimiz için gelişmiş yazılımlar kullanarak "
+"değer artırıcı çözümler üreten bir teknoloji danışmanlığı ve stratejik "
+"danışmanlık şirketiyiz.\n"
+" <br> <br>\n"
+"Lumber Inc olarak, operasyonel deneyimimizi teknolojik bilgimizle "
+"birleştiriyoruz. İş operasyonlarını destekleyen herhangi bir yazılımın, "
+"kritik operasyonel süreçlerin yürütülmesini kolaylaştıracak şekilde "
+"tasarlanması ve kullanıcılar için bir engel değil, bir araç olarak hizmet "
+"sunması gerektiğini biliyoruz. Yaklaşımımız öncelikle sürece odaklanarak "
+"şirketin hedeflerine katkıda bulunmasını sağlar; ardından süreci optimize "
+"eder ve onu en iyi şekilde destekleyecek yazılım çözümlerini tasarlarız."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__web_icon
@@ -21034,12 +21451,12 @@ msgstr "Websitesi"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_website__domain
 msgid "Website Domain"
-msgstr ""
+msgstr "Website Domaini"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_website_domain_unique
 msgid "Website Domain should be unique."
-msgstr ""
+msgstr "Web Sitesi Etki Alanı benzersiz olmalıdır."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__website
@@ -21051,12 +21468,12 @@ msgstr "Website Linki"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_website__name
 msgid "Website Name"
-msgstr ""
+msgstr "Web Sitesi Adı"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_website_sale
 msgid "Website Sale"
-msgstr ""
+msgstr "Websitesi Satışı"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__week_start__3
@@ -21135,13 +21552,13 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_access__is_standard
 msgid "Whether the access is defined by a module"
-msgstr ""
+msgstr "Erişimin bir modül tarafından tanımlanıp tanımlanmadığı"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_report__save_as_attachment
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Whether the report is saved as attachment when it is printed"
-msgstr ""
+msgstr "Raporun yazdırıldığında ek olarak kaydedilip kaydedilmeyeceği"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__copied
@@ -21156,22 +21573,22 @@ msgstr "Değerin veritabanında depolanıp depolanmadığı."
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_access__for_create
 msgid "Whether this access record applies for operation 'create'"
-msgstr ""
+msgstr "Bu erişim kaydının 'oluştur' işlemi için geçerli olup olmadığı"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_access__for_read
 msgid "Whether this access record applies for operation 'read'"
-msgstr ""
+msgstr "Bu erişim kaydının 'oku' işlemi için geçerli olup olmadığı"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_access__for_unlink
 msgid "Whether this access record applies for operation 'unlink'"
-msgstr ""
+msgstr "Bu erişim kaydının 'sil' (unlink) işlemi için geçerli olup olmadığı"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_access__for_write
 msgid "Whether this access record applies for operation 'write'"
-msgstr ""
+msgstr "Bu erişim kaydının 'yaz' işlemi için geçerli olup olmadığı"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__employee
@@ -21191,6 +21608,8 @@ msgid ""
 "Whether this record adds (permission) or restricts (restriction) access to "
 "the given model"
 msgstr ""
+"Bu kaydın, belirtilen model için erişim ekleyip (izin) veya kısıtlayıp "
+"(kısıtlama) kısıtlamadığı"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__translate
@@ -21210,6 +21629,8 @@ msgstr "Bu alanın değerlerinin şirkete bağlı olup olmadığı"
 #: model:ir.model.fields,help:base.field_ir_access__operation
 msgid "Which operation(s) this access applies to, a subset of 'crud'."
 msgstr ""
+"Bu erişimin hangi işlem(ler) için geçerli olduğu, 'crud' işleminin bir alt "
+"kümesi."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__implementation
@@ -21267,6 +21688,8 @@ msgid ""
 "Wood Corner brings honesty and seriousness to wood industry while helping "
 "customers deal with trees, flowers and fungi."
 msgstr ""
+"Wood Corner, ahşap endüstrisine dürüstlük ve ciddiyet getirirken, "
+"müşterilerin ağaçlar, çiçekler ve mantarlarla başa çıkmasına yardımcı oluyor."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_relation__write_date
@@ -21292,7 +21715,7 @@ msgstr "Anahtarınızı yazın"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.report_irmodeloverview
 msgid "X"
-msgstr ""
+msgstr "X"
 
 #. module: base
 #. odoo-python
@@ -21300,6 +21723,7 @@ msgstr ""
 #: code:addons/partner_identifiers.py:0
 msgid "XXXXXXXXX [9 digits] and it should respect the Luhn algorithm checksum"
 msgstr ""
+"XXXXXXXXX [9 haneli] olmalı ve Luhn algoritması kontrol basamağına uymalıdır"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.VND
@@ -21333,6 +21757,9 @@ msgid ""
 "You are creating a loop in your '%s' records. A record cannot be a child of "
 "itself or one of its own sub-items. Please select a different parent."
 msgstr ""
+"'%s' kayıtlarınızda bir döngü oluşturuyorsunuz. Bir kayıt, kendisinin veya "
+"kendi alt öğelerinden birinin alt öğesi olamaz. Lütfen farklı bir üst öğe "
+"seçin."
 
 #. module: base
 #. odoo-python
@@ -21454,6 +21881,8 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_res_users__vat
 msgid "You can use '/' to indicate that the customer has no Tax ID."
 msgstr ""
+"Müşterinin vergi kimlik numarası olmadığını belirtmek için '/' işaretini "
+"kullanabilirsiniz."
 
 #. module: base
 #. odoo-python
@@ -21532,6 +21961,8 @@ msgid ""
 "You cannot attach an attachment to itself.\n"
 "Attachment %(record)s cannot have res_id: %(res_id)s"
 msgstr ""
+"Bir ek, kendisine eklenemez.\n"
+"Ek %(record)s res_id değerine sahip olamaz: %(res_id)s"
 
 #. module: base
 #. odoo-python
@@ -21567,6 +21998,8 @@ msgid ""
 "You cannot delete %(to_delete_record)s, as it is used by %"
 "(on_restrict_record)s"
 msgstr ""
+"%(to_delete_record)s silinemez çünkü %(on_restrict_record)s tarafından "
+"kullanılıyor"
 
 #. module: base
 #. odoo-python
@@ -21679,6 +22112,8 @@ msgid ""
 "You cannot use “%(property_name)s” because the linked “%(model_name)s” model "
 "doesn't exist or is invalid"
 msgstr ""
+"\"%(property_name)s\" kullanılamaz çünkü bağlantılı “%(model_name)s” modeli "
+"mevcut değil veya geçersiz"
 
 #. module: base
 #. odoo-python
@@ -21690,12 +22125,17 @@ msgid ""
 "\n"
 "Operation: %(operation)s"
 msgstr ""
+"%(document_kind)s (üzerindeki %(document_model)s) \"%(field)s\" alanına "
+"erişmek için yeterli yetkiniz yok. Lütfen sistem yöneticinizle iletişime "
+"geçin.\n"
+"\n"
+"İşlem: %(operation)s"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "You don't have enough access rights to run this action."
-msgstr ""
+msgstr "Bu işlemi çalıştırmak için yeterli erişim hakkınız yok."
 
 #. module: base
 #. odoo-python
@@ -21703,6 +22143,7 @@ msgstr ""
 msgid ""
 "You don't have the rights to export data. Please contact an Administrator."
 msgstr ""
+"Verileri dışa aktarma haklarınız yok. Lütfen bir Yönetici ile temas kurun."
 
 #. module: base
 #. odoo-python
@@ -21809,7 +22250,7 @@ msgstr "Zambia"
 #. odoo-python
 #: code:addons/base/models/res_partner_bank.py:0
 msgid "Zengin Branch Code must consist of 3 digits."
-msgstr ""
+msgstr "Zengin Şube Kodu 3 haneden oluşmalıdır."
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.ZIG
@@ -21853,19 +22294,19 @@ msgstr "etkin"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "address"
-msgstr ""
+msgstr "adres"
 
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
 msgid "allowed for groups %s"
-msgstr ""
+msgstr "%sgrupları için izin verildi"
 
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
 msgid "always forbidden"
-msgstr ""
+msgstr "her zaman yasak"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_services_assets
@@ -21913,7 +22354,7 @@ msgstr "oluşturun"
 #. odoo-python
 #: code:addons/models.py:0
 msgid "custom field access rules"
-msgstr ""
+msgstr "özel alan erişim kuralları"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.STN
@@ -21946,7 +22387,7 @@ msgstr "gün"
 #. odoo-python
 #: code:addons/base/models/ir_access.py:0
 msgid "delete"
-msgstr ""
+msgstr "sil"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
@@ -21992,7 +22433,7 @@ msgstr "Örneğin. %(placeholder)s"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "e.g. 'report ' + (object.name) + '.pdf'"
-msgstr ""
+msgstr "ör. 'rapor ' + (object.name) + '.pdf'"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
@@ -22003,7 +22444,7 @@ msgstr "örn. TR1234567890"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
 msgid "e.g. Bank of America"
-msgstr ""
+msgstr "örn. Bank of America"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -22039,7 +22480,7 @@ msgstr "Ad Soyad"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_simple_form
 msgid "e.g. Lumber Inc or Brandon Freeman"
-msgstr ""
+msgstr "örn. Lumber Inc veya Brandon Freeman"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
@@ -22060,7 +22501,7 @@ msgstr "örn. Satış Yöneticisi"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_model_form
 msgid "e.g. Sales Order"
-msgstr ""
+msgstr "örn. Satış Siparişi"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_mail_server_form
@@ -22087,7 +22528,7 @@ msgstr "örn. https://www.odoo.com"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "e.g. module_name.report_name"
-msgstr ""
+msgstr "örn. modül_adı.rapor_adı"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_website_elearning
@@ -22098,7 +22539,7 @@ msgstr "e-Eğitim"
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "either 11 digits for CPF or 14 characters for CNPJ"
-msgstr ""
+msgstr "CPF için 11 hane veya CNPJ için 14 karakter"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_services_expenses
@@ -22299,7 +22740,7 @@ msgstr "parent_id"
 #. odoo-python
 #: code:addons/base/models/res_partner.py:0
 msgid "partner%s"
-msgstr ""
+msgstr "iş ortağı%s"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -22333,7 +22774,7 @@ msgstr "properties_definition"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__value_field_to_show__property_selection
 msgid "property_selection"
-msgstr ""
+msgstr "özellik_seçimi"
 
 #. module: base
 #. odoo-python
@@ -22420,12 +22861,12 @@ msgstr "yazmak"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 msgid "x"
-msgstr ""
+msgstr "x"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__value_field_to_show__x2many
 msgid "x2many"
-msgstr ""
+msgstr "x2many"
 
 #. module: base
 #. odoo-python

@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:07+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/sms/uz/"
@@ -65,34 +65,6 @@ msgstr ""
 #, fuzzy
 msgid "%s invalid recipients"
 msgstr "%s ta noto‘g‘ri qabul qiluvchi"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            Register"
-msgstr ""
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            Set Sender Name"
-msgstr ""
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"warning\"/> An error occurred with your account. "
-"Please contact the support for more information..."
-msgstr ""
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"warning\"/> You cannot send SMS while your "
-"account is not registered."
-msgstr ""
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_view_form
@@ -169,14 +141,6 @@ msgstr "Bu UUID uchun yozuv allaqachon mavjud"
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "A scheduled date is needed to schedule a message"
 msgstr ""
-
-#. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__account_id
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__account_id
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__account_id
-#, fuzzy
-msgid "Account"
-msgstr "Hisob"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_view_form
@@ -304,15 +268,6 @@ msgid "Choose an example"
 msgstr "Misol tanlang"
 
 #. module: sms
-#. odoo-python
-#: code:addons/sms/models/iap_account.py:0
-#: code:addons/sms/wizard/sms_account_code.py:0
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-#, fuzzy
-msgid "Choose your sender name"
-msgstr "Yuboruvchi nomingizni tanlang"
-
-#. module: sms
 #: model:ir.model,name:sms.model_res_company
 msgid "Company"
 msgstr ""
@@ -322,6 +277,11 @@ msgstr ""
 #, fuzzy
 msgid "Composition Mode"
 msgstr "Tuzish rejimi"
+
+#. module: sms
+#: model:ir.model,name:sms.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_tsms_view_form
@@ -360,9 +320,6 @@ msgid "Create an SMS Template"
 msgstr ""
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__create_uid
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__create_uid
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_composer__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_sms__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_template__create_uid
@@ -374,9 +331,6 @@ msgid "Created by"
 msgstr "Yaratuvchi"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__create_date
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__create_date
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__create_date
 #: model:ir.model.fields,field_description:sms.field_sms_composer__create_date
 #: model:ir.model.fields,field_description:sms.field_sms_sms__create_date
 #: model:ir.model.fields,field_description:sms.field_sms_template__create_date
@@ -426,7 +380,6 @@ msgid "Delivered"
 msgstr "Yetkazildi"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_iap_account__display_name
 #: model:ir.model.fields,field_description:sms.field_ir_actions_server__display_name
 #: model:ir.model.fields,field_description:sms.field_ir_model__display_name
 #: model:ir.model.fields,field_description:sms.field_mail_followers__display_name
@@ -435,9 +388,7 @@ msgstr "Yetkazildi"
 #: model:ir.model.fields,field_description:sms.field_mail_scheduled_message__display_name
 #: model:ir.model.fields,field_description:sms.field_mail_thread__display_name
 #: model:ir.model.fields,field_description:sms.field_res_company__display_name
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__display_name
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__display_name
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__display_name
+#: model:ir.model.fields,field_description:sms.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:sms.field_sms_composer__display_name
 #: model:ir.model.fields,field_description:sms.field_sms_sms__display_name
 #: model:ir.model.fields,field_description:sms.field_sms_template__display_name
@@ -501,17 +452,16 @@ msgid "Email Thread"
 msgstr "Elektron pochta zanjiri"
 
 #. module: sms
+#: model:ir.model.fields,field_description:sms.field_ir_model__is_mail_thread_sms
+msgid "Email Thread SMS"
+msgstr ""
+
+#. module: sms
 #. odoo-javascript
 #: code:addons/sms/static/src/components/phone_field/phone_field.js:0
 #, fuzzy
 msgid "Enable SMS"
 msgstr "SMS xizmatini yoqish"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
-#, fuzzy
-msgid "Enter a phone number to get an SMS with a verification code."
-msgstr "Tasdiqlash kodi bilan SMS olish uchun telefon raqamini kiriting."
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__state__error
@@ -561,13 +511,6 @@ msgid "Has SMS error"
 msgstr "SMS xatosi mavjud"
 
 #. module: sms
-#: model:ir.model,name:sms.model_iap_account
-#, fuzzy
-msgid "IAP Account"
-msgstr "IAP hisobi"
-
-#. module: sms
-#: model:ir.model.fields,field_description:sms.field_iap_account__id
 #: model:ir.model.fields,field_description:sms.field_ir_actions_server__id
 #: model:ir.model.fields,field_description:sms.field_ir_model__id
 #: model:ir.model.fields,field_description:sms.field_mail_followers__id
@@ -576,9 +519,7 @@ msgstr "IAP hisobi"
 #: model:ir.model.fields,field_description:sms.field_mail_scheduled_message__id
 #: model:ir.model.fields,field_description:sms.field_mail_thread__id
 #: model:ir.model.fields,field_description:sms.field_res_company__id
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__id
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__id
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__id
+#: model:ir.model.fields,field_description:sms.field_res_config_settings__id
 #: model:ir.model.fields,field_description:sms.field_sms_composer__id
 #: model:ir.model.fields,field_description:sms.field_sms_sms__id
 #: model:ir.model.fields,field_description:sms.field_sms_template__id
@@ -594,7 +535,6 @@ msgstr "ID"
 #: model:ir.model.fields,help:sms.field_calendar_event__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_crm_team__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_crm_team_member__message_has_sms_error
-#: model:ir.model.fields,help:sms.field_discuss_channel__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_fleet_vehicle__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_fleet_vehicle_log_contract__message_has_sms_error
 #: model:ir.model.fields,help:sms.field_fleet_vehicle_log_services__message_has_sms_error
@@ -711,9 +651,6 @@ msgid "Language"
 msgstr "Til"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__write_uid
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__write_uid
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__write_uid
 #: model:ir.model.fields,field_description:sms.field_sms_composer__write_uid
 #: model:ir.model.fields,field_description:sms.field_sms_sms__write_uid
 #: model:ir.model.fields,field_description:sms.field_sms_template__write_uid
@@ -725,9 +662,6 @@ msgid "Last Updated by"
 msgstr "Oxirgi yangilovchi"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__write_date
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__write_date
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__write_date
 #: model:ir.model.fields,field_description:sms.field_sms_composer__write_date
 #: model:ir.model.fields,field_description:sms.field_sms_sms__write_date
 #: model:ir.model.fields,field_description:sms.field_sms_template__write_date
@@ -757,10 +691,9 @@ msgid "Mail Notification"
 msgstr "Pochta orqali xabarnoma"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_ir_model__is_mail_thread_sms
-#, fuzzy
-msgid "Mail Thread SMS"
-msgstr "Pochta xabarlari tizimidagi SMS"
+#: model_terms:ir.ui.view,arch_db:sms.res_config_settings_view_form
+msgid "Manage IAP Account"
+msgstr ""
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_sms__to_delete
@@ -836,16 +769,6 @@ msgid "Not enough credits to send SMS"
 msgstr ""
 
 #. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-#, fuzzy
-msgid ""
-"Note that this is not required, if you don't set a sender name, your SMS "
-"will be sent from a short code."
-msgstr ""
-"E'tibor bering, agar jo‘natuvchi nomini belgilamasangiz, SMS qisqa koddan "
-"yuboriladi. Bu talab qilinmaydi."
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_mail_notification__notification_type
 #, fuzzy
 msgid "Notification Type"
@@ -898,12 +821,6 @@ msgstr ""
 #, fuzzy
 msgid "Outgoing SMS"
 msgstr "Chiquvchi SMS"
-
-#. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_phone__phone_number
-#, fuzzy
-msgid "Phone Number"
-msgstr "Telefon raqami"
 
 #. module: sms
 #: model:ir.model.fields,help:sms.field_sms_composer__recipient_single_number_itf
@@ -986,27 +903,6 @@ msgid "Record reference"
 msgstr "Yozuv havolasi"
 
 #. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_code_view_form
-#, fuzzy
-msgid "Register"
-msgstr "Ro‘yxatdan o‘tkazish"
-
-#. module: sms
-#. odoo-python
-#: code:addons/sms/models/iap_account.py:0
-#: code:addons/sms/wizard/sms_account_phone.py:0
-#, fuzzy
-msgid "Register Account"
-msgstr "Hisobni ro‘yxatdan o‘tkazish"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_code_view_form
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
-#, fuzzy
-msgid "Register your SMS account"
-msgstr "SMS hisobingizni ro‘yxatdan o‘tkazing"
-
-#. module: sms
 #. odoo-javascript
 #: code:addons/sms/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:sms.selection__mail_notification__failure_type__sms_rejected
@@ -1080,36 +976,10 @@ msgid "SMS ("
 msgstr ""
 
 #. module: sms
-#. odoo-javascript
-#: code:addons/sms/static/src/thread/message_patch.js:0
-#, fuzzy
-msgid "SMS Account"
-msgstr "SMS hisobi"
-
-#. module: sms
-#: model:ir.model,name:sms.model_sms_account_phone
-#, fuzzy
-msgid "SMS Account Registration Phone Number Wizard"
-msgstr "SMS hisobini ro‘yxatdan o‘tkazish uchun telefon raqami yo‘riqnomasi"
-
-#. module: sms
-#: model:ir.model,name:sms.model_sms_account_sender
-#, fuzzy
-msgid "SMS Account Sender Name Wizard"
-msgstr "SMS hisobi yuboruvchi nomi yo‘riqnomasi"
-
-#. module: sms
-#: model:ir.model,name:sms.model_sms_account_code
-#, fuzzy
-msgid "SMS Account Verification Code Wizard"
-msgstr "SMS hisobini tasdiqlash kodi yo‘riqnomasi"
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_account_analytic_account__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_calendar_event__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_crm_team__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_crm_team_member__message_has_sms_error
-#: model:ir.model.fields,field_description:sms.field_discuss_channel__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_fleet_vehicle__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_fleet_vehicle_log_contract__message_has_sms_error
 #: model:ir.model.fields,field_description:sms.field_fleet_vehicle_log_services__message_has_sms_error
@@ -1411,19 +1281,6 @@ msgid "Send to numbers"
 msgstr "Raqamlarga yuborish"
 
 #. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
-#, fuzzy
-msgid "Send verification code"
-msgstr "Tasdiqlash kodini yuborish"
-
-#. module: sms
-#: model:ir.model.fields,field_description:sms.field_iap_account__sender_name
-#: model:ir.model.fields,field_description:sms.field_sms_account_sender__sender_name
-#, fuzzy
-msgid "Sender Name"
-msgstr "Yuboruvchi nomi"
-
-#. module: sms
 #. odoo-python
 #: code:addons/sms/models/ir_actions_server.py:0
 #, fuzzy
@@ -1453,12 +1310,6 @@ msgid "Server Error"
 msgstr "Server xatosi"
 
 #. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-#, fuzzy
-msgid "Set sender name"
-msgstr "Yuboruvchi nomini o‘rnatish"
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template__sidebar_action_id
 #, fuzzy
 msgid "Sidebar action"
@@ -1479,12 +1330,6 @@ msgstr ""
 #, fuzzy
 msgid "Single Mode"
 msgstr "Yakka rejim"
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-#, fuzzy
-msgid "Skip for now"
-msgstr "Hozircha o‘tkazib yuborish"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template_preview__sms_template_id
@@ -1624,12 +1469,6 @@ msgstr ""
 "Ushbu hisobda allaqachon yuboruvchi nomi mavjud va uni o‘zgartirib bo‘lmaydi."
 
 #. module: sms
-#: model:ir.model.fields,help:sms.field_iap_account__sender_name
-#, fuzzy
-msgid "This is the name that will be displayed as the sender of the SMS."
-msgstr "Bu nom SMS yuboruvchisi sifatida ko‘rsatiladi."
-
-#. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.res_partner_view_form
 #, fuzzy
 msgid ""
@@ -1746,12 +1585,6 @@ msgstr ""
 "qabul qiluvchi uchun yaratiladi"
 
 #. module: sms
-#: model:ir.model.fields,field_description:sms.field_sms_account_code__verification_code
-#, fuzzy
-msgid "Verification Code"
-msgstr "Tasdiqlash kodi"
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__res_ids_count
 #, fuzzy
 msgid "Visible records count"
@@ -1846,13 +1679,6 @@ msgstr ""
 
 #. module: sms
 #. odoo-python
-#: code:addons/sms/wizard/sms_account_code.py:0
-#, fuzzy
-msgid "Your SMS account has been successfully registered."
-msgstr "SMS hisobingiz muvaffaqiyatli ro‘yxatdan o‘tkazildi."
-
-#. module: sms
-#. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "Your country is not supported due to sender registration legislation"
 msgstr ""
@@ -1866,7 +1692,6 @@ msgstr ""
 #. module: sms
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
-#: code:addons/sms/wizard/sms_account_sender.py:0
 #, fuzzy
 msgid ""
 "Your sender name must be between 3 and 11 characters long and only contain "
@@ -1874,20 +1699,6 @@ msgid ""
 msgstr ""
 "Yuboruvchi nomingiz 3-11 ta belgidan iborat bo‘lishi va faqat harf-raqamli "
 "belgilardan tashkil topishi kerak."
-
-#. module: sms
-#: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
-#, fuzzy
-msgid ""
-"Your sender name must be between 3 and 11 characters long and only contain "
-"alphanumeric characters.\n"
-"                        It must fit your company name, and you aren't "
-"allowed to modify it once you registered one, choose it carefully."
-msgstr ""
-"Yuboruvchi nomingiz 3-11 ta belgidan iborat bo‘lishi va faqat harf-raqamli "
-"belgilardan tashkil topishi kerak. U kompaniyangiz nomiga mos kelishi lozim "
-"va uni ro‘yxatdan o‘tkazganingizdan so‘ng o‘zgartirishga ruxsat berilmaydi, "
-"shuning uchun uni diqqat bilan tanlang."
 
 #. module: sms
 #. odoo-python
@@ -1946,11 +1757,3 @@ msgstr ""
 #, fuzzy
 msgid "record:"
 msgstr "yozuv:"
-
-#, fuzzy
-#~ msgid "To"
-#~ msgstr "Kimga"
-
-#, fuzzy
-#~ msgid "Base"
-#~ msgstr "Asos"

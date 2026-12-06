@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:38+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Korean <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -26,6 +26,18 @@ msgstr ""
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
 msgid " for this slot"
 msgstr " 이 슬롯용"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+msgid "%s limit exceeded"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "(tax excl.)"
+msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
@@ -62,12 +74,6 @@ msgid "<span class=\"o_stat_text\">PoS Sales</span>"
 msgstr "<span class=\"o_stat_text\">PoS 판매</span>"
 
 #. module: pos_event
-#. odoo-javascript
-#: code:addons/pos_event/static/src/app/screens/product_screen/product_screen.js:0
-msgid "All slots are booked out for this event."
-msgstr ""
-
-#. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_pos_order__attendee_count
 msgid "Attendee Count"
 msgstr "참석자 수"
@@ -85,11 +91,29 @@ msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.xml:0
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 #: code:addons/pos_event/static/src/app/components/popup/event_slot_selection_popup/event_slot_selection_popup.xml:0
 msgid "Confirm"
 msgstr "승인"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Date:"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Description"
+msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
@@ -107,6 +131,7 @@ msgstr "작성 취소"
 #: model:ir.model.fields,field_description:pos_event.field_event_registration__display_name
 #: model:ir.model.fields,field_description:pos_event.field_event_registration_answer__display_name
 #: model:ir.model.fields,field_description:pos_event.field_event_slot__display_name
+#: model:ir.model.fields,field_description:pos_event.field_event_tag__display_name
 #: model:ir.model.fields,field_description:pos_event.field_pos_config__display_name
 #: model:ir.model.fields,field_description:pos_event.field_pos_order__display_name
 #: model:ir.model.fields,field_description:pos_event.field_pos_order_line__display_name
@@ -121,6 +146,9 @@ msgid "Error"
 msgstr ""
 
 #. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
 #: model:ir.model,name:pos_event.model_event_event
 msgid "Event"
 msgstr "행사"
@@ -154,6 +182,11 @@ msgstr "행사 등록"
 #: model:ir.model,name:pos_event.model_event_slot
 msgid "Event Slot"
 msgstr "행사 슬롯"
+
+#. module: pos_event
+#: model:ir.model,name:pos_event.model_event_tag
+msgid "Event Tag"
+msgstr ""
 
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_event_ticket
@@ -192,6 +225,7 @@ msgstr "글로벌 질문"
 #: model:ir.model.fields,field_description:pos_event.field_event_registration__id
 #: model:ir.model.fields,field_description:pos_event.field_event_registration_answer__id
 #: model:ir.model.fields,field_description:pos_event.field_event_slot__id
+#: model:ir.model.fields,field_description:pos_event.field_event_tag__id
 #: model:ir.model.fields,field_description:pos_event.field_pos_config__id
 #: model:ir.model.fields,field_description:pos_event.field_pos_order__id
 #: model:ir.model.fields,field_description:pos_event.field_pos_order_line__id
@@ -224,7 +258,12 @@ msgstr "슬롯 없음"
 
 #. module: pos_event
 #. odoo-javascript
-#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "No tickets available for this event."
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.js:0
 msgid "Oh snap !"
 msgstr "잠시만요!"
@@ -306,10 +345,28 @@ msgstr "%(event)s 티켓을 선택하세요(%(seats)s 이용 가능 %(suffix)s)"
 
 #. module: pos_event
 #. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+msgid "Slot"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Slots:"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.xml:0
 #: code:addons/pos_event/static/src/app/components/product_card/product_card.xml:0
 msgid "Sold out"
 msgstr "품절"
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Tags:"
+msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
@@ -332,6 +389,13 @@ msgstr "티켓 오류"
 
 #. module: pos_event
 #. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+msgid "Ticket limit exceeded"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 msgid "Tickets"
 msgstr "티켓"
@@ -355,9 +419,23 @@ msgstr ""
 
 #. module: pos_event
 #. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_info_popup/event_info_popup.xml:0
+msgid "Venue:"
+msgstr ""
+
+#. module: pos_event
+#. odoo-javascript
 #: code:addons/pos_event/static/src/app/models/pos_order_line.js:0
 msgid "You cannot change quantity for a line linked with an event registration"
 msgstr "이벤트 등록과 연결된 항목의 수량은 변경할 수 없습니다."
+
+#. module: pos_event
+#. odoo-javascript
+#: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
+msgid ""
+"You selected more tickets than available seats (max %s). Please select a "
+"smaller amount."
+msgstr ""
 
 #. module: pos_event
 #. odoo-javascript

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-09 14:10+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/"
@@ -22,9 +22,17 @@ msgstr ""
 "X-Generator: Weblate 2026.8.1\n"
 
 #. module: payment_mercado_pago
+#. odoo-python
+#: code:addons/payment_mercado_pago/models/payment_provider.py:0
+msgid ""
+"A connected Mercado Pago account cannot be switched between test and live "
+"mode. Disconnect it first."
+msgstr ""
+
+#. module: payment_mercado_pago
 #: model:ir.module.module,summary:base.module_payment_mercado_pago
 msgid "A payment provider covering several countries in Latin America."
-msgstr ""
+msgstr "Maksupalveluntarjoaja, kattaa useita Latinalaisen Amerikan maita."
 
 #. module: payment_mercado_pago
 #: model_terms:ir.ui.view,arch_db:payment_mercado_pago.payment_provider_form
@@ -42,16 +50,6 @@ msgid "American Express"
 msgstr ""
 
 #. module: payment_mercado_pago
-#: model_terms:ir.ui.view,arch_db:payment_mercado_pago.authorization_error
-msgid "An error occurred"
-msgstr "Tapahtui virhe"
-
-#. module: payment_mercado_pago
-#: model_terms:ir.ui.view,arch_db:payment_mercado_pago.authorization_error
-msgid "An error occurred while linking your Mercado Pago account with Odoo."
-msgstr "Mercado Pago -tilisi linkittämisessä Odooseen tapahtui virhe."
-
-#. module: payment_mercado_pago
 #: model_terms:ir.ui.view,arch_db:payment_mercado_pago.payment_provider_form
 msgid "Are you sure you want to disconnect?"
 msgstr "Haluatko varmasti katkaista yhteyden?"
@@ -60,11 +58,6 @@ msgstr "Haluatko varmasti katkaista yhteyden?"
 #: model:payment.method,name:payment_mercado_pago.payment_method_argencard
 msgid "Argencard"
 msgstr ""
-
-#. module: payment_mercado_pago
-#: model_terms:ir.ui.view,arch_db:payment_mercado_pago.authorization_error
-msgid "Back to the Mercado Pago provider"
-msgstr "Takaisin Mercado Pago -palveluntarjoajaan"
 
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_bank_transfer
@@ -263,18 +256,6 @@ msgstr ""
 #. module: payment_mercado_pago
 #. odoo-python
 #: code:addons/payment_mercado_pago/models/payment_provider.py:0
-#, fuzzy
-msgid ""
-"Mercado Pago credentials are missing. Click the \"Connect\" button to set up "
-"your account."
-msgstr ""
-"Mercado Pago -tunnukset puuttuvat. Klikkaa \"Yhdistä\" -painiketta "
-"määrittääksesi tilisi."
-
-#. module: payment_mercado_pago
-#. odoo-python
-#: code:addons/payment_mercado_pago/models/payment_provider.py:0
-#, fuzzy
 msgid ""
 "Mercado Pago is not available in your country; please use another payment "
 "provider."
@@ -299,9 +280,8 @@ msgstr ""
 #. module: payment_mercado_pago
 #. odoo-python
 #: code:addons/payment_mercado_pago/models/payment_provider.py:0
-#, fuzzy
 msgid "Only the currency %s is available for this account."
-msgstr "Vain valuutta %s on käytettävissä tälle tilille."
+msgstr "Vain valuutta %s on käytettävissä tällä tilillä."
 
 #. module: payment_mercado_pago
 #. odoo-python
@@ -317,7 +297,7 @@ msgstr "Maksupalveluntarjoaja"
 #. module: payment_mercado_pago
 #: model:ir.module.module,shortdesc:base.module_payment_mercado_pago
 msgid "Payment Provider: Mercado Pago"
-msgstr ""
+msgstr "Maksupalveluntarjoaja: Mercado Pago"
 
 #. module: payment_mercado_pago
 #: model:ir.model,name:payment_mercado_pago.model_payment_token
@@ -350,7 +330,6 @@ msgstr ""
 #. module: payment_mercado_pago
 #. odoo-python
 #: code:addons/payment_mercado_pago/models/payment_transaction.py:0
-#, fuzzy
 msgid "Received data with invalid status: %s."
 msgstr "Vastaanotetut tiedot, joiden tila on virheellinen: %s."
 
@@ -369,7 +348,6 @@ msgstr "Vastaanotetut tiedot, joiden tila puuttuu."
 #. module: payment_mercado_pago
 #. odoo-python
 #: code:addons/payment_mercado_pago/models/payment_provider.py:0
-#, fuzzy
 msgid "Set the account country before connecting the account."
 msgstr "Määritä tilin maa ennen sen yhdistämistä."
 
@@ -385,7 +363,6 @@ msgstr ""
 
 #. module: payment_mercado_pago
 #: model:ir.model.fields,help:payment_mercado_pago.field_payment_provider__mercado_pago_account_country_id
-#, fuzzy
 msgid ""
 "The country of the Mercado Pago account. The currency will be updated to "
 "match the country of the Mercado Pago account."
@@ -472,7 +449,6 @@ msgstr "Sinun on hyväksyttävä maksu tällä kortilla."
 
 #. module: payment_mercado_pago
 #: model_terms:ir.ui.view,arch_db:payment_mercado_pago.payment_provider_form
-#, fuzzy
 msgid ""
 "You must renew your connection to Mercado Pago in order to enable the new\n"
 "                        Card payment method experience, which allows saving "

@@ -24,7 +24,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:02+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -69,12 +69,27 @@ msgstr "'. ' için sonuçlar gösteriliyor"
 #. module: website_hr_recruitment
 #: model:website.page,url:website_hr_recruitment.thankyou
 msgid "/job-thank-you"
-msgstr ""
+msgstr "/job-thank-you"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
 msgid "12 days / year, including <br/>6 of your choice."
 msgstr "6'sı sizin seçeceğiniz, dahil<br/>12 gün / yıl."
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_rating
+msgid "2 out of 5 stars"
+msgstr ""
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_rating
+msgid "4 out of 5 stars"
+msgstr ""
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_rating
+msgid "5 out of 5 stars"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
@@ -86,11 +101,44 @@ msgstr ""
 "target=\"_blank\"><small><b>OKU</b></small></a>"
 
 #. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.thankyou_ir_ui_view
+msgid ""
+"<i class=\"oi oi-fw oi-filled me-2\" data-icon=\"mail\" role=\"img\" aria-"
+"label=\"Email\"/>"
+msgstr ""
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.thankyou_ir_ui_view
+msgid ""
+"<i class=\"oi oi-fw oi-filled me-2\" data-icon=\"phone\" role=\"img\" aria-"
+"label=\"Phone\"/>"
+msgstr ""
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.dynamic_filter_template_hr_job_card
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_card
+msgid ""
+"<i class=\"oi oi-fw oi-filled\" data-icon=\"work\" title=\"Employment type\" "
+"role=\"img\" aria-label=\"Employment type\"/>"
+msgstr ""
+"<i class=\"oi oi-fw oi-filled\" data-icon=\"work\" title=\"Employment type\" "
+"role=\"img\" aria-label=\"Employment type\"/>"
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_card
+msgid ""
+"<i class=\"oi oi-fw\" data-icon=\"account_tree\" role=\"img\" aria-"
+"label=\"Department\"/>"
+msgstr ""
+
+#. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.dynamic_filter_template_hr_job_card
 msgid ""
 "<i class=\"oi oi-fw\" data-icon=\"account_tree\" title=\"Department\" "
 "role=\"img\" aria-label=\"Department\"/>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"account_tree\" title=\"Department\" "
+"role=\"img\" aria-label=\"Department\"/>"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.dynamic_filter_template_hr_job_card
@@ -98,26 +146,22 @@ msgid ""
 "<i class=\"oi oi-fw\" data-icon=\"location_on\" title=\"Address\" "
 "role=\"img\" aria-label=\"Address\"/>"
 msgstr ""
-
-#. module: website_hr_recruitment
-#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.dynamic_filter_template_hr_job_card
-#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_card
-msgid ""
-"<i class=\"oi oi-fw\" data-icon=\"luggage\" title=\"Employment type\" "
-"role=\"img\" aria-label=\"Employment type\"/>"
-msgstr ""
-"<i class=\"oi oi-fw\" data-icon=\"luggage\" title=\"İstihdam türü\" "
-"role=\"img\" aria-label=\"Employment type\"/>"
+"<i class=\"oi oi-fw\" data-icon=\"location_on\" title=\"Address\" "
+"role=\"img\" aria-label=\"Address\"/>"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.detail
-msgid "<i class=\"oi text-primary me-2\" data-icon=\"west\"/>All Jobs"
-msgstr "<i class=\"oi text-primary me-2\" data-icon=\"west\"/>Tüm İşler"
+msgid ""
+"<i class=\"oi text-primary me-2\" data-icon=\"west\" role=\"img\" aria-"
+"hidden=\"true\"/>All Jobs"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
-msgid "<i class=\"oi\" data-icon=\"west\"/> Job Description"
-msgstr "<i class=\"oi\" data-icon=\"west\"/> İş Tanımı"
+msgid ""
+"<i class=\"oi\" data-icon=\"west\" role=\"img\" aria-hidden=\"true\"/> Job "
+"Description"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.thankyou_ir_ui_view
@@ -129,6 +173,11 @@ msgstr ""
 "<span class=\"h5 fw-light\">Bu sırada</span><br/>\n"
 "                                            <span class=\"h3 mt8 mb32 fw-"
 "bold\">Web sitemize göz atabilirsiniz:</span>"
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
+msgid "<span class=\"s_website_form_label_content\">Company</span>"
+msgstr "<span class=\"s_website_form_label_content\">Şirketiniz</span>"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
@@ -211,11 +260,9 @@ msgstr "<span class=\"text-muted small\">Yer</span>"
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
 msgid ""
-"<span class=\"text-muted small\">Provide either a resume file or a linkedin "
+"<span class=\"text-muted small\">Provide either a resume file or a LinkedIn "
 "profile</span>"
 msgstr ""
-"<span class=\"text-muted small\">Bir özgeçmiş dosyası ya da LinkedIn profili "
-"paylaşın</span>"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_rating
@@ -277,7 +324,7 @@ msgstr "Tümü"
 #. odoo-javascript
 #: code:addons/website_hr_recruitment/static/src/website_builder/website_hr_recruitment_floating_snippets_plugin.js:0
 msgid "All jobs"
-msgstr ""
+msgstr "Tüm iş ilanları"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.view_hr_job_form_website_published_button
@@ -318,12 +365,12 @@ msgstr "İş Başvurusu Yapın"
 #. module: website_hr_recruitment
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_job__publish_on
 msgid "Auto publish on"
-msgstr ""
+msgstr "Otomatik yayınla"
 
 #. module: website_hr_recruitment
 #: model:ir.model.fields,help:website_hr_recruitment.field_hr_job__publish_on
 msgid "Automatically publish the page on the chosen date and time."
-msgstr ""
+msgstr "Sayfayı seçilen tarih ve saatte otomatik olarak yayınlayın."
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
@@ -344,7 +391,7 @@ msgstr "Kapat"
 #. odoo-javascript
 #: code:addons/website_hr_recruitment/static/src/js/systray_items/new_content.js:0
 msgid "Company Mismatch"
-msgstr ""
+msgstr "Şirket Uyuşmazlığı"
 
 #. module: website_hr_recruitment
 #: model:ir.model.fields,help:website_hr_recruitment.field_hr_job__job_details
@@ -419,6 +466,7 @@ msgstr "Ürünlerimizi keşfedin."
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_department__display_name
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_job__display_name
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_recruitment_source__display_name
+#: model:ir.model.fields,field_description:website_hr_recruitment.field_ir_model__display_name
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_website__display_name
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_website_page__display_name
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_website_published_multi_mixin__display_name
@@ -426,9 +474,14 @@ msgid "Display Name"
 msgstr "İsim Göster"
 
 #. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
+msgid "Drag blocks here to add them on all job application pages"
+msgstr ""
+
+#. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.detail
 msgid "Drag blocks here to add them on all jobs"
-msgstr ""
+msgstr "Tüm iş ilanlarına eklemek için blokları buraya sürükleyin"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
@@ -545,6 +598,7 @@ msgstr "Kendimi şanslı hissediyorum"
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_department__id
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_job__id
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_recruitment_source__id
+#: model:ir.model.fields,field_description:website_hr_recruitment.field_ir_model__id
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_website__id
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_website_page__id
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_website_published_multi_mixin__id
@@ -614,6 +668,8 @@ msgstr "İş bulunamadı"
 #: code:addons/website_hr_recruitment/models/hr_job.py:0
 #: code:addons/website_hr_recruitment/models/website.py:0
 #: model:ir.ui.menu,name:website_hr_recruitment.menu_job_pages
+#: model:website.menu,name:website_hr_recruitment.190_website_menu_jobs
+#: model:website.menu,name:website_hr_recruitment.191_website_menu_jobs
 #: model:website.menu,name:website_hr_recruitment.website_menu_jobs
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
 msgid "Jobs"
@@ -628,7 +684,7 @@ msgstr "İş İlanları Sayfası"
 #. module: website_hr_recruitment
 #: model:website.snippet.filter,name:website_hr_recruitment.dynamic_filter_latest_job_positions
 msgid "Latest Job Positions"
-msgstr ""
+msgstr "Son İş Pozisyonları"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
@@ -644,12 +700,17 @@ msgstr "LinkedIn Profili"
 #. module: website_hr_recruitment
 #: model:ir.module.module,summary:base.module_website_hr_recruitment
 msgid "Manage your online hiring process"
-msgstr ""
+msgstr "Çevrimiçi işe alım sürecinizi yönetin"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
 msgid "Master demos of our software"
 msgstr "Yazılımımızın ana demosu"
+
+#. module: website_hr_recruitment
+#: model:ir.model,name:website_hr_recruitment.model_ir_model
+msgid "Model"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
@@ -677,6 +738,12 @@ msgid "No results found for '"
 msgstr "' için sonuç bulunamadı"
 
 #. module: website_hr_recruitment
+#. odoo-javascript
+#: code:addons/website_hr_recruitment/static/src/xml/website_form_editor.xml:0
+msgid "No selected categories!"
+msgstr ""
+
+#. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
 msgid ""
 "No waste of time in enterprise processes, real responsibilities and autonomy"
@@ -690,6 +757,8 @@ msgid ""
 "No website found for the company. Please create a website for this company "
 "to be able to open the job offer on the website."
 msgstr ""
+"Şirket için herhangi bir websitesi bulunamadı. Lütfen iş teklifini "
+"websitesinde açabilmek için bu şirket adına bir websitesi oluşturun."
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_filter_by_offices
@@ -705,7 +774,7 @@ msgstr "Ofis Filtresi"
 #. module: website_hr_recruitment
 #: model:ir.module.module,shortdesc:base.module_website_hr_recruitment
 msgid "Online Jobs"
-msgstr ""
+msgstr "Çevrimiçi İşler"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
@@ -721,7 +790,7 @@ msgstr "Diğerleri"
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.index
 msgid "Our Job Opportunities"
-msgstr ""
+msgstr "İş Fırsatlarımız"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
@@ -773,7 +842,7 @@ msgstr "Ürünler"
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.view_hr_job_form_website_published_button
 msgid "Publish On"
-msgstr ""
+msgstr "Yayınlanma Yeri"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.hr_job_search_view_inherit
@@ -786,7 +855,7 @@ msgstr "Yayınlandı"
 #. module: website_hr_recruitment
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_job__published_date
 msgid "Published date"
-msgstr ""
+msgstr "Yayınlanma tarihi"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
@@ -800,6 +869,8 @@ msgstr "Hızla gelişen bir şirkette gerçek sorumluluklar ve meydan okumalar"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.detail
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_card
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_filter_by_offices
 msgid "Remote"
 msgstr "Uzak"
@@ -834,7 +905,7 @@ msgstr "SEO en iyileştirildi"
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.hr_job_website_inherit
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_pages_tree_view
 msgid "Scheduled"
-msgstr ""
+msgstr "Planlandı"
 
 #. module: website_hr_recruitment
 #. odoo-javascript
@@ -846,6 +917,11 @@ msgstr "Arama çubuğu"
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_job__seo_name
 msgid "Seo name"
 msgstr "Seo adı"
+
+#. module: website_hr_recruitment
+#: model_terms:ir.ui.view,arch_db:website_hr_recruitment.topbar_customizations
+msgid "Set filters"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model:ir.model.fields,help:website_hr_recruitment.field_hr_job__website_published
@@ -891,7 +967,7 @@ msgstr "Güçlü analitik beceriler"
 #. module: website_hr_recruitment
 #: model:website.page,name:website_hr_recruitment.thankyou
 msgid "Thank you (Recruitment)"
-msgstr ""
+msgstr "Teşekkür ederiz (İşe Alım)"
 
 #. module: website_hr_recruitment
 #: model:ir.model.fields,help:website_hr_recruitment.field_hr_job__website_absolute_url
@@ -913,13 +989,13 @@ msgstr "İş ilanı bağlantısı panoya kopyalandı."
 #. odoo-python
 #: code:addons/website_hr_recruitment/models/hr_applicant.py:0
 msgid "The job opportunity has been closed."
-msgstr ""
+msgstr "İş fırsatı kapatıldı."
 
 #. module: website_hr_recruitment
 #. odoo-javascript
 #: code:addons/website_hr_recruitment/static/src/interactions/hr_recruitment_form.js:0
-msgid "The profile that you gave us doesn't seems like a linkedin profile"
-msgstr "Paylaştığınız profil bir LinkedIn profiline benzemiyor"
+msgid "The profile that you gave us doesn't seem like a LinkedIn profile"
+msgstr ""
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.index
@@ -937,7 +1013,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_hr_recruitment/static/src/website_builder/website_hr_recruitment_floating_snippets_plugin.js:0
 msgid "This job"
-msgstr ""
+msgstr "Bu iş"
 
 #. module: website_hr_recruitment
 #: model:ir.module.module,description:base.module_website_hr_recruitment
@@ -945,12 +1021,14 @@ msgid ""
 "This module allows to publish your available job positions on your website "
 "and keep track of application submissions easily."
 msgstr ""
+"Bu modül, mevcut iş pozisyonlarınızı web sitenizde yayınlamanıza ve "
+"başvuruları kolayca takip etmenize olanak tanır."
 
 #. module: website_hr_recruitment
 #. odoo-javascript
 #: code:addons/website_hr_recruitment/static/src/website_builder/website_hr_recruitment_floating_snippets_plugin.js:0
 msgid "This page"
-msgstr ""
+msgstr "Bu sayfa"
 
 #. module: website_hr_recruitment
 #. odoo-javascript
@@ -959,6 +1037,8 @@ msgid ""
 "This website belongs to %(company)s, which isn't one of your active "
 "companies. Switch to it first, then try again."
 msgstr ""
+"Bu websitesi, aktif şirketlerinizden biri olmayan %(company)s şirketine "
+"aittir. Önce ona geçin, ardından tekrar deneyin."
 
 #. module: website_hr_recruitment
 #. odoo-javascript
@@ -967,6 +1047,8 @@ msgid ""
 "This website belongs to a company you don't have access to. Ask your "
 "administrator for access before creating a Job Position here."
 msgstr ""
+"Bu websitesi erişiminizin olmadığı bir şirkete aittir. Burada bir İş "
+"Pozisyonu oluşturmadan önce yöneticinizden erişim isteyin."
 
 #. module: website_hr_recruitment
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_recruitment_source__url
@@ -986,7 +1068,7 @@ msgstr "Türler"
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.view_hr_job_form_website_published_button
 msgid "Unschedule"
-msgstr ""
+msgstr "Planlamayı iptal et"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_filter_base
@@ -1002,7 +1084,7 @@ msgstr "Belçika için geçerli çalışma izni"
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.dynamic_filter_template_hr_job_card
 msgid "View {{0}}"
-msgstr ""
+msgstr "Görüntüle {{0}}"
 
 #. module: website_hr_recruitment
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_job__website_published
@@ -1036,7 +1118,7 @@ msgstr "Web Sitesi Mutlak URL"
 #. module: website_hr_recruitment
 #: model:ir.model,name:website_hr_recruitment.model_website_published_multi_mixin
 msgid "Website Published Mixin"
-msgstr ""
+msgstr "Web Sitesi Karması Yayınlandı"
 
 #. module: website_hr_recruitment
 #: model:ir.actions.act_url,name:website_hr_recruitment.action_open_website
@@ -1076,7 +1158,7 @@ msgstr "Web sitesi açılış grafiği görüntüsü"
 #. module: website_hr_recruitment
 #: model:ir.model.fields,field_description:website_hr_recruitment.field_hr_job__website_rating
 msgid "Website rating"
-msgstr ""
+msgstr "Websitesi puanı"
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.default_website_description
@@ -1126,6 +1208,8 @@ msgid ""
 "e.g. Summarize the position in one or two lines that will be displayed on "
 "the job page and the jobs list page..."
 msgstr ""
+"ör. İş ilanı sayfasında ve iş listesi sayfasında görüntülenecek şekilde "
+"pozisyonu bir veya iki satırda özetleyin..."
 
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.apply
@@ -1157,4 +1241,4 @@ msgstr "açık pozisyonlar"
 #. module: website_hr_recruitment
 #: model_terms:ir.ui.view,arch_db:website_hr_recruitment.job_card
 msgid "scheduled"
-msgstr ""
+msgstr "planlandı"

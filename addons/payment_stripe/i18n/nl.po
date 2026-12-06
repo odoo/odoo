@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~12.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-09 13:59+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-master/"
@@ -32,7 +32,7 @@ msgstr "ACH Direct Debit"
 #. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_acss_direct_debit
 msgid "ACSS direct debit"
-msgstr ""
+msgstr "ACSS automatische incasso"
 
 #. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_affirm
@@ -68,11 +68,6 @@ msgstr "American Express"
 #: model:ir.module.module,summary:base.module_payment_stripe
 msgid "An Irish-American payment provider covering the US and many others."
 msgstr ""
-
-#. module: payment_stripe
-#: model:payment.method,name:payment_stripe.payment_method_apple_pay
-msgid "Apple Pay"
-msgstr "Apple Pay"
 
 #. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_bacs_direct_debit
@@ -190,11 +185,6 @@ msgid "Get your Secret and Publishable keys"
 msgstr "Krijg je geheime en Openbare sleutel"
 
 #. module: payment_stripe
-#: model:payment.method,name:payment_stripe.payment_method_google_pay
-msgid "Google Pay"
-msgstr "Google Pay"
-
-#. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_grabpay
 msgid "GrabPay"
 msgstr "GrabPay"
@@ -264,6 +254,11 @@ msgid "PayNow"
 msgstr "PayNow"
 
 #. module: payment_stripe
+#: model:payment.method,name:payment_stripe.payment_method_paypal
+msgid "PayPal"
+msgstr ""
+
+#. module: payment_stripe
 #: model:ir.model,name:payment_stripe.model_payment_provider
 msgid "Payment Provider"
 msgstr "Betaalprovider"
@@ -293,11 +288,6 @@ msgstr "Betalingstransactie"
 #: code:addons/payment_stripe/static/src/interactions/payment_form.js:0
 msgid "Payment processing failed"
 msgstr "Betalingsverwerking mislukt"
-
-#. module: payment_stripe
-#: model:payment.method,name:payment_stripe.payment_method_paypal
-msgid "Paypal"
-msgstr "Paypal"
 
 #. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_pix
@@ -514,20 +504,3 @@ msgstr "Zip"
 #: model:payment.method,name:payment_stripe.payment_method_ideal_brand
 msgid "iDEAL"
 msgstr "iDEAL"
-
-#~ msgid "Connect Stripe"
-#~ msgstr "Connect met Stripe"
-
-#~ msgid ""
-#~ "You cannot set the provider state to Enabled until your onboarding to "
-#~ "Stripe is completed."
-#~ msgstr ""
-#~ "Je kunt de status van de provider niet op geactiveerd instellen zolang je "
-#~ "onboarding met Stripe niet voltooid is."
-
-#~ msgid ""
-#~ "You cannot set the provider to Test Mode while it is linked with your "
-#~ "Stripe account."
-#~ msgstr ""
-#~ "Je kunt de provider niet in de testmodus zetten terwijl deze is gekoppeld "
-#~ "aan je Stripe-account."

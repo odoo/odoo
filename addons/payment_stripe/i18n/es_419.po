@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 13:43+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -64,11 +64,6 @@ msgstr "American Express"
 #: model:ir.module.module,summary:base.module_payment_stripe
 msgid "An Irish-American payment provider covering the US and many others."
 msgstr ""
-
-#. module: payment_stripe
-#: model:payment.method,name:payment_stripe.payment_method_apple_pay
-msgid "Apple Pay"
-msgstr "Apple Pay"
 
 #. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_bacs_direct_debit
@@ -186,11 +181,6 @@ msgid "Get your Secret and Publishable keys"
 msgstr "Obtenga sus claves secreta y pública"
 
 #. module: payment_stripe
-#: model:payment.method,name:payment_stripe.payment_method_google_pay
-msgid "Google Pay"
-msgstr "Google Pay"
-
-#. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_grabpay
 msgid "GrabPay"
 msgstr "GrabPay"
@@ -259,6 +249,11 @@ msgid "PayNow"
 msgstr "PayNow"
 
 #. module: payment_stripe
+#: model:payment.method,name:payment_stripe.payment_method_paypal
+msgid "PayPal"
+msgstr ""
+
+#. module: payment_stripe
 #: model:ir.model,name:payment_stripe.model_payment_provider
 msgid "Payment Provider"
 msgstr "Proveedor de pago"
@@ -288,11 +283,6 @@ msgstr "Transacción de pago"
 #: code:addons/payment_stripe/static/src/interactions/payment_form.js:0
 msgid "Payment processing failed"
 msgstr "Error al procesar el pago"
-
-#. module: payment_stripe
-#: model:payment.method,name:payment_stripe.payment_method_paypal
-msgid "Paypal"
-msgstr "PayPal"
 
 #. module: payment_stripe
 #: model:payment.method,name:payment_stripe.payment_method_pix
@@ -506,20 +496,3 @@ msgstr "Zip"
 #: model:payment.method,name:payment_stripe.payment_method_ideal_brand
 msgid "iDEAL"
 msgstr "iDEAL"
-
-#~ msgid "Connect Stripe"
-#~ msgstr "Conectar a Stripe"
-
-#~ msgid ""
-#~ "You cannot set the provider state to Enabled until your onboarding to "
-#~ "Stripe is completed."
-#~ msgstr ""
-#~ "No es posible establecer el estado del proveedor como habilitado hasta "
-#~ "que termine su integración con Stripe."
-
-#~ msgid ""
-#~ "You cannot set the provider to Test Mode while it is linked with your "
-#~ "Stripe account."
-#~ msgstr ""
-#~ "No puede establecer al proveedor en modo de prueba mientras esté "
-#~ "vinculado a su cuenta de Stripe."
