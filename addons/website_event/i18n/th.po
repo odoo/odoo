@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 18:21+0000\n"
 "Last-Translator: Nusara Boonma <nuboo@odoo.com>\n"
 "Language-Team: Thai <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -89,41 +89,46 @@ msgid ""
 msgstr "<em>เขียนโควทจากผู้เข้าร่วมงานของคุณที่นี่ มันสร้างความมั่นใจในกิจกรรมของคุณ</em>"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_pages_kanban_view
-msgid "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
-msgstr "<i class=\"oi me-1\" data-icon=\"public\" title=\"เว็บไซต์\"/>"
+#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"download\"/>\n"
+"            Tickets"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
 msgid ""
-"<i class=\"oi me-2 text-muted\" data-icon=\"location_on\" title=\"Location\"/"
-">"
+"<i class=\"oi me-2 text-muted\" data-icon=\"location_on\" title=\"Location\" "
+"role=\"img\" aria-label=\"Location\"/>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_slot_registration
-msgid "<i class=\"oi me-2\" data-icon=\"arrow_left\"/><small>Previous</small>"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"arrow_left\" role=\"img\" aria-"
+"hidden=\"true\"/><small>Previous</small>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
-msgid "<i class=\"oi me-2\" data-icon=\"block\"/>Sold Out"
-msgstr "<i class=\"oi me-2\" data-icon=\"block\"/>ขายหมดแล้ว"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_description_full
-msgid "<i class=\"oi me-2\" data-icon=\"check\" role=\"img\"/>Registered"
-msgstr "<i class=\"oi me-2\" data-icon=\"check\" role=\"img\"/>ลงทะเบียนแล้ว"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"block\" role=\"img\" aria-hidden=\"true\"/"
+">Sold Out"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
-msgid "<i class=\"oi me-2\" data-icon=\"check\"/>Registered"
-msgstr "<i class=\"oi me-2\" data-icon=\"check\"/>ลงทะเบียนแล้ว"
+#: model_terms:ir.ui.view,arch_db:website_event.event_description_full
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/"
+">Registered"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                                    <span> Los Angeles, CA, United States</"
 "span>"
 msgstr ""
@@ -131,14 +136,22 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/>Los "
-"Los Angeles, CA, United States"
+"<i class=\"oi me-2\" data-icon=\"location_on\" role=\"img\" aria-"
+"hidden=\"true\"/>Los Los Angeles, CA, United States"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"schedule\" role=\"presentation\"/>8:15 PM"
+"<i class=\"oi me-2\" data-icon=\"schedule\" role=\"img\" aria-"
+"hidden=\"true\"/>8:15 PM"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
+msgid ""
+"<i class=\"oi mx-1 text-muted\" data-icon=\"east\" role=\"img\" aria-"
+"label=\"until\"/>"
 msgstr ""
 
 #. module: website_event
@@ -154,25 +167,38 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
 msgid ""
-"<i class=\"oi oi-filled me-2\" data-icon=\"calendar_today\" "
-"role=\"presentation\"/>August 23, 2025"
+"<i class=\"oi oi-filled me-2\" data-icon=\"calendar_today\" role=\"img\" "
+"aria-hidden=\"true\"/>August 23, 2025"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.navbar
 msgid ""
-"<i class=\"oi\" data-icon=\"chevron_backward\"/>\n"
+"<i class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                <span>All Events</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"chevron_backward\"/>\n"
-"                <span>กิจกรรมทั้งหมด</span>"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.searched_tags
+msgid ""
+"<i class=\"oi\" data-icon=\"close_small\" role=\"img\" aria-label=\"Remove "
+"tag\"/>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_full
 msgid ""
-"<i class=\"oi\" data-icon=\"location_on\" title=\"Location\"/> Online event"
+"<i class=\"oi\" data-icon=\"location_on\" role=\"img\" aria-hidden=\"true\"/"
+"> Online event"
 msgstr ""
-"<i class=\"oi\" data-icon=\"location_on\" title=\"Location\"/> กิจกรรมออนไลน์"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_pages_kanban_view
+msgid ""
+"<i class=\"oi\" data-icon=\"public\" role=\"img\" aria-label=\"Website\" "
+"title=\"Website\"/>"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
@@ -191,14 +217,30 @@ msgstr "<small class=\"text-muted\">เพิ่มลงในปฏิทิ�
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_slot_registration
-msgid "<small>Next</small><i class=\"oi ms-2\" data-icon=\"arrow_right\"/>"
+msgid ""
+"<small>Next</small><i class=\"oi ms-2\" data-icon=\"arrow_right\" "
+"role=\"img\" aria-hidden=\"true\"/>"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid ""
+"<span class=\"d-none d-sm-inline-block\" aria-hidden=\"true\">Google "
+"Calendar</span>"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid ""
+"<span class=\"d-none d-sm-inline-block\" aria-hidden=\"true\">iCal/Outlook</"
+"span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_entry_preview_data
 msgid ""
 "<span class=\"fs-5\"><i class=\"oi me-2\" data-icon=\"location_on\" "
-"role=\"presentation\"/>Los Angeles, CA, United States</span>"
+"role=\"img\" aria-hidden=\"true\"/>Los Angeles, CA, United States</span>"
 msgstr ""
 
 #. module: website_event
@@ -214,12 +256,12 @@ msgid ""
 "<span class=\"o_cc o_cc1 d-inline-flex justify-content-center flex-wrap "
 "gap-3 my-3 border py-2 px-3 rounded-pill\">\n"
 "                    <i class=\"oi oi-filled\" data-icon=\"calendar_today\" "
-"role=\"presentation\"/>\n"
+"role=\"img\" aria-hidden=\"true\"/>\n"
 "                    <strong>Harmony Under the Stars</strong>\n"
 "                    <span class=\"text-muted\">August 23, 2025 - 8:15 PM</"
 "span>\n"
 "                    <span class=\"text-primary\">Register <i class=\"oi\" "
-"data-icon=\"east\" role=\"presentation\"/></span>\n"
+"data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/></span>\n"
 "                </span>"
 msgstr ""
 
@@ -261,15 +303,17 @@ msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.events_list
-msgid "<span class=\"oi me-1\" data-icon=\"add\"/> Create an Event"
-msgstr "<span class=\"oi me-1\" data-icon=\"add\"/> สร้างกิจกรรม"
+msgid ""
+"<span class=\"oi me-1\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/"
+"> Create an Event"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
 msgid ""
 "<span class=\"text-danger\">\n"
 "                                        <i class=\"oi me-2\" data-"
-"icon=\"block\"/>Sold Out\n"
+"icon=\"block\" role=\"img\" aria-hidden=\"true\"/>Sold Out\n"
 "                                    </span>"
 msgstr ""
 
@@ -277,28 +321,28 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_badge
 msgid ""
 "<span class=\"text-primary text-nowrap\">Register Now <i class=\"oi\" data-"
-"icon=\"east\"/></span>"
+"icon=\"east\" role=\"img\" aria-hidden=\"true\"/></span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_offset_preview_data
 msgid ""
-"<span><i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/"
-">Los Angeles, CA, United States</span>"
+"<span><i class=\"oi me-2\" data-icon=\"location_on\" role=\"img\" aria-"
+"hidden=\"true\"/>Los Angeles, CA, United States</span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_offset_preview_data
 msgid ""
-"<span><i class=\"oi me-2\" data-icon=\"schedule\" role=\"presentation\"/"
-">8:15 PM</span>"
+"<span><i class=\"oi me-2\" data-icon=\"schedule\" role=\"img\" aria-"
+"hidden=\"true\"/>8:15 PM</span>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
 msgid ""
 "<span><i class=\"oi oi-filled me-2\" data-icon=\"calendar_today\" "
-"role=\"presentation\"/>August 23, 2025 at 8:15 PM</span>"
+"role=\"img\" aria-hidden=\"true\"/>August 23, 2025 at 8:15 PM</span>"
 msgstr ""
 
 #. module: website_event
@@ -423,14 +467,29 @@ msgid "About us"
 msgstr "เกี่ยวกับเรา"
 
 #. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Add"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Add a ticket"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid "Add to"
+msgstr ""
+
+#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
 msgid "Add to Google"
 msgstr "เพิ่มลงใน Google"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
-msgid "Add to Google Agenda"
-msgstr "เพิ่มลงใน Google Agenda"
+msgid "Add to Google Calendar"
+msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
@@ -446,11 +505,6 @@ msgstr "เพิ่มลงใน iCal"
 #: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
 msgid "Add to iCal/Outlook"
 msgstr "เพิ่มลงใน iCal/Outlook"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
-msgid "Add to your calendar"
-msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.index_topbar
@@ -696,12 +750,8 @@ msgstr "วันที่"
 msgid ""
 "Defines the Visibility of the Event on the Website and searches.\n"
 "\n"
-"            Note that the EventEvent is however always available via its "
-"link."
+"            Note that the Event is however always available via its link."
 msgstr ""
-"กำหนดการมองเห็นของกิจกรรมบนเว็บไซต์และในการค้นหา\n"
-"\n"
-"โปรดทราบว่ากิจกรรมจะยังคงเข้าถึงได้เสมอผ่านลิงก์โดยตรง"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
@@ -755,11 +805,6 @@ msgid "Download All Tickets"
 msgstr "ดาวน์โหลดตั๋วทั้งหมด"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
-msgid "Download Tickets"
-msgstr ""
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.layout
 msgid "Drag blocks here to add them on all events"
 msgstr ""
@@ -788,18 +833,15 @@ msgid "Event Community Menus"
 msgstr "เมนูอีเวนต์ชุมชน"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_complete
-msgid "Event Details"
-msgstr "รายละเอียดกิจกรรม"
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_full
 msgid "Event Info"
 msgstr "ข้อมูลกิจกรรม"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
-msgid "Event Info <i class=\"oi\" data-icon=\"chevron_right\"/>"
+msgid ""
+"Event Info <i class=\"oi\" data-icon=\"chevron_right\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
@@ -916,6 +958,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:website_event.field_website_visitor__event_ids
 #: model:ir.module.module,shortdesc:base.module_website_event
 #: model:ir.ui.menu,name:website_event.menu_event_pages
+#: model:website.menu,name:website_event.190_menu_events
+#: model:website.menu,name:website_event.191_menu_events
 #: model:website.menu,name:website_event.menu_events
 #: model_terms:ir.ui.view,arch_db:website_event.index_topbar
 #: model_terms:ir.ui.view,arch_db:website_event.snippets
@@ -991,7 +1035,9 @@ msgstr "มองเห็นส่วนท้าย"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_card
-msgid "Get Tickets <i class=\"oi\" data-icon=\"chevron_right\"/>"
+msgid ""
+"Get Tickets <i class=\"oi\" data-icon=\"chevron_right\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
@@ -1000,10 +1046,14 @@ msgid "Get directions"
 msgstr "รับเส้นทาง"
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
 msgid "Google Agenda"
 msgstr "Google Agenda"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
+msgid "Google Calendar"
+msgstr ""
 
 #. module: website_event
 #. odoo-python
@@ -1147,16 +1197,6 @@ msgstr "กำลังเข้าร่วม"
 #: model:ir.model.fields,field_description:website_event.field_event_tag_category__is_published
 msgid "Is Published"
 msgstr "เผยแพร่"
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
-msgid "Join online"
-msgstr ""
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.registration_ticket_access
-msgid "Join online <i class=\"oi ms-1\" data-icon=\"public\"/>"
-msgstr ""
 
 #. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_website_event_menu__write_uid
@@ -1315,6 +1355,17 @@ msgid "Online Events"
 msgstr "กิจกรรมออนไลน์"
 
 #. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.event_card
+#: model_terms:ir.ui.view,arch_db:website_event.registration_complete
+msgid "Online event"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.navbar_dropdown
+msgid "Open / Close dropdown"
+msgstr ""
+
+#. module: website_event
 #. odoo-python
 #: code:addons/website_event/models/website_snippet_filter.py:0
 msgid "OpenWood Collection Online Reveal"
@@ -1461,6 +1512,141 @@ msgid ""
 "\n"
 "Create a great \"About us\" page by presenting your team efficiently.\n"
 msgstr ""
+"จัดอีเวนต์ การฝึกอบรม และการสัมมนาผ่านเว็บ\n"
+"-----------------------------------------\n"
+"\n"
+"### กำหนดการ โปรโมท ขาย จัดระเบียบ\n"
+"\n"
+"จัดระเบียบ โปรโมท และขายอีเวนต์ออนไลน์ ไม่ว่าคุณจะจัดการประชุม การฝึกอบรม "
+"หรือการสัมมนาผ่านเว็บ Odoo ให้ฟีเจอร์ทั้งหมดที่คุณต้องการในการจัดการอีเวนต์ของคุณ\n"
+"\n"
+"สร้างหน้าอีเวนต์ที่ยอดเยี่ยม\n"
+"-------------------------------\n"
+"\n"
+"### กำจัดโปรแกรมแก้ไข WYSIWYG แบบเดิม\n"
+"\n"
+"สร้างหน้าอีเวนต์ที่สวยงามด้วยการลากและวาง *'บล็อกสำเร็จรูป'* ที่ออกแบบมาอย่างดี "
+"เผยแพร่ภาพอีเวนต์ ผู้บรรยาย กำหนดการ ฯลฯ\n"
+"\n"
+"วิธีการ *'แก้ไขอินไลน์'* อันเป็นเอกลักษณ์ของ Odoo "
+"ทำให้การสร้างเว็บไซต์เป็นเรื่องง่ายอย่างน่าประหลาดใจ “บางทีต้องแนะนำผู้บรรยาย "
+"เปลี่ยนราคาบัตรเข้างาน อัปเดตแบนเนอร์ โปรโมทสปอนเซอร์ไหม?” เพียงคลิกและเปลี่ยนก็ทำได้ทันที\n"
+"\n"
+"ขายบัตรออนไลน์\n"
+"-------------------\n"
+"\n"
+"### ทำให้ขั้นตอนการลงทะเบียนและการชำระเงินเป็นแบบอัตโนมัติ\n"
+"\n"
+"ขายการลงทะเบียนเข้าร่วมอีเวนต์ของคุณด้วยฟีเจอร์การซื้อบัตรหลายใบ "
+"อีเวนต์สามารถจัดขึ้นได้ฟรีหรือมีค่าธรรมเนียม "
+"ผู้เข้าร่วมสามารถชำระเงินออนไลน์ด้วยบัตรเครดิตหรือใบแจ้งหนี้ ขึ้นอยู่กับการกำหนดค่าของคุณ\n"
+"\n"
+"เพิ่มยอดขายของคุณด้วยราคาสำหรับผู้ที่จองล่วงหน้า เงื่อนไขพิเศษสำหรับสมาชิก "
+"หรือบริการพิเศษด้วยบัตรหลายใบ\n"
+"\n"
+"การผสานการใช้งานกับ Google Analytics ที่สะอาดตา\n"
+"------------------------------------\n"
+"\n"
+"### ควบคุมช่องทางการขายของคุณด้วย Google Analytics\n"
+"\n"
+"มองเห็นช่องทางการขายของคุณอย่างชัดเจน เครื่องมือติดตาม Google Analytics ของ Odoo "
+"ได้รับการกำหนดค่าตามค่าเริ่มต้นเพื่อติดตามอีเวนต์ทุกประเภทที่เกี่ยวข้องกับตะกร้าสินค้า "
+"คำกระตุ้นการตัดสินใจ และอีกมากมาย\n"
+"\n"
+"เนื่องจากเครื่องมือทางการตลาดของ Odoo (การส่งจดหมายจำนวนมาก แคมเปญ) เชื่อมโยงกับ "
+"Google Analytics คุณจึงเห็นภาพรวมของธุรกิจของคุณได้\n"
+"\n"
+"ส่งเสริมอีเวนต์อย่างมีประสิทธิภาพ\n"
+"-------------------------------\n"
+"\n"
+"### การส่งจดหมายจำนวนมากและโซเชียลมีเดีย\n"
+"\n"
+"ใช้การแบ่งส่วน การบูรณาการเครือข่ายโซเชียล "
+"และฟีเจอร์การส่งจดหมายจำนวนมากเพื่อโปรโมทอีเวนต์ของคุณไปยังผู้ชมที่เหมาะสม "
+"ตั้งค่าอีเมลอัตโนมัติถึงผู้เข้าร่วมเพื่อส่งรายละเอียดในนาทีสุดท้ายให้พวกเขา\n"
+"\n"
+"ธีมที่ใช้งานง่ายและเหมาะสำหรับนักออกแบบ\n"
+"------------------------\n"
+"\n"
+"### นักออกแบบชื่นชอบที่จะทำงานกับ Odoo\n"
+"\n"
+"ธีมที่ยอดเยี่ยมและออกแบบได้ง่าย คุณไม่จำเป็นต้องพัฒนาเพื่อสร้างเพจ ธีม "
+"หรือแบบเอกสารสำเร็จรูปใหม่ เราใช้โครงสร้าง HTML ที่ชัดเจน, [bootstrap](http://"
+"getbootstrap.com/) CSS "
+"และความเป็นโมดูลของเราทำให้สามารถเผยแพร่ธีมของคุณได้อย่างง่ายดาย\n"
+"\n"
+"การใช้งานบล็อกสำเร็จรูปช่วยให้เว็บไซต์สะอาดอยู่เสมอหลังจากที่ผู้ใช้เริ่มสร้างเนื้อหาใหม่\n"
+"\n"
+"ทำให้อีเวนต์ของคุณแสดงให้ผู้คนเห็นมากขึ้น\n"
+"----------------------------\n"
+"\n"
+"### เครื่องมือ SEO บนปลายนิ้วของคุณ\n"
+"\n"
+"เครื่องมือ SEO พร้อมใช้งานโดยไม่ต้องกำหนดค่าใดๆ Odoo แนะนำคำสำคัญตามคำค้นหามากที่สุดของ "
+"Google และ Google Analytics ติดตามอีเวนต์ของรถเข็นช้อปปิ้งของคุณ "
+"และแผนผังเว็บไซต์จะถูกสร้างขึ้นโดยอัตโนมัติ\n"
+"\n"
+"เรายังสร้างเนื้อหาที่มีโครงสร้างโดยอัตโนมัติเพื่อโปรโมทอีเวนต์และสินค้าของคุณใน Google "
+"อย่างมีประสิทธิภาพ\n"
+"\n"
+"ใช้ประโยชน์จากโซเชียลมีเดีย\n"
+"---------------------\n"
+"\n"
+"### เพิ่มประสิทธิภาพ: จากโฆษณาไปจนถึง Conversion\n"
+"\n"
+"สร้างแลนดิ้งเพจใหม่ได้อย่างง่ายดายด้วยฟีเจอร์การแก้ไขอินไลน์ของ Odoo "
+"ส่งผู้เยี่ยมชมแคมเปญการตลาดต่างๆ ของคุณไปยังหน้าแลนดิ้งเพจของอีเวนต์เพื่อเพิ่มประสิทธิภาพ "
+"Conversion\n"
+"\n"
+"และอีกมากมาย...\n"
+"----------------\n"
+"\n"
+"### กำหนดการ\n"
+"\n"
+"- ปฏิทินอีเวนต์\n"
+"- เผยแพร่เอกสารที่เกี่ยวข้อง\n"
+"- การจัดสรรทรัพยากร\n"
+"- การจัดซื้ออัตโนมัติ (จัดเลี้ยง...)\n"
+"- สถานที่และผู้จัดงานหลายแห่ง\n"
+"- อินเตอร์เฟซมือถือ\n"
+"\n"
+"### ขาย\n"
+"\n"
+"- การขายออนไลน์หรือออฟไลน์\n"
+"- การออกใบแจ้งหนี้อัตโนมัติ\n"
+"- นโยบายการยกเลิก\n"
+"- ราคาเฉพาะสำหรับสมาชิก\n"
+"- แดชบอร์ดและการรายงาน\n"
+"\n"
+"### จัดระเบียบ\n"
+"\n"
+"- การวางแผนขั้นสูง\n"
+"- พิมพ์เหรียญรางวัล\n"
+"- ส่งอีเมลติดตามผลอัตโนมัติ\n"
+"- ความจุต่ำสุด/สูงสุด\n"
+"- จัดการชั้นเรียนและทรัพยากร\n"
+"- สร้างกลุ่มผู้เข้าร่วม\n"
+"- ทำการสำรวจสถิติอัตโนมัติ\n"
+"\n"
+"ผสานการใช้งานอย่างสมบูรณ์ร่วมกับแอปอื่นๆ\n"
+"---------------------------------\n"
+"\n"
+"### ใช้งานแอปโอเพนซอร์สนับร้อยได้ฟรี\n"
+"\n"
+"\n"
+"### อีคอมเมิร์ซ\n"
+"\n"
+"โปรโมทสินค้า ขายออนไลน์ เพิ่มประสิทธิภาพประสบการณ์การช็อปปิ้งของผู้เยี่ยมชม\n"
+"\n"
+"\n"
+"### บล็อก\n"
+"\n"
+"เขียนข่าว ดึงดูดผู้เยี่ยมชมใหม่ สร้างการติดตามของลูกค้า\n"
+"\n"
+"\n"
+"### ทีมงานของเรา\n"
+"\n"
+"สร้างหน้า \"เกี่ยวกับเรา\" ที่ยอดเยี่ยมโดยการนำเสนอทีมของคุณอย่างมีประสิทธิภาพ\n"
 
 #. module: website_event
 #. odoo-javascript
@@ -1594,22 +1780,24 @@ msgstr "สมัครตอนนี้"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_aside
-msgid "Register Now <i class=\"oi\" data-icon=\"east\" role=\"presentation\"/>"
+msgid ""
+"Register Now <i class=\"oi\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.dynamic_filter_template_event_event_single_card
-msgid "Register<i class=\"oi ms-2\" data-icon=\"east\" role=\"img\"/>"
-msgstr ""
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
-msgid "Register<i class=\"oi ms-2\" data-icon=\"east\" role=\"presentation\"/>"
+msgid ""
+"Register<i class=\"oi ms-2\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
-msgid "Register<i class=\"oi\" data-icon=\"east\" role=\"presentation\"/>"
+msgid ""
+"Register<i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">"
 msgstr ""
 
 #. module: website_event
@@ -1678,6 +1866,16 @@ msgstr "คงเหลือก่อนเริ่ม"
 #: model:ir.model.fields,help:website_event.field_event_event__start_remaining
 msgid "Remaining time before event starts (minutes)"
 msgstr "เวลาที่เหลือก่อนเริ่มอีเวนต์ (นาที)"
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Remove"
+msgstr ""
+
+#. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
+msgid "Remove a ticket"
+msgstr ""
 
 #. module: website_event
 #: model:event.question.answer,name:website_event.event_question_working_field_answer_2
@@ -1778,6 +1976,11 @@ msgid "Seo name"
 msgstr "ชื่อ Seo"
 
 #. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.index_topbar
+msgid "Set filters"
+msgstr ""
+
+#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_aside_preview_data
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_offset_preview_data
 #: model_terms:ir.ui.view,arch_db:website_event.s_event_upcoming_snippet_card_preview_data
@@ -1829,7 +2032,7 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_slot_registration
 msgid "Slots"
-msgstr ""
+msgstr "ช่วงเวลา"
 
 #. module: website_event
 #: model:event.question.answer,name:website_event.event_question_about_0_answer_0
@@ -1952,7 +2155,7 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_event_view_form
 msgid "Unschedule"
-msgstr ""
+msgstr "ยังไม่กำหนดเวลา"
 
 #. module: website_event
 #. odoo-python

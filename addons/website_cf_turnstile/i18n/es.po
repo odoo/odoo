@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 20:36+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -26,6 +26,9 @@ msgid ""
 "This module implements Cloudflare Turnstile so that you can prevent bot spam "
 "on your forms.\n"
 msgstr ""
+"\n"
+"Este módulo implementa Cloudflare Turnstile para que pueda prevenir el spam "
+"de bots en sus formularios.\n"
 
 #. module: website_cf_turnstile
 #: model:ir.model.fields,field_description:website_cf_turnstile.field_res_config_settings__turnstile_secret_key
@@ -40,7 +43,7 @@ msgstr "Clave del sitio de Cloudflare"
 #. module: website_cf_turnstile
 #: model:ir.module.module,shortdesc:base.module_website_cf_turnstile
 msgid "Cloudflare Turnstile"
-msgstr ""
+msgstr "Cloudflare Turnstile"
 
 #. module: website_cf_turnstile
 #. odoo-javascript
@@ -57,7 +60,7 @@ msgstr "Ajustes de configuración"
 #: model:ir.model.fields,field_description:website_cf_turnstile.field_ir_http__display_name
 #: model:ir.model.fields,field_description:website_cf_turnstile.field_res_config_settings__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: website_cf_turnstile
 #: model:ir.model,name:website_cf_turnstile.model_ir_http
@@ -80,16 +83,40 @@ msgstr ""
 "correctamente.\\n"
 
 #. module: website_cf_turnstile
+#. odoo-javascript
+#: code:addons/website_cf_turnstile/static/src/xml/turnstile.xml:0
+msgid "Privacy Policy"
+msgstr ""
+
+#. module: website_cf_turnstile
+#. odoo-javascript
+#: code:addons/website_cf_turnstile/static/src/xml/turnstile.xml:0
+msgid "Protected by Turnstile,"
+msgstr ""
+
+#. module: website_cf_turnstile
+#. odoo-javascript
+#: code:addons/website_cf_turnstile/static/src/website_builder/turnstile_form_option.xml:0
+msgid "Show Turnstile Policy"
+msgstr ""
+
+#. module: website_cf_turnstile
 #. odoo-python
 #: code:addons/website_cf_turnstile/models/ir_http.py:0
 msgid "Suspicious activity detected by Turnstile CAPTCHA."
 msgstr "El CAPTCHA de Turnstile detectó una actividad sospechosa"
 
 #. module: website_cf_turnstile
+#. odoo-javascript
+#: code:addons/website_cf_turnstile/static/src/xml/turnstile.xml:0
+msgid "Terms of use"
+msgstr ""
+
+#. module: website_cf_turnstile
 #. odoo-python
 #: code:addons/website_cf_turnstile/models/ir_http.py:0
-msgid "The CloudFlare human validation failed."
-msgstr "La validación humana de Cloudflare falló."
+msgid "The Cloudflare human validation failed."
+msgstr ""
 
 #. module: website_cf_turnstile
 #. odoo-python
@@ -132,5 +159,8 @@ msgstr ""
 msgid "Your request has timed out, please retry."
 msgstr "Se agotó el tiempo de espera de su solicitud. Vuelva a intentarlo."
 
-msgid "<i class=\"oi\" data-icon=\"east\"/> More info"
-msgstr "<i class=\"oi\" data-icon=\"east\"/> Más información"
+#. module: website_cf_turnstile
+#. odoo-javascript
+#: code:addons/website_cf_turnstile/static/src/xml/turnstile.xml:0
+msgid "apply."
+msgstr ""

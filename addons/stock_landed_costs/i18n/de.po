@@ -35,6 +35,12 @@ msgid ""
 "split of these costs among their stock moves in order to take them into "
 "account in your stock valuation.\n"
 msgstr ""
+"\n"
+"Einstandskostenverwaltung\n"
+"=======================\n"
+"Dieses Modul erlaubt das Hinzufügen der Mehrkosten für Kommissionierung und "
+"die Aufteilung dieser Kosten in den Lagerbuchungen, damit diese bei der "
+"Bestandsbewertung berücksichtigt werden können.\n"
 
 #. module: stock_landed_costs
 #. odoo-python
@@ -121,18 +127,18 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:stock_landed_costs.view_product_landed_cost_form
 #: model_terms:ir.ui.view,arch_db:stock_landed_costs.view_stock_landed_cost_form
 msgid "All Products"
-msgstr ""
+msgstr "Alle Produkte"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__allowed_product_ids
 msgid "Allowed Product"
-msgstr ""
+msgstr "Zulässiges Produkt"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_product_product__landed_cost_on_product_ids
 #: model:ir.model.fields,field_description:stock_landed_costs.field_product_template__landed_cost_on_product_ids
 msgid "Apply Landed Cost On"
-msgstr ""
+msgstr "Einstandskosten anwenden auf"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__target_model
@@ -512,7 +518,7 @@ msgstr "Journal für Einstandskosten"
 #. module: stock_landed_costs
 #: model:ir.model.fields,help:stock_landed_costs.field_stock_landed_cost__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material-Symbols-Icon, z. B. Checkliste"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__message_has_error
@@ -730,6 +736,11 @@ msgid ""
 "the AVCO or FIFO methods will have their calculated value affected by landed "
 "costs."
 msgstr ""
+"Die Einstandskosten werden standardmäßig nur auf diese Produkte angewendet, "
+"wenn sie im Transfer enthalten sind.\n"
+"Auch wenn Einstandskosten auf alle Waren angewendet werden können, wird ihr "
+"berechneter Wert nur bei Produkten, die nach der AVCO- oder FIFO-Methode "
+"bewertet werden, durch Einstandskosten beeinflusst."
 
 #. module: stock_landed_costs
 #: model_terms:ir.ui.view,arch_db:stock_landed_costs.view_stock_landed_cost_search
@@ -794,7 +805,7 @@ msgstr "Volumen"
 #. module: stock_landed_costs
 #: model:ir.module.module,shortdesc:base.module_stock_landed_costs
 msgid "WMS Landed Costs"
-msgstr ""
+msgstr "Lager Einstandskosten"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_valuation_adjustment_lines__weight

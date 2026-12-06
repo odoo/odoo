@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:45+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:20+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Burmese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -97,8 +97,19 @@ msgid "Geo Coder"
 msgstr ""
 
 #. module: base_geolocalize
+#: model:ir.model.fields,field_description:base_geolocalize.field_res_partner__geo_localization_error
+#: model:ir.model.fields,field_description:base_geolocalize.field_res_users__geo_localization_error
+msgid "Geo Localization Error"
+msgstr ""
+
+#. module: base_geolocalize
 #: model:ir.model,name:base_geolocalize.model_base_geo_provider
 msgid "Geo Provider"
+msgstr ""
+
+#. module: base_geolocalize
+#: model:ir.actions.server,name:base_geolocalize.ir_cron_geolocalize_required_partners_ir_actions_server
+msgid "Geolocalize Partners"
 msgstr ""
 
 #. module: base_geolocalize
@@ -113,6 +124,12 @@ msgid "Geolocation Updated On"
 msgstr ""
 
 #. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/res_partner.py:0
+msgid "Geolocation failed for %(partner_names)s: %(errors)s"
+msgstr ""
+
+#. module: base_geolocalize
 #: model:ir.model.fields,field_description:base_geolocalize.field_res_config_settings__geoloc_provider_googlemap_key
 msgid "Google Map API Key"
 msgstr ""
@@ -124,6 +141,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:base_geolocalize.field_res_partner__id
 msgid "ID"
 msgstr "နံပါတ်"
+
+#. module: base_geolocalize
+#: model:ir.model.fields,help:base_geolocalize.field_res_partner__should_be_geolocalized
+#: model:ir.model.fields,help:base_geolocalize.field_res_users__should_be_geolocalized
+msgid ""
+"Indicates whether the partner's address has changed, so we should "
+"geolocalize them from their new address."
+msgstr ""
 
 #. module: base_geolocalize
 #: model_terms:ir.ui.view,arch_db:base_geolocalize.res_config_settings_view_form
@@ -149,6 +174,12 @@ msgstr "အမည်"
 #. odoo-python
 #: code:addons/base_geolocalize/models/res_partner.py:0
 msgid "No match found for %(partner_names)s address(es)."
+msgstr ""
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/res_partner.py:0
+msgid "No match found for address: %(address)s"
 msgstr ""
 
 #. module: base_geolocalize
@@ -179,8 +210,21 @@ msgid "Provider %s is not implemented for geolocation service."
 msgstr ""
 
 #. module: base_geolocalize
+#: model:ir.model.fields,help:base_geolocalize.field_res_partner__geo_localization_error
+#: model:ir.model.fields,help:base_geolocalize.field_res_users__geo_localization_error
+msgid ""
+"Reason of the last failed geolocation, cleared when the address changes."
+msgstr ""
+
+#. module: base_geolocalize
 #: model_terms:ir.ui.view,arch_db:base_geolocalize.view_crm_partner_geo_form
 msgid "Refresh"
+msgstr ""
+
+#. module: base_geolocalize
+#: model:ir.model.fields,field_description:base_geolocalize.field_res_partner__should_be_geolocalized
+#: model:ir.model.fields,field_description:base_geolocalize.field_res_users__should_be_geolocalized
+msgid "Should Be Geolocalized"
 msgstr ""
 
 #. module: base_geolocalize
@@ -194,7 +238,7 @@ msgstr ""
 #: code:addons/base_geolocalize/models/base_geocoder.py:0
 msgid ""
 "Unable to geolocate, received the error:\n"
-"%s\n"
+"%(status)s %(message)s\n"
 "\n"
 "Google made this a paid feature.\n"
 "You should first enable billing on your Google account.\n"
@@ -225,3 +269,27 @@ msgstr ""
 #: code:addons/base_geolocalize/models/res_partner.py:0
 msgid "Warning"
 msgstr "❗သတိပေးချက်"
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/base_geocoder.py:0
+msgid "server answered with HTTP status %s"
+msgstr ""
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/base_geocoder.py:0
+msgid "server not reached"
+msgstr ""
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/base_geocoder.py:0
+msgid "timeout"
+msgstr ""
+
+#. module: base_geolocalize
+#. odoo-python
+#: code:addons/base_geolocalize/models/base_geocoder.py:0
+msgid "unexpected response format"
+msgstr ""

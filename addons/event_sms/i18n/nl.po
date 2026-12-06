@@ -78,9 +78,9 @@ msgstr ""
 "tz=object.event_id.date_tz, time_format='short', "
 "lang_code=object.partner_id.lang) + (', in %s' % "
 "object.event_id.contact_address_inline if "
-"object.event_id.contact_address_inline else '') + '.\\n"
-"Tot snel!' if object.event_id.contact_address_inline or 'website_published' "
-"not in object.event_id._fields else 'Kom naar %s/event/%i!' % "
+"object.event_id.contact_address_inline else '') + '.\\nTot snel!' if "
+"object.event_id.contact_address_inline or 'website_published' not in "
+"object.event_id._fields else 'Kom naar %s/event/%i!' % "
 "(object.get_base_url(), object.event_id.id) }}"
 
 #. module: event_sms
