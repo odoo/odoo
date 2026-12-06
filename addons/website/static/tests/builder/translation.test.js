@@ -1,6 +1,11 @@
 import { EditWebsiteSystrayItem } from "@website/client_actions/website_preview/edit_website_systray_item";
 import { setContent, setSelection } from "@html_editor/../tests/_helpers/selection";
-import { insertText, pasteHtml, pasteText } from "@html_editor/../tests/_helpers/user_actions";
+import {
+    deleteBackward,
+    insertText,
+    pasteHtml,
+    pasteText,
+} from "@html_editor/../tests/_helpers/user_actions";
 import { beforeEach, delay, describe, expect, globals, press, test } from "@odoo/hoot";
 import { animationFrame, manuallyDispatchProgrammaticEvent, queryOne } from "@odoo/hoot-dom";
 import { contains, mockService, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
@@ -15,6 +20,8 @@ import { expectElementCount } from "@html_editor/../tests/_helpers/ui_expectatio
 import { uniqueId } from "@web/core/utils/functions";
 import { TranslationPlugin } from "@website/builder/plugins/translation/translation_plugin";
 import { dummyBase64Img } from "@html_builder/../tests/helpers";
+import { firstLeaf } from "@html_editor/utils/dom_traversal";
+import { renderStaticFileBox } from "@html_editor/main/media/media_dialog/document_selector";
 
 defineWebsiteModels();
 
@@ -225,6 +232,28 @@ test("color span is inserted in a.btn (and s_badge) with a background to show th
     });
     expect(":iframe a .o_translation_state_inner_span").toHaveCount(1);
     expect(":iframe .s_badge .o_translation_state_inner_span").toHaveCount(1);
+});
+
+test("replacing the whole file name in translate mode should put the filler <br> inside the link", async () => {
+    const fileBoxEl = renderStaticFileBox(
+        "file.txt",
+        "text/plain",
+        "/web/content/1?download=true",
+        1
+    );
+    fileBoxEl.querySelector(".o_file_name_container").style.display = "flex";
+    const { getEditor } = await setupSidebarBuilderForTranslation({
+        websiteContent: getTranslateEditable({ inWrap: fileBoxEl.outerHTML }),
+    });
+
+    await contains(".modal .btn:contains(Ok, never show me this again)").click();
+    expect(":iframe .o_file_name_container > a > .o_translation_state_inner_span").toHaveCount(1);
+    await contains(":iframe .o_file_name_container a").click();
+    const textNode = firstLeaf(queryOne(":iframe .o_file_name_container a"));
+    setSelection({ anchorNode: textNode, anchorOffset: 0, focusOffset: textNode.length });
+    deleteBackward(getEditor());
+    expect(":iframe .o_file_name_container br").toHaveCount(1);
+    expect(":iframe .o_file_name_container > a br").toHaveCount(1);
 });
 
 test("adjacent s_badge elements should not be merged in translate mode", async () => {
