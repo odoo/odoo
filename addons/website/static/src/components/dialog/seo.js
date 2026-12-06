@@ -12,6 +12,7 @@ import { MediaDialog } from "@html_editor/main/media/media_dialog/media_dialog";
 import { getMimetype } from "@html_editor/utils/image";
 import { PLATFORMS } from "@html_editor/main/media/media_dialog/video_selector";
 import { WebsiteDialog } from "./dialog";
+import { lcpMeasurement } from "./lcp_measurement_utils";
 import {
     Component,
     markup,
@@ -1305,6 +1306,8 @@ export class OptimizeSEODialog extends Component {
                 };
             }
         }
+
+        Object.assign(data, await lcpMeasurement.measureLcpImages(this.website.pageDocument));
 
         await this.orm.write(this.object.model, [this.object.id], data, {
             context: {
