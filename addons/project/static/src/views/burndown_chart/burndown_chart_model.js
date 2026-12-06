@@ -17,6 +17,9 @@ export class BurndownChartModel extends GraphModel {
      * @param {Object} context
      */
     async _fetchStageInfo(context) {
+        if (this.orm.isSample) {
+            return {};
+        }
         const searchDomain =
             !context.active_id || !context.default_project_id
                 ? []
