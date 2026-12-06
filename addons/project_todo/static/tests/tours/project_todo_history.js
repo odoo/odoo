@@ -128,3 +128,62 @@ registry.category("web_tour.tours").add("project_todo_history_tour", {
         trigger: ".o_form_saved",
     },
 ]});
+
+registry.category("web_tour.tours").add("project_todo_last_history_steps_tour", {
+    steps: () => [
+        stepUtils.showAppsMenuItem(),
+        {
+            content: "Open the Todo app",
+            trigger: ".o_app[data-menu-xmlid='project_todo.menu_todo_todos']",
+            run: "click",
+        },
+        {
+            content: "Open Test History Todo",
+            trigger: ".o_kanban_view .o_kanban_record:contains(Test History Todo)",
+            run: "click",
+        },
+        ...changeDescriptionContentAndSave("0"),
+        {
+            content: "Open History Dialog",
+            trigger: ".o_cp_action_menus button[aria-label='Actions menu']",
+            run: "click",
+        },
+        {
+            trigger: ".dropdown-menu",
+        },
+        {
+            content: "Open History Dialog",
+            trigger: ".o_menu_item i[data-icon='history']",
+            run: "click",
+        },
+        {
+            trigger: ".modal .html-history-dialog.html-history-loaded",
+        },
+        {
+            content: "Verify that 2 revisions are displayed",
+            trigger: ".modal .html-history-dialog .o_revision_panel .list-group-item:count(2)",
+        },
+        {
+            content: "Go to the second revision related to the initial blank document",
+            trigger: ".modal .html-history-dialog .o_revision_panel .list-group-item:nth-child(2)",
+            run: "click",
+        },
+        {
+            trigger: ".modal .html-history-dialog.html-history-loaded",
+        },
+        {
+            trigger: ".modal button.btn-primary:enabled",
+            run: "click",
+        },
+        {
+            trigger: ".modal button.btn-primary:text(Restore)",
+            run: "click",
+        },
+        {
+            trigger: ".note-editable:empty",
+        },
+        // saving after a restore must keep the editor history in sync with the server
+        ...changeDescriptionContentAndSave("2"),
+        ...changeDescriptionContentAndSave("4"),
+    ],
+});

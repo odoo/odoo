@@ -73,3 +73,13 @@ class TestTodoUi(HttpCaseWithUserDemo):
         })
 
         self.start_tour('/odoo?debug=1', 'project_todo_history_tour', login='admin')
+
+    @users('admin')
+    def test_project_todo_last_history_steps(self):
+        """Restoring a version then editing and saving again must not raise a history divergence error."""
+        self.env['project.task'].create({
+            'name': 'Test History Todo',
+            'project_id': False,
+        })
+
+        self.start_tour('/odoo?debug=1,tests', 'project_todo_last_history_steps_tour', login='admin')

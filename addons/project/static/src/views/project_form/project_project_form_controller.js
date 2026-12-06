@@ -3,6 +3,9 @@ import { FormControllerWithHTMLExpander } from '@resource/views/form_with_html_e
 import { user } from "@web/core/user";
 import { formControllerProps } from "@web/views/form/form_controller";
 import { ProjectTemplateDropdown } from "../components/project_template_dropdown";
+import { _t } from "@web/core/l10n/translation";
+import { useService } from "@web/core/utils/hooks";
+import { openVersionHistoryDialog } from "@project/utils/version_history";
 
 export class ProjectProjectFormController extends FormControllerWithHTMLExpander {
     static components = {
@@ -16,6 +19,7 @@ export class ProjectProjectFormController extends FormControllerWithHTMLExpander
 
     setup() {
         super.setup();
+        this.notifications = useService("notification");
         onWillStart(async () => {
             this.isProjectManager = await user.hasGroup('project.group_project_manager');
             this.featuresToObserve = await this.orm.call(
@@ -35,7 +39,16 @@ export class ProjectProjectFormController extends FormControllerWithHTMLExpander
         if (actionMenuItems.archive.isAvailable) {
             actionMenuItems.archive.isAvailable = () => this.isProjectManager;
         }
-        return actionMenuItems;
+        return {
+            ...actionMenuItems,
+            openHistoryDialog: {
+                isAvailable: () => this.isProjectManager,
+                sequence: 15,
+                icon: "history",
+                description: _t("Version History"),
+                callback: () => this.openHistoryDialog(),
+            },
+        };
     }
 
     /**
@@ -60,5 +73,18 @@ export class ProjectProjectFormController extends FormControllerWithHTMLExpander
                 this.model.action.doAction("reload_context");
             }
         }
+    }
+
+    openHistoryDialog() {
+        openVersionHistoryDialog({
+            record: this.model.root,
+            dialog: this.dialogService,
+            notification: this.notifications,
+            title: _t("Project Description History"),
+            noHistoryMessage: _t(
+                "The project description lacks any past content that could be restored at the moment."
+            ),
+            emptyContentMessage: _t("The project description was empty at the time."),
+        });
     }
 }
