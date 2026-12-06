@@ -35,7 +35,7 @@ patch(Composer.prototype, {
     },
     get wysiwygConfig() {
         const config = super.wysiwygConfig;
-        if (!this.composerService.htmlEnabled) {
+        if (!this.advancedComposerActive()) {
             return config;
         }
         return { ...config, Plugins: [...config.Plugins, TranslatePlugin] };

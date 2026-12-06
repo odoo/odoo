@@ -20,7 +20,7 @@ import { press, waitFor, waitForNone } from "@odoo/hoot-dom";
 describe.current.tags("desktop");
 defineMailModels();
 
-test('[text composer] display command suggestions on typing "/"', async () => {
+test('display command suggestions on typing "/"', async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
         name: "General",
@@ -33,64 +33,18 @@ test('[text composer] display command suggestions on typing "/"', async () => {
     await waitFor(".o-mail-Composer-suggestionList .o-open:count(1)");
 });
 
-test.tags("html composer");
-test("display command suggestions on typing '/'", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "General",
-        channel_type: "channel",
-    });
-    await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "/");
-    await waitFor(".o-mail-Composer-suggestionList .o-open:count(1)");
-});
-
-test("[text composer] use a command for a specific channel type", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ channel_type: "chat" });
-    await start();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html.odoo-editor-editable");
-    await containsTextInComposer(".o-mail-Composer", "");
-    await insertTextInComposer(".o-mail-Composer", "/");
-    await contains(".o-mail-Composer-suggestion strong:text('who'):count(1)").click();
-    await containsTextInComposer(".o-mail-Composer", "/who\u00a0");
-});
-
-test.tags("html composer");
 test("use a command for a specific channel type", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ channel_type: "chat" });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
+    await focus(".o-mail-Composer-html.odoo-editor-editable");
+    await containsTextInComposer(".o-mail-Composer", "");
     await insertTextInComposer(".o-mail-Composer", "/");
     await contains(".o-mail-Composer-suggestion strong:text('who'):count(1)").click();
     await containsTextInComposer(".o-mail-Composer", "/who\u00a0");
 });
 
-test("[text composer] command suggestion should only open if command is the first character", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "General",
-        channel_type: "channel",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html.odoo-editor-editable");
-    await containsTextInComposer(".o-mail-Composer", "");
-    await insertTextInComposer(".o-mail-Composer", "bluhbluh");
-    await containsTextInComposer(".o-mail-Composer", "bluhbluh");
-    await insertTextInComposer(".o-mail-Composer", "/");
-    // weak test, no guarantee that we waited long enough for the potential list to open
-    await waitForNone(".o-mail-Composer-suggestionList .o-open");
-});
-
-test.tags("html composer");
 test("command suggestion should only open if command is the first character", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -98,9 +52,9 @@ test("command suggestion should only open if command is the first character", as
         channel_type: "channel",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
+    await focus(".o-mail-Composer-html.odoo-editor-editable");
+    await containsTextInComposer(".o-mail-Composer", "");
     await insertTextInComposer(".o-mail-Composer", "bluhbluh");
     await containsTextInComposer(".o-mail-Composer", "bluhbluh");
     await insertTextInComposer(".o-mail-Composer", "/");
@@ -209,7 +163,7 @@ test("mention suggestion are shown after deleting a character", async () => {
     await waitFor(".o-mail-Composer-suggestion strong:text('John Doe'):count(1)");
 });
 
-test("[text composer] command suggestion are shown after deleting a character", async () => {
+test("command suggestion are shown after deleting a character", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "John Doe" });
     const channelId = pyEnv["discuss.channel"].create({
@@ -229,30 +183,6 @@ test("[text composer] command suggestion are shown after deleting a character", 
     await waitForNone(".o-mail-Composer-suggestion strong:text('help')");
     const editor = getEditorFromComposerEl(".o-mail-Composer-html");
     deleteBackward(editor);
-    await waitFor(".o-mail-Composer-suggestion strong:text('help'):count(1)");
-});
-
-test.tags("html composer");
-test("command suggestion are shown after deleting a character", async () => {
-    const pyEnv = await startServer();
-    const partnerId = pyEnv["res.partner"].create({ name: "John Doe" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "General",
-        channel_type: "channel",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ partner_id: partnerId }),
-        ],
-    });
-    await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "/he");
-    await waitFor(".o-mail-Composer-suggestion strong:text('help'):count(1)");
-    await insertTextInComposer(".o-mail-Composer", "e");
-    await waitForNone(".o-mail-Composer-suggestion strong:text('help')");
-    await press("Backspace");
     await waitFor(".o-mail-Composer-suggestion strong:text('help'):count(1)");
 });
 

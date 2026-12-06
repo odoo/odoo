@@ -12,7 +12,7 @@ import {
 import { describe, expect, test } from "@odoo/hoot";
 import { waitFor, waitForNone } from "@odoo/hoot-dom";
 import { disableAnimations } from "@odoo/hoot-mock";
-import { contains, getService, serverState } from "@web/../tests/web_test_helpers";
+import { contains, serverState } from "@web/../tests/web_test_helpers";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 
 import { range } from "@web/core/utils/numbers";
@@ -176,8 +176,7 @@ test("can reply to logged note in chatter", async () => {
     await waitForNone(".o-dropdown-item:contains('Reply')");
 });
 
-test.tags("html composer");
-test("reply to logged note in chatter keeps prefilled mention in html composer", async () => {
+test("reply to logged note in chatter keeps prefilled mention", async () => {
     const pyEnv = await startServer();
     const partnerBId = pyEnv["res.partner"].create({ name: "Partner B" });
     pyEnv["mail.message"].create({
@@ -190,7 +189,6 @@ test("reply to logged note in chatter keeps prefilled mention in html composer",
         ])[0],
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openFormView("res.partner", serverState.partnerId);
     await hover(".o-mail-Message:contains('Test message from B')");
     await click(".o-mail-Message:contains('Test message from B') [title='Expand']");
@@ -307,7 +305,7 @@ test("replying to a note restores focus on an already open composer", async () =
     await waitFor(".o-mail-Composer.o-focused:count(1)");
 });
 
-test.tags("focus required", "html composer");
+test.tags("focus required");
 test("Click reply to note again preserves composer content", async () => {
     const pyEnv = await startServer();
     pyEnv["mail.message"].create([
@@ -322,19 +320,18 @@ test("Click reply to note again preserves composer content", async () => {
         },
     ]);
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openFormView("res.partner", serverState.partnerId);
     await hover(".o-mail-Message:contains(I am Justice)");
     await click(".o-mail-Message:contains(I am Justice) [title='Expand']");
     await click(".o-dropdown-item:text('Reply')");
     await waitFor(".o-mail-Composer.o-focused:count(1)");
     const editor = await waitForComposerEditor(".o-mail-Composer");
-    pasteHtml(editor, "<strong>Strong Text</strong>");
+    pasteHtml(editor, "Some Text");
     await waitFor(
-        ".o-mail-Composer-html.odoo-editor-editable:text('@Batman Strong Text'):has(a.o_mail_redirect:text('@Batman')):has(strong:text('Strong Text')):count(1)"
+        ".o-mail-Composer-html.odoo-editor-editable:text('@Batman Some Text'):has(a.o_mail_redirect:text('@Batman')):count(1)"
     );
     // check the exact textContent because :text() validates the rendered text, not the NBSP separator.
-    expect(editor.editable.textContent).toBe("\uFEFF@Batman\uFEFF\u00A0Strong Text");
+    expect(editor.editable.textContent).toBe("\uFEFF@Batman\uFEFF\u00A0Some Text");
     await click("button.active:text('Log note')");
     await waitForNone(".o-mail-Composer");
     await hover(".o-mail-Message:contains(I am Justice)");
@@ -342,10 +339,10 @@ test("Click reply to note again preserves composer content", async () => {
     await click(".o-dropdown-item:text('Reply')");
     await waitFor(".o-mail-Composer.o-focused:count(1)");
     await waitFor(
-        ".o-mail-Composer-html.odoo-editor-editable:text('@Batman Strong Text'):has(a.o_mail_redirect:text('@Batman')):has(strong:text('Strong Text')):count(1)"
+        ".o-mail-Composer-html.odoo-editor-editable:text('@Batman Some Text'):has(a.o_mail_redirect:text('@Batman')):count(1)"
     );
     const reopenedEditor = await waitForComposerEditor(".o-mail-Composer");
-    expect(reopenedEditor.editable.textContent).toBe("\uFEFF@Batman\uFEFF\u00A0Strong Text");
+    expect(reopenedEditor.editable.textContent).toBe("\uFEFF@Batman\uFEFF\u00A0Some Text");
 });
 
 test("preserve the link formatting for message in reply", async () => {

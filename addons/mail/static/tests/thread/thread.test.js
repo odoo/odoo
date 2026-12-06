@@ -944,7 +944,7 @@ test("opening a thread with failed prefetch retries the load", async () => {
 });
 
 test.tags("focus required");
-test("[text composer] Opening thread with needaction messages should mark all messages of thread as read", async () => {
+test("Opening thread with needaction messages should mark all messages of thread as read", async () => {
     const pyEnv = await startServer();
     pyEnv["res.users"].write(serverState.userId, { notification_type: "inbox" });
     const [channelId, salesId] = pyEnv["discuss.channel"].create([
@@ -991,67 +991,6 @@ test("[text composer] Opening thread with needaction messages should mark all me
         res_partner_id: serverState.partnerId,
     });
     // simulate receiving a new needaction message
-    const [partner] = pyEnv["res.partner"].read(serverState.partnerId);
-    pyEnv["bus.bus"]._sendone(partner, "mail.message/notification", {
-        message_id: messageId,
-        store_data: new Store()
-            .add(pyEnv["mail.message"].browse(messageId), "_store_message_fields", {
-                fields_params: { inbox_fields: true },
-            })
-            .as_dict(),
-    });
-    await contains("button:has(:text('General')):has(.badge:text(1)):count(1)").click();
-    await expect.waitForSteps(["mark-all-messages-as-read"]);
-});
-
-test.tags("focus required", "html composer");
-test("Opening thread with needaction messages should mark all messages of thread as read", async () => {
-    const pyEnv = await startServer();
-    pyEnv["res.users"].write(serverState.userId, { notification_type: "inbox" });
-    const [channelId, salesId] = pyEnv["discuss.channel"].create([
-        { name: "General" },
-        { name: "Sales" },
-    ]);
-    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
-    pyEnv["mail.message"].create([
-        { body: "Hello", model: "discuss.channel", res_id: channelId },
-        { body: "World", model: "discuss.channel", res_id: channelId },
-    ]);
-    onRpc("mail.message", "mark_all_as_read", ({ args }) => {
-        expect.step("mark-all-messages-as-read");
-        expect(args[0]).toEqual([
-            ["model", "=", "discuss.channel"],
-            ["res_id", "=", channelId],
-        ]);
-    });
-    listenStoreFetch("/discuss/channel/messages", {
-        logParams: ["/discuss/channel/messages"],
-        ignoreParamKeys: ["is_prefetch"],
-    });
-    await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
-    await expect.waitForSteps([
-        `store fetch: /discuss/channel/messages - {"channel_id":${channelId},"fetch_params":{"limit":60,"around":0}}`,
-    ]);
-    await waitFor(".o-mail-Message:count(2)");
-    await contains("button:has(:text('Sales')):count(1)").click();
-    await expect.waitForSteps([
-        `store fetch: /discuss/channel/messages - {"channel_id":${salesId},"fetch_params":{"limit":60,"around":0}}`,
-    ]);
-    const messageId = pyEnv["mail.message"].create({
-        author_id: partnerId,
-        body: "@Mitchell Admin",
-        needaction: true,
-        model: "discuss.channel",
-        res_id: channelId,
-    });
-    pyEnv["mail.notification"].create({
-        mail_message_id: messageId,
-        notification_status: "sent",
-        notification_type: "inbox",
-        res_partner_id: serverState.partnerId,
-    });
     const [partner] = pyEnv["res.partner"].read(serverState.partnerId);
     pyEnv["bus.bus"]._sendone(partner, "mail.message/notification", {
         message_id: messageId,
