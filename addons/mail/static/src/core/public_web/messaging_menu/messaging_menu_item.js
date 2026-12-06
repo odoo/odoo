@@ -4,16 +4,11 @@ import { Priority } from "@mail/core/common/priority";
 import { IsolatedDropdown } from "@mail/core/public_web/messaging_menu/isolated_dropdown";
 import { MessagingMenuItemContextMenu } from "@mail/core/public_web/messaging_menu/messaging_menu_item_context_menu";
 import { NotificationItem } from "@mail/core/public_web/notification_item";
-import {
-    propStatic,
-    useLongPress,
-    usePropsPlus,
-    useRightClickMenu,
-} from "@mail/utils/common/hooks";
+import { useLongPress, useRightClickMenu } from "@mail/utils/common/hooks";
 import { computedShallowEqual } from "@mail/utils/common/signal";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, computed, signal, types } from "@odoo/owl";
+import { Component, computed, signal, types, useProps } from "@odoo/owl";
 
 import { hasTouch, isMobileOS } from "@web/core/browser/feature_detection";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
@@ -40,10 +35,10 @@ export class MessagingMenuItem extends Component {
         super.setup();
         this.ancestors = useAncestors({ inMessagingMenu: true });
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
-            activeTab: propStatic(types.signal(types.instanceOf(this.store["MessagingMenuTab"]))),
-            message: propStatic(types.instanceOf(this.store["mail.message"]).optional()),
-            onClick: propStatic(types.function()),
+        this.props = useProps({
+            activeTab: types.signal(types.instanceOf(this.store["MessagingMenuTab"])),
+            message: types.instanceOf(this.store["mail.message"]).optional().static(),
+            onClick: types.function().static(),
         });
         this.hasTouch = hasTouch;
         this.isActive = computed(() => this._isActive);

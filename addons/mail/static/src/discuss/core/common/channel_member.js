@@ -2,9 +2,9 @@ import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { useChannelMemberActions } from "@mail/discuss/core/common/channel_member_actions";
 import { ChannelMemberContextMenu } from "@mail/discuss/core/common/channel_member_context_menu";
-import { propComputed, usePropsPlus, useRightClickMenu } from "@mail/utils/common/hooks";
+import { useRightClickMenu } from "@mail/utils/common/hooks";
 
-import { Component, signal, t } from "@odoo/owl";
+import { Component, signal, t, useProps } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 
@@ -28,8 +28,8 @@ export class ChannelMember extends Component {
         super.setup();
         this.ancestors = useAncestors();
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
-            member: propComputed(t.instanceOf(this.store["discuss.channel.member"])),
+        this.props = useProps({
+            member: t.signal(t.instanceOf(this.store["discuss.channel.member"])),
         });
         this.actions = useChannelMemberActions({ member: this.props.member });
         this.showingActions = useDropdownState();

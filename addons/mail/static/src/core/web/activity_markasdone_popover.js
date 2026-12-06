@@ -1,7 +1,6 @@
-import { Component, onMounted, signal, t, useListener } from "@odoo/owl";
+import { Component, onMounted, signal, t, useListener, useProps } from "@odoo/owl";
 
 import { PopoverCard } from "@mail/core/common/popover_card/popover_card";
-import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { useService } from "@web/core/utils/hooks";
 
 export class ActivityMarkAsDone extends Component {
@@ -13,13 +12,16 @@ export class ActivityMarkAsDone extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
-            activity: propStatic(t.signal(t.instanceOf(this.store["mail.activity"]))),
-            close: propStatic(t.function([t.instanceOf(MouseEvent)]).optional()),
-            hasHeader: propStatic(t.boolean().optional(false)),
-            onActivityChanged: propStatic(t.function([t.instanceOf(this.store["mail.thread"])])),
-            onClickDone: propStatic(t.function([]).optional()),
-            onClickDoneAndScheduleNext: propStatic(t.function([]).optional()),
+        this.props = useProps({
+            activity: t.signal(t.instanceOf(this.store["mail.activity"])),
+            close: t
+                .function([t.instanceOf(MouseEvent)])
+                .optional()
+                .static(),
+            hasHeader: t.boolean().optional(false).static(),
+            onActivityChanged: t.function([t.instanceOf(this.store["mail.thread"])]).static(),
+            onClickDone: t.function([]).optional().static(),
+            onClickDoneAndScheduleNext: t.function([]).optional().static(),
         });
         this.disableDoneButton = signal(false);
         onMounted(() => {

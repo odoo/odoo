@@ -16,9 +16,8 @@ function useResizable({
     getMinWidth = () => 400,
     onResize = () => {},
     getResizeSide = () => "end",
+    props,
 }) {
-    const resizeableProps = useProps(resizablePanelProps);
-
     const isChangingSize = signal(false);
     let grabOffset = 0;
 
@@ -48,7 +47,7 @@ function useResizable({
     onMounted(() => {
         const handleEl = handleRef();
         if (handleEl) {
-            resize(Math.max(initialWidth, getMinWidth(resizeableProps) || 0));
+            resize(Math.max(initialWidth, getMinWidth(props) || 0));
             handleEl.addEventListener("mousedown", onMouseDown);
         }
     });
@@ -77,7 +76,7 @@ function useResizable({
 
     /** @param {MouseEvent} ev */
     function getPointerWidth(ev) {
-        const resizeSide = getResizeSide(resizeableProps);
+        const resizeSide = getResizeSide(props);
         const direction =
             (docDirection === "ltr" && resizeSide === "end") ||
             (docDirection === "rtl" && resizeSide === "start")
@@ -90,7 +89,7 @@ function useResizable({
     function computeFinalWidth(targetContainerWidth) {
         const handleEl = handleRef();
         const handlerSpacing = handleEl ? handleEl.offsetWidth / 2 : 10;
-        const w = Math.max(getMinWidth(resizeableProps), targetContainerWidth);
+        const w = Math.max(getMinWidth(props), targetContainerWidth);
         const limit = getLimitWidth();
         return Math.min(w, limit - handlerSpacing);
     }
@@ -129,7 +128,7 @@ export const resizablePanelProps = {
     class: t.string().optional(""),
     handleSide: t.selection(["start", "end"]).optional("end"),
     outerHandle: t.boolean().optional(false),
-    ref: t.signal(t.ref()).optional(() => signal.ref()),
+    ref: t.signal(t.ref(), { settable: true }).optional(() => signal.ref()),
 };
 
 export class ResizablePanel extends Component {
@@ -149,6 +148,7 @@ export class ResizablePanel extends Component {
             initialWidth: Math.max(this.props.minWidth, this.props.initialWidth || 400),
             getMinWidth: (props) => props.minWidth,
             getResizeSide: (props) => props.handleSide,
+            props: this.props,
         });
     }
 

@@ -5,13 +5,7 @@ import { MessagingMenuEmpty } from "@mail/core/public_web/messaging_menu/messagi
 import { MessagingMenuItem } from "@mail/core/public_web/messaging_menu/messaging_menu_item";
 import { NotificationItem } from "@mail/core/public_web/notification_item";
 import { htmlToTextContentInline } from "@mail/utils/common/format";
-import {
-    onClickIntent,
-    propStatic,
-    useOnBottomScrolled,
-    usePeek,
-    usePropsPlus,
-} from "@mail/utils/common/hooks";
+import { onClickIntent, useOnBottomScrolled, usePeek } from "@mail/utils/common/hooks";
 import { SearchStatePlugin } from "@mail/utils/common/search_state_plugin";
 import { computedShallowEqual, incrementFn } from "@mail/utils/common/signal";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
@@ -27,6 +21,7 @@ import {
     types,
     useEffect,
     usePlugin,
+    useProps,
 } from "@odoo/owl";
 
 import { hasTouch, isDisplayStandalone, isIOS } from "@web/core/browser/feature_detection";
@@ -141,15 +136,13 @@ export class MessagingMenu extends Component {
         this.notification = useService("mail.notification.permission");
         this.store = useService("mail.store");
         this.ui = usePlugin(UIPlugin);
-        this.props = usePropsPlus({
-            close: propStatic(types.function().optional()),
-            onToggleSidebar: propStatic(types.function().optional()),
-            searchInputAutofocus: propStatic(
-                types.signal(types.number()).optional(() => signal(0))
-            ),
-            selectedState: propStatic(
-                types.signal(types.instanceOf(this.store.MessagingMenuUIState))
-            ),
+        this.props = useProps({
+            close: types.function().optional().static(),
+            onToggleSidebar: types.function().optional().static(),
+            searchInputAutofocus: types
+                .signal(types.number(), { settable: true })
+                .optional(() => signal(0)),
+            selectedState: types.signal(types.instanceOf(this.store.MessagingMenuUIState)),
         });
         /** The state of the shown list: the one of the peeked tab, if any, also while it hides. */
         this.state = computed(

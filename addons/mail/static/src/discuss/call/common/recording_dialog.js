@@ -1,5 +1,4 @@
-import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
-import { Component, signal, t, useEffect } from "@odoo/owl";
+import { Component, signal, t, useEffect, useProps } from "@odoo/owl";
 
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { Dialog } from "@web/core/dialog/dialog";
@@ -11,7 +10,7 @@ export class RecordingDialog extends Component {
 
     setup() {
         super.setup();
-        this.props = usePropsPlus({ close: propStatic(t.function([])) });
+        this.props = useProps({ close: t.function([]).static() });
         this.store = useService("mail.store");
         const recordingState = this.store.rtc?.recordingState;
         const isRecording = this.store.rtc?.isRecording();
