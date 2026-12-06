@@ -34,7 +34,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 13:58+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/hr/"
@@ -66,6 +66,20 @@ msgstr ""
 
 #. module: hr
 #. odoo-python
+#: code:addons/hr/models/hr_employee_departure.py:0
+msgid "%(employee)s (%(date)s)"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid ""
+"%(employee)s can't be moved to %(company)s: the user %(user)s is already "
+"linked to another employee in this company."
+msgstr ""
+
+#. module: hr
+#. odoo-python
 #: code:addons/hr/models/mail_activity_plan_template.py:0
 msgid "%(employee_name)s has no manager."
 msgstr ""
@@ -80,6 +94,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/mail_activity_plan_template.py:0
 msgid "%(employee_name)s's manager (%(manager_name)s) has no user."
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_headcount_working_rate.py:0
+msgid "%(rate)s Hours/week"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee_skill.py:0
+msgid "%(skill)s (from %(valid_from)s to %(valid_to)s)"
 msgstr ""
 
 #. module: hr
@@ -110,19 +136,14 @@ msgid "'Badge - %s' % (object.name).replace('/', '')"
 msgstr "'Tunnuskortti - %s' % (object.name).replace('/', '')"
 
 #. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
-msgid "/ day"
+#: model:ir.actions.report,print_report_name:hr.action_report_employee_cv
+msgid "'CV - %s' % (object.name)"
 msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 msgid "/ month"
 msgstr "/ kuukausi"
-
-#. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
-msgid "/ week"
-msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,job_details:hr.job_consultant
@@ -145,6 +166,12 @@ msgid "1 Phone Call"
 msgstr "1 puhelinsoitto"
 
 #. module: hr
+#: model_terms:hr.job,website_rating:hr.job_hrm
+#: model_terms:hr.job,website_rating:hr.job_trainee
+msgid "1 out of 5 stars"
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 #: model_terms:hr.job,website_description:hr.job_developer
 #: model_terms:hr.job,website_description:hr.job_hrm
@@ -164,6 +191,21 @@ msgid "2 open days"
 msgstr "2 avointen ovien päivää"
 
 #. module: hr
+#: model_terms:hr.job,website_rating:hr.job_consultant
+#: model_terms:hr.job,website_rating:hr.job_cto
+#: model_terms:hr.job,website_rating:hr.job_developer
+#: model_terms:hr.job,website_rating:hr.job_marketing
+#: model_terms:hr.job,website_rating:hr.job_trainee
+msgid "2 out of 5 stars"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.job,website_rating:hr.job_developer
+#: model_terms:hr.job,website_rating:hr.job_hrm
+msgid "3 out of 5 stars"
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,job_details:hr.job_consultant
 #: model_terms:hr.job,job_details:hr.job_cto
 #: model_terms:hr.job,job_details:hr.job_developer
@@ -172,6 +214,25 @@ msgstr "2 avointen ovien päivää"
 #: model_terms:hr.job,job_details:hr.job_trainee
 msgid "4 Days after Interview"
 msgstr "4 päivää haastattelun jälkeen"
+
+#. module: hr
+#: model_terms:hr.job,website_rating:hr.job_consultant
+#: model_terms:hr.job,website_rating:hr.job_cto
+#: model_terms:hr.job,website_rating:hr.job_developer
+#: model_terms:hr.job,website_rating:hr.job_hrm
+#: model_terms:hr.job,website_rating:hr.job_marketing
+msgid "4 out of 5 stars"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.job,website_rating:hr.job_consultant
+#: model_terms:hr.job,website_rating:hr.job_cto
+#: model_terms:hr.job,website_rating:hr.job_developer
+#: model_terms:hr.job,website_rating:hr.job_hrm
+#: model_terms:hr.job,website_rating:hr.job_marketing
+#: model_terms:hr.job,website_rating:hr.job_trainee
+msgid "5 out of 5 stars"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -265,6 +326,13 @@ msgid ""
 msgstr ""
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.resume_line_view_form
+msgid ""
+"<i class=\"oi mx-2\" data-icon=\"east\" aria-label=\"Arrow icon\" "
+"title=\"Arrow\"/>"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
 msgid ""
 "<i class=\"oi oi-filled d-none d-md-block\" data-icon=\"mail\" title=\"Work "
@@ -311,13 +379,6 @@ msgstr ""
 "title=\"Birthday\"/>"
 
 #. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.hr_kanban_view_employees
-msgid ""
-"<i class=\"oi oi-fw oi-filled me-2 text-primary\" data-icon=\"contract\" "
-"title=\"Contract\"/>"
-msgstr ""
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr.hr_kanban_view_employees
 msgid ""
@@ -352,6 +413,81 @@ msgid ""
 msgstr ""
 "<i class=\"oi\" data-icon=\"business\" role=\"img\" aria-label=\"Yritys\" "
 "title=\"Yritys\"/>"
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>AI</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Dashboard</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Documents</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Fleet</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Hiring</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Leaves</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Lunch</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Payroll</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Performance</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Planning</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Referral</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Sign</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Talent</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>Trainings</small>"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+msgid "<small>eLearning</small>"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -395,6 +531,11 @@ msgstr "<span class=\"o_stat_text\">Yhteystiedot</span>"
 #: model_terms:ir.ui.view,arch_db:hr.res_partner_view_form
 msgid "<span class=\"o_stat_text\">Employee</span>"
 msgstr "<span class=\"o_stat_text\">Työntekijä</span>"
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_headcount_view_form
+msgid "<span class=\"o_stat_text\">Employees</span>"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,job_details:hr.job_consultant
@@ -584,6 +725,11 @@ msgid "<strong class=\"s_rating_title\">Technology Strategy</strong>"
 msgstr "<strong class=\"s_rating_title\">Teknologiastrategia</strong>"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_line_admin_7
+msgid "A 2D/3D map generator for incremental games."
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,description:hr.job_hrm
 msgid ""
 "A Human Resources (HR) Manager is responsible for overseeing an "
@@ -630,6 +776,13 @@ msgid "A good company embraces technological innovation"
 msgstr "Hyvä yritys syleilee teknologista innovaatiota"
 
 #. module: hr
+#: model_terms:ir.actions.act_window,help:hr.hr_headcount_action
+msgid ""
+"A headcount report will provide you the quantity of running contracts<br>\n"
+"            on a specific period of time, grouped by Department.<br><br>"
+msgstr ""
+
+#. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid ""
@@ -666,7 +819,12 @@ msgstr ""
 
 #. module: hr
 #. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: code:addons/hr/static/src/fields/skills_one2many/skills_one2many.xml:0
+msgid "ADD"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "AI"
 msgstr ""
 
@@ -726,7 +884,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_hr_departure_reason__active
 #: model:ir.model.fields,field_description:hr.field_hr_employee__active
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__active
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_report__active
 #: model:ir.model.fields,field_description:hr.field_hr_job__active
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__active
 #: model:ir.model.fields,field_description:hr.field_hr_version__active
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__active
 msgid "Active"
@@ -741,6 +901,13 @@ msgstr "Aktiivinen työntekijä"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 msgid "Active Employees"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,help:hr.field_hr_version__child_ids
+msgid ""
+"Active employees managed by the employee of this version (through their "
+"current version)."
 msgstr ""
 
 #. module: hr
@@ -770,6 +937,7 @@ msgstr "Toimintasuunnitelma"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__activity_plans_ids
 #: model:ir.model.fields,field_description:hr.field_hr_employee__activity_plans_ids
+#: model:ir.model.fields,field_description:hr.field_hr_employee_departure__activity_plan_ids
 #: model:ir.model.fields,field_description:hr.field_hr_version__activity_plans_ids
 msgid "Activity Plans"
 msgstr ""
@@ -786,7 +954,7 @@ msgstr "Toiminnan tila"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__activity_type_icon
 #: model:ir.model.fields,field_description:hr.field_hr_version__activity_type_icon
 msgid "Activity Type Icon"
-msgstr "Toiminnan kuvake"
+msgstr "Toimenpidetyypin kuvake"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_list_activites_view
@@ -812,6 +980,23 @@ msgstr ""
 #: model:ir.model,name:hr.model_mail_activity_schedule
 msgid "Activity schedule plan Wizard"
 msgstr "Ohjattu toimenpideaikataulun suunnittelutoiminto"
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_adaptability
+msgid "Adaptability"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/one2many_tags_skills/one2many_tags_skills.xml:0
+msgid "Add a skill"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid "Added: %(skill)s"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__departure_description
@@ -881,6 +1066,11 @@ msgid "Age"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_agile_scrum
+msgid "Agile and Scrum methodologies"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_crm_team__alias_contact
 #: model:ir.model.fields,field_description:hr.field_mail_alias__alias_contact
 #: model:ir.model.fields,field_description:hr.field_mail_group__alias_contact
@@ -894,15 +1084,37 @@ msgid "All activities"
 msgstr "Kaikki toiminnot"
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_resource_calendar_clear_wizard_view_form
+msgid "All entries"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jog_allenkeller
+msgid "Allen-Keller"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard__allocation_ids
 msgid "Allocations"
 msgstr "Varaukset"
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
+msgid "Allow employees to edit their own skills from their profile."
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__allowed_country_state_ids
 #: model:ir.model.fields,field_description:hr.field_hr_version__allowed_country_state_ids
 msgid "Allowed Country State"
 msgstr "Sallittu maa/osavaltio"
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_line_admin_5
+msgid ""
+"Allows to encrypt/decrypt plain text or files. Available as a web app or as "
+"an API."
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__amount
@@ -948,6 +1160,22 @@ msgstr ""
 "tunnisteen"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jth_goodman_inc
+#: model_terms:hr.resume.line,description:hr.employee_resume_ngh_jackson_schwartz_and_aguirre
+msgid "Analytical chemist"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_analytics
+msgid "Analytics"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_android
+msgid "Android"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Application Settings"
 msgstr "Sovellusasetukset"
@@ -987,6 +1215,21 @@ msgid "April"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_arabic
+msgid "Arabic"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_stw_green_ltd
+msgid "Arboriculturist"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jth_wilkinson_plc
+msgid "Architectural technologist"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_department_view_kanban
 msgid "Archive"
 msgstr "Arkistoi"
@@ -1005,31 +1248,56 @@ msgstr ""
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_report_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_type_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_skill_type_view_search
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view_enhanced
 #: model_terms:ir.ui.view,arch_db:hr.view_department_filter
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 #: model_terms:ir.ui.view,arch_db:hr.view_job_filter
 msgid "Archived"
 msgstr "Arkistoitu"
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/employee_user_status/user_deactivation_dialog.xml:0
+msgid "Are you sure you want to deactivate this user?"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_ngh_armidale_city_public_school
+msgid "Armidale City Public School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jve_arnoldcohen
+msgid "Arnold-Cohen"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_niv_arroyo_ltd
+msgid "Arroyo Ltd"
+msgstr ""
+
+#. module: hr
 #. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
+#: code:addons/hr/models/hr_version.py:0
 msgid "As of"
 msgstr ""
 
 #. module: hr
 #. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
+#: code:addons/hr/models/hr_version.py:0
 msgid "As of %(start)s to %(end)s"
 msgstr ""
 
 #. module: hr
 #. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
+#: code:addons/hr/models/hr_version.py:0
 msgid "As of %s"
 msgstr ""
 
@@ -1082,6 +1350,13 @@ msgid "At Other"
 msgstr ""
 
 #. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid ""
+"At least one bank account must receive a percentage of the remaining salary."
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__message_attachment_count
 #: model:ir.model.fields,field_description:hr.field_hr_employee__message_attachment_count
 #: model:ir.model.fields,field_description:hr.field_hr_job__message_attachment_count
@@ -1125,6 +1400,8 @@ msgid "Available for all Departments"
 msgstr "Käytettävissä kaikissa osastoissa"
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/mobile_image_dialog/mobile_image_field.js:0
 #: model:ir.model.fields,field_description:hr.field_hr_employee__avatar_1920
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__avatar_1920
 msgid "Avatar"
@@ -1139,6 +1416,7 @@ msgstr "Avatar 1024"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__avatar_128
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__avatar_128
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__avatar_128
 msgid "Avatar 128"
 msgstr "Avatar 128"
 
@@ -1155,14 +1433,8 @@ msgid "Avatar 512"
 msgstr "Avatar 512"
 
 #. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
-msgid "Average Hours"
-msgstr ""
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "Average hours per day must be between 0 and 24."
+#: model:hr.resume.line,name:hr.employee_resume_chs_avoca_primary_school
+msgid "Avoca Primary School"
 msgstr ""
 
 #. module: hr
@@ -1260,6 +1532,11 @@ msgid "Based on user status in system"
 msgstr "Perustuu käyttäjän tilaan järjestelmässä"
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_al_bathurst_west_public_school
+msgid "Bathurst West Public School"
+msgstr ""
+
+#. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid ""
@@ -1269,10 +1546,25 @@ msgstr ""
 "päättymispäivä."
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_bengali
+msgid "Bengali"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_big_data_technologies
+msgid "Big data technologies (Hadoop,Spark)"
+msgstr ""
+
+#. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/background_image/background_image.xml:0
 msgid "Binary file"
 msgstr "Binääritiedosto"
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_fme_russellwebster
+msgid "Biochemist, clinical"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__birthday
@@ -1291,12 +1583,77 @@ msgid "Blacklisted Phone is Phone"
 msgstr ""
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_admin_blue_mountains_grammar_school
+msgid "Blue Mountains Grammar School"
+msgstr ""
+
+#. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/boolean_radio.js:0
 msgid "Boolean display as radio field with translatable labels"
 msgstr ""
 "Totuusarvo (boolean) näytetään valintapainikkeena, jossa on käännettävät "
 "nimikkeet"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_chs_boyd_wilson_and_moore
+msgid "Boyd, Wilson and Moore"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_mit_burns_lester_and_cuevas
+msgid "Burns, Lester and Cuevas"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_line_admin_3
+msgid "Burtho Inc."
+msgstr ""
+
+#. module: hr
+#: model:hr.employee.type,name:hr.contract_type_company_executive
+msgid "Business Leader"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_csharp
+msgid "C#"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_c
+msgid "C/C++"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_cms
+msgid "CMS"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_css
+msgid "CSS"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_resource_calendar_clear_wizard__calendar_id
+msgid "Calendar"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_res_users__can_edit_skills
+msgid "Can Edit Skills"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__can_show_others
+msgid "Can Show Others"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__can_show_skills
+msgid "Can Show Skills"
+msgstr ""
 
 #. module: hr
 #. odoo-javascript
@@ -1328,6 +1685,8 @@ msgid ""
 "Cannot create light user for an employee without login (email address or "
 "related contact)."
 msgstr ""
+"Kevyttä käyttöä ei voi luoda työntekijälle, jolla ei ole kirjautumistietoja "
+"(sähköpostiosoitetta tai siihen liittyvää yhteystietoa)."
 
 #. module: hr
 #. odoo-python
@@ -1351,14 +1710,56 @@ msgstr ""
 "Määristystä ei voi poistaa työntekijän kaikista aktiivisista versioista."
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jep_garcia_and_sons
+msgid "Careers information officer"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.employee_skill_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_job_skill_view_form
+msgid "Category"
+msgstr ""
+
+#. module: hr
 #: model:ir.module.module,summary:base.module_hr
 msgid "Centralize employee information"
+msgstr "Keskitä työntekijöiden tiedot"
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__certificate_file
+#: model:ir.model.fields,field_description:hr.field_hr_individual_skill_mixin__certificate_file
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__certificate_file
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__certificate_file
+#: model_terms:ir.ui.view,arch_db:hr.employee_skill_view_form
+msgid "Certificate"
 msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__certificate
 msgid "Certificate Level"
 msgstr "Tutkintotaso"
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee_skill.py:0
+#: model:ir.model.fields,field_description:hr.field_hr_employee__certification_ids
+#: model:ir.model.fields,field_description:hr.field_hr_employee_public__certification_ids
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__is_certification
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_list
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_search
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
+msgid "Certification"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill.type,name:hr.hr_skill_type_certifications
+#: model:ir.actions.act_window,name:hr.action_hr_employee_skill_certification
+#: model:ir.ui.menu,name:hr.hr_certification_menu
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
+msgid "Certifications"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
@@ -1375,6 +1776,11 @@ msgstr ""
 #: model:ir.actions.act_window,name:hr.res_users_action_my
 msgid "Change my Preferences"
 msgstr "Muuta asetuksiani"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_fpi_chavez_group
+msgid "Chavez Group"
+msgstr ""
 
 #. module: hr
 #: model:hr.job,name:hr.job_cto
@@ -1407,6 +1813,16 @@ msgid "Choose a date"
 msgstr ""
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_work_location_form_view
+msgid "Choose in maps"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_vad_christian_outreach_college
+msgid "Christian Outreach College"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Citizenship"
 msgstr "Kansalaisuus"
@@ -1418,8 +1834,47 @@ msgid "City"
 msgstr "Kaupunki"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_admin_lewisbailey
+msgid "Civil Service fast streamer"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jog_claremont_college
+msgid "Claremont College"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/resource_calendar_form/form_controller.js:0
+#: model:ir.actions.act_window,name:hr.hr_resource_calendar_clear_wizard_action
+msgid "Clear Entries"
+msgstr ""
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_resource_calendar_clear_wizard
+msgid "Clear Working Schedule Entries"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_resource_calendar_clear_wizard__date
+msgid "Clear entries after"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_cloud_computing
+msgid "Cloud computing"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__coach_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__coach_id
+#: model:ir.model.fields,field_description:hr.field_hr_version__coach_id
 msgid "Coach"
 msgstr "Valmentaja"
 
@@ -1427,6 +1882,11 @@ msgstr "Valmentaja"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_type__code
 msgid "Code"
 msgstr "Koodi"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jep_cole_ltd
+msgid "Cole Ltd"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
@@ -1439,7 +1899,16 @@ msgid "Collaboration across teams is encouraged"
 msgstr "Tiimirajat ylittävään yhteistyöhön rohkaistaan"
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/formatted_date/formatted_date.js:0
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__color
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__color
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_working_rate__color
+#: model:ir.model.fields,field_description:hr.field_hr_individual_skill_mixin__color
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__color
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__color
+#: model:ir.model.fields,field_description:hr.field_hr_skill__color
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__color
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
 #: model_terms:ir.ui.view,arch_db:hr.view_department_tree
 msgid "Color"
@@ -1453,6 +1922,17 @@ msgid "Color Index"
 msgstr "Väri-indeksi"
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_cv_wizard_view_form
+msgid "Colors"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_com
+#: model:hr.skill,name:hr.hr_skill_communication
+msgid "Communication"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_tree
 msgid "Companies"
 msgstr "Yritykset"
@@ -1462,10 +1942,17 @@ msgstr "Yritykset"
 #: model:ir.model.fields,field_description:hr.field_hr_department__company_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee__company_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__company_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__company_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_report__company_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_type__company_id
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__company_id
 #: model:ir.model.fields,field_description:hr.field_hr_job__company_id
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__company_id
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__company_id
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__company_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__company_id
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__company_id
+#: model_terms:ir.ui.view,arch_db:hr.hr_contract_type_view_search
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_search
 #: model_terms:ir.ui.view,arch_db:hr.view_job_filter
 msgid "Company"
@@ -1480,11 +1967,6 @@ msgstr "Yrityksen Maa"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__company_country_code
 msgid "Company Country Code"
 msgstr "Yrityksen maakoodi"
-
-#. module: hr
-#: model:hr.employee.type,name:hr.contract_type_company_executive
-msgid "Company Executive"
-msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.print_employee_badge
@@ -1522,6 +2004,11 @@ msgid "Conduct thorough business needs assessments"
 msgstr "Tee perusteellisia liiketoimintatarpeiden kartoituksia"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_fpi_hubbarddean
+msgid "Conference centre manager"
+msgstr ""
+
+#. module: hr
 #: model:ir.model,name:hr.model_res_config_settings
 msgid "Config Settings"
 msgstr "Asetukset"
@@ -1535,12 +2022,22 @@ msgstr "Asetukset"
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/resource_calendar_form/form_controller.js:0
+#: code:addons/hr/static/src/components/resource_calendar_form/resource_calendar_plugin_patch.js:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_company_change_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_resource_calendar_clear_wizard_view_form
 msgid "Confirm"
 msgstr "Vahvista"
 
 #. module: hr
 #. odoo-javascript
+#: code:addons/hr/static/src/components/employee_user_status/user_deactivation_dialog.xml:0
+msgid "Confirmation"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
 #: code:addons/hr/static/src/components/resource_calendar_form/form_controller.js:0
+#: code:addons/hr/static/src/components/resource_calendar_form/resource_calendar_plugin_patch.js:0
 msgid "Confirmation Warning"
 msgstr ""
 
@@ -1548,6 +2045,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 msgid "Confirmed"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_conflict_management
+msgid "Conflict Management"
 msgstr ""
 
 #. module: hr
@@ -1565,6 +2067,11 @@ msgstr "Konsultti"
 #: model:ir.model,name:hr.model_res_partner
 msgid "Contact"
 msgstr "Yhteystiedot"
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__show_contact
+msgid "Contact Information"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
@@ -1585,6 +2092,7 @@ msgstr "Yhteystiedot"
 
 #. module: hr
 #. odoo-javascript
+#: code:addons/hr/static/src/components/contract_period/contract_period.xml:0
 #: code:addons/hr/static/src/components/versions_timeline/versions_timeline.js:0
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -1621,6 +2129,8 @@ msgid "Contract Overview"
 msgstr "Sopimuksen yleiskatsaus"
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/contract_period/contract_period.js:0
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view_enhanced
 msgid "Contract Period"
 msgstr ""
@@ -1676,6 +2186,11 @@ msgid "Copy Invitation Link"
 msgstr ""
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_stw_finley_rowe_and_adams
+msgid "Copywriter, advertising"
+msgstr ""
+
+#. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/contract_end_dialog/contract_end_dialog.xml:0
 msgid "Correct terms"
@@ -1690,7 +2205,7 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_departure_reason__country_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_type__country_id
-#: model:ir.model.fields,field_description:hr.field_hr_payroll_structure_type__country_id
+#: model_terms:ir.ui.view,arch_db:hr.hr_contract_type_view_search
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Country"
@@ -1703,7 +2218,6 @@ msgstr "Maa"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__country_code
 #: model:ir.model.fields,field_description:hr.field_hr_employee_type__country_code
 #: model:ir.model.fields,field_description:hr.field_hr_job__company_country_code
-#: model:ir.model.fields,field_description:hr.field_hr_payroll_structure_type__country_code
 #: model:ir.model.fields,field_description:hr.field_hr_version__country_code
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__country_code
 msgid "Country Code"
@@ -1713,6 +2227,32 @@ msgstr "Maatunnus"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__country_of_birth
 msgid "Country of Birth"
 msgstr "Syntymämaa"
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__is_course
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line_type__is_course
+msgid "Course"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__course_type
+msgid "Course Type"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_resume_line_type_tree_view
+msgid "Course?"
+msgstr ""
+
+#. module: hr
+#: model:ir.ui.menu,name:hr.menu_learnings_training_attendances_courses
+msgid "Courses"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_ngh_craigmore_south_junior_primary_school
+msgid "Craigmore South Junior Primary School"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_create_version_wizard_view_form
@@ -1737,6 +2277,19 @@ msgstr ""
 #. module: hr
 #: model:ir.model,name:hr.model_hr_employee_create_version_wizard
 msgid "Create New Employee Version Wizard"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/resume_one2many/resume_one2many.xml:0
+msgid "Create Resume Lines"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/one2many_tags_skills/one2many_tags_skills.xml:0
+#: code:addons/hr/static/src/fields/skills_one2many/skills_one2many.xml:0
+msgid "Create Skills"
 msgstr ""
 
 #. module: hr
@@ -1771,10 +2324,9 @@ msgid "Create an Activity Plan"
 msgstr "Luo toimintasuunnitelma"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/hr_employee_action_helper.xml:0
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Create an employee"
 msgstr ""
 
@@ -1805,13 +2357,25 @@ msgstr "Luo työntekijä"
 #: model:ir.model.fields,field_description:hr.field_hr_departure_reason__create_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee__create_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee_category__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_employee_company_change_wizard__create_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee_create_version_wizard__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__create_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__create_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__create_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__create_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee_type__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_working_rate__create_uid
 #: model:ir.model.fields,field_description:hr.field_hr_job__create_uid
-#: model:ir.model.fields,field_description:hr.field_hr_payroll_structure_type__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_resource_calendar_clear_wizard__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line_type__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_skill__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_skill_level__create_uid
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__create_uid
 #: model:ir.model.fields,field_description:hr.field_hr_version__create_uid
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__create_uid
 msgid "Created by"
@@ -1824,19 +2388,42 @@ msgstr "Luonut"
 #: model:ir.model.fields,field_description:hr.field_hr_departure_reason__create_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee__create_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee_category__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_employee_company_change_wizard__create_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee_create_version_wizard__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__create_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__create_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__create_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee_type__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_working_rate__create_date
 #: model:ir.model.fields,field_description:hr.field_hr_job__create_date
-#: model:ir.model.fields,field_description:hr.field_hr_payroll_structure_type__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_resource_calendar_clear_wizard__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line_type__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_skill__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_skill_level__create_date
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__create_date
 #: model:ir.model.fields,field_description:hr.field_hr_version__create_date
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__create_date
 msgid "Created on"
 msgstr "Luotu"
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_creativity
+msgid "Creativity"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_critical_thinking
+msgid "Critical Thinking"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__currency_id
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__currency_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__currency_id
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__currency_id
 msgid "Currency"
@@ -1849,6 +2436,9 @@ msgid "Currency sign, to be used when printing amounts."
 msgstr "Valuttamerkki, käytetään määrien tulostuksessa."
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/internal_resume_lines/internal_resume_one2many.xml:0
+#: code:addons/hr/static/src/fields/resume_one2many/resume_one2many.xml:0
 #: model:ir.model.fields,field_description:hr.field_hr_employee__exceptional_location_id
 msgid "Current"
 msgstr ""
@@ -1864,6 +2454,24 @@ msgid "Current Employee Record"
 msgstr ""
 
 #. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee__current_employee_skill_ids
+#: model:ir.model.fields,field_description:hr.field_hr_employee_public__current_employee_skill_ids
+#: model:ir.model.fields,field_description:hr.field_res_users__current_employee_skill_ids
+msgid "Current Employee Skill"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_job__current_job_skill_ids
+msgid "Current Job Skill"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_report_view_graph
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_report_view_pivot
+msgid "Current Level"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_job__no_of_employee
 msgid "Current Number of Employees"
 msgstr "Työntekijöiden lukumäärä nyt"
@@ -1874,34 +2482,71 @@ msgid "Currently enrolled in final study years"
 msgstr "Opintojen viimeisen vuoden opiskelija"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__is_name_custom
+msgid "Custom Name"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jep_davis_sanchez_and_miller
+msgid "Customer service manager"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_cybersecurity
+msgid "Cybersecurity"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_hne_dandenong_north_primary_school
+msgid "Dandenong North Primary School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_mit_darlington_primary_school
+msgid "Darlington Primary School"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Dashboard"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_data_analysis
+msgid "Data analysis/visualization"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_database_management
+msgid "Database Management"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__date
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_history_report__date
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_history_report_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_resume_line_list_view
+#: model_terms:ir.ui.view,arch_db:hr.resume_line_view_form
 msgid "Date"
 msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__date_end
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__date_end
 #: model:ir.model.fields,field_description:hr.field_hr_version__date_end
 msgid "Date End"
 msgstr "Päättymispäivä"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__date_start
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__date_start
 #: model:ir.model.fields,field_description:hr.field_hr_version__date_start
 msgid "Date Start"
 msgstr "Alkamispäivä"
 
 #. module: hr
-#: model:ir.model.fields,help:hr.field_hr_employee__departure_action_date
 #: model:ir.model.fields,help:hr.field_hr_employee__departure_date
-#: model:ir.model.fields,help:hr.field_hr_employee_departure__action_date
 #: model:ir.model.fields,help:hr.field_hr_employee_departure__departure_date
-#: model:ir.model.fields,help:hr.field_hr_version__departure_action_date
 #: model:ir.model.fields,help:hr.field_hr_version__departure_date
 msgid "Date at which the departure actually takes place."
 msgstr ""
@@ -1916,9 +2561,42 @@ msgid ""
 msgstr ""
 
 #. module: hr
+#: model:ir.model.fields,help:hr.field_hr_employee__departure_action_date
+#: model:ir.model.fields,help:hr.field_hr_employee_departure__action_date
+#: model:ir.model.fields,help:hr.field_hr_version__departure_action_date
+msgid ""
+"Date at which the employee (and their user, if they have no other active "
+"employee) is archived, by default the day after the departure. If it is "
+"today or earlier, the departure is applied on confirmation; otherwise it is "
+"scheduled for that date."
+msgstr ""
+
+#. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/js/DynamicMinDateTimeField.js:0
 msgid "Date with Dynamic Minimum Value"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_chs_davis_plc
+#: model:hr.resume.line,name:hr.employee_resume_han_davis_plc
+msgid "Davis PLC"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jve_davis_and_sons
+msgid "Davis and Sons"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jep_davis_sanchez_and_miller
+msgid "Davis, Sanchez and Miller"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/formatted_date/formatted_date.js:0
+msgid "Day Format"
 msgstr ""
 
 #. module: hr
@@ -1929,7 +2607,14 @@ msgstr ""
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
+#: code:addons/hr/static/src/components/employee_user_status/user_deactivation_dialog.xml:0
 msgid "Deactivate"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/employee_user_status/user_deactivation_dialog.xml:0
+msgid "Deactivate & End Collaboration"
 msgstr ""
 
 #. module: hr
@@ -1940,7 +2625,7 @@ msgstr ""
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
 msgid "Debug and resolve software issues"
-msgstr "Ohjelmisto-ongelmien vianetsintä ja ratkaisu"
+msgstr "Ohjelmisto-ongelmien vianmääritys ja ratkaiseminen"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__12
@@ -1948,9 +2633,19 @@ msgid "December"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_decision_making
+msgid "Decision-Making"
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Deep understanding of technology trends"
 msgstr "Syvällinen ymmärrys teknologian trendeistä"
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_skill_level__default_level
+msgid "Default Level"
+msgstr ""
 
 #. module: hr
 #. odoo-python
@@ -1976,11 +2671,9 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,help:hr.field_resource_resource__calendar_id
 msgid ""
-"Define the working schedule of the resource. If not set, the resource will "
-"have fully flexible working hours."
+"Define the working schedule of the resource. Assign a flexible calendar for "
+"fully flexible working hours."
 msgstr ""
-"Määritä resurssin työaikataulu. Jos sitä ei ole määritetty, resurssilla on "
-"täysin joustavat työajat."
 
 #. module: hr
 #. odoo-javascript
@@ -1989,18 +2682,31 @@ msgid "Defines which values comes first."
 msgstr ""
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_company
+msgid "Demo Address"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_company
+msgid "Demo Company Name"
+msgstr ""
+
+#. module: hr
 #: model:ir.model,name:hr.model_hr_department
 #: model:ir.model.fields,field_description:hr.field_hr_employee__department_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__department_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_report__department_id
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__department_id
 #: model:ir.model.fields,field_description:hr.field_hr_job__department_id
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__department_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__department_id
 #: model:ir.model.fields,field_description:hr.field_mail_activity_plan__department_id
 #: model:ir.model.fields,field_description:hr.field_mail_activity_schedule__department_id
 #: model:ir.model.fields,field_description:hr.field_res_users__department_id
 #: model:ir.model.fields,field_description:hr.field_resource_resource__department_id
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_report_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_headcount_line_search
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view_enhanced
 #: model_terms:ir.ui.view,arch_db:hr.view_department_filter
@@ -2086,9 +2792,25 @@ msgid "Dependent Children"
 msgstr "Riippuvaiset alisteiset"
 
 #. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__description
+#: model_terms:ir.ui.view,arch_db:hr.resume_line_view_form
+msgid "Description"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_admin_white_inc
+msgid "Designer, television/film set"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 msgid "Details"
 msgstr "Tiedot"
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_devops
+msgid "DevOps"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
@@ -2106,10 +2828,14 @@ msgid "Develop technology strategy and vision"
 msgstr "Kehitä teknologiastrategia ja visio"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Development"
 msgstr "Kehitys"
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_digital_ad
+msgid "Digital advertising"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__child_count
@@ -2127,6 +2853,7 @@ msgstr ""
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 #: model:ir.model.fields,field_description:hr.field_hr_employee__child_ids
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__child_ids
+#: model:ir.model.fields,field_description:hr.field_hr_version__child_ids
 msgid "Direct subordinates"
 msgstr "Suorat alaiset"
 
@@ -2138,8 +2865,11 @@ msgstr "Hakemisto"
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/contract_end_dialog/contract_end_dialog.xml:0
+#: code:addons/hr/static/src/components/employee_user_status/user_deactivation_dialog.xml:0
+#: code:addons/hr/static/src/components/location_picker/location_picker.xml:0
 #: code:addons/hr/static/src/js/departure_conflict_dialog.js:0
 #: code:addons/hr/static/src/xml/contract_template_button.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_company_change_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_create_version_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_departure_view_form
 msgid "Discard"
@@ -2168,6 +2898,12 @@ msgid "Dismissal Date"
 msgstr ""
 
 #. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee__display_certification_page
+#: model:ir.model.fields,field_description:hr.field_hr_employee_public__display_certification_page
+msgid "Display Certification Page"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_discuss_channel__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__display_name
@@ -2175,15 +2911,30 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_hr_departure_reason__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_employee_category__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_employee_company_change_wizard__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_employee_create_version_wizard__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_history_report__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_report__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_employee_type__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_working_rate__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_individual_skill_mixin__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_job__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_manager_department_report__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_mixin__display_name
-#: model:ir.model.fields,field_description:hr.field_hr_payroll_structure_type__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_resource_calendar_clear_wizard__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line_type__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_skill__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_skill_level__display_name
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_version__display_name
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__display_name
 #: model:ir.model.fields,field_description:hr.field_ir_ui_menu__display_name
@@ -2193,6 +2944,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_mail_activity_schedule__display_name
 #: model:ir.model.fields,field_description:hr.field_mail_alias__display_name
 #: model:ir.model.fields,field_description:hr.field_publisher_warranty_contract__display_name
+#: model:ir.model.fields,field_description:hr.field_report_hr_report_employee_cv__display_name
 #: model:ir.model.fields,field_description:hr.field_res_company__display_name
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:hr.field_res_partner__display_name
@@ -2203,6 +2955,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_resource_resource__display_name
 msgid "Display Name"
 msgstr "Näyttönimi"
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__display_warning_message
+#: model:ir.model.fields,field_description:hr.field_hr_individual_skill_mixin__display_warning_message
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__display_warning_message
+msgid "Display Warning Message"
+msgstr ""
 
 #. module: hr
 #. odoo-javascript
@@ -2217,6 +2976,11 @@ msgid "Divorced"
 msgstr "Eronnut"
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_django
+msgid "Django"
+msgstr ""
+
+#. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Doctor"
@@ -2228,11 +2992,15 @@ msgid "Document"
 msgstr "Dokumentti"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Documents"
 msgstr "Asiakirjat"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jog_douglas_thompson_and_conner
+msgid "Douglas, Thompson and Conner"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__driving_license
@@ -2247,6 +3015,12 @@ msgstr ""
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.resource_calendar_form_view_inherit_hr
 msgid "Duplicate & Edit for Current Employee"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__duration
+#: model_terms:ir.ui.view,arch_db:hr.resume_line_view_form
+msgid "Duration"
 msgstr ""
 
 #. module: hr
@@ -2281,6 +3055,12 @@ msgstr ""
 "kuukausittaisia juomailtoja ja paljon muuta."
 
 #. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid "Each fixed amount must be greater than 0."
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Eagerness to learn and adapt"
 msgstr "Oppimishalu ja sopeutumiskyky"
@@ -2295,12 +3075,20 @@ msgid "Eat &amp; Drink"
 msgstr "Syö &amp; Juo"
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/mobile_image_dialog/mobile_image_field.xml:0
+msgid "Edit"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line.type,name:hr.resume_type_education
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Education"
 msgstr "Koulutus"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__date_version
+#: model:ir.model.fields,field_description:hr.field_hr_employee_company_change_wizard__date_version
 #: model:ir.model.fields,field_description:hr.field_hr_version__date_version
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
@@ -2321,6 +3109,16 @@ msgid "Element to observe"
 msgstr "Seurattava elementti"
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jve_ellinbank_primary_school
+msgid "Ellinbank Primary School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_han_elphinstone_primary_school
+msgid "Elphinstone Primary School"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__email
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__email
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -2330,6 +3128,11 @@ msgstr "Sähköposti"
 #. module: hr
 #: model:ir.model,name:hr.model_mail_alias
 msgid "Email Alias"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_email
+msgid "Email Marketing"
 msgstr ""
 
 #. module: hr
@@ -2355,10 +3158,17 @@ msgstr "Hätäpuhelinnumero"
 #: model:ir.model.fields,field_description:hr.field_account_setup_bank_manual_config__employee_id
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard__employee_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee__employee_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_company_change_wizard__employee_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__employee_ids
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__employee_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__employee_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__employee_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__employee_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_history_report__employee_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_report__employee_id
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__employee_id
 #: model:ir.model.fields,field_description:hr.field_hr_manager_department_report__employee_id
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__employee_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__employee_id
 #: model:ir.model.fields,field_description:hr.field_res_partner__employee
 #: model:ir.model.fields,field_description:hr.field_res_partner_bank__employee_id
@@ -2367,9 +3177,12 @@ msgstr "Hätäpuhelinnumero"
 #: model:ir.model.fields.selection,name:hr.selection__mail_activity_plan_template__responsible_type__employee
 #: model:ir.ui.menu,name:hr.menu_config_employee
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_report_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_search
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view_enhanced
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
+#: model_terms:ir.ui.view,arch_db:hr.resume_line_view_form_inherit
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 #: model_terms:ir.ui.view,arch_db:hr.view_users_simple_form_inherit_hr
@@ -2394,6 +3207,7 @@ msgstr "Työsopimus"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_create_version_wizard__employee_count
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__employee_count
 #: model:ir.model.fields,field_description:hr.field_res_users__employee_count
 msgid "Employee Count"
 msgstr "Työntekijöiden määrä"
@@ -2401,6 +3215,11 @@ msgstr "Työntekijöiden määrä"
 #. module: hr
 #: model:ir.model,name:hr.model_hr_employee_departure
 msgid "Employee Departure"
+msgstr ""
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_headcount
+msgid "Employee Headcount"
 msgstr ""
 
 #. module: hr
@@ -2431,6 +3250,7 @@ msgstr "Työntekijän ominaisuudet"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__version_id
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__version_id
 msgid "Employee Record"
 msgstr ""
 
@@ -2443,8 +3263,19 @@ msgid "Employee Records"
 msgstr "Työntekijätiedot"
 
 #. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee__version_company_ids
+msgid "Employee Records Companies"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__versions_count
 msgid "Employee Records Count"
+msgstr ""
+
+#. module: hr
+#: model:ir.actions.report,name:hr.action_report_employee_cv
+#: model:ir.model,name:hr.model_report_hr_report_employee_cv
+msgid "Employee Resume"
 msgstr ""
 
 #. module: hr
@@ -2452,6 +3283,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_res_partner_bank__employee_salary_amount_is_percentage
 msgid "Employee Salary Amount Is Percentage"
 msgstr "Työntekijän palkan määrä on prosenttiosuus"
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_employee_skill_history_report
+#: model:ir.model,name:hr.model_hr_employee_skill_report
+msgid "Employee Skills Report"
+msgstr ""
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.open_view_categ_form
@@ -2463,6 +3300,7 @@ msgstr "Työntekijätunnisteet"
 #. module: hr
 #: model:ir.model,name:hr.model_hr_employee_type
 #: model:ir.model.fields,field_description:hr.field_hr_employee__employee_type_id
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__employee_type
 #: model:ir.model.fields,field_description:hr.field_hr_job__employee_type_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__employee_type_id
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
@@ -2471,6 +3309,14 @@ msgstr "Työntekijätunnisteet"
 #: model_terms:ir.ui.view,arch_db:hr.view_job_filter
 msgid "Employee Type"
 msgstr "Työntekijätyyppi"
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee_type.py:0
+msgid ""
+"Employee Type is linked to one or more employees. Please unlink them before "
+"deleting it"
+msgstr ""
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.hr_contract_type_action
@@ -2498,12 +3344,6 @@ msgid ""
 "Employee is already configured in a Departure process. \n"
 "Cancel it before configurating a new End of Collaboration."
 msgstr ""
-
-#. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
-msgid "Employee will be excluded from Pay Runs"
-msgstr "Työntekijä suljetaan pois palkkakierroksista"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__employee_bank_account_ids
@@ -2535,11 +3375,10 @@ msgid "Employee's monthly gross wage."
 msgstr "Työntekijän kuukausittainen bruttopalkka."
 
 #. module: hr
-#. odoo-javascript
 #. odoo-python
 #: code:addons/hr/models/hr_department.py:0
 #: code:addons/hr/models/resource_calendar.py:0
-#: code:addons/hr/static/src/views/hr_employee_action_helper/hr_employee_action_helper.js:0
+#: model:ir.actions.act_window,name:hr.hr_employee_action_new
 #: model:ir.actions.act_window,name:hr.hr_employee_public_action
 #: model:ir.actions.act_window,name:hr.open_view_employee_list
 #: model:ir.actions.act_window,name:hr.open_view_employee_list_my
@@ -2570,6 +3409,7 @@ msgid "Employees"
 msgstr "Työntekijät"
 
 #. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_resource_calendar_clear_wizard__employees_count
 #: model:ir.model.fields,field_description:hr.field_res_partner__employees_count
 #: model:ir.model.fields,field_description:hr.field_res_users__employees_count
 #: model:ir.model.fields,field_description:hr.field_resource_calendar__employees_count
@@ -2586,6 +3426,11 @@ msgstr "Työntekijöiden tunnisteet"
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Employees profile"
 msgstr "Työntekijäprofiili"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_line_admin_5
+msgid "Encryption/decryption"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
@@ -2625,6 +3470,18 @@ msgid "End of Collaboration"
 msgstr ""
 
 #. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee_departure.py:0
+msgid "End of Collaboration cancelled"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee_departure.py:0
+msgid "End of Collaboration planned"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__trial_date_end
 #: model:ir.model.fields,field_description:hr.field_hr_version__trial_date_end
 msgid "End of Trial Period"
@@ -2643,9 +3500,35 @@ msgid "End of contract?"
 msgstr ""
 
 #. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
-msgid "Enrich employee profiles with skills and resumes"
-msgstr "Täydennä työntekijäprofiileja taidoilla ja ansioluetteloilla"
+#: model_terms:hr.resume.line,description:hr.employee_resume_al_jones_ltd
+msgid "Energy manager"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_qdp_hughes_parker_and_barber
+msgid "Engineer, drilling"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_admin_schultz_inc
+msgid "Engineer, electrical"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_fme_johnson_shaw_and_carroll
+msgid "Engineer, mining"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_han_davis_plc
+msgid "Engineer, production"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_english
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_main_panel
+msgid "English"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
@@ -2664,9 +3547,22 @@ msgstr ""
 "virallisissa asiakirjoissa sekä lakisääteisten vaatimusten noudattamisessa."
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_line_admin_6
+msgid ""
+"Enter your finance data and the app tries to forecast what will be your "
+"future incomes/expenses. The application uses machine learning to train "
+"itself."
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Ethical practices guide all operations"
 msgstr "Eettiset toimintatavat ohjaavat kaikkia toimintoja"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_qdp_evans_cooper_and_white
+msgid "Evans, Cooper and White"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
@@ -2684,16 +3580,27 @@ msgid "Expand your knowledge of various business industries"
 msgstr "Laajenna tietämystäsi eri yritystoimialoista"
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
+msgid "Expected Skills"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,help:hr.field_hr_job__expected_employees
 msgid ""
 "Expected number of employees for this job position after new recruitment."
 msgstr "Odotettu työntekijämäärä tähän työtehtävään rekrytoinnin päättyessä."
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_main_panel
 msgid "Experience"
 msgstr "Kokemus"
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/internal_resume_lines/internal_resume_one2many.xml:0
+msgid "Experience -"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -2748,6 +3655,16 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__mail_activity__technical_usage__hr_expiring_work_permit
 msgid "Expiring Work Permit"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields.selection,name:hr.selection__hr_resume_line__course_type__external
+msgid "External"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__external_url
+msgid "External URL"
 msgstr ""
 
 #. module: hr
@@ -2807,12 +3724,17 @@ msgid "Family"
 msgstr "Perhe"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jep_cole_ltd
+msgid "Fast food restaurant manager"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__2
 msgid "February"
 msgstr ""
 
 #. module: hr
-#: model:ir.model.fields.selection,name:hr.selection__hr_version__sex__female
+#: model:ir.model.fields.selection,name:hr.selection__hr_employee__sex__female
 msgid "Female"
 msgstr "Nainen"
 
@@ -2829,6 +3751,16 @@ msgid ""
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_filipino
+msgid "Filipino"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_line_admin_6
+msgid "Finance forecaster"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "Find all the information on employees"
@@ -2838,6 +3770,11 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:hr.action_hr_employee_org_chart
 #: model_terms:ir.actions.act_window,help:hr.action_hr_employee_public_org_chart
 msgid "Find all the information on employees."
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_stw_finley_rowe_and_adams
+msgid "Finley, Rowe and Adams"
 msgstr ""
 
 #. module: hr
@@ -2870,14 +3807,13 @@ msgid "Fixed-term Contract"
 msgstr ""
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Fleet"
 msgstr ""
 
 #. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
-msgid "Flexible"
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_main_panel
+msgid "Fluent"
 msgstr ""
 
 #. module: hr
@@ -2907,6 +3843,11 @@ msgstr ""
 "osaston automaattinen tilaus on mahdollista."
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.resume_line_view_form
+msgid "Forever"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__phone_formatted
 msgid "Formatted Number"
 msgstr ""
@@ -2922,14 +3863,37 @@ msgid "Foster innovation and new solutions"
 msgstr "Edistä innovaatioita ja uusia ratkaisuja"
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jgo_fox_and_sons
+msgid "Fox and Sons"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_chs_freeman_williams_and_berger
+msgid "Freeman, Williams and Berger"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_french
+msgid "French"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__friday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__friday_location_id
 msgid "Friday"
-msgstr ""
+msgstr "Perjantai"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__friday_location_id
 msgid "Fridays"
+msgstr "Perjantaisin"
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__date_from
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_list
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
+msgid "From"
 msgstr ""
 
 #. module: hr
@@ -2940,6 +3904,11 @@ msgstr ""
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Fruit, coffee and <br>snacks provided."
 msgstr "Tarjolla hedelmiä, kahvia ja <br>välipaloja."
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
+msgid "Fully Flexible"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
@@ -2953,15 +3922,72 @@ msgid "Future Contracts"
 msgstr "Tulevat sopimukset"
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jgo_galilee_catholic_school
+msgid "Galilee Catholic School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_vad_gallegos_little_and_walters
+msgid "Gallegos, Little and Walters"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jep_garcia_and_sons
+msgid "Garcia and Sons"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_al_garcia_smith_and_king
+msgid "Garcia, Smith and King"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Generate"
 msgstr "Generoi"
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_chs_hanson_roach_and_jordan
+msgid "Geographical information systems officer"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_work_location_form_view
+msgid "Geolocation"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_han_perezmorgan
+msgid "Geoscientist"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_german
+msgid "German"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_lur_ramirez_inc
+#: model_terms:hr.resume.line,description:hr.employee_resume_mit_hill_group
+#: model_terms:hr.resume.line,description:hr.employee_resume_ngh_stanleymendez
+msgid "Glass blower/designer"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_go
+msgid "Go"
+msgstr ""
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/res_partner.py:0
 msgid "Go to contact"
 msgstr "Siirry yhteystietoon"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jth_goodman_inc
+msgid "Goodman Inc"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_marketing
@@ -2982,6 +4008,16 @@ msgstr "Valmistunut"
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Great team of smart people, in a friendly and open culture"
 msgstr "Mahtava, älykäs tiimi ystävällisessä ja avoimessa kulttuurissa"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_stw_green_ltd
+msgid "Green Ltd"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_admin_greeneorr
+msgid "Greene-Orr"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_discuss_channel__subscription_department_ids
@@ -3022,6 +4058,27 @@ msgid "HR: Apply employee departures"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_html
+msgid "HTML"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_hadoop
+msgid "Hadoop"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_chs_hanson_roach_and_jordan
+msgid "Hanson, Roach and Jordan"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_admin_harrington_park_public_school
+msgid "Harrington Park Public School"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_report__has_department_manager_access
 #: model:ir.model.fields,field_description:hr.field_hr_manager_department_report__has_department_manager_access
 msgid "Has Department Manager Access"
 msgstr "Sisältää osaston esimiehen pääsyoikeudet"
@@ -3042,14 +4099,65 @@ msgid "Has Multiple Bank Accounts"
 msgstr "Omaa useita pankkitilejä"
 
 #. module: hr
+#: model:ir.actions.act_window,name:hr.hr_headcount_action
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__headcount_id
+#: model:ir.ui.menu,name:hr.menu_hr_headcount_action
+#: model_terms:ir.ui.view,arch_db:hr.hr_headcount_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_headcount_view_tree
+msgid "Headcount"
+msgstr ""
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_headcount_line
+msgid "Headcount Line"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_headcount.py:0
+msgid "Headcount for %(company_name)s from %(date_from)s to %(date_to)s"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_headcount.py:0
+msgid "Headcount for %(company_name)s on the %(date)s"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_headcount_line_view_tree
+msgid "Headcount's Employees"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_headcount.py:0
+msgid "Headcount's employees"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jve_davis_and_sons
+msgid "Health physicist"
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
 #: model_terms:hr.job,website_description:hr.job_marketing
 msgid "Highly creative and autonomous"
 msgstr "Erittäin luova ja itsenäinen"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model:hr.resume.line,name:hr.employee_resume_mit_hill_group
+msgid "Hill Group"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_hindi
+msgid "Hindi"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Hiring"
 msgstr "Rekrytointi"
 
@@ -3062,6 +4170,11 @@ msgstr "Rekrytointiprosessi"
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "History"
 msgstr "Historia"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_lur_holy_family_primary_school
+msgid "Holy Family Primary School"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__work_location_type__home
@@ -3089,6 +4202,11 @@ msgid "Home-Work Distance unit"
 msgstr "Mittayksikkö etäisyydelle kotoa työpaikalle"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_hne_nortonsilva
+msgid "Horticulturist, commercial"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__hourly_cost
 msgid "Hourly Cost"
 msgstr ""
@@ -3100,28 +4218,7 @@ msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__hours_per_week
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Hours Per Week"
-msgstr ""
-
-#. module: hr
-#: model:ir.model.fields,field_description:hr.field_hr_employee__hours_per_day
-#: model:ir.model.fields,field_description:hr.field_hr_version__hours_per_day
-#: model:ir.model.fields,field_description:hr.field_resource_resource__hours_per_day
-msgid "Hours per Day"
-msgstr ""
-
-#. module: hr
-#: model:ir.model.fields,field_description:hr.field_hr_employee__hours_per_week
-#: model:ir.model.fields,field_description:hr.field_hr_version__hours_per_week
-#: model:ir.model.fields,field_description:hr.field_resource_resource__hours_per_week
-msgid "Hours per Week"
-msgstr ""
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "Hours per week must be between 0 and 168."
 msgstr ""
 
 #. module: hr
@@ -3143,6 +4240,16 @@ msgid "Hr Presence State"
 msgstr "HR-läsnäolostatus"
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_fpi_hubbarddean
+msgid "Hubbard-Dean"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_qdp_hughes_parker_and_barber
+msgid "Hughes, Parker and Barber"
+msgstr ""
+
+#. module: hr
 #: model:ir.ui.menu,name:hr.menu_hr_main
 msgid "Human Resources"
 msgstr "Henkilöstöhallinto"
@@ -3153,6 +4260,11 @@ msgid "Human Resources Manager"
 msgstr "Henkilöstöjohtaja"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_chs_freeman_williams_and_berger
+msgid "Human resources officer"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_discuss_channel__id
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard__id
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__id
@@ -3160,15 +4272,30 @@ msgstr "Henkilöstöjohtaja"
 #: model:ir.model.fields,field_description:hr.field_hr_departure_reason__id
 #: model:ir.model.fields,field_description:hr.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_category__id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_company_change_wizard__id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_create_version_wizard__id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_history_report__id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_report__id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_type__id
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__id
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__id
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_working_rate__id
+#: model:ir.model.fields,field_description:hr.field_hr_individual_skill_mixin__id
 #: model:ir.model.fields,field_description:hr.field_hr_job__id
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__id
 #: model:ir.model.fields,field_description:hr.field_hr_manager_department_report__id
 #: model:ir.model.fields,field_description:hr.field_hr_mixin__id
-#: model:ir.model.fields,field_description:hr.field_hr_payroll_structure_type__id
+#: model:ir.model.fields,field_description:hr.field_hr_resource_calendar_clear_wizard__id
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__id
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line_type__id
+#: model:ir.model.fields,field_description:hr.field_hr_skill__id
+#: model:ir.model.fields,field_description:hr.field_hr_skill_level__id
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__id
 #: model:ir.model.fields,field_description:hr.field_hr_version__id
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__id
 #: model:ir.model.fields,field_description:hr.field_ir_ui_menu__id
@@ -3178,6 +4305,7 @@ msgstr "Henkilöstöjohtaja"
 #: model:ir.model.fields,field_description:hr.field_mail_activity_schedule__id
 #: model:ir.model.fields,field_description:hr.field_mail_alias__id
 #: model:ir.model.fields,field_description:hr.field_publisher_warranty_contract__id
+#: model:ir.model.fields,field_description:hr.field_report_hr_report_employee_cv__id
 #: model:ir.model.fields,field_description:hr.field_res_company__id
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__id
 #: model:ir.model.fields,field_description:hr.field_res_partner__id
@@ -3201,6 +4329,41 @@ msgid "ID used for employee identification."
 msgstr "Tunniste jota käytetään työntekijän tunnistamiseen."
 
 #. module: hr
+#: model:hr.skill.type,name:hr.hr_skill_type_it
+msgid "IT"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_it_governance_compliance
+msgid "IT governance and compliance (GDPR,HIPAA,...)"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_it_infrastructure_architecture
+msgid "IT infrastructure and architecture"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jth_simmonswilcox
+msgid "IT sales professional"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_it_service_management
+msgid "IT service management (ITSM)"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_it_support
+msgid "IT support"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jgo_martin_stanley_and_duncan
+msgid "IT technical support officer"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__activity_exception_icon
 #: model:ir.model.fields,field_description:hr.field_hr_employee__activity_exception_icon
 #: model:ir.model.fields,field_description:hr.field_hr_version__activity_exception_icon
@@ -3213,7 +4376,7 @@ msgstr "Kuvake"
 #: model:ir.model.fields,help:hr.field_hr_employee__activity_exception_icon
 #: model:ir.model.fields,help:hr.field_hr_version__activity_exception_icon
 msgid "Icon to indicate an exception activity."
-msgstr "Kuvake, joka kertoo poikkeustoiminnosta."
+msgstr "Poikkeustoimenpiteeseen viittaava kuvake."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__id_card_name
@@ -3247,8 +4410,22 @@ msgid "If checked, some messages have a delivery error."
 msgstr "Jos valittu, joitakin viestejä ei ole toimitettu."
 
 #. module: hr
+#: model:ir.model.fields,help:hr.field_hr_skill_level__default_level
+msgid ""
+"If checked, this level will be the default one selected when choosing this "
+"skill."
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/skills_one2many/skills_one2many.xml:0
+msgid "If skills are missing, they can be created by an HR officer."
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__active
 #: model:ir.model.fields,help:hr.field_hr_employee__active_employee
+#: model:ir.model.fields,help:hr.field_hr_employee_skill_report__active
 #: model:ir.model.fields,help:hr.field_hr_version__active_employee
 msgid ""
 "If the active field is set to False, it will allow you to hide the resource "
@@ -3302,6 +4479,7 @@ msgstr "Syvällinen tietämys työlainsäädännöstä"
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/versions_timeline/versions_timeline.js:0
+#: code:addons/hr/static/src/fields/formatted_date/formatted_date.js:0
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Indefinite"
 msgstr "Toistaiseksi voimassa oleva"
@@ -3330,6 +4508,16 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "Indirect subordinates"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_indonesian
+msgid "Indonesian"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_niv_arroyo_ltd
+msgid "Insurance risk surveyor"
 msgstr ""
 
 #. module: hr
@@ -3362,22 +4550,15 @@ msgid "Invited"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_iot_embedded_systems
+msgid "IoT and embedded systems"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_current
 #: model:ir.model.fields,field_description:hr.field_hr_version__is_current
 msgid "Is Current"
 msgstr "Nykyinen"
-
-#. module: hr
-#: model:ir.model.fields,field_description:hr.field_hr_employee__is_custom_job_title
-#: model:ir.model.fields,field_description:hr.field_hr_version__is_custom_job_title
-msgid "Is Custom Job Title"
-msgstr "Räätälöity työnimike"
-
-#. module: hr
-#: model:ir.model.fields,field_description:hr.field_hr_employee__is_flexible
-#: model:ir.model.fields,field_description:hr.field_hr_version__is_flexible
-msgid "Is Flexible"
-msgstr "Joustava"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__message_is_follower
@@ -3386,12 +4567,6 @@ msgstr "Joustava"
 #: model:ir.model.fields,field_description:hr.field_hr_version__message_is_follower
 msgid "Is Follower"
 msgstr "Seuraaja"
-
-#. module: hr
-#: model:ir.model.fields,field_description:hr.field_hr_employee__is_fully_flexible
-#: model:ir.model.fields,field_description:hr.field_hr_version__is_fully_flexible
-msgid "Is Fully Flexible"
-msgstr "Täysin joustava"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_future
@@ -3453,15 +4628,49 @@ msgid "It prioritizes data-driven decision-making"
 msgstr "Datalähtöisyys on päätöksenteossa prioriteetti"
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_ngh_jackson_schwartz_and_aguirre
+msgid "Jackson, Schwartz and Aguirre"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__1
 msgid "January"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_japanese
+msgid "Japanese"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_java
+msgid "Java"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_js
+msgid "JavaScript"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_javanese
+msgid "Javanese"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jve_saundersadkins
+msgid "Jewellery designer"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__job_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__job_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_report__job_id
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__job_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__job_id
+#: model:ir.model.fields,field_description:hr.field_res_users__job_id
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_headcount_line_search
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_tree
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_tree
@@ -3492,20 +4701,49 @@ msgid "Job Positions"
 msgstr "Työtehtävät"
 
 #. module: hr
-#: model:ir.model.fields,field_description:hr.field_hr_employee__job_title
-#: model:ir.model.fields,field_description:hr.field_hr_employee_public__job_title
-#: model:ir.model.fields,field_description:hr.field_hr_version__job_title
-#: model:ir.model.fields,field_description:hr.field_res_users__job_title
-#: model:ir.model.fields,field_description:hr.field_resource_resource__job_title
-#: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__job_id
 msgid "Job Title"
 msgstr "Tehtävänimike"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_line_admin_4
+msgid ""
+"Job position: Development team leader\n"
+"- Supported technical operations with investigating and correcting varied "
+"production support issues (Java, Perl, Shell scripts, SQL).\n"
+"- Led quality assurance planning for multiple concurrent projects relative "
+"to overall system architecture or trading system changes/new developments.\n"
+"- Configured and released business critical alpha and risk models using "
+"MATLAB and SQL with inputs from Portfolio Managers."
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_line_admin_3
+msgid ""
+"Job position: Product manager\n"
+"- Coordinated and managed software deployment across five system "
+"environments from development to production.\n"
+"- Developed stored procedures to assist Java level programming efforts.\n"
+"- Developed multiple renewable energy plant architectures, both commercial "
+"installations and defense-related."
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__jobs_ids
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_report_view_search
 #: model_terms:ir.ui.view,arch_db:hr.view_job_filter
 msgid "Jobs"
 msgstr "Työpaikat"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_fme_johnson_shaw_and_carroll
+msgid "Johnson, Shaw and Carroll"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_al_jones_ltd
+msgid "Jones Ltd"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__7
@@ -3518,14 +4756,45 @@ msgid "June"
 msgstr ""
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_niv_kialla_west_primary_school
+msgid "Kialla West Primary School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_han_king_island_district_high_school
+msgid "King Island District High School"
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Knowledge of diversity and inclusion initiatives"
 msgstr "Ymmärrys monimuotoisuus- ja inkluusiotoimenpiteistä"
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_korean
+msgid "Korean"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_kotlin
+msgid "Kotlin"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_qdp_rivera_shaw_and_hughes
+msgid "Landscape architect"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__lang
 msgid "Lang"
 msgstr "Kieli"
+
+#. module: hr
+#: model:hr.skill.type,name:hr.hr_skill_type_lang
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_main_panel
+msgid "Languages"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__last_activity
@@ -3538,6 +4807,11 @@ msgstr "Viimeisin tapahtuma"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__last_activity_time
 msgid "Last Activity Time"
 msgstr "Viimeisin toiminnan ajankohta"
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_departure__last_contract_date_end
+msgid "Last Contract Date End"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__last_modified_uid
@@ -3558,13 +4832,25 @@ msgstr "Viimeksi muokattu"
 #: model:ir.model.fields,field_description:hr.field_hr_departure_reason__write_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee__write_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee_category__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_employee_company_change_wizard__write_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee_create_version_wizard__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__write_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__write_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__write_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__write_uid
 #: model:ir.model.fields,field_description:hr.field_hr_employee_type__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_working_rate__write_uid
 #: model:ir.model.fields,field_description:hr.field_hr_job__write_uid
-#: model:ir.model.fields,field_description:hr.field_hr_payroll_structure_type__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_resource_calendar_clear_wizard__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line_type__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_skill__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_skill_level__write_uid
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__write_uid
 #: model:ir.model.fields,field_description:hr.field_hr_version__write_uid
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__write_uid
 msgid "Last Updated by"
@@ -3577,13 +4863,25 @@ msgstr "Viimeksi päivittänyt"
 #: model:ir.model.fields,field_description:hr.field_hr_departure_reason__write_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee__write_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee_category__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_employee_company_change_wizard__write_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee_create_version_wizard__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__write_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__write_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__write_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__write_date
 #: model:ir.model.fields,field_description:hr.field_hr_employee_type__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_working_rate__write_date
 #: model:ir.model.fields,field_description:hr.field_hr_job__write_date
-#: model:ir.model.fields,field_description:hr.field_hr_payroll_structure_type__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_resource_calendar_clear_wizard__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line_type__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_skill__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_skill_level__write_date
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__write_date
 #: model:ir.model.fields,field_description:hr.field_hr_version__write_date
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__write_date
 msgid "Last Updated on"
@@ -3596,12 +4894,26 @@ msgid "Late Activities"
 msgstr "Myöhässä olevat toimenpiteet"
 
 #. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_work_location__latitude
+msgid "Latitude"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.constraint,message:hr.constraint_hr_work_location_latitude_range
+msgid "Latitude must be between -90 and 90 degrees."
+msgstr ""
+
+#. module: hr
 #: model:ir.actions.act_window,name:hr.plan_wizard_action
 #: model_terms:ir.ui.view,arch_db:hr.hr_kanban_view_employees
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_tree
 msgid "Launch Plan"
 msgstr "Aloita suunnitelma"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jep_lawson_public_school
+msgid "Lawson Public School"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
@@ -3614,14 +4926,33 @@ msgid "Lead the entire sales cycle"
 msgstr "Johtaa koko myyntisykliä"
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_leadership
+msgid "Leadership"
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Learn company processes and tools"
 msgstr "Opi yrityksen prosesseista ja työkaluista"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model:ir.ui.menu,name:hr.hr_skill_learning_menu
+msgid "Learning"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,help:hr.field_hr_skill_type__company_id
+msgid "Leave empty to share this skill type with all the companies."
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Leaves"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_vad_gallegos_little_and_walters
+msgid "Lecturer, higher education"
 msgstr ""
 
 #. module: hr
@@ -3636,6 +4967,11 @@ msgid "Legal Name"
 msgstr "Virallinen nimi"
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_fme_leinster_school
+msgid "Leinster School"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.actions.act_window,help:hr.action_hr_job
 msgid "Let's create a job position"
 msgstr "Luodaan työpaikka"
@@ -3644,6 +4980,51 @@ msgstr "Luodaan työpaikka"
 #: model_terms:ir.actions.act_window,help:hr.action_hr_contract_templates
 msgid "Let's create one"
 msgstr "Luodaan sellainen"
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_history_report__level_progress
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_report__level_progress
+msgid "Level Progress"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__skill_level_ids
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_type_view_form
+msgid "Levels"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__levels_count
+#: model:ir.model.fields,field_description:hr.field_hr_individual_skill_mixin__levels_count
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__levels_count
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__levels_count
+msgid "Levels Count"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_fme_lewis_group
+msgid "Lewis Group"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_admin_lewisbailey
+msgid "Lewis-Bailey"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jog_allenkeller
+msgid "Lexicographer"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_lur_lindenow_primary_school
+msgid "Lindenow Primary School"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__line_ids
+msgid "Line"
+msgstr ""
 
 #. module: hr
 #. odoo-javascript
@@ -3676,12 +5057,13 @@ msgid "Load a Template"
 msgstr "Lataa mallipohja"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/hr_employee_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Load sample data"
 msgstr ""
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.xml:0
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__work_location_id
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -3705,14 +5087,54 @@ msgid "Location name"
 msgstr ""
 
 #. module: hr
-#: model:hr.department,name:hr.dep_rd_ltp
-msgid "Long Term Projects"
-msgstr "Pitkäaikaiset projektit"
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.js:0
+msgid "Location saved successfully."
+msgstr ""
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model:hr.resume.line,name:hr.employee_resume_vad_loganmartin
+msgid "Logan-Martin"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_company
+msgid "Logo"
+msgstr ""
+
+#. module: hr
+#: model:hr.department,name:hr.dep_rd_ltp
+msgid "Long Term Projects"
+msgstr "Pitkän aikavälin projektit"
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_work_location__longitude
+msgid "Longitude"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.constraint,message:hr.constraint_hr_work_location_longitude_range
+msgid "Longitude must be between -180 and 180 degrees."
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Lunch"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_stw_lynchhodges
+msgid "Lynch-Hodges"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_machine_learning
+msgid "Machine Learning (AI)"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_admin_greeneorr
+msgid "Magazine journalist"
 msgstr ""
 
 #. module: hr
@@ -3732,7 +5154,7 @@ msgid "Maintain and update existing systems"
 msgstr "Ylläpidä ja päivitä olemassa olevia järjestelmiä"
 
 #. module: hr
-#: model:ir.model.fields.selection,name:hr.selection__hr_version__sex__male
+#: model:ir.model.fields.selection,name:hr.selection__hr_employee__sex__male
 msgid "Male"
 msgstr "Mies"
 
@@ -3747,6 +5169,11 @@ msgid "Manage technology budget and resources"
 msgstr "Hallinnoi teknologiabudjettia ja -resursseja"
 
 #. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee__managed_version_ids
+msgid "Managed Version"
+msgstr ""
+
+#. module: hr
 #: model:hr.department,name:hr.dep_management
 #: model:ir.ui.menu,name:hr.menu_hr_employee_payroll
 msgid "Management"
@@ -3756,11 +5183,43 @@ msgstr "Hallinta"
 #: model:ir.model.fields,field_description:hr.field_hr_department__manager_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee__parent_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__parent_id
+#: model:ir.model.fields,field_description:hr.field_hr_version__parent_id
 #: model:ir.model.fields.selection,name:hr.selection__mail_activity_plan_template__responsible_type__manager
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_search
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Manager"
 msgstr "Päällikkö"
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_mandarin_chinese
+msgid "Mandarin Chinese"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jog_mandurah_catholic_college
+msgid "Mandurah Catholic College"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_line_admin_7
+msgid "Map Generator"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.js:0
+msgid "Map library failed to load. Please refresh the page."
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_marathi
+msgid "Marathi"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_sidepanel
+msgid "Marc Demo"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__3
@@ -3774,6 +5233,11 @@ msgid "Marital Status"
 msgstr "Siviilisääty"
 
 #. module: hr
+#: model:hr.skill.type,name:hr.hr_skill_type_marketing
+msgid "Marketing"
+msgstr ""
+
+#. module: hr
 #: model:hr.job,name:hr.job_marketing
 msgid "Marketing and Community Manager"
 msgstr "Markkinointi- ja viestintäpäällikkö"
@@ -3783,6 +5247,11 @@ msgstr "Markkinointi- ja viestintäpäällikkö"
 #: code:addons/hr/models/hr_version.py:0
 msgid "Married"
 msgstr "Naimisissa"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jgo_martin_stanley_and_duncan
+msgid "Martin, Stanley and Duncan"
+msgstr ""
 
 #. module: hr
 #. odoo-python
@@ -3802,6 +5271,14 @@ msgid "Master demos of our software"
 msgstr "Ohjelmistojemme päädemot"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_line_admin_1
+msgid ""
+"Master in Electrical engineering\n"
+"            Master thesis: Better grid management and control through "
+"machine learning"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_resource_calendar__material_resources_count
 msgid "Material Resources Count"
 msgstr ""
@@ -3811,11 +5288,16 @@ msgstr ""
 #: model:ir.model.fields,help:hr.field_hr_employee__activity_type_icon
 #: model:ir.model.fields,help:hr.field_hr_version__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols -kuvake, esim. muistilista"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.resource_calendar_form_view_inherit_hr
 msgid "Materials"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_matlab
+msgid "Matlab"
 msgstr ""
 
 #. module: hr
@@ -3827,6 +5309,21 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "May I recommend you to setup an"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jep_mcneil_rodriguez_and_warren
+msgid "Mcneil, Rodriguez and Warren"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_al_garcia_smith_and_king
+msgid "Medical illustrator"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_chs_boyd_wilson_and_moore
+msgid "Medical physicist"
 msgstr ""
 
 #. module: hr
@@ -3850,9 +5347,19 @@ msgid "Members"
 msgstr "Jäsenet"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_fpi_chavez_group
+msgid "Mental health nurse"
+msgstr ""
+
+#. module: hr
 #: model:ir.model,name:hr.model_ir_ui_menu
 msgid "Menu"
 msgstr "Valikko"
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jgo_fox_and_sons
+msgid "Merchant navy officer"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__message_has_error
@@ -3869,6 +5376,11 @@ msgstr "Viestin toimitusvirhe"
 #: model:ir.model.fields,field_description:hr.field_hr_version__message_ids
 msgid "Messages"
 msgstr "Viestit"
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_company_change_wizard__min_date
+msgid "Min Date"
+msgstr ""
 
 #. module: hr
 #. odoo-javascript
@@ -3892,6 +5404,11 @@ msgid "Mobile Phone Sanitized"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_mobile_app_development
+msgid "Mobile app development"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__monday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__monday_location_id
 msgid "Monday"
@@ -3904,8 +5421,31 @@ msgstr ""
 
 #. module: hr
 #. odoo-javascript
+#: code:addons/hr/static/src/fields/formatted_date/formatted_date.js:0
+msgid "Month Format"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "More managers"
+msgstr ""
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_employee_company_change_wizard
+msgid "Move Employee to a New Company Wizard"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_company_change_wizard_view_form
+msgid "Move employee to a new company"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jog_douglas_thompson_and_conner
+msgid "Music therapist"
 msgstr ""
 
 #. module: hr
@@ -3933,11 +5473,27 @@ msgstr "Toimenpiteeni määräaika"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__name
 #: model:ir.model.fields,field_description:hr.field_hr_employee_type__name
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__name
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__name
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line_type__name
+#: model:ir.model.fields,field_description:hr.field_hr_skill__name
+#: model:ir.model.fields,field_description:hr.field_hr_skill_level__name
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__name
 #: model:ir.model.fields,field_description:hr.field_hr_version__name
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_list_view
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_tree
 msgid "Name"
 msgstr "Nimi"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jth_narellan_public_school
+msgid "Narellan Public School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_lur_narrogin_primary_school
+msgid "Narrogin Primary School"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__nationality_country_code
@@ -3954,6 +5510,26 @@ msgstr "Kansalaisuus (maa)"
 #: model_terms:hr.job,website_description:hr.job_marketing
 msgid "Negotiate and contract"
 msgstr "Neuvottelut ja sopimukset"
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_network_administration
+msgid "Network administration"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_list
+msgid "New"
+msgstr ""
+
+#. module: hr
+#: model:ir.actions.act_window,name:hr.action_hr_employee_new_certification
+msgid "New Certification"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_company_change_wizard__company_id
+msgid "New Company"
+msgstr ""
 
 #. module: hr
 #. odoo-javascript
@@ -3981,6 +5557,23 @@ msgid "New Employees Over Time"
 msgstr "Uudet työntekijät eri aikoina"
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/resume_one2many/resume_one2many.js:0
+msgid "New Resume Line"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_help
+msgid "New certification"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_version.py:0
+msgid "New employee record created at %(date)s"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__newly_hired
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__newly_hired
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view_enhanced
@@ -4006,7 +5599,7 @@ msgstr "Seuraavan toimenpiteen eräpäivä"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__activity_summary
 #: model:ir.model.fields,field_description:hr.field_hr_version__activity_summary
 msgid "Next Activity Summary"
-msgstr "Seuraavan toimenpiteen kuvaus"
+msgstr "Seuraavan toimenpiteen yhteenveto"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__activity_type_id
@@ -4031,6 +5624,22 @@ msgid "No"
 msgstr ""
 
 #. module: hr
+#: model_terms:ir.actions.act_window,help:hr.action_hr_employee_skill_certification
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_help
+msgid "No Certifications available!"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_help
+msgid "No Certifications available. Navigate to Skill types!"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_help
+msgid "No Certified Employees. Register a Certification!"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.actions.act_window,help:hr.open_view_categ_form
 msgid "No Tags found ! Let's create one"
 msgstr "Tunnisteita ei löytynyt ! Luodaan sellainen"
@@ -4039,6 +5648,11 @@ msgstr "Tunnisteita ei löytynyt ! Luodaan sellainen"
 #: model_terms:ir.actions.act_window,help:hr.action_hr_contract_templates
 msgid "No Template found"
 msgstr "Mallia ei löydy"
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
+msgid "No certifications found."
+msgstr ""
 
 #. module: hr
 #. odoo-javascript
@@ -4057,6 +5671,23 @@ msgstr ""
 "Ei typeriä esimiehiä, ei typeriä työvälineitä, ei joustamattomia työaikoja"
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.js:0
+msgid "No internet connection. Please check your network and try again."
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.js:0
+msgid "No location found for your search."
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.actions.act_window,help:hr.hr_headcount_action
+msgid "No previous headcounts have been found."
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "No user linked"
 msgstr "Ei linkitettyä käyttäjää"
@@ -4073,6 +5704,21 @@ msgstr ""
 "Ei aikaa vieviä yrityksen prosesseja, vain aitoa vastuuta ja itsenäisyyttä"
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_nosql
+msgid "NoSQL"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_stw_northern_bay_p12_college
+msgid "Northern Bay P-12 College"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_hne_nortonsilva
+msgid "Norton-Silva"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Not Employed"
 msgstr "Ei työsuhteessa"
@@ -4081,11 +5727,6 @@ msgstr "Ei työsuhteessa"
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 msgid "Not Invited"
-msgstr ""
-
-#. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
-msgid "Not limited"
 msgstr ""
 
 #. module: hr
@@ -4123,6 +5764,11 @@ msgid "Number of Employees"
 msgstr "Työntekijöiden lukumäärä"
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_resume_line_list_view
+msgid "Number of Hours"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
 msgid ""
 "Number of days prior to the contract end date that a contract expiration "
@@ -4154,6 +5800,14 @@ msgid "Number of errors"
 msgstr "Virheiden määrä"
 
 #. module: hr
+#: model:ir.model.fields,help:hr.field_hr_employee_skill__levels_count
+#: model:ir.model.fields,help:hr.field_hr_individual_skill_mixin__levels_count
+#: model:ir.model.fields,help:hr.field_hr_job_skill__levels_count
+#: model:ir.model.fields,help:hr.field_hr_skill_type__levels_count
+msgid "Number of levels linked to this skill type"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,help:hr.field_hr_department__message_needaction_counter
 #: model:ir.model.fields,help:hr.field_hr_employee__message_needaction_counter
 #: model:ir.model.fields,help:hr.field_hr_job__message_needaction_counter
@@ -4182,6 +5836,11 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__10
 msgid "October"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_type_certifications_odoo
+msgid "Odoo"
 msgstr ""
 
 #. module: hr
@@ -4292,6 +5951,127 @@ msgid ""
 "Compare revenues with forecasts and budgets in real time.\n"
 "\n"
 msgstr ""
+"Odoo Henkilöstöhallinto\n"
+"--------------------\n"
+"\n"
+"Odoon <a href=\"https://www.odoo.com/app/employees\">Henkilöstöhallinto</a>-"
+"sovelluksella\n"
+"hallitset yrityksesi tärkeintä voimavaraa: Ihmisiä\n"
+"\n"
+"Saat kaikki henkilöstöhallinnon operaatiosi helposti haallintaasi: tiedon "
+"jakaminen, rekrytoinnit,\n"
+"arvioinnit, työaikakirjaukset, sopimukset, läsnäolot, palkanlaskenta, jne.\n"
+"\n"
+"Kuhunkin tarpeeseen on olemassa oma sovelluksensa, joka aktivoidaan "
+"pyynnöstäsi.\n"
+"\n"
+"Hallinnoi työntekijöitäsi\n"
+"---------------------\n"
+"\n"
+"Valvo kaikkia tärkeitä tietoja yrityksesi osoitekirjassa. Osan\n"
+"tiedoista voi rajoittaa henkilöstöpäälliköille, muiden tietojen ollessa "
+"kaikkien kollegoiden\n"
+"katseltavissa.\n"
+"\n"
+"Tallenna työntekijöiden sopimukset ja vastaanota ilmoituksia, kun ne on "
+"uusittava.\n"
+"\n"
+"Suoraviivaista rekrytointiprosessi\n"
+"-----------------------------------\n"
+"\n"
+"Indeksoi ansioluettelot, seuraa hakijoita ja etsi profiileja <a "
+"href=\"https://www.odoo.com/app/employees\">Odoo Henkilöstöhallinto</a>-"
+"sovelluksen avulla.\n"
+"\n"
+"Julkaise työtarjouksia ja seuraa jokaista vastaanotettua hakemusta. Seuraa "
+"hakijoita läpi\n"
+"rekrytointiprosessin älykkäällä kanban-näkymällä.\n"
+"\n"
+"Säästä aikaa automatisoimalla osa viestinnästä sähköpostipohjien avulla. "
+"Ansioluettelot\n"
+"indeksoidaan automaattisesti, joten voit helposti etsiä tiettyjä "
+"profiileja.\n"
+"\n"
+"Yrityksen sosiaalinen verkosto\n"
+"-------------------------\n"
+"\n"
+"Hajoita tietosiilot. Jaa tietoa sekä parhaita käytäntöjä kaikkien\n"
+"työntekijöiden kesken. Seuraa tiettyjä henkilöitä tai asiakirjoja ja liity "
+"kiinnostaviin ryhmiin, joissa\n"
+"jaetaan asiantuntemusta tai asiakirjoja.\n"
+"\n"
+"Ole vuorovaikutuksessa työtovereidesi kanssa reaaliajassa verkkosivuston "
+"livechatin kautta.\n"
+"\n"
+"Seuraa ajankäyttöä ja läsnäoloja\n"
+"--------------------------\n"
+"\n"
+"Seuraa projektiin, asiakkaaseen tai tehtävään käytettyä aikaa. Työt on "
+"helppo kirjata\n"
+"työaikakirjauksiin sekä läsnäolot tarkistaa kunkin työntekijän osalta. Saat "
+"laskentakohteet\n"
+"automaattisesti kirjattuna projekteihin käytetyn ajan perusteella.\n"
+"\n"
+"Vapaiden hallinta\n"
+"-------------------\n"
+"\n"
+"Seuraa kunkin työntekijän kerryttämiä lomapäiviä. Työntekijät lähettävät\n"
+"pyyntönsä (palkalliset vapaat, sairauslomat, jne.) esihenkilölle "
+"hyväksyttäväksi ja\n"
+"vahvistettavaksi. Kaikki tapahtuu vain muutamalla klikkauksella. Jokaisen "
+"työntekijän agenda\n"
+"päivitetään vastaavasti.\n"
+"\n"
+"Seuraa työntekijöiden kuluja\n"
+"-------------------------------\n"
+"\n"
+"Hankkiudu eroon paperikuiteista; seuraa työntekijän kuluja suoraan Odoossa.\n"
+"Älä hukkaa aikaa tai rahaa valvomalla koko työnkulkua: kulujen "
+"vahvistaminen,\n"
+"työntekijöiden korvaukset, kirjanpidon kirjaukset ja asiakkaiden\n"
+"uudelleenlaskutus.\n"
+"\n"
+"Seuraa säännöllisiä arviointeja\n"
+"--------------------------\n"
+"\n"
+"Laadi työntekijöillesi arviointisuunnitelmat ja/tai -kyselyt sekä seuraa "
+"heidän\n"
+"kehitystään. Määrittele haastatteluvaiheet ja Odoo muistuttaa esihenkilöitä "
+"sekä\n"
+"alaisia automaattisesti valmistautumaan arviointiin. Seuraa henkilöstösi\n"
+"edistymistä säännöllisesti.\n"
+"\n"
+"Paranna sitoutumista pelillistämisen avulla\n"
+"----------------------------------\n"
+"\n"
+"### Määritä selkeä tavoite ja anna reaaliaikaista palautetta\n"
+"\n"
+"Innosta saavuttamaan tuloksia haasteiden, tavoitteiden ja palkkioiden "
+"avulla. Määritä selkeät tavoitteet\n"
+"ja anna reaaliaikaista palautetta sekä konkreettisia tuloksia. Esittele "
+"eniten\n"
+"pisteitä keränneet työntekijät koko kanavalle antaaksesi julkisen "
+"tunnustuksen hyvin tehdystä työstä.\n"
+"\n"
+"### Pistetaulukot\n"
+"\n"
+"Kannusta johtamiseen ja kilpailemiseen myyntitiimin keskuudessa "
+"suorituskykytasojen avulla.\n"
+"\n"
+"### Henkilökohtaiset tavoitteet\n"
+"\n"
+"Määritä käyttäjille selkeät tavoitteet, jotka ovat linjassa yrityksen "
+"tavoitteiden kanssa.\n"
+"\n"
+"### Tiimin tavoitteet\n"
+"\n"
+"Vertaa tuloja ennusteisiin ja budjetteihin reaaliaikaisesti.\n"
+"\n"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_line_admin_4
+msgid "Odoo SA"
+msgstr ""
 
 #. module: hr
 #. odoo-javascript
@@ -4360,6 +6140,17 @@ msgid "Open Employee Profile (activates company)"
 msgstr "Avaa työntekijän profiili (aktivoi yrityksen)"
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/resume_one2many/resume_one2many.xml:0
+msgid "Open link"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_openness_to_criticism
+msgid "Openness to criticism"
+msgstr ""
+
+#. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_department.py:0
 msgid "Operation not Supported."
@@ -4377,13 +6168,35 @@ msgid "Organization Chart"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_organizational
+msgid "Organizational"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
+#: code:addons/hr/report/hr_employee_cv_report.py:0
+#: code:addons/hr/static/src/views/skills_list_renderer.js:0
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__work_location_type__other
-#: model:ir.model.fields.selection,name:hr.selection__hr_version__sex__other
 #: model:ir.model.fields.selection,name:hr.selection__hr_work_location__location_type__other
 msgid "Other"
 msgstr "Muu"
+
+#. module: hr
+#: model:hr.resume.line.type,name:hr.resume_type_experience
+msgid "Other Experience"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__show_others
+msgid "Others"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_fpi_our_lady_star_of_the_sea_school
+msgid "Our Lady Star of the Sea School"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -4404,6 +6217,11 @@ msgstr "Sopimuksen ulkopuolella"
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Oversee recruitment and hiring processes"
 msgstr "Valvo rekrytointi- ja palkkausprosesseja"
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_php
+msgid "PHP"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__pin
@@ -4444,6 +6262,21 @@ msgid "Parent Path"
 msgstr "Ylempi polku"
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_admin_park_lake_state_school
+msgid "Park Lake State School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_qdp_parke_state_school
+msgid "Parke State School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_mit_parker_roberson_and_acosta
+msgid "Parker, Roberson and Acosta"
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Participate in team meetings and discussions"
 msgstr "Osallistu tiimitapaamisiin ja -keskusteluihin"
@@ -4472,17 +6305,15 @@ msgid "Passport No"
 msgstr "Passin numero"
 
 #. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
-msgid "Pay Category"
-msgstr "Palkkaluokka"
-
-#. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Payroll"
 msgstr "Palkkahallinto"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_han_perezmorgan
+msgid "Perez-Morgan"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -4494,8 +6325,7 @@ msgid "Perfect written English"
 msgstr "Täydellinen kirjallinen englannin kielen taito"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Performance"
 msgstr ""
 
@@ -4507,6 +6337,11 @@ msgstr ""
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Perks"
 msgstr "Etuudet"
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_perl
+msgid "Perl"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view_enhanced
@@ -4542,6 +6377,26 @@ msgid "Personal information update."
 msgstr "Henkilötietojen päivitys."
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jve_arnoldcohen
+msgid "Personnel officer"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_persuasion
+msgid "Persuasion"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_vad_loganmartin
+msgid "Petroleum engineer"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_qdp_phillips_jones_and_brown
+msgid "Phillips, Jones and Brown"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__phone
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__phone
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -4561,6 +6416,12 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__phone_sanitized
 msgid "Phone Sanitized"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/skills_one2many/skills_one2many.xml:0
+msgid "Pick a skill from the list"
 msgstr ""
 
 #. module: hr
@@ -4600,8 +6461,7 @@ msgstr ""
 "työntekijäsuunnitelmissa."
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Planning"
 msgstr ""
 
@@ -4626,6 +6486,17 @@ msgstr ""
 "Harrasta mitä tahansa urheilulajia kollegoiden kanssa, <br>lasku on maksettu."
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.js:0
+msgid "Please select a location on the map before saving."
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_mit_burns_lester_and_cuevas
+msgid "Police officer"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,help:hr.field_crm_team__alias_contact
 #: model:ir.model.fields,help:hr.field_mail_alias__alias_contact
 #: model:ir.model.fields,help:hr.field_mail_group__alias_contact
@@ -4643,6 +6514,21 @@ msgstr ""
 "- kumppanit: vain todennetut kumppanit\n"
 "- seuraajat: vain asiaan liittyvän asiakirjan seuraajat tai seuraavien "
 "kanavien jäsenet\n"
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_headcount_view_form
+msgid "Populate"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jog_port_curtis_road_state_school
+msgid "Port Curtis Road State School"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_portuguese
+msgid "Portuguese"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_simple_modif
@@ -4675,6 +6561,7 @@ msgstr "Läsnäoloraportointinäyttö, sähköpostin ja IP-osoitteen valvonta."
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__hr_icon_display__presence_present
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__hr_presence_state__present
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee_public__hr_presence_state__present
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_main_panel
 msgid "Present"
 msgstr "Paikalla"
 
@@ -4689,10 +6576,30 @@ msgid "Primary Bank Account"
 msgstr "Ensisijainen pankkitili"
 
 #. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__color_primary
+msgid "Primary Color"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_cv_wizard_view_form
+msgid "Print"
+msgstr ""
+
+#. module: hr
 #: model:ir.actions.report,name:hr.hr_employee_print_badge
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Print Badge"
 msgstr "Tulosta tunnuskortti"
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/wizard/hr_employee_cv_wizard.py:0
+#: model:ir.actions.act_window,name:hr.action_hr_employee_cv_wizard
+#: model:ir.actions.server,name:hr.action_print_employees_cv
+#: model:ir.model,name:hr.model_hr_employee_cv_wizard
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_cv_wizard_view_form
+msgid "Print Resume"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
@@ -4772,9 +6679,14 @@ msgid "Private Zip"
 msgstr "Yksityinen postinumero"
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_problem_solving
+msgid "Problem-Solving"
+msgstr ""
+
+#. module: hr
 #: model:hr.department,name:hr.dep_ps
 msgid "Professional Services"
-msgstr "Ammatilliset palvelut"
+msgstr "Asiantuntijapalvelut"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
@@ -4787,7 +6699,49 @@ msgid "Proficiency in relevant industry tools"
 msgstr "Alan keskeisten työkalujen tuntemus"
 
 #. module: hr
+#: model:hr.skill.type,name:hr.hr_skill_type_dev
+msgid "Programming Languages"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__level_progress
+#: model:ir.model.fields,field_description:hr.field_hr_individual_skill_mixin__level_progress
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__level_progress
+#: model:ir.model.fields,field_description:hr.field_hr_skill_level__level_progress
+msgid "Progress"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.employee_skill_level_view_form
+msgid "Progress (%)"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_main_panel
+msgid "Progress bar"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,help:hr.field_hr_employee_skill__level_progress
+#: model:ir.model.fields,help:hr.field_hr_individual_skill_mixin__level_progress
+#: model:ir.model.fields,help:hr.field_hr_job_skill__level_progress
+#: model:ir.model.fields,help:hr.field_hr_skill_level__level_progress
+msgid "Progress from zero knowledge (0%) to fully mastered (100%)."
+msgstr ""
+
+#. module: hr
+#: model:ir.model.constraint,message:hr.constraint_hr_skill_level_check_level_progress
+msgid "Progress should be a number between 0 and 100."
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_project_management
+msgid "Project Management"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__employee_properties
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__resume_line_properties
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Properties"
 msgstr "Ominaisuudet"
@@ -4808,6 +6762,11 @@ msgid "Provide ongoing support and guidance"
 msgstr "Jatkuvan tuen ja ohjauksen antaminen"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_mit_robinson_crawford_and_norman
+msgid "Psychiatric nurse"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__birthday_public_display_string
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__birthday_public_display_string
 msgid "Public Date of Birth"
@@ -4819,8 +6778,29 @@ msgid "Public Employee"
 msgstr "Julkinen työntekijä"
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_public
+msgid "Public Speaking"
+msgstr ""
+
+#. module: hr
 #: model:ir.model,name:hr.model_publisher_warranty_contract
 msgid "Publisher Warranty Contract"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_stw_lynchhodges
+msgid "Publishing rights manager"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_punjabi
+msgid "Punjabi"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_python
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_main_panel
+msgid "Python"
 msgstr ""
 
 #. module: hr
@@ -4830,10 +6810,30 @@ msgid "Qualify the customer needs"
 msgstr "Asiakkaan tarpeiden määrittäminen"
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_r
+msgid "R"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_sql
+msgid "RDMS"
+msgstr ""
+
+#. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/radio_followed_by_element.js:0
 msgid "Radio followed by element"
 msgstr "Valintapainiketta seuraava elementti"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_lur_ramirez_inc
+msgid "Ramirez Inc"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_working_rate__rate
+msgid "Rate"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__rating_ids
@@ -4842,6 +6842,11 @@ msgstr "Valintapainiketta seuraava elementti"
 #: model:ir.model.fields,field_description:hr.field_hr_version__rating_ids
 msgid "Ratings"
 msgstr "Arvostelut"
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_react
+msgid "React"
+msgstr ""
 
 #. module: hr
 #. odoo-javascript
@@ -4855,8 +6860,7 @@ msgid "Ready to recruit more efficiently?"
 msgstr "Oletko valmis rekrytoimaan tehokkaammin?"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/hr_employee_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Ready to start your experience?"
 msgstr "Oletko valmis lähtemään kokemusmatkalle?"
 
@@ -4899,8 +6903,7 @@ msgid "Reference another date/datetime field to use as minimum date"
 msgstr ""
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Referral"
 msgstr ""
 
@@ -4963,6 +6966,18 @@ msgid "Related user name for the resource to manage its access."
 msgstr "Liittyvä käyttäjätunnus resurssille sen oikeuksien määrittämiseksi."
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/mobile_image_dialog/mobile_image_field.xml:0
+msgid "Remove"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid "Removed: %(skill)s"
+msgstr ""
+
+#. module: hr
 #: model:ir.ui.menu,name:hr.hr_menu_hr_reports
 msgid "Reporting"
 msgstr "Raportointi"
@@ -5017,6 +7032,11 @@ msgid "Resource Working Time"
 msgstr "Resurssien ja työvoiman työaika"
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_resourcefulness
+msgid "Resourcefulness"
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 #: model_terms:hr.job,website_description:hr.job_cto
 #: model_terms:hr.job,website_description:hr.job_developer
@@ -5034,10 +7054,50 @@ msgid "Responsible User"
 msgstr "Vastuuhenkilö"
 
 #. module: hr
+#: model:ir.ui.menu,name:hr.menu_human_resources_configuration_resume
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
+#: model_terms:ir.ui.view,arch_db:hr.resume_line_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Resume"
 msgstr "Ansioluettelo"
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/controllers/hr_employee_cv.py:0
+msgid "Resume %s"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.view_resume_lines_filter
+msgid "Resume Lines"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_resume_line_list_view
+msgid "Resume Section"
+msgstr ""
+
+#. module: hr
+#: model:ir.actions.act_window,name:hr.hr_resume_type_action
+msgid "Resume Sections"
+msgstr ""
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_resume_line
+msgid "Resume line of an employee"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee__resume_line_ids
+#: model:ir.model.fields,field_description:hr.field_hr_employee_public__resume_line_ids
+msgid "Resume lines"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/controllers/hr_employee_cv.py:0
+msgid "Resumes"
+msgstr ""
 
 #. module: hr
 #: model:hr.departure.reason,name:hr.departure_retired
@@ -5045,9 +7105,39 @@ msgid "Retired"
 msgstr "Jäänyt eläkkeelle"
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_qdp_rivera_shaw_and_hughes
+msgid "Rivera, Shaw and Hughes"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_mit_robinson_crawford_and_norman
+msgid "Robinson, Crawford and Norman"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_ruby
+msgid "Ruby"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 msgid "Running Contract"
 msgstr "Käynnissä oleva sopimus"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_fme_russellwebster
+msgid "Russell-Webster"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_russian
+msgid "Russian"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_rust
+msgid "Rust"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__message_has_sms_error
@@ -5056,6 +7146,11 @@ msgstr "Käynnissä oleva sopimus"
 #: model:ir.model.fields,field_description:hr.field_hr_version__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Tekstiviestin toimitusvirhe"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_line_admin_2
+msgid "Saint-Joseph School"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_account_setup_bank_manual_config__employee_salary_amount
@@ -5074,15 +7169,6 @@ msgstr "Palkkajakauma"
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 msgid "Salary Information"
 msgstr "Palkkatiedot"
-
-#. module: hr
-#: model:ir.model,name:hr.model_hr_payroll_structure_type
-#: model:ir.model.fields,field_description:hr.field_hr_employee__structure_type_id
-#: model:ir.model.fields,field_description:hr.field_hr_payroll_structure_type__name
-#: model:ir.model.fields,field_description:hr.field_hr_version__structure_type_id
-#: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
-msgid "Salary Structure Type"
-msgstr "Palkkarakenteen tyyppi"
 
 #. module: hr
 #: model:hr.department,name:hr.dep_sales
@@ -5106,10 +7192,20 @@ msgid "Saturdays"
 msgstr ""
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jve_saundersadkins
+msgid "Saunders-Adkins"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_bank_account_allocation_wizard
 #: model_terms:ir.ui.view,arch_db:hr.view_users_simple_form
 msgid "Save"
 msgstr "Tallenna"
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_scala
+msgid "Scala"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
@@ -5119,15 +7215,101 @@ msgid "Schedule"
 msgstr "Aikatauluta"
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_admin_schultz_inc
+msgid "Schultz Inc"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_line_admin_2
+msgid "Science &amp; math"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_mit_parker_roberson_and_acosta
+msgid "Science writer"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_type_certifications_scrum_master
+msgid "Scrum Master"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.xml:0
+msgid "Search"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_headcount_line_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_headcount_view_search
+msgid "Search Headcount"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_skill_view_search
+msgid "Search Skill"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_skill_type_view_search
+msgid "Search Skill Type"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.xml:0
+msgid "Search an address, or GPS coordinates (latitude, longitude)"
+msgstr ""
+
+#. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/views/fields/many2many_avatar_employee_field/many2many_avatar_employee_field.js:0
 msgid "Search employee..."
 msgstr ""
 
 #. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__color_secondary
+msgid "Secondary Color"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_chs_davis_plc
+msgid "Secretary, company"
+msgstr ""
+
+#. module: hr
+#: model:ir.ui.menu,name:hr.hr_resume_line_type_menu
+msgid "Sections"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line_type__resume_line_type_properties_definition
+msgid "Sections Properties"
+msgstr ""
+
+#. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "See All"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/form_view_one2many/form_view_one2many.xml:0
+msgid "Select & Close"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/form_view_one2many/form_view_one2many.xml:0
+msgid "Select & New"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/one2many_tags_skills/one2many_tags_skills.js:0
+msgid "Select Skills"
 msgstr ""
 
 #. module: hr
@@ -5148,6 +7330,7 @@ msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__coach_id
+#: model:ir.model.fields,help:hr.field_hr_version__coach_id
 msgid ""
 "Select the \"Employee\" who is the coach of this employee.\n"
 "The \"Coach\" has no specific rights or responsibilities by default."
@@ -5171,8 +7354,23 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_hr_departure_reason__sequence
 #: model:ir.model.fields,field_description:hr.field_hr_employee_type__sequence
 #: model:ir.model.fields,field_description:hr.field_hr_job__sequence
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line_type__sequence
+#: model:ir.model.fields,field_description:hr.field_hr_skill__sequence
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__sequence
 msgid "Sequence"
 msgstr "Sekvenssi"
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.xml:0
+msgid "Set"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_work_location.py:0
+msgid "Set Location Coordinates"
+msgstr ""
 
 #. module: hr
 #. odoo-javascript
@@ -5196,8 +7394,12 @@ msgstr "Asetukset"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__sex
-#: model:ir.model.fields,field_description:hr.field_hr_version__sex
 msgid "Sex"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_mit_seymour_p12_college
+msgid "Seymour P-12 College"
 msgstr ""
 
 #. module: hr
@@ -5220,6 +7422,11 @@ msgid "Show Hr Icon Display"
 msgstr "Näytä HR-kuvakkeen näyttö"
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_help
+msgid "Show Skill Types"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Show To All Employees"
 msgstr ""
@@ -5232,9 +7439,18 @@ msgstr ""
 "menneisyydessä"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model:hr.resume.line.type,name:hr.resume_type_side_projects
+msgid "Side Projects"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Sign"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jth_simmonswilcox
+msgid "Simmons-Wilcox"
 msgstr ""
 
 #. module: hr
@@ -5244,9 +7460,150 @@ msgid "Single"
 msgstr "Naimaton"
 
 #. module: hr
-#: model:ir.model.fields,field_description:hr.field_res_config_settings__module_hr_skills
-msgid "Skills Management"
-msgstr "Taitojen hallinta"
+#: model:ir.model,name:hr.model_hr_skill
+#: model:ir.model.fields,field_description:hr.field_hr_employee__skill_ids
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__skill_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_history_report__skill_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_report__skill_id
+#: model:ir.model.fields,field_description:hr.field_hr_individual_skill_mixin__skill_id
+#: model:ir.model.fields,field_description:hr.field_hr_job__skill_ids
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__skill_id
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_history_report_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_report_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_skill_view_search
+msgid "Skill"
+msgstr ""
+
+#. module: hr
+#: model:ir.actions.act_window,name:hr.action_hr_employee_skill_log_department
+#: model:ir.actions.server,name:hr.action_open_skills_log_department
+msgid "Skill History Report"
+msgstr ""
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_skill_level
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__skill_level_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_report__skill_level
+#: model:ir.model.fields,field_description:hr.field_hr_individual_skill_mixin__skill_level_id
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__skill_level_id
+#: model_terms:ir.ui.view,arch_db:hr.employee_skill_level_view_form
+msgid "Skill Level"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.employee_skill_level_view_tree
+#: model_terms:ir.ui.view,arch_db:hr.employee_skill_view_tree
+msgid "Skill Levels"
+msgstr ""
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_skill_type
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__skill_type_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_history_report__skill_type_id
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill_report__skill_type_id
+#: model:ir.model.fields,field_description:hr.field_hr_individual_skill_mixin__skill_type_id
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__skill_type_id
+#: model:ir.model.fields,field_description:hr.field_hr_skill__skill_type_id
+#: model:ir.model.fields,field_description:hr.field_hr_skill_level__skill_type_id
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_history_report_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_report_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_type_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_skill_view_search
+msgid "Skill Type"
+msgstr ""
+
+#. module: hr
+#: model:ir.actions.act_window,name:hr.hr_skill_type_action
+#: model:ir.ui.menu,name:hr.hr_skill_type_menu
+#: model_terms:ir.ui.view,arch_db:hr.hr_skill_type_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_skill_type_view_tree
+msgid "Skill Types"
+msgstr ""
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_job_skill
+msgid "Skill for job position"
+msgstr ""
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_individual_skill_mixin
+msgid "Skill level"
+msgstr ""
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_employee_skill
+msgid "Skill level for employee"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
+#: model:ir.model.fields,field_description:hr.field_hr_employee__employee_skill_ids
+#: model:ir.model.fields,field_description:hr.field_hr_employee_cv_wizard__show_skills
+#: model:ir.model.fields,field_description:hr.field_hr_employee_public__employee_skill_ids
+#: model:ir.model.fields,field_description:hr.field_hr_job__job_skill_ids
+#: model:ir.model.fields,field_description:hr.field_hr_skill_type__skill_ids
+#: model:ir.model.fields,field_description:hr.field_resource_resource__employee_skill_ids
+#: model_terms:ir.ui.view,arch_db:hr.employee_skill_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_type_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_job_skill_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_skill_view_form
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_main_panel
+#: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
+msgid "Skills"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/skills_one2many/skills_one2many.xml:0
+msgid "Skills & Certifications"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_department_view_kanban
+msgid "Skills History"
+msgstr ""
+
+#. module: hr
+#: model:ir.actions.act_window,name:hr.hr_employee_skill_report_action
+#: model:ir.ui.menu,name:hr.hr_employee_skill_inventory_report_menu
+msgid "Skills Inventory"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/skills_one2many/skills_one2many.js:0
+msgid "Skills Report"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_res_company__hr_skills_self_edit
+#: model:ir.model.fields,field_description:hr.field_res_config_settings__hr_skills_self_edit
+msgid "Skills Self-Edit"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid "Skills updated"
+msgstr ""
+
+#. module: hr
+#: model:ir.actions.server,name:hr.hr_job_skills_cron_add_certification_activity_to_employees_ir_actions_server
+msgid ""
+"Skills: Add an activity to employees with missing or expiring certifications"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill.type,name:hr.hr_skill_type_softskill
+msgid "Soft Skills"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_main_panel
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_sidepanel
+msgid "Software Developer"
+msgstr ""
 
 #. module: hr
 #. odoo-python
@@ -5260,6 +7617,23 @@ msgstr ""
 msgid ""
 "Some employees are present in a loop.\n"
 "                Click"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid ""
+"Some of these fields %(field_name)s don't exist on this model (hr.version)."
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_spanish
+msgid "Spanish"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_spark
+msgid "Spark"
 msgstr ""
 
 #. module: hr
@@ -5277,6 +7651,16 @@ msgid "Sport Activity"
 msgstr "Urheilutoiminta"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_lur_whitebell
+msgid "Sports coach"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_fme_lewis_group
+msgid "Sports development officer"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__spouse_birthdate
 #: model:ir.model.fields,field_description:hr.field_hr_version__spouse_birthdate
 msgid "Spouse Birthdate"
@@ -5287,6 +7671,26 @@ msgstr "Puolison syntymäpäivä"
 #: model:ir.model.fields,field_description:hr.field_hr_version__spouse_complete_name
 msgid "Spouse Legal Name"
 msgstr "Puolison virallinen nimi"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_fme_st_michaels_primary_school
+msgid "St Michael's Primary School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_hne_st_peters_parish_primary_school
+msgid "St Peter's Parish Primary School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_fpi_st_raphaels_primary_school
+msgid "St Raphael's Primary School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_ngh_stanleymendez
+msgid "Stanley-Mendez"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
@@ -5335,10 +7739,10 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
-"Tila aktiviteetin perusteella\n"
-"Myöhässä: Eräpäivä on menneisyydessä\n"
-"Tänään: Eräpäivä on tänään\n"
-"Suunniteltu: Tulevaisuudessa."
+"Tila toimenpiteiden perusteella\n"
+"Myöhässä: Eräpäivä on jo mennyt\n"
+"Tänään: Toimenpiteen päivämäärä on tänään\n"
+"Suunniteltu: Tulevat toimenpiteet."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
@@ -5351,6 +7755,11 @@ msgstr "Katuosoite 2..."
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Street..."
 msgstr "Katu..."
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_stress_management
+msgid "Stress management"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_marketing
@@ -5378,6 +7787,11 @@ msgid "Student"
 msgstr "Opiskelija"
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jep_mcneil_rodriguez_and_warren
+msgid "Sub"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__subordinate_ids
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__subordinate_ids
 msgid "Subordinates"
@@ -5400,11 +7814,26 @@ msgid "Sundays"
 msgstr ""
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_mit_sutherland_dianella_primary_school
+msgid "Sutherland Dianella Primary School"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_swift
+msgid "Swift"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_account_setup_bank_manual_config__currency_symbol
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__symbol
 #: model:ir.model.fields,field_description:hr.field_res_partner_bank__currency_symbol
 msgid "Symbol"
 msgstr "Valuuttamerkki"
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_system_administration
+msgid "System Administration (Linux, Windows)"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_category__name
@@ -5424,8 +7853,12 @@ msgid "Tags"
 msgstr "Tunnisteet"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model:hr.resume.line,name:hr.employee_resume_jve_talbot_primary_school
+msgid "Talbot Primary School"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Talent"
 msgstr ""
 
@@ -5433,6 +7866,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_hr_job__no_of_recruitment
 msgid "Target"
 msgstr "Tavoite"
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_qdp_phillips_jones_and_brown
+msgid "Teacher, special educational needs"
+msgstr ""
 
 #. module: hr
 #. odoo-javascript
@@ -5444,6 +7882,16 @@ msgstr ""
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Team-oriented mindset"
 msgstr "Tiimikeskeinen ajattelutapa"
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_teamwork
+msgid "Teamwork"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_skill_level__technical_is_new_default
+msgid "Technical Is New Default"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_mail_activity__technical_usage
@@ -5466,6 +7914,11 @@ msgid "Technical identifier"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_telugu
+msgid "Telugu"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 msgid "Template Name"
 msgstr "Mallin nimi"
@@ -5477,21 +7930,29 @@ msgid "Template for Employees"
 msgstr ""
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid ""
-"The Badge ID must be alphanumeric without any accents and no longer than 18 "
-"characters."
-msgstr ""
-"Tunnuskortin tunnuksen on oltava aakkosnumeerinen ilman aksentteja ja "
-"enintään 18 merkkiä pitkä."
-
-#. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_employee_barcode_uniq
 msgid ""
 "The Badge ID must be unique, this one is already assigned to another "
 "employee."
 msgstr "Tunnuskortin ID voi olla käytössä vain yhdellä työntekijällä."
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid ""
+"The Badge ID must contain only printable ASCII characters, without spaces, "
+"and be no longer than 18 characters."
+msgstr ""
+
+#. module: hr
+#: model:ir.model.constraint,message:hr.constraint_hr_version_check_distance_home_work_positive
+msgid "The Home-Work Distance must be non negative."
+msgstr ""
+
+#. module: hr
+#: model:ir.model.constraint,message:hr.constraint_hr_employee_check_hourly_cost_positive
+msgid "The Hourly Cost must be non negative."
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_departure_reason__country_code
@@ -5501,7 +7962,6 @@ msgstr "Tunnuskortin ID voi olla käytössä vain yhdellä työntekijällä."
 #: model:ir.model.fields,help:hr.field_hr_employee_departure__country_code
 #: model:ir.model.fields,help:hr.field_hr_employee_type__country_code
 #: model:ir.model.fields,help:hr.field_hr_job__company_country_code
-#: model:ir.model.fields,help:hr.field_hr_payroll_structure_type__country_code
 #: model:ir.model.fields,help:hr.field_hr_version__country_code
 #: model:ir.model.fields,help:hr.field_hr_work_location__country_code
 msgid ""
@@ -5552,6 +8012,12 @@ msgid "The apply date isn't reached yet for the departure of %(emp)s."
 msgstr ""
 
 #. module: hr
+#. odoo-python
+#: code:addons/hr/models/res_partner_bank.py:0
+msgid "The bank account of an employee must be a valid IBAN."
+msgstr ""
+
+#. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_version_check_contract_start_date_defined
 msgid "The contract must have a start date."
 msgstr "Sopimuksella on oltava aloituspäivä."
@@ -5586,6 +8052,14 @@ msgstr ""
 
 #. module: hr
 #. odoo-python
+#: code:addons/hr/wizard/hr_employee_company_change_wizard.py:0
+msgid ""
+"The effective date must be after the period covered by payslips: %s at the "
+"earliest."
+msgstr ""
+
+#. module: hr
+#. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid ""
 "The employee is already in contract on %s. Please select a date outside "
@@ -5598,6 +8072,11 @@ msgstr ""
 #: model:ir.model.fields,help:hr.field_hr_employee__legal_name
 msgid ""
 "The employee's official name as per government-issued or legal documents."
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.employee_skill_view_form
+msgid "The end date must be after the start date."
 msgstr ""
 
 #. module: hr
@@ -5623,6 +8102,30 @@ msgstr "Seuraavia kenttiä on muuttanut %s"
 
 #. module: hr
 #. odoo-python
+#: code:addons/hr/models/hr_individual_skill_mixin.py:0
+msgid ""
+"The following skills can't be created as they overlap or exactly match "
+"existing skills:\n"
+"%(collisions)s"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_individual_skill_mixin.py:0
+msgid ""
+"The following skills have their valid stop date prior to their valid start "
+"date:\n"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_skill_type.py:0
+msgid ""
+"The following skills type must contain at least one skill and one level: %s"
+msgstr ""
+
+#. module: hr
+#. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "The following users have been archived: %s"
 msgstr "Seuraavat käyttäjät on arkistoitu: %s"
@@ -5638,9 +8141,46 @@ msgstr ""
 "muihin aktiivisiin työntekijöihin: %s"
 
 #. module: hr
-#: model:ir.model.constraint,message:hr.constraint_hr_job_name_company_uniq
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.js:0
+msgid ""
+"The latitude must be between -90 and 90, the longitude between -180 and 180."
+msgstr ""
+
+#. module: hr
+#: model:ir.model.constraint,message:hr.constraint_hr_job_name_company_department_unique
 msgid "The name of the job position must be unique per department in company!"
 msgstr "Tehtävänimikkeen nimen tulee olla yksilöllinen per yrityksen osasto!"
+
+#. module: hr
+#: model:ir.model.constraint,message:hr.constraint_hr_version_check_children_number_positive
+msgid "The number of Dependent Children must be non negative."
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.js:0
+msgid ""
+"The selected coordinates are not valid. Please choose a different location."
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_individual_skill_mixin.py:0
+msgid "The skill %(name)s and skill type %(type)s don't match"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_individual_skill_mixin.py:0
+msgid "The skill level %(level)s is not valid for skill type: %(type)s"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.constraint,message:hr.constraint_hr_headcount_date_range
+#: model:ir.model.constraint,message:hr.constraint_hr_resume_line_date_check
+msgid "The start date must be anterior to the end date."
+msgstr ""
 
 #. module: hr
 #: model:res.groups,comment:hr.group_hr_user
@@ -5676,9 +8216,33 @@ msgid ""
 msgstr ""
 
 #. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_qdp_evans_cooper_and_white
+msgid "Therapist, speech and language"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/internal_resume_lines/internal_resume_one2many.xml:0
+msgid "There are no resume lines on this employee."
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/one2many_tags_skills/one2many_tags_skills.xml:0
+#: code:addons/hr/static/src/fields/skills_one2many/skills_one2many.xml:0
+msgid "There are no skills defined for your company in the library."
+msgstr ""
+
+#. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "There is no valid version starting before the departure date for %s."
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.xml:0
+msgid "There was an error loading the map"
 msgstr ""
 
 #. module: hr
@@ -5732,10 +8296,16 @@ msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__sex
-#: model:ir.model.fields,help:hr.field_hr_version__sex
 msgid ""
 "This is the legal sex as recognized by the state, used for official and "
 "statutory purposes."
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.actions.act_window,help:hr.hr_employee_skill_report_action
+msgid ""
+"This report will give you an overview of the skills per Employee.\n"
+"                Create them in configuration and add them on the Employee."
 msgstr ""
 
 #. module: hr
@@ -5762,6 +8332,7 @@ msgid ""
 msgstr ""
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_resource_calendar_clear_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:hr.resource_calendar_form_view_inherit_hr
 msgid "This working schedule is shared across"
 msgstr ""
@@ -5769,9 +8340,15 @@ msgstr ""
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/resource_calendar_form/form_controller.js:0
+#: code:addons/hr/static/src/components/resource_calendar_form/resource_calendar_plugin_patch.js:0
 msgid ""
-"This working schedule is used by  employee(s), are you sure you want change "
-"it for all employees?"
+"This working schedule is used by %s employee(s), are you sure you want "
+"change it for all employees?"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_vad_thomas_chirnside_primary_school
+msgid "Thomas Chirnside Primary School"
 msgstr ""
 
 #. module: hr
@@ -5792,8 +8369,15 @@ msgid "Thursdays"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_time_management
 #: model:ir.ui.menu,name:hr.menu_config_working_times
 msgid "Time Management"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/skills_one2many/skills_one2many.xml:0
+msgid "Timeline"
 msgstr ""
 
 #. module: hr
@@ -5811,20 +8395,23 @@ msgid "Tip: Where's Bryan?"
 msgstr "Vihje: Missä Bryan on?"
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.resume_line_view_form
+msgid "Title"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_headcount__date_to
+#: model_terms:ir.ui.view,arch_db:hr.employee_skill_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_list
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
+msgid "To"
+msgstr ""
+
+#. module: hr
 #: model:mail.message.subtype,name:hr.mt_contract_pending
 msgid "To Renew"
 msgstr "Uusittavaksi"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid ""
-"To avoid multi company issues (losing the access to your previous contracts, "
-"leaves, ...), you should create another employee in the new company instead."
-msgstr ""
-"Jos haluat välttää moniyritystilan mahdolliset ongelmat (aiempien "
-"sopimusten, lomien jne. menettäminen), sinun on luotava uusi työntekijä "
-"uuteen yritykseen."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
@@ -5862,20 +8449,50 @@ msgid "Total salary distribution on bank accounts must be exactly 100%."
 msgstr "Pankkitilien palkkajakauman on oltava tasan 100%."
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jgo_tottenham_central_school
+msgid "Tottenham Central School"
+msgstr ""
+
+#. module: hr
+#: model_terms:hr.resume.line,description:hr.employee_resume_jod_wilson_ltd
+msgid "Trade union research officer"
+msgstr ""
+
+#. module: hr
 #: model:hr.job,name:hr.job_trainee
 msgid "Trainee"
 msgstr "Harjoittelija"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model:hr.resume.line.type,name:hr.resume_type_training
+msgid "Training"
+msgstr ""
+
+#. module: hr
+#: model:ir.actions.act_window,name:hr.hr_resume_lines_training_action
+#: model:ir.ui.menu,name:hr.menu_learnings_training_attendances
+msgid "Training Attendances"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_resume_line_list_view
+msgid "Training Title"
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 #: model_terms:hr.job,website_description:hr.job_developer
 #: model_terms:hr.job,website_description:hr.job_hrm
 #: model_terms:hr.job,website_description:hr.job_marketing
 #: model_terms:hr.job,website_description:hr.job_trainee
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "Trainings"
 msgstr "Koulutuksemme"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jep_trinity_college
+msgid "Trinity College"
+msgstr ""
 
 #. module: hr
 #. odoo-javascript
@@ -5906,16 +8523,56 @@ msgid "Tuesdays"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_turkish
+msgid "Turkish"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_stw_tyndale_christian_school
+msgid "Tyndale Christian School"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_resume_line__line_type_id
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_search
+#: model_terms:ir.ui.view,arch_db:hr.hr_resume_line_list_view
 #: model_terms:ir.ui.view,arch_db:hr.view_bank_account_allocation_line_list
 msgid "Type"
 msgstr "Tyyppi"
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_resume_line_type
+msgid "Type of a resume line"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_department__activity_exception_decoration
 #: model:ir.model.fields,help:hr.field_hr_employee__activity_exception_decoration
 #: model:ir.model.fields,help:hr.field_hr_version__activity_exception_decoration
 msgid "Type of the exception activity on record."
-msgstr "Kirjattu poikkeustoimenpiteen tyyppi."
+msgstr "Kirjatun poikkeustoimenpiteen tyyppi."
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_typescript
+msgid "TypeScript"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jod_umbakumba_school
+msgid "Umbakumba School"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.xml:0
+msgid "Unable to access Location"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.js:0
+msgid "Unable to retrieve your location."
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_department_view_kanban
@@ -5936,6 +8593,11 @@ msgstr "Ymmärrys käyttäjäkokemuksen (UX) periaatteista"
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__hr_icon_display__presence_undetermined
 msgid "Undetermined"
 msgstr "Ei määritelty"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_line_admin_1
+msgid "Université Libre de Bruxelles - Polytechnique"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_filter
@@ -5959,14 +8621,43 @@ msgid "Untrust Bank Account"
 msgstr "Muuta pankkitili ei-luotetuksi"
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/skills_one2many/skills_one2many.js:0
+msgid "Update Skills"
+msgstr ""
+
+#. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Update and maintain project documentation"
 msgstr "Projektidokumentaation päivittäminen ja ylläpito"
 
 #. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid "Updated: %(skill)s: %(previous_level)s → %(level)s"
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid "Upload a document for a missing certification"
+msgstr ""
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_urdu
+msgid "Urdu"
+msgstr ""
+
+#. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/contract_end_dialog/contract_end_dialog.xml:0
 msgid "Use Employee's current version information"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.xml:0
+msgid "Use my position"
 msgstr ""
 
 #. module: hr
@@ -6096,11 +8787,6 @@ msgid "User's partner"
 msgstr "Käyttäjän kumppani"
 
 #. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
-msgid "Usual Work Location"
-msgstr ""
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_job_view_kanban
 msgid "Vacancies:"
 msgstr "Avoimet työpaikat:"
@@ -6110,6 +8796,11 @@ msgstr "Avoimet työpaikat:"
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__hr_presence_control_ip_list
 msgid "Valid IP addresses"
 msgstr "Kelvolliset IP-osoitteet"
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_view_search
+msgid "Valid certification"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -6122,13 +8813,33 @@ msgid "Valid work permit for Belgium"
 msgstr "Voimassa oleva työlupa Belgiaan"
 
 #. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
-msgid "Variable Hours"
+#: model_terms:ir.ui.view,arch_db:hr.employee_skill_view_form
+msgid "Validity"
 msgstr ""
 
 #. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__valid_from
+#: model:ir.model.fields,field_description:hr.field_hr_individual_skill_mixin__valid_from
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__valid_from
+msgid "Validity Start"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_skill__valid_to
+#: model:ir.model.fields,field_description:hr.field_hr_individual_skill_mixin__valid_to
+#: model:ir.model.fields,field_description:hr.field_hr_job_skill__valid_to
+msgid "Validity Stop"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_company_change_wizard__version_id
 #: model:ir.model.fields,field_description:hr.field_resource_calendar__version_ids
 msgid "Version"
+msgstr ""
+
+#. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee_public__version_company_ids
+msgid "Version Company"
 msgstr ""
 
 #. module: hr
@@ -6160,6 +8871,11 @@ msgid "View employee"
 msgstr ""
 
 #. module: hr
+#: model:hr.skill,name:hr.hr_skill_virtualization_containerization
+msgid "Virtualization and Containerization"
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Visa & Work Permit"
 msgstr "Viisumi & työlupa"
@@ -6176,6 +8892,7 @@ msgid "Visa No"
 msgstr "Viisumin numero"
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_type_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
 msgid "Visible to all"
 msgstr "Kaikkien nähtävissä"
@@ -6187,10 +8904,9 @@ msgid "Wage"
 msgstr "Palkka"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "Warning"
-msgstr "Varoitus"
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__wage_on_payroll
+msgid "Wage On Payroll"
+msgstr ""
 
 #. module: hr
 #: model_terms:hr.job,description:hr.job_consultant
@@ -6219,6 +8935,11 @@ msgstr ""
 "                Etsimämme henkilö pystyy irrottautumaan koodaamisesta ja "
 "analysoimaan tai tapaamaan asiakkaita, sekä selittämään heille tekniset\n"
 "                mahdollisuudet, jotka vastaavat heidän tarpeitaan."
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_web_development
+msgid "Web Development"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__wednesday_location_id
@@ -6264,6 +8985,21 @@ msgid "Whether this contact is an Employee."
 msgstr "Onko tämä yhteystieto työntekijä."
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_admin_white_inc
+msgid "White Inc"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_lur_whitebell
+msgid "White-Bell"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_stw_whitsunday_anglican_school
+msgid "Whitsunday Anglican School"
+msgstr ""
+
+#. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/contract_end_dialog/contract_end_dialog.xml:0
 msgid "Why did you change the contract end date?"
@@ -6276,9 +9012,39 @@ msgid "Widower"
 msgstr "Leski"
 
 #. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jth_wilkinson_plc
+msgid "Wilkinson PLC"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_han_william_light_r12_school
+msgid "William Light R-12 School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jod_wilson_ltd
+msgid "Wilson Ltd"
+msgstr ""
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__wizard_id
 msgid "Wizard"
 msgstr "Ohjattu toiminto"
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_fme_wodonga_primary_school
+msgid "Wodonga Primary School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_jep_woodend_primary_school
+msgid "Woodend Primary School"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_fpi_woodridge_state_school
+msgid "Woodridge State School"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
@@ -6290,6 +9056,7 @@ msgstr "Työ"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__address_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__address_id
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__address_id
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Work Address"
 msgstr "Työpaikan osoite"
 
@@ -6312,8 +9079,6 @@ msgid "Work Email"
 msgstr "Työsähköposti"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 #: model:ir.model,name:hr.model_hr_work_location
 #: model:ir.model.fields,field_description:hr.field_hr_employee__work_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__work_location_id
@@ -6422,27 +9187,49 @@ msgstr ""
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__resource_calendar_id
-#: model:ir.model.fields,field_description:hr.field_hr_payroll_structure_type__default_resource_calendar_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__resource_calendar_id
 msgid "Working Hours"
 msgstr "Työtunnit"
+
+#. module: hr
+#: model:ir.model,name:hr.model_hr_headcount_working_rate
+#: model:ir.model.fields,field_description:hr.field_hr_headcount_line__working_rate_ids
+#: model_terms:ir.ui.view,arch_db:hr.hr_headcount_line_search
+msgid "Working Rate"
+msgstr ""
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/resource_calendar.py:0
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 msgid "Working Schedule"
-msgstr "Työaikataulu"
+msgstr "Työaika"
 
 #. module: hr
 #: model:ir.ui.menu,name:hr.menu_resource_calendar_view
 msgid "Working Schedules"
-msgstr "Työaikataulut"
+msgstr "Työajat"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_resource_resource__calendar_id
 msgid "Working Time"
 msgstr "Työaika"
+
+#. module: hr
+#: model:hr.skill,name:hr.hr_skill_wu_chinese
+msgid "Wu Chinese"
+msgstr ""
+
+#. module: hr
+#: model:hr.resume.line,name:hr.employee_resume_vad_wycheproof_p12_college
+msgid "Wycheproof P-12 College"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/formatted_date/formatted_date.js:0
+msgid "Year Format"
+msgstr ""
 
 #. module: hr
 #. odoo-python
@@ -6463,10 +9250,22 @@ msgstr "Et voi luoda työntekijää, koska käyttäjällä ei ole käyttöoikeuk
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/res_users.py:0
+msgid "You are not allowed to edit the skills of this employee."
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/res_users.py:0
 msgid ""
 "You are receiving this message because you are the HR Responsible of this "
 "employee."
 msgstr "Saat tämän viestin, koska olet tämän työntekijän henkilöesimies."
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/skills_one2many/skills_one2many.xml:0
+msgid "You can add skills from our library to the employee profile."
+msgstr ""
 
 #. module: hr
 #. odoo-javascript
@@ -6475,6 +9274,30 @@ msgid "You can only chat with employees that have a dedicated user."
 msgstr ""
 "Voit keskustella vain sellaisten työntekijöiden kanssa, joilla on oma "
 "käyttäjä."
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid ""
+"You can only end the collaboration from the latest version of the employee."
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_version.py:0
+msgid ""
+"You can't change the company on a contract with payslips. Move the employee "
+"to the new company from an effective date after the payslips period instead."
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_company_change_wizard_view_form
+msgid ""
+"You can't change the company on a contract with payslips.<br/>\n"
+"                    Please provide the effective date of the change after "
+"payslips period.\n"
+"                    Delete the draft payslips to choose an earlier date."
+msgstr ""
 
 #. module: hr
 #. odoo-python
@@ -6489,15 +9312,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid ""
-"You can't end the collaboration of an employee without contract, archive it "
-"instead."
+"You can't modify the departure of an employee that has already departed."
 msgstr ""
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
-msgid ""
-"You can't modify the departure of an employee that has already departed."
+msgid "You cannot access the resume of this employee."
 msgstr ""
 
 #. module: hr
@@ -6543,9 +9364,23 @@ msgid "You do not have access to this document."
 msgstr "Sinulla ei ole pääsyä tähän asiakirjaan."
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.js:0
+msgid ""
+"You do not have permission to modify work locations. Please contact your "
+"administrator."
+msgstr ""
+
+#. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "You do not have the rights to load the Employees sample data."
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/wizard/hr_bank_account_allocation_wizard_line.py:0
+msgid "You do not have the rights to trust or un-trust accounts."
 msgstr ""
 
 #. module: hr
@@ -6624,6 +9459,12 @@ msgid "Your HR Responsible has been updated to %s."
 msgstr ""
 
 #. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/location_picker/location_picker.js:0
+msgid "Your browser does not support geolocation."
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "ZIP"
@@ -6646,6 +9487,11 @@ msgstr "kandidaatti"
 #: code:addons/hr/models/hr_version.py:0
 msgid "cohabitant"
 msgstr "avopuoliso"
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_sidepanel
+msgid "demo@email.com"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
@@ -6690,7 +9536,16 @@ msgid "e.g. John Doe"
 msgstr "esim. Matti Meikäläinen"
 
 #. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_skill_type_view_form
+msgid "e.g. Languages"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.resume_line_view_form
+msgid "e.g. Odoo Inc."
+msgstr ""
+
+#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 msgid "e.g. Sales Manager"
@@ -6700,6 +9555,11 @@ msgstr "esim. Myyntipäällikkö"
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 msgid "e.g. Summarize the position in one or two lines..."
 msgstr "esim. Tiivistä tehtävä yhteen tai kahteen riviin...."
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.resume_line_view_form
+msgid "e.g. https://duolingo.com/course/xyz"
+msgstr ""
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
@@ -6713,8 +9573,7 @@ msgid "e.g. myprivateemail@example.com"
 msgstr "esim. myprivateemail@example.com"
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
+#: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_help
 msgid "eLearning"
 msgstr ""
 
@@ -6729,15 +9588,50 @@ msgid "employees →"
 msgstr ""
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_resource_calendar_clear_wizard_view_form
+msgid "employees."
+msgstr ""
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_headcount.py:0
+msgid "headcount_id"
+msgstr ""
+
+#. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_hierarchy/hr_employee_hierarchy_renderer.xml:0
 msgid "here"
 msgstr ""
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.resume_line_view_form
+msgid "hours"
+msgstr ""
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/fields/resume_one2many/resume_one2many.xml:0
+msgid "hours)"
+msgstr ""
+
+#. module: hr
 #: model:ir.model,name:hr.model_hr_mixin
 msgid "hr.mixin"
 msgstr "hr.mixin"
+
+#. module: hr
+#: model:ir.model.fields,help:hr.field_hr_employee_skill__is_certification
+#: model:ir.model.fields,help:hr.field_hr_individual_skill_mixin__is_certification
+#: model:ir.model.fields,help:hr.field_hr_job_skill__is_certification
+#: model:ir.model.fields,help:hr.field_hr_skill_type__is_certification
+msgid "if checked the skill type become a certification type"
+msgstr ""
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.employee_skill_view_form
+msgid "indefinite"
+msgstr ""
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__distance_home_work_unit__kilometers
@@ -6763,14 +9657,14 @@ msgstr "mailia"
 
 #. module: hr
 #. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "onboarding plan"
+#: code:addons/hr/models/hr_employee_skill.py:0
+msgid "no end date"
 msgstr ""
 
 #. module: hr
-#. odoo-javascript
-#: code:addons/hr/static/src/views/hr_employee_action_helper/hr_employee_action_helper.xml:0
-msgid "or"
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid "onboarding plan"
 msgstr ""
 
 #. module: hr
@@ -6789,7 +9683,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/resource_calendar.py:0
 msgid "resource_calendar_id"
-msgstr ""
+msgstr "resource_calendar_id"
 
 #. module: hr
 #. odoo-python
@@ -6807,7 +9701,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/resource_calendar.py:0
 msgid "version_ids"
-msgstr ""
+msgstr "version_ids"
 
 #. module: hr
 #. odoo-python
@@ -6826,22 +9720,13 @@ msgstr "työ"
 msgid "work_permit_name"
 msgstr "work_permit_name"
 
-#~ msgid "Chat"
-#~ msgstr "Chat"
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.report_employee_cv_sidepanel
+msgid "www.demo.com"
+msgstr ""
 
-#~ msgid "Provide additional information about this version..."
-#~ msgstr "Anna lisätietoja tästä versiosta..."
-
-#~ msgid ""
-#~ "<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"luggage\" title=\"Job "
-#~ "Position\"/>"
-#~ msgstr ""
-#~ "<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"luggage\" title=\"Job "
-#~ "Position\"/>"
-
-#~ msgid ""
-#~ "<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"work\" "
-#~ "title=\"Contract\"/>"
-#~ msgstr ""
-#~ "<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"work\" "
-#~ "title=\"Contract\"/>"
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_individual_skill_mixin.py:0
+msgid "• %(skill_name)s from %(valid_from)s to %(valid_to)s"
+msgstr ""

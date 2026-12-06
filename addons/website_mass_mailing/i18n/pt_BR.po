@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:46+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 20:12+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -34,34 +34,39 @@ msgid ""
 "On a simple click, your visitors can subscribe to mailing lists managed in "
 "the Email Marketing app.\n"
 msgstr ""
+"\n"
+"Este módulo traz um novo bloco de construção com um widget de lista de e-"
+"mails para soltar em qualquer página do seu site.\n"
+"Com apenas um clique, seus visitantes podem se inscrever em listas de e-"
+"mails gerenciadas no aplicativo Marketing por E-mail.\n"
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_benefits_popup
 msgid ""
-"<i class=\"oi text-o-color-1\" data-icon=\"check\" role=\"img\"/>  Curated "
-"Industry Insights"
+"<i class=\"oi text-o-color-1\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  Curated Industry Insights"
 msgstr ""
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_benefits_popup
 msgid ""
-"<i class=\"oi text-o-color-1\" data-icon=\"check\" role=\"img\"/>  Expert "
-"Tips &amp; How-Tos"
+"<i class=\"oi text-o-color-1\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  Expert Tips &amp; How-Tos"
 msgstr ""
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_benefits_popup
 msgid ""
-"<i class=\"oi text-o-color-1\" data-icon=\"check\" role=\"img\"/>  Guides "
-"&amp; Resources"
+"<i class=\"oi text-o-color-1\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>  Guides &amp; Resources"
 msgstr ""
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_grid
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_subscribe_form
 msgid ""
-"<i class=\"oi\" data-icon=\"check_circle\" role=\"img\"/> Thanks for "
-"registering!"
+"<i class=\"oi\" data-icon=\"check_circle\" role=\"img\" aria-hidden=\"true\"/"
+"> Thanks for registering!"
 msgstr ""
 
 #. module: website_mass_mailing
@@ -177,12 +182,12 @@ msgstr "Sempre <b>primeiro</b>."
 #. module: website_mass_mailing
 #: model:ir.module.module,summary:base.module_website_mass_mailing
 msgid "Attract visitors to subscribe to mailing lists"
-msgstr ""
+msgstr "Atraia visitantes para se inscreverem em listas de e-mails"
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_waiting_list
 msgid "Avatars"
-msgstr ""
+msgstr "Avatares"
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_grid
@@ -204,10 +209,10 @@ msgid ""
 "Be the first to know when we launch.<br/>Leave your email and we'll notify "
 "you at launch."
 msgstr ""
+"Seja o primeiro a saber quando lançarmos.<br/>Deixe seu e-mail e avisaremos "
+"no lançamento."
 
 #. module: website_mass_mailing
-#. odoo-javascript
-#: code:addons/website_mass_mailing/static/src/xml/website_mass_mailing.xml:0
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_benefits_popup
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_subscribe_popup
 msgid "Close"
@@ -266,8 +271,14 @@ msgstr ""
 #. module: website_mass_mailing
 #. odoo-python
 #: code:addons/website_mass_mailing/controllers/main.py:0
+msgid "Invalid mailing list."
+msgstr "Lista de e-mails inválida."
+
+#. module: website_mass_mailing
+#. odoo-python
+#: code:addons/website_mass_mailing/controllers/main.py:0
 msgid "Invalid subscription type"
-msgstr ""
+msgstr "Assinatura inválida"
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_aside
@@ -287,7 +298,7 @@ msgstr ""
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_waiting_list
 msgid "Join the waitlist."
-msgstr ""
+msgstr "Entre na lista de espera."
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_block_form_template
@@ -346,7 +357,7 @@ msgstr "Popup de newsletter"
 #. module: website_mass_mailing
 #: model:ir.module.module,shortdesc:base.module_website_mass_mailing
 msgid "Newsletter Subscribe Button"
-msgstr ""
+msgstr "Botão de assinatura ao boletim informativo"
 
 #. module: website_mass_mailing
 #. odoo-javascript
@@ -443,12 +454,6 @@ msgid "Thanks for registering!"
 msgstr "Agradecemos por sua inscrição!"
 
 #. module: website_mass_mailing
-#. odoo-python
-#: code:addons/website_mass_mailing/controllers/main.py:0
-msgid "Thanks for subscribing!"
-msgstr "Agradecemos pela sua inscrição!"
-
-#. module: website_mass_mailing
 #. odoo-javascript
 #: code:addons/website_mass_mailing/static/src/interactions/subscribe_list_missing_error.xml:0
 msgid "This block is not linked to an active Newsletter."
@@ -457,6 +462,12 @@ msgstr "Este bloco não está vinculado a uma newsletter ativa."
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.snippets
 msgid "Waiting List"
+msgstr "Lista de espera"
+
+#. module: website_mass_mailing
+#. odoo-javascript
+#: code:addons/website_mass_mailing/static/src/interactions/subscribe_list_missing_error.xml:0
+msgid "Warning"
 msgstr ""
 
 #. module: website_mass_mailing
@@ -489,6 +500,8 @@ msgid ""
 "forms, updates, digests, bulletins, announcements, notifications, "
 "communication, email, prompt, subscription"
 msgstr ""
+"formulários, atualizações, resumos, boletins, anúncios, notificações, "
+"comunicação, e-mail, aviso, assinatura"
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_aside
@@ -499,7 +512,7 @@ msgstr "johnsmith@example.com"
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.s_newsletter_waiting_list
 msgid "people on the waitlist."
-msgstr ""
+msgstr "pessoas na lista de espera."
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.snippets
@@ -508,6 +521,10 @@ msgid ""
 "email, prompt, subscription, subscribe, mailing-list, news, waitlist, "
 "waiting, signup, heroes, jumbotron, headline, headers, introduction, home"
 msgstr ""
+"atualizações, resumos, boletins, anúncios, notificações, comunicação, e-"
+"mail, aviso, assinatura, inscrever-se, lista de e-mails, notícias, lista de "
+"espera, espera, cadastro, destaques, jumbotron, título, cabeçalhos, "
+"introdução, início"
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.snippets
@@ -515,6 +532,9 @@ msgid ""
 "updates, digests, bulletins, announcements, notifications, communication, "
 "promotional, email, prompt, subscription, subscribe, mailing-list, news"
 msgstr ""
+"atualizações, resumos, boletins, anúncios, notificações, comunicação, "
+"promocional, e-mail, aviso, assinatura, inscrever-se, lista de e-mails, "
+"notícias"
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.snippets
@@ -523,6 +543,9 @@ msgid ""
 "promotional, email, prompt, subscription, subscribe, mailing-list, news, "
 "boxes, images, pictures"
 msgstr ""
+"atualizações, resumos, boletins, anúncios, notificações, comunicação, "
+"promocional, e-mail, aviso, assinatura, inscrever-se, lista de e-mails, "
+"notícias, caixas, imagens, fotos"
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.snippets
@@ -531,6 +554,9 @@ msgid ""
 "promotional, email, prompt, subscription, subscribe, mailing-list, news, "
 "grids, images, pictures"
 msgstr ""
+"atualizações, resumos, boletins, anúncios, notificações, comunicação, "
+"promocional, e-mail, aviso, assinatura, inscrever-se, lista de e-mails, "
+"notícias, grades, imagens, fotos"
 
 #. module: website_mass_mailing
 #: model_terms:ir.ui.view,arch_db:website_mass_mailing.snippets
@@ -539,3 +565,6 @@ msgid ""
 "promotional, email, subscription, subscribe, mailing-list, news, grids, "
 "images, pictures"
 msgstr ""
+"atualizações, resumos, boletins, anúncios, notificações, comunicação, "
+"promocional, e-mail, assinatura, inscrever-se, lista de e-mails, notícias, "
+"grades, imagens, fotos"

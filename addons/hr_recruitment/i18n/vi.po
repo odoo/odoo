@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:33+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Vietnamese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -69,13 +69,13 @@ msgstr ""
 msgid ""
 "<div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
 "    Hello,\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    We confirm we successfully received your application for the job\n"
 "    \"<a t-att-href=\"hasattr(object.job_id, 'website_url') and "
 "object.job_id.website_url or ''\" style=\"color:#9A6C8E;\"><strong t-"
 "out=\"object.job_id.name or ''\">Experienced Developer</strong></a>\" at "
 "<strong t-out=\"object.company_id.name or ''\">YourCompany</strong>.\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    We will come back to you shortly.\n"
 "\n"
 "    <div t-if=\"'website_url' in object.job_id and "
@@ -89,317 +89,155 @@ msgid ""
 "\n"
 "    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
 "medium none; clear: both; display: block; font-size: 0px; min-height: 1px; "
-"line-height: 0; margin: 16px 0px 16px 0px;\"/>\n"
+"line-height: 0; margin: 16px 0px 16px 0px;\">\n"
 "    <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\">\n"
 "        <h3 style=\"color:#9A6C8E;\"><strong>Your Contact:</strong></h3>\n"
 "        <p>\n"
 "            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
-"strong><br/>\n"
+"strong><br>\n"
 "            <span>Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">admin@yourcompany.example.com</t></span><br/>\n"
+"''\">admin@yourcompany.example.com</t></span><br>\n"
 "            <span>Phone: <t t-out=\"object.recruiter_id.work_phone or "
 "''\">+1 650-123-4567</t></span>\n"
 "        </p>\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
 "border: medium none; clear: both; display: block; font-size: 0px; min-"
-"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\"/>\n"
+"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\">\n"
 "    </t>\n"
 "\n"
 "    <h3 style=\"color:#9A6C8E;\"><strong>What is the next step?</strong></"
 "h3>\n"
-"    We usually <strong>answer applications within a few days.</strong><br/"
-"><br/>\n"
+"    We usually <strong>answer applications within a few days.</"
+"strong><br><br>\n"
 "    Feel free to <strong>contact us if you want a faster\n"
 "    feedback</strong> or if you don't get news from us\n"
 "    quickly enough (just reply to this email).\n"
 "\n"
 "    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
 "medium none; clear: both; display: block; font-size: 0px; min-height: 1px; "
-"line-height: 0; margin: 17px 0px 16px 0px;\"/>\n"
-"    <t t-set=\"location\" t-value=\"''\"/>\n"
+"line-height: 0; margin: 17px 0px 16px 0px;\">\n"
+"    <t t-set=\"location\" t-value=\"''\"></t>\n"
 "    <t t-if=\"object.job_id.address_id.name\">\n"
 "        <strong t-out=\"object.job_id.address_id.name or ''\">Teksa SpA</"
-"strong><br/>\n"
+"strong><br>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.street\">\n"
 "        <t t-out=\"object.job_id.address_id.street or ''\">Puerto Madero "
-"9710</t><br/>\n"
-"        <t t-set=\"location\" t-value=\"object.job_id.address_id.street\"/>\n"
+"9710</t><br>\n"
+"        <t t-set=\"location\" t-value=\"object.job_id.address_id.street\"></"
+"t>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.street2\">\n"
 "        <t t-out=\"object.job_id.address_id.street2 or ''\">Of A15, Santiago "
-"(RM)</t><br/>\n"
+"(RM)</t><br>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.street2)\"/>\n"
+"object.job_id.address_id.street2)\"></t>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.city\">\n"
 "        <t t-out=\"object.job_id.address_id.city or ''\">Pudahuel</t>,\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.city)\"/>\n"
+"object.job_id.address_id.city)\"></t>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.state_id.name\">\n"
 "        <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</t>,\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.state_id.name)\"/>\n"
+"object.job_id.address_id.state_id.name)\"></t>\n"
 "    </t>\n"
 "    <t t-if=\"object.job_id.address_id.zip\">\n"
 "        <t t-out=\"object.job_id.address_id.zip or ''\">98450</t>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.zip)\"/>\n"
+"object.job_id.address_id.zip)\"></t>\n"
 "    </t>\n"
-"    <br/>\n"
+"    <br>\n"
 "    <t t-if=\"object.job_id.address_id.country_id.name\">\n"
 "        <t t-out=\"object.job_id.address_id.country_id.name or "
-"''\">Argentina</t><br/>\n"
+"''\">Argentina</t><br>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.country_id.name)\"/>\n"
+"object.job_id.address_id.country_id.name)\"></t>\n"
 "    </t>\n"
-"    <br/>\n"
+"    <br>\n"
 "</div>\n"
 "        "
 msgstr ""
-"<div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
-"    Xin chào,\n"
-"    <br/><br/>\n"
-"    Chúng tôi xác nhận rằng chúng tôi đã nhận được đơn ứng tuyển của bạn "
-"thành công\n"
-"    \"<a t-att-href=\"hasattr(object.job_id, 'website_url') and "
-"object.job_id.website_url or ''\" style=\"color:#9A6C8E;\"><strong t-"
-"out=\"object.job_id.name or ''\">Nhà phát triển có kinh nghiệm</strong></"
-"a>\" tại <strong t-out=\"object.company_id.name or ''\">YourCompany</"
-"strong>.\n"
-"    <br/><br/>\n"
-"    Chúng tôi sẽ sớm liên hệ lại với bạn.\n"
-"\n"
-"    <div t-if=\"'website_url' in object.job_id and "
-"object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
-"        <a t-att-href=\"object.job_id.website_url\" t-attf-"
-"style=\"background-color: {{object.company_id.email_secondary_color or "
-"'#875A7B'}}; text-decoration: none; color: "
-"{{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px "
-"8px 16px; border-radius: 5px;\">Mô tả công việc</a>\n"
-"    </div>\n"
-"\n"
-"    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
-"medium none; clear: both; display: block; font-size: 0px; min-height: 1px; "
-"line-height: 0; margin: 16px 0px 16px 0px;\"/>\n"
-"    <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\">\n"
-"        <h3 style=\"color:#9A6C8E;\"><strong>Liên hệ của bạn:</strong></h3>\n"
-"        <p>\n"
-"            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
-"strong><br/>\n"
-"            <span>Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">admin@yourcompany.example.com</t></span><br/>\n"
-"            <span>Điện thoại: <t t-out=\"object.recruiter_id.work_phone or "
-"''\">+1 650-123-4567</t></span>\n"
-"        </p>\n"
-"        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
-"border: medium none; clear: both; display: block; font-size: 0px; min-"
-"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\"/>\n"
-"    </t>\n"
-"\n"
-"    <h3 style=\"color:#9A6C8E;\"><strong>Bước tiếp theo là gì?</strong></"
-"h3>\n"
-"    Thông thường, chúng tôi <strong>trả lời hồ sơ ứng tuyển trong vòng vài "
-"ngày.</strong><br/><br/>\n"
-"    Đừng ngần ngại <strong>liên hệ với chúng tôi nếu bạn muốn\n"
-"    nhận phản hồi sớm hơn</strong> hoặc nếu bạn nhận được\n"
-"    phản hồi muộn (chỉ cần trả lời email này).\n"
-"\n"
-"    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
-"medium none; clear: both; display: block; font-size: 0px; min-height: 1px; "
-"line-height: 0; margin: 17px 0px 16px 0px;\"/>\n"
-"    <t t-set=\"location\" t-value=\"''\"/>\n"
-"    <t t-if=\"object.job_id.address_id.name\">\n"
-"        <strong t-out=\"object.job_id.address_id.name or ''\">Teksa SpA</"
-"strong><br/>\n"
-"    </t>\n"
-"    <t t-if=\"object.job_id.address_id.street\">\n"
-"        <t t-out=\"object.job_id.address_id.street or ''\">Puerto Madero "
-"9710</t><br/>\n"
-"        <t t-set=\"location\" t-value=\"object.job_id.address_id.street\"/>\n"
-"    </t>\n"
-"    <t t-if=\"object.job_id.address_id.street2\">\n"
-"        <t t-out=\"object.job_id.address_id.street2 or ''\">Of A15, Santiago "
-"(RM)</t><br/>\n"
-"        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.street2)\"/>\n"
-"    </t>\n"
-"    <t t-if=\"object.job_id.address_id.city\">\n"
-"        <t t-out=\"object.job_id.address_id.city or ''\">Pudahuel</t>,\n"
-"        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.city)\"/>\n"
-"    </t>\n"
-"    <t t-if=\"object.job_id.address_id.state_id.name\">\n"
-"        <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</t>,\n"
-"        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.state_id.name)\"/>\n"
-"    </t>\n"
-"    <t t-if=\"object.job_id.address_id.zip\">\n"
-"        <t t-out=\"object.job_id.address_id.zip or ''\">98450</t>\n"
-"        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.zip)\"/>\n"
-"    </t>\n"
-"    <br/>\n"
-"    <t t-if=\"object.job_id.address_id.country_id.name\">\n"
-"        <t t-out=\"object.job_id.address_id.country_id.name or "
-"''\">Argentina</t><br/>\n"
-"        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.country_id.name)\"/>\n"
-"    </t>\n"
-"    <br/>\n"
-"</div>\n"
-"        "
 
 #. module: hr_recruitment
 #: model:mail.template,body_html:hr_recruitment.email_template_data_applicant_refuse
 msgid ""
 "<div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
-"    Hello,<br/><br/>\n"
+"    Hello,<br><br>\n"
 "    Thank you for your interest in joining the\n"
 "    <b><t t-out=\"object.company_id.name or ''\">YourCompany</t></b> team.  "
 "We\n"
 "    wanted to let you know that, although your resume is\n"
 "    competitive, our hiring team reviewed your application\n"
 "    and <b>did not select it for further consideration</b>.\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    Please note that recruiting is hard, and we can make\n"
 "    mistakes. Do not hesitate to reply to this email if you\n"
 "    think we made a mistake, or if you want more information\n"
 "    about our decision.\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    We will, however, keep your resume on record and get in\n"
 "    touch with you about future opportunities that may be a\n"
 "    better fit for your skills and experience.\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    We wish you all the best in your job search and hope we\n"
 "    will have the chance to consider you for another role\n"
 "    in the future.\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    Thank you,\n"
 "    <div style=\"font-size: 11px; color: grey;\">\n"
 "        <t t-if=\"object.recruiter_id\">\n"
-"            -- <br/>\n"
+"            -- <br>\n"
 "            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
-"strong><br/>\n"
+"strong><br>\n"
 "            Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">admin@yourcompany.example.com</t><br/>\n"
+"''\">admin@yourcompany.example.com</t><br>\n"
 "            Phone: <t t-out=\"object.recruiter_id.work_phone or ''\">+1 "
 "650-123-4567</t>\n"
 "        </t>\n"
 "        <t t-else=\"\">\n"
-"            -- <br/>\n"
-"            <t t-out=\"object.company_id.name or ''\">YourCompany</t><br/>\n"
+"            -- <br>\n"
+"            <t t-out=\"object.company_id.name or ''\">YourCompany</t><br>\n"
 "            The HR Team\n"
 "        </t>\n"
 "    </div>\n"
 "</div>\n"
 "        "
 msgstr ""
-"<div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
-"    Xin chào,<br/><br/>\n"
-"    Cảm ơn bạn đã muốn tham gia công ty\n"
-"    <b><t t-out=\"object.company_id.name or ''\">YourCompany</t></b>. Chúng "
-"tôi\n"
-"     muốn thông báo với bạn rằng, mặc dù hồ sơ của bạn\n"
-"     có tính cạnh tranh cao, nhưng đội ngũ tuyển dụng đã đọc\n"
-"     và <b>quyết định không chọn cho vòng tiếp theo</b>.\n"
-"    <br/><br/>\n"
-"     Xin lưu ý rằng tuyển dụng là quá trình khó khăn, và chúng tôi\n"
-"     có thể mắc lỗi. Đừng ngại trả lời email này nếu bạn \n"
-"     nghĩ chúng tôi đã mắc lỗi, hoặc nếu bạn muốn thêm thông tin\n"
-"     về quyết định của chúng tôi.\n"
-"     <br/><br/>\n"
-"      Chúng tôi sẽ lưu hồ sơ của bạn và liên hệ với bạn\n"
-"      trong tương lai khi có các cơ hội khác có thể\n"
-"      phù hợp với kỹ năng và kinh nghiệm của bạn hơn.\n"
-"      <br/><br/>\n"
-"       Chúng tôi chúc bạn may mắn và hi vọng sẽ có\n"
-"       cơ hội được gặp lại bạn ở vị trí khác\n"
-"       trong tương lai.\n"
-"      <br/><br/>\n"
-"        Xin cảm ơn,\n"
-"       <div style=\"font-size: 11px; color: grey;\">\n"
-"       <t t-if=\"object.recruiter_id\">\n"
-"        -- <br/>\n"
-"        <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
-"strong><br/>\n"
-"         Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">admin@yourcompany.example.com</t><br/>\n"
-"         SĐT: <t t-out=\"object.recruiter_id.work_phone or ''\">+1 "
-"650-123-4567</t>\n"
-"         </t>\n"
-"         <t t-else=\"\">\n"
-"          -- <br/>\n"
-"          <t t-out=\"object.company_id.name or ''\">YourCompany</t><br/>\n"
-"           Phòng nhân sự\n"
-"        </t>\n"
-"     </div>\n"
-"</div>\n"
-"        "
 
 #. module: hr_recruitment
 #: model:mail.template,body_html:hr_recruitment.email_template_data_applicant_not_interested
 msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
-"        Dear,<br/><br/>\n"
-"        We would like to thank you for your interest and your time.<br/>\n"
+"        Dear,<br><br>\n"
+"        We would like to thank you for your interest and your time.<br>\n"
 "        We wish you all the best in your future endeavors.\n"
-"        <br/><br/>\n"
-"        Best<br/>\n"
+"        <br><br>\n"
+"        Best<br>\n"
 "        <div style=\"font-size: 11px; color: grey;\">\n"
 "            <t t-if=\"object.recruiter_id and "
 "object.recruiter_id.user_id\">\n"
-"                -- <br/>\n"
+"                -- <br>\n"
 "                <strong t-out=\"object.recruiter_id.name or ''\">Marc Demo</"
-"strong><br/>\n"
+"strong><br>\n"
 "                Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">mark.brown23@example.com</t><br/>\n"
+"''\">mark.brown23@example.com</t><br>\n"
 "                Phone: <t t-out=\"object.recruiter_id.work_phone or ''\">+1 "
 "650-123-4567</t>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
-"                -- <br/>\n"
-"                <t t-out=\"object.company_id.name or ''\">YourCompany</t><br/"
-">\n"
-"                The HR Team<br/>\n"
+"                -- <br>\n"
+"                <t t-out=\"object.company_id.name or ''\">YourCompany</"
+"t><br>\n"
+"                The HR Team<br>\n"
 "            </t>\n"
 "        </div>\n"
 "    </div>\n"
 "</div>\n"
 "        "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px;\">\n"
-"<div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
-"                Thân gửi,<br/><br/>\n"
-"                Chúng tôi cảm ơn bạn đã quan tâm và dành thời gian ứng tuyển "
-"cho vị trí này.<br/>\n"
-"                Chúng tôi chúc bạn nhiều may mắn và thành công trong tương "
-"lai.\n"
-"                <br/><br/>\n"
-"                Trân trọng<br/>\n"
-"                <div style=\"font-size: 11px; color: grey;\">\n"
-"                    <t t-if=\"object.recruiter_id and "
-"object.recruiter_id.user_id\">\n"
-"                        -- <br/>\n"
-"                        <strong t-out=\"object.recruiter_id.name or "
-"''\">Marc Demo</strong><br/>\n"
-"                        Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">mark.brown23@example.com</t><br/>\n"
-"                        SĐT: <t t-out=\"object.recruiter_id.work_phone or "
-"''\">+1 650-123-4567</t>\n"
-"                    </t>\n"
-"                    <t t-else=\"\">\n"
-"                        -- <br/>\n"
-"                        <t t-out=\"object.company_id.name or "
-"''\">YourCompany</t><br/>\n"
-"                        Phòng nhân sự<br/>\n"
-"                    </t>\n"
-"                </div>\n"
-"            </div>\n"
-"    </div>\n"
-"        "
 
 #. module: hr_recruitment
 #: model:mail.template,body_html:hr_recruitment.email_template_data_applicant_interest
@@ -415,7 +253,7 @@ msgid ""
 "        attention. As we think you might be great for the\n"
 "        position, your application has been short listed for a\n"
 "        call or an interview.\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        <div t-if=\"'website_url' in object.job_id and "
 "object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
 "            <a t-att-href=\"object.job_id.website_url\" t-attf-"
@@ -426,193 +264,88 @@ msgid ""
 "        </div>\n"
 "\n"
 "        <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\">\n"
-"            You will soon be contacted by:<br/>\n"
+"            You will soon be contacted by:<br>\n"
 "            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
-"strong><br/>\n"
+"strong><br>\n"
 "            <span>Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">admin@yourcompany.example.com</t></span><br/>\n"
+"''\">admin@yourcompany.example.com</t></span><br>\n"
 "            <span>Phone: <t t-out=\"object.recruiter_id.work_phone or "
 "''\">+1 650-123-4567</t></span>\n"
-"            <br/><br/>\n"
+"            <br><br>\n"
 "        </t>\n"
 "        See you soon,\n"
 "        <div style=\"font-size: 11px; color: grey;\">\n"
-"            -- <br/>\n"
+"            -- <br>\n"
 "            The HR Team\n"
 "            <t t-if=\"'website_url' in object.job_id and "
 "hasattr(object.job_id, 'website_url') and object.job_id.website_url\">\n"
 "                Discover <a href=\"/jobs\" style=\"text-"
-"decoration:none;color:#717188;\">all our jobs</a>.<br/>\n"
+"decoration:none;color:#717188;\">all our jobs</a>.<br>\n"
 "            </t>\n"
 "        </div>\n"
 "\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
 "border: medium none; clear: both; display: block; font-size: 0px; min-"
-"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\"/>\n"
+"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\">\n"
 "        <h3 style=\"color:#9A6C8E;\"><strong>What is the next step?</"
 "strong></h3>\n"
 "        We usually <strong>answer applications within a few days</strong>.\n"
-"        <br/><br/>\n"
+"        <br><br>\n"
 "        The next step is either a call or a meeting in our offices.\n"
-"        <br/>\n"
+"        <br>\n"
 "        Feel free to <strong>contact us if you want a faster\n"
 "        feedback</strong> or if you don't get news from us\n"
 "        quickly enough (just reply to this email).\n"
-"        <br/>\n"
+"        <br>\n"
 "\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
 "border: medium none; clear: both; display: block; font-size: 0px; min-"
-"height: 1px; line-height: 0; margin: 17px 0px 16px 0px;\"/>\n"
-"        <t t-set=\"location\" t-value=\"''\"/>\n"
+"height: 1px; line-height: 0; margin: 17px 0px 16px 0px;\">\n"
+"        <t t-set=\"location\" t-value=\"''\"></t>\n"
 "        <t t-if=\"object.job_id.address_id.name\">\n"
 "            <strong t-out=\"object.job_id.address_id.name or ''\">Teksa SpA</"
-"strong><br/>\n"
+"strong><br>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.street\">\n"
 "            <t t-out=\"object.job_id.address_id.street or ''\">Puerto Madero "
-"9710</t><br/>\n"
+"9710</t><br>\n"
 "            <t t-set=\"location\" t-"
-"value=\"object.job_id.address_id.street\"/>\n"
+"value=\"object.job_id.address_id.street\"></t>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.street2\">\n"
 "            <t t-out=\"object.job_id.address_id.street2 or ''\">Of A15, "
-"Santiago (RM)</t><br/>\n"
+"Santiago (RM)</t><br>\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.street2)\"/>\n"
+"object.job_id.address_id.street2)\"></t>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.city\">\n"
 "            <t t-out=\"object.job_id.address_id.city or ''\">Pudahuel</t>,\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.city)\"/>\n"
+"object.job_id.address_id.city)\"></t>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.state_id.name\">\n"
 "            <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</"
 "t>,\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.state_id.name)\"/>\n"
+"object.job_id.address_id.state_id.name)\"></t>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.zip\">\n"
 "            <t t-out=\"object.job_id.address_id.zip or ''\">98450</t>\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.zip)\"/>\n"
+"object.job_id.address_id.zip)\"></t>\n"
 "        </t>\n"
-"        <br/>\n"
+"        <br>\n"
 "        <t t-if=\"object.job_id.address_id.country_id.name\">\n"
 "            <t t-out=\"object.job_id.address_id.country_id.name or "
-"''\">Argentina</t><br/>\n"
+"''\">Argentina</t><br>\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.country_id.name)\"/>\n"
+"object.job_id.address_id.country_id.name)\"></t>\n"
 "        </t>\n"
-"        <br/>\n"
+"        <br>\n"
 "    </div>\n"
 "</div>\n"
 "        "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px;\">\n"
-"    <div style=\"text-align: center\">\n"
-"        <h2>Xin chúc mừng!</h2>\n"
-"        <div style=\"color:grey;\">Sơ yếu lý lịch của bạn đã được đánh giá "
-"tích cực.</div>\n"
-"    </div>\n"
-"    <div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
-"        Chúng tôi vừa xem xét và rất ấn tượng với CV của bạn.\n"
-"        Chúng tôi cho rằng bạn có thể là một ứng viên phù hợp\n"
-"        với vị trí này, nên đơn ứng tuyển của bạn đã được đưa vào\n"
-"        danh sách hẹn gọi điện hoặc phỏng vấn.\n"
-"        <br/><br/>\n"
-"        <div t-if=\"'website_url' in object.job_id and "
-"object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
-"            <a t-att-href=\"object.job_id.website_url\" t-attf-"
-"style=\"background-color: {{object.company_id.email_secondary_color or "
-"'#875A7B'}}; text-decoration: none; color: "
-"{{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px "
-"8px 16px; border-radius: 5px;\">Mô tả công việc</a>\n"
-"        </div>\n"
-"\n"
-"        <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\">\n"
-"            Bạn sẽ sớm nhận được liên hệ từ:<br/>\n"
-"            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
-"strong><br/>\n"
-"            <span>Email: <t t-out=\"object.recruiter_id.work_email or "
-"''\">admin@yourcompany.example.com</t></span><br/>\n"
-"            <span>Điện thoại: <t t-out=\"object.recruiter_id.work_phone or "
-"''\">+1 650-123-4567</t></span>\n"
-"            <br/><br/>\n"
-"        </t>\n"
-"        Hẹn sớm gặp bạn!\n"
-"        <div style=\"font-size: 11px; color: grey;\">\n"
-"            -- <br/>\n"
-"            Bộ phận Nhân sự\n"
-"            <t t-if=\"'website_url' in object.job_id and "
-"hasattr(object.job_id, 'website_url') and object.job_id.website_url\">\n"
-"                Khám phá <a href=\"/jobs\" style=\"text-"
-"decoration:none;color:#717188;\">tất cả công việc của chúng tôi</a>.<br/>\n"
-"            </t>\n"
-"        </div>\n"
-"\n"
-"        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
-"border: medium none; clear: both; display: block; font-size: 0px; min-"
-"height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\"/>\n"
-"        <h3 style=\"color:#9A6C8E;\"><strong>Bước tiếp theo là gì?</strong></"
-"h3>\n"
-"        Thông thường, chúng tôi <strong>trả lời hồ sơ ứng tuyển trong vòng "
-"vài ngày</strong>.\n"
-"        <br/><br/>\n"
-"        Bước tiếp theo có thể là một cuộc gọi hoặc phỏng vấn tại văn phòng "
-"của chúng tôi.\n"
-"        <br/>\n"
-"        Đừng ngần ngại <strong>liên hệ với chúng tôi nếu bạn muốn\n"
-"        nhận phản hồi sớm hơn</strong> hoặc nếu bạn nhận được\n"
-"        phản hồi muộn (chỉ cần trả lời email này).\n"
-"        <br/>\n"
-"\n"
-"        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
-"border: medium none; clear: both; display: block; font-size: 0px; min-"
-"height: 1px; line-height: 0; margin: 17px 0px 16px 0px;\"/>\n"
-"        <t t-set=\"location\" t-value=\"''\"/>\n"
-"        <t t-if=\"object.job_id.address_id.name\">\n"
-"            <strong t-out=\"object.job_id.address_id.name or ''\">Teksa SpA</"
-"strong><br/>\n"
-"        </t>\n"
-"        <t t-if=\"object.job_id.address_id.street\">\n"
-"            <t t-out=\"object.job_id.address_id.street or ''\">Puerto Madero "
-"9710</t><br/>\n"
-"            <t t-set=\"location\" t-"
-"value=\"object.job_id.address_id.street\"/>\n"
-"        </t>\n"
-"        <t t-if=\"object.job_id.address_id.street2\">\n"
-"            <t t-out=\"object.job_id.address_id.street2 or ''\">Of A15, "
-"Santiago (RM)</t><br/>\n"
-"            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.street2)\"/>\n"
-"        </t>\n"
-"        <t t-if=\"object.job_id.address_id.city\">\n"
-"            <t t-out=\"object.job_id.address_id.city or ''\">Pudahuel</t>,\n"
-"            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.city)\"/>\n"
-"        </t>\n"
-"        <t t-if=\"object.job_id.address_id.state_id.name\">\n"
-"            <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</"
-"t>,\n"
-"            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.state_id.name)\"/>\n"
-"        </t>\n"
-"        <t t-if=\"object.job_id.address_id.zip\">\n"
-"            <t t-out=\"object.job_id.address_id.zip or ''\">98450</t>\n"
-"            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.zip)\"/>\n"
-"        </t>\n"
-"        <br/>\n"
-"        <t t-if=\"object.job_id.address_id.country_id.name\">\n"
-"            <t t-out=\"object.job_id.address_id.country_id.name or "
-"''\">Argentina</t><br/>\n"
-"            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
-"object.job_id.address_id.country_id.name)\"/>\n"
-"        </t>\n"
-"        <br/>\n"
-"    </div>\n"
-"</div>\n"
-"        "
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -670,6 +403,17 @@ msgid ""
 "<span class=\"oi pe-1\" data-icon=\"warning\"/>\n"
 "                                    All applications will lose their hired "
 "date and hired status."
+msgstr ""
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_kanban_view_applicant
+msgid ""
+"<span class=\"position-absolute top-0 end-0 me-5 mt-2 text-warning\" "
+"invisible=\"not has_parallel_applications\">\n"
+"                            <i class=\"oi oi-lg\" data-icon=\"alt_route\" "
+"role=\"img\" title=\"Parallel applications\" aria-label=\"Parallel "
+"applications\"/>\n"
+"                        </span>"
 msgstr ""
 
 #. module: hr_recruitment
@@ -978,6 +722,7 @@ msgstr "Phân tích"
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__applicant_ids
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_refuse_single__applicant_id
 #: model:ir.model.fields,field_description:hr_recruitment.field_calendar_event__applicant_id
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__applicant_id
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.ir_attachment_hr_recruitment_list_view
@@ -1296,9 +1041,19 @@ msgid "Cases By Stage and Estimates"
 msgstr "Tình huống theo Giao đoạn & Dự kiến"
 
 #. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
+msgid "Category"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_applicant_category
 msgid "Category of applicant"
 msgstr "Nhóm ứng viên"
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__certificate_file
+msgid "Certificate"
+msgstr ""
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -1307,6 +1062,7 @@ msgid "Choose an application email."
 msgstr "Chọn một email ứng viên."
 
 #. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__color
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_talent_pool__color
 msgid "Color"
 msgstr "Màu sắc"
@@ -1322,6 +1078,7 @@ msgstr "Mã màu"
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_res_company
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__company_id
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__company_id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_stage__company_id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_talent_pool__company_id
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search
@@ -1456,6 +1213,7 @@ msgstr "Đã tạo %(amount)s đơn ứng tuyển mới cho: %(names)s"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__create_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__create_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__create_uid
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__create_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_platform__create_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_tag__create_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_degree__create_uid
@@ -1472,6 +1230,7 @@ msgstr "Được tạo bởi"
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_refuse_single__create_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__create_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__create_date
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__create_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_platform__create_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_tag__create_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_degree__create_date
@@ -1494,6 +1253,11 @@ msgstr "Ngày tạo"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__currency_id
 msgid "Currency"
 msgstr "Tiền tệ"
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__current_applicant_skill_ids
+msgid "Current Applicant Skill"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__no_of_employee
@@ -1597,6 +1361,16 @@ msgid "Degree Name"
 msgstr "Tên bằng cấp"
 
 #. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__degree_score
+msgid "Degree Score"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_degree_score_matching
+msgid "Degree Score Matching"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.hr_recruitment_degree_action
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_recruitment_degree
 msgid "Degrees"
@@ -1660,6 +1434,11 @@ msgstr "Tóm tắt"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
+msgid "Digitization"
+msgstr ""
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
 msgid "Digitize your résumé to extract name and email automatically."
 msgstr "Số hóa CV của bạn để trích xuất tên và email tự động."
 
@@ -1691,6 +1470,7 @@ msgstr "Hiển thị CV trên hồ sơ ứng tuyển"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__display_name
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__display_name
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__display_name
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__display_name
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_department__display_name
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__display_name
@@ -1715,6 +1495,11 @@ msgstr "Hiển thị CV trên hồ sơ ứng tuyển"
 #: model:ir.model.fields,field_description:hr_recruitment.field_utm_source__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__display_warning_message
+msgid "Display Warning Message"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:hr.recruitment.degree,name:hr_recruitment.degree_bac5
@@ -1908,11 +1693,32 @@ msgid "Expected Salary Extra"
 msgstr "Mức lương Mong đợi Thêm"
 
 #. module: hr_recruitment
+#: model:ir.model.constraint,message:hr_recruitment.constraint_hr_job_expected_experience_negative
+msgid "Expected experience cannot be negative."
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__expected_employees
 msgid ""
 "Expected number of employees for this job position after new recruitment."
 msgstr ""
 "Số lượng nhân viên dự kiến cho Vị trí công việc này sau khi tuyển dụng."
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__experience
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__expected_experience
+msgid "Experience"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__experience_score
+msgid "Experience Score"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_experience_score_matching
+msgid "Experience Score Matching"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__extended_interviewer_ids
@@ -2007,6 +1813,11 @@ msgid "Has Message"
 msgstr "Có tin nhắn"
 
 #. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__has_parallel_applications
+msgid "Has Parallel Applications"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__date_closed
 msgid "Hire Date"
 msgstr "Ngày thuê"
@@ -2039,6 +1850,7 @@ msgstr "Giờ"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__id
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_department__id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__id
@@ -2185,11 +1997,6 @@ msgid "In Progress"
 msgstr "Đang thực hiện"
 
 #. module: hr_recruitment
-#: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
-msgid "In-App Purchases"
-msgstr "Mua hàng Trong Ứng dụng"
-
-#. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_simple_form
 msgid ""
 "Incoming emails create applications automatically. Use it for direct "
@@ -2299,6 +2106,16 @@ msgid "Job Campaign"
 msgstr "Chiến dịch việc làm"
 
 #. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__job_expected_degree
+msgid "Job Degree"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__job_expected_experience
+msgid "Job Experience"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__address_id
 msgid "Job Location"
 msgstr "Nơi Làm việc"
@@ -2323,6 +2140,13 @@ msgstr "Vị trí công việc"
 #: model:mail.message.subtype,name:hr_recruitment.mt_department_new
 msgid "Job Position Created"
 msgstr "Vị trí công việc đã được tạo"
+
+#. module: hr_recruitment
+#. odoo-javascript
+#: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
+msgid "Job Position Matching"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:mail.message.subtype,name:hr_recruitment.mt_job_new
@@ -2419,6 +2243,7 @@ msgstr "Cập nhật giai đoạn lần cuối"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__write_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__write_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__write_uid
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__write_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_platform__write_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_tag__write_uid
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_degree__write_uid
@@ -2436,6 +2261,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__write_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__write_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__write_date
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__write_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_platform__write_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_tag__write_date
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_degree__write_date
@@ -2458,8 +2284,7 @@ msgid "Let's create a job position"
 msgstr "Hãy tạo một vị trí công việc"
 
 #. module: hr_recruitment
-#. odoo-javascript
-#: code:addons/hr_recruitment/static/src/views/recruitment_helper_view.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_help
 msgid "Let's create a job position."
 msgstr ""
 
@@ -2493,9 +2318,19 @@ msgid "Let’s go back to the dashboard."
 msgstr "Hãy quay lại bảng điều khiển."
 
 #. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__levels_count
+msgid "Levels Count"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__linkedin_profile
 msgid "LinkedIn Profile"
 msgstr "Hồ sơ LinkedIn"
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__linkedin_profile_name
+msgid "LinkedIn Profile Name"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.actions.server,name:hr_recruitment.action_load_demo_data
@@ -2503,8 +2338,7 @@ msgid "Load demo data"
 msgstr "Nạp dữ liệu mô phỏng"
 
 #. module: hr_recruitment
-#. odoo-javascript
-#: code:addons/hr_recruitment/static/src/views/recruitment_helper_view.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_help
 msgid "Load sample data"
 msgstr ""
 
@@ -2574,8 +2408,44 @@ msgid "Master Degree"
 msgstr "Trình độ Thạc sĩ"
 
 #. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_tree_inherit
+msgid "Matching"
+msgstr ""
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
+msgid "Matching Criteria"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__matching_skill_ids
+msgid "Matching Factors"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__matching_score
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
+msgid "Matching Score"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__applicant_matching_score
+msgid "Matching Score(%)"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__matching_applicant_skill_ids
+msgid "Matching Skills"
+msgstr ""
+
+#. module: hr_recruitment
+#. odoo-javascript
 #. odoo-python
 #: code:addons/hr_recruitment/models/hr_job.py:0
+#: code:addons/hr_recruitment/static/src/components/search_job_applicant_menu/search_job_applicant_menu.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "Matching Talents"
 msgstr ""
 
@@ -2583,6 +2453,18 @@ msgstr ""
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__activity_type_icon
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
+msgstr ""
+
+#. module: hr_recruitment
+#. odoo-javascript
+#: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
+msgid "Max Value"
+msgstr ""
+
+#. module: hr_recruitment
+#. odoo-javascript
+#: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
+msgid "Max Value Field"
 msgstr ""
 
 #. module: hr_recruitment
@@ -2636,6 +2518,16 @@ msgstr "Tin nhắn"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__salary_min
 msgid "Minimum Salary"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__missing_skill_ids
+msgid "Missing Factors"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__missing_applicant_skill_ids
+msgid "Missing Skills"
 msgstr ""
 
 #. module: hr_recruitment
@@ -2774,8 +2666,7 @@ msgid "No Talents in the pool yet"
 msgstr "Chưa có ứng viên tiềm năng nào trong nguồn"
 
 #. module: hr_recruitment
-#. odoo-python
-#: code:addons/hr_recruitment/models/hr_applicant.py:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_help
 msgid "No applications found."
 msgstr "Không tìm thấy đơn ứng tuyển nào."
 
@@ -2882,6 +2773,11 @@ msgstr ""
 "tuyển dụng."
 
 #. module: hr_recruitment
+#: model:ir.model.fields,help:hr_recruitment.field_hr_applicant_skill__levels_count
+msgid "Number of levels linked to this skill type"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__message_needaction_counter
 #: model:ir.model.fields,help:hr_recruitment.field_hr_talent_pool__message_needaction_counter
 msgid "Number of messages requiring action"
@@ -2974,6 +2870,11 @@ msgid "Other benefits"
 msgstr "Quyền lợi khác"
 
 #. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
+msgid "Parallel applications"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_parent_model_id
 msgid "Parent Model"
 msgstr "Mô hình chính"
@@ -3008,12 +2909,6 @@ msgstr "Số điện thoại hạn chế"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__phone_mobile_search
 msgid "Phone Number"
 msgstr "Số điện thoại"
-
-#. module: hr_recruitment
-#. odoo-python
-#: code:addons/hr_recruitment/models/hr_applicant.py:0
-msgid "Please provide an applicant name."
-msgstr "Vui lòng cung cấp tên ứng viên."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_contact
@@ -3051,6 +2946,16 @@ msgid "Process"
 msgstr "Xử lý"
 
 #. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__level_progress
+msgid "Progress"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,help:hr_recruitment.field_hr_applicant_skill__level_progress
+msgid "Progress from zero knowledge (0%) to fully mastered (100%)."
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__applicant_properties
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__job_properties
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -3078,6 +2983,11 @@ msgid "Qualification"
 msgstr "Trình độ chuyên môn"
 
 #. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
+msgid "Qualifications"
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__rating_ids
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_talent_pool__rating_ids
 msgid "Ratings"
@@ -3085,18 +2995,13 @@ msgstr "Đánh giá"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__kanban_state__done
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Ready"
 msgstr ""
 
 #. module: hr_recruitment
-#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
-msgid "Ready for Next Stage"
-msgstr "Sẵn sàng cho bước kế tiếp"
-
-#. module: hr_recruitment
-#. odoo-javascript
-#: code:addons/hr_recruitment/static/src/views/recruitment_helper_view.xml:0
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_job_config
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_help
 msgid "Ready to recruit more efficiently?"
 msgstr "Bạn đã sẵn sàng để tuyển dụng một cách hiệu quả chưa?"
 
@@ -3281,6 +3186,12 @@ msgid "Related Employees"
 msgstr "Nhân viên liên quan"
 
 #. module: hr_recruitment
+#. odoo-javascript
+#: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
+msgid "Remaining"
+msgstr ""
+
+#. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
 msgid "Remote"
 msgstr "Từ xa"
@@ -3358,8 +3269,8 @@ msgstr "Mức lương Ứng viên mong đợi"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__salary_expected_extra
-msgid "Salary Expected by Applicant, extra advantages"
-msgstr "Mức lương Ứng viên mong đợi, các phúc lợi khác"
+msgid "Salary Expected by Applicant, extra benefits"
+msgstr ""
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -3373,12 +3284,18 @@ msgstr "Mức lương Tổ chức đề nghị"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__salary_proposed_extra
-msgid "Salary Proposed by the Organisation, extra advantages"
-msgstr "Mức lương do Tổ chức đề xuất, các phúc lợi khác"
+msgid "Salary Proposed by the Organisation, extra benefits"
+msgstr ""
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
 msgid "Salary Range"
+msgstr ""
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_help
+msgid ""
+"Sample job positions, applicants and interviews will be created. Continue?"
 msgstr ""
 
 #. module: hr_recruitment
@@ -3422,6 +3339,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_degree__score
 msgid "Score"
 msgstr "Điểm"
+
+#. module: hr_recruitment
+#. odoo-javascript
+#: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
+msgid "Score Fields"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.constraint,message:hr_recruitment.constraint_hr_recruitment_degree_score_range
@@ -3491,25 +3414,14 @@ msgstr "Gửi khảo sát phỏng vấn"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
-msgid "Send SMS"
-msgstr "Gửi SMS"
-
-#. module: hr_recruitment
-#: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
 msgid ""
 "Send an Interview Survey to the applicant during the recruitment process"
 msgstr "Gửi Khảo sát phỏng vấn cho ứng viên trong quá trình tuyển dụng"
 
 #. module: hr_recruitment
-#. odoo-python
-#: code:addons/hr_recruitment/models/hr_applicant.py:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_help
 msgid "Send applications to"
 msgstr "Gửi đơn ứng tuyển đến"
-
-#. module: hr_recruitment
-#: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
-msgid "Send texts to your contacts"
-msgstr "Gửi tin nhắn tới liên hệ của bạn"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -3550,6 +3462,46 @@ msgstr "Hiển thị tất cả các bản ghi có ngày hoạt động tiếp t
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "Show for all positions"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__skill_ids
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__skill_id
+msgid "Skill"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__skill_level_id
+msgid "Skill Level"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__skill_type_id
+msgid "Skill Type"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.ui.menu,name:hr_recruitment.hr_recruitment_skill_type_menu
+msgid "Skill Types"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model,name:hr_recruitment.model_hr_applicant_skill
+msgid "Skill level for an applicant"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__applicant_skill_ids
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
+msgid "Skills"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__skills_score
+msgid "Skills Score"
 msgstr ""
 
 #. module: hr_recruitment
@@ -3818,6 +3770,16 @@ msgid "The date at which the applicant will be available to start working"
 msgstr "Ngày mà tại đó ứng viên sẵn sàng bắt đầu công việc"
 
 #. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
+msgid "The end date must be after the start date."
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.constraint,message:hr_recruitment.constraint_hr_applicant_experience_positive
+msgid "The experience of an applicant cannot be negative."
+msgstr ""
+
+#. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_model_id
 msgid ""
 "The model (Odoo Document Kind) to which this alias corresponds. Any incoming "
@@ -3908,9 +3870,16 @@ msgid "Tip: Let candidates apply by email"
 msgstr "Mẹo: Cho phép ứng viên nộp đơn qua email"
 
 #. module: hr_recruitment
+#. odoo-javascript
+#: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_talent_pool__name
 msgid "Title"
 msgstr "Tiêu đề"
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
+msgid "To"
+msgstr ""
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -4012,8 +3981,8 @@ msgstr "Tin nhắn chưa đọc"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
-msgid "Use OCR to fill data from a picture of the Résumr or the file itself"
-msgstr "Sử dụng OCR để điền dữ liệu từ ảnh của CV hoặc chính tệp"
+msgid "Use OCR to fill data from a picture of the Résumé or the file itself"
+msgstr ""
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_job_sources
@@ -4035,6 +4004,21 @@ msgstr ""
 #: model:ir.model,name:hr_recruitment.model_res_users
 msgid "User"
 msgstr "Người dùng"
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
+msgid "Valid from"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__valid_from
+msgid "Validity Start"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__valid_to
+msgid "Validity Stop"
+msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__priority__2
@@ -4095,6 +4079,21 @@ msgstr "Không có regex: Tên của ứng viên sẽ là tiêu đề email."
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__yearly
 msgid "Year"
 msgstr "Năm"
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
+msgid "Years"
+msgstr ""
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
+msgid "Years minimum"
+msgstr ""
+
+#. module: hr_recruitment
+#: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__experience
+msgid "Years of experience of the applicant"
+msgstr ""
 
 #. module: hr_recruitment
 #. odoo-python
@@ -4173,14 +4172,10 @@ msgid "e.g. John Doe"
 msgstr "vd: John Doe"
 
 #. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_platform_form
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_source_tree
 msgid "e.g. LinkedIn"
 msgstr "ví dụ. LinkedIn"
-
-#. module: hr_recruitment
-#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_platform_form
-msgid "e.g. Linkedin"
-msgstr "VD: Linkedin"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -4249,8 +4244,18 @@ msgid "id"
 msgstr "id"
 
 #. module: hr_recruitment
+#: model:ir.model.fields,help:hr_recruitment.field_hr_applicant_skill__is_certification
+msgid "if checked the skill type become a certification type"
+msgstr ""
+
+#. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "in<br/><span class=\"text-nowrap\">progress</span>"
+msgstr ""
+
+#. module: hr_recruitment
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
+msgid "indefinite"
 msgstr ""
 
 #. module: hr_recruitment
@@ -4259,8 +4264,7 @@ msgid "new<br/><span class=\"text-nowrap\">applications</span>"
 msgstr ""
 
 #. module: hr_recruitment
-#. odoo-javascript
-#: code:addons/hr_recruitment/static/src/views/recruitment_helper_view.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_help
 msgid "or"
 msgstr ""
 

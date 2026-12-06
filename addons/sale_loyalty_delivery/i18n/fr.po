@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 18:14+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -34,19 +34,29 @@ msgstr "( Max"
 #. module: sale_loyalty_delivery
 #: model:ir.module.module,summary:base.module_sale_loyalty_delivery
 msgid "Adds free shipping mechanism in sales orders"
-msgstr ""
+msgstr "Ajoute un mécanisme d’expédition gratuite dans les commandes clients"
 
 #. module: sale_loyalty_delivery
-#. odoo-python
-#: code:addons/sale_loyalty_delivery/models/loyalty_program.py:0
+#: model_terms:ir.ui.view,arch_db:sale_loyalty_delivery.loyalty_program_view_help
 msgid "Automatic promotion: free shipping on orders higher than $50"
 msgstr ""
 "Promotion automatique : expédition gratuite pour les commandes supérieures à "
 "50 $"
 
 #. module: sale_loyalty_delivery
+#. odoo-python
+#: code:addons/sale_loyalty_delivery/controllers/payment.py:0
+msgid ""
+"Cannot process payment: Gift cards and eWallets are not compatible with on "
+"site payment"
+msgstr ""
+"Impossible de traiter le paiement : les cartes-cadeaux et les portefeuilles "
+"électroniques ne sont pas compatibles avec le paiement sur place"
+
+#. module: sale_loyalty_delivery
 #: model:ir.model.fields,field_description:sale_loyalty_delivery.field_loyalty_program__display_name
 #: model:ir.model.fields,field_description:sale_loyalty_delivery.field_loyalty_reward__display_name
+#: model:ir.model.fields,field_description:sale_loyalty_delivery.field_payment_provider__display_name
 #: model:ir.model.fields,field_description:sale_loyalty_delivery.field_sale_order__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
@@ -73,6 +83,7 @@ msgstr "Expédition gratuite"
 #. module: sale_loyalty_delivery
 #: model:ir.model.fields,field_description:sale_loyalty_delivery.field_loyalty_program__id
 #: model:ir.model.fields,field_description:sale_loyalty_delivery.field_loyalty_reward__id
+#: model:ir.model.fields,field_description:sale_loyalty_delivery.field_payment_provider__id
 #: model:ir.model.fields,field_description:sale_loyalty_delivery.field_sale_order__id
 msgid "ID"
 msgstr "ID"
@@ -80,7 +91,7 @@ msgstr "ID"
 #. module: sale_loyalty_delivery
 #: model:ir.module.module,description:base.module_sale_loyalty_delivery
 msgid "Integrate free shipping in sales orders."
-msgstr ""
+msgstr "Intègre l’expédition gratuite dans les commandes clients."
 
 #. module: sale_loyalty_delivery
 #: model:ir.model,name:sale_loyalty_delivery.model_loyalty_program
@@ -99,6 +110,11 @@ msgid "No reward to claim with this coupon"
 msgstr "Aucune récompense disponible avec ce coupon"
 
 #. module: sale_loyalty_delivery
+#: model:ir.model,name:sale_loyalty_delivery.model_payment_provider
+msgid "Payment Provider"
+msgstr "Fournisseur de paiement"
+
+#. module: sale_loyalty_delivery
 #: model:ir.model.fields,field_description:sale_loyalty_delivery.field_loyalty_reward__reward_type
 msgid "Reward Type"
 msgstr "Type de récompense"
@@ -106,9 +122,16 @@ msgstr "Type de récompense"
 #. module: sale_loyalty_delivery
 #: model:ir.module.module,shortdesc:base.module_sale_loyalty_delivery
 msgid "Sale Loyalty - Delivery"
-msgstr ""
+msgstr "Ventes - Fidélité - Livraison"
 
 #. module: sale_loyalty_delivery
 #: model:ir.model,name:sale_loyalty_delivery.model_sale_order
 msgid "Sales Order"
 msgstr "Commande client"
+
+#. module: sale_loyalty_delivery
+#. odoo-python
+#: code:addons/sale_loyalty_delivery/models/payment_provider.py:0
+msgid "incompatible with gift cards and eWallets"
+msgstr ""
+"incompatible avec les cartes-cadeaux et les portefeuilles électroniques"

@@ -47,6 +47,29 @@ msgid ""
 "* In a module, so that administrators and users of Odoo who do not\n"
 "  need or want an online import can avoid it being available to users.\n"
 msgstr ""
+"\n"
+"Odoo向け 拡張可能な新しいファイルインポート機能\n"
+"======================================\n"
+"\n"
+"Odooのファイルインポートシステムを再実装しました:\n"
+"\n"
+"* サーバサイド処理への移行: 従来のシステムではロジックの\n"
+"  大部分がクライアント側に置かれていました。そのため、クライアント間での開発"
+"工数\n"
+"  の重複が生じ、クライアントを介さない利用(RPCの直接呼び出しや各種自動化処理)"
+"が\n"
+"  非常に困難になっていました。また、インポート/エクスポート関連のノウハウが3"
+"つ以上の\n"
+"  異なるプロジェクトに分散し、把握しづらい\n"
+"  要因にもなっていました。\n"
+"\n"
+"* 拡張性の向上: ユーザーやパートナー企業が独自のフロントエンドを構築し、\n"
+"  業務フローやデータ生成元に合わせて扱いやすい他のファイル形式\n"
+"   (例：OpenDocumentファイルなど) からインポート\n"
+"  できるようにしました。\n"
+"\n"
+"*オンラインでのインポート機能を必要としない、あるいはユーザに提供したくない\n"
+"  管理者やユーザが、機能を無効化できるようにモジュール化しました。\n"
 
 #. module: base_import
 #. odoo-javascript
@@ -126,7 +149,7 @@ msgstr "基本インポート時のマッピング"
 #. module: base_import
 #: model:ir.module.module,shortdesc:base.module_base_import
 msgid "Base import"
-msgstr ""
+msgstr "基本インポート"
 
 #. module: base_import
 #. odoo-javascript
@@ -672,7 +695,7 @@ msgstr "Resモデル"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 msgid "Resume"
-msgstr "履歴書"
+msgstr "再開"
 
 #. module: base_import
 #. odoo-javascript
@@ -786,7 +809,7 @@ msgstr "インポートテスト"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "Testing"
-msgstr "テスト"
+msgstr "テスト中"
 
 #. module: base_import
 #. odoo-python

@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:49+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-s19-4/survey/"
@@ -158,7 +158,7 @@ msgid ""
 "                <a href=\"/\"><img t-if=\"not "
 "object.survey_id.create_uid.company_id.uses_default_logo\" t-attf-src=\"/"
 "logo.png?company={{ object.survey_id.create_uid.company_id.id }}\" "
-"style=\"vertical-align:baseline;max-width:100px;\"/></a>\n"
+"style=\"vertical-align:baseline;max-width:100px;\"></a>\n"
 "            </td><td style=\"text-align:right;vertical-align:middle;\">\n"
 "                    Certification: <t t-out=\"object.survey_id.display_name "
 "or ''\">Feedback Form</t>\n"
@@ -178,49 +178,13 @@ msgid ""
 "                    certification\n"
 "                </p>\n"
 "                <p>Congratulations for passing the test with a score of "
-"<strong t-out=\"object.scoring_percentage\"/>%!</p>\n"
+"<strong t-out=\"object.scoring_percentage\"></strong>%!</p>\n"
 "            </td></tr>\n"
 "        </tbody>\n"
 "    </table>\n"
 "</div>\n"
 "            "
 msgstr ""
-"<div style=\"background:#F0F0F0;color:#515166;padding:10px 0px;font-"
-"family:Arial,Helvetica,sans-serif;font-size:14px;\">\n"
-"    <table style=\"width:600px;margin:5px auto;\">\n"
-"        <tbody>\n"
-"            <tr><td>\n"
-"                <!-- نستخدم شعار الشركة التي قامت بإنشاء الاستطلاع (للتعامل "
-"مع الحالات متعددة الشركات) -->\n"
-"                <a href=\"/\"><img t-if=\"not "
-"object.survey_id.create_uid.company_id.uses_default_logo\" t-attf-src=\"/"
-"logo.png?company={{ object.survey_id.create_uid.company_id.id }}\" "
-"style=\"vertical-align:baseline;max-width:100px;\"/></a>\n"
-"            </td><td style=\"text-align:right;vertical-align:middle;\">\n"
-"                    الشهادة: <t t-out=\"object.survey_id.display_name or "
-"''\">استمارة الملاحظات</t>\n"
-"            </td></tr>\n"
-"        </tbody>\n"
-"    </table>\n"
-"    <table style=\"width:600px;margin:0px auto;background:white;border:1px "
-"solid #e1e1e1;\">\n"
-"        <tbody>\n"
-"            <tr><td style=\"padding:15px 20px 10px 20px;\">\n"
-"                <p>عزيزنا <span t-out=\"object.partner_id.name or "
-"'participant'\">المشترك</span></p>\n"
-"                <p>\n"
-"                    ستجد في المرفقات شهادة\n"
-"                        <strong t-out=\"object.survey_id.display_name or "
-"''\">صنع الأثاث</strong>\n"
-"                    \n"
-"                </p>\n"
-"                <p>تهانينا على اجتياز الاختبار بنسبة <strong t-"
-"out=\"object.scoring_percentage\"/>%!</p>\n"
-"            </td></tr>\n"
-"        </tbody>\n"
-"    </table>\n"
-"</div>\n"
-"            "
 
 #. module: survey
 #: model:mail.template,body_html:survey.mail_template_user_input_invite
@@ -228,7 +192,7 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Dear <t t-out=\"object.partner_id.name or "
-"'participant'\">participant</t><br/><br/>\n"
+"'participant'\">participant</t><br><br>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            You have been invited to take a new certification.\n"
 "        </t>\n"
@@ -252,7 +216,7 @@ msgid ""
 "        </div>\n"
 "        <t t-if=\"object.deadline\">\n"
 "            Please answer the survey for <t t-"
-"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br/><br/>\n"
+"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br><br>\n"
 "        </t>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            We wish you good luck!\n"
@@ -264,43 +228,6 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        عزيزنا <t t-out=\"object.partner_id.name or 'participant'\">المشارك</"
-"t><br/><br/>\n"
-"        <t t-if=\"object.survey_id.certification\">\n"
-"            لقد تمت دعوتك لخوض اختبار شهادة جديد.\n"
-"        </t>\n"
-"        <t t-else=\"\">\n"
-"            نُجري استطلاعاً الآن ونُقدّر ردك كثيراً.\n"
-"        </t>\n"
-"        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
-"            <a t-att-href=\"(object.get_start_url())\" t-attf-"
-"style=\"background-color: {{user.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
-"{{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
-"font-size:13px;\">\n"
-"                <t t-if=\"object.survey_id.certification\">\n"
-"                    بدء اختبار الشهادة\n"
-"                </t>\n"
-"                <t t-else=\"\">\n"
-"                    ابدأ الاستطلاع\n"
-"                </t>\n"
-"            </a>\n"
-"        </div>\n"
-"        <t t-if=\"object.deadline\">\n"
-"            يرجى الإجابة على الاستمارة بتاريخ <t t-"
-"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br/><br/>\n"
-"        </t>\n"
-"        <t t-if=\"object.survey_id.certification\">\n"
-"            حظاً موفقاً!\n"
-"        </t>\n"
-"        <t t-else=\"\">\n"
-"            مع وافر الشكر والتقدير على مشاركتك.\n"
-"        </t>\n"
-"    \n"
-"</div>\n"
-"            "
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_question_form
@@ -914,9 +841,8 @@ msgid "Ask something..."
 msgstr ""
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
 #: model:ir.model.fields.selection,name:survey.selection__survey_survey__survey_type__assessment
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Assessment"
 msgstr "التقييم"
 
@@ -1151,6 +1077,11 @@ msgid "Certification failed"
 msgstr ""
 
 #. module: survey
+#: model:ir.model.fields,field_description:survey.field_survey_user_input__certification_number
+msgid "Certification n°"
+msgstr ""
+
+#. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__certification_report_layout
 msgid "Certification template"
 msgstr "قالب الشهادة"
@@ -1277,7 +1208,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/survey/static/src/interactions/survey_session_manage.js:0
 msgid "Click to copy link"
-msgstr ""
+msgstr "انقر لنسخ الرابط"
 
 #. module: survey
 #: model:survey.question.answer,value:survey.survey_demo_burger_quiz_p5_q1_sug4
@@ -1744,6 +1675,12 @@ msgid "Duplicate Question"
 msgstr "نسخ السؤال"
 
 #. module: survey
+#. odoo-javascript
+#: code:addons/survey/static/src/question_page/description_page_field.xml:0
+msgid "Edit"
+msgstr ""
+
+#. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
 msgid "Edit Survey"
 msgstr "تحرير الاستطلاع"
@@ -1910,15 +1847,14 @@ msgid "Gamification Challenge"
 msgstr "تحدي التلعيب"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Gather feedbacks from your employees and customers"
 msgstr "اجمع الملاحظات من موظفيك وعملائك"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_question__survey_session_speed_rating_time_limit
 msgid "General Time limit (seconds)"
-msgstr ""
+msgstr "الحد الزمني العام (بالثواني)"
 
 #. module: survey
 #: model:survey.question,title:survey.survey_demo_burger_quiz_p2
@@ -1964,9 +1900,8 @@ msgid "Handle existing"
 msgstr "التعامل مع الموجود"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
-msgid "Handle quiz & certifications"
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Handle quiz &amp; certifications"
 msgstr ""
 
 #. module: survey
@@ -1994,7 +1929,7 @@ msgstr "Hemiunu"
 #. odoo-javascript
 #: code:addons/survey/static/src/js/tours/survey_tour.js:0
 msgid "Here, you can view the participants."
-msgstr ""
+msgstr "هنا، يمكنك الاطلاع على المشاركين."
 
 #. module: survey
 #: model:survey.question.answer,value:survey.survey_feedback_p2_q1_sug1
@@ -2602,6 +2537,7 @@ msgstr "عدد محدود من المحاولات"
 #. odoo-python
 #: code:addons/survey/models/templates/survey_survey.py:0
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Live Session"
 msgstr "جلسة مباشرة"
 
@@ -2647,10 +2583,9 @@ msgid "Mail Template"
 msgstr "قالب البريد الإلكتروني"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Make your presentations more fun by sharing questions live"
-msgstr ""
+msgstr "اجعل عروضك التقديمية أكثر متعة من خلال مشاركة الأسئلة مباشرةً"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_question__constr_mandatory
@@ -2944,8 +2879,7 @@ msgid "No Questions yet!"
 msgstr "لا توجد أسئلة بعد!"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "No Survey Found"
 msgstr "لم يتم العثور على استطلاع"
 
@@ -3382,10 +3316,9 @@ msgid "Pick a Template..."
 msgstr "اختر قالباً..."
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Pick a sample or"
-msgstr ""
+msgstr "اختر عينة أو"
 
 #. module: survey
 #: model:survey.question,title:survey.survey_demo_burger_quiz_p1_q1
@@ -3569,12 +3502,12 @@ msgstr "الأسئلة التي تحتوي على الإجابات التي ست
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_user_input__scoring_success
 msgid "Quiz Passed"
-msgstr ""
+msgstr "تم اجتياز الاختبار"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_user_input_view_search
 msgid "Quiz passed"
-msgstr ""
+msgstr "تم اجتياز الاختبار"
 
 #. module: survey
 #. odoo-javascript
@@ -3884,6 +3817,21 @@ msgid "See you soon!"
 msgstr "نراك قريباً!"
 
 #. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Assessment template"
+msgstr ""
+
+#. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Live Session template"
+msgstr ""
+
+#. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Survey template"
+msgstr ""
+
+#. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_fill_header
 msgid "Select a language"
 msgstr "اختيار لغة"
@@ -4124,8 +4072,7 @@ msgid "Start date and time"
 msgstr "تاريخ ووقت البدء"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Start from scratch"
 msgstr "ابدأ من الصفر"
 
@@ -4230,8 +4177,6 @@ msgid "Suggestion"
 msgstr "اقتراح"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
 #: model:ir.model,name:survey.model_survey_survey
 #: model:ir.model.fields,field_description:survey.field_gamification_badge__survey_id
 #: model:ir.model.fields,field_description:survey.field_survey_invite__survey_id
@@ -4243,6 +4188,7 @@ msgstr "اقتراح"
 #: model_terms:ir.ui.view,arch_db:survey.survey_question_search
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_activity
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_search
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_tree
 #: model_terms:ir.ui.view,arch_db:survey.survey_user_input_line_view_search
@@ -4483,6 +4429,12 @@ msgstr ""
 #: model:ir.model.constraint,message:survey.constraint_survey_survey_badge_uniq
 msgid "The badge for each survey should be unique!"
 msgstr "يجب أن تكون شارة كل استطلاع فريدة!"
+
+#. module: survey
+#. odoo-python
+#: code:addons/survey/models/survey_user_input.py:0
+msgid "The certification number must consist only of digits."
+msgstr ""
 
 #. module: survey
 #: model:survey.question.answer,value:survey.survey_feedback_p2_q2_row4
@@ -5437,24 +5389,3 @@ msgid ""
 "⚠️ This question is positioned before some or all of its triggers and could "
 "be skipped."
 msgstr "⚠️ لقد تم وضع هذا السؤال قبل بعض العوامل المشغلة له ويمكن تخطيه."
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">Completed</"
-#~ "span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">اكتمل</"
-#~ "span>"
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-"
-#~ "muted\">Registered</span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">المسجلين</"
-#~ "span>"
-
-#~ msgid "<span class=\"mx-1\">-</span>"
-#~ msgstr "<span class=\"mx-1\">-</span>"

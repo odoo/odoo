@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 14:02+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-master/"
@@ -34,6 +34,11 @@ msgid ""
 "This module adds a custom Sales Team for the Point of Sale. This enables you "
 "to view and manage your point of sale sales with more ease.\n"
 msgstr ""
+"\n"
+"\n"
+"Ce module ajoute une équipe commerciale personnalisée pour le Point de "
+"Vente. Cela vous permet de visualiser et de gérer plus facilement les ventes "
+"de votre Point de Vente.\n"
 
 #. module: pos_sale
 #. odoo-python
@@ -87,6 +92,12 @@ msgid "Contact"
 msgstr "Contact"
 
 #. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
+msgid "Could not load the sale order for payment."
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model,website_form_label:pos_sale.model_res_partner
 msgid "Create a Customer"
 msgstr "Créer un client"
@@ -100,17 +111,12 @@ msgstr "Taux de change"
 #: model:ir.model.fields,field_description:pos_sale.field_pos_config__default_product_id
 #: model:ir.model.fields,field_description:pos_sale.field_res_config_settings__pos_default_product_id
 msgid "Default Product"
-msgstr ""
-
-#. module: pos_sale
-#: model:product.template,name:pos_sale.default_sol_product_product_template
-msgid "Default Product (POS)"
-msgstr ""
+msgstr "Produit par défaut"
 
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.res_config_settings_view_form
 msgid "Default Sale Product"
-msgstr ""
+msgstr "Produit de vente par défaut"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__qty_delivered
@@ -120,7 +126,7 @@ msgstr "Quantité de livraison"
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__sale_order_line_name
 msgid "Description"
-msgstr ""
+msgstr "Description"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_account_move__display_name
@@ -145,11 +151,6 @@ msgstr "Nom d'affichage"
 #: code:addons/pos_sale/static/src/app/services/pos_store.js:0
 msgid "Down Payment"
 msgstr "Acompte"
-
-#. module: pos_sale
-#: model:product.template,name:pos_sale.default_downpayment_product_product_template
-msgid "Down Payment (POS)"
-msgstr "Acompte (PdV)"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__down_payment_details
@@ -182,7 +183,7 @@ msgstr "Solde dû : %s"
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__has_default_product
 msgid "Has Default Product"
-msgstr ""
+msgstr "A un produit par défaut"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_account_move__id
@@ -208,28 +209,6 @@ msgid "Invoiced"
 msgstr "Facturé"
 
 #. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid ""
-"It seems that you didn't configure a down payment product in your point of "
-"sale. You can go to your point of sale configuration to choose one."
-msgstr ""
-"Il semble que vous n'ayez pas configuré de produit d'acompte dans votre "
-"point de vente. Allez aux paramètres de votre point de vente pour en choisir "
-"un."
-
-#. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid ""
-"It seems that you didn't configure a down payment product in your point of "
-"sale. You can go to your point of sale settings to choose one."
-msgstr ""
-"Il semble que vous n’ayez pas configuré de produit d’acompte dans votre "
-"point de vente. Vous pouvez vous rendre dans les paramètres de votre point "
-"de vente pour en sélectionner un."
-
-#. module: pos_sale
 #: model:ir.model,name:pos_sale.model_account_move
 msgid "Journal Entry"
 msgstr "Pièce comptable"
@@ -242,7 +221,7 @@ msgstr "Écriture comptable"
 #. module: pos_sale
 #: model:ir.module.module,summary:base.module_pos_sale
 msgid "Link module between Point of Sale and Sales"
-msgstr ""
+msgstr "Module passerelle entre Point de Vente et Ventes"
 
 #. module: pos_sale
 #. odoo-python
@@ -260,12 +239,6 @@ msgstr "Commande client associée"
 #: code:addons/pos_sale/models/pos_order.py:0
 msgid "Linked Sale Orders"
 msgstr "Commandes clients associées"
-
-#. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid "No down payment product"
-msgstr "Aucun produit d'acompte"
 
 #. module: pos_sale
 #: model:ir.actions.act_window,name:pos_sale.pos_session_action_from_crm_team
@@ -286,7 +259,7 @@ msgstr "Lignes de commandes transférées vers le Point de Vente"
 #. module: pos_sale
 #: model:ir.module.module,shortdesc:base.module_pos_sale
 msgid "POS - Sales"
-msgstr ""
+msgstr "Point de Vente - Ventes"
 
 #. module: pos_sale
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__order_reference__pos_order
@@ -297,6 +270,12 @@ msgstr "Commande du PdV"
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__state__paid
 msgid "Paid"
 msgstr "Payé"
+
+#. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/backend/pay_in_pos_field/pay_in_pos_field.xml:0
+msgid "Pay in PoS"
+msgstr ""
 
 #. module: pos_sale
 #: model:ir.model,name:pos_sale.model_pos_config
@@ -334,6 +313,11 @@ msgid "Pos Order Count"
 msgstr "Nombre de commandes du PdV"
 
 #. module: pos_sale
+#: model:ir.model.fields,field_description:pos_sale.field_sale_order__pos_session_options
+msgid "Pos Session Options"
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__state__done
 msgid "Posted"
 msgstr "Comptabilisé"
@@ -342,6 +326,13 @@ msgstr "Comptabilisé"
 #: model:ir.model,name:pos_sale.model_product_template
 msgid "Product"
 msgstr "Produit"
+
+#. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/components/screens/product_screen/control_buttons/control_buttons.js:0
+#: code:addons/pos_sale/static/src/app/components/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "Quotation / Order"
+msgstr "Devis / Commande"
 
 #. module: pos_sale
 #. odoo-javascript
@@ -419,6 +410,12 @@ msgstr ""
 "date de la commande"
 
 #. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
+msgid "There is nothing left to settle on this sale order."
+msgstr "Il ne reste rien à régler sur cette commande client."
+
+#. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_config__crm_team_id
 #: model:ir.model.fields,help:pos_sale.field_pos_session__crm_team_id
 #: model:ir.model.fields,help:pos_sale.field_res_config_settings__pos_crm_team_id
@@ -430,6 +427,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pos_sale.res_config_settings_view_form
 msgid "This product will be applied on description only Sale order lines."
 msgstr ""
+"Ce produit sera appliqué aux lignes de commande client avec description "
+"uniquement."
 
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.res_config_settings_view_form
@@ -441,6 +440,8 @@ msgstr "Ce produit sera appliqué à la création d'un acompte"
 #: model:ir.model.fields,help:pos_sale.field_res_config_settings__pos_default_product_id
 msgid "This product will be used as default product on productless SOLs."
 msgstr ""
+"Ce produit sera utilisé comme produit par défaut sur les lignes de commande "
+"client sans produit."
 
 #. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_config__down_payment_product_id
@@ -449,11 +450,20 @@ msgid "This product will be used as down payment on a sale order."
 msgstr "Ce produit sera utilisé comme acompte sur une commande."
 
 #. module: pos_sale
+#. odoo-python
+#: code:addons/pos_sale/models/sale_order.py:0
+msgid "This sale order can no longer be paid in this session."
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_order_line__has_default_product
 msgid ""
 "To check whether the product is default product from pos.config or not. In "
 "case of description only SOLs we use default product from pos.config."
 msgstr ""
+"Pour vérifier si le produit est le produit par défaut de pos.config ou non. "
+"Dans le cas des lignes de commande client avec description uniquement, nous "
+"utilisons le produit par défaut de pos.config."
 
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.view_pos_order_form_inherit_pos_sale
@@ -497,12 +507,3 @@ msgstr "id"
 #: code:addons/pos_sale/static/src/app/components/orderline/orderline.xml:0
 msgid "x"
 msgstr "x"
-
-#~ msgid "Amount To Pay In POS"
-#~ msgstr "Montant à payer dans le PdV"
-
-#~ msgid ""
-#~ "Amount left to pay in POS to avoid double payment or double invoicing."
-#~ msgstr ""
-#~ "Montant restant à payer dans le PdV pour éviter un double paiement ou une "
-#~ "double facturation."

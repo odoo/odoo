@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 13:52+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -28,6 +28,16 @@ msgid ""
 "==========================================================================================\n"
 "\n"
 "You can easily assign grade to members/partners, with a specific pricelist.\n"
+msgstr ""
+"\n"
+"本模块让您可以管理会员与合作伙伴的所有相关操作。\n"
+"==========================================================================================\n"
+"\n"
+"您可以轻松地为成员/合作伙伴分配等级，并套用特定的价目表。\n"
+
+#. module: partnership
+#: model:product.template,name:partnership.product_product_one_year_membership_product_template
+msgid "1-year Membership"
 msgstr ""
 
 #. module: partnership
@@ -111,11 +121,6 @@ msgid "Created on"
 msgstr "创建于"
 
 #. module: partnership
-#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__default_pricelist_id
-msgid "Default Pricelist"
-msgstr "默认价格表"
-
-#. module: partnership
 #: model:ir.model.fields,field_description:partnership.field_product_pricelist__display_name
 #: model:ir.model.fields,field_description:partnership.field_product_template__display_name
 #: model:ir.model.fields,field_description:partnership.field_res_company__display_name
@@ -173,6 +178,7 @@ msgstr "等级"
 #. odoo-python
 #: code:addons/partnership/models/res_company.py:0
 #: model:ir.ui.menu,name:partnership.crm_menu_partners
+#: model:res.partner.grade,name:partnership.res_partner_grade_members
 msgid "Members"
 msgstr "成员"
 
@@ -193,10 +199,8 @@ msgid "Name given to affiliates:"
 msgstr "关联人士的名称："
 
 #. module: partnership
-#: model:ir.model.fields,help:partnership.field_product_pricelist__partners_label
 #: model:ir.model.fields,help:partnership.field_res_company__partnership_label
 #: model:ir.model.fields,help:partnership.field_res_config_settings__partnership_label
-#: model:ir.model.fields,help:partnership.field_res_partner_grade__partners_label
 msgid "Name used to refer to affiliates: partners, members, alumnis, etc..."
 msgstr "用于表示关联人士的名称：合作伙伴、会员、校友等"
 
@@ -232,20 +236,25 @@ msgid "Partners Count"
 msgstr "合作伙伴数目"
 
 #. module: partnership
-#: model:ir.module.module,shortdesc:base.module_partnership
-msgid "Partnership / Membership"
+#: model:ir.model.fields,field_description:partnership.field_product_pricelist__partners_label
+#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__partners_label
+msgid "Partners Label"
 msgstr ""
 
 #. module: partnership
-#: model:ir.model.fields,field_description:partnership.field_product_pricelist__partners_label
+#: model:ir.module.module,shortdesc:base.module_partnership
+msgid "Partnership / Membership"
+msgstr "合作伙伴计划 / 会员计划"
+
+#. module: partnership
 #: model:ir.model.fields,field_description:partnership.field_res_company__partnership_label
 #: model:ir.model.fields,field_description:partnership.field_res_config_settings__partnership_label
-#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__partners_label
 msgid "Partnership Label"
 msgstr "合作伙伴计划标签"
 
 #. module: partnership
 #: model:ir.model,name:partnership.model_product_pricelist
+#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__default_pricelist_id
 #: model_terms:ir.ui.view,arch_db:partnership.view_res_partner_filter_assign
 msgid "Pricelist"
 msgstr "价目表"
@@ -282,6 +291,8 @@ msgid ""
 "You are trying to assign two different pricelists (one directly and one from "
 "grade (%(grade_name)s))."
 msgstr ""
+"您正在尝试分配两个不同的价目表（一个直接指定，一个来自等级 (%"
+"(grade_name)s)）。"
 
 #. module: partnership
 #. odoo-python
@@ -290,8 +301,9 @@ msgid ""
 "You cannot confirm Sale Order %(sale_order_name)s because there are products "
 "assigning different grades."
 msgstr ""
+"您无法确认销售订单 %(sale_order_name)s，因为其中有产品分配了不同的等级。"
 
 #. module: partnership
 #: model_terms:ir.ui.view,arch_db:partnership.view_partner_grade_form
 msgid "e.g. Gold Partner"
-msgstr ""
+msgstr "例如：金牌合作伙伴"

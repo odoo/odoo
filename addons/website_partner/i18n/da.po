@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~14.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-09 14:12+0000\n"
 "Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
@@ -31,6 +31,9 @@ msgid ""
 "This is a base module. It holds website-related stuff for Contact model "
 "(res.partner).\n"
 msgstr ""
+"\n"
+"Dette er et basismodul. Det indeholder hjemmesiderelaterede funktioner til "
+"kontaktmodellen (res.partner).\n"
 
 #. module: website_partner
 #: model:ir.model,name:website_partner.model_res_partner
@@ -44,22 +47,24 @@ msgstr "Opret en kunde"
 
 #. module: website_partner
 #: model:ir.model.fields,field_description:website_partner.field_res_partner__display_name
+#: model:ir.model.fields,field_description:website_partner.field_res_users__display_name
 msgid "Display Name"
 msgstr "Visningsnavn"
 
 #. module: website_partner
 #: model_terms:ir.ui.view,arch_db:website_partner.partner_page
 msgid "Drag blocks here to add them on all partners"
-msgstr ""
+msgstr "Træk blokke hertil for at tilføje dem på alle kontakter"
 
 #. module: website_partner
 #. odoo-python
 #: code:addons/website_partner/models/res_partner.py:0
 msgid "Find Resellers"
-msgstr ""
+msgstr "Find forhandlere"
 
 #. module: website_partner
 #: model:ir.model.fields,field_description:website_partner.field_res_partner__id
+#: model:ir.model.fields,field_description:website_partner.field_res_users__id
 msgid "ID"
 msgstr "ID"
 
@@ -72,33 +77,33 @@ msgstr "Er offentliggjort"
 #. module: website_partner
 #: model:mail.message.subtype,description:website_partner.mt_partner_published
 msgid "Partner Published"
-msgstr ""
+msgstr "Kontakt offentliggjort"
 
 #. module: website_partner
 #: model:mail.message.subtype,description:website_partner.mt_partner_unpublished
 msgid "Partner Unpublished"
-msgstr ""
+msgstr "Kontakt ikke offentliggjort"
 
 #. module: website_partner
 #: model:ir.module.module,summary:base.module_website_partner
 msgid "Partner module for website"
-msgstr ""
+msgstr "Kontaktmodul til hjemmesiden"
 
 #. module: website_partner
 #: model:mail.message.subtype,name:website_partner.mt_partner_published
 msgid "Partner published"
-msgstr ""
+msgstr "Kontakt offentliggjort"
 
 #. module: website_partner
 #: model:mail.message.subtype,name:website_partner.mt_partner_unpublished
 msgid "Partner unpublished"
-msgstr ""
+msgstr "Kontakt ikke offentliggjort"
 
 #. module: website_partner
 #. odoo-python
 #: code:addons/website_partner/models/res_partner.py:0
 msgid "Resellers"
-msgstr ""
+msgstr "Forhandlere"
 
 #. module: website_partner
 #: model:ir.model.fields,field_description:website_partner.field_res_partner__is_seo_optimized
@@ -111,9 +116,14 @@ msgid "Seo name"
 msgstr "SEO-navn"
 
 #. module: website_partner
+#: model:ir.model,name:website_partner.model_res_users
+msgid "User"
+msgstr "Bruger"
+
+#. module: website_partner
 #: model:ir.module.module,shortdesc:base.module_website_partner
 msgid "Website Partner"
-msgstr ""
+msgstr "Kontakter på hjemmesiden"
 
 #. module: website_partner
 #: model:ir.model.fields,field_description:website_partner.field_res_partner__website_description
