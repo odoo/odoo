@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~15.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 13:53+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/iap/"
@@ -33,16 +33,10 @@ msgid ""
 "helpers)\n"
 "to support In-App Purchase inside Odoo. "
 msgstr ""
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-msgid "Account Information"
-msgstr "Tilitiedot"
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-msgid "Account Name"
-msgstr ""
+"\n"
+"Tämä moduuli tarjoaa standardityökalut (tilimalli, kontekstinhallinta ja "
+"aputyökalut)\n"
+"sovellusten sisäisten ostojen tukemiseen Odoossa. "
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__account_token
@@ -84,13 +78,7 @@ msgstr "Estetty"
 #. module: iap
 #: model:ir.module.module,summary:base.module_iap
 msgid "Basic models and helpers to support In-App Purchase."
-msgstr ""
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
-msgid "Buy Credits"
-msgstr ""
+msgstr "Perusmallit ja aputyökalut sovelluksen sisäisten ostojen tukemiseen."
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__company_ids
@@ -134,21 +122,6 @@ msgstr "Kuvaus"
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__display_name
 msgid "Display Name"
 msgstr "Näyttönimi"
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-msgid "Email Alert"
-msgstr ""
-
-#. module: iap
-#: model:ir.model.fields,field_description:iap.field_iap_account__warning_user_ids
-msgid "Email Alert Recipients"
-msgstr "Sähköpostihälytyksen vastaanottajat"
-
-#. module: iap
-#: model:ir.model.fields,field_description:iap.field_iap_account__warning_threshold
-msgid "Email Alert Threshold"
-msgstr "Sähköpostihälytyksen kynnysarvo"
 
 #. module: iap
 #: model:iap.service,description:iap.iap_service_reveal
@@ -202,12 +175,7 @@ msgstr ""
 #. module: iap
 #: model:ir.module.module,shortdesc:base.module_iap
 msgid "In-App Purchase"
-msgstr ""
-
-#. module: iap
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
-msgid "In-App Purchase Account"
-msgstr ""
+msgstr "Sovelluksen sisäinen osto"
 
 #. module: iap
 #: model:ir.actions.act_window,name:iap.iap_account_action
@@ -225,11 +193,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:iap.field_iap_service__integer_balance
 msgid "Integer Balance"
 msgstr "Kokonaisluku saldo"
-
-#. module: iap
-#: model:ir.model.fields,field_description:iap.field_iap_account__is_balance_below_warning_threshold
-msgid "Is Balance Below Warning Threshold"
-msgstr ""
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__write_uid
@@ -251,10 +214,9 @@ msgid "Lead Generation"
 msgstr ""
 
 #. module: iap
-#. odoo-javascript
-#: code:addons/iap/static/src/action_buttons_widget/action_buttons_widget.xml:0
-msgid "Manage Service & Buy Credits"
-msgstr "Hallitse palvelua ja osta krediittejä"
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid "Manage"
+msgstr ""
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__name
@@ -275,23 +237,6 @@ msgid "Odoo In-App Purchase"
 msgstr ""
 
 #. module: iap
-#: model:ir.model.fields,help:iap.field_iap_account__warning_threshold
-msgid ""
-"Once you have this many credits or less, the system will automatically "
-"notify the following recipients by email. Set to 0 to disable email warnings."
-msgstr ""
-
-#. module: iap
-#. odoo-python
-#: code:addons/iap/models/iap_account.py:0
-msgid ""
-"One of the email alert recipients doesn't have an email address set. Users: "
-"%s"
-msgstr ""
-"Yhdellä sähköpostihälytyksen vastaanottajista ei ole määritetty "
-"sähköpostiosoitetta. Käyttäjät: %s"
-
-#. module: iap
 #: model:ir.model.constraint,message:iap.constraint_iap_service_unique_technical_name
 msgid "Only one service can exist with a specific technical_name"
 msgstr "Vain yksi palvelu voi olla olemassa tietyllä technical_name-nimellä"
@@ -303,12 +248,6 @@ msgid ""
 msgstr ""
 
 #. module: iap
-#. odoo-python
-#: code:addons/iap/models/iap_account.py:0
-msgid "Please set a positive email alert threshold."
-msgstr "Aseta positiivinen sähköpostihälytyskynnys."
-
-#. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__service_price_description
 #: model:ir.model.fields,field_description:iap.field_iap_service__price_description
 msgid "Price Description"
@@ -318,6 +257,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:iap.selection__iap_account__state__registered
 msgid "Registered"
 msgstr "Rekisteröitynyt"
+
+#. module: iap
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid "Rotate"
+msgstr ""
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__price
@@ -355,7 +299,7 @@ msgstr "Tekninen nimi"
 #. odoo-python
 #: code:addons/iap/models/iap_account.py:0
 msgid ""
-"The IAP server is unreachable and the information may not be up to date.\n"
+"The IAP server is unreachable and the information may not be up to date. "
 "Please try again later."
 msgstr ""
 
@@ -364,6 +308,25 @@ msgstr ""
 #: code:addons/iap/models/iap_account.py:0
 msgid "The IAP token provided is invalid or empty."
 msgstr "Annettu IAP-tunniste on virheellinen tai tyhjä."
+
+#. module: iap
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid ""
+"This is useful if you think it may have leaked. It will also deactivate auto-"
+"refill if set. Are you sure to rotate your IAP token?"
+msgstr ""
+
+#. module: iap
+#. odoo-python
+#: code:addons/iap/models/iap_account.py:0
+msgid "Unable to rotate token, another process is busy. Please try later."
+msgstr ""
+
+#. module: iap
+#. odoo-python
+#: code:addons/iap/models/iap_account.py:0
+msgid "Unexpected while contacting IAP. Please contact the support."
+msgstr ""
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service__unit_name
@@ -383,18 +346,10 @@ msgstr ""
 #. module: iap
 #. odoo-javascript
 #: code:addons/iap/static/src/action_buttons_widget/action_buttons_widget.xml:0
-#: model_terms:ir.ui.view,arch_db:iap.res_config_settings_view_form
 msgid "View My Services"
 msgstr "Näytä omat palveluni"
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.res_config_settings_view_form
-msgid "View your IAP Services and recharge your credits"
-msgstr "Tarkastele omia IAP-palveluja ja lataa krediittejä"
-
-msgid ""
-"The request to the service timed out. Please contact the author of the app. "
-"The URL it tried to contact was %s"
+msgid "View your IAP Services and top up your credits"
 msgstr ""
-"Pyyntö palveluun päättyi. Ota yhteyttä sovelluksen tekijään. URL-osoite, "
-"johon se yritti ottaa yhteyttä, oli %s"

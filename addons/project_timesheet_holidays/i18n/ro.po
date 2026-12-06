@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:25+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -35,11 +35,19 @@ msgid ""
 "This module allows to automatically log timesheets when employees are\n"
 "on leaves. Project and task can be configured company-wide.\n"
 msgstr ""
+"\n"
+"Modul de integrare a absențelor în pontaj\n"
+"=========================================\n"
+"\n"
+"Acest modul permite înregistrarea automată a pontajelor atunci când "
+"angajații\n"
+"sunt în concediu. Proiectul și sarcina pot fi configurate la nivel de "
+"companie.\n"
 
 #. module: project_timesheet_holidays
 #: model:ir.model,name:project_timesheet_holidays.model_account_analytic_line
 msgid "Analytic Line"
-msgstr "Linie analitica"
+msgstr "Linie analitică"
 
 #. module: project_timesheet_holidays
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_hr_leave__timesheet_ids
@@ -49,7 +57,7 @@ msgstr "Linii Analitice"
 #. module: project_timesheet_holidays
 #: model:ir.model,name:project_timesheet_holidays.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Companie"
 
 #. module: project_timesheet_holidays
 #: model:ir.model,name:project_timesheet_holidays.model_res_config_settings
@@ -59,18 +67,20 @@ msgstr "Setări de configurare"
 #. module: project_timesheet_holidays
 #: model:ir.model,website_form_label:project_timesheet_holidays.model_project_task
 msgid "Create a Task"
-msgstr ""
+msgstr "Creează o sarcină"
 
 #. module: project_timesheet_holidays
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_account_analytic_line__display_name
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:project_timesheet_holidays.field_hr_employee_departure__display_name
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_hr_leave__display_name
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_project_task__display_name
+#: model:ir.model.fields,field_description:project_timesheet_holidays.field_publisher_warranty_contract__display_name
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_res_company__display_name
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_resource_calendar_leaves__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Nume afișat"
 
 #. module: project_timesheet_holidays
 #: model:ir.model,name:project_timesheet_holidays.model_hr_employee
@@ -78,15 +88,22 @@ msgid "Employee"
 msgstr "Angajat"
 
 #. module: project_timesheet_holidays
+#: model:ir.model,name:project_timesheet_holidays.model_hr_employee_departure
+msgid "Employee Departure"
+msgstr "Plecare angajat"
+
+#. module: project_timesheet_holidays
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_account_analytic_line__id
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_hr_employee__id
+#: model:ir.model.fields,field_description:project_timesheet_holidays.field_hr_employee_departure__id
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_hr_leave__id
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_project_task__id
+#: model:ir.model.fields,field_description:project_timesheet_holidays.field_publisher_warranty_contract__id
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_res_company__id
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_res_config_settings__id
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_resource_calendar_leaves__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: project_timesheet_holidays
 #. odoo-python
@@ -105,6 +122,11 @@ msgid "Project"
 msgstr "Proiect"
 
 #. module: project_timesheet_holidays
+#: model:ir.model,name:project_timesheet_holidays.model_publisher_warranty_contract
+msgid "Publisher Warranty Contract"
+msgstr "Contract de garanție al editorului"
+
+#. module: project_timesheet_holidays
 #: model:ir.model,name:project_timesheet_holidays.model_resource_calendar_leaves
 msgid "Resource Time Off Detail"
 msgstr "Detaliu Timp Resurse"
@@ -112,7 +134,7 @@ msgstr "Detaliu Timp Resurse"
 #. module: project_timesheet_holidays
 #: model:ir.module.module,summary:base.module_project_timesheet_holidays
 msgid "Schedule timesheet when on time off"
-msgstr ""
+msgstr "Programează pontajul în timpul absenței"
 
 #. module: project_timesheet_holidays
 #: model:ir.model,name:project_timesheet_holidays.model_project_task
@@ -127,6 +149,8 @@ msgid ""
 "The default project used when automatically generating timesheets via time "
 "off requests. You can specify another project on each time type individually."
 msgstr ""
+"Proiectul implicit folosit la generarea automată a pontajelor prin cererile "
+"de absență. Puteți specifica un alt proiect pentru fiecare tip de absență."
 
 #. module: project_timesheet_holidays
 #: model:ir.model.fields,help:project_timesheet_holidays.field_res_config_settings__leave_timesheet_task_id
@@ -134,6 +158,8 @@ msgid ""
 "The default task used when automatically generating timesheets via time off "
 "requests. You can specify another task on each time type individually."
 msgstr ""
+"Sarcina implicită folosită la generarea automată a pontajelor prin cererile "
+"de absență. Puteți specifica o altă sarcină pentru fiecare tip de absență."
 
 #. module: project_timesheet_holidays
 #. odoo-python
@@ -149,7 +175,7 @@ msgstr "Concediu"
 #: code:addons/project_timesheet_holidays/models/hr_leave.py:0
 #: code:addons/project_timesheet_holidays/models/resource_calendar_leaves.py:0
 msgid "Time Off (%(index)s/%(total)s)"
-msgstr ""
+msgstr "Absență (%(index)s/%(total)s)"
 
 #. module: project_timesheet_holidays
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_res_company__leave_timesheet_task_id
@@ -160,24 +186,24 @@ msgstr "Sarcina de concediu"
 #. module: project_timesheet_holidays
 #: model:ir.model.fields,field_description:project_timesheet_holidays.field_project_task__leave_types_count
 msgid "Time Types Count"
-msgstr ""
+msgstr "Număr de tipuri de absență"
 
 #. module: project_timesheet_holidays
 #: model:ir.module.module,shortdesc:base.module_project_timesheet_holidays
 msgid "Timesheet when on Time Off"
-msgstr ""
+msgstr "Pontaj în timpul absenței"
 
 #. module: project_timesheet_holidays
 #. odoo-python
 #: code:addons/project_timesheet_holidays/models/account_analytic.py:0
 msgid "Timesheets linked to public holidays cannot be deleted."
-msgstr ""
+msgstr "Pontajele asociate sărbătorilor legale nu pot fi șterse."
 
 #. module: project_timesheet_holidays
 #. odoo-python
 #: code:addons/project_timesheet_holidays/models/account_analytic.py:0
 msgid "Timesheets linked to public holidays cannot be modified."
-msgstr ""
+msgstr "Pontajele asociate sărbătorilor legale nu pot fi modificate."
 
 #. module: project_timesheet_holidays
 #. odoo-python
@@ -186,6 +212,8 @@ msgid ""
 "Timesheets related to time off cannot be created or modified. Please manage "
 "your requests in the Time Off app instead."
 msgstr ""
+"Pontajele asociate absențelor nu pot fi create sau modificate. Gestionați "
+"cererile în aplicația Absențe."
 
 #. module: project_timesheet_holidays
 #: model:ir.model.fields,help:project_timesheet_holidays.field_project_task__display_name
@@ -202,12 +230,23 @@ msgid ""
 "        Make sure to use the right format and order e.g. Improve the "
 "configuration screen 5h #feature #v16 @Mitchell !"
 msgstr ""
+"Utilizați aceste cuvinte cheie în titlu pentru a seta sarcini noi:\n"
+"\n"
+"        30h Alocați 30 de ore sarcinii\n"
+"        #tags Setează etichete pe sarcină\n"
+"        @user Atribuie sarcina unui utilizator\n"
+"        ! Setează sarcina o prioritate medie\n"
+"        !! Setează sarcina o prioritate mare\n"
+"        !!! Setează sarcina o prioritate urgentă\n"
+"\n"
+"Asigurați-vă că utilizați formatul și ordinea corectă, de exemplu "
+"Îmbunătățiți ecranul de configurare 5h #feature #v16 @Mitchell !"
 
 #. module: project_timesheet_holidays
 #. odoo-python
 #: code:addons/project_timesheet_holidays/models/account_analytic.py:0
 msgid "View Time Off"
-msgstr ""
+msgstr "Vizualizare concedii"
 
 #. module: project_timesheet_holidays
 #. odoo-python
@@ -216,11 +255,11 @@ msgid ""
 "You cannot delete timesheets that are linked to time off requests. Please "
 "cancel your time off request from the Time Off application instead."
 msgstr ""
-"Nu puteti sterge fișe de pontaj care sunt legate de cereri de concediu. Va "
-"Va rugam sa anulati cererea de concediu din aplicatia Concediu."
+"Nu puteți șterge fișele de pontaj asociate cererilor de concediu. Anulați "
+"cererea de concediu din aplicația Concediu."
 
 #. module: project_timesheet_holidays
 #. odoo-python
 #: code:addons/project_timesheet_holidays/__init__.py:0
 msgid "allow_timesheets"
-msgstr ""
+msgstr "allow_timesheets"

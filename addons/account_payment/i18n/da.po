@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 13:59+0000\n"
 "Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
@@ -69,6 +69,8 @@ msgid ""
 "<i class=\"oi oi-fw\" data-icon=\"check\"/>\n"
 "                <span class=\"d-none d-md-inline\"> Authorized</span>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"check\"/>\n"
+"                <span class=\"d-none d-md-inline\"> Godkendt</span>"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_my_invoices_payment
@@ -92,7 +94,7 @@ msgstr "<i class=\"oi oi-fw\" data-icon=\"check_circle\"/> Afventer"
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_page_inherit_payment
 msgid "<i class=\"oi oi-fw\" data-icon=\"check_circle\"/> Processing Payment"
-msgstr ""
+msgstr "<i class=\"oi oi-fw\" data-icon=\"check_circle\"/> Behandler betaling"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_my_invoices_payment
@@ -156,9 +158,19 @@ msgid "A token is required to create a new payment transaction."
 msgstr "En token kræves for at oprette en ny betalingstransaktion."
 
 #. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
+msgid "Account Payable"
+msgstr ""
+
+#. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
+msgid "Account Receivable"
+msgstr ""
+
+#. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_transaction_form
 msgid "Accounting"
-msgstr ""
+msgstr "Regnskab"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_provider_form
@@ -193,29 +205,15 @@ msgid "Amount paid"
 msgstr "Beløb betalt"
 
 #. module: account_payment
-#: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
-msgid ""
-"Are you sure you want to void the authorized transaction? This action can't "
-"be undone."
-msgstr ""
-"Er du sikker på du vil annullere and autoriserede transaktion? Denne "
-"handling kan ikke omstødes."
-
-#. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__authorized_transaction_ids
 #: model:ir.model.fields,field_description:account_payment.field_account_move__authorized_transaction_ids
 msgid "Authorized Transactions"
 msgstr "Autoriserede transaktioner"
 
 #. module: account_payment
-#: model:ir.model,name:account_payment.model_account_bank_statement_line
-msgid "Bank Statement Line"
-msgstr "Kontoudtogslinje"
-
-#. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
-msgid "Capture Transaction"
-msgstr "Hæv transaktion"
+msgid "Capture Payment"
+msgstr ""
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_refund_wizard_view_form
@@ -223,6 +221,11 @@ msgstr "Hæv transaktion"
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_payment_paid
 msgid "Close"
 msgstr "Luk"
+
+#. module: account_payment
+#: model:ir.model,name:account_payment.model_res_company
+msgid "Company"
+msgstr ""
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_res_config_settings
@@ -250,7 +253,6 @@ msgid "Discount Date"
 msgstr "Rabat dato"
 
 #. module: account_payment
-#: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__display_name
 #: model:ir.model.fields,field_description:account_payment.field_account_journal__display_name
 #: model:ir.model.fields,field_description:account_payment.field_account_move__display_name
 #: model:ir.model.fields,field_description:account_payment.field_account_payment__display_name
@@ -261,6 +263,7 @@ msgstr "Rabat dato"
 #: model:ir.model.fields,field_description:account_payment.field_payment_provider__display_name
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__display_name
 #: model:ir.model.fields,field_description:account_payment.field_payment_transaction__display_name
+#: model:ir.model.fields,field_description:account_payment.field_res_company__display_name
 #: model:ir.model.fields,field_description:account_payment.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Visningsnavn"
@@ -294,6 +297,8 @@ msgid ""
 "Enable customers to pay invoices on the portal and post payments when "
 "transactions are processed."
 msgstr ""
+"Giv kunderne mulighed for at betale fakturaer i portalen, og bogfør "
+"betalinger, når transaktionerne er behandlet."
 
 #. module: account_payment
 #: model:ir.model.fields.selection,name:account_payment.selection__payment_refund_wizard__support_refund__full_only
@@ -321,7 +326,6 @@ msgid "Has a pending refund"
 msgstr "Har en ventende refusion"
 
 #. module: account_payment
-#: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__id
 #: model:ir.model.fields,field_description:account_payment.field_account_journal__id
 #: model:ir.model.fields,field_description:account_payment.field_account_move__id
 #: model:ir.model.fields,field_description:account_payment.field_account_payment__id
@@ -332,6 +336,7 @@ msgstr "Har en ventende refusion"
 #: model:ir.model.fields,field_description:account_payment.field_payment_provider__id
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__id
 #: model:ir.model.fields,field_description:account_payment.field_payment_transaction__id
+#: model:ir.model.fields,field_description:account_payment.field_res_company__id
 #: model:ir.model.fields,field_description:account_payment.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
@@ -345,6 +350,35 @@ msgid ""
 msgstr ""
 "Det er ikke muligt at betale alle forfaldne regninger, hvis de ikke er i "
 "samme valuta."
+
+#. module: account_payment
+#. odoo-python
+#: code:addons/account_payment/models/account_move.py:0
+msgid "Interco Settlement - %s"
+msgstr ""
+
+#. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
+msgid "Intercompany Clearing"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,field_description:account_payment.field_res_company__account_interco_clearing_journal_id
+#: model:ir.model.fields,field_description:account_payment.field_res_config_settings__account_interco_clearing_journal_id
+msgid "Intercompany Clearing Journal"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,field_description:account_payment.field_res_company__account_interco_payable_id
+#: model:ir.model.fields,field_description:account_payment.field_res_config_settings__account_interco_payable_id
+msgid "Intercompany Clearing Payable Account"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,field_description:account_payment.field_res_company__account_interco_receivable_id
+#: model:ir.model.fields,field_description:account_payment.field_res_config_settings__account_interco_receivable_id
+msgid "Intercompany Clearing Receivable Account"
+msgstr ""
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
@@ -380,6 +414,7 @@ msgstr "Fakturaer, der skal betales"
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_account_journal
+#: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
 msgid "Journal"
 msgstr "Journal"
 
@@ -429,7 +464,7 @@ msgstr ""
 #. module: account_payment
 #: model:ir.ui.menu,name:account_payment.payment_provider_menu
 msgid "Online Payments"
-msgstr ""
+msgstr "Onlinebetalinger"
 
 #. module: account_payment
 #. odoo-python
@@ -511,7 +546,7 @@ msgstr "Betaling"
 #. module: account_payment
 #: model:ir.module.module,shortdesc:base.module_account_payment
 msgid "Payment - Account"
-msgstr ""
+msgstr "Betaling - regnskab"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__payment_amount
@@ -637,6 +672,24 @@ msgid "The access token is invalid."
 msgstr "Adgangs tokenen er ugyldig."
 
 #. module: account_payment
+#: model:ir.model.fields,help:account_payment.field_res_company__account_interco_receivable_id
+#: model:ir.model.fields,help:account_payment.field_res_config_settings__account_interco_receivable_id
+msgid "The account where Intercompany credit note payments will be cleared"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,help:account_payment.field_res_company__account_interco_payable_id
+#: model:ir.model.fields,help:account_payment.field_res_config_settings__account_interco_payable_id
+msgid "The account where Intercompany invoice payments will be cleared"
+msgstr ""
+
+#. module: account_payment
+#: model:ir.model.fields,help:account_payment.field_res_company__account_interco_clearing_journal_id
+#: model:ir.model.fields,help:account_payment.field_res_config_settings__account_interco_clearing_journal_id
+msgid "The accounting journal where Intercompany payments will be cleared"
+msgstr ""
+
+#. module: account_payment
 #. odoo-python
 #: code:addons/account_payment/wizards/payment_refund_wizard.py:0
 msgid ""
@@ -680,7 +733,8 @@ msgstr "Der skal ikke betales noget beløb."
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_error
 msgid "There was an error processing your payment: invalid invoice."
-msgstr "Der opstod en fejl under behandlingen af din betaling: ugyldig faktura."
+msgstr ""
+"Der opstod en fejl under behandlingen af din betaling: ugyldig faktura."
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_error
@@ -753,11 +807,6 @@ msgid "Use Electronic Payment Method"
 msgstr "Brug elektronisk betalingsform"
 
 #. module: account_payment
-#: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
-msgid "Void Transaction"
-msgstr "Ugyldig transaktion"
-
-#. module: account_payment
 #. odoo-python
 #: code:addons/account_payment/models/account_payment_method_line.py:0
 msgid ""
@@ -787,6 +836,11 @@ msgid ""
 msgstr ""
 "Du skal afinstallere betalingsudbyderen, før du kan slette dens journal.\n"
 "Tilknyttede udbydere: %s"
+
+#. module: account_payment
+#: model_terms:ir.ui.view,arch_db:account_payment.payment_status
+msgid "Your order is being processed."
+msgstr "Din ordre behandles."
 
 #. module: account_payment
 #. odoo-javascript

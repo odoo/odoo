@@ -27,6 +27,9 @@ msgid ""
 "Allow internal users requesting a module installation\n"
 "=====================================================\n"
 msgstr ""
+"\n"
+"允许内部用户申请安装模块\n"
+"=====================================================\n"
 
 #. module: base_install_request
 #: model_terms:ir.ui.view,arch_db:base_install_request.mail_installation_request_template
@@ -60,7 +63,7 @@ msgstr "激活请求：%(module_desc)s"
 #. module: base_install_request
 #: model:ir.module.module,shortdesc:base.module_base_install_request
 msgid "Base - Module Install Request"
-msgstr ""
+msgstr "基础 - 模块安装申请"
 
 #. module: base_install_request
 #: model:ir.model.fields,field_description:base_install_request.field_base_module_install_request__body_html
@@ -136,7 +139,7 @@ msgstr "模块激活请求"
 #. odoo-python
 #: code:addons/base_install_request/wizard/base_module_install_request.py:0
 msgid "Module Activation Request for \"%(module_desc)s\""
-msgstr ""
+msgstr "“%(module_desc)s”的模块启用申请"
 
 #. module: base_install_request
 #: model:ir.model,name:base_install_request.model_base_module_install_review
@@ -199,7 +202,7 @@ msgstr "模块已安装。"
 #. module: base_install_request
 #: model_terms:ir.ui.view,arch_db:base_install_request.base_module_install_request_view_form
 msgid "To:"
-msgstr ""
+msgstr "收件人："
 
 #. module: base_install_request
 #: model:ir.model.fields,field_description:base_install_request.field_base_module_install_request__user_id
@@ -219,4 +222,4 @@ msgstr "您将要安装额外的应用程序"
 #. module: base_install_request
 #: model_terms:ir.ui.view,arch_db:base_install_request.mail_installation_request_template
 msgid "has requested access to"
-msgstr ""
+msgstr "已申请访问"

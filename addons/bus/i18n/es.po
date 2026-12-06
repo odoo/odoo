@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:04+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/bus/"
@@ -41,6 +41,8 @@ msgid ""
 "Bus logs contain confidential information and must only be shared with "
 "trusted recipients."
 msgstr ""
+"Los registros del bus contienen información confidencial y solo deben "
+"compartirse con destinatarios de confianza."
 
 #. module: bus
 #: model:ir.model,name:bus.model_bus_listener_mixin
@@ -65,7 +67,7 @@ msgstr "Contacto"
 #. module: bus
 #: model:ir.model.fields,field_description:bus.field_bus_bus__create_date
 msgid "Create Date"
-msgstr ""
+msgstr "Fecha de creación"
 
 #. module: bus
 #: model:ir.model,website_form_label:bus.model_res_partner
@@ -81,6 +83,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:bus.field_bus_bus__display_name
 #: model:ir.model.fields,field_description:bus.field_bus_listener_mixin__display_name
 #: model:ir.model.fields,field_description:bus.field_ir_attachment__display_name
+#: model:ir.model.fields,field_description:bus.field_ir_cron__display_name
 #: model:ir.model.fields,field_description:bus.field_ir_http__display_name
 #: model:ir.model.fields,field_description:bus.field_ir_model__display_name
 #: model:ir.model.fields,field_description:bus.field_ir_qweb__display_name
@@ -90,13 +93,13 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:bus.field_res_users__display_name
 #: model:ir.model.fields,field_description:bus.field_res_users_settings__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: bus
 #. odoo-javascript
 #: code:addons/bus/static/src/debug/bus_logs_menu_item.js:0
 msgid "Download"
-msgstr ""
+msgstr "Descargar"
 
 #. module: bus
 #. odoo-javascript
@@ -119,6 +122,7 @@ msgstr "Enrutamiento HTTP"
 #: model:ir.model.fields,field_description:bus.field_bus_bus__id
 #: model:ir.model.fields,field_description:bus.field_bus_listener_mixin__id
 #: model:ir.model.fields,field_description:bus.field_ir_attachment__id
+#: model:ir.model.fields,field_description:bus.field_ir_cron__id
 #: model:ir.model.fields,field_description:bus.field_ir_http__id
 #: model:ir.model.fields,field_description:bus.field_ir_model__id
 #: model:ir.model.fields,field_description:bus.field_ir_qweb__id
@@ -133,12 +137,14 @@ msgstr "ID"
 #. module: bus
 #: model:ir.module.module,shortdesc:base.module_bus
 msgid "IM Bus"
-msgstr ""
+msgstr "Bus IM"
 
 #. module: bus
 #: model:ir.module.module,description:base.module_bus
 msgid "Instant Messaging Bus allow you to send messages to users, in live."
 msgstr ""
+"El canal de mensajería instantánea le permite enviar mensajes en vivo a las "
+"usuarios."
 
 #. module: bus
 #: model:ir.model.fields,field_description:bus.field_bus_bus__write_uid
@@ -158,7 +164,7 @@ msgstr "Mensaje"
 #. module: bus
 #: model:ir.model,name:bus.model_ir_model
 msgid "Model"
-msgstr ""
+msgstr "Modelo"
 
 #. module: bus
 #: model:ir.model,name:bus.model_ir_qweb
@@ -170,6 +176,11 @@ msgstr "Qweb"
 #: code:addons/bus/static/src/services/assets_watchdog_plugin.js:0
 msgid "Refresh"
 msgstr "Actualizar"
+
+#. module: bus
+#: model:ir.model,name:bus.model_ir_cron
+msgid "Scheduled Action"
+msgstr ""
 
 #. module: bus
 #. odoo-javascript
@@ -191,7 +202,7 @@ msgstr "Ajustes de usuario"
 #. odoo-javascript
 #: code:addons/bus/static/src/debug/bus_logs_menu_item.js:0
 msgid "You're about to download the bus logs"
-msgstr ""
+msgstr "Estás a punto de descargar los archivos bus"
 
 #. module: bus
 #. odoo-python
@@ -201,21 +212,11 @@ msgid ""
 "users it is important to change it immediately for security reasons. I will "
 "keep nagging you about it!"
 msgstr ""
-"Está usando la contraseña por defecto (admin). Si se expone este sistema a "
-"usuarios no confiables, es importante que la cambie inmediatamente por "
-"motivos de seguridad. Seguiré advirtiéndole al respecto."
+"Tu contraseña es la predeterminada (admin). Si este sistema queda expuesto a "
+"usuarios que no son de confianza, conviene cambiarla de inmediato por "
+"motivos de seguridad. ¡Te lo recordaré una y otra vez!"
 
 #. module: bus
 #: model:ir.model,name:bus.model_ir_websocket
 msgid "websocket message handling"
 msgstr "gestión de mensajes de WebSocket"
-
-msgid ""
-"Save your work and refresh to get the latest updates and avoid potential "
-"issues."
-msgstr ""
-"Guarde su trabajo y actualice la página para obtener las actualizaciones más "
-"recientes y evitar problemas potenciales."
-
-msgid "The page is out of date"
-msgstr "La página no está actualizada"
