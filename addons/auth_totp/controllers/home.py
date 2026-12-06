@@ -8,6 +8,7 @@ from odoo.exceptions import AccessDenied
 from odoo.http import request
 from odoo.http.session import finalize, touch
 from odoo.addons.web.controllers import home as web_home
+from odoo.addons.base.models.res_users import INDEX_SIZE
 
 TRUSTED_DEVICE_COOKIE = 'td_id'
 TRUSTED_DEVICE_AGE_DAYS = 90
@@ -36,7 +37,11 @@ class Home(web_home.Home):
                 user_match = request.env['auth_totp.device']._check_credentials_for_uid(
                     scope="browser", key=key, uid=user.id)
                 if user_match:
-                    finalize(request.session, request.env)
+                    finalize(
+                        request.session, request.env,
+                        mfa_method='trusted_device_cookie',
+                        mfa_detail=key[:INDEX_SIZE],
+                    )
                     request.update_env(user=request.session.uid)
                     request.update_context(**request.session.context)
                     return request.redirect(self._login_redirect(request.session.uid, redirect=redirect))
@@ -48,13 +53,13 @@ class Home(web_home.Home):
                         'type': user._mfa_type(),
                         'token': int(re.sub(r'\s', '', kwargs['totp_token'])),
                     }
-                    user._check_credentials(credentials, {'interactive': True})
+                    auth_info = user._check_credentials(credentials, {'interactive': True})
             except AccessDenied as e:
                 error = str(e)
             except ValueError:
                 error = _("Invalid authentication code format.")
             else:
-                finalize(request.session, request.env)
+                finalize(request.session, request.env, mfa_method=auth_info['auth_method'])
                 request.update_env(user=request.session.uid)
                 request.update_context(**request.session.context)
                 response = request.redirect(self._login_redirect(request.session.uid, redirect=redirect))

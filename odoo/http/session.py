@@ -249,11 +249,15 @@ def authenticate(session: Session, env: Environment, credential: dict) -> dict:
     session.uid = None
     session['pre_login'] = credential['login']
     session['pre_uid'] = pre_uid
+    session['auth_method'] = auth_info.get('auth_method')
+    session['auth_detail'] = auth_info.get('auth_detail')
 
     # if 2FA is disabled we finalize immediately
     user = env['res.users'].browse(pre_uid)
-    if auth_info.get('mfa') == 'skip' or not user._mfa_url():
-        finalize(session, env)
+    if auth_info.get('mfa') == 'skip':  # The first factor exempts the user from MFA
+        finalize(session, env, mfa_method='skip')
+    elif not user._mfa_url():  # The user has no second factor configured
+        finalize(session, env, mfa_method='none')
 
     if request and request.session is session and request.db == env.registry.db_name:
         request.env = env(user=session.uid, context=session.context)
@@ -266,10 +270,16 @@ def authenticate(session: Session, env: Environment, credential: dict) -> dict:
     return auth_info
 
 
-def finalize(session: Session, env: Environment) -> None:
+def finalize(session: Session, env: Environment, *, mfa_method: str, mfa_detail: str | None = None) -> None:
     """
     Finalizes a partial session, should be called on MFA validation
     to convert a partial / pre-session into a logged-in one.
+
+    :param str mfa_method: the second factor verified to finalize the session
+        (a value of the ``res.device.mfa_method`` selection), ``'none'``
+        if the user has no second factor configured, ``'skip'`` if the first
+        factor exempts the user from it.
+    :param str mfa_detail: optional, non-secret detail about the second factor.
     """
     login = session.pop('pre_login')
     uid = session.pop('pre_uid')
@@ -284,8 +294,19 @@ def finalize(session: Session, env: Environment) -> None:
         'uid': uid,
         'context': user_context,
         'session_token': env.user._compute_session_token(session.sid),
+        'mfa_method': mfa_method,
+        'mfa_detail': mfa_detail,
+        # Partial sessions (pre_uid) never track devices, so this only discards
+        # devices from a previous login (hard rotation keeps session data).
+        '_devices': {},
     })
     env.user._after_session_login()
+    _logger.info(
+        "Session finalized for uid %s (login: %s): auth_method=%s (%s), mfa_method=%s (%s)",
+        uid, login,
+        session.get('auth_method') or '-', session.get('auth_detail') or '-',
+        mfa_method, mfa_detail or '-',
+    )
 
 
 def logout(session: Session, *, keep_db: bool = False) -> None:
