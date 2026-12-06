@@ -192,8 +192,18 @@ class ResCompany(models.Model):
 
     def _update_l10n_in_gst_registration_type(self):
         for company in self:
+<<<<<<< 84bd9e14255d98849fdcf2f29ddf2e5c0a4eace7
             if company.country_code == "IN" and company.vat and not company.l10n_in_gst_registration_type and company.id in self.env.user._get_company_ids():
                 company.l10n_in_gst_registration_type = 'regular' if company.partner_id.check_vat_in(company.vat) else False
+||||||| 67aa3ac857289fcee54beb0f670fc009582a3158
+            if company.country_code == "IN" and company.vat:
+                company.l10n_in_is_gst_registered = company.partner_id.check_vat_in(company.vat)
+=======
+            if company.country_code == "IN" and company.vat:
+                is_registered = company.partner_id.check_vat_in(company.vat)
+                if company.l10n_in_is_gst_registered != is_registered:
+                    company.l10n_in_is_gst_registered = is_registered
+>>>>>>> 072e9a77f0cdf74f6e741be4fdea69d0849a5c26
 
     def action_update_state_as_per_gstin(self):
         self.ensure_one()

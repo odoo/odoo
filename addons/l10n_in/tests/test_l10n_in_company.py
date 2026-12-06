@@ -81,6 +81,7 @@ class TestL10nInCompany(L10nInTestInvoicingCommon):
         """
         in_company = self._create_company(country_code='IN')
         self.assertTrue(self.env['account.chart.template'].with_company(in_company).ref('cash_rounding_in_half_up', raise_if_not_found=False))
+<<<<<<< 84bd9e14255d98849fdcf2f29ddf2e5c0a4eace7
 
     def test_l10n_in_registration_type_activates_expected_taxes(self):
         company = self.default_company
@@ -113,3 +114,31 @@ class TestL10nInCompany(L10nInTestInvoicingCommon):
             self.assertFalse(self.exempt.active)
             self.assertFalse(self.sgst_sale_5.active)
             self.assertFalse(self.sgst_purchase_5.active)
+||||||| 67aa3ac857289fcee54beb0f670fc009582a3158
+=======
+
+    def test_l10n_in_reload_chart_template_keeps_default_taxes(self):
+        """Reloading the chart template must not reset the default taxes
+        when the GST registration status does not change."""
+        company = self.default_company
+        chart_template = self.env['account.chart.template']
+        sgst_purchase_18 = chart_template.ref('sgst_purchase_18')
+        company.write({
+            'account_sale_tax_id': self.sgst_sale_18.id,
+            'account_purchase_tax_id': sgst_purchase_18.id,
+        })
+
+        self.assertRecordValues(company, [{
+            'l10n_in_is_gst_registered': True,
+            'account_sale_tax_id': self.sgst_sale_18.id,
+            'account_purchase_tax_id': sgst_purchase_18.id,
+        }])
+
+        chart_template.try_loading(company.chart_template, company=company, install_demo=False)
+
+        self.assertRecordValues(company, [{
+            'l10n_in_is_gst_registered': True,
+            'account_sale_tax_id': self.sgst_sale_18.id,
+            'account_purchase_tax_id': sgst_purchase_18.id,
+        }])
+>>>>>>> 072e9a77f0cdf74f6e741be4fdea69d0849a5c26
