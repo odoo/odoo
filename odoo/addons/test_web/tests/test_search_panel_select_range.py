@@ -13,6 +13,79 @@ class TestSelectRange(odoo.tests.TransactionCase):
         self.TargetModel = self.env['test_search_panel.category_target_model']
         self.TargetModelNoParentName = self.env['test_search_panel.category_target_model_no_parent_name']
 
+    # Many2one on a model with a stored hierarchy: only a part of the tree is returned
+
+    def _create_company_tree(self):
+        Company = self.env['res.company']
+        a, b = Company.create([{'name': 'A'}, {'name': 'B'}])
+        a1 = Company.create({'name': 'A1', 'parent_id': a.id})
+        a1a = Company.create({'name': 'A1a', 'parent_id': a1.id})
+        a1a1 = Company.create({'name': 'A1a1', 'parent_id': a1a.id})
+        self.env['res.partner'].create([
+            {'name': 'P1', 'company_id': a.id},
+            {'name': 'P2', 'company_id': a1a1.id},
+            {'name': 'P3', 'company_id': a1a1.id},
+            {'name': 'P4', 'company_id': b.id},
+        ])
+        self.companies = a + b + a1 + a1a + a1a1
+        return a, b, a1, a1a, a1a1
+
+    def _select_companies(self, **kwargs):
+        result = self.env['res.partner'].search_panel_select_range(
+            'company_id',
+            comodel_domain=[('id', 'in', self.companies.ids)],
+            expand=True,
+            **kwargs,
+        )
+        return result, {value['id']: value for value in result['values']}
+
+    def test_many2one_tree_depth(self):
+        a, b, a1, *_ = self._create_company_tree()
+        result, values = self._select_companies(depth=2)
+        self.assertEqual(result['parent_field'], 'parent_id')
+        self.assertEqual(result['child_count'], 2)
+        self.assertEqual(set(values), {a.id, b.id, a1.id})
+        self.assertEqual(values[a.id]['parent_id'], False)
+        self.assertEqual(values[a1.id]['parent_id'], a.id)
+        self.assertEqual(values[a.id]['__child_count'], 1)
+        self.assertEqual(values[a1.id]['__child_count'], 1)
+        self.assertEqual(values[b.id]['__child_count'], 0)
+
+    def test_many2one_tree_limit_and_offset(self):
+        a, b, *_ = self._create_company_tree()
+        result, values = self._select_companies(limit=1)
+        self.assertEqual(result['child_count'], 2)
+        self.assertEqual(set(values), {a.id})
+        result, values = self._select_companies(limit=1, offset=1)
+        self.assertEqual(set(values), {b.id})
+
+    def test_many2one_tree_parent_id(self):
+        *_, a1, a1a, _ = self._create_company_tree()
+        result, values = self._select_companies(parent_id=a1.id, depth=1)
+        self.assertEqual(result['child_count'], 1)
+        self.assertEqual(set(values), {a1a.id})
+        self.assertEqual(values[a1a.id]['parent_id'], a1.id)
+
+    def test_many2one_tree_ensure_and_expanded_ids(self):
+        a, b, a1, a1a, a1a1 = self._create_company_tree()
+        _result, values = self._select_companies(depth=1, ensure_ids=[a1a1.id])
+        self.assertEqual(set(values), {a.id, b.id, a1.id, a1a.id, a1a1.id})
+        _result, values = self._select_companies(depth=1, expanded_ids=[a.id])
+        self.assertEqual(set(values), {a.id, b.id, a1.id})
+
+    def test_many2one_tree_counters(self):
+        a, b, a1, a1a, a1a1 = self._create_company_tree()
+        _result, values = self._select_companies(enable_counters=True, depth=4)
+        self.assertEqual(
+            {id_: value['__count'] for id_, value in values.items()},
+            {a.id: 3, b.id: 1, a1.id: 2, a1a.id: 2, a1a1.id: 2},
+        )
+        _result, values = self._select_companies(enable_counters=True, depth=1)
+        self.assertEqual(
+            {id_: value['__count'] for id_, value in values.items()},
+            {a.id: 3, b.id: 1},
+        )
+
     # Many2one
 
     def test_many2one_empty(self):

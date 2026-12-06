@@ -1970,17 +1970,12 @@ class Base(models.AbstractModel):
               Default is ``None`` (no limit).
             * search_domain: base domain of search. Default is ``[]``.
 
-        :return: ::
-
-                {
-                    'parent_field': parent field on the comodel of field, or False
-                    'values': array of dictionaries containing some info on the records
-                              available on the comodel of the field 'field_name'.
-                              The display name, the __count (how many records with that value)
-                              and possibly parent_field are fetched.
-                }
-
-            or an object with an error message when limit is defined and is reached.
+        :return: a dict with the parent field of the comodel (``parent_field``),
+            the number of children of ``parent_id`` (``child_count``) and the
+            ``values``: dicts with ``id``, ``display_name``, the parent field,
+            ``__child_count`` (all the children, returned or not) and, with
+            ``enable_counters``, ``__count`` (the record itself and its
+            descendants).
         """
         field = self._fields[field_name]
         supported_types = ['many2one', 'selection', 'many2many']
@@ -2024,6 +2019,12 @@ class Base(models.AbstractModel):
         enable_counters = kwargs.get('enable_counters')
         expand = kwargs.get('expand')
         limit = kwargs.get('limit')
+
+        if hierarchize and Comodel._parent_store:
+            return self._search_panel_select_range_tree(
+                field_name, Comodel, parent_name,
+                model_domain=model_domain, extra_domain=extra_domain, **kwargs,
+            )
 
         if enable_counters or not expand:
             domain_image = self._search_panel_field_image(field_name,
@@ -2079,6 +2080,123 @@ class Base(models.AbstractModel):
             'values': list(field_range.values()),
         }
 
+    @api.model
+    def _search_panel_select_range_tree(
+        self, field_name, Comodel, parent_name, *, model_domain, extra_domain, **kwargs,
+    ):
+        """
+        Hierarchical variant of :meth:`search_panel_select_range`: returns a
+        part of the tree instead of the whole of it.
+
+        Starting from the children of ``parent_id`` (the roots by default),
+        the levels are read one after the other, up to ``depth`` levels, and
+        the reading stops as soon as ``limit`` values are returned.
+
+        :param kwargs: in addition to the keywords of
+            :meth:`search_panel_select_range`:
+
+            * ``parent_id``: the value whose children are returned.
+              Default is ``False`` (the roots).
+            * ``depth``: maximal number of levels returned. Default is 3.
+            * ``offset``: number of children of ``parent_id`` to skip, to get
+              the next ones when ``child_count`` is bigger than what has been
+              returned. Default is 0.
+            * ``ensure_ids``: ids that must be returned with their ancestors,
+              whatever ``limit`` and ``depth``.
+            * ``expanded_ids``: ids whose children must be returned,
+              whatever ``limit`` and ``depth``.
+        :return: a dict with the parent field of the comodel (``parent_field``),
+            the number of children of ``parent_id`` (``child_count``) and the
+            ``values``: dicts with ``id``, ``display_name``, the parent field,
+            ``__child_count`` (all the children, returned or not) and, with
+            ``enable_counters``, ``__count`` (the record itself and its
+            descendants).
+        """
+        comodel_domain = Domain(kwargs.get('comodel_domain', Domain.TRUE))
+        enable_counters = kwargs.get('enable_counters')
+        expand = kwargs.get('expand')
+        limit = kwargs.get('limit')
+        parent_id = kwargs.get('parent_id') or False
+        depth = kwargs.get('depth', 3)
+        offset = kwargs.get('offset', 0)
+
+        domain_image = {}
+        if enable_counters or not expand:
+            domain_image = self._search_panel_field_image(
+                field_name, model_domain=model_domain, extra_domain=extra_domain,
+                only_counters=expand, **kwargs,
+            )
+        if not expand:
+            comodel_domain &= Domain('id', 'parent_of', list(domain_image))
+
+        def children_domain(parent_ids):
+            return comodel_domain & Domain(parent_name, 'in', parent_ids)
+
+        field_names = ['display_name', parent_name]
+        records = {}
+
+        def read(domain, **search_kwargs):
+            found = Comodel.search_read(domain, field_names, **search_kwargs)
+            for record in found:
+                records.setdefault(record['id'], record)
+            return found
+
+        child_count = Comodel.search_count(children_domain([parent_id]))
+        level_ids = [parent_id]
+        remaining = limit
+        for level in range(depth):
+            if remaining is not None and remaining <= 0:
+                break
+            found = read(
+                children_domain(level_ids),
+                offset=offset if level == 0 else 0,
+                limit=remaining,
+            )
+            level_ids = [record['id'] for record in found]
+            if remaining is not None:
+                remaining -= len(found)
+            if not level_ids:
+                break
+        if ensure_ids := kwargs.get('ensure_ids'):
+            read(comodel_domain & Domain('id', 'parent_of', ensure_ids))
+        if expanded_ids := kwargs.get('expanded_ids'):
+            read(children_domain(expanded_ids))
+
+        children_counts = {
+            parent.id: count
+            for parent, count in Comodel._read_group(
+                children_domain(list(records)), [parent_name], ['__count'],
+            )
+        }
+        counts = {}
+        if enable_counters and domain_image:
+            parent_paths = {
+                record['id']: record['parent_path']
+                for record in Comodel.search_read(
+                    Domain('id', 'in', list(domain_image)), ['parent_path'],
+                )
+            }
+            for record_id, image_value in domain_image.items():
+                for ancestor_id in map(int, parent_paths.get(record_id, '').split('/')[:-1]):
+                    if ancestor_id in records:
+                        counts[ancestor_id] = counts.get(ancestor_id, 0) + image_value['__count']
+
+        values = []
+        for record in records.values():
+            value = {
+                'id': record['id'],
+                'display_name': record['display_name'],
+                parent_name: record[parent_name] and record[parent_name][0],
+                '__child_count': children_counts.get(record['id'], 0),
+            }
+            if enable_counters:
+                value['__count'] = counts.get(record['id'], 0)
+            values.append(value)
+        return {
+            'parent_field': parent_name,
+            'child_count': child_count,
+            'values': values,
+        }
 
     @api.model
     def search_panel_select_multi_range(self, field_name: str, **kwargs) -> dict[str, str | list[dict]]:

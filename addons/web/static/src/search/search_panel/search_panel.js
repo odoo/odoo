@@ -93,6 +93,7 @@ export class SearchPanel extends Component {
             await this.env.searchModel.sectionsPromise;
             this.expandDefaultValue();
             this.expandValues();
+            await this.loadExpandedValues();
             this.updateActiveValues();
         });
 
@@ -199,6 +200,56 @@ export class SearchPanel extends Component {
     }
 
     /**
+     * @param {Object} value
+     * @returns {boolean}
+     */
+    hasChildren(value) {
+        return (value.__child_count ?? value.childrenIds.length) > 0;
+    }
+
+    /**
+     * @param {Object} category
+     * @param {Object} [value] the roots of the category if not given
+     * @returns {boolean} whether children of the value haven't been fetched
+     */
+    hasMoreChildren(category, value) {
+        if (!value) {
+            return category.childCount > category.rootIds.length - 1;
+        }
+        return value.__child_count > value.childrenIds.length;
+    }
+
+    async loadMoreChildren(category, value) {
+        await this.env.searchModel.loadCategoryChildren(category.id, value ? value.id : false);
+        render(this);
+    }
+
+    /**
+     * Fetches the children of the expanded values that were not loaded yet
+     * (e.g. when the expanded state is imported).
+     */
+    async loadExpandedValues() {
+        const categories = this.env.searchModel.getSections((s) => s.type === "category");
+        for (let i = 0; i < 10; i++) {
+            const promises = [];
+            for (const category of categories) {
+                const expanded = this.state.expanded[category.id] || {};
+                for (const [valueId, value] of category.values) {
+                    if (expanded[valueId] && this.hasMoreChildren(category, value)) {
+                        promises.push(
+                            this.env.searchModel.loadCategoryChildren(category.id, valueId)
+                        );
+                    }
+                }
+            }
+            if (!promises.length) {
+                return;
+            }
+            await Promise.all(promises);
+        }
+    }
+
+    /**
      * @param {Object} category
      * @param {number} categoryValueId
      * @returns {number[]} list of ids of the ancestors of the given value in
@@ -289,12 +340,15 @@ export class SearchPanel extends Component {
      * @param {Object} value
      */
     async toggleCategory(category, value) {
-        if (value.childrenIds.length) {
+        if (this.hasChildren(value)) {
             const categoryState = this.state.expanded[category.id];
             if (categoryState[value.id] && category.activeValueId === value.id) {
                 delete categoryState[value.id];
             } else {
                 categoryState[value.id] = true;
+                if (this.hasMoreChildren(category, value) && !value.childrenIds.length) {
+                    await this.loadMoreChildren(category, value);
+                }
             }
         } else {
             this.getDropdownState(category.id).close();
