@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:12+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -31,7 +31,7 @@ msgstr "«Códigos QR»"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.xml:0
 msgid "(Tips included)"
-msgstr ""
+msgstr "(Propina incluida)"
 
 #. module: pos_self_order
 #. odoo-python
@@ -43,7 +43,7 @@ msgstr "(se necesita Odoo Enterprise)"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/choose_combo_popup/choose_combo_popup.xml:0
 msgid "(up to"
-msgstr ""
+msgstr "(hasta"
 
 #. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.qr_codes_page
@@ -58,26 +58,27 @@ msgstr ""
 #: model:mail.template,body_html:pos_self_order.delivery_email_template
 msgid ""
 "<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
-"                    <t t-set=\"client\" t-value=\"object.partner_id\"/>\n"
-"                    <t t-set=\"client_name\" t-value=\"client.name\"/>\n"
-"                    <t t-set=\"street\" t-value=\"client.street or ''\"/>\n"
+"                    <t t-set=\"client\" t-value=\"object.partner_id\"></t>\n"
+"                    <t t-set=\"client_name\" t-value=\"client.name\"></t>\n"
+"                    <t t-set=\"street\" t-value=\"client.street or ''\"></"
+"t>\n"
 "                    <t t-set=\"state\" t-value=\"client.state_id.name or "
-"''\"/>\n"
-"                    <t t-set=\"city\" t-value=\"client.city or ''\"/>\n"
+"''\"></t>\n"
+"                    <t t-set=\"city\" t-value=\"client.city or ''\"></t>\n"
 "                    <t t-set=\"country\" t-value=\"client.country_id.name or "
-"''\"/>\n"
+"''\"></t>\n"
 "                    <t t-set=\"store_name\" t-"
-"value=\"object.config_id.name\"/>\n"
+"value=\"object.config_id.name\"></t>\n"
 "                    <t t-set=\"tz\" t-"
-"value=\"object.company_id.partner_id.tz\"/>\n"
+"value=\"object.company_id.partner_id.tz\"></t>\n"
 "                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
-"user.lang\"/>\n"
+"user.lang\"></t>\n"
 "                    <div>\n"
 "                        <t t-if=\"client_name\">Hello <t t-"
 "out=\"client_name\">Client name</t>,</t>\n"
 "                        <t t-else=\"\">Hello,</t>\n"
 "                    </div>\n"
-"                    <br/>\n"
+"                    <br>\n"
 "                    <div>Your order <t t-out=\"object.tracking_number\">...</"
 "t> amounting in <t t-"
 "out=\"format_amount(object.amount_total,object.currency_id)\">$xx.xx</t> has "
@@ -88,55 +89,130 @@ msgid ""
 "out=\"street\">street</t>, <t t-out=\"state\">state</t>, <t t-"
 "out=\"client.zip or ''\">zip</t>, <t t-out=\"city\">city</t>, <t t-"
 "out=\"country\">country</t></span></div>\n"
-"                    <br/>\n"
+"                    <br>\n"
 "                    <div>Thank you,</div>\n"
-"                    <br/>\n"
+"                    <br>\n"
 "                    <div t-if=\"object.state == 'paid'\">\n"
 "                        <div>You can download your receipt <a t-attf-"
 "href=\"{{ object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?"
 "access_token={{ object.access_token }}\">here</a></div>\n"
-"                        <br/>\n"
+"                        <br>\n"
 "                    </div>\n"
 "                    <t t-out=\"store_name\">Store name</t>\n"
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
+"                    <t t-set=\"client\" t-value=\"object.partner_id\"></t>\n"
+"                    <t t-set=\"client_name\" t-value=\"client.name\"></t>\n"
+"                    <t t-set=\"street\" t-value=\"client.street or ''\"></"
+"t>\n"
+"                    <t t-set=\"state\" t-value=\"client.state_id.name or "
+"''\"></t>\n"
+"                    <t t-set=\"city\" t-value=\"client.city or ''\"></t>\n"
+"                    <t t-set=\"country\" t-value=\"client.country_id.name or "
+"''\"></t>\n"
+"                    <t t-set=\"store_name\" t-"
+"value=\"object.config_id.name\"></t>\n"
+"                    <t t-set=\"tz\" t-"
+"value=\"object.company_id.partner_id.tz\"></t>\n"
+"                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
+"user.lang\"></t>\n"
+"                    <div>\n"
+"                        <t t-if=\"client_name\">Hola, <t t-"
+"out=\"client_name\">nombre del cliente</t>:</t>\n"
+"                        <t t-else=\"\">Hola:</t>\n"
+"                    </div>\n"
+"                    <br>\n"
+"                    <div>Tu pedido <t t-out=\"object.tracking_number\">...</"
+"t> por un importe de <t t-"
+"out=\"format_amount(object.amount_total,object.currency_id)\">xx,xx €</t> se "
+"ha confirmado. <span t-if=\"object.preset_time or client.street\">Estará "
+"listo</span> <span t-if=\"object.preset_time\">a las <t t-"
+"out=\"format_time(time=object.preset_time, tz=tz, time_format='short', "
+"lang_code=lg)\">12:00 h</t></span> <span t-if=\"client.street\">en <t t-"
+"out=\"street\">calle</t>, <t t-out=\"state\">provincia</t>, <t t-"
+"out=\"client.zip or ''\">código postal</t>, <t t-out=\"city\">ciudad</t>, <t "
+"t-out=\"country\">país</t></span></div>\n"
+"                    <br>\n"
+"                    <div>Gracias,</div>\n"
+"                    <br>\n"
+"                    <div t-if=\"object.state == 'paid'\">\n"
+"                        <div>Puedes descargar tu factura <a t-attf-"
+"href=\"{{ object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?"
+"access_token={{ object.access_token }}\">aquí</a></div>\n"
+"                        <br>\n"
+"                    </div>\n"
+"                    <t t-out=\"store_name\">Nombre de la tienda</t>\n"
+"                </div>\n"
+"            "
 
 #. module: pos_self_order
 #: model:mail.template,body_html:pos_self_order.takeout_email_template
 msgid ""
 "<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
 "                    <t t-set=\"store_name\" t-"
-"value=\"object.config_id.name\"/>\n"
+"value=\"object.config_id.name\"></t>\n"
 "                    <t t-set=\"tz\" t-"
-"value=\"object.company_id.partner_id.tz\"/>\n"
+"value=\"object.company_id.partner_id.tz\"></t>\n"
 "                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
-"user.lang\"/>\n"
+"user.lang\"></t>\n"
 "                    <div>\n"
 "                        <t t-if=\"client_name\">Hello <t t-"
 "out=\"client_name\">Client name</t>,</t>\n"
 "                        <t t-else=\"\">Hello,</t>\n"
 "                    </div>\n"
-"                    <br/>\n"
+"                    <br>\n"
 "                    <div>Your order <t t-out=\"object.tracking_number\">...</"
 "t> amounting in <t t-"
 "out=\"format_amount(object.amount_total,object.currency_id)\">$xx.xx</t> has "
 "been confirmed. <span t-if=\"object.preset_time\">It will be ready at <t t-"
 "out=\"format_time(time=object.preset_time, tz=tz, time_format='short', "
 "lang_code=lg)\">12:00 pm</t></span></div>\n"
-"                    <br/>\n"
+"                    <br>\n"
 "                    <div>Thank you,</div>\n"
-"                    <br/>\n"
+"                    <br>\n"
 "                    <div t-if=\"object.state == 'paid'\">\n"
 "                        <div>You can download your receipt <a t-attf-"
 "href=\"{{ object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?"
 "access_token={{ object.access_token }}\">here</a></div>\n"
-"                        <br/>\n"
+"                        <br>\n"
 "                    </div>\n"
 "                    <t t-out=\"store_name\">Store name</t>\n"
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
+"                    <t t-set=\"store_name\" t-"
+"value=\"object.config_id.name\"></t>\n"
+"                    <t t-set=\"tz\" t-"
+"value=\"object.company_id.partner_id.tz\"></t>\n"
+"                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
+"user.lang\"></t>\n"
+"                    <div>\n"
+"                        <t t-if=\"client_name\">Hola, <t t-"
+"out=\"client_name\">nombre del cliente</t>:</t>\n"
+"                        <t t-else=\"\">Hola:</t>\n"
+"                    </div>\n"
+"                    <br>\n"
+"                    <div>Tu pedido <t t-out=\"object.tracking_number\">...</"
+"t> por un importe de <t t-"
+"out=\"format_amount(object.amount_total,object.currency_id)\">xx,xx €</t> se "
+"ha confirmado. <span t-if=\"object.preset_time\">Estará listo a las <t t-"
+"out=\"format_time(time=object.preset_time, tz=tz, time_format='short', "
+"lang_code=lg)\">12:00 h</t></span></div>\n"
+"                    <br>\n"
+"                    <div>Gracias,</div>\n"
+"                    <br>\n"
+"                    <div t-if=\"object.state == 'paid'\">\n"
+"                        <div>Puedes descargar tu factura simplificada <a t-"
+"attf-href=\"{{ object.get_base_url() }}/pos-self-order/receipt/"
+"{{ object.id }}?access_token={{ object.access_token }}\">aquí</a></div>\n"
+"                        <br>\n"
+"                    </div>\n"
+"                    <t t-out=\"store_name\">Nombre de la tienda</t>\n"
+"                </div>\n"
+"            "
 
 #. module: pos_self_order
 #: model:ir.model.fields,help:pos_self_order.field_pos_config__self_ordering_default_user_id
@@ -174,17 +250,18 @@ msgstr "Añadir archivo multimedia"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.js:0
 msgid "Add a Tip"
-msgstr ""
+msgstr "Añadir propina"
 
 #. module: pos_self_order
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.xml:0
 msgid "Add a tip"
-msgstr ""
+msgstr "Añadir propina"
 
 #. module: pos_self_order
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.js:0
+#: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.xml:0
 msgid "Add an order note"
 msgstr "Añadir una nota al pedido"
 
@@ -201,6 +278,8 @@ msgid ""
 "Addon for the POS App that allows customers to view the menu on their "
 "smartphone."
 msgstr ""
+"Complemento para la aplicación Punto de Venta que permite a los clientes ver "
+"el menú en su móvil."
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -231,7 +310,7 @@ msgstr "Se ha producido un error"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/choose_combo_popup/choose_combo_popup.xml:0
 msgid "Apply"
-msgstr ""
+msgstr "Aplicar"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -264,6 +343,7 @@ msgid "Available in Self"
 msgstr "Disponible en autoservicio"
 
 #. module: pos_self_order
+#: model:ir.model.fields,field_description:pos_self_order.field_pos_category__self_order_available
 #: model:ir.model.fields,field_description:pos_self_order.field_product_product__self_order_available
 #: model:ir.model.fields,field_description:pos_self_order.field_product_template__self_order_available
 msgid "Available in Self Order"
@@ -339,6 +419,7 @@ msgstr "Cancelado"
 #. module: pos_self_order
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/category_list_popup/category_list_popup.xml:0
+#: code:addons/pos_self_order/static/src/app/pages/product_list_page/product_list_page.xml:0
 msgid "Categories"
 msgstr "Categorías"
 
@@ -352,7 +433,7 @@ msgstr "Finalizar compra"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/choose_combo_popup/choose_combo_popup.xml:0
 msgid "Choose"
-msgstr ""
+msgstr "Elegir"
 
 #. module: pos_self_order
 #: model:ir.model.fields,help:pos_self_order.field_pos_config__self_ordering_service_mode
@@ -445,7 +526,6 @@ msgstr "Contacto"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/cancel_popup/cancel_popup.xml:0
 #: code:addons/pos_self_order/static/src/app/components/preset_info_popup/preset_info_popup.xml:0
-#: code:addons/pos_self_order/static/src/app/components/slots_popup/slots_popup.xml:0
 #: code:addons/pos_self_order/static/src/app/components/timeout_popup/timeout_popup.xml:0
 #: code:addons/pos_self_order/static/src/app/pages/optional_product_page/optional_product_page.xml:0
 msgid "Continue"
@@ -503,6 +583,14 @@ msgid "Dark"
 msgstr "Oscuro"
 
 #. module: pos_self_order
+#. odoo-javascript
+#: code:addons/pos_self_order/static/src/app/components/quantity_widget/quantity_widget.xml:0
+#: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.xml:0
+#: code:addons/pos_self_order/static/src/app/pages/combo_page/combo_page.xml:0
+msgid "Decrease quantity"
+msgstr ""
+
+#. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.res_config_settings_view_form_menu
 msgid "Default"
 msgstr "Por defecto"
@@ -525,6 +613,12 @@ msgstr "Usuario predeterminado"
 #: model:ir.model.fields,help:pos_self_order.field_res_config_settings__pos_self_ordering_default_language_id
 msgid "Default language for the kiosk mode"
 msgstr "Idioma predeterminado para el modo quiosco"
+
+#. module: pos_self_order
+#. odoo-javascript
+#: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.xml:0
+msgid "Delete"
+msgstr ""
 
 #. module: pos_self_order
 #: model:ir.model.fields.selection,name:pos_self_order.selection__pos_preset__service_at__delivery
@@ -621,7 +715,7 @@ msgstr "No actualices la página."
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/choose_combo_popup/choose_combo_popup.xml:0
 msgid "Do you want to make a combo instead ?"
-msgstr ""
+msgstr "¿Quieres convertirlo en combo?"
 
 #. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.res_config_settings_view_form_menu
@@ -631,13 +725,16 @@ msgstr "Descargar códigos QR"
 #. module: pos_self_order
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/pages/confirmation_page/confirmation_page.xml:0
+#: code:addons/pos_self_order/static/src/app/pages/order_history_page/order_history_page.xml:0
 msgid "Download receipt"
-msgstr ""
+msgstr "Descargar ticket"
 
 #. module: pos_self_order
+#. odoo-javascript
+#: code:addons/pos_self_order/static/src/overrides/screens/product_screen/control_buttons/control_buttons.xml:0
 #: model:ir.model.fields.selection,name:pos_self_order.selection__pos_config__self_ordering_service_mode__dynamic_qr
 msgid "Dynamic QR"
-msgstr ""
+msgstr "Código QR dinámico"
 
 #. module: pos_self_order
 #. odoo-python
@@ -692,7 +789,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/number_popup/number_popup.js:0
 msgid "Enter Amount"
-msgstr ""
+msgstr "Introducir el importe"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -779,6 +876,7 @@ msgstr "Genérico"
 
 #. module: pos_self_order
 #. odoo-javascript
+#: code:addons/pos_self_order/static/src/overrides/components/navbar/navbar.xml:0
 #: code:addons/pos_self_order/static/src/overrides/screens/floor_screen/floor_screen.xml:0
 msgid "Get QR Codes"
 msgstr "Obtener códigos QR"
@@ -788,6 +886,12 @@ msgstr "Obtener códigos QR"
 #: code:addons/pos_self_order/static/src/backend/qr_order_button/qr_order_button.js:0
 msgid "Get QR codes"
 msgstr "Obtener códigos QR"
+
+#. module: pos_self_order
+#. odoo-javascript
+#: code:addons/pos_self_order/static/src/app/components/missing_required_details/missing_required_details.xml:0
+msgid "Go to required details"
+msgstr ""
 
 #. module: pos_self_order
 #: model:ir.model,name:pos_self_order.model_ir_http
@@ -865,6 +969,13 @@ msgid "If this product is available in the Self Order screens"
 msgstr "Si este producto está disponible en las pantallas de autoservicio"
 
 #. module: pos_self_order
+#: model:ir.model.fields,help:pos_self_order.field_pos_category__self_order_available
+msgid ""
+"If unchecked, this category is not shown in the Self Order menu. Its "
+"products remain selectable as combo choices."
+msgstr ""
+
+#. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.qr_codes_page
 msgid ""
 "If you need customized QR codes, start by scanning the relevant QR code to "
@@ -910,6 +1021,14 @@ msgid "Inactive"
 msgstr "Inactivo"
 
 #. module: pos_self_order
+#. odoo-javascript
+#: code:addons/pos_self_order/static/src/app/components/quantity_widget/quantity_widget.xml:0
+#: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.xml:0
+#: code:addons/pos_self_order/static/src/app/pages/combo_page/combo_page.xml:0
+msgid "Increase quantity"
+msgstr ""
+
+#. module: pos_self_order
 #: model:ir.model.fields.selection,name:pos_self_order.selection__pos_self_order_custom_link__style__info
 msgid "Info"
 msgstr "Información"
@@ -924,7 +1043,7 @@ msgstr "Se ha perdido la conexión a Internet"
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Invalid combo line"
-msgstr ""
+msgstr "Línea de combo no válida"
 
 #. module: pos_self_order
 #. odoo-python
@@ -936,13 +1055,20 @@ msgstr "Configuración predeterminada no válida"
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Invalid product attribute"
-msgstr ""
+msgstr "Atributo de producto no válido"
+
+#. module: pos_self_order
+#. odoo-python
+#: code:addons/pos_self_order/controllers/orders.py:0
+#: code:addons/pos_self_order/models/pos_order.py:0
+msgid "Invalid product configuration"
+msgstr "Configuración de producto no válida"
 
 #. module: pos_self_order
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Invalid quantity"
-msgstr ""
+msgstr "Cantidad no válida"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -977,7 +1103,7 @@ msgstr "Quiosco"
 #: code:addons/pos_self_order/receipt/pos_order_receipt.py:0
 #: code:addons/pos_self_order/static/src/overrides/utils/printer/generate_printer_data.js:0
 msgid "Kiosk Order"
-msgstr ""
+msgstr "Pedido del quiosco"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_self_order_custom_link__name
@@ -1125,6 +1251,24 @@ msgstr "Nombre de la imagen que se mostrará en la pantalla de autoservicio"
 
 #. module: pos_self_order
 #. odoo-javascript
+#: code:addons/pos_self_order/static/src/overrides/models/pos_order.js:0
+msgid "New %s order received: %s"
+msgstr ""
+
+#. module: pos_self_order
+#. odoo-javascript
+#: code:addons/pos_self_order/static/src/overrides/models/pos_order.js:0
+msgid "New order received from %s - Table %s"
+msgstr ""
+
+#. module: pos_self_order
+#. odoo-javascript
+#: code:addons/pos_self_order/static/src/overrides/models/pos_order.js:0
+msgid "New self order received: %s"
+msgstr ""
+
+#. module: pos_self_order
+#. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/pages/combo_page/combo_page.xml:0
 msgid "Next"
 msgstr "Siguiente"
@@ -1139,7 +1283,7 @@ msgstr "No"
 #: code:addons/pos_self_order/static/src/app/components/choose_combo_popup/choose_combo_popup.xml:0
 #: code:addons/pos_self_order/static/src/app/pages/optional_product_page/optional_product_page.xml:0
 msgid "No Thanks"
-msgstr ""
+msgstr "No, gracias"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -1209,13 +1353,13 @@ msgstr "Abrir quiosco"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/overrides/components/dynamic_qr_popup/dynamic_qr_popup.xml:0
 msgid "Open self-order on this device"
-msgstr ""
+msgstr "Abrir el sistema de autopedido en este dispositivo"
 
 #. module: pos_self_order
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/pages/optional_product_page/optional_product_page.xml:0
 msgid "Options"
-msgstr ""
+msgstr "Opciones"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -1238,6 +1382,12 @@ msgstr "Pedido para"
 
 #. module: pos_self_order
 #. odoo-javascript
+#: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.xml:0
+msgid "Order note"
+msgstr "Nota del pedido"
+
+#. module: pos_self_order
+#. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/services/self_order_service.js:0
 msgid "Orders not found on server"
 msgstr "No se han encontrado pedidos en el servidor"
@@ -1251,7 +1401,7 @@ msgstr "Origen"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.xml:0
 msgid "Other"
-msgstr ""
+msgstr "Otros"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -1262,7 +1412,7 @@ msgstr "Agotado"
 #. module: pos_self_order
 #: model:ir.module.module,shortdesc:base.module_pos_self_order
 msgid "POS Self Order"
-msgstr ""
+msgstr "Autopedido del TPV"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -1402,13 +1552,13 @@ msgstr "Con la tecnología de Google"
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Preset is not available in self-ordering"
-msgstr ""
+msgstr "El ajuste preestablecido no está disponible en el autopedido"
 
 #. module: pos_self_order
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Preset is not available in this configuration"
-msgstr ""
+msgstr "El ajuste preestablecido no está disponible en esta configuración"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_self_order_custom_link__link_html
@@ -1429,7 +1579,7 @@ msgstr "Primario"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/overrides/components/dynamic_qr_popup/dynamic_qr_popup.xml:0
 msgid "Print"
-msgstr ""
+msgstr "Imprimir"
 
 #. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.res_config_settings_view_form_menu
@@ -1485,7 +1635,7 @@ msgstr "Producto utilizado para calcular los gastos de envío en autopedidos."
 #: code:addons/pos_self_order/static/src/overrides/components/dynamic_qr_popup/dynamic_qr_popup.xml:0
 #: model_terms:ir.ui.view,arch_db:pos_self_order.DynamicQrReceipt
 msgid "QR Code"
-msgstr ""
+msgstr "Código QR"
 
 #. module: pos_self_order
 #: model:ir.actions.report,name:pos_self_order.report_self_order_qr_codes_page
@@ -1569,9 +1719,15 @@ msgstr "Reintentando..."
 
 #. module: pos_self_order
 #. odoo-javascript
+#: code:addons/pos_self_order/static/src/overrides/utils/devices_synchronisation.js:0
+msgid "Review Orders"
+msgstr ""
+
+#. module: pos_self_order
+#. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/choose_combo_popup/choose_combo_popup.xml:0
 msgid "Save"
-msgstr ""
+msgstr "Guardar"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -1584,12 +1740,18 @@ msgstr "Escanea el código QR para pagar"
 #: code:addons/pos_self_order/static/src/overrides/components/dynamic_qr_popup/dynamic_qr_popup.xml:0
 #: code:addons/pos_self_order/static/src/overrides/screens/product_screen/control_buttons/control_buttons.js:0
 msgid "Scan to join the order"
-msgstr ""
+msgstr "Escanea para unirte al pedido"
 
 #. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.DynamicQrReceipt
 msgid "Scan to join your order"
-msgstr ""
+msgstr "Escanea para unirte a tu pedido"
+
+#. module: pos_self_order
+#. odoo-javascript
+#: code:addons/pos_self_order/static/src/app/components/preset_info_popup/preset_info_popup.xml:0
+msgid "Search country..."
+msgstr "Buscar país..."
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -1616,7 +1778,6 @@ msgstr "Revisa lo que te falta"
 #. module: pos_self_order
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/preset_info_popup/preset_info_popup.js:0
-#: code:addons/pos_self_order/static/src/app/components/slots_popup/slots_popup.xml:0
 #: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.js:0
 msgid "Select a hour"
 msgstr "Seleccionar una hora"
@@ -1674,7 +1835,7 @@ msgstr "Nombre de la imagen de marca del quiosco de autoservicio"
 #. module: pos_self_order
 #: model:ir.model.fields.selection,name:pos_self_order.selection__pos_snooze__type__self-ordering
 msgid "Self Order Service"
-msgstr ""
+msgstr "Servicio de autopedido"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_product_product__self_order_visible
@@ -1727,18 +1888,25 @@ msgid "Self-Order T %s"
 msgstr "Autopedido %s"
 
 #. module: pos_self_order
+#: model:ir.model.fields,field_description:pos_self_order.field_pos_order__self_ordering_lang_id
+msgid "Self-Ordering Language"
+msgstr ""
+
+#. module: pos_self_order
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/self_order_index.xml:0
 msgid ""
 "Self-ordering is only available through the QR code provided by our staff. "
 "You can still view the menu."
 msgstr ""
+"El autopedido solo está disponible a través del código QR proporcionado por "
+"nuestro personal. Aun así, puedes consultar el menú."
 
 #. module: pos_self_order
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/self_order_index.xml:0
 msgid "Self-ordering is temporarily paused."
-msgstr ""
+msgstr "El autopedido está pausado temporalmente."
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -1755,7 +1923,7 @@ msgstr "Dirección del remitente"
 #: model:mail.template,description:pos_self_order.delivery_email_template
 #: model:mail.template,description:pos_self_order.takeout_email_template
 msgid "Sent to customers with a link to download their receipt"
-msgstr ""
+msgstr "Se envía a los clientes con un enlace para descargar su ticket"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_self_order_custom_link__sequence
@@ -1765,7 +1933,7 @@ msgstr "Secuencia"
 #. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.DynamicQrReceipt
 msgid "Served by"
-msgstr ""
+msgstr "Atendido por"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_preset__service_at
@@ -1793,24 +1961,24 @@ msgstr "Establecer la imagen de fondo"
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_snooze__type
 msgid "Snoozed for?"
-msgstr ""
+msgstr "¿Posponer durante?"
 
 #. module: pos_self_order
 #: model:ir.model,name:pos_self_order.model_pos_snooze
 msgid "Snoozed records for Point of Sale"
-msgstr ""
+msgstr "Registros pospuestos para Punto de venta"
 
 #. module: pos_self_order
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/overrides/screens/product_screen/control_buttons/control_buttons.js:0
 msgid "Something went wrong while generating the QR code"
-msgstr ""
+msgstr "Se ha producido un error al generar el código QR"
 
 #. module: pos_self_order
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/overrides/screens/ticket_screen/ticket_screen.js:0
 msgid "Source"
-msgstr ""
+msgstr "Origen"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -1877,7 +2045,7 @@ msgstr "Número del soporte de mesa"
 #: code:addons/pos_self_order/receipt/pos_order_receipt.py:0
 #: code:addons/pos_self_order/static/src/overrides/utils/printer/generate_printer_data.js:0
 msgid "Table Tracker %s"
-msgstr ""
+msgstr "Localizador de mesas %s"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_order__self_ordering_table_id
@@ -1907,12 +2075,6 @@ msgid "Taxes:"
 msgstr "Impuestos:"
 
 #. module: pos_self_order
-#. odoo-javascript
-#: code:addons/pos_self_order/static/src/app/components/slots_popup/slots_popup.xml:0
-msgid "Thanks a lot!"
-msgstr "¡Muchas gracias!"
-
-#. module: pos_self_order
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_config.py:0
 msgid "The Self-Order default user must be a POS user"
@@ -1928,6 +2090,9 @@ msgid ""
 "the address is valid, your geolocation service may be unavailable or unable "
 "to resolve it"
 msgstr ""
+"No se ha podido localizar la dirección de entrega. Por favor, comprueba la "
+"dirección. Si la dirección es válida, es posible que el servicio de "
+"geolocalización no esté disponible o no pueda ubicarla"
 
 #. module: pos_self_order
 #. odoo-python
@@ -1942,6 +2107,8 @@ msgid ""
 "The order ID isn't linked to the order UUID. This is a sign of a tampered "
 "payload."
 msgstr ""
+"El ID del pedido no está vinculado al UUID del pedido. Esto es un indicio de "
+"una carga útil manipulada."
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -1968,19 +2135,19 @@ msgstr "Esta combinación no existe."
 #. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.DynamicQrReceipt
 msgid "Ticket"
-msgstr ""
+msgstr "Factura simplificada"
 
 #. module: pos_self_order
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/pages/confirmation_page/confirmation_page.xml:0
 msgid "To pay at the counter"
-msgstr ""
+msgstr "Pagar en caja"
 
 #. module: pos_self_order
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/pages/confirmation_page/confirmation_page.xml:0
 msgid "To pay in cash at the counter"
-msgstr ""
+msgstr "Pagar en efectivo en la caja"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -2044,7 +2211,7 @@ msgstr "Validando..."
 #. module: pos_self_order
 #: model:ir.model,name:pos_self_order.model_ir_ui_view
 msgid "View"
-msgstr ""
+msgstr "Ver"
 
 #. module: pos_self_order
 #: model:ir.model.fields.selection,name:pos_self_order.selection__pos_self_order_custom_link__style__warning
@@ -2079,12 +2246,6 @@ msgstr "Necesitamos más información"
 
 #. module: pos_self_order
 #. odoo-javascript
-#: code:addons/pos_self_order/static/src/app/components/slots_popup/slots_popup.xml:0
-msgid "We'll do everything to be on time!"
-msgstr "Haremos todo lo posible para llegar a tiempo."
-
-#. module: pos_self_order
-#. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/services/self_order_service.js:0
 msgid "We're currently closed"
 msgstr "Actualmente estamos cerrados"
@@ -2100,12 +2261,6 @@ msgstr "Actualmente estamos cerrados."
 #: code:addons/pos_self_order/static/src/app/pages/confirmation_page/confirmation_page.xml:0
 msgid "We're preparing your order!"
 msgstr "¡Estamos preparando tu pedido!"
-
-#. module: pos_self_order
-#. odoo-javascript
-#: code:addons/pos_self_order/static/src/app/components/slots_popup/slots_popup.xml:0
-msgid "When would you like to receive your orders ?"
-msgstr "¿Cuándo te gustaría recibir tus pedidos?"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -2171,6 +2326,7 @@ msgstr "Tu número de pedido"
 #: code:addons/pos_self_order/static/src/app/services/self_order_service.js:0
 msgid "Your order was just updated. Please review your cart before paying."
 msgstr ""
+"Se acaba de actualizar tu pedido. Por favor, revisa la cesta antes de pagar."
 
 #. module: pos_self_order
 #: model:mail.template,subject:pos_self_order.delivery_email_template
@@ -2254,7 +2410,7 @@ msgstr "minutos"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/choose_combo_popup/choose_combo_popup.xml:0
 msgid "more)"
-msgstr ""
+msgstr "más)"
 
 #. module: pos_self_order
 #. odoo-javascript

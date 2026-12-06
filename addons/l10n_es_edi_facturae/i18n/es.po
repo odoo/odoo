@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.2alpha1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:19+0000\n"
+"POT-Creation-Date: 2026-12-04 18:18+0000\n"
 "PO-Revision-Date: 2026-08-31 16:53+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -32,6 +32,14 @@ msgid ""
 "for more informations, see https://www.facturae.gob.es/face/Paginas/"
 "FACE.aspx\n"
 msgstr ""
+"\n"
+"Este módulo crea el archivo FacturaE necesario para enviar la información de "
+"las facturas a las Administración General del Estado.\n"
+"Permite exportar y firmar archivos FacturaE. \n"
+"La versión actual de Facturae compatible es la 3.2.2\n"
+"\n"
+"Para obtener más información, visite https://www.facturae.gob.es/face/"
+"Paginas/FACE.aspx\n"
 
 #. module: l10n_es_edi_facturae
 #: model:ir.model.fields.selection,name:l10n_es_edi_facturae.selection__uom_uom__l10n_es_edi_facturae_uom_code__27
@@ -231,7 +239,7 @@ msgstr "Número del departamento emisor."
 #. module: l10n_es_edi_facturae
 #: model:ir.model,name:l10n_es_edi_facturae.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Compañía"
 
 #. module: l10n_es_edi_facturae
 #. odoo-python
@@ -274,7 +282,7 @@ msgstr ""
 #. module: l10n_es_edi_facturae
 #: model:ir.model,website_form_label:l10n_es_edi_facturae.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Crear un cliente"
 
 #. module: l10n_es_edi_facturae
 #: model_terms:ir.actions.act_window,help:l10n_es_edi_facturae.l10n_es_edi_facturae_certificate_action
@@ -391,12 +399,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_es_edi_facturae.certificate_certificate_view_search
 msgid "Facturae"
 msgstr "Facturae"
-
-#. module: l10n_es_edi_facturae
-#: model:ir.model.fields,field_description:l10n_es_edi_facturae.field_account_bank_statement_line__l10n_es_edi_facturae_xml_id
-#: model:ir.model.fields,field_description:l10n_es_edi_facturae.field_account_move__l10n_es_edi_facturae_xml_id
-msgid "Facturae Attachment"
-msgstr "Archivo adjunto de Facturae"
 
 #. module: l10n_es_edi_facturae
 #: model:ir.model.fields,field_description:l10n_es_edi_facturae.field_res_company__l10n_es_edi_facturae_residence_type
@@ -927,7 +929,7 @@ msgstr ""
 #. module: l10n_es_edi_facturae
 #: model:ir.module.module,shortdesc:base.module_l10n_es_edi_facturae
 msgid "Spain - Facturae EDI"
-msgstr ""
+msgstr "España - Facturae EDI"
 
 #. module: l10n_es_edi_facturae
 #: model:ir.ui.menu,name:l10n_es_edi_facturae.menu_l10n_es_edi_facturae_root
@@ -1144,13 +1146,3 @@ msgstr "text/xml"
 #: model_terms:ir.ui.view,arch_db:l10n_es_edi_facturae.template_xades_signature
 msgid "urn:oid:1.2.840.10003.5.109.10"
 msgstr "urn:oid:1.2.840.10003.5.109.10"
-
-msgid ""
-"The credit note/refund appears to have been issued manually. For the purpose "
-"of generating a Facturae document, it's necessary that the credit note/"
-"refund is created directly from the associated invoice/bill."
-msgstr ""
-"Parece que la factura rectificativa o el reembolso se ha emitido "
-"manualmente. Para generar  un documento Facturae, es necesario que la "
-"factura rectificativa o el reembolso se cree directamente desde la factura "
-"asociada."

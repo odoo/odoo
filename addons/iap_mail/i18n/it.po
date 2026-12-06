@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:19+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -81,6 +81,8 @@ msgid ""
 "<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"oi_x\"/>\n"
 "                    <b>X</b>"
 msgstr ""
+"<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"oi_x\"/>\n"
+"                    <b>X</b>"
 
 #. module: iap_mail
 #: model_terms:ir.ui.view,arch_db:iap_mail.enrich_company
@@ -205,11 +207,11 @@ msgstr "Numero allegati"
 #: model:ir.module.module,description:base.module_iap_mail
 #: model:ir.module.module,summary:base.module_iap_mail
 msgid "Bridge between IAP and mail"
-msgstr ""
+msgstr "Ponte tra acquisti integrati e posta"
 
 #. module: iap_mail
 #. odoo-javascript
-#: code:addons/iap_mail/static/src/js/services/iap_notification_service.js:0
+#: code:addons/iap_mail/static/src/js/services/iap_notification_plugin.js:0
 msgid "Buy"
 msgstr "Acquisto"
 
@@ -222,16 +224,6 @@ msgstr "Azienda"
 #: model:ir.model.fields,field_description:iap_mail.field_iap_account__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
-
-#. module: iap_mail
-#: model:ir.model.fields,field_description:iap_mail.field_iap_account__warning_user_ids
-msgid "Email Alert Recipients"
-msgstr "Destinatari avvisi e-mail"
-
-#. module: iap_mail
-#: model:ir.model.fields,field_description:iap_mail.field_iap_account__warning_threshold
-msgid "Email Alert Threshold"
-msgstr "Soglia avvisi e-mail"
 
 #. module: iap_mail
 #: model:ir.model.fields,field_description:iap_mail.field_iap_account__message_follower_ids
@@ -251,7 +243,7 @@ msgstr "Ha messaggio"
 #. module: iap_mail
 #: model:ir.module.module,shortdesc:base.module_iap_mail
 msgid "IAP / Mail"
-msgstr ""
+msgstr "Acquisti integrati/E-mail"
 
 #. module: iap_mail
 #: model:ir.model,name:iap_mail.model_iap_account
@@ -309,16 +301,6 @@ msgid "Number of messages with delivery error"
 msgstr "Numero di messaggi con errore di consegna"
 
 #. module: iap_mail
-#: model:ir.model.fields,help:iap_mail.field_iap_account__warning_threshold
-msgid ""
-"Once you have this many credits or less, the system will automatically "
-"notify the following recipients by email. Set to 0 to disable email warnings."
-msgstr ""
-"Una volta raggiunto questo numero di crediti o meno, il sistema invierà "
-"automaticamente una notifica via e-mail ai seguenti destinatari. Imposta il "
-"valore su 0 per disattivare gli avvisi via e-mail."
-
-#. module: iap_mail
 #: model_terms:ir.ui.view,arch_db:iap_mail.enrich_company
 msgid "followers"
 msgstr "stanno seguendo"
@@ -327,10 +309,3 @@ msgstr "stanno seguendo"
 #: model_terms:ir.ui.view,arch_db:iap_mail.enrich_company
 msgid "http://www.twitter.com/"
 msgstr "http://www.twitter.com/"
-
-#~ msgid ""
-#~ "<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"oi_twitter\"/>\n"
-#~ "                    <b>X</b>"
-#~ msgstr ""
-#~ "<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"oi_twitter\"/>\n"
-#~ "                    <b>X</b>"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.2alpha1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 18:18+0000\n"
+"POT-Creation-Date: 2026-12-04 18:17+0000\n"
 "PO-Revision-Date: 2026-08-31 14:02+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -23,18 +23,31 @@ msgstr ""
 #: model:ir.module.module,description:base.module_l10n_cr
 msgid ""
 "\n"
-"Chart of accounts for Costa Rica.\n"
-"=================================\n"
+"Costa Rica - Accounting\n"
+"=======================\n"
 "\n"
-"Includes:\n"
-"---------\n"
-"    * account.account.template\n"
-"    * account.tax.template\n"
-"    * account.chart.template\n"
+"Base localization module for Costa Rica. Electronic invoicing is delivered "
+"separately by l10n_cr_edi.\n"
 "\n"
-"Everything is in English with Spanish translation. Further translations are "
-"welcome,\n"
-"please go to http://translations.launchpad.net/openerp-costa-rica.\n"
+"* Chart of accounts on a 6-digit numeric scheme\n"
+"  (1 Activo / 2 Pasivo / 3 Patrimonio / 4 Ingresos / 5 Costos y Gastos).\n"
+"* IVA taxes covering every CodigoTarifaIVA of Anexos y Estructuras v4.4, the "
+"transitional rates\n"
+"  used only on credit and debit notes ship archived.\n"
+"* 2% income tax withholding applied by State entities.\n"
+"* Fiscal positions: Domestic, State institutions, Foreign (export) and Free "
+"Trade Zone.\n"
+"* Identification types: Cédula Física, Cédula Jurídica, DIMEX, NITE and No "
+"Contribuyente.\n"
+"* Document types for the ten Hacienda comprobantes; invoice, credit note and "
+"debit note are active.\n"
+"* Address data: 84 cantones and 492 distritos on top of the seven provinces "
+"provided by base.\n"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_507
+msgid "Abangares"
 msgstr ""
 
 #. module: l10n_cr
@@ -43,16 +56,643 @@ msgid "Account Chart Template"
 msgstr "Plantilla del plan de cuentas"
 
 #. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_112
+msgid "Acosta"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_201
+msgid "Alajuela"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_110
+msgid "Alajuelita"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_306
+msgid "Alvarado"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_106
+msgid "Aserrí"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_205
+msgid "Atenas"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_504
+msgid "Bagaces"
+msgstr ""
+
+#. module: l10n_cr
+#: model_terms:ir.ui.view,arch_db:l10n_cr.cr_partner_address_form
+msgid "Barrio..."
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_402
+msgid "Barva"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_407
+msgid "Belén"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_603
+msgid "Buenos Aires"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.fields,field_description:l10n_cr.field_l10n_cr_res_city_district__city_id
+#: model_terms:ir.ui.view,arch_db:l10n_cr.cr_partner_address_form
+#: model_terms:ir.ui.view,arch_db:l10n_cr.res_city_district_view_search
+msgid "Cantón"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.fields,field_description:l10n_cr.field_res_city__l10n_cr_code
+msgid "Cantón Code"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_505
+msgid "Carrillo"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_301
+msgid "Cartago"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_506
+msgid "Cañas"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model,name:l10n_cr.model_res_city
+#: model_terms:ir.ui.view,arch_db:l10n_cr.cr_partner_address_form
+msgid "City"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.fields,field_description:l10n_cr.field_l10n_cr_res_city_district__code
+msgid "Code"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model,name:l10n_cr.model_res_company
+msgid "Company"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model,name:l10n_cr.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_610
+msgid "Corredores"
+msgstr ""
+
+#. module: l10n_cr
 #: model:ir.module.module,shortdesc:base.module_l10n_cr
 msgid "Costa Rica - Accounting"
+msgstr "Costa Rica - Contabilidad"
+
+#. module: l10n_cr
+#. odoo-python
+#: code:addons/l10n_cr/tools/partner_identifiers.py:0
+msgid "Costa Rican identity card number for individuals."
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_608
+msgid "Coto Brus"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model,name:l10n_cr.model_res_country
+#: model_terms:ir.ui.view,arch_db:l10n_cr.cr_partner_address_form
+msgid "Country"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model,website_form_label:l10n_cr.model_res_partner
+msgid "Create a Customer"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.fields,field_description:l10n_cr.field_l10n_cr_res_city_district__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.fields,field_description:l10n_cr.field_l10n_cr_res_city_district__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_118
+msgid "Curridabat"
+msgstr ""
+
+#. module: l10n_cr
+#. odoo-python
+#: code:addons/l10n_cr/tools/partner_identifiers.py:0
+msgid "Cédula Física"
+msgstr ""
+
+#. module: l10n_cr
+#. odoo-python
+#: code:addons/l10n_cr/tools/partner_identifiers.py:0
+msgid "DIMEX"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_103
+msgid "Desamparados"
 msgstr ""
 
 #. module: l10n_cr
 #: model:ir.model.fields,field_description:l10n_cr.field_account_chart_template__display_name
+#: model:ir.model.fields,field_description:l10n_cr.field_account_move__display_name
+#: model:ir.model.fields,field_description:l10n_cr.field_l10n_cr_res_city_district__display_name
+#: model:ir.model.fields,field_description:l10n_cr.field_res_city__display_name
+#: model:ir.model.fields,field_description:l10n_cr.field_res_company__display_name
+#: model:ir.model.fields,field_description:l10n_cr.field_res_country__display_name
+#: model:ir.model.fields,field_description:l10n_cr.field_res_partner__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
 #. module: l10n_cr
+#: model:ir.model,name:l10n_cr.model_l10n_cr_res_city_district
+#: model_terms:ir.ui.view,arch_db:l10n_cr.address_form_fields
+msgid "District"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.fields,field_description:l10n_cr.field_res_company__l10n_cr_district_id
+#: model:ir.model.fields,field_description:l10n_cr.field_res_partner__l10n_cr_district_id
+#: model:ir.model.fields,field_description:l10n_cr.field_res_users__l10n_cr_district_id
+msgid "District (CR)"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.fields,field_description:l10n_cr.field_res_partner__l10n_cr_district_name
+#: model:ir.model.fields,field_description:l10n_cr.field_res_users__l10n_cr_district_name
+msgid "District Name"
+msgstr ""
+
+#. module: l10n_cr
+#: model_terms:ir.ui.view,arch_db:l10n_cr.address_form_fields
+#: model_terms:ir.ui.view,arch_db:l10n_cr.cr_partner_address_form
+#: model_terms:ir.ui.view,arch_db:l10n_cr.res_company_view_form_inherit_l10n_cr
+msgid "District..."
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.actions.act_window,name:l10n_cr.res_city_district_action
+#: model_terms:ir.ui.view,arch_db:l10n_cr.res_city_district_view_list
+msgid "Districts"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.ui.menu,name:l10n_cr.res_city_district_menu
+msgid "Districts (CR)"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_117
+msgid "Dota"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_308
+msgid "El Guarco"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_102
+msgid "Escazú"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_602
+msgid "Esparza"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_408
+msgid "Flores"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_611
+msgid "Garabito"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_108
+msgid "Goicoechea"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_607
+msgid "Golfito"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_203
+msgid "Grecia"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_215
+msgid "Guatuso"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_706
+msgid "Guácimo"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_401
+msgid "Heredia"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_511
+msgid "Hojancha"
+msgstr ""
+
+#. module: l10n_cr
 #: model:ir.model.fields,field_description:l10n_cr.field_account_chart_template__id
+#: model:ir.model.fields,field_description:l10n_cr.field_account_move__id
+#: model:ir.model.fields,field_description:l10n_cr.field_l10n_cr_res_city_district__id
+#: model:ir.model.fields,field_description:l10n_cr.field_res_city__id
+#: model:ir.model.fields,field_description:l10n_cr.field_res_company__id
+#: model:ir.model.fields,field_description:l10n_cr.field_res_country__id
+#: model:ir.model.fields,field_description:l10n_cr.field_res_partner__id
 msgid "ID"
 msgstr "ID"
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_304
+msgid "Jiménez"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model,name:l10n_cr.model_account_move
+msgid "Journal Entry"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_510
+msgid "La Cruz"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_303
+msgid "La Unión"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.fields,field_description:l10n_cr.field_l10n_cr_res_city_district__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.fields,field_description:l10n_cr.field_l10n_cr_res_city_district__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_120
+msgid "León Cortés Castro"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_501
+msgid "Liberia"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_701
+msgid "Limón"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_214
+msgid "Los Chiles"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_705
+msgid "Matina"
+msgstr ""
+
+#. module: l10n_cr
+#. odoo-python
+#: code:addons/l10n_cr/tools/partner_identifiers.py:0
+msgid "Migration identification document for resident foreigners."
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_612
+msgid "Monte Verde"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_115
+msgid "Montes de Oca"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_604
+msgid "Montes de Oro"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_107
+msgid "Mora"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_114
+msgid "Moravia"
+msgstr ""
+
+#. module: l10n_cr
+#. odoo-python
+#: code:addons/l10n_cr/tools/partner_identifiers.py:0
+msgid "NITE"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.fields,field_description:l10n_cr.field_l10n_cr_res_city_district__name
+msgid "Name"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_509
+msgid "Nandayure"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_206
+msgid "Naranjo"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_502
+msgid "Nicoya"
+msgstr ""
+
+#. module: l10n_cr
+#. odoo-python
+#: code:addons/l10n_cr/tools/partner_identifiers.py:0
+msgid "No Contribuyente"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_307
+msgid "Oreamuno"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_209
+msgid "Orotina"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_605
+msgid "Osa"
+msgstr ""
+
+#. module: l10n_cr
+#: model_terms:ir.ui.view,arch_db:l10n_cr.cr_partner_address_form
+msgid "Otras Señas..."
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_207
+msgid "Palmares"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_302
+msgid "Paraíso"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_609
+msgid "Parrita"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_702
+msgid "Pococí"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_208
+msgid "Poás"
+msgstr ""
+
+#. module: l10n_cr
+#: model_terms:ir.ui.view,arch_db:l10n_cr.cr_partner_address_form
+msgid "Province"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_613
+msgid "Puerto Jimenez"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_601
+msgid "Puntarenas"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_104
+msgid "Puriscal"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_119
+msgid "Pérez Zeledón"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_606
+msgid "Quepos"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_216
+msgid "Río Cuarto"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_210
+msgid "San Carlos"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_406
+msgid "San Isidro"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_101
+msgid "San José"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_204
+msgid "San Mateo"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_409
+msgid "San Pablo"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_405
+msgid "San Rafael"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_202
+msgid "San Ramón"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_109
+msgid "Santa Ana"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_404
+msgid "Santa Bárbara"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_503
+msgid "Santa Cruz"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_403
+msgid "Santo Domingo"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_410
+msgid "Sarapiquí"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_212
+msgid "Sarchí"
+msgstr ""
+
+#. module: l10n_cr
+#: model_terms:ir.ui.view,arch_db:l10n_cr.res_city_district_view_search
+msgid "Search District"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_703
+msgid "Siquirres"
+msgstr ""
+
+#. module: l10n_cr
+#. odoo-python
+#: code:addons/l10n_cr/tools/partner_identifiers.py:0
+msgid ""
+"Special tax identification number for entities without a Cédula Jurídica."
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_704
+msgid "Talamanca"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_105
+msgid "Tarrazú"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.constraint,message:l10n_cr.constraint_l10n_cr_res_city_district_city_code_unique
+msgid "The district code must be unique within its cantón."
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_113
+msgid "Tibás"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_508
+msgid "Tilarán"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_305
+msgid "Turrialba"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_116
+msgid "Turrubares"
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.fields,help:l10n_cr.field_res_city__l10n_cr_code
+msgid "Two-digit cantón code within its province."
+msgstr ""
+
+#. module: l10n_cr
+#: model:ir.model.fields,help:l10n_cr.field_l10n_cr_res_city_district__code
+msgid "Two-digit district code within its cantón."
+msgstr ""
+
+#. module: l10n_cr
+#. odoo-python
+#: code:addons/l10n_cr/tools/partner_identifiers.py:0
+msgid "Unidentified counterparty that is not a taxpayer."
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_213
+msgid "Upala"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_111
+msgid "Vázquez de Coronado"
+msgstr ""
+
+#. module: l10n_cr
+#: model_terms:ir.ui.view,arch_db:l10n_cr.cr_partner_address_form
+msgid "ZIP"
+msgstr ""
+
+#. module: l10n_cr
+#: model:res.city,name:l10n_cr.city_cr_211
+msgid "Zarcero"
+msgstr ""

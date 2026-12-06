@@ -58,6 +58,8 @@ msgid ""
 "A tax cannot have an Argentine Withhold Type if it is not a withholding tax. "
 "Please, check the Withhold checkbox."
 msgstr ""
+"Un impuesto no puede tener un tipo de retención argentina si no es un "
+"impuesto de retención. Selecciona la casilla Retención."
 
 #. module: l10n_ar_withholding
 #: model_terms:ir.ui.view,arch_db:l10n_ar_withholding.view_afip_earnings_table_scale_form
@@ -102,17 +104,17 @@ msgstr ""
 #. module: l10n_ar_withholding
 #: model:ir.module.module,description:base.module_l10n_ar_withholding
 msgid "Allows to register withholdings during the payment of an invoice."
-msgstr ""
+msgstr "Permite registrar retenciones durante el pago de una factura."
 
 #. module: l10n_ar_withholding
 #: model:ir.module.module,shortdesc:base.module_l10n_ar_withholding
 msgid "Argentina - Payment Withholdings"
-msgstr ""
+msgstr "Argentina - Retenciones de pago"
 
 #. module: l10n_ar_withholding
 #: model:ir.model.fields,field_description:l10n_ar_withholding.field_account_tax__l10n_ar_withholding_tax_type
 msgid "Argentine Withhold type"
-msgstr ""
+msgstr "Tipo de retención argentina"
 
 #. module: l10n_ar_withholding
 #: model:ir.model,name:l10n_ar_withholding.model_l10n_ar_partner_tax
@@ -142,6 +144,11 @@ msgid ""
 "find the bracket it falls in, apply the percentage of that bracket to what "
 "exceeds its 'From $' and add the amount of its '$' column."
 msgstr ""
+"Cálculo del importe de la retención: a partir del importe imponible (base "
+"imponible + bases imponibles aplicadas este mes al mismo impuesto y contacto "
+"- mínimo no imponible), busca el tramo correspondiente, aplica el porcentaje "
+"de ese tramo al excedente de su columna 'Desde $' y suma el importe de su "
+"columna '$'."
 
 #. module: l10n_ar_withholding
 #: model_terms:ir.ui.view,arch_db:l10n_ar_withholding.view_account_payment_register_form
@@ -304,7 +311,7 @@ msgstr "Línea"
 #. module: l10n_ar_withholding
 #: model:ir.model.fields,field_description:l10n_ar_withholding.field_account_tax__l10n_ar_minimum_threshold
 msgid "Minimum Threshold"
-msgstr ""
+msgstr "Retención mínima"
 
 #. module: l10n_ar_withholding
 #: model:ir.model.fields,field_description:l10n_ar_withholding.field_l10n_ar_earnings_scale__name
@@ -344,12 +351,12 @@ msgstr "Pago"
 #. module: l10n_ar_withholding
 #: model:ir.model,name:l10n_ar_withholding.model_account_payment_register_withholding_line
 msgid "Payment register withholding line"
-msgstr ""
+msgstr "Línea de retención del registro de pago"
 
 #. module: l10n_ar_withholding
 #: model:ir.model,name:l10n_ar_withholding.model_account_payment_withholding_line
 msgid "Payment withholding line"
-msgstr ""
+msgstr "Línea de retención de pago"
 
 #. module: l10n_ar_withholding
 #: model:ir.model.fields,help:l10n_ar_withholding.field_l10n_ar_earnings_scale_line__percentage
@@ -358,18 +365,21 @@ msgid ""
 "of the previous month - non-taxable minimum) that exceeds the 'From $' of "
 "this bracket."
 msgstr ""
+"Porcentaje que se aplica a la parte del importe imponible (base imponible + "
+"base imponible del mes anterior - mínimo no imponible) que excede el 'Desde "
+"$' de este tramo."
 
 #. module: l10n_ar_withholding
 #. odoo-python
 #: code:addons/l10n_ar_withholding/models/account_payment.py:0
 msgid "Please enter Sequence Number for tax %(tax_name)s"
-msgstr ""
+msgstr "Ingresa el número de secuencia para el impuesto %(tax_name)s"
 
 #. module: l10n_ar_withholding
 #. odoo-python
 #: code:addons/l10n_ar_withholding/wizards/account_payment_register.py:0
 msgid "Please enter Sequence Number for tax %(tax_names)s"
-msgstr ""
+msgstr "Ingresa el número de secuencia para los impuestos %(tax_names)s"
 
 #. module: l10n_ar_withholding
 #: model_terms:ir.ui.view,arch_db:l10n_ar_withholding.view_partner_form
@@ -396,7 +406,7 @@ msgstr "Impuesto"
 #. odoo-python
 #: code:addons/l10n_ar_withholding/models/account_tax.py:0
 msgid "The earnings tax type must have an ARCA Code."
-msgstr ""
+msgstr "El tipo de impuesto a los ingresos debe tener un código ARCA."
 
 #. module: l10n_ar_withholding
 #. odoo-python
@@ -405,6 +415,8 @@ msgid ""
 "The tax %(tax_name)s withholds according to an earnings scale, please set "
 "the scale it uses."
 msgstr ""
+"El impuesto %(tax_name)s retiene según una escala de ganancias. Define la "
+"escala que utiliza."
 
 #. module: l10n_ar_withholding
 #: model:ir.model.fields,help:l10n_ar_withholding.field_l10n_ar_earnings_scale_line__to_amount
@@ -413,6 +425,9 @@ msgid ""
 "partner - non-taxable minimum) must be between the amount of the 'From $' "
 "column and the amount of this column."
 msgstr ""
+"El importe imponible (base imponible + bases imponibles aplicadas este mes "
+"al mismo impuesto y contacto - mínimo no imponible) debe estar entre el "
+"importe de la columna 'Desde $' y el importe de esta columna."
 
 #. module: l10n_ar_withholding
 #: model:ir.model.fields,field_description:l10n_ar_withholding.field_l10n_ar_earnings_scale_line__to_amount
@@ -435,21 +450,24 @@ msgid ""
 "What the brackets below this one withhold in full, to be added to the "
 "percentage this bracket applies to what exceeds its 'From $'."
 msgstr ""
+"Importe que retienen en su totalidad los tramos inferiores a este, que se "
+"suma al porcentaje que este tramo aplica al excedente de su columna 'Desde "
+"$'."
 
 #. module: l10n_ar_withholding
 #: model_terms:ir.ui.view,arch_db:l10n_ar_withholding.account_tax_view_search_inherit_l10n_ar_withholding
 msgid "Withhold Type"
-msgstr ""
+msgstr "Tipo de retención"
 
 #. module: l10n_ar_withholding
 #: model_terms:ir.ui.view,arch_db:l10n_ar_withholding.view_tax_form-l10n_ar
 msgid "Withholding Options"
-msgstr ""
+msgstr "Opciones de retención"
 
 #. module: l10n_ar_withholding
 #: model_terms:ir.ui.view,arch_db:l10n_ar_withholding.view_tax_form-l10n_ar
 msgid "Withholding Type"
-msgstr ""
+msgstr "Tipo de retención"
 
 #. module: l10n_ar_withholding
 #: model_terms:ir.ui.view,arch_db:l10n_ar_withholding.view_afip_earnings_table_scale_form
@@ -457,6 +475,8 @@ msgid ""
 "Withholding amount = (Base amount - row 'From $') * row percentage / 100 + "
 "row fixed amount ('$' column)"
 msgstr ""
+"Importe de la retención = (Importe base - fila 'Desde $') * porcentaje de la "
+"fila / 100 + importe fijo de la fila (columna '$')"
 
 #. module: l10n_ar_withholding
 #. odoo-python
@@ -486,201 +506,4 @@ msgstr "ref"
 #. module: l10n_ar_withholding
 #: model:ir.model,name:l10n_ar_withholding.model_account_withholding_line
 msgid "withholding line"
-msgstr ""
-
-#~ msgid "<span>Amount</span>"
-#~ msgstr "<span>Cantidad</span>"
-
-#~ msgid "<span>Base</span>"
-#~ msgstr "<span>Base</span>"
-
-#~ msgid "<span>Tax</span>"
-#~ msgstr "<span>Impuesto</span>"
-
-#~ msgid "<span>Withholding number</span>"
-#~ msgstr "<span>Número de retención</span>"
-
-#~ msgid ""
-#~ "A payment cannot have withholding if the payment method has no "
-#~ "outstanding accounts"
-#~ msgstr ""
-#~ "Un pago no puede tener retención si el método de pago no tiene cuentas "
-#~ "pendientes."
-
-#~ msgid ""
-#~ "Account that will be set on lines created to represent the tax base "
-#~ "amounts."
-#~ msgstr ""
-#~ "Cuenta que se mostrará en las líneas creadas para representar las "
-#~ "cantidades base de impuestos."
-
-#~ msgid "Amount"
-#~ msgstr "Cantidad"
-
-#~ msgid "Argentina Tax Type"
-#~ msgstr "Tipo de impuesto Argentino"
-
-#~ msgid "Argentina Withholding Payment Type"
-#~ msgstr "Tipo de retención Argentina"
-
-#~ msgid "Base Amount"
-#~ msgstr "Cantidad base"
-
-#~ msgid ""
-#~ "Calculation of the withholding amount: From the taxable amount (tax base "
-#~ "+ tax bases applied this month to same tax and partner - non-taxable "
-#~ "minimum) subtract the immediately previous amount of the column 'S/ "
-#~ "Exceeding $' to detect which row to work with and apply the percentage of "
-#~ "said row to the result of the subtraction. Then add to this amount the "
-#~ "amount of the '$' column."
-#~ msgstr ""
-#~ "Cálculo del impuesto de retención: Del monto imponible (monto base + "
-#~ "montos base aplicados en este mes al mismo impuesto y al mismo contacto - "
-#~ "mínimo no imponible) restar el monto inmediato anterior a la columna 'S/ "
-#~ "Excedente de $' para detectar con que fila trabajar y aplicar el "
-#~ "porcentaje de dicha fila al resultado de la resta. Luego agregar a dicho "
-#~ "monto el monto de la columna '$'. "
-
-#~ msgid "Config Settings"
-#~ msgstr "Ajustes de configuración"
-
-#~ msgid "Customer Payment"
-#~ msgstr "Pago de cliente"
-
-#~ msgid "Customer Payment Withholding"
-#~ msgstr "Retención Pago de Cliente"
-
-#~ msgid ""
-#~ "From the taxable amount (tax base + tax bases applied this month to same "
-#~ "tax and partner - non-taxable minimum) subtract the immediately previous "
-#~ "amount of this column to detect which row to work with and apply the "
-#~ "percentage of said row to the result of the subtraction."
-#~ msgstr ""
-#~ "Al monto imponible (monto base + montos bases aplicados este mes al mismo "
-#~ "impuesto y contacto - mínimo no imponible), restar el monto inmediato "
-#~ "anterior a esta columna para determinar con qué fila trabajar y aplicar "
-#~ "el porcentaje de dicha fila al resultado de la resta."
-
-#~ msgid ""
-#~ "If no sequence provided then it will be required for you to enter "
-#~ "withholding number when registering one."
-#~ msgstr ""
-#~ "Si no se ingresa ninguna secuencia, se le pedirá ingresar un número de "
-#~ "retención al registrar uno."
-
-#~ msgid "Journal Entry"
-#~ msgstr "Asiento contable"
-
-#~ msgid "L10N Ar Adjustment Warning"
-#~ msgstr "Advertencia de ajuste para L10N Ar"
-
-#~ msgid "L10N Ar Net Amount"
-#~ msgstr "Cantidad neta L10N Ar"
-
-#~ msgid "Minimum Treshold"
-#~ msgstr "Retención mínima"
-
-#~ msgid "Net amount after withholdings"
-#~ msgstr "Cantidad neta después de retenciones"
-
-#~ msgid "Number"
-#~ msgstr "Número"
-
-#~ msgid "Other"
-#~ msgstr "Otro"
-
-#~ msgid "Payment Register"
-#~ msgstr "Registro de pago"
-
-#~ msgid "Payment register withholding lines"
-#~ msgstr "Líneas de retención del registro de pago"
-
-#~ msgid ""
-#~ "Percentage to apply to the result of the subtraction between the taxable "
-#~ "amount (tax base + tax basis of the previous month - non-taxable minimum) "
-#~ "and the immediately previous amount of 'S/ Exced. from $' column."
-#~ msgstr ""
-#~ "Porcentaje a aplicar al resultado de la resta entre el monto imponible "
-#~ "(monto base + montos bases del mismo mes - mínimo no imponible) y el "
-#~ "monto inmediato anterior a la columna 'S/ Exced. from $'."
-
-#~ msgid "Please enter withholding number for tax %s"
-#~ msgstr "Ingrese el número de retención para el impuesto %s"
-
-#~ msgid "Purchases"
-#~ msgstr "Compras"
-
-#~ msgid "S/ Exceeding $"
-#~ msgstr "S/ Excedente de $"
-
-#~ msgid "Sales"
-#~ msgstr "Ventas"
-
-#~ msgid "Tax Base Account"
-#~ msgstr "Cuenta del impuesto base"
-
-#~ msgid "Tax Type"
-#~ msgstr "Tipo de Impuesto"
-
-#~ msgid "The payment's currency."
-#~ msgstr "La moneda del pago."
-
-#~ msgid ""
-#~ "The taxable amount (tax base + tax bases applied this month to same tax "
-#~ "and partner - non-taxable minimum) must be between the amount in the 'S/ "
-#~ "Exced' column. of $' and the amount of this column."
-#~ msgstr ""
-#~ "El monto imponible (monto base + montos bases aplicados este mes al mismo "
-#~ "impuesto y al mismo contacto - mínimo no imponible) debe estar entre el "
-#~ "monto en columna 'S/ Exced' y monto $' y el monto de esta columna."
-
-#~ msgid ""
-#~ "To obtain the withholding amount first from the taxable amount (tax base "
-#~ "+ tax bases applied this month to same tax and partner - non-taxable "
-#~ "minimum) subtract the immediately previous amount of 'S/ Exced. of $' "
-#~ "column to detect which row to work with and apply the percentage of said "
-#~ "row to the result of the subtraction. Then add the amount of this column "
-#~ "to the result of applying the percentage."
-#~ msgstr ""
-#~ "Para obtener el monto de retención primero al monto retenible (monto base "
-#~ "+ montos bases aplicados este mes al mismo impuesto y contacto - mínimo "
-#~ "no imponible) restar el monto inmediato anterior de la columna 'S/ Exced. "
-#~ "of $' para detectar con que fila trabajar y aplicar el porcentaje de "
-#~ "dicha fila al resultado de la resta. Luego sumar el monto de esta columna "
-#~ "al resultado de aplicar el porcentaje."
-
-#~ msgid "Total"
-#~ msgstr "Total"
-
-#~ msgid "Vendor Payment"
-#~ msgstr "Pago de proveedor"
-
-#~ msgid "Vendor Payment Withholding"
-#~ msgstr "Retención Pago de Proveedor"
-
-#~ msgid "WTH Sequence"
-#~ msgstr "Secuencia de Retención"
-
-#~ msgid "WTH Tax"
-#~ msgstr "Impuesto de retención"
-
-#~ msgid "Withholding"
-#~ msgstr "Retención"
-
-#~ msgid "Withholding Number"
-#~ msgstr "Número de retención"
-
-#~ msgid ""
-#~ "Withholding amount = (Base amount - immediately previous amount of the "
-#~ "column 'S/ Exceeding $') * row percentage / 100 + row fixed amount ('$' "
-#~ "column)"
-#~ msgstr ""
-#~ "Monto de retención = (Monto base - monto inmediato previo anterior a la "
-#~ "columna 'S/ Excedente de $') * porcentaje de la fila / 100 + monto fijo "
-#~ "de la fila (columna '$')"
-
-#~ msgid "Withholding tax for supplier or customer payments."
-#~ msgstr "Impuesto de retención para pagos de proveedor o de cliente."
-
-#~ msgid "Withholdings"
-#~ msgstr "Retenciones"
+msgstr "línea de retención"
