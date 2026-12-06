@@ -2,11 +2,14 @@ import { describe, expect, test } from "@odoo/hoot";
 import { setInputFiles } from "@odoo/hoot-dom";
 import {
     contains,
+    defineActions,
     defineModels,
     fields,
+    getService,
     mockService,
     models,
     mountView,
+    mountWebClient,
     onRpc,
 } from "@web/../tests/web_test_helpers";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
@@ -14,6 +17,7 @@ import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 class Partner extends models.Model {
     name = fields.Char();
     type = fields.Char();
+    actionable_errors = fields.Json();
 
     _records = [
         {
@@ -184,5 +188,68 @@ describe("PaymentTermsLineWidget", () => {
         await contains(".o_data_row .o_data_cell").click();
         // make sure the new record is still there
         expect(".o_data_row").toHaveCount(4);
+    });
+});
+
+describe("ActionableErrors", () => {
+    const HELP = '<p class="o_view_nocontent_smiling_face">Create a partner</p>';
+
+    /**
+     * Opens a partner whose Json field holds an error, as the server sends it:
+     * the action dict has gone through JSON, so its help is a mere string.
+     */
+    async function openErrorAction(help) {
+        defineActions([
+            {
+                id: 42,
+                name: "Partners",
+                res_model: "partner",
+                views: [[false, "list"]],
+                help: HELP,
+            },
+        ]);
+        Partner._records[0].actionable_errors = {
+            no_partner: {
+                message: "No partner found.",
+                action_text: "Create it.",
+                action: {
+                    id: 42,
+                    type: "ir.actions.act_window",
+                    name: "Partners",
+                    res_model: "partner",
+                    view_mode: "list",
+                    domain: [["id", "=", 0]],
+                    help,
+                },
+            },
+        };
+        Partner._views.form = `
+            <form>
+                <field name="actionable_errors" widget="actionable_errors"/>
+            </form>
+        `;
+
+        await mountWebClient();
+        await getService("action").doAction({
+            type: "ir.actions.act_window",
+            res_model: "partner",
+            res_id: 7,
+            views: [[false, "form"]],
+        });
+        await contains("div[name=no_partner] a").click();
+        expect(".o_list_view").toHaveCount(1);
+    }
+
+    test("action opened from an error renders its help as HTML", async () => {
+        await openErrorAction(HELP);
+        expect(".o_view_nocontent .o_view_nocontent_smiling_face").toHaveText("Create a partner");
+        expect(".o_view_nocontent").not.toHaveText(/<p/);
+    });
+
+    test("help of an error action is not trusted as HTML when it isn't the action's", async () => {
+        await openErrorAction('<p class="o_view_nocontent_smiling_face">Injected</p><img src="x">');
+        expect(".o_view_nocontent_smiling_face").toHaveCount(0);
+        expect(".o_view_nocontent img").toHaveCount(0);
+        expect(".o_view_nocontent").toHaveText(/<p class/);
     });
 });
