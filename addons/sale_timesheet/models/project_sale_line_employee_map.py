@@ -78,6 +78,8 @@ class ProjectSaleLineEmployeeMap(models.Model):
 
     @api.depends('employee_id.hourly_cost')
     def _compute_cost(self):
+        # Unless manually changed, the cost is the current hourly cost of the employee:
+        # timesheets then use the employee's cost on their own date (see `_hourly_cost`).
         self.env.remove_to_compute(self._fields['is_cost_changed'], self)
         for map_entry in self:
             if not map_entry.is_cost_changed:

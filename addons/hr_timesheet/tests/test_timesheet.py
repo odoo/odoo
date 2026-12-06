@@ -372,6 +372,28 @@ class TestTimesheet(TestCommonTimesheet):
             'amount': -12.0,
         }])
 
+    def test_timesheet_amount_uses_hourly_cost_at_date(self):
+        """ The amount of a timesheet is valued with the hourly cost of the employee
+            on the date of the timesheet, also when it is recomputed later.
+        """
+        self.empl_employee.version_id.date_version = '2022-01-01'
+        self.empl_employee.hourly_cost = 10.0
+        self.empl_employee.create_version({'date_version': '2022-02-01', 'hourly_cost': 20.0})
+        timesheets = self.env['account.analytic.line'].with_user(self.user_employee).create([{
+            'project_id': self.project_customer.id,
+            'task_id': self.task1.id,
+            'name': '/',
+            'unit_amount': 1,
+            'date': timesheet_date,
+        } for timesheet_date in ('2022-01-31', '2022-02-01')])
+        self.assertRecordValues(timesheets, [{'amount': -10.0}, {'amount': -20.0}])
+
+        timesheets.with_user(self.user_manager).write({'unit_amount': 2})
+        self.assertRecordValues(timesheets, [{'amount': -20.0}, {'amount': -40.0}])
+
+        timesheets[0].with_user(self.user_employee).date = '2022-02-01'
+        self.assertEqual(timesheets[0].amount, -40.0, "Moving the timesheet to another date uses the cost of that date")
+
     def test_recompute_partner_from_task_customer_change(self):
         partner2 = self.env['res.partner'].create({
             'name': 'Customer Task 2',
