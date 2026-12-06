@@ -7,8 +7,10 @@ from odoo import fields, http
 from odoo.exceptions import AccessError
 from odoo.fields import Domain
 from odoo.http import request
+from odoo.tools import plaintext2html
 
 from odoo.addons.mail.controllers.webclient import WebclientController
+from odoo.addons.mail.models.discuss.mail_message import FORWARD_CHANNEL_TYPES
 from odoo.addons.mail.tools.discuss import Store, mail_route
 from odoo.addons.mail.tools.store_handler import store_handler
 
@@ -139,6 +141,43 @@ class DiscussChannelWebclientController(WebclientController):
                 lambda res: res.one("channel", "_store_channel_fields", value=resolve_channel),
             )
             self.store_has_hidden_channels(store)
+
+    @store_handler("/discuss/message/forward/recent_conversations")
+    def store_forward_recent_conversations(self, store: Store, limit):
+        # sudo: discuss.channel.member - only the user's own members, for performance: the
+        # channels are then searched with their access rules.
+        channel_ids = self.env["discuss.channel.member"].sudo().search_fetch(
+            [("is_self", "=", True), ("is_pinned", "=", True)], ["channel_id"],
+        ).channel_id.ids
+        channels = self.env["discuss.channel"].search_fetch(
+            [("id", "in", channel_ids), ("channel_type", "in", FORWARD_CHANNEL_TYPES)],
+            limit=limit,
+            order="last_interest_dt DESC, id DESC",
+        )
+        store.resolve_data_request(
+            lambda res: res.many("channels", "_store_channel_fields", value=channels),
+        )
+
+    @store_handler("/discuss/message/forward", readonly=False)
+    def store_forward_message(self, store: Store, message_id, channel_ids=(), partner_ids=(), body=None):
+        # the messages of records are forwarded by email, from their chatter
+        message = request.env["mail.message"].search(
+            [("id", "=", message_id), ("model", "=", "discuss.channel")],
+        )
+        if not message:
+            raise NotFound()
+        channels = request.env["discuss.channel"].search([
+            ("id", "in", channel_ids),
+            ("is_member", "=", True),
+            ("channel_type", "in", FORWARD_CHANNEL_TYPES),
+        ])
+        partners = request.env["res.partner"].search([("id", "in", partner_ids)])
+        messages = message._forward(
+            channels, partners, body=plaintext2html(body) if body else None,
+        )
+        store.add(messages.channel_id, "_store_channel_fields").add(
+            messages, "_store_message_fields",
+        )
 
     @store_handler("/discuss/create_channel", audience="everyone", readonly=False)
     def store_create_channel(self, store: Store, name, group_id, is_readonly):

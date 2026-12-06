@@ -17,6 +17,7 @@ from . import test_discuss_mail_presence
 from . import test_discuss_meetings
 from . import test_discuss_messaging_menu
 from . import test_discuss_mention_suggestions
+from . import test_discuss_message_forward
 from . import test_discuss_message_update_controller
 from . import test_discuss_reaction_controller
 from . import test_discuss_res_role

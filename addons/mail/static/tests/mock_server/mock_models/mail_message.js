@@ -339,6 +339,20 @@ export class MailMessage extends models.ServerModel {
                 sudo: true,
             });
         }
+        // discuss override: forwarded messages (mock: every original message is readable)
+        res.attr("is_forwarded", undefined, { predicate: (m) => m.is_forwarded });
+        if (res.is_for_current_user()) {
+            res.one(
+                "forwarded_from_id",
+                (r) => {
+                    r.extend(["model", "res_id"]);
+                    r.one("thread", ["display_name"], { as_thread: true, sudo: true });
+                },
+                { predicate: (m) => m.forwarded_from_id }
+            );
+        } else {
+            res.one("forwarded_from_id", [], { predicate: (m) => m.forwarded_from_id });
+        }
     }
 
     /**

@@ -748,9 +748,10 @@ test("Can right-click on message to opens message actions dropdown", async () =>
     await animationFrame();
     await expect.waitForSteps(["Message.onContextMenu", "Message.onOpenRightClickMenu"]);
     expect(lastOnContextMenuEv.defaultPrevented).toBe(true);
-    await waitFor(".o-dropdown-item:count(7)");
+    await waitFor(".o-dropdown-item:count(8)");
     await waitFor(".o-dropdown-item:contains('Add a Reaction'):count(1)");
     await waitFor(".o-dropdown-item:contains('Bookmark'):count(1)");
+    await waitFor(".o-dropdown-item:contains('Forward'):count(1)");
     await waitFor(".o-dropdown-item:contains('Mark as Unread'):count(1)");
     await waitFor(".o-dropdown-item:contains('Reply'):count(1)");
     await waitFor(".o-dropdown-item:contains('Reply'):count(1)");
@@ -2970,7 +2971,8 @@ test("Read-only channel member cannot respond or create subthread", async () => 
         ".o-mail-Message .o-mail-QuickReactionMenu-toggler[title='Add a Reaction']:count(1)"
     );
     await contains(".o-mail-Message .o-mail-ActionList-button[title='Expand']:count(1)").click();
-    await waitFor(".o-dropdown-item:count(3)");
+    await waitFor(".o-dropdown-item:count(4)");
+    await waitFor(".o-dropdown-item:text('Forward'):count(1)");
     await waitFor(".o-dropdown-item:text('Mark as Unread'):count(1)");
     await waitFor(".o-dropdown-item:text('Bookmark'):count(1)");
     await waitFor(".o-dropdown-item:text('Copy Text'):count(1)");
@@ -3005,8 +3007,9 @@ test("Read-only channel have reactions for admin", async () => {
         ".o-mail-Message .o-mail-QuickReactionMenu-toggler[title='Add a Reaction']:count(1)"
     );
     await contains(".o-mail-Message .o-mail-ActionList-button[title='Expand']:count(1)").click();
-    await waitFor(".o-dropdown-item:count(6)");
+    await waitFor(".o-dropdown-item:count(7)");
     await waitFor(".o-dropdown-item:text('Reply'):count(1)");
+    await waitFor(".o-dropdown-item:text('Forward'):count(1)");
     await waitFor(".o-dropdown-item:text('Bookmark'):count(1)");
     await waitFor(".o-dropdown-item:text('Copy Text'):count(1)");
     await waitFor(".o-dropdown-item:text('Create Thread'):count(1)");
