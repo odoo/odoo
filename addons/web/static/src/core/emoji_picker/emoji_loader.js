@@ -96,7 +96,7 @@ class EmojiLoader {
     // Loader metadata
     /**
      * @private
-     * @type {Promise<EmojiLoader> & { abort: () => void } | null}
+     * @type {Promise<EmojiLoader> | null}
      */
     _loadingPromise = null;
     /**
@@ -118,21 +118,19 @@ class EmojiLoader {
      * Entry point to load emoji data (stored in
      * **`@web/core/emoji_picker/emoji_data.js`**).
      *
-     * This function is memoized on the 'emojiLoader' singleton, so it will always
-     * return the same promise.
+     * The loading is memoized on the 'emojiLoader' singleton: every call waits
+     * for the same loading, and gets its own promise that it can abort.
      *
-     * If the promise fails (e.g. by being aborted, or because it was run in a tour
-     * that has ended), it is left pending forever, and the promise kept by the
-     * loader is reset to allow retrying to fetch emoji data.
+     * The returned promise never settles if the loading fails or if it is
+     * aborted. A later call retries a failed loading. Aborting a call does not
+     * affect the other calls.
+     *
+     * @returns {Promise<EmojiLoader> & { abort: () => void }}
      */
     load() {
         if (!this._loadingPromise) {
-            let aborted = false;
             this._loadingPromise = this.loadEmojiBundle()
                 .then(() => {
-                    if (aborted) {
-                        return Promise.reject("loading aborted");
-                    }
                     const { categories, emojis } = processEmojiData();
                     this.categories = markRaw(categories);
                     this.emojis = markRaw(emojis);
@@ -144,11 +142,15 @@ class EmojiLoader {
                     this._loadingPromise = null;
                     return new Promise(() => {});
                 });
-            this._loadingPromise.abort = function abort() {
-                aborted = true;
-            };
         }
-        return this._loadingPromise;
+        let aborted = false;
+        const promise = this._loadingPromise.then((loader) =>
+            aborted ? new Promise(() => {}) : loader
+        );
+        promise.abort = function abort() {
+            aborted = true;
+        };
+        return promise;
     }
 
     /**
