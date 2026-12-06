@@ -212,11 +212,21 @@ class L10n_FrFecExportWizard(models.TransientModel):
                 if (not unaffected_earnings_line
                     and unaffected_earnings_results
                     and (unaffected_earnings_results[11] != '0,00'
+<<<<<<< 9d6046a471edb926e92ba87dbf98318ae38e8f04
                          or unaffected_earnings_results[12] != '0,00')):
                     # search an unaffected earnings account
                     unaffected_earnings_account = self.env['account.account'].search([
                         ('account_type', '=', 'equity_unaffected')
                     ], order='code desc', limit=1)
+||||||| f93a771dd2002ca7acaad19eba0f7d1cdc21380d
+                        or unaffected_earnings_results[12] != '0,00')):
+                    # search an unaffected earnings account
+                    unaffected_earnings_account = self.env['account.account'].search([
+                        ('account_type', '=', 'equity_unaffected')
+                    ], order='code desc', limit=1)
+=======
+                        or unaffected_earnings_results[12] != '0,00')):
+>>>>>>> c54a30d75559e38173b8eed19d1707ae6f10a637
                     if unaffected_earnings_account:
                         unaffected_earnings_results[4] = unaffected_earnings_account.code
                         unaffected_earnings_results[5] = unaffected_earnings_account.name
