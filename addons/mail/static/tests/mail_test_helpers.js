@@ -5,13 +5,16 @@ import {
 } from "@bus/../tests/bus_test_helpers";
 import {
     after,
+    animationFrame,
     before,
+    drag,
     expect,
     getFixture,
     globals,
     hover as hootHover,
     mockPermission,
     queryFirst,
+    queryRect,
     registerDebugInfo,
     resize,
     rightClick as hootRightClick,
@@ -971,6 +974,50 @@ export async function hover(selector) {
 export async function rightClick(selector) {
     await mailContains(selector);
     await hootRightClick(selector);
+}
+
+/**
+ * Drags the element from its center by the given distance, then releases it over the element,
+ * as a real pointer does when the element follows it.
+ *
+ * @param {string} selector
+ * @param {number} dx
+ * @param {number} dy
+ */
+export async function dragBy(selector, dx, dy) {
+    await mailContains(selector);
+    const { left, top, width, height } = queryRect(selector);
+    const { moveTo, drop } = await drag(selector);
+    await moveTo(document.body, {
+        position: { x: left + width / 2 + dx, y: top + height / 2 + dy },
+    });
+    await animationFrame();
+    await drop(selector);
+    await animationFrame();
+}
+
+/**
+ * @param {string} selector
+ * @returns {{ left: number, top: number, width: number, height: number }} the place of the
+ *  element in the fixture, which is the screen of the tested app
+ */
+export function getRectInFixture(selector) {
+    const fixture = queryRect(getFixture());
+    const { left, top, width, height } = queryRect(selector);
+    return { left: left - fixture.left, top: top - fixture.top, width, height };
+}
+
+/**
+ * Checks the place of the element in the fixture, within a pixel.
+ *
+ * @param {string} selector
+ * @param {{ left: number, top: number, width: number, height: number }} expected
+ */
+export function expectRectInFixture(selector, expected) {
+    const rect = getRectInFixture(selector);
+    for (const [key, value] of Object.entries(expected)) {
+        expect(rect[key]).toBeCloseTo(value, { message: `${key} of ${selector}` });
+    }
 }
 
 /**

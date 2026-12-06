@@ -4,8 +4,9 @@
 <t t-name="mail.ChatHub">
     <div class="o-mail-ChatHub d-print-none" t-att-class="{'o-dragged': this.position.dragged}" t-ref="this.root">
         <t t-set="visibleChatWindows" t-value="this.chatHub.compact ? this.chatHub.opened.filter(({ bypassCompact }) => bypassCompact) : this.chatHub.opened "/>
+        <t t-set="rowOffsets" t-value="this.chatHub.rowOffsets(visibleChatWindows)"/>
         <t t-foreach="visibleChatWindows" t-as="cw" t-key="cw.localId">
-            <ChatWindow chatWindow="cw" t-if="cw.canShow" right="this.chatHub.BUBBLE_START + this.chatHub.BUBBLE + (this.chatHub.BUBBLE_OUTER*2) + (visibleChatWindows.length - cw_index - 1) * (this.chatHub.WINDOW + this.chatHub.WINDOW_INBETWEEN * 2)"/>
+            <ChatWindow chatWindow="cw" t-if="cw.canShow" right="rowOffsets.get(cw.localId) ?? 0"/>
         </t>
         <div class="o-mail-ChatHub-bubbles position-fixed d-flex flex-column align-content-start justify-content-end align-items-center" t-attf-style="top: {{this.position.top}}; left: {{this.position.left}}; right: {{this.position.right}}; --mail-ChatHub-bubbles-bottom: {{this.position.bottom}}" t-att-class="this.bubblesAttClass" t-ref="this.bubblesRef">
             <div class="d-flex flex-column align-content-start justify-content-end align-items-center o-gap-1_5">

@@ -1,5 +1,16 @@
-.o-mail-ChatWindow {
+.o-mail-ChatWindow, .o-mail-ChatWindow-resizeFrame {
     width: var(--o-mail-ChatWindow-width);
+}
+
+.o-mail-ChatWindow:not(.o-mobile), .o-mail-ChatWindow-resizeFrame {
+    height: Min(95vh, calc(var(--o-mail-ChatWindow-width) * 15 / 9));
+}
+
+.o-mail-ChatWindow-resizeFrame {
+    bottom: 0;
+}
+
+.o-mail-ChatWindow {
     background-color: var(--o-mail-discussMainBgColor);
 
     z-index: var(--o-bs-zindex-sticky);
@@ -7,7 +18,6 @@
         z-index: var(--mail-ChatWindow-mobileZindex, calc(var(--o-bs-zindex-sticky) - 2)) !important;
     }
     &:not(.o-mobile) {
-        height: Min(95vh, calc(var(--o-mail-ChatWindow-width) * 15 / 9));
         border-radius: calc(var(--o-mail-Composer-chatWindowVPadding) + var(--o-mail-Composer-pillRadiusBase));
         /* Translucent ring, visible on any host background. */
         box-shadow: 0 0 0 1px rgba(136, 136, 136, .35), var(--box-shadow-sm);

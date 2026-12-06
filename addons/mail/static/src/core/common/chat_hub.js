@@ -95,6 +95,23 @@ export class ChatHub extends Component {
                 );
             }
         }
+        if (this.chatHub.canResetAllPositionsAndSizes) {
+            actions.push(
+                new Action({
+                    owner: this,
+                    id: "reset-all-positions-and-sizes",
+                    definition: {
+                        name: _t("Reset chat window positions and sizes"),
+                        icon: "undo",
+                        onSelected: () => {
+                            this.chatHub.resetAllPositionsAndSizes();
+                            this.options.close();
+                        },
+                    },
+                    store: this.store,
+                })
+            );
+        }
         if (this.position.dragged) {
             actions.push(
                 new Action({
