@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 20:29+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Korean <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -53,14 +53,28 @@ msgstr " [회계 처리 %s]"
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_lot.py:0
-msgid "%(lot)s price update from %(old_price)s to %(new_price)s by %(user)s"
+msgid ""
+"%(lot)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by %"
+"(user)s"
 msgstr ""
-"%(lot)s 가격 업데이트: %(old_price)s 에서 %(new_price)s 으로 %(user)s 작업"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product_value.py:0
+msgid ""
+"%(move)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by "
+"%(user)s"
+msgstr ""
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "%(quantity)s %(uom)s at product's cost"
+msgstr ""
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.view_move_form
+msgid "<span class=\"o_stat_text\">Product Value</span>"
 msgstr ""
 
 #. module: stock_account
@@ -94,6 +108,11 @@ msgstr "AVCO 값"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_res_groups
 msgid "Access Groups"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__account_move_id
+msgid "Account Move"
 msgstr ""
 
 #. module: stock_account
@@ -146,6 +165,16 @@ msgstr "가치 조정: %(product)s"
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Adjusted on %(date)s by %(user)s"
 msgstr "수정일 %(date)s 수정 작업자 %(user)s"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__adjustment
+msgid "Adjustment"
+msgstr ""
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
+msgid "Adjustments"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_res_config_settings__module_stock_landed_costs
@@ -262,9 +291,17 @@ msgid "Cost Method"
 msgstr "원가계산법"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_res_company__account_cost_of_production_account_id
 #: model_terms:ir.ui.view,arch_db:stock_account.view_location_form_inherit
 msgid "Cost of Production"
 msgstr "생산원가"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product.py:0
+msgid ""
+"Cost update from %(old_value)s to %(new_value)s for %(quantity)s by %(user)s"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_category__property_cost_method
@@ -326,6 +363,13 @@ msgstr ""
 "가 사용됩니다."
 
 #. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_res_company__account_cost_of_production_account_id
+msgid ""
+"Default account used to value stock moves to and from production locations "
+"that don't have an account set."
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__description
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__description
 msgid "Description"
@@ -366,6 +410,11 @@ msgstr "표시명"
 #: model:res.groups,name:stock_account.group_lot_on_invoice
 msgid "Display Serial & Lot Number on Invoices"
 msgstr "청구서에 일련번호 및 로트 번호 표시"
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
+msgid "Done By"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_location__valuation_account_id
@@ -427,6 +476,13 @@ msgstr ""
 #: model:ir.model.fields,help:stock_account.field_stock_lot__lot_valuated
 msgid "If checked, the valuation will be specific by Lot/Serial number."
 msgstr "이 옵션을 선택하면 평가가 로트/일련번호에만 적용됩니다."
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_stock_move__order_partner_id
+msgid ""
+"If the move originates from a document from another company, contains that "
+"company's partner, otherwise the move's partner."
+msgstr ""
 
 #. module: stock_account
 #. odoo-python
@@ -493,6 +549,8 @@ msgid "Is valued inside the company"
 msgstr "회사 내 가치 평가 여부"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product_value.py:0
 #: model:ir.model,name:stock_account.model_account_move
 msgid "Journal Entry"
 msgstr "전표 입력"
@@ -553,14 +611,53 @@ msgid "Move"
 msgstr "이동"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__new_cost
+msgid "New Unit Cost"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__new_value
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_form_view
 msgid "New Value"
 msgstr "신규 가격"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__old_cost
+msgid "Old Unit Cost"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__old_value
+msgid "Old Value"
+msgstr ""
+
+#. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Only is set (= True) is supported in search for remaining_qty."
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_stock_move__origin_company_id
+msgid ""
+"Only set if the move is generated from a document belonging to another "
+"company"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__order_partner_id
+msgid "Order Partner"
+msgstr ""
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__origin_company_id
+msgid "Origin Company"
+msgstr ""
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Others"
 msgstr ""
 
 #. module: stock_account
@@ -574,15 +671,10 @@ msgid "Price Unit"
 msgstr "가격 단위"
 
 #. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/product.py:0
-msgid "Price update from %(old_price)s to %(new_price)s by %(user)s"
-msgstr ""
-
-#. module: stock_account
 #: model:ir.model,name:stock_account.model_product_template
 #: model:ir.model.fields,field_description:stock_account.field_product_value__product_id
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__product_id
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
 msgid "Product"
 msgstr "품목"
 
@@ -609,7 +701,12 @@ msgid "Product Quantity Updated"
 msgstr "품목 수량이 업데이트되었습니다"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/account_move.py:0
 #: model:ir.model,name:stock_account.model_product_value
+#: model:ir.model.fields,field_description:stock_account.field_account_bank_statement_line__product_value_id
+#: model:ir.model.fields,field_description:stock_account.field_account_move__product_value_id
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__product_value_ids
 #: model:ir.model.fields.selection,name:stock_account.selection__stock_avco_report__res_model_name__product_value
 msgid "Product Value"
 msgstr "품목 금액"
@@ -641,6 +738,11 @@ msgstr "프로덕션 WIP 간접비 계정"
 #: model:ir.model,name:stock_account.model_stock_quant
 msgid "Quant"
 msgstr "수량"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__quantity
+msgid "Quantity"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__reference
@@ -708,8 +810,6 @@ msgid "Stock Replenishment Report"
 msgstr "재고 재보충 보고서"
 
 #. module: stock_account
-#. odoo-javascript
-#: code:addons/stock_account/static/src/stock_account_forecasted/forecasted_header.js:0
 #: model:ir.model,name:stock_account.model_account_stock_valuation_report
 msgid "Stock Valuation"
 msgstr "재고 평가"
@@ -718,6 +818,13 @@ msgstr "재고 평가"
 #: model:ir.model.fields,field_description:stock_account.field_stock_location__valuation_account_id
 msgid "Stock Valuation Account"
 msgstr "재고 평가 계정"
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_product_value__product_tracking
+msgid ""
+"Technical field holding the tracking method. False on a storable product "
+"means it's tracked by quantity only."
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_product_product__company_currency_id
@@ -784,6 +891,11 @@ msgid "Total Value"
 msgstr "총계"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__product_tracking
+msgid "Tracking Method"
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_picking
 msgid "Transfer"
 msgstr "전송"
@@ -830,6 +942,12 @@ msgid "Valuation"
 msgstr "평가"
 
 #. module: stock_account
+#: model:ir.actions.act_window,name:stock_account.product_value_list_action
+#: model:ir.ui.menu,name:stock_account.valuation_adjustments_menu
+msgid "Valuation Adjustments"
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_product__company_currency_id
 #: model:ir.model.fields,field_description:stock_account.field_stock_lot__company_currency_id
 msgid "Valuation Currency"
@@ -841,6 +959,12 @@ msgstr "평가 통화"
 #: model:ir.model.fields,field_description:stock_account.field_stock_lot__lot_valuated
 msgid "Valuation by Lot/Serial"
 msgstr "로트/일련번호 기준 가치 평가"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Valuation correction following a cost change on: %s"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__value
@@ -869,6 +993,12 @@ msgid "Value based on original move %(reference)s"
 msgstr ""
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Value from previous move %(references)s"
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_lot__standard_price
 msgid ""
 "Value of the lot (automatically computed in AVCO).\n"
@@ -880,6 +1010,11 @@ msgstr ""
 "        구매 비용을 알 수 없는 경우 (예: 재고 조정) 제품의 가치를 계산하는 "
 "데 사용됩니다. \n"
 "        또한 판매 주문의 마진 계산에도 사용됩니다."
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
+msgid "View Account Move"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.module.module,shortdesc:base.module_stock_account
@@ -902,14 +1037,6 @@ msgid ""
 msgstr ""
 
 #. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/stock_picking.py:0
-msgid ""
-"You cannot modify the scheduled date of operation %s because it falls within "
-"a locked fiscal period."
-msgstr ""
-
-#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__account_move_id
 msgid "stock_move_id"
 msgstr "stock_move_id"
@@ -918,131 +1045,3 @@ msgstr "stock_move_id"
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
 msgid "units"
 msgstr "기준"
-
-#~ msgid "Account"
-#~ msgstr "계정"
-
-#~ msgid "Account Chart Template"
-#~ msgstr "계정과목 일람표 서식"
-
-#~ msgid "Accrual"
-#~ msgstr "누적"
-
-#~ msgid "Closing: Stock Variation Over Period"
-#~ msgstr "마감: 기간별 재고 세부 옵션"
-
-#~ msgid "Cogs Origin"
-#~ msgstr "원산지 매출원가"
-
-#~ msgid "Credit"
-#~ msgstr "대변"
-
-#~ msgid "Daily"
-#~ msgstr "매일"
-
-#~ msgid "Debit"
-#~ msgstr "차변"
-
-#~ msgid "Ending Stock"
-#~ msgstr "기말 재고"
-
-#~ msgid "Everything is correctly closed"
-#~ msgstr "모두 알맞게 종료되었습니다"
-
-#~ msgid "Expense Account"
-#~ msgstr "경비 계정"
-
-#~ msgid "For Perpetual Continental Only"
-#~ msgstr "대륙식 영구 재고법에만 적용"
-
-#~ msgid "Initial Balance"
-#~ msgstr "기초 잔고"
-
-#~ msgid "Inventory Closing"
-#~ msgstr "재고 관리 마감"
-
-#~ msgid "Inventory Period"
-#~ msgstr "재고 기간"
-
-#~ msgid "Inventory Valuation"
-#~ msgstr "재고 자산 평가"
-
-#~ msgid "Journal Items"
-#~ msgstr "전표 항목"
-
-#~ msgid "Manual"
-#~ msgstr "수동"
-
-#~ msgid "Monthly"
-#~ msgstr "매월"
-
-#~ msgid "Periodic (at closing)"
-#~ msgstr "단기채 (마감 시)"
-
-#~ msgid "Perpetual (at invoicing)"
-#~ msgstr "장기채 (청구서 발행 시)"
-
-#~ msgid "Price Difference Account"
-#~ msgstr "가격 차이 반영 계정"
-
-#~ msgid ""
-#~ "Standard Price: The products are valued at their standard cost defined on "
-#~ "the product.\n"
-#~ "        Average Cost (AVCO): The products are valued at weighted average "
-#~ "cost.\n"
-#~ "        First In First Out (FIFO): The products are valued supposing "
-#~ "those that enter the company first will also leave it first.\n"
-#~ "        "
-#~ msgstr ""
-#~ "표준원가법: 품목에 지정되어 있는 표준 원가로 계산합니다.\n"
-#~ "        평균법 (AVCO): 가중 평균 비용으로 계산합니다.\n"
-#~ "        선입선출법 (FIFO): 먼저 회사로 입고된 품목을 먼저 출고시키는 것을 "
-#~ "가정하여 계산합니다.\n"
-#~ "        "
-
-#~ msgid "Stock Account"
-#~ msgstr "재고 계정"
-
-#~ msgid "Stock Account: Inventory Valuation Closing"
-#~ msgstr "재고 계정: 재고 가치 평가 마감"
-
-#~ msgid "Stock Closing"
-#~ msgstr "재고 마감"
-
-#~ msgid "Stock Journal"
-#~ msgstr "재고 전표"
-
-#~ msgid "Stock Variation"
-#~ msgstr "재고 변동"
-
-#~ msgid "Stock Variation Account"
-#~ msgstr "재고 세부 옵션 계정"
-
-#~ msgid "Variation Account"
-#~ msgstr "변동 계정"
-
-#~ msgid ""
-#~ "When automated inventory valuation is enabled on a product, this account "
-#~ "will hold the current value of the products."
-#~ msgstr ""
-#~ "제품에서 자동 재고 평가가 활성화되면 이 계정에 제품의 현재 가치가 유지됩니"
-#~ "다."
-
-#~ msgid ""
-#~ "When doing automated inventory valuation, this is the Accounting Journal "
-#~ "in which entries will be automatically posted when stock moves are "
-#~ "processed."
-#~ msgstr ""
-#~ "자동화된 재고가치 평가 시, 이 항목은 재고 이동을 진행할 때 자동으로 발행되"
-#~ "는 회계 전표입니다."
-
-#~ msgid ""
-#~ "Value of the product (automatically computed in AVCO).\n"
-#~ "        Used to value the product when the purchase cost is not known "
-#~ "(e.g. inventory adjustment).\n"
-#~ "        Used to compute margins on sale orders."
-#~ msgstr ""
-#~ "품목 가치입니다 (AVCO에서 자동 계산). \n"
-#~ "          매입가를 모를 경우 품목 가치 평가를 하기 위해 사용합니다 (예: 재"
-#~ "고 조정 시). \n"
-#~ "           판매주문서에서 마진을 계산할 때 사용합니다."

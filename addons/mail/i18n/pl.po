@@ -44,7 +44,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 20:05+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/mail/"
@@ -123,6 +123,70 @@ msgid ""
 "For more specific needs, you may also assign custom-defined actions\n"
 "(technically: Server Actions) to be triggered for each incoming mail.\n"
 msgstr ""
+"\n"
+"\n"
+"Czat, bramka pocztowa i kanały prywatne.\n"
+"========================================\n"
+"\n"
+"Komunikuj się ze współpracownikami, klientami i gośćmi w Odoo.\n"
+"\n"
+"Dyskusje/Czat\n"
+"-------------\n"
+"Przyjazne dla użytkownika funkcje modułu „Dyskusje” umożliwiające "
+"komunikację\n"
+"indywidualną lub grupową (czat tekstowy, rozmowy głosowe i wideorozmowy),\n"
+"zapraszanie gości oraz udostępnianie im dokumentów — wszystko w czasie\n"
+"rzeczywistym.\n"
+"\n"
+"Bramka pocztowa\n"
+"---------------\n"
+"Uproszczone wysyłanie informacji i dokumentów. Możesz wysyłać wiadomości\n"
+"e-mail bezpośrednio z Odoo, korzystając z szerokich możliwości "
+"konfiguracji.\n"
+"Na przykład zaprojektuj estetyczny szablon wiadomości e-mail dla faktur\n"
+"i używaj go dla wszystkich klientów, bez konieczności powtarzania tej samej\n"
+"pracy za każdym razem.\n"
+"\n"
+"Chatter\n"
+"-------\n"
+"Prowadź całą komunikację kontekstową bezpośrednio na dokumencie. Na "
+"przykład\n"
+"na karcie kandydata możesz od razu opublikować aktualizację, aby wysłać do\n"
+"niego e-mail, zaplanować kolejną rozmowę kwalifikacyjną, załączyć umowę,\n"
+"dodać specjalistę HR do listy obserwujących w celu powiadamiania o ważnych\n"
+"wydarzeniach (za pomocą podtypów) itp.\n"
+"\n"
+"\n"
+"Pobieraj pocztę przychodzącą z serwerów POP/IMAP.\n"
+"=================================================\n"
+"Wprowadź parametry swoich kont POP/IMAP, a wszystkie przychodzące na nie\n"
+"wiadomości e-mail będą automatycznie pobierane do systemu Odoo. Obsługiwane\n"
+"są wszystkie serwery zgodne z protokołami POP3/IMAP, w tym serwery\n"
+"wymagające szyfrowanego połączenia SSL/TLS.\n"
+"Pozwala to łatwo tworzyć oparte na poczcie e-mail przepływy pracy dla wielu\n"
+"dokumentów Odoo obsługujących wiadomości e-mail, takich jak:\n"
+"\n"
+"* Leady/Szanse CRM\n"
+"* Reklamacje CRM\n"
+"* Zgłoszenia projektu\n"
+"* Zadania projektu\n"
+"* Rekrutacja HR (Kandydaci)\n"
+"\n"
+"Wystarczy zainstalować odpowiednią aplikację, aby móc przypisać dowolny z "
+"tych\n"
+"typów dokumentów (Leady, Zgłoszenia projektu) do swoich kont poczty\n"
+"przychodzącej. Nowe wiadomości e-mail automatycznie utworzą nowe dokumenty\n"
+"wybranego typu, dzięki czemu integracja skrzynki pocztowej z Odoo jest\n"
+"niezwykle prosta. Co więcej, dokumenty te działają bezpośrednio jako\n"
+"minikonwersacje synchronizowane przez e-mail. Możesz odpowiadać "
+"bezpośrednio\n"
+"z poziomu Odoo, a odpowiedzi będą automatycznie pobierane i dołączane do "
+"tego\n"
+"samego dokumentu *konwersacji*.\n"
+"W przypadku bardziej szczegółowych potrzeb możesz również przypisać\n"
+"niestandardowe akcje (technicznie: Akcje serwera), które będą uruchamiane "
+"dla\n"
+"każdej wiadomości przychodzącej.\n"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__followers_type
@@ -143,36 +207,6 @@ msgstr ""
 "        "
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_gateway_allowed.py:0
-msgid ""
-"\n"
-"            <p class=\"o_view_nocontent_smiling_face\">\n"
-"                Add addresses to the Allowed List\n"
-"            </p><p>\n"
-"                To protect you from spam and reply loops, Odoo automatically "
-"blocks emails\n"
-"                coming to your gateway past a threshold of <b>%(threshold)i</"
-"b> emails every <b>%(minutes)i</b>\n"
-"                minutes. If there are some addresses from which you need to "
-"receive very frequent\n"
-"                updates, you can however add them below and Odoo will let "
-"them go through.\n"
-"            </p>"
-msgstr ""
-"\n"
-"            <p class=\"o_view_nocontent_smiling_face\">\n"
-"Dodawanie adresów do listy dozwolonych\n"
-"</p><p>\n"
-"Aby chronić Cię przed spamem i pętlami odpowiedzi, Odoo automatycznie "
-"blokuje wiadomości e-mail\n"
-"przychodzące do bramki po przekroczeniu progu <b>%(threshold)i</b>wiadomości "
-"e-mail co <b>%(minutes)i</b>\n"
-"minut. Jeśli istnieją adresy, z których musisz otrzymywać bardzo częste\n"
-"aktualizacje, możesz dodać je poniżej, a Odoo pozwoli im przejść.\n"
-"</p>"
-
-#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.message_document_unfollowed
 msgid "\" no longer followed"
 msgstr "\" nie był już przestrzegany"
@@ -189,22 +223,10 @@ msgid "# Messages"
 msgstr "# Wiadomości"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/wizard/mail_activity_schedule.py:0
-msgid "%(activity)s, assigned to %(name)s, due on the %(deadline)s"
-msgstr "%(activity)s, przypisany do %(name)s, z końcowym terminem %(deadline)s"
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/store_service_patch.js:0
 msgid "%(amount)s items marked as read"
 msgstr "%(amount)s elementów oznaczono jako przeczytane"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/common/out_of_focus_service.js:0
-msgid "%(author name)s from %(channel name)s"
-msgstr "%(author name)s od %(channel name)s"
 
 #. module: mail
 #. odoo-javascript
@@ -278,6 +300,12 @@ msgstr ""
 msgid ""
 "%(count)s activities on \"%(res_name)s\" (%(model_description)s) assigned to "
 "you"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_empty_channel.js:0
+msgid "%(count)s followers"
 msgstr ""
 
 #. module: mail
@@ -356,12 +384,6 @@ msgid "%(extraCount)s more"
 msgstr "%(extraCount)s więcej"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
-msgid "%(file1)s and %(count)d other attachments"
-msgstr "%(file1)s i %(count)d innych załączników"
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "%(file1)s and %(count)s other attachments"
@@ -369,11 +391,27 @@ msgstr "%(file1)s i %(count)s innych załączników"
 
 #. module: mail
 #. odoo-javascript
-#. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "%(file1)s and %(file2)s"
 msgstr "%(file1)s i %(file2)s"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_thread.py:0
+msgid "%(first_attachment)s and %(count)d other attachments"
+msgstr ""
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_thread.py:0
+msgid "%(first_attachment)s and %(second_attachment)s"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/follower_subtype_dialog.js:0
+msgid "%(follower_name)s is no longer following this record."
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -496,6 +534,20 @@ msgid "%(user)s just connected for the first time. Wish them luck!"
 msgstr "%(user)s właśnie połączył/a się po raz pierwszy. Życzymy powodzenia!"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/notification_message.js:0
+msgid ""
+"%(user)s pinned %(message_link_start)sa message%(message_link_end)s to this "
+"channel."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/message_model.js:0
+msgid "%(user)s pinned a message to this channel."
+msgstr ""
+
+#. module: mail
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel_rtc_session.py:0
 msgid "%(user)s started a call"
@@ -528,12 +580,6 @@ msgid ""
 msgstr ""
 "%(user_name)s zaprosił/a Cię do kanału %(strong_start)s%(channel_name)s %"
 "(strong_end)s."
-
-#. module: mail
-#. odoo-python
-#: code:addons/mail/models/discuss/discuss_channel.py:0
-msgid "%(user_name)s pinned a message to this channel."
-msgstr "%(user_name)s przypiął wiadomość do tego kanału."
 
 #. module: mail
 #. odoo-python
@@ -713,6 +759,12 @@ msgstr "1 wiadomość"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_empty_channel.js:0
+msgid "1 follower"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
 msgid "1 hour"
 msgstr "1 godzina"
@@ -759,7 +811,7 @@ msgstr "1 głos"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
 msgid "1 week"
-msgstr ""
+msgstr "1 tydzień"
 
 #. module: mail
 #. odoo-javascript
@@ -771,7 +823,7 @@ msgstr "10 minut"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
 msgid "2 weeks"
-msgstr ""
+msgstr "2 tygodnie"
 
 #. module: mail
 #. odoo-javascript
@@ -866,6 +918,12 @@ msgid ""
 msgstr ""
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
+msgid "<i class=\"oi oi-filled\" data-icon=\"phone\" title=\"Phone number\"/>"
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_kanban
 msgid ""
 "<i class=\"oi oi-fw me-2\" data-icon=\"settings_applications\" role=\"img\" "
@@ -895,14 +953,14 @@ msgstr ""
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_form
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_kanban
-msgid "<i class=\"oi\" data-icon=\"login\" role=\"img\"/> Join"
-msgstr "<i class=\"oi\" data-icon=\"login\" role=\"img\"/> Dołącz"
+msgid "<i class=\"oi\" data-icon=\"login\" aria-hidden=\"true\"/> Join"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_form
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_kanban
-msgid "<i class=\"oi\" data-icon=\"logout\" role=\"img\"/> Leave"
-msgstr "<i class=\"oi\" data-icon=\"logout\" role=\"img\"/> Wyjdź"
+msgid "<i class=\"oi\" data-icon=\"logout\" aria-hidden=\"true\"/> Leave"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
@@ -1198,12 +1256,20 @@ msgstr ""
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/__init__.py:0
+#: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid ""
 "A place to connect and exchange news with colleagues across the company."
 msgstr ""
 "Miejsce do nawiązywania kontaktów i wymiany wiadomości z kolegami z całej "
 "firmy."
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/notification_message.js:0
+msgid ""
+"A recording is being processed and will be available %(anchor_start)shere%"
+"(anchor_end)s."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_res_role_unique_name
@@ -1261,7 +1327,7 @@ msgstr "Zaakceptuj z kamerą"
 #. module: mail
 #: model:ir.model,name:mail.model_ir_access
 msgid "Access"
-msgstr ""
+msgstr "Uzyskaj dostęp"
 
 #. module: mail
 #. odoo-python
@@ -1380,6 +1446,7 @@ msgstr "Aktywne standardowo podczas subskrypcji"
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__active
 #: model:ir.model.fields,field_description:mail.field_mail_template__active
 #: model:ir.model.fields,field_description:mail.field_res_role__active
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_view_search
 msgid "Active"
 msgstr "Aktywne"
@@ -1391,6 +1458,7 @@ msgstr "Aktywna domena"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_input.js:0
 #: code:addons/mail/static/src/core/web/activity_menu.xml:0
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_ids
 #: model:ir.model.fields,field_description:mail.field_ir_cron__activity_ids
@@ -1401,6 +1469,7 @@ msgstr "Aktywna domena"
 #: model:ir.ui.menu,name:mail.menu_mail_activities_section
 #: model:mail.message.subtype,name:mail.mt_activities
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_template_view_tree
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_tree
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_search
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_tree
@@ -1408,7 +1477,7 @@ msgstr "Aktywna domena"
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_pivot
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Activities"
-msgstr "Czynności"
+msgstr "Aktywności"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
@@ -1472,7 +1541,7 @@ msgstr "Przegląd aktywności"
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_plan_id
 #: model:ir.model.fields,field_description:mail.field_ir_cron__activity_plan_id
 msgid "Activity Plan"
-msgstr "Plan działania"
+msgstr "Plan aktywności"
 
 #. module: mail
 #: model:ir.actions.act_window,name:mail.mail_activity_plan_action
@@ -1484,7 +1553,7 @@ msgstr "Plan działania"
 #: model:ir.ui.menu,name:mail.menu_mail_activity_plan
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Activity Plans"
-msgstr "Plany działania"
+msgstr "Plany aktywności"
 
 #. module: mail
 #. odoo-python
@@ -1541,21 +1610,22 @@ msgstr "Nazwa rodzaju aktywności"
 #: model:ir.ui.menu,name:mail.menu_mail_activity_type
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Activity Types"
-msgstr "Typy czynności"
+msgstr "Typy aktywności"
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/res_role.py:0
 msgid "Activity Types: %(types)s"
-msgstr ""
+msgstr "Typy aktywności: %(types)s"
 
 #. module: mail
 #: model:ir.model,name:mail.model_mail_activity_plan_template
 msgid "Activity plan template"
-msgstr "Szablon planu działań"
+msgstr "Szablon planu aktywności"
 
 #. module: mail
 #: model_terms:ir.actions.act_window,help:mail.mail_activity_plan_action
+#: model_terms:ir.actions.act_window,help:mail.mail_activity_plan_action_my
 msgid ""
 "Activity plans are used to assign a list of activities in just a few clicks\n"
 "                    (e.g. \"Onboarding\", \"Prospect Follow-up\", \"Project "
@@ -1572,12 +1642,6 @@ msgid "Activity schedule plan Wizard"
 msgstr "Kreator planu harmonogramu działań"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Activity type:"
-msgstr ""
-
-#. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_activity.py:0
 msgid "Activity: %s"
@@ -1587,7 +1651,7 @@ msgstr "Aktywność: %s"
 #. odoo-python
 #: code:addons/mail/models/mail_activity.py:0
 msgid "Activity: Todo"
-msgstr "Działanie: Do zrobienia"
+msgstr "Aktywność: Do zrobienia"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_followers_edit__operation__add
@@ -1668,15 +1732,20 @@ msgid "Add a description"
 msgstr "Dodaj opis"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
-msgid "Add a new %(document)s or send an email to %(email_link)s"
-msgstr "Dodaj nowy %(document)s lub wyślij e-mail do %(email_link)s"
+#: model_terms:ir.ui.view,arch_db:mail.mail_gateway_allowed_view_help
+msgid "Add addresses to the Allowed List"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.actions.act_window,help:mail.mail_blacklist_action
 msgid "Add an email address to the blacklist"
 msgstr "Dodaj adres email do czarnej listy"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/create_poll_option_dialog.xml:0
+msgid "Add an emoji"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -1772,7 +1841,7 @@ msgstr "Admin"
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/__init__.py:0
+#: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "Administrators"
 msgstr "Administratorzy"
 
@@ -1998,6 +2067,12 @@ msgstr "Wszystkie wiadomości"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/web/follower_subtype_dialog.xml:0
+msgid "All Notifications"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_preview.xml:0
 msgid "Allow Microphone and Camera"
 msgstr "Zezwól na mikrofon i kamerę"
@@ -2067,7 +2142,7 @@ msgstr ""
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "An unexpected error occurred during the creation of the chat."
 msgstr "Wystąpił nieoczekiwany błąd podczas tworzenia czatu."
 
@@ -2089,6 +2164,18 @@ msgstr "i 1 inny członek."
 #: model:ir.model.fields,field_description:mail.field_mail_template__model_id
 msgid "Applies to"
 msgstr "Stosowane do"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Apply a privacy blur to your surroundings."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Applying recording request"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_form
@@ -2281,18 +2368,14 @@ msgid "Assigned to"
 msgstr "Przypisane do"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Assigned to:"
-msgstr ""
-
-#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__responsible_type
 msgid "Assignment"
 msgstr "Przypisanie"
 
 #. module: mail
 #. odoo-javascript
+#. odoo-python
+#: code:addons/mail/models/mail_poll.py:0
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
 msgid "At least two options are required"
 msgstr "Wymagane są co najmniej dwie opcje"
@@ -2323,7 +2406,6 @@ msgid "Attachment"
 msgstr "Załącznik"
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_channel__message_attachment_count
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_attachment_count
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_attachment_count
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_attachment_count
@@ -2374,6 +2456,12 @@ msgstr "Załączniki"
 #: code:addons/mail/static/src/discuss/call/common/call_context_menu.xml:0
 msgid "Audio player:"
 msgstr "Odtwarzacz audio:"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/views/fields/discuss_call_history_indicators/discuss_call_history_indicators_field.js:0
+msgid "Audio recording"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_alias__alias_contact__partners
@@ -2454,6 +2542,12 @@ msgstr "Automatyczna subskrypcja"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Auto-focus speaker"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "Auto-translate future messages?"
 msgstr ""
@@ -2473,7 +2567,7 @@ msgstr "Zautomatyzowane powiadomienia ukierunkowane"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__automated
 msgid "Automated activity"
-msgstr "Zautomatyzowana czynność"
+msgstr "Zautomatyzowana aktywność"
 
 #. module: mail
 #. odoo-javascript
@@ -2482,18 +2576,23 @@ msgid "Automated message"
 msgstr "Automatyczna wiadomość"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Automatically enlarge the person currently speaking."
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
 msgid "Available everywhere"
 msgstr "Dostępne wszędzie"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/chat_window.xml:0
 #: code:addons/mail/static/src/core/common/message_in_reply.xml:0
-#: code:addons/mail/static/src/core/public_web/discuss_content.xml:0
 #: code:addons/mail/static/src/core/web/activity_assign_popover.xml:0
 #: code:addons/mail/static/src/discuss/call/common/call_invitation.xml:0
 #: code:addons/mail/static/src/discuss/call/common/call_participant_card.xml:0
+#: code:addons/mail/static/src/discuss/core/public/public_self_menu.xml:0
 #: code:addons/mail/static/src/discuss/core/public_web/sub_channel_preview.xml:0
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__avatar_128
 #: model:ir.model.fields,field_description:mail.field_mail_guest__avatar_1920
@@ -2553,6 +2652,12 @@ msgstr "Powrót do poprzedniego panelu"
 #: code:addons/mail/static/src/discuss/call/common/blur_performance_warning.xml:0
 msgid "Background Blur Performance Warning"
 msgstr "Ostrzeżenie dotyczące wydajności rozmycia tła"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/blur_manager.js:0
+msgid "Background blur could not be loaded"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -2650,6 +2755,12 @@ msgstr ""
 #: code:addons/mail/static/src/discuss/call/common/quick_video_settings.xml:0
 msgid "Blur Background"
 msgstr "Rozmyj tło"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Blur video background"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__body_html
@@ -2846,6 +2957,8 @@ msgid "CTRL"
 msgstr "CTRL"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
 #: model:mail.activity.type,name:mail.mail_activity_data_call
 #: model:mail.activity.type,summary:mail.mail_activity_data_call
 msgid "Call"
@@ -2863,15 +2976,28 @@ msgid "Call Debrief"
 msgstr ""
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/views/fields/discuss_call_history_duration/discuss_call_history_duration_field.js:0
+msgid "Call Duration"
+msgstr ""
+
+#. module: mail
 #: model:ir.actions.act_window,name:mail.discuss_call_history_action
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__call_history_ids
 #: model:ir.model.fields,field_description:mail.field_mail_mail__call_history_ids
 #: model:ir.model.fields,field_description:mail.field_mail_message__call_history_ids
 #: model:ir.ui.menu,name:mail.discuss_call_history_menu
 #: model_terms:ir.ui.view,arch_db:mail.discuss_call_history_view_form
+#: model_terms:ir.ui.view,arch_db:mail.discuss_call_history_view_search
 #: model_terms:ir.ui.view,arch_db:mail.discuss_call_history_view_tree
 msgid "Call History"
 msgstr "Historia połączeń"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/views/fields/discuss_call_history_indicators/discuss_call_history_indicators_field.js:0
+msgid "Call Recording Indicators"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -3129,12 +3255,6 @@ msgstr "Nie można przeprowadzić wyszukiwania. Zbyt wiele aktywności."
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/models/mail_message.py:0
-msgid "Cannot search, too many messages"
-msgstr "Nie można przeprowadzić wyszukiwania. Zbyt wiele wiadomości."
-
-#. module: mail
-#. odoo-python
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "Cannot search, too many scheduled messages"
 msgstr ""
@@ -3288,7 +3408,13 @@ msgstr ""
 #: model:ir.model.fields,help:mail.field_mail_activity__activity_decoration
 #: model:ir.model.fields,help:mail.field_mail_activity_type__decoration_type
 msgid "Change the background color of the related activities of this type."
-msgstr "Zmień kolor tła powiązanych czynności tego typu."
+msgstr "Zmień kolor tła powiązanych aktywności tego typu."
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_input.js:0
+msgid "Changes"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -3441,7 +3567,7 @@ msgstr ""
 #. module: mail
 #: model:ir.module.module,summary:base.module_mail
 msgid "Chat, mail gateway and private channels"
-msgstr ""
+msgstr "Czat, bramka pocztowa i kanały prywatne"
 
 #. module: mail
 #. odoo-javascript
@@ -3500,6 +3626,7 @@ msgstr "Miasto, Region, Kraj"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/search_input.xml:0
+#: code:addons/mail/static/src/views/fields/activity_model_selector/activity_model_selector.xml:0
 msgid "Clear"
 msgstr ""
 
@@ -3511,8 +3638,8 @@ msgstr "Zresetuj czas"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/public_web/discuss_search.xml:0
-msgid "Clear search"
+#: code:addons/mail/static/src/core/common/im_status_dropdown.xml:0
+msgid "Clear status message"
 msgstr ""
 
 #. module: mail
@@ -3548,6 +3675,7 @@ msgstr ""
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/chatter/web/scheduled_message.js:0
+#: code:addons/mail/static/src/core/common/chat_hub.xml:0
 #: code:addons/mail/static/src/core/common/poll_votes_panel.xml:0
 #: code:addons/mail/static/src/core/common/search_message_input.xml:0
 #: code:addons/mail/static/src/discuss/call/common/meeting_ready_banner.xml:0
@@ -3607,9 +3735,21 @@ msgstr "Zamknij wyszukiwanie"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
+msgid "Collaborate with coworkers and customers in video calls."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/public_web/messaging_menu/call_participants.js:0
 msgid "Collapse participants"
 msgstr "Zwiń uczestników"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu.js:0
+msgid "Collapse sidebar"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_compose_message__reply_to_mode__new
@@ -3703,6 +3843,12 @@ msgstr "Pełny adres w tekście"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
+msgid "Compose"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #. odoo-python
 #: code:addons/mail/static/src/core/common/composer.js:0
 #: code:addons/mail/static/src/core/web/activity.js:0
@@ -3725,18 +3871,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__composition_mode
 msgid "Composition mode"
 msgstr "Tryb pisania"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/action_dialog_patch.js:0
-msgid "Compress"
-msgstr "Skompresuj"
-
-#. module: mail
-#. odoo-python
-#: code:addons/mail/models/discuss/discuss_channel_member.py:0
-msgid "Conference: %s"
-msgstr "Konferencja: %s"
 
 #. module: mail
 #: model:ir.model,name:mail.model_res_config_settings
@@ -3915,6 +4049,7 @@ msgid "Continue with Full Composer?"
 msgstr "Kontynuować z Full Composer?"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.discuss_call_history_view_search
 #: model_terms:ir.ui.view,arch_db:mail.discuss_call_history_view_tree
 msgid "Conversation"
 msgstr "Rozmowa"
@@ -3937,8 +4072,6 @@ msgid "Conversation hidden."
 msgstr "Rozmowa ukryta."
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/common/search_message_input.js:0
 #: model:ir.actions.act_window,name:mail.discuss_channel_action_view
 msgid "Conversations"
 msgstr "Konwersacje"
@@ -3947,6 +4080,18 @@ msgstr "Konwersacje"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/thread_actions.js:0
 msgid "Convert to Chat"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
+msgid "Copied!"
+msgstr "Skopiowano!"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/common/channel_invitation.xml:0
+msgid "Copy Invitation Link"
 msgstr ""
 
 #. module: mail
@@ -3987,6 +4132,30 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief.js:0
 msgid "Could not load call recordings"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.js:0
+msgid "Could not load the voice message."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Could not start the recording"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Could not stop the recording"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.js:0
+msgid "Couldn't show the camera preview. Check that your camera is available."
 msgstr ""
 
 #. module: mail
@@ -4091,16 +4260,9 @@ msgid "Create an Activity Plan"
 msgstr "Stwórz plan działań"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
-msgid "Create new %(document)s"
-msgstr "Utwórz nowy %(document)s"
-
-#. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
-msgid "Create new %(document)s by sending an email to %(email_link)s"
-msgstr "Utwórz nowy %(document)spoprzez wysłanie emaila do %(email_link)s"
+#: model_terms:ir.actions.act_window,help:mail.mail_activity_plan_action_my
+msgid "Create your own Activity Plan"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
@@ -4306,6 +4468,12 @@ msgstr "Powiadomienia niestandardowe"
 #: code:addons/mail/static/src/discuss/call/common/call_context_menu.xml:0
 msgid "DTLS:"
 msgstr "DTLS:"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public/public_self_menu.xml:0
+msgid "Dark Theme"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -4564,7 +4732,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/views/web/list/archive_disabled_list_controller.js:0
 msgid "Delete Activities"
-msgstr "Usuń czynności"
+msgstr "Usuń aktywności"
 
 #. module: mail
 #. odoo-javascript
@@ -4707,7 +4875,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "Disable"
-msgstr ""
+msgstr "Wyłącz"
 
 #. module: mail
 #. odoo-javascript
@@ -4724,7 +4892,6 @@ msgstr "Wyłącz rozmycie tła"
 #: code:addons/mail/static/src/core/common/message_delete_dialog.xml:0
 #: code:addons/mail/static/src/core/common/message_pin_dialog.xml:0
 #: code:addons/mail/static/src/core/web/activity_assign_popover.xml:0
-#: code:addons/mail/static/src/core/web/activity_markasdone_popover.xml:0
 #: code:addons/mail/static/src/core/web/follower_subtype_dialog.xml:0
 #: code:addons/mail/static/src/core/web/recipients_input_tags_list_popover.xml:0
 #: code:addons/mail/static/src/discuss/core/public_web/discuss_command_palette.xml:0
@@ -4800,6 +4967,12 @@ msgstr "Kanał dyskusyjny"
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu.xml:0
 msgid "Dismiss"
 msgstr "Odrzuć"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/fullscreen_hint.xml:0
+msgid "Dismiss hint"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -5072,6 +5245,13 @@ msgstr "Pobierz dzienniki"
 #: code:addons/mail/static/src/discuss/call/common/call_context_menu.xml:0
 msgid "Download:"
 msgstr "Pobierz:"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/thread_preview.xml:0
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_item_patch.xml:0
+msgid "Draft"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -5488,6 +5668,12 @@ msgstr "Włącz uporządkowane śledzenie"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Enable Push-to-talk"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_preview.js:0
 msgid "Enable background blur"
 msgstr "Włącz rozmycie tła"
@@ -5498,15 +5684,15 @@ msgid "End (ms)"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_discuss_call_history__end_dt
+msgid "End Date"
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief.js:0
 msgid "End Date Field"
 msgstr ""
-
-#. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_call_history__end_dt
-msgid "End Dt"
-msgstr "Data zakończ."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_poll__end_message_id
@@ -5658,6 +5844,7 @@ msgstr "Błąd, partner nie może dwukrotnie obserwować tego samego obiektu."
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_alias__alias_contact__everyone
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
 msgid "Everyone"
 msgstr "Wszyscy"
 
@@ -5684,7 +5871,6 @@ msgstr ""
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message.js:0
-#: code:addons/mail/static/src/core/web/action_dialog_patch.js:0
 msgid "Expand"
 msgstr "Rozwiń"
 
@@ -5693,6 +5879,12 @@ msgstr "Rozwiń"
 #: code:addons/mail/static/src/discuss/call/public_web/messaging_menu/call_participants.js:0
 msgid "Expand participants"
 msgstr "Rozwiń uczestników"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu.js:0
+msgid "Expand sidebar"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_push_device__expiration_time
@@ -5739,7 +5931,13 @@ msgstr "Nie udało się załadować serwera SFU, powrót do peer-to-peer"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/message.xml:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
+msgid "Failed to post the message (%s). Click to retry"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Failed to post the message. Click to retry"
 msgstr ""
 "Publikowanie wiadomości nie powiodło się. Kliknij aby spróbować ponownie."
@@ -5937,7 +6135,6 @@ msgstr "Obserwuj"
 
 #. module: mail
 #: model:ir.actions.act_window,name:mail.action_view_followers
-#: model:ir.model.fields,field_description:mail.field_discuss_channel__message_follower_ids
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_follower_ids
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_follower_ids
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_follower_ids
@@ -5957,7 +6154,6 @@ msgid "Followers"
 msgstr "Obserwujący"
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_channel__message_partner_ids
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_partner_ids
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_partner_ids
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_partner_ids
@@ -6019,12 +6215,6 @@ msgstr "Obserwujący usunięci"
 #: code:addons/mail/wizard/mail_followers_edit.py:0
 msgid "Followers updated"
 msgstr "Obserwujący zaktualizowani"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/chatter/web/chatter_patch.js:0
-msgid "Following"
-msgstr "Obserwujący"
 
 #. module: mail
 #. odoo-python
@@ -6192,7 +6382,7 @@ msgstr "Przyszłe"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_partner_view_search_inherit_mail
 msgid "Future Activities"
-msgstr "Przyszłe czynności"
+msgstr "Przyszłe aktywności"
 
 #. module: mail
 #. odoo-javascript
@@ -6232,13 +6422,13 @@ msgstr "Brama"
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/__init__.py:0
+#: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "General"
 msgstr "Ogólne"
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/__init__.py:0
+#: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "General channel for administrators."
 msgstr "Ogólny kanał dla administratorów."
 
@@ -6392,9 +6582,29 @@ msgid "Has Attachments"
 msgstr "Ma załączniki"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_discuss_call_history__has_audio
+msgid "Has Audio"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__has_dynamic_reports
 msgid "Has Dynamic Reports"
 msgstr "Posiada dynamiczne raporty"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_model__is_mail_activity
+msgid "Has Email Activity"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_model__is_mail_blacklist
+msgid "Has Email Blacklist"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_model__is_mail_thread
+msgid "Has Email Thread"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__has_error
@@ -6407,24 +6617,9 @@ msgid "Has External Mail Server"
 msgstr "Posiada zewnętrzny serwer pocztowy"
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_ir_model__is_mail_activity
-msgid "Has Mail Activity"
-msgstr "Ma aktywność pocztową"
-
-#. module: mail
-#: model:ir.model.fields,field_description:mail.field_ir_model__is_mail_blacklist
-msgid "Has Mail Blacklist"
-msgstr "Posiada listę blokowanych maili"
-
-#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__has_mail_server
 msgid "Has Mail Server"
 msgstr "Posiada serwer pocztowy"
-
-#. module: mail
-#: model:ir.model.fields,field_description:mail.field_ir_model__is_mail_thread
-msgid "Has Mail Thread"
-msgstr "Posiada wątek mailowy"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_message_search
@@ -6454,6 +6649,11 @@ msgid "Has Poll"
 msgstr "Ma ankietę"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_discuss_call_history__has_recording
+msgid "Has Recording"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template_preview__has_several_languages_installed
 msgid "Has Several Languages Installed"
 msgstr "Ma zainstalowanych kilka języków"
@@ -6462,6 +6662,11 @@ msgstr "Ma zainstalowanych kilka języków"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__has_thumbnail
 msgid "Has Thumbnail"
 msgstr "Ma miniaturę"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_discuss_call_history__has_video
+msgid "Has Video"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__has_warning
@@ -6557,6 +6762,12 @@ msgid ""
 msgstr ""
 "Ukrycie dla użytkowników publicznych / portalowych, niezależnie od "
 "konfiguracji podtypu."
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/quick_voice_settings.js:0
+msgid "Hold %(shortcut)s to speak"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_fetchmail_server__server
@@ -6795,7 +7006,6 @@ msgid "If checked, new messages require your attention."
 msgstr "Jeśli zaznaczone, nowe wiadomości wymagają twojej uwagi."
 
 #. module: mail
-#: model:ir.model.fields,help:mail.field_discuss_channel__message_has_error
 #: model:ir.model.fields,help:mail.field_ir_access__message_has_error
 #: model:ir.model.fields,help:mail.field_ir_actions_server__message_has_error
 #: model:ir.model.fields,help:mail.field_ir_cron__message_has_error
@@ -7006,6 +7216,12 @@ msgid "Image is a link"
 msgstr "Obraz jest linkiem"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/editor/plugins/error_handlers.js:0
+msgid "Image processing error, try saving again or re-upload them."
+msgstr ""
+
+#. module: mail
 #: model:mail.message.subtype,name:mail.mt_important_notification
 msgid "Important Notification"
 msgstr ""
@@ -7055,6 +7271,11 @@ msgstr ""
 #: code:addons/mail/static/src/discuss/call/common/channel_member_list_patch.js:0
 msgid "In this call"
 msgstr ""
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
+msgid "Inactive"
+msgstr "Nieaktywny"
 
 #. module: mail
 #. odoo-python
@@ -7117,10 +7338,9 @@ msgstr ""
 "żadnego użytkownika."
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Info"
-msgstr "Informacja"
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
+msgid "Inherit"
+msgstr "Dziedziczy"
 
 #. module: mail
 #. odoo-javascript
@@ -7462,7 +7682,6 @@ msgid "Is Editor"
 msgstr "Jest edytorem"
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_channel__message_is_follower
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_is_follower
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_is_follower
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_is_follower
@@ -7491,11 +7710,6 @@ msgstr "Prowadzi rozmowę"
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__is_member
 msgid "Is Member"
 msgstr "Jest Członkiem"
-
-#. module: mail
-#: model:ir.model.fields,field_description:mail.field_mail_notification__is_read
-msgid "Is Read"
-msgstr "Jest przeczytany"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel_member__is_self
@@ -7594,7 +7808,7 @@ msgstr "JSON, który mapuje identyfikatory z pola many2one na spędzone sekundy"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/discuss/call/common/call_actions.js:0
+#: code:addons/mail/static/src/discuss/call/common/call_action_list.js:0
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_list
 msgid "Join"
 msgstr "Dołącz"
@@ -7609,7 +7823,7 @@ msgstr "Dołącz do rozmowy"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public/welcome_page.xml:0
-#: code:addons/mail/static/src/discuss/core/web/thread_actions.js:0
+#: code:addons/mail/static/src/discuss/core/public_web/thread_actions.js:0
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_invitation_template
 msgid "Join Channel"
 msgstr "Dołącz do kanału"
@@ -7753,6 +7967,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_template__lang
 msgid "Language"
 msgstr "Język"
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_message_translation__target_lang
+msgid "Language code used as the target for the translation request."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__last_interest_dt
@@ -7930,7 +8149,7 @@ msgstr "Zaległe"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_partner_view_search_inherit_mail
 msgid "Late Activities"
-msgstr "Czynności zaległe"
+msgstr "Zaległe aktywności"
 
 #. module: mail
 #. odoo-python
@@ -8011,13 +8230,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/views/web/fields/list_activity/list_activity.js:0
 msgid "List Activity"
-msgstr "Lista działań"
+msgstr "Lista aktywności"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/channel_commands.js:0
 msgid "List the members of this conversation"
-msgstr ""
+msgstr "Wyświetl listę członków tej konwersacji"
 
 #. module: mail
 #. odoo-javascript
@@ -8099,6 +8318,12 @@ msgid "Log Now"
 msgstr "Zaloguj teraz"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Log RTC events"
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 msgid "Log a note"
@@ -8114,7 +8339,7 @@ msgstr "Notatka"
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_without_record_access
 msgid "Log an Activity"
-msgstr "Zaplanuj czynność"
+msgstr "Zaplanuj aktywność"
 
 #. module: mail
 #. odoo-javascript
@@ -8138,7 +8363,7 @@ msgstr "Krok dziennika:"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_users__login
 msgid "Login"
-msgstr ""
+msgstr "Login"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
@@ -8178,7 +8403,7 @@ msgstr "Wiersz harmonogramu aktywności poczty"
 #: model:ir.model.fields,field_description:mail.field_mail_mail__mail_activity_type_id
 #: model:ir.model.fields,field_description:mail.field_mail_message__mail_activity_type_id
 msgid "Mail Activity Type"
-msgstr "Typ czynności - wiadomość"
+msgstr "Typ aktywności - wiadomość"
 
 #. module: mail
 #: model:ir.model,name:mail.model_mail_blacklist
@@ -8397,7 +8622,6 @@ msgstr "Oznacz jako przeczytane"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity_markasdone_popover.xml:0
-#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_without_record_access
 msgid "Mark Done"
@@ -8465,6 +8689,11 @@ msgid "Media Attachment"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_call_artifact__media_ids
+msgid "Media Attachment (all)"
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief.js:0
 msgid "Media Error"
@@ -8475,15 +8704,6 @@ msgstr ""
 #: code:addons/mail/models/mail_call_artifact.py:0
 msgid "Media artifacts overlap."
 msgstr ""
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/discuss/call/common/call_settings.js:0
-#: code:addons/mail/static/src/discuss/call/common/device_select.js:0
-msgid "Media devices unobtainable. SSL might not be set up properly."
-msgstr ""
-"Urządzenia multimedialne nieosiągalne. SSL może nie być poprawnie "
-"skonfigurowany."
 
 #. module: mail
 #. odoo-javascript
@@ -8504,8 +8724,14 @@ msgid "Meeting Start"
 msgstr ""
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_call_artifact.py:0
+msgid "Meeting recording from “%(channel)s”"
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Meeting, %(date)s"
 msgstr ""
 
@@ -8513,7 +8739,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
 msgid "Meetings"
-msgstr ""
+msgstr "Spotkania"
 
 #. module: mail
 #. odoo-javascript
@@ -8536,6 +8762,7 @@ msgstr ""
 #: code:addons/mail/static/src/discuss/core/common/channel_member_list.xml:0
 #: code:addons/mail/static/src/discuss/core/common/thread_actions.js:0
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__channel_member_ids
+#: model:ir.model.fields,field_description:mail.field_res_role__user_ids
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_form
 msgid "Members"
 msgstr "Członkowie"
@@ -8633,7 +8860,6 @@ msgid "Message Actions"
 msgstr ""
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_channel__message_has_error
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_has_error
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_has_error
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_has_error
@@ -8673,11 +8899,18 @@ msgid "Message Notification"
 msgstr "Powiadomienie o wiadomości"
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_ui_view__technical_usage__mail_post_source
+msgid "Message Post Source"
+msgstr ""
+
+#. module: mail
 #: model:ir.model,name:mail.model_mail_message_reaction
 msgid "Message Reaction"
 msgstr "Reakcja na Wiadomość"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/message_reaction_menu.xml:0
 #: model:ir.actions.act_window,name:mail.mail_message_reaction_action
 #: model:ir.ui.menu,name:mail.mail_message_reaction_menu
 msgid "Message Reactions"
@@ -8706,6 +8939,7 @@ msgstr "Klucz API tłumaczenia wiadomości"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__name
+#: model_terms:ir.ui.view,arch_db:mail.view_message_search
 msgid "Message Type"
 msgstr "Typ Wiadomości"
 
@@ -8720,12 +8954,6 @@ msgstr ""
 #: code:addons/mail/static/src/core/common/thread_model.js:0
 msgid "Message pinned"
 msgstr "Przypięta wiadomość"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
-msgid "Message posted on \"%s\""
-msgstr "Wiadomość zapostowana na \"%s\""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_mail__email_to
@@ -8799,6 +9027,7 @@ msgstr "Message-ID"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_input.js:0
 #: code:addons/mail/static/src/core/web/messaging_menu_in_dropdown.xml:0
 #: code:addons/mail/static/src/js/tools/debug_manager.js:0
 #: model:ir.actions.act_window,name:mail.act_server_history
@@ -8807,6 +9036,7 @@ msgstr "Message-ID"
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__message_ids
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_ids
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_ids
+#: model:ir.model.fields,field_description:mail.field_ir_attachment__message_ids
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_ids
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__message_ids
 #: model:ir.model.fields,field_description:mail.field_mail_thread__message_ids
@@ -8929,7 +9159,7 @@ msgstr "Model"
 #. odoo-python
 #: code:addons/mail/models/mail_tracking_duration_mixin.py:0
 msgid "Model configuration does not support the rotting feature"
-msgstr "Konfiguracja modelu nie obsługuje funkcji bezczynności."
+msgstr "Konfiguracja modelu nie obsługuje funkcji bezczynności"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__res_model_change
@@ -9014,7 +9244,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
 #: model_terms:ir.ui.view,arch_db:mail.res_partner_view_search_inherit_mail
 msgid "My Activities"
-msgstr "Moje czynności"
+msgstr "Moje aktywności"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__my_activity_date_deadline
@@ -9029,6 +9259,12 @@ msgstr "Ostateczny termin moich aktywności"
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_search
 msgid "My Channels"
 msgstr "Moje kanały"
+
+#. module: mail
+#: model:ir.actions.act_window,name:mail.mail_activity_plan_action_my
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
+msgid "My Plans"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
@@ -9120,7 +9356,7 @@ msgstr "Nowe spotkanie"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "New Meeting Confirmation"
 msgstr ""
 
@@ -9150,9 +9386,15 @@ msgid "New message"
 msgstr "Nowa wiadomość"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_view.xml:0
+msgid "Next"
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_tree
 msgid "Next Activities"
-msgstr "Następne czynności"
+msgstr "Następne aktywności"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_date_deadline
@@ -9161,7 +9403,7 @@ msgstr "Następne czynności"
 #: model:ir.model.fields,field_description:mail.field_res_partner__activity_date_deadline
 #: model:ir.model.fields,field_description:mail.field_res_users__activity_date_deadline
 msgid "Next Activity Deadline"
-msgstr "Termin kolejnej czynności"
+msgstr "Termin kolejnej aktywności"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_cron__activity_summary
@@ -9169,7 +9411,7 @@ msgstr "Termin kolejnej czynności"
 #: model:ir.model.fields,field_description:mail.field_res_partner__activity_summary
 #: model:ir.model.fields,field_description:mail.field_res_users__activity_summary
 msgid "Next Activity Summary"
-msgstr "Podsumowanie kolejnej czynności"
+msgstr "Podsumowanie kolejnej aktywności"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_cron__activity_type_id
@@ -9177,7 +9419,7 @@ msgstr "Podsumowanie kolejnej czynności"
 #: model:ir.model.fields,field_description:mail.field_res_partner__activity_type_id
 #: model:ir.model.fields,field_description:mail.field_res_users__activity_type_id
 msgid "Next Activity Type"
-msgstr "Typ następnej czynności"
+msgstr "Typ następnej aktywności"
 
 #. module: mail
 #. odoo-javascript
@@ -9195,6 +9437,12 @@ msgstr "Następny tydzień"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
 msgid "Next activity"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/tabs.xml:0
+msgid "Next tabs"
 msgstr ""
 
 #. module: mail
@@ -9263,12 +9511,6 @@ msgstr "Nie znaleziono żadnych kanałów. Stwórzmy jakiś!"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/action_list.xml:0
-msgid "No content."
-msgstr "Brak treści."
-
-#. module: mail
-#. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/discuss_command_palette.js:0
 msgid "No conversation found"
 msgstr "Nie znaleziono żadnej konwersacji"
@@ -9290,6 +9532,12 @@ msgstr "Nie wybrano rozmowy."
 #: code:addons/mail/wizard/mail_followers_edit.py:0
 msgid "No documents found for the selected records."
 msgstr "Nie znaleziono żadnych dokumentów dla wybranych zapisów."
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
+msgid "No install needed."
+msgstr ""
 
 #. module: mail
 #. odoo-python
@@ -9495,6 +9743,8 @@ msgid "Note"
 msgstr "Notatka"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_input.js:0
 #: model:mail.message.subtype,name:mail.mt_note
 msgid "Notes"
 msgstr "Notatki"
@@ -9658,13 +9908,13 @@ msgstr "Powiadom pomiń obserwujących"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Notify all members of this conversation"
 msgstr ""
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Notify all members of this conversation who are online"
 msgstr ""
 
@@ -9728,7 +9978,6 @@ msgstr ""
 "termin akcji."
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_channel__message_has_error_counter
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_has_error_counter
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_has_error_counter
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_has_error_counter
@@ -9760,7 +10009,6 @@ msgid "Number of messages requiring action"
 msgstr "Liczba wiadomości wymagających akcji"
 
 #. module: mail
-#: model:ir.model.fields,help:mail.field_discuss_channel__message_has_error_counter
 #: model:ir.model.fields,help:mail.field_ir_access__message_has_error_counter
 #: model:ir.model.fields,help:mail.field_ir_actions_server__message_has_error_counter
 #: model:ir.model.fields,help:mail.field_ir_cron__message_has_error_counter
@@ -9880,8 +10128,9 @@ msgstr "Tylko administratorzy mogą eksportować wiadomość mail."
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
-msgstr "Tylko administratorzy mogą modyfikować 'model' i pola 'res_id'."
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -10023,15 +10272,9 @@ msgstr ""
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/thread_actions.js:0
-msgid "Open"
-msgstr "Otwarta"
-
-#. module: mail
-#. odoo-javascript
 #: code:addons/mail/static/src/core/common/chat_window.js:0
 msgid "Open Actions Menu"
-msgstr "Otwórz menu czynności"
+msgstr "Otwórz menu aktywności"
 
 #. module: mail
 #. odoo-javascript
@@ -10157,6 +10400,7 @@ msgstr ""
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
+#: code:addons/mail/static/src/views/web/activity/activity_renderer.xml:0
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Options"
 msgstr "Opcje"
@@ -10506,7 +10750,7 @@ msgstr "Ścieżka do pliku do aktualizacji, np. 'partner_id.name'"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.xml:0
+#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.js:0
 msgid "Pause"
 msgstr "Wstrzymaj"
 
@@ -10558,10 +10802,17 @@ msgstr "Pani od uprawnień - Kobieta wciskająca wielki przełącznik"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__phone
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__phone
 #: model:ir.model.fields,field_description:mail.field_res_partner__phone
 #: model:ir.model.fields,field_description:mail.field_res_users__phone
 msgid "Phone"
 msgstr "Telefon"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
+msgid "Phone number"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__category__phonecall
@@ -10742,7 +10993,7 @@ msgstr "Planowanie"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.xml:0
+#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.js:0
 msgid "Play"
 msgstr "Start"
 
@@ -10760,6 +11011,7 @@ msgstr ""
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/voice_message/common/voice_playback_rate.xml:0
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief_media_controls.xml:0
 msgid "Playback speed"
 msgstr ""
@@ -10860,6 +11112,12 @@ msgstr "Ankieta wkrótce się zakończy"
 #: code:addons/mail/static/src/chatter/web/chatter.xml:0
 msgid "Pop out Attachments"
 msgstr "Wyskakujące załączniki"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_view.js:0
+msgid "Pop out is not supported on mobile."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__port
@@ -11002,12 +11260,6 @@ msgstr ""
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/discuss/call/common/quick_voice_settings.js:0
-msgid "Press [%(shortcut)s]"
-msgstr "Naciśnij [%(shortcut)s]"
-
-#. module: mail
-#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
 msgid "Press any key to register it as your shortcut."
 msgstr "Naciśnij dowolny klawisz, aby zapisać go jako skrót."
@@ -11033,6 +11285,30 @@ msgstr "Podgląd"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Preview Camera"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Preview your camera and background settings."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_view.xml:0
+msgid "Previous"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/tabs.xml:0
+msgid "Previous tabs"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/change_layout_dialog.xml:0
 msgid "Prioritize tiles with video"
 msgstr ""
@@ -11055,14 +11331,10 @@ msgstr "Prywatne"
 #. module: mail
 #: model:ir.model.fields,help:mail.field_fetchmail_server__object_id
 msgid ""
-"Process each incoming mail as part of a conversation corresponding to this "
+"Process each incoming email as part of a conversation corresponding to this "
 "document type. This will create new documents for new conversations, or "
 "attach follow-up emails to the existing conversations (documents)."
 msgstr ""
-"Przetwarzaj każdą wiadomość przychodzącą jako część konwersacji związanej z "
-"tym typem dokumentu. Nowe dokumenty będą tworzone dla nowych konwersacji lub "
-"załączniki uzupełniające będą dołączane do już istniejących konwersacji "
-"(dokumentów)."
 
 #. module: mail
 #. odoo-javascript
@@ -11105,7 +11377,7 @@ msgstr "Naciśnij, aby mówić"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/discuss/call/common/ptt_extension_service.js:0
+#: code:addons/mail/static/src/discuss/call/common/ptt_extension_plugin.js:0
 msgid ""
 "Push-to-Talk works only while this tab is in focus. To use it outside this "
 "tab, we recommend installing our %(anchor_start)sextension%(anchor_end)s."
@@ -11301,10 +11573,81 @@ msgid "Record Thread ID"
 msgstr "ID wątku rekordu"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Record the call"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__crud_model_id
 #: model:ir.model.fields,field_description:mail.field_ir_cron__crud_model_id
 msgid "Record to Create"
 msgstr "Zapis do utworzenia"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Record transcription"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Record video"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Recording"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_call_artifact__recording_started_by_id
+msgid "Recording Started By"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_call_artifact__recording_upload_pending
+msgid "Recording Upload Pending"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Recording cannot start due to insufficient disk space"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Recording has started"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_recording_indicator.xml:0
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Recording in progress"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Recording is not allowed"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Recording stopped due to an internal error"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Recording stopped due to timeout"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_mail__references
@@ -11371,8 +11714,8 @@ msgstr "Nazwa modelu powiązanego dokumentu"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template_preview__mail_template_id
-msgid "Related Mail Template"
-msgstr "Powiązany Szablon Wiadomości"
+msgid "Related Email Template"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_followers__partner_id
@@ -11432,6 +11775,12 @@ msgstr "Usuń adres z czarnej listy"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_model.js:0
 msgid "Remove all"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/mail_composer_attachment_list.xml:0
+msgid "Remove attachment"
 msgstr ""
 
 #. module: mail
@@ -11518,12 +11867,6 @@ msgstr ""
 "zdefiniowane w szablonie."
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.xml:0
-msgid "Repeat"
-msgstr "Powtórz"
-
-#. module: mail
 #: model:ir.model.fields,help:mail.field_ir_cron__interval_number
 msgid "Repeat every x."
 msgstr "Powtarzaj co x."
@@ -11539,6 +11882,12 @@ msgstr ""
 msgid ""
 "Replace the default SFU client bundle, it should be compatible with the SFU "
 "server you are using"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.js:0
+msgid "Replay"
 msgstr ""
 
 #. module: mail
@@ -11732,6 +12081,12 @@ msgid "Restrict usage to a user"
 msgstr "Ogranicz użycie do użytkownika"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/message.xml:0
+msgid "Restricted"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_mail__restricted_attachment_count
 msgid "Restricted attachments"
 msgstr "Załączniki zastrzeżone"
@@ -11790,12 +12145,6 @@ msgstr "Rola"
 #. odoo-javascript
 #: code:addons/mail/static/src/views/web/activity/activity_cell.xml:0
 msgid "Role Assigned"
-msgstr ""
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Role:"
 msgstr ""
 
 #. module: mail
@@ -11886,7 +12235,6 @@ msgstr "Sprzedawca"
 #. odoo-javascript
 #: code:addons/mail/static/src/views/web/fields/scheduled_date_field/scheduled_date_dialog.xml:0
 #: model_terms:ir.ui.view,arch_db:mail.email_compose_message_wizard_form
-#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 #: model_terms:ir.ui.view,arch_db:mail.mail_scheduled_message_view_form
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form_sfu_client_source
@@ -11906,6 +12254,12 @@ msgstr "Zapisz jako szablon"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Save detailed RTC connection logs for troubleshooting."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/common/composer.js:0
 #: code:addons/mail/static/src/core/common/composer_actions.js:0
 msgid "Save editing"
@@ -11915,6 +12269,12 @@ msgstr "Zapisywanie edycji"
 #: model:ir.model,name:mail.model_discuss_gif_favorite
 msgid "Save favorite GIF from Tenor API"
 msgstr "Zapisywanie ulubionych GIF-ów z Tenor API"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/convert_inline/hooks.js:0
+msgid "Saving email optimized images..."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__delay_count
@@ -11931,13 +12291,18 @@ msgstr "Harmonogram"
 #: code:addons/mail/static/src/core/web/activity_model_patch.js:0
 #: code:addons/mail/static/src/core/web/store_service_patch.js:0
 msgid "Schedule Activity"
-msgstr "Planowane akywności"
+msgstr "Planowane aktywności"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/store_service_patch.js:0
 msgid "Schedule Activity On Selected Records"
 msgstr "Zaplanuj aktywność w wybranych rekordach"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__schedule_as_plan
+msgid "Schedule As Plan"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__plan_schedule_line_ids
@@ -11948,7 +12313,7 @@ msgstr "Pozycje harmonogramu"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity_list_popover.xml:0
 msgid "Schedule activities to help you get things done."
-msgstr "Zaplanuj działania, które pomogą ci załatwić sprawy."
+msgstr "Zaplanuj aktywności, które pomogą ci załatwić sprawy."
 
 #. module: mail
 #. odoo-javascript
@@ -11960,7 +12325,7 @@ msgstr "Zaplanuj aktywność"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity_list_popover.xml:0
 msgid "Schedule an activity"
-msgstr "Zaplanuj czynność"
+msgstr "Zaplanuj aktywność"
 
 #. module: mail
 #. odoo-javascript
@@ -12036,12 +12401,6 @@ msgstr "Skrypt"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/public_web/discuss_search.xml:0
-msgid "Search"
-msgstr ""
-
-#. module: mail
-#. odoo-javascript
 #: code:addons/mail/static/src/core/common/search_message_input.js:0
 msgid "Search %(threadName)s"
 msgstr "Wyszukaj %(threadName)s"
@@ -12050,6 +12409,12 @@ msgstr "Wyszukaj %(threadName)s"
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_view_search
 msgid "Search Alias"
 msgstr "Szykaj aliasów"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/discuss_search.xml:0
+msgid "Search Conversation"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_ice_server_search
@@ -12101,12 +12466,6 @@ msgstr "Wyszukaj rozmowy"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/web/mention_list.js:0
-msgid "Search for a user..."
-msgstr "Szukaj użytkownika..."
-
-#. module: mail
-#. odoo-javascript
 #: code:addons/mail/static/src/core/common/search_input.xml:0
 msgid "Search is loading..."
 msgstr ""
@@ -12125,7 +12484,6 @@ msgstr "Wyszukaj osoby do zaproszenia"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/web/mention_list.js:0
 #: code:addons/mail/static/src/discuss/gif_picker/common/gif_picker.xml:0
 msgid "Search..."
 msgstr "Szukaj..."
@@ -12155,10 +12513,10 @@ msgid "Security Update: Password Changed"
 msgstr "Aktualizacja zabezpieczeń: zmiana hasła"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/models/discuss/discuss_channel.py:0
-msgid "See all pinned messages."
-msgstr "Zobacz wszystkie przypięte wiadomości."
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/notification_message.js:0
+msgid "See %(pins_link_start)sall pinned messages%(pins_link_end)s."
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -12278,7 +12636,6 @@ msgstr "Własny członek"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/composer.js:0
 #: code:addons/mail/static/src/core/common/composer_actions.js:0
-#: code:addons/mail/static/src/core/web/activity.xml:0
 #: model_terms:ir.ui.view,arch_db:mail.email_compose_message_wizard_form
 msgid "Send"
 msgstr "Wyślij"
@@ -12564,6 +12921,12 @@ msgid "Set Scheduled Date"
 msgstr "Ustaw zaplanowaną datę"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/im_status_dropdown.xml:0
+msgid "Set a status message"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__active
 msgid "Set active to false to hide the channel without removing it."
 msgstr "Ustaw aktywne na fałsz aby ukryć kanał bez usuwania go"
@@ -12573,8 +12936,8 @@ msgstr "Ustaw aktywne na fałsz aby ukryć kanał bez usuwania go"
 msgid ""
 "Set up activity types and use activity plans to assign multiple activities"
 msgstr ""
-"Skonfiguruj typy działań i używaj planów działań, aby przypisywać wiele "
-"działań"
+"Skonfiguruj typy aktywności i używaj planów aktywności, aby przypisywać "
+"wiele aktywności"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
@@ -12643,11 +13006,6 @@ msgid "Shortcut"
 msgstr "Skrót"
 
 #. module: mail
-#: model:ir.model.fields,help:mail.field_mail_message_translation__target_lang
-msgid "Shortened language code used as the target for the translation request."
-msgstr "Skrócony kod języka używany jako cel dla żądania tłumaczenia."
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/command_palette.js:0
 msgid "Show All Activities"
@@ -12714,6 +13072,19 @@ msgstr "Pokaż podgląd z kamery"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/chat_hub.xml:0
+msgid "Show conversations"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_list.js:0
+#: code:addons/mail/static/src/core/common/attachment_list.xml:0
+msgid "Show in Conversation"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/views/web/fields/html_composer_message_field/content_expandable_plugin.xml:0
 msgid "Show trimmed content"
 msgstr "Pokaż przyciętą treść"
@@ -12722,6 +13093,14 @@ msgstr "Pokaż przyciętą treść"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/channel_member_list.js:0
 msgid "Showing first %(limit)s members. Narrow your search to see more."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_result.js:0
+msgid ""
+"Showing the first %(count)s messages found. Narrow your search or scroll to "
+"see more."
 msgstr ""
 
 #. module: mail
@@ -12769,6 +13148,14 @@ msgstr "Może więc ulubione GIF-y?"
 #: code:addons/mail/wizard/mail_activity_schedule.py:0
 msgid "Some activities are unassigned and will be assigned to you:"
 msgstr "Niektóre aktywności nie są przypisane i zostaną przypisane Tobie:"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/editor/plugins/email_image_format_plugin.js:0
+msgid ""
+"Some images are hosted on an external domain, their reliability for emails "
+"can not be guaranteed. Upload them from your device if possible."
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_notification_view_form
@@ -12822,7 +13209,7 @@ msgid ""
 "available when managing activities for other models."
 msgstr ""
 "Określ model, jeśli działanie powinno być specyficzne dla modelu i "
-"niedostępne podczas zarządzania czynnościami dla innych modeli."
+"niedostępne podczas zarządzania aktywnościami dla innych modeli."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__crud_model_id
@@ -12857,19 +13244,19 @@ msgid "Start Call Message"
 msgstr "Wiadomość rozpoczynająca rozmowę"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_discuss_call_history__start_dt
+msgid "Start Date"
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief.js:0
 msgid "Start Date Field"
 msgstr ""
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_call_history__start_dt
-msgid "Start Dt"
-msgstr "Data rozpoczęcia"
-
-#. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Start Meeting"
 msgstr ""
 
@@ -12882,7 +13269,7 @@ msgstr "Rozpocznij wiadomość"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
 msgid "Start Now"
-msgstr ""
+msgstr "Zacznij teraz"
 
 #. module: mail
 #. odoo-javascript
@@ -12898,8 +13285,15 @@ msgstr "Rozpocznij rozmowę"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Start a new Meeting?"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_actions.js:0
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Start recording"
 msgstr ""
 
 #. module: mail
@@ -12937,6 +13331,11 @@ msgid "Status"
 msgstr "Status"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_res_users__status_message
+msgid "Status Message"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__activity_state
 #: model:ir.model.fields,help:mail.field_ir_cron__activity_state
 #: model:ir.model.fields,help:mail.field_mail_activity_mixin__activity_state
@@ -12948,10 +13347,17 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
-"Status na podstawie czynności\n"
+"Status na podstawie aktywności\n"
 "Zaległe: Termin już minął\n"
-"Dzisiaj: Data czynności przypada na dzisiaj\n"
-"Zaplanowane: Przyszłe czynności."
+"Dzisiaj: Data aktywności przypada na dzisiaj\n"
+"Zaplanowane: Przyszłe aktywności."
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/im_status_dropdown.xml:0
+#: code:addons/mail/static/src/core/web/avatar_card/avatar_card.xml:0
+msgid "Status message"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_duration_mixin__duration_tracking
@@ -13020,6 +13426,14 @@ msgid "Stop presenting"
 msgstr "Przestań prezentować"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_actions.js:0
+#: code:addons/mail/static/src/discuss/call/common/call_recording_indicator.xml:0
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Stop recording"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_compose_message__reply_to_mode__update
 msgid "Store email and replies in the chatter of each record"
 msgstr "Przechowuj wiadomości e-mail i odpowiedzi w czacie każdego rekordu"
@@ -13081,7 +13495,7 @@ msgstr "Adresaci subskrypcji"
 #: model:ir.model.fields,field_description:mail.field_ir_cron__subtype_ids
 #: model_terms:ir.ui.view,arch_db:mail.view_server_action_form_template
 msgid "Subscriptions"
-msgstr ""
+msgstr "Subskrypcje"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_canned_response__substitution
@@ -13106,7 +13520,7 @@ msgstr "Podtypy"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__suggested_next_type_id
 msgid "Suggest Next Activity"
-msgstr "Zaproponuj następną czynność"
+msgstr "Zaproponuj następną aktywność"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_activity_plan_template__suggested_next_type_id
@@ -13150,13 +13564,20 @@ msgstr "Wspieraj uwierzytelnienie Outlook"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
 msgid "Switch"
-msgstr ""
+msgstr "Zmień"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_actions.js:0
+#: code:addons/mail/static/src/discuss/call/common/quick_video_settings.xml:0
 msgid "Switch Camera"
 msgstr "Przełącz kamerę"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/fullscreen_hint.xml:0
+msgid "Switch to fullscreen mode"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -13169,6 +13590,17 @@ msgstr ""
 #: code:addons/mail/models/res_users.py:0
 msgid "Switching back to the default server."
 msgstr "Powrót do serwera domyślnego."
+
+#. module: mail
+#: model:ir.actions.act_window,name:mail.ir_ui_view_action_usage_mail_post
+#: model:ir.ui.menu,name:mail.ir_ui_view_menu_usage_mail_post
+msgid "System Notifications"
+msgstr ""
+
+#. module: mail
+#: model_terms:ir.actions.act_window,help:mail.ir_ui_view_action_usage_mail_post
+msgid "System Notifications are templates used when generating emails"
+msgstr ""
 
 #. module: mail
 #: model:ir.model,name:mail.model_ir_config_parameter
@@ -13207,13 +13639,14 @@ msgstr "NIP"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
-#: model:ir.ui.menu,name:mail.discuss_technical
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Technical"
 msgstr "Techniczne"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_ui_view__technical_usage
 #: model:ir.model.fields,field_description:mail.field_mail_activity__technical_usage
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
 msgid "Technical Usage"
 msgstr "Zastosowanie techniczne"
 
@@ -13402,6 +13835,12 @@ msgstr ""
 "(activity_type_model)s\"."
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr ""
+
+#. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
 msgid "The category name must be unique"
 msgstr "Nazwa kategorii musi być unikalna"
@@ -13573,12 +14012,6 @@ msgstr ""
 #: code:addons/mail/wizard/mail_activity_schedule.py:0
 msgid "The plan \"%(plan_name)s\" cannot be launched:"
 msgstr "Plan \"%(plan_name)s\" nie może zostać uruchomiony:"
-
-#. module: mail
-#. odoo-python
-#: code:addons/mail/wizard/mail_activity_schedule.py:0
-msgid "The plan \"%(plan_name)s\" has been started"
-msgstr "Plan \"%(plan_name)s\" został uruchomiony"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_ir_cron__priority
@@ -13781,7 +14214,7 @@ msgstr "Ta konwersacja nie ma jeszcze żadnych wątków."
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "This conversation isn’t available."
 msgstr "Ta konwersacja nie jest dostępna."
 
@@ -13815,7 +14248,7 @@ msgstr ""
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/__init__.py:0
+#: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "This is a space for the whole team to connect and share updates."
 msgstr ""
 "To miejsce, w którym cały zespół może się spotykać i dzielić aktualnościami."
@@ -13834,7 +14267,7 @@ msgstr "To jest początek kanału #%(channelName)s"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/chat_bubble.js:0
+#: code:addons/mail/static/src/core/common/thread_preview.js:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_item.js:0
 msgid "This is the start of your conversation"
 msgstr ""
@@ -13888,7 +14321,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/views/web/fields/activity_exception/activity_exception.xml:0
 msgid "This record has an exception activity."
-msgstr "Ten rekord ma wyjątkową czynność."
+msgstr "Ten rekord ma wyjątek."
 
 #. module: mail
 #. odoo-javascript
@@ -13931,7 +14364,7 @@ msgstr "To zadanie utknęło na tym etapie już od %(numberOfDays)s dni."
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "This thread is no longer available."
 msgstr "Ten wątek nie jest już dostępny."
 
@@ -14088,6 +14521,13 @@ msgid "To peer:"
 msgstr "Do kolegi:"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_gateway_allowed_view_help
+msgid ""
+"To protect you from spam and reply loops, Odoo automatically blocks emails\n"
+"                    coming to your gateway past a threshold of"
+msgstr ""
+
+#. module: mail
 #: model:mail.activity.type,name:mail.mail_activity_data_todo
 #: model:mail.activity.type,summary:mail.mail_activity_data_todo
 msgid "To-Do"
@@ -14102,6 +14542,7 @@ msgstr "Do:"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
+#: code:addons/mail/static/src/core/web/activity.xml:0
 #: code:addons/mail/static/src/core/web/activity_list_popover.xml:0
 #: code:addons/mail/static/src/core/web/activity_list_popover_item.js:0
 #: code:addons/mail/static/src/core/web/activity_menu.xml:0
@@ -14174,13 +14615,7 @@ msgstr "Na dzisiaj"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_partner_view_search_inherit_mail
 msgid "Today Activities"
-msgstr "Dzisiejsze czynności"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Today:"
-msgstr "Dzisiaj:"
+msgstr "Dzisiejsze aktywności"
 
 #. module: mail
 #. odoo-javascript
@@ -14190,17 +14625,30 @@ msgstr "Przełącz selektor emotikonów"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/web/messaging_menu_in_dropdown.js:0
+msgid "Toggle Messaging Menu"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_presentation_bar.xml:0
 msgid "Toggle Presentation Audio"
 msgstr "Przełącz audio prezentacji"
 
 #. module: mail
-#: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
-msgid "Token"
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/public_web/messaging_menu/call_participants.xml:0
+msgid "Toggle participants"
 msgstr ""
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
+msgid "Token"
+msgstr "Token"
+
+#. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
 #: code:addons/mail/static/src/core/web/activity_list_popover_item.js:0
 #: code:addons/mail/static/src/views/web/list/mail_activity_list_reschedule.xml:0
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
@@ -14221,10 +14669,12 @@ msgid "Tomorrow Morning"
 msgstr "Jutro rano"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Tomorrow:"
-msgstr "Jutro:"
+#. odoo-python
+#: code:addons/mail/models/mail_message.py:0
+msgid ""
+"Too many messages to be processed.\n"
+"Please apply additional filters to reduce the number of potential messages."
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_search
@@ -14248,15 +14698,15 @@ msgid "Track in chatter"
 msgstr ""
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/common/search_message_input.js:0
-msgid "Tracked Changes"
-msgstr "Śledzone zmiany"
-
-#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_message__message_type__tracking
 msgid "Tracking"
 msgstr "Śledzenie"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Transcription in progress"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -14284,6 +14734,12 @@ msgstr "Translation Body"
 #: code:addons/mail/static/src/core/common/message.xml:0
 msgid "Translation Failure"
 msgstr "Błąd tłumaczenia"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/google_translate.py:0
+msgid "Translation service unavailable"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
@@ -14433,6 +14889,12 @@ msgid "UUID"
 msgstr "UUID"
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_activity_plan.py:0
+msgid "Uh oh! Shared plans are only editable by their owners."
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_permission_denied_dialog.js:0
 msgid "Unable to access your camera"
@@ -14517,6 +14979,12 @@ msgid "Unexpected IM status %(status)s"
 msgstr "Nieoczekiwany status komunikatora internetowego %(status)s"
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/im_status.py:0
+msgid "Unexpected status message"
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_actions.js:0
 #: code:addons/mail/static/src/core/web/follower_list.xml:0
@@ -14588,7 +15056,6 @@ msgstr "Wyłącz wyciszenie rozmowy"
 #: code:addons/mail/static/src/core/common/follower_model.js:0
 #: code:addons/mail/static/src/core/common/message_model.js:0
 #: code:addons/mail/static/src/core/web/recipients_input.js:0
-#: code:addons/mail/static/src/core/web/recipients_popover.js:0
 #: code:addons/mail/static/src/views/web/fields/many2many_tags_email/many2many_tags_email.js:0
 msgid "Unnamed"
 msgstr "Bez nazwy"
@@ -14685,8 +15152,9 @@ msgstr "Bez tytułu"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/follower_subtype_dialog.xml:0
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
 msgid "Update"
-msgstr ""
+msgstr "Aktualizuj"
 
 #. module: mail
 #. odoo-javascript
@@ -14703,6 +15171,18 @@ msgstr "Aktualizuj obserwujących"
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Update Mail Layout"
 msgstr "Aktualizuj wygląd Maila"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Updating recording"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
+msgid "Upload"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__category__upload_file
@@ -14734,6 +15214,11 @@ msgid "Uploading"
 msgstr "Przesyłanie"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
+msgid "Usage"
+msgstr "Użycie"
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__activity_user_type
 #: model:ir.model.fields,help:mail.field_ir_cron__activity_user_type
 msgid ""
@@ -14748,12 +15233,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__use_call_server
 msgid "Use Call Server"
 msgstr "Użyj serwera połączeń"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
-msgid "Use Camera"
-msgstr "Użyj aparatu"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__external_email_server_default
@@ -14787,12 +15266,6 @@ msgid "Use Klipy API"
 msgstr ""
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
-msgid "Use Microphone"
-msgstr "Użyj mikrofonu"
-
-#. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__use_sfu_server
 msgid "Use SFU server"
 msgstr "Użyj serwera SFU"
@@ -14818,6 +15291,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Use an Outlook Server"
 msgstr "Korzystanie z serwera Outlook"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
+msgid "Use camera"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.actions.act_window,help:mail.mail_canned_response_action
@@ -14852,6 +15331,12 @@ msgstr "Użycie w partii"
 #: code:addons/mail/models/mail_thread.py:0
 msgid "Use message_notify to send a notification to an user."
 msgstr "Użyj message_notify, aby wysłać powiadomienie do użytkownika."
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
+msgid "Use microphone"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -14922,7 +15407,7 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_users__login
 msgid "Used to log into the system"
-msgstr ""
+msgstr "Służy do logowania się do systemu"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_message_subtype__sequence
@@ -14971,6 +15456,7 @@ msgstr "Ustawienia użytkownika"
 #. module: mail
 #: model:ir.actions.act_window,name:mail.res_users_settings_action
 #: model:ir.model,name:mail.model_res_users_settings
+#: model:ir.ui.menu,name:mail.menu_discuss_user_settings
 #: model:ir.ui.menu,name:mail.res_users_settings_menu
 #: model_terms:ir.ui.view,arch_db:mail.res_users_settings_view_form
 #: model_terms:ir.ui.view,arch_db:mail.res_users_settings_view_tree
@@ -15061,9 +15547,8 @@ msgid "Username"
 msgstr "Nazwa użytkownika"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan__user_ids
 #: model:ir.model.fields,field_description:mail.field_mail_presence__user_id
-#: model:ir.model.fields,field_description:mail.field_res_role__user_ids
-#: model_terms:ir.ui.view,arch_db:mail.res_role_view_search
 msgid "Users"
 msgstr "Użytkownicy"
 
@@ -15075,6 +15560,11 @@ msgid ""
 msgstr ""
 "Użytkownicy otrzymują powiadomienia za każdym razem, gdy jedna z ich ról "
 "zostanie oznaczona znakiem @ w rozmowie."
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_activity_plan__user_ids
+msgid "Users who can use this activity plan"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_config_settings__restrict_template_rendering
@@ -15156,9 +15646,25 @@ msgstr "Ustawienia wideo"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid ""
+"Video captures participants' audio, video, and screen shares. Transcription "
+"creates a written record of the call. Results will be available in the chat "
+"and call history once they are ready."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_context_menu.xml:0
 msgid "Video player:"
 msgstr "Odtwarzacz wideo:"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+#: code:addons/mail/static/src/views/fields/discuss_call_history_indicators/discuss_call_history_indicators_field.js:0
+msgid "Video recording"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -15171,6 +15677,7 @@ msgstr "Wideo jest widoczne w zakładce rozmowy"
 #: code:addons/mail/models/mail_thread.py:0
 #: model:ir.model,name:mail.model_ir_ui_view
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_form
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_calendar
 msgid "View"
 msgstr "Widok"
@@ -15180,6 +15687,11 @@ msgstr "Widok"
 #: code:addons/mail/models/mail_thread.py:0
 msgid "View %s"
 msgstr "Widok %s"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
+msgid "View Architecture"
+msgstr "Architektura widoku"
 
 #. module: mail
 #. odoo-javascript
@@ -15199,6 +15711,12 @@ msgstr "Zobacz profil"
 #: code:addons/mail/static/src/core/common/message_actions.js:0
 msgid "View Reactions"
 msgstr "Zobacz reakcje"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/web/thread_actions.js:0
+msgid "View Recordings"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -15231,6 +15749,12 @@ msgid "View hidden conversations"
 msgstr "Wyświetl ukryte rozmowy"
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_call_artifact.py:0
+msgid "View recording"
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/poll.xml:0
 msgid "View results"
@@ -15241,6 +15765,11 @@ msgstr "Wyświetl wyniki"
 #: code:addons/mail/static/src/discuss/call/common/call_invitation.js:0
 msgid "View the %(channel_name)s channel"
 msgstr "Zobacz kanał „ %(channel_name)s ”"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
+msgid "Views"
+msgstr "Widoki"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.discuss_my_conversations_view_search
@@ -15282,7 +15811,7 @@ msgstr "Ustawienia głosu i wideo"
 #. module: mail
 #. odoo-javascript
 #. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
+#: code:addons/mail/models/discuss/ir_attachment.py:0
 #: code:addons/mail/static/src/core/common/attachment_model.js:0
 #: code:addons/mail/static/src/discuss/voice_message/common/composer_actions_patch.js:0
 msgid "Voice Message"
@@ -15402,7 +15931,7 @@ msgstr "Witamy w #%(channelName)s!"
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/__init__.py:0
+#: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "Welcome to the #General channel 🎉"
 msgstr "Witaj w #Kanale ogólnym 🎉"
 
@@ -15576,6 +16105,7 @@ msgstr "Tak, usuń"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
 #: code:addons/mail/static/src/core/web/activity_list_popover_item.js:0
 msgid "Yesterday"
 msgstr "Wczoraj"
@@ -15585,12 +16115,6 @@ msgstr "Wczoraj"
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "Yesterday at %(time)s"
 msgstr "Wczoraj o %(time)s"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Yesterday:"
-msgstr "Wczoraj:"
 
 #. module: mail
 #. odoo-javascript
@@ -15651,6 +16175,12 @@ msgid "You are no longer following \"%(thread_name)s\"."
 msgstr "Nie śledzisz już \"%(thread_name)s\"."
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/follower_subtype_dialog.js:0
+msgid "You are no longer following this record."
+msgstr ""
+
+#. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to change the target record of a scheduled message."
@@ -15667,6 +16197,12 @@ msgstr "Nie masz uprawnień do tworzenia osobistego serwera e-mail."
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to send this scheduled message"
 msgstr "Nie możesz wysłać tej zaplanowanej wiadomości"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "You are not allowed to stop the recording"
+msgstr ""
 
 #. module: mail
 #. odoo-python
@@ -15707,13 +16243,13 @@ msgstr "Nie można pisać na %(field_name)s."
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "You can only chat with existing users."
 msgstr "Możesz czatować tylko z istniejącymi użytkownikami."
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "You can only chat with partners that have a dedicated user."
 msgstr "Możesz czatować tylko z partnerami mającymi dedykowanego użytkownika."
 
@@ -15726,14 +16262,22 @@ msgstr ""
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
-msgid "You can still turn off your %s anytime."
-msgstr "W każdej chwili możesz wyłączyć funkcję „ %s ”."
+msgid "You can still turn off your camera anytime."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
+msgid "You can still turn off your microphone anytime."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_partner__vat
 #: model:ir.model.fields,help:mail.field_res_users__vat
 msgid "You can use '/' to indicate that the customer has no Tax ID."
 msgstr ""
+"Możesz użyć znaku „/”, aby zaznaczyć, że klient nie posiada numeru "
+"identyfikacji podatkowej."
 
 #. module: mail
 #. odoo-python
@@ -15792,6 +16336,12 @@ msgstr "Nie możesz przypinać wiadomości w kanale tylko do odczytu."
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/models/mail_thread.py:0
+msgid "You cannot post on this record."
+msgstr ""
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/models/ir_actions_server.py:0
 msgid ""
 "You cannot set both an activity type and an activity plan on a server action."
@@ -15838,6 +16388,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid ""
+"You do not have the rights to change the name, description or avatar as a "
+"regular member of these read-only channels: %(channels)s."
+msgstr ""
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel.py:0
+msgid ""
 "You do not have the rights to change the read-only state of: %(channels)s."
 msgstr ""
 "Nie masz uprawnień do zmiany statusu tylko do odczytu dla: %(channels)s."
@@ -15874,7 +16432,7 @@ msgstr "Nie można zdefiniować szablonu na modelu abstrakcyjnym: %s"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "You will leave the ongoing call and automatically join the new meeting."
 msgstr ""
 
@@ -16003,6 +16561,18 @@ msgstr ""
 "utworzyć dla niego serwera pocztowego."
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_call_artifact.py:0
+msgid "Your meeting recording is available in Odoo."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public/public_self_menu.xml:0
+msgid "Your name"
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_users_form_mail
 #: model_terms:ir.ui.view,arch_db:mail.view_users_form_simple_modif_mail
 msgid "Your out-of-office message..."
@@ -16129,17 +16699,13 @@ msgid "created this channel."
 msgstr "utworzył ten kanał."
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/js/rotting_mixin/rotting_statusbar.xml:0
-msgid "d"
-msgstr "d"
-
-#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.account_security_alert
 msgid "day, month dd, yyyy - hh:mm:ss (GMT)"
 msgstr "dzień, miesiąc dd, rrrr - hh:mm:ss (GMT)"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__delay_unit__days
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__delay_unit__days
 msgid "days"
@@ -16148,14 +16714,8 @@ msgstr "dni"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "days overdue:"
-msgstr "dni po terminie:"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "days:"
-msgstr "dni:"
+msgid "days overdue"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -16167,12 +16727,6 @@ msgstr "bez dźwięku"
 #: model:ir.model.fields,field_description:mail.field_mail_push__mail_push_device_id
 msgid "devices"
 msgstr "urządzenia"
-
-#. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
-msgid "document"
-msgstr "dokument"
 
 #. module: mail
 #. odoo-javascript
@@ -16351,9 +16905,8 @@ msgid "emails To"
 msgstr "e-maile Do"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_empty_channel.xml:0
-msgid "followers"
+#: model_terms:ir.ui.view,arch_db:mail.mail_gateway_allowed_view_help
+msgid "emails every"
 msgstr ""
 
 #. module: mail
@@ -16361,12 +16914,6 @@ msgstr ""
 #: code:addons/mail/static/src/core/web/activity.xml:0
 msgid "for"
 msgstr "dla"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "for @"
-msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.message_origin_link
@@ -16471,6 +17018,15 @@ msgid "microphone"
 msgstr "mikrofon"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_gateway_allowed_view_help
+msgid ""
+"minutes. If there are some addresses from which you need to receive very "
+"frequent\n"
+"                    updates, you can however add them below and Odoo will "
+"let them go through."
+msgstr ""
+
+#. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_thread.py:0
 msgid "model %s does not accept document creation"
@@ -16561,10 +17117,27 @@ msgid "owner_user_id must be unique"
 msgstr "owner_user_id musi być unikatowe"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.message_pin_notification
+msgid "pinned a message to this channel."
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_participant_card.xml:0
 msgid "raising hand"
 msgstr "podniesienie ręki"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_recording_indicator.xml:0
+msgid "recording audio only"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_recording_indicator.xml:0
+msgid "recording video"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -16644,6 +17217,12 @@ msgid "template"
 msgstr "szablon"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_recording_indicator.xml:0
+msgid "transcription active"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_ice_server__server_type__turn
 msgid "turn:"
 msgstr "zwrot:"
@@ -16697,6 +17276,7 @@ msgstr "napisał/-a"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/voice_message/common/voice_playback_rate.xml:0
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief_media_controls.xml:0
 msgid "x"
 msgstr ""

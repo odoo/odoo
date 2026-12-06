@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 14:05+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/"
@@ -60,12 +60,59 @@ msgid ""
 "* My Quotations\n"
 "* Monthly Turnover (Graph)\n"
 msgstr ""
+"\n"
+"Angebote und Aufträge verwalten\n"
+"==================================\n"
+"\n"
+"Diese App ermöglicht Ihnen die effiziente Verwaltung Ihrer Angebote und "
+"Aufträge mitsamt Historie.\n"
+"\n"
+"Folgendermaßen sieht der einfache Verkaufsablauf aus:\n"
+"\n"
+"Angebot->Verkaufsauftrag->Rechnung \n"
+"\n"
+"Präferenzen (wenn das Lagerverwaltungsmodul installiert ist)\n"
+"-----------------------------------------------------------\n"
+"\n"
+"Wenn Sie auch das Lagerverwaltungsmodul installiert haben, können Sie "
+"folgende Präferenzen verwalten:\n"
+"\n"
+"* Versand: Lieferung des Gesamtauftrages oder Teillieferungen\n"
+"* Rechnungserstellung: Auswahl der Zahlungsart\n"
+"* Incoterms: Allgemeine Lieferbedingungen\n"
+"\n"
+"\n"
+"Mit diesem Modul können Sie den Verkaufsauftrags- und Rechnungsbericht\n"
+"mit Kategorien, Zwischensummen oder Seitenumbrüchen personalisieren.\n"
+"\n"
+"Das Dashboard für den Verkauf enthält:\n"
+"------------------------------------------------\n"
+"* Meine Angebote\n"
+"* Monatlicher Umsatz (Grafik)\n"
 
 #. module: sale_management
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template_line.py:0
 msgid "%(attribute)s: %(values)s"
-msgstr ""
+msgstr "%(attribute)s: %(values)s"
+
+#. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Acoustic ceiling"
+msgstr "Akustikdecke"
+
+#. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Acoustic underlay"
+msgstr "Trittschalldämmung"
+
+#. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Acoustic wall insulation"
+msgstr "Akustische Wanddämmung"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__active
@@ -117,23 +164,39 @@ msgstr "Archiviert"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_template_attribute_value_ids
 msgid "Attribute Values"
-msgstr ""
+msgstr "Attributwerte"
 
 #. module: sale_management
 #. odoo-javascript
 #: code:addons/sale_management/static/src/components/product_catalog/kanban_controller.js:0
 msgid "Back to Template"
+msgstr "Zurück zur Vorlage"
+
+#. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Brainstorm Whiteboard"
+msgstr "Brainstorming-Whiteboard"
+
+#. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid ""
+"Camera\n"
+"PTZ conference camera, auto-framing"
 msgstr ""
+"Kamera\n"
+"PTZ-Konferenzkamera, automatische Bildausrichtung"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__user_has_access
-msgid "Can User access"
-msgstr "Kann Benutzer zugreifen"
+msgid "Can User Access"
+msgstr ""
 
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "Catalog"
-msgstr ""
+msgstr "Katalog"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__collapse_composition
@@ -153,14 +216,31 @@ msgid "Company"
 msgstr "Unternehmen"
 
 #. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Conference Room"
+msgstr "Konferenzraum"
+
+#. module: sale_management
+#: model:ir.model,name:sale_management.model_res_config_settings
+msgid "Config Settings"
+msgstr "Konfigurationseinstellungen"
+
+#. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "Confirmation"
 msgstr "Bestätigung"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__mail_template_id
-msgid "Confirmation Mail"
-msgstr "Bestätigungsmail"
+msgid "Confirmation Email"
+msgstr ""
+
+#. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Connectivity"
+msgstr "Konnektivität"
 
 #. module: sale_management
 #: model_terms:ir.actions.act_window,help:sale_management.sale_order_template_action
@@ -187,13 +267,19 @@ msgstr "Währung"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_custom_attribute_value_ids
 msgid "Custom Values"
-msgstr ""
+msgstr "Benutzerdefinierte Werte"
 
 #. module: sale_management
 #. odoo-javascript
 #: code:addons/sale_management/static/src/fields/sale_order_line_field/sale_order_line_field.xml:0
 msgid "Delete"
 msgstr "Löschen"
+
+#. module: sale_management
+#. odoo-javascript
+#: code:addons/sale_management/static/src/views/components/template_dropdown.xml:0
+msgid "Delete template"
+msgstr ""
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__name
@@ -217,8 +303,19 @@ msgid "Discount (%)"
 msgstr "Rabatt (%)"
 
 #. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid ""
+"Display / TV\n"
+"65\" 4K screen + wall mount + HDMI/USB-C inputs"
+msgstr ""
+"Bildschirm / Fernseher\n"
+"65-Zoll-4K-Bildschirm + Wandhalterung + HDMI-/USB-C-Eingänge"
+
+#. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_digest_digest__display_name
 #: model:ir.model.fields,field_description:sale_management.field_product_attribute_custom_value__display_name
+#: model:ir.model.fields,field_description:sale_management.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:sale_management.field_sale_order__display_name
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_line__display_name
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__display_name
@@ -232,14 +329,26 @@ msgid "Display Type"
 msgstr "Anzeigetyp"
 
 #. module: sale_management
+#. odoo-javascript
+#: code:addons/sale_management/static/src/views/components/template_dropdown.xml:0
+msgid "Edit template"
+msgstr ""
+
+#. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "Enter a Description"
-msgstr ""
+msgstr "Beschreibung eingeben"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_no_variant_attribute_value_ids
 msgid "Extra Values"
-msgstr ""
+msgstr "Extra-Werte"
+
+#. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Flooring parquet"
+msgstr "Parkettboden"
 
 #. module: sale_management
 #: model:ir.model.constraint,message:sale_management.constraint_sale_order_template_line_non_accountable_fields_null
@@ -253,11 +362,13 @@ msgstr ""
 msgid ""
 "Forbidden section quantity or section UoM on non section sale quote line"
 msgstr ""
+"Unzulässige Mengenangaben oder Maßeinheiten für Abschnitte in Zeilen des "
+"Verkaufsangebots ohne Abschnittsangabe"
 
 #. module: sale_management
 #: model:ir.module.module,summary:base.module_sale_management
 msgid "From quotations to invoices"
-msgstr ""
+msgstr "Vom Angebot bis zur Rechnung"
 
 #. module: sale_management
 #: model:ir.model.fields,help:sale_management.field_sale_order_template_line__sequence
@@ -271,20 +382,9 @@ msgid "Has Productless Lines"
 msgstr "Hat Zeilen ohne Produkte"
 
 #. module: sale_management
-#. odoo-python
-#: code:addons/sale_management/models/sale_order_template.py:0
-msgid "Hidden Composition Section"
-msgstr "Abschnitt für ausgeblendete Zusammensetzung"
-
-#. module: sale_management
-#. odoo-python
-#: code:addons/sale_management/models/sale_order_template.py:0
-msgid "Hidden Prices Section"
-msgstr "Abschnitt für ausgeblendete Preise"
-
-#. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_digest_digest__id
 #: model:ir.model.fields,field_description:sale_management.field_product_attribute_custom_value__id
+#: model:ir.model.fields,field_description:sale_management.field_res_config_settings__id
 #: model:ir.model.fields,field_description:sale_management.field_sale_order__id
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_line__id
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__id
@@ -312,6 +412,12 @@ msgstr ""
 "ausblenden, ohne sie zu entfernen."
 
 #. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Individual Work Station"
+msgstr "Einzelner Arbeitsplatz"
+
+#. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "Invoicing"
 msgstr "Rechnungsstellung"
@@ -324,7 +430,7 @@ msgstr "Ist Produkt obligatorisch"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__is_configurable_product
 msgid "Is the product configurable?"
-msgstr ""
+msgstr "Ist das Produkt konfigurierbar?"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__journal_id
@@ -339,7 +445,7 @@ msgstr "KPI-Wert für Gesamtwert aller Verkäufe"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__label
 msgid "Label"
-msgstr ""
+msgstr "Bezeichnung"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__write_uid
@@ -360,6 +466,16 @@ msgid "Lines"
 msgstr "Zeilen"
 
 #. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid ""
+"Microphone system\n"
+"Ceiling/table array mic with echo cancellation"
+msgstr ""
+"Mikrofonsystem\n"
+"Decken-/Tisch-Mikrofon mit Echounterdrückung"
+
+#. module: sale_management
 #: model:ir.model.constraint,message:sale_management.constraint_sale_order_template_line_accountable_product_id_required
 msgid "Missing required UoM on accountable sale quote line."
 msgstr ""
@@ -368,7 +484,7 @@ msgstr ""
 
 #. module: sale_management
 #. odoo-javascript
-#: code:addons/sale_management/static/src/views/components/template_dropdown.xml:0
+#: code:addons/sale_management/static/src/views/components/template_dropdown.js:0
 msgid "New"
 msgstr "Neu"
 
@@ -396,6 +512,11 @@ msgid "Number of days for the validity date computation of the quotation"
 msgstr "Anzahl der Tage für die Berechnung des Gültigkeitsdatums des Angebots"
 
 #. module: sale_management
+#: model:sale.order.template,name:sale_management.sale_order_template_1
+msgid "Office Furniture"
+msgstr "Büromöbel"
+
+#. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__require_signature
 msgid "Online Signature"
 msgstr "Online-Signatur"
@@ -406,6 +527,19 @@ msgid ""
 "Only one Custom Value is allowed per Attribute Value per Quotation Template "
 "Line."
 msgstr ""
+"Pro Attributwert und Angebotsvorlagenzeile ist nur ein benutzerdefinierter "
+"Wert zulässig."
+
+#. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Open Space Renovation"
+msgstr "Renovierung von Großraumbüros"
+
+#. module: sale_management
+#: model_terms:ir.ui.view,arch_db:sale_management.sale_order_form_quote
+msgid "Optional"
+msgstr "Optional"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_line__is_optional
@@ -416,8 +550,8 @@ msgstr "Optionale Zeile"
 #. module: sale_management
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
-msgid "Optional Section"
-msgstr "Optionaler Abschnitt"
+msgid "Options"
+msgstr "Optionen"
 
 #. module: sale_management
 #: model:ir.model,name:sale_management.model_sale_order_template
@@ -430,9 +564,15 @@ msgid "Parent Section Line"
 msgstr "Übergeordnete Abschnittszeile"
 
 #. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Parquet installation"
+msgstr "Parkettverlegung"
+
+#. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__prepayment_percent
 msgid "Prepayment"
-msgstr ""
+msgstr "Vorauszahlung"
 
 #. module: sale_management
 #. odoo-python
@@ -449,17 +589,17 @@ msgstr "Produkt"
 #. module: sale_management
 #: model:ir.model,name:sale_management.model_product_attribute_custom_value
 msgid "Product Attribute Custom Value"
-msgstr ""
+msgstr "Benutzerdefinierter Wert für Produktattribut "
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_template_id
 msgid "Product Template"
-msgstr ""
+msgstr "Produktvorlage"
 
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "Product Variant"
-msgstr ""
+msgstr "Produktvariante"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_uom_qty
@@ -506,12 +646,6 @@ msgstr "Angebotsvorlagen"
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "Quotation Validity"
 msgstr "Angebotsgültigkeit"
-
-#. module: sale_management
-#. odoo-python
-#: code:addons/sale_management/models/sale_order_template.py:0
-msgid "Regular Section"
-msgstr "Regulärer Abschnitt"
 
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_portal_optional_product_quantity
@@ -565,6 +699,18 @@ msgid "Search Quotation Template"
 msgstr "Angebotsvorlage suchen"
 
 #. module: sale_management
+#. odoo-javascript
+#: code:addons/sale_management/static/src/fields/sale_order_line_field/sale_order_line_field.xml:0
+msgid "Search more..."
+msgstr ""
+
+#. module: sale_management
+#. odoo-javascript
+#: code:addons/sale_management/static/src/fields/sale_order_line_field/sale_order_line_field.js:0
+msgid "Search: Section Templates"
+msgstr ""
+
+#. module: sale_management
 #: model:ir.model.fields.selection,name:sale_management.selection__sale_order_template__template_type__section
 #: model:ir.model.fields.selection,name:sale_management.selection__sale_order_template_line__display_type__line_section
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
@@ -574,7 +720,7 @@ msgstr "Abschnitt"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__section_qty
 msgid "Section Quantity"
-msgstr ""
+msgstr "Menge des Abschnitts"
 
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_search
@@ -584,7 +730,7 @@ msgstr "Abschnittsvorlagen"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__section_uom_id
 msgid "Section Unit of Measure"
-msgstr ""
+msgstr "Maßeinheit des Abschnitts"
 
 #. module: sale_management
 #. odoo-javascript
@@ -649,6 +795,10 @@ msgstr ""
 #. module: sale_management
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Subfloor preparation"
+msgstr "Vorbereitung des Unterbodens"
+
+#. module: sale_management
 #: model:ir.model.fields.selection,name:sale_management.selection__sale_order_template_line__display_type__line_subsection
 msgid "Subsection"
 msgstr "Unterabschnitt"
@@ -674,6 +824,7 @@ msgstr "Vorlage von %s"
 #: model:ir.actions.act_window,name:sale_management.sale_order_template_action
 #: model:ir.ui.menu,name:sale_management.sale_order_template_menu
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
+#: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_tree_simplified
 msgid "Templates"
 msgstr "Vorlagen"
 
@@ -732,9 +883,19 @@ msgid "Type"
 msgstr "Typ"
 
 #. module: sale_management
+#: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
+msgid "Type to find a product..."
+msgstr "Tippen Sie, um ein Produkt zu finden …"
+
+#. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_uom_id
 msgid "Unit"
 msgstr "Einheit"
+
+#. module: sale_management
+#: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__purchase_price
+msgid "Unit Cost"
+msgstr ""
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__price_unit
@@ -767,6 +928,18 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "Visible to all"
 msgstr "Für alle sichtbar"
+
+#. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Whiteboard"
+msgstr "Whiteboard"
+
+#. module: sale_management
+#. odoo-python
+#: code:addons/sale_management/models/sale_order_template.py:0
+msgid "Whiteboard Pen"
+msgstr "Whiteboard-Stift"
 
 #. module: sale_management
 #. odoo-python
@@ -838,17 +1011,3 @@ msgstr "Tage"
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "e.g. Standard Consultancy Package"
 msgstr "z. B. Standard-Beratungspaket"
-
-#~ msgid "Config Settings"
-#~ msgstr "Konfigurationseinstellungen"
-
-#~ msgid "Create standardized offers with default products"
-#~ msgstr "Erstellen Sie standardisierte Angebote mit Standardprodukten"
-
-#~ msgid "Missing required product and UoM on accountable sale quote line."
-#~ msgstr ""
-#~ "Fehlende erforderliche Produkte und Maßeinheit auf der kontoführenden "
-#~ "Angebotszeile."
-
-#~ msgid "Invoicing Journal"
-#~ msgstr "Rechnungsjournal"

@@ -39,6 +39,12 @@ msgid ""
 "split of these costs among their stock moves in order to take them into "
 "account in your stock valuation.\n"
 msgstr ""
+"\n"
+"Gestionarea costurilor de achiziție\n"
+"===================================\n"
+"Acest modul îți permite să adaugi cu ușurință costuri suplimentare "
+"transferurilor și să stabilești repartizarea lor între mișcările de stoc, "
+"pentru a le include în evaluarea stocului.\n"
 
 #. module: stock_landed_costs
 #. odoo-python
@@ -89,7 +95,7 @@ msgstr "Activitate Excepție Decorare"
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "Planuri de activitate"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__activity_state
@@ -118,23 +124,25 @@ msgid ""
 "Additional landed costs:\n"
 "%(landed_cost)s"
 msgstr ""
+"Costuri de achiziție suplimentare:\n"
+"%(landed_cost)s"
 
 #. module: stock_landed_costs
 #: model_terms:ir.ui.view,arch_db:stock_landed_costs.view_product_landed_cost_form
 #: model_terms:ir.ui.view,arch_db:stock_landed_costs.view_stock_landed_cost_form
 msgid "All Products"
-msgstr ""
+msgstr "Toate produsele"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__allowed_product_ids
 msgid "Allowed Product"
-msgstr ""
+msgstr "Produs permis"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_product_product__landed_cost_on_product_ids
 #: model:ir.model.fields,field_description:stock_landed_costs.field_product_template__landed_cost_on_product_ids
 msgid "Apply Landed Cost On"
-msgstr ""
+msgstr "Aplică costul de achiziție pentru"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__target_model
@@ -515,7 +523,7 @@ msgstr "Jurnal Lc"
 #. module: stock_landed_costs
 #: model:ir.model.fields,help:stock_landed_costs.field_stock_landed_cost__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Pictogramă Material Symbols, de ex. checklist"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__message_has_error
@@ -572,7 +580,7 @@ msgstr "Sumarul următoarei activități"
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__activity_type_id
 msgid "Next Activity Type"
-msgstr "Tip de activitate urmatoare"
+msgstr "Tipul activității următoare"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__message_needaction_counter
@@ -613,7 +621,7 @@ msgstr "Ridicare"
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__pickings_count
 msgid "Pickings Count"
-msgstr ""
+msgstr "Număr de transferuri"
 
 #. module: stock_landed_costs
 #. odoo-python
@@ -732,6 +740,11 @@ msgid ""
 "the AVCO or FIFO methods will have their calculated value affected by landed "
 "costs."
 msgstr ""
+"În mod implicit, costul de achiziție se aplică numai acestor produse, dacă "
+"sunt incluse în transfer.\n"
+"Chiar dacă aceste costuri pot fi aplicate tuturor bunurilor, valoarea "
+"calculată se modifică numai pentru produsele evaluate prin metodele AVCO sau "
+"FIFO."
 
 #. module: stock_landed_costs
 #: model_terms:ir.ui.view,arch_db:stock_landed_costs.view_stock_landed_cost_search
@@ -775,7 +788,7 @@ msgstr ""
 #. module: stock_landed_costs
 #: model:ir.model,name:stock_landed_costs.model_stock_valuation_adjustment_lines
 msgid "Valuation Adjustment Line"
-msgstr ""
+msgstr "Linie de ajustare a evaluării"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__valuation_adjustment_lines
@@ -796,7 +809,7 @@ msgstr "Volum"
 #. module: stock_landed_costs
 #: model:ir.module.module,shortdesc:base.module_stock_landed_costs
 msgid "WMS Landed Costs"
-msgstr ""
+msgstr "Costuri de achiziție WMS"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_valuation_adjustment_lines__weight
@@ -810,3 +823,5 @@ msgid ""
 "You cannot change the product type or disable landed cost option because the "
 "product is used in a journal item."
 msgstr ""
+"Nu poți schimba tipul produsului sau dezactiva opțiunea de cost de "
+"achiziție, deoarece produsul este folosit într-o linie de jurnal."

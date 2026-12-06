@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 20:25+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -159,6 +159,8 @@ msgid ""
 "An error occurred while rendering a card for %(record_name)s. Try again or "
 "check the server logs for more details."
 msgstr ""
+"Ocorreu um erro ao renderizar um cartão para %(record_name)s. Tente "
+"novamente ou verifique os logs do servidor para obter mais detalhes."
 
 #. module: marketing_card
 #: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_view_form
@@ -462,7 +464,7 @@ msgstr "Seguidores (parceiros)"
 #. module: marketing_card
 #: model:ir.module.module,summary:base.module_marketing_card
 msgid "Generate dynamic shareable cards"
-msgstr ""
+msgstr "Gerar cartões dinâmicos compartilháveis"
 
 #. module: marketing_card
 #: model:card.template,name:marketing_card.card_template_geometric
@@ -499,13 +501,13 @@ msgstr "Ajude-nos a compartilhar as notícias"
 #. odoo-python
 #: code:addons/marketing_card/models/card_campaign.py:0
 msgid "Hi everyone!"
-msgstr ""
+msgstr "Olá a todos!"
 
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/models/card_campaign.py:0
 msgid "Home page"
-msgstr ""
+msgstr "Página inicial"
 
 #. module: marketing_card
 #: model:ir.model.fields,field_description:marketing_card.field_card_campaign__id
@@ -595,7 +597,7 @@ msgstr "Idioma"
 #. module: marketing_card
 #: model:ir.model.fields,help:marketing_card.field_mailing_mailing__card_lang
 msgid "Language in which the cards will be rendered"
-msgstr ""
+msgstr "Idioma em que os cartões serão renderizados"
 
 #. module: marketing_card
 #: model:ir.model.fields,field_description:marketing_card.field_card_campaign__write_uid
@@ -685,7 +687,7 @@ msgstr "Envio em massa"
 #. module: marketing_card
 #: model:ir.model.fields,help:marketing_card.field_card_campaign__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Ícone de símbolos de material, por exemplo, lista de verificação"
 
 #. module: marketing_card
 #: model:ir.model.fields,field_description:marketing_card.field_card_campaign__message_has_error
@@ -701,7 +703,7 @@ msgstr "Mensagens"
 #. odoo-python
 #: code:addons/marketing_card/utils/linkedin_api.py:0
 msgid "Missing LinkedIn app credentials."
-msgstr ""
+msgstr "Credenciais do aplicativo do LinkedIn ausentes."
 
 #. module: marketing_card
 #. odoo-python
@@ -710,6 +712,8 @@ msgid ""
 "Missing target language for card campaign mailings:\n"
 "\t- %(mailing_names)s"
 msgstr ""
+"Idioma de destino ausente para os e-mails da campanha de cartões:\n"
+"\t- %(mailing_names)s"
 
 #. module: marketing_card
 #: model:ir.model,name:marketing_card.model_ir_model
@@ -771,7 +775,7 @@ msgstr "Tipo da próxima atividade"
 #. module: marketing_card
 #: model:res.groups.privilege,placeholder:marketing_card.res_groups_privilege_marketing_card
 msgid "No"
-msgstr ""
+msgstr "Não"
 
 #. module: marketing_card
 #: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_view_form
@@ -839,12 +843,12 @@ msgstr "Publicar sugestão"
 #. module: marketing_card
 #: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_linkedin_share_composer
 msgid "Post Text"
-msgstr ""
+msgstr "Texto da publicação"
 
 #. module: marketing_card
 #: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_linkedin_share_composer
 msgid "Post on LinkedIn"
-msgstr ""
+msgstr "Publicar no LinkedIn"
 
 #. module: marketing_card
 #: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_preview
@@ -918,6 +922,8 @@ msgid ""
 "Redirection link for clicks on the cards, defaults to the relevant record or "
 "the home page."
 msgstr ""
+"Link de redirecionamento para cliques nos cartões; por padrão, direciona "
+"para o registro correspondente ou para a página inicial."
 
 #. module: marketing_card
 #: model:ir.model.fields,field_description:marketing_card.field_card_campaign__render_model
@@ -1037,9 +1043,34 @@ msgid "Share Template"
 msgstr "Modelo de compartilhamento"
 
 #. module: marketing_card
+#: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_preview
+msgid "Share on Facebook"
+msgstr ""
+
+#. module: marketing_card
+#: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_preview
+msgid "Share on LinkedIn"
+msgstr ""
+
+#. module: marketing_card
+#: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_preview
+msgid "Share on Pinterest"
+msgstr ""
+
+#. module: marketing_card
+#: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_preview
+msgid "Share on WhatsApp"
+msgstr ""
+
+#. module: marketing_card
+#: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_preview
+msgid "Share on X"
+msgstr ""
+
+#. module: marketing_card
 #: model:card.campaign,request_title:marketing_card.card_campaign_campaign_1
 msgid "Share the news with your community"
-msgstr ""
+msgstr "Compartilhe a novidade com a sua comunidade"
 
 #. module: marketing_card
 #: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_preview
@@ -1055,7 +1086,7 @@ msgstr "Compartilhado"
 #. module: marketing_card
 #: model_terms:ir.ui.view,arch_db:marketing_card.card_card_view_search
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
 #. module: marketing_card
 #: model:ir.model.fields,help:marketing_card.field_card_campaign__activity_state
@@ -1119,13 +1150,13 @@ msgstr "Os marcadores não podem reutilizar nomes existentes."
 #. module: marketing_card
 #: model:ir.model.fields,field_description:marketing_card.field_card_campaign__target_url_placeholder
 msgid "Target Url Placeholder"
-msgstr ""
+msgstr "Marcador de posição da URL de destino"
 
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/models/card_campaign.py:0
 msgid "Target record (if published) or Home page"
-msgstr ""
+msgstr "Registro de destino (se publicado) ou página inicial"
 
 #. module: marketing_card
 #: model:ir.model.fields,field_description:marketing_card.field_card_campaign__reward_message
@@ -1136,12 +1167,12 @@ msgstr "Mensagem de agradecimento"
 #. odoo-python
 #: code:addons/marketing_card/models/card_campaign.py:0
 msgid "Thanks for your support."
-msgstr ""
+msgstr "Obrigado pelo seu apoio."
 
 #. module: marketing_card
 #: model:card.campaign,request_description:marketing_card.card_campaign_campaign_1
 msgid "That will help us"
-msgstr ""
+msgstr "Isso vai nos ajudar"
 
 #. module: marketing_card
 #. odoo-python
@@ -1157,12 +1188,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/marketing_card/utils/linkedin_api.py:0
 msgid "The image is too large: %(image_size_human_readable)s"
-msgstr ""
+msgstr "A imagem é muito grande: %(image_size_human_readable)s"
 
 #. module: marketing_card
 #: model:card.campaign,content_section:marketing_card.card_campaign_campaign_1
 msgid "This section is static"
-msgstr ""
+msgstr "Esta seção é estática"
 
 #. module: marketing_card
 #: model:ir.model.fields,help:marketing_card.field_card_campaign__activity_exception_decoration
@@ -1202,6 +1233,8 @@ msgid ""
 "We'd love your help in getting the word out. Feel free to post these on your "
 "social channels!"
 msgstr ""
+"Adoraríamos contar com a sua ajuda para divulgar a novidade. Fique à vontade "
+"para publicar nas suas redes sociais!"
 
 #. module: marketing_card
 #. odoo-python
@@ -1210,11 +1243,13 @@ msgid ""
 "We've created these personalized cards to make it easy for you to share your "
 "involvement with your network."
 msgstr ""
+"Criamos esses cartões personalizados para facilitar o compartilhamento da "
+"sua participação com a sua rede."
 
 #. module: marketing_card
 #: model:card.campaign,content_sub_header:marketing_card.card_campaign_campaign_1
 msgid "Welcome to Odoo"
-msgstr ""
+msgstr "Boas-vindas ao Odoo"
 
 #. module: marketing_card
 #: model:ir.model.fields,help:marketing_card.field_card_card__requires_sync
@@ -1230,13 +1265,13 @@ msgstr "Mapa Mundi"
 #. module: marketing_card
 #: model_terms:card.campaign,reward_message:marketing_card.card_campaign_campaign_1
 msgid "You just leveled up your exposure!"
-msgstr ""
+msgstr "Você acabou de aumentar sua visibilidade!"
 
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/utils/linkedin_api.py:0
 msgid "You must be authentified with LinkedIn to do this."
-msgstr ""
+msgstr "Você precisa estar autenticado no LinkedIn para fazer isso."
 
 #. module: marketing_card
 #. odoo-python

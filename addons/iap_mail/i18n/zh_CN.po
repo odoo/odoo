@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:19+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -26,6 +26,8 @@ msgid ""
 "<i class=\"oi oi-fw me-2 mt-1 text-primary\" data-icon=\"payments\"/>\n"
 "                    <b>Estimated revenue</b>"
 msgstr ""
+"<i class=\"oi oi-fw me-2 mt-1 text-primary\" data-icon=\"payments\"/>\n"
+"                    <b>预计收入</b>"
 
 #. module: iap_mail
 #: model_terms:ir.ui.view,arch_db:iap_mail.enrich_company_by_dnb
@@ -33,6 +35,8 @@ msgid ""
 "<i class=\"oi oi-fw me-2 mt-1 text-primary\" data-icon=\"public\"/>\n"
 "                    <b>Website</b>"
 msgstr ""
+"<i class=\"oi oi-fw me-2 mt-1 text-primary\" data-icon=\"public\"/>\n"
+"                    <b>网站</b>"
 
 #. module: iap_mail
 #: model_terms:ir.ui.view,arch_db:iap_mail.enrich_company
@@ -49,6 +53,8 @@ msgid ""
 "<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"factory\"/>\n"
 "                    <b>Industries</b>"
 msgstr ""
+"<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"factory\"/>\n"
+"                    <b>行业</b>"
 
 #. module: iap_mail
 #: model_terms:ir.ui.view,arch_db:iap_mail.enrich_company
@@ -111,6 +117,9 @@ msgid ""
 ">\n"
 "                    <b>Tax ID</b>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled me-2 mt-1 text-primary\" data-icon=\"folder\"/"
+">\n"
+"                    <b>税务识别码</b>"
 
 #. module: iap_mail
 #: model_terms:ir.ui.view,arch_db:iap_mail.enrich_company_by_dnb
@@ -119,6 +128,9 @@ msgid ""
 ">\n"
 "                    <b>Phone</b>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled me-2 mt-1 text-primary\" data-icon=\"phone\"/"
+">\n"
+"                    <b>电话</b>"
 
 #. module: iap_mail
 #: model_terms:ir.ui.view,arch_db:iap_mail.enrich_company_by_dnb
@@ -127,6 +139,9 @@ msgid ""
 "icon=\"contact_mail\"/>\n"
 "                    <b>Address</b>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled me-2 text-primary mt-1\" data-"
+"icon=\"contact_mail\"/>\n"
+"                    <b>地址</b>"
 
 #. module: iap_mail
 #: model_terms:ir.ui.view,arch_db:iap_mail.enrich_company
@@ -156,6 +171,9 @@ msgid ""
 "style=\"margin-top: 3px;\"/>\n"
 "                    <b>Email</b>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled me-2 text-primary\" data-icon=\"mail\" "
+"style=\"margin-top: 3px;\"/>\n"
+"                    <b>电子邮件</b>"
 
 #. module: iap_mail
 #: model_terms:ir.ui.view,arch_db:iap_mail.enrich_company
@@ -186,13 +204,13 @@ msgstr "附件数量"
 #: model:ir.module.module,description:base.module_iap_mail
 #: model:ir.module.module,summary:base.module_iap_mail
 msgid "Bridge between IAP and mail"
-msgstr ""
+msgstr "IAP 与邮件之间的桥接模块"
 
 #. module: iap_mail
 #. odoo-javascript
-#: code:addons/iap_mail/static/src/js/services/iap_notification_service.js:0
+#: code:addons/iap_mail/static/src/js/services/iap_notification_plugin.js:0
 msgid "Buy"
-msgstr ""
+msgstr "购买"
 
 #. module: iap_mail
 #: model:ir.model.fields,field_description:iap_mail.field_iap_account__company_ids
@@ -202,17 +220,7 @@ msgstr "公司"
 #. module: iap_mail
 #: model:ir.model.fields,field_description:iap_mail.field_iap_account__display_name
 msgid "Display Name"
-msgstr ""
-
-#. module: iap_mail
-#: model:ir.model.fields,field_description:iap_mail.field_iap_account__warning_user_ids
-msgid "Email Alert Recipients"
-msgstr "邮件警报收件人"
-
-#. module: iap_mail
-#: model:ir.model.fields,field_description:iap_mail.field_iap_account__warning_threshold
-msgid "Email Alert Threshold"
-msgstr "邮件警报阈值"
+msgstr "显示名称"
 
 #. module: iap_mail
 #: model:ir.model.fields,field_description:iap_mail.field_iap_account__message_follower_ids
@@ -232,7 +240,7 @@ msgstr "有消息"
 #. module: iap_mail
 #: model:ir.module.module,shortdesc:base.module_iap_mail
 msgid "IAP / Mail"
-msgstr ""
+msgstr "IAP / 邮件"
 
 #. module: iap_mail
 #: model:ir.model,name:iap_mail.model_iap_account
@@ -290,13 +298,6 @@ msgid "Number of messages with delivery error"
 msgstr "发送错误的消息数"
 
 #. module: iap_mail
-#: model:ir.model.fields,help:iap_mail.field_iap_account__warning_threshold
-msgid ""
-"Once you have this many credits or less, the system will automatically "
-"notify the following recipients by email. Set to 0 to disable email warnings."
-msgstr ""
-
-#. module: iap_mail
 #: model_terms:ir.ui.view,arch_db:iap_mail.enrich_company
 msgid "followers"
 msgstr "关注者"
@@ -305,10 +306,3 @@ msgstr "关注者"
 #: model_terms:ir.ui.view,arch_db:iap_mail.enrich_company
 msgid "http://www.twitter.com/"
 msgstr "http://www.twitter.com/"
-
-#~ msgid ""
-#~ "<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"oi_twitter\"/>\n"
-#~ "                    <b>X</b>"
-#~ msgstr ""
-#~ "<i class=\"oi oi-fw me-2 text-primary\" data-icon=\"oi_twitter\"/>\n"
-#~ "                    <b>X</b>"

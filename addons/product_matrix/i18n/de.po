@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 13:59+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/"
@@ -30,6 +30,21 @@ msgid ""
 "\n"
 "Please refer to Sale Matrix or Purchase Matrix for the use of this module.\n"
 msgstr ""
+"\n"
+"Bitte beachten Sie die Verkaufs- oder Einkaufsmatrix für die Verwendung "
+"dieses Moduls.\n"
+
+#. module: product_matrix
+#. odoo-python
+#: code:addons/product_matrix/models/product_template.py:0
+msgid ""
+"%(products)s have more than %(limit)s attribute combinations and cannot be "
+"selected through the grid entry. Consider splitting them into several "
+"products."
+msgstr ""
+"%(products)s haben mehr als %(limit)s Attributkombinationen und können nicht "
+"über die Rastereingabe ausgewählt werden. Überlegen Sie, sie eventuell in "
+"mehrere Produkte aufzuteilen."
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
@@ -98,7 +113,7 @@ msgstr "Produkt"
 #. module: product_matrix
 #: model:ir.module.module,shortdesc:base.module_product_matrix
 msgid "Product Matrix"
-msgstr ""
+msgstr "Produkt-Matrix"
 
 #. module: product_matrix
 #: model:ir.model,name:product_matrix.model_product_template_attribute_value
@@ -113,7 +128,7 @@ msgstr "Zeigen Sie Ihrer Umgebung, wie sehr Sie Ihr Unternehmen lieben =)."
 #. module: product_matrix
 #: model:ir.module.module,summary:base.module_product_matrix
 msgid "Technical module: Matrix Implementation"
-msgstr ""
+msgstr "Technisches Modul: Matrix-Implementierung"
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.matrix
@@ -123,6 +138,12 @@ msgid ""
 msgstr ""
 "Die Matrix der Produktvarianten dieses Auftrags wird hier angezeigt, falls "
 "es welche gibt."
+
+#. module: product_matrix
+#. odoo-python
+#: code:addons/product_matrix/models/product_template.py:0
+msgid "Too many combinations"
+msgstr "Zu viele Kombinationen"
 
 #. module: product_matrix
 #: model_terms:ir.ui.view,arch_db:product_matrix.extra_price

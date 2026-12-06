@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 14:02+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -32,6 +32,9 @@ msgid ""
 "This module adds a custom Sales Team for the Point of Sale. This enables you "
 "to view and manage your point of sale sales with more ease.\n"
 msgstr ""
+"\n"
+"\n"
+"此模块为 POS 增加自定义销售团队。这样您可以更轻松地查看和管理 POS 销售。\n"
 
 #. module: pos_sale
 #. odoo-python
@@ -86,6 +89,12 @@ msgid "Contact"
 msgstr "联系人"
 
 #. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
+msgid "Could not load the sale order for payment."
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model,website_form_label:pos_sale.model_res_partner
 msgid "Create a Customer"
 msgstr "创建客户"
@@ -100,11 +109,6 @@ msgstr "汇率"
 #: model:ir.model.fields,field_description:pos_sale.field_res_config_settings__pos_default_product_id
 msgid "Default Product"
 msgstr "默认产品"
-
-#. module: pos_sale
-#: model:product.template,name:pos_sale.default_sol_product_product_template
-msgid "Default Product (POS)"
-msgstr "默认产品（POS）"
 
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.res_config_settings_view_form
@@ -146,11 +150,6 @@ msgid "Down Payment"
 msgstr "首付款"
 
 #. module: pos_sale
-#: model:product.template,name:pos_sale.default_downpayment_product_product_template
-msgid "Down Payment (POS)"
-msgstr "预支付 (POS)"
-
-#. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__down_payment_details
 msgid "Down Payment Details"
 msgstr "预支付明细"
@@ -179,7 +178,7 @@ msgstr "应付款项：%s"
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__has_default_product
 msgid "Has Default Product"
-msgstr ""
+msgstr "有默认产品"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_account_move__id
@@ -205,22 +204,6 @@ msgid "Invoiced"
 msgstr "已开具发票"
 
 #. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid ""
-"It seems that you didn't configure a down payment product in your point of "
-"sale. You can go to your point of sale configuration to choose one."
-msgstr "您尚未在 POS 中配置预付款产品，请前往 POS 配置页面进行选择。"
-
-#. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid ""
-"It seems that you didn't configure a down payment product in your point of "
-"sale. You can go to your point of sale settings to choose one."
-msgstr "您似乎没有在销售点中配置首付款产品。您可以在销售点设置中选择一个。"
-
-#. module: pos_sale
 #: model:ir.model,name:pos_sale.model_account_move
 msgid "Journal Entry"
 msgstr "日记账记项"
@@ -233,7 +216,7 @@ msgstr "日记账项目"
 #. module: pos_sale
 #: model:ir.module.module,summary:base.module_pos_sale
 msgid "Link module between Point of Sale and Sales"
-msgstr ""
+msgstr "POS 与销售的链接模块"
 
 #. module: pos_sale
 #. odoo-python
@@ -251,12 +234,6 @@ msgstr "关联销售订单"
 #: code:addons/pos_sale/models/pos_order.py:0
 msgid "Linked Sale Orders"
 msgstr "关联销售订单"
-
-#. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid "No down payment product"
-msgstr "无预付款产品"
 
 #. module: pos_sale
 #: model:ir.actions.act_window,name:pos_sale.pos_session_action_from_crm_team
@@ -277,7 +254,7 @@ msgstr "订单明细转移到POS"
 #. module: pos_sale
 #: model:ir.module.module,shortdesc:base.module_pos_sale
 msgid "POS - Sales"
-msgstr ""
+msgstr "POS - 销售"
 
 #. module: pos_sale
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__order_reference__pos_order
@@ -288,6 +265,12 @@ msgstr "POS 订单"
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__state__paid
 msgid "Paid"
 msgstr "已付款"
+
+#. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/backend/pay_in_pos_field/pay_in_pos_field.xml:0
+msgid "Pay in PoS"
+msgstr ""
 
 #. module: pos_sale
 #: model:ir.model,name:pos_sale.model_pos_config
@@ -325,6 +308,11 @@ msgid "Pos Order Count"
 msgstr "销售点订单计数"
 
 #. module: pos_sale
+#: model:ir.model.fields,field_description:pos_sale.field_sale_order__pos_session_options
+msgid "Pos Session Options"
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__state__done
 msgid "Posted"
 msgstr "已过账"
@@ -333,6 +321,13 @@ msgstr "已过账"
 #: model:ir.model,name:pos_sale.model_product_template
 msgid "Product"
 msgstr "产品"
+
+#. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/components/screens/product_screen/control_buttons/control_buttons.js:0
+#: code:addons/pos_sale/static/src/app/components/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "Quotation / Order"
+msgstr "报价单 / 订单"
 
 #. module: pos_sale
 #. odoo-javascript
@@ -408,6 +403,12 @@ msgid ""
 msgstr "币别对订单日期适用币别汇率的比率"
 
 #. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
+msgid "There is nothing left to settle on this sale order."
+msgstr "此销售订单已无可结算内容。"
+
+#. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_config__crm_team_id
 #: model:ir.model.fields,help:pos_sale.field_pos_session__crm_team_id
 #: model:ir.model.fields,help:pos_sale.field_res_config_settings__pos_crm_team_id
@@ -435,6 +436,12 @@ msgstr "该产品将用作无产品销售订单行的默认产品。"
 #: model:ir.model.fields,help:pos_sale.field_res_config_settings__pos_down_payment_product_id
 msgid "This product will be used as down payment on a sale order."
 msgstr "该产品将用作销售订单的定金。"
+
+#. module: pos_sale
+#. odoo-python
+#: code:addons/pos_sale/models/sale_order.py:0
+msgid "This sale order can no longer be paid in this session."
+msgstr ""
 
 #. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_order_line__has_default_product
@@ -488,10 +495,3 @@ msgstr "id"
 #: code:addons/pos_sale/static/src/app/components/orderline/orderline.xml:0
 msgid "x"
 msgstr "x"
-
-#~ msgid "Amount To Pay In POS"
-#~ msgstr "销售点待付款金额"
-
-#~ msgid ""
-#~ "Amount left to pay in POS to avoid double payment or double invoicing."
-#~ msgstr "销售点内剩余需支付的金额，以避免重复付款或重复开立发票。"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 13:59+0000\n"
 "Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
@@ -25,17 +25,12 @@ msgstr ""
 #: model:ir.module.module,summary:base.module_sale_project_stock
 msgid ""
 "Adds a full traceability of inventory operations on the profitability report."
-msgstr ""
+msgstr "Tilføjer fuld sporbarhed af lageroperationer i rentabilitetsrapporten."
 
 #. module: sale_project_stock
 #: model:ir.model,name:sale_project_stock.model_account_analytic_line
 msgid "Analytic Line"
-msgstr ""
-
-#. module: sale_project_stock
-#: model:ir.model.fields,field_description:sale_project_stock.field_account_analytic_line__billable_type
-msgid "Billable Type"
-msgstr ""
+msgstr "Analytisk linje"
 
 #. module: sale_project_stock
 #: model:ir.model.fields,field_description:sale_project_stock.field_account_analytic_line__display_name
@@ -43,7 +38,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_project_stock.field_stock_move__display_name
 #: model:ir.model.fields,field_description:sale_project_stock.field_stock_picking__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Visningsnavn"
 
 #. module: sale_project_stock
 #: model:ir.model.fields,field_description:sale_project_stock.field_account_analytic_line__id
@@ -51,27 +46,29 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_project_stock.field_stock_move__id
 #: model:ir.model.fields,field_description:sale_project_stock.field_stock_picking__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: sale_project_stock
-#: model:ir.model.fields.selection,name:sale_project_stock.selection__account_analytic_line__billable_type__16_picking_entry_negative
+#. odoo-python
+#: code:addons/sale_project_stock/models/account_analytic_line.py:0
 msgid "Inventory Transfers (Costs)"
-msgstr ""
+msgstr "Lageroverførsler (omkostninger)"
 
 #. module: sale_project_stock
-#: model:ir.model.fields.selection,name:sale_project_stock.selection__account_analytic_line__billable_type__15_picking_entry_positive
-msgid "Inventory Transfers (Revenues)"
-msgstr ""
+#. odoo-python
+#: code:addons/sale_project_stock/models/account_analytic_line.py:0
+msgid "Inventory Transfers (Revenue)"
+msgstr "Lageroverførsler (indtægter)"
 
 #. module: sale_project_stock
 #: model:ir.model,name:sale_project_stock.model_project_project
 msgid "Project"
-msgstr ""
+msgstr "Projekt"
 
 #. module: sale_project_stock
 #: model:ir.module.module,shortdesc:base.module_sale_project_stock
 msgid "Sale Project - Sale Stock"
-msgstr ""
+msgstr "Salg Projekt - Salg Lager"
 
 #. module: sale_project_stock
 #: model:ir.model,name:sale_project_stock.model_stock_move

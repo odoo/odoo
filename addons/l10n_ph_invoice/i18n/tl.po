@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.5a1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 18:14+0000\n"
+"POT-Creation-Date: 2026-12-04 18:20+0000\n"
 "PO-Revision-Date: 2026-08-28 18:22+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -88,6 +88,16 @@ msgstr ""
 #. module: l10n_ph_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_ph_invoice.view_l10n_ph_discount_privilege_wizard_form
 msgid "Confirm"
+msgstr ""
+
+#. module: l10n_ph_invoice
+#: model:ir.model,name:l10n_ph_invoice.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: l10n_ph_invoice
+#: model:ir.model,website_form_label:l10n_ph_invoice.model_res_partner
+msgid "Create a Customer"
 msgstr ""
 
 #. module: l10n_ph_invoice
@@ -194,6 +204,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_ph_invoice.field_l10n_ph_discount_privilege_line_mixin__display_name
 #: model:ir.model.fields,field_description:l10n_ph_invoice.field_l10n_ph_discount_privilege_wizard__display_name
 #: model:ir.model.fields,field_description:l10n_ph_invoice.field_l10n_ph_discount_privilege_wizard_line__display_name
+#: model:ir.model.fields,field_description:l10n_ph_invoice.field_res_partner__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -239,7 +250,46 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_ph_invoice.field_l10n_ph_discount_privilege_line_mixin__id
 #: model:ir.model.fields,field_description:l10n_ph_invoice.field_l10n_ph_discount_privilege_wizard__id
 #: model:ir.model.fields,field_description:l10n_ph_invoice.field_l10n_ph_discount_privilege_wizard_line__id
+#: model:ir.model.fields,field_description:l10n_ph_invoice.field_res_partner__id
 msgid "ID"
+msgstr ""
+
+#. module: l10n_ph_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_ph_invoice.report_invoice_document
+msgid "ID No.:"
+msgstr ""
+
+#. module: l10n_ph_invoice
+#. odoo-python
+#: code:addons/l10n_ph_invoice/models/res_partner.py:0
+msgid "Identification number of a Medal of Valor awardee."
+msgstr ""
+
+#. module: l10n_ph_invoice
+#. odoo-python
+#: code:addons/l10n_ph_invoice/models/res_partner.py:0
+msgid "Identification number of a Person with Disability (PWD)."
+msgstr ""
+
+#. module: l10n_ph_invoice
+#. odoo-python
+#: code:addons/l10n_ph_invoice/models/res_partner.py:0
+msgid "Identification number of a Senior Citizen (SC)."
+msgstr ""
+
+#. module: l10n_ph_invoice
+#. odoo-python
+#: code:addons/l10n_ph_invoice/models/res_partner.py:0
+msgid "Identification number of a Solo Parent."
+msgstr ""
+
+#. module: l10n_ph_invoice
+#: model:ir.model.fields,help:l10n_ph_invoice.field_account_bank_statement_line__l10n_ph_discount_id_no
+#: model:ir.model.fields,help:l10n_ph_invoice.field_account_move__l10n_ph_discount_id_no
+msgid ""
+"Identification number of the PWD or Senior Citizen entitled to the discount "
+"privilege. It is the one of the customer, and typing it records it on the "
+"customer."
 msgstr ""
 
 #. module: l10n_ph_invoice
@@ -264,6 +314,12 @@ msgid "L10N Ph Has Discount Privilege"
 msgstr ""
 
 #. module: l10n_ph_invoice
+#: model:ir.model.fields,field_description:l10n_ph_invoice.field_account_bank_statement_line__l10n_ph_id_discount_type
+#: model:ir.model.fields,field_description:l10n_ph_invoice.field_account_move__l10n_ph_id_discount_type
+msgid "L10N Ph Id Discount Type"
+msgstr ""
+
+#. module: l10n_ph_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_ph_invoice.view_l10n_ph_discount_privilege_wizard_form
 msgid "Label"
 msgstr ""
@@ -283,14 +339,31 @@ msgid "Last Updated on"
 msgstr ""
 
 #. module: l10n_ph_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_ph_invoice.report_invoice_document
+msgid "Less: Discount ["
+msgstr ""
+
+#. module: l10n_ph_invoice
 #: model:ir.model.fields,field_description:l10n_ph_invoice.field_l10n_ph_discount_privilege_wizard__line_ids
 #: model_terms:ir.ui.view,arch_db:l10n_ph_invoice.view_l10n_ph_discount_privilege_wizard_form
 msgid "Lines"
 msgstr ""
 
 #. module: l10n_ph_invoice
+#. odoo-python
+#: code:addons/l10n_ph_invoice/models/res_partner.py:0
+msgid "Medal of Valor ID"
+msgstr ""
+
+#. module: l10n_ph_invoice
 #: model:ir.model.fields,field_description:l10n_ph_invoice.field_l10n_ph_discount_privilege_wizard__move_id
 msgid "Move"
+msgstr ""
+
+#. module: l10n_ph_invoice
+#. odoo-python
+#: code:addons/l10n_ph_invoice/models/res_partner.py:0
+msgid "NCAA ID"
 msgstr ""
 
 #. module: l10n_ph_invoice
@@ -318,8 +391,25 @@ msgid "Original Taxes (pre-privilege)"
 msgstr ""
 
 #. module: l10n_ph_invoice
+#: model:ir.model.fields.selection,name:l10n_ph_invoice.selection__account_move__l10n_ph_id_discount_type__pwd
+msgid "PWD"
+msgstr ""
+
+#. module: l10n_ph_invoice
 #: model:ir.model.fields.selection,name:l10n_ph_invoice.selection__l10n_ph_discount_privilege__discount_type__pwd
 msgid "PWD Discount"
+msgstr ""
+
+#. module: l10n_ph_invoice
+#. odoo-python
+#: code:addons/l10n_ph_invoice/models/res_partner.py:0
+msgid "PWD ID"
+msgstr ""
+
+#. module: l10n_ph_invoice
+#: model:ir.model.fields,field_description:l10n_ph_invoice.field_account_bank_statement_line__l10n_ph_discount_id_no
+#: model:ir.model.fields,field_description:l10n_ph_invoice.field_account_move__l10n_ph_discount_id_no
+msgid "PWD/SC ID No."
 msgstr ""
 
 #. module: l10n_ph_invoice
@@ -423,8 +513,30 @@ msgid "Select a privilege..."
 msgstr ""
 
 #. module: l10n_ph_invoice
+#: model:ir.model.fields.selection,name:l10n_ph_invoice.selection__account_move__l10n_ph_id_discount_type__sc
+msgid "Senior Citizen"
+msgstr ""
+
+#. module: l10n_ph_invoice
 #: model:ir.model.fields.selection,name:l10n_ph_invoice.selection__l10n_ph_discount_privilege__discount_type__sc
 msgid "Senior Citizen Discount"
+msgstr ""
+
+#. module: l10n_ph_invoice
+#. odoo-python
+#: code:addons/l10n_ph_invoice/models/res_partner.py:0
+msgid "Senior Citizen ID"
+msgstr ""
+
+#. module: l10n_ph_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_ph_invoice.report_invoice_document
+msgid "Signature:"
+msgstr ""
+
+#. module: l10n_ph_invoice
+#. odoo-python
+#: code:addons/l10n_ph_invoice/models/res_partner.py:0
+msgid "Solo Parent ID"
 msgstr ""
 
 #. module: l10n_ph_invoice
@@ -436,6 +548,15 @@ msgstr ""
 #. module: l10n_ph_invoice
 #: model:ir.model.fields.selection,name:l10n_ph_invoice.selection__l10n_ph_discount_privilege__discount_type__special
 msgid "Special Discount"
+msgstr ""
+
+#. module: l10n_ph_invoice
+#: model:ir.model.fields,help:l10n_ph_invoice.field_account_bank_statement_line__l10n_ph_id_discount_type
+#: model:ir.model.fields,help:l10n_ph_invoice.field_account_move__l10n_ph_id_discount_type
+msgid ""
+"The discount privilege whose ID the invoice shows: the PWD one when a PWD "
+"discount is applied, else the Senior Citizen one when an SC discount is "
+"applied."
 msgstr ""
 
 #. module: l10n_ph_invoice

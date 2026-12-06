@@ -18,7 +18,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:46+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-09 14:10+0000\n"
 "Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Czech <https://translate.odoo.com/projects/odoo-master/"
@@ -59,7 +59,7 @@ msgstr "%(name)s, %(function)s v %(company)s"
 #. odoo-python
 #: code:addons/website_event_track/controllers/location_display.py:0
 msgid "%(start_time)s – %(end_time)s"
-msgstr ""
+msgstr "%(start_time)s – %(end_time)s"
 
 #. module: website_event_track
 #. odoo-python
@@ -78,6 +78,12 @@ msgstr "%s Online přihláška na události"
 #: model_terms:ir.ui.view,arch_db:website_event_track.tracks_display_list
 msgid "(timezone:"
 msgstr "(časové pásmo:"
+
+#. module: website_event_track
+#. odoo-javascript
+#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
+msgid ", your favorites are only available from this device."
+msgstr ", vaše oblíbené položky jsou dostupné pouze z tohoto zařízení."
 
 #. module: website_event_track
 #: model:event.track,name:website_event_track.event_7_track_17
@@ -119,12 +125,12 @@ msgstr "<b>Úvodní řeč</b>:"
 msgid ""
 "<div>\n"
 "    Dear <t t-out=\"object.partner_id.name or object.partner_name or "
-"''\">Brandon Freeman</t><br/>\n"
+"''\">Brandon Freeman</t><br>\n"
 "    We are pleased to inform you that your proposal <t t-out=\"object.name "
 "or ''\">What This Event Is All About</t> has been accepted and confirmed for "
 "the event <t t-out=\"object.event_id.name or ''\">OpenWood Collection Online "
 "Reveal</t>.\n"
-"    <br/>\n"
+"    <br>\n"
 "    You will find more details here:\n"
 "    <div style=\"margin: 16px 0px 16px 0px;\">\n"
 "        <a t-attf-href=\"/event/{{ object.event_id.id }}/track/"
@@ -136,20 +142,46 @@ msgid ""
 "            View Talk\n"
 "        </a>\n"
 "    </div>\n"
-"    <br/><br/>\n"
+"    <br><br>\n"
 "    Thank you,\n"
 "    <t t-if=\"user.signature\">\n"
-"        <br/>\n"
-"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"        <br>\n"
+"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "    </t>\n"
 "</div>"
 msgstr ""
+"<div>\n"
+"    Dobrý den, <t t-out=\"object.partner_id.name or object.partner_name or "
+"''\">Brandon Freeman</t><br>\n"
+"    S potěšením vám oznamujeme, že váš návrh <t t-out=\"object.name or "
+"''\">What This Event Is All About</t> byl přijat a potvrzen pro událost <t t-"
+"out=\"object.event_id.name or ''\">OpenWood Collection Online Reveal</t>.\n"
+"    <br>\n"
+"    Další podrobnosti naleznete zde:\n"
+"    <div style=\"margin: 16px 0px 16px 0px;\">\n"
+"        <a t-attf-href=\"/event/{{ object.event_id.id }}/track/"
+"{{ object.id }}\" t-attf-style=\"padding: 8px 16px 8px 16px; font-size: "
+"14px; color: {{object.company_id.email_primary_color or '#FFFFFF'}}; text-"
+"decoration: none !important; background-color: "
+"{{object.company_id.email_secondary_color or '#875A7B'}}; border-"
+"radius:3px\">\n"
+"            Zobrazit přednášku\n"
+"        </a>\n"
+"    </div>\n"
+"    <br><br>\n"
+"    Děkujeme,\n"
+"    <t t-if=\"user.signature\">\n"
+"        <br>\n"
+"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"    </t>\n"
+"</div>"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display
 msgid ""
-"<i class=\"oi me-1 align-middle\" data-icon=\"link_off\" aria-"
+"<i class=\"oi me-1 align-middle\" data-icon=\"link_off\" role=\"img\" aria-"
 "hidden=\"true\"/>\n"
 "                <span>Last updated at</span>\n"
 "                <time/>"
@@ -158,9 +190,34 @@ msgstr ""
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.tracks_search
 msgid ""
-"<i class=\"oi oi-filled mx-2 text-muted\" data-icon=\"notifications\"/> "
-"Favorite Talks"
+"<i class=\"oi oi-filled mx-2 text-muted\" data-icon=\"notifications\" "
+"role=\"img\" aria-hidden=\"true\"/> Favorite Talks"
 msgstr ""
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.track_widget_reminder
+msgid ""
+"<i class=\"oi oi-filled\" data-icon=\"star\" title=\"Favorite On\"/> <span "
+"class=\"d-none d-sm-inline\">Favorited</span>"
+msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"star\" title=\"Favorite On\"/> <span "
+"class=\"d-none d-sm-inline\">V oblíbených</span>"
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.track_list_item
+msgid ""
+"<i class=\"oi\" data-icon=\"location_on\" role=\"img\" aria-"
+"label=\"Location\"/>"
+msgstr ""
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.track_widget_reminder
+msgid ""
+"<i class=\"oi\" data-icon=\"star\" title=\"Set Favorite\"/> <span "
+"class=\"\">Add to favorite</span>"
+msgstr ""
+"<i class=\"oi\" data-icon=\"star\" title=\"Set Favorite\"/> <span "
+"class=\"\">Přidat do oblíbených</span>"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.track_list_item
@@ -170,7 +227,7 @@ msgstr "<span class=\"d-none d-md-block\">&amp;bull;</span>"
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_event_view_form
 msgid "<span class=\"o_stat_text\">Track Locations</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Místa přednášek</span>"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_proposal
@@ -182,6 +239,12 @@ msgid ""
 "class=\"o_wetrack_proposal_error_message\"/>\n"
 "                                </span>"
 msgstr ""
+"<span class=\"o_wetrack_proposal_error_section text-danger d-none ml8\">\n"
+"                                    <i class=\"oi mr4\" data-icon=\"close\" "
+"role=\"img\" aria-label=\"Chyba\" title=\"Chyba\"/>\n"
+"                                    <span "
+"class=\"o_wetrack_proposal_error_message\"/>\n"
+"                                </span>"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_proposal
@@ -207,11 +270,26 @@ msgid ""
 "<span class=\"o_wevent_location_display_live_badge d-inline-block align-"
 "middle me-2 bg-danger rounded-pill\"/>Live Now"
 msgstr ""
+"<span class=\"o_wevent_location_display_live_badge d-inline-block align-"
+"middle me-2 bg-danger rounded-pill\"/>Právě živě"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.agenda_online
 #: model_terms:ir.ui.view,arch_db:website_event_track.tracks_main
-msgid "<span class=\"oi me-1\" data-icon=\"add\"/> Schedule Tracks"
+msgid ""
+"<span class=\"oi me-1\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/"
+"> Schedule Tracks"
+msgstr ""
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.pwa_offline
+msgid ""
+"<span class=\"oi-stack oi-4x\" role=\"img\" aria-label=\"Offline\">\n"
+"                                <i class=\"oi oi-stack-1x\" data-"
+"icon=\"wifi\" role=\"presentation\" aria-hidden=\"true\"/>\n"
+"                                <i class=\"oi oi-stack-2x text-muted\" data-"
+"icon=\"block\" role=\"presentation\" aria-hidden=\"true\"/>\n"
+"                            </span>"
 msgstr ""
 
 #. module: website_event_track
@@ -261,16 +339,17 @@ msgid ""
 "color: #454748; width: 100%; border-collapse:separate;\"><tr><td "
 "align=\"center\">\n"
 "            <t t-set=\"event_organizer\" t-"
-"value=\"object.event_id.organizer_id\"/>\n"
+"value=\"object.event_id.organizer_id\"></t>\n"
 "            <t t-set=\"event_address\" t-"
-"value=\"object.event_id.address_id\"/>\n"
+"value=\"object.event_id.address_id\"></t>\n"
 "            <t t-set=\"is_online\" t-value=\"'is_published' in "
-"object.event_id and object.event_id.is_published\"/>\n"
+"object.event_id and object.event_id.is_published\"></t>\n"
 "            <t t-set=\"agenda_urls\" t-"
-"value=\"object._get_track_calendar_urls()\"/>\n"
+"value=\"object._get_track_calendar_urls()\"></t>\n"
 "            <t t-set=\"google_url\" t-value=\"agenda_urls.get('google_url')"
-"\"/>\n"
-"            <t t-set=\"iCal_url\" t-value=\"agenda_urls.get('iCal_url')\"/>\n"
+"\"></t>\n"
+"            <t t-set=\"iCal_url\" t-value=\"agenda_urls.get('iCal_url')\"></"
+"t>\n"
 "            <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" "
 "width=\"590\" style=\"padding: 16px; background-color: white; color: "
 "#454748; border-collapse:separate;\">\n"
@@ -283,23 +362,23 @@ msgid ""
 "padding: 0px 8px 0px 8px; border-collapse:separate;\">\n"
 "                            <tr><td valign=\"middle\">\n"
 "                                <span style=\"font-size: 10px;\">Your Event "
-"Track</span><br/>\n"
+"Track</span><br>\n"
 "                                <span style=\"font-size: 20px; font-weight: "
-"bold;\" t-out=\"object.name\"/>\n"
+"bold;\" t-out=\"object.name\"></span>\n"
 "                            </td><td valign=\"middle\" align=\"right\">\n"
 "                                <t t-if=\"not "
 "object.company_id.uses_default_logo\">\n"
 "                                    <img t-att-src=\"'/logo.png?company=%s' "
 "% object.company_id.id\" style=\"padding: 0px; margin: 0px; margin-right: "
 "10px; height: auto; width: 80px;\" t-att-alt=\"'%s' % "
-"object.company_id.name\"/>\n"
+"object.company_id.name\">\n"
 "                                </t>\n"
 "                            </td></tr>\n"
 "                            <tr><td colspan=\"2\" style=\"text-align:center;"
 "\">\n"
 "                              <hr width=\"100%\" style=\"background-"
 "color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
-"size:0px;min-height:1px;line-height:0; margin:16px 0px 16px 0px;\"/>\n"
+"size:0px;min-height:1px;line-height:0; margin:16px 0px 16px 0px;\">\n"
 "                            </td></tr>\n"
 "                        </table>\n"
 "                    </td>\n"
@@ -314,9 +393,10 @@ msgid ""
 "\">\n"
 "                                <div>\n"
 "                                    Hello<t t-if=\"not user_id.is_public\" t-"
-"out=\"' ' + user_id.name\"/>,\n"
-"                                    <br/><br/>\n"
-"                                    You recently show interest for the talk\n"
+"out=\"' ' + user_id.name\"></t>,\n"
+"                                    <br><br>\n"
+"                                    You recently showed interest for the "
+"talk\n"
 "                                    <a t-if=\"object.description or "
 "object.partner_biography\" t-attf-href=\"{{ object.get_base_url() }}"
 "{{ object.website_url }}\" style=\"font-weight:bold;color:#875A7B;text-"
@@ -327,7 +407,7 @@ msgid ""
 "Reveal</span>.\n"
 "                                </div>\n"
 "                                <div t-if=\"agenda_urls\">\n"
-"                                    <br/>\n"
+"                                    <br>\n"
 "                                    <table style=\"width: auto;\">\n"
 "                                        <tr>\n"
 "                                            <td>\n"
@@ -341,7 +421,7 @@ msgid ""
 "background-color: #E7E9ED;\">\n"
 "                                                    <img src=\"/event/static/"
 "src/img/apple-calendar-128.png\" alt=\"iCal\" title=\"iCal\" style=\"height: "
-"20px; vertical-align: baseline;\"/>\n"
+"20px; vertical-align: baseline;\">\n"
 "                                                </a>\n"
 "                                            </td>\n"
 "                                            <td>\n"
@@ -351,7 +431,7 @@ msgid ""
 "background-color: #E7E9ED;\">\n"
 "                                                    <img src=\"/event/static/"
 "src/img/outlook-calendar-128.png\" alt=\"Outlook\" title=\"Outlook\" "
-"style=\"height: 20px; vertical-align: baseline;\"/>\n"
+"style=\"height: 20px; vertical-align: baseline;\">\n"
 "                                                </a>\n"
 "                                            </td>\n"
 "                                            <td>\n"
@@ -361,17 +441,17 @@ msgid ""
 "radius: 3px; background-color: #E7E9ED;\">\n"
 "                                                    <img src=\"/event/static/"
 "src/img/google-calendar-128.png\" alt=\"Google\" title=\"Google\" "
-"style=\"height: 20px; vertical-align: baseline;\"/>\n"
+"style=\"height: 20px; vertical-align: baseline;\">\n"
 "                                                </a>\n"
 "                                            </td>\n"
 "                                        </tr>\n"
 "                                    </table>\n"
-"                                    <br/><br/>\n"
+"                                    <br><br>\n"
 "                                </div>\n"
 "                                <div>\n"
-"                                    See you soon,<br/>\n"
+"                                    See you soon,<br>\n"
 "                                    <span style=\"color: #454748;\">\n"
-"                                    -- <br/>\n"
+"                                    -- <br>\n"
 "                                    <t t-"
 "out=\"object.event_id.organizer_id.name or object.event_id.company_id.name "
 "or ''\">YourCompany</t>\n"
@@ -381,7 +461,7 @@ msgid ""
 "                            <tr><td style=\"text-align:center;\">\n"
 "                              <hr width=\"100%\" style=\"background-"
 "color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
-"size:0px;min-height:1px;line-height:0; margin: 16px 0px 16px 0px;\"/>\n"
+"size:0px;min-height:1px;line-height:0; margin: 16px 0px 16px 0px;\">\n"
 "                            </td></tr>\n"
 "                        </table>\n"
 "                    </td>\n"
@@ -399,7 +479,7 @@ msgid ""
 "                                        <td style=\"vertical-align:top;\">\n"
 "                                            <img src=\"/mail/font_to_img/"
 "61555/rgb(81,81,102)/34\" style=\"padding:4px;max-width:inherit;\" "
-"height=\"34\" alt=\"\"/>\n"
+"height=\"34\" alt=\"\">\n"
 "                                        </td>\n"
 "                                        <td style=\"padding: 0px 10px 0px "
 "10px;width:50%;line-height:20px;vertical-align:top;\">\n"
@@ -454,14 +534,14 @@ msgid ""
 "object.location_id\">\n"
 "                                                <img src=\"/mail/font_to_img/"
 "61505/rgb(81,81,102)/34\" style=\"padding:4px;max-width:inherit;\" "
-"height=\"34\" alt=\"\"/>\n"
+"height=\"34\" alt=\"\">\n"
 "                                            </t>\n"
 "                                        </td>\n"
 "                                        <td style=\"padding: 0px 10px 0px "
 "10px;width:50%;vertical-align:top;\">\n"
 "                                            <t t-if=\"event_address\">\n"
 "                                                <t t-set=\"location\" t-"
-"value=\"''\"/>\n"
+"value=\"''\"></t>\n"
 "                                                <t t-"
 "if=\"event_address.name\">\n"
 "                                                    <div t-"
@@ -472,14 +552,14 @@ msgid ""
 "                                                    <div t-"
 "out=\"event_address.street or ''\">Puerto Madero 9710</div>\n"
 "                                                    <t t-set=\"location\" t-"
-"value=\"event_address.street\"/>\n"
+"value=\"event_address.street\"></t>\n"
 "                                                </t>\n"
 "                                                <t t-"
 "if=\"event_address.street2\">\n"
 "                                                    <div t-"
 "out=\"event_address.street2 or ''\">Of A15, Santiago (RM)</div>\n"
 "                                                    <t t-set=\"location\" t-"
-"value=\"'%s, %s' % (location, event_address.street2)\"/>\n"
+"value=\"'%s, %s' % (location, event_address.street2)\"></t>\n"
 "                                                </t>\n"
 "                                                <div>\n"
 "                                                    <t t-"
@@ -487,7 +567,7 @@ msgid ""
 "                                                        <t t-"
 "out=\"event_address.city or ''\">Pudahuel</t>,\n"
 "                                                        <t t-"
-"set=\"location\" t-value=\"'%s, %s' % (location, event_address.city)\"/>\n"
+"set=\"location\" t-value=\"'%s, %s' % (location, event_address.city)\"></t>\n"
 "                                                    </t>\n"
 "                                                    <t t-"
 "if=\"event_address.state_id.name\">\n"
@@ -495,14 +575,14 @@ msgid ""
 "out=\"event_address.state_id.name or ''\">C1</t>,\n"
 "                                                        <t t-"
 "set=\"location\" t-value=\"'%s, %s' % (location, event_address.state_id.name)"
-"\"/>\n"
+"\"></t>\n"
 "                                                    </t>\n"
 "                                                    <t t-"
 "if=\"event_address.zip\">\n"
 "                                                        <t t-"
 "out=\"event_address.zip or ''\">98450</t>\n"
 "                                                        <t t-"
-"set=\"location\" t-value=\"'%s, %s' % (location, event_address.zip)\"/>\n"
+"set=\"location\" t-value=\"'%s, %s' % (location, event_address.zip)\"></t>\n"
 "                                                    </t>\n"
 "                                                </div>\n"
 "                                                <t t-"
@@ -510,11 +590,11 @@ msgid ""
 "                                                    <div t-"
 "out=\"event_address.country_id.name or ''\">Argentina</div>\n"
 "                                                    <t t-set=\"location\" t-"
-"value=\"'%s, %s' % (location, event_address.country_id.name)\"/>\n"
+"value=\"'%s, %s' % (location, event_address.country_id.name)\"></t>\n"
 "                                                </t>\n"
 "                                            </t>\n"
 "                                            <div t-if=\"object.location_id\" "
-"t-out=\"'Talk location:' + object.location_id.name\"/>\n"
+"t-out=\"'Talk location:' + object.location_id.name\"></div>\n"
 "                                        </td>\n"
 "                                    </tr>\n"
 "                                </table>\n"
@@ -530,7 +610,7 @@ msgid ""
 "                                <t t-if=\"event_organizer\">\n"
 "                                    <hr width=\"100%\" style=\"background-"
 "color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
-"size:0px;min-height:1px;line-height:0; margin: 16px 0px 16px 0px;\"/>\n"
+"size:0px;min-height:1px;line-height:0; margin: 16px 0px 16px 0px;\">\n"
 "                                </t>\n"
 "                            </td></tr>\n"
 "\n"
@@ -552,7 +632,7 @@ msgid ""
 "if=\"event_organizer.email\">\n"
 "                                                <li>Mail: <a t-attf-"
 "href=\"mailto:{{ event_organizer.email }}\" style=\"text-"
-"decoration:none;color:#875A7B;\" t-out=\"event_organizer.email or ''\"/></"
+"decoration:none;color:#875A7B;\" t-out=\"event_organizer.email or ''\"></a></"
 "li>\n"
 "                                            </t>\n"
 "                                            <t t-"
@@ -560,7 +640,7 @@ msgid ""
 "object.event_id.company_id.phone\">\n"
 "                                                <li>Phone: <t t-"
 "out=\"object.event_id.organizer_id.phone or "
-"object.event_id.company_id.phone\"/></li>\n"
+"object.event_id.company_id.phone\"></t></li>\n"
 "                                            </t>\n"
 "                                        </ul>\n"
 "                                    </div>\n"
@@ -572,7 +652,7 @@ msgid ""
 "                                <hr t-if=\"is_online or event_address\" "
 "width=\"100%\" style=\"background-color:rgb(204,204,204);border:medium "
 "none;clear:both;display:block;font-size:0px;min-height:1px;line-height:0; "
-"margin: 16px 0px 16px 0px;\"/>\n"
+"margin: 16px 0px 16px 0px;\">\n"
 "                            </td></tr>\n"
 "\n"
 "                            <tr><td valign=\"top\" style=\"font-size: 14px;"
@@ -590,7 +670,7 @@ msgid ""
 "                                <hr t-if=\"is_online and event_address\" "
 "width=\"100%\" style=\"background-color:rgb(204,204,204);border:medium "
 "none;clear:both;display:block;font-size:0px;min-height:1px;line-height:0; "
-"margin: 16px 0px 16px 0px;\"/>\n"
+"margin: 16px 0px 16px 0px;\">\n"
 "                            </td></tr>\n"
 "\n"
 "                            <tr><td valign=\"top\" style=\"font-size: 14px;"
@@ -600,14 +680,14 @@ msgid ""
 "style=\"width:100%;\"><tr><td>\n"
 "                                    <div>\n"
 "                                        <img src=\"/web_editor/font_to_img/"
-"61505/rgb(81,81,102)/20\" height=\"20\" style=\"vertical-align: bottom;\"/>\n"
+"61505/rgb(81,81,102)/20\" height=\"20\" style=\"vertical-align: bottom;\">\n"
 "                                        <a t-attf-href=\"https://"
 "maps.google.com/maps?q={{ location }}\" target=\"new\">\n"
 "                                            <img t-"
 "if=\"event_address.static_map_url and "
 "event_address.static_map_url_is_valid\" t-attf-"
 "src=\"{{ event_address.static_map_url }}\" style=\"vertical-align:bottom; "
-"width: 100%;\" alt=\"Google Maps\"/>\n"
+"width: 100%;\" alt=\"Google Maps\">\n"
 "                                            <span t-else=\"\">See event "
 "location on Google Maps</span>\n"
 "                                        </a>\n"
@@ -632,7 +712,7 @@ msgid ""
 "or ''\">YourCompany</a>\n"
 "                    <t t-if=\"'website_url' in object.event_id and "
 "object.event_id.website_url\">\n"
-"                        <br/>\n"
+"                        <br>\n"
 "                        Discover <a href=\"/event\" style=\"color:#875A7B;"
 "\">all our events</a>.\n"
 "                    </t>\n"
@@ -647,385 +727,387 @@ msgstr ""
 "color: #454748; width: 100%; border-collapse:separate;\"><tr><td "
 "align=\"center\">\n"
 "            <t t-set=\"event_organizer\" t-"
-"value=\"object.event_id.organizer_id\"/>\n"
-"           <t t-set=\"event_address\" t-"
-"value=\"object.event_id.address_id\"/>\n"
+"value=\"object.event_id.organizer_id\"></t>\n"
+"            <t t-set=\"event_address\" t-"
+"value=\"object.event_id.address_id\"></t>\n"
 "            <t t-set=\"is_online\" t-value=\"'is_published' in "
-"object.event_id and object.event_id.is_published\"/> \n"
-"           <t t-set=\"agenda_urls\" t-value=\"object._get_track_calendar_urls"
-"()\"/>\n"
+"object.event_id and object.event_id.is_published\"></t>\n"
+"            <t t-set=\"agenda_urls\" t-"
+"value=\"object._get_track_calendar_urls()\"></t>\n"
 "            <t t-set=\"google_url\" t-value=\"agenda_urls.get('google_url')"
-"\"/> \n"
-"           <t t-set=\"iCal_url\" t-value=\"agenda_urls.get('iCal_url')\"/>\n"
+"\"></t>\n"
+"            <t t-set=\"iCal_url\" t-value=\"agenda_urls.get('iCal_url')\"></"
+"t>\n"
 "            <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" "
 "width=\"590\" style=\"padding: 16px; background-color: white; color: "
-"#454748; border-collapse:separate;\"> \n"
-"           <tbody>\n"
-"                <!-- HEADER --> \n"
-"               <tr>\n"
-"                    <td align=\"center\" style=\"min-width: 590px;\"> \n"
-"                       <table width=\"590\" border=\"0\" cellpadding=\"0\" "
-"cellspacing=\"0\" style=\"min-width: 590px; background-color: white; "
-"padding: 0px 8px 0px 8px; border-collapse:separate;\">\n"
-"                            <tr> <td valign=\"middle\">\n"
-"                                <span style=\"font-size: 10px;\"> Váš "
-"program akce</span><br/>\n"
-"                               <span style=\"font-size: 20px; font-weight: "
-"bold;\" t-out=\"object.name\"/>\n"
-"                            </td> <td valign=\"middle\" align=\"right\">\n"
-"                                <t t-if=\"not "
-"object.company_id.uses_default_logo\"> \n"
-"                                   <img t-att-src=\"'/logo.png?company=%s' % "
-"object.company_id.id\" style=\"padding: 0px; margin: 0px; margin-right: "
-"10px; height: auto; width: 80px;\" t-att-alt=\"'%s' % "
-"object.company_id.name\"/>\n"
-"                                </t> \n"
-"                           </td></tr> \n"
-"                           <tr><td colspan=\"2\" style=\"text-"
-"align:center;\"> \n"
-"                             <hr width=\"100%\" style=\"background-color:rgb"
-"(204,204,204);border:medium none;clear:both;display:block;font-size:0px;min-"
-"height:1px;line-height:0; margin:16px 0px 16px 0px;\"/>\n"
-"                            </td> </tr>\n"
-"                        </table> \n"
-"                   </td>\n"
-"                </tr> \n"
-"               <!-- TALK DESCRIPTION -->\n"
-"                <tr> \n"
-"                   <td align=\"center\" style=\"min-width: 590px;\">\n"
+"#454748; border-collapse:separate;\">\n"
+"            <tbody>\n"
+"                <!-- HEADER -->\n"
+"                <tr>\n"
+"                    <td align=\"center\" style=\"min-width: 590px;\">\n"
 "                        <table width=\"590\" border=\"0\" cellpadding=\"0\" "
 "cellspacing=\"0\" style=\"min-width: 590px; background-color: white; "
-"padding: 0px 8px 0px 8px; border-collapse:separate;\"> \n"
-"                           <tr><td valign=\"top\" style=\"font-size: "
-"14px;\"> \n"
-"                               <div> \n"
-"                                    Dobrý den,<t t-if=\"not "
-"user_id.is_public\" t-out=\"' ' + user_id.name\"/>,\n"
-"                                   <br/><br/> \n"
+"padding: 0px 8px 0px 8px; border-collapse:separate;\">\n"
+"                            <tr><td valign=\"middle\">\n"
+"                                <span style=\"font-size: 10px;\">Váš plán "
+"programu</span><br>\n"
+"                                <span style=\"font-size: 20px; font-weight: "
+"bold;\" t-out=\"object.name\"></span>\n"
+"                            </td><td valign=\"middle\" align=\"right\">\n"
+"                                <t t-if=\"not "
+"object.company_id.uses_default_logo\">\n"
+"                                    <img t-att-src=\"'/logo.png?company=%s' "
+"% object.company_id.id\" style=\"padding: 0px; margin: 0px; margin-right: "
+"10px; height: auto; width: 80px;\" t-att-alt=\"'%s' % "
+"object.company_id.name\">\n"
+"                                </t>\n"
+"                            </td></tr>\n"
+"                            <tr><td colspan=\"2\" style=\"text-align:center;"
+"\">\n"
+"                              <hr width=\"100%\" style=\"background-"
+"color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
+"size:0px;min-height:1px;line-height:0; margin:16px 0px 16px 0px;\">\n"
+"                            </td></tr>\n"
+"                        </table>\n"
+"                    </td>\n"
+"                </tr>\n"
+"                <!-- TALK DESCRIPTION -->\n"
+"                <tr>\n"
+"                    <td align=\"center\" style=\"min-width: 590px;\">\n"
+"                        <table width=\"590\" border=\"0\" cellpadding=\"0\" "
+"cellspacing=\"0\" style=\"min-width: 590px; background-color: white; "
+"padding: 0px 8px 0px 8px; border-collapse:separate;\">\n"
+"                            <tr><td valign=\"top\" style=\"font-size: 14px;"
+"\">\n"
+"                                <div>\n"
+"                                    Dobrý den<t t-if=\"not "
+"user_id.is_public\" t-out=\"' ' + user_id.name\"></t>,\n"
+"                                    <br><br>\n"
 "                                    Nedávno jste projevili zájem o "
 "přednášku\n"
-"                                   <a t-if=\"object.description or "
-"object.partner_biography\" t-attf-href=\"{{ object.get_base_url() }}{{ "
-"object.website_url }}\" style=\"font-weight:bold;color:#875A7B;text-"
-"decoration:none;\" t-out=\"object.name or ''\"> OpenWood Collection Online "
+"                                    <a t-if=\"object.description or "
+"object.partner_biography\" t-attf-href=\"{{ object.get_base_url() }}"
+"{{ object.website_url }}\" style=\"font-weight:bold;color:#875A7B;text-"
+"decoration:none;\" t-out=\"object.name or ''\">OpenWood Collection Online "
 "Reveal</a>\n"
 "                                    <span t-else=\"\" style=\"font-"
 "weight:bold;\" t-out=\"object.name or ''\">OpenWood Collection Online "
 "Reveal</span>.\n"
-"                               </div>\n"
-"                                <div t-if=\"agenda_urls\"> \n"
-"                                   <br/>\n"
-"                                    <table style=\"width: auto;\"> \n"
-"                                       <tr>\n"
-"                                            <td> \n"
-"                                               <strong> Přidejte si tuto "
-"přednášku do svého Kalendáře</strong>\n"
+"                                </div>\n"
+"                                <div t-if=\"agenda_urls\">\n"
+"                                    <br>\n"
+"                                    <table style=\"width: auto;\">\n"
+"                                        <tr>\n"
+"                                            <td>\n"
+"                                                <strong>Přidejte si tuto "
+"přednášku do kalendáře</strong>\n"
 "                                            </td>\n"
-"                                           <td>\n"
+"                                            <td>\n"
 "                                                <a t-if=\"iCal_url\" t-att-"
 "href=\"iCal_url\" style=\"padding-top: 10px; padding-right:8px; padding-"
 "bottom:2px; padding-left:8px; margin-left: 8px; border-radius: 3px; "
-"background-color: #E7E9ED;\"> \n"
-"                                                   <img src=\"/event/static/"
+"background-color: #E7E9ED;\">\n"
+"                                                    <img src=\"/event/static/"
 "src/img/apple-calendar-128.png\" alt=\"iCal\" title=\"iCal\" style=\"height: "
-"20px; vertical-align: baseline;\"/>\n"
-"                                                </a> \n"
-"                                           </td>\n"
-"                                            <td> \n"
-"                                               <a t-if=\"iCal_url\" t-att-"
+"20px; vertical-align: baseline;\">\n"
+"                                                </a>\n"
+"                                            </td>\n"
+"                                            <td>\n"
+"                                                <a t-if=\"iCal_url\" t-att-"
 "href=\"iCal_url\" style=\"padding-top: 10px; padding-right:8px; padding-"
 "bottom:2px; padding-left:8px; margin-left: 8px; border-radius: 3px; "
 "background-color: #E7E9ED;\">\n"
 "                                                    <img src=\"/event/static/"
 "src/img/outlook-calendar-128.png\" alt=\"Outlook\" title=\"Outlook\" "
-"style=\"height: 20px; vertical-align: baseline;\"/> \n"
-"                                               </a>\n"
-"                                            </td> \n"
-"                                           <td>\n"
+"style=\"height: 20px; vertical-align: baseline;\">\n"
+"                                                </a>\n"
+"                                            </td>\n"
+"                                            <td>\n"
 "                                                <a t-if=\"google_url\" t-att-"
 "href=\"google_url\" target=\"new\" style=\"padding-top: 10px; padding-"
 "right:8px; padding-bottom:2px; padding-left:8px; margin-left: 8px; border-"
-"radius: 3px; background-color: #E7E9ED;\"> \n"
-"                                                   <img src=\"/event/static/"
+"radius: 3px; background-color: #E7E9ED;\">\n"
+"                                                    <img src=\"/event/static/"
 "src/img/google-calendar-128.png\" alt=\"Google\" title=\"Google\" "
-"style=\"height: 20px; vertical-align: baseline;\"/>\n"
-"                                                </a> \n"
-"                                           </td>\n"
-"                                        </tr> \n"
-"                                   </table>\n"
-"                                    <br/> <br/>\n"
-"                                </div> \n"
-"                               <div> \n"
-"                                    Těšíme se na vás,<br/>\n"
+"style=\"height: 20px; vertical-align: baseline;\">\n"
+"                                                </a>\n"
+"                                            </td>\n"
+"                                        </tr>\n"
+"                                    </table>\n"
+"                                    <br><br>\n"
+"                                </div>\n"
+"                                <div>\n"
+"                                    Brzy na viděnou,<br>\n"
 "                                    <span style=\"color: #454748;\">\n"
-"                                    -- <br/>\n"
+"                                    -- <br>\n"
 "                                    <t t-"
 "out=\"object.event_id.organizer_id.name or object.event_id.company_id.name "
 "or ''\">YourCompany</t>\n"
 "                                    </span>\n"
-"                               </div>\n"
-"                            </td> </tr>\n"
-"                            <tr> <td style=\"text-align:center;\">\n"
-"                              <hr width=\"100%\" style=\"background-color:rgb"
-"(204,204,204);border:medium none;clear:both;display:block;font-size:0px;min-"
-"height:1px;line-height:0; margin: 16px 0px 16px 0px;\"/> \n"
-"                           </td></tr> \n"
-"                       </table>\n"
-"                    </td> \n"
-"               </tr>\n"
-"                <!-- DETAILS --> \n"
-"               <tr>\n"
-"                    <td align=\"center\" style=\"min-width: 590px;\"> \n"
-"                       <table width=\"590\" border=\"0\" cellpadding=\"0\" "
+"                                </div>\n"
+"                            </td></tr>\n"
+"                            <tr><td style=\"text-align:center;\">\n"
+"                              <hr width=\"100%\" style=\"background-"
+"color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
+"size:0px;min-height:1px;line-height:0; margin: 16px 0px 16px 0px;\">\n"
+"                            </td></tr>\n"
+"                        </table>\n"
+"                    </td>\n"
+"                </tr>\n"
+"                <!-- DETAILS -->\n"
+"                <tr>\n"
+"                    <td align=\"center\" style=\"min-width: 590px;\">\n"
+"                        <table width=\"590\" border=\"0\" cellpadding=\"0\" "
 "cellspacing=\"0\" style=\"min-width: 590px; background-color: white; "
 "padding: 0px 8px 0px 8px; border-collapse:separate;\">\n"
-"                            <tr> <td valign=\"top\" style=\"font-size: "
-"14px;\">\n"
-"                                <table style=\"width:100%;\"> \n"
-"                                   <tr>\n"
-"                                        <td style=\"vertical-align:top;\"> \n"
-"                                           <img src=\"/mail/font_to_img/"
+"                            <tr><td valign=\"top\" style=\"font-size: 14px;"
+"\">\n"
+"                                <table style=\"width:100%;\">\n"
+"                                    <tr>\n"
+"                                        <td style=\"vertical-align:top;\">\n"
+"                                            <img src=\"/mail/font_to_img/"
 "61555/rgb(81,81,102)/34\" style=\"padding:4px;max-width:inherit;\" "
-"height=\"34\" alt=\"\"/>\n"
-"                                        </td> \n"
-"                                       <td style=\"padding: 0px 10px 0px "
+"height=\"34\" alt=\"\">\n"
+"                                        </td>\n"
+"                                        <td style=\"padding: 0px 10px 0px "
 "10px;width:50%;line-height:20px;vertical-align:top;\">\n"
-"                                            <div t-if=\"object.is_one_day\"> "
-"\n"
-"                                               <t t-out=\"object.date\" t-"
+"                                            <div t-"
+"if=\"object.is_one_day\">\n"
+"                                                <t t-out=\"object.date\" t-"
 "options=\"{&quot;widget&quot;: &quot;datetime&quot;, &quot;date_only&quot;: "
 "True, &quot;tz_name&quot;: object.event_id.date_tz, &quot;format&quot;: "
-"&quot;long&quot;}\"> 4. května 2021</t>\n"
+"&quot;long&quot;}\">May 4, 2021</t>\n"
 "                                                <t t-out=\"object.date\" t-"
 "options=\"{&quot;widget&quot;: &quot;datetime&quot;, &quot;time_only&quot;: "
 "True, &quot;tz_name&quot;: object.event_id.date_tz, "
-"&quot;hide_seconds&quot;: True, &quot;format&quot;: &quot;short&quot;}\">"
-"7:00</t>\n"
+"&quot;hide_seconds&quot;: True, &quot;format&quot;: &quot;short&quot;}"
+"\">7:00 AM</t>\n"
 "                                                 - <t t-"
 "out=\"object.date_end\" t-options=\"{&quot;widget&quot;: "
 "&quot;datetime&quot;, &quot;time_only&quot;: True, &quot;tz_name&quot;: "
 "object.event_id.date_tz, &quot;hide_seconds&quot;: True, &quot;format&quot;: "
-"&quot;short&quot;}\">17:00</t>\n"
+"&quot;short&quot;}\">5:00 PM</t>\n"
 "                                            </div>\n"
-"                                           <div t-else=\"\">\n"
-"                                                <strong> Od</strong>\n"
+"                                            <div t-else=\"\">\n"
+"                                                <strong>Od</strong>\n"
 "                                                <t t-out=\"object.date or "
 "object.event_id.date_begin\" t-options=\"{&quot;widget&quot;: "
 "&quot;datetime&quot;, &quot;date_only&quot;: True, &quot;tz_name&quot;: "
-"object.event_id.date_tz, &quot;format&quot;: &quot;long&quot;}\">4. května "
+"object.event_id.date_tz, &quot;format&quot;: &quot;long&quot;}\">May 4, "
 "2021</t>\n"
 "                                                 - <t t-out=\"object.date or "
 "object.event_id.date_begin\" t-options=\"{&quot;widget&quot;: "
 "&quot;datetime&quot;, &quot;time_only&quot;: True, &quot;tz_name&quot;: "
 "object.event_id.date_tz, &quot;hide_seconds&quot;: True, &quot;format&quot;: "
-"&quot;short&quot;}\">7:00</t>\n"
-"                                                <strong>Komu</strong>\n"
+"&quot;short&quot;}\">7:00 AM</t>\n"
+"                                                <strong>Do</strong>\n"
 "                                                <t t-out=\"object.date_end "
 "or object.event_id.date_end\" t-options=\"{&quot;widget&quot;: "
 "&quot;datetime&quot;, &quot;date_only&quot;: True, &quot;tz_name&quot;: "
-"object.event_id.date_tz, &quot;format&quot;: &quot;long&quot;}\">6. května "
+"object.event_id.date_tz, &quot;format&quot;: &quot;long&quot;}\">May 6, "
 "2021</t>\n"
 "                                                 - <t t-"
-"out=\"object.date_end or object.event_id.date_end\" t-options=\""
-"{&quot;widget&quot;: &quot;datetime&quot;, &quot;time_only&quot;: True, "
-"&quot;tz_name&quot;: object.event_id.date_tz, &quot;hide_seconds&quot;: "
-"True, &quot;format&quot;: &quot;short&quot;}\">17:00</t>\n"
+"out=\"object.date_end or object.event_id.date_end\" t-"
+"options=\"{&quot;widget&quot;: &quot;datetime&quot;, &quot;time_only&quot;: "
+"True, &quot;tz_name&quot;: object.event_id.date_tz, "
+"&quot;hide_seconds&quot;: True, &quot;format&quot;: &quot;short&quot;}"
+"\">5:00 PM</t>\n"
 "                                            </div>\n"
-"                                           <div style=\"font-"
-"size:12px;color:#9e9e9e\"><i> <t t-out=\"object.event_id.date_tz or ''\"> "
-"Europe/Brussels</t></i></div>\n"
-"                                        </td> \n"
-"                                       <td style=\"vertical-align:top;\">\n"
+"                                            <div style=\"font-"
+"size:12px;color:#9e9e9e\"><i><t t-out=\"object.event_id.date_tz or "
+"''\">Europe/Brussels</t></i></div>\n"
+"                                        </td>\n"
+"                                        <td style=\"vertical-align:top;\">\n"
 "                                            <t t-if=\"event_address or "
-"object.location_id\"> \n"
-"                                               <img src=\"/mail/font_to_img/"
+"object.location_id\">\n"
+"                                                <img src=\"/mail/font_to_img/"
 "61505/rgb(81,81,102)/34\" style=\"padding:4px;max-width:inherit;\" "
-"height=\"34\" alt=\"\"/>\n"
-"                                            </t> \n"
-"                                       </td>\n"
+"height=\"34\" alt=\"\">\n"
+"                                            </t>\n"
+"                                        </td>\n"
 "                                        <td style=\"padding: 0px 10px 0px "
-"10px;width:50%;vertical-align:top;\"> \n"
-"                                           <t t-if=\"event_address\">\n"
+"10px;width:50%;vertical-align:top;\">\n"
+"                                            <t t-if=\"event_address\">\n"
 "                                                <t t-set=\"location\" t-"
-"value=\"''\"/> \n"
-"                                               <t t-"
+"value=\"''\"></t>\n"
+"                                                <t t-"
 "if=\"event_address.name\">\n"
 "                                                    <div t-"
-"out=\"event_address.name or ''\"> Teksa SpA</div>\n"
+"out=\"event_address.name or ''\">Teksa SpA</div>\n"
 "                                                </t>\n"
-"                                               <t t-"
+"                                                <t t-"
 "if=\"event_address.street\">\n"
 "                                                    <div t-"
-"out=\"event_address.street or ''\"> Puerto Madero 9710</div>\n"
+"out=\"event_address.street or ''\">Puerto Madero 9710</div>\n"
 "                                                    <t t-set=\"location\" t-"
-"value=\"event_address.street\"/>\n"
-"                                               </t>\n"
+"value=\"event_address.street\"></t>\n"
+"                                                </t>\n"
 "                                                <t t-"
-"if=\"event_address.street2\"> \n"
-"                                                   <div t-"
-"out=\"event_address.street2 or ''\"> Of A15, Santiago (RM)</div>\n"
+"if=\"event_address.street2\">\n"
+"                                                    <div t-"
+"out=\"event_address.street2 or ''\">Of A15, Santiago (RM)</div>\n"
 "                                                    <t t-set=\"location\" t-"
-"value=\"'%s, %s' % (location, event_address.street2)\"/>\n"
-"                                               </t>\n"
-"                                                <div> \n"
-"                                                   <t t-"
+"value=\"'%s, %s' % (location, event_address.street2)\"></t>\n"
+"                                                </t>\n"
+"                                                <div>\n"
+"                                                    <t t-"
 "if=\"event_address.city\">\n"
 "                                                        <t t-"
-"out=\"event_address.city or ''\"> Pudahuel</t>,\n"
-"                                                       <t t-set=\"location\" "
-"t-value=\"'%s, %s' % (location, event_address.city)\"/>\n"
-"                                                    </t> \n"
-"                                                   <t t-"
+"out=\"event_address.city or ''\">Pudahuel</t>,\n"
+"                                                        <t t-"
+"set=\"location\" t-value=\"'%s, %s' % (location, event_address.city)\"></t>\n"
+"                                                    </t>\n"
+"                                                    <t t-"
 "if=\"event_address.state_id.name\">\n"
 "                                                        <t t-"
-"out=\"event_address.state_id.name or ''\"> C1</t>,\n"
-"                                                       <t t-set=\"location\" "
-"t-value=\"'%s, %s' % (location, event_address.state_id.name)\"/>\n"
-"                                                    </t> \n"
-"                                                   <t t-"
+"out=\"event_address.state_id.name or ''\">C1</t>,\n"
+"                                                        <t t-"
+"set=\"location\" t-value=\"'%s, %s' % (location, event_address.state_id.name)"
+"\"></t>\n"
+"                                                    </t>\n"
+"                                                    <t t-"
 "if=\"event_address.zip\">\n"
 "                                                        <t t-"
-"out=\"event_address.zip or ''\"> 98450</t>\n"
+"out=\"event_address.zip or ''\">98450</t>\n"
 "                                                        <t t-"
-"set=\"location\" t-value=\"'%s, %s' % (location, event_address.zip)\"/>\n"
-"                                                   </t>\n"
-"                                                </div> \n"
-"                                               <t t-"
+"set=\"location\" t-value=\"'%s, %s' % (location, event_address.zip)\"></t>\n"
+"                                                    </t>\n"
+"                                                </div>\n"
+"                                                <t t-"
 "if=\"event_address.country_id.name\">\n"
 "                                                    <div t-"
-"out=\"event_address.country_id.name or ''\"> Argentina</div>\n"
+"out=\"event_address.country_id.name or ''\">Argentina</div>\n"
 "                                                    <t t-set=\"location\" t-"
-"value=\"'%s, %s' % (location, event_address.country_id.name)\"/>\n"
-"                                               </t>\n"
-"                                            </t> \n"
-"                                           <div t-if=\"object.location_id\" "
-"t-out=\"'Talk location:' + object.location_id.name\"/>\n"
-"                                        </td> \n"
-"                                   </tr>\n"
-"                                </table> \n"
-"                           </td></tr> \n"
-"                           <tr t-if=\"not object.date\">\n"
-"                                <td> \n"
-"                                   <strong><u> Poznámka</u></strong>: V době "
-"odeslání e-mailu nebyly uvedeny časy zahájení a ukončení přednášky. Časy "
-"uvedené v této zprávě odpovídají časům konání akce.\n"
-"                               </td>\n"
-"                            </tr> \n"
-"                           <tr><td style=\"text-align:center;\"> \n"
-"                               <t t-if=\"event_organizer\">\n"
+"value=\"'%s, %s' % (location, event_address.country_id.name)\"></t>\n"
+"                                                </t>\n"
+"                                            </t>\n"
+"                                            <div t-if=\"object.location_id\" "
+"t-out=\"'Místo přednášky:' + object.location_id.name\"></div>\n"
+"                                        </td>\n"
+"                                    </tr>\n"
+"                                </table>\n"
+"                            </td></tr>\n"
+"                            <tr t-if=\"not object.date\">\n"
+"                                <td>\n"
+"                                    <strong><u>Poznámka</u></strong>: Čas "
+"začátku a konce přednášky nebyl při odeslání e-mailu uveden. Časy uvedené v "
+"této zprávě odpovídají časům události.\n"
+"                                </td>\n"
+"                            </tr>\n"
+"                            <tr><td style=\"text-align:center;\">\n"
+"                                <t t-if=\"event_organizer\">\n"
 "                                    <hr width=\"100%\" style=\"background-"
 "color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
-"size:0px;min-height:1px;line-height:0; margin: 16px 0px 16px 0px;\"/> \n"
-"                               </t>\n"
-"                            </td> </tr>\n"
+"size:0px;min-height:1px;line-height:0; margin: 16px 0px 16px 0px;\">\n"
+"                                </t>\n"
+"                            </td></tr>\n"
 "\n"
-"                            <tr> <td valign=\"top\" style=\"font-size: "
-"14px;\">\n"
-"                                <!-- CONTACT ORGANIZER --> \n"
-"                               <t t-if=\"object.event_id.organizer_id.name "
+"                            <tr><td valign=\"top\" style=\"font-size: 14px;"
+"\">\n"
+"                                <!-- CONTACT ORGANIZER -->\n"
+"                                <t t-if=\"object.event_id.organizer_id.name "
 "or object.event_id.company_id.name\">\n"
-"                                    <div> \n"
-"                                       <span style=\"font-"
-"weight:300;margin:10px 0px\"> Máte dotazy k této přednášce?</span>\n"
-"                                        <div>Kontaktujte prosím "
-"organizátora:</div>\n"
+"                                    <div>\n"
+"                                        <span style=\"font-"
+"weight:300;margin:10px 0px\">Máte dotazy k této přednášce?</span>\n"
+"                                        <div>Kontaktujte prosím organizátora:"
+"</div>\n"
 "                                        <ul>\n"
-"                                           <li t-"
+"                                            <li t-"
 "out=\"object.event_id.organizer_id.name or object.event_id.company_id.name "
-"or ''\"> YourCompany</li>\n"
+"or ''\">YourCompany</li>\n"
 "                                            <t t-"
 "if=\"event_organizer.email\">\n"
-"                                               <li> E-mail: <a t-attf-"
+"                                                <li>E-mail: <a t-attf-"
 "href=\"mailto:{{ event_organizer.email }}\" style=\"text-"
-"decoration:none;color:#875A7B;\" t-out=\"event_organizer.email or ''\"/></li>"
-"\n"
-"                                           </t>\n"
+"decoration:none;color:#875A7B;\" t-out=\"event_organizer.email or ''\"></a></"
+"li>\n"
+"                                            </t>\n"
 "                                            <t t-"
 "if=\"object.event_id.organizer_id.phone or "
-"object.event_id.company_id.phone\"> \n"
-"                                               <li> Telefon: <t t-"
+"object.event_id.company_id.phone\">\n"
+"                                                <li>Telefon: <t t-"
 "out=\"object.event_id.organizer_id.phone or "
-"object.event_id.company_id.phone\"/></li>\n"
-"                                           </t>\n"
-"                                        </ul> \n"
-"                                   </div>\n"
-"                                </t> \n"
-"                           </td></tr> \n"
+"object.event_id.company_id.phone\"></t></li>\n"
+"                                            </t>\n"
+"                                        </ul>\n"
+"                                    </div>\n"
+"                                </t>\n"
+"                            </td></tr>\n"
 "\n"
-"                           <tr><td style=\"text-align:center;\"> \n"
-"                               <!-- CONTACT ORGANIZER SEPARATION -->\n"
+"                            <tr><td style=\"text-align:center;\">\n"
+"                                <!-- CONTACT ORGANIZER SEPARATION -->\n"
 "                                <hr t-if=\"is_online or event_address\" "
 "width=\"100%\" style=\"background-color:rgb(204,204,204);border:medium "
 "none;clear:both;display:block;font-size:0px;min-height:1px;line-height:0; "
-"margin: 16px 0px 16px 0px;\"/> \n"
-"                           </td></tr> \n"
+"margin: 16px 0px 16px 0px;\">\n"
+"                            </td></tr>\n"
 "\n"
-"                           <tr><td valign=\"top\" style=\"font-size: "
-"14px;\"> \n"
-"                               <!-- PWA MARKGETING -->\n"
-"                                <div t-if=\"is_online\"> \n"
-"                                   <strong> Nejlepší mobilní zážitek.</"
-"strong>\n"
+"                            <tr><td valign=\"top\" style=\"font-size: 14px;"
+"\">\n"
+"                                <!-- PWA MARKGETING -->\n"
+"                                <div t-if=\"is_online\">\n"
+"                                    <strong>Získejte co nejlepší mobilní "
+"zážitek.</strong>\n"
 "                                    <a href=\"/event\">Nainstalujte si naši "
 "mobilní aplikaci</a>\n"
 "                                </div>\n"
-"                           </td></tr> \n"
-"                           <tr><td style=\"text-align:center;\"> \n"
-"                               <!-- PWA MARKGETING SEPARATION-->\n"
+"                            </td></tr>\n"
+"                            <tr><td style=\"text-align:center;\">\n"
+"                                <!-- PWA MARKGETING SEPARATION-->\n"
 "                                <hr t-if=\"is_online and event_address\" "
 "width=\"100%\" style=\"background-color:rgb(204,204,204);border:medium "
 "none;clear:both;display:block;font-size:0px;min-height:1px;line-height:0; "
-"margin: 16px 0px 16px 0px;\"/> \n"
-"                           </td></tr> \n"
+"margin: 16px 0px 16px 0px;\">\n"
+"                            </td></tr>\n"
 "\n"
-"                           <tr><td valign=\"top\" style=\"font-size: "
-"14px;\"> \n"
-"                               <!-- GOOGLE MAPS LINK -->\n"
+"                            <tr><td valign=\"top\" style=\"font-size: 14px;"
+"\">\n"
+"                                <!-- GOOGLE MAPS LINK -->\n"
 "                                <table t-if=\"event_address and location\" "
-"style=\"width:100%;\"> <tr><td> \n"
-"                                   <div>\n"
+"style=\"width:100%;\"><tr><td>\n"
+"                                    <div>\n"
 "                                        <img src=\"/web_editor/font_to_img/"
-"61505/rgb(81,81,102)/20\" height=\"20\" style=\"vertical-align: bottom;\"/> "
-"\n"
-"                                       <a t-attf-href=\"https://"
+"61505/rgb(81,81,102)/20\" height=\"20\" style=\"vertical-align: bottom;\">\n"
+"                                        <a t-attf-href=\"https://"
 "maps.google.com/maps?q={{ location }}\" target=\"new\">\n"
 "                                            <img t-"
 "if=\"event_address.static_map_url and "
-"event_address.static_map_url_is_valid\" t-attf-src=\"{{ "
-"event_address.static_map_url }}\" style=\"vertical-align:bottom; width: "
-"100%;\" alt=\"Google Maps\"/> \n"
-"                                           <span t-else=\"\"> Zobrazit na "
-"Google Maps</span>\n"
+"event_address.static_map_url_is_valid\" t-attf-"
+"src=\"{{ event_address.static_map_url }}\" style=\"vertical-align:bottom; "
+"width: 100%;\" alt=\"Google Maps\">\n"
+"                                            <span t-else=\"\">Zobrazit místo "
+"události na Mapách Google</span>\n"
 "                                        </a>\n"
-"                                   </div>\n"
-"                                </td> </tr></table> \n"
-"                           </td></tr> \n"
-"                       </table>\n"
-"                    </td> \n"
-"               </tr>\n"
-"            </tbody> \n"
-"           </table>\n"
-"            </td> </tr>\n"
-"            <!-- FOOTER BY --> \n"
-"           <tr><td align=\"center\" style=\"min-width: 590px;\"> \n"
-"               <table t-if=\"object.company_id\" width=\"590\" border=\"0\" "
+"                                    </div>\n"
+"                                </td></tr></table>\n"
+"                            </td></tr>\n"
+"                        </table>\n"
+"                    </td>\n"
+"                </tr>\n"
+"            </tbody>\n"
+"            </table>\n"
+"            </td></tr>\n"
+"            <!-- FOOTER BY -->\n"
+"            <tr><td align=\"center\" style=\"min-width: 590px;\">\n"
+"                <table t-if=\"object.company_id\" width=\"590\" border=\"0\" "
 "cellpadding=\"0\" cellspacing=\"0\" style=\"min-width: 590px; background-"
 "color: #F1F1F1; color: #454748; padding: 8px; border-collapse:separate;\">\n"
-"                  <tr> <td style=\"text-align: center; font-size: 14px;\"> \n"
-"                    Odesláno z <a target=\"_blank\" t-attf-href=\"{{ "
-"object.get_base_url() }}\" style=\"color: #875A7B;\" t-"
+"                  <tr><td style=\"text-align: center; font-size: 14px;\">\n"
+"                    Odesílatel: <a target=\"_blank\" t-attf-"
+"href=\"{{ object.get_base_url() }}\" style=\"color: #875A7B;\" t-"
 "out=\"object.event_id.organizer_id.name or object.event_id.company_id.name "
 "or ''\">YourCompany</a>\n"
 "                    <t t-if=\"'website_url' in object.event_id and "
 "object.event_id.website_url\">\n"
-"                       <br/> \n"
-"                        Objevte <a href=\"/event\" style=\"color:#875A7B;\">"
-"všechny naše události</a>.\n"
-"                   </t>\n"
-"                  </td> </tr>\n"
-"                </table> \n"
-"           </td></tr> \n"
-"           </table> \n"
+"                        <br>\n"
+"                        Objevte <a href=\"/event\" style=\"color:#875A7B;"
+"\">všechny naše události</a>.\n"
+"                    </t>\n"
+"                  </td></tr>\n"
+"                </table>\n"
+"            </td></tr>\n"
+"            </table>\n"
 "        "
 
 #. module: website_event_track
@@ -1069,7 +1151,7 @@ msgstr "Typ výjimečné aktivity"
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "Plány aktivit"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__activity_state
@@ -1124,20 +1206,14 @@ msgid "Add talk reminder: {{ object.name }}"
 msgstr "Přidat připomenutí k diskusi: {{ object.name }}"
 
 #. module: website_event_track
-#. odoo-javascript
-#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
-msgid "Add this talk to your agenda ?"
-msgstr ""
-
-#. module: website_event_track
 #: model:ir.module.module,shortdesc:base.module_website_event_track
 msgid "Advanced Events"
-msgstr ""
+msgstr "Pokročilé události"
 
 #. module: website_event_track
 #: model:event.track,name:website_event_track.event_track19
 msgid "Advanced lead management: tips and tricks from the fields"
-msgstr ""
+msgstr "Pokročilá správa leadů: tipy a triky z praxe"
 
 #. module: website_event_track
 #: model:event.track,name:website_event_track.event_track13
@@ -1160,7 +1236,7 @@ msgstr "Barva agendy"
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_view_form_quick_create
 #: model_terms:ir.ui.view,arch_db:website_event_track.view_event_track_form
 msgid "All Events"
-msgstr ""
+msgstr "Všechny události"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_main
@@ -1171,7 +1247,7 @@ msgstr "Všechny rozhovory"
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_event_view_form
 msgid "Allow Track Proposals"
-msgstr ""
+msgstr "Povolit návrhy přednášek"
 
 #. module: website_event_track
 #. odoo-javascript
@@ -1185,6 +1261,8 @@ msgid ""
 "Allow video and audio recording of their\n"
 "                            presentation, for publishing on our website."
 msgstr ""
+"Povolit video a audio záznam jejich\n"
+"                            prezentace ke zveřejnění na naší webové stránce."
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__wishlisted_by_default
@@ -1215,6 +1293,14 @@ msgid ""
 "As key track cannot be un-favorited, this field store the partner choice to "
 "remove the reminder for key tracks."
 msgstr ""
+"Protože klíčovou přednášku nelze odebrat z oblíbených, toto pole ukládá "
+"volbu partnera odstranit připomenutí pro klíčové přednášky."
+
+#. module: website_event_track
+#. odoo-javascript
+#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
+msgid "As you are not"
+msgstr "Protože nejste"
 
 #. module: website_event_track
 #: model_terms:event.track,description:website_event_track.event_7_track_17
@@ -1248,12 +1334,12 @@ msgstr "Publikum"
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__publish_on
 msgid "Auto publish on"
-msgstr ""
+msgstr "Automaticky zveřejnit dne"
 
 #. module: website_event_track
 #: model:ir.model.fields,help:website_event_track.field_event_track__publish_on
 msgid "Automatically publish the page on the chosen date and time."
-msgstr ""
+msgstr "Automaticky zveřejnit stránku ve zvolené datum a čas."
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_event__allowed_track_tag_ids
@@ -1263,12 +1349,12 @@ msgstr "Dostupné tagy sledování"
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_main
 msgid "Back to All Talks"
-msgstr ""
+msgstr "Zpět na všechny přednášky"
 
 #. module: website_event_track
 #: model_terms:event.track,description:website_event_track.event_7_track_18
 msgid "Bandy clamp hack"
-msgstr ""
+msgstr "Trik s páskovou svěrkou"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__partner_biography
@@ -1293,11 +1379,6 @@ msgstr "Blokováno"
 #: model_terms:ir.ui.view,arch_db:website_event_track.registration_complete
 msgid "Book your seats to the best talks"
 msgstr "Rezervujte si místa na nejlepší přednášky"
-
-#. module: website_event_track
-#: model_terms:ir.ui.view,arch_db:website_event_track.tracks_display_list
-msgid "Book your talks"
-msgstr "Rezervujte si své přednášky"
 
 #. module: website_event_track
 #: model:event.track,name:website_event_track.event_7_track_14
@@ -1337,7 +1418,7 @@ msgstr "Zrušeno"
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track_stage__is_cancel
 msgid "Cancelled Stage"
-msgstr ""
+msgstr "Zrušená fáze"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_proposal
@@ -1350,12 +1431,6 @@ msgid "Category"
 msgstr "Kategorie"
 
 #. module: website_event_track
-#. odoo-javascript
-#: code:addons/website_event_track/static/src/interactions/event_track_reminder.js:0
-msgid "Check your email to add the track to your agenda."
-msgstr ""
-
-#. module: website_event_track
 #: model:event.track,name:website_event_track.event_7_track_12
 msgid "Climate positive"
 msgstr "Klimaticky pozitivní"
@@ -1365,7 +1440,7 @@ msgstr "Klimaticky pozitivní"
 #: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
 #: model_terms:ir.ui.view,arch_db:website_event_track.session_topbar
 msgid "Close"
-msgstr ""
+msgstr "Zavřít"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track_stage__color
@@ -1381,7 +1456,7 @@ msgstr "Barevný index"
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_event__location_display_upcoming_track_count
 msgid "Coming Up Sessions"
-msgstr ""
+msgstr "Nadcházející přednášky"
 
 #. module: website_event_track
 #. odoo-python
@@ -1397,7 +1472,7 @@ msgstr "Již brzy ..."
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display_content
 msgid "Coming up"
-msgstr ""
+msgstr "Nadcházející"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__company_id
@@ -1413,12 +1488,6 @@ msgstr "Název společnosti"
 #: model:ir.model,name:website_event_track.model_res_config_settings
 msgid "Config Settings"
 msgstr "Konfigurační nastavení"
-
-#. module: website_event_track
-#. odoo-javascript
-#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
-msgid "Confirm"
-msgstr ""
 
 #. module: website_event_track
 #: model:mail.template,subject:website_event_track.mail_template_data_track_confirmation
@@ -1460,7 +1529,7 @@ msgstr "Kontaktní mail:"
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_proposal_contact_details
 msgid "Contact Information"
-msgstr ""
+msgstr "Kontaktní údaje"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__contact_phone
@@ -1476,17 +1545,17 @@ msgstr "Kontaktujte mě přes jiný e-mail/telefon"
 #: model_terms:ir.actions.act_window,help:website_event_track.action_event_track
 #: model_terms:ir.actions.act_window,help:website_event_track.action_event_track_from_event
 msgid "Create a Track"
-msgstr ""
+msgstr "Vytvořit přednášku"
 
 #. module: website_event_track
 #: model_terms:ir.actions.act_window,help:website_event_track.action_event_track_location
 msgid "Create a Track Location"
-msgstr ""
+msgstr "Vytvořit místo přednášky"
 
 #. module: website_event_track
 #: model_terms:ir.actions.act_window,help:website_event_track.action_event_track_tag
 msgid "Create a Track Tag"
-msgstr ""
+msgstr "Vytvořit štítek přednášky"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__create_uid
@@ -1570,8 +1639,8 @@ msgstr "Popis"
 
 #. module: website_event_track
 #: model:ir.model.fields,help:website_event_track.field_event_track__partner_tag_line
-msgid "Description of the partner (name, function and company name)"
-msgstr "Popis partnera (jméno, funkce a název společnosti)"
+msgid "Description of the partner (name, job title and company name)"
+msgstr ""
 
 #. module: website_event_track
 #: model:event.track,name:website_event_track.event_track25
@@ -1581,7 +1650,7 @@ msgstr "Designová soutěž (celé odpoledne)"
 #. module: website_event_track
 #: model:event.track,name:website_event_track.event_track24
 msgid "Design contest (entire day)"
-msgstr ""
+msgstr "Soutěž v designu (celý den)"
 
 #. module: website_event_track
 #: model:event.track,name:website_event_track.event_track6
@@ -1620,24 +1689,26 @@ msgstr ""
 "vystoupení."
 
 #. module: website_event_track
-#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_aside_other_track
-msgid "Done"
-msgstr "Hotovo"
+#. odoo-javascript
+#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
+msgid "Do you want an invitation by email to add to your agenda?"
+msgstr "Chcete e-mailem pozvánku k přidání do vašeho kalendáře?"
 
 #. module: website_event_track
 #: model_terms:event.track,description:website_event_track.event_7_track_18
 msgid "Dowel Hack"
-msgstr ""
+msgstr "Kolíkový hack"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.agenda_online
 msgid "Drag blocks here to add them on all event agenda pages"
 msgstr ""
+"Přetáhněte sem bloky a přidejte je na všechny stránky programu události"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_proposal
 msgid "Drag blocks here to add them on all event proposal pages"
-msgstr ""
+msgstr "Přetáhněte sem bloky a přidejte je na všechny stránky návrhů události"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__duration
@@ -1665,7 +1736,7 @@ msgstr "Email"
 #. odoo-javascript
 #: code:addons/website_event_track/static/src/interactions/event_track_reminder.js:0
 msgid "Email Error"
-msgstr ""
+msgstr "Chyba emailu"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track_stage__mail_template_id
@@ -1676,12 +1747,12 @@ msgstr "Emailová šablona"
 #. odoo-javascript
 #: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
 msgid "Email*"
-msgstr ""
+msgstr "Email*"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display_empty_state
 msgid "End of the day"
-msgstr ""
+msgstr "Závěr dne"
 
 #. module: website_event_track
 #: model:ir.model,name:website_event_track.model_event_event
@@ -1712,7 +1783,7 @@ msgstr "Stránka Události"
 #: model:ir.model.fields,field_description:website_event_track.field_event_event__track_proposal_menu_ids
 #: model:ir.model.fields.selection,name:website_event_track.selection__website_event_menu__menu_type__track_proposal
 msgid "Event Proposals Menus"
-msgstr ""
+msgstr "Menu návrhů událostí"
 
 #. module: website_event_track
 #: model:ir.model,name:website_event_track.model_event_type
@@ -1760,7 +1831,7 @@ msgstr "Sledování události"
 #: model:ir.model.fields,field_description:website_event_track.field_event_event__track_menu_ids
 #: model:ir.model.fields.selection,name:website_event_track.selection__website_event_menu__menu_type__track
 msgid "Event Tracks Menus"
-msgstr ""
+msgstr "Menu přednášek událostí"
 
 #. module: website_event_track
 #: model:event.track,name:website_event_track.event_7_track_21
@@ -1770,24 +1841,18 @@ msgstr "Shrnutí události"
 #. module: website_event_track
 #: model:mail.template,name:website_event_track.mail_template_data_track_confirmation
 msgid "Event: Track Confirmation"
-msgstr ""
+msgstr "Událost: potvrzení přednášky"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_res_config_settings__events_app_name
 #: model:ir.model.fields,field_description:website_event_track.field_website__events_app_name
 msgid "Events App Name"
-msgstr ""
+msgstr "Název aplikace Události"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.res_config_settings_view_form
 msgid "Events PWA"
-msgstr ""
-
-#. module: website_event_track
-#. odoo-javascript
-#: code:addons/website_event_track/static/src/interactions/event_track_reminder.js:0
-msgid "Favorite On"
-msgstr ""
+msgstr "Události PWA"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.session_topbar
@@ -1796,8 +1861,13 @@ msgstr "Oblíbené"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.agenda_topbar
-msgid "Filter Tracks"
+msgid "Filter"
 msgstr ""
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.agenda_topbar
+msgid "Filter Tracks"
+msgstr "Filtrovat přednášky"
 
 #. module: website_event_track
 #. odoo-javascript
@@ -1808,7 +1878,7 @@ msgstr "Filtrovat podle štítků"
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.session_topbar
 msgid "Filters"
-msgstr ""
+msgstr "Filtry"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.track_list_item
@@ -1838,7 +1908,7 @@ msgstr "Odběratelé (partneři)"
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__footer_visible
 msgid "Footer Visible"
-msgstr ""
+msgstr "Viditelné zápatí"
 
 #. module: website_event_track
 #: model:event.track.tag.category,name:website_event_track.event_track_tag_category_2
@@ -1859,7 +1929,7 @@ msgstr "Budoucí činnosti"
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_confirmation_end_page_hook
 #: model_terms:ir.ui.view,arch_db:website_event_track.registration_complete
 msgid "Get prepared and"
-msgstr ""
+msgstr "Připravte se a"
 
 #. module: website_event_track
 #: model_terms:event.track,description:website_event_track.event_7_track_18
@@ -2128,7 +2198,7 @@ msgstr "Je odběratel"
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__is_one_day
 msgid "Is One Day"
-msgstr ""
+msgstr "Jednodenní"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__is_published
@@ -2274,7 +2344,6 @@ msgstr ""
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.agenda_main_track
-#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_aside_other_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.track_list_item
 msgid "Live"
 msgstr "Živě"
@@ -2408,7 +2477,7 @@ msgstr "Dopolední pauza"
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.view_event_track_search
 msgid "My Activities"
-msgstr ""
+msgstr "Mé aktivity"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__my_activity_date_deadline
@@ -2469,25 +2538,25 @@ msgid "Next Activity Type"
 msgstr "Typ další aktivity"
 
 #. module: website_event_track
+#. odoo-javascript
+#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
+msgid "No Invitation"
+msgstr ""
+
+#. module: website_event_track
 #: model_terms:ir.actions.act_window,help:website_event_track.event_track_visitor_action
 msgid "No Track Visitors yet!"
 msgstr ""
 
 #. module: website_event_track
+#. odoo-javascript
+#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
+msgid "No don't ask again"
+msgstr ""
+
+#. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_location_display_empty_state
 msgid "No talks today"
-msgstr ""
-
-#. module: website_event_track
-#. odoo-javascript
-#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
-msgid "No thanks"
-msgstr ""
-
-#. module: website_event_track
-#. odoo-javascript
-#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
-msgid "No thanks & don't ask again"
 msgstr ""
 
 #. module: website_event_track
@@ -2505,7 +2574,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/website_event_track/models/event_track.py:0
 msgid "Note"
-msgstr ""
+msgstr "Poznámka"
 
 #. module: website_event_track
 #: model:ir.model.fields,help:website_event_track.field_event_track_tag__color
@@ -2536,7 +2605,7 @@ msgstr "Počet chyb"
 #. module: website_event_track
 #: model:ir.model.fields,help:website_event_track.field_event_track__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr ""
+msgstr "Počet zpráv vyžadujících akci"
 
 #. module: website_event_track
 #: model:ir.model.fields,help:website_event_track.field_event_track__message_has_error_counter
@@ -2601,6 +2670,55 @@ msgid ""
 "You can activate a blog for each event allowing you to communicate on "
 "specific events. Visitors can subscribe to news to get informed."
 msgstr ""
+"Pořádejte akce, školení a webináře\n"
+"-----------------------------------------\n"
+"\n"
+"### Plán, propagace, prodej, organizace\n"
+"\n"
+"Získejte další funkce k  událostem; více stránek, sponzoři, vícenásobné "
+"přednášky, formulář návrhu přednášky, agenda, zprávy týkající se událostí, "
+"dokumenty (prezentace), nabídky specifické pro danou událost.\n"
+"\n"
+"Organizujte své skladby\n"
+"--------------------\n"
+"\n"
+"### Od návrhu řeči k publikaci\n"
+"\n"
+"Přidejte ke svým událostem formulář návrhu přednášky, který návštěvníkům "
+"umožní přednášet rozhovory a řečníky. Uspořádejte proces validace každé "
+"přednášky a snadno je tak naplánujte.\n"
+"\n"
+"Unikátní integrace frontendu a backendu odoo usnadňuje organizaci a "
+"publikaci. Snadno navrhněte krásné biografie řečníků a popisy jejich "
+"přednášek.\n"
+"\n"
+"Program a seznam přednášek\n"
+"------------------------\n"
+"\n"
+"### Silné uživatelské rozhraní\n"
+"\n"
+"Získejte nádhernou agendu pro každou událost publikovanou automaticky na "
+"vašem webu. Umožněte návštěvníkům snadno vyhledávat a procházet přednášky, "
+"filtrovat podle značek, míst nebo řečníků.\n"
+"\n"
+"Spravujte sponzory\n"
+"---------------\n"
+"\n"
+"### Prodejte sponzorství, propagujte své sponzory\n"
+"\n"
+"Přidejte ke svým událostem sponzory a zveřejněte sponzory na úrovni (např. "
+"Bronz, stříbro, zlato) na konci každé prezentované události.\n"
+"\n"
+"Prodávejte sponzorské balíčky online prostřednictvím e-obchodu Odoo pro "
+"úplnou integraci prodejního cyklu.\n"
+"\n"
+"Komunikujte efektivně\n"
+"-----------------------\n"
+"\n"
+"### Aktivujte blog pro některé události\n"
+"\n"
+"Pro každou událost můžete aktivovat blog, který vám umožní komunikovat o "
+"konkrétních událostech. Návštěvníci se mohou přihlásit k odběru novinek."
 
 #. module: website_event_track
 #: model:event.track,name:website_event_track.event_7_track_20
@@ -2821,6 +2939,12 @@ msgid "Select Categories"
 msgstr ""
 
 #. module: website_event_track
+#. odoo-javascript
+#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
+msgid "Send Invitation"
+msgstr ""
+
+#. module: website_event_track
 #: model:mail.template,description:website_event_track.mail_template_data_track_confirmation
 msgid ""
 "Sent to speakers whose track proposal is accepted (set the template on the "
@@ -2843,9 +2967,14 @@ msgid "Sequence"
 msgstr "Sekvence"
 
 #. module: website_event_track
-#. odoo-javascript
-#: code:addons/website_event_track/static/src/interactions/event_track_reminder.js:0
-msgid "Set Favorite"
+#: model_terms:ir.ui.view,arch_db:website_event_track.session_topbar
+msgid "Set filters"
+msgstr ""
+
+#. module: website_event_track
+#: model_terms:ir.ui.view,arch_db:website_event_track.event_track_aside
+#: model_terms:ir.ui.view,arch_db:website_event_track.tracks_display_list
+msgid "Show / Hide {{0}} list"
 msgstr ""
 
 #. module: website_event_track
@@ -2898,7 +3027,7 @@ msgstr "Řečníci"
 #. module: website_event_track
 #: model:ir.module.module,summary:base.module_website_event_track
 msgid "Sponsors, Tracks, Agenda, Event News"
-msgstr ""
+msgstr "Sponzoři, Procesy, Agenda, Zprávy o událostech"
 
 #. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__stage_id
@@ -2950,6 +3079,12 @@ msgid "Submit Proposal"
 msgstr "Odeslat návrh"
 
 #. module: website_event_track
+#. odoo-javascript
+#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
+msgid "Successfully added to your favorites"
+msgstr ""
+
+#. module: website_event_track
 #: model:ir.model.fields,field_description:website_event_track.field_event_track__partner_tag_line
 msgid "Tag Line"
 msgstr ""
@@ -2982,12 +3117,6 @@ msgstr ""
 msgid ""
 "Talk already in your Favorites. The page does not seem to be up-to-date and "
 "needs a refresh."
-msgstr ""
-
-#. module: website_event_track
-#. odoo-javascript
-#: code:addons/website_event_track/static/src/interactions/event_track_reminder.js:0
-msgid "Talk removed from your Favorites"
 msgstr ""
 
 #. module: website_event_track
@@ -3322,14 +3451,14 @@ msgid ""
 msgstr ""
 
 #. module: website_event_track
-#: model:mail.message.subtype,description:website_event_track.mt_track_blocked
-msgid "Track blocked"
+#. odoo-javascript
+#: code:addons/website_event_track/static/src/interactions/event_track_reminder.js:0
+msgid "Track added to favorites"
 msgstr ""
 
 #. module: website_event_track
-#. odoo-javascript
-#: code:addons/website_event_track/static/src/interactions/event_track_reminder.js:0
-msgid "Track successfully added to your favorites."
+#: model:mail.message.subtype,description:website_event_track.mt_track_blocked
+msgid "Track blocked"
 msgstr ""
 
 #. module: website_event_track
@@ -3374,7 +3503,7 @@ msgstr "Typ výjimečné aktivity na záznamu."
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.agenda_main
 msgid "Unknown"
-msgstr ""
+msgstr "Neznámá"
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.view_event_track_search
@@ -3499,12 +3628,6 @@ msgstr ""
 #: code:addons/website_event_track/static/src/xml/event_track_proposal_templates.xml:0
 msgid "We will evaluate your proposition and get back to you shortly."
 msgstr "Vyhodnotíme váš návrh a brzy se k vám vrátíme."
-
-#. module: website_event_track
-#. odoo-javascript
-#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
-msgid "We will send you a link to add this talk to your agenda."
-msgstr ""
 
 #. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.event_track_proposal
@@ -3700,6 +3823,12 @@ msgid "in %s"
 msgstr ""
 
 #. module: website_event_track
+#. odoo-javascript
+#: code:addons/website_event_track/static/src/xml/website_event_track_email_reminder.xml:0
+msgid "logged in"
+msgstr ""
+
+#. module: website_event_track
 #: model_terms:ir.ui.view,arch_db:website_event_track.view_event_track_form
 msgid "minutes after Track start"
 msgstr ""
@@ -3730,9 +3859,3 @@ msgstr ""
 #: code:addons/website_event_track/static/src/xml/website_event_pwa.xml:0
 msgid "x"
 msgstr ""
-
-msgid "Website Messages"
-msgstr "Webové zprávy"
-
-msgid "Website communication history"
-msgstr "Webová historie komunikace"

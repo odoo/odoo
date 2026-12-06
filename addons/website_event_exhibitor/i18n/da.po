@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-09 14:06+0000\n"
 "Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
@@ -24,7 +24,6 @@ msgstr ""
 #. module: website_event_exhibitor
 #. odoo-javascript
 #: code:addons/website_event_exhibitor/static/src/components/exhibitor_connect_closed_dialog/exhibitor_connect_closed_dialog.xml:0
-#, fuzzy
 msgid ""
 ")\n"
 "                    to meet them!"
@@ -55,11 +54,8 @@ msgstr ""
 #. module: website_event_exhibitor
 #: model_terms:ir.ui.view,arch_db:website_event_exhibitor.event_sponsor_view_form
 msgid ""
-"<i class=\"oi mx-2\" data-icon=\"east\" aria-label=\"Arrow icon\" "
-"title=\"Arrow\"/>"
+"<i class=\"oi mx-2\" data-icon=\"east\" role=\"img\" aria-label=\"until\"/>"
 msgstr ""
-"<i class=\"oi mx-2\" data-icon=\"east\" aria-label=\"Arrow icon\" "
-"title=\"Pil\"/>"
 
 #. module: website_event_exhibitor
 #: model_terms:ir.ui.view,arch_db:website_event_exhibitor.exhibitor_aside
@@ -68,8 +64,10 @@ msgstr "<span class=\"h5 m-3\">Andre udstillere</span>"
 
 #. module: website_event_exhibitor
 #: model_terms:ir.ui.view,arch_db:website_event_exhibitor.exhibitors_main
-msgid "<span class=\"oi me-1\" data-icon=\"add\"/> Add Exhibitors"
-msgstr "<span class=\"oi me-1\" data-icon=\"add\"/> Tilføj udstillere"
+msgid ""
+"<span class=\"oi me-1\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/"
+"> Add Exhibitors"
+msgstr ""
 
 #. module: website_event_exhibitor
 #: model_terms:ir.ui.view,arch_db:website_event_exhibitor.exhibitor_main
@@ -168,12 +166,13 @@ msgstr "Deltagerne har mulighed for at mødes med"
 #. module: website_event_exhibitor
 #: model:ir.model.fields,field_description:website_event_exhibitor.field_event_sponsor__publish_on
 msgid "Auto publish on"
-msgstr ""
+msgstr "Offentliggør automatisk den"
 
 #. module: website_event_exhibitor
 #: model:ir.model.fields,help:website_event_exhibitor.field_event_sponsor__publish_on
 msgid "Automatically publish the page on the chosen date and time."
 msgstr ""
+"Offentliggør automatisk siden på den valgte dato og det valgte tidspunkt."
 
 #. module: website_event_exhibitor
 #: model_terms:ir.ui.view,arch_db:website_event_exhibitor.exhibitor_main
@@ -214,7 +213,6 @@ msgstr "Luk"
 #. module: website_event_exhibitor
 #. odoo-javascript
 #: code:addons/website_event_exhibitor/static/src/components/exhibitor_connect_closed_dialog/exhibitor_connect_closed_dialog.xml:0
-#, fuzzy
 msgid "Come back between"
 msgstr "Kom tilbage mellem"
 
@@ -302,6 +300,11 @@ msgid "Display Name"
 msgstr "Visningsnavn"
 
 #. module: website_event_exhibitor
+#: model_terms:ir.ui.view,arch_db:website_event_exhibitor.exhibitor_aside
+msgid "Display exhibitors"
+msgstr ""
+
+#. module: website_event_exhibitor
 #: model:ir.model.fields,help:website_event_exhibitor.field_event_type__exhibitor_menu
 msgid ""
 "Display exhibitors on website, in the footer of every page of the event."
@@ -336,7 +339,7 @@ msgstr "Arrangement"
 #. module: website_event_exhibitor
 #: model:ir.module.module,shortdesc:base.module_website_event_exhibitor
 msgid "Event Exhibitors"
-msgstr ""
+msgstr "Arrangementsudstillere"
 
 #. module: website_event_exhibitor
 #: model:ir.model,name:website_event_exhibitor.model_event_sponsor
@@ -369,13 +372,13 @@ msgstr "Arrangementsskabelon"
 #. module: website_event_exhibitor
 #: model:ir.module.module,summary:base.module_website_event_exhibitor
 msgid "Event: manage sponsors and exhibitors"
-msgstr ""
+msgstr "Arrangementer: administrér sponsorer og udstillere"
 
 #. module: website_event_exhibitor
 #. odoo-python
 #: code:addons/website_event_exhibitor/models/event_sponsor.py:0
 msgid "Events"
-msgstr ""
+msgstr "Arrangementer"
 
 #. module: website_event_exhibitor
 #: model:ir.model.fields.selection,name:website_event_exhibitor.selection__event_sponsor__exhibitor_type__exhibitor
@@ -569,7 +572,7 @@ msgstr "Logo"
 #. module: website_event_exhibitor
 #: model:ir.model.fields,help:website_event_exhibitor.field_event_sponsor__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols-ikon, f.eks. checklist"
 
 #. module: website_event_exhibitor
 #: model:ir.model.fields,field_description:website_event_exhibitor.field_website_event_menu__menu_type
@@ -691,9 +694,8 @@ msgstr "Offentliggjort"
 
 #. module: website_event_exhibitor
 #: model:ir.model.fields,field_description:website_event_exhibitor.field_event_sponsor__published_date
-#, fuzzy
 msgid "Published date"
-msgstr "Udgivelsesdato"
+msgstr "Dato for offentliggørelse"
 
 #. module: website_event_exhibitor
 #: model_terms:ir.actions.act_window,help:website_event_exhibitor.event_sponsor_type_action
@@ -727,13 +729,18 @@ msgstr "Fejl ved SMS-levering"
 #. module: website_event_exhibitor
 #: model_terms:ir.ui.view,arch_db:website_event_exhibitor.exhibitors_topbar
 msgid "Search an exhibitor..."
-msgstr ""
+msgstr "Søg efter en udstiller ..."
 
 #. module: website_event_exhibitor
 #: model:ir.model.fields,field_description:website_event_exhibitor.field_event_sponsor__sequence
 #: model:ir.model.fields,field_description:website_event_exhibitor.field_event_sponsor_type__sequence
 msgid "Sequence"
 msgstr "Sekvens"
+
+#. module: website_event_exhibitor
+#: model_terms:ir.ui.view,arch_db:website_event_exhibitor.exhibitors_topbar
+msgid "Set filters"
+msgstr ""
 
 #. module: website_event_exhibitor
 #: model:ir.model.fields,field_description:website_event_exhibitor.field_event_sponsor__show_on_ticket
@@ -959,16 +966,14 @@ msgstr "f.eks. Det bedste valg til din bolig"
 #. module: website_event_exhibitor
 #. odoo-javascript
 #: code:addons/website_event_exhibitor/static/src/components/exhibitor_connect_closed_dialog/exhibitor_connect_closed_dialog.xml:0
-#, fuzzy
 msgid "is not available right now."
 msgstr "er ikke tilgængelig lige nu."
 
 #. module: website_event_exhibitor
 #. odoo-javascript
 #: code:addons/website_event_exhibitor/static/src/components/exhibitor_connect_closed_dialog/exhibitor_connect_closed_dialog.xml:0
-#, fuzzy
 msgid "is over."
-msgstr "er ovre."
+msgstr "er slut."
 
 #. module: website_event_exhibitor
 #: model_terms:ir.ui.view,arch_db:website_event_exhibitor.exhibitor_main
@@ -982,7 +987,7 @@ msgstr ""
 #. module: website_event_exhibitor
 #: model_terms:ir.ui.view,arch_db:website_event_exhibitor.exhibitors_topbar
 msgid "sponsor"
-msgstr ""
+msgstr "sponsor"
 
 #. module: website_event_exhibitor
 #. odoo-javascript
