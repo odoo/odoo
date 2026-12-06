@@ -7,6 +7,7 @@ import { Component, computed, signal, t, useListener, usePlugin, useProps } from
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { usePopover } from "@web/core/popover/popover_hook";
+import { Tooltip } from "@web/core/tooltip/tooltip";
 import { useService } from "@web/core/utils/hooks";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
@@ -20,13 +21,14 @@ export class AvatarCard extends Component {
     viewProfileBtnRef = signal.ref();
 
     setup() {
+        this.store = useService("mail.store");
         this.props = useProps({
             close: t.function([]),
             id: t.number(),
+            mentionMessage: t.instanceOf(this.store["mail.message"]).optional(),
             model: t.selection(AvatarCard.allowedModels),
         });
         this.actionService = useService("action");
-        this.store = useService("mail.store");
         this.dialog = usePlugin(DialogPlugin);
         this.store.fetchStoreData("avatar_card", {
             id: this.props.id,
@@ -35,6 +37,24 @@ export class AvatarCard extends Component {
         this.partnerLocalDateTimeFormatted = computed(() =>
             this.store.localTimeIn(this.partner?.tz)
         );
+        this.notification = computed(() =>
+            this.props.mentionMessage?.getPartnerNotification(this.props.id)
+        );
+        this.notificationTooltip = usePopover(Tooltip, { position: "bottom" });
+    }
+
+    /** @param {MouseEvent} ev */
+    onClickNotification(ev) {
+        if (this.notificationTooltip.isOpen) {
+            this.notificationTooltip.close();
+            return;
+        }
+        const notification = this.notification();
+        this.notificationTooltip.open(ev.currentTarget, {
+            tooltip: notification.isSent
+                ? notification.deliveryMessage()
+                : notification.failureMessage,
+        });
     }
 
     get avatarUrl() {
