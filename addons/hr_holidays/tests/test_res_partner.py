@@ -73,6 +73,9 @@ class TestPartner(TransactionCase):
                     "active": True,
                     "company_id": self.env.company.id,
                     "id": self.employees[0].id,
+                    "is_absent": True,
+                    "is_off_hours": True,
+                    "is_on_public_holiday": False,
                     "leave_date_to": "2024-06-07",
                     "user_id": self.users[0].id,
                     "work_location_type": False,
@@ -81,6 +84,9 @@ class TestPartner(TransactionCase):
                     "active": True,
                     "company_id": self.env.company.id,
                     "id": self.employees[1].id,
+                    "is_absent": True,
+                    "is_off_hours": True,
+                    "is_on_public_holiday": False,
                     "leave_date_to": "2024-06-06",
                     "user_id": self.users[1].id,
                     "work_location_type": False,
@@ -100,6 +106,9 @@ class TestPartner(TransactionCase):
                     "active": True,
                     "company_id": self.env.company.id,
                     "id": self.employees[0].id,
+                    "is_absent": False,
+                    "is_off_hours": True,
+                    "is_on_public_holiday": False,
                     "leave_date_to": False,
                     "user_id": self.users[0].id,
                     "work_location_type": False,
@@ -108,6 +117,9 @@ class TestPartner(TransactionCase):
                     "active": True,
                     "company_id": self.env.company.id,
                     "id": self.employees[1].id,
+                    "is_absent": True,
+                    "is_off_hours": True,
+                    "is_on_public_holiday": False,
                     "leave_date_to": "2024-06-06",
                     "user_id": self.users[1].id,
                     "work_location_type": False,
@@ -131,6 +143,9 @@ class TestPartner(TransactionCase):
                     "active": True,
                     "company_id": self.env.company.id,
                     "id": self.employees[0].id,
+                    "is_absent": True,
+                    "is_off_hours": True,
+                    "is_on_public_holiday": False,
                     "leave_date_to": "2024-06-07",
                     "user_id": self.users[0].id,
                     "work_location_type": False,
@@ -139,10 +154,32 @@ class TestPartner(TransactionCase):
                     "active": True,
                     "company_id": self.env.company.id,
                     "id": self.employees[1].id,
+                    "is_absent": True,
+                    "is_off_hours": True,
+                    "is_on_public_holiday": False,
                     "leave_date_to": "2024-06-06",
                     "user_id": self.users[1].id,
                     "work_location_type": False,
                 },
             ],
             "Return dates are sent even to a user with no access to the company",
+        )
+
+    @freeze_time("2024-06-04 10:00:00")
+    def test_store_add_res_partner_public_holiday(self):
+        self.leaves.action_refuse()
+        self.env["resource.calendar.leaves"].create(
+            {
+                "name": "Public Holiday",
+                "date_from": "2024-06-04 00:00:00",
+                "date_to": "2024-06-04 23:59:59",
+            }
+        )
+        data = Store().add(self.partner, "_store_partner_fields")._build_result()
+        self.assertEqual(
+            [
+                (employee["is_absent"], employee["is_on_public_holiday"], employee["leave_date_to"])
+                for employee in data["hr.employee"]
+            ],
+            [(False, True, "2024-06-05"), (False, True, "2024-06-05")],
         )
