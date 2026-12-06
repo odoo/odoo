@@ -50,6 +50,27 @@ msgid ""
 "* In a module, so that administrators and users of Odoo who do not\n"
 "  need or want an online import can avoid it being available to users.\n"
 msgstr ""
+"\n"
+"Ny udvidelsesvenlig filimport til Odoo\n"
+"======================================\n"
+"\n"
+"Genimplementerer Odoos filimportsystem:\n"
+"\n"
+"* På serversiden. Det tidligere system lagde det meste af logikken i\n"
+"  klienten, hvilket gav dobbeltarbejde (mellem klienter), gjorde\n"
+"  importsystemet meget sværere at bruge uden en klient (direkte RPC eller\n"
+"  andre former for automatisering) og gjorde viden om\n"
+"  import/eksport-systemet meget sværere at samle, da den var spredt over\n"
+"  3+ forskellige projekter.\n"
+"\n"
+"* På en mere udvidelsesvenlig måde, så brugere og partnere kan bygge deres\n"
+"  egen brugerflade til import fra andre filformater (f.eks. OpenDocument-\n"
+"  filer), som kan være nemmere at håndtere i deres arbejdsgang eller fra\n"
+"  deres datakilder.\n"
+"\n"
+"* I et modul, så administratorer og brugere af Odoo, der ikke\n"
+"  har brug for eller ønsker onlineimport, kan undgå, at den er tilgængelig "
+"for brugerne.\n"
 
 #. module: base_import
 #. odoo-javascript
@@ -130,7 +151,7 @@ msgstr "Grundlæggende importtilordning"
 #. module: base_import
 #: model:ir.module.module,shortdesc:base.module_base_import
 msgid "Base import"
-msgstr ""
+msgstr "Basisimport"
 
 #. module: base_import
 #. odoo-javascript
@@ -511,9 +532,9 @@ msgid ""
 "Invalid cell format at row %(row)s, column %(col)s: %(cell_value)s, with "
 "format: %(cell_format)s, as (%(format_type)s) formats are not supported."
 msgstr ""
-"Ugyldigt celleformat i række %(row)s, kolonne %(col)s: værdien %(cell_value)"
-"s med formatet %(cell_format)s understøttes ikke, da %(format_type)s-"
-"formater ikke kan bruges."
+"Ugyldigt celleformat i række %(row)s, kolonne %(col)s: værdien %"
+"(cell_value)s med formatet %(cell_format)s understøttes ikke, da %"
+"(format_type)s-formater ikke kan bruges."
 
 #. module: base_import
 #. odoo-python

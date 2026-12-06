@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 13:40+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Czech <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -21,9 +21,17 @@ msgstr ""
 "X-Generator: Weblate 2026.8.1\n"
 
 #. module: payment_mercado_pago
+#. odoo-python
+#: code:addons/payment_mercado_pago/models/payment_provider.py:0
+msgid ""
+"A connected Mercado Pago account cannot be switched between test and live "
+"mode. Disconnect it first."
+msgstr ""
+
+#. module: payment_mercado_pago
 #: model:ir.module.module,summary:base.module_payment_mercado_pago
 msgid "A payment provider covering several countries in Latin America."
-msgstr ""
+msgstr "Poskytovatel platebních služeb pro několik latinskoamerických zemí."
 
 #. module: payment_mercado_pago
 #: model_terms:ir.ui.view,arch_db:payment_mercado_pago.payment_provider_form
@@ -41,16 +49,6 @@ msgid "American Express"
 msgstr ""
 
 #. module: payment_mercado_pago
-#: model_terms:ir.ui.view,arch_db:payment_mercado_pago.authorization_error
-msgid "An error occurred"
-msgstr "Vyskytla se chyba"
-
-#. module: payment_mercado_pago
-#: model_terms:ir.ui.view,arch_db:payment_mercado_pago.authorization_error
-msgid "An error occurred while linking your Mercado Pago account with Odoo."
-msgstr ""
-
-#. module: payment_mercado_pago
 #: model_terms:ir.ui.view,arch_db:payment_mercado_pago.payment_provider_form
 msgid "Are you sure you want to disconnect?"
 msgstr ""
@@ -58,11 +56,6 @@ msgstr ""
 #. module: payment_mercado_pago
 #: model:payment.method,name:payment_mercado_pago.payment_method_argencard
 msgid "Argencard"
-msgstr ""
-
-#. module: payment_mercado_pago
-#: model_terms:ir.ui.view,arch_db:payment_mercado_pago.authorization_error
-msgid "Back to the Mercado Pago provider"
 msgstr ""
 
 #. module: payment_mercado_pago
@@ -258,14 +251,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/payment_mercado_pago/models/payment_provider.py:0
 msgid ""
-"Mercado Pago credentials are missing. Click the \"Connect\" button to set up "
-"your account."
-msgstr ""
-
-#. module: payment_mercado_pago
-#. odoo-python
-#: code:addons/payment_mercado_pago/models/payment_provider.py:0
-msgid ""
 "Mercado Pago is not available in your country; please use another payment "
 "provider."
 msgstr ""
@@ -305,7 +290,7 @@ msgstr "Poskytovatel platby"
 #. module: payment_mercado_pago
 #: model:ir.module.module,shortdesc:base.module_payment_mercado_pago
 msgid "Payment Provider: Mercado Pago"
-msgstr ""
+msgstr "Poskytovatel plateb: Mercado Pago"
 
 #. module: payment_mercado_pago
 #: model:ir.model,name:payment_mercado_pago.model_payment_token

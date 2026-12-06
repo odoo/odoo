@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 22:11+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -27,6 +27,8 @@ msgid ""
 "\n"
 "Create booths for your favorite event.\n"
 msgstr ""
+"\n"
+"Crea stands para tu evento favorito.\n"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_booked_template
@@ -174,6 +176,7 @@ msgstr "Estands disponibles"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_booked_template
+#: model_terms:ir.ui.view,arch_db:event_booth.event_booth_unbooked_template
 msgid "Booth"
 msgstr "Estand"
 
@@ -225,6 +228,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:event_booth.event_type_booth_view_search
 msgid "Booth Type"
 msgstr "Tipo de estand"
+
+#. module: event_booth
+#: model:mail.message.subtype,name:event_booth.mt_event_booth_unbooked
+msgid "Booth Unbooked"
+msgstr ""
 
 #. module: event_booth
 #: model_terms:ir.actions.act_window,help:event_booth.event_booth_category_action
@@ -361,7 +369,7 @@ msgstr "Estand de evento"
 #. module: event_booth
 #: model:ir.module.module,shortdesc:base.module_event_booth
 msgid "Events Booths"
-msgstr ""
+msgstr "Estands de eventos"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__message_follower_ids
@@ -475,7 +483,7 @@ msgstr "Última actualización el"
 #. module: event_booth
 #: model:ir.module.module,summary:base.module_event_booth
 msgid "Manage event booths"
-msgstr ""
+msgstr "Gestiona los stands de tus eventos"
 
 #. module: event_booth
 #: model:ir.model.fields,help:event_booth.field_event_booth__activity_type_icon
@@ -720,8 +728,7 @@ msgstr "Por ejemplo, primer estand en pasillo 1"
 msgid "e.g. Premium Booth"
 msgstr "Por ejemplo, estand premium"
 
-msgid "Website Messages"
-msgstr "Mensajes del sitio web"
-
-msgid "Website communication history"
-msgstr "Historial de comunicación del sitio web"
+#. module: event_booth
+#: model_terms:ir.ui.view,arch_db:event_booth.event_booth_unbooked_template
+msgid "has been unbooked"
+msgstr ""
