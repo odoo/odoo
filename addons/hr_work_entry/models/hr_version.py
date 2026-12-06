@@ -46,7 +46,7 @@ class HrVersion(models.Model):
         ], limit=1) or self.env.ref('hr_work_entry.generic_work_entry_type_attendance', raise_if_not_found=False)
         return attendance.id if attendance else False
 
-    def _get_leave_work_entry_type_dates(self, leave, date_from, date_to, employee):
+    def _get_leave_work_entry_type_dates(self, leave, date_from, date_to, employee, data):
         """Return the work entry type of ``leave`` for the slice ``[date_from, date_to]``.
 
         Override to make the type depend on the period, e.g. ``l10n_be_hr_payroll`` switches
@@ -56,6 +56,7 @@ class HrVersion(models.Model):
         :param datetime date_from: slice start, naive UTC
         :param datetime date_to: slice end, naive UTC
         :param employee: the ``hr.employee`` of the version
+        :param dict data: the generation data, see :meth:`_prepare_work_entry_generation`
         :rtype: hr.work.entry.type
         """
         return self._get_leave_work_entry_type(leave)
@@ -115,7 +116,7 @@ class HrVersion(models.Model):
         """
         return []
 
-    def _get_interval_leave_work_entry_type(self, interval, leaves, bypassing_codes):
+    def _get_interval_leave_work_entry_type(self, interval, leaves, bypassing_codes, data):
         """Return the work entry type of a leave interval.
 
         Base version: the type of the first leave of ``leaves`` that contains the whole
@@ -126,6 +127,7 @@ class HrVersion(models.Model):
         :param tuple interval: ``(start, stop, payload)``, tz-aware in the employee timezone
         :param list leaves: ``(start, stop, resource.calendar.leaves)`` tuples
         :param list bypassing_codes: result of :meth:`_get_bypassing_work_entry_type_codes`
+        :param dict data: the generation data, see :meth:`_prepare_work_entry_generation`
         :return: the leave's type, or the company's country's ``006.00`` (public holiday) type
             (else the generic one) if no leave contains the interval
         :rtype: hr.work.entry.type
@@ -138,7 +140,7 @@ class HrVersion(models.Model):
                 for rcleave in leave[2]:
                     interval_start = interval[0].astimezone(UTC).replace(tzinfo=None)
                     interval_stop = interval[1].astimezone(UTC).replace(tzinfo=None)
-                    return self._get_leave_work_entry_type_dates(rcleave, interval_start, interval_stop, self.employee_id)
+                    return self._get_leave_work_entry_type_dates(rcleave, interval_start, interval_stop, self.employee_id, data)
         return self._get_default_leave_work_entry_type()
 
     def _get_default_leave_work_entry_type(self):
@@ -239,7 +241,7 @@ class HrVersion(models.Model):
             return interval[2].work_entry_type_id[:1]
         return self.env['hr.work.entry.type'].browse(self._get_default_work_entry_type_id())
 
-    def _get_valid_leave_intervals(self, attendances, interval):
+    def _get_valid_leave_intervals(self, attendances, interval, data):
         """Filter or cut a leave interval before it is used for generation.
 
         Called for each leave clipped to the period. ``hr_holidays_attendance`` removes the
@@ -249,6 +251,7 @@ class HrVersion(models.Model):
         :param Intervals attendances: expected attendances of the version's resource
         :param tuple interval: ``(start, stop, resource.calendar.leaves)``, tz-aware in the
             employee timezone
+        :param dict data: the generation data, see :meth:`_prepare_work_entry_generation`
         :return: list of ``(start, stop, payload)`` tuples to keep, possibly empty
         :rtype: list
         """
@@ -301,7 +304,7 @@ class HrVersion(models.Model):
                   ] + self._get_more_vals_attendance_interval(interval))]
         return vals
 
-    def _get_version_work_entries_values(self, date_start, date_stop):
+    def _get_version_work_entries_values(self, date_start, date_stop, data):
         """Compute the raw work entry values of the versions of ``self`` over a period.
 
         Core of the generation, batched over versions. For each version:
@@ -322,6 +325,8 @@ class HrVersion(models.Model):
 
         :param datetime date_start: period start; naive datetimes are considered UTC
         :param datetime date_stop: period end; naive datetimes are considered UTC
+        :param dict data: the generation data of these versions and this period, see
+            :meth:`_prepare_work_entry_generation`
         :return: list of dicts with ``date_start`` and ``date_stop`` (naive UTC),
             ``work_entry_type_id``, ``employee_id``, ``version_id``, ``company_id`` (recordsets)
             and the extra keys of the ``_get_more_vals_*`` hooks. Alternatively, a value may
@@ -375,7 +380,7 @@ class HrVersion(models.Model):
                     leave_start_dt = max(start, dt0)
                     leave_end_dt = min(end, dt1)
                     leave_interval = (leave_start_dt, leave_end_dt, leave)
-                    leave_interval = version._get_valid_leave_intervals(expected_attendances, leave_interval)
+                    leave_interval = version._get_valid_leave_intervals(expected_attendances, leave_interval, data)
                     if leave_interval:
                         if leave.count_as == 'absence':
                             leave_result[resource.id] += leave_interval
@@ -410,7 +415,7 @@ class HrVersion(models.Model):
                 real_leaves = version._get_real_leaves_static_attendance(leaves, static_attendances)
 
             real_worked_leaves = version._get_real_worked_leaves(worked_leaves, real_leaves)
-            real_attendances = version._get_real_attendances(expected_attendances, leaves, worked_leaves)
+            real_attendances = version._get_real_attendances(expected_attendances, leaves, worked_leaves, data)
 
             # A leave period can be linked to several resource.calendar.leave
             split_leaves = []
@@ -442,7 +447,7 @@ class HrVersion(models.Model):
             version_vals += version._get_real_attendance_work_entry_vals(real_attendances)
 
             for interval in real_worked_leaves:
-                work_entry_type = version._get_interval_leave_work_entry_type(interval, worked_leaves, bypassing_work_entry_type_codes)
+                work_entry_type = version._get_interval_leave_work_entry_type(interval, worked_leaves, bypassing_work_entry_type_codes, data)
                 # All benefits generated here are using datetimes converted from the employee's timezone
                 version_vals += [dict([
                     ('date_start', interval[0].astimezone(UTC).replace(tzinfo=None)),
@@ -463,7 +468,7 @@ class HrVersion(models.Model):
                     continue
                 leaves_over_interval = [l for l in leaves_over_attendances if l[0] >= interval[0] and l[1] <= interval[1]]
                 for leave_interval in [(l[0], l[1], interval[2]) for l in leaves_over_interval]:
-                    leave_entry_type = version._get_interval_leave_work_entry_type(leave_interval, leaves, bypassing_work_entry_type_codes)
+                    leave_entry_type = version._get_interval_leave_work_entry_type(leave_interval, leaves, bypassing_work_entry_type_codes, data)
                     # leaves don't have work_entry_type_id set if you create them before having hr_work_entry_installed
                     interval_leaves = [leave for leave in leaves if version._get_no_wet_or_wet_match(leave, leave_entry_type)]
                     interval_start = leave_interval[0].astimezone(UTC).replace(tzinfo=None)
@@ -479,7 +484,7 @@ class HrVersion(models.Model):
         return version_vals
 
     # will override in attendance bridge to add overtime vals
-    def _get_real_attendances(self, attendances, leaves, worked_leaves):
+    def _get_real_attendances(self, attendances, leaves, worked_leaves, data):
         """Return the attendance intervals that produce worked time entries.
 
         Default: expected attendances minus absence and worked leaves.
@@ -489,6 +494,7 @@ class HrVersion(models.Model):
         :param Intervals attendances: expected attendances
         :param Intervals leaves: absence leaves
         :param Intervals worked_leaves: working time leaves
+        :param dict data: the generation data, see :meth:`_prepare_work_entry_generation`
         :rtype: Intervals
         """
         return attendances - leaves - worked_leaves
@@ -523,12 +529,28 @@ class HrVersion(models.Model):
         """
         return worked_leaves - real_leaves
 
+    def _prepare_work_entry_generation(self, date_start, date_stop):
+        """Load once what the generation of the versions of ``self`` over a period needs.
+
+        Called once per batch, before :meth:`_get_version_work_entries_values`, with the same
+        period. The result is passed as ``data`` to it and to the hooks it calls, and only lives
+        for that batch. Override it to load the records of a source of time for all the versions
+        at once, instead of searching for each version or interval; add keys prefixed with the
+        module name.
+
+        :param datetime date_start: period start; naive datetimes are considered UTC
+        :param datetime date_stop: period end; naive datetimes are considered UTC
+        :rtype: dict
+        """
+        return {}
+
     def _get_work_entries_values(self, date_start, date_stop):
         """Return the raw work entry values of the versions of ``self`` between two dates.
 
         Thin wrapper on :meth:`_get_version_work_entries_values`. With datetimes, the versions are
         processed in one batch. With plain dates, the period goes from the start of
-        ``date_start`` to the end of ``date_stop`` in each version's timezone.
+        ``date_start`` to the end of ``date_stop`` in each version's timezone. Each batch gets its
+        generation data from :meth:`_prepare_work_entry_generation`.
 
         :param date_start: period start, ``datetime`` (naive is considered UTC) or ``date``
         :param date_stop: period end, ``datetime`` (naive is considered UTC) or ``date``
@@ -537,7 +559,8 @@ class HrVersion(models.Model):
         :rtype: list[dict]
         """
         if isinstance(date_start, datetime):
-            version_vals = self._get_version_work_entries_values(date_start, date_stop)
+            data = self._prepare_work_entry_generation(date_start, date_stop)
+            version_vals = self._get_version_work_entries_values(date_start, date_stop, data)
         else:
             version_vals = []
             versions_by_tz = defaultdict(lambda: self.env['hr.version'])
@@ -545,10 +568,11 @@ class HrVersion(models.Model):
                 versions_by_tz[version._get_tz()] += version
             for version_tz, versions in versions_by_tz.items():
                 tz = ZoneInfo(version_tz) if version_tz else UTC
-                version_vals += versions._get_version_work_entries_values(
-                    datetime.combine(date_start, time.min, tzinfo=tz),
-                    # the end excluded, at the start of the day after date_stop
-                    datetime.combine(date_stop + timedelta(days=1), time.min, tzinfo=tz))
+                start = datetime.combine(date_start, time.min, tzinfo=tz)
+                # the end excluded, at the start of the day after date_stop
+                stop = datetime.combine(date_stop + timedelta(days=1), time.min, tzinfo=tz)
+                data = versions._prepare_work_entry_generation(start, stop)
+                version_vals += versions._get_version_work_entries_values(start, stop, data)
 
         return version_vals
 
