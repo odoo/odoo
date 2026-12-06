@@ -21,6 +21,10 @@ test("_buildDisplayPayload", async () => {
     expectFormattedPrice(prices.tax_amount, "$ 95.00");
     expectFormattedPrice(prices.subtotal_amount, "$ 500.00");
     expect(payload.change).toBeEmpty();
+    expect(payload.tipAmount).toBe("");
+
+    Object.assign(order, { is_tipped: true, tip_amount: 2 });
+    expectFormattedPrice(customerDisplay._buildDisplayPayload(order).tipAmount, "$ 2.00");
 });
 
 test("_buildDisplayPayload uses the payment currency for total and change", async () => {
