@@ -34,9 +34,10 @@ class ViewXMLID(common.TransactionCase):
 
 
 class ViewCase(TransactionCaseWithUserDemo):
-    def setUp(self):
-        super(ViewCase, self).setUp()
-        self.View = self.env['ir.ui.view']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.View = cls.env['ir.ui.view']
 
     def assertValid(self, arch, name='valid view', inherit_id=False, model='ir.ui.view'):
         return self.View.create({
@@ -1091,9 +1092,10 @@ class TestNoModel(ViewCase):
 
 @tagged('at_install', '-post_install')
 class TestTemplating(ViewCase):
-    def setUp(self):
-        super(TestTemplating, self).setUp()
-        self.patch(self.registry, 'ready', True)
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.classPatch(cls.registry, 'ready', True)
 
     def test_branding_t0(self):
         view1 = self.View.create({
@@ -4548,67 +4550,68 @@ class TestViewCombined(ViewCase):
     * Apply inheriting views on top
     """
 
-    def setUp(self):
-        super(TestViewCombined, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.a1 = self.View.create({
+        cls.a1 = cls.View.create({
             'model': 'a',
             'arch': '<qweb><a1/></qweb>'
         })
-        self.a2 = self.View.create({
+        cls.a2 = cls.View.create({
             'model': 'a',
-            'inherit_id': self.a1.id,
+            'inherit_id': cls.a1.id,
             'priority': 5,
             'arch': '<xpath expr="//a1" position="after"><a2/></xpath>'
         })
-        self.a3 = self.View.create({
+        cls.a3 = cls.View.create({
             'model': 'a',
-            'inherit_id': self.a1.id,
+            'inherit_id': cls.a1.id,
             'arch': '<xpath expr="//a1" position="after"><a3/></xpath>'
         })
         # mode=primary should be an inheritance boundary in both direction,
         # even within a model it should not extend the parent
-        self.a4 = self.View.create({
+        cls.a4 = cls.View.create({
             'model': 'a',
-            'inherit_id': self.a1.id,
+            'inherit_id': cls.a1.id,
             'mode': 'primary',
             'arch': '<xpath expr="//a1" position="after"><a4/></xpath>',
         })
 
-        self.b1 = self.View.create({
+        cls.b1 = cls.View.create({
             'model': 'b',
-            'inherit_id': self.a3.id,
+            'inherit_id': cls.a3.id,
             'mode': 'primary',
             'arch': '<xpath expr="//a1" position="after"><b1/></xpath>'
         })
-        self.b2 = self.View.create({
+        cls.b2 = cls.View.create({
             'model': 'b',
-            'inherit_id': self.b1.id,
+            'inherit_id': cls.b1.id,
             'arch': '<xpath expr="//a1" position="after"><b2/></xpath>'
         })
 
-        self.c1 = self.View.create({
+        cls.c1 = cls.View.create({
             'model': 'c',
-            'inherit_id': self.a1.id,
+            'inherit_id': cls.a1.id,
             'mode': 'primary',
             'arch': '<xpath expr="//a1" position="after"><c1/></xpath>'
         })
-        self.c2 = self.View.create({
+        cls.c2 = cls.View.create({
             'model': 'c',
-            'inherit_id': self.c1.id,
+            'inherit_id': cls.c1.id,
             'priority': 5,
             'arch': '<xpath expr="//a1" position="after"><c2/></xpath>'
         })
-        self.c3 = self.View.create({
+        cls.c3 = cls.View.create({
             'model': 'c',
-            'inherit_id': self.c2.id,
+            'inherit_id': cls.c2.id,
             'priority': 10,
             'arch': '<xpath expr="//a1" position="after"><c3/></xpath>'
         })
 
-        self.d1 = self.View.create({
+        cls.d1 = cls.View.create({
             'model': 'd',
-            'inherit_id': self.b1.id,
+            'inherit_id': cls.b1.id,
             'mode': 'primary',
             'arch': '<xpath expr="//a1" position="after"><d1/></xpath>'
         })
@@ -4981,29 +4984,30 @@ class TestOptionalViews(ViewCase):
     inherit_option_id
     """
 
-    def setUp(self):
-        super(TestOptionalViews, self).setUp()
-        self.v0 = self.View.create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.v0 = cls.View.create({
             'model': 'a',
             'arch': '<qweb><base/></qweb>',
         })
-        self.v1 = self.View.create({
+        cls.v1 = cls.View.create({
             'model': 'a',
-            'inherit_id': self.v0.id,
+            'inherit_id': cls.v0.id,
             'active': True,
             'priority': 10,
             'arch': '<xpath expr="//base" position="after"><v1/></xpath>',
         })
-        self.v2 = self.View.create({
+        cls.v2 = cls.View.create({
             'model': 'a',
-            'inherit_id': self.v0.id,
+            'inherit_id': cls.v0.id,
             'active': True,
             'priority': 9,
             'arch': '<xpath expr="//base" position="after"><v2/></xpath>',
         })
-        self.v3 = self.View.create({
+        cls.v3 = cls.View.create({
             'model': 'a',
-            'inherit_id': self.v0.id,
+            'inherit_id': cls.v0.id,
             'active': False,
             'priority': 8,
             'arch': '<xpath expr="//base" position="after"><v3/></xpath>'

@@ -176,8 +176,9 @@ class TestConfiguratorPreview(odoo.tests.HttpCase):
     PREVIEW_HTML = '<html><head><title>preview marker</title></head><body></body></html>'
     LISTED_PREVIEW_URL = '/ecommerce_previews/cards.html'
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
         def preview_url_mocked(website, theme_name):
             # No module in the test addons path ships a preview file.
@@ -185,8 +186,8 @@ class TestConfiguratorPreview(odoo.tests.HttpCase):
                 return '/theme_default/static/description/preview.html'
             return None
 
-        self.patch(WebsiteModel, '_get_configurator_theme_preview_url', preview_url_mocked)
-        self.patch(WebsiteController, '_load_configurator_preview_html', lambda controller, url: self.PREVIEW_HTML)
+        cls.classPatch(WebsiteModel, '_get_configurator_theme_preview_url', preview_url_mocked)
+        cls.classPatch(WebsiteController, '_load_configurator_preview_html', lambda controller, url: cls.PREVIEW_HTML)
 
     def _preview(self, **params):
         params.setdefault('theme_name', 'theme_default')

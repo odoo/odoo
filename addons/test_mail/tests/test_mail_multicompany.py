@@ -64,10 +64,8 @@ class TestMailMCCommon(MailCommon, TestRecipients):
             name="Portal User C2",
         )
 
-    def setUp(self):
-        super().setUp()
         # patch registry to simulate a ready environment
-        self.patch(self.env.registry, 'ready', True)
+        cls.classPatch(cls.env.registry, 'ready', True)
 
 
 @tagged('multi_company')

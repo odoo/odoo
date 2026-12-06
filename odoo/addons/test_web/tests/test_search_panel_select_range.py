@@ -7,11 +7,12 @@ SEARCH_PANEL_ERROR = {'error_msg': "Too many items to display."}
 @odoo.tests.tagged('post_install', '-at_install')
 class TestSelectRange(odoo.tests.TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.SourceModel = self.env['test_search_panel.source_model']
-        self.TargetModel = self.env['test_search_panel.category_target_model']
-        self.TargetModelNoParentName = self.env['test_search_panel.category_target_model_no_parent_name']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.SourceModel = cls.env['test_search_panel.source_model']
+        cls.TargetModel = cls.env['test_search_panel.category_target_model']
+        cls.TargetModelNoParentName = cls.env['test_search_panel.category_target_model_no_parent_name']
 
     # Many2one
 

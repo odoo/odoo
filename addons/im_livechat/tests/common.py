@@ -44,14 +44,11 @@ class TestImLivechatCommon(HttpCase, BusCase):
             'user_ids': [(6, 0, cls.operators.ids)]
         })
 
-    def setUp(self):
-        super().setUp()
-
         def _compute_available_operator_ids(channel_self):
             for record in channel_self:
                 record.available_operator_ids = record.user_ids
 
-        self.patch(type(self.env['im_livechat.channel']), '_compute_available_operator_ids', _compute_available_operator_ids)
+        cls.classPatch(type(cls.env['im_livechat.channel']), '_compute_available_operator_ids', _compute_available_operator_ids)
 
 
 class TestGetOperatorCommon(HttpCase):

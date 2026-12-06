@@ -4,7 +4,7 @@ import re
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.addons.base.tests.files import PDF_RAW
 from odoo.exceptions import RedirectWarning
-from odoo.tools import BinaryBytes, pdf
+from odoo.tools import BinaryBytes
 from odoo.tests import tagged
 from odoo.tools import file_open, mute_logger
 from odoo.tools.pdf import PdfFileReader, PdfFileWriter
@@ -15,11 +15,10 @@ class TestIrActionsReport(AccountTestInvoicingCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.file = BinaryBytes(PDF_RAW)
-        self.minimal_reader_buffer = io.BytesIO(self.file)
-        self.minimal_pdf_reader = pdf.OdooPdfFileReader(self.minimal_reader_buffer)
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.file = BinaryBytes(PDF_RAW)
 
     def test_download_one_corrupted_pdf(self):
         """

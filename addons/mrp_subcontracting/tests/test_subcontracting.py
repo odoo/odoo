@@ -1590,31 +1590,32 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
 
 class TestSubcontractingSerialMassReceipt(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.subcontractor = self.env['res.partner'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.subcontractor = cls.env['res.partner'].create({
             'name': 'Subcontractor',
         })
-        self.resupply_route = self.env['stock.route'].search([('name', '=', 'Resupply Subcontractor on Order')])
-        self.resupply_route.product_selectable = True
-        self.raw_material = self.env['product.product'].create({
+        cls.resupply_route = cls.env['stock.route'].search([('name', '=', 'Resupply Subcontractor on Order')])
+        cls.resupply_route.product_selectable = True
+        cls.raw_material = cls.env['product.product'].create({
             'name': 'Component',
             'is_storable': True,
-            'route_ids': [Command.link(self.resupply_route.id)],
+            'route_ids': [Command.link(cls.resupply_route.id)],
         })
-        self.finished = self.env['product.product'].create({
+        cls.finished = cls.env['product.product'].create({
             'name': 'Finished',
             'is_storable': True,
             'tracking': 'serial'
         })
-        self.bom = self.env['mrp.bom'].create({
-            'product_id': self.finished.id,
-            'product_tmpl_id': self.finished.product_tmpl_id.id,
+        cls.bom = cls.env['mrp.bom'].create({
+            'product_id': cls.finished.id,
+            'product_tmpl_id': cls.finished.product_tmpl_id.id,
             'product_qty': 1.0,
             'type': 'subcontract',
-            'subcontractor_ids': [Command.link(self.subcontractor.id)],
+            'subcontractor_ids': [Command.link(cls.subcontractor.id)],
             'bom_line_ids': [
-                Command.create({'product_id': self.raw_material.id, 'product_qty': 1}),
+                Command.create({'product_id': cls.raw_material.id, 'product_qty': 1}),
             ]
         })
 

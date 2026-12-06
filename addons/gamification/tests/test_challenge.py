@@ -14,20 +14,21 @@ from odoo.tools import mute_logger
 
 class TestGamificationCommon(TransactionCaseGamification):
 
-    def setUp(self):
-        super(TestGamificationCommon, self).setUp()
-        employees_group = self.env.ref('base.group_user')
-        self.user_ids = employees_group.all_user_ids
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        employees_group = cls.env.ref('base.group_user')
+        cls.user_ids = employees_group.all_user_ids
 
         # Push demo user into the challenge before creating a new one
-        self.env.ref('gamification.challenge_base_discover')._update_all()
-        self.robot = self.env['res.users'].with_context(no_reset_password=True).create({
+        cls.env.ref('gamification.challenge_base_discover')._update_all()
+        cls.robot = cls.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'R2D2',
             'login': 'r2d2@openerp.com',
             'email': 'r2d2@openerp.com',
             'group_ids': [(6, 0, [employees_group.id])]
         })
-        self.badge_good_job = self.env.ref('gamification.badge_good_job')
+        cls.badge_good_job = cls.env.ref('gamification.badge_good_job')
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install

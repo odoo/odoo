@@ -11,18 +11,19 @@ class TestPosStockMargin(TestPosMargin, TestPosStockCommon):
     """
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.config = self.basic_config
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.config = cls.basic_config
 
-        self.stock_location = self.env['stock.warehouse'].sudo().create({
-            'partner_id': self.env.user.partner_id.id,
+        cls.stock_location = cls.env['stock.warehouse'].sudo().create({
+            'partner_id': cls.env.user.partner_id.id,
             'name': 'Stock location',
             'code': 'WH'
         }).lot_stock_id
-        self.customer_location = self.env.ref('stock.stock_location_customers')
-        self.supplier_location = self.env.ref('stock.stock_location_suppliers')
-        self.uom_unit = self.env.ref('uom.product_uom_unit')
+        cls.customer_location = cls.env.ref('stock.stock_location_customers')
+        cls.supplier_location = cls.env.ref('stock.stock_location_suppliers')
+        cls.uom_unit = cls.env.ref('uom.product_uom_unit')
 
     def test_fifo_margin_real_time(self):
         """

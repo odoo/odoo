@@ -6,16 +6,17 @@ from odoo.tests.common import HttpCase, new_test_user, tagged
 
 @tagged("post_install", "-at_install")
 class TestCalendarController(HttpCase):
-    def setUp(self):
-        super().setUp()
-        self.user = new_test_user(self.env, "test_user_1", email="test_user_1@nowhere.com", tz="UTC")
-        self.other_user = new_test_user(self.env, "test_user_2", email="test_user_2@nowhere.com", password="P@ssw0rd!", tz="UTC")
-        self.partner = self.user.partner_id
-        self.event = self.env["calendar.event"].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user = new_test_user(cls.env, "test_user_1", email="test_user_1@nowhere.com", tz="UTC")
+        cls.other_user = new_test_user(cls.env, "test_user_2", email="test_user_2@nowhere.com", password="P@ssw0rd!", tz="UTC")
+        cls.partner = cls.user.partner_id
+        cls.event = cls.env["calendar.event"].create({
             "name": "Doom's day",
             "start": datetime(2019, 10, 25, 8, 0),
             "stop": datetime(2019, 10, 27, 18, 0),
-            "partner_ids": [(4, self.partner.id)],
+            "partner_ids": [(4, cls.partner.id)],
         })
 
     def test_accept_meeting_unauthenticated(self):

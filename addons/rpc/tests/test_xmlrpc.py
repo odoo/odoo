@@ -31,17 +31,18 @@ class TestExternalAPI(SavepointCaseWithUserDemo):
 @common.tagged('post_install', '-at_install')
 class TestXMLRPC(common.HttpCase):
 
-    def setUp(self):
-        super(TestXMLRPC, self).setUp()
-        self.admin_uid = self.env.ref('base.user_admin').id
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.admin_uid = cls.env.ref('base.user_admin').id
 
         ml_xml = mute_logger('odoo.addons.rpc.controllers.xmlrpc')
         ml_xml.__enter__()  # noqa: PLC2801
-        self.addCleanup(ml_xml.__exit__)
+        cls.addClassCleanup(ml_xml.__exit__)
 
         ml_json = mute_logger('odoo.addons.rpc.controllers.jsonrpc')
         ml_json.__enter__()  # noqa: PLC2801
-        self.addCleanup(ml_json.__exit__)
+        cls.addClassCleanup(ml_json.__exit__)
 
     def xmlrpc(self, model, method, *args, **kwargs):
         return self.xmlrpc_object.execute_kw(

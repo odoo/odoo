@@ -10,9 +10,10 @@ from odoo.addons.sale_loyalty.tests.common import TestSaleCouponCommon
 class TestSaleInvoicing(TestSaleCouponCommon):
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.discount_coupon_program = self.env["loyalty.program"].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.discount_coupon_program = cls.env["loyalty.program"].create({
             "name": "10% Discount",
             "program_type": "coupons",
             "applies_on": "current",

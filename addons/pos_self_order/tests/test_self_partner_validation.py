@@ -12,12 +12,13 @@ from odoo.addons.pos_self_order.tests.self_order_common_test import SelfOrderCom
 class SelfPartnerValidationChecks:
     SELF_ORDERING_MODE = None
 
-    def setUp(self):
-        super().setUp()
-        self.pos_config.write({"self_ordering_mode": self.SELF_ORDERING_MODE})
-        self.pos_config.open_ui()
-        self.pos_config.current_session_id.set_opening_control(0, "")
-        self.existing_partner = self.env["res.partner"].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.pos_config.write({"self_ordering_mode": cls.SELF_ORDERING_MODE})
+        cls.pos_config.open_ui()
+        cls.pos_config.current_session_id.set_opening_control(0, "")
+        cls.existing_partner = cls.env["res.partner"].create({
             "name": "Demo",
             "email": "demo@example.com",
         })

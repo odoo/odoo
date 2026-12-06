@@ -8,17 +8,18 @@ from odoo.addons.pos_bancontact_pay.tests.test_webhook import TestWebhook
 class TestSelfOrderWebhook(TestWebhook):
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.kiosk = self.env["pos.config"].create(
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.kiosk = cls.env["pos.config"].create(
             {
                 "name": "Kiosk Test",
-                "self_ordering_default_user_id": self.pos_user.id,
+                "self_ordering_default_user_id": cls.pos_user.id,
                 "self_ordering_mode": "kiosk",
                 "self_ordering_pay_after": "each",
                 "payment_method_ids": [
-                    Command.link(self.bank_payment_method.id),
-                    Command.link(self.payment_method_display.id),
+                    Command.link(cls.bank_payment_method.id),
+                    Command.link(cls.payment_method_display.id),
                 ],
             },
         )

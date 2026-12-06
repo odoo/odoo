@@ -37,21 +37,22 @@ def measure_peak_memory(func):
 
 @tagged('at_install', '-post_install')
 class TestIrAttachment(TransactionCaseWithUserDemo):
-    def setUp(self):
-        super().setUp()
-        self.Attachment = self.env['ir.attachment']
-        self.filestore = self.Attachment._filestore()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Attachment = cls.env['ir.attachment']
+        cls.filestore = cls.Attachment._filestore()
 
         # Blob1
-        self.blob1 = b'blob1'
-        self.blob1_v = BinaryBytes(self.blob1)
-        self.blob1_hash = hashlib.sha1(self.blob1).hexdigest()
-        self.blob1_fname = self.blob1_hash[:HASH_SPLIT] + '/' + self.blob1_hash
+        cls.blob1 = b'blob1'
+        cls.blob1_v = BinaryBytes(cls.blob1)
+        cls.blob1_hash = hashlib.sha1(cls.blob1).hexdigest()
+        cls.blob1_fname = cls.blob1_hash[:HASH_SPLIT] + '/' + cls.blob1_hash
 
         # Blob2
-        self.blob2 = b'blob2'
-        self.blob2_v = BinaryBytes(self.blob2)
-        self.blob2_b64 = base64.b64encode(self.blob2)
+        cls.blob2 = b'blob2'
+        cls.blob2_v = BinaryBytes(cls.blob2)
+        cls.blob2_b64 = base64.b64encode(cls.blob2)
 
     def assertApproximately(self, value, expectedSize, delta=1):
         value = value.content
@@ -405,26 +406,27 @@ class TestIrAttachment(TransactionCaseWithUserDemo):
 
 @tagged('at_install', '-post_install')
 class TestPermissions(TransactionCaseWithUserDemo):
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         # replace self.env(uid=1) with an actual user environment so rules apply
-        self.env = self.env(user=self.user_demo)
-        self.Attachments = self.env['ir.attachment']
+        cls.env = cls.env(user=cls.user_demo)
+        cls.Attachments = cls.env['ir.attachment']
 
         # create a record with an attachment and a rule allowing Read access
         # but preventing Create, Update, or Delete
-        record = self.Attachments.create({'name': 'record1'})
-        self.vals = {'name': 'attach', 'res_id': record.id, 'res_model': record._name}
-        a = self.attachment = self.Attachments.create(self.vals)
+        record = cls.Attachments.create({'name': 'record1'})
+        cls.vals = {'name': 'attach', 'res_id': record.id, 'res_model': record._name}
+        a = cls.attachment = cls.Attachments.create(cls.vals)
 
         # prevent create, write and unlink accesses on record
-        self.rule = self.env['ir.access'].sudo().create({
+        cls.rule = cls.env['ir.access'].sudo().create({
             'name': 'remove access to record %d' % record.id,
-            'model_id': self.env['ir.model']._get_id(record._name),
+            'model_id': cls.env['ir.model']._get_id(record._name),
             'operation': 'cud',
             'domain': "[('id', '!=', %s)]" % record.id,
         })
-        self.env.flush_all()
+        cls.env.flush_all()
         a.invalidate_recordset()
 
     def test_read_permission(self):

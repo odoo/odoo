@@ -22,17 +22,18 @@ IMG_2 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQA
 @tagged('at_install', '-post_install')  # LEGACY at_install, fails post install
 class TestHrEmployee(TestHrCommon):
 
-    def setUp(self):
-        super().setUp()
-        self.user_without_image = self.env['res.users'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_without_image = cls.env['res.users'].create({
             'name': 'Marc Demo',
             'email': 'mark.brown23@example.com',
             'image_1920': False,
             'login': 'demo_1',
             'password': 'demo_123'
         })
-        self.employee_without_image = self.env['hr.employee'].create({
-            'user_id': self.user_without_image.id,
+        cls.employee_without_image = cls.env['hr.employee'].create({
+            'user_id': cls.user_without_image.id,
             'image_1920': False
         })
 
@@ -1166,10 +1167,11 @@ class TestVersionCron(TransactionCase):
 @tagged('-at_install', 'post_install')
 class TestHrEmployeeWebJson(HttpCase):
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         # JSON route needs to be enabled for the tests
-        self.env['ir.config_parameter'].sudo().set_bool('web.json.enabled', True)
+        cls.env['ir.config_parameter'].sudo().set_bool('web.json.enabled', True)
 
     def test_webjson_employees(self):
         # Check that json employees can be accessed

@@ -19,40 +19,43 @@ from ..models.ir_attachment import CloudStorageAzureUserDelegationKeys, get_clou
 
 
 class TestCloudStorageAzureCommon(TransactionCase):
-    def setUp(self):
-        super().setUp()
-        self.DUMMY_AZURE_ACCOUNT_NAME = 'accountname'
-        self.DUMMY_AZURE_TENANT_ID = 'tenantid'
-        self.DUMMY_AZURE_CLIENT_ID = 'clientid'
-        self.DUMMY_AZURE_CLIENT_SECRET = 'secret'
-        self.container_name = 'container-name'
-        self.env['ir.config_parameter'].set_str('cloud_storage_provider', 'azure')
-        self.env['ir.config_parameter'].set_str('cloud_storage_azure_account_name', self.DUMMY_AZURE_ACCOUNT_NAME)
-        self.env['ir.config_parameter'].set_str('cloud_storage_azure_tenant_id', self.DUMMY_AZURE_TENANT_ID)
-        self.env['ir.config_parameter'].set_str('cloud_storage_azure_client_id', self.DUMMY_AZURE_CLIENT_ID)
-        self.env['ir.config_parameter'].set_str('cloud_storage_azure_client_secret', self.DUMMY_AZURE_CLIENT_SECRET)
-        self.env['ir.config_parameter'].set_str('cloud_storage_azure_container_name', self.container_name)
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.DUMMY_AZURE_ACCOUNT_NAME = 'accountname'
+        cls.DUMMY_AZURE_TENANT_ID = 'tenantid'
+        cls.DUMMY_AZURE_CLIENT_ID = 'clientid'
+        cls.DUMMY_AZURE_CLIENT_SECRET = 'secret'
+        cls.container_name = 'container-name'
+        cls.env['ir.config_parameter'].set_str('cloud_storage_provider', 'azure')
+        cls.env['ir.config_parameter'].set_str('cloud_storage_azure_account_name', cls.DUMMY_AZURE_ACCOUNT_NAME)
+        cls.env['ir.config_parameter'].set_str('cloud_storage_azure_tenant_id', cls.DUMMY_AZURE_TENANT_ID)
+        cls.env['ir.config_parameter'].set_str('cloud_storage_azure_client_id', cls.DUMMY_AZURE_CLIENT_ID)
+        cls.env['ir.config_parameter'].set_str('cloud_storage_azure_client_secret', cls.DUMMY_AZURE_CLIENT_SECRET)
+        cls.env['ir.config_parameter'].set_str('cloud_storage_azure_container_name', cls.container_name)
 
-        self.DUMMY_USER_DELEGATION_KEY = UserDelegationKey()
-        self.DUMMY_USER_DELEGATION_KEY.signed_oid = 'signed_oid'
-        self.DUMMY_USER_DELEGATION_KEY.signed_tid = 'signed_tid'
-        self.DUMMY_USER_DELEGATION_KEY.signed_start = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-        self.DUMMY_USER_DELEGATION_KEY.signed_expiry = (datetime.now(timezone.utc) + timedelta(days=7)).strftime('%Y-%m-%dT%H:%M:%SZ')
-        self.DUMMY_USER_DELEGATION_KEY.signed_service = 'b'
-        self.DUMMY_USER_DELEGATION_KEY.signed_version = '2023-11-03'
-        self.DUMMY_USER_DELEGATION_KEY.value = 'KEHG9q+1y6XGLHkDNv3pR2DhmbOfxeTf5KAJ5/ssNpU='
+        cls.DUMMY_USER_DELEGATION_KEY = UserDelegationKey()
+        cls.DUMMY_USER_DELEGATION_KEY.signed_oid = 'signed_oid'
+        cls.DUMMY_USER_DELEGATION_KEY.signed_tid = 'signed_tid'
+        cls.DUMMY_USER_DELEGATION_KEY.signed_start = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        cls.DUMMY_USER_DELEGATION_KEY.signed_expiry = (datetime.now(timezone.utc) + timedelta(days=7)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        cls.DUMMY_USER_DELEGATION_KEY.signed_service = 'b'
+        cls.DUMMY_USER_DELEGATION_KEY.signed_version = '2023-11-03'
+        cls.DUMMY_USER_DELEGATION_KEY.value = 'KEHG9q+1y6XGLHkDNv3pR2DhmbOfxeTf5KAJ5/ssNpU='
 
-        self.DUMMY_USER_DELEGATION_KEY_XML = bytes(f"""<?xml version="1.0" encoding="utf-8"?>
+        cls.DUMMY_USER_DELEGATION_KEY_XML = bytes(f"""<?xml version="1.0" encoding="utf-8"?>
         <UserDelegationKey>
-            <SignedOid>{self.DUMMY_USER_DELEGATION_KEY.signed_oid}</SignedOid>
-            <SignedTid>{self.DUMMY_USER_DELEGATION_KEY.signed_tid}</SignedTid>
-            <SignedStart>{self.DUMMY_USER_DELEGATION_KEY.signed_start}</SignedStart>
-            <SignedExpiry>{self.DUMMY_USER_DELEGATION_KEY.signed_expiry}</SignedExpiry>
-            <SignedService>{self.DUMMY_USER_DELEGATION_KEY.signed_service}</SignedService>
-            <SignedVersion>{self.DUMMY_USER_DELEGATION_KEY.signed_version}</SignedVersion>
-            <Value>{self.DUMMY_USER_DELEGATION_KEY.value}</Value>
+            <SignedOid>{cls.DUMMY_USER_DELEGATION_KEY.signed_oid}</SignedOid>
+            <SignedTid>{cls.DUMMY_USER_DELEGATION_KEY.signed_tid}</SignedTid>
+            <SignedStart>{cls.DUMMY_USER_DELEGATION_KEY.signed_start}</SignedStart>
+            <SignedExpiry>{cls.DUMMY_USER_DELEGATION_KEY.signed_expiry}</SignedExpiry>
+            <SignedService>{cls.DUMMY_USER_DELEGATION_KEY.signed_service}</SignedService>
+            <SignedVersion>{cls.DUMMY_USER_DELEGATION_KEY.signed_version}</SignedVersion>
+            <Value>{cls.DUMMY_USER_DELEGATION_KEY.value}</Value>
         </UserDelegationKey>""", 'utf-8')
 
+    def setUp(self):
+        super().setUp()
         CloudStorageAzureUserDelegationKeys.clear()
 
 

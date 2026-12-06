@@ -85,18 +85,16 @@ class TestIrCron(TransactionCase, CronMixinCase):
         cls.cron = cls.env['ir.cron'].create(cls._get_cron_data(cls.env))
         cls.partner = cls.env['res.partner'].create(cls._get_partner_data(cls.env))
 
-    def setUp(self):
-        super().setUp()
-        self.partner.write(self._get_partner_data(self.env))
-        self.cron.write(self._get_cron_data(self.env))
+        cls.partner.write(cls._get_partner_data(cls.env))
+        cls.cron.write(cls._get_cron_data(cls.env))
 
-        domain = [('cron_id', '=', self.cron.id)]
-        self.env['ir.cron.trigger'].search(domain).unlink()
-        self.env['ir.cron.progress'].search(domain).unlink()
+        domain = [('cron_id', '=', cls.cron.id)]
+        cls.env['ir.cron.trigger'].search(domain).unlink()
+        cls.env['ir.cron.progress'].search(domain).unlink()
 
         # this ensures that cr.now() returns the frozen datetime, which is
         # useful for knowing remaining jobs after "some time"
-        self.patch(self.env.cr, 'now', self.frozen_datetime)
+        cls.classPatch(cls.env.cr, 'now', cls.frozen_datetime)
 
     def test_cron_direct_trigger(self):
         self.cron.code = textwrap.dedent(f"""\

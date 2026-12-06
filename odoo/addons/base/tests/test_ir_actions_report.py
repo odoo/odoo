@@ -269,27 +269,28 @@ class Box:
 @skipIf(pdfminer is False, "pdfminer not installed")
 class TestReportsRenderingCommon(odoo.tests.HttpCase):
 
-    def setUp(self):
-        super().setUp()
-        self.report = self.env['ir.actions.report'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.report = cls.env['ir.actions.report'].create({
             'name': 'Test Report Partner',
             'model': 'res.partner',
             'report_name': 'test_report.test_report_partner',
-            'paperformat_id': self.env.ref('base.paperformat_euro').id,
+            'paperformat_id': cls.env.ref('base.paperformat_euro').id,
         })
 
-        self.partners = self.env['res.partner'].create([{
+        cls.partners = cls.env['res.partner'].create([{
             'name': f'Report record {i}',
         } for i in range(2)])
 
-        self.report_view = self.env['ir.ui.view'].create({
+        cls.report_view = cls.env['ir.ui.view'].create({
             'type': 'qweb',
             'name': 'test_report_partner',
             'key': 'test_report.test_report_partner',
             'arch': "<t></t>",
         })
-        self.last_pdf_content = None
-        self.last_pdf_content_saved = False
+        cls.last_pdf_content = None
+        cls.last_pdf_content_saved = False
 
     def _addError(self, result, test, exc_info):
         if self.last_pdf_content and not self.last_pdf_content_saved:

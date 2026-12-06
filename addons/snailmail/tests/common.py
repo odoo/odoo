@@ -29,15 +29,13 @@ class SnailmailWebhookCase(HttpCase):
         cls.env['ir.config_parameter'].sudo().set_str('snailmail.webhook_signing_key', cls.webhook_signing_key)
         cls.pingen_letter_id = 'test-pingen-letter-uuid-1234'
 
-    def setUp(self):
-        super().setUp()
-        self.test_letter = self.env['snailmail.letter'].create({
-            'partner_id': self.partner.id,
+        cls.test_letter = cls.env['snailmail.letter'].create({
+            'partner_id': cls.partner.id,
             'model': 'res.partner',
-            'res_id': self.partner.id,
-            'user_id': self.env.user.id,
-            'company_id': self.env.company.id,
-            'letter_uid': self.pingen_letter_id,
+            'res_id': cls.partner.id,
+            'user_id': cls.env.user.id,
+            'company_id': cls.env.company.id,
+            'letter_uid': cls.pingen_letter_id,
             'state': 'pending',
         })
 

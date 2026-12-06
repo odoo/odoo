@@ -6,36 +6,37 @@ from odoo.addons.pos_self_order.tests.self_order_common_test import SelfOrderCom
 
 @odoo.tests.tagged('post_install', '-at_install')
 class TestSelfOrderPreset(SelfOrderCommonTest):
-    def setUp(self):
-        super().setUp()
-        self.env.company.country_id = self.env.ref('base.be')
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env.company.country_id = cls.env.ref('base.be')
         # Set up Google Places API key for address autocomplete tests
-        self.env["ir.config_parameter"].sudo().set_str(
+        cls.env["ir.config_parameter"].sudo().set_str(
             "google_address_autocomplete.google_places_api_key",
             "test_api_key_for_autocomplete"
         )
-        self.preset_dine_in = self.env['pos.preset'].create({
+        cls.preset_dine_in = cls.env['pos.preset'].create({
             'name': 'Dine in',
             'available_in_self': True,
             'service_at': 'table',
         })
-        self.preset_takeaway = self.env['pos.preset'].create({
+        cls.preset_takeaway = cls.env['pos.preset'].create({
             'name': 'Takeaway',
             'available_in_self': True,
             'service_at': 'counter',
             'identification': 'name',
         })
-        self.preset_delivery = self.env['pos.preset'].create({
+        cls.preset_delivery = cls.env['pos.preset'].create({
             'name': 'Delivery',
             'available_in_self': True,
             'service_at': 'delivery',
             'identification': 'address',
         })
-        self.pos_config.write({
+        cls.pos_config.write({
             'self_ordering_mode': 'mobile',
             'use_presets': True,
-            'default_preset_id': self.preset_dine_in.id,
-            'available_preset_ids': [(6, 0, [self.preset_takeaway.id, self.preset_delivery.id])],
+            'default_preset_id': cls.preset_dine_in.id,
+            'available_preset_ids': [(6, 0, [cls.preset_takeaway.id, cls.preset_delivery.id])],
         })
 
     def test_preset_takeaway_tour(self):

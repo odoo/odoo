@@ -10,11 +10,12 @@ from odoo.tests.common import tagged, users
 from odoo.tools import mute_logger
 
 class TestAccessRights(TestProjectCommon):
-    def setUp(self):
-        super().setUp()
-        self.task = self.create_task('Make the world a better place')
-        self.user = mail_new_test_user(self.env, 'Internal user', groups='base.group_user')
-        self.portal = mail_new_test_user(self.env, 'Portal user', groups='base.group_portal')
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.task = cls.env['project.task'].create({'name': 'Make the world a better place', 'project_id': cls.project_pigs.id})
+        cls.user = mail_new_test_user(cls.env, 'Internal user', groups='base.group_user')
+        cls.portal = mail_new_test_user(cls.env, 'Portal user', groups='base.group_portal')
 
     def create_task(self, name, *, with_user=None, **kwargs):
         values = dict(name=name, project_id=self.project_pigs.id, **kwargs)
@@ -25,9 +26,10 @@ class TestCRUDVisibilityFollowers(TestAccessRights):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.project_pigs.privacy_visibility = 'followers'
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.project_pigs.privacy_visibility = 'followers'
 
     @users('Internal user', 'Portal user')
     def test_project_no_write(self):
@@ -123,10 +125,11 @@ class TestCRUDVisibilityPortal(TestAccessRights):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.project_pigs.privacy_visibility = 'portal'
-        self.env.flush_all()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.project_pigs.privacy_visibility = 'portal'
+        cls.env.flush_all()
 
     @users('Portal user')
     def test_task_portal_no_read(self):
@@ -152,9 +155,10 @@ class TestCRUDVisibilityEmployees(TestAccessRights):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.project_pigs.privacy_visibility = 'employees'
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.project_pigs.privacy_visibility = 'employees'
 
     @users('Portal user')
     def test_task_portal_no_read(self):
@@ -176,9 +180,10 @@ class TestAllowedUsers(TestAccessRights):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.project_pigs.privacy_visibility = 'followers'
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.project_pigs.privacy_visibility = 'followers'
 
     def test_project_permission_added(self):
         self.project_pigs.message_subscribe(partner_ids=[self.user.partner_id.id])
@@ -254,9 +259,10 @@ class TestAllowedUsers(TestAccessRights):
 
 class TestProjectPortalCommon(TestProjectCommon):
 
-    def setUp(self):
-        super().setUp()
-        self.user_noone = self.env['res.users'].with_context({'no_reset_password': True, 'mail_create_nosubscribe': True}).create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_noone = cls.env['res.users'].with_context({'no_reset_password': True, 'mail_create_nosubscribe': True}).create({
             'name': 'Noemie NoOne',
             'login': 'noemie',
             'email': 'n.n@example.com',
@@ -264,14 +270,14 @@ class TestProjectPortalCommon(TestProjectCommon):
             'notification_type': 'email',
             'group_ids': [(6, 0, [])]})
 
-        self.task_3 = self.env['project.task'].with_context({'mail_create_nolog': True}).create({
-            'name': 'Test3', 'user_ids': self.user_portal, 'project_id': self.project_pigs.id})
-        self.task_4 = self.env['project.task'].with_context({'mail_create_nolog': True}).create({
-            'name': 'Test4', 'user_ids': self.user_public, 'project_id': self.project_pigs.id})
-        self.task_5 = self.env['project.task'].with_context({'mail_create_nolog': True}).create({
-            'name': 'Test5', 'user_ids': False, 'project_id': self.project_pigs.id})
-        self.task_6 = self.env['project.task'].with_context({'mail_create_nolog': True}).create({
-            'name': 'Test5', 'user_ids': False, 'project_id': self.project_pigs.id})
+        cls.task_3 = cls.env['project.task'].with_context({'mail_create_nolog': True}).create({
+            'name': 'Test3', 'user_ids': cls.user_portal, 'project_id': cls.project_pigs.id})
+        cls.task_4 = cls.env['project.task'].with_context({'mail_create_nolog': True}).create({
+            'name': 'Test4', 'user_ids': cls.user_public, 'project_id': cls.project_pigs.id})
+        cls.task_5 = cls.env['project.task'].with_context({'mail_create_nolog': True}).create({
+            'name': 'Test5', 'user_ids': False, 'project_id': cls.project_pigs.id})
+        cls.task_6 = cls.env['project.task'].with_context({'mail_create_nolog': True}).create({
+            'name': 'Test5', 'user_ids': False, 'project_id': cls.project_pigs.id})
 
 
 class TestPortalProject(TestProjectPortalCommon):
@@ -353,9 +359,7 @@ class TestAccessRightsPrivateTask(TestAccessRights):
         super().setUpClass()
         cls.private_task = cls.env['project.task'].create({'name': 'OdooBot Private Task'})
 
-    def setUp(self):
-        super().setUp()
-        self.project_user = mail_new_test_user(self.env, 'Project user', groups='project.group_project_user')
+        cls.project_user = mail_new_test_user(cls.env, 'Project user', groups='project.group_project_user')
 
     def create_private_task(self, name, with_user=None, **kwargs):
         user = with_user or self.env.user

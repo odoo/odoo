@@ -749,12 +749,13 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
 
     _test_user_name = "Test Sales & Product Manager"
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         # clean `property_product_pricelist` for partner for this test (clean setup)
-        self.env.invalidate_all()
-        for field in self.env.registry.many2one_company_dependents["res.partner"]:
-            self.env.cr.execute(
+        cls.env.invalidate_all()
+        for field in cls.env.registry.many2one_company_dependents["res.partner"]:
+            cls.env.cr.execute(
                 SQL(
                     """
                 UPDATE %(table)s
@@ -765,17 +766,17 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
                 )
                 WHERE %(field)s IS NOT NULL
                 """,
-                    table=SQL.identifier(self.env[field.model_name]._table),
+                    table=SQL.identifier(cls.env[field.model_name]._table),
                     field=SQL.identifier(field.name),
-                    id_=SQL("to_jsonb(%s::int)", self.env.user.partner_id.id),
+                    id_=SQL("to_jsonb(%s::int)", cls.env.user.partner_id.id),
                 )
             )
-        if fields_ := self.env.registry.many2one_company_dependents["res.partner"]:
+        if fields_ := cls.env.registry.many2one_company_dependents["res.partner"]:
             field_ids = [
-                self.env["ir.model.fields"]._get_ids(field.model_name).get(field.name)
+                cls.env["ir.model.fields"]._get_ids(field.model_name).get(field.name)
                 for field in fields_
             ]
-            self.env.cr.execute(
+            cls.env.cr.execute(
                 SQL(
                     """
                 DELETE FROM ir_default
@@ -783,42 +784,42 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
                 AND json_value = %(id_text)s
                 """,
                     field_ids=tuple(field_ids),
-                    id_text=str(self.env.user.partner_id.id),
+                    id_text=str(cls.env.user.partner_id.id),
                 )
             )
-        self.env.transaction.invalidate_ormcache()
+        cls.env.transaction.invalidate_ormcache()
 
         # set different country groups on pricelists
-        c_EUR = self.env.ref("base.europe")
-        c_BENELUX = self.env["res.country.group"].create({
+        c_EUR = cls.env.ref("base.europe")
+        c_BENELUX = cls.env["res.country.group"].create({
             "name": "BeNeLux",
             "country_ids": [
                 (
                     6,
                     0,
                     (
-                        self.env.ref("base.be") + self.env.ref("base.lu") + self.env.ref("base.nl")
+                        cls.env.ref("base.be") + cls.env.ref("base.lu") + cls.env.ref("base.nl")
                     ).ids,
                 )
             ],
         })
 
-        self.BE = self.env.ref("base.be")
-        self.US = self.env.ref("base.us")
-        NL = self.env.ref("base.nl")
-        c_BE, c_NL = self.env["res.country.group"].create([
-            {"name": "Belgium", "country_ids": [(6, 0, [self.BE.id])]},
+        cls.BE = cls.env.ref("base.be")
+        cls.US = cls.env.ref("base.us")
+        NL = cls.env.ref("base.nl")
+        c_BE, c_NL = cls.env["res.country.group"].create([
+            {"name": "Belgium", "country_ids": [(6, 0, [cls.BE.id])]},
             {"name": "Netherlands", "country_ids": [(6, 0, [NL.id])]},
         ])
 
         (
-            self.backend_pl + self.generic_pl_select + self.generic_pl_code + self.w1_pl_select
+            cls.backend_pl + cls.generic_pl_select + cls.generic_pl_code + cls.w1_pl_select
         ).write({"country_group_ids": [Command.set(c_BE.ids)]})
-        (self.generic_pl_code_select + self.w1_pl + self.w2_pl).write({
+        (cls.generic_pl_code_select + cls.w1_pl + cls.w2_pl).write({
             "country_group_ids": [Command.set(c_BENELUX.ids)]
         })
-        (self.w1_pl_code).write({"country_group_ids": [Command.set(c_EUR.ids)]})
-        (self.w1_pl_code_select).write({"country_group_ids": [Command.set(c_NL.ids)]})
+        (cls.w1_pl_code).write({"country_group_ids": [Command.set(c_EUR.ids)]})
+        (cls.w1_pl_code_select).write({"country_group_ids": [Command.set(c_NL.ids)]})
 
         #        pricelist        | selectable | website | code | country group |
         # ----------------------------------------------------------------------|
@@ -833,13 +834,13 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
         # w2_pl                   |            |    2    |      |       BENELUX |
 
         # available pl for website 1 for GeoIP BE (anything except website 2, backend and NL)
-        self.website1_be_pl = (
-            self.generic_pl_select
-            + self.generic_pl_code
-            + self.w1_pl_select
-            + self.generic_pl_code_select
-            + self.w1_pl
-            + self.w1_pl_code
+        cls.website1_be_pl = (
+            cls.generic_pl_select
+            + cls.generic_pl_code
+            + cls.w1_pl_select
+            + cls.generic_pl_code_select
+            + cls.w1_pl
+            + cls.w1_pl_code
         )
 
     def test_get_pricelist_available_geoip(self):

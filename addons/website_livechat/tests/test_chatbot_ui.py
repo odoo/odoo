@@ -17,21 +17,22 @@ from odoo.tools.misc import mute_logger
 
 @tests.tagged("is_tour")
 class TestLivechatChatbotUICommon(TestGetOperatorCommon, TestWebsiteLivechatCommon, ChatbotCase):
-    def setUp(self):
-        super().setUp()
-        self.env['im_livechat.channel'].search([
-            ('id', '!=', self.livechat_channel.id)
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['im_livechat.channel'].search([
+            ('id', '!=', cls.livechat_channel.id)
         ]).unlink()  # delete other channels to avoid them messing with the URL rules
 
-        self.livechat_channel.write({
+        cls.livechat_channel.write({
             'rule_ids': [(5, 0), (0, 0, {
                 'action': 'auto_popup',
                 'regex_url': '/',
-                'chatbot_script_id': self.chatbot_script.id,
+                'chatbot_script_id': cls.chatbot_script.id,
             })]
         })
 
-        self.env.ref('base.default_website').channel_id = self.livechat_channel.id
+        cls.env.ref('base.default_website').channel_id = cls.livechat_channel.id
 
     def chatbot_redirect_tour(self):
         chatbot_redirect_script = self.env["chatbot.script"].create(

@@ -44,20 +44,21 @@ def create_automation(self, **kwargs):
 
 @tagged('post_install', '-at_install')
 class BaseAutomationTest(TransactionCaseWithUserDemo):
-    def setUp(self):
-        super(BaseAutomationTest, self).setUp()
-        self.user_root = self.env.ref('base.user_root')
-        self.user_admin = self.env.ref('base.user_admin')
-        self.lead_model = self.env.ref('test_base_automation.model_base_automation_lead_test')
-        self.project_model = self.env.ref('test_base_automation.model_test_base_automation_project')
-        self.test_mail_template_automation = self.env['mail.template'].create(
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_root = cls.env.ref('base.user_root')
+        cls.user_admin = cls.env.ref('base.user_admin')
+        cls.lead_model = cls.env.ref('test_base_automation.model_base_automation_lead_test')
+        cls.project_model = cls.env.ref('test_base_automation.model_test_base_automation_project')
+        cls.test_mail_template_automation = cls.env['mail.template'].create(
             {
                 'name': 'Template Automation',
-                'model_id': self.env['ir.model']._get_id("base.automation.lead.thread.test"),
+                'model_id': cls.env['ir.model']._get_id("base.automation.lead.thread.test"),
                 'body_html': """&lt;div&gt;Email automation&lt;/div&gt;""",
             }
         )
-        self.res_partner_1 = self.env['res.partner'].create({'name': 'My Partner'})
+        cls.res_partner_1 = cls.env['res.partner'].create({'name': 'My Partner'})
 
     def create_lead(self, **kwargs):
         vals = {

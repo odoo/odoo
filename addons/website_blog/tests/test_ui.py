@@ -10,7 +10,7 @@ from datetime import datetime
 
 
 @odoo.tests.tagged('post_install', '-at_install')
-class TestWebsiteBlogUi(odoo.tests.HttpCase, TestWebsiteBlogCommon):
+class TestWebsiteBlogUi(TestWebsiteBlogCommon, odoo.tests.HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
