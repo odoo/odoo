@@ -14,7 +14,7 @@ import { QuickVideoSettings } from "@mail/discuss/call/common/quick_video_settin
 import { RecordingDialog } from "@mail/discuss/call/common/recording_dialog";
 import { MicrophoneWarning } from "@mail/discuss/call/common/microphone_warning";
 import { TalkingAudioBars } from "@mail/discuss/call/common/talking_audio_bars";
-import { Component, useEffect } from "@odoo/owl";
+import { useEffect } from "@odoo/owl";
 import { usePopover } from "@web/core/popover/popover_hook";
 
 export const callActionsRegistry = registry.category("discuss.call/actions");
@@ -23,8 +23,18 @@ export const CALL_ICON_MUTED = "mic_off";
 
 /** @typedef {import("models").DiscussChannel} DiscussChannel */
 /**
+ * Ancestors read by the call actions. They describe the surface showing the actions rather than
+ * the component using them, @see useAncestors
+ *
+ * @typedef {Object} CallActionAncestors
+ * @property {boolean} [inCallMenu] shown in the call menu, @see CallMenu
+ * @property {Window} [pipWindow] set by Meeting when it is shown in the picture-in-picture window.
+ */
+/**
  * @typedef {Object} CallActionSpecificParams
+ * @property {Readonly<CallActionAncestors>} ancestors
  * @property {DiscussChannel} channel
+ * @property {Window} [pipWindow] the picture-in-picture window showing the actions
  */
 /** @typedef {import("@mail/core/common/action").ActionParams<CallAction, UseCallActions_Def> & CallActionSpecificParams} CallActionParams */
 /** @typedef {import("@mail/core/common/action").ActionDefinition<CallActionParams, CallAction>} CallActionDefinition */
@@ -57,24 +67,21 @@ export const muteAction = {
     onSelected: ({ action, store }) => store.rtc.toggleMicrophone({ rootRef: action.actionRef }),
     sequence: 10,
     sequenceGroup: 100,
-    setup({ action, owner, store }) {
-        if (owner instanceof Component) {
-            const popover = usePopover(MicrophoneWarning, {
-                closeOnClickAway: false,
-                closeOnEscape: false,
-                position: "top-middle",
-            });
-            useEffect(() => {
-                const hasWarning =
-                    store.rtc.showMicrophonePermissionWarning ||
-                    store.rtc.showMicrophoneSilentWarning;
-                if (!popover.isOpen && action.actionRef() && hasWarning) {
-                    popover.open(action.actionRef(), {});
-                } else {
-                    popover.close();
-                }
-            });
-        }
+    setup({ action, store }) {
+        const popover = usePopover(MicrophoneWarning, {
+            closeOnClickAway: false,
+            closeOnEscape: false,
+            position: "top-middle",
+        });
+        useEffect(() => {
+            const hasWarning =
+                store.rtc.showMicrophonePermissionWarning || store.rtc.showMicrophoneSilentWarning;
+            if (!popover.isOpen && action.actionRef() && hasWarning) {
+                popover.open(action.actionRef(), {});
+            } else {
+                popover.close();
+            }
+        });
     },
     tags: ({ action, store }) => {
         const tags = [ACTION_TAGS.CALL_ACTION_TRACKED];
@@ -136,8 +143,8 @@ export const cameraOnAction = {
             : _t("Turn camera on"),
     isActive: ({ store }) => store.rtc.selfSession?.is_camera_on,
     icon: "videocam",
-    onSelected: ({ action, owner, store }) =>
-        store.rtc.toggleVideo("camera", { env: owner.env, rootRef: action.actionRef }),
+    onSelected: ({ action, pipWindow, store }) =>
+        store.rtc.toggleVideo("camera", { rootRef: action.actionRef, sourceWindow: pipWindow }),
     sequence: 10,
     sequenceGroup: 120,
     tags: ({ action, store, channel }) => {
@@ -210,7 +217,8 @@ registerCallAction("share-screen", {
             : _t("Share Screen"),
     isActive: ({ store }) => store.rtc.selfSession?.is_screen_sharing_on,
     icon: "desktop_windows",
-    onSelected: ({ owner, store }) => store.rtc.toggleVideo("screen", { env: owner.env }),
+    onSelected: ({ pipWindow, store }) =>
+        store.rtc.toggleVideo("screen", { sourceWindow: pipWindow }),
     sequence: 40,
     sequenceGroup: 200,
     tags: ({ action }) => [
@@ -235,11 +243,11 @@ registerCallAction("record-call", {
 
 registerCallAction("fullscreen", {
     availableOffline: true,
-    condition: ({ channel, owner, store }) =>
-        channel?.isSelfInCall && !owner.env.pipWindow && !store.rtc.isBrowserFullscreen,
+    condition: ({ channel, pipWindow, store }) =>
+        channel?.isSelfInCall && !pipWindow && !store.rtc.isBrowserFullscreen,
     name: _t("Fullscreen"),
     icon: "expand_content",
-    onSelected: ({ channel, store }) => {
+    onSelected: ({ store }) => {
         store.rtc.closePip();
         store.rtc.enterFullscreen(undefined, { browserFullscreen: true });
     },
@@ -247,13 +255,13 @@ registerCallAction("fullscreen", {
     tags: ACTION_TAGS.CALL_LAYOUT,
 });
 registerCallAction("wide-view", {
-    condition: ({ channel, owner, store }) =>
+    condition: ({ channel, pipWindow, store }) =>
         channel?.isSelfInCall &&
-        !owner.env.pipWindow &&
+        !pipWindow &&
         (!store.rtc.isFullscreen || store.rtc.isBrowserFullscreen),
     name: _t("Wide View"),
     icon: "fullscreen",
-    onSelected: ({ channel, store }) => {
+    onSelected: ({ store }) => {
         store.rtc.closePip();
         store.rtc.enterFullscreen();
     },
@@ -261,8 +269,8 @@ registerCallAction("wide-view", {
     tags: ACTION_TAGS.CALL_LAYOUT,
 });
 registerCallAction("minimize", {
-    condition: ({ channel, owner, store }) =>
-        channel?.isSelfInCall && store.rtc.isFullscreen && !owner.env.pipWindow,
+    condition: ({ channel, pipWindow, store }) =>
+        channel?.isSelfInCall && store.rtc.isFullscreen && !pipWindow,
     name: _t("Minimize"),
     icon: "minimize",
     onSelected: ({ store }) => store.rtc.minimize(),
@@ -270,27 +278,26 @@ registerCallAction("minimize", {
     tags: ACTION_TAGS.CALL_LAYOUT,
 });
 registerCallAction("picture-in-picture", {
-    condition: ({ owner, channel, store }) =>
-        channel?.isSelfInCall && !store.ui.isSmall() && !owner.env.pipWindow,
+    condition: ({ channel, pipWindow, store }) =>
+        channel?.isSelfInCall && !store.ui.isSmall() && !pipWindow,
     disabledCondition: ({ store }) => store.rtc?.isRemote,
     name: ({ store }) =>
         store.rtc?.isPipMode ? _t("Exit Picture in Picture") : _t("Picture in Picture"),
     isActive: ({ store }) => store.rtc?.isPipMode,
     icon: "open_in_browser",
-    onSelected: ({ owner, channel, store }) => {
-        const isPipMode = store.rtc?.isPipMode;
-        if (isPipMode) {
+    onSelected: ({ action, store }) => {
+        if (store.rtc?.isPipMode) {
             store.rtc.closePip();
         } else {
-            store.rtc.openPip({ context: owner });
+            store.rtc.openPip({ rootEl: action.actionRef() });
         }
     },
     sequence: 90,
     tags: ACTION_TAGS.CALL_LAYOUT,
 });
 registerCallAction("change-layout", {
-    condition: ({ ancestors, channel, owner }) =>
-        channel?.isSelfInCall && !ancestors.inCallMenu && !owner.env.pipWindow,
+    condition: ({ ancestors, channel, pipWindow }) =>
+        channel?.isSelfInCall && !ancestors.inCallMenu && !pipWindow,
     name: _t("Change Layout"),
     icon: "view_module",
     onSelected: ({ channel, store }) => store.dialog.add(ChangeLayoutDialog, { channel }),
@@ -388,19 +395,23 @@ registerCallAction("disconnect", {
 export class CallAction extends Action {
     /** @type {() => import("models").DiscussChannel} */
     channelFn;
+    /** @type {Window|undefined} */
+    pipWindow;
 
     /**
      * @param {Object} param0
-     * @param {import("models").DiscussChannel|() => import("models").DiscussChannel} channel
+     * @param {import("models").DiscussChannel|() => import("models").DiscussChannel} param0.channel
+     * @param {Window} [param0.pipWindow]
      */
-    constructor({ channel }) {
+    constructor({ channel, pipWindow }) {
         super(...arguments);
         this.channelFn = typeof channel === "function" ? channel : () => channel;
+        this.pipWindow = pipWindow;
     }
 
     get params() {
         const channel = this.channelFn();
-        return Object.assign(super.params, { channel });
+        return Object.assign(super.params, { channel, pipWindow: this.pipWindow });
     }
 }
 
@@ -410,9 +421,13 @@ class UseCallActions extends UseActions {
 }
 
 /**
- * @param {import("@mail/core/common/action").ActionRootRefParam & {channel?: DiscussChannel|() => DiscussChannel}} [params0={}]
+ * @param {import("@mail/core/common/action").ActionRootRefParam & {channel?: DiscussChannel|() => DiscussChannel, pipWindow?: Window}} [params0={}]
  * @return {UseCallActions_Def}
  */
-export function useCallActions({ channel, rootRef } = {}) {
-    return useAction(callActionsRegistry, UseCallActions, CallAction, { channel, rootRef });
+export function useCallActions({ channel, pipWindow, rootRef } = {}) {
+    return useAction(callActionsRegistry, UseCallActions, CallAction, {
+        channel,
+        pipWindow,
+        rootRef,
+    });
 }
