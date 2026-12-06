@@ -62,3 +62,38 @@ class TestStockNotificationProduct(HttpCase):
         self.assertEqual(emails[0].subject, "The product 'Macbook Pro' is now available")
         self.assertEqual(emails[0].email_from, website.company_id.partner_id.email_formatted)
         self.assertFalse(product._has_stock_notification(partner))
+
+    def test_back_in_stock_notification_unsubscribed_before_sending(self):
+        """ The subscriber must be removed before the email leaves, so the
+        unsubscription is committed with it: a run interrupted afterwards
+        (e.g. cron time limit) must not send the email again. """
+        partners = self.env['res.partner'].create([
+            {'name': f'Subscriber {i}', 'email': f'subscriber{i}@example.com'} for i in range(3)
+        ])
+        self.product.stock_notification_partner_ids = partners
+        self.env['stock.quant'].with_context(inventory_mode=True).create({
+            'product_id': self.product.id,
+            'inventory_quantity': 10.0,
+            'location_id': self.warehouse.lot_stock_id.id,
+        }).action_apply_inventory()
+        self.current_website.company_id.partner_id.email = "test@test.com"
+
+        MailMail = self.env.registry['mail.mail']
+        origin_send = MailMail.send
+        subscribed_at_send = {}
+
+        def send(mail, *args, **kwargs):
+            subscribed_at_send[mail.email_to] = self.product._has_stock_notification(
+                partners.filtered(lambda p: p.email_formatted == mail.email_to)
+            )
+            return origin_send(mail, *args, **kwargs)
+
+        self.patch(MailMail, 'send', send)
+        self.env['product.product']._send_availability_email()
+
+        self.assertEqual(
+            subscribed_at_send,
+            {partner.email_formatted: False for partner in partners},
+            "Each subscriber should be removed before their email is sent",
+        )
+        self.assertFalse(self.product.stock_notification_partner_ids & partners)

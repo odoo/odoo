@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import models, fields, _
+from odoo import models, modules, fields, _
 from odoo.http import request
 
 
@@ -53,6 +53,7 @@ class ProductProduct(models.Model):
 
     def _send_availability_email(self):
         website = self.env['website'].get_current_website()
+        auto_commit = not modules.module.current_test
         for product in self.search([('stock_notification_partner_ids', '!=', False)]):
             if product._is_sold_out():
                 continue
@@ -79,9 +80,12 @@ class ProductProduct(models.Model):
                 }
                 del context
 
-                mail = self_ctxt.env['mail.mail'].sudo().create(mail_values)
-                mail.send(raise_exception=False)
+                # Unsubscribe before sending, and commit right after each email:
+                # an interrupted run (e.g. cron time limit) must not roll back
+                # the unsubscriptions of emails that already left.
                 product.stock_notification_partner_ids -= partner
+                mail = self_ctxt.env['mail.mail'].sudo().create(mail_values)
+                mail.send(auto_commit=auto_commit, raise_exception=False)
 
     def _can_add_to_stock_notifications(self):
         """Return whether the product is eligible for stock notifications.
