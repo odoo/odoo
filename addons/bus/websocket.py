@@ -41,7 +41,8 @@ from odoo.tools import config
 
 from .bus_dispatcher import dispatch
 from .session_helpers import new_env
-from .tools import orjson
+from .tools import metrics, orjson
+from .tools.metrics import Gauge
 from .tools.misc import acquire_cursor
 from .websocket_protocol import (
     CloseCode,
@@ -182,6 +183,12 @@ class CloseFrame(Frame):
 
 
 _websocket_instances = WeakSet()
+# The WeakSet can hold closed websockets that are not freed yet.
+Gauge(
+    "odoo_bus_websockets_open",
+    "Number of websockets that are not closed.",
+    lambda: sum(ws.state is not ConnectionState.CLOSED for ws in _websocket_instances),
+)
 
 
 # Bound websocket termination to prevent thundering herd on mass disconnect.
@@ -210,8 +217,8 @@ class Websocket:
         self._db = session.db
         self.__socket = sock
         self._prelude = prelude and memoryview(prelude)
-        self._close_sent = False
-        self._close_received = False
+        self._close_sent_code = None
+        self._close_received_code = None
         self._timeout_manager = TimeoutManager()
         # Used for rate limiting.
         self._incoming_frame_timestamps = deque(maxlen=self.RL_BURST)
@@ -483,10 +490,10 @@ class Websocket:
         if not isinstance(frame, CloseFrame):
             return
         self.state = ConnectionState.CLOSING
-        self._close_sent = True
+        self._close_sent_code = frame.code
         if (
             frame.code in (CloseCode.ABNORMAL_CLOSURE, CloseCode.KILL_NOW)
-            or self._close_received
+            or self._close_received_code
         ):
             self._terminate()
             return
@@ -524,6 +531,7 @@ class Websocket:
         if self.state == ConnectionState.CLOSED:
             return
         self.state = ConnectionState.CLOSED
+        metrics.websockets_closed.inc(label=self._close_received_code or CloseCode.ABNORMAL_CLOSURE)
         with suppress(OSError, TimeoutError):
             self.__socket.shutdown(socket.SHUT_WR)
             # Call recv until obtaining a return value of 0 indicating
@@ -549,7 +557,6 @@ class Websocket:
             self._send_pong_frame(frame.payload)
         elif frame.opcode is Opcode.CLOSE:
             self.state = ConnectionState.CLOSING
-            self._close_received = True
             code, reason = CloseCode.CLEAN, None
             if len(frame.payload) >= 2:
                 code = struct.unpack('!H', frame.payload[:2])[0]
@@ -557,7 +564,8 @@ class Websocket:
             elif frame.payload:
                 e = "Malformed closing frame"
                 raise ProtocolError(e)
-            if not self._close_sent:
+            self._close_received_code = code
+            if not self._close_sent_code:
                 self._send_close_frame(code, reason)
             else:
                 self._terminate()
