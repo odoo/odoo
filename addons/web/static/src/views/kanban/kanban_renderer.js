@@ -52,6 +52,7 @@ export const kanbanRendererProps = {
     list: t.any(),
     deleteRecord: t.any(),
     openRecord: t.any(),
+    canOpenRecords: t.any().optional(),
     readonly: t.any().optional(),
     forceGlobalClick: t.any().optional(),
     noContentHelp: t.any().optional(),
@@ -302,6 +303,10 @@ export class KanbanRenderer extends Component {
     // ------------------------------------------------------------------------
     // Getters
     // ------------------------------------------------------------------------
+
+    get canOpenRecords() {
+        return this.props.archInfo.canOpenRecords && !!this.props.canOpenRecords;
+    }
 
     get canUseSortable() {
         return !this.uiService.isSmall;

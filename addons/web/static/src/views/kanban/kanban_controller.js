@@ -439,6 +439,10 @@ export class KanbanController extends Component {
         this.deleteRecordsWithConfirmation(this.deleteConfirmationDialogProps, [record]);
     }
 
+    get canOpenRecords() {
+        return !!this.props.canOpenRecords;
+    }
+
     async openRecord(record, { newWindow } = {}) {
         const activeIds = this.model.root.records.map((datapoint) => datapoint.resId);
         this.props.selectRecord(record.resId, { activeIds, newWindow });

@@ -1634,6 +1634,7 @@ test("Open record when clicking on widget field", async function (assert) {
                     </t>
                 </templates>
             </kanban>`,
+        canOpenRecords: true,
         selectRecord: (resId) => {
             expect(resId).toBe(1, { message: "should trigger an event to open the form view" });
         },
@@ -1642,6 +1643,100 @@ test("Open record when clicking on widget field", async function (assert) {
     expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(4);
 
     await click(".o_field_monetary[name=salary]");
+});
+
+test("cards have a pointer only if records can be opened", async () => {
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+    expect(".o_kanban_record:not(.o_kanban_ghost).cursor-pointer").toHaveCount(0);
+});
+
+test("cards have a pointer if the view declares records as openable", async () => {
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+        canOpenRecords: true,
+    });
+    expect(".o_kanban_record:not(.o_kanban_ghost).cursor-pointer").toHaveCount(4);
+});
+
+test("cards have no pointer with can_open='0'", async () => {
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban can_open="0">
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+        canOpenRecords: true,
+    });
+    expect(".o_kanban_record:not(.o_kanban_ghost).cursor-pointer").toHaveCount(0);
+});
+
+test("cards have a pointer once a record is selected", async () => {
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+    expect(".o_kanban_record:not(.o_kanban_ghost).cursor-pointer").toHaveCount(0);
+
+    await keyDown("alt");
+    await animationFrame();
+    await contains(".o_kanban_record:contains(yop)").click();
+    await keyUp("alt");
+    expect(".o_record_selected").toHaveCount(1);
+    expect(".o_kanban_record:not(.o_kanban_ghost).cursor-pointer").toHaveCount(4);
+});
+
+test("a controller overriding openRecord can declare its records as openable", async () => {
+    patchWithCleanup(KanbanController.prototype, {
+        get canOpenRecords() {
+            return true;
+        },
+    });
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+    expect(".o_kanban_record:not(.o_kanban_ghost).cursor-pointer").toHaveCount(4);
 });
 
 test("o2m loaded in only one batch", async () => {
@@ -5340,6 +5435,7 @@ test("keynav: kanban with global_click", async () => {
                     </t>
                 </templates>
             </kanban>`,
+        canOpenRecords: true,
         selectRecord(recordId) {
             expect(recordId).toBe(1, {
                 message: "should call its selectRecord prop with the selected record",
@@ -6133,6 +6229,7 @@ test("click on image field in kanban (with default global_click)", async () => {
                     </t>
                 </templates>
             </kanban>`,
+        canOpenRecords: true,
         selectRecord(recordId) {
             expect(recordId).toBe(1, {
                 message: "should call its selectRecord prop with the clicked record",

@@ -40,6 +40,7 @@ export class BoardAction extends Component {
                 resModel: result.res_model,
                 type: viewMode,
                 display: { controlPanel: false },
+                canOpenRecords: true,
                 selectRecord: (resId, { newWindow } = {}) =>
                     this.selectRecord(result.res_model, resId, newWindow),
             };

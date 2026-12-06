@@ -143,6 +143,7 @@ export const listRendererProps = {
     list: t.any(),
     archInfo: t.any(),
     openRecord: t.any(),
+    canOpenRecords: t.any().optional(),
     onAdd: t.any().optional(),
     cycleOnTab: t.any().optional(true),
     allowSelectors: t.any().optional(false),
@@ -556,6 +557,10 @@ export class ListRenderer extends Component {
                 this.isRecordReadonly(record) ||
                 (column.widget === "handle" && !this.canResequenceRows),
         };
+    }
+
+    get canOpenRecords() {
+        return !this.props.archInfo.noOpen && !!this.props.canOpenRecords;
     }
 
     get activeActions() {
@@ -1248,18 +1253,31 @@ export class ListRenderer extends Component {
     }
 
     /**
-     * Where a click edits the cell, the cursor tells whether it can be edited,
-     * as clicking a readonly cell does nothing (see onCellClicked). Elsewhere,
-     * a click opens the record.
+     * The cursor tells what a click does (see onCellClicked): with a selection it
+     * selects the row, where it edits the cell it tells whether the cell can be
+     * edited (a readonly cell does nothing), elsewhere it opens the record.
      *
      * @param {Column} column
      * @param {RelationalRecord} record
      */
     getCellCursorClass(column, record) {
-        const clickEdits =
-            this.isRecordAvailable(record) && (record.selected || this.isInlineEditable(record));
-        if (!clickEdits) {
+        const { selection, model } = this.props.list;
+        const hasSelection = !!selection.length;
+        const available = this.isRecordAvailable(record);
+        if (
+            available &&
+            hasSelection &&
+            this.canSelectRecord &&
+            (!model.multiEdit || !record.selected)
+        ) {
             return "cursor-pointer";
+        }
+        const clickEdits =
+            available &&
+            ((model.multiEdit && record.selected) ||
+                (this.isInlineEditable(record) && !hasSelection));
+        if (!clickEdits) {
+            return this.canOpenRecords ? "cursor-pointer" : "cursor-default";
         }
         return this.isCellReadonly(column, record) ? "cursor-default" : "o_cursor_text";
     }

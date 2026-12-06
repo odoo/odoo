@@ -20,6 +20,7 @@ export const standardViewProps = {
     resIds: t.array().optional(),
     searchMenuTypes: t.array(t.string()),
     selectRecord: t.function().optional(),
+    canOpenRecords: t.boolean().optional(),
     state: t.object().optional(),
     useSampleModel: t.boolean(),
     updateActionState: t.function().optional(),
