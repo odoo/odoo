@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-11-09 03:35+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-20/mail/lo/>\n"
@@ -9985,8 +9985,9 @@ msgstr "ສະເພາະຜູ້ເບິ່ງແຍງລະບົບເທ
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
-msgstr "ສະເພາະຜູ້ເບິ່ງແຍງລະບົບເທົ່ານັ້ນທີ່ສາມາດແກ້ໄຂຟິວ 'model' ແລະ 'res_id' ໄດ້."
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -12787,6 +12788,12 @@ msgstr "ປຸ່ມລັດ"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
+msgid "Show %(count)s more"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/web/command_palette.js:0
 msgid "Show All Activities"
 msgstr "ສະແດງກິດຈະກຳທັງໝົດ"
@@ -13566,6 +13573,12 @@ msgstr ""
 "ເນື່ອງຈາກຖືກຈຳກັດໄວ້ສະເພາະແບບຈຳລອງ \"%(activity_type_model)s\"."
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr ""
+
+#. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
 msgid "The category name must be unique"
 msgstr "ຊື່ໝວດໝູ່ຕ້ອງບໍ່ຊ້ຳກັນ"
@@ -13981,7 +13994,7 @@ msgstr "ນີ້ແມ່ນຈຸດເລີ່ມຕົ້ນຂອງຊ່
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/chat_bubble.js:0
+#: code:addons/mail/static/src/core/common/thread_preview.js:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_item.js:0
 msgid "This is the start of your conversation"
 msgstr "ນີ້ແມ່ນຈຸດເລີ່ມຕົ້ນຂອງການສົນທະນາຂອງທ່ານ"
@@ -16000,6 +16013,12 @@ msgstr "ທ່ານບໍ່ສາມາດປັກໝຸດຂໍ້ຄວາ
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/models/mail_thread.py:0
+msgid "You cannot post on this record."
+msgstr ""
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/models/ir_actions_server.py:0
 msgid ""
 "You cannot set both an activity type and an activity plan on a server action."
@@ -16948,6 +16967,9 @@ msgstr ""
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr "🔒 ສ່ວນຕົວ"
+
+#~ msgid "Only administrators can modify 'model' and 'res_id' fields."
+#~ msgstr "ສະເພາະຜູ້ເບິ່ງແຍງລະບົບເທົ່ານັ້ນທີ່ສາມາດແກ້ໄຂຟິວ 'model' ແລະ 'res_id' ໄດ້."
 
 #~ msgid "followers"
 #~ msgstr "ຜູ້ຕິດຕາມ"

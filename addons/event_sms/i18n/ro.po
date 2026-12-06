@@ -14,7 +14,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~15.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-11-20 06:18+0000\n"
+"PO-Revision-Date: 2026-12-05 04:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "event_sms/ro/>\n"
@@ -37,7 +37,7 @@ msgstr "Nume afișat"
 #. module: event_sms
 #: model:ir.model,name:event_sms.model_event_mail
 msgid "Event Automated Mailing"
-msgstr "Trimitere Automată Evenimente"
+msgstr "Trimitere automată de e-mailuri pentru evenimente"
 
 #. module: event_sms
 #: model:sms.template,name:event_sms.sms_template_data_event_registration
@@ -60,7 +60,7 @@ msgstr "ID"
 #. module: event_sms
 #: model:ir.model,name:event_sms.model_event_type_mail
 msgid "Mail Scheduling on Event Category"
-msgstr "Programare Eveniment pe Categorie Eveniment"
+msgstr "Programarea trimiterilor de e-mail pentru categoria de eveniment"
 
 #. module: event_sms
 #: model:sms.template,body:event_sms.sms_template_data_event_reminder
@@ -75,7 +75,7 @@ msgid ""
 "object.event_id._fields else 'Join us on %s/event/%i!' % "
 "(object.get_base_url(), object.event_id.id) }}"
 msgstr ""
-"Sunteți pregătit pentru „{{ object.event_id.name }}” {{ "
+"Sunteți gata pentru „{{ object.event_id.name }}” {{ "
 "object.event_date_range }}?\n"
 "{{ 'Începe la %s' % format_time(time=object.event_begin_date, "
 "tz=object.event_id.date_tz, time_format='short', "
@@ -83,13 +83,13 @@ msgstr ""
 "object.event_id.contact_address_inline if "
 "object.event_id.contact_address_inline else '') + '.\\n"
 "Ne vedem acolo!' if object.event_id.contact_address_inline or "
-"'website_published' not in object.event_id._fields else 'Participați aici: "
+"'website_published' not in object.event_id._fields else 'Alăturați-vă aici: "
 "%s/event/%i!' % (object.get_base_url(), object.event_id.id) }}"
 
 #. module: event_sms
 #: model:ir.model,name:event_sms.model_event_mail_registration
 msgid "Registration Mail Scheduler"
-msgstr "Planificator Mail de Înregistrare"
+msgstr "Programarea e-mailurilor de înregistrare"
 
 #. module: event_sms
 #. odoo-javascript
@@ -137,4 +137,4 @@ msgid ""
 msgstr ""
 "{{ object.event_id.organizer_id.name or object.event_id.company_id.name or "
 "user.env.company.name }}: Ne bucurăm să vă confirmăm înregistrarea la "
-"evenimentul {{ object.event_id.name }} ."
+"evenimentul „{{ object.event_id.name }}”."

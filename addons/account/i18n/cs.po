@@ -32,9 +32,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-26 09:33+0000\n"
-"Last-Translator: Lukáš Matějovský <lukas.matejovsky.71@gmail.com>\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-04 20:05+0000\n"
+"Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Czech <https://translate.odoo.com/projects/odoo-20/account/cs/"
 ">\n"
 "Language: cs\n"
@@ -104,6 +104,17 @@ msgid ""
 "This module also offers you an easy method of registering payments, without "
 "having to encode complete abstracts of account.\n"
 msgstr ""
+"\n"
+"Fakturace a platby\n"
+"=====================\n"
+"Specifický a snadno použitelný fakturační systém v Odoo vám umožňuje "
+"sledovat vaše účetnictví, i když nejste účetní. Poskytuje snadný způsob "
+"sledování vašich dodavatelů a zákazníků.\n"
+"\n"
+"Toto zjednodušené účetnictví byste mohli použít v případě, že účtujete v "
+"(externím) účetním programu, a přesto chcete sledovat platby. Tento modul "
+"také nabízí snadný způsob zaznamenání plateb, aniž byste museli nastavit "
+"kompletní účtovou osnovu.\n"
 
 #. module: account
 #. odoo-python
@@ -1256,11 +1267,6 @@ msgstr "<span>Číslo faktury</span>"
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "<span>New</span>"
 msgstr "<span>Nový</span>"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.setup_financial_year_opening_form
-msgid "<span>Not Subject to VAT</span>"
-msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -3783,7 +3789,6 @@ msgstr "Duben"
 #. module: account
 #. odoo-javascript
 #: code:addons/account/static/src/components/many2many_tags_banks/many2many_tags_banks.js:0
-#, fuzzy
 msgid "Archive"
 msgstr "Archivovat"
 
@@ -4364,7 +4369,6 @@ msgstr "Bankovní účetní deníky"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__bank_name
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__bank_name
-#, fuzzy
 msgid "Bank Name"
 msgstr "Název banky"
 
@@ -7944,7 +7948,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/controllers/download_docs.py:0
 msgid "Documents"
-msgstr ""
+msgstr "Dokumenty"
 
 #. module: account
 #: model:onboarding.onboarding.step,title:account.onboarding_onboarding_step_base_document_layout
@@ -8224,6 +8228,12 @@ msgstr "EDI formát"
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "EU Intra-community Distance Selling"
 msgstr "Prodej na dálku v rámci Evropské unie"
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/res_config_settings.py:0
+msgid "EU OSS tax mapping has been successfully activated and updated."
+msgstr ""
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -8936,7 +8946,6 @@ msgstr "Únor"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__state_id
-#, fuzzy
 msgid "Fed. State"
 msgstr "Federální Stát"
 
@@ -11328,7 +11337,7 @@ msgstr "Faktury"
 #. module: account
 #: model:ir.module.module,summary:base.module_account
 msgid "Invoices & Payments"
-msgstr ""
+msgstr "Faktury a platby"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.portal_my_home_menu_invoice
@@ -14447,7 +14456,6 @@ msgstr "Nadřazený řádek"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_account__parent_path
-#, fuzzy
 msgid "Parent Path"
 msgstr "Nadřazená cesta"
 
@@ -16182,7 +16190,7 @@ msgstr ""
 #: code:addons/account/static/src/interactions/portal_additional_identifiers.js:0
 #: model_terms:ir.ui.view,arch_db:account.address_form_additional_identifiers
 msgid "Remove"
-msgstr ""
+msgstr "Odebrat"
 
 #. module: account
 #. odoo-javascript
@@ -18050,7 +18058,6 @@ msgstr ""
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__street
-#, fuzzy
 msgid "Street"
 msgstr "Ulice"
 
@@ -18066,7 +18073,6 @@ msgstr "Ulice..."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__street2
-#, fuzzy
 msgid "Street2"
 msgstr "Ulice2"
 
@@ -21117,7 +21123,7 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_analytic_line__analytic_profitability__uncategorized
 msgid "Uncategorized"
-msgstr ""
+msgstr "Nezařazené"
 
 #. module: account
 #. odoo-python
@@ -22948,7 +22954,6 @@ msgstr "PSČ"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__zip
-#, fuzzy
 msgid "Zip"
 msgstr "PSČ"
 
@@ -23038,7 +23043,7 @@ msgstr "částky za"
 #. odoo-javascript
 #: code:addons/account/static/src/components/invoice_guide/invoice_guide.xml:0
 msgid "and"
-msgstr ""
+msgstr "and"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view

@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-30 17:40+0000\n"
-"PO-Revision-Date: 2026-11-21 22:33+0000\n"
+"PO-Revision-Date: 2026-12-03 14:50+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/product/"
 "ro/>\n"
@@ -792,14 +792,16 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
-"Cantitate disponibilă (calculată ca Cantitate în stoc - cantitate "
-"rezervată - cantitate de scos)\n"
+"Cantitate disponibilă (calculată ca Cantitate la dispoziție - cantitate "
+"rezervată - cantitate de eliminat)\n"
 "Într-un context cu o singură locație de stoc, include bunurile depozitate în "
-"această locație sau în oricare dintre sublocațiile sale.\n"
+"locația respectivă sau în oricare dintre locațiile descendente ale "
+"acesteia.\n"
 "Într-un context cu un singur depozit, include bunurile depozitate în locația "
-"de stoc a acestui depozit sau în oricare dintre sublocațiile sale.\n"
-"În celelalte cazuri, include bunurile depozitate în orice locație de stoc de "
-"tip 'internal'."
+"de stoc a depozitului respectiv sau în oricare dintre locațiile descendente "
+"ale acestuia.\n"
+"În caz contrar, include bunurile depozitate în orice locație de stoc de tip „"
+"intern”."
 
 #. module: product
 #. odoo-javascript
@@ -936,7 +938,7 @@ msgstr "Coș de plastic albastru pentru depozitare flexibilă în birou"
 #. module: product
 #: model:product.attribute,name:product.pa_brand
 msgid "Brand"
-msgstr "Brand"
+msgstr "Marcă"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_brown
@@ -1028,7 +1030,7 @@ msgstr "Categorii secundare"
 #. module: product
 #: model:ir.model,name:product.model_product_label_layout
 msgid "Choose the sheet layout to print the labels"
-msgstr "Alegeti aspectul foii pentru a imprima etichetele"
+msgstr "Alegeți aspectul foii pentru imprimarea etichetelor"
 
 #. module: product
 #. odoo-javascript
@@ -1059,7 +1061,7 @@ msgstr "Colgate"
 #: model:ir.model.fields.selection,name:product.selection__product_attribute__display_type__color
 #: model:product.attribute,name:product.pa_color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute_value__color
@@ -1216,7 +1218,7 @@ msgstr "Cost Monedă"
 #. module: product
 #: model:ir.model,name:product.model_res_country_group
 msgid "Country Group"
-msgstr "Group Țară"
+msgstr "Grup de țări"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist__country_group_ids
@@ -1354,14 +1356,16 @@ msgid ""
 "type."
 msgstr ""
 "Cantitatea actuală de produse.\n"
-"Într-un context cu o singură locație de stoc, aceasta include bunurile "
-"stocate la această locație sau la oricare dintre copiii săi.\n"
-"Într-un context cu un singur depozit, aceasta include mărfuri stocate în "
-"stocul locației acestui depozit sau oricare dintre copiii săi.\n"
-"păstrat în stocul locației depozitului acestui magazin sau a oricăruia "
-"dintre copiii săi.\n"
-"În caz contrar, aceasta include mărfuri stocate în orice locație de stoc cu "
-"tip „intern”."
+"Într-un context cu o singură locație de stoc, include produsele stocate în "
+"locația respectivă sau în oricare dintre locațiile descendente ale "
+"acesteia.\n"
+"Într-un context cu un singur depozit, include produsele stocate în locația "
+"de stoc a depozitului respectiv sau în oricare dintre locațiile descendente "
+"ale acestuia.\n"
+"Aceasta include și produsele stocate în locația de stoc a depozitului "
+"aferent acestui magazin sau în oricare dintre locațiile sale descendente.\n"
+"În caz contrar, include produsele stocate în orice locație de stoc de tip „"
+"intern”."
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_custom
@@ -1464,7 +1468,7 @@ msgstr "Definește o etichetă nouă"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.res_config_settings_view_form
 msgid "Define your volume unit of measure"
-msgstr "Definiți unitatea de măsură a volumului dvs."
+msgstr "Definiți unitatea de măsură pentru volum"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.res_config_settings_view_form
@@ -1759,7 +1763,7 @@ msgstr "Cheltuieli"
 #: model:ir.model.fields,help:product.field_product_pricelist_item__name
 #: model:ir.model.fields,help:product.field_product_pricelist_item__price
 msgid "Explicit rule name for this pricelist line."
-msgstr "Numele regulii explicite pentru aceasta linie a listei de preturi."
+msgstr "Numele regulii explicite pentru această linie din lista de prețuri."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__extra_html
@@ -1800,7 +1804,7 @@ msgstr "Țesătură"
 #: model:ir.model.fields,field_description:product.field_product_product__is_favorite
 #: model:ir.model.fields,field_description:product.field_product_template__is_favorite
 msgid "Favorite"
-msgstr "Favorite"
+msgstr "Favorit"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_search_view
@@ -1890,15 +1894,16 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
-"Cantitate previzionată (calculată ca Cantitate la dispoziție - Ieșiri + "
+"Cantitate prognozată (calculată ca Cantitate la dispoziție - Ieșiri + "
 "Intrări - Cantitate de eliminat)\n"
-"Într-un context cu o singură locație de stocare, aceasta include bunurile "
-"depozitate în această locație sau în oricare dintre locațiile sale copii.\n"
-"Într-un context cu un singur depozit, aceasta include bunurile depozitate în "
-"locația de stocare a acestui depozit sau în oricare dintre locațiile sale "
-"copii.\n"
-"În caz contrar, aceasta include bunurile depozitate în orice locație de "
-"stocare cu tip 'intern'."
+"Într-un context cu o singură locație de stoc, include bunurile stocate în "
+"locația respectivă sau în oricare dintre locațiile descendente ale "
+"acesteia.\n"
+"Într-un context cu un singur depozit, include bunurile stocate în locația de "
+"stoc a depozitului respectiv sau în oricare dintre locațiile descendente ale "
+"acestuia.\n"
+"În caz contrar, include bunurile stocate în orice locație de stoc de tip „"
+"intern”."
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_view_list_qty
@@ -2177,8 +2182,7 @@ msgstr ""
 msgid ""
 "If unchecked, it will allow you to hide the pricelist without removing it."
 msgstr ""
-"Daca nu selectati, va va permite sa ascundeti lista de preturi fara sa o "
-"stergeti."
+"Dacă nu este bifată, puteți ascunde lista de prețuri fără să o eliminați."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__active
@@ -2479,9 +2483,9 @@ msgid ""
 "receipt of the products in your warehouse. Used by the scheduler for "
 "automatic computation of the purchase order planning."
 msgstr ""
-"Timpul, în zile, dintre confirmarea comenzii de achiziție și recepția "
-"produselor în magazie. Folosită de scheduler pentru calculul automat al "
-"comenzii de achiziție"
+"Termenul de livrare, exprimat în zile, dintre confirmarea comenzii de "
+"achiziție și recepția produselor în depozit. Planificatorul îl folosește "
+"pentru calcularea automată a datei comenzii de achiziție."
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_fabric_leather
@@ -2777,7 +2781,7 @@ msgstr "Sumarul următoarei activități"
 #: model:ir.model.fields,field_description:product.field_product_product__activity_type_id
 #: model:ir.model.fields,field_description:product.field_product_template__activity_type_id
 msgid "Next Activity Type"
-msgstr "Tip de activitate urmatoare"
+msgstr "Tipul activității următoare"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_nike
@@ -2825,7 +2829,7 @@ msgstr "Nu a fost găsită nicio listă de prețuri pentru furnizori"
 #. odoo-javascript
 #: code:addons/product/static/src/js/product_attribute_value_list.js:0
 msgid "No, keep it"
-msgstr "Nu, o păstrez."
+msgstr "Nu, o păstrez"
 
 #. module: product
 #: model:product.template,description_sale:product.product_template_acoustic_bloc_screens
@@ -3551,7 +3555,7 @@ msgstr "Preț produse"
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_view_tree
 msgid "Products Price List"
-msgstr "Lista de preturi Produse"
+msgstr "Listă de prețuri pentru produse"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_view_search
@@ -3619,7 +3623,7 @@ msgstr "Cod QR"
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "Quantities"
-msgstr "Cantitati"
+msgstr "Cantități"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.report_pricelist_page
@@ -3660,13 +3664,15 @@ msgid ""
 "Otherwise, this includes goods arriving to any Stock Location with "
 "'internal' type."
 msgstr ""
-"Cantitatea produselor primite planificate.\n"
-"Într-un context cu o singură locație de stoc, aceasta include bunurile care "
-"sosesc în această locație sau oricare dintre copiii săi.\n"
-"Într-un context cu un singur depozit, acestea includ mărfurile care sosesc "
-"la locația stocului acestui depozit sau la oricare dintre copiii săi.\n"
-"În caz contrar, aceasta include mărfurile care sosesc în orice locație de "
-"stoc cu tip „intern”."
+"Cantitatea produselor planificate pentru intrare.\n"
+"Într-un context cu o singură locație de stoc, include bunurile care sosesc "
+"în locația respectivă sau în oricare dintre locațiile descendente ale "
+"acesteia.\n"
+"Într-un context cu un singur depozit, include bunurile care sosesc în "
+"locația de stoc a depozitului respectiv sau în oricare dintre locațiile "
+"descendente ale acestuia.\n"
+"În caz contrar, include bunurile care sosesc în orice locație de stoc de tip "
+"„intern”."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__outgoing_qty
@@ -3679,13 +3685,14 @@ msgid ""
 "Otherwise, this includes goods leaving any Stock Location with 'internal' "
 "type."
 msgstr ""
-"Cantitatea produselor de ieșire planificate.\n"
-"Într-un context cu o singură locație de stoc, aceasta include bunurile care "
-"părăsesc această locație sau oricare dintre copiii săi.\n"
-"Într-un context cu un singur depozit, aceasta include mărfuri care părăsesc "
-"Locul de stoc al acestui depozit sau oricare dintre copiii săi.\n"
-"În caz contrar, aceasta include mărfuri care părăsesc orice locație de stoc "
-"cu tip „intern”."
+"Cantitatea produselor planificate pentru ieșire.\n"
+"Într-un context cu o singură locație de stoc, include bunurile care părăsesc "
+"locația respectivă sau oricare dintre locațiile descendente ale acesteia.\n"
+"Într-un context cu un singur depozit, include bunurile care părăsesc locația "
+"de stoc a depozitului respectiv sau oricare dintre locațiile descendente ale "
+"acestuia.\n"
+"În caz contrar, include bunurile care părăsesc orice locație de stoc de tip „"
+"intern”."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_template__free_qty
@@ -3700,7 +3707,7 @@ msgstr "Radio"
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__product_attribute__display_type__range
 msgid "Range"
-msgstr "Limita"
+msgstr "Interval"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_rayban
@@ -4008,9 +4015,9 @@ msgid ""
 "Specify a product category if this rule only applies to products belonging "
 "to this category or its children categories. Keep empty otherwise."
 msgstr ""
-"Specificati o categorie a produsului daca aceasta regula se aplica doar "
-"produselor care apartin acestei categorii sau categoriilor subordonate ei. "
-"In caz contrar lasati necompletat."
+"Specificați o categorie de produse dacă regula se aplică numai produselor "
+"din acea categorie sau din categoriile sale subordonate. În caz contrar, "
+"lăsați câmpul gol."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__product_id
@@ -4018,8 +4025,8 @@ msgid ""
 "Specify a product if this rule only applies to one product. Keep empty "
 "otherwise."
 msgstr ""
-"Specificati un produs daca aceasta regula se aplica doar unui produs. In caz "
-"contrar, lasati necompletat."
+"Specificați un produs dacă regula se aplică numai unui anumit produs. În caz "
+"contrar, lăsați câmpul gol."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__product_tmpl_id
@@ -4108,7 +4115,7 @@ msgstr "Nume fișier stocat"
 #. module: product
 #: model:ir.model,name:product.model_product_supplierinfo
 msgid "Supplier Pricelist"
-msgstr "Lista de preturi Furnizor"
+msgstr "Listă de prețuri a furnizorului"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__price_markup
@@ -4255,7 +4262,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/product/models/product_pricelist_item.py:0
 msgid "The minimum margin should be lower than the maximum margin."
-msgstr "Limita minimă ar trebui sa fie mai mica decât limita maximă."
+msgstr "Marja minimă trebuie să fie mai mică decât marja maximă."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_combo__base_price
@@ -4859,7 +4866,7 @@ msgstr "Afișare"
 #. module: product
 #: model:product.template,name:product.product_product_2_product_template
 msgid "Virtual Home Staging"
-msgstr "Virtual Home Staging"
+msgstr "Amenajare virtuală a locuinței"
 
 #. module: product
 #: model:product.template,name:product.product_product_1_product_template
@@ -5694,7 +5701,7 @@ msgstr "fiecare variantă"
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "pdf"
-msgstr "pdf"
+msgstr "PDF"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view

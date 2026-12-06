@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-11-20 10:10+0000\n"
+"PO-Revision-Date: 2026-12-05 20:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "microsoft_account/ro/>\n"
@@ -49,12 +49,13 @@ msgstr "ID"
 #: code:addons/microsoft_account/models/microsoft_service.py:0
 msgid "Method not supported [%s] not in [GET, POST, PUT, PATCH or DELETE]!"
 msgstr ""
-"Metoda nu este suportată [%s] nu este în [GET, POST, PUT, PATCH sau DELETE]!"
+"Metoda [%s] nu este acceptată. Metodele acceptate sunt [GET, POST, PUT, "
+"PATCH sau DELETE]!"
 
 #. module: microsoft_account
 #: model:ir.model.fields,field_description:microsoft_account.field_res_users__microsoft_calendar_rtoken
 msgid "Microsoft Refresh Token"
-msgstr "Jeton Reîmprospătare Microsoft"
+msgstr "Token de reîmprospătare Microsoft"
 
 #. module: microsoft_account
 #: model:ir.model,name:microsoft_account.model_microsoft_service
@@ -64,12 +65,12 @@ msgstr "Serviciu Microsoft"
 #. module: microsoft_account
 #: model:ir.model.fields,field_description:microsoft_account.field_res_users__microsoft_calendar_token_validity
 msgid "Microsoft Token Validity"
-msgstr "Valabilitate Jeton Microsoft"
+msgstr "Valabilitatea tokenului Microsoft"
 
 #. module: microsoft_account
 #: model:ir.model.fields,field_description:microsoft_account.field_res_users__microsoft_calendar_token
 msgid "Microsoft User token"
-msgstr "Jeton Utilizator Microsoft"
+msgstr "Tokenul utilizatorului Microsoft"
 
 #. module: microsoft_account
 #: model:ir.module.module,shortdesc:base.module_microsoft_account
@@ -83,8 +84,8 @@ msgid ""
 "Something went wrong during your token generation. Maybe your Authorization "
 "Code is invalid"
 msgstr ""
-"Ceva nu a funcționat în timpul generației dvs. de simboluri. Poate că Codul "
-"dvs. de autorizare nu este valid"
+"A apărut o eroare la generarea tokenului. Este posibil ca codul de "
+"autorizare să nu fie valid"
 
 #. module: microsoft_account
 #: model:ir.model,name:microsoft_account.model_res_users

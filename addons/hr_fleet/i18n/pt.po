@@ -16,7 +16,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-11-13 10:50+0000\n"
+"PO-Revision-Date: 2026-12-04 20:04+0000\n"
 "Last-Translator: Cristina Paniagua Ramiro <crpan@odoo.com>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-20/"
 "hr_fleet/pt/>\n"
@@ -26,12 +26,12 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_fleet
 #: model_terms:ir.ui.view,arch_db:hr_fleet.fleet_vehicle_log_contract_view_form_inherit_hr
 msgid "<span class=\"o_stat_text\">Employee</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Colaborador</span>"
 
 #. module: hr_fleet
 #: model_terms:ir.ui.view,arch_db:hr_fleet.fleet_vehicle_view_form_inherit_hr
@@ -40,12 +40,12 @@ msgid ""
 "                        <span class=\"o_stat_text\">Employee</span>"
 msgstr ""
 "<span class=\"o_stat_value\">1</span>\n"
-"                        <span class=\"o_stat_text\">Funcionário</span>"
+"                        <span class=\"o_stat_text\">Colaborador</span>"
 
 #. module: hr_fleet
 #: model:ir.model,name:hr_fleet.model_ir_attachment
 msgid "Attachment"
-msgstr ""
+msgstr "Anexo"
 
 #. module: hr_fleet
 #: model_terms:ir.ui.view,arch_db:hr_fleet.fleet_vehicle_assignation_log_employee_view_list
@@ -57,7 +57,8 @@ msgstr "Anexos"
 #. odoo-python
 #: code:addons/hr_fleet/models/hr_employee.py:0
 msgid "Cannot remove address from employees with linked cars."
-msgstr "Não é possível remover endereço de funcionários com carros vinculados."
+msgstr ""
+"Não é possível remover o endereço de colaboradores com viaturas associadas."
 
 #. module: hr_fleet
 #: model:ir.model.fields,field_description:hr_fleet.field_hr_employee__employee_cars_count
@@ -71,17 +72,17 @@ msgstr "Carros"
 #: model_terms:ir.ui.view,arch_db:hr_fleet.hr_employee_public_view_form
 #: model_terms:ir.ui.view,arch_db:hr_fleet.view_employee_form
 msgid "Cars History"
-msgstr ""
+msgstr "Histórico de viaturas"
 
 #. module: hr_fleet
 #: model_terms:ir.ui.view,arch_db:hr_fleet.fleet_vehicle_assignation_log_employee_view_list
 msgid "Current Driver"
-msgstr "Motorista atual"
+msgstr "Condutor atual"
 
 #. module: hr_fleet
 #: model_terms:ir.ui.view,arch_db:hr_fleet.view_attachment_kanban_inherit_hr
 msgid "Delete"
-msgstr ""
+msgstr "Eliminar"
 
 #. module: hr_fleet
 #: model:ir.model.fields,field_description:hr_fleet.field_fleet_vehicle__display_name
@@ -109,12 +110,12 @@ msgstr "Condutor"
 #: model:ir.model.fields,field_description:hr_fleet.field_fleet_vehicle_odometer__driver_employee_id
 #: model_terms:ir.ui.view,arch_db:hr_fleet.fleet_vehicle_log_services_view_form_inherit_hr
 msgid "Driver (Employee)"
-msgstr "Motorista (funcionário)"
+msgstr "Condutor (colaborador)"
 
 #. module: hr_fleet
 #: model:ir.model,name:hr_fleet.model_fleet_vehicle_assignation_log
 msgid "Drivers history on a vehicle"
-msgstr "Histórico dos Condutores num veiculo"
+msgstr "Histórico de condutores de uma viatura"
 
 #. module: hr_fleet
 #: model:ir.model,name:hr_fleet.model_hr_employee
@@ -125,33 +126,33 @@ msgstr "Colaborador"
 #. module: hr_fleet
 #: model:ir.model,name:hr_fleet.model_hr_employee_departure
 msgid "Employee Departure"
-msgstr ""
+msgstr "Saída do colaborador"
 
 #. module: hr_fleet
 #: model:ir.model.fields,field_description:hr_fleet.field_fleet_vehicle__driver_employee_name
 msgid "Employee Name"
-msgstr "Nome do Funcionário"
+msgstr "Nome do colaborador"
 
 #. module: hr_fleet
 #. odoo-python
 #: code:addons/hr_fleet/models/hr_employee_departure.py:0
 msgid "Employee has been removed from %(car)s future driver list"
-msgstr ""
+msgstr "O colaborador foi removido da lista de futuros condutores de %(car)s"
 
 #. module: hr_fleet
 #: model:ir.module.module,shortdesc:base.module_hr_fleet
 msgid "Fleet History"
-msgstr ""
+msgstr "Histórico da frota"
 
 #. module: hr_fleet
 #: model:ir.model.fields,field_description:hr_fleet.field_fleet_vehicle__future_driver_employee_id
 msgid "Future Driver (Employee)"
-msgstr "Futuro motorista (funcionário)"
+msgstr "Futuro condutor (colaborador)"
 
 #. module: hr_fleet
 #: model:ir.module.module,summary:base.module_hr_fleet
 msgid "Get history of driven cars by employees"
-msgstr ""
+msgstr "Consulte o histórico das viaturas conduzidas pelos colaboradores"
 
 #. module: hr_fleet
 #: model:ir.model.fields,field_description:hr_fleet.field_fleet_vehicle__id
@@ -174,30 +175,30 @@ msgstr "Matrícula"
 #. module: hr_fleet
 #: model:ir.model.fields,field_description:hr_fleet.field_fleet_vehicle_assignation_log__attachment_number
 msgid "Number of Attachments"
-msgstr "Número de Anexos"
+msgstr "Número de anexos"
 
 #. module: hr_fleet
 #: model:ir.model,name:hr_fleet.model_fleet_vehicle_odometer
 msgid "Odometer log for a vehicle"
-msgstr "Registo de quilometragem para um veículo"
+msgstr "Registo do conta-quilómetros de uma viatura"
 
 #. module: hr_fleet
 #. odoo-python
 #: code:addons/hr_fleet/models/fleet_vehicle_assignation_log.py:0
 msgid "Ongoing"
-msgstr ""
+msgstr "Em curso"
 
 #. module: hr_fleet
 #: model:ir.model,name:hr_fleet.model_hr_employee_public
 msgid "Public Employee"
-msgstr "Empregado público"
+msgstr "Funcionário público"
 
 #. module: hr_fleet
 #. odoo-python
 #: code:addons/hr_fleet/models/fleet_vehicle.py:0
 #: code:addons/hr_fleet/models/fleet_vehicle_log_contract.py:0
 msgid "Related Employee"
-msgstr "Funcionário relacionado"
+msgstr "Colaborador associado"
 
 #. module: hr_fleet
 #: model:ir.model,name:hr_fleet.model_fleet_vehicle_log_services
@@ -211,12 +212,13 @@ msgid ""
 "The future driver has been removed due to the end of collaboration with %"
 "(employee)s"
 msgstr ""
+"O futuro condutor foi removido devido ao fim da colaboração com %(employee)s"
 
 #. module: hr_fleet
 #. odoo-python
 #: code:addons/hr_fleet/models/hr_employee_departure.py:0
 msgid "The vehicle %(car)s has been freed"
-msgstr ""
+msgstr "A viatura %(car)s foi disponibilizada"
 
 #. module: hr_fleet
 #. odoo-python
@@ -224,6 +226,7 @@ msgstr ""
 msgid ""
 "The vehicle has been freed due to the end of collaboration with %(employee)s"
 msgstr ""
+"A viatura foi disponibilizada devido ao fim da colaboração com %(employee)s"
 
 #. module: hr_fleet
 #. odoo-python
@@ -232,12 +235,14 @@ msgid ""
 "This assignment overlaps with an existing assignment for %(vehicle)s "
 "(Driver: %(driver)s, Period: %(start)s to %(end)s)"
 msgstr ""
+"Esta atribuição sobrepõe-se a uma atribuição existente para %(vehicle)s "
+"(Condutor: %(driver)s, Período: %(start)s a %(end)s)"
 
 #. module: hr_fleet
 #. odoo-javascript
 #: code:addons/hr_fleet/static/src/views/hr_fleet_kanban/hr_fleet_kanban_controller.xml:0
 msgid "Upload"
-msgstr ""
+msgstr "Carregar"
 
 #. module: hr_fleet
 #: model:ir.model,name:hr_fleet.model_fleet_vehicle

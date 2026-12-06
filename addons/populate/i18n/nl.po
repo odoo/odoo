@@ -9,16 +9,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~19.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-08-31 16:01+0000\n"
-"Last-Translator: \"Tiffany Chang (tic)\" <tic@odoo.com>\n"
-"Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s19-4/"
-"populate/nl/>\n"
+"PO-Revision-Date: 2026-12-04 20:13+0000\n"
+"Last-Translator: Bren Driesen <brdri@odoo.com>\n"
+"Language-Team: Dutch <https://translate.odoo.com/projects/odoo-20/populate/"
+"nl/>\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: populate
 #. odoo-python
@@ -30,7 +30,7 @@ msgstr "%(count)s parallelle job(s) mislukt"
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "%(operation)s blocks cannot define 'arg'."
-msgstr ""
+msgstr "%(operation)s-blokken kunnen 'arg' niet definiëren."
 
 #. module: populate
 #. odoo-python
@@ -49,24 +49,25 @@ msgstr "'%(groupby)s' is geen geldig veld voor model '%(comodel_name)s'."
 #: code:addons/populate/models/blueprint.py:0
 msgid "'%(import_ref)s' refers to '%(model)s', not a populate blueprint."
 msgstr ""
+"'%(import_ref)s' verwijst naar '%(model)s', niet naar een populate-blueprint."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/relation.py:0
 msgid "'comodel_name' needs to be provided for generated values."
-msgstr ""
+msgstr "'comodel_name' moet worden opgegeven voor gegenereerde waarden."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "<import> may only contain inheritance specifications."
-msgstr ""
+msgstr "<import> mag alleen overervingsspecificaties bevatten."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "<import> requires a fully qualified XML ID in 'ref'."
-msgstr ""
+msgstr "<import> vereist een volledig gekwalificeerde XML-ID in 'ref'."
 
 #. module: populate
 #. odoo-python
@@ -81,6 +82,8 @@ msgid ""
 "A job with this reference already exists in this session. References must be "
 "unique for create operations within a session."
 msgstr ""
+"Er bestaat al een job met deze referentie in deze sessie. Referenties moeten "
+"binnen een sessie uniek zijn voor aanmaakactiviteiten."
 
 #. module: populate
 #: model:ir.model.constraint,message:populate.constraint_populate_job_record_count_invariant
@@ -89,6 +92,9 @@ msgid ""
 "function jobs are allowed to have no record_count, whose cardinality is "
 "unknown at creation time."
 msgstr ""
+"De record_count van een job moet een positief geheel getal groter dan nul "
+"zijn. Alleen schrijf- en functiejobs mogen geen record_count hebben, waarvan "
+"de kardinaliteit bij het aanmaken onbekend is."
 
 #. module: populate
 #. odoo-python
@@ -101,12 +107,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "An import namespace cannot be empty."
-msgstr ""
+msgstr "Een import namespace mag niet leeg zijn."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__batched
 msgid "Batched"
-msgstr ""
+msgstr "In batches"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__blueprint_id
@@ -123,6 +129,9 @@ msgid ""
 "Definition that failed:\n"
 "%(definition)s"
 msgstr ""
+"Blueprint '%(blueprint)s': %(reason)s\n"
+"Mislukte definitie:\n"
+"%(definition)s"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__name
@@ -147,7 +156,7 @@ msgstr "Kan de job parallel worden uitgevoerd?"
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "Cannot grab the advisory lock on the session %s."
-msgstr ""
+msgstr "Kan de advisory lock op sessie %s niet verkrijgen."
 
 #. module: populate
 #. odoo-python
@@ -156,6 +165,8 @@ msgid ""
 "Cannot have both a distribution and weighted values. Please provide either "
 "'distribution' or 'values' with weights, but not both."
 msgstr ""
+"Kan niet zowel een distribution als weigthed values hebben. Geef ofwel "
+"'distribution' ofwel 'values' met weigths op, maar niet beide."
 
 #. module: populate
 #. odoo-python
@@ -170,6 +181,8 @@ msgid ""
 "Cannot infer valid targets for a generated value. The 'valid_targets' "
 "parameter must be explicitly provided."
 msgstr ""
+"Kan geen geldige doelen afleiden voor een gegenereerde waarde. De parameter "
+"'valid_targets' moet expliciet worden opgegeven."
 
 #. module: populate
 #. odoo-python
@@ -184,6 +197,8 @@ msgid ""
 "Cannot specify a null fraction for a required field. Field '%(field_name)s' "
 "is required and cannot have null values."
 msgstr ""
+"Je kunt geen null-fractie opgeven voor een verplicht veld. Veld '%"
+"(field_name)s' is verplicht en kan geen null-waarden hebben."
 
 #. module: populate
 #. odoo-python
@@ -192,6 +207,8 @@ msgid ""
 "Cannot specify a null fraction when using weighted values. The 'null_ratio' "
 "parameter is incompatible with custom weights."
 msgstr ""
+"Je kunt geen null-fractie opgeven bij gebruik van gewogen waarden. De "
+"parameter 'null_ratio' is niet compatibel met aangepaste gewichten."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__child_ids
@@ -227,7 +244,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/populate/generators/generator.py:0
 msgid "Couldn't find a unique value for target %(target)s."
-msgstr ""
+msgstr "Kan geen unieke waarde vinden voor doel %(target)s."
 
 #. module: populate
 #: model:ir.model.fields.selection,name:populate.selection__populate_job__operation__create
@@ -238,13 +255,13 @@ msgstr "Aanmaken"
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Create blocks cannot define 'batched'."
-msgstr ""
+msgstr "Create-blokken kunnen 'batched' niet definiëren."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Create blocks use 'id', not 'ref'."
-msgstr ""
+msgstr "Create-blokken gebruiken 'id', niet 'ref'."
 
 #. module: populate
 #: model:ir.model.constraint,message:populate.constraint_populate_job_create_job_without_domain
@@ -255,7 +272,7 @@ msgstr "Met aanmaak-job kan geen domein worden gedefinieerd."
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Create reference '%(ref)s' is declared more than once."
-msgstr ""
+msgstr "Aanmaakreferentie '%(ref)s' is meer dan één keer gedeclareerd."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__create_uid
@@ -317,6 +334,8 @@ msgid ""
 "Error applying blueprint inheritance from '%(parent)s' to '%(child)s': %"
 "(error)s"
 msgstr ""
+"Fout bij het toepassen van blueprint-overerving van '%(parent)s' naar '%"
+"(child)s': %(error)s"
 
 #. module: populate
 #. odoo-python
@@ -334,34 +353,36 @@ msgid ""
 "For write/function jobs: generate one value set and perform one call per "
 "executable job."
 msgstr ""
+"Voor schrijf-/functiejobs: genereer één waardenset en voer één call uit per "
+"uitvoerbare job."
 
 #. module: populate
 #: model:ir.model.fields.selection,name:populate.selection__populate_job__operation__function
 msgid "Function"
-msgstr ""
+msgstr "Functie"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Function blocks require 'name'."
-msgstr ""
+msgstr "Functieblokken vereisen 'name'."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Function blocks use 'arg', not 'field'."
-msgstr ""
+msgstr "Functieblokken gebruiken 'arg', niet 'field'."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Function blocks use 'ref', not 'id'."
-msgstr ""
+msgstr "Functieblokken gebruiken 'ref', niet 'id'."
 
 #. module: populate
 #: model:ir.module.module,summary:base.module_populate
 msgid "Generate synthetic data for an Odoo database"
-msgstr ""
+msgstr "Synthetische gegevens genereren voor een Odoo-database"
 
 #. module: populate
 #: model:ir.module.module,description:base.module_populate
@@ -369,6 +390,8 @@ msgid ""
 "Generate synthetic data for an Odoo database, following a predefined "
 "blueprint. Used for performance testing."
 msgstr ""
+"Synthetische gegevens genereren voor een Odoo-database, volgens een vooraf "
+"gedefinieerde blueprint. Gebruikt voor prestatietesten."
 
 #. module: populate
 #. odoo-python
@@ -406,13 +429,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Imported blueprint '%(import_ref)s' must use XML."
-msgstr ""
+msgstr "Geïmporteerde blueprint '%(import_ref)s' moet XML gebruiken."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Imported blueprint '%(import_ref)s' was not found."
-msgstr ""
+msgstr "Geïmporteerde blueprint '%(import_ref)s' is niet gevonden."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__inherit_id
@@ -428,7 +451,7 @@ msgstr "Instructies"
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Invalid import namespace '%(namespace)s'."
-msgstr ""
+msgstr "Ongeldige import namespace '%(namespace)s'."
 
 #. module: populate
 #. odoo-python
@@ -447,6 +470,8 @@ msgid ""
 "Invalid target dependencies: %(invalid_targets)s. These targets do not exist "
 "in the operation block."
 msgstr ""
+"Ongeldige doelafhankelijkheden: %(invalid_targets)s. Deze doelen bestaan "
+"niet in het operation-blok."
 
 #. module: populate
 #. odoo-python
@@ -465,6 +490,8 @@ msgid ""
 "Invalid values %(invalid_values)s for %(target_type)s target. Allowed values "
 "are: %(possible_values)s."
 msgstr ""
+"Ongeldige waarden %(invalid_values)s voor %(target_type)s-doel. Toegestane "
+"waarden zijn: %(possible_values)s."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__is_done
@@ -511,24 +538,24 @@ msgstr "Laatst bijgewerkt op"
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__method_name
 msgid "Method Name"
-msgstr ""
+msgstr "Methodenaam"
 
 #. module: populate
 #: model:ir.model.fields,help:populate.field_populate_job__method_name
 msgid "Method called by function jobs."
-msgstr ""
+msgstr "Methode die wordt aangeroepen door functiejobs."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Missing 'model'."
-msgstr ""
+msgstr "'model' ontbreekt."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Missing 'operation'."
-msgstr ""
+msgstr "'operation' ontbreekt."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__res_model
@@ -554,7 +581,7 @@ msgstr "Modelnaam"
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Names used for multiple generated targets: %(names)s."
-msgstr ""
+msgstr "Namen gebruikt voor meerdere gegenereerde doelen: %(names)s."
 
 #. module: populate
 #. odoo-python
@@ -563,6 +590,8 @@ msgid ""
 "No generator specified for target '%(target)s' of type '%(type)s', and no "
 "default generator is registered for that target type."
 msgstr ""
+"Geen generator opgegeven voor doel '%(target)s' van type '%(type)s', en er "
+"is geen standaardgenerator geregistreerd voor dat doeltype."
 
 #. module: populate
 #. odoo-python
@@ -570,16 +599,18 @@ msgstr ""
 msgid ""
 "Null fraction must be strictly between 0 and 1, got %(null_ratio)s instead."
 msgstr ""
+"De null-fractie moet strikt tussen 0 en 1 liggen; in plaats daarvan is %"
+"(null_ratio)s verkregen."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_session__worker_count
 msgid "Number of parallel workers that will run jobs at the same time"
-msgstr ""
+msgstr "Aantal parallelle workers dat tegelijkertijd jobs uitvoert"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__operation
 msgid "Operation"
-msgstr ""
+msgstr "Bewerking"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__parallel
@@ -599,13 +630,13 @@ msgstr "Bovenliggend pad"
 #. module: populate
 #: model:ir.module.module,shortdesc:base.module_populate
 msgid "Populate"
-msgstr ""
+msgstr "Invullen"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Positional arg names must be contiguous indexes from '0'."
-msgstr ""
+msgstr "Positionele arg-namen moeten opeenvolgende indexen zijn vanaf '0'."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__definition_json
@@ -631,7 +662,7 @@ msgstr "Aantal records"
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Recursive blueprint composition detected for '%(blueprint)s'."
-msgstr ""
+msgstr "Recursieve blueprint-samenstelling gedetecteerd voor '%(blueprint)s'."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__ref
@@ -656,6 +687,12 @@ msgid ""
 "said reference.\n"
 "    "
 msgstr ""
+"Verwijst naar de batch records die door de job wordt gebruikt.\n"
+"    Als de jobbewerking 'create' is -> Annoteert de records voor "
+"verwijzing.\n"
+"    Als de jobbewerking 'write' of 'function' is -> Verwijst naar records "
+"met deze verwijzing.\n"
+"    "
 
 #. module: populate
 #: model:ir.model,name:populate.model_populate_model_data
@@ -695,7 +732,7 @@ msgstr "Grootte moet een positief geheel getal zijn, maar is %(size)s."
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Some blueprint definition(s) are invalid."
-msgstr ""
+msgstr "Sommige blueprint definition(s) zijn ongeldig."
 
 #. module: populate
 #. odoo-python
@@ -704,6 +741,8 @@ msgid ""
 "Step cannot be zero for the counter generator. Use `eval` with a static "
 "value instead."
 msgstr ""
+"De stap mag niet nul zijn voor de counter-generator. Gebruik in plaats "
+"daarvan `eval` met een statische waarde."
 
 #. module: populate
 #. odoo-python
@@ -719,7 +758,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/populate/models/job.py:0
 msgid "Target: '%s'"
-msgstr ""
+msgstr "Doel: '%s'"
 
 #. module: populate
 #. odoo-python
@@ -728,6 +767,8 @@ msgid ""
 "The blueprint '%(parent)s' does not have an XML definition, but '%(child)s' "
 "inherits from it."
 msgstr ""
+"De blueprint '%(parent)s' heeft geen XML-definitie, maar '%(child)s' erft "
+"ervan."
 
 #. module: populate
 #. odoo-python
@@ -736,6 +777,8 @@ msgid ""
 "The eval generator takes an expression directly instead of a lambda. Use 'x "
 "+ y' instead of 'lambda x, y: x + y'."
 msgstr ""
+"De eval-generator verwacht direct een expressie in plaats van een lambda. "
+"Gebruik 'x + y' in plaats van 'lambda x, y: x + y'."
 
 #. module: populate
 #. odoo-python
@@ -764,56 +807,56 @@ msgstr "De sessie %(session_id)s is al voltooid. Maak een nieuwe sessie aan."
 #. odoo-python
 #: code:addons/populate/generators/misc.py:0
 msgid "This Eval returns the same value, so it cannot be unique."
-msgstr ""
+msgstr "Deze Eval retourneert dezelfde waarde en kan dus niet uniek zijn."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/relation.py:0
 msgid "Unique cannot be used with the '%s' generator."
-msgstr ""
+msgstr "Unique kan niet worden gebruikt met de generator '%s'."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/scalar.py:0
 msgid "Unique cannot be used with the boolean generator."
-msgstr ""
+msgstr "Unique kan niet worden gebruikt met de booleaanse generator."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/choice.py:0
 msgid "Unique cannot be used with the selection generator."
-msgstr ""
+msgstr "Unique kan niet worden gebruikt met de selectiegenerator."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Unknown <import> attribute(s): %(attributes)s."
-msgstr ""
+msgstr "Onbekend(e) <import>-kenmerk(en): %(attributes)s."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Unknown field(s) on '%(model)s': %(fields)s."
-msgstr ""
+msgstr "Onbekend(e) veld(en) op '%(model)s': %(fields)s."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Unknown model '%(model)s'."
-msgstr ""
+msgstr "Onbekend model '%(model)s'."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Unknown operation '%(operation)s'."
-msgstr ""
+msgstr "Onbekende bewerking '%(operation)s'."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 #: code:addons/populate/models/job.py:0
 msgid "Unknown or non-callable method '%(method)s' on '%(model)s'."
-msgstr ""
+msgstr "Onbekende of niet-aanroepbare methode '%(method)s' op '%(model)s'."
 
 #. module: populate
 #. odoo-python
@@ -831,7 +874,7 @@ msgstr "Waarden mogen niet leeg zijn voor de cyclusgenerator."
 #. odoo-python
 #: code:addons/populate/generators/misc.py:0
 msgid "Weights cannot be provided for the cycle generator."
-msgstr ""
+msgstr "Gewichten kunnen niet worden opgegeven voor de cycle-generator."
 
 #. module: populate
 #. odoo-python
@@ -860,7 +903,7 @@ msgstr "Schrijven"
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Write blocks use 'ref', not 'id'."
-msgstr ""
+msgstr "Schrijfblokken gebruiken 'ref', niet 'id'."
 
 #. module: populate
 #. odoo-python

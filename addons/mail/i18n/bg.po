@@ -28,7 +28,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-11-28 22:42+0000\n"
 "Last-Translator: Toma Tomov <toma.tomov@gmail.com>\n"
 "Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-20/mail/"
@@ -1563,8 +1563,8 @@ msgid ""
 msgstr ""
 "Плановете за дейности се използват за възлагане на списък с дейности само с "
 "няколко кликвания\n"
-"                    (напр. „Въвеждане“, „Проследяване на потенциални клиенти"
-"“, „Среща за етап от проект“, ...)"
+"                    (напр. „Въвеждане“, „Проследяване на потенциални "
+"клиенти“, „Среща за етап от проект“, ...)"
 
 #. module: mail
 #: model:ir.model,name:mail.model_mail_activity_schedule
@@ -3745,7 +3745,8 @@ msgstr "Фирми"
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_alias_domain__company_ids
 msgid "Companies using this domain as default for sending mails"
-msgstr "Компании, използващи този домейн по подразбиране за изпращане на имейли"
+msgstr ""
+"Компании, използващи този домейн по подразбиране за изпращане на имейли"
 
 #. module: mail
 #: model:ir.model,name:mail.model_res_company
@@ -4777,8 +4778,8 @@ msgid ""
 "its invitation link. No value means display text (no voice/video)."
 msgstr ""
 "Определя как каналът ще се показва по подразбиране при отварянето му от "
-"връзката за покана. Без стойност означава показване на текст (без глас/видео)"
-"."
+"връзката за покана. Без стойност означава показване на текст (без глас/"
+"видео)."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_canned_response__is_editable
@@ -4789,7 +4790,8 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_canned_response__is_shared
 msgid "Determines if the canned_response is currently shared with other users"
-msgstr "Определя дали готовият отговор в момента е споделен с други потребители"
+msgstr ""
+"Определя дали готовият отговор в момента е споделен с други потребители"
 
 #. module: mail
 #. odoo-javascript
@@ -7416,8 +7418,8 @@ msgstr ""
 msgid ""
 "Invalid template or view source reference %(svalue)s, is %(model)s instead"
 msgstr ""
-"Невалидна препратка към шаблон или източник на изглед %(svalue)s, е %(model)"
-"s вместо това"
+"Невалидна препратка към шаблон или източник на изглед %(svalue)s, е %"
+"(model)s вместо това"
 
 #. module: mail
 #. odoo-python
@@ -8610,7 +8612,8 @@ msgstr ""
 #: code:addons/mail/static/src/discuss/call/common/call_settings.js:0
 #: code:addons/mail/static/src/discuss/call/common/device_select.js:0
 msgid "Media devices unobtainable. SSL might not be set up properly."
-msgstr "Медийните устройства са недостъпни. SSL може да не е настроен правилно."
+msgstr ""
+"Медийните устройства са недостъпни. SSL може да не е настроен правилно."
 
 #. module: mail
 #. odoo-javascript
@@ -10034,8 +10037,9 @@ msgstr "Само администратори имат право да експ�
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
-msgstr "Само администратори могат да променят полетата 'model' и 'res_id'."
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -10092,7 +10096,8 @@ msgstr "Само вътрешни потребители могат да кон�
 #. odoo-python
 #: code:addons/mail/models/res_users.py:0
 msgid "Only internal users can configure personal mail servers."
-msgstr "Само вътрешни потребители могат да конфигурират лични пощенски сървъри."
+msgstr ""
+"Само вътрешни потребители могат да конфигурират лични пощенски сървъри."
 
 #. module: mail
 #. odoo-python
@@ -12494,8 +12499,8 @@ msgstr ""
 #: code:addons/mail/wizard/mail_activity_schedule.py:0
 msgid "Selected user '%(user)s' cannot upload documents on model '%(model)s'"
 msgstr ""
-"Избраният потребител '%(user)s' не може да качва документи в модел '%(model)"
-"s'"
+"Избраният потребител '%(user)s' не може да качва документи в модел '%"
+"(model)s'"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__self_member_id
@@ -12867,6 +12872,12 @@ msgstr "Споделено с всички потребители"
 #: model:ir.model.fields,field_description:mail.field_mail_canned_response__source
 msgid "Shortcut"
 msgstr "Пряк път"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
+msgid "Show %(count)s more"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -13652,8 +13663,14 @@ msgid ""
 "\"%(plan_name)s\" because it is limited to the model \"%"
 "(activity_type_model)s\"."
 msgstr ""
-"Типът дейност „%(activity_type_name)s“ не е съвместим с плана „%(plan_name)s"
-"“, защото е ограничен до модела „%(activity_type_model)s“."
+"Типът дейност „%(activity_type_name)s“ не е съвместим с плана „%"
+"(plan_name)s“, защото е ограничен до модела „%(activity_type_model)s“."
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
@@ -13755,8 +13772,8 @@ msgid ""
 "                 Please make sure you are using the correct address or "
 "contact us at %(default_email)s instead."
 msgstr ""
-"Съобщението по-долу не можа да бъде прието от адреса %(alias_display_name)"
-"s.\n"
+"Съобщението по-долу не можа да бъде прието от адреса %"
+"(alias_display_name)s.\n"
 "                 Само %(contact_description)s имат право да се свързват с "
 "него.<br /><br />\n"
 "                 Моля, уверете се, че използвате правилния адрес или се "
@@ -13770,8 +13787,8 @@ msgid ""
 "(alias_display_name)s.\n"
 "Please try again later or contact %(company_name)s instead."
 msgstr ""
-"Съобщението по-долу не можа да бъде прието от адреса %(alias_display_name)"
-"s.\n"
+"Съобщението по-долу не можа да бъде прието от адреса %"
+"(alias_display_name)s.\n"
 "Моля, опитайте отново по-късно или се свържете с %(company_name)s вместо "
 "това."
 
@@ -14086,7 +14103,7 @@ msgstr "Това е началото на канала #%(channelName)s"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/chat_bubble.js:0
+#: code:addons/mail/static/src/core/common/thread_preview.js:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_item.js:0
 msgid "This is the start of your conversation"
 msgstr ""
@@ -16043,7 +16060,8 @@ msgstr "Можете да разговаряте само със съществ�
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/store_service.js:0
 msgid "You can only chat with partners that have a dedicated user."
-msgstr "Можете да разговаряте само с партньори, които имат собствен потребител."
+msgstr ""
+"Можете да разговаряте само с партньори, които имат собствен потребител."
 
 #. module: mail
 #. odoo-javascript
@@ -16122,6 +16140,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "You cannot pin messages in a read-only channel."
+msgstr ""
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_thread.py:0
+msgid "You cannot post on this record."
 msgstr ""
 
 #. module: mail
@@ -16553,8 +16577,8 @@ msgstr "напр. \"Приветствен имейл\""
 msgid ""
 "e.g. \"Welcome to MyCompany\" or \"Nice to meet you, {{ object.name }}\""
 msgstr ""
-"напр. \"Добре дошли в MyCompany\" или \"Приятно ми е да се запознаем, {{ "
-"object.name }}\""
+"напр. \"Добре дошли в MyCompany\" или \"Приятно ми е да се запознаем, "
+"{{ object.name }}\""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_domain_view_form
@@ -17082,6 +17106,9 @@ msgstr ""
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr ""
+
+#~ msgid "Only administrators can modify 'model' and 'res_id' fields."
+#~ msgstr "Само администратори могат да променят полетата 'model' и 'res_id'."
 
 #~ msgid "Unassigned"
 #~ msgstr "Неназначени"

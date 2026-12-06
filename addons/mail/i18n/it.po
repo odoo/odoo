@@ -18,8 +18,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-27 12:33+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-02 13:33+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-20/mail/it/"
 ">\n"
@@ -10231,8 +10231,9 @@ msgstr ""
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
-msgstr "Solo gli amministratori possono modificare i campi 'model' e 'res_id'."
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -13098,6 +13099,12 @@ msgstr "Scorciatoia"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
+msgid "Show %(count)s more"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/web/command_palette.js:0
 msgid "Show All Activities"
 msgstr "Mostra Tutte le attività"
@@ -13896,6 +13903,12 @@ msgstr ""
 "(activity_type_model)s\"."
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr ""
+
+#. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
 msgid "The category name must be unique"
 msgstr "Il nome della categoria deve essere unico"
@@ -14337,7 +14350,7 @@ msgstr "Questo è l'inizio del canale #%(channelName)s"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/chat_bubble.js:0
+#: code:addons/mail/static/src/core/common/thread_preview.js:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_item.js:0
 msgid "This is the start of your conversation"
 msgstr "Questo è l’inizio della tua conversazione"
@@ -14807,7 +14820,7 @@ msgstr "Fallimento traduzione"
 #. odoo-python
 #: code:addons/mail/controllers/google_translate.py:0
 msgid "Translation service unavailable"
-msgstr ""
+msgstr "Servizio di traduzione non disponibile"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
@@ -16415,6 +16428,12 @@ msgstr "Non è possibile fissare i messaggi in un canale di sola lettura."
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/models/mail_thread.py:0
+msgid "You cannot post on this record."
+msgstr ""
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/models/ir_actions_server.py:0
 msgid ""
 "You cannot set both an activity type and an activity plan on a server action."
@@ -17388,6 +17407,10 @@ msgstr ""
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr "🔒 Privato"
+
+#~ msgid "Only administrators can modify 'model' and 'res_id' fields."
+#~ msgstr ""
+#~ "Solo gli amministratori possono modificare i campi 'model' e 'res_id'."
 
 #~ msgid "Cannot search, too many messages"
 #~ msgstr "Impossibile effettuare la ricerca, troppi messaggi"

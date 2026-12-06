@@ -28,9 +28,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-23 15:34+0000\n"
-"Last-Translator: \"SERVINCOM SOLUCIONES S.\" <afebles@servincom.com>\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-01 09:15+0000\n"
+"Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/mail/es/"
 ">\n"
 "Language: es\n"
@@ -7691,9 +7691,9 @@ msgid ""
 "forgot to specify the related channel. To move forward, please make sure to "
 "provide the necessary channel information."
 msgstr ""
-"Parece que está intentando crear un miembro de canal, pero parece que ha "
-"olvidado especificar el canal relacionado. Si desea continuar, asegúrese de "
-"proporcionar la información necesaria sobre el canal."
+"Parece que estás intentando crear un miembro del canal, pero has olvidado "
+"especificar el canal relacionado. Para continuar, asegúrate de indicar la "
+"información necesaria del canal."
 
 #. module: mail
 #. odoo-javascript
@@ -10058,9 +10058,9 @@ msgstr "Solo los administradores pueden exportar mensajes de correo"
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
-"Solo los administradores pueden modificar los campos “model” y “res_id”."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -12905,6 +12905,12 @@ msgstr "Acceso rápido"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
+msgid "Show %(count)s more"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/web/command_palette.js:0
 msgid "Show All Activities"
 msgstr "Mostrar todas las actividades"
@@ -13696,6 +13702,12 @@ msgstr ""
 "\"%(plan_name)s\" porque está limitado al modelo \"%(activity_type_model)s\"."
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr ""
+
+#. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
 msgid "The category name must be unique"
 msgstr ""
@@ -14129,7 +14141,7 @@ msgstr "Este es el inicio del canal #%(channelName)s"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/chat_bubble.js:0
+#: code:addons/mail/static/src/core/common/thread_preview.js:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_item.js:0
 msgid "This is the start of your conversation"
 msgstr ""
@@ -16173,6 +16185,12 @@ msgstr ""
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/models/mail_thread.py:0
+msgid "You cannot post on this record."
+msgstr ""
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/models/ir_actions_server.py:0
 msgid ""
 "You cannot set both an activity type and an activity plan on a server action."
@@ -17128,6 +17146,10 @@ msgstr ""
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr ""
+
+#~ msgid "Only administrators can modify 'model' and 'res_id' fields."
+#~ msgstr ""
+#~ "Solo los administradores pueden modificar los campos “model” y “res_id”."
 
 #~ msgid ""
 #~ "Shortened language code used as the target for the translation request."

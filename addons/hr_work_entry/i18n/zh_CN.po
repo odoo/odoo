@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-10-22 05:33+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -3043,14 +3043,14 @@ msgid "Public holiday"
 msgstr "公共假日"
 
 #. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment
-msgid "Public holiday & temp.unemployment (act of God)"
-msgstr "公共假日和临时失业（不可抗力）"
-
-#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_upcomming_public_holiday
 msgid "Public holiday after termination"
 msgstr "离职后的公共假日"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment
+msgid "Public holiday during temp. unemployment"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment_no_onss
@@ -3453,12 +3453,18 @@ msgid "Sick Time Off"
 msgstr "病假"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_50
+msgid "Sick Time Off (50% Paid)"
+msgstr ""
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_pl_work_entry_type_sick_leave
 msgid "Sick Time Off (Paid at 80%)"
 msgstr "病假（按 80% 支付）"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_sa_work_entry_type_sick_leave_0
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_unpaid
 msgid "Sick Time Off (Unpaid)"
 msgstr "病假（无薪）"
 
@@ -4437,6 +4443,9 @@ msgstr "workentries_"
 #: code:addons/hr_work_entry/models/hr_time_rule_source_mixin.py:0
 msgid "… and %d more"
 msgstr "… 以及另外 %d 项"
+
+#~ msgid "Public holiday & temp.unemployment (act of God)"
+#~ msgstr "公共假日和临时失业（不可抗力）"
 
 #~ msgid "Absence equated foster care (Days 1 - 6 / NES)"
 #~ msgstr "视同寄养照护的缺勤（第 1 - 6 天 / NES）"

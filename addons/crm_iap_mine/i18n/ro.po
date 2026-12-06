@@ -17,7 +17,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-11-21 10:57+0000\n"
+"PO-Revision-Date: 2026-12-05 09:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "crm_iap_mine/ro/>\n"
@@ -43,7 +43,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/crm_iap_mine/models/crm_iap_lead_helpers.py:0
 msgid "%s's opportunity"
-msgstr "%s's oportunitate"
+msgstr "Oportunitatea asociată cu %s"
 
 #. module: crm_iap_mine
 #: model:mail.template,body_html:crm_iap_mine.lead_generation_no_credits
@@ -106,7 +106,7 @@ msgstr ""
 #. module: crm_iap_mine
 #: model_terms:ir.ui.view,arch_db:crm_iap_mine.crm_iap_lead_mining_request_view_form
 msgid "<span class=\"fw-normal o_stat_text o_translate_inline\">Leads</span>"
-msgstr "<span class=\"fw-normal o_stat_text o_translate_inline\">Leaduri</span>"
+msgstr "<span class=\"fw-normal o_stat_text o_translate_inline\">Piste</span>"
 
 #. module: crm_iap_mine
 #: model_terms:ir.ui.view,arch_db:crm_iap_mine.crm_iap_lead_mining_request_view_form
@@ -116,7 +116,7 @@ msgstr "<span class=\"o_form_label fw-normal\">angajați</span>"
 #. module: crm_iap_mine
 #: model_terms:ir.ui.view,arch_db:crm_iap_mine.crm_iap_lead_mining_request_view_form
 msgid "<span class=\"o_stat_text\">Leads</span>"
-msgstr "<span class=\"o_stat_text\">Oportunități</span>"
+msgstr "<span class=\"o_stat_text\">Piste</span>"
 
 #. module: crm_iap_mine
 #: model_terms:ir.ui.view,arch_db:crm_iap_mine.crm_iap_lead_mining_request_view_form
@@ -129,9 +129,9 @@ msgid ""
 "<span invisible=\"error_type != 'no_result'\">Your request did not return "
 "any result (no credits were used). Try removing some filters.</span>"
 msgstr ""
-"<span invisible=\"error_type != 'no_result'\">Cererea dvs. nu a fost "
-"procesată intrucât nu s-a gasit niciun rezultat (nu au fost utilizate "
-"credite). Încercați să eliminați unele filtre.</span>"
+"<span invisible=\"error_type != 'no_result'\">Cererea dvs. nu a returnat "
+"niciun rezultat (nu s-au consumat credite). Încercați să eliminați unele "
+"filtre.</span>"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.industry,name:crm_iap_mine.crm_iap_mine_industry_96
@@ -176,7 +176,7 @@ msgstr "Reparații auto și parcări"
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_mining_request__available_state_ids
 msgid "Available State"
-msgstr "Status disponibil"
+msgstr "State/provincii disponibile"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.industry,name:crm_iap_mine.crm_iap_mine_industry_15
@@ -207,17 +207,17 @@ msgstr "CEO"
 #. module: crm_iap_mine
 #: model:ir.model,name:crm_iap_mine.model_crm_iap_lead_industry
 msgid "CRM IAP Lead Industry"
-msgstr "Industria Pistelor CRM IAP"
+msgstr "Industrie pentru piste CRM IAP"
 
 #. module: crm_iap_mine
 #: model:ir.model,name:crm_iap_mine.model_crm_iap_lead_industry_division
 msgid "CRM IAP Lead Industry Division"
-msgstr "Divizie industrială pentru leaduri CRM IAP"
+msgstr "Divizie industrială pentru piste CRM IAP"
 
 #. module: crm_iap_mine
 #: model:ir.model,name:crm_iap_mine.model_crm_iap_lead_mining_request
 msgid "CRM Lead Mining Request"
-msgstr "Cerere de extragere a pistelor CRM"
+msgstr "Cerere de prospectare CRM"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.industry,name:crm_iap_mine.crm_iap_mine_industry_28
@@ -228,7 +228,7 @@ msgstr "Produse chimice"
 #. odoo-javascript
 #: code:addons/crm_iap_mine/static/src/js/tours/crm_iap_lead.js:0
 msgid "Click here to generate some leads."
-msgstr "Faceți clic aici pentru a genera câteva leaduri."
+msgstr "Faceți clic aici pentru a genera câteva piste."
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.industry,name:crm_iap_mine.crm_iap_mine_industry_12
@@ -239,7 +239,7 @@ msgstr "Exploatarea cărbunelui"
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_industry__color
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_role__color
 msgid "Color Index"
-msgstr "Index Culori"
+msgstr "Indice de culoare"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.industry,name:crm_iap_mine.crm_iap_mine_industry_48
@@ -250,17 +250,17 @@ msgstr "Comunicații"
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_mining_request__company_size_max
 msgid "Company Size Max"
-msgstr "Dimensiunea companiei Max"
+msgstr "Dimensiunea maximă a companiei"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.industry.division,name:crm_iap_mine.crm_iap_mine_division_c
 msgid "Construction"
-msgstr "Construcție"
+msgstr "Construcții"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.role,name:crm_iap_mine.crm_iap_mine_role_3
 msgid "Consulting"
-msgstr "Consultanta"
+msgstr "Consultanță"
 
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_mining_request__country_ids
@@ -271,7 +271,7 @@ msgstr "Țări"
 #. odoo-python
 #: code:addons/crm_iap_mine/models/crm_iap_lead_mining_request.py:0
 msgid "Create a Lead Mining Request"
-msgstr "Creați o cerere de extragere a pistelor"
+msgstr "Creați o cerere de prospectare"
 
 #. module: crm_iap_mine
 #: model:ir.model,website_form_label:crm_iap_mine.model_crm_lead
@@ -296,7 +296,7 @@ msgstr "Creat de"
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_role__create_date
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_seniority__create_date
 msgid "Created on"
-msgstr "Creat în"
+msgstr "Creat la"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.industry,name:crm_iap_mine.crm_iap_mine_industry_01
@@ -408,7 +408,7 @@ msgstr "Produse metalice prelucrate"
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_mining_request__filter_on_size
 msgid "Filter on Size"
-msgstr "Filtrează dimensiunea"
+msgstr "Filtrează după dimensiune"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.role,name:crm_iap_mine.crm_iap_mine_role_7
@@ -458,7 +458,7 @@ msgstr "De la"
 #. module: crm_iap_mine
 #: model:crm.iap.lead.industry,name:crm_iap_mine.crm_iap_mine_industry_25
 msgid "Furniture and Fixtures"
-msgstr "Mobilier și corpuri de iluminat"
+msgstr "Mobilier și accesorii"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.industry,name:crm_iap_mine.crm_iap_mine_industry_91
@@ -475,24 +475,25 @@ msgstr "Magazine cu produse diverse"
 #: code:addons/crm_iap_mine/models/crm_iap_lead_mining_request.py:0
 #: model_terms:ir.ui.view,arch_db:crm_iap_mine.crm_iap_lead_mining_request_view_form
 msgid "Generate Leads"
-msgstr "Generare Piste"
+msgstr "Generează piste"
 
 #. module: crm_iap_mine
 #: model:ir.module.module,summary:base.module_crm_iap_mine
 msgid "Generate Leads/Opportunities based on country, industries, size, etc."
 msgstr ""
-"Generează leaduri/oportunități în funcție de țară, industrie, dimensiune etc."
+"Generează piste/oportunități în funcție de țară, industrii și dimensiunea "
+"companiei."
 
 #. module: crm_iap_mine
 #. odoo-python
 #: code:addons/crm_iap_mine/models/crm_iap_lead_mining_request.py:0
 msgid "Generate new leads based on their country, industry, size, etc."
-msgstr "Generați noi piste în funcție de țara lor, industrie, dimensiune, etc."
+msgstr "Generați piste noi în funcție de țară, industrie, dimensiune etc."
 
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_mining_request__lead_ids
 msgid "Generated Lead / Opportunity"
-msgstr "Piste/ Opportunități Generate"
+msgstr "Piste/oportunități generate"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.role,name:crm_iap_mine.crm_iap_mine_role_9
@@ -537,7 +538,7 @@ msgstr "Administrarea resurselor umane"
 #. module: crm_iap_mine
 #: model:crm.iap.lead.role,name:crm_iap_mine.crm_iap_mine_role_10
 msgid "Human Resources"
-msgstr "Resurse Umane"
+msgstr "Resurse umane"
 
 #. module: crm_iap_mine
 #: model_terms:ir.ui.view,arch_db:crm_iap_mine.crm_iap_lead_mining_request_view_form
@@ -548,7 +549,7 @@ msgstr "Vreau să comand"
 #: model:mail.template,name:crm_iap_mine.lead_generation_no_credits
 #: model:mail.template,subject:crm_iap_mine.lead_generation_no_credits
 msgid "IAP Lead Generation Notification"
-msgstr "Notificare generare piste IAP"
+msgstr "Notificare privind generarea pistelor IAP"
 
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_helpers__id
@@ -634,7 +635,7 @@ msgstr "Ultima actualizare făcută de"
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_role__write_date
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_seniority__write_date
 msgid "Last Updated on"
-msgstr "Ultima actualizare pe"
+msgstr "Data ultimei actualizări"
 
 #. module: crm_iap_mine
 #: model:ir.model,name:crm_iap_mine.model_crm_lead
@@ -644,25 +645,25 @@ msgstr "Pistă"
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_mining_request__lead_credits
 msgid "Lead Credits"
-msgstr "Credite piste"
+msgstr "Credite pentru piste"
 
 #. module: crm_iap_mine
 #: model:ir.module.module,shortdesc:base.module_crm_iap_mine
 #: model:ir.ui.menu,name:crm_iap_mine.crm_menu_lead_generation
 msgid "Lead Generation"
-msgstr "Generare Pistă"
+msgstr "Generare de piste"
 
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_lead__lead_mining_request_id
 #: model_terms:ir.ui.view,arch_db:crm_iap_mine.crm_iap_lead_mining_request_view_search
 msgid "Lead Mining Request"
-msgstr "Cerere de extragere pistă"
+msgstr "Cerere de prospectare"
 
 #. module: crm_iap_mine
 #: model:ir.actions.act_window,name:crm_iap_mine.crm_iap_lead_mining_request_action
 #: model:ir.ui.menu,name:crm_iap_mine.crm_iap_lead_mining_request_menu_action
 msgid "Lead Mining Requests"
-msgstr "Cereri de extragere pistă"
+msgstr "Cereri de prospectare"
 
 #. module: crm_iap_mine
 #: model:ir.model.fields.selection,name:crm_iap_mine.selection__crm_iap_lead_mining_request__lead_type__lead
@@ -783,7 +784,7 @@ msgstr "Aveți nevoie de ajutor pentru a vă atinge ținta?"
 #. odoo-python
 #: code:addons/crm_iap_mine/models/crm_iap_lead_mining_request.py:0
 msgid "New"
-msgstr "Nou(ă)"
+msgstr "Nou"
 
 #. module: crm_iap_mine
 #: model:ir.model.fields.selection,name:crm_iap_mine.selection__crm_iap_lead_mining_request__error_type__no_result
@@ -814,7 +815,7 @@ msgstr "Exploatarea mineralelor nemetalifere"
 #. odoo-javascript
 #: code:addons/crm_iap_mine/static/src/js/tours/crm_iap_lead.js:0
 msgid "Now, just let the magic happen!"
-msgstr "Acum, lasă magia să se întâmple!"
+msgstr "Acum, lăsați magia să se întâmple!"
 
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_mining_request__lead_count
@@ -835,7 +836,7 @@ msgstr "Extracția petrolului și gazelor"
 #. module: crm_iap_mine
 #: model:crm.iap.lead.role,name:crm_iap_mine.crm_iap_mine_role_14
 msgid "Operations"
-msgstr "Operații"
+msgstr "Operațiuni"
 
 #. module: crm_iap_mine
 #: model:ir.model.fields.selection,name:crm_iap_mine.selection__crm_iap_lead_mining_request__lead_type__opportunity
@@ -847,7 +848,7 @@ msgstr "Oportunități"
 #. odoo-python
 #: code:addons/crm_iap_mine/models/crm_iap_lead_mining_request.py:0
 msgid "Opportunity created by Odoo Lead Generation"
-msgstr "Oportunitate creată de Instrumentul de generare pistă Odoo"
+msgstr "Oportunitate creată de instrumentul Odoo de generare a pistelor"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.role,name:crm_iap_mine.crm_iap_mine_role_15
@@ -862,12 +863,12 @@ msgstr "Produse din hârtie"
 #. module: crm_iap_mine
 #: model:ir.model,name:crm_iap_mine.model_crm_iap_lead_role
 msgid "People Role"
-msgstr "Rolul oamenilor"
+msgstr "Roluri profesionale"
 
 #. module: crm_iap_mine
 #: model:ir.model,name:crm_iap_mine.model_crm_iap_lead_seniority
 msgid "People Seniority"
-msgstr "Vechimea oamenilor"
+msgstr "Niveluri de senioritate"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.industry,name:crm_iap_mine.crm_iap_mine_industry_72
@@ -882,7 +883,7 @@ msgstr "Rafinarea petrolului"
 #. module: crm_iap_mine
 #: model_terms:ir.ui.view,arch_db:crm_iap_mine.crm_iap_lead_mining_request_view_form
 msgid "Pick States..."
-msgstr "Alegeți județe..."
+msgstr "Alegeți statele/provinciile..."
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.industry,name:crm_iap_mine.crm_iap_mine_industry_46
@@ -943,7 +944,7 @@ msgstr "Transport feroviar"
 #: model:crm.iap.lead.industry,name:crm_iap_mine.crm_iap_mine_industry_65
 #: model:crm.iap.lead.role,name:crm_iap_mine.crm_iap_mine_role_19
 msgid "Real Estate"
-msgstr "Proprietate imobiliara"
+msgstr "Imobiliare"
 
 #. module: crm_iap_mine
 #: model:crm.iap.lead.industry,name:crm_iap_mine.crm_iap_mine_industry_79
@@ -984,12 +985,12 @@ msgstr "Reîncearcă"
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_role__reveal_id
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_seniority__reveal_id
 msgid "Reveal"
-msgstr "A dezvălui"
+msgstr "Reveal"
 
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_role__name
 msgid "Role Name"
-msgstr "Nume Rol"
+msgstr "Nume rol"
 
 #. module: crm_iap_mine
 #: model:ir.model.constraint,message:crm_iap_mine.constraint_crm_iap_lead_role_name_uniq
@@ -1014,7 +1015,7 @@ msgstr "Grupă SIC"
 #. module: crm_iap_mine
 #: model:crm.iap.lead.role,name:crm_iap_mine.crm_iap_mine_role_22
 msgid "Sale"
-msgstr "Vânzare"
+msgstr "Vânzări"
 
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_mining_request__team_id
@@ -1068,7 +1069,7 @@ msgstr "Antreprenori specializați"
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_mining_request__state_ids
 msgid "States"
-msgstr "Stări"
+msgstr "State/provincii"
 
 #. module: crm_iap_mine
 #: model:ir.model.fields,field_description:crm_iap_mine.field_crm_iap_lead_mining_request__state

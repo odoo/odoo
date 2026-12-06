@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:39+0000\n"
-"PO-Revision-Date: 2026-11-21 18:59+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-05 16:50+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "account_edi_ubl_cii/ro/>\n"
@@ -169,7 +169,7 @@ msgid ""
 "At least one of the following fields %(field_list)s is required on %"
 "(record)s."
 msgstr ""
-"Cel puțin unul dintre următoarele câmpuri %(field_list)s este necesar pe %"
+"Cel puțin unul dintre câmpurile %(field_list)s este obligatoriu pentru %"
 "(record)s."
 
 #. module: account_edi_ubl_cii
@@ -207,7 +207,7 @@ msgstr "Scheme de rutare disponibile"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_category_code__b
 msgid "B - Transferred (VAT), In Italy"
-msgstr "B - Transferat (TVA), în Italia"
+msgstr "B - TVA transferată în Italia"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_xml_ubl_de
@@ -260,16 +260,16 @@ msgstr "Lipsește codul țării cumpărătorului [IBR-011]."
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Electronic Address / Endpoint ID is missing [IBR-080]."
 msgstr ""
-"Lipsește adresa electronică / ID-ul punctului final al cumpărătorului [IBR-"
-"080]."
+"Lipsește adresa electronică / ID-ul punctului final al cumpărătorului "
+"[IBR-080]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Electronic Address Scheme Identifier is missing [IBR-063]."
 msgstr ""
-"Lipsește identificatorul schemei adresei electronice a cumpărătorului [IBR-"
-"063]."
+"Lipsește identificatorul schemei adresei electronice a cumpărătorului "
+"[IBR-063]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -281,13 +281,13 @@ msgstr "Lipsește numele cumpărătorului [IBR-007]."
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_move.py:0
 msgid "Cannot decode origin file, try by importing it again"
-msgstr "Fișierul sursă nu poate fi decodat. Încercați să îl importați din nou."
+msgstr "Fișierul sursă nu poate fi decodat. Încercați să îl importați din nou"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_move.py:0
 msgid "Cannot find the origin file, try by importing it again"
-msgstr "Fișierul sursă nu a fost găsit. Încercați să îl importați din nou."
+msgstr "Fișierul sursă nu a fost găsit. Încercați să îl importați din nou"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -317,7 +317,8 @@ msgstr "Cod unic unitate organizatorică iPA"
 msgid ""
 "Common functions for EDI documents: generate the data, the constraints, etc"
 msgstr ""
-"Funcții comune pentru documente EDI: generarea datelor, constrângerilor etc."
+"Funcții comune pentru documentele EDI: generarea datelor, verificarea "
+"constrângerilor etc"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_res_company
@@ -329,7 +330,7 @@ msgstr "Companie"
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl.py:0
 #: code:addons/account_edi_ubl_cii/models/account_edi_xml_ubl_20.py:0
 msgid "Conditional cash/payment discount"
-msgstr "Reducere condiționată la plată/numerar"
+msgstr "Reducere sau majorare condiționată de plata anticipată"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -366,6 +367,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid ""
+"Could not retrieve a partner corresponding to '%s' with the same endpoint. A "
+"new partner was created."
+msgstr ""
+"Nu s-a putut găsi un partener corespunzător pentru „%s” cu același endpoint. "
+"A fost creat un partener nou."
+
+#. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
+msgid ""
 "Could not retrieve a partner corresponding to '%s'. A new partner was "
 "created."
 msgstr ""
@@ -379,8 +390,8 @@ msgid ""
 "Could not retrieve currency: %s. Did you enable the multicurrency option and "
 "activate the currency?"
 msgstr ""
-"Nu s-a putut găsi moneda: %s. Ai activat opțiunea de monedă multiplă și ai "
-"activat moneda?"
+"Nu s-a putut găsi moneda: %s. Ați activat opțiunea pentru mai multe monede "
+"și moneda respectivă?"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -389,8 +400,18 @@ msgid ""
 "Could not retrieve partner with details: Name: %(name)s, Vat: %(vat)s, "
 "Phone: %(phone)s, Email: %(email)s"
 msgstr ""
-"Nu s-a putut găsi partenerul cu detalii: Nume: %(name)s, TVA: %(vat)s, "
-"Telefon: %(phone)s, Email: %(email)s"
+"Nu s-a putut găsi partenerul cu următoarele date: nume: %(name)s, TVA: %"
+"(vat)s, telefon: %(phone)s, e-mail: %(email)s"
+
+#. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
+msgid ""
+"Could not retrieve the tax for line '%(line)s': a new tax '%(tax_name)s' was "
+"created."
+msgstr ""
+"Nu s-a putut găsi taxa pentru linia „%(line)s”: a fost creată o taxă nouă „%"
+"(tax_name)s”."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -401,15 +422,12 @@ msgstr "Nu s-a putut găsi taxa: %(amount)s %% pentru linia '%(line)s'."
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
-msgid "Could not retrieve the tax: %(tax_percentage)s %% for line '%(line)s'."
-msgstr "Nu s-a putut găsi taxa: %(tax_percentage)s %% pentru linia '%(line)s'."
-
-#. module: account_edi_ubl_cii
-#. odoo-python
-#: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
-msgid "Could not retrieve the tax: %s for the document level allowance/charge."
+msgid ""
+"Could not retrieve the tax: %(amount)s %% for the document level allowance/"
+"charge."
 msgstr ""
-"Nu s-a putut găsi taxa: %s pentru discount/majorare la nivel de document."
+"Nu s-a putut găsi taxa: %(amount)s %% pentru reducerea sau majorarea la "
+"nivel de document."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,website_form_label:account_edi_ubl_cii.model_res_partner
@@ -460,7 +478,7 @@ msgstr "SE Danemarca"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__routing_scheme__0130
 msgid "Directorates of the European Commission"
-msgstr "Directorate ale Comisiei Europene"
+msgstr "Direcțiile Comisiei Europene"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -589,7 +607,7 @@ msgstr "Fiecare linie de factură trebuie să aibă cel puțin o taxă."
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__routing_scheme__em
 msgid "Electronic mail"
-msgstr "Poștă electronică"
+msgstr "E-mail"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -623,7 +641,7 @@ msgstr "Export în afara UE"
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_xml_cii
 msgid "Factur-x/ZUGFeRD CII 2.2.0"
-msgstr "Factur-x/ZUGFeRD CII 2.2.0"
+msgstr "Factur-X/ZUGFeRD CII 2.2.0"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__routing_scheme__au
@@ -712,7 +730,7 @@ msgstr "TVA Franța"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_category_code__g
 msgid "G - Free export item, VAT not charged"
-msgstr "G - Articol de export gratuit, TVA neaplicat"
+msgstr "G - Bunuri exportate fără TVA"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -737,7 +755,7 @@ msgstr "Reducere generală"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl.py:0
 msgid "General upsell"
-msgstr "Vânzare suplimentară generală"
+msgstr "Majorare generală"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -931,7 +949,8 @@ msgstr "Înregistrare jurnal"
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_category_code__k
 msgid "K - VAT exempt for EEA intra-community supply of goods and services"
 msgstr ""
-"K - Scutit de TVA pentru livrări intracomunitare de bunuri și servicii în SEE"
+"K - Scutit de TVA pentru livrările intracomunitare de bunuri și servicii în "
+"SEE"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__routing_scheme__9919
@@ -941,7 +960,7 @@ msgstr "Codul registrului companiilor (Germania)"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_category_code__l
 msgid "L - Canary Islands general indirect tax"
-msgstr "L - Impozit general indirect Insulele Canare"
+msgstr "L - Taxă generală indirectă din Insulele Canare"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__routing_scheme__0218
@@ -980,8 +999,8 @@ msgstr "Linia %s: lipsește cantitatea facturată [IBR-022]."
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Invoiced quantity unit of measure code is missing [IBR-023]."
 msgstr ""
-"Linia %s: lipsește codul unității de măsură pentru cantitatea facturată [IBR-"
-"023]."
+"Linia %s: lipsește codul unității de măsură pentru cantitatea facturată "
+"[IBR-023]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1092,7 +1111,7 @@ msgstr "Norvegia Org.nr."
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_category_code__o
 msgid "O - Services outside scope of tax"
-msgstr "O - Servicii în afara domeniului de aplicare a taxei"
+msgstr "O - Servicii în afara sferei de aplicare a TVA"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__routing_scheme__an
@@ -1148,7 +1167,7 @@ msgstr "TVA Portugalia"
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_uom_uom
 msgid "Product Unit of Measure"
-msgstr "Unitate de măsură produs"
+msgstr "Unitatea de măsură a produsului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_ir_actions_report
@@ -1256,16 +1275,16 @@ msgstr "Lipsește codul țării vânzătorului [IBR-009]."
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Electronic Address / Endpoint ID is missing [IBR-081]."
 msgstr ""
-"Lipsește adresa electronică / ID-ul punctului final al vânzătorului [IBR-"
-"081]."
+"Lipsește adresa electronică / ID-ul punctului final al vânzătorului "
+"[IBR-081]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Electronic Address Scheme Identifier is missing [IBR-062]."
 msgstr ""
-"Lipsește identificatorul schemei adresei electronice a vânzătorului [IBR-"
-"062]."
+"Lipsește identificatorul schemei adresei electronice a vânzătorului "
+"[IBR-062]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1347,17 +1366,17 @@ msgstr "Taxa '%(tax_name)s' nu este validă: %(error_message)s"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields,field_description:account_edi_ubl_cii.field_account_tax__ubl_cii_tax_category_code
 msgid "Tax Category Code"
-msgstr "Cod categorie taxă"
+msgstr "Codul categoriei TVA"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields,field_description:account_edi_ubl_cii.field_account_tax__ubl_cii_tax_exemption_reason
 msgid "Tax Exemption Reason"
-msgstr "Motivul scutirii de taxă"
+msgstr "Motivul scutirii de TVA"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields,field_description:account_edi_ubl_cii.field_account_tax__ubl_cii_tax_exemption_reason_code
 msgid "Tax Exemption Reason Code"
-msgstr "Cod motiv scutire taxă"
+msgstr "Codul motivului de scutire de TVA"
 
 #. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.layout_invoices_generated_by_odoo
@@ -1382,8 +1401,8 @@ msgid ""
 "Taxes of category 'Service outside scope of tax' shall not be mixed with tax "
 "from other categories. You should split your invoice in two"
 msgstr ""
-"Taxele din categoria „Serviciu în afara domeniului de aplicare a taxei” nu "
-"trebuie combinate cu taxe din alte categorii. Împărțiți factura în două."
+"Taxele din categoria „Serviciu în afara sferei de aplicare a taxei” nu "
+"trebuie combinate cu taxe din alte categorii. Împărțiți factura în două"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.constraint,message:account_edi_ubl_cii.constraint_uom_uom_unece_code_unique
@@ -1422,7 +1441,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_cen_en16931.py:0
 msgid "The VAT of the %s should be prefixed with its country code."
-msgstr "TVA-ul pentru %s ar trebui să fie prefixat cu codul țării."
+msgstr "Codul de TVA pentru %s trebuie să înceapă cu prefixul țării."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1453,13 +1472,13 @@ msgstr "Moneda '%s' nu este activă."
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid "The element %(record)s is required on %(field_list)s."
-msgstr "Elementul %(record)s este obligatoriu pe %(field_list)s."
+msgstr "Elementul %(record)s este obligatoriu pentru câmpurile %(field_list)s."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid "The field %(field)s is required on %(record)s."
-msgstr "Câmpul %(field)s este obligatoriu pe %(record)s."
+msgstr "Câmpul %(field)s este obligatoriu pentru %(record)s."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1467,7 +1486,8 @@ msgstr "Câmpul %(field)s este obligatoriu pe %(record)s."
 #: code:addons/account_edi_ubl_cii/models/account_edi_xml_cii_facturx.py:0
 msgid "The field 'Sanitized Account Number' is required on the Recipient Bank."
 msgstr ""
-"Câmpul 'Număr de cont igienizat' este obligatoriu la banca destinatarului."
+"Câmpul „Număr de cont normalizat” este obligatoriu pentru contul bancar al "
+"destinatarului."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1622,8 +1642,8 @@ msgid ""
 "VATEX-EU-132-1A - Exempt based on article 132, section 1 (a) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1A - Scutit conform articolului 132, secțiunea 1 (a) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1A - Scutit în temeiul articolului 132 alineatul (1) litera (a) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1b
@@ -1631,8 +1651,8 @@ msgid ""
 "VATEX-EU-132-1B - Exempt based on article 132, section 1 (b) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1B - Scutit conform articolului 132, secțiunea 1 (b) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1B - Scutit în temeiul articolului 132 alineatul (1) litera (b) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1c
@@ -1640,8 +1660,8 @@ msgid ""
 "VATEX-EU-132-1C - Exempt based on article 132, section 1 (c) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1C - Scutit conform articolului 132, secțiunea 1 (c) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1C - Scutit în temeiul articolului 132 alineatul (1) litera (c) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1d
@@ -1649,8 +1669,8 @@ msgid ""
 "VATEX-EU-132-1D - Exempt based on article 132, section 1 (d) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1D - Scutit conform articolului 132, secțiunea 1 (d) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1D - Scutit în temeiul articolului 132 alineatul (1) litera (d) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1e
@@ -1658,8 +1678,8 @@ msgid ""
 "VATEX-EU-132-1E - Exempt based on article 132, section 1 (e) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1E - Scutit conform articolului 132, secțiunea 1 (e) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1E - Scutit în temeiul articolului 132 alineatul (1) litera (e) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1f
@@ -1667,8 +1687,8 @@ msgid ""
 "VATEX-EU-132-1F - Exempt based on article 132, section 1 (f) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1F - Scutit conform articolului 132, secțiunea 1 (f) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1F - Scutit în temeiul articolului 132 alineatul (1) litera (f) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1g
@@ -1676,8 +1696,8 @@ msgid ""
 "VATEX-EU-132-1G - Exempt based on article 132, section 1 (g) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1G - Scutit conform articolului 132, secțiunea 1 (g) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1G - Scutit în temeiul articolului 132 alineatul (1) litera (g) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1h
@@ -1685,8 +1705,8 @@ msgid ""
 "VATEX-EU-132-1H - Exempt based on article 132, section 1 (h) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1H - Scutit conform articolului 132, secțiunea 1 (h) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1H - Scutit în temeiul articolului 132 alineatul (1) litera (h) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1i
@@ -1694,8 +1714,8 @@ msgid ""
 "VATEX-EU-132-1I - Exempt based on article 132, section 1 (i) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1I - Scutit conform articolului 132, secțiunea 1 (i) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1I - Scutit în temeiul articolului 132 alineatul (1) litera (i) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1j
@@ -1703,8 +1723,8 @@ msgid ""
 "VATEX-EU-132-1J - Exempt based on article 132, section 1 (j) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1J - Scutit conform articolului 132, secțiunea 1 (j) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1J - Scutit în temeiul articolului 132 alineatul (1) litera (j) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1k
@@ -1712,8 +1732,8 @@ msgid ""
 "VATEX-EU-132-1K - Exempt based on article 132, section 1 (k) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1K - Scutit conform articolului 132, secțiunea 1 (k) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1K - Scutit în temeiul articolului 132 alineatul (1) litera (k) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1l
@@ -1721,8 +1741,8 @@ msgid ""
 "VATEX-EU-132-1L - Exempt based on article 132, section 1 (l) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1L - Scutit conform articolului 132, secțiunea 1 (l) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1L - Scutit în temeiul articolului 132 alineatul (1) litera (l) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1m
@@ -1730,8 +1750,8 @@ msgid ""
 "VATEX-EU-132-1M - Exempt based on article 132, section 1 (m) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1M - Scutit conform articolului 132, secțiunea 1 (m) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1M - Scutit în temeiul articolului 132 alineatul (1) litera (m) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1n
@@ -1739,8 +1759,8 @@ msgid ""
 "VATEX-EU-132-1N - Exempt based on article 132, section 1 (n) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1N - Scutit conform articolului 132, secțiunea 1 (n) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1N - Scutit în temeiul articolului 132 alineatul (1) litera (n) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1o
@@ -1748,8 +1768,8 @@ msgid ""
 "VATEX-EU-132-1O - Exempt based on article 132, section 1 (o) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1O - Scutit conform articolului 132, secțiunea 1 (o) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1O - Scutit în temeiul articolului 132 alineatul (1) litera (o) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1p
@@ -1757,8 +1777,8 @@ msgid ""
 "VATEX-EU-132-1P - Exempt based on article 132, section 1 (p) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1P - Scutit conform articolului 132, secțiunea 1 (p) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1P - Scutit în temeiul articolului 132 alineatul (1) litera (p) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132-1q
@@ -1766,8 +1786,8 @@ msgid ""
 "VATEX-EU-132-1Q - Exempt based on article 132, section 1 (q) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-132-1Q - Scutit conform articolului 132, secțiunea 1 (q) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-132-1Q - Scutit în temeiul articolului 132 alineatul (1) litera (q) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-135-1
@@ -1792,8 +1812,8 @@ msgid ""
 "VATEX-EU-143-1A - Exempt based on article 143, section 1 (a) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1A - Scutit conform articolului 143, secțiunea 1 (a) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1A - Scutit în temeiul articolului 143 alineatul (1) litera (a) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-143-1b
@@ -1801,8 +1821,8 @@ msgid ""
 "VATEX-EU-143-1B - Exempt based on article 143, section 1 (b) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1B - Scutit conform articolului 143, secțiunea 1 (b) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1B - Scutit în temeiul articolului 143 alineatul (1) litera (b) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-143-1c
@@ -1810,8 +1830,8 @@ msgid ""
 "VATEX-EU-143-1C - Exempt based on article 143, section 1 (c) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1C - Scutit conform articolului 143, secțiunea 1 (c) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1C - Scutit în temeiul articolului 143 alineatul (1) litera (c) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-143-1d
@@ -1819,8 +1839,8 @@ msgid ""
 "VATEX-EU-143-1D - Exempt based on article 143, section 1 (d) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1D - Scutit conform articolului 143, secțiunea 1 (d) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1D - Scutit în temeiul articolului 143 alineatul (1) litera (d) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-143-1e
@@ -1828,8 +1848,8 @@ msgid ""
 "VATEX-EU-143-1E - Exempt based on article 143, section 1 (e) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1E - Scutit conform articolului 143, secțiunea 1 (e) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1E - Scutit în temeiul articolului 143 alineatul (1) litera (e) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-143-1f
@@ -1837,8 +1857,8 @@ msgid ""
 "VATEX-EU-143-1F - Exempt based on article 143, section 1 (f) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1F - Scutit conform articolului 143, secțiunea 1 (f) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1F - Scutit în temeiul articolului 143 alineatul (1) litera (f) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-143-1fa
@@ -1846,8 +1866,8 @@ msgid ""
 "VATEX-EU-143-1FA - Exempt based on article 143, section 1 (fa) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1FA - Scutit conform articolului 143, secțiunea 1 (fa) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1FA - Scutit în temeiul articolului 143 alineatul (1) litera "
+"(fa) din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-143-1g
@@ -1855,8 +1875,8 @@ msgid ""
 "VATEX-EU-143-1G - Exempt based on article 143, section 1 (g) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1G - Scutit conform articolului 143, secțiunea 1 (g) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1G - Scutit în temeiul articolului 143 alineatul (1) litera (g) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-143-1h
@@ -1864,8 +1884,8 @@ msgid ""
 "VATEX-EU-143-1H - Exempt based on article 143, section 1 (h) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1H - Scutit conform articolului 143, secțiunea 1 (h) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1H - Scutit în temeiul articolului 143 alineatul (1) litera (h) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-143-1i
@@ -1873,8 +1893,8 @@ msgid ""
 "VATEX-EU-143-1I - Exempt based on article 143, section 1 (i) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1I - Scutit conform articolului 143, secțiunea 1 (i) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1I - Scutit în temeiul articolului 143 alineatul (1) litera (i) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-143-1j
@@ -1882,8 +1902,8 @@ msgid ""
 "VATEX-EU-143-1J - Exempt based on article 143, section 1 (j) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1J - Scutit conform articolului 143, secțiunea 1 (j) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1J - Scutit în temeiul articolului 143 alineatul (1) litera (j) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-143-1k
@@ -1891,8 +1911,8 @@ msgid ""
 "VATEX-EU-143-1K - Exempt based on article 143, section 1 (k) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1K - Scutit conform articolului 143, secțiunea 1 (k) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1K - Scutit în temeiul articolului 143 alineatul (1) litera (k) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-143-1l
@@ -1900,16 +1920,16 @@ msgid ""
 "VATEX-EU-143-1L - Exempt based on article 143, section 1 (l) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-143-1L - Scutit conform articolului 143, secțiunea 1 (l) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-143-1L - Scutit în temeiul articolului 143 alineatul (1) litera (l) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-144
 msgid ""
 "VATEX-EU-144 - Exempt based on article 144 of Council Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-144 - Scutit conform articolului 144 din Directiva Consiliului 2006/"
-"112/CE"
+"VATEX-EU-144 - Scutit conform articolului 144 din Directiva Consiliului "
+"2006/112/CE"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-146-1e
@@ -1917,8 +1937,8 @@ msgid ""
 "VATEX-EU-146-1E - Exempt based on article 146 section 1 (e) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-146-1E - Scutit conform articolului 146 secțiunea 1 (e) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-146-1E - Scutit în temeiul articolului 146 alineatul (1) litera (e) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-148
@@ -1934,8 +1954,8 @@ msgid ""
 "VATEX-EU-148-A - Exempt based on article 148, section (a) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-148-A - Scutit conform articolului 148, secțiunea (a) din Directiva "
-"Consiliului 2006/112/CE"
+"VATEX-EU-148-A - Scutit în temeiul articolului 148 litera (a) din Directiva "
+"2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-148-b
@@ -1943,8 +1963,8 @@ msgid ""
 "VATEX-EU-148-B - Exempt based on article 148, section (b) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-148-B - Scutit conform articolului 148, secțiunea (b) din Directiva "
-"Consiliului 2006/112/CE"
+"VATEX-EU-148-B - Scutit în temeiul articolului 148 litera (b) din Directiva "
+"2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-148-c
@@ -1952,8 +1972,8 @@ msgid ""
 "VATEX-EU-148-C - Exempt based on article 148, section (c) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-148-C - Scutit conform articolului 148, secțiunea (c) din Directiva "
-"Consiliului 2006/112/CE"
+"VATEX-EU-148-C - Scutit în temeiul articolului 148 litera (c) din Directiva "
+"2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-148-d
@@ -1961,8 +1981,8 @@ msgid ""
 "VATEX-EU-148-D - Exempt based on article 148, section (d) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-148-D - Scutit conform articolului 148, secțiunea (d) din Directiva "
-"Consiliului 2006/112/CE"
+"VATEX-EU-148-D - Scutit în temeiul articolului 148 litera (d) din Directiva "
+"2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-148-e
@@ -1970,8 +1990,8 @@ msgid ""
 "VATEX-EU-148-E - Exempt based on article 148, section (e) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-148-E - Scutit conform articolului 148, secțiunea (e) din Directiva "
-"Consiliului 2006/112/CE"
+"VATEX-EU-148-E - Scutit în temeiul articolului 148 litera (e) din Directiva "
+"2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-148-f
@@ -1979,8 +1999,8 @@ msgid ""
 "VATEX-EU-148-F - Exempt based on article 148, section (f) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-148-F - Scutit conform articolului 148, secțiunea (f) din Directiva "
-"Consiliului 2006/112/CE"
+"VATEX-EU-148-F - Scutit în temeiul articolului 148 litera (f) din Directiva "
+"2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-148-g
@@ -1988,8 +2008,8 @@ msgid ""
 "VATEX-EU-148-G - Exempt based on article 148, section (g) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-148-G - Scutit conform articolului 148, secțiunea (g) din Directiva "
-"Consiliului 2006/112/CE"
+"VATEX-EU-148-G - Scutit în temeiul articolului 148 litera (g) din Directiva "
+"2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-151
@@ -2005,8 +2025,8 @@ msgid ""
 "VATEX-EU-151-1A - Exempt based on article 151, section 1 (a) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-151-1A - Scutit conform articolului 151, secțiunea 1 (a) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-151-1A - Scutit în temeiul articolului 151 alineatul (1) litera (a) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-151-1aa
@@ -2014,8 +2034,8 @@ msgid ""
 "VATEX-EU-151-1AA - Exempt based on article 151, section 1 (aa) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-151-1AA - Scutit conform articolului 151, secțiunea 1 (aa) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-151-1AA - Scutit în temeiul articolului 151 alineatul (1) litera "
+"(aa) din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-151-1b
@@ -2023,8 +2043,8 @@ msgid ""
 "VATEX-EU-151-1B - Exempt based on article 151, section 1 (b) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-151-1B - Scutit conform articolului 151, secțiunea 1 (b) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-151-1B - Scutit în temeiul articolului 151 alineatul (1) litera (b) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-151-1c
@@ -2032,8 +2052,8 @@ msgid ""
 "VATEX-EU-151-1C - Exempt based on article 151, section 1 (c) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-151-1C - Scutit conform articolului 151, secțiunea 1 (c) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-151-1C - Scutit în temeiul articolului 151 alineatul (1) litera (c) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-151-1d
@@ -2041,8 +2061,8 @@ msgid ""
 "VATEX-EU-151-1D - Exempt based on article 151, section 1 (d) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-151-1D - Scutit conform articolului 151, secțiunea 1 (d) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-151-1D - Scutit în temeiul articolului 151 alineatul (1) litera (d) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-151-1e
@@ -2050,24 +2070,24 @@ msgid ""
 "VATEX-EU-151-1E - Exempt based on article 151, section 1 (e) of Council "
 "Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-151-1E - Scutit conform articolului 151, secțiunea 1 (e) din "
-"Directiva Consiliului 2006/112/CE"
+"VATEX-EU-151-1E - Scutit în temeiul articolului 151 alineatul (1) litera (e) "
+"din Directiva 2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-153
 msgid ""
 "VATEX-EU-153 - Exempt based on article 153 of Council Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-153 - Scutit conform articolului 153 din Directiva Consiliului 2006/"
-"112/CE"
+"VATEX-EU-153 - Scutit conform articolului 153 din Directiva Consiliului "
+"2006/112/CE"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-159
 msgid ""
 "VATEX-EU-159 - Exempt based on article 159 of Council Directive 2006/112/EC"
 msgstr ""
-"VATEX-EU-159 - Scutit conform articolului 159 din Directiva Consiliului 2006/"
-"112/CE"
+"VATEX-EU-159 - Scutit conform articolului 159 din Directiva Consiliului "
+"2006/112/CE"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-309
@@ -2083,8 +2103,8 @@ msgid ""
 "VATEX-EU-79-C - Exempt based on article 79, point c of Council Directive "
 "2006/112/EC"
 msgstr ""
-"VATEX-EU-79-C - Scutit conform articolului 79, punctul c din Directiva "
-"Consiliului 2006/112/CE"
+"VATEX-EU-79-C - Scutit în temeiul articolului 79 litera (c) din Directiva "
+"2006/112/CE a Consiliului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-ae
@@ -2096,12 +2116,12 @@ msgstr "VATEX-EU-AE - Taxare inversă"
 msgid ""
 "VATEX-EU-D - Intra-Community acquisition from second hand means of transport"
 msgstr ""
-"VATEX-EU-D - Achiziție intracomunitară de mijloace de transport second hand"
+"VATEX-EU-D - Achiziție intracomunitară de mijloace de transport second-hand"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-f
 msgid "VATEX-EU-F - Intra-Community acquisition of second hand goods"
-msgstr "VATEX-EU-F - Achiziție intracomunitară de bunuri second hand"
+msgstr "VATEX-EU-F - Achiziție intracomunitară de bunuri second-hand"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-g
@@ -2128,7 +2148,7 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-o
 msgid "VATEX-EU-O - Not subject to VAT"
-msgstr "VATEX-EU-O - Neimpozabil TVA"
+msgstr "VATEX-EU-O - Nu este supus TVA-ului"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-298sexdeciesa
@@ -2354,8 +2374,8 @@ msgid ""
 "VATEX-FR-CNWVAT - France domestic Credit Notes without VAT, due to supplier "
 "forfeit of VAT for discount"
 msgstr ""
-"VATEX-FR-CNWVAT - Note de credit interne Franța fără TVA, din cauza "
-"renunțării furnizorului la TVA pentru discount"
+"VATEX-FR-CNWVAT - Note de credit interne în Franța, fără TVA, deoarece "
+"furnizorul renunță la TVA pentru reducere"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-f
@@ -2365,7 +2385,7 @@ msgstr "VATEX-FR-F - Vânzări de bunuri second-hand"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-franchise
 msgid "VATEX-FR-FRANCHISE - France domestic VAT franchise in base"
-msgstr "VATEX-FR-FRANCHISE - Franciză TVA internă Franța la bază"
+msgstr "VATEX-FR-FRANCHISE - Regimul francez de scutire de TVA"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-i
@@ -2408,13 +2428,13 @@ msgstr "Adresă X.400 pentru textul e-mailului"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_move.py:0
 msgid "You can only (un)group lines of a draft invoice"
-msgstr "Puteți grupa/degrupa liniile doar pentru o factură în ciornă."
+msgstr "Puteți grupa sau degrupa liniile doar pentru o factură în ciornă"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_move.py:0
 msgid "You can only group lines of an invoice"
-msgstr "Puteți grupa liniile doar pentru o factură."
+msgstr "Puteți grupa liniile doar pentru o factură în ciornă"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -2430,9 +2450,9 @@ msgid ""
 "Invoice line (BG-25) shall be categorized with an Invoiced item VAT category "
 "code (BT-151)."
 msgstr ""
-"Trebuie să incluzi cel puțin o taxă pe fiecare linie de factură. [BR-CO-04] "
-"- Fiecare linie de factură (BG-25) trebuie să fie categorisită cu un cod de "
-"categorie TVA pentru articolul facturat (BT-151)."
+"Trebuie să includeți cel puțin o taxă pe fiecare linie de factură. [BR-"
+"CO-04] - Fiecare linie de factură (BG-25) trebuie încadrată într-o categorie "
+"TVA pentru articolul facturat (BT-151)."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_category_code__z
@@ -2479,6 +2499,16 @@ msgstr "fx"
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
 msgid "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
 msgstr "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
+
+#~ msgid ""
+#~ "Could not retrieve the tax: %(tax_percentage)s %% for line '%(line)s'."
+#~ msgstr ""
+#~ "Nu s-a putut găsi taxa: %(tax_percentage)s %% pentru linia '%(line)s'."
+
+#~ msgid ""
+#~ "Could not retrieve the tax: %s for the document level allowance/charge."
+#~ msgstr ""
+#~ "Nu s-a putut găsi taxa: %s pentru discount/majorare la nivel de document."
 
 #~ msgid ""
 #~ "%s should have a KVK or OIN number set in Company ID field or as Peppol e-"

@@ -14,8 +14,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-23 19:33+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-01 23:30+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/"
 "odoo-20/hr_work_entry/pt_BR/>\n"
@@ -590,12 +590,12 @@ msgstr "Licença por luto – Cônjuge/Filho"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_paternity_company
 msgid "Birth Leave (days 1-3)"
-msgstr ""
+msgstr "Licença de nascimento (dias 1-3)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_paternity_legal
 msgid "Birth Leave (days 4-20)"
-msgstr ""
+msgstr "Licença de nascimento (dias 4-20)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_breast_feeding
@@ -979,7 +979,7 @@ msgstr "Dezembro"
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.resource_calendar_attendance_view_form
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.resource_calendar_attendance_view_tree
 msgid "Default: Work"
-msgstr ""
+msgstr "Padrão: Trabalho"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,help:hr_work_entry.field_hr_time_rule__working_hours_mode
@@ -1129,7 +1129,7 @@ msgstr "Desemprego econômico"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_training_time_off
 msgid "Educational leave"
-msgstr ""
+msgstr "Licença educacional"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_training_time_off_with_meal_voucher
@@ -1200,7 +1200,7 @@ msgstr "Tolerância do empregador"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_european
 msgid "European Leave"
-msgstr ""
+msgstr "Licença europeia"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_hk_work_entry_type_examination_leave
@@ -1337,7 +1337,7 @@ msgstr "Primeiro dia de ausência devido ao mau tempo no canteiro de obras"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_flemish_training_time_off
 msgid "Flemish Training Leave"
-msgstr ""
+msgstr "Licença de treinamento flamenga"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_flemish_training_time_off_with_meal_voucher
@@ -1357,7 +1357,7 @@ msgstr "Seguidores (usuários)"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_foster_care
 msgid "Foster Care Leave"
-msgstr ""
+msgstr "Licença de acolhimento familiar"
 
 #. module: hr_work_entry
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.hr_time_rule_view_form
@@ -1779,7 +1779,7 @@ msgstr ""
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_work_accident_unassimilated
 msgid "Industrial accident (31d-6m)"
-msgstr ""
+msgstr "Acidente de trabalho (31d-6m)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_work_accident_second_week
@@ -3086,14 +3086,14 @@ msgid "Public holiday"
 msgstr "Feriados públicos"
 
 #. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment
-msgid "Public holiday & temp.unemployment (act of God)"
-msgstr "Feriados e desemprego temporário (força maior)"
-
-#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_upcomming_public_holiday
 msgid "Public holiday after termination"
 msgstr "Feriado após a rescisão"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment
+msgid "Public holiday during temp. unemployment"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment_no_onss
@@ -3499,12 +3499,18 @@ msgid "Sick Time Off"
 msgstr "Folga por atestado médico"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_50
+msgid "Sick Time Off (50% Paid)"
+msgstr ""
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_pl_work_entry_type_sick_leave
 msgid "Sick Time Off (Paid at 80%)"
 msgstr "Licença médica (remunerada a 80%)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_sa_work_entry_type_sick_leave_0
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_unpaid
 msgid "Sick Time Off (Unpaid)"
 msgstr "Licença médica (não remunerada)"
 
@@ -3590,7 +3596,7 @@ msgstr "Feriado estatutário"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_strike
 msgid "Strike Absence"
-msgstr ""
+msgstr "Ausência por greve"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_jo_work_entry_type_study
@@ -3842,7 +3848,7 @@ msgstr "Quinta-feira"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_credit_time
 msgid "Time Credit"
-msgstr ""
+msgstr "Crédito de tempo"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.ge_work_entry_type_compensatory
@@ -4041,12 +4047,12 @@ msgstr "Não pago"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_sectoral_compensatory_rest
 msgid "Unpaid Compensatory Rest"
-msgstr ""
+msgstr "Descanso compensatório não remunerado"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.be_work_entry_type_unpaid_leave
 msgid "Unpaid Leave"
-msgstr ""
+msgstr "Licença não remunerada"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_ch_swissdec_unpaid_wt
@@ -4507,6 +4513,9 @@ msgstr "workentries_"
 #: code:addons/hr_work_entry/models/hr_time_rule_source_mixin.py:0
 msgid "… and %d more"
 msgstr "… e %d mais"
+
+#~ msgid "Public holiday & temp.unemployment (act of God)"
+#~ msgstr "Feriados e desemprego temporário (força maior)"
 
 #~ msgid "Absence equated foster care (Days 1 - 6 / NES)"
 #~ msgstr "A ausência foi equiparada à acolhida familiar (Dias 1 a 6 / NES)"

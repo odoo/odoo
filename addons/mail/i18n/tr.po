@@ -42,9 +42,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-09 18:33+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-04 02:33+0000\n"
+"Last-Translator: Burkay Yıldızhan <seyil@odoo.com>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-20/mail/tr/"
 ">\n"
 "Language: tr\n"
@@ -52,7 +52,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mail
 #: model:ir.module.module,description:base.module_mail
@@ -342,7 +342,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_empty_channel.js:0
 msgid "%(count)s followers"
-msgstr ""
+msgstr "%(count)s takipçi"
 
 #. module: mail
 #. odoo-python
@@ -793,7 +793,7 @@ msgstr "1 Mesaj"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_empty_channel.js:0
 msgid "1 follower"
-msgstr ""
+msgstr "1 takipçi"
 
 #. module: mail
 #. odoo-javascript
@@ -10196,8 +10196,9 @@ msgstr "Yalnızca yöneticiler posta iletisini dışa aktarabilir"
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
-msgstr "Yalnızca yöneticiler 'model' ve 'res_id' alanlarını değiştirebilir."
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -13046,6 +13047,12 @@ msgstr "Kısayol"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
+msgid "Show %(count)s more"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/web/command_palette.js:0
 msgid "Show All Activities"
 msgstr "Tüm Etkinlikleri Göster"
@@ -13836,6 +13843,12 @@ msgstr ""
 "modeline sınırlı olduğu için \"%(plan_name)s\" planıyla uyumlu değil."
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr ""
+
+#. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
 msgid "The category name must be unique"
 msgstr "Kategori adı benzersiz olmalıdır"
@@ -14265,7 +14278,7 @@ msgstr "Bu #%(channelName)s kanalının başlangıcıdır"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/chat_bubble.js:0
+#: code:addons/mail/static/src/core/common/thread_preview.js:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_item.js:0
 msgid "This is the start of your conversation"
 msgstr "Bu, sohbetinizin başlangıcıdır"
@@ -16327,6 +16340,12 @@ msgstr "Salt okunur bir kanalda mesajları sabitleyemezsiniz."
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/models/mail_thread.py:0
+msgid "You cannot post on this record."
+msgstr ""
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/models/ir_actions_server.py:0
 msgid ""
 "You cannot set both an activity type and an activity plan on a server action."
@@ -17298,6 +17317,9 @@ msgstr ""
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr "🔒 Özel"
+
+#~ msgid "Only administrators can modify 'model' and 'res_id' fields."
+#~ msgstr "Yalnızca yöneticiler 'model' ve 'res_id' alanlarını değiştirebilir."
 
 #~ msgid "followers"
 #~ msgstr "takipçiler"

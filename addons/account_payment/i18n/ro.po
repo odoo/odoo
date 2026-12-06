@@ -15,7 +15,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-11-20 06:17+0000\n"
+"PO-Revision-Date: 2026-12-04 20:05+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "account_payment/ro/>\n"
@@ -41,12 +41,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/account_payment/static/src/interactions/portal_my_invoices_payment_list.js:0
 msgid "%s day(s) overdue"
-msgstr "%s zi(le) întârziere"
+msgstr "cu %s zile întârziere"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_success
 msgid "<b>Communication: </b>"
-msgstr "<b>Comunicare:</b>"
+msgstr "<b>Comunicare: </b>"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_my_invoices_payment
@@ -55,14 +55,15 @@ msgid ""
 "none d-md-inline\"> Pay Now</span>"
 msgstr ""
 "<i class=\"oi oi-filled\" data-icon=\"arrow_circle_right\"/><span class=\"d-"
-"none d-md-inline\">Achită acum</span>"
+"none d-md-inline\"> Achită acum</span>"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_page_inherit_payment
 msgid ""
 "<i class=\"oi oi-fw oi-filled\" data-icon=\"arrow_circle_right\"/> Pay Now"
 msgstr ""
-"<i class=\"oi oi-fw oi-filled\" data-icon=\"arrow_circle_right\"/>Achită acum"
+"<i class=\"oi oi-fw oi-filled\" data-icon=\"arrow_circle_right\"/> Achită "
+"acum"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_my_invoices_payment
@@ -95,7 +96,8 @@ msgstr "<i class=\"oi oi-fw\" data-icon=\"check_circle\"/>În așteptare"
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_page_inherit_payment
 msgid "<i class=\"oi oi-fw\" data-icon=\"check_circle\"/> Processing Payment"
-msgstr "<i class=\"oi oi-fw\" data-icon=\"check_circle\"/> Procesare plată"
+msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"check_circle\"/> Plată în curs de procesare"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_my_invoices_payment
@@ -135,8 +137,7 @@ msgstr ""
 #: code:addons/account_payment/wizards/payment_link_wizard.py:0
 msgid "A discount will be applied if the customer pays before %s included."
 msgstr ""
-"Se va aplica o reducere dacă clientul plătește înainte de data de %s "
-"inclusiv."
+"Se va aplica o reducere dacă clientul plătește cel târziu la data de %s."
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_payment
@@ -157,7 +158,7 @@ msgstr "O tranzacție de plată cu referința %s există deja."
 #. odoo-python
 #: code:addons/account_payment/models/account_payment.py:0
 msgid "A token is required to create a new payment transaction."
-msgstr "Un jeton este necesar pentru a crea o nouă tranzacție de plată."
+msgstr "Este necesar un token pentru a crea o tranzacție de plată nouă."
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_transaction_form
@@ -178,7 +179,7 @@ msgstr "Sumă"
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_account_payment__amount_available_for_refund
 msgid "Amount Available For Refund"
-msgstr "Valoare disponibilă pentru rambursare"
+msgstr "Sumă disponibilă pentru rambursare"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_link_wizard__invoice_amount_due
@@ -194,7 +195,7 @@ msgstr "Valoare de"
 #: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__amount_paid
 #: model:ir.model.fields,field_description:account_payment.field_account_move__amount_paid
 msgid "Amount paid"
-msgstr "Valoare achitată"
+msgstr "Sumă plătită"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
@@ -209,12 +210,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__authorized_transaction_ids
 #: model:ir.model.fields,field_description:account_payment.field_account_move__authorized_transaction_ids
 msgid "Authorized Transactions"
-msgstr "Tranzacții Autorizate"
+msgstr "Tranzacții autorizate"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
 msgid "Capture Transaction"
-msgstr "Captați Tranzacție"
+msgstr "Încasează tranzacția"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_refund_wizard_view_form
@@ -236,7 +237,7 @@ msgstr "Creat de"
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__create_date
 msgid "Created on"
-msgstr "Creat în"
+msgstr "Creat la"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__currency_id
@@ -273,9 +274,7 @@ msgstr "Afișează ratele deschise"
 msgid ""
 "Done, your online payment has been successfully processed. Thank you for "
 "your order."
-msgstr ""
-"Finalizat, plata online a fost procesată cu succes. Vă mulțumim pentru "
-"comanda dumneavoastră."
+msgstr "Plata online a fost procesată cu succes. Vă mulțumim pentru comandă."
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_link_wizard__epd_info
@@ -293,8 +292,8 @@ msgid ""
 "Enable customers to pay invoices on the portal and post payments when "
 "transactions are processed."
 msgstr ""
-"Permiteți clienților să plătească facturile în portal și să înregistrați "
-"plățile la procesarea tranzacțiilor."
+"Permiteți clienților să plătească facturile în portal; plățile se "
+"înregistrează la procesarea tranzacțiilor."
 
 #. module: account_payment
 #: model:ir.model.fields.selection,name:account_payment.selection__payment_refund_wizard__support_refund__full_only
@@ -304,7 +303,7 @@ msgstr "Doar integral"
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_payment_link_wizard
 msgid "Generate Sales Payment Link"
-msgstr "Generați linkul de plată a vânzărilor"
+msgstr "Generare link de plată pentru vânzări"
 
 #. module: account_payment
 #: model:ir.actions.act_window,name:account_payment.action_invoice_order_generate_link
@@ -319,7 +318,7 @@ msgstr "Are reducere eligibilă pentru plata anticipată"
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__has_pending_refund
 msgid "Has a pending refund"
-msgstr "Are un rambursare în așteptare"
+msgstr "Are o rambursare în așteptare"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_account_journal__id
@@ -348,7 +347,7 @@ msgstr ""
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.res_config_settings_view_form
 msgid "Invoice Online Payment"
-msgstr "Plată online factură"
+msgstr "Plată online a facturii"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_transaction_form
@@ -365,7 +364,7 @@ msgstr "Facturi"
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_my_home_overdue_invoice
 msgid "Invoices &amp; Bills"
-msgstr "Facturi și note de plată"
+msgstr "Facturi și facturi de furnizor"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_transaction__invoices_count
@@ -472,17 +471,17 @@ msgstr "Parțial"
 #: model:ir.model,name:account_payment.model_account_payment_register
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_payment
 msgid "Pay"
-msgstr "Plătește"
+msgstr "Achită"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_payment_paid
 msgid "Pay Invoice"
-msgstr "Plătește factura"
+msgstr "Achită factura"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_res_config_settings__pay_invoices_online
 msgid "Pay Invoices Online"
-msgstr "Plătește facturile online"
+msgstr "Achită facturile online"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_docs_entry
@@ -498,7 +497,7 @@ msgstr "Achită acum"
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_my_home_overdue_invoice
 msgid "Pay overdue"
-msgstr "Plătește restanța"
+msgstr "Achită facturile restante"
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_account_payment
@@ -515,12 +514,12 @@ msgstr "Plată - cont"
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__payment_amount
 msgid "Payment Amount"
-msgstr "Valoare plată"
+msgstr "Suma plății"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_provider__journal_id
 msgid "Payment Journal"
-msgstr "Jurnal plată"
+msgstr "Jurnal de plăți"
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_account_payment_method
@@ -530,7 +529,7 @@ msgstr "Metoda de plată"
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_account_payment_method_line
 msgid "Payment Method Line"
-msgstr "Linie metodă de plată"
+msgstr "Linie de metodă de plată"
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_payment_provider
@@ -541,7 +540,7 @@ msgstr "Furnizor de plată"
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_payment_refund_wizard
 msgid "Payment Refund Wizard"
-msgstr "Asistent rambursare plată"
+msgstr "Asistent de rambursare a plății"
 
 #. module: account_payment
 #: model:ir.model,name:account_payment.model_payment_transaction
@@ -549,7 +548,7 @@ msgstr "Asistent rambursare plată"
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__transaction_id
 #: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
 msgid "Payment Transaction"
-msgstr "Tranzacție plată"
+msgstr "Tranzacție de plată"
 
 #. module: account_payment
 #. odoo-python
@@ -581,22 +580,22 @@ msgstr "Referință"
 #: model_terms:ir.ui.view,arch_db:account_payment.payment_refund_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:account_payment.view_account_payment_form_inherit_payment
 msgid "Refund"
-msgstr "Retur"
+msgstr "Rambursare"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__amount_to_refund
 msgid "Refund Amount"
-msgstr "Valoare de rambursare"
+msgstr "Sumă de rambursat"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_payment_refund_wizard__refunded_amount
 msgid "Refunded Amount"
-msgstr "Valoare rambursată"
+msgstr "Sumă rambursată"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.view_account_payment_form_inherit_payment
 msgid "Refunds"
-msgstr "Returnări"
+msgstr "Rambursări"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_account_payment__refunds_count
@@ -616,18 +615,18 @@ msgstr "Token de plată salvat"
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_account_payment_register__payment_token_id
 msgid "Saved payment token"
-msgstr "Jeton de Plată Salvat"
+msgstr "Token de plată salvat"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_account_payment__source_payment_id
 msgid "Source Payment"
-msgstr "Plată Sursă"
+msgstr "Plată inițială"
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_account_payment__suitable_payment_token_ids
 #: model:ir.model.fields,field_description:account_payment.field_account_payment_register__suitable_payment_token_ids
 msgid "Suitable Payment Token"
-msgstr "Token de plată potrivit"
+msgstr "Token de plată compatibil"
 
 #. module: account_payment
 #. odoo-python
@@ -663,7 +662,7 @@ msgstr "Parametrii furnizați sunt nevalizi."
 #. module: account_payment
 #: model:ir.model.fields,help:account_payment.field_account_payment__source_payment_id
 msgid "The source payment of related refund payments"
-msgstr "Sursa plăților de rambursare asociate"
+msgstr "Plata inițială aferentă rambursărilor asociate"
 
 #. module: account_payment
 #. odoo-python
@@ -694,7 +693,7 @@ msgstr ""
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_error
 msgid "There was an error processing your payment: transaction failed.<br/>"
-msgstr "A apărut o eroare la procesarea plății: tranzacție eșuată<br/>"
+msgstr "A apărut o eroare la procesarea plății: tranzacția a eșuat.<br/>"
 
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.portal_invoice_error
@@ -723,7 +722,7 @@ msgstr "Această factură nu este validată."
 #. odoo-python
 #: code:addons/account_payment/models/account_move.py:0
 msgid "This is not an outgoing invoice."
-msgstr "Aceasta nu este o factură de ieșire."
+msgstr "Aceasta nu este o factură de vânzare."
 
 #. module: account_payment
 #: model:ir.model.fields,field_description:account_payment.field_account_bank_statement_line__transaction_count
@@ -751,7 +750,7 @@ msgstr "Folosește metoda de plată electronică"
 #. module: account_payment
 #: model_terms:ir.ui.view,arch_db:account_payment.account_invoice_view_form_inherit_payment
 msgid "Void Transaction"
-msgstr "Tranzacție nulă"
+msgstr "Anulează tranzacția"
 
 #. module: account_payment
 #. odoo-python
@@ -792,7 +791,7 @@ msgstr "Comanda dumneavoastră este în curs de procesare."
 #. odoo-javascript
 #: code:addons/account_payment/static/src/interactions/portal_my_invoices_payment_list.js:0
 msgid "due in %s day(s)"
-msgstr "scadent în %s zi(le)"
+msgstr "scadent peste %s zile"
 
 #. module: account_payment
 #. odoo-javascript

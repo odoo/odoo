@@ -11,8 +11,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-21 09:32+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-03 16:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "account_peppol/ro/>\n"
@@ -340,8 +340,8 @@ msgid ""
 "A 0% tax cannot use Tax Category 'S' (Standard). Please update the Tax "
 "Category in the Advanced Options of the tax configuration."
 msgstr ""
-"O taxă de 0% nu poate folosi categoria fiscală „S” (Standard). Actualizați "
-"categoria fiscală în Opțiuni avansate din configurarea taxei."
+"O taxă de 0% nu poate avea categoria de TVA „S” (Standard). Actualizați "
+"categoria de TVA din opțiunile avansate ale configurării taxei."
 
 #. module: account_peppol
 #. odoo-python
@@ -401,7 +401,7 @@ msgid ""
 "same values for GroupId and FragmentNum"
 msgstr ""
 "A fost primit un fragment, dar un mesaj de fragment primit anterior avea "
-"aceleași valori pentru GroupId și FragmentNum."
+"aceleași valori pentru GroupId și FragmentNum"
 
 #. module: account_peppol
 #. odoo-python
@@ -635,7 +635,7 @@ msgid ""
 "with this MPC"
 msgstr ""
 "O intrare din funcția de rutare asociază mesajul unui MPC pentru preluare, "
-"dar MSH-ul intermediar nu poate stoca mesajul cu acest MPC."
+"dar MSH-ul intermediar nu poate stoca mesajul cu acest MPC"
 
 #. module: account_peppol
 #. odoo-python
@@ -805,7 +805,7 @@ msgstr "Nu se poate înregistra un utilizator cu o aplicație %s"
 #. odoo-python
 #: code:addons/account_peppol/models/account_move_send.py:0
 msgid "Check Partner(s)"
-msgstr "Verifică partenerul(ii)"
+msgstr "Verificați partenerii"
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_account_peppol_clarification__code
@@ -817,7 +817,8 @@ msgstr "Cod"
 msgid ""
 "Common functions for EDI documents: generate the data, the constraints, etc"
 msgstr ""
-"Funcții comune pentru documentele EDI: generează datele, constrângerile etc."
+"Funcții comune pentru documentele EDI: generarea datelor, a constrângerilor "
+"etc"
 
 #. module: account_peppol
 #: model:ir.model,name:account_peppol.model_res_company
@@ -1137,7 +1138,7 @@ msgstr "Accesați modulul"
 #. odoo-javascript
 #: code:addons/account_peppol/static/src/components/peppol_info/peppol_info.js:0
 msgid "Got it !"
-msgstr "Am înţeles !"
+msgstr "Am înțeles !"
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_account_edi_common__id
@@ -2367,22 +2368,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/account_peppol/static/src/web/account_move_list_controller.js:0
 msgid ""
-"The following %s document(s) were sent via Peppol / PDP and will be left "
-"untouched. If you need to modify them, you must issue a credit or debit "
-"note:\n"
-"\n"
-"• %s"
-msgstr ""
-"Următorul număr de document(e) (%s) a/au fost trimis(e) prin Peppol / PDP și "
-"nu vor fi modificate. Pentru a le modifica, trebuie să emiteți o notă de "
-"credit sau de debit:\n"
-"\n"
-"• %s"
-
-#. module: account_peppol
-#. odoo-javascript
-#: code:addons/account_peppol/static/src/web/account_move_list_controller.js:0
-msgid ""
 "The following %s draft Peppol document(s) will be cancelled:\n"
 "\n"
 "• %s"
@@ -2506,6 +2491,8 @@ msgid ""
 "There was an error while importing the bill, you can find attached the "
 "incoming XML"
 msgstr ""
+"A apărut o eroare la importul facturii furnizorului. Fișierul XML primit "
+"este atașat"
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.account_peppol_view_move_form
@@ -2516,7 +2503,7 @@ msgstr "A apărut o eroare la trimiterea acestei facturi prin Peppol."
 #. odoo-python
 #: code:addons/account_peppol/exceptions.py:0
 msgid "There was an error with the Peppol Request"
-msgstr "A apărut o eroare la cererea Peppol."
+msgstr "A apărut o eroare la cererea Peppol"
 
 #. module: account_peppol
 #. odoo-python
@@ -2805,7 +2792,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid "You can now send and receive electronic invoices via Peppol"
-msgstr "Poți trimite și primi acum facturi electronice prin Peppol."
+msgstr "Puteți trimite și primi acum facturi electronice prin Peppol"
 
 #. module: account_peppol
 #. odoo-python
@@ -3054,6 +3041,19 @@ msgstr "pentru a trimite facturi, dar aceasta"
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
 msgid "uses"
 msgstr "utilizări"
+
+#~ msgid ""
+#~ "The following %s document(s) were sent via Peppol / PDP and will be left "
+#~ "untouched. If you need to modify them, you must issue a credit or debit "
+#~ "note:\n"
+#~ "\n"
+#~ "• %s"
+#~ msgstr ""
+#~ "Următorul număr de document(e) (%s) a/au fost trimis(e) prin Peppol / PDP "
+#~ "și nu vor fi modificate. Pentru a le modifica, trebuie să emiteți o notă "
+#~ "de credit sau de debit:\n"
+#~ "\n"
+#~ "• %s"
 
 #~ msgid ""
 #~ "You cannot reset to draft invoices that were sent via Peppol / PDP. If "

@@ -28,7 +28,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-04 17:44+0000\n"
-"PO-Revision-Date: 2026-10-15 10:33+0000\n"
+"PO-Revision-Date: 2026-12-03 10:35+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-20/"
 "stock_landed_costs/fi/>\n"
@@ -37,7 +37,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: stock_landed_costs
 #: model:ir.module.module,description:base.module_stock_landed_costs
@@ -49,6 +49,12 @@ msgid ""
 "split of these costs among their stock moves in order to take them into "
 "account in your stock valuation.\n"
 msgstr ""
+"\n"
+"Kokonaiskustannusten hallinta\n"
+"=======================\n"
+"Tämän moduulin avulla voit lisätä helposti käreilykustannuksia ja päättää "
+"niiden jakamisesta varastosiirtojen kesken, jotta ne voidaan huomioida "
+"varaston arvonmäärityksessä.\n"
 
 #. module: stock_landed_costs
 #. odoo-python
@@ -101,7 +107,7 @@ msgstr "Toimenpiteen poikkeuksen tyyli"
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "Toimenpidesuunnitelmat"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__activity_state
@@ -137,18 +143,18 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:stock_landed_costs.view_product_landed_cost_form
 #: model_terms:ir.ui.view,arch_db:stock_landed_costs.view_stock_landed_cost_form
 msgid "All Products"
-msgstr ""
+msgstr "Kaikki tuotteet"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__allowed_product_ids
 msgid "Allowed Product"
-msgstr ""
+msgstr "Sallittu tuote"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_product_product__landed_cost_on_product_ids
 #: model:ir.model.fields,field_description:stock_landed_costs.field_product_template__landed_cost_on_product_ids
 msgid "Apply Landed Cost On"
-msgstr ""
+msgstr "Lisää kokonaiskustannus kohteeseen"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__target_model
@@ -628,7 +634,7 @@ msgstr "Keräily"
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__pickings_count
 msgid "Pickings Count"
-msgstr ""
+msgstr "Keräilyjen määrä"
 
 #. module: stock_landed_costs
 #. odoo-python
@@ -746,6 +752,10 @@ msgid ""
 "the AVCO or FIFO methods will have their calculated value affected by landed "
 "costs."
 msgstr ""
+"Kokonaiskustannus lisätään oletuksena vain näihin tuotteisiin, jos ne "
+"sisältyvät siirtoon.\n"
+"Vaikka kokonaiskustannukset voi lisätä kaikkiin tavaroihin, ne vaikuttavat "
+"vain AVCO- tai FIFO-menetelmällä arvostettujen tuotteiden laskettuun arvoon."
 
 #. module: stock_landed_costs
 #: model_terms:ir.ui.view,arch_db:stock_landed_costs.view_stock_landed_cost_search
@@ -789,7 +799,7 @@ msgstr ""
 #. module: stock_landed_costs
 #: model:ir.model,name:stock_landed_costs.model_stock_valuation_adjustment_lines
 msgid "Valuation Adjustment Line"
-msgstr ""
+msgstr "Arvonkorjausrivi"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_landed_cost__valuation_adjustment_lines
@@ -810,7 +820,7 @@ msgstr "Tilavuus"
 #. module: stock_landed_costs
 #: model:ir.module.module,shortdesc:base.module_stock_landed_costs
 msgid "WMS Landed Costs"
-msgstr ""
+msgstr "Varastonhallintajärjestelmän kokonaiskustannukset"
 
 #. module: stock_landed_costs
 #: model:ir.model.fields,field_description:stock_landed_costs.field_stock_valuation_adjustment_lines__weight
@@ -824,3 +834,5 @@ msgid ""
 "You cannot change the product type or disable landed cost option because the "
 "product is used in a journal item."
 msgstr ""
+"Et voi muuttaa tuotetyyppiä tai poistaa kokonaiskustannusvaihtehtoa "
+"käytöstä, koska tuotetta käytetään kirjausrivillä."

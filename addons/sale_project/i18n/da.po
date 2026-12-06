@@ -9,16 +9,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:24+0000\n"
-"PO-Revision-Date: 2026-09-09 13:56+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"PO-Revision-Date: 2026-12-02 13:33+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "sale_project/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_project
 #. odoo-python
@@ -33,14 +33,9 @@ msgid ""
 "                </p>\n"
 "            "
 msgstr ""
-"\n"
-"                <p class=\"o_view_nocontent_smiling_face\">\n"
-"                    Ingen milepæl fundet. Lad os oprette én!\n"
-"                </p><p>\n"
-"                    Hold øje med de væsentlige milepæle, der skal nås for at "
-"opnå succes.\n"
-"                </p>\n"
-"            "
+"<p class=\"o_view_nocontent_smiling_face\"> Ingen milepæle fundet. Lad os "
+"oprette en! </p><p> Følg de vigtigste milepæle, der skal nås for at opnå "
+"succes. </p>"
 
 #. module: sale_project
 #: model:ir.module.module,description:base.module_sale_project
@@ -50,12 +45,16 @@ msgid ""
 "=============================================\n"
 "This module allows to generate a project/task from sales orders.\n"
 msgstr ""
+"\n"
+"Gør det muligt at oprette opgaver fra dine salgsordrer\n"
+"=============================================\n"
+"Modulet gør det muligt at generere et projekt/en opgave ud fra salgsordrer.\n"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/project_project.py:0
 msgid "%(name)s's Margins"
-msgstr ""
+msgstr "'Avancer for %(name)s'"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
@@ -79,17 +78,17 @@ msgstr ""
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_order_form_inherit_sale_project
 msgid "<span class=\"o_stat_text\"> Projects</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\"> Projekter</span>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_order_form_inherit_sale_project
 msgid "<span class=\"o_stat_text\"> Tasks</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\"> Opgaver</span>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "<span class=\"o_stat_text\">Customer View</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Kundevisning</span>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_form
@@ -107,10 +106,10 @@ msgid ""
 "the cancellation of the sales order.\" invisible=\"sale_order_state != "
 "'cancel'\"/>"
 msgstr ""
-"<span class=\"oi text-warning\" data-icon=\"warning\" title=\"The sales "
-"order associated with this project has been cancelled. We recommend either "
-"updating the sales order item or cancelling this project in alignment with "
-"the cancellation of the sales order.\" invisible=\"sale_order_state != "
+"<span class=\"oi text-warning\" data-icon=\"warning\" title=\"Salgsordren, "
+"der er knyttet til dette projekt, er annulleret. Vi anbefaler enten at "
+"opdatere salgsordrelinjen eller at annullere projektet i overensstemmelse "
+"med annulleringen af salgsordren.\" invisible=\"sale_order_state != "
 "'cancel'\"/>"
 
 #. module: sale_project
@@ -122,11 +121,10 @@ msgid ""
 "cancellation of the sales order.\" invisible=\"sale_order_state != "
 "'cancel'\"/>"
 msgstr ""
-"<span class=\"oi text-warning\" data-icon=\"warning\" title=\"The sales "
-"order associated with this task has been cancelled. We recommend either "
-"updating the sales order item or cancelling this task in alignment with the "
-"cancellation of the sales order.\" invisible=\"sale_order_state != "
-"'cancel'\"/>"
+"<span class=\"oi text-warning\" data-icon=\"warning\" title=\"Salgsordren, "
+"der er knyttet til denne opgave, er annulleret. Vi anbefaler enten at "
+"opdatere salgsordrelinjen eller at annullere opgaven i overensstemmelse med "
+"annulleringen af salgsordren.\" invisible=\"sale_order_state != 'cancel'\"/>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_form
@@ -156,17 +154,25 @@ msgid ""
 "this line\n"
 "  - Stock Moves: the quantity comes from confirmed pickings\n"
 msgstr ""
+"Afhængigt af produktets konfiguration kan den leverede mængde beregnes "
+"automatisk:\n"
+"  - Manuelt: mængden angives manuelt på linjen\n"
+"  - Analytisk fra udgifter: mængden er summen af mængderne fra bogførte "
+"udgifter\n"
+"  - Tidsregistrering: mængden er summen af timer registreret på opgaver "
+"knyttet til denne linje\n"
+"  - Lagerbevægelser: mængden kommer fra bekræftede plukninger\n"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_account_analytic_line
 msgid "Analytic Line"
-msgstr ""
+msgstr "Analytisk linje"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Based on Delivery (Manual)"
-msgstr ""
+msgstr "Baseret på levering (manuel)"
 
 #. module: sale_project
 #. odoo-python
@@ -184,28 +190,28 @@ msgstr "Fakturerbar"
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_account_analytic_line__billable_type
 msgid "Billable Type"
-msgstr ""
+msgstr "Faktureringstype"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.sale_project_line_search
 msgid "Category"
-msgstr ""
+msgstr "Kategori"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_account_analytic_line__category_report
 msgid "Category Report"
-msgstr ""
+msgstr "Kategorirapport"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_order_simple_form
 msgid "Confirm & Close"
-msgstr ""
+msgstr "Bekræft og luk"
 
 #. module: sale_project
 #. odoo-javascript
 #: code:addons/sale_project/static/src/views/project_form/project_project_form_controller.js:0
 msgid "Confirmation Required"
-msgstr ""
+msgstr "Bekræftelse påkrævet"
 
 #. module: sale_project
 #. odoo-python
@@ -214,11 +220,13 @@ msgid ""
 "Converting this template to a regular project will unlink it from its "
 "associated products."
 msgstr ""
+"Hvis skabelonen konverteres til et almindeligt projekt, fjernes "
+"tilknytningen til de tilhørende produkter."
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__category_report__costs
 msgid "Costs"
-msgstr ""
+msgstr "Omkostninger"
 
 #. module: sale_project
 #: model:ir.actions.server,name:sale_project.model_sale_order_action_create_project
@@ -229,12 +237,12 @@ msgstr "Opret projekt"
 #. odoo-python
 #: code:addons/sale_project/models/sale_order.py:0
 msgid "Create a Project"
-msgstr ""
+msgstr "Opret et projekt"
 
 #. module: sale_project
 #: model:ir.model,website_form_label:sale_project.model_project_task
 msgid "Create a Task"
-msgstr ""
+msgstr "Opret en opgave"
 
 #. module: sale_project
 #. odoo-python
@@ -310,7 +318,7 @@ msgstr "Digital marketingkampagne (projekt)"
 #: model:ir.model.fields,field_description:sale_project.field_sale_order_template_line__display_name
 #: model:ir.model.fields,field_description:sale_project.field_sale_report__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Visningsnavn"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__display_sale_order_button
@@ -344,7 +352,7 @@ msgstr "Gulvlægningsservice"
 #: model:ir.model.fields,field_description:sale_project.field_sale_order_template_line__id
 #: model:ir.model.fields,field_description:sale_project.field_sale_report__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: sale_project
 #. odoo-python
@@ -382,6 +390,9 @@ msgid ""
 "create tasks in it or use it as a template. Are you sure you want to "
 "continue?"
 msgstr ""
+"Hvis projektet gøres ikke-fakturerbart, fjernes tilknytningen til alle "
+"produkter, der opretter opgaver i det eller bruger det som skabelon. Er du "
+"sikker på, at du vil fortsætte?"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_product_product__service_type
@@ -406,13 +417,13 @@ msgstr ""
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_project_actual_margin
 #: model:ir.ui.menu,name:sale_project.analytic_margins_menu_project
 msgid "Margins"
-msgstr ""
+msgstr "Avancer"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Materials"
-msgstr ""
+msgstr "Materialer"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_sale_order_line__qty_delivered_method
@@ -436,7 +447,7 @@ msgstr "Ny salgsordrelinje"
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.sale_project_view_form_simplified_template
 msgid "New project"
-msgstr ""
+msgstr "Nyt projekt"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_form
@@ -459,23 +470,23 @@ msgstr "Kontormøbler (opgave)"
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Other Costs"
-msgstr ""
+msgstr "Andre omkostninger"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Other Revenue"
-msgstr ""
+msgstr "Anden omsætning"
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_product_painting_product_template
 msgid "Painting"
-msgstr "Male"
+msgstr "Maling"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__partner_id
 msgid "Partner"
-msgstr ""
+msgstr "Kontakt"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_milestone__quantity_percentage
@@ -495,7 +506,7 @@ msgstr "VVS-service"
 #. odoo-python
 #: code:addons/sale_project/models/project_task.py:0
 msgid "Portal Sale Order"
-msgstr ""
+msgstr "Salgsordre i portalen"
 
 #. module: sale_project
 #. odoo-python
@@ -558,7 +569,7 @@ msgstr "Projektmilepæle"
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_sale_order__project_required
 msgid "Project Required"
-msgstr ""
+msgstr "Projekt påkrævet"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__project_template_id
@@ -570,22 +581,22 @@ msgstr "Projektskabelon"
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__sale_warning_text
 msgid "Project Template Warning"
-msgstr ""
+msgstr "Advarsel om projektskabelon"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_template_create_wizard
 msgid "Project Template create Wizard"
-msgstr ""
+msgstr "Guide til oprettelse af projektskabeloner"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_project__sale_warning_text
 msgid "Project Warning"
-msgstr ""
+msgstr "Projektadvarsel"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__project_sale_order_id
 msgid "Project's sale order"
-msgstr "Projekters salgsordre"
+msgstr "Projektets salgsordre"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_milestone__product_uom_qty
@@ -607,22 +618,22 @@ msgstr "Tilbudsskabelonlinje"
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Real Costs"
-msgstr ""
+msgstr "Faktiske omkostninger"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__category_report__revenues
 msgid "Revenue"
-msgstr ""
+msgstr "Omsætning"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__role_to_users_ids
 msgid "Role To Users"
-msgstr ""
+msgstr "Rolle til brugere"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Sales"
-msgstr ""
+msgstr "Salg"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
@@ -632,7 +643,7 @@ msgstr "Salg og fakturering"
 #. module: sale_project
 #: model:ir.module.module,shortdesc:base.module_sale_project
 msgid "Sales - Project"
-msgstr ""
+msgstr "Salg - Projekt"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_sale_report
@@ -642,7 +653,7 @@ msgstr "Salgsanalyse"
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Sales Items"
-msgstr ""
+msgstr "Salgslinjer"
 
 #. module: sale_project
 #. odoo-python
@@ -672,7 +683,7 @@ msgstr "Salgsordrelinje"
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_milestone__sale_line_id
 msgid "Sales Order Item that will be updated once the milestone is reached."
-msgstr "Salgsordrelinje opdateres, når milepælen er nået."
+msgstr "Salgsordrelinje, der opdateres, når milepælen er nået."
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_task__sale_line_id
@@ -747,7 +758,7 @@ msgstr "Søg i faktura"
 #. odoo-python
 #: code:addons/sale_project/controllers/portal.py:0
 msgid "Search in Sales Order Item"
-msgstr ""
+msgstr "Søg i salgsordrelinje"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_project_view_form_simplified_inherit
@@ -759,31 +770,31 @@ msgstr "Vælg, hvem der skal faktureres ..."
 #: model:ir.model.fields,field_description:sale_project.field_product_product__service_policy
 #: model:ir.model.fields,field_description:sale_project.field_product_template__service_policy
 msgid "Service Invoicing Policy"
-msgstr "Faktureringspolitik for tjeneste"
+msgstr "Faktureringspolitik for ydelse"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Service Revenue (Fixed Price)"
-msgstr ""
+msgstr "Omsætning fra ydelser (fast pris)"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Service Revenue (Manual)"
-msgstr ""
+msgstr "Omsætning fra ydelser (manuel)"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Service Revenue (Milestones)"
-msgstr ""
+msgstr "Omsætning fra ydelser (milepæle)"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Service Revenue (Time & Materials)"
-msgstr ""
+msgstr "Omsætning fra ydelser (tid og materialer)"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__sale_order_state
@@ -805,7 +816,7 @@ msgstr "Opgave oprettet (%(name)s): %(link)s"
 #. module: sale_project
 #: model:ir.module.module,summary:base.module_sale_project
 msgid "Task Generation from Sales Orders"
-msgstr ""
+msgstr "Generering af opgaver fra salgsordrer"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_task_recurrence
@@ -815,18 +826,18 @@ msgstr "Opgavegentagelse"
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_task_type
 msgid "Task Stage"
-msgstr ""
+msgstr "Opgavefase"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__task_template_id
 #: model:ir.model.fields,field_description:sale_project.field_product_template__task_template_id
 msgid "Task Template"
-msgstr ""
+msgstr "Opgaveskabelon"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__sale_warning_text
 msgid "Task Warning"
-msgstr ""
+msgstr "Opgaveadvarsel"
 
 #. module: sale_project
 #: model:project.project,label_tasks:sale_project.so_template_project
@@ -842,7 +853,7 @@ msgstr "Opgaveanalyse"
 #. odoo-python
 #: code:addons/sale_project/models/sale_order.py:0
 msgid "The Sales Order must contain at least one service product."
-msgstr ""
+msgstr "Salgsordren skal indeholde mindst ét ydelsesprodukt."
 
 #. module: sale_project
 #. odoo-python
@@ -871,8 +882,8 @@ msgid ""
 "The product %s should not have a project template since it will generate a "
 "task in a global project."
 msgstr ""
-"Produktet %s bør ikke være knyttet til en produktskabelon, da det vil "
-"generere en opgave i et overordnet projekt."
+"Produktet %s bør ikke have en projektskabelon, da det genererer en opgave i "
+"et overordnet projekt."
 
 #. module: sale_project
 #. odoo-python
@@ -881,6 +892,8 @@ msgid ""
 "The project couldn't be created because you don't have the right to create a "
 "project"
 msgstr ""
+"Projektet kunne ikke oprettes, fordi du ikke har rettigheder til at oprette "
+"projekter"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__task_to_invoice
@@ -891,7 +904,7 @@ msgstr "Til fakturering"
 #: model:ir.model.fields,field_description:sale_project.field_product_product__service_type
 #: model:ir.model.fields,field_description:sale_project.field_product_template__service_type
 msgid "Track Service"
-msgstr "Sporingsservice"
+msgstr "Registrér ydelse"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_task__display_name
@@ -908,6 +921,17 @@ msgid ""
 "        Make sure to use the right format and order e.g. Improve the "
 "configuration screen 5h #feature #v16 @Mitchell !"
 msgstr ""
+"Brug disse nøgleord i titlen til at angive nye opgaver:\n"
+"\n"
+"        30h Tildel 30 timer til opgaven\n"
+"        #tags Angiv tags på opgaven\n"
+"        @user Tildel opgaven til en bruger\n"
+"        ! Giv opgaven mellem prioritet\n"
+"        !! Giv opgaven høj prioritet\n"
+"        !!! Giv opgaven akut prioritet\n"
+"\n"
+"        Sørg for at bruge det rigtige format og den rigtige rækkefølge, "
+"f.eks. Forbedr konfigurationsskærmen 5h #feature #v16 @Mitchell !"
 
 #. module: sale_project
 #. odoo-python
@@ -922,14 +946,14 @@ msgstr "Leverandørfakturaer"
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_tree
 msgid "View Sales Order"
-msgstr "Se salgsordrer"
+msgstr "Se salgsordre"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_project__sale_warning_text
 #: model:ir.model.fields,help:sale_project.field_project_task__sale_warning_text
 #: model:ir.model.fields,help:sale_project.field_project_template_create_wizard__sale_warning_text
 msgid "Warning for the partner as set by the user."
-msgstr ""
+msgstr "Advarsel for kontakten, som angivet af brugeren."
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_service_create_project_and_task_product_template
@@ -955,19 +979,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale_project/models/sale_order.py:0
 msgid "[Project] %(task_name)s"
-msgstr ""
+msgstr "[Projekt] %(task_name)s"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "delivered_manual"
-msgstr ""
+msgstr "delivered_manual"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/sale_order.py:0
 msgid "sale_line_id"
-msgstr ""
+msgstr "sale_line_id"
 
 #~ msgid "This task has been created from: %(order_link)s (%(product_name)s)"
 #~ msgstr ""

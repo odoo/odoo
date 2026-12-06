@@ -11,17 +11,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~14.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-09-09 13:59+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-03 10:33+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "account_tax_python/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_tax_python
 #: model:ir.model.fields,help:account_tax_python.field_account_tax__amount_type
@@ -61,6 +61,13 @@ msgid ""
 "\n"
 "\"Python Code\" defines the amount of the tax.\n"
 msgstr ""
+"\n"
+"En afgift defineret som Python-kode består af to Python-kodestykker, der "
+"udføres i et lokalt miljø med data som enhedspris, produkt eller kontakt.\n"
+"\n"
+"\"Anvendelig kode\" afgør, om afgiften skal anvendes.\n"
+"\n"
+"\"Python-kode\" afgør afgiftens beløb.\n"
 
 #. module: account_tax_python
 #: model:ir.model.fields,help:account_tax_python.field_account_tax__formula
@@ -70,14 +77,15 @@ msgid ""
 ":param base: float, actual amount on which the tax is applied\n"
 ":param price_unit: float\n"
 ":param quantity: float\n"
-":param product: A object representing the product\n"
-msgstr ""
-"Beregn skattebeløbet.\n"
+":param product: An object representing the product,\n"
+"read a field with product.<field>, e.g. product.weight.\n"
+":param uom: An object representing the unit of measure,\n"
+"read a field with uom.<field>, e.g. uom.factor.\n"
 "\n"
-":param base: flydende tal, det beløb, som skatten beregnes ud fra\n"
-":param price_unit: flydende tal\n"
-":param quantity: flydende tal\n"
-":param product: Et objekt, der repræsenterer produktet\n"
+"Examples:\n"
+"- quantity * uom.factor\n"
+"- product.weight * quantity * uom.factor"
+msgstr ""
 
 #. module: account_tax_python
 #: model:ir.model.fields.selection,name:account_tax_python.selection__account_tax__amount_type__code
@@ -87,7 +95,7 @@ msgstr "Tilpasset formel"
 #. module: account_tax_python
 #: model:ir.module.module,shortdesc:base.module_account_tax_python
 msgid "Define Taxes as Python Code"
-msgstr ""
+msgstr "Definér afgifter som Python-kode"
 
 #. module: account_tax_python
 #: model:ir.model.fields,field_description:account_tax_python.field_account_tax__display_name
@@ -149,7 +157,8 @@ msgstr "Kun primitive typer er tilladt i Python-kontrolformler."
 #. odoo-python
 #: code:addons/account_tax_python/tools/formula_utils.py:0
 msgid "Only product['string'] or uom['string'] read-access is allowed"
-msgstr "Der er kun tilladt læseadgang til produkt['string'] eller uom['string']"
+msgstr ""
+"Der er kun tilladt læseadgang til produkt['string'] eller uom['string']"
 
 #. module: account_tax_python
 #. odoo-python
@@ -182,4 +191,19 @@ msgstr "Ukendt identifikator: %s"
 #. module: account_tax_python
 #: model:ir.module.module,summary:base.module_account_tax_python
 msgid "Use python code to define taxes"
-msgstr ""
+msgstr "Brug Python-kode til at definere afgifter"
+
+#~ msgid ""
+#~ "Compute the amount of the tax.\n"
+#~ "\n"
+#~ ":param base: float, actual amount on which the tax is applied\n"
+#~ ":param price_unit: float\n"
+#~ ":param quantity: float\n"
+#~ ":param product: A object representing the product\n"
+#~ msgstr ""
+#~ "Beregn skattebeløbet.\n"
+#~ "\n"
+#~ ":param base: flydende tal, det beløb, som skatten beregnes ud fra\n"
+#~ ":param price_unit: flydende tal\n"
+#~ ":param quantity: flydende tal\n"
+#~ ":param product: Et objekt, der repræsenterer produktet\n"

@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-27 07:31+0000\n"
+"PO-Revision-Date: 2026-12-05 04:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "calendar/ro/>\n"
@@ -88,7 +88,7 @@ msgstr "%(date_start)s, %(time_start)s - %(time_stop)s"
 #. odoo-python
 #: code:addons/calendar/models/calendar_event.py:0
 msgid "%(day)s at (%(start)s To %(end)s) (%(timezone)s)"
-msgstr "%(day)s at (%(start)s To %(end)s) (%(timezone)s)"
+msgstr "%(day)s la (%(start)s până la %(end)s) (%(timezone)s)"
 
 #. module: calendar
 #. odoo-python
@@ -394,8 +394,8 @@ msgstr ""
 "object.event_id.partner_id\"></t>\n"
 "    <t t-set=\"target_customer\" t-value=\"object.partner_id == customer\"></"
 "t>\n"
-"    <t t-set=\"recurrent\" t-value=\"object.recurrence_id and not "
-"ctx.get('calendar_template_ignore_recurrence')\"></t>\n"
+"    <t t-set=\"recurrent\" t-value=\"object.recurrence_id and not ctx.get"
+"('calendar_template_ignore_recurrence')\"></t>\n"
 "    <t t-set=\"organizer\" t-value=\"object.event_id.user_id\"></t>\n"
 "\n"
 "    <h1 style=\"font-size: 18px; font-weight: bold; color: #374151; margin-"
@@ -416,11 +416,11 @@ msgstr ""
 "            <t t-else=\"\">\n"
 "                Programarea dvs. a fost actualizată:\n"
 "            </t>\n"
-"            <strong t-out=\"object.event_id.appointment_type_id.name or "
-"''\">Schedule a Demo</strong> este acum programată pentru\n"
-"            <t t-"
-"out=\"object.event_id.get_display_time_tz(tz=object.partner_id.tz) or "
-"''\">05/04/2021 at (11:00:00 To 11:30:00) (Europe/Brussels)</t>.\n"
+"            <strong t-out=\"object.event_id.appointment_type_id.name or ''\">"
+"Schedule a Demo</strong> este acum programată pentru\n"
+"            <t t-out=\"object.event_id.get_display_time_tz"
+"(tz=object.partner_id.tz) or ''\">05/04/2021 at (11:00:00 To 11:30:00) "
+"(Europe/Brussels)</t>.\n"
 "        </t>\n"
 "        <t t-elif=\"is_online and target_customer\">\n"
 "            Programarea dvs. <strong t-"
@@ -428,36 +428,35 @@ msgstr ""
 "strong> <t t-if=\"organizer\">cu </t><t t-out=\"organizer.partner_id.name or "
 "''\">Colleen Diaz</t>\n"
 "            este acum programată pentru <t t-"
-"out=\"object.event_id.get_display_time_tz(tz=object.partner_id.tz) or "
-"''\">05/04/2021 at (11:00:00 To 11:30:00) (Europe/Brussels)</t>.\n"
+"out=\"object.event_id.get_display_time_tz(tz=object.partner_id.tz) or ''\">"
+"05/04/2021 at (11:00:00 To 11:30:00) (Europe/Brussels)</t>.\n"
 "        </t>\n"
 "        <t t-else=\"\">\n"
-"            Data întâlnirii <strong t-out=\"object.event_id.name or "
-"''\">Follow-up for Project proposal</strong> <t t-if=\"organizer\">creată de "
-"</t><t t-out=\"organizer.partner_id.name or ''\">Colleen Diaz</t> este acum "
+"            Data întâlnirii <strong t-out=\"object.event_id.name or ''\">"
+"Follow-up for Project proposal</strong> <t t-if=\"organizer\">creată de </t>"
+"<t t-out=\"organizer.partner_id.name or ''\">Colleen Diaz</t> este acum "
 "programată pentru\n"
-"            <t t-"
-"out=\"object.event_id.get_display_time_tz(tz=object.partner_id.tz) or "
-"''\">05/04/2021 at (11:00:00 To 11:30:00) (Europe/Brussels)</t>.\n"
+"            <t t-out=\"object.event_id.get_display_time_tz"
+"(tz=object.partner_id.tz) or ''\">05/04/2021 at (11:00:00 To 11:30:00) "
+"(Europe/Brussels)</t>.\n"
 "        </t>\n"
 "    </p>\n"
 "    <div style=\"text-align: center; padding: 16px 0px 16px 0px;\">\n"
-"        <a t-attf-href=\"/calendar/meeting/view?"
-"token={{ object.sudo().access_token }}&amp;id={{ object.event_id.id }}\" "
-"style=\"display: inline-block; margin-left: 12px; padding: 7px 14px; color: "
-"#111827; text-decoration: none; background-color: #E7E9ED; border-radius: "
-"3px;\">\n"
+"        <a t-attf-href=\"/calendar/meeting/view?token={{ object.sudo()"
+".access_token }}&amp;id={{ object.event_id.id }}\" style=\"display: inline-"
+"block; margin-left: 12px; padding: 7px 14px; color: #111827; text-"
+"decoration: none; background-color: #E7E9ED; border-radius: 3px;\">\n"
 "            Vizualizează</a>\n"
 "    </div>\n"
 "    <div style=\"margin: 16px 0 0;\">\n"
 "        <h2 t-attf-style=\"margin-bottom: 12px; font-size: 14px; font-"
-"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};"
-"\">Detalii</h2>\n"
+"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}}"
+";\">Detalii</h2>\n"
 "        <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"font-"
 "size: 13px; color: #374151;\">\n"
 "\t\t    <tr>\n"
-"                <td style=\"width: 100px; color: #676F7B;\">Data și ora</"
-"td>\n"
+"                <td style=\"width: 100px; color: #676F7B;\">Data și ora</td>"
+"\n"
 "                <td style=\"font-weight: bold;\">\n"
 "                    <t t-out=\"format_datetime(dt=object.event_id.start, "
 "tz=object.mail_tz if not object.event_id.allday else None, dt_format='EEEE', "
@@ -470,8 +469,8 @@ msgstr ""
 "y', lang_code=object.env.lang) or ''\">May 2021</t>\n"
 "                    <t t-if=\"not object.event_id.allday\">\n"
 "                        <t t-out=\"format_time(time=object.event_id.start, "
-"tz=object.mail_tz, time_format='short', lang_code=object.env.lang) or "
-"''\">11:00 AM</t>\n"
+"tz=object.mail_tz, time_format='short', lang_code=object.env.lang) or ''\">"
+"11:00 AM</t>\n"
 "                        <t t-if=\"object.mail_tz\">\n"
 "                            <span style=\"font-size: 11px; font-weight: "
 "normal;\">\n"
@@ -483,26 +482,26 @@ msgstr ""
 "                </td>\n"
 "            </tr>\n"
 "            <tr t-if=\"recurrent\">\n"
-"                <td style=\"width: 100px; padding-top: 6px; color: #676F7B;"
-"\">Când</td>\n"
+"                <td style=\"width: 100px; padding-top: 6px; color: "
+"#676F7B;\">Când</td>\n"
 "                <td style=\"padding-top: 6px;\"><t t-"
 "out=\"object.recurrence_id.get_recurrence_name() or ''\">Every 1 Weeks, for "
 "3 events</t></td>\n"
 "            </tr>\n"
 "            <tr t-if=\"not object.event_id.allday and "
 "object.event_id.duration\">\n"
-"                <td style=\"width: 100px; padding-top: 6px; color: #676F7B;"
-"\">Durată</td>\n"
+"                <td style=\"width: 100px; padding-top: 6px; color: "
+"#676F7B;\">Durată</td>\n"
 "                <td style=\"padding-top: 6px;\"><t t-out=\"('%dH%02d' % "
-"(object.event_id.duration,round(object.event_id.duration*60)%60)) or "
-"''\">0H30</t></td>\n"
+"(object.event_id.duration,round(object.event_id.duration*60)%60)) or ''\">"
+"0H30</t></td>\n"
 "            </tr>\n"
 "            <tr t-if=\"object.event_id.location\">\n"
 "                <td style=\"width: 100px; padding-top: 6px; color: #676F7B; "
 "vertical-align: top;\">Locație</td>\n"
 "                <td style=\"padding-top: 6px;\">\n"
-"                    <t t-out=\"object.event_id.location or ''\">Bruxelles</"
-"t>\n"
+"                    <t t-out=\"object.event_id.location or ''\">Bruxelles</t>"
+"\n"
 "                    <a target=\"_blank\" t-if=\"not is_online or is_online "
 "and object.event_id.location != "
 "object.event_id.appointment_type_id.location_id.name\" t-attf-href=\"http://"
@@ -512,11 +511,11 @@ msgstr ""
 "                </td>\n"
 "            </tr>\n"
 "            <tr t-if=\"object.event_id.videocall_location\">\n"
-"                <td style=\"width: 100px; padding-top: 6px; color: #676F7B;"
-"\">\n"
+"                <td style=\"width: 100px; padding-top: 6px; color: "
+"#676F7B;\">\n"
 "                    <t t-if=\"object.event_id.videocall_source == "
-"'discuss'\">Alătură-te cu</t>\n"
-"                    <t t-else=\"\">Alătură-te</t>\n"
+"'discuss'\">Participă prin</t>\n"
+"                    <t t-else=\"\">Participă</t>\n"
 "                </td>\n"
 "                <td style=\"padding-top: 6px;\">\n"
 "                    <a t-att-href=\"object.event_id.videocall_location\" "
@@ -532,10 +531,11 @@ msgstr ""
 "    <div style=\"margin: 32px 0 0;\">\n"
 "        <t t-set=\"max_shown_attendees\" t-value=\"20\"></t>\n"
 "        <h2 t-attf-style=\"margin-bottom: 12px; font-size: 14px; font-"
-"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};"
-"\">Participanți</h2>\n"
-"        <div t-foreach=\"object.event_id.attendee_ids[:max_shown_attendees]"
-"\" t-as=\"attendee\" style=\"margin-bottom: 5px;\">\n"
+"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}}"
+";\">Participanți</h2>\n"
+"        <div t-"
+"foreach=\"object.event_id.attendee_ids[:max_shown_attendees]\" t-"
+"as=\"attendee\" style=\"margin-bottom: 5px;\">\n"
 "            <img t-if=\"attendee.state\" t-attf-src=\"/calendar/static/src/"
 "img/state_{{ attendee.state }}.png\" style=\"border:0; width: 15px; height: "
 "15px; vertical-align: text-bottom;\">\n"
@@ -556,8 +556,8 @@ msgstr ""
 "    <div t-if=\"not is_html_empty(object.event_id.description)\" "
 "style=\"margin: 32px 0 0;\">\n"
 "        <h2 t-attf-style=\"margin-bottom: 12px; font-size: 14px; font-"
-"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};"
-"\">Descrierea evenimentului</h2>\n"
+"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}}"
+";\">Descrierea evenimentului</h2>\n"
 "        <t t-out=\"object.event_id.description\">Internal meeting for "
 "discussion for new pricing for product and services.</t>\n"
 "    </div>\n"
@@ -566,23 +566,23 @@ msgstr ""
 "    <table style=\"width: auto; margin-top: 8px; border-spacing: 0;\">\n"
 "        <tr>\n"
 "            <td>\n"
-"                <a t-attf-href=\"/calendar/ics/{{ object.event_id.id }}/"
-"{{ object.event_id._calendar_event_ensure_token() }}\" style=\"padding-top: "
+"                <a t-attf-href=\"/calendar/ics/{{ object.event_id.id }}/{{ "
+"object.event_id._calendar_event_ensure_token() }}\" style=\"padding-top: "
 "10px; padding-right: 8px; padding-bottom: 2px; padding-left: 8px; border-"
 "radius: 3px; background-color: #E7E9ED;\">\n"
-"                    <img src=\"/calendar/static/src/img/apple-"
-"calendar-128.png\" alt=\"iCal\" title=\"iCal\" style=\"height: 20px; "
-"vertical-align: baseline;\">\n"
+"                    <img src=\"/calendar/static/src/img/apple-calendar-"
+"128.png\" alt=\"iCal\" title=\"iCal\" style=\"height: 20px; vertical-align: "
+"baseline;\">\n"
 "                </a>\n"
 "            </td>\n"
 "            <td>\n"
-"                <a t-attf-href=\"/calendar/ics/{{ object.event_id.id }}/"
-"{{ object.event_id._calendar_event_ensure_token() }}\" style=\"padding-top: "
+"                <a t-attf-href=\"/calendar/ics/{{ object.event_id.id }}/{{ "
+"object.event_id._calendar_event_ensure_token() }}\" style=\"padding-top: "
 "10px; padding-right: 8px; padding-bottom: 2px; padding-left: 8px; margin-"
 "left: 8px; border-radius: 3px; background-color: #E7E9ED;\">\n"
-"                    <img src=\"/calendar/static/src/img/outlook-"
-"calendar-128.png\" alt=\"Outlook\" title=\"Outlook\" style=\"height: 20px; "
-"vertical-align: baseline;\">\n"
+"                    <img src=\"/calendar/static/src/img/outlook-calendar-"
+"128.png\" alt=\"Outlook\" title=\"Outlook\" style=\"height: 20px; vertical-"
+"align: baseline;\">\n"
 "                </a>\n"
 "            </td>\n"
 "            <td>\n"
@@ -590,9 +590,9 @@ msgstr ""
 "target=\"new\" style=\"padding-top: 10px; padding-right: 8px; padding-"
 "bottom: 2px; padding-left: 8px; margin-left: 8px; border-radius: 3px; "
 "background-color: #E7E9ED;\">\n"
-"                    <img src=\"/calendar/static/src/img/google-"
-"calendar-128.png\" alt=\"Google\" title=\"Google\" style=\"height: 20px; "
-"vertical-align: baseline;\">\n"
+"                    <img src=\"/calendar/static/src/img/google-calendar-"
+"128.png\" alt=\"Google\" title=\"Google\" style=\"height: 20px; vertical-"
+"align: baseline;\">\n"
 "                </a>\n"
 "            </td>\n"
 "        </tr>\n"
@@ -818,8 +818,8 @@ msgstr ""
 "\"></t>\n"
 "    <t t-set=\"target_responsible\" t-value=\"object.partner_id == "
 "object.event_id.partner_id\"></t>\n"
-"    <t t-set=\"recurrent\" t-value=\"object.recurrence_id and not "
-"ctx.get('calendar_template_ignore_recurrence')\"></t>\n"
+"    <t t-set=\"recurrent\" t-value=\"object.recurrence_id and not ctx.get"
+"('calendar_template_ignore_recurrence')\"></t>\n"
 "    <t t-set=\"is_online\" t-value=\"'appointment_type_id' in "
 "object.event_id and object.event_id.appointment_type_id\"></t>\n"
 "\n"
@@ -833,38 +833,37 @@ msgstr ""
 "\n"
 "        <t t-if=\"not target_responsible\">\n"
 "            <t t-if=\"not object.event_id.user_id.active\">\n"
-"                Ați fost invitat de un client la întâlnirea <strong t-"
+"                Ați primit o invitație de la client la întâlnirea <strong t-"
 "out=\"object.event_id.name or ''\">Follow-up for Project proposal</strong>.\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
-"                <t t-out=\"object.event_id.user_id.partner_id.name or "
-"''\">Colleen Diaz</t> v-a invitat la întâlnirea <strong t-"
+"                <t t-out=\"object.event_id.user_id.partner_id.name or ''\">"
+"Colleen Diaz</t> v-a invitat la întâlnirea <strong t-"
 "out=\"object.event_id.name or ''\">Follow-up for Project proposal</strong>.\n"
 "            </t>\n"
 "        </t>\n"
 "        <t t-else=\"\">\n"
-"            Întâlnirea dvs. <strong t-out=\"object.event_id.name or "
-"''\">Follow-up for Project proposal</strong> a fost programată.\n"
+"            Întâlnirea dvs. <strong t-out=\"object.event_id.name or ''\">"
+"Follow-up for Project proposal</strong> a fost programată.\n"
 "        </t>\n"
 "\n"
 "    </p>\n"
 "    <div style=\"text-align: center; padding: 16px 0px 16px 0px;\">\n"
-"        <a t-attf-href=\"/calendar/meeting/view?"
-"token={{object.sudo().access_token}}&amp;id={{object.event_id.id}}\" "
-"style=\"display: inline-block; margin-left: 12px; padding: 7px 14px; color: "
-"#111827; text-decoration: none; background-color: #E7E9ED; border-radius: "
-"3px;\">\n"
+"        <a t-attf-href=\"/calendar/meeting/view?token={{object.sudo()"
+".access_token}}&amp;id={{object.event_id.id}}\" style=\"display: inline-"
+"block; margin-left: 12px; padding: 7px 14px; color: #111827; text-"
+"decoration: none; background-color: #E7E9ED; border-radius: 3px;\">\n"
 "            Vizualizează</a>\n"
 "    </div>\n"
 "    <div style=\"margin: 16px 0 0;\">\n"
 "        <h2 t-attf-style=\"margin-bottom: 12px; font-size: 14px; font-"
-"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};"
-"\">Detalii</h2>\n"
+"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}}"
+";\">Detalii</h2>\n"
 "        <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"font-"
 "size: 13px; color: #374151;\">\n"
 "            <tr>\n"
-"                <td style=\"width: 100px; color: #676F7B;\">Data și ora</"
-"td>\n"
+"                <td style=\"width: 100px; color: #676F7B;\">Data și ora</td>"
+"\n"
 "                <td style=\"font-weight: bold;\">\n"
 "                    <t t-out=\"format_datetime(dt=object.event_id.start, "
 "tz=object.mail_tz if not object.event_id.allday else None, dt_format='EEEE', "
@@ -877,8 +876,8 @@ msgstr ""
 "y', lang_code=object.env.lang) or ''\">May 2021</t>\n"
 "                    <t t-if=\"not object.event_id.allday\">\n"
 "                        <t t-out=\"format_time(time=object.event_id.start, "
-"tz=object.mail_tz, time_format='short', lang_code=object.env.lang) or "
-"''\">11:00 AM</t>\n"
+"tz=object.mail_tz, time_format='short', lang_code=object.env.lang) or ''\">"
+"11:00 AM</t>\n"
 "                        <t t-if=\"object.mail_tz\">\n"
 "                            <span style=\"font-size: 11px; font-weight: "
 "normal;\">\n"
@@ -890,26 +889,26 @@ msgstr ""
 "                </td>\n"
 "            </tr>\n"
 "            <tr t-if=\"recurrent\">\n"
-"                <td style=\"width: 100px; padding-top: 6px; color: #676F7B;"
-"\">Când</td>\n"
+"                <td style=\"width: 100px; padding-top: 6px; color: "
+"#676F7B;\">Când</td>\n"
 "                <td style=\"padding-top: 6px;\"><t t-"
 "out=\"object.recurrence_id.get_recurrence_name() or ''\">Every 1 Weeks, for "
 "3 events</t></td>\n"
 "            </tr>\n"
 "            <tr t-if=\"not object.event_id.allday and "
 "object.event_id.duration\">\n"
-"                <td style=\"width: 100px; padding-top: 6px; color: #676F7B;"
-"\">Durată</td>\n"
+"                <td style=\"width: 100px; padding-top: 6px; color: "
+"#676F7B;\">Durată</td>\n"
 "                <td style=\"padding-top: 6px;\"><t t-out=\"('%dH%02d' % "
-"(object.event_id.duration,round(object.event_id.duration*60)%60)) or "
-"''\">0H30</t></td>\n"
+"(object.event_id.duration,round(object.event_id.duration*60)%60)) or ''\">"
+"0H30</t></td>\n"
 "            </tr>\n"
 "            <tr t-if=\"object.event_id.location\">\n"
 "                <td style=\"width: 100px; padding-top: 6px; color: #676F7B; "
 "vertical-align: top;\">Locație</td>\n"
 "                <td style=\"padding-top: 6px;\">\n"
-"                    <t t-out=\"object.event_id.location or ''\">Bruxelles</"
-"t>\n"
+"                    <t t-out=\"object.event_id.location or ''\">Bruxelles</t>"
+"\n"
 "                    <a target=\"_blank\" t-if=\"not is_online or is_online "
 "and object.event_id.location != "
 "object.event_id.appointment_type_id.location_id.name\" t-attf-href=\"http://"
@@ -919,11 +918,11 @@ msgstr ""
 "                </td>\n"
 "            </tr>\n"
 "            <tr t-if=\"object.event_id.videocall_location\">\n"
-"                <td style=\"width: 100px; padding-top: 6px;color: #676F7B;"
-"\">\n"
+"                <td style=\"width: 100px; padding-top: 6px;color: #676F7B;\">"
+"\n"
 "                    <t t-if=\"object.get_base_url() in "
-"object.event_id.videocall_location\">Alătură-te cu</t>\n"
-"                    <t t-else=\"\">Alătură-te</t>\n"
+"object.event_id.videocall_location\">Participă prin</t>\n"
+"                    <t t-else=\"\">Participă</t>\n"
 "                </td>\n"
 "                <td style=\"padding-top: 6px;\">\n"
 "                    <a t-att-href=\"object.event_id.videocall_location\" "
@@ -939,10 +938,11 @@ msgstr ""
 "    <div style=\"margin: 32px 0 0;\">\n"
 "        <t t-set=\"max_shown_attendees\" t-value=\"20\"></t>\n"
 "        <h2 t-attf-style=\"margin-bottom: 12px; font-size: 14px; font-"
-"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};"
-"\">Participanți</h2>\n"
-"        <div t-foreach=\"object.event_id.attendee_ids[:max_shown_attendees]"
-"\" t-as=\"attendee\" style=\"margin-bottom: 5px;\">\n"
+"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}}"
+";\">Participanți</h2>\n"
+"        <div t-"
+"foreach=\"object.event_id.attendee_ids[:max_shown_attendees]\" t-"
+"as=\"attendee\" style=\"margin-bottom: 5px;\">\n"
 "            <img t-if=\"attendee.state\" t-attf-src=\"/calendar/static/src/"
 "img/state_{{ attendee.state }}.png\" style=\"border:0; width: 15px; height: "
 "15px; vertical-align: text-bottom;\">\n"
@@ -963,8 +963,8 @@ msgstr ""
 "    <div t-if=\"not is_html_empty(object.event_id.description)\" "
 "style=\"margin: 32px 0 0;\">\n"
 "        <h2 t-attf-style=\"margin-bottom: 12px; font-size: 14px; font-"
-"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};"
-"\">Descrierea evenimentului</h2>\n"
+"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}}"
+";\">Descrierea evenimentului</h2>\n"
 "        <t t-out=\"object.event_id.description\">Internal meeting for "
 "discussion for new pricing for product and services.</t>\n"
 "    </div>\n"
@@ -973,23 +973,23 @@ msgstr ""
 "    <table style=\"width: auto; margin-top: 8px; border-spacing: 0;\">\n"
 "        <tr>\n"
 "            <td>\n"
-"                <a t-attf-href=\"/calendar/ics/{{ object.event_id.id }}/"
-"{{ object.event_id._calendar_event_ensure_token() }}\" style=\"padding-top: "
+"                <a t-attf-href=\"/calendar/ics/{{ object.event_id.id }}/{{ "
+"object.event_id._calendar_event_ensure_token() }}\" style=\"padding-top: "
 "10px; padding-right: 8px; padding-bottom: 2px; padding-left: 8px; border-"
 "radius: 3px; background-color: #E7E9ED;\">\n"
-"                    <img src=\"/calendar/static/src/img/apple-"
-"calendar-128.png\" alt=\"iCal\" title=\"iCal\" style=\"height: 20px; "
-"vertical-align: baseline;\">\n"
+"                    <img src=\"/calendar/static/src/img/apple-calendar-"
+"128.png\" alt=\"iCal\" title=\"iCal\" style=\"height: 20px; vertical-align: "
+"baseline;\">\n"
 "                </a>\n"
 "            </td>\n"
 "            <td>\n"
-"                <a t-attf-href=\"/calendar/ics/{{ object.event_id.id }}/"
-"{{ object.event_id._calendar_event_ensure_token() }}\" style=\"padding-top: "
+"                <a t-attf-href=\"/calendar/ics/{{ object.event_id.id }}/{{ "
+"object.event_id._calendar_event_ensure_token() }}\" style=\"padding-top: "
 "10px; padding-right: 8px; padding-bottom: 2px; padding-left: 8px; margin-"
 "left: 8px; border-radius: 3px; background-color: #E7E9ED;\">\n"
-"                    <img src=\"/calendar/static/src/img/outlook-"
-"calendar-128.png\" alt=\"Outlook\" title=\"Outlook\" style=\"height: 20px; "
-"vertical-align: baseline;\">\n"
+"                    <img src=\"/calendar/static/src/img/outlook-calendar-"
+"128.png\" alt=\"Outlook\" title=\"Outlook\" style=\"height: 20px; vertical-"
+"align: baseline;\">\n"
 "                </a>\n"
 "            </td>\n"
 "            <td>\n"
@@ -997,9 +997,9 @@ msgstr ""
 "target=\"new\" style=\"padding-top: 10px; padding-right: 8px; padding-"
 "bottom: 2px; padding-left: 8px; margin-left: 8px; border-radius: 3px; "
 "background-color: #E7E9ED;\">\n"
-"                    <img src=\"/calendar/static/src/img/google-"
-"calendar-128.png\" alt=\"Google\" title=\"Google\" style=\"height: 20px; "
-"vertical-align: baseline;\">\n"
+"                    <img src=\"/calendar/static/src/img/google-calendar-"
+"128.png\" alt=\"Google\" title=\"Google\" style=\"height: 20px; vertical-"
+"align: baseline;\">\n"
 "                </a>\n"
 "            </td>\n"
 "        </tr>\n"
@@ -1191,10 +1191,10 @@ msgstr ""
 "<div style=\"font-size: 13px; color: #374151; background-color: white;\">\n"
 "    <t t-set=\"is_online\" t-value=\"'appointment_type_id' in object and "
 "object.appointment_type_id\"></t>\n"
-"    <t t-set=\"recurrent\" t-value=\"object.recurrence_id and not "
-"ctx.get('calendar_template_ignore_recurrence')\"></t>\n"
-"    <t t-set=\"mail_tz\" t-value=\"object._get_mail_tz() or "
-"ctx.get('mail_tz')\"></t>\n"
+"    <t t-set=\"recurrent\" t-value=\"object.recurrence_id and not ctx.get"
+"('calendar_template_ignore_recurrence')\"></t>\n"
+"    <t t-set=\"mail_tz\" t-value=\"object._get_mail_tz() or ctx.get"
+"('mail_tz')\"></t>\n"
 "    <h1 style=\"font-size: 18px; font-weight: bold; color: #374151; margin-"
 "bottom: 28px;\">\n"
 "        Eveniment actualizat\n"
@@ -1203,26 +1203,26 @@ msgstr ""
 "align: middle; padding-bottom: 2px;\">\n"
 "    </h1>\n"
 "    <p style=\"margin: 0;\">\n"
-"        <span style=\"display: block; margin-bottom: 8px;\">Bună ziua,</"
-"span>\n"
+"        <span style=\"display: block; margin-bottom: 8px;\">Bună ziua,</span>"
+"\n"
 "        Această întâlnire a fost actualizată.\n"
 "    </p>\n"
 "    <div style=\"margin: 32px 0 0;\">\n"
 "        <h2 t-attf-style=\"margin-bottom: 12px; font-size: 14px; font-"
-"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};"
-"\">Detalii</h2>\n"
+"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}}"
+";\">Detalii</h2>\n"
 "        <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"font-"
 "size: 13px; color: #374151;\">\n"
 "            <tr>\n"
-"                <td style=\"width: 100px; color: #676F7B;\">Data și ora</"
-"td>\n"
+"                <td style=\"width: 100px; color: #676F7B;\">Data și ora</td>"
+"\n"
 "                <td style=\"font-weight: bold;\">\n"
 "                    <t t-out=\"format_datetime(dt=object.start, tz=mail_tz "
 "if not object.allday else None, dt_format='EEEE', lang_code=object.env.lang)"
 "\">Tuesday</t>\n"
 "                    <t t-out=\"format_datetime(dt=object.start, tz=mail_tz "
-"if not object.allday else None, dt_format='d', lang_code=object.env.lang)"
-"\">4</t>\n"
+"if not object.allday else None, dt_format='d', lang_code=object.env.lang)\">"
+"4</t>\n"
 "                    <t t-out=\"format_datetime(dt=object.start, tz=mail_tz "
 "if not object.allday else None, dt_format='MMMM y', "
 "lang_code=object.env.lang)\">May 2021</t>\n"
@@ -1240,21 +1240,21 @@ msgstr ""
 "                </td>\n"
 "            </tr>\n"
 "            <tr t-if=\"recurrent\">\n"
-"                <td style=\"width: 100px; padding-top: 6px; color: #676F7B;"
-"\">Când</td>\n"
+"                <td style=\"width: 100px; padding-top: 6px; color: "
+"#676F7B;\">Când</td>\n"
 "                <td style=\"padding-top: 6px;\"><t t-"
 "out=\"object.recurrence_id.get_recurrence_name() or ''\">Every 1 Weeks, for "
 "3 events</t></td>\n"
 "            </tr>\n"
 "            <tr t-if=\"not object.allday and object.duration\">\n"
-"                <td style=\"width: 100px; padding-top: 6px; color: #676F7B;"
-"\">Durată</td>\n"
+"                <td style=\"width: 100px; padding-top: 6px; color: "
+"#676F7B;\">Durată</td>\n"
 "                <td style=\"padding-top: 6px;\"><t t-out=\"('%dH%02d' % "
 "(object.duration,round(object.duration*60)%60))\">0H30</t></td>\n"
 "            </tr>\n"
 "            <tr t-if=\"object.location\">\n"
-"                <td style=\"width: 100px; padding-top: 6px; color: #676F7B;"
-"\">Locație</td>\n"
+"                <td style=\"width: 100px; padding-top: 6px; color: "
+"#676F7B;\">Locație</td>\n"
 "                <td style=\"padding-top: 6px;\">\n"
 "                    <t t-out=\"object.location or ''\">Bruxelles</t>\n"
 "                    <a target=\"_blank\" t-if=\"not is_online or is_online "
@@ -1265,17 +1265,17 @@ msgstr ""
 "                </td>\n"
 "            </tr>\n"
 "            <tr t-if=\"object.videocall_location\">\n"
-"                <td style=\"width: 100px; padding-top: 6px; color: #676F7B;"
-"\">\n"
-"                    <t t-if=\"object.videocall_source == 'discuss'\">Alătură-"
-"te cu</t>\n"
-"                    <t t-else=\"\">Alătură-te</t>\n"
+"                <td style=\"width: 100px; padding-top: 6px; color: "
+"#676F7B;\">\n"
+"                    <t t-if=\"object.videocall_source == 'discuss'\">"
+"Participă prin</t>\n"
+"                    <t t-else=\"\">Participă</t>\n"
 "                </td>\n"
 "                <td style=\"padding-top: 6px;\">\n"
 "                    <a t-att-href=\"object.videocall_location\" "
 "target=\"_blank\" style=\"color: #008f8c;\">\n"
-"                        <t t-if=\"object.videocall_source == "
-"'discuss'\">Odoo Discuss</t>\n"
+"                        <t t-if=\"object.videocall_source == 'discuss'\">"
+"Odoo Discuss</t>\n"
 "                        <t t-else=\"\">Întâlnire video</t>\n"
 "                    </a>\n"
 "                </td>\n"
@@ -1285,8 +1285,8 @@ msgstr ""
 "    <div style=\"margin: 32px 0 0;\">\n"
 "        <t t-set=\"max_shown_attendees\" t-value=\"20\"></t>\n"
 "        <h2 t-attf-style=\"margin-bottom: 12px; font-size: 14px; font-"
-"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};"
-"\">Participanți</h2>\n"
+"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}}"
+";\">Participanți</h2>\n"
 "        <div t-foreach=\"object.attendee_ids[:max_shown_attendees]\" t-"
 "as=\"attendee\" style=\"margin-bottom: 5px;\">\n"
 "            <img t-if=\"attendee.state\" t-attf-src=\"/calendar/static/src/"
@@ -1309,8 +1309,8 @@ msgstr ""
 "    <div t-if=\"not is_html_empty(object.description)\" style=\"margin: 32px "
 "0 0;\">\n"
 "        <h2 t-attf-style=\"margin-bottom: 12px; font-size: 14px; font-"
-"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};"
-"\">Descrierea evenimentului</h2>\n"
+"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}}"
+";\">Descrierea evenimentului</h2>\n"
 "        <t t-out=\"object.description\">Internal meeting for discussion for "
 "new pricing for product and services.</t>\n"
 "    </div>\n"
@@ -1319,33 +1319,33 @@ msgstr ""
 "    <table style=\"width: auto; margin-top: 8px; border-spacing: 0;\">\n"
 "        <tr>\n"
 "            <td>\n"
-"                <a t-attf-href=\"/calendar/ics/{{ object.id }}/"
-"{{ object._calendar_event_ensure_token() }}\" style=\"padding-top: 10px; "
+"                <a t-attf-href=\"/calendar/ics/{{ object.id }}/{{ "
+"object._calendar_event_ensure_token() }}\" style=\"padding-top: 10px; "
 "padding-right: 8px; padding-bottom: 2px; padding-left: 8px; border-radius: "
 "3px; background-color: #E7E9ED;\">\n"
-"                    <img src=\"/calendar/static/src/img/apple-"
-"calendar-128.png\" alt=\"iCal\" title=\"iCal\" style=\"height: 20px; "
-"vertical-align: baseline;\">\n"
+"                    <img src=\"/calendar/static/src/img/apple-calendar-"
+"128.png\" alt=\"iCal\" title=\"iCal\" style=\"height: 20px; vertical-align: "
+"baseline;\">\n"
 "                </a>\n"
 "            </td>\n"
 "            <td>\n"
-"                <a t-attf-href=\"/calendar/ics/{{ object.id }}/"
-"{{ object._calendar_event_ensure_token() }}\" style=\"padding-top: 10px; "
+"                <a t-attf-href=\"/calendar/ics/{{ object.id }}/{{ "
+"object._calendar_event_ensure_token() }}\" style=\"padding-top: 10px; "
 "padding-right: 8px; padding-bottom: 2px; padding-left: 8px; margin-left: "
 "8px; border-radius: 3px; background-color: #E7E9ED;\">\n"
-"                    <img src=\"/calendar/static/src/img/outlook-"
-"calendar-128.png\" alt=\"Outlook\" title=\"Outlook\" style=\"height: 20px; "
-"vertical-align: baseline;\">\n"
+"                    <img src=\"/calendar/static/src/img/outlook-calendar-"
+"128.png\" alt=\"Outlook\" title=\"Outlook\" style=\"height: 20px; vertical-"
+"align: baseline;\">\n"
 "                </a>\n"
 "            </td>\n"
 "            <td>\n"
 "                <a t-att-href=\"object.google_calendar_url\" target=\"new\" "
 "style=\"padding-top: 10px; padding-right: 8px; padding-bottom: 2px; padding-"
-"left: 8px; margin-left: 8px; border-radius: 3px; background-color: #E7E9ED;"
-"\">\n"
-"                    <img src=\"/calendar/static/src/img/google-"
-"calendar-128.png\" alt=\"Google\" title=\"Google\" style=\"height: 20px; "
-"vertical-align: baseline;\">\n"
+"left: 8px; margin-left: 8px; border-radius: 3px; background-color: "
+"#E7E9ED;\">\n"
+"                    <img src=\"/calendar/static/src/img/google-calendar-"
+"128.png\" alt=\"Google\" title=\"Google\" style=\"height: 20px; vertical-"
+"align: baseline;\">\n"
 "                </a>\n"
 "            </td>\n"
 "        </tr>\n"
@@ -1553,8 +1553,8 @@ msgstr ""
 "<div style=\"font-size: 13px; color: #374151; background-color: white;\">\n"
 "    <t t-set=\"is_online\" t-value=\"'appointment_type_id' in "
 "object.event_id and object.event_id.appointment_type_id\"></t>\n"
-"    <t t-set=\"recurrent\" t-value=\"object.recurrence_id and not "
-"ctx.get('calendar_template_ignore_recurrence')\"></t>\n"
+"    <t t-set=\"recurrent\" t-value=\"object.recurrence_id and not ctx.get"
+"('calendar_template_ignore_recurrence')\"></t>\n"
 "    <h1 style=\"font-size: 18px; font-weight: bold; color: #374151; margin-"
 "bottom: 28px;\">\n"
 "        Memento\n"
@@ -1563,28 +1563,27 @@ msgstr ""
 "align: middle; padding-bottom: 2px;\">\n"
 "    </h1>\n"
 "    <p style=\"margin: 0;\">\n"
-"        Bună ziua <t t-out=\"object.common_name or ''\">Gemini Furniture</t>,"
-"<br>\n"
+"        Bună ziua <t t-out=\"object.common_name or ''\">Gemini Furniture</t>"
+",<br>\n"
 "        <span style=\"display: block; margin-top: 8px;\">Acesta este un "
 "memento pentru evenimentul de mai jos.</span>\n"
 "    </p>\n"
 "    <div style=\"text-align: center; padding: 16px 0px 16px 0px;\">\n"
-"        <a t-attf-href=\"/calendar/meeting/view?"
-"token={{ object.sudo().access_token }}&amp;id={{ object.event_id.id }}\" "
-"style=\"display: inline-block; margin-left: 12px; padding: 7px 14px; color: "
-"#111827; text-decoration: none; background-color: #E7E9ED; border-radius: "
-"3px;\">\n"
+"        <a t-attf-href=\"/calendar/meeting/view?token={{ object.sudo()"
+".access_token }}&amp;id={{ object.event_id.id }}\" style=\"display: inline-"
+"block; margin-left: 12px; padding: 7px 14px; color: #111827; text-"
+"decoration: none; background-color: #E7E9ED; border-radius: 3px;\">\n"
 "            Vizualizează</a>\n"
 "    </div>\n"
 "    <div style=\"margin: 16px 0 0;\">\n"
 "        <h2 t-attf-style=\"margin-bottom: 12px; font-size: 14px; font-"
-"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};"
-"\">Detalii</h2>\n"
+"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}}"
+";\">Detalii</h2>\n"
 "        <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"font-"
 "size: 13px; color: #374151;\">\n"
 "            <tr>\n"
-"                <td style=\"width: 100px; color: #676F7B;\">Data și ora</"
-"td>\n"
+"                <td style=\"width: 100px; color: #676F7B;\">Data și ora</td>"
+"\n"
 "                <td style=\"font-weight: bold;\">\n"
 "                    <t t-out=\"format_datetime(dt=object.event_id.start, "
 "tz=object.mail_tz if not object.event_id.allday else None, dt_format='EEEE', "
@@ -1597,8 +1596,8 @@ msgstr ""
 "y', lang_code=object.env.lang) or ''\">May 2021</t>\n"
 "                    <t t-if=\"not object.event_id.allday\">\n"
 "                        <t t-out=\"format_time(time=object.event_id.start, "
-"tz=object.mail_tz, time_format='short', lang_code=object.env.lang) or "
-"''\">11:00 AM</t>\n"
+"tz=object.mail_tz, time_format='short', lang_code=object.env.lang) or ''\">"
+"11:00 AM</t>\n"
 "                        <t t-if=\"object.mail_tz\">\n"
 "                            <span style=\"font-size: 11px; font-weight: "
 "normal;\">\n"
@@ -1610,8 +1609,8 @@ msgstr ""
 "                </td>\n"
 "            </tr>\n"
 "            <tr t-if=\"recurrent\">\n"
-"                <td style=\"width: 100px; padding-top: 6px; color: #676F7B;"
-"\">Când</td>\n"
+"                <td style=\"width: 100px; padding-top: 6px; color: "
+"#676F7B;\">Când</td>\n"
 "                <td style=\"padding-top: 6px;\">\n"
 "                    <t t-out=\"object.recurrence_id.get_recurrence_name() or "
 "''\">Every 1 Weeks, for 3 events</t>\n"
@@ -1619,20 +1618,19 @@ msgstr ""
 "            </tr>\n"
 "            <tr t-if=\"not object.event_id.allday and "
 "object.event_id.duration\">\n"
-"                <td style=\"width: 100px; padding-top: 6px; color: #676F7B;"
-"\">Durată</td>\n"
+"                <td style=\"width: 100px; padding-top: 6px; color: "
+"#676F7B;\">Durată</td>\n"
 "                <td style=\"padding-top: 6px;\">\n"
-"                    <t t-out=\"('%dH%02d' % "
-"(object.event_id.duration,round(object.event_id.duration*60)%60)) or "
-"''\">0H30</t>\n"
+"                    <t t-out=\"('%dH%02d' % (object.event_id.duration,round"
+"(object.event_id.duration*60)%60)) or ''\">0H30</t>\n"
 "                </td>\n"
 "            </tr>\n"
 "            <tr t-if=\"object.event_id.location\">\n"
 "                <td style=\"width: 100px; padding-top: 6px; color: #676F7B; "
 "vertical-align: top;\">Locație</td>\n"
 "                <td style=\"padding-top: 6px;\">\n"
-"                    <t t-out=\"object.event_id.location or ''\">Bruxelles</"
-"t>\n"
+"                    <t t-out=\"object.event_id.location or ''\">Bruxelles</t>"
+"\n"
 "                    <a target=\"_blank\" t-if=\"not is_online or is_online "
 "and object.event_id.location != "
 "object.event_id.appointment_type_id.location_id.name\" t-attf-href=\"http://"
@@ -1642,11 +1640,11 @@ msgstr ""
 "                </td>\n"
 "            </tr>\n"
 "            <tr t-if=\"object.event_id.videocall_location\">\n"
-"                <td style=\"width: 100px; padding-top: 6px; color: #676F7B;"
-"\">\n"
+"                <td style=\"width: 100px; padding-top: 6px; color: "
+"#676F7B;\">\n"
 "                    <t t-if=\"object.get_base_url() in "
-"object.event_id.videocall_location\">Alătură-te cu</t>\n"
-"                    <t t-else=\"\">Alătură-te</t>\n"
+"object.event_id.videocall_location\">Participă prin</t>\n"
+"                    <t t-else=\"\">Participă</t>\n"
 "                </td>\n"
 "                <td style=\"padding-top: 6px;\">\n"
 "                    <a t-att-href=\"object.event_id.videocall_location\" "
@@ -1662,10 +1660,11 @@ msgstr ""
 "    <div style=\"margin: 32px 0 0;\">\n"
 "        <t t-set=\"max_shown_attendees\" t-value=\"20\"></t>\n"
 "        <h2 t-attf-style=\"margin-bottom: 12px; font-size: 14px; font-"
-"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};"
-"\">Participanți</h2>\n"
-"        <div t-foreach=\"object.event_id.attendee_ids[:max_shown_attendees]"
-"\" t-as=\"attendee\" style=\"margin-bottom: 5px;\">\n"
+"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}}"
+";\">Participanți</h2>\n"
+"        <div t-"
+"foreach=\"object.event_id.attendee_ids[:max_shown_attendees]\" t-"
+"as=\"attendee\" style=\"margin-bottom: 5px;\">\n"
 "            <img t-if=\"attendee.state\" t-attf-src=\"/calendar/static/src/"
 "img/state_{{ attendee.state }}.png\" style=\"border:0; width: 15px; height: "
 "15px; vertical-align: text-bottom;\">\n"
@@ -1686,8 +1685,8 @@ msgstr ""
 "    <div t-if=\"not is_html_empty(object.event_id.description)\" "
 "style=\"margin: 32px 0 0;\">\n"
 "        <h2 t-attf-style=\"margin-bottom: 12px; font-size: 14px; font-"
-"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}};"
-"\">Descrierea evenimentului</h2>\n"
+"weight: bold; color: {{user.company_id.email_secondary_color or '#875A7B'}}"
+";\">Descrierea evenimentului</h2>\n"
 "        <t t-out=\"object.event_id.description\">Internal meeting for "
 "discussion for new pricing for product and services.</t>\n"
 "    </div>\n"
@@ -1696,23 +1695,23 @@ msgstr ""
 "    <table style=\"width: auto; margin-top: 8px; border-spacing: 0;\">\n"
 "        <tr>\n"
 "            <td>\n"
-"                <a t-attf-href=\"/calendar/ics/{{ object.event_id.id }}/"
-"{{ object.event_id._calendar_event_ensure_token() }}\" style=\"padding-top: "
+"                <a t-attf-href=\"/calendar/ics/{{ object.event_id.id }}/{{ "
+"object.event_id._calendar_event_ensure_token() }}\" style=\"padding-top: "
 "10px; padding-right: 8px; padding-bottom: 2px; padding-left: 8px; border-"
 "radius: 3px; background-color: #E7E9ED;\">\n"
-"                    <img src=\"/calendar/static/src/img/apple-"
-"calendar-128.png\" alt=\"iCal\" title=\"iCal\" style=\"height: 20px; "
-"vertical-align: baseline;\">\n"
+"                    <img src=\"/calendar/static/src/img/apple-calendar-"
+"128.png\" alt=\"iCal\" title=\"iCal\" style=\"height: 20px; vertical-align: "
+"baseline;\">\n"
 "                </a>\n"
 "            </td>\n"
 "            <td>\n"
-"                <a t-attf-href=\"/calendar/ics/{{ object.event_id.id }}/"
-"{{ object.event_id._calendar_event_ensure_token() }}\" style=\"padding-top: "
+"                <a t-attf-href=\"/calendar/ics/{{ object.event_id.id }}/{{ "
+"object.event_id._calendar_event_ensure_token() }}\" style=\"padding-top: "
 "10px; padding-right: 8px; padding-bottom: 2px; padding-left: 8px; margin-"
 "left: 8px; border-radius: 3px; background-color: #E7E9ED;\">\n"
-"                    <img src=\"/calendar/static/src/img/outlook-"
-"calendar-128.png\" alt=\"Outlook\" title=\"Outlook\" style=\"height: 20px; "
-"vertical-align: baseline;\">\n"
+"                    <img src=\"/calendar/static/src/img/outlook-calendar-"
+"128.png\" alt=\"Outlook\" title=\"Outlook\" style=\"height: 20px; vertical-"
+"align: baseline;\">\n"
 "                </a>\n"
 "            </td>\n"
 "            <td>\n"
@@ -1720,9 +1719,9 @@ msgstr ""
 "target=\"new\" style=\"padding-top: 10px; padding-right: 8px; padding-"
 "bottom: 2px; padding-left: 8px; margin-left: 8px; border-radius: 3px; "
 "background-color: #E7E9ED;\">\n"
-"                    <img src=\"/calendar/static/src/img/google-"
-"calendar-128.png\" alt=\"Google\" title=\"Google\" style=\"height: 20px; "
-"vertical-align: baseline;\">\n"
+"                    <img src=\"/calendar/static/src/img/google-calendar-"
+"128.png\" alt=\"Google\" title=\"Google\" style=\"height: 20px; vertical-"
+"align: baseline;\">\n"
 "                </a>\n"
 "            </td>\n"
 "        </tr>\n"
@@ -2116,7 +2115,7 @@ msgid ""
 "<strong>Save</strong> this page and come back here to set up the feature."
 msgstr ""
 "<strong>Salvați</strong> această pagină și reveniți aici pentru a configura "
-"proprietate."
+"funcționalitatea."
 
 #. module: calendar
 #. odoo-python
@@ -2154,7 +2153,7 @@ msgstr "Rol de acces"
 #. module: calendar
 #: model:ir.model.constraint,message:calendar.constraint_calendar_event_access_token_unique
 msgid "Access token should be unique"
-msgstr "Token Acces trebuie să fie unic"
+msgstr "Tokenul de acces trebuie să fie unic"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_mail_activity_type__category
@@ -2172,9 +2171,9 @@ msgid ""
 "Actions may trigger specific behavior like opening calendar view or "
 "automatically mark as done when a document is uploaded"
 msgstr ""
-"Acțiunile pot declanșa un comportament specific, cum ar fi deschiderea "
-"vizualizării calendarului sau marcarea automată, așa cum se face la "
-"încărcarea unui document"
+"Acțiunile pot declanșa anumite comportamente, cum ar fi deschiderea "
+"vizualizării de calendar sau marcarea automată a unei activități ca "
+"finalizată la încărcarea unui document"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__active
@@ -2227,12 +2226,12 @@ msgstr "Pictograma tipului de activitate"
 #. module: calendar
 #: model:ir.model,name:calendar.model_mail_activity_schedule
 msgid "Activity schedule plan Wizard"
-msgstr "Expert pentru programul de activități"
+msgstr "Asistent pentru planificarea activităților"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form_quick_create
 msgid "Add Title"
-msgstr "Adaugă Titlu"
+msgstr "Adaugă titlu"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
@@ -2258,7 +2257,8 @@ msgstr "Mesaj suplimentar"
 #: model:ir.model.fields,help:calendar.field_calendar_alarm__body
 msgid ""
 "Additional message that would be sent with the notification for the reminder"
-msgstr "Mesaj suplimentar care ar fi trimis cu notificarea pentru memento"
+msgstr ""
+"Mesaj suplimentar care va fi trimis împreună cu notificarea de reamintire"
 
 #. module: calendar
 #. odoo-javascript
@@ -2270,7 +2270,7 @@ msgstr "Toată ziua"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__allday
 msgid "All Day Duration"
-msgstr "Durată pentru toată ziua"
+msgstr "Durata unei zile întregi"
 
 #. module: calendar
 #. odoo-python
@@ -2407,7 +2407,7 @@ msgstr "Blocare email"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event_archive_or_unlink_wizard__body_has_template_value
 msgid "Body content is the same as the template"
-msgstr "Conținutul mesajului este același cu template-ul"
+msgstr "Conținutul mesajului este identic cu cel din șablon"
 
 #. module: calendar
 #. odoo-python
@@ -2446,7 +2446,7 @@ msgstr "Calendar"
 #: model_terms:ir.ui.view,arch_db:calendar.calendar_alarm_view_kanban
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_alarm_tree
 msgid "Calendar Alarm"
-msgstr "Alarmă calendar"
+msgstr "Alarmă din calendar"
 
 #. module: calendar
 #: model:ir.model,name:calendar.model_calendar_attendee
@@ -2456,7 +2456,7 @@ msgstr "Informații despre participanții din calendar"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_calendar__calendar_default_privacy
 msgid "Calendar Default Privacy"
-msgstr "Confidențialitate implicită calendar"
+msgstr "Confidențialitate implicită a calendarului"
 
 #. module: calendar
 #: model:ir.model,name:calendar.model_calendar_event
@@ -2465,17 +2465,18 @@ msgstr "Confidențialitate implicită calendar"
 #: model:ir.model.fields,field_description:calendar.field_calendar_recurrence__calendar_event_ids
 #: model:ir.model.fields,field_description:calendar.field_discuss_channel__calendar_event_ids
 msgid "Calendar Event"
-msgstr "Eveniment Calendar"
+msgstr "Eveniment calendar"
 
 #. module: calendar
 #: model:ir.model,name:calendar.model_calendar_event_archive_or_unlink_wizard
 msgid "Calendar Event Archive Or Unlink Wizard"
-msgstr "Asistent arhivare sau ștergere eveniment calendar"
+msgstr "Asistent pentru arhivarea sau ștergerea evenimentului din calendar"
 
 #. module: calendar
 #: model:ir.model,name:calendar.model_calendar_event_multi_archive_or_unlink_wizard
 msgid "Calendar Event Multi Archive Or Unlink Wizard"
-msgstr "Asistent arhivare sau ștergere multiplă a evenimentelor din calendar"
+msgstr ""
+"Asistent pentru arhivarea sau ștergerea mai multor evenimente din calendar"
 
 #. module: calendar
 #: model:ir.model,name:calendar.model_calendar_filters
@@ -2510,7 +2511,7 @@ msgstr "Utilizator calendar"
 #. module: calendar
 #: model:ir.model,name:calendar.model_calendar_user
 msgid "Calendar User Manager"
-msgstr "Manager utilizatori calendar"
+msgstr "Administratorul calendarului"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
@@ -2635,7 +2636,7 @@ msgstr "Contactați participanții"
 #. odoo-python
 #: code:addons/calendar/models/calendar_event.py:0
 msgid "Contact Details"
-msgstr "Detalii Contact"
+msgstr "Detalii de contact"
 
 #. module: calendar
 #. odoo-python
@@ -2646,7 +2647,7 @@ msgstr "Contact creat prin sincronizarea calendarului."
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event_archive_or_unlink_wizard__body
 msgid "Contents"
-msgstr "Conținuturi"
+msgstr "Conținut"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_recurrence__count
@@ -2690,7 +2691,7 @@ msgstr "Creat de"
 #: model:ir.model.fields,field_description:calendar.field_calendar_recurrence__create_date
 #: model:ir.model.fields,field_description:calendar.field_calendar_user__create_date
 msgid "Created on"
-msgstr "Creat în"
+msgstr "Creat la"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__current_attendee
@@ -2818,7 +2819,7 @@ msgstr "Canal de mesagerie"
 #. module: calendar
 #: model:ir.model,name:calendar.model_discuss_channel
 msgid "Discussion Channel"
-msgstr "Canal Discuții"
+msgstr "Canal de discuții"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__calendar_is_displayed
@@ -2857,7 +2858,7 @@ msgstr "Nume afișat"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__res_id
 msgid "Document ID"
-msgstr "Document ID"
+msgstr "ID-ul documentului"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__res_model_id
@@ -2907,7 +2908,7 @@ msgstr "Editează calendarul"
 #. odoo-javascript
 #: code:addons/calendar/static/src/views/ask_recurrence_update_policy_dialog.xml:0
 msgid "Edit Recurrent event"
-msgstr "Editați evenimentul recurent"
+msgstr "Editează evenimentul recurent"
 
 #. module: calendar
 #. odoo-javascript
@@ -2918,23 +2919,23 @@ msgstr "Editează filtrul"
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
 msgid "Edit recurring event"
-msgstr "Editați evenimentul recurent"
+msgstr "Editează evenimentul recurent"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__effective_privacy
 msgid "Effective Privacy"
-msgstr "Confidențialitate Efectivă"
+msgstr "Confidențialitate efectivă"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_attendee__email
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_alarm__alarm_type__email
 msgid "Email"
-msgstr "Email"
+msgstr "E-mail"
 
 #. module: calendar
 #: model:calendar.alarm,name:calendar.alarm_mail_1_day
 msgid "Email - 1 day"
-msgstr "Email - 1 zi"
+msgstr "E-mail - 1 zi"
 
 #. module: calendar
 #: model:calendar.alarm,name:calendar.alarm_mail_1
@@ -2944,12 +2945,12 @@ msgstr "E-mail - 3 ore"
 #. module: calendar
 #: model:calendar.alarm,name:calendar.alarm_mail_2
 msgid "Email - 6 Hours"
-msgstr "Email - 6 Ore"
+msgstr "E-mail - 6 ore"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_alarm__mail_template_id
 msgid "Email Template"
-msgstr "Șablon email"
+msgstr "Șablon de e-mail"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_filters__partner_id
@@ -2960,7 +2961,7 @@ msgstr "Angajat"
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__stop_date
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_tree
 msgid "End Date"
-msgstr "Dată sfârșit"
+msgstr "Data de sfârșit"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_recurrence__end_type
@@ -2971,7 +2972,7 @@ msgstr "Tip Final"
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event__end_type__end_date
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_recurrence__end_type__end_date
 msgid "End date"
-msgstr "Dată sfârșit"
+msgstr "Data de sfârșit"
 
 #. module: calendar
 #: model:ir.model,name:calendar.model_calendar_alarm
@@ -2986,7 +2987,7 @@ msgstr "Manager alarmă eveniment"
 #. module: calendar
 #: model:ir.model,name:calendar.model_calendar_event_type
 msgid "Event Meeting Type"
-msgstr "Tip Întâlnire Eveniment"
+msgstr "Tipul întâlnirii"
 
 #. module: calendar
 #: model:ir.model,name:calendar.model_calendar_recurrence
@@ -2996,7 +2997,7 @@ msgstr "Regula de reapariție a evenimentelor"
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_type_tree
 msgid "Event Tag"
-msgstr "Etichetă Eveniment"
+msgstr "Etichetă eveniment"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__display_time
@@ -3040,19 +3041,20 @@ msgstr "La fiecare %(interval)s zile până la %(until)s"
 #. odoo-python
 #: code:addons/calendar/models/calendar_recurrence.py:0
 msgid "Every %(interval)s Months day %(day)s"
-msgstr "La fiecare %(interval)s luni, ziua %(day)s"
+msgstr "La fiecare %(interval)s luni, în ziua %(day)s"
 
 #. module: calendar
 #. odoo-python
 #: code:addons/calendar/models/calendar_recurrence.py:0
 msgid "Every %(interval)s Months day %(day)s for %(count)s events"
-msgstr "La fiecare %(interval)s luni, ziua %(day)s pentru %(count)s evenimente"
+msgstr ""
+"La fiecare %(interval)s luni, în ziua %(day)s, pentru %(count)s evenimente"
 
 #. module: calendar
 #. odoo-python
 #: code:addons/calendar/models/calendar_recurrence.py:0
 msgid "Every %(interval)s Months day %(day)s until %(until)s"
-msgstr "La fiecare %(interval)s luni, ziua %(day)s până la %(until)s"
+msgstr "La fiecare %(interval)s luni, în ziua %(day)s, până la %(until)s"
 
 #. module: calendar
 #. odoo-python
@@ -3130,7 +3132,7 @@ msgstr "Filtru activat"
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event__byday__1
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_recurrence__byday__1
 msgid "First"
-msgstr "Primul/a"
+msgstr "prima"
 
 #. module: calendar
 #. odoo-python
@@ -3163,7 +3165,7 @@ msgstr "Pentru totdeauna"
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event__byday__4
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_recurrence__byday__4
 msgid "Fourth"
-msgstr "Al patrulea (a patra)"
+msgstr "a patra"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_search
@@ -3206,7 +3208,7 @@ msgstr "Calendar Google"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__google_calendar_url
 msgid "Google Calendar URL"
-msgstr "URL Google Calendar"
+msgstr "Adresă URL Google Calendar"
 
 #. module: calendar
 #: model:ir.model,name:calendar.model_ir_http
@@ -3278,8 +3280,8 @@ msgid ""
 "If the active field is set to false, it will allow you to hide the event "
 "alarm information without removing it."
 msgstr ""
-"Dacă câmpul nu este setat, vă permite să ascundeți evenimentul fără să-l "
-"eliminați."
+"Dacă acest câmp este setat la fals, puteți ascunde informațiile despre "
+"alarma evenimentului fără să o eliminați."
 
 #. module: calendar
 #: model:ir.model.fields,help:calendar.field_calendar_event__show_as
@@ -3325,7 +3327,7 @@ msgstr "Interval"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__invalid_email_partner_ids
 msgid "Invalid Email Partner"
-msgstr "Partener cu e-mail invalid"
+msgstr "Partener cu adresă de e-mail nevalidă"
 
 #. module: calendar
 #: model:mail.message.subtype,name:calendar.subtype_invitation
@@ -3336,7 +3338,7 @@ msgstr "Stare invitație"
 #: model:ir.model.fields,field_description:calendar.field_calendar_attendee__access_token
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__access_token
 msgid "Invitation Token"
-msgstr "Token Invitație"
+msgstr "Token de invitație"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
@@ -3366,7 +3368,7 @@ msgstr "Invitații"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event_archive_or_unlink_wizard__is_mail_template_editor
 msgid "Is Editor"
-msgstr "Este Editor"
+msgstr "Este editor"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__message_is_follower
@@ -3414,7 +3416,7 @@ msgstr "Limba"
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event__byday__-1
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_recurrence__byday__-1
 msgid "Last"
-msgstr "Ultimul/a"
+msgstr "ultima"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_alarm__write_uid
@@ -3442,13 +3444,13 @@ msgstr "Ultima actualizare făcută de"
 #: model:ir.model.fields,field_description:calendar.field_calendar_recurrence__write_date
 #: model:ir.model.fields,field_description:calendar.field_calendar_user__write_date
 msgid "Last Updated on"
-msgstr "Ultima actualizare pe"
+msgstr "Ultima actualizare la"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_res_partner__calendar_last_notif_ack
 #: model:ir.model.fields,field_description:calendar.field_res_users__calendar_last_notif_ack
 msgid "Last notification marked as read from base Calendar"
-msgstr "Ultima notificare marcată ca citit in Calendarul de bază"
+msgstr "Ultima notificare din calendarul de bază a fost marcată ca citită"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_search
@@ -3503,7 +3505,7 @@ msgstr "Pictogramă Material Symbols, de ex. checklist"
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_attendee__state__tentative
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
 msgid "Maybe"
-msgstr "Probabil"
+msgstr "Poate"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_filters__user_id
@@ -3524,7 +3526,7 @@ msgstr "Întâlnire"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__meeting_activity_ids
 msgid "Meeting Activities"
-msgstr "Activități întâlnire"
+msgstr "Activități ale întâlnirii"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_res_partner__meeting_display_label
@@ -3540,12 +3542,12 @@ msgstr "Subiect întâlnire"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__videocall_location
 msgid "Meeting URL"
-msgstr "Întâlnire URL"
+msgstr "URL-ul întâlnirii"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_attendee__event_id
 msgid "Meeting linked"
-msgstr "Întâlniri conectate"
+msgstr "Întâlnire asociată"
 
 #. module: calendar
 #. odoo-python
@@ -3568,7 +3570,7 @@ msgstr "Mesaj"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__message_has_error
 msgid "Message Delivery error"
-msgstr "Eroare livrare mesaj"
+msgstr "Eroare la livrarea mesajului"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__message_ids
@@ -3795,7 +3797,7 @@ msgstr ""
 #: code:addons/calendar/models/calendar_alarm.py:0
 #: model:ir.model.fields,field_description:calendar.field_calendar_alarm__notify_responsible
 msgid "Notify Responsible"
-msgstr "Trimite notificare responsabililui"
+msgstr "Notifică responsabilul"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__message_needaction_counter
@@ -3919,7 +3921,7 @@ msgstr "Calendar Outlook"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_res_users__owned_calendar_ids
 msgid "Owned Calendar"
-msgstr "Calendar deținut"
+msgstr "Calendar propriu"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_calendar__owner_id
@@ -3946,7 +3948,7 @@ msgstr "Datele utilizatorului legate de partener"
 #. module: calendar
 #: model:ir.model.fields,help:calendar.field_calendar_event__privacy
 msgid "People to whom this event will be visible."
-msgstr "Persoanele cărora acest eveniment va fi vizibil."
+msgstr "Persoane care pot vedea acest eveniment."
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_attendee__phone
@@ -3957,7 +3959,7 @@ msgstr "Telefon"
 #. odoo-python
 #: code:addons/calendar/wizard/mail_activity_schedule.py:0
 msgid "Pick a date and time"
-msgstr ""
+msgstr "Alegeți o dată și o oră"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_calendar__is_primary
@@ -3978,7 +3980,7 @@ msgstr "Confidențialitate"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__privacy_placeholder
 msgid "Privacy Placeholder"
-msgstr "Substituent confidențialitate"
+msgstr "Text pentru confidențialitate"
 
 #. module: calendar
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event__effective_privacy__private
@@ -3990,7 +3992,7 @@ msgstr "Personal"
 #. module: calendar
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_calendar__calendar_default_privacy__private
 msgid "Private by default"
-msgstr "Privat implicit"
+msgstr "Privat în mod implicit"
 
 #. module: calendar
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event__effective_privacy__public
@@ -4002,7 +4004,7 @@ msgstr "Public"
 #. module: calendar
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_calendar__calendar_default_privacy__public
 msgid "Public by default"
-msgstr "Public implicit"
+msgstr "Public în mod implicit"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event_archive_or_unlink_wizard__recipient_ids
@@ -4055,7 +4057,7 @@ msgstr "Regulă recurentă"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_alarm__duration
 msgid "Remind Before"
-msgstr "Amintește-te înainte"
+msgstr "Timp înainte de eveniment"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.calendar_alarm_view_form
@@ -4068,7 +4070,7 @@ msgstr "Memento"
 #: model:ir.ui.menu,name:calendar.calendar_submenu_reminders
 #: model:ir.ui.menu,name:calendar.menu_calendar_alarm
 msgid "Reminders"
-msgstr "Memento-uri"
+msgstr "Mementouri"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event_archive_or_unlink_wizard__render_model
@@ -4083,12 +4085,12 @@ msgstr "Repetă"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__interval
 msgid "Repeat On"
-msgstr "Repetați pe"
+msgstr "Repetă la fiecare"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_recurrence__until
 msgid "Repeat Until"
-msgstr "Repetă până"
+msgstr "Repetă până la"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
@@ -4098,7 +4100,7 @@ msgstr "Repetă la fiecare"
 #. module: calendar
 #: model:ir.model.fields,help:calendar.field_calendar_event__interval
 msgid "Repeat every (Days/Week/Month/Year)"
-msgstr "Repetă la fiecare (Zile/Săptămână/Lună/An)"
+msgstr "Repetă la fiecare (zile/săptămână/lună/an)"
 
 #. module: calendar
 #: model:ir.model.fields,help:calendar.field_calendar_event__count
@@ -4115,7 +4117,7 @@ msgstr "Acțiune solicitată"
 #. odoo-javascript
 #: code:addons/calendar/static/src/views/attendee_calendar/activity/attendee_calendar_activity_list_popover_item.xml:0
 msgid "Reschedule"
-msgstr "Reprogramare"
+msgstr "Reprogramează"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_search
@@ -4140,7 +4142,7 @@ msgstr "Rrule"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_recurrence__rrule_type
 msgid "Rrule Type"
-msgstr "Tip Rrule"
+msgstr "Tipul regulii de recurență"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__sat
@@ -4183,7 +4185,7 @@ msgid ""
 "Scheduling an activity using the calendar is not possible on more than one "
 "record."
 msgstr ""
-"Programarea unei activități folosind calendarul nu este posibilă pe mai "
+"Nu este posibil să programați o activitate folosind calendarul pentru mai "
 "multe înregistrări."
 
 #. module: calendar
@@ -4195,12 +4197,12 @@ msgstr "Caută întâlniri"
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event__byday__2
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_recurrence__byday__2
 msgid "Second"
-msgstr "Al doilea (a doua)"
+msgstr "a doua"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
 msgid "Send Email to attendees"
-msgstr "Trimite email participanților"
+msgstr "Trimite e-mail participanților"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
@@ -4210,7 +4212,7 @@ msgstr "Trimite invitații"
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_tree
 msgid "Send Mail"
-msgstr "Trimite email"
+msgstr "Trimite e-mail"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.calendar_event_archive_or_unlink_wizard_view_form
@@ -4227,7 +4229,7 @@ msgstr "Trimite și șterge"
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
 msgid "Send email"
-msgstr "Trimite email"
+msgstr "Trimite e-mail"
 
 #. module: calendar
 #: model:mail.template,description:calendar.calendar_template_meeting_reminder
@@ -4246,9 +4248,9 @@ msgid ""
 "of this event to others. Manage your default privacy in your user "
 "preferences."
 msgstr ""
-"Setați dacă sunteți disponibil pentru alte evenimente simultane și "
-"confidențialitatea acestui eveniment față de ceilalți. Gestionați "
-"confidențialitatea implicită în preferințele de utilizator."
+"Setați disponibilitatea pentru alte evenimente simultane și nivelul de "
+"confidențialitate al evenimentului pentru ceilalți. Gestionați "
+"confidențialitatea implicită în preferințele utilizatorului."
 
 #. module: calendar
 #: model:ir.actions.act_window,name:calendar.calendar_settings_action
@@ -4271,7 +4273,7 @@ msgstr "Partajat cu"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__should_show_status
 msgid "Should Show Status"
-msgstr "Ar trebui să arate starea"
+msgstr "Afișează starea"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_res_users_settings__calendar_show_activities
@@ -4298,20 +4300,20 @@ msgstr "Afișat în lista de filtre"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__start
 msgid "Start"
-msgstr "Start"
+msgstr "Început"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__start_date
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_tree
 msgid "Start Date"
-msgstr "Dată început"
+msgstr "Data de început"
 
 #. module: calendar
 #: model:ir.model.fields,help:calendar.field_calendar_event__start
 msgid "Start date of an event, without time for full days events"
 msgstr ""
-"Data de start a evenimentului, fără oră pentru evenimente care sunt pentru "
-"totă ziua"
+"Data de început a evenimentului, fără oră, pentru evenimentele care durează "
+"toată ziua"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_attendee__state
@@ -4340,7 +4342,7 @@ msgstr "Stare:"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__stop
 msgid "Stop"
-msgstr "Stop"
+msgstr "Sfârșit"
 
 #. module: calendar
 #. odoo-javascript
@@ -4352,8 +4354,8 @@ msgstr "Oprește sincronizarea"
 #: model:ir.model.fields,help:calendar.field_calendar_event__stop
 msgid "Stop date of an event, without time for full days events"
 msgstr ""
-"Data de final a evenimentului, fără oră pentru evenimente care sunt pentru "
-"totă ziua"
+"Data de sfârșit a evenimentului, fără oră, pentru evenimentele care durează "
+"toată ziua"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event_archive_or_unlink_wizard__subject
@@ -4425,7 +4427,7 @@ msgstr "Etichete"
 #. module: calendar
 #: model:ir.model.fields,help:calendar.field_calendar_alarm__mail_template_id
 msgid "Template used to render mail reminder content."
-msgstr "Șablon folosit pentru a genera conținutul email-ului de memento."
+msgstr "Șablon folosit pentru generarea conținutului e-mailului de reamintire."
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.invitation_page_anonymous
@@ -4435,7 +4437,7 @@ msgstr "Tentativă"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__tentative_count
 msgid "Tentative Count"
-msgstr "Număr tentative"
+msgstr "Număr de răspunsuri provizorii"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
@@ -4455,9 +4457,9 @@ msgid ""
 "            other applications such as the employee leaves or the business\n"
 "            opportunities."
 msgstr ""
-"Calendarul este împărțit între angajați și complet integrat cu alte "
-"aplicații, cum ar fi zilele libere ale angajaților sau oportunitățile de "
-"afaceri."
+"Calendarul este partajat între angajați și este integrat complet cu\n"
+"alte aplicații, cum ar fi concediile angajaților sau oportunitățile\n"
+"comerciale."
 
 #. module: calendar
 #: model:ir.model.constraint,message:calendar.constraint_calendar_recurrence_month_day
@@ -4481,8 +4483,9 @@ msgid ""
 "The ending date cannot be earlier than the starting date.\n"
 "Meeting “%(name)s” starts on %(start_date)s and ends on %(end_date)s"
 msgstr ""
-"Data de final nu poate fi anterioară datei de început.\n"
-"Întâlnirea „%(name)s” începe pe %(start_date)s și se termină pe %(end_date)s"
+"Data de sfârșit nu poate fi anterioară datei de început.\n"
+"Întâlnirea „%(name)s” începe la data de %(start_date)s și se termină la data "
+"de %(end_date)s"
 
 #. module: calendar
 #. odoo-python
@@ -4512,7 +4515,7 @@ msgstr "Aceste câmpuri nu pot fi modificate: %(fields)s"
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event__byday__3
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_recurrence__byday__3
 msgid "Third"
-msgstr "Al treilea (a treia)"
+msgstr "a treia"
 
 #. module: calendar
 #. odoo-javascript
@@ -4520,7 +4523,7 @@ msgstr "Al treilea (a treia)"
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event__recurrence_update__future_events
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event_archive_or_unlink_wizard__recurrence_choice__future_events
 msgid "This and following events"
-msgstr "Aceasta și următoarele evenimente"
+msgstr "Acest eveniment și următoarele"
 
 #. module: calendar
 #. odoo-javascript
@@ -4528,7 +4531,7 @@ msgstr "Aceasta și următoarele evenimente"
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event__recurrence_update__self_only
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event_archive_or_unlink_wizard__recurrence_choice__self_only
 msgid "This event"
-msgstr "Acest Eveniment"
+msgstr "Acest eveniment"
 
 #. module: calendar
 #: model:ir.model.fields,help:calendar.field_calendar_event_archive_or_unlink_wizard__recurrence_choice
@@ -4560,7 +4563,7 @@ msgstr "Fus orar"
 #. module: calendar
 #: model:ir.model.fields,help:calendar.field_calendar_attendee__mail_tz
 msgid "Timezone used for displaying time in the mail template"
-msgstr "Fusul orar folosit pentru afișarea timpului în șablonul de email"
+msgstr "Fusul orar folosit pentru afișarea orei în șablonul de e-mail"
 
 #. module: calendar
 #. odoo-javascript
@@ -4629,12 +4632,12 @@ msgstr "Indisponibil"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__unavailable_partner_ids
 msgid "Unavailable Attendees"
-msgstr "Participanți Indisponibili"
+msgstr "Participanți indisponibili"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
 msgid "Uncertain"
-msgstr "Nesigur(ă)"
+msgstr "Indecis(ă)"
 
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_alarm__interval
@@ -4669,7 +4672,7 @@ msgstr "Folosit pentru a notifica manual participanții"
 #: model:ir.model,name:calendar.model_res_users
 #: model:ir.model.fields,field_description:calendar.field_calendar_user__user_id
 msgid "User"
-msgstr "Operator"
+msgstr "Utilizator"
 
 #. module: calendar
 #: model:ir.model,name:calendar.model_calendar_calendar
@@ -4679,7 +4682,7 @@ msgstr "Calendar utilizator"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__user_can_edit
 msgid "User Can Edit"
-msgstr "Operatorul poate modifica"
+msgstr "Utilizatorul poate edita"
 
 #. module: calendar
 #: model:ir.model,name:calendar.model_res_users_settings
@@ -4705,13 +4708,13 @@ msgstr "Link video"
 #. module: calendar
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__videocall_source
 msgid "Videocall Source"
-msgstr "Sursă videocall"
+msgstr "Sursă apel video"
 
 #. module: calendar
 #. odoo-javascript
 #: code:addons/calendar/static/src/core/web/activity_patch.xml:0
 msgid "View"
-msgstr "Afișează"
+msgstr "Vizualizează"
 
 #. module: calendar
 #. odoo-javascript
@@ -4747,7 +4750,7 @@ msgstr "Miercuri"
 #: model:ir.model.fields,field_description:calendar.field_calendar_event__weekday
 #: model:ir.model.fields,field_description:calendar.field_calendar_recurrence__weekday
 msgid "Weekday"
-msgstr "Zi lucrătoare"
+msgstr "Zi a săptămânii"
 
 #. module: calendar
 #: model:ir.model.fields.selection,name:calendar.selection__calendar_event__rrule_type_ui__weekly
@@ -4834,7 +4837,7 @@ msgstr "Da"
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.invitation_page_anonymous
 msgid "Yes I'm going."
-msgstr "Da, Mă duc."
+msgstr "Da, merg."
 
 #. module: calendar
 #. odoo-javascript
@@ -4939,17 +4942,17 @@ msgstr "de exemplu, Acme Corporation"
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form
 msgid "e.g. Business Lunch"
-msgstr "e.g. Prânz de afaceri"
+msgstr "de ex. Prânz de afaceri"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.res_partner_view_form_simplified
 msgid "e.g. Lumber Inc or Brandon Freeman"
-msgstr "e.g. Lumber Inc sau Brandon Freeman"
+msgstr "de ex. Lumber Inc. sau Brandon Freeman"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.res_partner_view_form_simplified
 msgid "e.g. Sales Director"
-msgstr "e.g. Director vânzări"
+msgstr "de ex. Director de vânzări"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.res_partner_view_form_simplified

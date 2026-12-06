@@ -15,7 +15,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-18 17:39+0000\n"
-"PO-Revision-Date: 2026-11-20 06:16+0000\n"
+"PO-Revision-Date: 2026-12-05 02:18+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "base_setup/ro/>\n"
@@ -58,7 +58,7 @@ msgid ""
 "                                    </span>"
 msgstr ""
 "<span class=\"o_form_label\" invisible=\"active_user_count &gt; 1\">\n"
-"                                      Utilizator  activ\n"
+"                                        Utilizator activ\n"
 "                                    </span>\n"
 "                                    <span class=\"o_form_label\" "
 "invisible=\"active_user_count &lt;= 1\">\n"
@@ -98,11 +98,10 @@ msgid ""
 "                                        </span>"
 msgstr ""
 "<span class=\"o_form_label\" invisible=\"language_count &gt; 1\">\n"
-"                                            Limbi\n"
-"                                        </"
-"span>                                        <span class=\"o_form_label\" "
+"                                            Limbă\n"
+"                                        </span>\n"
+"                                        <span class=\"o_form_label\" "
 "invisible=\"language_count &lt;= 1\">\n"
-"                                        \n"
 "                                            Limbi\n"
 "                                        </span>"
 
@@ -159,8 +158,8 @@ msgid ""
 "API Keys allow your users to access Odoo with external tools when multi-"
 "factor authentication is enabled."
 msgstr ""
-"Cheile API permit utilizatorilor dvs. să acceseze Odoo cu instrumente "
-"externe atunci când autentificarea multi-factor este activată."
+"Cheile API permit utilizatorilor să acceseze Odoo cu instrumente externe "
+"atunci când este activată autentificarea cu mai mulți factori."
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -186,7 +185,8 @@ msgstr "Adăugați feedback distractiv și motivați-vă angajații"
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__module_google_calendar
 msgid "Allow the users to synchronize their calendar  with Google Calendar"
-msgstr "Permite utilizatorilor să-și sincronizeze calendarul cu Google"
+msgstr ""
+"Permite utilizatorilor să își sincronizeze calendarul cu Google Calendar"
 
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__module_microsoft_calendar
@@ -198,7 +198,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__module_base_import
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
 msgid "Allow users to import data from CSV/XLS/XLSX/ODS files"
-msgstr "Permite utilizatorilor sa importe date din fisiere CSV/XLS/XLSX/ODS"
+msgstr "Permiteți utilizatorilor să importe date din fișiere CSV/XLS/XLSX/ODS"
 
 #. module: base_setup
 #: model:ir.model.fields,help:base_setup.field_res_config_settings__group_multi_currency
@@ -221,19 +221,19 @@ msgid ""
 "By default, new users get highest access rights for all installed apps. If "
 "unchecked, new users will only have basic employee access."
 msgstr ""
-"În mod implicit, noii utilizatori primesc cele mai mari drepturi de acces "
-"pentru toate aplicațiile instalate. Dacă nu este bifat, noii utilizatori vor "
-"avea doar acces de bază de angajat."
+"În mod implicit, utilizatorii noi primesc cele mai extinse drepturi de acces "
+"pentru toate aplicațiile instalate. Dacă opțiunea este dezactivată, "
+"utilizatorii noi vor avea doar acces de bază de angajat."
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
 msgid "Choose the layout of your documents"
-msgstr "Alegeți aspectul documentelor dvs."
+msgstr "Alegeți aspectul documentelor dumneavoastră"
 
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__module_website_cf_turnstile
 msgid "Cloudflare Turnstile"
-msgstr "Turnichet Cloudflare"
+msgstr "Cloudflare Turnstile"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -248,7 +248,7 @@ msgstr "Companie"
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__company_country_code
 msgid "Company Country Code"
-msgstr "Cod Țara Companie"
+msgstr "Codul de țară al companiei"
 
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__company_informations
@@ -268,7 +268,7 @@ msgstr "Setări de configurare"
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
 msgid "Configure Document Layout"
-msgstr "Configurare aspect document"
+msgstr "Configurare aspectului documentului"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -286,8 +286,8 @@ msgid ""
 "Create corresponding in/out orders and bills when you sell/buy between your "
 "companies"
 msgstr ""
-"Creează comenzi și facturi de intrare/ieșire corespunzătoare la vânzări/"
-"cumpărări între companiile dumneavoastră"
+"Creează comenzi și facturi de intrare și de ieșire corespunzătoare pentru "
+"vânzările și cumpărările între companiile dumneavoastră"
 
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__report_footer
@@ -321,7 +321,7 @@ msgstr "Aspect documentului"
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__external_report_layout_id
 msgid "Document Template"
-msgstr "Document șablon"
+msgstr "Șablon de document"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -340,8 +340,8 @@ msgid ""
 "Enable the profiling tool. Profiling may impact performance while being "
 "active."
 msgstr ""
-"Activați instrumentul de profilare. Crearea de profiluri poate avea un "
-"impact asupra performanței în timp ce sunteți activ."
+"Activați instrumentul de profilare. Profilarea poate afecta performanța cât "
+"timp instrumentul este activ."
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -351,7 +351,7 @@ msgstr "Găsiți imagini gratuite de înaltă rezoluție de la Unsplash"
 #. module: base_setup
 #: model:ir.model.fields,help:base_setup.field_res_config_settings__report_footer
 msgid "Footer text displayed at the bottom of all reports."
-msgstr "Textul subsol afișat in partea de jos a tuturor rapoartelor."
+msgstr "Textul de subsol afișat în partea de jos a tuturor rapoartelor."
 
 #. module: base_setup
 #: model:ir.ui.menu,name:base_setup.menu_config
@@ -367,7 +367,7 @@ msgstr "GeoLocalizare"
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
 msgid "Geolocation"
-msgstr "Geolocation"
+msgstr "Geolocalizare"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -377,7 +377,7 @@ msgstr "Obține latitudinea și longitudinea partenerilor"
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__module_google_address_autocomplete
 msgid "Google Address Autocomplete"
-msgstr "Completare automată a adreselor Google"
+msgstr "Completare automată a adreselor cu Google"
 
 #. module: base_setup
 #: model:ir.model,name:base_setup.model_ir_http
@@ -395,7 +395,7 @@ msgstr "ID"
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
 msgid "Import & Export"
-msgstr "Import & Export"
+msgstr "Import și export"
 
 #. module: base_setup
 #: model:ir.module.module,shortdesc:base.module_base_setup
@@ -405,7 +405,7 @@ msgstr "Instrumente de configurare inițială"
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
 msgid "Integrations"
-msgstr "Integrare"
+msgstr "Integrări"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -415,7 +415,7 @@ msgstr "Tranzacții între companii"
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__is_root_company
 msgid "Is Root Company"
-msgstr "Is Root Company"
+msgstr "Este compania principală"
 
 #. module: base_setup
 #: model:ir.model,name:base_setup.model_kpi_provider
@@ -441,7 +441,7 @@ msgstr "Aspect"
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
 msgid "Manage API Keys"
-msgstr "Gestionare Cheițe API"
+msgstr "Gestionare chei API"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -451,7 +451,7 @@ msgstr "Gestionare companii"
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__module_account_inter_company_rules
 msgid "Manage Inter Company"
-msgstr "Gestionați Intra-companie"
+msgstr "Gestionare intercompanii"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -466,7 +466,7 @@ msgstr "Gestionare utilizatori"
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__group_multi_currency
 msgid "Multi-Currencies"
-msgstr "Multi-monede"
+msgstr "Valute multiple"
 
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__active_user_count
@@ -481,7 +481,7 @@ msgstr "Număr de companii"
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__language_count
 msgid "Number of Languages"
-msgstr "Număr de Limbi"
+msgstr "Număr de limbi"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -501,7 +501,7 @@ msgstr "Odoo"
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__module_partner_autocomplete
 msgid "Partner Autocomplete"
-msgstr "Completarea automată a partenerului"
+msgstr "Completare automată a datelor partenerilor"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -531,7 +531,7 @@ msgstr "Profilare activată până la"
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
 msgid "Progressive Web App"
-msgstr "Aplicații web progresive"
+msgstr "Aplicație web progresivă"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -541,7 +541,7 @@ msgstr "Protejați-vă formularele de spam și abuz."
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
 msgid "Protect your forms with CF Turnstile."
-msgstr "Protejați-vă formularele cu CF Turnichet."
+msgstr "Protejați-vă formularele cu CF Turnstile."
 
 #. module: base_setup
 #. odoo-javascript
@@ -562,7 +562,7 @@ msgstr "Trimite SMS"
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
 msgid "Send texts to your contacts"
-msgstr "Trimiteți mesaje către contactele dvs."
+msgstr "Trimiteți mesaje text persoanelor de contact"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -577,7 +577,7 @@ msgstr "Setări"
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__show_effect
 msgid "Show Effect"
-msgstr "Afișare Efect"
+msgstr "Afișare efect"
 
 #. module: base_setup
 #: model:ir.model.fields,help:base_setup.field_res_config_settings__company_country_code
@@ -600,7 +600,7 @@ msgstr ""
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__module_web_unsplash
 msgid "Unsplash Image Library"
-msgstr "Librăria de imagini Unsplash"
+msgstr "Bibliotecă de imagini Unsplash"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -610,7 +610,7 @@ msgstr "Actualizare informații"
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
 msgid "Use LDAP credentials to log in"
-msgstr "Folosiți credențiale LDAP pentru logare"
+msgstr "Folosiți datele de autentificare LDAP pentru conectare"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -620,12 +620,12 @@ msgstr "Utilizați conturi externe pentru a vă conecta (Google, Facebook etc.)"
 #. module: base_setup
 #: model:ir.model.fields,field_description:base_setup.field_res_config_settings__module_auth_oauth
 msgid "Use external authentication providers (OAuth)"
-msgstr "Folosiți moduri de autentificare externă, (Google, Facebook, ...)"
+msgstr "Folosiți furnizori externi de autentificare (OAuth)"
 
 #. module: base_setup
 #: model:ir.model,name:base_setup.model_res_users
 msgid "User"
-msgstr "Operator"
+msgstr "Utilizator"
 
 #. module: base_setup
 #: model_terms:ir.ui.view,arch_db:base_setup.res_config_settings_view_form
@@ -645,9 +645,9 @@ msgid ""
 "companies. When selecting one item, the company data and logo are auto-"
 "filled."
 msgstr ""
-"Când completați agenda dvs. de adrese, Odoo oferă o listă a companiilor "
-"potrivite. La selectarea unui articol, datele companiei și sigla sunt "
-"completate automat."
+"Când completați agenda de contacte, Odoo vă afișează o listă de companii "
+"corespunzătoare. Când selectați o companie, datele și sigla acesteia se "
+"completează automat."
 
 #. module: base_setup
 #. odoo-python

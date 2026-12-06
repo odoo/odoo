@@ -13,8 +13,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
-"PO-Revision-Date: 2026-11-21 10:58+0000\n"
+"POT-Creation-Date: 2026-12-04 17:41+0000\n"
+"PO-Revision-Date: 2026-12-03 14:34+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "snailmail/ro/>\n"
@@ -121,6 +121,7 @@ msgstr "Anulează"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__canceled
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Cancelled"
 msgstr "Anulat"
 
@@ -132,7 +133,7 @@ msgstr "Localitate"
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: snailmail
 #: model:ir.model,name:snailmail.model_res_company
@@ -178,6 +179,7 @@ msgstr "Creat de"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__create_date
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Created on"
 msgstr "Creat în"
 
@@ -208,7 +210,7 @@ msgstr "Document"
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__res_id
 msgid "Document ID"
-msgstr "Document ID"
+msgstr "ID-ul documentului"
 
 #. module: snailmail
 #: model:ir.model,name:snailmail.model_mail_thread
@@ -220,6 +222,7 @@ msgstr "Fir E-mail"
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__error_code
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__error
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Error"
 msgstr "Eroare"
 
@@ -253,6 +256,7 @@ msgstr "ID"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__pending
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "In Queue"
 msgstr "În coadă"
 
@@ -304,7 +308,7 @@ msgstr "Scrisoarea nu a putut fi livrată"
 #. odoo-python
 #: code:addons/snailmail/controller/snailmail_webhook.py:0
 msgid "Letter is delivered successfully"
-msgstr "Scrisoarea a fost livrată cu succes."
+msgstr "Scrisoarea a fost livrată cu succes"
 
 #. module: snailmail
 #. odoo-python
@@ -316,10 +320,11 @@ msgstr "Scrisoare trimisă prin poștă cu Snailmail"
 #. odoo-python
 #: code:addons/snailmail/controller/snailmail_webhook.py:0
 msgid "Letter was unable to be delivered"
-msgstr "Scrisoarea nu a putut fi livrată."
+msgstr "Scrisoarea nu a putut fi livrată"
 
 #. module: snailmail
 #: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_list
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Letters"
 msgstr "Scrisori"
 
@@ -385,7 +390,7 @@ msgstr "Unul sau mai multe câmpuri obligatorii sunt goale."
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__report_template
 msgid "Optional report to print and attach"
-msgstr "Raport optional care va fi printat si atasat"
+msgstr "Raport opțional de imprimat și atașat"
 
 #. module: snailmail
 #. odoo-python
@@ -405,6 +410,7 @@ msgstr "Printare în Culoare"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__process
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Processing"
 msgstr "Se procesează"
 
@@ -439,6 +445,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__sent
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Sent"
 msgstr "Trimis"
 
@@ -562,6 +569,7 @@ msgstr "Stare"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__state
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Status"
 msgstr "Stare"
 
@@ -673,8 +681,8 @@ msgid ""
 "will be displayed in the field 'Error Message'."
 msgstr ""
 "La crearea unei scrisori, starea este „În așteptare”.\n"
-"Dacă scrisoarea este trimisă corect furnizorului, starea devine „În procesare"
-"”.\n"
+"Dacă scrisoarea este trimisă corect furnizorului, starea devine „În "
+"procesare”.\n"
 "Dacă furnizorul confirmă livrarea, starea devine „Trimisă”.\n"
 "Dacă nu este trimisă sau livrată, starea devine „Eroare”, iar mesajul de "
 "eroare va apărea în câmpul „Mesaj de eroare”."

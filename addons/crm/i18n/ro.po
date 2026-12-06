@@ -20,7 +20,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-11-21 09:32+0000\n"
+"PO-Revision-Date: 2026-12-05 09:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/crm/ro/>"
 "\n"
@@ -35,7 +35,7 @@ msgstr ""
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__lead_all_assigned_month_count
 msgid "# Leads/Opps assigned this month"
-msgstr "# Piste / Opțiuni alocate luna aceasta"
+msgstr "Prospecte/oportunități alocate luna aceasta"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_recurring_plan__number_of_months
@@ -69,13 +69,13 @@ msgstr "%(attach_name)s (de la %(lead_name)s)"
 #. odoo-python
 #: code:addons/crm/wizard/crm_lead_to_opportunity_mass.py:0
 msgid "%(converted_count)s leads have been converted"
-msgstr "%(converted_count)s lead-uri au fost convertite"
+msgstr "%(converted_count)s piste au fost convertite"
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
 msgid "%(duplicates)s duplicates leads have been merged."
-msgstr "%(duplicates)s pistele duplicate au fost unite."
+msgstr "%(duplicates)s piste duplicate au fost îmbinate."
 
 #. module: crm
 #. odoo-python
@@ -83,14 +83,14 @@ msgstr "%(duplicates)s pistele duplicate au fost unite."
 msgid ""
 "%(members_assigned)s leads assigned among %(member_count)s salespersons."
 msgstr ""
-"%(members_assigned)s pistele alocate printre %(member_count)s agenții de "
-"vânzare."
+"%(members_assigned)s piste distribuite între %(member_count)s agenți de "
+"vânzări."
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "%s's opportunity"
-msgstr "%s's oportunitate"
+msgstr "Oportunitatea asociată cu %s"
 
 #. module: crm
 #. odoo-python
@@ -123,20 +123,21 @@ msgid ""
 "<b>Drag &amp; drop opportunities</b> between columns as you progress in your "
 "sales cycle."
 msgstr ""
-"<b>Trageți și plasați oportunitățile</b> între coloane în timp ce "
-"progresează în ciclul de vânzări."
+"<b>Trageți și plasați oportunitățile</b> între coloane pe măsură ce avansați "
+"în procesul de vânzări."
 
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/js/tours/crm.js:0
 msgid "<b>Write a few letters</b> to look for a company, or create a new one."
 msgstr ""
-"<b>Scrie câteva litere</b> pentru a căuta o companie, sau creează una nouă."
+"<b>Scrieți câteva litere</b> pentru a căuta o companie sau creați una nouă."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
 msgid "<i class=\"oi oi-filled\" data-icon=\"mail\" title=\"Contact Email\"/>"
-msgstr "<i class=\"oi oi-filled\" data-icon=\"mail\" title=\"Email contact\"/>"
+msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"mail\" title=\"E-mail de contact\"/>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
@@ -148,7 +149,7 @@ msgstr "<i class=\"oi oi-filled\" data-icon=\"person\" title=\"Contact\"/>"
 msgid ""
 "<i class=\"oi oi-lg\" data-icon=\"smartphone\" title=\"Contact Phone\"/>"
 msgstr ""
-"<i class=\"oi oi-lg\" data-icon=\"smartphone\" title=\"Telefon contact\"/>"
+"<i class=\"oi oi-lg\" data-icon=\"smartphone\" title=\"Telefon de contact\"/>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
@@ -279,7 +280,7 @@ msgstr "<span> %</span>"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_team_member_view_form
 msgid "<span> leads per 30 days </span>"
-msgstr "<span> lead-uri la 30 de zile </span>"
+msgstr "<span> piste la 30 de zile </span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
@@ -299,7 +300,7 @@ msgstr "<span> Venituri așteptate:</span>"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
 msgid "<span>Merged the Lead/Opportunity</span>"
-msgstr "<span>Îmbină pista/oportunitatea</span>"
+msgstr "<span>Pista/oportunitatea îmbinată</span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
@@ -417,8 +418,8 @@ msgstr ""
 #: code:addons/crm/models/crm_lead.py:0
 msgid "A lead in a Won stage cannot be lost. Move it to another stage first."
 msgstr ""
-"O pistă într-o etapă Câștigată nu poate fi pierdută. Mută-o mai întâi într-o "
-"altă etapă."
+"O pistă aflată într-o etapă câștigată nu poate fi marcată ca pierdută. "
+"Mutați-o mai întâi în altă etapă."
 
 #. module: crm
 #. odoo-javascript
@@ -498,8 +499,8 @@ msgid ""
 "Activities marked as Done on Leads will appear here, providing an overview "
 "of lead interactions."
 msgstr ""
-"Activitățile marcate ca Finalizate pe piste vor apărea aici, oferind o "
-"imagine de ansamblu a interacțiunilor cu pista."
+"Activitățile de pe piste, marcate ca finalizate, apar aici și oferă o "
+"imagine de ansamblu a interacțiunilor cu acestea."
 
 #. module: crm
 #: model:ir.model,name:crm.model_mail_activity
@@ -515,7 +516,7 @@ msgstr "Descrierea activității"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__activity_exception_decoration
 msgid "Activity Exception Decoration"
-msgstr "Activitate Excepție Decorare"
+msgstr "Decorarea excepțiilor activităților"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__activity_plans_ids
@@ -547,7 +548,7 @@ msgstr "Tipuri de activitate"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_tree_view_oppor
 msgid "Activity by"
-msgstr "Activitate de"
+msgstr "Activitate realizată de"
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.mail_activity_plan_action_lead
@@ -586,12 +587,12 @@ msgstr ""
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "Address"
-msgstr "Adresa"
+msgstr "Adresă"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
 msgid "Address:"
-msgstr "Adresa:"
+msgstr "Adresă:"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_id
@@ -602,22 +603,22 @@ msgstr "Alias"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_contact
 msgid "Alias Contact Security"
-msgstr "Alias Contact Securitate"
+msgstr "Permisiuni de contactare a aliasului"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_domain_id
 msgid "Alias Domain"
-msgstr "Alias Domeniu"
+msgstr "Domeniu alias"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_domain
 msgid "Alias Domain Name"
-msgstr "Alias Nume de domeniu"
+msgstr "Numele domeniului aliasului"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_full_name
 msgid "Alias Email"
-msgstr "Alias Email"
+msgstr "Alias de e-mail"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_name
@@ -627,17 +628,17 @@ msgstr "Nume alias"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_status
 msgid "Alias Status"
-msgstr "Stare Alias"
+msgstr "Stare alias"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_status
 msgid "Alias status assessed on the last message received."
-msgstr "Starea aliasului evaluată pe ultimul mesaj primit."
+msgstr "Starea aliasului evaluată la ultimul mesaj primit."
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_model_id
 msgid "Aliased Model"
-msgstr "Model de Alias"
+msgstr "Model alias"
 
 #. module: crm
 #. odoo-javascript
@@ -707,18 +708,18 @@ msgstr "Atribuit către"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__date_open
 msgid "Assignment Date"
-msgstr "Dată Atribuire"
+msgstr "Data atribuirii"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__assignment_domain
 #: model:ir.model.fields,field_description:crm.field_crm_team_member__assignment_domain
 msgid "Assignment Domain"
-msgstr "Domeniu Atribuire"
+msgstr "Domeniul atribuirii"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
 msgid "Assignment Rules"
-msgstr "Reguli Atribuire"
+msgstr "Regulile de atribuire"
 
 #. module: crm
 #. odoo-python
@@ -729,22 +730,22 @@ msgstr "Domeniul de atribuire pentru echipa %(team)s este formatat incorect"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__message_attachment_count
 msgid "Attachment Count"
-msgstr "Număr atașamente"
+msgstr "Număr de atașamente"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__assignment_auto_enabled
 msgid "Auto Assignment"
-msgstr "Atribuire Automată"
+msgstr "Atribuire automată"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__crm_auto_assignment_action
 msgid "Auto Assignment Action"
-msgstr "Acțiune Atribuire Automată"
+msgstr "Acțiune de atribuire automată"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__crm_auto_assignment_interval_type
 msgid "Auto Assignment Interval Unit"
-msgstr "Unitate Interval Atribuire Automată"
+msgstr "Unitate de interval pentru atribuirea automată"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__crm_auto_assignment_run_datetime
@@ -759,7 +760,7 @@ msgstr "Reguli de alocare automată"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__automated_probability
 msgid "Automated Probability"
-msgstr "Probabilitate automată"
+msgstr "Probabilitate calculată automat"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team_member__assignment_max
@@ -780,7 +781,7 @@ msgstr "Lista neagră"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__phone_blacklisted
 msgid "Blacklisted Phone is Phone"
-msgstr "Telefonul pe lista neagră este telefon"
+msgstr "Telefon pe lista neagră"
 
 #. module: crm
 #. odoo-python
@@ -830,7 +831,7 @@ msgstr "CRM: Atribuire pistă"
 #. module: crm
 #: model:ir.model,name:crm.model_calendar_event
 msgid "Calendar Event"
-msgstr "Eveniment Calendar"
+msgstr "Eveniment calendar"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__campaign_id
@@ -903,8 +904,8 @@ msgstr "Localitate"
 msgid ""
 "Classify and analyze your lead/opportunity categories like: Training, Service"
 msgstr ""
-"Clasifică și analizează categoriile tale de piste/oportunități ca: "
-"instruire, servicii."
+"Clasificați și analizați categoriile de piste/oportunități, de exemplu: "
+"instruire, servicii"
 
 #. module: crm
 #. odoo-javascript
@@ -930,23 +931,23 @@ msgstr "Închideți oportunitățile pentru a obține informații."
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Closed Date"
-msgstr "Dată închidere"
+msgstr "Data închiderii"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead_lost__lost_feedback
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_lost_view_form
 msgid "Closing Note"
-msgstr "Notă închidere"
+msgstr "Notă de închidere"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead_scoring_frequency_field__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__color
 msgid "Color Index"
-msgstr "Index Culori"
+msgstr "Indice de culoare"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_activity_report__company_id
@@ -961,7 +962,7 @@ msgstr "Companie"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "Company Information"
-msgstr "Informații companie"
+msgstr "Informații despre companie"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__partner_name
@@ -1003,7 +1004,8 @@ msgstr "Configurare"
 #. module: crm
 #: model_terms:web_tour.tour,rainbow_man_message:crm.crm_tour
 msgid "Congrats, best of luck catching such big fish! :)"
-msgstr "Felicitări, mult noroc în prinderea unor pești așa de mari! :)"
+msgstr ""
+"Felicitări! Mult succes în atragerea unor clienți atât de importanți! :)"
 
 #. module: crm
 #. odoo-javascript
@@ -1014,13 +1016,13 @@ msgstr "Conectați-vă la conturile Gmail sau Outlook."
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_pls_update_view_form
 msgid "Consider leads created as of the:"
-msgstr "Consideră pistele create de la:"
+msgstr "Considerați pistele create începând cu:"
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "Consulting"
-msgstr "Consultanta"
+msgstr "Consultanță"
 
 #. module: crm
 #: model:ir.model,name:crm.model_res_partner
@@ -1037,7 +1039,7 @@ msgstr "Detalii contact:"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
 msgid "Contact Email"
-msgstr "Email Contact"
+msgstr "E-mail de contact"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
@@ -1047,12 +1049,12 @@ msgstr "Informații de contact"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__contact_name
 msgid "Contact Name"
-msgstr "Numele Contactului"
+msgstr "Numele contactului"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
 msgid "Contact Phone"
-msgstr "Telefon Contact"
+msgstr "Telefon de contact"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
@@ -1075,7 +1077,7 @@ msgstr "Dată conversie"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 msgid "Conversion Date from Lead to Opportunity"
-msgstr "Data conversiei de la Pistă la Oportunitate"
+msgstr "Data conversiei pistei în oportunitate"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner_mass
@@ -1090,13 +1092,12 @@ msgstr "Convertește și îmbină cu oportunitățile"
 #. module: crm
 #: model:ir.model,name:crm.model_crm_lead2opportunity_partner_mass
 msgid "Convert Lead to Opportunity (in mass)"
-msgstr "Transformați Pista în Oportunitate (în masă)"
+msgstr "Conversia pistelor în oportunități (în bloc)"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "Convert into an Opportunity to see it in your Pipeline"
-msgstr ""
-"Convertește într-o oportunitate pentru a o vedea în fluxul de oportunități"
+msgstr "Convertește în oportunitate pentru a o afișa în fluxul de oportunități"
 
 #. module: crm
 #: model:ir.actions.act_window,name:crm.action_crm_send_mass_convert
@@ -1278,7 +1279,7 @@ msgstr "Clienți"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 msgid "Date Closed"
-msgstr "Data inchiderii"
+msgstr "Data închiderii"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__rotting_days
@@ -1485,13 +1486,13 @@ msgstr "Editare"
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_tree_view_oppor
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "Email"
-msgstr "Email"
+msgstr "E-mail"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_email
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
 msgid "Email Alias"
-msgstr "Email Alias"
+msgstr "Alias de e-mail"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__email_domain_criterion
@@ -1781,7 +1782,7 @@ msgstr "Gmail"
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "Go, go, go! Congrats for your first deal."
-msgstr "Hai! Hai! Hai! Felicitări pentru prima dvs. ofertă."
+msgstr "Hai, hai, hai! Felicitări pentru prima dvs. vânzare."
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__has_message
@@ -1877,7 +1878,7 @@ msgstr "Dacă este selectat, mesajele noi necesită atenția dumneavoastră."
 #: model:ir.model.fields,help:crm.field_crm_lead__message_has_error
 #: model:ir.model.fields,help:crm.field_crm_lead__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr "Dacă este bifată, unele mesaje au o eroare de livrare."
+msgstr "Dacă opțiunea este bifată, unele mesaje nu au putut fi livrate."
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_bounced_content
@@ -2235,8 +2236,8 @@ msgid ""
 "Lead/Opportunities automatic assignment is limited to managers or "
 "administrators"
 msgstr ""
-"Alocare automată pistă/oportunitate este limitată la manageri sau "
-"administratori"
+"Atribuirea automată a pistelor și oportunităților este limitată la manageri "
+"sau administratori"
 
 #. module: crm
 #: model:mail.message.subtype,description:crm.mt_lead_create
@@ -2292,10 +2293,9 @@ msgid ""
 "the treatment delays or number of leads per state. You can sort out your "
 "leads analysis by different groups to get accurate grained analysis."
 msgstr ""
-"Analiza Pistelor va permite sa verificați diferite informații legate de "
-"Managementul Relațiilor cu Clienții, cum ar fi tratarea întârzierilor sau "
-"numărul de piste pentru fiecare stare. Puteți organiza analiza pistelor pe "
-"diferite grupuri pentru a obține o analiză exactă."
+"Analiza pistelor vă permite să consultați diverse informații CRM, precum "
+"întârzierile de procesare sau numărul de piste pentru fiecare etapă. Puteți "
+"grupa pistele după criterii diferite pentru a obține o analiză detaliată."
 
 #. module: crm
 #. odoo-python
@@ -2647,7 +2647,7 @@ msgstr "Îmbină oportunitățile"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__message_has_error
 msgid "Message Delivery error"
-msgstr "Eroare livrare mesaj"
+msgstr "Eroare la livrarea mesajului"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__message_ids
@@ -2853,7 +2853,8 @@ msgstr ""
 #: code:addons/crm/models/crm_team.py:0
 msgid "No new lead allocated to the teams because no lead match their domains."
 msgstr ""
-"Nu există pistă nouă alocată echipei deoarece nicio pistă nu corespunde"
+"Nu a fost alocată nicio pistă nouă echipelor, deoarece nicio pistă nu "
+"corespunde domeniilor acestora."
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_action_forecast
@@ -2918,8 +2919,8 @@ msgid ""
 "Number of interval type between each cron run (e.g. each 2 days or each 4 "
 "days)"
 msgstr ""
-"Numărul de tip de interval între fiecare rulare cron (de exemplu, fiecare 2 "
-"zile sau fiecare 4 zile)"
+"Numărul de unități ale intervalului dintre rulările acțiunii programate (de "
+"exemplu, o dată la 2 sau 4 zile)"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__lead_all_assigned_month_count
@@ -2948,7 +2949,7 @@ msgstr "Număr de mesaje care necesită acțiune"
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr "Numărul de mesaje cu eroare de livrare"
+msgstr "Numărul de mesaje care nu au putut fi livrate"
 
 #. module: crm
 #: model:ir.module.module,description:base.module_crm
@@ -3207,9 +3208,9 @@ msgid ""
 "                    up potential sales and better forecast your future "
 "revenues."
 msgstr ""
-"Odoo vă ajută să urmăriți pipeline-ul de vânzări pentru a urmări\n"
-"                    posibilele vânzări și a prognoza mai bine veniturile "
-"viitoare."
+"Odoo vă ajută să gestionați fluxul de vânzări și să urmăriți\n"
+"                    oportunitățile potențiale, pentru a prognoza mai bine "
+"veniturile viitoare."
 
 #. module: crm
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_2
@@ -3374,9 +3375,9 @@ msgid ""
 "attached, even if they did not reply to it. If set, this will disable the "
 "creation of new records completely."
 msgstr ""
-"Id-ul optional al unei înregistrări la care vor fi atașate toate mesajele "
-"primite, chiar dacă nu i-au răspuns. Dacă este setat, acesta va dezactiva "
-"complet crearea de înregistrări noi."
+"ID-ul opțional al unui fir de discuție (înregistrare) la care vor fi atașate "
+"toate mesajele primite, chiar dacă acestea nu sunt răspunsuri în acel fir. "
+"Dacă este setat, nu se vor mai crea deloc înregistrări noi."
 
 #. module: crm
 #: model:ir.model.fields.selection,name:crm.selection__crm_team_member__assignment_rules__opt-out
@@ -3776,7 +3777,7 @@ msgstr "În execuție"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr "Eroare livrare SMS"
+msgstr "Eroare la livrarea SMS-ului"
 
 #. module: crm
 #: model:ir.ui.menu,name:crm.crm_menu_sales
@@ -3920,7 +3921,7 @@ msgstr ""
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_stage_action
 msgid "Set a new stage in your opportunity pipeline"
-msgstr "Setați o nouă etapă în pipeline-ul dvs. de oportunități"
+msgstr "Setați o nouă etapă în fluxul oportunităților"
 
 #. module: crm
 #: model:ir.actions.act_window,name:crm.crm_config_settings_action
@@ -3980,7 +3981,7 @@ msgstr "Afișează tuturor echipelor"
 #. odoo-python
 #: code:addons/crm/wizard/crm_merge_opportunities.py:0
 msgid "Something went wrong, please try again later"
-msgstr "Ceva nu a funcționat. Încercați din nou mai târziu."
+msgstr "Ceva nu a funcționat. Încercați din nou mai târziu"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__source_id
@@ -4070,9 +4071,9 @@ msgid ""
 "Planned: Future activities."
 msgstr ""
 "Stare bazată pe activități\n"
-"Întârziată: data scadentă este deja trecută\n"
-"Astăzi: activității pentru astăzi\n"
-"Planificate: activități viitoare."
+"Întârziată: data scadentă a trecut deja\n"
+"Astăzi: data activității este astăzi\n"
+"Planificată: activități viitoare."
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__duration_tracking
@@ -4300,8 +4301,8 @@ msgstr ""
 #: model:ir.model.fields,help:crm.field_crm_lead__lang_code
 msgid "This field is used to set/get locales for user"
 msgstr ""
-"Acest camp este folosit pentru a seta/obține setări regionale pentru "
-"utilizator"
+"Acest câmp este folosit pentru a seta sau a obține setările regionale ale "
+"utilizatorului"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__campaign_id
@@ -4309,8 +4310,8 @@ msgid ""
 "This is a name that helps you keep track of your different campaign efforts, "
 "e.g. Fall_Drive, Christmas_Special"
 msgstr ""
-"Acesta este un nume care vă ajută să țineți evidența diferitelor eforturi de "
-"campanie, e.g. Fall_Drive, Crăciun_Special"
+"Acesta este un nume care vă ajută să urmăriți diferitele campanii, de "
+"exemplu Fall_Drive sau Christmas_Special"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__medium_id
@@ -4324,8 +4325,8 @@ msgid ""
 "This is the source of the link, e.g. Search Engine, another domain, or name "
 "of email list"
 msgstr ""
-"Aceasta este sursa link-ului, de ex. Motor de căutare, un alt domeniu sau "
-"numele listei de e-mailuri"
+"Aceasta este sursa linkului, de exemplu un motor de căutare, un alt domeniu "
+"sau numele unei liste de e-mail"
 
 #. module: crm
 #. odoo-python
@@ -4351,7 +4352,8 @@ msgid ""
 "This stage is folded in the kanban view when there are no records in that "
 "stage to display."
 msgstr ""
-"Stadiul este pliat în vizualizarea kanban atunci când nu există înregistrări"
+"Etapa este restrânsă în vizualizarea kanban atunci când nu există "
+"înregistrări de afișat în etapa respectivă."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
@@ -4534,7 +4536,9 @@ msgstr "Referință UTM"
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__user_company_ids
 msgid "UX: Limit to lead company or all if no company"
-msgstr "UX: limitați compania de piste sau toate dacă nu există companie"
+msgstr ""
+"UX: Limitați rezultatele la compania asociată pistei sau la toate "
+"companiile, dacă pista nu are o companie asociată"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
@@ -4560,7 +4564,7 @@ msgstr "Închideri viitoare"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_pls_update_view_form
 msgid "Update"
-msgstr "Actualizare"
+msgstr "Actualizați"
 
 #. module: crm
 #: model:ir.actions.act_window,name:crm.crm_lead_pls_update_action
@@ -4614,12 +4618,12 @@ msgid ""
 "qualified, the lead can be converted into a business opportunity and/or a "
 "new customer in your address book."
 msgstr ""
-"Folosiți piste dacă aveți nevoie de un pas de calificare înainte de a crea o "
-"oportunitate sau un client. Poate fi o carte de vizită pe care ați primit-o, "
-"un formular de contact completat în site-ul dvs., sau un fișier de prospecte "
-"ne calificate pe care le importați, etc. Odată calificate, pista poate fi "
-"convertită într-o oportunitate de afaceri și/sau un nou client în cartea "
-"dvs. de adrese."
+"Folosiți pistele dacă aveți nevoie de o etapă de calificare înainte de a "
+"crea o oportunitate sau un client. Poate fi vorba despre o carte de vizită "
+"primită, un formular de contact completat pe site-ul dvs. sau un fișier cu "
+"potențiali clienți necalificați pe care îl importați. După calificare, pista "
+"poate fi transformată într-o oportunitate comercială și/sau într-un client "
+"nou în agenda de contacte."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
@@ -4710,7 +4714,7 @@ msgstr "Nu avem oameni / abilități"
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 #: model:ir.model.fields,field_description:crm.field_crm_lead__website
 msgid "Website"
-msgstr "Pagină web"
+msgstr "Site web"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__website
@@ -4813,7 +4817,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "You don't have the access needed to run this cron."
-msgstr "Nu aveți accesul necesar pentru a rula acest cron."
+msgstr ""
+"Nu aveți permisiunile necesare pentru a rula această acțiune programată."
 
 #. module: crm
 #. odoo-python
@@ -4865,7 +4870,7 @@ msgstr "Cod poștal"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__zip
 msgid "Zip"
-msgstr "Cod postal"
+msgstr "Cod poștal"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm

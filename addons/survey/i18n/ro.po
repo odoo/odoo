@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-11-21 09:34+0000\n"
+"PO-Revision-Date: 2026-12-03 18:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/survey/"
 "ro/>\n"
@@ -738,7 +738,7 @@ msgstr "Mod Acces"
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__access_token
 msgid "Access Token"
-msgstr "Access Token"
+msgstr "Token de acces"
 
 #. module: survey
 #: model:ir.model.constraint,message:survey.constraint_survey_survey_access_token_unique
@@ -892,7 +892,7 @@ msgstr "Anonim"
 #: model_terms:ir.ui.view,arch_db:survey.survey_question_answer_view_tree
 #: model_terms:ir.ui.view,arch_db:survey.survey_user_input_view_form
 msgid "Answer"
-msgstr "Raspuns"
+msgstr "Răspuns"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_user_input_line__answer_type
@@ -992,7 +992,7 @@ msgstr "Atașamente"
 #: model:ir.model.fields,field_description:survey.field_survey_user_input__attempts_number
 #: model_terms:ir.ui.view,arch_db:survey.survey_user_input_view_form
 msgid "Attempt n°"
-msgstr "Încercare nr."
+msgstr "Nr. de încercare"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__answer_done_count
@@ -1223,7 +1223,7 @@ msgstr "Certificare:"
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.certification_report_view_general
 msgid "Certification: n°"
-msgstr "Certificare nr."
+msgstr "Nr. de certificare"
 
 #. module: survey
 #: model:mail.template,subject:survey.mail_template_certification
@@ -1361,7 +1361,7 @@ msgstr "Închidere Sesiune Live"
 #: model:survey.question.answer,value:survey.vendor_certification_page_1_question_3_choice_1
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__color
@@ -1706,7 +1706,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:survey.field_survey_user_input__deadline
 #: model_terms:ir.ui.view,arch_db:survey.survey_invite_view_form
 msgid "Deadline"
-msgstr "Termen limita"
+msgstr "Termen-limită"
 
 #. module: survey
 #: model:ir.model.fields,help:survey.field_survey_question__survey_session_speed_rating_time_limit
@@ -1824,7 +1824,7 @@ msgstr "Editeaza Sondajul"
 #: model:ir.model.fields,field_description:survey.field_survey_user_input__email
 #: model_terms:ir.ui.view,arch_db:survey.survey_user_input_view_search
 msgid "Email"
-msgstr "Email"
+msgstr "E-mail"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
@@ -3004,7 +3004,7 @@ msgstr "Sumarul următoarei activități"
 #: model:ir.model.fields,field_description:survey.field_survey_survey__activity_type_id
 #: model:ir.model.fields,field_description:survey.field_survey_user_input__activity_type_id
 msgid "Next Activity Type"
-msgstr "Tip de activitate urmatoare"
+msgstr "Tipul activității următoare"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.user_input_session_manage_content
@@ -3113,7 +3113,7 @@ msgstr "Număr de acțiuni"
 #: model:ir.model.fields,field_description:survey.field_survey_survey__attempts_limit
 #: model:ir.model.fields,field_description:survey.field_survey_user_input__attempts_limit
 msgid "Number of attempts"
-msgstr "Number of attempts"
+msgstr "Număr de încercări"
 
 #. module: survey
 #: model:survey.question.answer,value:survey.vendor_certification_page_1_question_3_choice_5
@@ -3255,7 +3255,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/survey/models/survey_survey.py:0
 msgid "Only survey users can manage sessions."
-msgstr "Doar utilizatori unui sondaj pot gestiona sesiunile"
+msgstr "Doar utilizatorii sondajului pot gestiona sesiunile."
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_session_code
@@ -3925,7 +3925,7 @@ msgstr "Tip Punctare"
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_survey__scoring_type__scoring_with_answers_after_page
 msgid "Scoring with answers after each page"
-msgstr "Scoring with answers after each page"
+msgstr "Evaluare după fiecare pagină"
 
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_survey__scoring_type__scoring_with_answers
@@ -4203,7 +4203,7 @@ msgstr "Vorbiți prea repede"
 #: code:addons/survey/static/src/interactions/survey_session_manage.js:0
 #: model:survey.question,title:survey.survey_demo_burger_quiz_p1
 msgid "Start"
-msgstr "Start"
+msgstr "Introducere"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_fill_form_start
@@ -4251,8 +4251,8 @@ msgid ""
 "Planned: Future activities."
 msgstr ""
 "Stare bazată pe activități\n"
-"Întârziată: data scadentă este deja trecută\n"
-"Astăzi: activității pentru astăzi\n"
+"Întârziată: data scadentă a trecut\n"
+"Astăzi: data activității este astăzi\n"
 "Planificate: activități viitoare."
 
 #. module: survey
@@ -4601,7 +4601,7 @@ msgstr "Procesul de plată este clar și sigur"
 #. module: survey
 #: model:ir.model.fields,help:survey.field_survey_survey__session_question_id
 msgid "The current question of the survey session."
-msgstr "Întrebare Actuală Sesiune Sondaj"
+msgstr "Întrebarea curentă din sesiunea de sondaj."
 
 #. module: survey
 #: model:ir.model.fields,help:survey.field_survey_survey__description
@@ -4650,7 +4650,7 @@ msgstr "Noul aspect și design sunt noi și actualizate"
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_403_page
 msgid "The page you were looking for could not be authorized."
-msgstr "Pagina pe care ați căutat nu a putut fi autorizată."
+msgstr "Pagina pe care o căutați nu a putut fi autorizată."
 
 #. module: survey
 #: model:ir.model.constraint,message:survey.constraint_survey_survey_scoring_success_min_check
@@ -4752,7 +4752,7 @@ msgstr "Acest răspuns trebuie să fie o adresă de e-mail"
 #. odoo-javascript
 #: code:addons/survey/static/src/interactions/survey_form.js:0
 msgid "This answer must be an email address."
-msgstr "Acest răspuns trebuie să fie o adresă de e-mail"
+msgstr "Acest răspuns trebuie să fie o adresă de e-mail."
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.certification_report_view_general
@@ -5243,7 +5243,8 @@ msgstr "Unde locuiți?"
 msgid ""
 "Whether or not we want to show the attendees leaderboard for this survey."
 msgstr ""
-"Dacă dorim sau nu să arătăm clasamentul participanților pentru acest sondaj"
+"Indică dacă se dorește afișarea clasamentului participanților la acest "
+"sondaj."
 
 #. module: survey
 #: model:survey.question,title:survey.survey_demo_burger_quiz_p5_q1
@@ -5455,7 +5456,7 @@ msgstr "de"
 #. odoo-javascript
 #: code:addons/survey/static/src/interactions/survey_image_zoomer_templates.xml:0
 msgid "close"
-msgstr "inchideți"
+msgstr "închideți"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_invite_view_form

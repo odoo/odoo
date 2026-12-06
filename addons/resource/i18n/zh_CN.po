@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 17:40+0000\n"
+"POT-Creation-Date: 2026-12-04 17:40+0000\n"
 "PO-Revision-Date: 2026-10-11 11:46+0000\n"
 "Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -43,8 +43,8 @@ msgstr ""
 "    - 固定：每周完全相同、循环重复的出勤模式。\n"
 "    - 可变：按具体日期设置出勤，而不是按每周循环模式重复，例如一次性排班或跨"
 "多周的轮班。\n"
-"    - 未定义：完全没有预设时段。资源可以随时工作，可选地以上限工时数为目标"
-"。\n"
+"    - 未定义：完全没有预设时段。资源可以随时工作，可选地以上限工时数为目"
+"标。\n"
 "        "
 
 #. module: resource
@@ -117,7 +117,8 @@ msgstr "<span class=\"text-muted ms-2\">（</span>"
 #. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
 msgid "<span class=\"text-muted\">/d</span><span class=\"text-muted\">)</span>"
-msgstr "<span class=\"text-muted\">/天</span><span class=\"text-muted\">）</span>"
+msgstr ""
+"<span class=\"text-muted\">/天</span><span class=\"text-muted\">）</span>"
 
 #. module: resource
 #: model:ir.model.constraint,message:resource.constraint_resource_calendar_attendance_check_recurrency_until
@@ -999,9 +1000,9 @@ msgstr "工作起始"
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar__work_time_rate
 msgid ""
-"Work time rate versus full time working schedule, should be between 0 and "
-"100 %."
-msgstr "工作时间率与全职工作时间表的比率应在0到100％之间。"
+"Work time rate versus the full time working schedule: above 100 % when "
+"working more than the full time."
+msgstr ""
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar_attendance__hour_to
@@ -1064,6 +1065,11 @@ msgstr "如果没有日历，就无法计算时间间隔。"
 #: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
 msgid "from company"
 msgstr "来自公司"
+
+#~ msgid ""
+#~ "Work time rate versus full time working schedule, should be between 0 and "
+#~ "100 %."
+#~ msgstr "工作时间率与全职工作时间表的比率应在0到100％之间。"
 
 #~ msgid ""
 #~ "Define the working schedule of the resource. If not set, the resource "

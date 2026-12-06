@@ -13,7 +13,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~12.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-11-10 11:35+0000\n"
+"PO-Revision-Date: 2026-12-04 20:08+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/"
 "auth_ldap/es/>\n"
@@ -22,7 +22,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: auth_ldap
 #: model:ir.model.fields,help:auth_ldap.field_res_company_ldap__ldap_filter
@@ -44,21 +44,20 @@ msgid ""
 "        (|(mail=%s)(uid=%s))\n"
 "    "
 msgstr ""
-"    Filtro que se usa para buscar cuentas de usuarios en la base de datos de "
-"LDAP. Se trata de un filtro LDAP arbitrario que se representa en formato de "
-"cadena. Cualquier marcador de posición \"%s\" se reemplazará con el inicio "
-"de sesión (identificador) proporcionado por el usuario, y el filtro debe "
-"contener al menos uno de estos marcadores de posición.\n"
+"   Filtro que se utiliza para buscar cuentas de usuario en la base de datos "
+"LDAP. Es un filtro LDAP arbitrario en forma de cadena. Cualquier marcador «%s"
+"» se sustituirá por el inicio de sesión (identificador) que indique el "
+"usuario; el filtro debe incluir al menos un marcador de este tipo.\n"
 "\n"
-"    El filtro debe devolver exactamente (1) resultado; de lo contrario, el "
-"inicio de sesión se considerará inválido.\n"
+"    El filtro debe devolver exactamente un (1) resultado; de lo contrario, "
+"el inicio de sesión no se considerará válido.\n"
 "\n"
-"    Ejemplo (los atributos reales dependen del servidor y de la "
-"configuración LDAP):\n"
+"    Ejemplo (los atributos reales dependen del servidor LDAP y de su "
+"configuración):\n"
 "\n"
 "        (&(objectCategory=person)(objectClass=user)(sAMAccountName=%s))\n"
 "\n"
-"    or\n"
+"    o bien\n"
 "\n"
 "        (|(mail=%s)(uid=%s))\n"
 "    "
@@ -252,7 +251,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "An error occurred: %(error)s"
-msgstr ""
+msgstr "Se ha producido un error: %(error)s"
 
 #. module: auth_ldap
 #: model:ir.module.module,shortdesc:base.module_auth_ldap
@@ -272,41 +271,43 @@ msgstr ""
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Cannot contact LDAP server at %(server)s:%(port)d"
-msgstr ""
+msgstr "No se ha podido contactar con el servidor LDAP en %(server)s:%(port)d"
 
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_company
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__company
 msgid "Company"
-msgstr "Compañía"
+msgstr "Empresa"
 
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_company_ldap
 msgid "Company LDAP configuration"
-msgstr "Configuración Compañia LDAP"
+msgstr "Configuración LDAP de la empresa"
 
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_config_settings
 msgid "Config Settings"
-msgstr "Opciones de Configuración"
+msgstr "Ajustes de configuración"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Connection Test Failed!"
-msgstr ""
+msgstr "¡Error en la prueba de conexión!"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Connection Test Successful!"
-msgstr "¡Prueba de conexión exitosa!"
+msgstr "¡Prueba de conexión correcta!"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Connection to LDAP server at %(server)s:%(port)d timed out"
 msgstr ""
+"Se ha agotado el tiempo de espera de la conexión con el servidor LDAP en %"
+"(server)s:%(port)d"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__create_user
@@ -353,6 +354,8 @@ msgstr "ID"
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Invalid credentials for bind DN %(binddn)s"
 msgstr ""
+"Las credenciales para el nombre distintivo (DN de enlace) %(binddn)s no son "
+"válidas"
 
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.res_company_ldap_view_tree
@@ -414,15 +417,15 @@ msgstr "Última actualización el"
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
 msgid "Login Information"
-msgstr "Información conexión"
+msgstr "Información de inicio de sesión"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "No local user found for LDAP login and not configured to create one"
 msgstr ""
-"Usuarios locales no encontrados por el registro del LDAP y no está "
-"configurado la creación de uno"
+"No se ha encontrado un usuario local para el inicio de sesión LDAP y la "
+"opción para crear uno no está configurada"
 
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
@@ -436,9 +439,9 @@ msgid ""
 "option requires a server with STARTTLS enabled, otherwise all authentication "
 "attempts will fail."
 msgstr ""
-"Solicitar cifrado TLS/SSL seguro cuando conecte con el servidor LDAP. Esta "
-"opción requiere un servidor con STARTTLS habilitado, en otro caso todos los "
-"intentos de autenticación fallarán."
+"Solicita una conexión segura TLS/SSL al conectarse al servidor LDAP. Esta "
+"opción requiere un servidor con STARTTLS habilitado o todos los intentos de "
+"autenticación fallarán."
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__sequence
@@ -448,18 +451,18 @@ msgstr "Secuencia"
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
 msgid "Server Information"
-msgstr "Información servidor"
+msgstr "Información del servidor"
 
 #. module: auth_ldap
 #: model:ir.actions.act_window,name:auth_ldap.action_ldap_installer
 msgid "Setup your LDAP Server"
-msgstr "Configure su servidor LDAP"
+msgstr "Configura tu servidor LDAP"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Successfully connected to LDAP server at %(server)s:%(port)d"
-msgstr ""
+msgstr "Conexión correcta con el servidor LDAP en %(server)s:%(port)d"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__user
@@ -486,8 +489,8 @@ msgid ""
 "The user account on the LDAP server that is used to query the directory. "
 "Leave empty to connect anonymously."
 msgstr ""
-"La cuenta de usuario en el servidor LDAP que es usada para acceder al "
-"directorio. Dejar vacío para conectar de forma anónima."
+"La cuenta de usuario en el servidor LDAP utilizada para consultar el "
+"directorio. Deja el campo vacío si quieres conectarte de forma anónima."
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__ldap_tls
@@ -502,7 +505,7 @@ msgstr "Usuario"
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
 msgid "User Information"
-msgstr "Información de usuario"
+msgstr "Información del usuario"
 
 #. module: auth_ldap
 #: model:ir.model.fields,help:auth_ldap.field_res_company_ldap__user

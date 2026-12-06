@@ -16,7 +16,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-11-20 06:18+0000\n"
+"PO-Revision-Date: 2026-12-05 13:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "event_sale/ro/>\n"
@@ -51,19 +51,19 @@ msgid ""
 "this event.\n"
 msgstr ""
 "\n"
-"Crearea înregistrărilor prin comenzi de vânzare\n"
-"===============================================\n"
+"Crearea înregistrărilor cu ajutorul comenzilor de vânzare\n"
+"=========================================================\n"
 "\n"
-"Acest modul vă permite să automatizați și să integrați crearea "
-"înregistrărilor în\n"
-"fluxul principal de vânzări, activând astfel facturarea înregistrărilor.\n"
+"Acest modul vă permite să automatizați și să integrați crearea\n"
+"înregistrărilor în fluxul principal de vânzări. Astfel, puteți activa "
+"facturarea acestora.\n"
 "\n"
-"Definește un nou tip de produse de serviciu, cărora le puteți asocia o "
-"categorie\n"
-"de evenimente. Când creați o comandă de vânzare pentru un astfel de produs,\n"
-"puteți selecta un eveniment existent din categoria respectivă,\n"
-"iar la confirmarea comenzii de vânzare se va crea o înregistrare\n"
-"automat la acel eveniment.\n"
+"Modulul definește un nou tip de produse de tip serviciu, care vă permite\n"
+"să asociați o categorie de evenimente. La crearea comenzii de vânzare\n"
+"pentru produs, puteți selecta un eveniment existent din categoria "
+"respectivă,\n"
+"iar la confirmarea comenzii se creează automat o înscriere pentru\n"
+"acest eveniment.\n"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_registration_change_exception
@@ -85,7 +85,7 @@ msgstr ""
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_registration_ticket_view_form
 msgid "<span class=\"o_stat_text\">Sale Order</span>"
-msgstr "<span class=\"o_stat_text\">Comanda de Vânzare</span>"
+msgstr "<span class=\"o_stat_text\">Comandă de vânzare</span>"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.view_event_form_inherit_ticket
@@ -134,7 +134,7 @@ msgstr ""
 #. module: event_sale
 #: model:ir.model.fields.selection,name:event_sale.selection__event_sale_report__event_registration_state__done
 msgid "Attended"
-msgstr "Participare"
+msgstr "A participat"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_sale_order__attendee_count
@@ -144,7 +144,7 @@ msgstr "Număr de participanți"
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__event_registration_name
 msgid "Attendee Name"
-msgstr "Nume Participant"
+msgstr "Numele participantului"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.sale_order_view_form
@@ -177,8 +177,7 @@ msgstr "Anulat"
 msgid ""
 "Choose an event and it will automatically create a registration for this "
 "event."
-msgstr ""
-"Alege un eveniment si va crea automat o inregistrare pentru acest eveniment."
+msgstr "La alegerea unui eveniment, se creează automat o înscriere la acesta."
 
 #. module: event_sale
 #: model:ir.model.fields,help:event_sale.field_sale_order_line__event_slot_id
@@ -195,8 +194,7 @@ msgid ""
 "Choose an event ticket and it will automatically create a registration for "
 "this event ticket."
 msgstr ""
-"Alegeți un bilet la eveniment și acesta va crea automat o înregistrare "
-"pentru acest bilet la eveniment."
+"Alegeți un bilet la eveniment pentru a crea automat o înscriere aferentă."
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_configurator_view_form
@@ -207,8 +205,8 @@ msgstr "Închide"
 #: model_terms:ir.actions.act_window,help:event_sale.event_sale_report_action
 msgid "Come back once tickets have been sold to overview your sales income."
 msgstr ""
-"Reveniți după ce au fost cumpărate tichete pentru o prezentare generală a "
-"veniturilor din vânzări."
+"Reveniți după vânzarea biletelor pentru a vedea o sinteză a veniturilor din "
+"vânzări."
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__company_id
@@ -230,7 +228,7 @@ msgstr "Creează un participant pentru evenimentul selectat."
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.view_event_registration_editor_form
 msgid "Create/Update registrations"
-msgstr "Creere/Actualizare Înregistrări"
+msgstr "Crearea/actualizarea înregistrărilor"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_event_configurator__create_uid
@@ -244,7 +242,7 @@ msgstr "Creat de"
 #: model:ir.model.fields,field_description:event_sale.field_registration_editor__create_date
 #: model:ir.model.fields,field_description:event_sale.field_registration_editor_line__create_date
 msgid "Created on"
-msgstr "Creat în"
+msgstr "Creat la"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__sale_order_partner_id
@@ -274,12 +272,12 @@ msgstr "Nume afișat"
 #. module: event_sale
 #: model:ir.model,name:event_sale.model_registration_editor
 msgid "Edit Attendee Details on Sales Confirmation"
-msgstr "Editați detaliile participanților la confirmarea vânzărilor"
+msgstr "Editați detaliile participantului la confirmarea comenzii de vânzare"
 
 #. module: event_sale
 #: model:ir.model,name:event_sale.model_registration_editor_line
 msgid "Edit Attendee Line on Sales Confirmation"
-msgstr "Editați linia participant la confirmarea vânzărilor"
+msgstr "Editați linia participantului la confirmarea comenzii de vânzare"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_registration_editor_line__editor_id
@@ -289,7 +287,7 @@ msgstr "Editor"
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_registration_editor_line__email
 msgid "Email"
-msgstr "Email"
+msgstr "E-mail"
 
 #. module: event_sale
 #: model:ir.model,name:event_sale.model_event_event
@@ -311,7 +309,7 @@ msgstr "Configurator de evenimente"
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__event_date_end
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
 msgid "Event End Date"
-msgstr "Data de Sfarsit a Evenimentului"
+msgstr "Data de sfârșit a evenimentului"
 
 #. module: event_sale
 #: model:ir.model,name:event_sale.model_event_registration
@@ -327,7 +325,7 @@ msgstr "Înregistrări eveniment"
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
 msgid "Event Sales Analysis"
-msgstr "Analiză de vânzări evenimente"
+msgstr "Analiza vânzărilor de evenimente"
 
 #. module: event_sale
 #: model:ir.model,name:event_sale.model_event_sale_report
@@ -338,13 +336,13 @@ msgstr "Raportul vânzărilor de evenimente"
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__event_slot_id
 #: model:ir.model.fields,field_description:event_sale.field_registration_editor_line__event_slot_id
 msgid "Event Slot"
-msgstr "Slot eveniment"
+msgstr "Intervalul evenimentului"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__event_date_begin
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
 msgid "Event Start Date"
-msgstr "Data de incepere a evenimentului"
+msgstr "Data de începere a evenimentului"
 
 #. module: event_sale
 #: model:ir.model,name:event_sale.model_event_event_ticket
@@ -357,7 +355,7 @@ msgstr "Bilet"
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__event_type_id
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
 msgid "Event Type"
-msgstr "Tipul Evenimentului"
+msgstr "Tipul evenimentului"
 
 #. module: event_sale
 #: model:ir.module.module,shortdesc:base.module_event_sale
@@ -378,7 +376,7 @@ msgstr "Excepție:"
 #: model:ir.model.fields.selection,name:event_sale.selection__event_sale_report__sale_status__free
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
 msgid "Free"
-msgstr "Disponibil"
+msgstr "Gratuit"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_event_configurator__has_available_tickets
@@ -412,8 +410,8 @@ msgstr ""
 #: code:addons/event_sale/wizard/event_configurator.py:0
 msgid "Invalid ticket choice \"%(ticket_name)s\" for event \"%(event_name)s\"."
 msgstr ""
-"Selecție tichet invalidă \"%(ticket_name)s\" pentru evenimentul \"%"
-"(event_name)s\"."
+"Selecție nevalidă a biletului „%(ticket_name)s” pentru evenimentul „%"
+"(event_name)s”."
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__invoice_partner_id
@@ -424,12 +422,12 @@ msgstr "Adresă de facturare"
 #: model:ir.model.fields,field_description:event_sale.field_event_event_configurator__is_multi_slots
 #: model:ir.model.fields,field_description:event_sale.field_sale_order_line__is_multi_slots
 msgid "Is Multi Slots"
-msgstr "Este Multi Slots"
+msgstr "Are intervale multiple"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__active
 msgid "Is registration active (not archived)?"
-msgstr "Este activă înregistratea (dezarhivată)?"
+msgstr "Înregistrarea este activă (nu este arhivată)?"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_event_configurator__write_uid
@@ -458,7 +456,7 @@ msgstr "Nume"
 #. module: event_sale
 #: model_terms:ir.actions.act_window,help:event_sale.event_sale_report_action
 msgid "No Event Revenues yet!"
-msgstr "Niciun venit din evenimente gasit!"
+msgstr "Încă nu există venituri din evenimente!"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
@@ -493,12 +491,12 @@ msgstr "Evenimente din trecut"
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__sale_status
 msgid "Payment Status"
-msgstr "Stare plată"
+msgstr "Starea plății"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
 msgid "Pending payment"
-msgstr "Așteaptă plată"
+msgstr "Plată în așteptare"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_registration_editor_line__phone
@@ -512,8 +510,8 @@ msgid ""
 "Please make sure all your event related lines are configured before "
 "confirming this order:%s"
 msgstr ""
-"Vă rugăm să vă asigurați că toate liniile legate de eveniment sunt "
-"completate înainte de confirmarea comenzii: %s"
+"Vă rugăm să configurați toate liniile de comandă asociate evenimentelor "
+"înainte de a confirma această comandă:%s"
 
 #. module: event_sale
 #: model:ir.model,name:event_sale.model_product_template
@@ -549,12 +547,12 @@ msgstr "Data înregistrării"
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__event_registration_state
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
 msgid "Registration Status"
-msgstr "Stare înregistrare"
+msgstr "Starea înregistrării"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_form
 msgid "Registration revenues"
-msgstr "Venituri înregistrări"
+msgstr "Venituri din înregistrări"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_sale_order_line__registration_ids
@@ -581,18 +579,18 @@ msgstr "Venituri"
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__sale_order_id
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_form
 msgid "Sale Order"
-msgstr "Comadă vânzare"
+msgstr "Comandă de vânzare"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__sale_order_line_id
 msgid "Sale Order Line"
-msgstr "Linie comandă de vânzare"
+msgstr "Linie de comandă de vânzare"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__sale_order_state
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
 msgid "Sale Order Status"
-msgstr "Status comandă de vânzare"
+msgstr "Starea comenzii de vânzare"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.view_event_form_inherit_ticket
@@ -617,7 +615,7 @@ msgstr "Comandă de vânzare"
 #: model:ir.model.fields,field_description:event_sale.field_event_registration__sale_order_line_id
 #: model:ir.model.fields,field_description:event_sale.field_registration_editor_line__sale_order_line_id
 msgid "Sales Order Line"
-msgstr "Linie comandă vânzare"
+msgstr "Linie de comandă de vânzare"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__sale_order_user_id
@@ -627,7 +625,7 @@ msgstr "Agent de vânzări"
 #. module: event_sale
 #: model:ir.actions.act_window,name:event_sale.event_configurator_action
 msgid "Select an Event"
-msgstr "Selectează un eveniment"
+msgstr "Selectați un eveniment"
 
 #. module: event_sale
 #: model:ir.model.fields,help:event_sale.field_event_event_configurator__additional_product_ids
@@ -635,7 +633,7 @@ msgid ""
 "Select products to include with each registration. They will also show up "
 "separately on Sale Orders."
 msgstr ""
-"Selectați produsele care vor fi incluse cu fiecare înregistrare. Acestea vor "
+"Selectați produsele care se vor adăuga fiecărei înregistrări. Acestea vor "
 "apărea separat și în comenzile de vânzare."
 
 #. module: event_sale
@@ -645,7 +643,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:event_sale.field_sale_order_line__event_slot_id
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
 msgid "Slot"
-msgstr "Slot"
+msgstr "Interval"
 
 #. module: event_sale
 #: model:ir.model.fields.selection,name:event_sale.selection__event_sale_report__sale_status__sold
@@ -670,8 +668,9 @@ msgid ""
 "The sale order line with the product %(product_name)s needs an event, a "
 "ticket and a slot in case the event has multiple time slots."
 msgstr ""
-"Linia comenzii de vânzare cu produsul %(product_name)s necesită un "
-"eveniment, un bilet și un interval, dacă evenimentul are mai multe intervale."
+"Pentru linia de comandă de vânzare cu produsul %(product_name)s, trebuie să "
+"selectați un eveniment, un bilet și un interval dacă evenimentul are mai "
+"multe intervale."
 
 #. module: event_sale
 #. odoo-python
@@ -684,12 +683,12 @@ msgstr "Tichet"
 #: model:ir.model.fields,field_description:event_sale.field_event_event_configurator__event_ticket_id
 #: model:ir.model.fields,field_description:event_sale.field_sale_order_line__event_ticket_id
 msgid "Ticket Type"
-msgstr "Tip tichet"
+msgstr "Tipul biletului"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__event_ticket_price
 msgid "Ticket price"
-msgstr "Preț bilet"
+msgstr "Prețul biletului"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.view_event_form_inherit_ticket
@@ -710,11 +709,11 @@ msgid ""
 "Attended: registrations for which the attendee attended the event\n"
 "Cancelled: registrations cancelled manually"
 msgstr ""
-"Neconfirmat: înregistrări în stare de așteptare ce necesită acțiune (caz "
-"specific, adesea la starea vânzărilor)\n"
-"Înregistrat: înregistrări rezervate unui client\n"
-"Participat: înregistrări de evenimente la care clientul a participat\n"
-"Anulat: înregistrări anulate manual"
+"Neconfirmată: înscriere în așteptarea unei acțiuni (caz specific, mai ales "
+"în funcție de starea comenzii de vânzare)\n"
+"Înregistrată: înscriere considerată rezervată de un client\n"
+"A participat: înscriere pentru care participantul a luat parte la eveniment\n"
+"Anulată: înscriere anulată manual"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__sale_price_untaxed
@@ -724,12 +723,12 @@ msgstr "Venituri fără taxe"
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
 msgid "Upcoming events from today"
-msgstr "Evenimentele de azi"
+msgstr "Evenimente viitoare începând de astăzi"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
 msgid "Upcoming/Running"
-msgstr "Viitoare/În execuție"
+msgstr "Viitoare/în desfășurare"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_configurator_view_form
@@ -745,7 +744,7 @@ msgstr "modificat din"
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.view_event_registration_editor_form
 msgid "please provide attendee details."
-msgstr "vă rugăm să furnizați detaliile participantului."
+msgstr "vă rugăm să introduceți datele participantului."
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_registration_change_exception

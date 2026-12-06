@@ -22,9 +22,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-11 17:43+0000\n"
-"PO-Revision-Date: 2026-11-27 10:33+0000\n"
-"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
-"memory@weblate.org>\n"
+"PO-Revision-Date: 2026-12-03 15:29+0000\n"
+"Last-Translator: Cristina Paniagua Ramiro <crpan@odoo.com>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-20/sms/"
 "pt/>\n"
 "Language: pt\n"
@@ -44,6 +43,13 @@ msgid ""
 "\n"
 "The service is provided by the In App Purchase Odoo platform.\n"
 msgstr ""
+"\n"
+"Este módulo disponibiliza uma estrutura para o envio de mensagens de texto "
+"SMS\n"
+"------------------------------------------------------------------------------"
+"\n"
+"\n"
+"O serviço é fornecido pela plataforma de compras na app do Odoo.\n"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__recipient_invalid_count
@@ -62,6 +68,8 @@ msgid ""
 "%(count)s out of the %(total)s selected SMS Text Messages have successfully "
 "been resent."
 msgstr ""
+"%(count)s das %(total)s mensagens de texto SMS selecionadas foram reenviadas "
+"com sucesso."
 
 #. module: sms
 #. odoo-python
@@ -75,6 +83,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"east\"/>\n"
 "                            Register"
 msgstr ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            Registar"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
@@ -82,6 +92,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"east\"/>\n"
 "                            Set Sender Name"
 msgstr ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            Definir nome do remetente"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
@@ -89,6 +101,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"warning\"/> An error occurred with your account. "
 "Please contact the support for more information..."
 msgstr ""
+"<i class=\"oi\" data-icon=\"warning\"/> Ocorreu um erro com a sua conta. "
+"Contacte o suporte para obter mais informações..."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
@@ -96,6 +110,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"warning\"/> You cannot send SMS while your "
 "account is not registered."
 msgstr ""
+"<i class=\"oi\" data-icon=\"warning\"/> Não pode enviar SMS enquanto a sua "
+"conta não estiver registada."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_view_form
@@ -127,13 +143,14 @@ msgstr ""
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
 msgid "<span class=\"text-muted\">To</span>"
-msgstr ""
+msgstr "<span class=\"text-muted\">Para</span>"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_preview_form
 msgid ""
 "<span class=\"text-warning\" invisible=\"not no_record\">No records</span>"
 msgstr ""
+"<span class=\"text-warning\" invisible=\"not no_record\">Sem registos</span>"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
@@ -153,18 +170,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "A message can only be scheduled in comment mode"
-msgstr ""
+msgstr "Só é possível agendar uma mensagem no modo de comentário"
 
 #. module: sms
 #: model:ir.model.constraint,message:sms.constraint_sms_tracker_sms_uuid_unique
 msgid "A record for this UUID already exists"
-msgstr ""
+msgstr "Já existe um registo para este UUID"
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "A scheduled date is needed to schedule a message"
-msgstr ""
+msgstr "É necessária uma data agendada para agendar uma mensagem"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_account_code__account_id
@@ -186,12 +203,14 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sms.selection__sms_composer__sms_type__alert
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__sms_type__alert
 msgid "Alert"
-msgstr ""
+msgstr "Alerta"
 
 #. module: sms
 #: model:ir.model.fields,help:sms.field_sms_sms__uuid
 msgid "Alternate way to identify a SMS record, used for delivery reports"
 msgstr ""
+"Forma alternativa de identificar um registo de SMS, utilizada para "
+"relatórios de entrega"
 
 #. module: sms
 #. odoo-javascript
@@ -203,7 +222,7 @@ msgstr "Ocorreu um erro ao enviar um SMS"
 #. odoo-javascript
 #: code:addons/sms/static/src/core/failure_model_patch.js:0
 msgid "An error occurred when sending an SMS on “%(record_name)s”"
-msgstr ""
+msgstr "Ocorreu um erro ao enviar uma SMS em \"%(record_name)s\""
 
 #. module: sms
 #. odoo-python
@@ -212,6 +231,8 @@ msgid ""
 "An unknown error occurred. Please contact Odoo support if this error "
 "persists."
 msgstr ""
+"Ocorreu um erro desconhecido. Contacte o suporte do Odoo se este erro "
+"persistir."
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template__model_id
@@ -232,7 +253,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sms/controllers/main.py:0
 msgid "Bad parameters"
-msgstr ""
+msgstr "Parâmetros incorretos"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__failure_type__sms_blacklist
@@ -284,7 +305,7 @@ msgstr "Escolher um exemplo"
 #: code:addons/sms/wizard/sms_account_code.py:0
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
 msgid "Choose your sender name"
-msgstr ""
+msgstr "Escolha o nome do remetente"
 
 #. module: sms
 #: model:ir.model,name:sms.model_res_company
@@ -312,7 +333,7 @@ msgstr "Conteúdo"
 #: model:ir.model.fields.selection,name:sms.selection__mail_notification__failure_type__sms_country_not_supported
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__failure_type__sms_country_not_supported
 msgid "Country Not Supported"
-msgstr ""
+msgstr "País não suportado"
 
 #. module: sms
 #. odoo-javascript
@@ -320,13 +341,13 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sms.selection__mail_notification__failure_type__sms_registration_needed
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__failure_type__sms_registration_needed
 msgid "Country-specific Registration Required"
-msgstr ""
+msgstr "Registo específico do país obrigatório"
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "Create an SMS Template"
-msgstr ""
+msgstr "Criar um modelo de SMS"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_account_code__create_uid
@@ -375,7 +396,7 @@ msgstr "Cliente: SMS automatizado"
 #: model:ir.model.fields.selection,name:sms.selection__mail_notification__failure_type__sms_database_non_active
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__failure_type__sms_database_non_active
 msgid "Database non active"
-msgstr ""
+msgstr "Base de dados inativa"
 
 #. module: sms
 #: model:sms.template,body:sms.sms_template_demo_0
@@ -412,7 +433,7 @@ msgstr "Nome a apresentar"
 #. module: sms
 #: model:ir.model,name:sms.model_mail_followers
 msgid "Document Follower"
-msgstr ""
+msgstr "Seguidor de documento"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__res_id
@@ -443,7 +464,7 @@ msgstr "Duplicar"
 #. odoo-python
 #: code:addons/sms/models/mail_scheduled_message.py:0
 msgid "Edit Scheduled SMS"
-msgstr ""
+msgstr "Editar SMS agendada"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__mail_scheduled_message__send_method__email
@@ -465,6 +486,8 @@ msgstr "Habilitar SMS"
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
 msgid "Enter a phone number to get an SMS with a verification code."
 msgstr ""
+"Introduza um número de telefone para receber uma SMS com um código de "
+"verificação."
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__state__error
@@ -577,7 +600,7 @@ msgstr "Se estiver marcado, algumas mensagens têm um erro de entrega."
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "Impossible to determine the model for the template."
-msgstr ""
+msgstr "Não é possível determinar o modelo para o template."
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__state__outgoing
@@ -609,7 +632,7 @@ msgstr "Créditos insuficientes"
 #: code:addons/sms/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:sms.selection__mail_notification__failure_type__sms_invalid_destination
 msgid "Invalid Destination"
-msgstr ""
+msgstr "Destino inválido"
 
 #. module: sms
 #. odoo-python
@@ -619,6 +642,9 @@ msgid ""
 "i.e. a plus sign (+), then country code, city code, and local phone number. "
 "For example: +1 555-555-555"
 msgstr ""
+"Número de telefone inválido. Certifique-se de que segue o formato "
+"internacional, ou seja, um sinal de mais (+), seguido do indicativo do país, "
+"indicativo de área e número de telefone local. Por exemplo: +1 555-555-555"
 
 #. module: sms
 #. odoo-python
@@ -670,7 +696,7 @@ msgstr "Última atualização em"
 #. module: sms
 #: model:ir.model,name:sms.model_sms_tracker
 msgid "Link SMS to mailing/sms tracking models"
-msgstr ""
+msgstr "Associar SMS aos modelos de rastreamento de mailing/SMS"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_sms__mail_message_id
@@ -680,7 +706,7 @@ msgstr "Mensagem de e-mail"
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_tracker__mail_notification_id
 msgid "Mail Notification"
-msgstr ""
+msgstr "Notificação por e-mail"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_ir_model__is_mail_thread_sms
@@ -690,13 +716,13 @@ msgstr "Thread de mensagens de SMS"
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_sms__to_delete
 msgid "Marked for deletion"
-msgstr ""
+msgstr "Marcada para eliminação"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_composer__sms_type__marketing
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__sms_type__marketing
 msgid "Marketing"
-msgstr ""
+msgstr "Marketing"
 
 #. module: sms
 #: model:ir.model,name:sms.model_mail_message
@@ -708,7 +734,7 @@ msgstr "Mensagem"
 #. module: sms
 #: model:ir.model,name:sms.model_mail_notification
 msgid "Message Notification"
-msgstr ""
+msgstr "Notificação de mensagem"
 
 #. module: sms
 #. odoo-javascript
@@ -721,7 +747,7 @@ msgstr "Número ausente"
 #. module: sms
 #: model:ir.model,name:sms.model_ir_model
 msgid "Model"
-msgstr ""
+msgstr "Modelo"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template__name
@@ -751,7 +777,7 @@ msgstr "Não entregue"
 #. odoo-python
 #: code:addons/sms/models/sms_sms.py:0
 msgid "Not enough credits to send SMS"
-msgstr ""
+msgstr "Créditos insuficientes para enviar SMS"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
@@ -759,6 +785,8 @@ msgid ""
 "Note that this is not required, if you don't set a sender name, your SMS "
 "will be sent from a short code."
 msgstr ""
+"Tenha em atenção que este passo não é obrigatório; se não definir um nome de "
+"remetente, as suas SMS serão enviadas a partir de um número curto."
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_mail_notification__notification_type
@@ -797,6 +825,10 @@ msgid ""
 "usually be a placeholder expression that provides the appropriate language, "
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
+"Idioma de tradução opcional (código ISO) a selecionar ao enviar um e-mail. "
+"Se não estiver definido, será utilizado o idioma do parceiro principal. "
+"Normalmente, deve ser uma expressão de marcador de posição que forneça o "
+"idioma adequado, por exemplo, {{ object.partner_id.lang }}."
 
 #. module: sms
 #: model:ir.model,name:sms.model_sms_sms
@@ -821,7 +853,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "Please provide a name for the template."
-msgstr ""
+msgstr "Indique um nome para o modelo."
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_composer__composition_mode__comment
@@ -834,6 +866,8 @@ msgid ""
 "Prevent sending messages to blacklisted contacts. Disable only when "
 "absolutely necessary."
 msgstr ""
+"Impedir o envio de mensagens para contactos na lista negra. Desative apenas "
+"quando for estritamente necessário."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_preview_form
@@ -885,13 +919,13 @@ msgstr "Inscrição"
 #: code:addons/sms/models/iap_account.py:0
 #: code:addons/sms/wizard/sms_account_phone.py:0
 msgid "Register Account"
-msgstr ""
+msgstr "Registar conta"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_code_view_form
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
 msgid "Register your SMS account"
-msgstr ""
+msgstr "Registe a sua conta de SMS"
 
 #. module: sms
 #. odoo-javascript
@@ -955,28 +989,28 @@ msgstr "SMS"
 #. odoo-javascript
 #: code:addons/sms/static/src/components/sms_widget/fields_sms_widget.xml:0
 msgid "SMS ("
-msgstr ""
+msgstr "SMS ("
 
 #. module: sms
 #. odoo-javascript
 #: code:addons/sms/static/src/thread/message_patch.js:0
 msgid "SMS Account"
-msgstr ""
+msgstr "Conta de SMS"
 
 #. module: sms
 #: model:ir.model,name:sms.model_sms_account_phone
 msgid "SMS Account Registration Phone Number Wizard"
-msgstr ""
+msgstr "Assistente do número de telefone de registo da conta de SMS"
 
 #. module: sms
 #: model:ir.model,name:sms.model_sms_account_sender
 msgid "SMS Account Sender Name Wizard"
-msgstr ""
+msgstr "Assistente do nome do remetente da conta de SMS"
 
 #. module: sms
 #: model:ir.model,name:sms.model_sms_account_code
 msgid "SMS Account Verification Code Wizard"
-msgstr ""
+msgstr "Assistente do código de verificação da conta de SMS"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_account_analytic_account__message_has_sms_error
@@ -1021,7 +1055,7 @@ msgstr "Erro de Envio de SMS"
 #. odoo-javascript
 #: code:addons/sms/static/src/messaging_menu/messaging_menu_patch.js:0
 msgid "SMS Failure: %(modelName)s"
-msgstr ""
+msgstr "Falha de SMS: %(modelName)s"
 
 #. module: sms
 #. odoo-javascript
@@ -1090,12 +1124,12 @@ msgstr "Os modelos de SMS foram redefinidos"
 #. module: sms
 #: model:ir.module.module,summary:base.module_sms
 msgid "SMS Text Messaging"
-msgstr ""
+msgstr "Mensagens de texto SMS"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_mail_notification__sms_tracker_ids
 msgid "SMS Trackers"
-msgstr ""
+msgstr "Rastreadores de SMS"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_preview_form
@@ -1105,23 +1139,23 @@ msgstr "Conteúdo de SMS"
 #. module: sms
 #: model:ir.module.module,shortdesc:base.module_sms
 msgid "SMS gateway"
-msgstr ""
+msgstr "Gateway de SMS"
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/models/ir_actions_server.py:0
 msgid "SMS template model of %(action_name)s does not match action model."
-msgstr ""
+msgstr "O modelo de SMS de %(action_name)s não corresponde ao modelo da ação."
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_sms__sms_tracker_id
 msgid "SMS trackers"
-msgstr ""
+msgstr "Rastreadores de SMS"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_tracker__sms_uuid
 msgid "SMS uuid"
-msgstr ""
+msgstr "UUID da SMS"
 
 #. module: sms
 #: model:ir.actions.server,name:sms.ir_cron_sms_scheduler_action_ir_actions_server
@@ -1136,34 +1170,34 @@ msgstr "Número uniformizado"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form_template_save
 msgid "Save Template"
-msgstr ""
+msgstr "Guardar modelo"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form_template_save
 msgid "Save as SMS Template"
-msgstr ""
+msgstr "Guardar como modelo de SMS"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
 msgid "Schedule"
-msgstr ""
+msgstr "Agendar"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__scheduled_date
 msgid "Scheduled Date"
-msgstr ""
+msgstr "Data agendada"
 
 #. module: sms
 #: model:ir.model,name:sms.model_mail_scheduled_message
 #: model:ir.model.fields,field_description:sms.field_sms_composer__mail_scheduled_message_id
 msgid "Scheduled Message"
-msgstr ""
+msgstr "Mensagem agendada"
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "Scheduling messages is only supported on mail.thread models."
-msgstr ""
+msgstr "O agendamento de mensagens só é suportado em modelos mail.thread."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_sms_view_search
@@ -1175,7 +1209,7 @@ msgstr "Pesquisar modelos de SMS"
 #. odoo-javascript
 #: code:addons/sms/static/src/components/sms_widget/sms_composer_template_selector.js:0
 msgid "Select a Template"
-msgstr ""
+msgstr "Selecionar um modelo"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
@@ -1191,7 +1225,7 @@ msgstr "Enviar %(template_name)s"
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_mail_scheduled_message__send_method
 msgid "Send Method"
-msgstr ""
+msgstr "Método de envio"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_sms_view_tree
@@ -1228,7 +1262,7 @@ msgstr "Enviar SMS em lote"
 #. module: sms
 #: model:iap.service,description:sms.iap_service_sms
 msgid "Send SMS to your contacts directly from your database."
-msgstr ""
+msgstr "Envie SMS aos seus contactos diretamente a partir da sua base de dados."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
@@ -1253,19 +1287,20 @@ msgstr "Enviar para os números"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
 msgid "Send verification code"
-msgstr ""
+msgstr "Enviar código de verificação"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_iap_account__sender_name
 #: model:ir.model.fields,field_description:sms.field_sms_account_sender__sender_name
 msgid "Sender Name"
-msgstr ""
+msgstr "Nome do remetente"
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/models/ir_actions_server.py:0
 msgid "Sending SMS can only be done on a not transient mail.thread model"
 msgstr ""
+"O envio de SMS só pode ser efetuado num modelo mail.thread não transitório"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__state__pending
@@ -1288,7 +1323,7 @@ msgstr "Erro de Servidor"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
 msgid "Set sender name"
-msgstr ""
+msgstr "Definir nome do remetente"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template__sidebar_action_id
@@ -1312,7 +1347,7 @@ msgstr "Modo único"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
 msgid "Skip for now"
-msgstr ""
+msgstr "Ignorar por agora"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template_preview__sms_template_id
@@ -1323,7 +1358,7 @@ msgstr "Modelo de SMS"
 #: model:ir.model.fields,field_description:sms.field_sms_composer__sms_type
 #: model:ir.model.fields,field_description:sms.field_sms_sms__sms_type
 msgid "Sms Type"
-msgstr ""
+msgstr "Tipo de SMS"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__recipient_single_number
@@ -1350,7 +1385,7 @@ msgstr "Nome de arquivo do modelo"
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__template_name
 msgid "Template Name"
-msgstr ""
+msgstr "Nome do modelo"
 
 #. module: sms
 #: model:ir.actions.act_window,name:sms.sms_template_preview_action
@@ -1374,6 +1409,8 @@ msgid ""
 "The SMS Service is currently unavailable for new users and new accounts "
 "registrations are suspended."
 msgstr ""
+"O serviço de SMS está atualmente indisponível para novos utilizadores e os "
+"novos registos de contas estão suspensos."
 
 #. module: sms
 #. odoo-python
@@ -1386,12 +1423,13 @@ msgstr "Não foi possível enviar as mensagens de SMS."
 #: code:addons/sms/tools/sms_api.py:0
 msgid "The content of the message violates rules applied by our providers."
 msgstr ""
+"O conteúdo da mensagem viola as regras aplicadas pelos nossos fornecedores."
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "The destination country is not supported."
-msgstr ""
+msgstr "O país de destino não é suportado."
 
 #. module: sms
 #. odoo-python
@@ -1410,7 +1448,7 @@ msgstr "O tipo de documento com o qual este modelo pode ser usado"
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "The verification code is incorrect."
-msgstr ""
+msgstr "O código de verificação está incorreto."
 
 #. module: sms
 #. odoo-python
@@ -1422,7 +1460,7 @@ msgstr "Não há mensagens de SMS para reenviar."
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "This SMS has been removed as the number was already used."
-msgstr ""
+msgstr "Esta SMS foi removida porque o número já foi utilizado."
 
 #. module: sms
 #. odoo-python
@@ -1430,11 +1468,12 @@ msgstr ""
 msgid ""
 "This account already has an existing sender name and it cannot be changed."
 msgstr ""
+"Esta conta já tem um nome de remetente definido e não pode ser alterado."
 
 #. module: sms
 #: model:ir.model.fields,help:sms.field_iap_account__sender_name
 msgid "This is the name that will be displayed as the sender of the SMS."
-msgstr ""
+msgstr "Este é o nome que será apresentado como remetente da SMS."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.res_partner_view_form
@@ -1448,7 +1487,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "This phone number/account has been banned from our service."
-msgstr ""
+msgstr "Este número de telefone/conta foi banido do nosso serviço."
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_ir_actions_server__state
@@ -1497,7 +1536,7 @@ msgstr "UUID"
 #. module: sms
 #: model:ir.model.constraint,message:sms.constraint_sms_sms_uuid_unique
 msgid "UUID must be unique"
-msgstr ""
+msgstr "O UUID tem de ser único"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__failure_type__unknown
@@ -1515,7 +1554,7 @@ msgstr "Conta não registrada"
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__use_exclusion_list
 msgid "Use Exclusion List"
-msgstr ""
+msgstr "Utilizar lista de exclusão"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__template_id
@@ -1565,7 +1604,7 @@ msgstr "Aviso"
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "We were not able to find your account in our database."
-msgstr ""
+msgstr "Não foi possível encontrar a sua conta na nossa base de dados."
 
 #. module: sms
 #. odoo-python
@@ -1574,6 +1613,8 @@ msgid ""
 "We were not able to reach you via your phone number. If you have requested "
 "multiple codes recently, please retry later."
 msgstr ""
+"Não foi possível contactá-lo através do seu número de telefone. Se solicitou "
+"vários códigos recentemente, tente novamente mais tarde."
 
 #. module: sms
 #: model:ir.model.fields,help:sms.field_ir_model__is_mail_thread_sms
@@ -1586,6 +1627,8 @@ msgid ""
 "Will automatically be deleted, while notifications will not be deleted in "
 "any case."
 msgstr ""
+"Será eliminada automaticamente, enquanto as notificações não serão "
+"eliminadas em caso algum."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
@@ -1616,7 +1659,7 @@ msgstr "Você não tem créditos suficientes para sua conta IAP."
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "You tried too many times. Please retry later."
-msgstr ""
+msgstr "Efetuou demasiadas tentativas. Tente novamente mais tarde."
 
 #. module: sms
 #. odoo-javascript
@@ -1631,19 +1674,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/sms/wizard/sms_account_code.py:0
 msgid "Your SMS account has been successfully registered."
-msgstr ""
+msgstr "A sua conta de SMS foi registada com sucesso."
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "Your country is not supported due to sender registration legislation"
-msgstr ""
+msgstr "O seu país não é suportado devido à legislação de registo de remetentes"
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "Your database is not activated"
-msgstr ""
+msgstr "A sua base de dados não está ativada"
 
 #. module: sms
 #. odoo-python
@@ -1653,6 +1696,8 @@ msgid ""
 "Your sender name must be between 3 and 11 characters long and only contain "
 "alphanumeric characters."
 msgstr ""
+"O nome do remetente deve ter entre 3 e 11 caracteres e conter apenas "
+"caracteres alfanuméricos."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
@@ -1662,12 +1707,16 @@ msgid ""
 "                        It must fit your company name, and you aren't "
 "allowed to modify it once you registered one, choose it carefully."
 msgstr ""
+"O nome do remetente deve ter entre 3 e 11 caracteres e conter apenas "
+"caracteres alfanuméricos.\n"
+"                        Deve corresponder ao nome da sua empresa e não "
+"poderá alterá-lo depois de o registar; escolha-o com atenção."
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "Your sms account has not been activated yet."
-msgstr ""
+msgstr "A sua conta de SMS ainda não foi ativada."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
@@ -1692,7 +1741,7 @@ msgstr "ex: en_US or {{ object.partner_id.lang }}"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form_template_save
 msgid "e.g: Send order confirmation"
-msgstr ""
+msgstr "ex.: Enviar confirmação de encomenda"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form

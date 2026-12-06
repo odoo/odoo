@@ -34,8 +34,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-20 14:18+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-04 20:05+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/account/"
 "es/>\n"
@@ -1528,11 +1528,6 @@ msgstr "<span>Número de factura</span>"
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "<span>New</span>"
 msgstr "<span>Nuevo</span>"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.setup_financial_year_opening_form
-msgid "<span>Not Subject to VAT</span>"
-msgstr "<span>No sujeto a IVA</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -4386,9 +4381,8 @@ msgstr "Líneas analíticas"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
-#, fuzzy
 msgid "Analytics"
-msgstr "Análisis"
+msgstr "Analítica"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_move__review_state__anomaly
@@ -4416,7 +4410,6 @@ msgstr "Cualquier moneda"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_company__hard_lock_date
-#, fuzzy
 msgid ""
 "Any entry up to and including that date will be postponed to a later time, "
 "in accordance with its journal sequence. This lock date is irreversible and "
@@ -4428,7 +4421,6 @@ msgstr ""
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_company__fiscalyear_lock_date
-#, fuzzy
 msgid ""
 "Any entry up to and including that date will be postponed to a later time, "
 "in accordance with its journal's sequence."
@@ -4545,7 +4537,6 @@ msgstr ""
 
 #. module: account
 #: model:account.account,description:account.22_account_account_us_profit_or_loss_appropriation
-#, fuzzy
 msgid "Appropriation of the profit or loss"
 msgstr "Aplicación de resultados"
 
@@ -4813,6 +4804,8 @@ msgid ""
 "Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
 "(move_date)s."
 msgstr ""
+"Publicación automática activada: %(auto_post_name)s. Próxima fecha contable: "
+"%(move_date)s."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -8427,6 +8420,7 @@ msgstr "Impuesto de compra por defecto"
 #: code:addons/account/models/company.py:0
 msgid "Default Purchase Tax must be a tax with 'Purchases' type."
 msgstr ""
+"El impuesto de compra predeterminado debe ser un impuesto de tipo 'Compras'."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__account_sale_tax_id
@@ -8441,6 +8435,7 @@ msgstr "Impuesto de venta por defecto"
 #: code:addons/account/models/company.py:0
 msgid "Default Sale Tax must be a tax with 'Sales' type."
 msgstr ""
+"El impuesto de venta predeterminado debe ser un impuesto de tipo 'Ventas'."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__company_price_include
@@ -9573,6 +9568,12 @@ msgstr "Formato EDI"
 #, fuzzy
 msgid "EU Intra-community Distance Selling"
 msgstr "Venta a distancia intracomunitaria de la UE"
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/res_config_settings.py:0
+msgid "EU OSS tax mapping has been successfully activated and updated."
+msgstr ""
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -11127,9 +11128,8 @@ msgstr "Documentos generados"
 #. module: account
 #. odoo-python
 #: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#, fuzzy
 msgid "Generated Entries"
-msgstr "Entradas Generadas"
+msgstr "Asientos generados"
 
 #. module: account
 #. odoo-python
@@ -19192,7 +19192,7 @@ msgstr "Número de cuenta depurado"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__sanitized_account_number
 msgid "Sanitized Bank Account Number"
-msgstr ""
+msgstr "Número de cuenta bancaria depurado"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
@@ -22459,7 +22459,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The recurrence will end on %(date)s (included)."
-msgstr ""
+msgstr "La recurrencia finalizará el %(date)s (incluido)."
 
 #. module: account
 #. odoo-python
@@ -23267,6 +23267,8 @@ msgid ""
 "This move is configured to be posted automatically at the accounting date: %"
 "(date)s."
 msgstr ""
+"Este movimiento está configurado para contabilizarse automáticamente en la "
+"fecha contable: %(date)s."
 
 #. module: account
 #. odoo-python
@@ -26734,6 +26736,9 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} {{ object.payment_receipt_title }} (Ref. "
 "{{ object.name or 'n/a' }})"
+
+#~ msgid "<span>Not Subject to VAT</span>"
+#~ msgstr "<span>No sujeto a IVA</span>"
 
 #~ msgid ""
 #~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"

@@ -13,16 +13,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-18 17:40+0000\n"
-"PO-Revision-Date: 2026-09-09 13:59+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
-"portal/da/>\n"
+"PO-Revision-Date: 2026-12-02 13:33+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/portal/"
+"da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: portal
 #: model:ir.module.module,description:base.module_portal
@@ -37,6 +37,17 @@ msgid ""
 "of this module is to allow the display of a customer portal without having\n"
 "a dependency towards website editing and customization capabilities."
 msgstr ""
+"\n"
+"Dette modul tilføjer den nødvendige basiskode til en fuldt integreret "
+"kundeportal.\n"
+"Det indeholder basiscontrollerklassen og basisskabeloner. "
+"Forretningsmoduler\n"
+"tilføjer deres egne skabeloner og controllere for at udvide\n"
+"kundeportalen.\n"
+"\n"
+"Modulet indeholder primært kode fra odoo v10 website_portal. Formålet\n"
+"med modulet er at kunne vise en kundeportal uden at være\n"
+"afhængig af funktionerne til redigering og tilpasning af hjemmesiden."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -47,25 +58,25 @@ msgstr "\" for at validere din handling."
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "\"Authorization\": f\"bearer {mcp_key}\","
-msgstr ""
+msgstr "\"Authorization\": f\"bearer {mcp_key}\","
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "\"Content-Type\": \"application/json\","
-msgstr ""
+msgstr "\"Content-Type\": \"application/json\","
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "# Store the API key securely, not in the code."
-msgstr ""
+msgstr "# Gem API-nøglen sikkert, ikke i koden."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_share.py:0
 msgid "%(model_name)s shared with %(partner_names)s"
-msgstr ""
+msgstr "%(model_name)s delt med %(partner_names)s"
 
 #. module: portal
 #. odoo-javascript
@@ -76,7 +87,7 @@ msgstr "%s dage forfalden"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_docs_entry
 msgid "'Icon for %s' % entry.name"
-msgstr ""
+msgstr "'Ikon for %s' % entry.name"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -88,16 +99,13 @@ msgstr "1. Indtast din adgangskode for at bekræfte, at du ejer denne konto"
 msgid ""
 "2. Confirm you want to delete your account by\n"
 "                                        copying down your login ("
-msgstr ""
-"2. Bekræft, at du vil slette din konto ved at\n"
-"                                        kopierer dit login ("
+msgstr "2. Bekræft, at du vil slette din konto, ved at skrive dit login ("
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_footer
 msgid ""
 "<i class=\"fw-light oi me-2\" data-icon=\"keyboard_arrow_left\"/>Discard"
-msgstr ""
-"<i class=\"fw-light oi me-2\" data-icon=\"keyboard_arrow_left\"/>Annuller"
+msgstr "<i class=\"fw-light oi me-2\" data-icon=\"keyboard_arrow_left\"/>Kassér"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_contact
@@ -105,11 +113,13 @@ msgid ""
 "<i class=\"oi m-auto ms-auto me-3\" data-icon=\"mail\" role=\"img\" aria-"
 "label=\"Send Message\"/>"
 msgstr ""
+"<i class=\"oi m-auto ms-auto me-3\" data-icon=\"mail\" role=\"img\" aria-"
+"label=\"Send besked\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "<i class=\"oi me-1\" data-icon=\"add\"/>Add"
-msgstr ""
+msgstr "<i class=\"oi me-1\" data-icon=\"add\"/>Tilføj"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_back_in_edit_mode
@@ -120,7 +130,7 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.side_content
 msgid "<i class=\"oi oi-filled\" data-icon=\"edit\"/> Edit information"
-msgstr "<i class=\"oi oi-filled\" data-icon=\"edit\"/> Rediger oplysninger"
+msgstr "<i class=\"oi oi-filled\" data-icon=\"edit\"/> Redigér oplysninger"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_account_link
@@ -128,6 +138,8 @@ msgid ""
 "<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-icon=\"badge\"/> "
 "My Account"
 msgstr ""
+"<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-icon=\"badge\"/> "
+"Min konto"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_dropdown
@@ -135,6 +147,8 @@ msgid ""
 "<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-"
 "icon=\"grid_view\"/> Apps"
 msgstr ""
+"<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-"
+"icon=\"grid_view\"/> Apps"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_dropdown
@@ -142,6 +156,8 @@ msgid ""
 "<i class=\"oi oi-fw small text-primary-emphasis\" data-icon=\"logout\"/> "
 "Logout"
 msgstr ""
+"<i class=\"oi oi-fw small text-primary-emphasis\" data-icon=\"logout\"/> Log "
+"ud"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.record_pager
@@ -150,7 +166,7 @@ msgid ""
 "label=\"Previous\" title=\"Previous\"/>"
 msgstr ""
 "<i class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
-"label=\"Previous\" title=\"Previous\"/>"
+"label=\"Forrige\" title=\"Forrige\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.record_pager
@@ -159,7 +175,7 @@ msgid ""
 "label=\"Next\" title=\"Next\"/>"
 msgstr ""
 "<i class=\"oi\" data-icon=\"chevron_forward\" role=\"img\" aria-"
-"label=\"Next\" title=\"Next\"/>"
+"label=\"Næste\" title=\"Næste\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -176,6 +192,8 @@ msgid ""
 "<span class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
 "label=\"Previous\" title=\"Previous\"/>"
 msgstr ""
+"<span class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"label=\"Forrige\" title=\"Forrige\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.pager
@@ -183,6 +201,8 @@ msgid ""
 "<span class=\"oi\" data-icon=\"chevron_forward\" role=\"img\" aria-"
 "label=\"Next\" title=\"Next\"/>"
 msgstr ""
+"<span class=\"oi\" data-icon=\"chevron_forward\" role=\"img\" aria-"
+"label=\"Næste\" title=\"Næste\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_footer
@@ -207,7 +227,7 @@ msgstr "<span class=\"small me-1 navbar-text\">Sortér efter:</span>"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_contact
 msgid "<span class=\"small text-muted\">Your Contact</span>"
-msgstr ""
+msgstr "<span class=\"small text-muted\">Din kontakt</span>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_template
@@ -217,19 +237,19 @@ msgstr "<strong>Åben </strong>"
 #. module: portal
 #: model:ir.model,name:portal.model_res_users_apikeys_description
 msgid "API Key Description"
-msgstr ""
+msgstr "Beskrivelse af API-nøgle"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_security.js:0
 msgid "API Key Ready"
-msgstr ""
+msgstr "API-nøglen er klar"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/signature_form/signature_form.js:0
 msgid "Accept & Sign"
-msgstr "Acceptér & underskriv"
+msgstr "Acceptér og underskriv"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_mixin__access_warning
@@ -241,13 +261,13 @@ msgstr "Adgangsadvarsel"
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_details
 msgid "Account Details"
-msgstr ""
+msgstr "Kontooplysninger"
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "Account deleted!"
-msgstr ""
+msgstr "Kontoen er slettet!"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_wizard
@@ -257,7 +277,7 @@ msgstr "Tilføj et notat"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Add an address"
-msgstr ""
+msgstr "Tilføj en adresse"
 
 #. module: portal
 #. odoo-javascript
@@ -268,27 +288,27 @@ msgstr "Tilføj vedhæftning"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_wizard
 msgid "Add contacts to share the document..."
-msgstr "Tilføj kontakter for at dele dokumentet..."
+msgstr "Tilføj kontakter for at dele dokumentet ..."
 
 #. module: portal
 #: model:ir.model.fields,help:portal.field_portal_share__note
 msgid "Add extra content to display in the email"
-msgstr "Tilføj ekstra indhold til visning i emailen"
+msgstr "Tilføj ekstra indhold, der skal vises i e-mailen"
 
 #. module: portal
 #: model:portal.entry,description:portal.portal_entry_addresses
 msgid "Add, remove or modify your addresses"
-msgstr ""
+msgstr "Tilføj, fjern eller redigér dine adresser"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Added On"
-msgstr "Tilføjet Den"
+msgstr "Tilføjet den"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_management
 msgid "Address Management"
-msgstr ""
+msgstr "Adresseadministration"
 
 #. module: portal
 #: model:portal.entry,name:portal.portal_entry_addresses
@@ -299,29 +319,29 @@ msgstr "Adresser"
 #. module: portal
 #: model:ir.model.fields.selection,name:portal.selection__portal_wizard_user__email_state__exist
 msgid "Already Registered"
-msgstr ""
+msgstr "Allerede registreret"
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_share.py:0
 msgid "An email invitation has been sent to the selected users."
-msgstr ""
+msgstr "Der er sendt en invitation pr. e-mail til de valgte brugere."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_profile_editor.js:0
 msgid "An error occurred while saving your profile."
-msgstr ""
+msgstr "Der opstod en fejl, da din profil skulle gemmes."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Apartment, suite, etc."
-msgstr "Lejlighed, værelse, mm."
+msgstr "Lejlighed, etage osv."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Are you sure you want to do this?"
-msgstr ""
+msgstr "Er du sikker på, at du vil gøre dette?"
 
 #. module: portal
 #. odoo-javascript
@@ -337,17 +357,17 @@ msgstr "Fakturaadresse"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_management
 msgid "Billing address"
-msgstr "Fakturerings adresse"
+msgstr "Fakturaadresse"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Billing addresses"
-msgstr ""
+msgstr "Fakturaadresser"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__category
 msgid "Category"
-msgstr ""
+msgstr "Kategori"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -361,6 +381,8 @@ msgid ""
 "Changing %(field_description)s is not allowed once document(s) have been "
 "issued for your account. Please contact us directly for this operation."
 msgstr ""
+"Du kan ikke ændre %(field_description)s, når der er udstedt dokumenter til "
+"din konto. Kontakt os direkte for at få det ændret."
 
 #. module: portal
 #. odoo-python
@@ -369,6 +391,8 @@ msgid ""
 "Changing country is not allowed once document(s) have been issued for your "
 "account. Please contact us directly for this operation."
 msgstr ""
+"Du kan ikke ændre land, når der er udstedt dokumenter til din konto. Kontakt "
+"os direkte for at få det ændret."
 
 #. module: portal
 #. odoo-python
@@ -377,6 +401,8 @@ msgid ""
 "Changing your country is not allowed once document(s) have been issued for "
 "your account. Please contact us directly for this operation."
 msgstr ""
+"Du kan ikke ændre dit land, når der er udstedt dokumenter til din konto. "
+"Kontakt os direkte for at få det ændret."
 
 #. module: portal
 #. odoo-javascript
@@ -392,7 +418,7 @@ msgstr "By"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "City..."
-msgstr ""
+msgstr "By ..."
 
 #. module: portal
 #. odoo-javascript
@@ -412,17 +438,17 @@ msgstr "Luk"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.message_thread
 msgid "Communication History"
-msgstr ""
+msgstr "Kommunikationshistorik"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Company"
-msgstr ""
+msgstr "Virksomhed"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__is_config_card
 msgid "Config Card"
-msgstr ""
+msgstr "Konfigurationskort"
 
 #. module: portal
 #: model:ir.model,name:portal.model_res_config_settings
@@ -432,7 +458,7 @@ msgstr "Konfigurationsindstillinger"
 #. module: portal
 #: model:portal.entry,description:portal.portal_entry_base
 msgid "Configure your connection parameters"
-msgstr ""
+msgstr "Konfigurér dine forbindelsesparametre"
 
 #. module: portal
 #. odoo-javascript
@@ -443,7 +469,7 @@ msgstr "Bekræft adgangskode"
 #. module: portal
 #: model:portal.entry,name:portal.portal_entry_base
 msgid "Connection & Security"
-msgstr ""
+msgstr "Forbindelse og sikkerhed"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -468,13 +494,13 @@ msgstr "Adressebog"
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_security.js:0
 msgid "Copied to clipboard"
-msgstr ""
+msgstr "Kopieret til udklipsholderen"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_composer.js:0
 msgid "Could not save file %s"
-msgstr ""
+msgstr "Filen %s kunne ikke gemmes"
 
 #. module: portal
 #: model:ir.model,name:portal.model_res_country
@@ -485,13 +511,13 @@ msgstr "Land"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Country..."
-msgstr ""
+msgstr "Land ..."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_security.js:0
 msgid "Create Key"
-msgstr ""
+msgstr "Opret nøgle"
 
 #. module: portal
 #: model:ir.model,website_form_label:portal.model_res_partner
@@ -517,23 +543,23 @@ msgstr "Oprettet den"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_res_config_settings__portal_allow_api_keys
 msgid "Customer API Keys"
-msgstr ""
+msgstr "Kunders API-nøgler"
 
 #. module: portal
 #: model:ir.module.module,shortdesc:base.module_portal
 #: model:ir.module.module,summary:base.module_portal
 msgid "Customer Portal"
-msgstr ""
+msgstr "Kundeportal"
 
 #. module: portal
 #: model:ir.model.fields,help:portal.field_portal_mixin__access_url
 msgid "Customer Portal URL"
-msgstr "Kundeportal URL"
+msgstr "URL til kundeportal"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.res_config_settings_view_form
 msgid "Customers can generate API Keys"
-msgstr ""
+msgstr "Kunder kan generere API-nøgler"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_template
@@ -549,7 +575,7 @@ msgstr "Slet"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Delete Account"
-msgstr ""
+msgstr "Slet konto"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
@@ -564,7 +590,7 @@ msgstr "Leveringsadresse"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Delivery addresses"
-msgstr ""
+msgstr "Leveringsadresser"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -574,12 +600,12 @@ msgstr "Beskrivelse"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__description
 msgid "Description of Card"
-msgstr ""
+msgstr "Beskrivelse af kort"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
 msgid "Details"
-msgstr "Detaljer:"
+msgstr "Detaljer"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -596,11 +622,14 @@ msgid ""
 "                                            This action cannot be undone.\n"
 "                                        </b>"
 msgstr ""
+"Deaktivér din konto, så der ikke længere kan logges ind.<br/> <b> <i "
+"class=\"oi text-danger\" data-icon=\"warning\"/> Handlingen kan ikke "
+"fortrydes. </b>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Discard"
-msgstr ""
+msgstr "Kassér"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_ir_http__display_name
@@ -646,7 +675,7 @@ msgstr "E-mail"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "Email Address already taken by another user"
-msgstr ""
+msgstr "E-mailadressen bruges allerede af en anden bruger"
 
 #. module: portal
 #: model:ir.model,name:portal.model_mail_thread
@@ -662,13 +691,13 @@ msgstr "Udløbsdato"
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "Expires"
-msgstr ""
+msgstr "Udløber"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "Forgot password?"
-msgstr "Glemt kodeord?"
+msgstr "Glemt adgangskode?"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -678,7 +707,7 @@ msgstr "Gå tilbage"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "Grant Access"
-msgstr "Tildel Adgang"
+msgstr "Tildel adgang"
 
 #. module: portal
 #: model:ir.model,name:portal.model_portal_wizard
@@ -734,12 +763,12 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "If you want to modify it, update"
-msgstr ""
+msgstr "Hvis du vil ændre det, skal du opdatere"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__image
 msgid "Image"
-msgstr ""
+msgstr "Billede"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -754,7 +783,7 @@ msgstr "Ugyldig"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "Invalid Email Address"
-msgstr ""
+msgstr "Ugyldig e-mailadresse"
 
 #. module: portal
 #. odoo-python
@@ -777,23 +806,23 @@ msgstr "Invitationsbesked"
 #. odoo-python
 #: code:addons/portal/wizard/portal_share.py:0
 msgid "Invitation to access %s"
-msgstr ""
+msgstr "Invitation til at få adgang til %s"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__is_internal
 msgid "Is Internal"
-msgstr ""
+msgstr "Er intern"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__is_portal
 msgid "Is Portal"
-msgstr ""
+msgstr "Er portal"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "Key Name — your only way to identify that key"
-msgstr ""
+msgstr "Nøglenavn – din eneste måde at genkende nøglen på"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__write_uid
@@ -814,7 +843,7 @@ msgstr "Sidst opdateret den"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__login_date
 msgid "Latest Authentication"
-msgstr ""
+msgstr "Seneste godkendelse"
 
 #. module: portal
 #. odoo-javascript
@@ -830,12 +859,12 @@ msgstr "Link"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Log out from all devices"
-msgstr ""
+msgstr "Log ud fra alle enheder"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
 msgid "Main Address"
-msgstr ""
+msgstr "Primær adresse"
 
 #. module: portal
 #: model:ir.model,name:portal.model_mail_message
@@ -849,14 +878,14 @@ msgid ""
 "Model %(model_name)s does not support token signature, as it does not have %"
 "(field_name)s field."
 msgstr ""
-"Modellen %(model_name)s understøtter ikke token signatur, eftersom den ikke "
-"har et %(field_name)s felt."
+"Modellen %(model_name)s understøtter ikke tokensignatur, fordi den ikke har "
+"feltet %(field_name)s."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "Multi company reports are not supported."
-msgstr ""
+msgstr "Rapporter på tværs af flere virksomheder understøttes ikke."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_layout
@@ -866,12 +895,12 @@ msgstr "Min konto"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "My addresses"
-msgstr ""
+msgstr "Mine adresser"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Name"
-msgstr ""
+msgstr "Navn"
 
 #. module: portal
 #. odoo-javascript
@@ -883,7 +912,7 @@ msgstr "Ny API Nøgle"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "New Password:"
-msgstr "Ny Kodeord:"
+msgstr "Ny adgangskode:"
 
 #. module: portal
 #. odoo-javascript
@@ -905,13 +934,13 @@ msgstr "Odoo logo"
 #. odoo-python
 #: code:addons/portal/models/res_users_apikeys_description.py:0
 msgid "Only internal and portal users can create API keys"
-msgstr ""
+msgstr "Kun interne brugere og portalbrugere kan oprette API-nøgler"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "Oops! Something went wrong. Try to reload the page and log in."
-msgstr ""
+msgstr "Hovsa! Noget gik galt. Prøv at genindlæse siden og logge ind."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard__partner_ids
@@ -926,12 +955,12 @@ msgstr "Adgangskode"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Password Updated!"
-msgstr "Kodeord Opdateret!"
+msgstr "Adgangskoden er opdateret!"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Password:"
-msgstr "Kodeord:"
+msgstr "Adgangskode:"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
@@ -941,13 +970,13 @@ msgstr "Telefon"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__placeholder_count
 msgid "Placeholder Count"
-msgstr ""
+msgstr "Antal pladsholdere"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "Please enter your password to confirm you own this account"
-msgstr ""
+msgstr "Indtast din adgangskode for at bekræfte, at du ejer denne konto"
 
 #. module: portal
 #. odoo-python
@@ -964,7 +993,7 @@ msgstr "URL til portaladgang"
 #. module: portal
 #: model:ir.model,name:portal.model_portal_entry
 msgid "Portal Entry"
-msgstr ""
+msgstr "Portalindgang"
 
 #. module: portal
 #: model:ir.model,name:portal.model_portal_mixin
@@ -974,7 +1003,7 @@ msgstr "Portal Mixin"
 #. module: portal
 #: model:ir.model,name:portal.model_portal_share
 msgid "Portal Sharing"
-msgstr "Portal Deling"
+msgstr "Portaldeling"
 
 #. module: portal
 #: model:ir.model,name:portal.model_portal_wizard_user
@@ -997,6 +1026,8 @@ msgstr "Forrige"
 msgid ""
 "Put my email and phone in a block list to make sure I'm never contacted again"
 msgstr ""
+"Sæt min e-mail og mit telefonnummer på en blokeringsliste, så jeg aldrig "
+"bliver kontaktet igen"
 
 #. module: portal
 #: model:ir.model,name:portal.model_ir_qweb
@@ -1006,7 +1037,7 @@ msgstr "Qweb"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "Re-Invite"
-msgstr ""
+msgstr "Invitér igen"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_share__partner_ids
@@ -1016,7 +1047,7 @@ msgstr "Modtagere"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_share__resource_ref
 msgid "Related Document"
-msgstr ""
+msgstr "Relateret dokument"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_share__res_id
@@ -1026,12 +1057,12 @@ msgstr "Relateret dokument ID"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_share__res_model
 msgid "Related Document Model"
-msgstr "Relateret dokument model"
+msgstr "Relateret dokumentmodel"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
 msgid "Remove this address"
-msgstr ""
+msgstr "Fjern denne adresse"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -1051,7 +1082,7 @@ msgstr "Samme som leveringsadresse"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_footer
 msgid "Save Address"
-msgstr ""
+msgstr "Gem adresse"
 
 #. module: portal
 #. odoo-javascript
@@ -1113,7 +1144,7 @@ msgstr "Del dokument"
 #. odoo-python
 #: code:addons/portal/wizard/portal_share.py:0
 msgid "Shared successfully"
-msgstr ""
+msgstr "Delt"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_ir_ui_view__customize_show
@@ -1123,7 +1154,7 @@ msgstr "Vis som valgfri nedarvning"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__show_in_portal
 msgid "Show in Portal"
-msgstr ""
+msgstr "Vis i portalen"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_sign_in
@@ -1133,7 +1164,7 @@ msgstr "Log ind"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.frontend_layout
 msgid "Skip to Content"
-msgstr ""
+msgstr "Gå til indhold"
 
 #. module: portal
 #. odoo-javascript
@@ -1142,6 +1173,8 @@ msgid ""
 "Some fields are required. Please make sure to write a message or attach a "
 "document"
 msgstr ""
+"Nogle felter er påkrævede. Sørg for at skrive en besked eller vedhæfte et "
+"dokument"
 
 #. module: portal
 #. odoo-python
@@ -1152,12 +1185,12 @@ msgstr "Nogle obligatoriske felter er tomme."
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "State / Province"
-msgstr "Stat / provins"
+msgstr "Region"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "State / Province..."
-msgstr ""
+msgstr "Region ..."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__email_state
@@ -1172,7 +1205,7 @@ msgstr "Vej og nummer"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__url
 msgid "Target URL"
-msgstr ""
+msgstr "Mål-URL"
 
 #. module: portal
 #. odoo-javascript
@@ -1184,13 +1217,13 @@ msgstr "Tak!"
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "The %(field_description)s is managed on your company account."
-msgstr ""
+msgstr "%(field_description)s administreres på din virksomhedskonto."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "The %(field_description)s is managed on your main account address."
-msgstr ""
+msgstr "%(field_description)s administreres på din kontos primære adresse."
 
 #. module: portal
 #. odoo-python
@@ -1219,6 +1252,8 @@ msgstr ""
 #: code:addons/portal/controllers/portal.py:0
 msgid "The company billing details can only be updated on the company account."
 msgstr ""
+"Virksomhedens faktureringsoplysninger kan kun opdateres på "
+"virksomhedskontoen."
 
 #. module: portal
 #. odoo-python
@@ -1226,18 +1261,19 @@ msgstr ""
 msgid ""
 "The company name and VAT number can only be updated on your main account."
 msgstr ""
+"Virksomhedens navn og momsnummer kan kun opdateres på din primære konto."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "The contact \"%s\" does not have a valid email."
-msgstr ""
+msgstr "Kontakten \"%s\" har ikke en gyldig e-mail."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "The contact \"%s\" has the same email as an existing user"
-msgstr ""
+msgstr "Kontakten \"%s\" har samme e-mail som en eksisterende bruger"
 
 #. module: portal
 #. odoo-python
@@ -1256,13 +1292,13 @@ msgstr "Gammelt kodeord er forkert, kodeord er ikke blevet ændret."
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "The partner \"%s\" already has the portal access."
-msgstr ""
+msgstr "Kontakten \"%s\" har allerede portaladgang."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "The partner \"%s\" has no portal access or is internal."
-msgstr ""
+msgstr "Kontakten \"%s\" har ikke portaladgang eller er intern."
 
 #. module: portal
 #. odoo-python
@@ -1271,6 +1307,8 @@ msgid ""
 "The template \"Portal: new user\" not found for sending email to the portal "
 "user."
 msgstr ""
+"Skabelonen \"Portal: new user\" blev ikke fundet, så der kan ikke sendes e-"
+"mail til portalbrugeren."
 
 #. module: portal
 #. odoo-python
@@ -1290,6 +1328,8 @@ msgid ""
 "This key won't be shown again. Please copy it and store it securely. Treat "
 "it like a password, it grants full access to your account."
 msgstr ""
+"Nøglen vises ikke igen. Kopiér den, og opbevar den sikkert. Behandl den som "
+"en adgangskode – den giver fuld adgang til din konto."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -1297,11 +1337,14 @@ msgid ""
 "This partner is linked to an internal User and already has access to the "
 "Portal."
 msgstr ""
+"Denne kontakt er knyttet til en intern bruger og har allerede adgang til "
+"portalen."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "This text is included at the end of the email sent to new portal users."
 msgstr ""
+"Denne tekst indsættes sidst i den e-mail, der sendes til nye portalbrugere."
 
 #. module: portal
 #: model:ir.model.fields,help:portal.field_portal_wizard__welcome_message
@@ -1313,13 +1356,13 @@ msgstr ""
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__name
 msgid "Title of Card"
-msgstr ""
+msgstr "Kortets titel"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "To login, use the following parameters (Python):"
-msgstr ""
+msgstr "Brug følgende parametre for at logge ind (Python):"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_searchbar
@@ -1333,6 +1376,8 @@ msgid ""
 "Updating VAT number is not allowed once document(s) have been issued for "
 "your account. Please contact us directly for this operation."
 msgstr ""
+"Du kan ikke opdatere momsnummeret, når der er udstedt dokumenter til din "
+"konto. Kontakt os direkte for at få det ændret."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__user_id
@@ -1343,7 +1388,7 @@ msgstr "Bruger"
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "User Dashboard"
-msgstr ""
+msgstr "Brugerdashboard"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard__user_ids
@@ -1354,7 +1399,7 @@ msgstr "Brugere"
 #. odoo-python
 #: code:addons/portal/models/res_country.py:0
 msgid "VAT"
-msgstr "Moms"
+msgstr "Momsnummer"
 
 #. module: portal
 #: model:ir.model.fields.selection,name:portal.selection__portal_wizard_user__email_state__ok
@@ -1364,12 +1409,12 @@ msgstr "Gyldig"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
 msgid "Valid Email Address"
-msgstr ""
+msgstr "Gyldig e-mailadresse"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Verify New Password:"
-msgstr "Bekræft Nyt Kodeord:"
+msgstr "Bekræft ny adgangskode:"
 
 #. module: portal
 #: model:ir.model,name:portal.model_ir_ui_view
@@ -1385,13 +1430,13 @@ msgstr "Guide"
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "Write a message..."
-msgstr "Skriv en besked..."
+msgstr "Skriv en besked ..."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/chatter/portal/composer_patch.js:0
 msgid "Write a message…"
-msgstr ""
+msgstr "Skriv en besked …"
 
 #. module: portal
 #. odoo-javascript
@@ -1402,48 +1447,48 @@ msgstr "Skriv din nøgle ned"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Wrong password."
-msgstr ""
+msgstr "Forkert adgangskode."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "You cannot archive your main address"
-msgstr ""
+msgstr "Du kan ikke arkivere din primære adresse"
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "You cannot edit another user's profile."
-msgstr ""
+msgstr "Du kan ikke redigere en anden brugers profil."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "You cannot leave any password empty."
-msgstr "Kodeordfeltet kan ikke stå tomt"
+msgstr "Ingen adgangskodefelter må stå tomme."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "You must be"
-msgstr ""
+msgstr "Du skal være"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "You should enter \""
-msgstr ""
+msgstr "Du skal indtaste \""
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "You should first grant the portal access to the partner \"%s\"."
-msgstr ""
+msgstr "Du skal først give kontakten \"%s\" portaladgang."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "Your Account"
-msgstr ""
+msgstr "Din konto"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_contact
@@ -1459,7 +1504,7 @@ msgstr "Postnummer"
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "e.g. \"Odoo MCP\""
-msgstr ""
+msgstr "f.eks. \"Odoo MCP\""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_template
@@ -1470,13 +1515,13 @@ msgstr "har inviteret dig til at få adgang til følgende"
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "headers = {"
-msgstr ""
+msgstr "headers = {"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "import requests"
-msgstr ""
+msgstr "import requests"
 
 #. module: portal
 #. odoo-javascript
@@ -1488,7 +1533,7 @@ msgstr "logget ind"
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
-msgstr ""
+msgstr "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_record_sidebar
@@ -1498,24 +1543,24 @@ msgstr "odoo"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__sequence
 msgid "sequence"
-msgstr ""
+msgstr "sekvens"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "to post a comment."
-msgstr ""
+msgstr "for at skrive en kommentar."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "url = \""
-msgstr ""
+msgstr "url = \""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "your account details"
-msgstr ""
+msgstr "dine kontooplysninger"
 
 #~ msgid "Confirm"
 #~ msgstr "Bekræft"

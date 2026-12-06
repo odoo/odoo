@@ -9,16 +9,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-11 17:43+0000\n"
-"PO-Revision-Date: 2026-09-09 14:12+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"PO-Revision-Date: 2026-12-03 12:33+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "survey_crm/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: survey_crm
 #: model:ir.module.module,description:base.module_survey_crm
@@ -30,51 +30,57 @@ msgid ""
 "An option on the suggested answers can be activated to make them lead-"
 "generating.\n"
 msgstr ""
+"\n"
+"Forbindelsesmodul mellem Undersøgelse og CRM.\n"
+"Gør det muligt at oprette et kundeemne fra en undersøgelse, når deltageren "
+"vælger svar, der genererer kundeemner.\n"
+"En mulighed på de foreslåede svar kan aktiveres for at lade dem generere "
+"kundeemner.\n"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/survey_user_input.py:0
 msgid "%(participant_name)s %(category_name)s results"
-msgstr ""
+msgstr "%(participant_name)s %(category_name)s resultater"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "1-10 employees"
-msgstr ""
+msgstr "1-10 medarbejdere"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "100+ employees"
-msgstr ""
+msgstr "100+ medarbejdere"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "11-100 employees"
-msgstr ""
+msgstr "11-100 medarbejdere"
 
 #. module: survey_crm
 #: model_terms:ir.ui.view,arch_db:survey_crm.survey_user_input_view_form
 msgid "<span class=\"o_stat_text\">Lead</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Kundeemne</span>"
 
 #. module: survey_crm
 #: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_kanban
 msgid "<span>Leads</span>"
-msgstr ""
+msgstr "<span>Kundeemner</span>"
 
 #. module: survey_crm
 #: model:survey.question.answer,value:survey_crm.lead_qualification_question_answer_row_3
 msgid "A client-relationship company?"
-msgstr ""
+msgstr "En virksomhed med fokus på kunderelationer?"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "A team/committee"
-msgstr ""
+msgstr "Et team/udvalg"
 
 #. module: survey_crm
 #: model:survey.question,title:survey_crm.lead_qualification_question_0
@@ -84,7 +90,7 @@ msgstr "Om dig"
 #. module: survey_crm
 #: model:survey.question,title:survey_crm.lead_qualification_question_5
 msgid "About your company"
-msgstr ""
+msgstr "Om din virksomhed"
 
 #. module: survey_crm
 #: model:survey.question.answer,value:survey_crm.lead_qualification_question_7_question_answer_1
@@ -94,7 +100,7 @@ msgstr "Landbrug"
 #. module: survey_crm
 #: model:survey.question.answer,value:survey_crm.lead_qualification_question_answer_row_2
 msgid "An IT-oriented company?"
-msgstr ""
+msgstr "En IT-orienteret virksomhed?"
 
 #. module: survey_crm
 #. odoo-python
@@ -105,22 +111,22 @@ msgstr "Svar"
 #. module: survey_crm
 #: model:survey.question,title:survey_crm.lead_qualification_question_11
 msgid "Anything to add?"
-msgstr ""
+msgstr "Noget at tilføje?"
 
 #. module: survey_crm
 #: model:ir.model.fields,field_description:survey_crm.field_survey_survey__team_id
 msgid "Assign Leads to"
-msgstr ""
+msgstr "Tildel kundeemner til"
 
 #. module: survey_crm
 #: model:ir.model.fields,help:survey_crm.field_survey_question__generate_lead
 msgid "At least one of the question answers can generate leads."
-msgstr ""
+msgstr "Mindst ét af svarene på spørgsmålene kan generere kundeemner."
 
 #. module: survey_crm
 #: model:survey.question,title:survey_crm.lead_qualification_question_1
 msgid "Before this survey, were you aware of our company?"
-msgstr ""
+msgstr "Kendte du vores virksomhed før denne undersøgelse?"
 
 #. module: survey_crm
 #. odoo-python
@@ -131,18 +137,18 @@ msgstr "Kommentar"
 #. module: survey_crm
 #: model_terms:ir.ui.view,arch_db:survey_crm.survey_question_view_form
 msgid "Create Leads"
-msgstr ""
+msgstr "Opret kundeemner"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "Create leads when key answers are chosen"
-msgstr ""
+msgstr "Opret kundeemner, når nøglesvar vælges"
 
 #. module: survey_crm
 #: model:ir.model.fields,help:survey_crm.field_survey_question_answer__generate_lead
 msgid "Creates a lead when participants choose this answer"
-msgstr ""
+msgstr "Opretter et kundeemne, når deltagerne vælger dette svar"
 
 #. module: survey_crm
 #: model:ir.model.fields,field_description:survey_crm.field_survey_question__display_name
@@ -156,28 +162,28 @@ msgstr "Visningsnavn"
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "Expanding sales"
-msgstr ""
+msgstr "Øget salg"
 
 #. module: survey_crm
 #: model:ir.module.module,summary:base.module_survey_crm
 msgid "Generate leads from surveys"
-msgstr ""
+msgstr "Generér kundeemner fra undersøgelser"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "Getting to know you"
-msgstr ""
+msgstr "Lær dig at kende"
 
 #. module: survey_crm
 #: model:survey.question,title:survey_crm.lead_qualification_question_10
 msgid "Have you ever worked with any of the following?"
-msgstr ""
+msgstr "Har du nogensinde arbejdet med noget af følgende?"
 
 #. module: survey_crm
 #: model:survey.question,title:survey_crm.lead_qualification_question_6
 msgid "How is your company named?"
-msgstr ""
+msgstr "Hvad hedder din virksomhed?"
 
 #. module: survey_crm
 #: model:ir.model.fields,field_description:survey_crm.field_survey_question__id
@@ -191,7 +197,7 @@ msgstr "ID"
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "Improving efficiency"
-msgstr ""
+msgstr "Øget effektivitet"
 
 #. module: survey_crm
 #: model:ir.model.fields,field_description:survey_crm.field_survey_user_input__lead_id
@@ -202,7 +208,7 @@ msgstr "Lead"
 #: model:ir.model.fields,field_description:survey_crm.field_survey_question__generate_lead
 #: model:ir.model.fields,field_description:survey_crm.field_survey_survey__generate_lead
 msgid "Lead Generating"
-msgstr ""
+msgstr "Genererer kundeemner"
 
 #. module: survey_crm
 #. odoo-python
@@ -213,7 +219,7 @@ msgstr "Evaluering af leads"
 #. module: survey_crm
 #: model:ir.model.fields,field_description:survey_crm.field_survey_question_answer__generate_lead
 msgid "Lead creation"
-msgstr ""
+msgstr "Oprettelse af kundeemner"
 
 #. module: survey_crm
 #: model:ir.model.fields,field_description:survey_crm.field_survey_survey__lead_count
@@ -224,18 +230,18 @@ msgstr "Leads"
 #. module: survey_crm
 #: model:survey.survey,title:survey_crm.lead_qualification_survey
 msgid "Let's connect!"
-msgstr ""
+msgstr "Lad os mødes!"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "Let's start with a basic question. What's your email address?"
-msgstr ""
+msgstr "Lad os starte med et enkelt spørgsmål. Hvad er din e-mailadresse?"
 
 #. module: survey_crm
 #: model:survey.question.answer,value:survey_crm.lead_qualification_question_7_question_answer_2
 msgid "Manufacturing/Industry"
-msgstr ""
+msgstr "Produktion/industri"
 
 #. module: survey_crm
 #. odoo-python
@@ -247,7 +253,7 @@ msgstr "Mig"
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "My Manager/Executive"
-msgstr ""
+msgstr "Min leder/direktør"
 
 #. module: survey_crm
 #. odoo-python
@@ -263,7 +269,7 @@ msgstr "Nej"
 #. module: survey_crm
 #: model:ir.model.fields,help:survey_crm.field_survey_survey__lead_count
 msgid "Number of leads created by this survey"
-msgstr ""
+msgstr "Antal kundeemner oprettet af denne undersøgelse"
 
 #. module: survey_crm
 #: model:survey.question,comments_message:survey_crm.lead_qualification_question_7
@@ -273,18 +279,18 @@ msgstr "Andet"
 #. module: survey_crm
 #: model:survey.question.answer,value:survey_crm.lead_qualification_question_answer_row_1
 msgid "Our company in the past?"
-msgstr ""
+msgstr "Vores virksomhed tidligere?"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "Reducing costs"
-msgstr ""
+msgstr "Reducerede omkostninger"
 
 #. module: survey_crm
 #: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_form
 msgid "Select a Sales team"
-msgstr ""
+msgstr "Vælg et salgsteam"
 
 #. module: survey_crm
 #: model:survey.question.answer,value:survey_crm.lead_qualification_question_7_question_answer_3
@@ -305,7 +311,7 @@ msgstr "Undersøgelse"
 #. module: survey_crm
 #: model:ir.module.module,shortdesc:base.module_survey_crm
 msgid "Survey CRM"
-msgstr ""
+msgstr "Undersøgelse CRM"
 
 #. module: survey_crm
 #: model:ir.model,name:survey_crm.model_survey_question_answer
@@ -330,18 +336,18 @@ msgstr "Undersøgelse – bruger-input"
 #. module: survey_crm
 #: model_terms:survey.survey,description_done:survey_crm.lead_qualification_survey
 msgid "Thanks a lot for your participation!"
-msgstr ""
+msgstr "Mange tak for din deltagelse!"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "Thanks for answering!"
-msgstr ""
+msgstr "Tak for dine svar!"
 
 #. module: survey_crm
 #: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_form
 msgid "This question generates leads"
-msgstr ""
+msgstr "Dette spørgsmål genererer kundeemner"
 
 #. module: survey_crm
 #: model_terms:survey.survey,description:survey_crm.lead_qualification_survey
@@ -352,22 +358,27 @@ msgid ""
 "                Once submitted, one of our managers will follow up on the "
 "integration process based on your answers."
 msgstr ""
+"Velkommen, <br><br>\n"
+"                Du modtager denne undersøgelse, fordi du sandsynligvis "
+"bliver en af vores partnere.<br>\n"
+"                Når du har indsendt den, følger en af vores ledere op på "
+"integrationsprocessen ud fra dine svar."
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "What is the size of your company?"
-msgstr ""
+msgstr "Hvor stor er din virksomhed?"
 
 #. module: survey_crm
 #: model:survey.question,title:survey_crm.lead_qualification_question_7
 msgid "What sector do you primarily operate within?"
-msgstr ""
+msgstr "Hvilken sektor arbejder du primært inden for?"
 
 #. module: survey_crm
 #: model:survey.question,title:survey_crm.lead_qualification_question_4
 msgid "What's your job position?"
-msgstr ""
+msgstr "Hvad er din stilling?"
 
 #. module: survey_crm
 #: model:survey.question,title:survey_crm.lead_qualification_question_2
@@ -377,24 +388,24 @@ msgstr "Hvad hedder du?"
 #. module: survey_crm
 #: model:survey.question,title:survey_crm.lead_qualification_question_8
 msgid "What's your total headcount?"
-msgstr ""
+msgstr "Hvor mange medarbejdere har I i alt?"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "Which of the following best describes your main goal?"
-msgstr ""
+msgstr "Hvilket af følgende beskriver bedst dit hovedmål?"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "Who will make the final decision on this purchase?"
-msgstr ""
+msgstr "Hvem træffer den endelige beslutning om dette køb?"
 
 #. module: survey_crm
 #: model:survey.question,title:survey_crm.lead_qualification_question_9
 msgid "Working together"
-msgstr ""
+msgstr "Samarbejde"
 
 #. module: survey_crm
 #: model:survey.question.answer,value:survey_crm.lead_qualification_question_1_question_answer_1
@@ -405,16 +416,16 @@ msgstr "Ja"
 #. module: survey_crm
 #: model:survey.question,title:survey_crm.lead_qualification_question_3
 msgid "Your email:"
-msgstr ""
+msgstr "Din e-mail:"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/survey_user_input.py:0
 msgid "live session"
-msgstr ""
+msgstr "livesession"
 
 #. module: survey_crm
 #. odoo-python
 #: code:addons/survey_crm/models/survey_user_input.py:0
 msgid "survey"
-msgstr ""
+msgstr "undersøgelse"

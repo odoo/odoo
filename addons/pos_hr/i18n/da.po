@@ -13,16 +13,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:38+0000\n"
-"PO-Revision-Date: 2026-09-09 14:10+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
-"pos_hr/da/>\n"
+"PO-Revision-Date: 2026-12-03 12:33+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/pos_hr/"
+"da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_hr
 #: model:ir.module.module,description:base.module_pos_hr
@@ -33,6 +33,11 @@ msgid ""
 "The actual till still requires one user but an unlimited number of employees "
 "can log on to that till and process sales.\n"
 msgstr ""
+"\n"
+"Modulet giver medarbejdere (og ikke brugere) mulighed for at logge ind i "
+"Kassesystem-appen med en stregkode, en pinkode eller begge dele.\n"
+"Selve kassen kræver stadig én bruger, men et ubegrænset antal medarbejdere "
+"kan logge ind på kassen og behandle salg.\n"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_res_config_settings__pos_manager_employee_ids
@@ -59,17 +64,17 @@ msgstr "Tilføj en rapport for hver medarbejder"
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__logged_employee_ids
 msgid "All employees who have logged into the current session"
-msgstr ""
+msgstr "Alle medarbejdere, der er logget ind i den aktuelle session"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_session__logged_employee_ids
 msgid "All employees who have logged into this session"
-msgstr ""
+msgstr "Alle medarbejdere, der er logget ind i denne session"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_account_bank_statement_line
 msgid "Bank Transaction"
-msgstr ""
+msgstr "Banktransaktion"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__restrictive_employee_ids
@@ -78,18 +83,24 @@ msgid ""
 "Can process sales and close payments, but not apply discounts, refunds, or "
 "cancel orders."
 msgstr ""
+"Kan behandle salg og afslutte betalinger, men ikke give rabatter, refundere "
+"eller annullere ordrer."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__supervised_employee_ids
 msgid ""
 "Can process sales, but a higher level must approve before payment is closed"
 msgstr ""
+"Kan behandle salg, men et højere niveau skal godkende, før betalingen "
+"afsluttes"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_res_config_settings__pos_supervised_employee_ids
 msgid ""
 "Can process sales, but a higher level must approve before payment is closed."
 msgstr ""
+"Kan behandle salg, men et højere niveau skal godkende, før betalingen "
+"afsluttes."
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.view_pos_daily_sales_reports_wizard
@@ -135,7 +146,7 @@ msgstr "Konfigurationsindstillinger"
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_res_partner
 msgid "Contact"
-msgstr ""
+msgstr "Kontakt"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -146,7 +157,7 @@ msgstr "Talte"
 #. module: pos_hr
 #: model:ir.model,website_form_label:pos_hr.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Opret en kunde"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -199,31 +210,31 @@ msgstr "Medarbejder:"
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.view_pos_session_form_inherit_pos_hr
 msgid "Employees"
-msgstr ""
+msgstr "Medarbejdere"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__cashier_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_cashier_employee_ids
 msgid "Employees with cashier level access"
-msgstr ""
+msgstr "Medarbejdere med kassereradgang"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__manager_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_manager_employee_ids
 msgid "Employees with manager level access"
-msgstr ""
+msgstr "Medarbejdere med lederadgang"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__restrictive_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_restrictive_employee_ids
 msgid "Employees with restrictive level access"
-msgstr ""
+msgstr "Medarbejdere med begrænset adgang"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__supervised_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_supervised_employee_ids
 msgid "Employees with supervised level access"
-msgstr ""
+msgstr "Medarbejdere med overvåget adgang"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -235,6 +246,8 @@ msgstr "Indtast din pinkode"
 #: model:ir.model.fields,help:pos_hr.field_pos_config__manager_employee_ids
 msgid "Full access, including reporting, cash management, and session close."
 msgstr ""
+"Fuld adgang, inklusive rapportering, kontanthåndtering og lukning af "
+"sessioner."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__cashier_employee_ids
@@ -242,6 +255,8 @@ msgid ""
 "Full register access. Can process sales, discounts, refunds, and close out "
 "payments."
 msgstr ""
+"Fuld adgang til kassen. Kan behandle salg, rabatter og refusioner samt "
+"afslutte betalinger."
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_account_bank_statement_line__id
@@ -263,7 +278,7 @@ msgstr "ID"
 #. module: pos_hr
 #: model:ir.module.module,summary:base.module_pos_hr
 msgid "Link module between Point of Sale and HR"
-msgstr ""
+msgstr "Forbindelsesmodul mellem Kassesystem og HR"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -276,19 +291,19 @@ msgstr "Lås"
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__logged_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_pos_session__logged_employee_ids
 msgid "Logged In Cashiers"
-msgstr ""
+msgstr "Indloggede kasserere"
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.pos_config_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:pos_hr.res_config_settings_view_form
 msgid "Manager"
-msgstr ""
+msgstr "Leder"
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/components/popups/cashier_selection_popup/cashier_selection_popup.xml:0
 msgid "More..."
-msgstr ""
+msgstr "Mere ..."
 
 #. module: pos_hr
 #. odoo-javascript
@@ -303,6 +318,8 @@ msgid ""
 "Only the cashier linked to the logged-in user (%s) can proceed to the "
 "Backend."
 msgstr ""
+"Kun den kasserer, der er knyttet til den indloggede bruger (%s), kan gå "
+"videre til backend."
 
 #. module: pos_hr
 #. odoo-javascript
@@ -338,7 +355,7 @@ msgstr "Pinkode ikke fundet"
 #. module: pos_hr
 #: model:ir.module.module,shortdesc:base.module_pos_hr
 msgid "POS - HR"
-msgstr ""
+msgstr "Kassesystem - HR"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -365,12 +382,12 @@ msgstr "Daglig rapport for POS"
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_order
 msgid "Point of Sale Order"
-msgstr ""
+msgstr "Ordre i kassesystem"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_order_receipt
 msgid "Point of Sale Order Receipt Generator"
-msgstr ""
+msgstr "Generator til kvitteringer for kasseordrer"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_report_pos_order
@@ -380,7 +397,7 @@ msgstr "POS-ordrerapport"
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_payment
 msgid "Point of Sale Payment"
-msgstr ""
+msgstr "Betaling i kassesystem"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_session
@@ -396,7 +413,7 @@ msgstr "Produktvariant"
 #: model_terms:ir.ui.view,arch_db:pos_hr.pos_config_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:pos_hr.res_config_settings_view_form
 msgid "Restrictive"
-msgstr ""
+msgstr "Begrænset"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -419,7 +436,7 @@ msgstr "Salgsoplysninger for en enkelt medarbejder"
 #: model_terms:ir.ui.view,arch_db:pos_hr.pos_config_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:pos_hr.res_config_settings_view_form
 msgid "Supervised"
-msgstr ""
+msgstr "Overvåget"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_session__employee_id
@@ -465,6 +482,10 @@ msgid ""
 "Employee: %(employee)s\n"
 "PoS Config(s): %(config_list)s"
 msgstr ""
+"Du kan ikke slette en medarbejder, der kan være i brug i en aktiv "
+"kassesession. Luk først sessionen/sessionerne:\n"
+"Medarbejder: %(employee)s\n"
+"Kassekonfiguration(er): %(config_list)s"
 
 #~ msgid "Bank Statement Line"
 #~ msgstr "Kontoudtogslinje"

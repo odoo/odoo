@@ -17,16 +17,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-09-09 14:11+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"PO-Revision-Date: 2026-12-02 13:33+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "website_slides/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: website_slides
 #: model:ir.module.module,description:base.module_website_slides
@@ -44,6 +44,18 @@ msgid ""
 " * Filter and Tag\n"
 " * Statistics\n"
 msgstr ""
+"\n"
+"Opret onlinekurser\n"
+"=====================\n"
+"\n"
+"Funktioner\n"
+"\n"
+" * Integreret styring af kurser og lektioner\n"
+" * Navigation i fuld skærm\n"
+" * Understøtter YouTube-videoer, Google-dokumenter, PDF, billeder, artikler\n"
+" * Test viden med quizzer\n"
+" * Filtrér og tag\n"
+" * Statistik\n"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__members_engaged_count
@@ -156,9 +168,8 @@ msgstr "(e.g., https://drive.google.com/file/d/ABC/view)."
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_dialog.xml:0
-#, fuzzy
 msgid "(e.g., https://drive.google.com/file/d/ABC/view?usp=sharing)."
-msgstr "(e.g., https://drive.google.com/file/d/ABC/view?usp=sharing)."
+msgstr "(f.eks. https://drive.google.com/file/d/ABC/view?usp=sharing)."
 
 #. module: website_slides
 #. odoo-javascript
@@ -271,6 +282,16 @@ msgid ""
 "<div>&amp;nbsp;</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\"> <p "
+"style=\"margin: 0px; padding: 0px; font-size: 13px;\"> Hej<br><br> Du er "
+"blevet tilmeldt et nyt kursus: <t t-out=\"object.channel_id.name or ''\">"
+"Grundlæggende havearbejde</t>. </p> </div> <div style=\"margin: 32px 0px "
+"32px 0px;\"> <a t-att-href=\"object.invitation_link\" style=\"background-"
+"color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: "
+"#fff; border-radius: 5px; font-size:13px;\"> <t t-if=\"enroll_mode\"> Klik "
+"her for at starte kurset </t> <t t-else=\"\"> Klik her for at komme i gang </"
+"t> </a> </div> <div style=\"margin: 0px; padding: 0px; font-size:13px;\"> "
+"God fornøjelse med dette eksklusive indhold! </div> <div>&amp;nbsp;</div>"
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.mail_template_slide_channel_invite
@@ -296,6 +317,16 @@ msgid ""
 "<div>&amp;nbsp;</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\"> <p "
+"style=\"margin: 0px; padding: 0px; font-size: 13px;\"> Hej<br><br> Du er "
+"blevet inviteret til at se dette kursus: <t t-out=\"object.channel_id.name "
+"or ''\">Grundlæggende havearbejde</t>. </p> </div> <div style=\"margin: 32px "
+"0px 32px 0px;\"> <a t-att-href=\"object.invitation_link\" style=\"background-"
+"color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: "
+"#fff; border-radius: 5px; font-size:13px;\"> <t t-if=\"enroll_mode\"> Klik "
+"her for at starte kurset </t> <t t-else=\"\"> Klik her for at komme i gang </"
+"t> </a> </div> <div style=\"margin: 0px; padding: 0px; font-size:13px;\"> "
+"God fornøjelse med dette eksklusive indhold! </div> <div>&amp;nbsp;</div>"
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.mail_template_channel_completed
@@ -331,6 +362,21 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\"> <div style=\"margin: 0px; "
+"padding: 0px; font-size: 13px;\"> <p style=\"margin: 0px;\">Hej <t t-"
+"out=\"object.partner_id.name or ''\">Brandon Freeman</t>,</p><br> <p><b>"
+"Tillykke!</b></p> <p>Du har gennemført kurset <b t-"
+"out=\"object.channel_id.name or ''\">Grundlæggende havearbejde</b></p> <p>Se "
+"de andre tilgængelige kurser.</p><br> <div style=\"padding: 16px 8px 16px "
+"8px; text-align: center;\"> <a href=\"/slides\" t-attf-style=\"background-"
+"color: {{object.channel_id.user_id.company_id.email_secondary_color or "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
+"{object.channel_id.user_id.company_id.email_primary_color or '#FFFFFF'}}; "
+"border-radius: 5px;\"> Udforsk kurser </a> </div> God fornøjelse med dette "
+"eksklusive indhold! <t t-if=\"object.channel_id.user_id.signature\"> <br> "
+"<div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"object.channel_id.user_id.signature or ''\">Mitchell Admin</t></div> </"
+"t> </div> </div>"
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.mail_template_channel_shared
@@ -368,6 +414,22 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\"> <p style=\"margin: 0px; padding: "
+"0px; font-size: 13px;\"> Hej<br><br> <t t-out=\"user.name or ''\">Mitchell "
+"Admin</t> har delt <strong t-out=\"object.name or ''\">dokumentet</strong> "
+"med dig! </p><div style=\"margin: 16px 8px 16px 8px; text-align: center;\"> "
+"<a t-att-href=\"object.website_absolute_url\"> <img t-att-"
+"alt=\"object.name\" t-attf-src=\"{{ ctx.get('base_url') }}/web/image/"
+"slide.channel/{{ object.id }}/image_256\" style=\"height:auto; width:150px; "
+"margin: 16px;\"> </a> </div> <div style=\"padding: 16px 8px 16px 8px; text-"
+"align: center;\"> <a t-att-href=\"object.website_absolute_url\" t-attf-"
+"style=\"background-color: {{user.company_id.email_secondary_color or "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
+"{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px;\"> "
+"Se <strong t-out=\"object.name or ''\">Dokument</strong></a> </div> <t t-"
+"if=\"user.signature\"> <br> <div data-o-mail-quote=\"1\">--<br data-o-mail-"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div> </t> "
+"</div>"
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.slide_template_shared
@@ -406,6 +468,24 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\"> <p style=\"margin: 0px; padding: "
+"0px; font-size: 13px;\"> Hej<br><br> <t t-out=\"user.name or ''\">Mitchell "
+"Admin</t> har delt <t t-out=\"object.slide_category or ''\">dokumentet</t> "
+"<strong t-out=\"object.name or ''\">Træer</strong> med dig! </p><div "
+"style=\"margin: 16px 8px 16px 8px; text-align: center;\"> <a t-att-href=\""
+"(object.website_share_url + '?fullscreen=1') if ctx.get('fullscreen') else "
+"object.website_share_url\"> <img t-att-alt=\"object.name\" t-att-"
+"src=\"object.get_image_1024_src()\" style=\"height:auto; width:150px; "
+"margin: 16px;\"> </a> </div> <div style=\"padding: 16px 8px 16px 8px; text-"
+"align: center;\"> <a t-att-href=\"(object.website_share_url + "
+"'?fullscreen=1') if ctx.get('fullscreen') else object.website_share_url\" t-"
+"attf-style=\"background-color: {{user.company_id.email_secondary_color or "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
+"{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px;\">"
+"Se <strong t-out=\"object.name or ''\">Træer</strong></a> </div> <t t-"
+"if=\"user.signature\"> <br> <div data-o-mail-quote=\"1\">--<br data-o-mail-"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div> </t> "
+"</div>"
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.slide_template_published
@@ -448,6 +528,23 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\"> <p style=\"margin: 0px; padding: "
+"0px; font-size: 13px;\"> Hej<br><br> Der er nyt i kurset <strong t-"
+"out=\"object.channel_id.name or ''\">Træer, træ og haver</strong>, som du "
+"følger:<br><br> </p><center><strong t-out=\"object.name or ''\">Træer</"
+"strong></center> <t t-if=\"object.image_1024\"> <div style=\"padding: 16px "
+"8px 16px 8px; text-align: center;\"> <a t-att-"
+"href=\"object.website_share_url\"> <img t-att-alt=\"object.name\" t-att-"
+"src=\"object.get_image_1024_src()\" style=\"height:auto; width:150px; "
+"margin: 16px;\"> </a> </div> </t> <div style=\"padding: 16px 8px 16px 8px; "
+"text-align: center;\"> <a t-att-href=\"object.website_share_url\" t-attf-"
+"style=\"background-color: {{object.user_id.company_id.email_secondary_color "
+"or '#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
+"{object.user_id.company_id.email_primary_color or '#FFFFFF'}}; border-"
+"radius: 5px;\">Se indhold</a> </div> God fornøjelse med dette eksklusive "
+"indhold! <t t-if=\"user.signature\"> <br> <div data-o-mail-quote=\"1\">--<br "
+"data-o-mail-quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t>"
+"</div> </t> </div>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list
@@ -503,7 +600,7 @@ msgstr "<i class=\"oi me-1\" data-icon=\"public\" title=\"Hjemmeside\"/>"
 msgid ""
 "<i class=\"oi me-2 text-muted\" data-icon=\"label\"/>\n"
 "          My Courses"
-msgstr ""
+msgstr "<i class=\"oi me-2 text-muted\" data-icon=\"label\"/> Mine kurser"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_add_buttons
@@ -630,7 +727,7 @@ msgstr "<i class=\"oi oi-filled text-warning\" data-icon=\"flag\"/> Quiz"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
 msgid "<i class=\"oi oi-filled\" data-icon=\"forum\"/> Comments"
-msgstr ""
+msgstr "<i class=\"oi oi-filled\" data-icon=\"forum\"/> Kommentarer"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.embed_slide
@@ -656,7 +753,7 @@ msgstr "<i class=\"oi\" data-icon=\"bar_chart\"/> Statistikker"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_card
 msgid "<i class=\"oi\" data-icon=\"check\" aria-hidden=\"true\"/> Completed"
-msgstr ""
+msgstr "<i class=\"oi\" data-icon=\"check\" aria-hidden=\"true\"/> Gennemført"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_join
@@ -751,6 +848,8 @@ msgid ""
 "<small class=\"text-muted d-none d-md-inline\"><i class=\"oi me-1\" data-"
 "icon=\"check\" role=\"img\"/>You are enrolled</small>"
 msgstr ""
+"<small class=\"text-muted d-none d-md-inline\"><i class=\"oi me-1\" data-"
+"icon=\"check\" role=\"img\"/>Du er tilmeldt</small>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_join
@@ -822,6 +921,8 @@ msgid ""
 "<span class=\"d-none d-md-inline me-2 me-md-0\">Start now</span><i "
 "class=\"oi d-md-none\" data-icon=\"east\" aria-hidden=\"true\"/>"
 msgstr ""
+"<span class=\"d-none d-md-inline me-2 me-md-0\">Begynd</span><i class=\"oi d-"
+"md-none\" data-icon=\"east\" aria-hidden=\"true\"/>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
@@ -843,6 +944,8 @@ msgid ""
 "<span class=\"me-2 d-none d-md-inline\">Continue</span><i class=\"oi\" data-"
 "icon=\"east\" aria-hidden=\"true\"/>"
 msgstr ""
+"<span class=\"me-2 d-none d-md-inline\">Fortsæt</span><i class=\"oi\" data-"
+"icon=\"east\" aria-hidden=\"true\"/>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list
@@ -874,6 +977,8 @@ msgid ""
 "<span class=\"oi\" data-icon=\"east\"/>\n"
 "                                        Create a Google Project and Get a Key"
 msgstr ""
+"<span class=\"oi\" data-icon=\"east\"/> Opret et Google-projekt, og hent en "
+"nøgle"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_aside_training
@@ -886,6 +991,8 @@ msgid ""
 "<span class=\"position-absolute top-0 badge bg-secondary mt-2 ms-2\">New "
 "Content</span>"
 msgstr ""
+"<span class=\"position-absolute top-0 badge bg-secondary mt-2 ms-2\">Nyt "
+"indhold</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
@@ -964,16 +1071,13 @@ msgid ""
 msgstr ""
 "<span id=\"first\" class=\"me-1 me-sm-2\" title=\"Første slide\" aria-"
 "label=\"Første slide\" role=\"button\"><i class=\"oi\" data-"
-"icon=\"skip_previous\"/></span>\n"
-"                                        <span id=\"forrige\" class=\"mx-1 mx-"
-"sm-2\" title=\"Forrige slide\" aria-label=\"Forrige slide\" "
-"role=\"button\"><i class=\"oi oi-filled\" data-icon=\"arrow_circle_left\"/></"
-"span>\n"
-"                                        <span id=\"næste\" class=\"mx-1 mx-"
-"sm-2\" title=\"Næste slide\" aria-label=\"Næste slide\" role=\"button\"><i "
-"class=\"oi oi-filled\" data-icon=\"arrow_circle_right\"/></span>\n"
-"                                        <span id=\"sidste\" class=\"mx-1 mx-"
-"sm-2\" title=\"Sidste slide\" aria-label=\"Sidste slide\" role=\"button\"><i "
+"icon=\"skip_previous\"/></span> <span id=\"previous\" class=\"mx-1 mx-sm-2\" "
+"title=\"Forrige slide\" aria-label=\"Forrige slide\" role=\"button\"><i "
+"class=\"oi oi-filled\" data-icon=\"arrow_circle_left\"/></span> <span "
+"id=\"next\" class=\"mx-1 mx-sm-2\" title=\"Næste slide\" aria-label=\"Næste "
+"slide\" role=\"button\"><i class=\"oi oi-filled\" data-"
+"icon=\"arrow_circle_right\"/></span> <span id=\"last\" class=\"mx-1 mx-sm-"
+"2\" title=\"Sidste slide\" aria-label=\"Sidste slide\" role=\"button\"><i "
 "class=\"oi\" data-icon=\"skip_next\"/></span>"
 
 #. module: website_slides
@@ -985,11 +1089,9 @@ msgid ""
 "icon=\"open_with\"/>\n"
 "                                        </span>"
 msgstr ""
-"<span id=\"fullscreen\" class=\"ms-1 ms-sm-2\" title=\"Vis fuld skærm\" aria-"
-"label=\"Fuld skærm\" role=\"knap\">\n"
-"                                            <i class=\"oi\" data-"
-"icon=\"open_with\"/>\n"
-"                                        </span>"
+"<span id=\"fullscreen\" class=\"ms-1 ms-sm-2\" title=\"Vis i fuld skærm\" "
+"aria-label=\"Fuld skærm\" role=\"button\"> <i class=\"oi\" data-"
+"icon=\"open_with\"/> </span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.embed_slide
@@ -1005,16 +1107,11 @@ msgid ""
 "icon=\"zoom_in\"/>\n"
 "                                        </span>"
 msgstr ""
-"<span id=\"zoomout\" class=\"d-inline ms-2 me-2\" title=\"Zoom ind\" aria-"
-"label=\"Zoom ud\" role=\"knap\">\n"
-"                                            <i class=\"oi\" data-"
-"icon=\"zoom_out\"/>\n"
-"                                        </span>\n"
-"                                        <span id=\"zoomin\" class=\"d-"
-"inline\" title=\"Zoom ind\" aria-label=\"Zoom ind\" role=\"knap\">\n"
-"                                            <i class=\"oi\" data-"
-"icon=\"zoom_in\"/>\n"
-"                                        </span>"
+"<span id=\"zoomout\" class=\"d-inline ms-2 me-2\" title=\"Zoom ud\" aria-"
+"label=\"Zoom ud\" role=\"button\"> <i class=\"oi\" data-icon=\"zoom_out\"/> "
+"</span> <span id=\"zoomin\" class=\"d-inline\" title=\"Zoom ind\" aria-"
+"label=\"Zoom ind\" role=\"button\"> <i class=\"oi\" data-icon=\"zoom_in\"/> "
+"</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_view_kanban
@@ -1094,7 +1191,7 @@ msgstr "<span>Videnskab</span>"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
 msgid "<span>XP</span>"
-msgstr "<span>Erfaringspoint</span>"
+msgstr "<span> Erfaringspoint</span>"
 
 #. module: website_slides
 #: model_terms:ir.actions.act_window,help:website_slides.slide_channel_action_overview
@@ -1116,7 +1213,7 @@ msgstr "<strong>Ingen deltagere endnu!</strong>"
 #. module: website_slides
 #: model_terms:ir.actions.act_window,help:website_slides.slide_channel_partner_action_report_certified
 msgid "<strong>No Certified Attendees Yet!</strong>"
-msgstr ""
+msgstr "<strong>Endnu ingen certificerede deltagere!</strong>"
 
 #. module: website_slides
 #: model:slide.slide,name:website_slides.slide_slide_demo_2_1
@@ -1265,7 +1362,7 @@ msgstr "Adgangsrettigheder"
 #. module: website_slides
 #: model:portal.entry,description:website_slides.portal_slides_client
 msgid "Access all your e-learning courses"
-msgstr ""
+msgstr "Få adgang til alle dine e-læringskurser"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_partner_view_tree
@@ -1629,7 +1726,7 @@ msgstr "Er du sikker på, at du vil slette denne kategori?"
 #. odoo-javascript
 #: code:addons/website_slides/static/src/interactions/slides_course_quiz_edit.js:0
 msgid "Are you sure you want to delete this question \"%(title)s\"?"
-msgstr ""
+msgstr "Er du sikker på, at du vil slette spørgsmålet \"%(title)s\"?"
 
 #. module: website_slides
 #. odoo-javascript
@@ -1673,7 +1770,7 @@ msgstr "Deltager"
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_digest_digest__kpi_nbr_of_new_attendees
 msgid "Attendee Registrations"
-msgstr ""
+msgstr "Deltagertilmeldinger"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel_partner__member_status
@@ -1712,14 +1809,14 @@ msgstr "Automatisk tilmelding af grupper"
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel_tag_group__publish_on
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide__publish_on
 msgid "Auto publish on"
-msgstr ""
+msgstr "Udgiv automatisk den"
 
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_channel__publish_on
 #: model:ir.model.fields,help:website_slides.field_slide_channel_tag_group__publish_on
 #: model:ir.model.fields,help:website_slides.field_slide_slide__publish_on
 msgid "Automatically publish the page on the chosen date and time."
-msgstr ""
+msgstr "Udgiv automatisk siden på den valgte dato og det valgte tidspunkt."
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__rating_avg
@@ -1771,9 +1868,8 @@ msgstr "Grundprincipperne for havearbejde"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_unsubscribe_dialog/slide_unsubscribe_dialog.xml:0
-#, fuzzy
 msgid "Be notified when a new content is added."
-msgstr "Bliv underrettet, når nyt indhold tilføjes."
+msgstr "Få besked, når der tilføjes nyt indhold."
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel_invite__body_has_template_value
@@ -1873,7 +1969,7 @@ msgstr "Certificeringer"
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_digest_digest__kpi_nbr_of_certified_attendees
 msgid "Certified Attendees"
-msgstr ""
+msgstr "Certificerede deltagere"
 
 #. module: website_slides
 #: model:gamification.badge,name:website_slides.badge_data_certification
@@ -1884,7 +1980,7 @@ msgstr "Certificeret viden"
 #. module: website_slides
 #: model:ir.actions.act_window,name:website_slides.slide_channel_partner_action_report_certified
 msgid "Certified attendees"
-msgstr ""
+msgstr "Certificerede deltagere"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide_partner__channel_id
@@ -1919,7 +2015,7 @@ msgstr "Kanaltype"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_slide_channel_tag_group
 msgid "Channel/Course Group"
-msgstr ""
+msgstr "Kanal-/kursusgruppe"
 
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_slide_channel_tag
@@ -1940,9 +2036,8 @@ msgstr "Snydeark"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_quiz_finish_dialog/slide_quiz_finish_dialog.xml:0
-#, fuzzy
 msgid "Check Profile"
-msgstr "Tjek profil"
+msgstr "Se profil"
 
 #. module: website_slides
 #. odoo-javascript
@@ -2166,7 +2261,7 @@ msgstr "Tidsforbrug"
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel_partner__completion_date
 #: model:ir.model.fields,help:website_slides.field_slide_channel_partner__completion_date
 msgid "Completion date"
-msgstr ""
+msgstr "Gennemførelsesdato"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_invite_view_form
@@ -2246,9 +2341,8 @@ msgstr "Kontaktansvarlig"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
-#, fuzzy
 msgid "Contact the responsible to enroll."
-msgstr "Kontakt den ansvarlige for at tilmelde dig."
+msgstr "Kontakt den ansvarlige for at blive tilmeldt."
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__slide_content_ids
@@ -2341,9 +2435,8 @@ msgstr "Kopiér link"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_dialog.xml:0
-#, fuzzy
 msgid "Copy the shareable link"
-msgstr "Kopiér det delte link"
+msgstr "Kopiér linket til deling"
 
 #. module: website_slides
 #: model:slide.answer,comment:website_slides.slide_slide_demo_1_4_question_0_0
@@ -2468,7 +2561,7 @@ msgstr "Kursus markeret som uafsluttet"
 #. odoo-python
 #: code:addons/website_slides/models/slide_slide.py:0
 msgid "Course Slides"
-msgstr ""
+msgstr "Kursets slides"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_tag_view_form
@@ -2508,12 +2601,12 @@ msgstr "Kursustype"
 #: model:ir.model.fields,field_description:website_slides.field_website_visitor__visitor_slide_channel_count
 #: model_terms:ir.ui.view,arch_db:website_slides.website_slides_visitor_view_form
 msgid "Course Views"
-msgstr ""
+msgstr "Kursusvisninger"
 
 #. module: website_slides
 #: model:ir.actions.act_window,name:website_slides.website_slides_visitor_slide_channel_action
 msgid "Course Views History"
-msgstr ""
+msgstr "Historik over kursusvisninger"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__karma_gen_channel_finish
@@ -2585,14 +2678,12 @@ msgstr "Egenskaber for forsidebilledet"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_category.xml:0
-#, fuzzy
 msgid "Create New Category \""
 msgstr "Opret ny kategori \""
 
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_category.xml:0
-#, fuzzy
 msgid "Create New Tag \""
 msgstr "Opret nyt tag \""
 
@@ -2624,16 +2715,14 @@ msgstr "Opret nyt indhold for din e-læring"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/course_tag_add_dialog/course_tag_add_dialog.xml:0
-#, fuzzy
 msgid "Create this tag \""
 msgstr "Opret dette tag \""
 
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/course_tag_add_dialog/course_tag_add_dialog.xml:0
-#, fuzzy
 msgid "Create this tag group\""
-msgstr "Opret denne tag-gruppe\""
+msgstr "Opret denne taggruppe\""
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_answer__create_uid
@@ -2718,6 +2807,8 @@ msgid ""
 "Defines the course type (e.g., \"Training\" for interactive learning, or "
 "\"Documentation\" for resources and guides)."
 msgstr ""
+"Angiver kursustypen (f.eks. \"Træning\" til interaktiv læring eller "
+"\"Dokumentation\" til ressourcer og vejledninger)."
 
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_channel__publish_template_id
@@ -2783,7 +2874,6 @@ msgstr "Læste du hele artiklen?"
 
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_digest_digest
-#, fuzzy
 msgid "Digest"
 msgstr "Oversigt"
 
@@ -2961,7 +3051,7 @@ msgstr "Download URL"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
 msgid "Drag blocks here to add them on all lessons"
-msgstr ""
+msgstr "Træk blokke hertil for at tilføje dem på alle lektioner"
 
 #. module: website_slides
 #: model:slide.slide,name:website_slides.slide_slide_demo_4_10
@@ -3366,7 +3456,7 @@ msgstr "Giv dit kursus en fængende <b>titel</b>."
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.user_profile_content
 msgid "Go through all its content to see a Course in this section. <br/>"
-msgstr "Gennemgå alt indholdet for at se kurset i dette afsnit. <br/>"
+msgstr "Gennemfør et kursus for at se noget i denne sektion. <br/>"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_res_config_settings__website_slide_google_app_key
@@ -3405,9 +3495,8 @@ msgstr "Google Drev:"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/core/web/activity_patch.xml:0
-#, fuzzy
 msgid "Grant Access"
-msgstr "Tildel adgang"
+msgstr "Giv adgang"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_graph
@@ -3740,7 +3829,6 @@ msgstr "Installér"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_dialog_select.xml:0
-#, fuzzy
 msgid "Install the"
 msgstr "Installér"
 
@@ -3881,9 +3969,8 @@ msgstr "Er invitationen til denne deltager afventende."
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_dialog.xml:0
-#, fuzzy
 msgid "It should look similar to"
-msgstr "Den skulle ligne"
+msgstr "Det bør ligne"
 
 #. module: website_slides
 #: model_terms:slide.slide,description:website_slides.slide_slide_demo_1_3
@@ -3909,9 +3996,8 @@ msgstr "Deltag i kurset"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
-#, fuzzy
 msgid "Join the course to take the quiz and verify your answers!"
-msgstr "Deltag i kurset for at tage quizzen, og bekræft dine svar!"
+msgstr "Deltag i kurset for at tage quizzen og få dine svar kontrolleret!"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_join
@@ -3986,12 +4072,12 @@ msgstr ""
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_digest_digest__kpi_nbr_of_certified_attendees_value
 msgid "Kpi Nbr Of Certified Attendees Value"
-msgstr ""
+msgstr "KPI-værdi for antal certificerede deltagere"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_digest_digest__kpi_nbr_of_new_attendees_value
 msgid "Kpi Nbr Of New Attendees Value"
-msgstr ""
+msgstr "KPI-værdi for antal nye deltagere"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel_invite__lang
@@ -4064,7 +4150,7 @@ msgstr "Nyeste præstationer"
 #. module: website_slides
 #: model:website.snippet.filter,name:website_slides.dynamic_filter_latest_courses
 msgid "Latest eLearning Courses"
-msgstr ""
+msgstr "Seneste e-læringskurser"
 
 #. module: website_slides
 #. odoo-javascript
@@ -4092,7 +4178,7 @@ msgstr "Lær grundprincipperne for havearbejde!"
 #. module: website_slides
 #: model_terms:slide.slide,description:website_slides.slide_slide_demo_5_1
 msgid "Learn to identify quality wood in order to create solid furniture."
-msgstr ""
+msgstr "Lær at genkende kvalitetstræ for at skabe solide møbler."
 
 #. module: website_slides
 #. odoo-javascript
@@ -4206,7 +4292,7 @@ msgstr "Hovedkategorier af træer"
 #. module: website_slides
 #: model:ir.module.module,summary:base.module_website_slides
 msgid "Manage and publish an eLearning platform"
-msgstr ""
+msgstr "Administrér og udgiv en e-læringsplatform"
 
 #. module: website_slides
 #: model:res.groups,name:website_slides.group_website_slides_manager
@@ -4248,7 +4334,7 @@ msgstr "Markér det korrekte svar ved at sætte kryds i feltet <b>korrekt</b>."
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_channel__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols-ikon, f.eks. checklist"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_sidebar
@@ -4281,7 +4367,7 @@ msgstr "Forén partner guide"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_mail_message
 msgid "Message"
-msgstr ""
+msgstr "Besked"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__message_has_error
@@ -4405,7 +4491,7 @@ msgstr "Ny"
 #. odoo-javascript
 #: code:addons/website_slides/static/src/website_builder/courses_list_page_option.xml:0
 msgid "New Content Badge"
-msgstr ""
+msgstr "Mærke for nyt indhold"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__publish_template_id
@@ -4518,7 +4604,7 @@ msgstr "Kunne ikke finde noget indhold ud fra din søgning"
 #. module: website_slides
 #: model_terms:ir.actions.act_window,help:website_slides.website_slides_visitor_slide_channel_action
 msgid "No course views yet for this visitor"
-msgstr ""
+msgstr "Endnu ingen kursusvisninger for denne besøgende"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_search_results
@@ -4574,7 +4660,7 @@ msgstr "Ikke offentliggjort"
 #: model:ir.model.fields.selection,name:website_slides.selection__slide_channel_partner__member_status__joined
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_partner_view_search
 msgid "Not Started"
-msgstr ""
+msgstr "Ikke påbegyndt"
 
 #. module: website_slides
 #. odoo-python
@@ -4712,6 +4798,10 @@ msgid ""
 "usually be a placeholder expression that provides the appropriate language, "
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
+"Valgfrit oversættelsessprog (ISO-kode), der vælges ved afsendelse af en e-"
+"mail. Hvis det ikke er angivet, bruges hovedkontaktens sprog. Det bør "
+"normalt være et pladsholderudtryk, der giver det rigtige sprog, f.eks. {{ "
+"object.partner_id.lang }}."
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.view_slide_channel_form
@@ -4776,12 +4866,14 @@ msgid ""
 "Please %(a_login_open)slogin%(a_login_close)s or %(a_signup_open)screate an "
 "account%(a_signup_close)s to vote for this lesson"
 msgstr ""
+"%(a_login_open)sLog ind%(a_login_close)s eller %(a_signup_open)sopret en "
+"konto%(a_signup_close)s for at stemme på denne lektion"
 
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/interactions/slide_like.js:0
 msgid "Please %(a_login_open)slogin%(a_login_close)s to vote for this lesson"
-msgstr ""
+msgstr "%(a_login_open)sLog ind%(a_login_close)s for at stemme på denne lektion"
 
 #. module: website_slides
 #. odoo-python
@@ -4931,7 +5023,6 @@ msgstr "Udgivelsesdato"
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__published_date
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel_tag_group__published_date
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide__published_date
-#, fuzzy
 msgid "Published date"
 msgstr "Udgivelsesdato"
 
@@ -5075,9 +5166,8 @@ msgstr "Modtagere"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/core/web/activity_patch.xml:0
-#, fuzzy
 msgid "Refuse Access"
-msgstr "Nægt adgang"
+msgstr "Afvis adgang"
 
 #. module: website_slides
 #: model:gamification.challenge,name:website_slides.badge_data_register_challenge
@@ -5132,7 +5222,6 @@ msgstr "Anmodende partner"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
-#, fuzzy
 msgid "Reset"
 msgstr "Nulstil"
 
@@ -5172,9 +5261,8 @@ msgstr "Ansvarlig bruger"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
-#, fuzzy
 msgid "Responsible already contacted."
-msgstr "Ansvarlige allerede kontaktet."
+msgstr "Den ansvarlige er allerede kontaktet."
 
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_channel__website_id
@@ -5198,7 +5286,6 @@ msgstr "Forsøg igen"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.profile_access_denied
-#, fuzzy
 msgid "Return to the course."
 msgstr "Tilbage til kurset."
 
@@ -5320,7 +5407,7 @@ msgstr "Søg indhold"
 #: model_terms:ir.ui.view,arch_db:website_slides.course_nav
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_search_bar
 msgid "Search courses..."
-msgstr ""
+msgstr "Søg kurser..."
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_cards
@@ -5472,16 +5559,14 @@ msgstr "Sekvens"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_dialog.xml:0
-#, fuzzy
 msgid "Set file permissions to"
-msgstr "Angiv filadgang for"
+msgstr "Sæt filtilladelser til"
 
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_dialog.xml:0
-#, fuzzy
 msgid "Set permissions to"
-msgstr "Indstil adgang til"
+msgstr "Sæt tilladelser til"
 
 #. module: website_slides
 #: model:ir.actions.act_window,name:website_slides.website_slides_action_settings
@@ -5609,9 +5694,8 @@ msgstr "Tilmeld dig!"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
-#, fuzzy
 msgid "Sign in and join the course to verify your answers!"
-msgstr "Log ind og deltag i kurset for at bekræfte dine svar!"
+msgstr "Log ind, og deltag i kurset for at få dine svar kontrolleret!"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_main
@@ -5637,12 +5721,12 @@ msgstr "Slide/partner dekoreret m2m"
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_website_track__slide_channel_id
 msgid "Slide Channel"
-msgstr ""
+msgstr "Slidekanal"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide__slide_icon_class
 msgid "Slide Icon oi-class"
-msgstr ""
+msgstr "Slideikon oi-klasse"
 
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_slide_answer
@@ -5727,7 +5811,7 @@ msgstr "Start på side"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_card
 msgid "Start now"
-msgstr "Start nu"
+msgstr "Begynd"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_join
@@ -6071,7 +6155,6 @@ msgstr ""
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
-#, fuzzy
 msgid "This course is private."
 msgstr "Dette kursus er privat."
 
@@ -6209,7 +6292,7 @@ msgstr "Visninger i alt"
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_website_visitor__visitor_slide_channel_count
 msgid "Total number of views on courses"
-msgstr ""
+msgstr "Samlet antal visninger af kurser"
 
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_gamification_karma_tracking
@@ -6332,7 +6415,6 @@ msgstr "Upload en PDF fra din computer, eller del et link til Google Drive."
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_dialog.xml:0
-#, fuzzy
 msgid "Upload as"
 msgstr "Upload som"
 
@@ -6384,9 +6466,8 @@ msgstr "Brug skabelon"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_dialog.xml:0
-#, fuzzy
 msgid "Use the"
-msgstr "Brug knappen"
+msgstr "Brug"
 
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_channel__tag_ids
@@ -6474,7 +6555,7 @@ msgstr "Vis kursus"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.dynamic_filter_template_slide_channel_card
 msgid "View {{0}}"
-msgstr ""
+msgstr "Se {{0}}"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_view_kanban
@@ -6515,12 +6596,12 @@ msgstr "Synlig på denne hjemmeside"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_website_track
 msgid "Visited Page"
-msgstr ""
+msgstr "Besøgt side"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.website_slides_visitor_page_view_tree
 msgid "Visitor Course Views History"
-msgstr ""
+msgstr "Historik over besøgendes kursusvisninger"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__total_views
@@ -6601,7 +6682,7 @@ msgstr "Webadresse"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_website_visitor
 msgid "Website Visitor"
-msgstr ""
+msgstr "Besøgende på hjemmeside"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__website_meta_description
@@ -6841,13 +6922,12 @@ msgstr ""
 #. module: website_slides
 #. odoo-python
 #: code:addons/website_slides/models/base_partner_merge.py:0
-#, fuzzy
 msgid ""
 "You cannot merge these contacts because multiple contacts are enrolled in "
 "the same courses: %s"
 msgstr ""
-"Du kan ikke sammenflette disse kontakter, da flere af dem er tilmeldt de "
-"samme kurser: %s"
+"Du kan ikke flette disse kontakter, fordi flere af dem er tilmeldt de samme "
+"kurser: %s"
 
 #. module: website_slides
 #. odoo-python
@@ -6882,9 +6962,8 @@ msgstr "Du har ikke nok karmapoint til at stemme"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_quiz_finish_dialog/slide_quiz_finish_dialog.xml:0
-#, fuzzy
 msgid "You gained"
-msgstr "Du fik"
+msgstr "Du har fået"
 
 #. module: website_slides
 #. odoo-javascript
@@ -6967,13 +7046,13 @@ msgstr "YouTube:"
 #. odoo-python
 #: code:addons/website_slides/wizard/slide_channel_invite.py:0
 msgid "Your %s"
-msgstr ""
+msgstr "Din %s"
 
 #. module: website_slides
 #. odoo-python
 #: code:addons/website_slides/wizard/slide_channel_invite.py:0
 msgid "Your document"
-msgstr ""
+msgstr "Dit dokument"
 
 #. module: website_slides
 #: model_terms:ir.actions.act_window,help:website_slides.slide_channel_action_overview
@@ -7053,9 +7132,8 @@ msgstr "alligevel"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_dialog_select.xml:0
-#, fuzzy
 msgid "app."
-msgstr "app."
+msgstr "appen."
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_nav
@@ -7065,14 +7143,12 @@ msgstr "brødkrumme"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_dialog.xml:0
-#, fuzzy
 msgid "button to get a link"
-msgstr "knap for at få et link"
+msgstr "-knappen for at få et link"
 
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_share_dialog/email_sharing_input.xml:0
-#, fuzzy
 msgid "by email."
 msgstr "via e-mail."
 
@@ -7290,14 +7366,12 @@ msgstr "for at kontakte den ansvarlige"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
-#, fuzzy
 msgid "to enroll."
-msgstr "for at tilmelde dig."
+msgstr "for at blive tilmeldt."
 
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/course_join_popup/course_join_popup.xml:0
-#, fuzzy
 msgid "to join this course"
 msgstr "for at deltage i dette kursus"
 
@@ -7309,7 +7383,6 @@ msgstr "for at anmode om adgang"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_share_dialog/email_sharing_input.xml:0
-#, fuzzy
 msgid "to share this"
 msgstr "for at dele dette"
 

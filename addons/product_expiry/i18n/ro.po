@@ -14,7 +14,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-18 17:39+0000\n"
-"PO-Revision-Date: 2026-11-21 09:33+0000\n"
+"PO-Revision-Date: 2026-11-30 12:34+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "product_expiry/ro/>\n"
@@ -152,13 +152,14 @@ msgid ""
 msgstr ""
 "Cantitate disponibilă (calculată ca Cantitate la dispoziție - cantitate "
 "rezervată - cantitate de eliminat)\n"
-"Într-un context cu o singură locație de stoc, aceasta include bunuri "
-"depozitate în această locație sau în oricare dintre locațiile sale copii.\n"
-"Într-un context cu un singur depozit, aceasta include bunuri depozitate în "
-"locația de stoc a acestui depozit sau în oricare dintre locațiile sale "
-"copii.\n"
-"În caz contrar, aceasta include bunuri depozitate în orice locație de stoc "
-"cu tip 'intern'."
+"Într-un context cu o singură locație de stoc, include bunurile depozitate în "
+"locația respectivă sau în oricare dintre locațiile descendente ale "
+"acesteia.\n"
+"Într-un context cu un singur depozit, include bunurile depozitate în locația "
+"de stoc a depozitului respectiv sau în oricare dintre locațiile descendente "
+"ale acestuia.\n"
+"În caz contrar, include bunurile depozitate în orice locație de stoc de tip „"
+"intern”."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_label_expiry
@@ -342,15 +343,16 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
-"Cantitate previzionată (calculată ca Cantitate la dispoziție - Ieșiri + "
+"Cantitate prognozată (calculată ca Cantitate la dispoziție - Ieșiri + "
 "Intrări - Cantitate de eliminat)\n"
-"Într-un context cu o singură locație de stocare, aceasta include bunurile "
-"depozitate în această locație sau în oricare dintre locațiile sale copii.\n"
-"Într-un context cu un singur depozit, aceasta include bunurile depozitate în "
-"locația de stocare a acestui depozit sau în oricare dintre locațiile sale "
-"copii.\n"
-"În caz contrar, aceasta include bunurile depozitate în orice locație de "
-"stocare cu tip 'intern'."
+"Într-un context cu o singură locație de stoc, include bunurile stocate în "
+"locația respectivă sau în oricare dintre locațiile descendente ale "
+"acesteia.\n"
+"Într-un context cu un singur depozit, include bunurile stocate în locația de "
+"stoc a depozitului respectiv sau în oricare dintre locațiile descendente ale "
+"acestuia.\n"
+"În caz contrar, include bunurile stocate în orice locație de stoc de tip „"
+"intern”."
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_product_product__virtual_available
@@ -532,7 +534,7 @@ msgstr "Mișcare stoc"
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_report_stock_quantity
 msgid "Stock Quantity Report"
-msgstr "Raport Cantitate Stoc"
+msgstr "Raportul cantităților din stoc"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_stock_forecasted_product_product
@@ -564,8 +566,8 @@ msgid ""
 "This is the date on which the goods with this Serial Number may become "
 "dangerous and must not be consumed."
 msgstr ""
-"Aceasta este data la care marfa cu acest Numar de Serie poate deveni "
-"periculoasa si nu trebuie consumata."
+"Aceasta este data de la care produsele cu acest număr de serie pot deveni "
+"periculoase și nu mai trebuie consumate."
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_stock_lot__removal_date
@@ -585,8 +587,8 @@ msgid ""
 "This is the date on which the goods with this Serial Number start "
 "deteriorating, without being dangerous yet."
 msgstr ""
-"Aceasta este data la care marfa cu acest Numar de Serie incepe sa se "
-"deterioreze, fara a fi periculoasa inca."
+"Aceasta este data de la care produsele cu acest număr de serie încep să se "
+"deterioreze, fără să devină încă periculoase."
 
 #. module: product_expiry
 #. odoo-javascript
@@ -638,9 +640,8 @@ msgid ""
 "product expiration, on the product and on the corresponding lot/serial "
 "numbers"
 msgstr ""
-"Când această casetă este bifată, aveți posibilitatea să specificați datele "
-"pentru a gestiona expirarea produsului, pe produs și pe lotul / numerele de "
-"serie corespunzătoare."
+"Când bifați această casetă, puteți specifica datele de expirare pentru "
+"produs și pentru loturile sau seriile corespunzătoare"
 
 #. module: product_expiry
 #. odoo-python

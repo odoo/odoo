@@ -16,22 +16,21 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-09-09 13:55+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/hr/da/"
-">\n"
+"PO-Revision-Date: 2026-12-02 13:33+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/hr/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid " Records"
-msgstr ""
+msgstr " poster"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_company__hr_presence_control_email_amount
@@ -43,25 +42,25 @@ msgstr "# emails, der skal sendes"
 #. odoo-python
 #: code:addons/hr/models/resource_calendar.py:0
 msgid "%(calendar_name)s (%(employee_name)s)"
-msgstr ""
+msgstr "%(calendar_name)s (%(employee_name)s)"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/mail_activity_plan_template.py:0
 msgid "%(employee_name)s has no manager."
-msgstr ""
+msgstr "%(employee_name)s har ingen leder."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/mail_activity_plan_template.py:0
 msgid "%(employee_name)s has no user."
-msgstr ""
+msgstr "%(employee_name)s har ingen bruger."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/mail_activity_plan_template.py:0
 msgid "%(employee_name)s's manager (%(manager_name)s) has no user."
-msgstr ""
+msgstr "Lederen for %(employee_name)s (%(manager_name)s) har ingen bruger."
 
 #. module: hr
 #. odoo-python
@@ -76,6 +75,14 @@ msgid ""
 "- Create a new employee if this employee should have multiple active "
 "contracts."
 msgstr ""
+"%s har allerede en kontrakt, der løber i den valgte periode.\n"
+"\n"
+"Du kan enten:\n"
+"\n"
+"- ændre startdatoen, så den ikke overlapper den eksisterende kontrakt, "
+"eller\n"
+"- oprette en ny medarbejder, hvis medarbejderen skal have flere aktive "
+"kontrakter."
 
 #. module: hr
 #: model:ir.actions.report,print_report_name:hr.hr_employee_print_badge
@@ -156,6 +163,8 @@ msgid ""
 "<i class=\"d-none d-md-inline-flex oi oi-filled oi-fw\" data-icon=\"mail\" "
 "title=\"Work Email\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline-flex oi oi-filled oi-fw\" data-icon=\"mail\" "
+"title=\"Arbejdsmail\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
@@ -163,6 +172,8 @@ msgid ""
 "<i class=\"d-none d-md-inline-flex oi oi-filled oi-fw\" data-icon=\"phone\" "
 "title=\"Work Phone\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline-flex oi oi-filled oi-fw\" data-icon=\"phone\" "
+"title=\"Arbejdstelefon\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
@@ -170,6 +181,8 @@ msgid ""
 "<i class=\"d-none d-md-inline-flex oi oi-filled\" data-icon=\"mail\" "
 "title=\"Work Email\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline-flex oi oi-filled\" data-icon=\"mail\" "
+"title=\"Arbejdsmail\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
@@ -177,6 +190,8 @@ msgid ""
 "<i class=\"d-none d-md-inline-flex oi oi-filled\" data-icon=\"phone\" "
 "title=\"Work Phone\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline-flex oi oi-filled\" data-icon=\"phone\" "
+"title=\"Arbejdstelefon\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
@@ -184,6 +199,8 @@ msgid ""
 "<i class=\"d-none d-md-inline-flex oi oi-fw\" data-icon=\"smartphone\" "
 "title=\"Work Mobile\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline-flex oi oi-fw\" data-icon=\"smartphone\" "
+"title=\"Arbejdsmobil\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
@@ -191,6 +208,8 @@ msgid ""
 "<i class=\"d-none d-md-inline-flex oi\" data-icon=\"smartphone\" "
 "title=\"Work Mobile\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline-flex oi\" data-icon=\"smartphone\" "
+"title=\"Arbejdsmobil\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
@@ -198,12 +217,15 @@ msgid ""
 "<i class=\"oi d-none d-md-block\" data-icon=\"smartphone\" title=\"Work "
 "Mobile\" invisible=\"not mobile_phone\"/>"
 msgstr ""
+"<i class=\"oi d-none d-md-block\" data-icon=\"smartphone\" "
+"title=\"Arbejdsmobil\" invisible=\"not mobile_phone\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid ""
 "<i class=\"oi d-none d-md-inline-flex\" data-icon=\"sell\" title=\"Tags\"/>"
 msgstr ""
+"<i class=\"oi d-none d-md-inline-flex\" data-icon=\"sell\" title=\"Tags\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -211,6 +233,8 @@ msgid ""
 "<i class=\"oi d-none d-md-inline-flex\" data-icon=\"smartphone\" "
 "title=\"Work Mobile\"/>"
 msgstr ""
+"<i class=\"oi d-none d-md-inline-flex\" data-icon=\"smartphone\" "
+"title=\"Arbejdsmobil\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
@@ -219,6 +243,9 @@ msgid ""
 "                                                        <span class=\"fw-"
 "bolder\">Zoom</span>"
 msgstr ""
+"<i class=\"oi me-1 mt-1\" data-icon=\"account_tree\"/>\n"
+"                                                        <span class=\"fw-"
+"bolder\">Zoom</span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -226,6 +253,8 @@ msgid ""
 "<i class=\"oi ms-1\" data-icon=\"east\"/>\n"
 "                                            Cancel Departure"
 msgstr ""
+"<i class=\"oi ms-1\" data-icon=\"east\"/>\n"
+"                                            Annullér fratrædelse"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
@@ -233,6 +262,8 @@ msgid ""
 "<i class=\"oi oi-filled d-none d-md-block\" data-icon=\"mail\" title=\"Work "
 "Email\" invisible=\"not work_email\"/>"
 msgstr ""
+"<i class=\"oi oi-filled d-none d-md-block\" data-icon=\"mail\" "
+"title=\"Arbejdsmail\" invisible=\"not work_email\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
@@ -240,6 +271,8 @@ msgid ""
 "<i class=\"oi oi-filled d-none d-md-block\" data-icon=\"phone\" title=\"Work "
 "Phone\" invisible=\"not work_phone\"/>"
 msgstr ""
+"<i class=\"oi oi-filled d-none d-md-block\" data-icon=\"phone\" "
+"title=\"Arbejdstelefon\" invisible=\"not work_phone\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -247,6 +280,8 @@ msgid ""
 "<i class=\"oi oi-filled d-none d-md-inline-flex\" data-icon=\"mail\" "
 "title=\"Work Email\"/>"
 msgstr ""
+"<i class=\"oi oi-filled d-none d-md-inline-flex\" data-icon=\"mail\" "
+"title=\"Arbejdsmail\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -254,6 +289,8 @@ msgid ""
 "<i class=\"oi oi-filled d-none d-md-inline-flex\" data-icon=\"phone\" "
 "title=\"Work Phone\"/>"
 msgstr ""
+"<i class=\"oi oi-filled d-none d-md-inline-flex\" data-icon=\"phone\" "
+"title=\"Arbejdstelefon\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -262,6 +299,9 @@ msgid ""
 "role=\"img\" aria-label=\"Full Chart\"/>\n"
 "                                                Full Chart"
 msgstr ""
+"<i class=\"oi oi-filled oi-rotate-90 ms-1 mt-1\" data-icon=\"share\" "
+"role=\"img\" aria-label=\"Fuldt diagram\"/>\n"
+"                                                Fuldt diagram"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_kanban
@@ -299,6 +339,8 @@ msgid ""
 "<i class=\"oi oi-fw oi-filled me-2 text-primary\" data-icon=\"work\" "
 "title=\"Job Position\"/>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled me-2 text-primary\" data-icon=\"work\" "
+"title=\"Stilling\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_department_view_kanban
@@ -306,8 +348,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"business\" role=\"img\" aria-label=\"Company\" "
 "title=\"Company\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"business\" role=\"img\" aria-label=\"Company\" "
-"title=\"Virksomhed\"/>"
+"<i class=\"oi\" data-icon=\"business\" role=\"img\" aria-"
+"label=\"Virksomhed\" title=\"Virksomhed\"/>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -319,6 +361,13 @@ msgid ""
 "is_trusted_bank_account\" class=\"text-success\">Trusted</span>\n"
 "                                                </span>"
 msgstr ""
+"<span class=\"d-flex w-50\">\n"
+"                                                    <span "
+"invisible=\"is_trusted_bank_account\" class=\"text-muted\">Ikke godkendt</"
+"span>\n"
+"                                                    <span invisible=\"not "
+"is_trusted_bank_account\" class=\"text-success\">Godkendt</span>\n"
+"                                                </span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -381,16 +430,18 @@ msgid ""
 "<span class=\"text-uppercase fw-bolder\" style=\"font-size: "
 "13px\">Organization Chart</span>"
 msgstr ""
+"<span class=\"text-uppercase fw-bolder\" style=\"font-size: 13px\">"
+"Organisationsdiagram</span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "<span invisible=\"not contract_date_start\">to</span>"
-msgstr ""
+msgstr "<span invisible=\"not contract_date_start\">til</span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "<span>Contract Overview</span>"
-msgstr ""
+msgstr "<span>Kontraktoversigt</span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -410,125 +461,125 @@ msgstr "<span>Visning</span>"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 msgid "<span>employees</span>"
-msgstr ""
+msgstr "<span>medarbejdere</span>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_trainee
 msgid "<strong class=\"s_rating_title\">Adaptability</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Tilpasningsevne</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_consultant
 #: model_terms:hr.job,website_rating:hr.job_cto
 #: model_terms:hr.job,website_rating:hr.job_marketing
 msgid "<strong class=\"s_rating_title\">Administrative Work</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Administrativt arbejde</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_developer
 #: model_terms:hr.job,website_rating:hr.job_marketing
 #: model_terms:hr.job,website_rating:hr.job_trainee
 msgid "<strong class=\"s_rating_title\">Autonomy</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Selvstændighed</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_trainee
 msgid "<strong class=\"s_rating_title\">Be enthusiastic</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Vær entusiastisk</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_developer
 msgid "<strong class=\"s_rating_title\">Client Interaction</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Kundeinteraktion</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_cto
 msgid "<strong class=\"s_rating_title\">Collaboration</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Samarbejde</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_hrm
 msgid "<strong class=\"s_rating_title\">Compliance and Regulations</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Compliance og regulering</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_hrm
 msgid "<strong class=\"s_rating_title\">Conflict Resolution</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Konfliktløsning</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_consultant
 #: model_terms:hr.job,website_rating:hr.job_marketing
 msgid "<strong class=\"s_rating_title\">Customer Relationship</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Kunderelationer</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_cto
 msgid "<strong class=\"s_rating_title\">Cybersecurity</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Cybersikkerhed</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_hrm
 msgid "<strong class=\"s_rating_title\">Diversity and Inclusion</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Diversitet og inklusion</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_consultant
 msgid "<strong class=\"s_rating_title\">Innovation</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Innovation</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_cto
 msgid "<strong class=\"s_rating_title\">Leadership</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Lederskab</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_trainee
 msgid "<strong class=\"s_rating_title\">Learning</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Læring</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_developer
 msgid "<strong class=\"s_rating_title\">Management</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Ledelse</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_consultant
 #: model_terms:hr.job,website_rating:hr.job_marketing
 msgid "<strong class=\"s_rating_title\">Personal Evolution</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Personlig udvikling</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_trainee
 msgid "<strong class=\"s_rating_title\">Problem-Solving</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Problemløsning</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_developer
 msgid "<strong class=\"s_rating_title\">Problem-solving</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Problemløsning</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_developer
 msgid "<strong class=\"s_rating_title\">Skill Development</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Kompetenceudvikling</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_hrm
 msgid "<strong class=\"s_rating_title\">Talent Acquisition</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Talentrekruttering</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_consultant
 #: model_terms:hr.job,website_rating:hr.job_hrm
 #: model_terms:hr.job,website_rating:hr.job_marketing
 msgid "<strong class=\"s_rating_title\">Technical Expertise</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Teknisk ekspertise</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_cto
 msgid "<strong class=\"s_rating_title\">Technology Strategy</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Teknologistrategi</strong>"
 
 #. module: hr
 #: model_terms:hr.job,description:hr.job_hrm
@@ -583,12 +634,14 @@ msgid ""
 "A portal user already exist with the following login: %(login)s. User Name: %"
 "(user_name)s. You should set another email address on the employee."
 msgstr ""
+"Der findes allerede en portalbruger med følgende login: %(login)s. "
+"Brugernavn: %(user_name)s. Angiv en anden e-mailadresse på medarbejderen."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "A signup link was sent by email"
-msgstr ""
+msgstr "Der er sendt et tilmeldingslink via e-mail"
 
 #. module: hr
 #. odoo-python
@@ -597,6 +650,8 @@ msgid ""
 "A user already exist with the following login: %(login)s. User Name: %"
 "(user_name)s. Please link the user instead before sending invitation."
 msgstr ""
+"Der findes allerede en bruger med følgende login: %(login)s. Brugernavn: %"
+"(user_name)s. Tilknyt brugeren i stedet, før du sender en invitation."
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_employee_user_uniq
@@ -611,12 +666,14 @@ msgid ""
 "A user with the same login (%(login)s) already has an employee in this "
 "company. User Name: %(user_name)s / Employee Name: %(employee)s"
 msgstr ""
+"En bruger med samme login (%(login)s) har allerede en medarbejder i denne "
+"virksomhed. Brugernavn: %(user_name)s / Medarbejdernavn: %(employee)s"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "AI"
-msgstr ""
+msgstr "AI"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -688,7 +745,7 @@ msgstr "Aktiv medarbejder"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 msgid "Active Employees"
-msgstr ""
+msgstr "Aktive medarbejdere"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__activity_ids
@@ -719,7 +776,7 @@ msgstr "Aktivitetsplan"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__activity_plans_ids
 #: model:ir.model.fields,field_description:hr.field_hr_version__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "Aktivitetsplaner"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__activity_state
@@ -787,7 +844,7 @@ msgstr "Yderligere bemærkninger"
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_departure_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Additional information"
-msgstr ""
+msgstr "Yderligere oplysninger"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -825,7 +882,7 @@ msgstr "Avanceret medarbejderfremmøde"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__age
 msgid "Age"
-msgstr ""
+msgstr "Alder"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_crm_team__alias_contact
@@ -849,7 +906,7 @@ msgstr "Tildelinger"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__allowed_country_state_ids
 #: model:ir.model.fields,field_description:hr.field_hr_version__allowed_country_state_ids
 msgid "Allowed Country State"
-msgstr ""
+msgstr "Tilladt region"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__amount
@@ -884,6 +941,8 @@ msgid ""
 "An inactive user already exist with the following login: %(login)s. User "
 "Name: %(user_name)s."
 msgstr ""
+"Der findes allerede en inaktiv bruger med følgende login: %(login)s. "
+"Brugernavn: %(user_name)s."
 
 #. module: hr
 #. odoo-javascript
@@ -906,14 +965,14 @@ msgstr "Anvend"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__apply_date
 #: model:ir.model.fields,field_description:hr.field_hr_version__departure_apply_date
 msgid "Apply Date"
-msgstr ""
+msgstr "Anvendelsesdato"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__departure_apply_immediately
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__apply_immediately
 #: model:ir.model.fields,field_description:hr.field_hr_version__departure_apply_immediately
 msgid "Apply Immediately"
-msgstr ""
+msgstr "Anvend med det samme"
 
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_apprenticeship
@@ -928,7 +987,7 @@ msgstr "Godkendere"
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__4
 msgid "April"
-msgstr ""
+msgstr "April"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_department_view_kanban
@@ -942,7 +1001,7 @@ msgstr "Arkivér"
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_departure_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Archive Employee On"
-msgstr ""
+msgstr "Arkivér medarbejder den"
 
 #. module: hr
 #. odoo-javascript
@@ -964,25 +1023,25 @@ msgstr "Arkiveret"
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/user_deactivation_dialog.xml:0
 msgid "Are you sure you want to deactivate this user?"
-msgstr ""
+msgstr "Er du sikker på, at du vil deaktivere denne bruger?"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0 code:addons/hr/models/hr_version.py:0
 msgid "As of"
-msgstr ""
+msgstr "Pr."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0 code:addons/hr/models/hr_version.py:0
 msgid "As of %(start)s to %(end)s"
-msgstr ""
+msgstr "Fra %(start)s til %(end)s"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0 code:addons/hr/models/hr_version.py:0
 msgid "As of %s"
-msgstr ""
+msgstr "Pr. %s"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_mail_activity_plan_template__responsible_type
@@ -1004,33 +1063,33 @@ msgstr "Hjælp med daglige projektopgaver"
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__hr_icon_display__presence_home
 msgid "At Home"
-msgstr ""
+msgstr "Hjemme"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 msgid "At Home - Present"
-msgstr ""
+msgstr "Hjemme - til stede"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__hr_icon_display__presence_office
 msgid "At Office"
-msgstr ""
+msgstr "På kontoret"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 msgid "At Office - Present"
-msgstr ""
+msgstr "På kontoret - til stede"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__hr_icon_display__presence_other
 msgid "At Other"
-msgstr ""
+msgstr "Andet sted"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__message_attachment_count
@@ -1043,7 +1102,7 @@ msgstr "Antal vedhæftninger"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Attendance PIN"
-msgstr ""
+msgstr "PIN-kode til fremmøde"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -1053,7 +1112,7 @@ msgstr "Fremmøde/POS"
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__8
 msgid "August"
-msgstr ""
+msgstr "August"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__mail_alias__alias_contact__employees
@@ -1141,22 +1200,22 @@ msgstr "Bankkonto"
 #: code:addons/hr/models/hr_employee.py:0
 #: model_terms:ir.ui.view,arch_db:hr.view_bank_account_allocation_wizard
 msgid "Bank Account Allocation"
-msgstr ""
+msgstr "Fordeling på bankkonti"
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_bank_account_allocation_wizard_line
 msgid "Bank Account Allocation Line (Wizard)"
-msgstr ""
+msgstr "Linje i fordeling på bankkonti (guide)"
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_bank_account_allocation_wizard
 msgid "Bank Account Allocation Wizard"
-msgstr ""
+msgstr "Guide til fordeling på bankkonti"
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.action_bank_account_allocation_wizard
 msgid "Bank Account Allocations"
-msgstr ""
+msgstr "Fordelinger på bankkonti"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__bank_account_ids
@@ -1169,7 +1228,7 @@ msgstr "Bankkonti"
 #: code:addons/hr/wizard/hr_bank_account_wizard.py:0
 msgid ""
 "Bank account %s not found within the salary distribution of the employee"
-msgstr ""
+msgstr "Bankkontoen %s blev ikke fundet i medarbejderens lønfordeling"
 
 #. module: hr
 #: model:ir.model,name:hr.model_base
@@ -1224,12 +1283,12 @@ msgstr "Fødselsdag"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__birthday_month
 msgid "Birthday Month"
-msgstr ""
+msgstr "Fødselsdagsmåned"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__phone_blacklisted
 msgid "Blacklisted Phone is Phone"
-msgstr ""
+msgstr "Blokeret telefon er telefon"
 
 #. module: hr
 #. odoo-javascript
@@ -1240,30 +1299,30 @@ msgstr "Boolesk visning som radiofelt med oversættelige etiketter"
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_company_executive
 msgid "Business Leader"
-msgstr ""
+msgstr "Forretningsleder"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/views/form/multi_version_update_confirmation_dialog.xml:0
 msgid "Cancel"
-msgstr ""
+msgstr "Annullér"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/js/departure_conflict_dialog.js:0
 msgid "Cancel Departure"
-msgstr ""
+msgstr "Annullér fratrædelse"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Cancel End of Collaboration"
-msgstr ""
+msgstr "Annullér ophør af samarbejde"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "Cannot archive all the active versions of an employee."
-msgstr ""
+msgstr "Det er ikke muligt at arkivere alle aktive versioner af en medarbejder."
 
 #. module: hr
 #. odoo-python
@@ -1272,6 +1331,8 @@ msgid ""
 "Cannot create light user for an employee without login (email address or "
 "related contact)."
 msgstr ""
+"Kan ikke oprette en light-bruger for en medarbejder uden login (e-"
+"mailadresse eller tilknyttet kontakt)."
 
 #. module: hr
 #. odoo-python
@@ -1280,23 +1341,29 @@ msgid ""
 "Cannot modify multiple versions contract dates with different contracts at "
 "once."
 msgstr ""
+"Kontraktdatoer for flere versioner med forskellige kontrakter kan ikke "
+"ændres på én gang."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Cannot search or group by hr_presence state: too many employees (%s)"
 msgstr ""
+"Kan ikke søge eller gruppere efter hr_presence-status: for mange "
+"medarbejdere (%s)"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "Cannot unassign all the active versions of an employee."
 msgstr ""
+"Det er ikke muligt at fjerne tildelingen af alle aktive versioner af en "
+"medarbejder."
 
 #. module: hr
 #: model:ir.module.module,summary:base.module_hr
 msgid "Centralize employee information"
-msgstr ""
+msgstr "Saml medarbejderoplysninger ét sted"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__certificate
@@ -1312,7 +1379,7 @@ msgstr "Udfordre kundens idé"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/form/multi_version_update_confirmation_dialog.xml:0
 msgid "Change all"
-msgstr ""
+msgstr "Ændr alle"
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.res_users_action_my
@@ -1327,12 +1394,12 @@ msgstr "Teknisk direktør"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__child_all_count
 msgid "Child All Count"
-msgstr ""
+msgstr "Antal underordnede i alt"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__child_count
 msgid "Child Count"
-msgstr ""
+msgstr "Antal underordnede"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__child_ids
@@ -1347,7 +1414,7 @@ msgstr "Underafdelinger"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_create_version_wizard_view_form
 msgid "Choose a date"
-msgstr ""
+msgstr "Vælg en dato"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -1432,7 +1499,7 @@ msgstr "Virksomhedslogo"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__company_tz
 msgid "Company Timezone"
-msgstr ""
+msgstr "Virksomhedens tidszone"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__resource_calendar_id
@@ -1481,26 +1548,26 @@ msgstr "Bekræft"
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/user_deactivation_dialog.xml:0
 msgid "Confirmation"
-msgstr ""
+msgstr "Bekræftelse"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/resource_calendar_form/form_controller.js:0
 #: code:addons/hr/static/src/components/resource_calendar_form/resource_calendar_plugin_patch.js:0
 msgid "Confirmation Warning"
-msgstr ""
+msgstr "Bekræftelsesadvarsel"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 msgid "Confirmed"
-msgstr ""
+msgstr "Bekræftet"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Congratulations!"
-msgstr ""
+msgstr "Tillykke!"
 
 #. module: hr
 #: model:hr.job,name:hr.job_consultant
@@ -1542,7 +1609,7 @@ msgstr "Kontrakt"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Contract End"
-msgstr ""
+msgstr "Kontraktophør"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__contract_date_end
@@ -1572,12 +1639,12 @@ msgstr "Kontraktoversigt"
 #: code:addons/hr/static/src/components/contract_period/contract_period.js:0
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view_enhanced
 msgid "Contract Period"
-msgstr ""
+msgstr "Kontraktperiode"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Contract Start"
-msgstr ""
+msgstr "Kontraktstart"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__contract_date_start
@@ -1622,19 +1689,19 @@ msgstr "Kontrakt, der skal fornys"
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 msgid "Copy Invitation Link"
-msgstr ""
+msgstr "Kopiér invitationslink"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/contract_end_dialog/contract_end_dialog.xml:0
 msgid "Correct terms"
-msgstr ""
+msgstr "Ret vilkår"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/contract_end_dialog/contract_end_dialog.xml:0
 msgid "Correction of contract terms"
-msgstr ""
+msgstr "Rettelse af kontraktvilkår"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_departure_reason__country_id
@@ -1666,7 +1733,7 @@ msgstr "Fødselsland"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_create_version_wizard_view_form
 msgid "Create"
-msgstr ""
+msgstr "Opret"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__create_date
@@ -1681,12 +1748,12 @@ msgstr "Opret medarbejder"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_create_version_wizard_view_form
 msgid "Create Employee Records"
-msgstr ""
+msgstr "Opret medarbejderregistreringer"
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_employee_create_version_wizard
 msgid "Create New Employee Version Wizard"
-msgstr ""
+msgstr "Guide til oprettelse af ny medarbejderversion"
 
 #. module: hr
 #: model:ir.model,website_form_label:hr.model_res_partner
@@ -1707,7 +1774,7 @@ msgstr "Opret en ny afdeling"
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_contract_type_action
 msgid "Create a new employee type"
-msgstr ""
+msgstr "Opret en ny stillingstype"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_work_location_action
@@ -1725,13 +1792,13 @@ msgstr "Opret en aktivitetsplan"
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "Create an employee"
-msgstr ""
+msgstr "Opret en medarbejder"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.action_hr_employee_org_chart
 #: model_terms:ir.actions.act_window,help:hr.action_hr_employee_public_org_chart
 msgid "Create an employee."
-msgstr ""
+msgstr "Opret en medarbejder."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -1800,17 +1867,17 @@ msgstr "Valutategn til brug ved udskrift af beløb."
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__exceptional_location_id
 msgid "Current"
-msgstr ""
+msgstr "Aktuel"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__current_date_version
 msgid "Current Date Employee Record"
-msgstr ""
+msgstr "Medarbejderregistrering på aktuel dato"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__current_version_id
 msgid "Current Employee Record"
-msgstr ""
+msgstr "Aktuel medarbejderregistrering"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_job__no_of_employee
@@ -1826,12 +1893,12 @@ msgstr "Er i øjeblikket indskrevet på de afsluttende år af studiet"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "Dashboard"
-msgstr ""
+msgstr "Kontrolpanel"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__date
 msgid "Date"
-msgstr ""
+msgstr "Dato"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__date_end
@@ -1850,7 +1917,7 @@ msgstr "Startdato"
 #: model:ir.model.fields,help:hr.field_hr_employee_departure__departure_date
 #: model:ir.model.fields,help:hr.field_hr_version__departure_date
 msgid "Date at which the departure actually takes place."
-msgstr ""
+msgstr "Den dato, hvor fratrædelsen faktisk finder sted."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__dismissal_date
@@ -1860,6 +1927,8 @@ msgid ""
 "Date at which the departure process starts. Differs from the actual "
 "departure date in case of a notice period."
 msgstr ""
+"Den dato, hvor fratrædelsesprocessen starter. Afviger fra den faktiske "
+"fratrædelsesdato, hvis der er en opsigelsesperiode."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__departure_action_date
@@ -1871,35 +1940,39 @@ msgid ""
 "today or earlier, the departure is applied on confirmation; otherwise it is "
 "scheduled for that date."
 msgstr ""
+"Den dato, hvor medarbejderen (og vedkommendes bruger, hvis der ikke er en "
+"anden aktiv medarbejder) arkiveres, som standard dagen efter fratrædelsen. "
+"Hvis datoen er i dag eller tidligere, gennemføres fratrædelsen ved "
+"bekræftelse; ellers planlægges den til den dato."
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/js/DynamicMinDateTimeField.js:0
 msgid "Date with Dynamic Minimum Value"
-msgstr ""
+msgstr "Dato med dynamisk minimumsværdi"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__day_week_string
 msgid "Day Week String"
-msgstr ""
+msgstr "Ugedag (tekst)"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 #: code:addons/hr/static/src/components/employee_user_status/user_deactivation_dialog.xml:0
 msgid "Deactivate"
-msgstr ""
+msgstr "Deaktivér"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/user_deactivation_dialog.xml:0
 msgid "Deactivate & End Collaboration"
-msgstr ""
+msgstr "Deaktivér og afslut samarbejde"
 
 #. module: hr
 #: model:hr.departure.reason,name:hr.departure_dead
 msgid "Dead"
-msgstr ""
+msgstr "Død"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
@@ -1909,7 +1982,7 @@ msgstr "Find fejl og løs softwareproblemer"
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__12
 msgid "December"
-msgstr ""
+msgstr "December"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
@@ -1943,12 +2016,14 @@ msgid ""
 "Define the working schedule of the resource. Assign a flexible calendar for "
 "fully flexible working hours."
 msgstr ""
+"Definér ressourcens arbejdsplan. Tildel en fleksibel kalender for fuldt "
+"fleksible arbejdstider."
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/boolean_radio.js:0
 msgid "Defines which values comes first."
-msgstr ""
+msgstr "Angiver, hvilke værdier der kommer først."
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_department
@@ -1978,7 +2053,7 @@ msgstr "Afdeling kan tildeles"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__department_color
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__department_color
 msgid "Department Color"
-msgstr ""
+msgstr "Afdelingsfarve"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__name
@@ -2029,7 +2104,7 @@ msgstr "Fratrædelsesårsager"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Departure already configured"
-msgstr ""
+msgstr "Fratrædelse er allerede konfigureret"
 
 #. module: hr
 #. odoo-python
@@ -2038,6 +2113,8 @@ msgid ""
 "Departure date is earlier than the start date of the current contract(s) of "
 "%s."
 msgstr ""
+"Fratrædelsesdatoen ligger før startdatoen for den/de aktuelle kontrakt(er) "
+"for %s."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__children
@@ -2074,13 +2151,13 @@ msgstr "Udvikling"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__child_count
 msgid "Direct Subordinates Count"
-msgstr ""
+msgstr "Antal direkte underordnede"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__subordinate_ids
 #: model:ir.model.fields,help:hr.field_hr_employee_public__subordinate_ids
 msgid "Direct and indirect subordinates"
-msgstr ""
+msgstr "Direkte og indirekte underordnede"
 
 #. module: hr
 #. odoo-javascript
@@ -2126,7 +2203,7 @@ msgstr "Diskussionskanal"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__dismissal_date
 #: model:ir.model.fields,field_description:hr.field_hr_version__dismissal_date
 msgid "Dismissal Date"
-msgstr ""
+msgstr "Afskedigelsesdato"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_discuss_channel__display_name
@@ -2193,7 +2270,7 @@ msgstr "Dokument"
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Documents"
-msgstr ""
+msgstr "Dokumenter"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__driving_license
@@ -2203,18 +2280,18 @@ msgstr "Kørekort"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__driving_license_name
 msgid "Driving License Name"
-msgstr ""
+msgstr "Navn på kørekort"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.resource_calendar_form_view_inherit_hr
 msgid "Duplicate & Edit for Current Employee"
-msgstr ""
+msgstr "Duplikér og redigér for aktuel medarbejder"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Each amount percentage must be a number between 0 and 100."
-msgstr ""
+msgstr "Hver procentsats skal være et tal mellem 0 og 100."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -2291,7 +2368,7 @@ msgstr "E-mail"
 #. module: hr
 #: model:ir.model,name:hr.model_mail_alias
 msgid "Email Alias"
-msgstr ""
+msgstr "E-mailalias"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__emergency_contact
@@ -2341,7 +2418,7 @@ msgstr "Medarbejder"
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "Employee %s must always have at least one active version."
-msgstr ""
+msgstr "Medarbejderen %s skal altid have mindst én aktiv version."
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_employee_category
@@ -2362,7 +2439,7 @@ msgstr "Antal medarbejdere"
 #. module: hr
 #: model:ir.model,name:hr.model_hr_employee_departure
 msgid "Employee Departure"
-msgstr ""
+msgstr "Medarbejderfratrædelse"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.print_employee_badge
@@ -2372,7 +2449,7 @@ msgstr "Billede af ansat"
 #. module: hr
 #: model:ir.model,name:hr.model_hr_employee_location
 msgid "Employee Location"
-msgstr ""
+msgstr "Medarbejderens placering"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__name
@@ -2393,7 +2470,7 @@ msgstr "Medarbejderegenskaber"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__version_id
 msgid "Employee Record"
-msgstr ""
+msgstr "Medarbejderregistrering"
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.action_hr_version
@@ -2401,18 +2478,18 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_graph_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_pivot_view
 msgid "Employee Records"
-msgstr ""
+msgstr "Medarbejderregistreringer"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__versions_count
 msgid "Employee Records Count"
-msgstr ""
+msgstr "Antal medarbejderregistreringer"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_account_setup_bank_manual_config__employee_salary_amount_is_percentage
 #: model:ir.model.fields,field_description:hr.field_res_partner_bank__employee_salary_amount_is_percentage
 msgid "Employee Salary Amount Is Percentage"
-msgstr ""
+msgstr "Medarbejderens lønbeløb er en procentdel"
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.open_view_categ_form
@@ -2438,14 +2515,14 @@ msgstr "Stillingstype"
 #: model:ir.ui.menu,name:hr.menu_view_hr_contract_type
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_type_view_tree
 msgid "Employee Types"
-msgstr ""
+msgstr "Stillingstyper"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__bank_account_ids
 #: model:ir.model.fields,help:hr.field_res_users__bank_account_ids
 #: model:ir.model.fields,help:hr.field_res_users__employee_bank_account_ids
 msgid "Employee bank accounts to pay salaries"
-msgstr ""
+msgstr "Medarbejderens bankkonti til lønudbetaling"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
@@ -2459,17 +2536,19 @@ msgid ""
 "Employee is already configured in a Departure process. \n"
 "Cancel it before configurating a new End of Collaboration."
 msgstr ""
+"Medarbejderen er allerede i en fratrædelsesproces. \n"
+"Annullér den, før du konfigurerer et nyt ophør af samarbejde."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Employee will be excluded from Pay Runs"
-msgstr ""
+msgstr "Medarbejderen vil blive udeladt af lønkørsler"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__employee_bank_account_ids
 msgid "Employee's Bank Accounts"
-msgstr ""
+msgstr "Medarbejderens bankkonti"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
@@ -2482,7 +2561,7 @@ msgstr "Medarbejderens navn"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Employee's Name (e.g. John Doe, ...)"
-msgstr ""
+msgstr "Medarbejderens navn (f.eks. Jens Hansen, ...)"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__employee_resource_calendar_id
@@ -2546,7 +2625,7 @@ msgstr "Medarbejder-tags"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Employees profile"
-msgstr ""
+msgstr "Medarbejderprofil"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
@@ -2563,7 +2642,7 @@ msgstr "Slutdato"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__departure_reason_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__departure_reason_id
 msgid "End Reason"
-msgstr ""
+msgstr "Ophørsårsag"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__contract_date_end
@@ -2583,19 +2662,19 @@ msgstr "Prøvetidens slutdato (hvis der er en)."
 #: model:ir.actions.server,name:hr.action_hr_employee_departure
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "End of Collaboration"
-msgstr ""
+msgstr "Ophør af samarbejde"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "End of Collaboration cancelled"
-msgstr ""
+msgstr "Ophør af samarbejde annulleret"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "End of Collaboration planned"
-msgstr ""
+msgstr "Ophør af samarbejde planlagt"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__trial_date_end
@@ -2607,13 +2686,13 @@ msgstr "Prøvetid slut"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "End of collaboration"
-msgstr ""
+msgstr "Ophør af samarbejde"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/contract_end_dialog/contract_end_dialog.xml:0
 msgid "End of contract?"
-msgstr ""
+msgstr "Kontraktophør?"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -2633,6 +2712,9 @@ msgid ""
 "(e.g., Aadhaar, SIN, NIN). This is used for official records and statutory "
 "compliance."
 msgstr ""
+"Indtast medarbejderens nationale identifikationsnummer udstedt af "
+"myndighederne (f.eks. CPR-nummer). Det bruges til officielle registreringer "
+"og overholdelse af lovkrav."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
@@ -2714,12 +2796,12 @@ msgstr "Udløber om"
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__mail_activity__technical_usage__hr_expiring_contract
 msgid "Expiring Contract"
-msgstr ""
+msgstr "Udløbende kontrakt"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__mail_activity__technical_usage__hr_expiring_work_permit
 msgid "Expiring Work Permit"
-msgstr ""
+msgstr "Udløbende arbejdstilladelse"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__share
@@ -2780,7 +2862,7 @@ msgstr "Familie"
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__2
 msgid "February"
-msgstr ""
+msgstr "Februar"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__sex__female
@@ -2798,18 +2880,20 @@ msgid ""
 "Field used to store sanitized phone number. Helps speeding up searches and "
 "comparisons."
 msgstr ""
+"Felt, der bruges til at gemme det rensede telefonnummer. Gør søgninger og "
+"sammenligninger hurtigere."
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "Find all the information on employees"
-msgstr ""
+msgstr "Find alle oplysninger om medarbejdere"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.action_hr_employee_org_chart
 #: model_terms:ir.actions.act_window,help:hr.action_hr_employee_public_org_chart
 msgid "Find all the information on employees."
-msgstr ""
+msgstr "Find alle oplysninger om medarbejdere."
 
 #. module: hr
 #: model:hr.departure.reason,name:hr.departure_fired
@@ -2819,32 +2903,32 @@ msgstr "Fyret"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__first_contract_date
 msgid "First Contract Date"
-msgstr ""
+msgstr "Dato for første kontrakt"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/boolean_radio.js:0
 msgid "First Element"
-msgstr ""
+msgstr "Første element"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__fixed_term
 #: model:ir.model.fields,field_description:hr.field_hr_version__fixed_term
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Fixed Term"
-msgstr ""
+msgstr "Tidsbegrænset"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view_enhanced
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Fixed-term Contract"
-msgstr ""
+msgstr "Tidsbegrænset kontrakt"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "Fleet"
-msgstr ""
+msgstr "Flåde"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__message_follower_ids
@@ -2875,7 +2959,7 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__phone_formatted
 msgid "Formatted Number"
-msgstr ""
+msgstr "Formateret nummer"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
@@ -2891,12 +2975,12 @@ msgstr "Fremme innovation og nye løsninger"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__friday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__friday_location_id
 msgid "Friday"
-msgstr ""
+msgstr "Fredag"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__friday_location_id
 msgid "Fridays"
-msgstr ""
+msgstr "Fredage"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -2927,7 +3011,7 @@ msgstr "Generér"
 #. odoo-python
 #: code:addons/hr/models/res_partner.py:0
 msgid "Go to contact"
-msgstr ""
+msgstr "Gå til kontakt"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_marketing
@@ -2980,12 +3064,12 @@ msgstr "Personaleansvarlig"
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "HR Responsible Update"
-msgstr ""
+msgstr "Opdatering af HR-ansvarlig"
 
 #. module: hr
 #: model:ir.actions.server,name:hr.ir_cron_apply_departure_ir_actions_server
 msgid "HR: Apply employee departures"
-msgstr ""
+msgstr "HR: Gennemfør medarbejderfratrædelser"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_manager_department_report__has_department_manager_access
@@ -3005,7 +3089,7 @@ msgstr "Har en besked"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__has_multiple_bank_accounts
 #: model:ir.model.fields,field_description:hr.field_res_partner_bank__employee_has_multiple_bank_accounts
 msgid "Has Multiple Bank Accounts"
-msgstr ""
+msgstr "Har flere bankkonti"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
@@ -3022,7 +3106,7 @@ msgstr "Ansætter"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 msgid "Hiring Process"
-msgstr ""
+msgstr "Ansættelsesproces"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -3057,17 +3141,17 @@ msgstr "Enhed for afstand til arbejdspladsen"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__hourly_cost
 msgid "Hourly Cost"
-msgstr ""
+msgstr "Timepris"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__hours_per_day
 msgid "Hours Per Day"
-msgstr ""
+msgstr "Timer pr. dag"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__hours_per_week
 msgid "Hours Per Week"
-msgstr ""
+msgstr "Timer pr. uge"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__hr_icon_display
@@ -3163,7 +3247,7 @@ msgstr "Ikon for uventet aktivitet."
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__id_card_name
 msgid "Id Card Name"
-msgstr ""
+msgstr "Navn på ID-kort"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__identification_id
@@ -3209,6 +3293,8 @@ msgid ""
 "If the sanitized phone number is on the blacklist, the contact won't receive "
 "mass mailing sms anymore, from any list"
 msgstr ""
+"Hvis det rensede telefonnummer er på blokeringslisten, modtager kontakten "
+"ikke længere masse-sms'er fra nogen liste"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__image_1920
@@ -3259,6 +3345,9 @@ msgid ""
 "distinguish which number is blacklisted             when there is both a "
 "mobile and phone field in a model."
 msgstr ""
+"Angiver, om et blokeret renset telefonnummer er et fastnetnummer. Hjælper "
+"med at skelne, hvilket nummer der er blokeret,             når en model har "
+"både et mobil- og et telefonfelt."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__split_legal_name
@@ -3266,17 +3355,19 @@ msgid ""
 "Indicates whether the legal name is split into first and last name fields "
 "based on the employee's country."
 msgstr ""
+"Angiver, om det juridiske navn opdeles i felter for fornavn og efternavn "
+"baseret på medarbejderens land."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__child_all_count
 msgid "Indirect Subordinates Count"
-msgstr ""
+msgstr "Antal indirekte underordnede"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "Indirect subordinates"
-msgstr ""
+msgstr "Indirekte underordnede"
 
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_interim
@@ -3292,20 +3383,20 @@ msgstr "Intern"
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 msgid "Invitation link copied to clipboard."
-msgstr ""
+msgstr "Invitationslinket er kopieret til udklipsholderen."
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Invite"
-msgstr ""
+msgstr "Invitér"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 msgid "Invited"
-msgstr ""
+msgstr "Inviteret"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_current
@@ -3359,7 +3450,7 @@ msgstr "Er datid"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_subordinate
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__is_subordinate
 msgid "Is Subordinate"
-msgstr ""
+msgstr "Er underordnet"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__is_system
@@ -3369,17 +3460,17 @@ msgstr "Er system"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_trusted_bank_account
 msgid "Is Trusted Bank Account"
-msgstr ""
+msgstr "Er godkendt bankkonto"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__is_user
 msgid "Is User"
-msgstr ""
+msgstr "Er bruger"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Issued by Government"
-msgstr ""
+msgstr "Udstedt af myndighederne"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
@@ -3389,7 +3480,7 @@ msgstr "Databaseret beslutningstagning har højeste prioritet"
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__1
 msgid "January"
-msgstr ""
+msgstr "Januar"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__job_id
@@ -3444,12 +3535,12 @@ msgstr "Job"
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__7
 msgid "July"
-msgstr ""
+msgstr "Juli"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__6
 msgid "June"
-msgstr ""
+msgstr "Juni"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
@@ -3476,7 +3567,7 @@ msgstr "Seneste aktivitetstid"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_departure__last_contract_date_end
 msgid "Last Contract Date End"
-msgstr ""
+msgstr "Slutdato for seneste kontrakt"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__last_modified_uid
@@ -3560,7 +3651,7 @@ msgstr "Lær om virksomhedsprocesser og -værktøjer"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "Leaves"
-msgstr ""
+msgstr "Fravær"
 
 #. module: hr
 #. odoo-python
@@ -3599,25 +3690,25 @@ msgstr "Knyt et element til den booleske Sandt-værdi."
 #. odoo-javascript
 #: code:addons/hr/static/src/xml/contract_template_button.xml:0
 msgid "Load Contract Template"
-msgstr ""
+msgstr "Indlæs kontraktskabelon"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/xml/contract_template_button.xml:0
 msgid "Load Template"
-msgstr ""
+msgstr "Indlæs skabelon"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/xml/contract_template_button.xml:0
 msgid "Load a Template"
-msgstr ""
+msgstr "Indlæs en skabelon"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/hr_employee_action_helper.xml:0
 msgid "Load sample data"
-msgstr ""
+msgstr "Indlæs eksempeldata"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__work_location_id
@@ -3635,12 +3726,12 @@ msgstr "Lokationsnummer"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__work_location_type
 #: model:ir.model.fields,field_description:hr.field_hr_work_location__location_type
 msgid "Location Type"
-msgstr ""
+msgstr "Stedtype"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_location__work_location_name
 msgid "Location name"
-msgstr ""
+msgstr "Navn på sted"
 
 #. module: hr
 #: model:hr.department,name:hr.dep_rd_ltp
@@ -3651,7 +3742,7 @@ msgstr "Langvarige projekter"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "Lunch"
-msgstr ""
+msgstr "Frokost"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__message_main_attachment_id
@@ -3662,7 +3753,7 @@ msgstr "Primær vedhæftning"
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Main Work Location"
-msgstr ""
+msgstr "Primært arbejdssted"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
@@ -3703,7 +3794,7 @@ msgstr "Leder"
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__3
 msgid "March"
-msgstr ""
+msgstr "Marts"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__marital
@@ -3742,30 +3833,30 @@ msgstr "Mestre demoer af vores software"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_resource_calendar__material_resources_count
 msgid "Material Resources Count"
-msgstr ""
+msgstr "Antal materielle ressourcer"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_department__activity_type_icon
 #: model:ir.model.fields,help:hr.field_hr_employee__activity_type_icon
 #: model:ir.model.fields,help:hr.field_hr_version__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols-ikon, f.eks. checklist"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.resource_calendar_form_view_inherit_hr
 msgid "Materials"
-msgstr ""
+msgstr "Materialer"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__5
 msgid "May"
-msgstr ""
+msgstr "Maj"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "May I recommend you to setup an"
-msgstr ""
+msgstr "Må jeg anbefale dig at opsætte en"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__member_of_department
@@ -3775,7 +3866,7 @@ msgstr "Afdelingsmedlem"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__member_of_department
 msgid "Member of Department"
-msgstr ""
+msgstr "Medlem af afdeling"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_version__member_of_department
@@ -3812,7 +3903,7 @@ msgstr "Beskeder"
 #. odoo-javascript
 #: code:addons/hr/static/src/js/DynamicMinDateTimeField.js:0
 msgid "Minimum Date Field"
-msgstr ""
+msgstr "Felt for minimumsdato"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__mobile_phone
@@ -3822,29 +3913,29 @@ msgstr "Mobiltelefon"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__mobile_phone_formatted
 msgid "Mobile Phone Formatted"
-msgstr ""
+msgstr "Mobiltelefon formateret"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__mobile_phone_sanitized
 msgid "Mobile Phone Sanitized"
-msgstr ""
+msgstr "Mobiltelefon renset"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__monday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__monday_location_id
 msgid "Monday"
-msgstr ""
+msgstr "Mandag"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__monday_location_id
 msgid "Mondays"
-msgstr ""
+msgstr "Mandage"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "More managers"
-msgstr ""
+msgstr "Flere ledere"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -3880,7 +3971,7 @@ msgstr "Navn"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__nationality_country_code
 msgid "Nationality"
-msgstr ""
+msgstr "Nationalitet"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__country_id
@@ -3904,13 +3995,13 @@ msgstr "Ny kontrakt"
 #. odoo-javascript
 #: code:addons/hr/static/src/components/versions_timeline/versions_timeline.xml:0
 msgid "New Employee Record"
-msgstr ""
+msgstr "Ny medarbejderregistrering"
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.action_open_hr_employee_create_version_wizard
 #: model:ir.actions.server,name:hr.action_hr_employee_create_versions
 msgid "New Employee Records"
-msgstr ""
+msgstr "Nye medarbejderregistreringer"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_view_graph
@@ -3966,7 +4057,7 @@ msgstr "Godt at have"
 #. module: hr
 #: model:res.groups.privilege,placeholder:hr.res_groups_privilege_employees
 msgid "No"
-msgstr ""
+msgstr "Nej"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.open_view_categ_form
@@ -3982,7 +4073,7 @@ msgstr "Ingen skabeloner endnu"
 #. odoo-javascript
 #: code:addons/hr/static/src/components/versions_timeline/versions_timeline.js:0
 msgid "No contract"
-msgstr ""
+msgstr "Ingen kontrakt"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -3997,7 +4088,7 @@ msgstr ""
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "No user linked"
-msgstr ""
+msgstr "Ingen tilknyttet bruger"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -4020,12 +4111,12 @@ msgstr "Ikke ansat"
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 msgid "Not Invited"
-msgstr ""
+msgstr "Ikke inviteret"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__0
 msgid "Not specified"
-msgstr ""
+msgstr "Ikke angivet"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__note
@@ -4036,12 +4127,12 @@ msgstr "Notat"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Notice Period"
-msgstr ""
+msgstr "Opsigelsesperiode"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__11
 msgid "November"
-msgstr ""
+msgstr "November"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__message_needaction_counter
@@ -4107,12 +4198,12 @@ msgstr "Antal ansatte, du forventer at rekruttere."
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_seasonal
 msgid "Occasional / Seasonal"
-msgstr ""
+msgstr "Lejlighedsvis / sæsonbetonet"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__10
 msgid "October"
-msgstr ""
+msgstr "Oktober"
 
 #. module: hr
 #: model:ir.module.module,description:base.module_hr
@@ -4222,6 +4313,113 @@ msgid ""
 "Compare revenues with forecasts and budgets in real time.\n"
 "\n"
 msgstr ""
+"Odoo Personaleadministration\n"
+"----------------------------\n"
+"\n"
+"Med Odoo <a href=\"https://www.odoo.com/app/employees\">"
+"Personaleadministration</a>\n"
+"administrerer du det vigtigste aktiv i din virksomhed: medarbejderne\n"
+"\n"
+"Få styr på alle dine HR-opgaver: videndeling, rekruttering,\n"
+"medarbejdersamtaler, timesedler, kontrakter, fremmøde, løn osv.\n"
+"\n"
+"Hvert behov dækkes af en særskilt app, som du aktiverer efter behov.\n"
+"\n"
+"Administrér dine medarbejdere\n"
+"-----------------------------\n"
+"\n"
+"Hav overblik over alle vigtige oplysninger i virksomhedens adressebog. "
+"Nogle\n"
+"oplysninger er forbeholdt HR-ledere, mens andre er offentlige, så det er "
+"nemt\n"
+"at finde kolleger.\n"
+"\n"
+"Registrér medarbejderkontrakter, og få besked, når de skal fornyes.\n"
+"\n"
+"Effektivisér din rekrutteringsproces\n"
+"------------------------------------\n"
+"\n"
+"Indeksér CV'er, følg ansøgere, og søg efter profiler med <a href=\"https://"
+"www.odoo.com/app/employees\">Odoo HR</a>.\n"
+"\n"
+"Slå stillinger op, og hold styr på hver modtaget ansøgning. Følg ansøgerne\n"
+"gennem rekrutteringsprocessen med den smarte kanbanvisning.\n"
+"\n"
+"Spar tid ved at automatisere en del af kommunikationen med e-mailskabeloner. "
+"CV'er\n"
+"indekseres automatisk, så du nemt kan finde bestemte profiler.\n"
+"\n"
+"Virksomhedens sociale netværk\n"
+"-----------------------------\n"
+"\n"
+"Nedbryd informationssiloer. Del viden og god praksis med alle\n"
+"medarbejdere. Følg bestemte personer eller dokumenter, og deltag i "
+"interessegrupper\n"
+"for at dele ekspertise og dokumenter.\n"
+"\n"
+"Kommunikér med dine kolleger i realtid via livechat på hjemmesiden.\n"
+"\n"
+"Registrér tid og fremmøde\n"
+"-------------------------\n"
+"\n"
+"Hold styr på den tid, der bruges pr. projekt, kunde eller opgave. Det er "
+"nemt at\n"
+"registrere timesedler eller kontrollere fremmøde for hver medarbejder. Få "
+"din\n"
+"analytiske bogføring bogført automatisk ud fra den tid, der bruges på dine "
+"projekter.\n"
+"\n"
+"Fraværsstyring\n"
+"--------------\n"
+"\n"
+"Hold styr på de feriedage, hver medarbejder optjener. Medarbejderne "
+"indtaster deres\n"
+"anmodninger (ferie med løn, sygefravær osv.), som lederne godkender og\n"
+"validerer. Det klares med få klik. Hver medarbejders kalender\n"
+"opdateres tilsvarende.\n"
+"\n"
+"Hold styr på medarbejderudgifter\n"
+"--------------------------------\n"
+"\n"
+"Slip for papirarbejdet, og følg medarbejdernes udlæg direkte i Odoo.\n"
+"Spild hverken tid eller penge – styr hele forløbet: godkendelse af udlæg,\n"
+"refusion til medarbejdere, bogføring og viderefakturering til\n"
+"kunder.\n"
+"\n"
+"Følg op med periodiske medarbejdersamtaler\n"
+"------------------------------------------\n"
+"\n"
+"Opsæt planer for medarbejdersamtaler og/eller undersøgelser for dine "
+"medarbejdere, og følg deres\n"
+"udvikling. Definér trinene for samtalerne, så giver Odoo automatisk ledere "
+"eller\n"
+"medarbejdere besked om at forberede samtalerne. Følg løbende med i dine\n"
+"medarbejderes fremskridt.\n"
+"\n"
+"Øg engagementet med gamification\n"
+"--------------------------------\n"
+"\n"
+"### Definér klare mål, og giv feedback i realtid\n"
+"\n"
+"Skab motivation med udfordringer, mål og belønninger. Definér klare mål,\n"
+"og giv feedback i realtid og konkrete resultater. Fremhæv de\n"
+"bedste medarbejdere over for hele kanalen, og anerkend godt arbejde "
+"offentligt.\n"
+"\n"
+"### Ranglister\n"
+"\n"
+"Fremhæv de bedste, og skab konkurrence i salgsteamet med "
+"præstationsnøgletal.\n"
+"\n"
+"### Personlige mål\n"
+"\n"
+"Tildel brugerne klare mål, så de flugter med virksomhedens mål.\n"
+"\n"
+"### Teammål\n"
+"\n"
+"Sammenlign omsætning med prognoser og budgetter i realtid.\n"
+"\n"
+"\n"
 
 #. module: hr
 #. odoo-javascript
@@ -4230,7 +4428,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__hr_presence_state__out_of_working_hour
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee_public__hr_presence_state__out_of_working_hour
 msgid "Off-Hours"
-msgstr ""
+msgstr "Uden for arbejdstid"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__work_location_type__office
@@ -4261,6 +4459,8 @@ msgid ""
 "Only one default work location and one exceptional work location per day per "
 "employee."
 msgstr ""
+"Kun ét standardarbejdssted og ét undtagelsesarbejdssted pr. dag pr. "
+"medarbejder."
 
 #. module: hr
 #. odoo-python
@@ -4281,13 +4481,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 msgid "Open Contact Profile"
-msgstr ""
+msgstr "Åbn kontaktprofil"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 msgid "Open Employee Profile (activates company)"
-msgstr ""
+msgstr "Åbn medarbejderprofil (aktiverer virksomhed)"
 
 #. module: hr
 #. odoo-python
@@ -4299,12 +4499,12 @@ msgstr "Handling ikke understøttet."
 #: model:ir.actions.act_window,name:hr.action_hr_employee_org_chart
 #: model:ir.actions.act_window,name:hr.action_hr_employee_public_org_chart
 msgid "Org Chart"
-msgstr ""
+msgstr "Organisationsdiagram"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Organization Chart"
-msgstr ""
+msgstr "Organisationsdiagram"
 
 #. module: hr
 #. odoo-python
@@ -4360,7 +4560,7 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__parent_company_id
 msgid "Parent Company"
-msgstr ""
+msgstr "Moderselskab"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__parent_id
@@ -4392,7 +4592,7 @@ msgstr "Passion for softwareprodukter"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__passport_expiration_date
 #: model:ir.model.fields,field_description:hr.field_hr_version__passport_expiration_date
 msgid "Passport Expiration Date"
-msgstr ""
+msgstr "Pasets udløbsdato"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__passport_id
@@ -4404,7 +4604,7 @@ msgstr "Pasnummer"
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Pay Category"
-msgstr ""
+msgstr "Lønkategori"
 
 #. module: hr
 #. odoo-javascript
@@ -4426,7 +4626,7 @@ msgstr "Perfekt skriftlig engelsk"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "Performance"
-msgstr ""
+msgstr "Præstation"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -4441,7 +4641,7 @@ msgstr "Fordele"
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view_enhanced
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Permanent Contract"
-msgstr ""
+msgstr "Fastansættelseskontrakt"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__hr_responsible_id
@@ -4480,17 +4680,17 @@ msgstr "Telefon"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__phone_sanitized_blacklisted
 msgid "Phone Blacklisted"
-msgstr ""
+msgstr "Telefon blokeret"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__phone_mobile_search
 msgid "Phone Number"
-msgstr ""
+msgstr "Telefonnummer"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__phone_sanitized
 msgid "Phone Sanitized"
-msgstr ""
+msgstr "Telefon renset"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__place_of_birth
@@ -4531,7 +4731,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "Planning"
-msgstr ""
+msgstr "Planlægning"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
@@ -4613,7 +4813,7 @@ msgstr "Tidligere praktik- og projekterfaring"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__primary_bank_account_id
 msgid "Primary Bank Account"
-msgstr ""
+msgstr "Primær bankkonto"
 
 #. module: hr
 #: model:ir.actions.report,name:hr.hr_employee_print_badge
@@ -4661,7 +4861,7 @@ msgstr "Privat e-mailadresse"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Private Information"
-msgstr ""
+msgstr "Private oplysninger"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__private_phone
@@ -4727,7 +4927,7 @@ msgstr "Dokumenteret succes med innovationer"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Provide additional information about this employee..."
-msgstr ""
+msgstr "Angiv yderligere oplysninger om denne medarbejder..."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -4748,7 +4948,7 @@ msgstr "Offentlig ansat"
 #. module: hr
 #: model:ir.model,name:hr.model_publisher_warranty_contract
 msgid "Publisher Warranty Contract"
-msgstr ""
+msgstr "Udgivergarantikontrakt"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
@@ -4774,7 +4974,7 @@ msgstr "Bedømmelser"
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 msgid "Reactivate"
-msgstr ""
+msgstr "Genaktivér"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.action_hr_job
@@ -4803,7 +5003,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_departure_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Reason"
-msgstr "Årsag"
+msgstr "Bemærkning"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
@@ -4825,13 +5025,13 @@ msgstr "Ansættelse"
 #. odoo-javascript
 #: code:addons/hr/static/src/js/DynamicMinDateTimeField.js:0
 msgid "Reference another date/datetime field to use as minimum date"
-msgstr ""
+msgstr "Henvis til et andet dato/datotidsfelt, der skal bruges som minimumsdato"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "Referral"
-msgstr ""
+msgstr "Henvisninger"
 
 #. module: hr
 #. odoo-python
@@ -4873,7 +5073,7 @@ msgstr "Tilknyttet medarbejder"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__employee_public_ids
 msgid "Related employee (public)"
-msgstr ""
+msgstr "Tilknyttet medarbejder (offentlig)"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_res_partner__employee_ids
@@ -4883,7 +5083,7 @@ msgstr "Medarbejderrelationer baseret på fælles privatadresse"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__all_employee_ids
 msgid "Related employees from all companies"
-msgstr ""
+msgstr "Tilknyttede medarbejdere fra alle virksomheder"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__user_id
@@ -4910,18 +5110,18 @@ msgstr "Forskning og udvikling"
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 msgid "Resend Invitation"
-msgstr ""
+msgstr "Send invitation igen"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/employee_user_status/employee_user_status.js:0
 msgid "Reset Password"
-msgstr ""
+msgstr "Nulstil adgangskode"
 
 #. module: hr
 #: model:hr.departure.reason,name:hr.departure_resigned
 msgid "Resigned"
-msgstr "Afskrevne"
+msgstr "Opsigelse indleveret"
 
 #. module: hr
 #: model:ir.model,name:hr.model_resource_resource
@@ -4966,7 +5166,7 @@ msgstr "Ansvarlig bruger"
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Resume"
-msgstr "Genoptag"
+msgstr "CV"
 
 #. module: hr
 #: model:hr.departure.reason,name:hr.departure_retired
@@ -4992,12 +5192,12 @@ msgstr "Fejl ved SMS-levering"
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 #: model_terms:ir.ui.view,arch_db:hr.view_partner_bank_form_inherit_hr
 msgid "Salary Allocation"
-msgstr ""
+msgstr "Lønallokering"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__salary_distribution
 msgid "Salary Distribution"
-msgstr ""
+msgstr "Lønfordeling"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
@@ -5021,18 +5221,18 @@ msgstr "Salg"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__phone_sanitized
 msgid "Sanitized Number"
-msgstr ""
+msgstr "Renset nummer"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__saturday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__saturday_location_id
 msgid "Saturday"
-msgstr ""
+msgstr "Lørdag"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__saturday_location_id
 msgid "Saturdays"
-msgstr ""
+msgstr "Lørdage"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_bank_account_allocation_wizard
@@ -5051,13 +5251,13 @@ msgstr "Plan"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/fields/many2many_avatar_employee_field/many2many_avatar_employee_field.js:0
 msgid "Search employee..."
-msgstr ""
+msgstr "Søg efter medarbejder..."
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "See All"
-msgstr ""
+msgstr "Se alle"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_version__contract_template_id
@@ -5073,7 +5273,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Select employee type"
-msgstr ""
+msgstr "Vælg stillingstype"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__coach_id
@@ -5087,12 +5287,12 @@ msgstr ""
 #. module: hr
 #: model:ir.actions.act_window,name:hr.action_partner_mass_mail
 msgid "Send Email"
-msgstr ""
+msgstr "Send e-mail"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__9
 msgid "September"
-msgstr ""
+msgstr "September"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__sequence
@@ -5107,6 +5307,7 @@ msgstr "Sekvens"
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "Set a manager or reports to show in org chart."
 msgstr ""
+"Angiv en leder eller underordnede for at vise dem i organisationsdiagrammet."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -5126,7 +5327,7 @@ msgstr "Indstillinger"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__sex
 #: model:ir.model.fields,field_description:hr.field_hr_version__sex
 msgid "Sex"
-msgstr ""
+msgstr "Køn"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__share
@@ -5138,7 +5339,7 @@ msgstr "Del bruger"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__birthday_public_display
 #: model:ir.model.fields,field_description:hr.field_res_users__birthday_public_display
 msgid "Show Birthday To Employees"
-msgstr ""
+msgstr "Vis fødselsdag for medarbejdere"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__show_hr_icon_display
@@ -5150,18 +5351,18 @@ msgstr "Vis HR-ikon"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Show To All Employees"
-msgstr ""
+msgstr "Vis for alle medarbejdere"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 msgid "Show all records whose next activity date is past"
-msgstr ""
+msgstr "Vis alle poster, hvor datoen for næste aktivitet er overskredet"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "Sign"
-msgstr ""
+msgstr "Underskrift"
 
 #. module: hr
 #. odoo-python
@@ -5178,7 +5379,7 @@ msgstr "Kompetencehåndtering"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Some employee already has a work contact"
-msgstr ""
+msgstr "En medarbejder har allerede en arbejdskontakt"
 
 #. module: hr
 #. odoo-javascript
@@ -5187,6 +5388,8 @@ msgid ""
 "Some employees are present in a loop.\n"
 "                Click"
 msgstr ""
+"Nogle medarbejdere indgår i en løkke.\n"
+"                Klik"
 
 #. module: hr
 #. odoo-python
@@ -5194,11 +5397,12 @@ msgstr ""
 msgid ""
 "Some of these fields %(field_name)s don't exist on this model (hr.version)."
 msgstr ""
+"Nogle af disse felter %(field_name)s findes ikke på denne model (hr.version)."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__split_legal_name
 msgid "Split Legal Name"
-msgstr ""
+msgstr "Opdel juridisk navn"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -5236,12 +5440,12 @@ msgstr "Startdato"
 #. odoo-javascript
 #: code:addons/hr/static/src/components/contract_end_dialog/contract_end_dialog.xml:0
 msgid "Start a new contract"
-msgstr ""
+msgstr "Start en ny kontrakt"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_create_version_wizard_view_form
 msgid "Start date"
-msgstr ""
+msgstr "Startdato"
 
 #. module: hr
 #. odoo-python
@@ -5312,7 +5516,7 @@ msgstr "Studerende"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__subordinate_ids
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__subordinate_ids
 msgid "Subordinates"
-msgstr ""
+msgstr "Underordnede"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
@@ -5323,12 +5527,12 @@ msgstr "Opsummering"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__sunday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__sunday_location_id
 msgid "Sunday"
-msgstr ""
+msgstr "Søndag"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__sunday_location_id
 msgid "Sundays"
-msgstr ""
+msgstr "Søndage"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_account_setup_bank_manual_config__currency_symbol
@@ -5358,7 +5562,7 @@ msgstr "Tags"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "Talent"
-msgstr ""
+msgstr "Talent"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_job__no_of_recruitment
@@ -5369,7 +5573,7 @@ msgstr "Mål"
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hooks.js:0
 msgid "Team"
-msgstr ""
+msgstr "Team"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
@@ -5379,7 +5583,7 @@ msgstr "Teamorienteret mindset"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_mail_activity__technical_usage
 msgid "Technical Usage"
-msgstr ""
+msgstr "Teknisk anvendelse"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__create_employee_id
@@ -5396,7 +5600,7 @@ msgstr "Teknisk felt, der angiver, om en medarbejder skal oprettes"
 #. module: hr
 #: model:ir.model.fields,help:hr.field_mail_activity__technical_usage
 msgid "Technical identifier"
-msgstr ""
+msgstr "Teknisk ID"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
@@ -5407,7 +5611,7 @@ msgstr "Skabelonnavn"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Template for Employees"
-msgstr ""
+msgstr "Skabelon for medarbejdere"
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_employee_barcode_uniq
@@ -5425,6 +5629,8 @@ msgid ""
 "The Badge ID must contain only printable ASCII characters, without spaces, "
 "and be no longer than 18 characters."
 msgstr ""
+"Badge-ID må kun indeholde printbare ASCII-tegn uden mellemrum og må højst "
+"være 18 tegn langt."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_departure_reason__country_code
@@ -5477,12 +5683,14 @@ msgid ""
 "job             position. The Recruiter is automatically added to all "
 "meetings with the Applicant."
 msgstr ""
+"Ansætteren er standardværdien for alle ansøgere til denne             "
+"stilling. Ansætteren tilføjes automatisk til alle møder med ansøgeren."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "The apply date isn't reached yet for the departure of %(emp)s."
-msgstr ""
+msgstr "Anvendelsesdatoen for fratrædelsen af %(emp)s er endnu ikke nået."
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_version_check_contract_start_date_defined
@@ -5493,18 +5701,18 @@ msgstr "Kontrakten skal have en startdato."
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "The contract of %(employee_name)s is about to expire."
-msgstr ""
+msgstr "Kontrakten for %(employee_name)s udløber snart."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__first_contract_date
 msgid "The date of the first contract of the employee in the company."
-msgstr ""
+msgstr "Datoen for medarbejderens første kontrakt i virksomheden."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_departure_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "The day after departure"
-msgstr ""
+msgstr "Dagen efter fratrædelsen"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
@@ -5515,7 +5723,7 @@ msgstr "Standardarbejdstiderne fastlægges i konfigurationen."
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "The departure process has been completed on"
-msgstr ""
+msgstr "Fratrædelsesprocessen blev afsluttet den"
 
 #. module: hr
 #. odoo-python
@@ -5524,12 +5732,16 @@ msgid ""
 "The employee is already in contract on %s. Please select a date outside "
 "existing contracts"
 msgstr ""
+"Medarbejderen har allerede en kontrakt den %s. Vælg en dato uden for "
+"eksisterende kontrakter"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__legal_name
 msgid ""
 "The employee's official name as per government-issued or legal documents."
 msgstr ""
+"Medarbejderens officielle navn ifølge myndighedsudstedte eller juridiske "
+"dokumenter."
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_job_no_of_recruitment_positive
@@ -5556,7 +5768,7 @@ msgstr "Følgende felter er redigeret af %s"
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "The following users have been archived: %s"
-msgstr ""
+msgstr "Følgende brugere er blevet arkiveret: %s"
 
 #. module: hr
 #. odoo-python
@@ -5565,6 +5777,8 @@ msgid ""
 "The following users have not been archived as they are still linked to "
 "another active employees: %s"
 msgstr ""
+"Følgende brugere er ikke blevet arkiveret, da de stadig er knyttet til andre "
+"aktive medarbejdere: %s"
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_job_name_company_uniq
@@ -5587,13 +5801,13 @@ msgstr ""
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_version_check_wage_positive
 msgid "The wage must be a positive value."
-msgstr ""
+msgstr "Lønnen skal være en positiv værdi."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "The work permit of %(employee_name)s is about to expire."
-msgstr ""
+msgstr "Arbejdstilladelsen for %(employee_name)s udløber snart."
 
 #. module: hr
 #. odoo-python
@@ -5602,12 +5816,14 @@ msgid ""
 "The working schedule '%s' is linked to version(s) not compatible with its "
 "new company."
 msgstr ""
+"Arbejdsplanen '%s' er knyttet til versioner, der ikke er kompatible med den "
+"nye virksomhed."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "There is no valid version starting before the departure date for %s."
-msgstr ""
+msgstr "Der er ingen gyldig version, der starter før fratrædelsesdatoen for %s."
 
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_thesis
@@ -5620,12 +5836,14 @@ msgid ""
 "This action will delete the departure entirely. Are you sure you want to "
 "proceed?"
 msgstr ""
+"Denne handling sletter fratrædelsen helt. Er du sikker på, at du vil "
+"fortsætte?"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "This employee has no user."
-msgstr ""
+msgstr "Denne medarbejder har ingen bruger."
 
 #. module: hr
 #. odoo-python
@@ -5636,12 +5854,16 @@ msgid ""
 "Change the employee type on the employees of the other company to be able to "
 "modify this."
 msgstr ""
+"Denne stillingstype bruges i en anden virksomhed, så du kan ikke ændre det "
+"land, den gælder for, lige nu.\n"
+"Skift stillingstypen på medarbejderne i den anden virksomhed for at kunne "
+"ændre dette."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "This field %(field_name)s doesn't exist on this model (hr.version)."
-msgstr ""
+msgstr "Feltet %(field_name)s findes ikke på denne model (hr.version)."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__tz
@@ -5655,6 +5877,7 @@ msgstr ""
 #: model:ir.model.fields,help:hr.field_hr_employee__exceptional_location_id
 msgid "This is the exceptional, non-weekly, location set for today."
 msgstr ""
+"Dette er det undtagelsesvise, ikke-ugentlige sted, der er angivet for i dag."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__sex
@@ -5663,6 +5886,8 @@ msgid ""
 "This is the legal sex as recognized by the state, used for official and "
 "statutory purposes."
 msgstr ""
+"Dette er det juridiske køn, som anerkendt af myndighederne, og som bruges "
+"til officielle og lovpligtige formål."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -5673,12 +5898,12 @@ msgstr "Denne indstillingsblok bruges til at administrere frontend-designet."
 #. odoo-javascript
 #: code:addons/hr/static/src/views/form/multi_version_update_confirmation_dialog.xml:0
 msgid "This version"
-msgstr ""
+msgstr "Denne version"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_create_version_wizard_view_form
 msgid "This will create a new employee record for"
-msgstr ""
+msgstr "Dette opretter en ny medarbejderregistrering for"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.resource_calendar_form_view_inherit_hr
@@ -5686,11 +5911,13 @@ msgid ""
 "This will create a new schedule copy and automatically reassign it to the "
 "employee you navigated from. Continue?"
 msgstr ""
+"Dette opretter en kopi af arbejdsplanen og tildeler den automatisk til den "
+"medarbejder, du kom fra. Vil du fortsætte?"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.resource_calendar_form_view_inherit_hr
 msgid "This working schedule is shared across"
-msgstr ""
+msgstr "Denne arbejdsplan deles af"
 
 #. module: hr
 #. odoo-javascript
@@ -5700,6 +5927,8 @@ msgid ""
 "This working schedule is used by %s employee(s), are you sure you want "
 "change it for all employees?"
 msgstr ""
+"Denne arbejdsplan bruges af %s medarbejder(e). Er du sikker på, at du vil "
+"ændre den for alle medarbejdere?"
 
 #. module: hr
 #. odoo-python
@@ -5711,17 +5940,17 @@ msgstr "Disse ansvarstyper er begrænset til medarbejderplaner."
 #: model:ir.model.fields,field_description:hr.field_hr_employee__thursday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__thursday_location_id
 msgid "Thursday"
-msgstr ""
+msgstr "Torsdag"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__thursday_location_id
 msgid "Thursdays"
-msgstr ""
+msgstr "Torsdage"
 
 #. module: hr
 #: model:ir.ui.menu,name:hr.menu_config_working_times
 msgid "Time Management"
-msgstr ""
+msgstr "Tidsstyring"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__tz
@@ -5763,13 +5992,13 @@ msgstr "Dagens aktiviteter"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__today_location_name
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__today_location_name
 msgid "Today Location Name"
-msgstr ""
+msgstr "Navn på dagens sted"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "Total"
-msgstr ""
+msgstr "Total"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_job__expected_employees
@@ -5780,13 +6009,13 @@ msgstr "Det samlede forventede antal medarbejdere"
 #. odoo-python
 #: code:addons/hr/wizard/hr_bank_account_wizard.py:0
 msgid "Total percentage allocation must equal 100%."
-msgstr ""
+msgstr "Den samlede procentfordeling skal være lig med 100%."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Total salary distribution on bank accounts must be exactly 100%."
-msgstr ""
+msgstr "Den samlede lønfordeling på bankkonti skal være præcis 100%."
 
 #. module: hr
 #: model:hr.job,name:hr.job_trainee
@@ -5813,7 +6042,7 @@ msgstr "Sand tilknytning"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Trust Bank Account"
-msgstr ""
+msgstr "Godkend bankkonto"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__trusted
@@ -5825,12 +6054,12 @@ msgstr "Pålidelig"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__tuesday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__tuesday_location_id
 msgid "Tuesday"
-msgstr ""
+msgstr "Tirsdag"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__tuesday_location_id
 msgid "Tuesdays"
-msgstr ""
+msgstr "Tirsdage"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_bank_account_allocation_line_list
@@ -5878,12 +6107,12 @@ msgstr "Ulæste beskeder"
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Unspecified"
-msgstr ""
+msgstr "Ikke angivet"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Untrust Bank Account"
-msgstr ""
+msgstr "Fjern godkendelse af bankkonto"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
@@ -5894,7 +6123,7 @@ msgstr "Opdatér og vedligehold projektdokumentation"
 #. odoo-javascript
 #: code:addons/hr/static/src/components/contract_end_dialog/contract_end_dialog.xml:0
 msgid "Use Employee's current version information"
-msgstr ""
+msgstr "Brug medarbejderens aktuelle versionsoplysninger"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.open_view_categ_form
@@ -5914,107 +6143,107 @@ msgstr "Bruger"
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "User Archive Notification"
-msgstr ""
+msgstr "Notifikation om arkivering af bruger"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__user_state
 msgid "User Status"
-msgstr ""
+msgstr "Brugerstatus"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "User Timezone"
-msgstr ""
+msgstr "Brugerens tidszone"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at home"
-msgstr ""
+msgstr "Brugeren er hjemme"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at home and busy"
-msgstr ""
+msgstr "Brugeren er hjemme og optaget"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at home and idle"
-msgstr ""
+msgstr "Brugeren er hjemme og inaktiv"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at home and offline"
-msgstr ""
+msgstr "Brugeren er hjemme og offline"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at home and online"
-msgstr ""
+msgstr "Brugeren er hjemme og online"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at other location"
-msgstr ""
+msgstr "Brugeren er et andet sted"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at other location and busy"
-msgstr ""
+msgstr "Brugeren er et andet sted og optaget"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at other location and idle"
-msgstr ""
+msgstr "Brugeren er et andet sted og inaktiv"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at other location and offline"
-msgstr ""
+msgstr "Brugeren er et andet sted og offline"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at other location and online"
-msgstr ""
+msgstr "Brugeren er et andet sted og online"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at the office"
-msgstr ""
+msgstr "Brugeren er på kontoret"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at the office and busy"
-msgstr ""
+msgstr "Brugeren er på kontoret og optaget"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at the office and idle"
-msgstr ""
+msgstr "Brugeren er på kontoret og inaktiv"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at the office and offline"
-msgstr ""
+msgstr "Brugeren er på kontoret og offline"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/common/im_status_patch.js:0
 msgid "User is at the office and online"
-msgstr ""
+msgstr "Brugeren er på kontoret og online"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__user_partner_id
@@ -6025,7 +6254,7 @@ msgstr "Brugers partner"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Usual Work Location"
-msgstr ""
+msgstr "Sædvanligt arbejdssted"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_job_view_kanban
@@ -6051,40 +6280,40 @@ msgstr "Gyldig arbejdstilladelse i Belgien"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_resource_calendar__version_ids
 msgid "Version"
-msgstr ""
+msgstr "Version"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__version_revision
 msgid "Version Revision"
-msgstr ""
+msgstr "Versionsrevision"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
 msgid "View"
-msgstr ""
+msgstr "Vis"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_type_view_tree
 msgid "View Employees"
-msgstr ""
+msgstr "Vis medarbejdere"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 #: code:addons/hr/static/src/core/web/thread_actions.js:0
 msgid "View Profile"
-msgstr ""
+msgstr "Vis profil"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "View employee"
-msgstr ""
+msgstr "Vis medarbejder"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Visa & Work Permit"
-msgstr ""
+msgstr "Visum og arbejdstilladelse"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__visa_expire
@@ -6147,12 +6376,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_hr_employee__wednesday_location_id
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__wednesday_location_id
 msgid "Wednesday"
-msgstr ""
+msgstr "Onsdag"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__wednesday_location_id
 msgid "Wednesdays"
-msgstr ""
+msgstr "Onsdage"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -6192,7 +6421,7 @@ msgstr "Om denne kontakt er en medarbejder."
 #. odoo-javascript
 #: code:addons/hr/static/src/components/contract_end_dialog/contract_end_dialog.xml:0
 msgid "Why did you change the contract end date?"
-msgstr ""
+msgstr "Hvorfor ændrede du kontraktens slutdato?"
 
 #. module: hr
 #. odoo-python
@@ -6331,17 +6560,17 @@ msgstr "Arbejdstelefon"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__work_phone_formatted
 msgid "Work Phone Formatted"
-msgstr ""
+msgstr "Arbejdstelefon formateret"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__work_phone_sanitized
 msgid "Work Phone Sanitized"
-msgstr ""
+msgstr "Arbejdstelefon renset"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Work location"
-msgstr ""
+msgstr "Arbejdssted"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__resource_calendar_id
@@ -6374,6 +6603,8 @@ msgid ""
 "You are not allowed to access \"Employee\" (hr.employee) records.\n"
 "    We can redirect you to the public employee list."
 msgstr ""
+"Du har ikke adgang til \"Medarbejder\"-poster (hr.employee).\n"
+"    Vi kan sende dig videre til den offentlige medarbejderliste."
 
 #. module: hr
 #. odoo-python
@@ -6409,6 +6640,9 @@ msgid ""
 "companies you don't have access to. Contact your admin or create a new "
 "working schedule."
 msgstr ""
+"Du kan ikke ændre denne arbejdsplan, da den bruges af medarbejdere fra andre "
+"virksomheder, som du ikke har adgang til. Kontakt din administrator, eller "
+"opret en ny arbejdsplan."
 
 #. module: hr
 #. odoo-python
@@ -6417,6 +6651,8 @@ msgid ""
 "You can't end the collaboration of an employee without contract, archive it "
 "instead."
 msgstr ""
+"Du kan ikke afslutte samarbejdet med en medarbejder uden kontrakt. Arkivér "
+"medarbejderen i stedet."
 
 #. module: hr
 #. odoo-python
@@ -6424,6 +6660,7 @@ msgstr ""
 msgid ""
 "You can't modify the departure of an employee that has already departed."
 msgstr ""
+"Du kan ikke ændre fratrædelsen for en medarbejder, der allerede er fratrådt."
 
 #. module: hr
 #. odoo-python
@@ -6432,6 +6669,8 @@ msgid ""
 "You cannot delete contact that are linked to an employee, please archive "
 "them instead."
 msgstr ""
+"Du kan ikke slette kontakter, der er knyttet til en medarbejder. Arkivér dem "
+"i stedet."
 
 #. module: hr
 #. odoo-python
@@ -6442,12 +6681,16 @@ msgid ""
 "\n"
 "Affected contact(s): %(names)s"
 msgstr ""
+"Du kan ikke slette kontakter, der er knyttet til medarbejdere.\n"
+"Arkivér dem i stedet.\n"
+"\n"
+"Berørte kontakter: %(names)s"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_work_location.py:0
 msgid "You cannot delete locations that are being used by your employees"
-msgstr ""
+msgstr "Du kan ikke slette steder, som dine medarbejdere bruger"
 
 #. module: hr
 #. odoo-javascript
@@ -6456,6 +6699,8 @@ msgid ""
 "You changed an old version of the employee. Do you want to apply the "
 "following changes to future versions too?"
 msgstr ""
+"Du har ændret en ældre version af medarbejderen. Vil du også anvende "
+"følgende ændringer på fremtidige versioner?"
 
 #. module: hr
 #. odoo-python
@@ -6467,13 +6712,14 @@ msgstr "Du har ikke adgang til dette dokument."
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "You do not have the rights to load the Employees sample data."
-msgstr ""
+msgstr "Du har ikke rettigheder til at indlæse eksempeldata for medarbejdere."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/wizard/hr_bank_account_allocation_wizard_line.py:0
 msgid "You do not have the rights to trust or un-trust accounts."
 msgstr ""
+"Du har ikke rettigheder til at godkende eller fjerne godkendelse af konti."
 
 #. module: hr
 #: model_terms:hr.job,description:hr.job_trainee
@@ -6553,7 +6799,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "Your HR Responsible has been updated to %s."
-msgstr ""
+msgstr "Din HR-ansvarlige er blevet ændret til %s."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
@@ -6571,7 +6817,7 @@ msgstr "adresser knyttet til registrerede medarbejdere"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "bachelor"
-msgstr ""
+msgstr "bachelor"
 
 #. module: hr
 #. odoo-python
@@ -6599,7 +6845,7 @@ msgstr "læge"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "e.g. 1234"
-msgstr ""
+msgstr "f.eks. 1234"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -6609,7 +6855,7 @@ msgstr "f.eks. bygning 2, hjemmekontor osv."
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "e.g. Engineering, Commerce, Business Administration, ..."
-msgstr ""
+msgstr "f.eks. ingeniør, handel, erhvervsøkonomi, ..."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -6648,28 +6894,28 @@ msgstr "f.eks. myprivateemail@example.com"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "eLearning"
-msgstr ""
+msgstr "eLearning"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_create_version_wizard_view_form
 msgid "employees at the selected date."
-msgstr ""
+msgstr "medarbejdere på den valgte dato."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.resource_calendar_form_view_inherit_hr
 msgid "employees →"
-msgstr ""
+msgstr "medarbejdere →"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_hierarchy/hr_employee_hierarchy_renderer.xml:0
 msgid "here"
-msgstr ""
+msgstr "her"
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_mixin
 msgid "hr.mixin"
-msgstr ""
+msgstr "hr.mixin"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__distance_home_work_unit__kilometers
@@ -6686,7 +6932,7 @@ msgstr "gift"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "master"
-msgstr ""
+msgstr "kandidat"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__distance_home_work_unit__miles
@@ -6697,31 +6943,31 @@ msgstr "mil"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "onboarding plan"
-msgstr ""
+msgstr "onboardingplan"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/hr_employee_action_helper.xml:0
 msgid "or"
-msgstr ""
+msgstr "eller"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "other"
-msgstr ""
+msgstr "andet"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_hierarchy_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_hierarchy_view
 msgid "people"
-msgstr ""
+msgstr "personer"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/resource_calendar.py:0
 msgid "resource_calendar_id"
-msgstr ""
+msgstr "resource_calendar_id"
 
 #. module: hr
 #. odoo-python
@@ -6733,13 +6979,13 @@ msgstr "begrænset til medarbejdere"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_hierarchy/hr_employee_hierarchy_renderer.xml:0
 msgid "to see those employees."
-msgstr ""
+msgstr "for at se disse medarbejdere."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/resource_calendar.py:0
 msgid "version_ids"
-msgstr ""
+msgstr "version_ids"
 
 #. module: hr
 #. odoo-python

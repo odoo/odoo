@@ -17,7 +17,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-30 17:40+0000\n"
-"PO-Revision-Date: 2026-11-02 22:33+0000\n"
+"PO-Revision-Date: 2026-12-01 23:29+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
 "20/product/pt_BR/>\n"
@@ -27,11 +27,10 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: product
 #: model:ir.module.module,description:base.module_product
-#, fuzzy
 msgid ""
 "\n"
 "This is the base module for managing products and pricelists in Odoo.\n"
@@ -54,26 +53,26 @@ msgid ""
 "Print product labels with barcode.\n"
 msgstr ""
 "\n"
-"Este é o módulo de base para o gerenciamento de produtos e listas de preços "
-"em Odoo.\n"
+"Este é o módulo base para gerenciar produtos e listas de preços no Odoo.\n"
 "========================================================================\n"
 "\n"
-"Variantes de suporte de produtos, diferentes métodos de preços, informações "
-"de fornecedores, gerenciar estoque/pedido, diferentes unidades de medida, "
-"embalagem e propriedades.\n"
+"Os produtos suportam variantes, diferentes métodos de precificação, "
+"informações de fornecedores,\n"
+"produção para estoque/sob encomenda, diferentes unidades de medida, "
+"embalagens e propriedades.\n"
 "\n"
-"Suporte a listas de preços:\n"
+"As listas de preços suportam:\n"
 "-------------------\n"
 "    * Múltiplos níveis de desconto (por produto, categoria, quantidades)\n"
-"    * Calcular preços com base em diferentes critérios:\n"
+"    * Cálculo de preço com base em diferentes critérios:\n"
 "        * Outra lista de preços\n"
 "        * Preço de custo\n"
 "        * Preço de lista\n"
-"        * Preço do fornecedor\n"
+"        * Preço de fornecedor\n"
 "\n"
-"Preferências de lista de preços por produto e/ou usuário.\n"
+"Preferências de listas de preços por produto e/ou parceiros.\n"
 "\n"
-"Imprima etiquetas de produtos com código de barras.\n"
+"Impressão de etiquetas de produtos com código de barras.\n"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__product_variant_count
@@ -141,11 +140,8 @@ msgstr "- %(amount)s de redução"
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
-#, fuzzy
 msgid "- Barcode \"%(barcode)s\" already assigned to %(product_list)s"
-msgstr ""
-"- Código de barras \"%(barcode)s\" já atribuído ao(s) produto(s): %"
-"(product_list)s"
+msgstr "- Código de Barras \"%(barcode)s\" já atribuído a %(product_list)s"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_attribute__create_variant
@@ -271,9 +267,8 @@ msgstr "<span class=\"o_stat_text\"> Produtos</span>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
-#, fuzzy
 msgid "<span class=\"o_stat_text\">Daily Rates</span>"
-msgstr "<span class=\"o_stat_text\">Taxas Diárias</span>"
+msgstr "<span class=\"o_stat_text\">Taxas diárias</span>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.uom_uom_view_form
@@ -302,9 +297,8 @@ msgstr "<span class=\"text-muted\">Em mãos</span>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
-#, fuzzy
 msgid "<span class=\"text-nowrap\">% on</span>"
-msgstr "<span class=\"text-nowrap\">% on</span>"
+msgstr "<span class=\"text-nowrap\">% o em</span>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.report_pricelist_page
@@ -839,9 +833,8 @@ msgstr "Base de dados de código de barras"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.res_config_settings_view_form
-#, fuzzy
 msgid "Barcode Lookup"
-msgstr "Barcode Lookup"
+msgstr "Consulta de Código de Barras"
 
 #. module: product
 #. odoo-python
@@ -869,7 +862,6 @@ msgstr "Os códigos de barras podem ser configurados em"
 
 #. module: product
 #: model:ir.model,name:product.model_report_product_label_base
-#, fuzzy
 msgid "Base Label Report"
 msgstr "Relatório de etiqueta base"
 
@@ -978,16 +970,14 @@ msgstr "Canon"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__catalog_is_in_order
-#, fuzzy
 msgid "Catalog Is In Order"
-msgstr "Catálogo Está em Ordem"
+msgstr "O catálogo está em ordem"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_catalog_mixin.py:0
-#, fuzzy
 msgid "Catalog missing the child field to update."
-msgstr "O catálogo não possui o campo filho para atualizar."
+msgstr "Catálogo sem o campo filho para atualizar."
 
 #. module: product
 #: model:ir.actions.act_window,name:product.product_category_action_form
@@ -1412,9 +1402,8 @@ msgstr "Ciano"
 #. odoo-python
 #: code:addons/product/models/product_pricelist.py:0
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_calendar
-#, fuzzy
 msgid "Daily Rates"
-msgstr "Taxas Diárias"
+msgstr "Taxas diárias"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__db_datas
@@ -2052,7 +2041,6 @@ msgstr "Altura"
 
 #. module: product
 #: model:res.groups.privilege,description:product.res_groups_privilege_product
-#, fuzzy
 msgid "Helps you manage your product catalog."
 msgstr "Ajuda você a gerenciar seu catálogo de produtos."
 
@@ -2083,7 +2071,6 @@ msgstr "Estadia em hotel"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__compute_price
-#, fuzzy
 msgid ""
 "How the price is derived from the base price.\n"
 "Discount: a percentage taken off it.\n"
@@ -2091,10 +2078,10 @@ msgid ""
 "Fixed Price: a set amount, ignoring the base price entirely.\n"
 "Activate the discount settings to show the discount to the customer."
 msgstr ""
-"Como o preço é derivado do preço base.\n"
-"Desconto: uma porcentagem subtraída dele.\n"
-"Sobretaxa: uma porcentagem adicionada a ele.\n"
-"Preço Fixo: um valor definido, ignorando totalmente o preço base.\n"
+"Como o preço é calculado a partir do preço base.\n"
+"Desconto: um percentual subtraído dele.\n"
+"Acréscimo: um percentual adicionado sobre ele.\n"
+"Preço fixo: um valor definido, ignorando totalmente o preço base.\n"
 "Ative as configurações de desconto para mostrar o desconto ao cliente."
 
 #. module: product
@@ -2387,19 +2374,16 @@ msgstr "LG"
 
 #. module: product
 #: model:ir.model,name:product.model_report_product_report_product_label_dymo
-#, fuzzy
 msgid "Label Dymo Report"
 msgstr "Relatório de etiqueta Dymo"
 
 #. module: product
 #: model:ir.model,name:product.model_report_product_report_product_label_pdf
-#, fuzzy
 msgid "Label PDF Report"
-msgstr "Relatório de etiqueta PDF"
+msgstr "Relatório de etiqueta em PDF"
 
 #. module: product
 #: model:ir.model,name:product.model_report_product_report_product_label_zpl
-#, fuzzy
 msgid "Label ZPL Report"
 msgstr "Relatório de etiqueta ZPL"
 
@@ -2988,7 +2972,6 @@ msgstr ""
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/product_catalog/product_catalog_search_panel.xml:0
-#, fuzzy
 msgid "Open filters"
 msgstr "Abrir filtros"
 
@@ -3122,7 +3105,6 @@ msgstr "Rosa"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__is_plain_discount
-#, fuzzy
 msgid "Plain Discount"
 msgstr "Desconto simples"
 
@@ -3423,15 +3405,13 @@ msgstr "Etiqueta do produto (ZPL)"
 
 #. module: product
 #: model:ir.actions.report,name:product.action_report_product_label_dymo
-#, fuzzy
 msgid "Product Labels (Dymo)"
 msgstr "Etiquetas de produto (Dymo)"
 
 #. module: product
 #: model:ir.actions.report,name:product.action_report_product_label_pdf
-#, fuzzy
 msgid "Product Labels (PDF)"
-msgstr "Etiquetas de produto (PDF)"
+msgstr "Etiquetas de produtos (PDF)"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_tree_view
@@ -3508,7 +3488,6 @@ msgstr "Unidade de medida do produto"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__product_uom_ids
-#, fuzzy
 msgid "Product Uom"
 msgstr "UM do produto"
 
@@ -3584,7 +3563,6 @@ msgstr "Produtos: %(category)s"
 
 #. module: product
 #: model:product.template,description_sale:product.product_product_furniture_product_template
-#, fuzzy
 msgid "Professional furniture assembly service"
 msgstr "Serviço profissional de montagem de móveis"
 
@@ -4370,13 +4348,12 @@ msgstr ""
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_catalog_mixin.py:0
-#, fuzzy
 msgid ""
 "There are multiple lines with the same product, please update those one by "
 "one and not through the catalog."
 msgstr ""
-"Existem várias linhas com o mesmo produto, por favor, atualize-as uma a uma "
-"e não através do catálogo."
+"Há várias linhas com o mesmo produto. Atualize-as uma a uma e não pelo "
+"catálogo."
 
 #. module: product
 #. odoo-python
@@ -4744,9 +4721,8 @@ msgstr "Variante"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__variant_attribute_value_ids
-#, fuzzy
 msgid "Variant Attribute Value"
-msgstr "Valor do Atributo da Variante"
+msgstr "Valor do atributo da variante"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_supplierinfo__product_variant_count
@@ -4959,9 +4935,9 @@ msgstr "O que esperar?"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__is_plain_discount
-#, fuzzy
 msgid "Whether the rule lowers the price by exactly its discount percentage."
-msgstr "Se a regra reduz o preço exatamente pela sua porcentagem de desconto."
+msgstr ""
+"Indica se a regra reduz o preço exatamente pelo seu percentual de desconto."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_tag__visible_to_customers
@@ -4992,9 +4968,8 @@ msgstr "Data de gravação"
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_catalog_mixin.py:0
-#, fuzzy
 msgid "Wrong catalog child field!"
-msgstr "Campo filho do catálogo incorreto!"
+msgstr "Campo filho de catálogo incorreto!"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_size_xl
@@ -5058,12 +5033,11 @@ msgstr ""
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_uom.py:0
-#, fuzzy
 msgid ""
 "You can only print labels for packaging barcodes using the same packaging."
 msgstr ""
-"Você só pode imprimir etiquetas para códigos de barras de embalagem usando a "
-"mesma embalagem."
+"Você só pode imprimir etiquetas para códigos de barras de embalagens usando "
+"a mesma embalagem."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_attribute_value__image
@@ -5083,7 +5057,6 @@ msgstr "Não é possível editar esse produto no catálogo."
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_catalog_mixin.py:0
-#, fuzzy
 msgid "You cannot add or remove products from this record."
 msgstr "Você não pode adicionar ou remover produtos deste registro."
 
@@ -5299,133 +5272,111 @@ msgstr "Zara"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
-#, fuzzy
 msgid "^FO108,29,0^A0N,15,13^TBN,320,16^FH^FD"
 msgstr "^FO108,29,0^A0N,15,13^TBN,320,16^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
-#, fuzzy
 msgid "^FO108,49,0^A0N,15,13^TBN,320,16^FH^FD"
 msgstr "^FO108,49,0^A0N,15,13^TBN,320,16^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
-#, fuzzy
 msgid "^FO108,4^A0N,20^TBN,322,21^FH^FD"
 msgstr "^FO108,4^A0N,20^TBN,322,21^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
-#, fuzzy
 msgid "^FO12,51^BY2^BCN,64,Y,N,N^FH^FD"
 msgstr "^FO12,51^BY2^BCN,64,Y,N,N^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_small_label
-#, fuzzy
 msgid "^FO132,50,0^A0N,16,13^TBN,116,17^FH^FD"
 msgstr "^FO132,50,0^A0N,16,13^TBN,116,17^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_small_label
-#, fuzzy
 msgid "^FO132,72,0^A0N,16,13^TBN,116,17^FH^FD"
 msgstr "^FO132,72,0^A0N,16,13^TBN,116,17^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
-#, fuzzy
 msgid "^FO155,21^A0N,22^TBN,246,23^FH^FD"
 msgstr "^FO155,21^A0N,22^TBN,246,23^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
-#, fuzzy
 msgid "^FO155,44,0^A0N,16,13^TBN,246,17^FH^FD"
 msgstr "^FO155,44,0^A0N,16,13^TBN,246,17^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
-#, fuzzy
 msgid "^FO155,64,0^A0N,16,13^TBN,246,17^FH^FD"
 msgstr "^FO155,64,0^A0N,16,13^TBN,246,17^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_normal_label
-#, fuzzy
 msgid "^FO174,35^A0N,27^TBN,277,28^FH^FD"
 msgstr "^FO174,35^A0N,27^TBN,277,28^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_normal_label
-#, fuzzy
 msgid "^FO174,66,0^A0N,18,15^TBN,277,19^FH^FD"
 msgstr "^FO174,66,0^A0N,18,15^TBN,277,19^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_normal_label
-#, fuzzy
 msgid "^FO174,91,0^A0N,18,15^TBN,277,19^FH^FD"
 msgstr "^FO174,91,0^A0N,18,15^TBN,277,19^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
-#, fuzzy
 msgid "^FO18,4^BXN,4,200,20,20^FH^FD"
 msgstr "^FO18,4^BXN,4,200,20,20^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
-#, fuzzy
 msgid "^FO18,8^BY1^BCN,76,Y,N,N^FH^FD"
 msgstr "^FO18,8^BY1^BCN,76,Y,N,N^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
-#, fuzzy
 msgid "^FO210,29,0^A0N,15,13^TBN,232,16^FH^FD"
 msgstr "^FO210,29,0^A0N,15,13^TBN,232,16^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
-#, fuzzy
 msgid "^FO210,44,0^A0N,15,13^TBN,232,16^FH^FD"
 msgstr "^FO210,44,0^A0N,15,13^TBN,232,16^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
-#, fuzzy
 msgid "^FO210,8,0^A0N,20^TBN,232,21^FH^FD"
 msgstr "^FO210,8,0^A0N,20^TBN,232,21^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_small_label
-#, fuzzy
 msgid "^FO248,145,1^A0N,25^TBN,108,26^FH^FD"
 msgstr "^FO248,145,1^A0N,25^TBN,108,26^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_small_label
-#, fuzzy
 msgid "^FO248,170,1^A0N,14^TBN,108,15^FH^FD"
 msgstr "^FO248,170,1^A0N,14^TBN,108,15^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_small_label
-#, fuzzy
 msgid "^FO249,151,1^A0N,14^TBN,108,15^FH^FD"
 msgstr "^FO249,151,1^A0N,14^TBN,108,15^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_small_label
-#, fuzzy
 msgid "^FO249,151,1^A0N,25^TBN,108,26^FH^FD"
 msgstr "^FO249,151,1^A0N,25^TBN,108,26^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_small_label
-#, fuzzy
 msgid "^FO249,176,1^A0N,14^TBN,108,15^FH^FD"
 msgstr "^FO249,176,1^A0N,14^TBN,108,15^FH^FD"
 
@@ -5441,139 +5392,116 @@ msgstr "^FO35,5^BY1 ^BCN,80,Y,N,N ^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
-#, fuzzy
 msgid "^FO401,135,1^A0N,30^TBN,187,31^FH^FD"
 msgstr "^FO401,135,1^A0N,30^TBN,187,31^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
-#, fuzzy
 msgid "^FO401,153,1^A0N,30^TBN,187,31^FH^FD"
 msgstr "^FO401,153,1^A0N,30^TBN,187,31^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
-#, fuzzy
 msgid "^FO401,156,1^A0N,16^TBN,187,17^FH^FD"
 msgstr "^FO401,156,1^A0N,16^TBN,187,17^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
-#, fuzzy
 msgid "^FO401,160,1^A0N,16^TBN,187,17^FH^FD"
 msgstr "^FO401,160,1^A0N,16^TBN,187,17^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
-#, fuzzy
 msgid "^FO401,178,1^A0N,16^TBN,187,17^FH^FD"
 msgstr "^FO401,178,1^A0N,16^TBN,187,17^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
-#, fuzzy
 msgid "^FO435,64,1^A0N,24^TBN,201,25^FH^FD"
 msgstr "^FO435,64,1^A0N,24^TBN,201,25^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
-#, fuzzy
 msgid "^FO435,86,1^A0N,12^TBN,201,13^FH^FD"
 msgstr "^FO435,86,1^A0N,12^TBN,201,13^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
-#, fuzzy
 msgid "^FO442,60,1^A0N,24^TBN,201,25^FH^FD"
 msgstr "^FO442,60,1^A0N,24^TBN,201,25^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
-#, fuzzy
 msgid "^FO442,84,1^A0N,12^TBN,201,13^FH^FD"
 msgstr "^FO442,84,1^A0N,12^TBN,201,13^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_normal_label
-#, fuzzy
 msgid "^FO451,160,1^A0N,38^TBN,165,40^FH^FD"
 msgstr "^FO451,160,1^A0N,38^TBN,165,40^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_normal_label
-#, fuzzy
 msgid "^FO451,195,1^A0N,18^TBN,165,19^FH^FD"
 msgstr "^FO451,195,1^A0N,18^TBN,165,19^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
-#, fuzzy
 msgid "^FO452,188,1^A0N,18^TBN,165,19^FH^FD"
 msgstr "^FO452,188,1^A0N,18^TBN,165,19^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
-#, fuzzy
 msgid "^FO452,188,1^A0N,38^TBN,165,40^FH^FD"
 msgstr "^FO452,188,1^A0N,38^TBN,165,40^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
-#, fuzzy
 msgid "^FO452,223,1^A0N,18^TBN,165,19^FH^FD"
 msgstr "^FO452,223,1^A0N,18^TBN,165,19^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_small_label
-#, fuzzy
 msgid "^FO5,151^A0N,14,12^TBN,102,15^FH^FD"
 msgstr "^FO5,151^A0N,14,12^TBN,102,15^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
-#, fuzzy
 msgid "^FO5,156^A0N,16,13^TBN,172,17^FH^FD"
 msgstr "^FO5,156^A0N,16,13^TBN,172,17^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_small_label
-#, fuzzy
 msgid "^FO5,166^A0N,14,12^TBN,102,15^FH^FD"
 msgstr "^FO5,166^A0N,14,12^TBN,102,15^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
-#, fuzzy
 msgid "^FO5,173^A0N,16,13^TBN,172,17^FH^FD"
 msgstr "^FO5,173^A0N,16,13^TBN,172,17^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
-#, fuzzy
 msgid "^FO5,188^A0N,18,15^TBN,195,19^FH^FD"
 msgstr "^FO5,188^A0N,18,15^TBN,195,19^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
-#, fuzzy
 msgid "^FO5,208^A0N,18,15^TBN,195,19^FH^FD"
 msgstr "^FO5,208^A0N,18,15^TBN,195,19^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
-#, fuzzy
 msgid "^FO5,21^BXN,7,200,20,20^FH^FD"
 msgstr "^FO5,21^BXN,7,200,20,20^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_normal_label
-#, fuzzy
 msgid "^FO6,35^BXN,8,200,20,20^FH^FD"
 msgstr "^FO6,35^BXN,8,200,20,20^FH^FD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_small_label
-#, fuzzy
 msgid "^FO6,46^BXN,6,200,20,20^FH^FD"
 msgstr "^FO6,46^BXN,6,200,20,20^FH^FD"
 
@@ -5591,7 +5519,6 @@ msgstr "^FS"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
-#, fuzzy
 msgid ""
 "^FS\n"
 "^FO13,86^A0N,12^FB94,1,0,C^FH^FD"
@@ -5601,7 +5528,6 @@ msgstr ""
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
-#, fuzzy
 msgid ""
 "^FS\n"
 "^FO5,165^A0N,16^FB140,1,0,C^FH^FD"
@@ -5611,7 +5537,6 @@ msgstr ""
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_small_label
-#, fuzzy
 msgid ""
 "^FS\n"
 "^FO6,173^A0N,14^FB120,1,0,C^FH^FD"
@@ -5621,7 +5546,6 @@ msgstr ""
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_normal_label
-#, fuzzy
 msgid ""
 "^FS\n"
 "^FO6,200^A0N,20^FB160,1,0,C^FH^FD"
@@ -5631,7 +5555,6 @@ msgstr ""
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_small_label
-#, fuzzy
 msgid ""
 "^PW254\n"
 "^LL203\n"
@@ -5643,7 +5566,6 @@ msgstr ""
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_small_label
-#, fuzzy
 msgid ""
 "^PW254\n"
 "^LL203\n"
@@ -5655,7 +5577,6 @@ msgstr ""
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_alternative_label
-#, fuzzy
 msgid ""
 "^PW406\n"
 "^LL203"
@@ -5665,7 +5586,6 @@ msgstr ""
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_alternative_label
-#, fuzzy
 msgid ""
 "^PW406\n"
 "^LL203\n"
@@ -5678,7 +5598,6 @@ msgstr ""
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_jewelry_label
 #: model_terms:ir.ui.view,arch_db:product.qr_jewelry_label
-#, fuzzy
 msgid ""
 "^PW447\n"
 "^LL102"
@@ -5688,7 +5607,6 @@ msgstr ""
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.qr_normal_label
-#, fuzzy
 msgid ""
 "^PW457\n"
 "^LL254"
@@ -5698,7 +5616,6 @@ msgstr ""
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.barcode_normal_label
-#, fuzzy
 msgid ""
 "^PW457\n"
 "^LL254\n"
@@ -5796,21 +5713,18 @@ msgstr "custo do produto"
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
-#, fuzzy
 msgid "product: %(name)s"
 msgstr "produto: %(name)s"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
-#, fuzzy
 msgid "product: %(product_name)s"
 msgstr "produto: %(product_name)s"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
-#, fuzzy
 msgid "product: %(product_name)s with variant: %(variant_name)s"
 msgstr "produto: %(product_name)s com variante: %(variant_name)s"
 
@@ -5824,9 +5738,8 @@ msgstr "preço de venda"
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_pricelist_item.py:0
-#, fuzzy
 msgid "surcharge"
-msgstr "sobretaxa"
+msgstr "acréscimo"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_supplierinfo_form_view

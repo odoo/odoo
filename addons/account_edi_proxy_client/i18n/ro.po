@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-11 17:42+0000\n"
-"PO-Revision-Date: 2026-11-20 06:19+0000\n"
+"PO-Revision-Date: 2026-12-04 20:12+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "account_edi_proxy_client/ro/>\n"
@@ -39,17 +39,18 @@ msgid ""
 msgstr ""
 "\n"
 "Acest modul adaugă funcții generice pentru înregistrarea unei baze de date "
-"Odoo pe proxy-ul care primește date prin servicii web.\n"
-"- Un utilizator edi_proxy are un identificator unic pentru un anumit tip de "
-"proxy (de exemplu, l10n_it_edi sau peppol),\n"
-"care permite identificarea sa la primirea unui document adresat lui. Este "
-"asociat unei anumite companii dintr-o anumită\n"
+"Odoo pe serverul proxy care primește date prin solicitări de la servicii "
+"web.\n"
+"- Un utilizator `edi_proxy_user` are un identificator unic pentru un anumit "
+"tip de proxy (de exemplu, `l10n_it_edi` sau `peppol`), care\n"
+"permite identificarea lui la primirea unui document care îi este adresat. "
+"Este asociat unei anumite companii dintr-o anumită\n"
 "bază de date Odoo.\n"
-"- Funcțiile de criptare permit decriptarea datelor utilizatorului la "
+"- Funcțiile de criptare permit decriptarea tuturor datelor utilizatorului la "
 "primirea lor de la proxy.\n"
-"- Autentificarea oferă un nivel suplimentar de securitate împotriva "
-"uzurpării identității, în cazul în care cineva obține acces la baza de date "
-"a utilizatorului.\n"
+"- Autentificarea oferă un nivel suplimentar de securitate pentru a preveni "
+"uzurparea identității, dacă cineva obține acces la baza de date a "
+"utilizatorului.\n"
 
 #. module: account_edi_proxy_client
 #. odoo-python
@@ -58,8 +59,8 @@ msgid ""
 "A user already exists with theses credentials on our server. Please check "
 "your information."
 msgstr ""
-"Există deja un utilizator cu aceste credențiale pe serverul nostru. Vă rugăm "
-"să verificați informațiile."
+"Există deja un utilizator pe serverul nostru cu aceste date de "
+"autentificare. Verificați informațiile introduse."
 
 #. module: account_edi_proxy_client
 #. odoo-python
@@ -80,7 +81,7 @@ msgstr "Client proxy EDI pentru conturi"
 #. module: account_edi_proxy_client
 #: model_terms:ir.ui.view,arch_db:account_edi_proxy_client.view_form_account_edi_proxy_client_user
 msgid "Account Journal"
-msgstr "Jurnal de conturi"
+msgstr "Utilizator proxy EDI"
 
 #. module: account_edi_proxy_client
 #: model:ir.model.fields,field_description:account_edi_proxy_client.field_account_edi_proxy_client_user__active
@@ -132,7 +133,7 @@ msgstr "Mod de operare EDI"
 #. module: account_edi_proxy_client
 #: model:ir.model.fields,field_description:account_edi_proxy_client.field_account_edi_proxy_client_user__edi_identification
 msgid "Edi Identification"
-msgstr "Identificare EDI"
+msgstr "Identificator EDI"
 
 #. module: account_edi_proxy_client
 #. odoo-python
@@ -160,12 +161,12 @@ msgstr "ID"
 #. module: account_edi_proxy_client
 #: model:ir.model.fields,field_description:account_edi_proxy_client.field_account_edi_proxy_client_user__id_client
 msgid "Id Client"
-msgstr "ID Client"
+msgstr "ID client"
 
 #. module: account_edi_proxy_client
 #: model:ir.model.fields,field_description:account_edi_proxy_client.field_account_edi_proxy_client_user__write_uid
 msgid "Last Updated by"
-msgstr "Ultima actualizare de"
+msgstr "Ultima actualizare făcută de"
 
 #. module: account_edi_proxy_client
 #: model:ir.model.fields,field_description:account_edi_proxy_client.field_account_edi_proxy_client_user__write_date
@@ -190,7 +191,7 @@ msgstr "Tip proxy"
 #. module: account_edi_proxy_client
 #: model:ir.module.module,shortdesc:base.module_account_edi_proxy_client
 msgid "Proxy features for account_edi"
-msgstr "Funcționalități proxy pentru account_edi"
+msgstr "Funcționalități proxy pentru modulul account_edi"
 
 #. module: account_edi_proxy_client
 #: model:ir.model.fields,field_description:account_edi_proxy_client.field_account_edi_proxy_client_user__refresh_token
@@ -205,12 +206,12 @@ msgstr "Mod de testare"
 #. module: account_edi_proxy_client
 #: model:ir.model.fields,help:account_edi_proxy_client.field_account_edi_proxy_client_user__private_key_id
 msgid "The key to encrypt all the user's data"
-msgstr "Cheia pentru criptarea tuturor datelor utilizatorului"
+msgstr "Cheia folosită pentru criptarea tuturor datelor utilizatorului"
 
 #. module: account_edi_proxy_client
 #: model:ir.model.fields,help:account_edi_proxy_client.field_account_edi_proxy_client_user__edi_identification
 msgid "The unique id that identifies this user, typically the vat"
-msgstr "ID-ul unic care identifică acest utilizator, de obicei codul de TVA"
+msgstr "Identificatorul unic al utilizatorului, de obicei codul de TVA"
 
 #. module: account_edi_proxy_client
 #. odoo-python
@@ -219,8 +220,8 @@ msgid ""
 "The url that this service requested returned an error. The url it tried to "
 "contact was %(url)s. %(error_message)s"
 msgstr ""
-"URL-ul solicitat de acest serviciu a returnat o eroare. URL-ul încercat a "
-"fost %(url)s. %(error_message)s"
+"Solicitarea trimisă de acest serviciu către URL a returnat o eroare. URL-ul "
+"accesat a fost %(url)s. %(error_message)s"
 
 #. module: account_edi_proxy_client
 #. odoo-python
@@ -229,8 +230,8 @@ msgid ""
 "The url that this service requested returned an error. The url it tried to "
 "contact was %s"
 msgstr ""
-"URL-ul solicitat de acest serviciu a returnat o eroare. URL-ul încercat a "
-"fost %s"
+"Solicitarea trimisă de acest serviciu către URL a returnat o eroare. URL-ul "
+"accesat a fost %s"
 
 #. module: account_edi_proxy_client
 #. odoo-python
@@ -238,14 +239,12 @@ msgstr ""
 msgid ""
 "The url that this service tried to contact does not exist. The url was “%s”"
 msgstr ""
-"URL-ul pe care acest serviciu a încercat să îl contacteze nu există. URL-ul "
-"a fost “%s”"
+"URL-ul la care acest serviciu a încercat să se conecteze nu există: „%s”"
 
 #. module: account_edi_proxy_client
 #: model:ir.model.constraint,message:account_edi_proxy_client.constraint_account_edi_proxy_client_user_unique_active_company_proxy
 msgid "This company has an active user already created for this EDI type"
-msgstr ""
-"Această companie are deja un utilizator activ creat pentru acest tip EDI"
+msgstr "Această companie are deja un utilizator activ pentru acest tip de EDI"
 
 #. module: account_edi_proxy_client
 #: model:ir.model.fields,help:account_edi_proxy_client.field_account_edi_proxy_client_user__is_token_out_of_sync
@@ -254,14 +253,14 @@ msgid ""
 "the proxy server. It is set to True when the token needs to be refreshed or "
 "updated."
 msgstr ""
-"Acest câmp este folosit pentru a indica faptul că tokenul utilizatorului EDI "
-"nu este sincronizat cu serverul proxy. Este setat la True când tokenul "
-"trebuie reîmprospătat sau actualizat."
+"Acest câmp indică dacă tokenul utilizatorului EDI nu este sincronizat cu "
+"serverul proxy. Valoarea devine True când tokenul trebuie reîmprospătat sau "
+"actualizat."
 
 #. module: account_edi_proxy_client
 #: model:ir.model.constraint,message:account_edi_proxy_client.constraint_account_edi_proxy_client_user_unique_id_client
 msgid "This id_client is already used on another user."
-msgstr "Acest id_client este deja folosit de un alt utilizator."
+msgstr "Valoarea id_client este deja folosită de un alt utilizator."
 
 #. module: account_edi_proxy_client
 #: model:ir.model.fields,field_description:account_edi_proxy_client.field_account_edi_proxy_client_user__is_token_out_of_sync
@@ -271,4 +270,4 @@ msgstr "Token nesincronizat"
 #. module: account_edi_proxy_client
 #: model:ir.model.fields,field_description:account_edi_proxy_client.field_account_edi_proxy_client_user__token_sync_version
 msgid "Token Sync Version"
-msgstr "Versiune sincronizare token"
+msgstr "Versiunea de sincronizare a tokenului"

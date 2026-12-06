@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-11-20 06:16+0000\n"
+"PO-Revision-Date: 2026-12-04 22:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "auth_timeout/ro/>\n"
@@ -24,7 +24,7 @@ msgstr ""
 #. module: auth_timeout
 #: model:ir.model,name:auth_timeout.model_res_groups
 msgid "Access Groups"
-msgstr "Acces Grupuri"
+msgstr "Grupuri de acces"
 
 #. module: auth_timeout
 #: model:ir.module.module,summary:base.module_auth_timeout
@@ -34,7 +34,7 @@ msgstr "Solicită autentificarea după inactivitatea utilizatorului"
 #. module: auth_timeout
 #: model:ir.module.module,shortdesc:base.module_auth_timeout
 msgid "Auth Timeout"
-msgstr "Expirare autentificare"
+msgstr "Reautentificare după expirarea sesiunii"
 
 #. module: auth_timeout
 #: model:ir.model,name:auth_timeout.model_auth_totp_device
@@ -55,14 +55,13 @@ msgstr "Nume afișat"
 msgid ""
 "Enable two-factor authentication when the inactivity timeout is reached."
 msgstr ""
-"Activați autentificarea în doi pași când se atinge timpul de inactivitate."
+"Activați autentificarea cu doi factori la expirarea perioadei de "
+"inactivitate."
 
 #. module: auth_timeout
 #: model:ir.model.fields,help:auth_timeout.field_res_groups__lock_timeout_mfa
 msgid "Enable two-factor authentication when the session timeout is reached."
-msgstr ""
-"Activați autentificarea în doi pași când se atinge timpul de expirare a "
-"sesiunii."
+msgstr "Activați autentificarea cu doi factori la expirarea sesiunii."
 
 #. module: auth_timeout
 #: model:ir.model,name:auth_timeout.model_ir_http
@@ -72,12 +71,12 @@ msgstr "Rutare HTTP"
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__has_lock_timeout
 msgid "Has Lock Timeout"
-msgstr "Are timp de blocare"
+msgstr "Are limită de timp pentru sesiune"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__has_lock_timeout_inactivity
 msgid "Has Lock Timeout Inactivity"
-msgstr "Are timp de blocare inactivitate"
+msgstr "Are limită de timp pentru inactivitate"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_auth_totp_device__id
@@ -91,37 +90,37 @@ msgstr "ID"
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity
 msgid "Inactivity timeout"
-msgstr "Timp de expirare inactivitate"
+msgstr "Perioadă de inactivitate"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_2fa_selection
 msgid "Lock Timeout 2Fa Selection"
-msgstr "Blocare selecție timp de expirare 2FA"
+msgstr "Acțiune la expirarea sesiunii"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_delay_in_unit
 msgid "Lock Timeout Delay In Unit"
-msgstr "Blocare întârziere timp de expirare în unitate"
+msgstr "Durata până la reautentificare"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_delay_unit
 msgid "Lock Timeout Delay Unit"
-msgstr "Unitate de întârziere a timpului de expirare a blocării"
+msgstr "Unitatea de timp până la reautentificare"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity_2fa_selection
 msgid "Lock Timeout Inactivity 2Fa Selection"
-msgstr "Selecție de inactivitate a timpului de expirare a blocării 2FA"
+msgstr "Acțiune după expirarea perioadei de inactivitate"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity_delay_in_unit
 msgid "Lock Timeout Inactivity Delay In Unit"
-msgstr "Blocare întârziere timp de expirare inactivitate în unitate"
+msgstr "Durata inactivității până la reautentificare"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity_delay_unit
 msgid "Lock Timeout Inactivity Delay Unit"
-msgstr "Unitate de întârziere a timpului de expirare a blocării inactivității"
+msgstr "Unitatea de timp pentru perioada de inactivitate"
 
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
@@ -137,17 +136,18 @@ msgstr "Deconectare"
 #. module: auth_timeout
 #: model:ir.model.fields.selection,name:auth_timeout.selection__res_groups__lock_timeout_2fa_selection__with_2fa
 msgid "Logout with two-factor authentication"
-msgstr "Deconectare cu autentificare în doi pași"
+msgstr "Deconectare cu autentificare în doi factori"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity_mfa
 msgid "Require MFA on inactivity timeout"
-msgstr "Necesită MFA la expirarea timpului de inactivitate"
+msgstr ""
+"Solicită autentificarea în doi factori la expirarea perioadei de inactivitate"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_mfa
 msgid "Require MFA on session timeout"
-msgstr "Necesită MFA la expirarea sesiunii"
+msgstr "Solicită autentificarea în doi factori la expirarea sesiunii"
 
 #. module: auth_timeout
 #: model:ir.model.fields,help:auth_timeout.field_res_groups__has_lock_timeout_inactivity
@@ -163,17 +163,17 @@ msgstr "Necesită reautentificare după ultima conexiune a utilizatorului"
 #. module: auth_timeout
 #: model:ir.model.fields.selection,name:auth_timeout.selection__res_groups__lock_timeout_inactivity_2fa_selection__without_2fa
 msgid "Screen lock"
-msgstr "Blocare ecran"
+msgstr "Blocarea ecranului"
 
 #. module: auth_timeout
 #: model:ir.model.fields.selection,name:auth_timeout.selection__res_groups__lock_timeout_inactivity_2fa_selection__with_2fa
 msgid "Screen lock with two-factor authentication"
-msgstr "Blocare ecran cu autentificare în doi pași"
+msgstr "Blocarea ecranului cu autentificare în doi factori"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout
 msgid "Session timeout"
-msgstr "Timp de expirare sesiune"
+msgstr "Limită de timp a sesiunii"
 
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
@@ -210,7 +210,7 @@ msgstr ""
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
 msgid "Timeouts"
-msgstr "Timpuri de expirare"
+msgstr "Limite de timp"
 
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form

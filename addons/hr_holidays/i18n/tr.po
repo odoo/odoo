@@ -34,7 +34,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-16 07:33+0000\n"
+"PO-Revision-Date: 2026-12-04 02:33+0000\n"
 "Last-Translator: Burkay Yıldızhan <seyil@odoo.com>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-20/"
 "hr_holidays/tr/>\n"
@@ -43,7 +43,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -97,6 +97,31 @@ msgid ""
 "also possible in order to automatically create a meeting when a time off "
 "request is accepted by setting up a type of meeting in the time type.\n"
 msgstr ""
+"\n"
+"İzin taleplerini ve tahsislerini yönetin\n"
+"========================================\n"
+"\n"
+"Bu uygulama, şirketinizin izin takvimini yönetir. Çalışanların izin "
+"talebinde bulunmasına olanak tanır. Ardından yöneticiler izin taleplerini "
+"inceleyip onaylayabilir veya reddedebilir. Bu sayede şirket veya departman "
+"genelindeki izin planlamasını kontrol edebilirsiniz.\n"
+"\n"
+"Çeşitli izin türlerini (hastalık, ücretli izin vb.) yapılandırabilir ve izin "
+"tahsisini kullanarak bir çalışana veya departmana hızlıca izin tahsis "
+"edebilirsiniz. Bir çalışan, yeni bir izin tahsisi oluşturarak daha fazla "
+"izin günü talebinde de bulunabilir. Bu işlem (talep kabul edilirse) ilgili "
+"izin türü için kullanılabilir toplam gün sayısını artıracaktır.\n"
+"\n"
+"İzinleri aşağıdaki raporlar aracılığıyla farklı şekillerde takip "
+"edebilirsiniz:\n"
+"\n"
+"* İzin Özeti\n"
+"* Departmana Göre İzin\n"
+"* İzin Analizi\n"
+"\n"
+"Ayrıca, izin türünde bir toplantı türü ayarlayarak bir izin talebi kabul "
+"edildiğinde otomatik olarak toplantı oluşturulması için dahili bir ajandayla "
+"(CRM modülündeki Toplantılar) senkronizasyon da mümkündür.\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -2411,7 +2436,7 @@ msgstr "Reddedilenleri Hariç Tut"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/views/hr_leave_export.js:0
 msgid "External ID"
-msgstr ""
+msgstr "Harici Kimlik"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__employee_requests
@@ -4374,6 +4399,7 @@ msgid ""
 "The allocation balance can go negative when the deficit exceeds the "
 "available balance."
 msgstr ""
+"Açık, kullanılabilir bakiyeyi aştığında tahsis bakiyesi eksiye düşebilir."
 
 #. module: hr_holidays
 #. odoo-python
@@ -5765,6 +5791,9 @@ msgid ""
 "have already been taken for this time type. Changing it now would affect "
 "existing employee balances."
 msgstr ""
+"Bu izin türü için halihazırda bir veya daha fazla izin kullanıldığından "
+"'Süre Sayımı' ayarını değiştiremezsiniz. Şimdi değiştirmek mevcut çalışan "
+"bakiyelerini etkileyecektir."
 
 #. module: hr_holidays
 #. odoo-python

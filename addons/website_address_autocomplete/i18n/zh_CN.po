@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:41+0000\n"
 "PO-Revision-Date: 2026-10-28 08:03+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -19,6 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Weblate 2026.8.1\n"
+
+#. module: website_address_autocomplete
+#: model_terms:ir.ui.view,arch_db:website_address_autocomplete.res_config_settings_view_form_inherit_autocomplete_googleplaces
+msgid "(irreversible, change the API key afterwards to the new one)"
+msgstr ""
 
 #. module: website_address_autocomplete
 #: model_terms:ir.ui.view,arch_db:website_address_autocomplete.res_config_settings_view_form_inherit_autocomplete_googleplaces
@@ -37,6 +42,28 @@ msgid ""
 msgstr ""
 "<i class=\"oi\" data-icon=\"east\"/>\n"
 "                            启用 Google 项目的账单功能"
+
+#. module: website_address_autocomplete
+#: model_terms:ir.ui.view,arch_db:website_address_autocomplete.res_config_settings_view_form_inherit_autocomplete_googleplaces
+msgid ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            Enable the Places API (New) on your Google "
+"Project"
+msgstr ""
+
+#. module: website_address_autocomplete
+#: model_terms:ir.ui.view,arch_db:website_address_autocomplete.res_config_settings_view_form_inherit_autocomplete_googleplaces
+msgid ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            Get an API key"
+msgstr ""
+
+#. module: website_address_autocomplete
+#: model_terms:ir.ui.view,arch_db:website_address_autocomplete.res_config_settings_view_form_inherit_autocomplete_googleplaces
+msgid ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            Set up a Google Project for the Places API (New)"
+msgstr ""
 
 #. module: website_address_autocomplete
 #: model_terms:ir.ui.view,arch_db:website_address_autocomplete.res_config_settings_view_form_inherit_autocomplete_googleplaces
@@ -74,10 +101,26 @@ msgid "ID"
 msgstr "ID"
 
 #. module: website_address_autocomplete
+#. odoo-python
+#: code:addons/website_address_autocomplete/models/res_config_settings.py:0
+msgid "Only administrators can switch to the Places API (New)."
+msgstr ""
+
+#. module: website_address_autocomplete
 #. odoo-javascript
 #: code:addons/website_address_autocomplete/static/src/xml/autocomplete.xml:0
 msgid "Powered by Google"
 msgstr "谷歌技术提供"
+
+#. module: website_address_autocomplete
+#: model_terms:ir.ui.view,arch_db:website_address_autocomplete.res_config_settings_view_form_inherit_autocomplete_googleplaces
+msgid "Switch to the new one"
+msgstr ""
+
+#. module: website_address_autocomplete
+#: model_terms:ir.ui.view,arch_db:website_address_autocomplete.res_config_settings_view_form_inherit_autocomplete_googleplaces
+msgid "This API is deprecated."
+msgstr ""
 
 #. module: website_address_autocomplete
 #: model:ir.model,name:website_address_autocomplete.model_website
@@ -88,6 +131,11 @@ msgstr "网站"
 #: model:ir.module.module,shortdesc:base.module_website_address_autocomplete
 msgid "Website Address Autocomplete"
 msgstr "网站地址自动补全"
+
+#. module: website_address_autocomplete
+#: model:ir.model.fields,field_description:website_address_autocomplete.field_res_config_settings__website_google_places_use_api_new
+msgid "Website Google Places Use Api New"
+msgstr ""
 
 #. module: website_address_autocomplete
 #: model:ir.model.fields,field_description:website_address_autocomplete.field_res_config_settings__website_google_places_api_key

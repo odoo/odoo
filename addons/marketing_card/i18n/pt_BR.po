@@ -12,8 +12,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-10-30 16:18+0000\n"
-"Last-Translator: \"Maitê Dietze (madi)\" <madi@odoo.com>\n"
+"PO-Revision-Date: 2026-12-01 23:30+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
 "20/marketing_card/pt_BR/>\n"
 "Language: pt_BR\n"
@@ -21,7 +21,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: marketing_card
 #. odoo-python
@@ -157,13 +157,12 @@ msgstr "Ícone do tipo de atividade"
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/models/card_campaign.py:0
-#, fuzzy
 msgid ""
 "An error occurred while rendering a card for %(record_name)s. Try again or "
 "check the server logs for more details."
 msgstr ""
-"Um erro ocorreu ao renderizar um cartão para %(record_name)s. Tente "
-"novamente ou verifique os logs do servidor para mais detalhes."
+"Ocorreu um erro ao renderizar um cartão para %(record_name)s. Tente "
+"novamente ou verifique os logs do servidor para obter mais detalhes."
 
 #. module: marketing_card
 #: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_view_form
@@ -466,9 +465,8 @@ msgstr "Seguidores (parceiros)"
 
 #. module: marketing_card
 #: model:ir.module.module,summary:base.module_marketing_card
-#, fuzzy
 msgid "Generate dynamic shareable cards"
-msgstr "Gerar cartões compartilháveis dinâmicos"
+msgstr "Gerar cartões dinâmicos compartilháveis"
 
 #. module: marketing_card
 #: model:card.template,name:marketing_card.card_template_geometric
@@ -504,7 +502,6 @@ msgstr "Ajude-nos a compartilhar as notícias"
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/models/card_campaign.py:0
-#, fuzzy
 msgid "Hi everyone!"
 msgstr "Olá a todos!"
 
@@ -601,9 +598,8 @@ msgstr "Idioma"
 
 #. module: marketing_card
 #: model:ir.model.fields,help:marketing_card.field_mailing_mailing__card_lang
-#, fuzzy
 msgid "Language in which the cards will be rendered"
-msgstr "Idioma no qual os cartões serão renderizados"
+msgstr "Idioma em que os cartões serão renderizados"
 
 #. module: marketing_card
 #: model:ir.model.fields,field_description:marketing_card.field_card_campaign__write_uid
@@ -708,19 +704,17 @@ msgstr "Mensagens"
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/utils/linkedin_api.py:0
-#, fuzzy
 msgid "Missing LinkedIn app credentials."
-msgstr "Credenciais do aplicativo LinkedIn ausentes."
+msgstr "Credenciais do aplicativo do LinkedIn ausentes."
 
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/models/mailing_mailing.py:0
-#, fuzzy
 msgid ""
 "Missing target language for card campaign mailings:\n"
 "\t- %(mailing_names)s"
 msgstr ""
-"Idioma de destino ausente para e-mails de campanha de cartão:\n"
+"Idioma de destino ausente para os e-mails da campanha de cartões:\n"
 "\t- %(mailing_names)s"
 
 #. module: marketing_card
@@ -850,15 +844,13 @@ msgstr "Publicar sugestão"
 
 #. module: marketing_card
 #: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_linkedin_share_composer
-#, fuzzy
 msgid "Post Text"
-msgstr "Texto da postagem"
+msgstr "Texto da publicação"
 
 #. module: marketing_card
 #: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_linkedin_share_composer
-#, fuzzy
 msgid "Post on LinkedIn"
-msgstr "Postar no LinkedIn"
+msgstr "Publicar no LinkedIn"
 
 #. module: marketing_card
 #: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_preview
@@ -928,13 +920,12 @@ msgstr "ID do registro"
 
 #. module: marketing_card
 #: model:ir.model.fields,help:marketing_card.field_card_campaign__target_url
-#, fuzzy
 msgid ""
 "Redirection link for clicks on the cards, defaults to the relevant record or "
 "the home page."
 msgstr ""
-"Link de redirecionamento para cliques nos cartões, o padrão é o registro "
-"relevante ou a página inicial."
+"Link de redirecionamento para cliques nos cartões; por padrão, direciona "
+"para o registro correspondente ou para a página inicial."
 
 #. module: marketing_card
 #: model:ir.model.fields,field_description:marketing_card.field_card_campaign__render_model
@@ -1055,9 +1046,8 @@ msgstr "Modelo de compartilhamento"
 
 #. module: marketing_card
 #: model:card.campaign,request_title:marketing_card.card_campaign_campaign_1
-#, fuzzy
 msgid "Share the news with your community"
-msgstr "Compartilhe a novidade com sua comunidade"
+msgstr "Compartilhe a novidade com a sua comunidade"
 
 #. module: marketing_card
 #: model_terms:ir.ui.view,arch_db:marketing_card.card_campaign_preview
@@ -1136,14 +1126,12 @@ msgstr "Os marcadores não podem reutilizar nomes existentes."
 
 #. module: marketing_card
 #: model:ir.model.fields,field_description:marketing_card.field_card_campaign__target_url_placeholder
-#, fuzzy
 msgid "Target Url Placeholder"
-msgstr "Placeholder da URL de destino"
+msgstr "Marcador de posição da URL de destino"
 
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/models/card_campaign.py:0
-#, fuzzy
 msgid "Target record (if published) or Home page"
 msgstr "Registro de destino (se publicado) ou página inicial"
 
@@ -1155,15 +1143,13 @@ msgstr "Mensagem de agradecimento"
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/models/card_campaign.py:0
-#, fuzzy
 msgid "Thanks for your support."
 msgstr "Obrigado pelo seu apoio."
 
 #. module: marketing_card
 #: model:card.campaign,request_description:marketing_card.card_campaign_campaign_1
-#, fuzzy
 msgid "That will help us"
-msgstr "Isso nos ajudará"
+msgstr "Isso vai nos ajudar"
 
 #. module: marketing_card
 #. odoo-python
@@ -1178,13 +1164,11 @@ msgstr ""
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/utils/linkedin_api.py:0
-#, fuzzy
 msgid "The image is too large: %(image_size_human_readable)s"
 msgstr "A imagem é muito grande: %(image_size_human_readable)s"
 
 #. module: marketing_card
 #: model:card.campaign,content_section:marketing_card.card_campaign_campaign_1
-#, fuzzy
 msgid "This section is static"
 msgstr "Esta seção é estática"
 
@@ -1222,24 +1206,22 @@ msgstr "Ondas"
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/models/card_campaign.py:0
-#, fuzzy
 msgid ""
 "We'd love your help in getting the word out. Feel free to post these on your "
 "social channels!"
 msgstr ""
-"Adoraríamos sua ajuda para divulgar. Sinta-se à vontade para publicar isso "
-"em seus canais sociais!"
+"Adoraríamos contar com a sua ajuda para divulgar a novidade. Fique à vontade "
+"para publicar nas suas redes sociais!"
 
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/models/card_campaign.py:0
-#, fuzzy
 msgid ""
 "We've created these personalized cards to make it easy for you to share your "
 "involvement with your network."
 msgstr ""
-"Criamos estes cartões personalizados para facilitar o compartilhamento do "
-"seu envolvimento com sua rede."
+"Criamos esses cartões personalizados para facilitar o compartilhamento da "
+"sua participação com a sua rede."
 
 #. module: marketing_card
 #: model:card.campaign,content_sub_header:marketing_card.card_campaign_campaign_1
@@ -1259,16 +1241,14 @@ msgstr "Mapa Mundi"
 
 #. module: marketing_card
 #: model_terms:card.campaign,reward_message:marketing_card.card_campaign_campaign_1
-#, fuzzy
 msgid "You just leveled up your exposure!"
-msgstr "Você acabou de aumentar sua exposição!"
+msgstr "Você acabou de aumentar sua visibilidade!"
 
 #. module: marketing_card
 #. odoo-python
 #: code:addons/marketing_card/utils/linkedin_api.py:0
-#, fuzzy
 msgid "You must be authentified with LinkedIn to do this."
-msgstr "Você deve estar autenticado no LinkedIn para fazer isso."
+msgstr "Você precisa estar autenticado no LinkedIn para fazer isso."
 
 #. module: marketing_card
 #. odoo-python

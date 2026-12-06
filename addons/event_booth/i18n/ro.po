@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-11-20 06:16+0000\n"
+"PO-Revision-Date: 2026-12-05 13:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "event_booth/ro/>\n"
@@ -33,17 +33,17 @@ msgstr ""
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_booked_template
 msgid "<b>Renter Email</b>:"
-msgstr "<b>Email chiriaș</b>:"
+msgstr "<b>E-mailul expozantului</b>:"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_booked_template
 msgid "<b>Renter Name</b>:"
-msgstr "<b>Nume chiriaș</b>:"
+msgstr "<b>Numele expozantului</b>:"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_booked_template
 msgid "<b>Renter Phone</b>:"
-msgstr "<b>Telefon chiriaș</b>:"
+msgstr "<b>Telefonul expozantului</b>:"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_event_view_form
@@ -54,7 +54,7 @@ msgstr "<span class=\"o_stat_text\">Standuri</span>"
 #: model_terms:event.booth.category,description:event_booth.event_booth_category_premium
 #: model_terms:event.booth.category,description:event_booth.event_booth_category_standard
 msgid "<span>1 Branded Booth</span>"
-msgstr "<span>1 stand branduit</span>"
+msgstr "<span>1 stand cu branding</span>"
 
 #. module: event_booth
 #: model_terms:event.booth.category,description:event_booth.event_booth_category_premium
@@ -86,13 +86,13 @@ msgstr "<span>2 birouri</span>"
 #. module: event_booth
 #: model_terms:event.booth.category,description:event_booth.event_booth_category_vip
 msgid "<span>2 x 46\" display screens</span>"
-msgstr "<span>2 x ecrane de afișaj de 46\"</span>"
+msgstr "<span>2 ecrane de afișaj de 46″</span>"
 
 #. module: event_booth
 #: model_terms:event.booth.category,description:event_booth.event_booth_category_premium
 #: model_terms:event.booth.category,description:event_booth.event_booth_category_standard
 msgid "<span>46\" display screen</span>"
-msgstr "<span>Ecran de afișaj de 46\"</span>"
+msgstr "<span>Ecran de afișaj de 46″</span>"
 
 #. module: event_booth
 #: model_terms:event.booth.category,description:event_booth.event_booth_category_premium
@@ -115,7 +115,7 @@ msgstr "<span>8m²</span>"
 #: model_terms:event.booth.category,description:event_booth.event_booth_category_standard
 #: model_terms:event.booth.category,description:event_booth.event_booth_category_vip
 msgid "<span>Logo &amp; link on website</span>"
-msgstr "<span>Logo &amp; link pe site</span>"
+msgstr "<span>Siglă și link pe site</span>"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__message_needaction
@@ -135,7 +135,7 @@ msgstr "Activități"
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__activity_exception_decoration
 msgid "Activity Exception Decoration"
-msgstr "Decorare excepție activitate"
+msgstr "Decorarea excepției activității"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__activity_plans_ids
@@ -161,7 +161,7 @@ msgstr "Arhivat"
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__message_attachment_count
 msgid "Attachment Count"
-msgstr "Număr atașamente"
+msgstr "Număr de atașamente"
 
 #. module: event_booth
 #: model:ir.model.fields.selection,name:event_booth.selection__event_booth__state__available
@@ -218,7 +218,9 @@ msgstr "Categorie stand"
 #. module: event_booth
 #: model:ir.model.fields,help:event_booth.field_event_event__event_booth_category_available_ids
 msgid "Booth Category for which booths are still available. Used in frontend"
-msgstr "categorii de stand libere. Folosit de frontend"
+msgstr ""
+"Categoria de standuri în care mai există standuri disponibile. Folosită în "
+"interfața site-ului"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_category_view_form
@@ -232,8 +234,8 @@ msgid ""
 "Booth categories are used to represent the different types of booths you "
 "rent (Premium Booth, Table and Chairs, ...)"
 msgstr ""
-"Categorii de standuri sunt folosite pentru a reprezenta diferitele tipuri de "
-"standuri pe care le închiriați (Stand Premium, Masă și Scaune, ...)"
+"Categoriile de standuri reprezintă diferitele tipuri de standuri pe care le "
+"puteți închiria (stand premium, masă și scaune etc.)"
 
 #. module: event_booth
 #: model:ir.actions.act_window,name:event_booth.event_booth_action
@@ -253,9 +255,7 @@ msgstr "Standuri"
 #: model_terms:ir.actions.act_window,help:event_booth.event_booth_action_from_event
 #: model_terms:ir.actions.act_window,help:event_booth.event_type_booth_action
 msgid "Booths are the physical stands that you rent during your event."
-msgstr ""
-"Standurile sunt standurile fizice pe care le închiriați în timpul "
-"evenimentului."
+msgstr "Standurile sunt spații fizice închiriate pentru eveniment."
 
 #. module: event_booth
 #: model_terms:ir.actions.act_window,help:event_booth.event_booth_action
@@ -313,52 +313,52 @@ msgstr "Eveniment"
 #: model:ir.model,name:event_booth.model_event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_view_search
 msgid "Event Booth"
-msgstr "Stand pentru evenimente"
+msgstr "Stand pentru eveniment"
 
 #. module: event_booth
 #: model:ir.model,name:event_booth.model_event_booth_category
 #: model:ir.model.fields,field_description:event_booth.field_event_event__event_booth_category_ids
 msgid "Event Booth Category"
-msgstr "Categoria de stand"
+msgstr "Categoria standului pentru eveniment"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_event__event_booth_category_available_ids
 msgid "Event Booth Category Available"
-msgstr "Categorie de stand pentru evenimente disponibilă"
+msgstr "Categorie de standuri disponibile pentru eveniment"
 
 #. module: event_booth
 #: model:ir.model,name:event_booth.model_event_type_booth
 msgid "Event Booth Template"
-msgstr "Șablon stand de evenimente"
+msgstr "Șablon pentru standuri de eveniment"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__event_type_id
 #: model:ir.model.fields,field_description:event_booth.field_event_type_booth__event_type_id
 msgid "Event Category"
-msgstr "Categoria Evenimentului"
+msgstr "Categoria evenimentului"
 
 #. module: event_booth
 #: model:ir.model,name:event_booth.model_event_type
 msgid "Event Template"
-msgstr "Șablon Eveniment"
+msgstr "Șablon de eveniment"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_type_booth_view_form_from_type
 msgid "Event Type Booth"
-msgstr "Tip stand eveniment"
+msgstr "Tip de stand pentru eveniment"
 
 #. module: event_booth
 #: model:ir.actions.act_window,name:event_booth.event_type_booth_action
 #: model_terms:ir.ui.view,arch_db:event_booth.event_type_booth_view_search
 #: model_terms:ir.ui.view,arch_db:event_booth.event_type_booth_view_tree_from_type
 msgid "Event Type Booths"
-msgstr "Tipuri standuri eveniment"
+msgstr "Tipuri de standuri pentru evenimente"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_view_graph
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_view_pivot
 msgid "Event booth"
-msgstr "Stand eveniment"
+msgstr "Stand pentru eveniment"
 
 #. module: event_booth
 #: model:ir.module.module,shortdesc:base.module_event_booth
@@ -373,7 +373,7 @@ msgstr "Urmăritori"
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__message_partner_ids
 msgid "Followers (Partners)"
-msgstr "Urmăritori (Parteneri)"
+msgstr "Urmăritori (parteneri)"
 
 #. module: event_booth
 #: model:event.booth,name:event_booth.event_booth_20_event_7
@@ -417,13 +417,14 @@ msgstr "Iconiță pentru a indica o activitate excepțională."
 #. module: event_booth
 #: model:ir.model.fields,help:event_booth.field_event_booth__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr "Dacă este bifat, mesajele noi necesită atenția dvs."
+msgstr ""
+"Dacă este bifată această casetă, mesajele noi necesită atenția dumneavoastră."
 
 #. module: event_booth
 #: model:ir.model.fields,help:event_booth.field_event_booth__message_has_error
 #: model:ir.model.fields,help:event_booth.field_event_booth__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr "Dacă este bifat, unele mesaje au o eroare de livrare."
+msgstr "Dacă este bifată această casetă, unele mesaje au o eroare de livrare."
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth_category__image_1920
@@ -453,7 +454,7 @@ msgstr "Imagine 512"
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__is_available
 msgid "Is Available"
-msgstr "Este Valabil"
+msgstr "Este disponibil"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__message_is_follower
@@ -465,7 +466,7 @@ msgstr "Este urmăritor"
 #: model:ir.model.fields,field_description:event_booth.field_event_booth_category__write_uid
 #: model:ir.model.fields,field_description:event_booth.field_event_type_booth__write_uid
 msgid "Last Updated by"
-msgstr "Ultima actualizare de"
+msgstr "Ultima actualizare făcută de"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__write_date
@@ -512,12 +513,12 @@ msgstr "Nume"
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr "Următorul eveniment din calendarul de activități"
+msgstr "Evenimentul din calendar al următoarei activități"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__activity_date_deadline
 msgid "Next Activity Deadline"
-msgstr "Următoarea dată limită pentru activitate"
+msgstr "Termenul următoarei activități"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__activity_summary
@@ -532,22 +533,22 @@ msgstr "Următorul tip de activitate"
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__message_needaction_counter
 msgid "Number of Actions"
-msgstr "Număr acțiuni"
+msgstr "Numărul de acțiuni"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__message_has_error_counter
 msgid "Number of errors"
-msgstr "Număr erori"
+msgstr "Numărul de erori"
 
 #. module: event_booth
 #: model:ir.model.fields,help:event_booth.field_event_booth__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr "Număr de mesaje care necesită acțiune"
+msgstr "Numărul mesajelor care necesită acțiune"
 
 #. module: event_booth
 #: model:ir.model.fields,help:event_booth.field_event_booth__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr "Număr de mesaje cu eroare de livrare"
+msgstr "Numărul mesajelor cu eroare de livrare"
 
 #. module: event_booth
 #: model:event.booth,name:event_booth.event_booth_10_event_7
@@ -569,17 +570,17 @@ msgstr "OpenWood Demonstrator 3"
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_view_form_quick_create
 #: model_terms:ir.ui.view,arch_db:event_booth.event_type_booth_view_form_from_type
 msgid "Pick a Booth Category..."
-msgstr "Alege o categorie de stand..."
+msgstr "Alegeți o categorie de standuri..."
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_view_form_from_event
 msgid "Pick a Renter..."
-msgstr "Alege un chiriaș..."
+msgstr "Alegeți un expozant..."
 
 #. module: event_booth
 #: model:event.booth.category,name:event_booth.event_booth_category_premium
 msgid "Premium Booth"
-msgstr "Stand Premium"
+msgstr "Stand premium"
 
 #. module: event_booth
 #: model:event.booth,name:event_booth.event_booth_3_event_0
@@ -591,14 +592,14 @@ msgstr "Stand Premium A4"
 #: model:event.booth,name:event_booth.event_booth_2_event_3
 #: model:event.type.booth,name:event_booth.event_type_booth_demo_exhibition_2
 msgid "Premium Showbooth 1"
-msgstr "Stand de prezentare Premium 1"
+msgstr "Stand de prezentare premium 1"
 
 #. module: event_booth
 #: model:event.booth,name:event_booth.event_booth_3_event_2
 #: model:event.booth,name:event_booth.event_booth_3_event_3
 #: model:event.type.booth,name:event_booth.event_type_booth_demo_exhibition_3
 msgid "Premium Showbooth 2"
-msgstr "Stand de prezentare Premium 2"
+msgstr "Stand de prezentare premium 2"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__rating_ids
@@ -608,24 +609,24 @@ msgstr "Evaluări"
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__partner_id
 msgid "Renter"
-msgstr "Chiriaș"
+msgstr "Expozant"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__contact_email
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_view_search
 msgid "Renter Email"
-msgstr "Email chiriaș"
+msgstr "E-mailul expozantului"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__contact_name
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_view_search
 msgid "Renter Name"
-msgstr "Nume chiriaș"
+msgstr "Numele expozantului"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__contact_phone
 msgid "Renter Phone"
-msgstr "Telefon chiriaș"
+msgstr "Telefonul expozantului"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__activity_user_id
@@ -659,7 +660,7 @@ msgstr "Stand de prezentare 2"
 #. module: event_booth
 #: model:event.booth.category,name:event_booth.event_booth_category_standard
 msgid "Standard Booth"
-msgstr "Stand Standard"
+msgstr "Stand standard"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__state
@@ -675,19 +676,19 @@ msgid ""
 "Planned: Future activities."
 msgstr ""
 "Stare bazată pe activități\n"
-"Depășit: Data scadentă a trecut deja\n"
-"Astăzi: Data activității este astăzi\n"
-"Planificat: Activități viitoare."
+"Depășit: termenul a trecut deja\n"
+"Astăzi: data activității este astăzi\n"
+"Planificat: activități viitoare."
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_event__event_booth_count
 msgid "Total Booths"
-msgstr "Total standuri"
+msgstr "Număr total de standuri"
 
 #. module: event_booth
 #: model:ir.model.fields,help:event_booth.field_event_booth__activity_exception_decoration
 msgid "Type of the exception activity on record."
-msgstr "Tipul activității de excepție înregistrate."
+msgstr "Tipul activității excepționale asociate înregistrării."
 
 #. module: event_booth
 #: model:ir.model.fields.selection,name:event_booth.selection__event_booth__state__unavailable
@@ -708,22 +709,22 @@ msgstr "Stand VIP A5"
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_category_view_form
 msgid "e.g. \"Those stands will be place near the entrance and...\""
-msgstr "ex. \"Aceste standuri vor fi amplasate lângă intrare și...\""
+msgstr "de ex.: „Standurile vor fi amplasate lângă intrare...”"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_view_form_from_event
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_view_form_quick_create
 #: model_terms:ir.ui.view,arch_db:event_booth.event_type_booth_view_form_from_type
 msgid "e.g. First Booth Alley 1"
-msgstr "ex. Primul stand Aleea 1"
+msgstr "de ex.: primul stand, Aleea 1"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_category_view_form
 msgid "e.g. Premium Booth"
-msgstr "ex. Stand Premium"
+msgstr "de ex.: stand premium"
 
 msgid "Website Messages"
-msgstr "Mesaje website"
+msgstr "Mesaje de pe site"
 
 msgid "Website communication history"
-msgstr "Istoric comunicare website"
+msgstr "Istoricul comunicării pe site"

@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:38+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-11-26 08:23+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/project/"
@@ -389,10 +389,10 @@ msgid ""
 "        "
 msgstr ""
 "<div>\n"
-"    <t t-out=\"object.partner_id.name or '顧客'\">Brandon Freeman</t>様<br>"
-"<br>\n"
-"    この度は、お問い合わせいただきありがとうございます。当社のプロダクト/"
-"サービスにご関心をお寄せいただき、誠にありがとうございます。<br>\n"
+"    <t t-out=\"object.partner_id.name or '顧客'\">Brandon Freeman</t>様"
+"<br><br>\n"
+"    この度は、お問い合わせいただきありがとうございます。当社のプロダクト/サー"
+"ビスにご関心をお寄せいただき、誠にありがとうございます。<br>\n"
 "    現在、担当チームにてお問い合わせ内容を確認しております。できる限り早く"
 "メールにてご返信いたします。<br>\n"
 "    それまでの間にご不明な点やご質問などがございましたら、どうぞお気軽にお知"
@@ -413,8 +413,8 @@ msgid ""
 "<i class=\"d-none d-md-inline oi oi-fw me-2\" data-icon=\"label\" "
 "title=\"Tags\"/>"
 msgstr ""
-"<i class=\"d-none d-md-inline oi oi-fw me-2\" data-icon=\"label\" "
-"title=\"タグ\"/>"
+"<i class=\"d-none d-md-inline oi oi-fw me-2\" data-icon=\"label\" title=\"タ"
+"グ\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -487,8 +487,8 @@ msgid ""
 "Manager\" title=\"Project Manager\" data-tooltip=\"Project Manager\"/>"
 msgstr ""
 "<i class=\"oi oi-filled me-2\" data-icon=\"person\" aria-label=\"Project "
-"Manager\" title=\"プロジェクトマネジャー\" data-"
-"tooltip=\"プロジェクトマネジャー\"/>"
+"Manager\" title=\"プロジェクトマネジャー\" data-tooltip=\"プロジェクトマネ"
+"ジャー\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_milestone_view_kanban
@@ -540,14 +540,14 @@ msgid ""
 "title=\"Unhappy\"/>"
 msgstr ""
 "<i class=\"oi oi-fw o_button_icon text-success\" data-"
-"icon=\"sentiment_satisfied\" invisible=\"rating_avg &lt; 3.66\" title=\"満"
-"足\"/>\n"
+"icon=\"sentiment_satisfied\" invisible=\"rating_avg &lt; 3.66\" title=\"満足"
+"\"/>\n"
 "                            <i class=\"oi oi-fw o_button_icon text-warning\" "
 "data-icon=\"sentiment_neutral\" invisible=\"rating_avg &lt; 2.33 or "
 "rating_avg &gt;= 3.66\" title=\"普通\"/>\n"
 "                            <i class=\"oi oi-fw o_button_icon text-danger\" "
-"data-icon=\"sentiment_sad\" invisible=\"rating_avg &gt;= 2.33\" title=\"不"
-"満\"/>"
+"data-icon=\"sentiment_sad\" invisible=\"rating_avg &gt;= 2.33\" title=\"不満"
+"\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_task_form2
@@ -995,8 +995,8 @@ msgid ""
 "Add project-specific property fields to tasks to better customize your "
 "project management process."
 msgstr ""
-"プロジェクト管理プロセスをより適切にカスタマイズできるよう、タスクに"
-"プロジェクト固有のプロパティフィールドを追加してください。"
+"プロジェクト管理プロセスをより適切にカスタマイズできるよう、タスクにプロジェ"
+"クト固有のプロパティフィールドを追加してください。"
 
 #. module: project
 #. odoo-javascript
@@ -1035,8 +1035,8 @@ msgid ""
 "Advanced Edit: create and update tasks, change their priority, and move them "
 "between stages."
 msgstr ""
-"詳細編集：タスクの作成・更新、優先度の変更、およびステージ間の移動ができます"
-"。"
+"詳細編集：タスクの作成・更新、優先度の変更、およびステージ間の移動ができま"
+"す。"
 
 #. module: project
 #. odoo-javascript
@@ -1516,8 +1516,8 @@ msgid ""
 "Check the stage tracker on tasks to quickly spot bottlenecks in your project "
 "workflow."
 msgstr ""
-"タスクのステージトラッカーを確認すると、プロジェクトワークフローの"
-"ボトルネックをすばやく特定できます。"
+"タスクのステージトラッカーを確認すると、プロジェクトワークフローのボトルネッ"
+"クをすばやく特定できます。"
 
 #. module: project
 #. odoo-javascript
@@ -1852,8 +1852,8 @@ msgid ""
 "Create reusable task templates to quickly set up tasks and standardize your "
 "workflows."
 msgstr ""
-"タスクを素早く設定し、ワークフローを標準化するための再利用可能な"
-"タスクテンプレートを作成します。"
+"タスクを素早く設定し、ワークフローを標準化するための再利用可能なタスクテンプ"
+"レートを作成します。"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_task__create_date
@@ -3227,6 +3227,11 @@ msgid "Milestones"
 msgstr "マイルストン"
 
 #. module: project
+#: model:ir.model.fields,field_description:project.field_project_project__milestone_progress
+msgid "Milestones Reached"
+msgstr ""
+
+#. module: project
 #. odoo-javascript
 #: code:addons/project/static/src/views/project_task_kanban/project_task_kanban_examples.js:0
 msgid "Mixing"
@@ -3401,6 +3406,11 @@ msgstr "次の活動概要"
 #: model:ir.model.fields,field_description:project.field_project_update__activity_type_id
 msgid "Next Activity Type"
 msgstr "次の活動タイプ"
+
+#. module: project
+#: model:ir.model.fields,field_description:project.field_project_project__next_milestone_id
+msgid "Next Milestone"
+msgstr ""
 
 #. module: project
 #: model:res.groups.privilege,placeholder:project.res_groups_privilege_project
@@ -4230,8 +4240,8 @@ msgstr ""
 "\n"
 "• 内部ユーザは、プロジェクトアプリケーションへのアクセス権がない場合でも、直"
 "接リンクからタスクを開くことができます。\n"
-"• プロジェクト管理者は、チームメンバでなくてもプライベートプロジェクトに"
-"アクセスできます。"
+"• プロジェクト管理者は、チームメンバでなくてもプライベートプロジェクトにアク"
+"セスできます。"
 
 #. module: project
 #. odoo-javascript
@@ -4991,9 +5001,9 @@ msgid ""
 "property."
 msgstr ""
 "マイルストーン、タグ、または専用のプロパティを使用して、タスクをスプリントご"
-"とに整理できます。各スプリントの終了時には、リストに残っているタスクを選択し"
-"、マイルストーン、タグ、またはプロパティを編集するだけで、次のスプリントへ一"
-"括で移動できます。"
+"とに整理できます。各スプリントの終了時には、リストに残っているタスクを選択"
+"し、マイルストーン、タグ、またはプロパティを編集するだけで、次のスプリントへ"
+"一括で移動できます。"
 
 #. module: project
 #. odoo-javascript
@@ -5609,8 +5619,8 @@ msgstr "当時、タスクの説明は空欄でした。"
 #: code:addons/project/report/project_task_burndown_chart_report.py:0
 msgid "The view must be grouped by date and by Stage - Burndown chart"
 msgstr ""
-"ビューは「日付」と「ステージ」でグループ化する必要があります - "
-"バーンダウンチャート"
+"ビューは「日付」と「ステージ」でグループ化する必要があります - バーンダウン"
+"チャート"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.portal_my_projects
@@ -6103,8 +6113,8 @@ msgid ""
 "Use keywords in the title to set task details automatically. For example, "
 "type:<br>"
 msgstr ""
-"タイトル内のキーワードを使用して、タスクの詳細を自動的に設定します。たとえば"
-"、次のように入力します：<br>"
+"タイトル内のキーワードを使用して、タスクの詳細を自動的に設定します。たとえ"
+"ば、次のように入力します：<br>"
 
 #. module: project
 #: model_terms:ir.actions.act_window,help:project.project_tags_action
@@ -6621,8 +6631,8 @@ msgid ""
 "icon to see tasks waiting on other ones. Once a task is marked as complete "
 "or cancelled, all of its dependencies will be unblocked."
 msgstr ""
-"アイコンで他のタスクを待機しているタスクを表示します。タスクが完了または"
-"キャンセルとしてマークされると、すべての依存関係のブロックが解除されます。"
+"アイコンで他のタスクを待機しているタスクを表示します。タスクが完了またはキャ"
+"ンセルとしてマークされると、すべての依存関係のブロックが解除されます。"
 
 #. module: project
 #. odoo-javascript

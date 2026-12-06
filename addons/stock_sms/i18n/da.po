@@ -13,16 +13,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:43+0000\n"
-"PO-Revision-Date: 2026-09-09 14:04+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
-"stock_sms/da/>\n"
+"PO-Revision-Date: 2026-12-03 10:59+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/stock_sms/"
+"da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: stock_sms
 #: model:sms.template,body:stock_sms.sms_template_data_stock_delivery
@@ -40,11 +40,22 @@ msgid ""
 "'carrier_tracking_ref') and object.carrier_tracking_ref else '') }}\n"
 "            "
 msgstr ""
+"\n"
+"                {{ (object.company_id.name + ': Din ordre nr. ' + "
+"object.origin + ' er afhentet.' if object.origin else object.company_id.name "
+"+ ': Din ordre er afhentet.') if hasattr(object, 'delivery_type') and "
+"object.delivery_type == 'in_store' else (object.company_id.name + ': Vi er "
+"glade for at kunne fortælle, at din ordre nr. ' + object.origin + ' er "
+"afsendt.' if object.origin else object.company_id.name + ': Vi er glade for "
+"at kunne fortælle, at din ordre er afsendt.') + (' Dit sporingsnummer er ' + "
+"(object.carrier_tracking_ref) + '.' if hasattr(object, "
+"'carrier_tracking_ref') and object.carrier_tracking_ref else '') }}\n"
+"            "
 
 #. module: stock_sms
 #: model:ir.model,name:stock_sms.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Virksomhed"
 
 #. module: stock_sms
 #: model:ir.model,name:stock_sms.model_res_config_settings
@@ -134,18 +145,18 @@ msgstr "SMS-skabelon"
 #: model:ir.model.fields,help:stock_sms.field_res_company__stock_sms_confirmation_template_id
 #: model:ir.model.fields,help:stock_sms.field_res_config_settings__stock_sms_confirmation_template_id
 msgid "SMS sent to the customer once the order is delivered."
-msgstr ""
+msgstr "SMS sendt til kunden, når ordren er leveret."
 
 #. module: stock_sms
 #: model:ir.module.module,description:base.module_stock_sms
 #: model:ir.module.module,summary:base.module_stock_sms
 msgid "Send text messages when final stock move"
-msgstr ""
+msgstr "Send SMS'er ved sidste lagerbevægelse"
 
 #. module: stock_sms
 #: model:ir.module.module,shortdesc:base.module_stock_sms
 msgid "Stock - SMS"
-msgstr ""
+msgstr "Lager - SMS"
 
 #. module: stock_sms
 #: model:ir.model,name:stock_sms.model_stock_picking

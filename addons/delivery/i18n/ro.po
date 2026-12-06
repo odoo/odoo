@@ -16,7 +16,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-11-20 06:17+0000\n"
+"PO-Revision-Date: 2026-12-05 11:13+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "delivery/ro/>\n"
@@ -311,7 +311,7 @@ msgstr "Bazat pe reguli"
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__can_generate_return
 msgid "Can Generate Return"
-msgstr "Poate genera returnare"
+msgstr "Poate genera retururi"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_price_rule__carrier_id
@@ -331,14 +331,14 @@ msgstr "Tarifele transportatorului exportate"
 #. module: delivery
 #: model:ir.model.fields.selection,name:delivery.selection__payment_provider__custom_mode__cash_on_delivery
 msgid "Cash On Delivery"
-msgstr "Numerar la livrare"
+msgstr "Plată ramburs"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__allow_cash_on_delivery
 #: model:payment.method,name:delivery.payment_method_cash_on_delivery
 #: model:payment.provider,name:delivery.payment_provider_cod
 msgid "Cash on Delivery"
-msgstr "Numerar la livrare"
+msgstr "Plată ramburs"
 
 #. module: delivery
 #. odoo-python
@@ -431,7 +431,7 @@ msgstr "Creat de"
 #: model:ir.model.fields,field_description:delivery.field_delivery_price_rule__create_date
 #: model:ir.model.fields,field_description:delivery.field_delivery_zip_prefix__create_date
 msgid "Created on"
-msgstr "Creat în"
+msgstr "Creat la"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_choose_delivery_carrier__currency_id
@@ -615,7 +615,7 @@ msgstr "Destinație"
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__sequence
 msgid "Determine the display order"
-msgstr "Determină ordinea de afișare"
+msgstr "Stabiliți ordinea de afișare"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_choose_delivery_carrier__display_name
@@ -644,9 +644,11 @@ msgid ""
 "            UPS Express, UPS Standard) with a set of pricing rules attached\n"
 "            to each method."
 msgstr ""
-"Fiecare operator (de exemplu UPS) poate avea mai multe metode de livrare (de "
-"exemplu UPS Express, UPS Standard) cu un set de reguli de prețuri atașate "
-"fiecărei metode."
+"Fiecare transportator (de ex. UPS) poate avea mai multe metode de livrare "
+"(de ex.\n"
+"            UPS Express, UPS Standard), fiecare cu propriul set de reguli de "
+"tarifare\n"
+"            asociat metodei."
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__prod_environment
@@ -674,9 +676,9 @@ msgid ""
 "Real Cost: the customer will be invoiced the real cost of the shipping, the "
 "cost of theshipping will be updated on the SO after the delivery."
 msgstr ""
-"Cost estimat: clientul va fi facturat cu costul estimat al transportului.\n"
-"Cost real: clientul va fi facturat cu costul real al transportului, costul "
-"transportului va fi actualizat pe SO după livrare."
+"Cost estimat: clientului i se va factura costul estimat al transportului.\n"
+"Cost real: clientului i se va factura costul real al transportului, iar "
+"costul va fi actualizat în comanda de vânzare după livrare."
 
 #. module: delivery
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__invoice_policy__estimated
@@ -692,8 +694,8 @@ msgstr "Etichete Excluse"
 #: model:ir.model.fields,help:delivery.field_sale_order__carrier_id
 msgid "Fill this field if you plan to invoice the shipping based on picking."
 msgstr ""
-"Completați acest câmp dacă intenționați să facturați expedierea pe baza "
-"alegerii."
+"Completați acest câmp dacă intenționați să facturați transportul pe baza "
+"transferului de stoc."
 
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
@@ -718,7 +720,7 @@ msgstr "Marjă fixă"
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__fixed_price
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__delivery_type__fixed
 msgid "Fixed Price"
-msgstr "Preț fixat"
+msgstr "Preț fix"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__free_over
@@ -728,17 +730,17 @@ msgstr "Gratuit dacă valoarea comenzii este mai mare"
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__return_label_on_delivery
 msgid "Generate Return Label"
-msgstr "Generați eticheta de returnare"
+msgstr "Generează eticheta de retur"
 
 #. module: delivery
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__integration_level__rate
 msgid "Get Rate"
-msgstr "Obține preț"
+msgstr "Obține tariful"
 
 #. module: delivery
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__integration_level__rate_and_ship
 msgid "Get Rate and Create Shipment"
-msgstr "Obține preț și creează livrare"
+msgstr "Obține tariful și creează expedierea"
 
 #. module: delivery
 #. odoo-javascript
@@ -777,8 +779,8 @@ msgid ""
 "If the order total amount (shipping excluded) is above or equal to this "
 "value, the customer benefits from a free shipping."
 msgstr ""
-"Dacă valoarea totală a comenzii (fără transport) este egală cu sau mai mare "
-"decât această valoare, clientul beneficiază de livrare gratuită."
+"Dacă valoarea totală a comenzii (fără transport) este mai mare sau egală cu "
+"această valoare, clientul beneficiază de livrare gratuită."
 
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__max_volume
@@ -811,7 +813,7 @@ msgstr "Instalează alți furnizori"
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__shipping_insurance
 msgid "Insurance Percentage"
-msgstr "Procentaj asigurare"
+msgstr "Procent de asigurare"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__integration_level
@@ -822,7 +824,7 @@ msgstr "Nivel de integrare"
 #. odoo-python
 #: code:addons/delivery/models/delivery_carrier.py:0
 msgid "Invalid source document type"
-msgstr "Tipul documentului sursă este invalid."
+msgstr "Tipul documentului sursă este invalid"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_choose_delivery_carrier__invoicing_message
@@ -908,7 +910,7 @@ msgstr "Volum maxim"
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__max_weight
 msgid "Max Weight"
-msgstr "Masă maximă"
+msgstr "Greutate maximă"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_price_rule__max_value
@@ -985,7 +987,7 @@ msgstr "Furnizor de plată"
 #. module: delivery
 #: model:ir.model,name:delivery.model_payment_transaction
 msgid "Payment Transaction"
-msgstr "Tranzacție plată"
+msgstr "Tranzacție de plată"
 
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
@@ -1015,7 +1017,7 @@ msgstr ""
 "Prefixele codurilor poștale pentru care se aplică această metodă de livrare. "
 "Pentru țările cu coduri poștale de lungimi diferite, se pot folosi expresii "
 "regulate. De exemplu, adăugați '$' la sfârșitul prefixului pentru potrivirea "
-"exactă (de exemplu, '100$' se potrivește doar cu '100', nu și cu '1000')."
+"exactă (de exemplu, '100$' se potrivește doar cu '100', nu și cu '1000')"
 
 #. module: delivery
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable__price
@@ -1048,7 +1050,7 @@ msgstr "Produs"
 #. module: delivery
 #: model:ir.model,name:delivery.model_product_category
 msgid "Product Category"
-msgstr "Categorie produs"
+msgstr "Categorie de produse"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_sale_order_line__product_qty
@@ -1087,7 +1089,7 @@ msgstr "Preț de bază"
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_price_rule__list_price
 msgid "Sale Price"
-msgstr "Preț vânzare"
+msgstr "Preț de vânzare"
 
 #. module: delivery
 #: model:ir.model,name:delivery.model_sale_order
@@ -1098,7 +1100,7 @@ msgstr "Comandă de vânzare"
 #. module: delivery
 #: model:ir.model,name:delivery.model_sale_order_line
 msgid "Sales Order Line"
-msgstr "Linie comandă vânzare"
+msgstr "Linie de comandă de vânzare"
 
 #. module: delivery
 #: model:mail.template,description:delivery.mail_template_data_delivery_note
@@ -1114,13 +1116,14 @@ msgstr "Secvență"
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_sale_order__is_all_service
 msgid "Service Product"
-msgstr "Produs de service"
+msgstr "Produs de tip serviciu"
 
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__prod_environment
 msgid "Set to True if your credentials are certified for production."
 msgstr ""
-"Setați la True dacă acreditările dvs. sunt certificate pentru producție."
+"Activați această opțiune dacă datele de autentificare sunt certificate "
+"pentru mediul de producție."
 
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.view_order_form_with_carrier
@@ -1151,7 +1154,7 @@ msgstr "Data livrării"
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_sale_order__shipping_weight
 msgid "Shipping Weight"
-msgstr "Greutate livrare"
+msgstr "Greutatea expedierii"
 
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__shipping_insurance
@@ -1159,14 +1162,14 @@ msgid ""
 "Shipping insurance is a service which may reimburse senders whose parcels "
 "are lost, stolen, and/or damaged in transit."
 msgstr ""
-"Asigurarea de transport este un serviciu care poate remunera expeditorilor "
-"al căror pachete sunt pierdute, furate și / sau deteriorate în cursul "
+"Asigurarea transportului este un serviciu care poate despăgubi expeditorii "
+"dacă pachetele lor se pierd, sunt furate sau se deteriorează în timpul "
 "transportului."
 
 #. module: delivery
 #: model:mail.template,name:delivery.mail_template_data_delivery_note
 msgid "Shipping: Send by Email"
-msgstr "Livrare: Trimite prin e-mail"
+msgstr "Livrare: trimiteți prin e-mail"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard_line__sol_id
@@ -1239,7 +1242,8 @@ msgstr "Eticheta de returnare este generată automat la livrare."
 #. module: delivery
 #: model:ir.model.constraint,message:delivery.constraint_delivery_carrier_shipping_insurance_is_percentage
 msgid "The shipping insurance must be a percentage between 0 and 100."
-msgstr "Asigurarea de transport trebuie să fie un procentaj între 0 și 100."
+msgstr ""
+"Asigurarea transportului trebuie să fie un procent cuprins între 0 și 100."
 
 #. module: delivery
 #. odoo-python
@@ -1254,14 +1258,15 @@ msgid ""
 "            according to your settings; on the sales order (based on the\n"
 "            quotation) or the invoice (based on the delivery orders)."
 msgstr ""
-"Aceste metode permit calcularea automată a prețului de livrare în funcție de "
-"setările dvs.; pe comanda de vânzare (pe baza ofertei) sau pe factură (pe "
-"baza comenzilor de livrare)."
+"Aceste metode calculează automat prețul de livrare în funcție de setări;\n"
+"            fie pe comanda de vânzare (pe baza ofertei), fie pe factură (pe "
+"baza\n"
+"            transferurilor de stoc)."
 
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__fixed_margin
 msgid "This fixed amount will be added to the shipping price."
-msgstr "Această sumă fixă va fi adăugată la prețul de livrare"
+msgstr "Această sumă fixă va fi adăugată la prețul de livrare."
 
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__tracking_url
@@ -1276,12 +1281,12 @@ msgstr ""
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__margin
 msgid "This percentage will be added to the shipping price."
-msgstr "Procentajul va fi adăugat la prețul de livrare"
+msgstr "Procentul va fi adăugat la prețul de livrare."
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_choose_delivery_carrier__total_weight
 msgid "Total Order Weight"
-msgstr "Greutate totală comandă"
+msgstr "Greutatea totală a comenzii"
 
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.choose_delivery_carrier_view_form
@@ -1318,7 +1323,7 @@ msgstr "Actualizare"
 #: code:addons/delivery/models/sale_order.py:0
 #: model_terms:ir.ui.view,arch_db:delivery.view_order_form_with_carrier
 msgid "Update shipping cost"
-msgstr "Actualizare cost livrare"
+msgstr "Actualizează costul de livrare"
 
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_res_partner__property_delivery_carrier_id
@@ -1329,7 +1334,7 @@ msgstr "Utilizat în comenzile de vânzare."
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_price_rule__variable
 msgid "Variable"
-msgstr "Variabil(a)"
+msgstr "Variabil(ă)"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_price_rule__variable_factor
@@ -1355,29 +1360,29 @@ msgstr "Volum"
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__volume_uom_name
 msgid "Volume unit of measure label"
-msgstr "Etichetă unitate de măsură volum"
+msgstr "Eticheta unității de măsură pentru volum"
 
 #. module: delivery
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable__weight
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable_factor__weight
 msgid "Weight"
-msgstr "Masă"
+msgstr "Greutate"
 
 #. module: delivery
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable__wv
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable_factor__wv
 msgid "Weight * Volume"
-msgstr "Masă * Volum"
+msgstr "Greutate × volum"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_choose_delivery_carrier__weight_uom_name
 msgid "Weight Uom Name"
-msgstr "Nume unitate de măsură greutate"
+msgstr "Numele unității de măsură pentru greutate"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__weight_uom_name
 msgid "Weight unit of measure label"
-msgstr "Etichetă unitate de măsură greutate"
+msgstr "Eticheta unității de măsură pentru greutate"
 
 #. module: delivery
 #. odoo-python
@@ -1431,7 +1436,7 @@ msgstr "Prefixul codului poștal"
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__zip_prefix_ids
 msgid "Zip Prefixes"
-msgstr "Prefixe cod poștal"
+msgstr "Prefixe de cod poștal"
 
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
@@ -1441,7 +1446,7 @@ msgstr "de exemplu: UPS Express"
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
 msgid "i.e. https://ekartlogistics.com/shipmenttrack/<shipmenttrackingnumber>"
-msgstr "ex. https://ekartlogistics.com/shipmenttrack/<shipmenttrackingnumber>"
+msgstr "adică https://ekartlogistics.com/shipmenttrack/<shipmenttrackingnumber>"
 
 #. module: delivery
 #: model:mail.template,subject:delivery.mail_template_data_delivery_note

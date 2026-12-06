@@ -45,7 +45,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:36+0000\n"
-"PO-Revision-Date: 2026-11-26 16:33+0000\n"
+"PO-Revision-Date: 2026-12-04 09:26+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-20/stock/"
 "fi/>\n"
@@ -1233,7 +1233,7 @@ msgstr "Varoitus voidaan asettaa kumppanille (varasto)"
 #. module: stock
 #: model:ir.model,name:stock.model_res_groups
 msgid "Access Groups"
-msgstr "Pääsyoikeusryhmät"
+msgstr "Käyttöoikeusryhmät"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_rule__action
@@ -6308,6 +6308,10 @@ msgid ""
 "demand covered by the Minimum Level is > Replenishment Lead Times - "
 "Availability Time."
 msgstr ""
+"Ennustettu minimivarastotaso, joka käynnistää täydennyksen.\n"
+"Vähimmäistasoon sisältyy varmuusvarasto poikkeustilanteiden varalta, jos "
+"vähimmäistason kattamien kysyntäpäivien määrä on > täydennyksen "
+"toimitusajat - saatavuusaika."
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_warehouse_orderpoint
@@ -6325,6 +6329,8 @@ msgid ""
 "Minimum days of coverage and order frequency to be achieved by Min and Max "
 "stock levels must first be defined for each product."
 msgstr ""
+"Kullekin tuotteelle on ensin määritettävä minimi- ja maksimivarastotasoilla "
+"saavutettavat vähimmäiskattavuuspäivät ja tilaustiheys."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -6336,7 +6342,7 @@ msgstr "Mitchel Admin"
 #: model:ir.model.fields,field_description:stock.field_stock_add_to_wave__mode
 #: model:ir.model.fields,field_description:stock.field_stock_picking_to_batch__mode
 msgid "Mode"
-msgstr ""
+msgstr "Tila"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_label_layout__move_ids
@@ -6383,13 +6389,11 @@ msgstr "Siirtorivien määrä"
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/views/picking_form/stock_move_one2many.xml:0
-#, fuzzy
 msgid "Move a Pack"
 msgstr "Siirrä paketti"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__move_line_ids
-#, fuzzy
 msgid "Move lines"
 msgstr "Siirtorivit"
 
@@ -6424,7 +6428,6 @@ msgstr "Monivaiheiset reitit"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__replenishment_uom_id
-#, fuzzy
 msgid "Multiple"
 msgstr "Useita"
 
@@ -6441,7 +6444,6 @@ msgstr "Useita kapasiteettisääntöjä yhdelle tuotteelle."
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_package.py:0
-#, fuzzy
 msgid "Multiple destinations"
 msgstr "Useita kohteita"
 
@@ -6622,7 +6624,6 @@ msgstr "Ei jälkitoimituksia"
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/stock_package_m2m.js:0
-#, fuzzy
 msgid "No Package"
 msgstr "Ei pakettia"
 
@@ -6647,6 +6648,8 @@ msgstr "Jakotarvetta ei löytynyt."
 #: code:addons/stock/models/stock_picking.py:0
 msgid "No backorder has been planned for undelivered demanded quantities: %s"
 msgstr ""
+"Toimittamattomille vaadituille määrille ei ole suunniteltu jälkitoimitusta: "
+"%s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.help_message_template
@@ -6733,7 +6736,6 @@ msgstr "Siirtoa ei löytynyt. Luodaan sellainen!"
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__product_template__store_by__untracked
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
-#, fuzzy
 msgid "None"
 msgstr "Ei mitään"
 
@@ -6836,7 +6838,6 @@ msgstr "Lokakuu"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
-#, fuzzy
 msgid ""
 "Odoo opens a PDF preview by default. If you (Enterprise users only) want to "
 "print instantly,\n"
@@ -6845,12 +6846,12 @@ msgid ""
 "                                        barcode operator and configure the "
 "routing of the reports."
 msgstr ""
-"Odoo avaa oletusarvoisesti PDF-esikatselun. Jos haluat (vain Yritys-"
-"käyttäjät) tulostaa heti,\n"
+"Odoo avaa oletuksena PDF-esikatselun. Jos haluat tulostaa heti (vain Yritys-"
+"käyttäjät),\n"
 "                                        asenna IoT-sovellus tietokoneeseen, "
-"joka on samassa lähiverkossa kuin\n"
-"                                        viivakoodioperaattori ja määritä "
-"raporttien reititys."
+"joka on samassa lähiverkossa\n"
+"                                        viivakoodioperaattorin kanssa, ja "
+"määritä raporttien reititys."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -6902,6 +6903,8 @@ msgid ""
 "Only %(nbr_done)s %(uom)s of %(product)s delivered in contrast to the "
 "expected %(nbr_demanded)s %(uom)s"
 msgstr ""
+"Tuotetta %(product)s toimitettiin vain %(nbr_done)s %(uom)s verrattuna "
+"odotettuun määrään %(nbr_demanded)s %(uom)s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
@@ -6911,19 +6914,18 @@ msgstr "Avoin"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__open_button_style
 msgid "Open Button Style"
-msgstr ""
+msgstr "Avauspainikkeen tyyli"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "Open: Stock Move"
-msgstr ""
+msgstr "Avaa: varastosiirto"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_pickingtype_filter
-#, fuzzy
 msgid "Operation Category"
-msgstr "Operaatiokategoria"
+msgstr "Toimenpiteen kategoria"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__mrp_finished_product_label_layout__move_quantity__move
@@ -6962,7 +6964,7 @@ msgstr "Toimintotyypit"
 #. odoo-python
 #: code:addons/stock/report/stock_allocation_report.py:0
 msgid "Operation not found"
-msgstr ""
+msgstr "Toimenpidettä ei löytynyt"
 
 #. module: stock
 #. odoo-python
@@ -7079,6 +7081,8 @@ msgid ""
 "Organize deliveries by dock, assign drivers and vehicles, and print "
 "consignment notes."
 msgstr ""
+"Järjestä toimitukset lastauslaitureittain, määritä kuljettajat ja ajoneuvot "
+"sekä tulosta rahtikirjat."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_form
@@ -7088,21 +7092,18 @@ msgstr "Lähde"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__parent_orig_id
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_list_editable
-#, fuzzy
 msgid "Origin Container"
 msgstr "Alkuperäkontti"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__parent_orig_name
-#, fuzzy
 msgid "Origin Container Name"
 msgstr "Alkuperäkontin nimi"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__location_id
-#, fuzzy
 msgid "Origin Location"
-msgstr "Alkuperäsijainti"
+msgstr "Lähtösijainti"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_form
@@ -7111,9 +7112,8 @@ msgstr "Alkuperäiset siirrot"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__origin_package_ids
-#, fuzzy
 msgid "Origin Package"
-msgstr "Alkuperäpaketti"
+msgstr "Alkuperäinen paketti"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__origin_returned_move_id
@@ -7160,7 +7160,6 @@ msgstr "Lähtevien tyyppi"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__outermost_package_id
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__outermost_dest_id
-#, fuzzy
 msgid "Outermost Destination Container"
 msgstr "Ulommaisin kohdekontti"
 
@@ -7327,14 +7326,13 @@ msgstr "Paketin sisältö"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__package_history_id
-#, fuzzy
 msgid "Package History"
 msgstr "Paketin historia"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Package ID"
-msgstr ""
+msgstr "Paketin tunnus"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -7355,7 +7353,6 @@ msgstr "Paketin nimi"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__dest_complete_name
-#, fuzzy
 msgid "Package Name At Destination"
 msgstr "Paketin nimi määränpäässä"
 
@@ -7369,7 +7366,7 @@ msgstr "Pakkausviite"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__package_capacity
 msgid "Package Size"
-msgstr ""
+msgstr "Paketin koko"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_form
@@ -7394,7 +7391,6 @@ msgstr "Pakkauksen tyyppi"
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_package_type.py:0
-#, fuzzy
 msgid "Package Type Sequence %(code)s"
 msgstr "Pakettityypin sekvenssi %(code)s"
 
@@ -7432,6 +7428,8 @@ msgstr "Paketin nimi on kelvollinen SSCC"
 msgid ""
 "Package size must be greater than zero and not exceed the initial quantity."
 msgstr ""
+"Paketin koon on oltava suurempi kuin nolla, eikä se saa ylittää alkuperäistä "
+"määrää."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_putaway_list
@@ -7458,17 +7456,15 @@ msgstr "Pakkaukset"
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_package.py:0
-#, fuzzy
 msgid ""
 "Packages %(duplicate_names)s are moved to different locations while being in "
 "the same container %(container_name)s."
 msgstr ""
-"Paketit %(duplicate_names)s siirretään eri sijainteihin samassa kontissa "
-"ollessaan %(container_name)s."
+"Paketit %(duplicate_names)s siirretään eri sijainteihin samassa kontissa %"
+"(container_name)s ollessaan."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__packages_count
-#, fuzzy
 msgid "Packages Count"
 msgstr "Pakettien lukumäärä"
 
@@ -7577,7 +7573,6 @@ msgstr "Kumppanikohtaiset ohjeet"
 
 #. module: stock
 #: model:res.company,pay_now_label:stock.res_company_1
-#, fuzzy
 msgid "Pay now"
 msgstr "Maksa nyt"
 
@@ -7618,6 +7613,9 @@ msgid ""
 "Pick multiple orders in one trip and prepare orders as you pick. This "
 "reduces packing time and is ideal for small products."
 msgstr ""
+"Kerää useita tilauksia yhdellä kierroksella ja valmistele tilaukset "
+"kerätessäsi. Tämä lyhentää pakkausaikaa ja sopii erinomaisesti pienille "
+"tuotteille."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse__delivery_steps__pick_ship
@@ -7661,7 +7659,6 @@ msgstr "Keräilylista"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__picking_policy
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__picking_policy
-#, fuzzy
 msgid "Picking Policy"
 msgstr "Keräilykäytäntö"
 
@@ -7706,25 +7703,24 @@ msgstr "Luo varasto yritykselle %s."
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.return_label_header
 msgid "Please put this document inside your return parcel.<br/>"
-msgstr ""
+msgstr "Laita tämä asiakirja palautuspakettisi sisään.<br/>"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "Please select at least two batch/wave transfers to merge."
-msgstr ""
+msgstr "Valitse vähintään kaksi yhdistettävää erä-/aaltosiirtoa."
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/stock_rescheduling_popover.xml:0
-#, fuzzy
 msgid "Preceding operations"
-msgstr "Edeltävät toiminnot"
+msgstr "Edeltävät toimenpiteet"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__wave_date_granularity
 msgid "Precision to consider when grouping waves."
-msgstr ""
+msgstr "Aaltojen ryhmittelyssä huomioitava tarkkuus."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_replenish__route_id
@@ -7739,35 +7735,33 @@ msgstr "Suositeltu reitti"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__sequence_code
-#, fuzzy
 msgid "Prefix value of the record for the sequence"
-msgstr "Järjestysluvun etuliite"
+msgstr "Sekvenssitietueen etuliitearvo"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
 msgid "Prepare Batch"
-msgstr ""
+msgstr "Valmistele erä"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_location_label_layout
 msgid "Prepare Location Labels"
-msgstr ""
+msgstr "Valmistele sijaintietiketit"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_picking_type_label_layout
 msgid "Prepare Operation Type Labels"
-msgstr ""
+msgstr "Valmistele toimenpidetyyppien etiketit"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_package_label_layout
 msgid "Prepare Package Labels"
-msgstr ""
+msgstr "Valmistele pakkausetiketit"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
-#, fuzzy
 msgid "Presence depends on the operation category."
-msgstr "Läsnäolo riippuu operaatiokategoriasta."
+msgstr "Läsnäolo riippuu toimenpidekategoriasta."
 
 #. module: stock
 #. odoo-python
@@ -7788,7 +7782,7 @@ msgstr "Yksikköhinta"
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking__validate_button_style__primary
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__open_button_style__primary
 msgid "Primary"
-msgstr ""
+msgstr "Ensisijainen"
 
 #. module: stock
 #. odoo-javascript
@@ -7820,7 +7814,7 @@ msgstr "Tulosta tarrat"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_label_layout__print_packaging
 msgid "Print Packaging"
-msgstr ""
+msgstr "Tulosta pakkaus"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -7830,7 +7824,7 @@ msgstr "Tulosta etiketti seuraavasti:"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_label_layout__print_packaging
 msgid "Print labels with each delivery order line's packaging."
-msgstr ""
+msgstr "Tulosta etiketit kunkin toimitustilausrivin pakkauksen mukaan."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -7872,7 +7866,6 @@ msgstr "Hankinta"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__procurement_values
-#, fuzzy
 msgid "Procurement Values"
 msgstr "Hankinta-arvot"
 
@@ -7937,7 +7930,7 @@ msgstr "Tuotteen saatavuus"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Product Barcode"
-msgstr ""
+msgstr "Tuotteen viivakoodi"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_storage_category__product_capacity_ids
@@ -7992,7 +7985,7 @@ msgstr "Tuotteiden siirrot (Stock Move Line)"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Product Name"
-msgstr ""
+msgstr "Tuotteen nimi"
 
 #. module: stock
 #. odoo-python
@@ -8032,7 +8025,7 @@ msgstr "Tuotereititysten raportti"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "Product Source Location"
-msgstr ""
+msgstr "Tuotteen lähdesijainti"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_replenish__product_tmpl_id
@@ -8066,12 +8059,12 @@ msgstr "Tuotteen viivakoodi"
 #. module: stock
 #: model:mail.template,subject:stock.mail_template_data_stock_picking_recall
 msgid "Product recall for Delivery {{ object.name }}"
-msgstr ""
+msgstr "Toimitusta {{ object.name }} koskeva tuotteen takaisinveto"
 
 #. module: stock
 #: model:mail.template,description:stock.mail_template_data_stock_picking_recall
 msgid "Product recall from lot/serial number"
-msgstr ""
+msgstr "Tuotteen takaisinveto erä-/sarjanumeron perusteella"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_production_lot_form
@@ -8191,7 +8184,6 @@ msgstr "Push-kohde"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_put_in_pack
-#, fuzzy
 msgid "Put In Pack Wizard"
 msgstr "Ohjattu paketointitoiminto"
 
@@ -8341,7 +8333,7 @@ msgstr "Määrä"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Quantity Done"
-msgstr ""
+msgstr "Tehty määrä"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__qty_available
@@ -8669,13 +8661,14 @@ msgstr "Viitteet"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/json_widget.xml:0
 msgid "Refresh"
-msgstr ""
+msgstr "Päivitä"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_picking_batch_action
 msgid ""
 "Regroup multiple orders into one picking and consolidate at the packing zone."
 msgstr ""
+"Ryhmittele useita tilauksia yhdeksi keräilyksi ja yhdistä ne pakkausalueella."
 
 #. module: stock
 #: model:ir.actions.server,name:stock.action_stock_quant_relocate
@@ -8718,7 +8711,7 @@ msgstr "Poista"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_zero_demand_confirmation
 msgid "Remove lines"
-msgstr ""
+msgstr "Poista rivit"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
@@ -8771,7 +8764,7 @@ msgstr "Tilauspyyntö"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_info__replenish_frequency
 msgid "Replenish Frequency"
-msgstr ""
+msgstr "Täydennystiheys"
 
 #. module: stock
 #. odoo-python
@@ -8784,14 +8777,13 @@ msgstr "Täydennä tilauksesta (MTO)"
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/views/stock_orderpoint_list_view.xml:0
-#, fuzzy
 msgid ""
 "Replenish products up to the Max Quantity                     set. If a "
 "Quantity To Order has been manually forced, this quantity will be ordered "
 "instead."
 msgstr ""
-"Täytä tuotteet enimmäismäärään                     asti. Jos tilattava määrä "
-"on pakotettu manuaalisesti, tilataan sen sijaan tämän määrän verran."
+"Täydennä tuotteet enimmäismäärään                     asti. Jos tilattava "
+"määrä on pakotettu manuaalisesti, tilataan sen sijaan tämän verran."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_product_replenish
@@ -8814,11 +8806,13 @@ msgid ""
 "replenishment requests to optimize the balance between your storage costs "
 "and order costs and calculate your Maximum level."
 msgstr ""
+"Täydennystiheys: valitse, kuinka monta päivää täydennyspyyntöjen välillä on. "
+"Näin voit optimoida varastointi- ja tilauskustannusten välisen tasapainon ja "
+"laskea enimmäistason."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__horizon_days
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__horizon_days
-#, fuzzy
 msgid "Replenishment Horizon"
 msgstr "Täydennyshorisontti"
 
@@ -8855,11 +8849,10 @@ msgstr "Täydennysraportin haku"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/json_widget.xml:0
 msgid "Replenishment Time ("
-msgstr ""
+msgstr "Täydennysaika ("
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__replenishment_uom_id_placeholder
-#, fuzzy
 msgid "Replenishment Uom Id Placeholder"
 msgstr "Täydennyksen mittayksikkötunnuksen paikkamerkki"
 
@@ -8912,7 +8905,6 @@ msgstr "Varaustapa"
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_form
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 #: model_terms:ir.ui.view,arch_db:stock.vpicktree
-#, fuzzy
 msgid "Reserve"
 msgstr "Varaa"
 
@@ -8952,7 +8944,7 @@ msgstr "Varaus osittaiset pakkaukset"
 #. odoo-javascript
 #: code:addons/stock/static/src/allocation_report/out_line/out_line.js:0
 msgid "Reserved"
-msgstr ""
+msgstr "Varattu"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_quant__reserved_quantity
@@ -8986,7 +8978,7 @@ msgstr "Vastuuhenkilö"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Result Package ID"
-msgstr ""
+msgstr "Tulospaketin tunnus"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse
@@ -9056,7 +9048,6 @@ msgstr "Palautuksen tyyppi"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_package_type__package_use__reusable
-#, fuzzy
 msgid "Reusable Box (totes)"
 msgstr "Uudelleenkäytettävä laatikko (kassi)"
 
@@ -9079,9 +9070,8 @@ msgstr ""
 
 #. module: stock
 #: model:ir.actions.server,name:stock.action_revert_move_line
-#, fuzzy
 msgid "Revert"
-msgstr "Kumoa muutokset"
+msgstr "Palauta aiempaan"
 
 #. module: stock
 #. odoo-python
@@ -9108,7 +9098,6 @@ msgstr "Reitin yritys"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__route_id_placeholder
-#, fuzzy
 msgid "Route Id Placeholder"
 msgstr "Reittitunnuksen paikkamerkki"
 
@@ -9251,7 +9240,6 @@ msgstr "Esimerkkidata"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_replenishment_info
-#, fuzzy
 msgid "Save"
 msgstr "Tallenna"
 
@@ -9279,9 +9267,8 @@ msgstr "Suunniteltu päivämäärä"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_request_count__inventory_date
-#, fuzzy
 msgid "Scheduled at"
-msgstr "Aikataulutettu:"
+msgstr "Aikataulutettu"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_batch__scheduled_date
@@ -9344,7 +9331,7 @@ msgstr "Romuta"
 #. odoo-python
 #: code:addons/stock/models/stock_lot.py:0
 msgid "Scrap %(lot_name)s"
-msgstr ""
+msgstr "Romuta %(lot_name)s"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__scrap_location_id
@@ -9374,19 +9361,18 @@ msgstr "Romutuksen syyn tunnus"
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "Scrap of %s"
-msgstr ""
+msgstr "Romutus: %s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_move_line_view_search
 #: model_terms:ir.ui.view,arch_db:stock.view_move_search
-#, fuzzy
 msgid "Scrapped"
 msgstr "Romutettu"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_form
 msgid "Scrapped Lots"
-msgstr ""
+msgstr "Romutetut erät"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_scrapped_moves_action
@@ -9398,12 +9384,12 @@ msgstr "Romut"
 #. odoo-python
 #: code:addons/stock/models/stock_lot.py:0
 msgid "Scraps of %s"
-msgstr ""
+msgstr "Romutukset: %s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_filter
 msgid "Search Batch Transfer"
-msgstr ""
+msgstr "Hae eräsiirtoa"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_rule_filter
@@ -9412,7 +9398,6 @@ msgstr "Hae hankinta"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_reference_search_view
-#, fuzzy
 msgid "Search Reference"
 msgstr "Hae viitettä"
 
@@ -9426,7 +9411,7 @@ msgstr "Hakua ei tueta ilman arvoa."
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking__validate_button_style__secondary
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__open_button_style__secondary
 msgid "Secondary"
-msgstr ""
+msgstr "Toissijainen"
 
 #. module: stock
 #. odoo-javascript
@@ -9434,7 +9419,6 @@ msgstr ""
 #: code:addons/stock/models/stock_move.py:0
 #: code:addons/stock/static/src/views/list/stock_add_package_list_view.js:0
 #: code:addons/stock/static/src/views/picking_form/stock_move_one2many.js:0
-#, fuzzy
 msgid "Select Packages to Move"
 msgstr "Valitse siirrettävät paketit"
 
@@ -9445,30 +9429,29 @@ msgstr "Valitse reitti"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_put_in_pack_form
-#, fuzzy
 msgid "Select a Package Type"
 msgstr "Valitse pakettityyppi"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Select a Product..."
-msgstr ""
+msgstr "Valitse tuote..."
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/views/search/stock_report_search_panel.xml:0
 msgid "Select a date..."
-msgstr ""
+msgstr "Valitse päivämäärä..."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "Select locations you want to group"
-msgstr ""
+msgstr "Valitse ryhmiteltävät sijainnit"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "Select product categories you want to group"
-msgstr ""
+msgstr "Valitse ryhmiteltävät tuotekategoriat"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_location_route_form_view
@@ -9500,11 +9483,10 @@ msgstr "Myy ja osta tuotteita eri mittayksiköissä tai pakkauksissa"
 #. odoo-python
 #: code:addons/stock/models/stock_move_line.py:0
 msgid "Send Email"
-msgstr ""
+msgstr "Lähetä sähköposti"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
-#, fuzzy
 msgid ""
 "Send an automatic confirmation Text Message when Delivery Orders are done"
 msgstr ""
@@ -9621,7 +9603,6 @@ msgstr "Sarja-/eränumeroiden sekvenssi"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__set_package_type
-#, fuzzy
 msgid "Set Package Type"
 msgstr "Määritä pakettityyppi"
 
@@ -9746,7 +9727,7 @@ msgstr "Lyhyt nimi josta tunnistaa varastosi"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__should_replenish_scrapped
 msgid "Should Replenish"
-msgstr ""
+msgstr "Pitäisi täydentää"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__show_allocation
@@ -9757,7 +9738,7 @@ msgstr "Näytä kohdistus"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__show_allocation
 msgid "Show Allocation Button"
-msgstr ""
+msgstr "Näytä kohdistuspainike"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__show_check_availability
@@ -9766,7 +9747,6 @@ msgstr "Näytä Tarkista saatavuus"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_request_count__show_expected_quantity
-#, fuzzy
 msgid "Show Expected Quantity"
 msgstr "Näytä odotettu määrä"
 
@@ -9801,7 +9781,7 @@ msgstr "Näytä toiminta yleiskatsauksessa"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__show_package_capacity
 msgid "Show Package Capacity"
-msgstr ""
+msgstr "Näytä paketin kapasiteetti"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__show_picking_type
@@ -9821,16 +9801,15 @@ msgstr "Näytä Quant"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__show_check_availability
 msgid "Show Reserve Button"
-msgstr ""
+msgstr "Näytä varauspainike"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__show_return_picking_type
 msgid "Show Return Picking Type"
-msgstr ""
+msgstr "Näytä palautuksen keräilytyyppi"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__show_supply_warning
-#, fuzzy
 msgid "Show Supply Warning"
 msgstr "Näytä toimitusvaroitus"
 
@@ -9865,7 +9844,7 @@ msgstr "Näytä lot_name"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__show_return
 msgid "Show return button"
-msgstr ""
+msgstr "Näytä palautuspainike"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_rules_report__warehouse_ids
@@ -9931,7 +9910,7 @@ msgstr "Torkutettu"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_zero_demand_confirmation
 msgid "Some moves have zero demand quantity."
-msgstr ""
+msgstr "Joidenkin siirtojen kysynnän määrä on nolla."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.inventory_warning_set_view
@@ -10000,16 +9979,14 @@ msgstr "Jaa"
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
-#, fuzzy
 msgid "Split Backorder"
-msgstr "Jaettu jälkitoimitus"
+msgstr "Jälkitoimituksen jakaminen"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
-#, fuzzy
 msgid "Split from %(original_picking_link)s."
-msgstr "Jaettu kohteesta %(original_picking_link)s."
+msgstr "Kohteesta %(original_picking_link)s jakaminen."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__wave_group_by_location
@@ -10017,6 +9994,8 @@ msgid ""
 "Split transfers by defined locations, then group transfers with the same "
 "location."
 msgstr ""
+"Jaa siirrot määriteltyjen sijaintien mukaan ja ryhmittele sitten siirrot, "
+"joilla on sama sijainti."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__wave_group_by_category
@@ -10024,23 +10003,26 @@ msgid ""
 "Split transfers by product category, then group transfers that have the same "
 "product category."
 msgstr ""
+"Jaa siirrot tuotekategorioittain ja ryhmittele sitten siirrot, joilla on "
+"sama tuotekategoria."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__wave_group_by_product
 msgid ""
 "Split transfers by product then group transfers that have the same product."
 msgstr ""
+"Jaa siirrot tuotteittain ja ryhmittele sitten siirrot, joilla on sama tuote."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__wave_group_by_date
 msgid "Split transfers by their date."
-msgstr ""
+msgstr "Jaa siirrot päivämäärittäin."
 
 #. module: stock
 #: model:mail.message.subtype,description:stock.mt_batch_state
 #: model:mail.message.subtype,name:stock.mt_batch_state
 msgid "Stage Changed"
-msgstr ""
+msgstr "Vaihe muuttunut"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
@@ -10049,7 +10031,6 @@ msgstr "Tähdelliset"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_stock_reference
-#, fuzzy
 msgid "Start transferring goods to see references"
 msgstr "Aloita tavaroiden siirtäminen nähdäksesi viitteet"
 
@@ -10074,7 +10055,6 @@ msgstr "Tila"
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/fields/stock_picking_locked_statusbar_field.js:0
-#, fuzzy
 msgid "Status bar with lock/unlock indicator for Pickings"
 msgstr "Tilapalkki keräilyjen lukitus/lukituksen poisto -indikaattorilla"
 
@@ -10105,7 +10085,7 @@ msgstr "Varasto"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_allocation_report
 msgid "Stock Allocation Report"
-msgstr ""
+msgstr "Varaston kohdennusraportti"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__module_stock_barcode_barcodelookup
@@ -10117,13 +10097,12 @@ msgstr "Varaston viivakoodit tietokanta"
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_form
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_tree
 msgid "Stock Batch Transfer"
-msgstr ""
+msgstr "Varaston eräsiirto"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__stock_confirmation_type
-#, fuzzy
 msgid "Stock Confirmation Type"
-msgstr "Varastovahvistustyyppi"
+msgstr "Varastovahvistuksen tyyppi"
 
 #. module: stock
 #. odoo-javascript
@@ -10161,13 +10140,11 @@ msgstr "Varastosiirrot"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_move_action_outgoing
-#, fuzzy
 msgid "Stock Moves (deliveries)"
 msgstr "Varastosiirrot (toimitukset)"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_move_action_incoming
-#, fuzzy
 msgid "Stock Moves (receipts)"
 msgstr "Varastosiirrot (vastaanotot)"
 
@@ -10185,7 +10162,7 @@ msgstr "Varaston käyttö"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_orderpoint_suggest
 msgid "Stock Orderpoint Min-Max Suggestion"
-msgstr ""
+msgstr "Varaston tilauspisteen min-max-ehdotus"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_package_destination
@@ -10194,7 +10171,6 @@ msgstr "Varastopaketin kohde"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_package_history
-#, fuzzy
 msgid "Stock Package History"
 msgstr "Varastopaketin historia"
 
@@ -10216,7 +10192,6 @@ msgstr "Varastosaldoraportti"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_stock_reference
-#, fuzzy
 msgid "Stock Reference"
 msgstr "Varastoviite"
 
@@ -10249,26 +10224,22 @@ msgstr "Varastosääntöraportti"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__stock_text_confirmation
-#, fuzzy
 msgid "Stock Text Confirmation"
 msgstr "Varaston tekstivahvistus"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__stock_confirmation_type
-#, fuzzy
 msgid "Stock Text Validation type"
 msgstr "Varaston tekstivahvistustyyppi"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__stock_text_confirmation
-#, fuzzy
 msgid "Stock Text Validation with stock move"
 msgstr "Varaston tekstivahvistus varastosiirrolla"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_details.xml:0
-#, fuzzy
 msgid "Stock To Reserve:"
 msgstr "Varattava varasto:"
 
@@ -10276,22 +10247,22 @@ msgstr "Varattava varasto:"
 #: model:ir.actions.act_window,name:stock.stock_quant_action
 #: model:ir.ui.menu,name:stock.menu_valuation
 msgid "Stock by Location"
-msgstr ""
+msgstr "Varasto sijainneittain"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_replenishment_info
 msgid "Stock delivery time information"
-msgstr ""
+msgstr "Varaston toimitusajan tiedot"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__move_line_ids
 msgid "Stock move lines"
-msgstr ""
+msgstr "Varastosiirtorivit"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__move_ids
 msgid "Stock moves"
-msgstr ""
+msgstr "Varastosiirrot"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_search
@@ -10415,18 +10386,18 @@ msgstr "Varsinainen sijoitus"
 #. odoo-javascript
 #: code:addons/stock/static/src/views/stock_orderpoint_list_view.xml:0
 msgid "Suggest"
-msgstr ""
+msgstr "Ehdota"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_orderpoint_suggest
 #: model_terms:ir.ui.view,arch_db:stock.stock_orderpoint_suggest_form
 msgid "Suggest Min-Max"
-msgstr ""
+msgstr "Ehdota min-max"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Summary:"
-msgstr ""
+msgstr "Yhteenveto:"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_route__supplied_wh_id
@@ -10515,23 +10486,24 @@ msgid ""
 "Technical field holding the tracking method. False on a storable product "
 "means it's tracked by quantity only."
 msgstr ""
+"Tekninen kenttä, joka sisältää seurantamenetelmän. 'False' varastoitavassa "
+"tuotteessa tarkoittaa, että sitä seurataan vain määrän perusteella."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__show_check_availability
 msgid ""
 "Technical field used to compute whether the button \"Reserve\" should be "
 "displayed."
-msgstr ""
+msgstr "Teknistä kenttää käytetään laskemaan, näytetäänkö \"Varaa\"-painike."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_quant.py:0
 msgid "Template for Inventory Adjustments"
-msgstr ""
+msgstr "Mallipohja varasto-oikaisuille"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
-#, fuzzy
 msgid "Text Confirmation"
 msgstr "Tekstivahvistus"
 
@@ -10592,7 +10564,6 @@ msgstr "Todellinen päivämäärä, jolloin siirto käsiteltiin."
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
-#, fuzzy
 msgid "The backorder %(backorder_picking_link)s has been created."
 msgstr "Jälkitoimitus %(backorder_picking_link)s on luotu."
 
@@ -10664,14 +10635,14 @@ msgstr "Ensimmäinen järjestyksessä on oletusarvo."
 #: code:addons/stock/models/stock_move_line.py:0
 #: code:addons/stock/wizard/stock_picking_to_batch.py:0
 msgid "The following batch transfer has been created"
-msgstr ""
+msgstr "Seuraava eräsiirto on luotu"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move_line.py:0
 #: code:addons/stock/wizard/stock_picking_to_batch.py:0
 msgid "The following batch transfer has been updated"
-msgstr ""
+msgstr "Seuraava eräsiirto on päivitetty"
 
 #. module: stock
 #. odoo-python
@@ -10688,6 +10659,10 @@ msgid ""
 "\n"
 "Incompatibilities: %(incompatible_transfers)s"
 msgstr ""
+"Seuraavia siirtoja ei voi lisätä eräsiirtoon %(batch)s. Tarkista niiden "
+"tilat ja toimenpidetyypit.\n"
+"\n"
+"Yhteensopimattomuudet: %(incompatible_transfers)s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_product_replenish
@@ -10836,25 +10811,25 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/wizard/stock_add_to_wave.py:0
 msgid "The selected operations should belong to a unique company."
-msgstr ""
+msgstr "Valittujen toimenpiteiden pitäisi kuulua samaan yritykseen."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/wizard/stock_picking_to_batch.py:0
 msgid "The selected pickings should belong to an unique company."
-msgstr ""
+msgstr "Valittujen keräilyjen pitäisi kuulua samaan yritykseen."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/wizard/stock_add_to_wave.py:0
 msgid "The selected transfers should belong to a unique company."
-msgstr ""
+msgstr "Valittujen siirtojen pitäisi kuulua samaan yritykseen."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/wizard/stock_add_to_wave.py:0
 msgid "The selected transfers should belong to the same operation type"
-msgstr ""
+msgstr "Valittujen siirtojen pitäisi kuulua samaan toimenpidetyyppiin"
 
 #. module: stock
 #. odoo-python
@@ -10863,6 +10838,8 @@ msgid ""
 "The sequence 'picking.batch' is misconfigured. Its prefix should end with a "
 "'/' separator."
 msgstr ""
+"Sekvenssi 'picking.batch' on määritetty väärin. Sen etuliitteen tulisi "
+"päättyä erottimeen '/'."
 
 #. module: stock
 #. odoo-python
@@ -10917,7 +10894,7 @@ msgstr "Varastojen oikaisuja ei ole palautettava."
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "There is nothing to reserve."
-msgstr ""
+msgstr "Ei ole mitään varattavaa."
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_move_line_action
@@ -10957,7 +10934,7 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__is_wave
 msgid "This batch is a wave"
-msgstr ""
+msgstr "Tämä erä on aalto"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__picked
@@ -11023,7 +11000,6 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_product__property_stock_inventory
 #: model:ir.model.fields,help:stock.field_product_template__property_stock_inventory
-#, fuzzy
 msgid ""
 "This location will be used as the source location for stock moves generated "
 "by an inventory adjustment."
@@ -11034,7 +11010,6 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_product__property_stock_production
 #: model:ir.model.fields,help:stock.field_product_template__property_stock_production
-#, fuzzy
 msgid ""
 "This location will be used as the source location for stock moves generated "
 "by a manufacturing order."
@@ -11151,7 +11126,6 @@ msgstr ""
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/views/list/inventory_report_list_model.js:0
-#, fuzzy
 msgid "This record already exists"
 msgstr "Tämä tietue on jo olemassa"
 
@@ -11162,6 +11136,8 @@ msgid ""
 "This report cannot be used for done and not done %(doc_type)s at the same "
 "time"
 msgstr ""
+"Tätä raporttia ei voi käyttää samanaikaisesti valmiille ja keskeneräisille %"
+"(doc_type)s"
 
 #. module: stock
 #. odoo-python
@@ -11201,7 +11177,6 @@ msgstr "Aikahorisontti"
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_header.xml:0
-#, fuzzy
 msgid "Time to replenish:"
 msgstr "Aika täydentää:"
 
@@ -11283,7 +11258,6 @@ msgstr "Tilaa käsin"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__qty_to_order_to_max
-#, fuzzy
 msgid "To Order to Reach Max"
 msgstr "Tilaus maksimitason saavuttamiseksi"
 
@@ -11463,7 +11437,6 @@ msgstr "Seuraa varastomääriä luomalla varastoitavia tuotteita."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_template_search_view_inherit_stock
-#, fuzzy
 msgid "Tracked Stock"
 msgstr "Seurattava varasto"
 
@@ -11479,7 +11452,7 @@ msgstr "Seuranta"
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__tracking
 #: model:ir.model.fields,field_description:stock.field_stock_quant__tracking
 msgid "Tracking Method"
-msgstr ""
+msgstr "Seurantamenetelmä"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_picking
@@ -11502,12 +11475,12 @@ msgstr "Siirron näyttönimi"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Transfer Name"
-msgstr ""
+msgstr "Siirron nimi"
 
 #. module: stock
 #: model:mail.message.subtype,name:stock.mt_picking_state
 msgid "Transfer Status"
-msgstr ""
+msgstr "Siirron tila"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_production_lot_tree
@@ -11529,16 +11502,15 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_move_operations
 msgid "Transfer:"
-msgstr ""
+msgstr "Siirto:"
 
 #. module: stock
 #: model:mail.template,name:stock.mail_template_data_stock_picking_recall
 msgid "Transfer: Product Recall"
-msgstr ""
+msgstr "Siirto: tuotteen takaisinveto"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__package_history_ids
-#, fuzzy
 msgid "Transfered Packages"
 msgstr "Siirretyt paketit"
 
@@ -11546,7 +11518,7 @@ msgstr "Siirretyt paketit"
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "Transferred by"
-msgstr ""
+msgstr "Siirtänyt"
 
 #. module: stock
 #. odoo-python
@@ -11581,13 +11553,11 @@ msgstr "Siirtojen avulla voit siirtää tuotteita paikasta toiseen."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package__picking_ids
-#, fuzzy
 msgid "Transfers in which the Package is set as Destination Package"
 msgstr "Siirrot, joissa paketti on määritetty kohdepaketiksi"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_location__usage__transit
-#, fuzzy
 msgid "Transit"
 msgstr "Kuljetus"
 
@@ -11599,7 +11569,7 @@ msgstr "Siirtymäpaikat"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__module_stock_fleet
 msgid "Transport Management"
-msgstr ""
+msgstr "Kuljetusten hallinta"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__trigger
@@ -11655,13 +11625,13 @@ msgstr "Kirjatun poikkeustoimenpiteen tyyppi."
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_details.xml:0
 msgid "Unassign"
-msgstr ""
+msgstr "Poista kohdistus"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "Unassigned responsible from %s"
-msgstr ""
+msgstr "Poista vastuuhenkilö kohteesta %s"
 
 #. module: stock
 #. odoo-python
@@ -11723,13 +11693,12 @@ msgstr "Toimenpiteen yhtenäisyys"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
-#, fuzzy
 msgid ""
 "Unless previously specified by the source document, this will be the default "
 "shipping policy for this operation type."
 msgstr ""
-"Ellei lähdeasiakirjassa ole toisin määritetty, tämä on operaatiotyypin "
-"oletusarvoinen toimituskäytäntö."
+"Ellei lähdeasiakirjassa ole toisin määritetty, tämä on toimenpidetyypin "
+"oletusarvoinen lähetyskäytäntö."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -11757,7 +11726,7 @@ msgstr "Ei-toivottu täydennys"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_orderpoint_suggest_form
 msgid "Update"
-msgstr ""
+msgstr "Päivitä"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_inventory_adjustment_name_form_view
@@ -11856,12 +11825,11 @@ msgstr "Vahvista"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__validate_button_style
 msgid "Validate Button Style"
-msgstr ""
+msgstr "Vahvistuspainikkeen tyyli"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/xml/inventory_lines.xml:0
-#, fuzzy
 msgid "Validate Inventory"
 msgstr "Vahvista inventaario"
 
@@ -11885,7 +11853,7 @@ msgstr "Toimittajan paikat"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_package_history_list
 msgid "View"
-msgstr "Näytä"
+msgstr "Näkymä"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_view_kanban_catalog
@@ -11906,7 +11874,7 @@ msgstr "Näkymäpaikka"
 #. odoo-javascript
 #: code:addons/stock/static/src/allocation_report/product_line/product_line.xml:0
 msgid "View more"
-msgstr ""
+msgstr "Katso lisää"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_location__usage__view
@@ -11916,7 +11884,6 @@ msgstr "Virtuaalinen"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_search
-#, fuzzy
 msgid "Virtual Locations"
 msgstr "Virtuaaliset sijainnit"
 
@@ -12047,7 +12014,6 @@ msgstr "Varaston reititykset"
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_warehouse_filter.xml:0
-#, fuzzy
 msgid "Warehouse:"
 msgstr "Varasto:"
 
@@ -12113,23 +12079,23 @@ msgstr "Varoitukset varastolle"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__wave_location_ids
 msgid "Wave Locations"
-msgstr ""
+msgstr "Aallon sijainnit"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__wave_category_ids
 msgid "Wave Product Categories"
-msgstr ""
+msgstr "Aaltotuotekategoriat"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__wave_date_granularity__week
 msgid "Week"
-msgstr ""
+msgstr "Viikko"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move_line.py:0
 msgid "Week %d"
-msgstr ""
+msgstr "Viikko %d"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__base_weight
@@ -12185,7 +12151,7 @@ msgstr "Kun kaikki tuotteet ovat valmiita"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_to_batch__is_create_draft
 msgid "When checked, create the batch in draft status"
-msgstr ""
+msgstr "Kun ruksittu, erä luodaan luonnostilassa"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_route__product_selectable
@@ -12267,7 +12233,6 @@ msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
-#, fuzzy
 msgid "When to start shipping"
 msgstr "Milloin lähetys aloitetaan"
 
@@ -12324,7 +12289,7 @@ msgstr "Kirjoita yksi erän/sarjanumeron nimi riville ja sen jälkeen määrä."
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_orderpoint_suggest_form
 msgid "X"
-msgstr ""
+msgstr "X"
 
 #. module: stock
 #. odoo-python
@@ -12482,6 +12447,8 @@ msgid ""
 "You can't deactivate the multi-location feature if you have more than one "
 "warehouse per company"
 msgstr ""
+"Et voi poistaa usean sijainnin ominaisuutta käytöstä, jos yritystä kohden on "
+"useampi kuin yksi varasto"
 
 #. module: stock
 #. odoo-python
@@ -12520,7 +12487,6 @@ msgstr "Et voi muuttaa peruutettua varastosiirtoa. Luo sen sijaan uusi rivi."
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
-#, fuzzy
 msgid "You cannot change the Scheduled Date on a cancelled transfer."
 msgstr "Et voi muuttaa peruutetun siirron aikataulutettua päivää."
 
@@ -12556,7 +12522,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "You cannot delete Done batch transfers."
-msgstr ""
+msgstr "Et voi poistaa valmiita eräsiirtoja."
 
 #. module: stock
 #. odoo-python
@@ -12568,7 +12534,7 @@ msgstr "Et voi monistaa varastomääriä."
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "You cannot merge done or cancelled batch/wave transfers."
-msgstr ""
+msgstr "Et voi yhdistää valmiita tai peruutettuja erä-/aaltosiirtoja."
 
 #. module: stock
 #. odoo-python
@@ -12676,18 +12642,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "You have to set some pickings to batch."
-msgstr ""
+msgstr "Sinun täytyy määrittää jotkin keräilyt eriksi."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "You must select a lot/serial number."
-msgstr ""
+msgstr "Sinun täytyy valita erä-/sarjanumero."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
-#, fuzzy
 msgid "You need a transfer to add these packages to."
 msgstr "Tarvitset siirron, johon nämä paketit voi lisätä."
 
@@ -12744,7 +12709,6 @@ msgstr ""
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_orderpoint_replenish
-#, fuzzy
 msgid ""
 "You'll find here smart replenishment propositions based on inventory "
 "forecasts.\n"
@@ -12755,9 +12719,9 @@ msgid ""
 msgstr ""
 "Löydät täältä älykkäitä varastoennusteisiin perustuvia täydennysehdotuksia.\n"
 "            Luo uusia täydennyssääntöjä, jos haluat ylläpitää "
-"vähimmäisvarastotasoja\n"
-"            joillekin tuotteille, ja automatisoi nämä säännöt "
-"tarjouspyyntöjen tai tuotantotilausten luomiseksi."
+"minimivarastotasoja\n"
+"            joillekin tuotteille. Automatisoi nämä säännöt tarjouspyyntöjen "
+"tai tuotantotilausten luomiseksi."
 
 #. module: stock
 #: model_terms:res.company,lunch_notify_message:stock.res_company_1
@@ -12771,11 +12735,10 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.return_label_header
 msgid "Your parcel must be sent to this address:"
-msgstr ""
+msgstr "Pakettisi on lähetettävä tähän osoitteeseen:"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
-#, fuzzy
 msgid ""
 "Your product is missing a way to be replenished (Route, Vendor, Bill of "
 "Materials)."
@@ -12801,14 +12764,14 @@ msgstr "ZPL-etiketit"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_zero_demand_confirmation
 msgid "Zero Demand Confirmation"
-msgstr ""
+msgstr "Nollakysynnän vahvistus"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 #: model_terms:ir.ui.view,arch_db:stock.view_zero_demand_confirmation
 msgid "Zero Demand Warning"
-msgstr ""
+msgstr "Nollakysynnän varoitus"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_stock_rule
@@ -12818,12 +12781,12 @@ msgstr "] <br/> min:"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
 msgid "^A0N,44,33^FH^FDPack Date:"
-msgstr ""
+msgstr "^A0N,44,33^FH^FDPakkauspäivä:"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
 msgid "^A0N,44,33^FH^FDPackage Type:"
-msgstr ""
+msgstr "^A0N,44,33^FH^FDPakettityyppi:"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
@@ -12831,6 +12794,8 @@ msgid ""
 "^FO100,50\n"
 "^A0N,44,33^FH^FD"
 msgstr ""
+"^FO100,50\n"
+"^A0N,44,33^FH^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
@@ -12839,11 +12804,14 @@ msgid ""
 "^BXN,10,200\n"
 "^FH^FD"
 msgstr ""
+"^FO100,50^BY3\n"
+"^BXN,10,200\n"
+"^FH^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
 msgid "^FO310,150^BY3"
-msgstr ""
+msgstr "^FO310,150^BY3"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
@@ -12851,24 +12819,26 @@ msgid ""
 "^FO310,50\n"
 "^A0N,44,33^FH^FDSSCC:"
 msgstr ""
+"^FO310,50\n"
+"^A0N,44,33^FH^FDSSCC:"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.location_barcode_zpl_label
 #: model_terms:ir.ui.view,arch_db:stock.picking_type_barcode_zpl_label
 msgid "^FO5,100^BY3^BCN,110,N,N,N^FH^FD"
-msgstr ""
+msgstr "^FO5,100^BY3^BCN,110,N,N,N^FH^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.location_barcode_zpl_label
 msgid "^FO5,215^A0N,22,17^FB366,1,0,C^FH^FD"
-msgstr ""
+msgstr "^FO5,215^A0N,22,17^FB366,1,0,C^FH^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.location_barcode_zpl_label
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
 #: model_terms:ir.ui.view,arch_db:stock.picking_type_barcode_zpl_label
 msgid "^FS"
-msgstr ""
+msgstr "^FS"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
@@ -12878,6 +12848,10 @@ msgid ""
 "^BCN,100,Y,N,N\n"
 "^FH^FD"
 msgstr ""
+"^FS\n"
+"^FO100,100^BY3\n"
+"^BCN,100,Y,N,N\n"
+"^FH^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
@@ -12885,6 +12859,8 @@ msgid ""
 "^FS\n"
 "^FO310,100^BY3"
 msgstr ""
+"^FS\n"
+"^FO310,100^BY3"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.picking_type_barcode_zpl_label
@@ -12892,6 +12868,8 @@ msgid ""
 "^FS\n"
 "^FO5,215^A0N,22,17^FB366,1,0,C^FH^FD"
 msgstr ""
+"^FS\n"
+"^FO5,215^A0N,22,17^FB366,1,0,C^FH^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.location_barcode_zpl_label
@@ -12901,18 +12879,21 @@ msgid ""
 "^LL297\n"
 "^FO5,60^A0N,30,24^FB366,1,0,C^FH^FD"
 msgstr ""
+"^PW376\n"
+"^LL297\n"
+"^FO5,60^A0N,30,24^FB366,1,0,C^FH^FD"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_add_to_wave__mode__new
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_to_batch__mode__new
 msgid "a new batch transfer"
-msgstr ""
+msgstr "uusi eräsiirto"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_add_to_wave__mode__existing
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_to_batch__mode__existing
 msgid "an existing batch transfer"
-msgstr ""
+msgstr "olemassa oleva eräsiirto"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -12923,7 +12904,7 @@ msgstr "barcodelookup.com"
 #. odoo-python
 #: code:addons/stock/report/stock_allocation_report.py:0
 msgid "batches"
-msgstr ""
+msgstr "erät"
 
 #. module: stock
 #: model:product.removal,method:stock.removal_closest
@@ -12952,11 +12933,10 @@ msgstr "päivää ennen/"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/json_widget.xml:0
 msgid "days)"
-msgstr ""
+msgstr "päivää)"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_form
-#, fuzzy
 msgid "e.g. Aisle 1"
 msgstr "esim. käytävä 1"
 
@@ -13008,7 +12988,6 @@ msgstr "esim. SN000001"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_form
-#, fuzzy
 msgid "e.g. Shelf 1"
 msgstr "esim. Hylly 1"
 
@@ -13025,7 +13004,6 @@ msgstr "esim. kaksivaiheinen vastaanotto"
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_details.xml:0
-#, fuzzy
 msgid "expected on"
 msgstr "odotetaan"
 
@@ -13095,12 +13073,12 @@ msgstr "report_stock_quantity_graph"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__estimated_shipping_volume
 msgid "shipping_volume"
-msgstr ""
+msgstr "shipping_volume"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__estimated_shipping_weight
 msgid "shipping_weight"
-msgstr ""
+msgstr "shipping_weight"
 
 #. module: stock
 #: model:ir.actions.server,name:stock.click_dashboard_graph
@@ -13145,7 +13123,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/report/stock_allocation_report.py:0
 msgid "transfers"
-msgstr ""
+msgstr "siirrot"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -13155,7 +13133,6 @@ msgstr "yksiköt"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_replenishment_info
-#, fuzzy
 msgid "x"
 msgstr "x"
 

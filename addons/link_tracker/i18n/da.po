@@ -12,16 +12,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~14.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-04 17:45+0000\n"
-"PO-Revision-Date: 2026-09-09 14:04+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"PO-Revision-Date: 2026-12-03 10:34+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "link_tracker/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: link_tracker
 #: model:ir.module.module,description:base.module_link_tracker
@@ -29,11 +29,13 @@ msgid ""
 "\n"
 "Shorten URLs and use them to track clicks and UTMs\n"
 msgstr ""
+"\n"
+"Forkort URL'er, og brug dem til at spore klik og UTM'er\n"
 
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_tree
 msgid "# Clicks"
-msgstr ""
+msgstr "# Klik"
 
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.utm_campaign_view_kanban
@@ -41,11 +43,13 @@ msgid ""
 "<i class=\"oi oi-fw\" data-icon=\"arrow_selector_tool\" aria-"
 "label=\"Clicks\" role=\"img\"/>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"arrow_selector_tool\" aria-label=\"Klik\" "
+"role=\"img\"/>"
 
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "<span class=\"o_stat_text\">Visit Page</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Besøg side</span>"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__absolute_url
@@ -96,6 +100,10 @@ msgid ""
 "The following combinations are already used: \n"
 "- %(error_lines)s"
 msgstr ""
+"Kombinationer af værdier for linksporing (URL, kampagne, medie, kilde, "
+"reference og etiket) skal være unikke.\n"
+"Følgende kombinationer er allerede i brug: \n"
+"- %(error_lines)s"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker_click__country_id
@@ -106,7 +114,7 @@ msgstr "Land"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_tree
 msgid "Create Date"
-msgstr ""
+msgstr "Oprettelsesdato"
 
 #. module: link_tracker
 #: model_terms:ir.actions.act_window,help:link_tracker.link_tracker_action
@@ -132,7 +140,7 @@ msgstr "Oprettet den"
 #. odoo-python
 #: code:addons/link_tracker/models/link_tracker.py:0
 msgid "Creating a Link Tracker without URL is not possible"
-msgstr ""
+msgstr "Det er ikke muligt at oprette en linksporing uden URL"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__display_name
@@ -146,7 +154,7 @@ msgstr "Visningsnavn"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "Download QR Code"
-msgstr ""
+msgstr "Download QR-kode"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__short_url_host
@@ -245,7 +253,7 @@ msgstr "Medium"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "New Link Tracker"
-msgstr ""
+msgstr "Ny linksporing"
 
 #. module: link_tracker
 #: model_terms:ir.actions.act_window,help:link_tracker.link_tracker_click_action_statistics
@@ -271,7 +279,7 @@ msgstr "Side titel"
 #. odoo-python
 #: code:addons/link_tracker/models/link_tracker.py:0
 msgid "Please enter valid short URL code."
-msgstr ""
+msgstr "Angiv en gyldig kode til den korte URL."
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__redirected_url
@@ -281,7 +289,7 @@ msgstr "Omdirigeret URL"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "Reference"
-msgstr ""
+msgstr "Reference"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker_code__code
@@ -307,7 +315,7 @@ msgstr "Statistik over klik"
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
 msgid "Target Link"
-msgstr ""
+msgstr "Destinationslink"
 
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__url
@@ -367,7 +375,7 @@ msgstr "UTM Kampagne"
 #. module: link_tracker
 #: model:ir.model.fields,field_description:link_tracker.field_link_tracker__utm_reference
 msgid "UTM Reference"
-msgstr ""
+msgstr "UTM-reference"
 
 #. module: link_tracker
 #: model_terms:ir.ui.view,arch_db:link_tracker.link_tracker_view_form
@@ -390,6 +398,8 @@ msgstr "Hjemmeside link"
 #: code:addons/link_tracker/models/link_tracker.py:0
 msgid "“%s” is not a valid link, links cannot redirect to the current page."
 msgstr ""
+"“%s” er ikke et gyldigt link; links kan ikke omdirigere til den aktuelle "
+"side."
 
 msgid ""
 "<i class=\"oi oi-fw\" data-icon=\"mouse\" aria-label=\"Clicks\" role=\"img\"/"

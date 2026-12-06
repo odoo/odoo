@@ -15,7 +15,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-11-21 18:59+0000\n"
+"PO-Revision-Date: 2026-12-05 20:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "hr_attendance/ro/>\n"
@@ -113,7 +113,7 @@ msgid ""
 "label=\"Warning\" title=\"Warning\"/>Source changed"
 msgstr ""
 "<i class=\"oi me-1\" data-icon=\"warning\" role=\"img\" aria-"
-"label=\"Warning\" title=\"Warning\"/>Sursa a fost modificată"
+"label=\"Avertisment\" title=\"Avertisment\"/>Sursa a fost modificată"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_hr_attendance_kanban
@@ -193,7 +193,7 @@ msgid ""
 "                            </span>"
 msgstr ""
 "<span class=\"o_stat_text\">\n"
-"                                Ore lunar\n"
+"                                Ore lunare\n"
 "                            </span>"
 
 #. module: hr_attendance
@@ -237,7 +237,7 @@ msgstr "Absent"
 #. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_res_groups
 msgid "Access Groups"
-msgstr "Acces Grupuri"
+msgstr "Grupuri de acces"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__message_needaction
@@ -257,8 +257,8 @@ msgid ""
 "check in / check out.\n"
 "                To create employees go to the Employees menu."
 msgstr ""
-"Adăugați câțiva angajați pentru a putea selecta un angajat aici și efectua "
-"check-in / check-out.\n"
+"Adăugați câțiva angajați pentru a putea selecta unul aici și a-i înregistra "
+"sosirea și plecarea.\n"
 "                Pentru a crea angajați, accesați meniul Angajați."
 
 #. module: hr_attendance
@@ -287,7 +287,7 @@ msgstr "Toate departamentele"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Allow Users to Check in/out from Odoo."
-msgstr "Permiteți utilizatorilor să efectueze check-in/out din Odoo."
+msgstr "Permiteți utilizatorilor să înregistreze sosirea și plecarea din Odoo."
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -301,7 +301,7 @@ msgstr ""
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__allowed_work_entry_type_ids
 msgid "Allowed Work Entry Type"
-msgstr "Tip de înregistrare de muncă permis"
+msgstr "Tip de înregistrare a muncii permis"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_management_view_filter
@@ -361,24 +361,24 @@ msgstr "Eroare de prezență"
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_from_systray
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_from_systray
 msgid "Attendance From Systray"
-msgstr "Participare din Systray"
+msgstr "Pontaj din zona de notificare"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_kiosk_delay
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_kiosk_delay
 msgid "Attendance Kiosk Delay"
-msgstr "Întârziere la punctul de prezență"
+msgstr "Durata afișării mesajului în modul chioșc"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_kiosk_key
 msgid "Attendance Kiosk Key"
-msgstr "Prezență Kiosk Key"
+msgstr "Cheia chioșcului de pontaj"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_kiosk_url
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_kiosk_url
 msgid "Attendance Kiosk Url"
-msgstr "Prezență Kiosk Url"
+msgstr "Adresa URL a chioșcului de pontaj"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_kiosk_mode
@@ -395,13 +395,13 @@ msgstr "Reguli și aplicare pentru prezență"
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__attendance_state
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee_public__attendance_state
 msgid "Attendance Status"
-msgstr "Stare Prezență"
+msgstr "Starea prezenței"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_work_entry_type_id
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_work_entry_type_id
 msgid "Attendance Time Type"
-msgstr "Tip de timp pentru prezență"
+msgstr "Tip de timp asociat prezenței"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_validation
@@ -413,7 +413,7 @@ msgstr "Validarea prezenței"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Attendance Work Entry Type"
-msgstr "Tip de înregistrare a muncii pentru prezență"
+msgstr "Tip de înregistrare a muncii asociat prezenței"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -430,22 +430,22 @@ msgstr "Prezență cu cod de bare"
 #. module: hr_attendance
 #: model:ir.actions.server,name:hr_attendance.hr_attendance_check_out_cron_ir_actions_server
 msgid "Attendance: Automatically check-out employees"
-msgstr "Prezență: Ieșire automată angajați"
+msgstr "Prezență: înregistrarea automată a plecării angajaților"
 
 #. module: hr_attendance
 #: model:ir.actions.server,name:hr_attendance.hr_attendance_absence_cron_ir_actions_server
 msgid "Attendance: Detect Absences for employees"
-msgstr "Prezență: Detectare absențe pentru angajați"
+msgstr "Prezență: detectarea absențelor angajaților"
 
 #. module: hr_attendance
 #: model:ir.actions.server,name:hr_attendance.hr_attendance_day_undertime_rules_cron_ir_actions_server
 msgid "Attendance: Process daily time rules"
-msgstr "Prezență: procesează regulile zilnice de timp"
+msgstr "Prezență: procesarea regulilor zilnice de pontaj"
 
 #. module: hr_attendance
 #: model:ir.actions.server,name:hr_attendance.hr_attendance_week_time_rules_cron_ir_actions_server
 msgid "Attendance: Process weekly time rules"
-msgstr "Prezență: procesează regulile săptămânale de timp"
+msgstr "Prezență: procesarea regulilor săptămânale de pontaj"
 
 #. module: hr_attendance
 #: model:ir.actions.act_window,name:hr_attendance.hr_attendance_action
@@ -470,7 +470,7 @@ msgstr "Prezențe în această lună"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Attendances from Backend"
-msgstr "Prezențe din Backend"
+msgstr "Prezențe din interfața de administrare"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__auto_check_out_mode
@@ -486,7 +486,7 @@ msgstr "Oră exactă pentru înregistrarea automată a plecării"
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__auto_check_out_tolerance
 msgid "Auto Check Out Tolerance"
-msgstr "Toleranță ieșire automată"
+msgstr "Toleranță pentru înregistrarea automată a plecării"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__auto_check_out
@@ -536,37 +536,37 @@ msgstr "Camera spate"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/new_employee_dialog/new_employee_dialog.xml:0
 msgid "Badge Number"
-msgstr "Număr insignă"
+msgstr "Număr ecuson"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/new_employee_dialog/new_employee_dialog.js:0
 msgid "Badge Set-up"
-msgstr "Configurare insignă"
+msgstr "Configurarea ecusonului"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/new_employee_dialog/new_employee_dialog.js:0
 msgid "Badge assigned successfully!"
-msgstr "Badge atribuit cu succes!"
+msgstr "Ecuson atribuit cu succes!"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/views/badge_scanner/badge_scanner.js:0
 msgid "Badge updated: "
-msgstr "Badge actualizat: "
+msgstr "Ecuson actualizat: "
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
 msgid "Badge with Barcode"
-msgstr "Badge cu cod de bare"
+msgstr "Ecuson cu cod de bare"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
 msgid "Badge with Barcode on Tablet"
-msgstr "Badge cu cod de bare pe tabletă"
+msgstr "Ecuson cu cod de bare pe tabletă"
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_kiosk_mode__barcode
@@ -588,14 +588,14 @@ msgstr "Sursă cod de bare"
 #: model:ir.model.fields,help:hr_attendance.field_hr_attendance__in_location
 #: model:ir.model.fields,help:hr_attendance.field_hr_attendance__out_location
 msgid "Based on GPS-Coordinates if available or on IP Address"
-msgstr "Pe baza coordonatelor GPS, dacă sunt disponibile, sau pe adresa IP"
+msgstr "Pe baza coordonatelor GPS, dacă sunt disponibile, sau a adresei IP"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/attendance_inline_form/attendance_inline_form.xml:0
 #: code:addons/hr_attendance/static/src/components/attendance_menu/attendance_menu.xml:0
 msgid "Break"
-msgstr "Intrerupere"
+msgstr "Pauză"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -647,7 +647,7 @@ msgstr "Browser"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/hooks/use_camera.js:0
 msgid "Camera Error"
-msgstr "Eroare cameră"
+msgstr "Eroare a camerei"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__can_edit
@@ -668,8 +668,8 @@ msgid ""
 "Cannot create new attendance record for %(empl_name)s, the employee hasn't "
 "checked out since %(datetime)s"
 msgstr ""
-"Nu se poate crea o nouă prezență pentru %(empl_name)s, angajatul nu a ieșit "
-"după %(datetime)s"
+"Nu se poate crea o nouă înregistrare de prezență pentru %(empl_name)s; "
+"angajatul nu și-a înregistrat plecarea de la %(datetime)s"
 
 #. module: hr_attendance
 #. odoo-python
@@ -678,8 +678,8 @@ msgid ""
 "Cannot create new attendance record for %(empl_name)s, the employee was "
 "already checked in on %(datetime)s"
 msgstr ""
-"Nu se poate crea o nouă prezență pentru %(empl_name)s , angajatul este deja "
-"intrat de la %(datetime)s"
+"Nu se poate crea o nouă înregistrare de prezență pentru %(empl_name)s; "
+"angajatul și-a înregistrat deja sosirea la %(datetime)s"
 
 #. module: hr_attendance
 #. odoo-python
@@ -689,9 +689,9 @@ msgid ""
 "check in. Your attendances have probably been modified manually by human "
 "resources."
 msgstr ""
-"Nu se poate efectua check-out-ul lui%(empl_name)s, Nu s-a putut găsi "
-"înregistrarea corespunzătoare. Participanții dvs. au fost probabil "
-"modificați manual de resurse umane."
+"Nu se poate înregistra plecarea lui %(empl_name)s deoarece nu s-a găsit "
+"sosirea corespunzătoare. Înregistrările dvs. de prezență au fost probabil "
+"modificate manual de departamentul de resurse umane."
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -699,9 +699,9 @@ msgid ""
 "Capture a photo at the time of check-in using the device camera (if "
 "available). Images are automatically optimized for performance and storage."
 msgstr ""
-"Captează o fotografie la înregistrarea sosirii folosind camera "
-"dispozitivului (dacă este disponibilă). Imaginile sunt optimizate automat "
-"pentru performanță și stocare."
+"Faceți o fotografie la înregistrarea sosirii folosind camera dispozitivului "
+"(dacă este disponibilă). Imaginile sunt optimizate automat pentru "
+"performanță și stocare."
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -735,13 +735,13 @@ msgstr "Ieșire"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/attendance_menu/attendance_menu.xml:0
 msgid "Check in"
-msgstr "Check in"
+msgstr "Intrare"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/attendance_menu/attendance_menu.xml:0
 msgid "Check out"
-msgstr "Check out"
+msgstr "Ieșire"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__in_image
@@ -808,7 +808,7 @@ msgstr "Companie"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
 msgid "Company Logo"
-msgstr "Siglă comanie"
+msgstr "Sigla companiei"
 
 #. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_res_config_settings
@@ -843,7 +843,7 @@ msgstr "Conexiunea s-a întrerupt. Sosirea/plecarea nu a putut fi înregistrată
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.js:0
 msgid "Could not save break duration. Please identify again."
-msgstr "Durata pauzei nu a putut fi salvată. Identifică-te din nou."
+msgstr "Durata pauzei nu a putut fi salvată. Identificați-vă din nou."
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1013,14 +1013,14 @@ msgstr "Contract angajat"
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_kiosk_use_pin
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_kiosk_use_pin
 msgid "Employee PIN Identification"
-msgstr "Identificare PIN angajat"
+msgstr "Identificarea angajaților prin PIN"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree_management
 msgid "Employee attendances"
-msgstr "Prezența salariaților"
+msgstr "Prezențele angajaților"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1111,7 +1111,7 @@ msgstr "Nu s-a putut crea angajatul."
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/views/badge_scanner/badge_scanner.js:0
 msgid "Failed to update badge: "
-msgstr "Nu s-a putut actualiza badge-ul: "
+msgstr "Eroare la actualizarea ecusonului: "
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__message_follower_ids
@@ -1193,12 +1193,12 @@ msgstr "Ore"
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__hours_last_month
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee_public__hours_last_month
 msgid "Hours Last Month"
-msgstr "Ore Luna Trecută"
+msgstr "Ore luna trecută"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__hours_last_month_display
 msgid "Hours Last Month Display"
-msgstr "Afișare Ore Luna Trecută"
+msgstr "Afișarea orelor din luna trecută"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__hours_last_month_overtime
@@ -1219,7 +1219,7 @@ msgstr "Ore anterioare astăzi"
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__hours_today
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee_public__hours_today
 msgid "Hours Today"
-msgstr "Ore Astăzi"
+msgstr "Ore astăzi"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1258,7 +1258,7 @@ msgstr "Adresă IP"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
 msgid "Identify Manually"
-msgstr "Identificat Manual"
+msgstr "Identificare manuală"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -1337,7 +1337,7 @@ msgid ""
 "Invalid domain, use 'name' and/or 'department_id' fields with '=' and/or "
 "'ilike' operators."
 msgstr ""
-"Domeniu invalid; folosește câmpurile 'name' și/sau 'department_id' cu "
+"Domeniu nevalid. Folosiți câmpurile 'name' și/sau 'department_id' cu "
 "operatorii '=' și/sau 'ilike'."
 
 #. module: hr_attendance
@@ -1355,7 +1355,7 @@ msgstr "Este urmăritor"
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__is_manager
 msgid "Is Manager"
-msgstr "Este Manager"
+msgstr "Este manager"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__is_own
@@ -1366,7 +1366,7 @@ msgstr "Este propriu"
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__in_mode__kiosk
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__out_mode__kiosk
 msgid "Kiosk"
-msgstr "Kiosk"
+msgstr "Chioșc"
 
 #. module: hr_attendance
 #: model:ir.ui.menu,name:hr_attendance.menu_action_open_form
@@ -1377,7 +1377,7 @@ msgstr "Mod chioșc"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Kiosk Mode Address"
-msgstr "Adresă pentru modul chioșc"
+msgstr "Adresa modului chioșc"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -1393,12 +1393,12 @@ msgstr "Ultimele 3 luni"
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__last_attendance_id
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee_public__last_attendance_id
 msgid "Last Attendance"
-msgstr "Ultima pezență"
+msgstr "Ultima prezență"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__last_attendance_worked_hours
 msgid "Last Attendance Worked Hours"
-msgstr "Ultima prezență ore lucrate"
+msgstr "Ore lucrate la ultima prezență"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__write_uid
@@ -1434,7 +1434,7 @@ msgstr "Încărcați datele de probă"
 #. module: hr_attendance
 #: model:ir.actions.server,name:hr_attendance.action_load_demo_data
 msgid "Load demo data"
-msgstr "Încărcare date Demonstrative"
+msgstr "Încărcați date demonstrative"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1504,7 +1504,7 @@ msgstr "Prezență manuală sau cu cod de bare"
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_kiosk_mode__manual
 msgid "Manual Selection"
-msgstr "Selectare Manuală"
+msgstr "Selectare manuală"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1547,7 +1547,7 @@ msgstr "Date lipsă"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/views/badge_scanner/badge_scanner.js:0
 msgid "Missing Employee ID"
-msgstr "Lipsă ID Angajat"
+msgstr "ID-ul angajatului lipsește"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__in_mode
@@ -1567,7 +1567,7 @@ msgstr "Luni"
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_my_calendar_view
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 msgid "My Attendances"
-msgstr "Prezența mea"
+msgstr "Prezențele mele"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_management_view_filter
@@ -1585,7 +1585,7 @@ msgstr "Prezență nouă"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
 msgid "New Set-up (Employee/Badge)"
-msgstr "Configurare nouă (Angajat/Badge)"
+msgstr "Configurare nouă (angajat/ecuson)"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1610,7 +1610,7 @@ msgstr "Nu există înregistrări despre prezență"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/views/badge_scanner/badge_scanner.js:0
 msgid "No barcode received"
-msgstr "Nu s-a primit niciun cod de bare."
+msgstr "Nu s-a primit niciun cod de bare"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1622,7 +1622,7 @@ msgstr "Fără pauză"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.js:0
 msgid "No employee corresponding to Badge ID '%(barcode)s.'"
-msgstr "Niciun angajat care să corespundă acestui Badge ID '%(barcode)s.'"
+msgstr "Niciun angajat nu corespunde ID-ului ecusonului „%(barcode)s”."
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1665,12 +1665,12 @@ msgstr "În afara orelor"
 #. module: hr_attendance
 #: model:res.groups,name:hr_attendance.group_hr_attendance_user
 msgid "Officer: Manage all attendances"
-msgstr "Ofițer: Gestionează toate prezențele"
+msgstr "Responsabil: gestionează toate prezențele"
 
 #. module: hr_attendance
 #: model:res.groups,name:hr_attendance.group_hr_attendance_officer
 msgid "Officer: Manage attendances"
-msgstr "Ofițer: Gestionarea prezențelor"
+msgstr "Responsabil: gestionează prezențele"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1681,7 +1681,7 @@ msgstr "La fața locului"
 #. module: hr_attendance
 #: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_onboarding
 msgid "Onboarding"
-msgstr "Înrolare"
+msgstr "Integrare"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1692,12 +1692,12 @@ msgstr "Activ"
 #. module: hr_attendance
 #: model:ir.actions.server,name:hr_attendance.open_kiosk_url
 msgid "Open Kiosk Url"
-msgstr "Deschide Kiosk Url"
+msgstr "Deschide URL-ul chioșcului"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__out_browser
 msgid "Out Browser"
-msgstr "Browser-ul de Ieșire"
+msgstr "Browser la ieșire"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__out_ip_address
@@ -1707,7 +1707,7 @@ msgstr "Adresă IP de ieșire"
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__out_latitude
 msgid "Out Latitude"
-msgstr "Latitudine de Ieșire"
+msgstr "Latitudine la ieșire"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__out_location
@@ -1717,12 +1717,12 @@ msgstr "Locație de ieșire"
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__out_longitude
 msgid "Out Longitude"
-msgstr "Longitudine de Ieșire"
+msgstr "Longitudine la plecare"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__out_mode
 msgid "Out Mode"
-msgstr "Mod Ieșire"
+msgstr "Mod de ieșire"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__overtime_attendance_ids
@@ -1753,7 +1753,7 @@ msgstr "Vă rugăm să reveniți la meniul principal."
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/new_employee_dialog/new_employee_dialog.js:0
 msgid "Please select an employee and enter a badge number."
-msgstr "Vă rugăm să selectați un angajat și să introduceți numărul badge-ului."
+msgstr "Selectați un angajat și introduceți numărul ecusonului."
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1765,7 +1765,7 @@ msgstr "Oferit de"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/hr_presence_status/hr_attendance_presence_status.js:0
 msgid "Present (untracked)"
-msgstr "Prezent (neurmărit)"
+msgstr "Prezent (fără pontaj)"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1788,12 +1788,12 @@ msgstr "Continuă oricum"
 #. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_hr_employee_public
 msgid "Public Employee"
-msgstr "Angajați Publici"
+msgstr "Angajat public"
 
 #. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_publisher_warranty_contract
 msgid "Publisher Warranty Contract"
-msgstr "Contract de garanție pentru editor"
+msgstr "Contract de licență Odoo"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1810,7 +1810,7 @@ msgstr "Token RFID cu cititor pe tabletă"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_employee_form_inherit_hr_attendance
 msgid "RFID/Badge Number"
-msgstr "Număr RFID/badge"
+msgstr "Număr RFID/ecuson"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__rating_ids
@@ -1820,7 +1820,7 @@ msgstr "Evaluări"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_employee_form_inherit_hr_attendance
 msgid "Read a badge"
-msgstr "Citește un badge"
+msgstr "Citește un ecuson"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1840,7 +1840,7 @@ msgstr "Refuzați"
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_management_view_filter
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 msgid "Refused"
-msgstr "Respins"
+msgstr "Refuzat"
 
 #. module: hr_attendance
 #: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_reporting
@@ -1851,7 +1851,7 @@ msgstr "Raportare"
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree_management
 msgid "Reset to Draft"
-msgstr "Resetare la Ciornă"
+msgstr "Resetează la ciornă"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__message_has_sms_error
@@ -1872,31 +1872,31 @@ msgstr "Salvează"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_create_view_form
 msgid "Save & Close"
-msgstr "Salvează & Închide"
+msgstr "Salvează și închide"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/views/badge_scanner/badge_scanner.xml:0
 msgid "Scan Badge"
-msgstr "Scanează badge"
+msgstr "Scanează ecusonul"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/views/badge_scanner/badge_scanner.xml:0
 msgid "Scan or Tap your badge"
-msgstr "Scanează sau atinge badge-ul tău"
+msgstr "Scanați ecusonul sau apropiați-l de cititor"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/new_employee_dialog/new_employee_dialog.xml:0
 msgid "Scan or enter badge number"
-msgstr "Scanează sau introdu numărul insignei"
+msgstr "Scanați sau introduceți numărul ecusonului"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
 msgid "Scan your badge"
-msgstr "Scanați ecusonul dvs."
+msgstr "Scanați ecusonul"
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_barcode_source__scanner
@@ -1937,14 +1937,14 @@ msgstr "Setări"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/pin_code/pin_code.xml:0
 msgid "Sign out"
-msgstr "Iesire"
+msgstr "Ieșire"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__single_check_in
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__single_check_in
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Single Check-In Attendance System"
-msgstr "Sistem de prezență cu o singură înregistrare a sosirii"
+msgstr "Sistem de pontaj cu o singură sosire înregistrată"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__source_attendance_id
@@ -1959,7 +1959,7 @@ msgstr "Sursa a fost modificată — fă clic pentru a marca drept verificată"
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__auto_check_out_mode__specific_time
 msgid "Specific Time"
-msgstr "Timp specific"
+msgstr "Oră specifică"
 
 #. module: hr_attendance
 #: model:ir.model.constraint,message:hr_attendance.constraint_res_company_check_auto_check_out_specific_time_range
@@ -1982,14 +1982,14 @@ msgstr "Duminică"
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__in_mode__systray
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__out_mode__systray
 msgid "Systray"
-msgstr "Systray"
+msgstr "Zona de notificare"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_capture_check_in
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_capture_check_in
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Take Pictures on Check-In"
-msgstr "Fă fotografii la înregistrarea sosirii"
+msgstr "Faceți fotografii la înregistrarea sosirii"
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__in_mode__technical
@@ -2025,8 +2025,8 @@ msgid ""
 "The user set in Attendance will access the attendance of the employee "
 "through the dedicated app and will be able to edit them."
 msgstr ""
-"Utilizatorul setat în Attendance va avea acces la prezențele angajatului "
-"prin intermediul aplicației dedicate și va putea să le editeze."
+"Utilizatorul configurat în modulul Prezență va avea acces la înregistrările "
+"de prezență ale angajatului prin aplicația dedicată și le va putea modifica."
 
 #. module: hr_attendance
 #: model:res.groups,comment:hr_attendance.group_hr_attendance_user
@@ -2122,13 +2122,13 @@ msgstr "Joi"
 #: model:ir.model,name:hr_attendance.model_hr_time_rule
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__time_rule_id
 msgid "Time Rule"
-msgstr "Regulă de timp"
+msgstr "Regulă de pontaj"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__work_entry_type_id
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_time_rule__condition_work_entry_type_ids
 msgid "Time Type"
-msgstr "Tip timp"
+msgstr "Tip de timp"
 
 #. module: hr_attendance
 #: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_work_entry_type
@@ -2176,19 +2176,19 @@ msgstr "Urmărește prezența angajaților"
 #. module: hr_attendance
 #: model:ir.actions.server,name:hr_attendance.action_try_kiosk
 msgid "Try kiosk"
-msgstr "Încearcă chioșcul"
+msgstr "Încercați modul chioșc"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
 msgid "Try the backend and reporting:"
-msgstr "Încercați backend-ul și raportarea:"
+msgstr "Încercați interfața de administrare și rapoartele:"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
 msgid "Try the kiosk"
-msgstr "Încearcă chioșcul"
+msgstr "Încercați modul chioșc"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2214,8 +2214,8 @@ msgid ""
 "Unable to get a valid location. Do you want to proceed with your check-in/"
 "out anyway?"
 msgstr ""
-"Nu s-a putut obține o locație validă. Dorești să continui oricum cu "
-"înregistrarea sosirii/plecării?"
+"Nu s-a putut obține o locație validă. Doriți totuși să continuați "
+"înregistrarea sosirii sau a plecării?"
 
 #. module: hr_attendance
 #. odoo-python
@@ -2227,23 +2227,25 @@ msgstr "Necunoscut"
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Use PIN codes (defined on the Employee's profile) to check-in."
 msgstr ""
-"Utilizați coduri PIN (definite în profilul angajatului) pentru a intra."
+"Utilizați codurile PIN (definite în profilul angajatului) pentru a "
+"înregistra sosirea."
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Use this url to access your kiosk mode from any device."
 msgstr ""
-"Folosiți acest url pentru a accesa modul chioșc de pe orice dispozitiv."
+"Folosiți această adresă URL pentru a accesa modul chioșc de pe orice "
+"dispozitiv."
 
 #. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_res_users
 msgid "User"
-msgstr "Operator"
+msgstr "Utilizator"
 
 #. module: hr_attendance
 #: model:res.groups,name:hr_attendance.group_hr_attendance_own_reader
 msgid "User: Read his own attendances"
-msgstr "Utilizator: Își citește propriile prezențe"
+msgstr "Utilizator: acces la propriile înregistrări de prezență"
 
 #. module: hr_attendance
 #: model:ir.actions.server,name:hr_attendance.action_attendance_validate
@@ -2274,7 +2276,7 @@ msgstr "Toleranță de validare (ore)"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
 msgid "View on Maps"
-msgstr "Vezi pe hartă"
+msgstr "Vizualizați pe hartă"
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__day_of_date__2
@@ -2285,7 +2287,7 @@ msgstr "Miercuri"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
 msgid "Welcome"
-msgstr "Welcome"
+msgstr "Bun venit"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2340,7 +2342,7 @@ msgstr "Lucrat"
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_graph
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_pivot
 msgid "Worked Hours"
-msgstr "Ore lucrare"
+msgstr "Ore lucrate"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
@@ -2383,7 +2385,7 @@ msgstr "Program de lucru"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.js:0
 msgid "Wrong Pin"
-msgstr "Pin greșit"
+msgstr "Cod PIN incorect"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2405,13 +2407,13 @@ msgstr "Poți seta durata pauzei doar după ce angajatul a înregistrat plecarea
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
 msgid "You cannot duplicate an attendance."
-msgstr "Nu puteți duplica o prezență"
+msgstr "Nu puteți duplica o înregistrare de prezență."
 
 #. module: hr_attendance
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
 msgid "You don't have the rights to execute that action."
-msgstr "Nu aveți drepturile necesare pentru a executa această acțiune."
+msgstr "Nu aveți dreptul să efectuați această acțiune."
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2425,19 +2427,19 @@ msgstr "Ți-ai înregistrat deja sosirea."
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/pin_code/pin_code.xml:0
 msgid "check in"
-msgstr "intrare"
+msgstr "sosire"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/pin_code/pin_code.xml:0
 msgid "check out"
-msgstr "ieșire"
+msgstr "plecare"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/confirmation/confirmation.xml:0
 msgid "check-in"
-msgstr "Pontare sosire"
+msgstr "înregistrarea sosirii"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2455,7 +2457,7 @@ msgstr "pentru"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
 msgid "icon (e.g for work from home)"
-msgstr "(de ex. pentru lucrul de acasă)"
+msgstr "pictogramă (de ex. pentru lucrul de acasă)"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2472,7 +2474,7 @@ msgstr "sau"
 #. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_ir_websocket
 msgid "websocket message handling"
-msgstr "gestionarea mesajelor websocket"
+msgstr "gestionarea mesajelor WebSocket"
 
 #. module: hr_attendance
 #. odoo-javascript

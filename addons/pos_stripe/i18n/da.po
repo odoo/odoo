@@ -9,22 +9,22 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-09-09 13:59+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"PO-Revision-Date: 2026-12-03 10:33+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "pos_stripe/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_stripe
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Capture Payment"
-msgstr ""
+msgstr "Hæv betaling"
 
 #. module: pos_stripe
 #: model:ir.model.fields,field_description:pos_stripe.field_pos_payment_method__display_name
@@ -35,7 +35,7 @@ msgstr "Visningsnavn"
 #. odoo-python
 #: code:addons/pos_stripe/models/pos_payment_method.py:0
 msgid "Do not have access to fetch the Stripe account"
-msgstr ""
+msgstr "Har ikke adgang til at hente Stripe-kontoen"
 
 #. module: pos_stripe
 #. odoo-python
@@ -65,13 +65,13 @@ msgstr "Kunne ikke indlæse ressource: net::ERR_INTERNET_DISCONNECTED."
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Fetch Secret"
-msgstr ""
+msgstr "Hent hemmelighed"
 
 #. module: pos_stripe
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Fetch Token"
-msgstr ""
+msgstr "Hent token"
 
 #. module: pos_stripe
 #: model:ir.model.fields,field_description:pos_stripe.field_pos_payment_method__id
@@ -81,7 +81,7 @@ msgstr "ID"
 #. module: pos_stripe
 #: model:ir.module.module,summary:base.module_pos_stripe
 msgid "Integrate your POS with a Stripe payment terminal"
-msgstr ""
+msgstr "Integrér dit kassesystem med en Stripe-betalingsterminal"
 
 #. module: pos_stripe
 #. odoo-javascript
@@ -92,7 +92,7 @@ msgstr "Ingen tilgængelige Stripe-læsere."
 #. module: pos_stripe
 #: model:ir.module.module,shortdesc:base.module_pos_stripe
 msgid "POS Stripe"
-msgstr ""
+msgstr "Kassesystem Stripe"
 
 #. module: pos_stripe
 #. odoo-javascript
@@ -103,7 +103,7 @@ msgstr "Betalingen blev annulleret, fordi læseren ikke er tilsluttet"
 #. module: pos_stripe
 #: model:ir.model,name:pos_stripe.model_pos_payment_method
 msgid "Point of Sale Payment Method"
-msgstr ""
+msgstr "Betalingsmetode i kassesystem"
 
 #. module: pos_stripe
 #. odoo-javascript
@@ -145,7 +145,7 @@ msgstr "Stripe-læsere %s er ikke registreret på din konto"
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Stripe's documentation"
-msgstr ""
+msgstr "Stripes dokumentation"
 
 #. module: pos_stripe
 #. odoo-python
@@ -165,24 +165,31 @@ msgid ""
 "(mccMessage)s To check whether your business is eligible, see %(link)s or "
 "contact Stripe support."
 msgstr ""
+"Der kan ikke tilføjes drikkepenge til denne Stripe-betaling. Stripe tillader "
+"kun drikkepenge efter betaling (overcapture) for visse forhandlerkategorier "
+"og kortmærker. %(mccMessage)s Se %(link)s, eller kontakt Stripes support for "
+"at tjekke, om din virksomhed er berettiget."
 
 #. module: pos_stripe
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "You cannot refund a non-Stripe payment via Stripe"
 msgstr ""
+"Du kan ikke refundere en betaling, der ikke er foretaget med Stripe, via "
+"Stripe"
 
 #. module: pos_stripe
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Your current Stripe account's merchant category code (MCC) is %(mcc)s."
-msgstr ""
+msgstr "Din nuværende Stripe-kontos forhandlerkategorikode (MCC) er %(mcc)s."
 
 #. module: pos_stripe
 #. odoo-javascript
 #: code:addons/pos_stripe/static/src/app/payment_stripe.js:0
 msgid "Your current Stripe account's merchant category code (MCC) is not set."
 msgstr ""
+"Din nuværende Stripe-kontos forhandlerkategorikode (MCC) er ikke angivet."
 
 #. module: pos_stripe
 #: model:ir.model.fields,help:pos_stripe.field_pos_payment_method__stripe_serial_number

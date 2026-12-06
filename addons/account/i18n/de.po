@@ -29,8 +29,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-12 10:56+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-11-30 12:33+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-20/account/"
 "de/>\n"
@@ -39,7 +39,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__type
@@ -1518,11 +1518,6 @@ msgstr "<span>Rechnungsnummer</span>"
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "<span>New</span>"
 msgstr "<span>Neu</span>"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.setup_financial_year_opening_form
-msgid "<span>Not Subject to VAT</span>"
-msgstr "<span>Nicht USt.-pflichtig</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -4674,6 +4669,8 @@ msgid ""
 "Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
 "(move_date)s."
 msgstr ""
+"Automatische Buchung aktiviert: %(auto_post_name)s. Nächstes Buchungsdatum: %"
+"(move_date)s."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -7868,7 +7865,7 @@ msgstr "Standardvorsteuer"
 #: code:addons/account/models/account_tax.py:0
 #: code:addons/account/models/company.py:0
 msgid "Default Purchase Tax must be a tax with 'Purchases' type."
-msgstr ""
+msgstr "Die Standardverbrauchssteuer muss eine Steuer vom Typ „Einkauf“ sein."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__account_sale_tax_id
@@ -7881,7 +7878,7 @@ msgstr "Standardumsatzsteuer"
 #: code:addons/account/models/account_tax.py:0
 #: code:addons/account/models/company.py:0
 msgid "Default Sale Tax must be a tax with 'Sales' type."
-msgstr ""
+msgstr "Die Standardumsatzssteuer muss eine Steuer vom Typ „Verkauf“ sein."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__company_price_include
@@ -8874,6 +8871,12 @@ msgstr "EDI-Format"
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "EU Intra-community Distance Selling"
 msgstr "Innergemeinschaftlicher Fernabsatz der EU"
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/res_config_settings.py:0
+msgid "EU OSS tax mapping has been successfully activated and updated."
+msgstr ""
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -17385,7 +17388,7 @@ msgstr "Bereinigte Kontonummer"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__sanitized_account_number
 msgid "Sanitized Bank Account Number"
-msgstr ""
+msgstr "Bereinigte Bankkontonummer"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
@@ -20324,7 +20327,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The recurrence will end on %(date)s (included)."
-msgstr ""
+msgstr "Die Wiederholung endet am %(date)s (einschließlich)."
 
 #. module: account
 #. odoo-python
@@ -21059,6 +21062,8 @@ msgid ""
 "This move is configured to be posted automatically at the accounting date: %"
 "(date)s."
 msgstr ""
+"Diese Buchung ist für die automatische Buchung am Buchungsdatum "
+"konfiguriert: %(date)s."
 
 #. module: account
 #. odoo-python
@@ -24189,6 +24194,9 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }}: {{ object.payment_receipt_title }} (Ref. "
 "{{ object.name or 'k. A.' }})"
+
+#~ msgid "<span>Not Subject to VAT</span>"
+#~ msgstr "<span>Nicht USt.-pflichtig</span>"
 
 #~ msgid ""
 #~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"

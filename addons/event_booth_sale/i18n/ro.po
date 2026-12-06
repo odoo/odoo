@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-11-20 06:18+0000\n"
+"PO-Revision-Date: 2026-12-05 12:14+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "event_booth_sale/ro/>\n"
@@ -35,7 +35,7 @@ msgstr ""
 #. module: event_booth_sale
 #: model_terms:ir.ui.view,arch_db:event_booth_sale.event_booth_view_form_from_event
 msgid "<span class=\"o_stat_text\">Sale Order</span>"
-msgstr "<span class=\"o_stat_text\">Comanda de Vânzare</span>"
+msgstr "<span class=\"o_stat_text\">Comandă de vânzare</span>"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_configurator__event_booth_ids
@@ -51,12 +51,14 @@ msgstr "Categorie stand"
 #. module: event_booth_sale
 #: model:ir.model.fields,help:event_booth_sale.field_event_booth_configurator__event_booth_category_available_ids
 msgid "Booth Category for which booths are still available. Used in frontend"
-msgstr "categorii de stand libere. Folosit de frontend"
+msgstr ""
+"Categoria de standuri în care mai există standuri disponibile. Folosită în "
+"interfața site-ului"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_sale_order__event_booth_count
 msgid "Booth Count"
-msgstr "Număr standuri"
+msgstr "Număr de standuri"
 
 #. module: event_booth_sale
 #: model_terms:ir.ui.view,arch_db:event_booth_sale.event_booth_category_view_form
@@ -98,17 +100,17 @@ msgstr "Contact"
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_registration__contact_email
 msgid "Contact Email"
-msgstr "Email Contact"
+msgstr "E-mailul contactului"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_registration__contact_name
 msgid "Contact Name"
-msgstr "Numele Contactului"
+msgstr "Numele contactului"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_registration__contact_phone
 msgid "Contact Phone"
-msgstr "Telefon Contact"
+msgstr "Telefonul contactului"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_product_product__service_tracking
@@ -183,7 +185,7 @@ msgstr "Categorie de stand pentru evenimente disponibilă"
 #. module: event_booth_sale
 #: model:ir.model,name:event_booth_sale.model_event_booth_configurator
 msgid "Event Booth Configurator"
-msgstr "Configurare stand de evenimente"
+msgstr "Configurator de standuri pentru evenimente"
 
 #. module: event_booth_sale
 #: model:ir.model,name:event_booth_sale.model_event_booth_registration
@@ -204,7 +206,7 @@ msgstr "Vânzări de standuri pentru evenimente"
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth__sale_order_line_id
 msgid "Final Sale Order Line"
-msgstr "Linie comandă de vânzare finală"
+msgstr "Linie finală a comenzii de vânzare"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_account_move__id
@@ -228,7 +230,7 @@ msgstr "Imagine"
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth__is_paid
 msgid "Is Paid"
-msgstr "Este Plătit"
+msgstr "Este plătit"
 
 #. module: event_booth_sale
 #: model:ir.model,name:event_booth_sale.model_account_move
@@ -239,7 +241,7 @@ msgstr "Înregistrare jurnal"
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_configurator__write_uid
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_registration__write_uid
 msgid "Last Updated by"
-msgstr "Ultima actualizare de"
+msgstr "Ultima actualizare făcută de"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_configurator__write_date
@@ -276,7 +278,7 @@ msgstr "Plătit"
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_sale_order_line__event_booth_pending_ids
 msgid "Pending Booths"
-msgstr "Stand în așteptare"
+msgstr "Standuri în așteptare"
 
 #. module: event_booth_sale
 #. odoo-python
@@ -285,8 +287,8 @@ msgid ""
 "Please make sure all your event-booth related lines are configured before "
 "confirming this order:%s"
 msgstr ""
-"Vă rugăm să verificați dacă toate liniile legate de standul de evenimente "
-"sunt configurate înainte de confirmarea comenzii: %s"
+"Vă rugăm să configurați toate liniile de comandă asociate standurilor de "
+"eveniment înainte de a confirma comanda: %s"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth__price
@@ -298,17 +300,17 @@ msgstr "Preț"
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_category__price_reduce
 msgid "Price Reduce"
-msgstr "Reducere preț"
+msgstr "Reducere de preț"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_category__price_reduce_taxinc
 msgid "Price Reduce Tax inc"
-msgstr "Reducere preț cu taxe"
+msgstr "Reducere de preț cu taxe incluse"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_category__price_incl
 msgid "Price incl"
-msgstr "Preț inclusiv"
+msgstr "Preț cu taxe incluse"
 
 #. module: event_booth_sale
 #: model:ir.model,name:event_booth_sale.model_product_template
@@ -335,18 +337,18 @@ msgstr "Înregistrări"
 msgid "Registrations from the same Order Line must belong to a single event."
 msgstr ""
 "Înregistrările de pe aceeași linie de comandă trebuie să aparțină unui "
-"singur evenmient."
+"singur eveniment."
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth__sale_order_line_registration_ids
 msgid "SO Lines with reservations"
-msgstr "Linii comandă de vânzare cu rezervare"
+msgstr "Linii de comandă cu rezervări"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_configurator__sale_order_line_id
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_registration__sale_order_line_id
 msgid "Sale Order Line"
-msgstr "Linie comandă de vânzare"
+msgstr "Linie de comandă de vânzare"
 
 #. module: event_booth_sale
 #: model:ir.model,name:event_booth_sale.model_sale_order
@@ -356,7 +358,7 @@ msgstr "Comandă de vânzare"
 #. module: event_booth_sale
 #: model:ir.model,name:event_booth_sale.model_sale_order_line
 msgid "Sales Order Line"
-msgstr "Linie comandă vânzare"
+msgstr "Linie de comandă de vânzare"
 
 #. module: event_booth_sale
 #: model:ir.actions.act_window,name:event_booth_sale.event_booth_configurator_action
@@ -372,10 +374,11 @@ msgid ""
 "Category, %(event_booth_category_name)s. The service_tracking must remain "
 "\"Event Booth\"."
 msgstr ""
-"„service_tracking” pentru șablonul produsului, %(product_template_name)s nu "
-"poate fi modificat deoarece una dintre variantele sale este atribuită "
-"categoriei Event Booth, %(event_booth_category_name)s. service_tracking "
-"trebuie să rămână „Event Booth”."
+"Valoarea „service_tracking” pentru șablonul produsului %"
+"(product_template_name)s nu poate fi modificată, deoarece una dintre "
+"variantele sale este atribuită categoriei de standuri %"
+"(event_booth_category_name)s. „service_tracking” trebuie să rămână „Event "
+"Booth”."
 
 #. module: event_booth_sale
 #. odoo-python
@@ -384,7 +387,7 @@ msgid ""
 "The following booths are unavailable, please remove them to continue : %"
 "(booth_names)s"
 msgstr ""
-"Vă rugăm să deselectați următorul stand întrucât nu este disponibil : %"
+"Următoarele standuri nu sunt disponibile. Eliminați-le pentru a continua: %"
 "(booth_names)s"
 
 #. module: event_booth_sale
@@ -394,15 +397,15 @@ msgid ""
 "The product, %(product_name)s , is used for Event Booth, it must have "
 "service_tracking set to \"Event Booth\"."
 msgstr ""
-"Produsul, %(product_name)s , este utilizat pentru standul de evenimente, "
-"trebuie să aibă service_tracking setat la „Event Booth”."
+"Produsul %(product_name)s este folosit pentru un stand de eveniment și "
+"trebuie să aibă „service_tracking” setat la „Event Booth”."
 
 #. module: event_booth_sale
 #: model:ir.model.constraint,message:event_booth_sale.constraint_event_booth_registration_unique_registration
 msgid "There can be only one registration for a booth by sale order line"
 msgstr ""
-"Poate exista doar o înregistrare pentru un stand din liniile de comandă de "
-"vânzare"
+"Fiecare linie de comandă de vânzare poate include o singură înscriere pentru "
+"un stand"
 
 #. module: event_booth_sale
 #: model_terms:ir.ui.view,arch_db:event_booth_sale.event_booth_view_tree_from_event
@@ -412,7 +415,7 @@ msgstr "Total"
 #. module: event_booth_sale
 #: model:ir.model.fields,help:event_booth_sale.field_sale_order_line__event_booth_pending_ids
 msgid "Used to create registration when providing the desired event booth."
-msgstr "Folosit la crearea înregistrării când este oferit standul dorit."
+msgstr "Folosit pentru a crea o înscriere la selectarea standului dorit."
 
 #. module: event_booth_sale
 #. odoo-python
@@ -421,8 +424,8 @@ msgid ""
 "You can't delete the following booths as they are linked to sales orders: %"
 "(booths)s"
 msgstr ""
-"Nu se poate ștererge următorul stand, deoarece este legat de comenzi de "
-"vânzare: %(booths)s"
+"Nu puteți șterge următoarele standuri, deoarece sunt asociate unor comenzi "
+"de vânzare: %(booths)s"
 
 #. module: event_booth_sale
 #. odoo-python
@@ -432,9 +435,9 @@ msgid ""
 "because it is already assigned to %(booth_category_name)s. The "
 "service_tracking must remain 'event_booth'."
 msgstr ""
-"Nu puteți modifica service_tracking-ul produsului %(product_name)s deoarece "
-"acesta este deja atribuit %(booth_category_name)s. service_tracking trebuie "
-"să rămână „event_booth”."
+"Nu puteți modifica „service_tracking” pentru produsul %(product_name)s, "
+"deoarece produsul este deja atribuit categoriei %(booth_category_name)s. „"
+"service_tracking” trebuie să rămână „event_booth”."
 
 #. module: event_booth_sale
 #. odoo-python
@@ -447,4 +450,6 @@ msgstr "Vă rugăm să selectați cel puțin un stand."
 #: code:addons/event_booth_sale/models/event_booth_registration.py:0
 msgid ""
 "Your order has been cancelled because the following booths have been reserved"
-msgstr "Comanda dvs. a fost anulată deoarece următorul stand a fost rezervat"
+msgstr ""
+"Comanda dumneavoastră a fost anulată deoarece următoarele standuri au fost "
+"rezervate"

@@ -11,8 +11,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~14.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-11-20 06:16+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-05 16:50+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "account_tax_python/ro/>\n"
@@ -39,14 +39,15 @@ msgid ""
 "        "
 msgstr ""
 "\n"
-"    - Grup de Taxe: Taxa este un set de sub-taxe.\n"
-"    - Fix: Suma taxei rămâne aceeași indiferent de preț.\n"
-"    - Procentual: Suma taxei este un % din preț:\n"
-"        ex. 100 * (1 + 10%) = 110 (preț fără taxă)\n"
-"        ex. 110 / (1 + 10%) = 100 (preț cu taxă)\n"
-"    - Procentual cu Taxa Inclusă: Suma taxei este o divizie a prețului:\n"
-"        ex. 180 / (1 - 10%) = 200 (preț fără taxă)\n"
-"        ex. 200 * (1 - 10%) = 180 (preț cu taxă)\n"
+"    - Grup de taxe: taxa este un set de taxe componente.\n"
+"    - Fixă: valoarea taxei rămâne aceeași indiferent de preț.\n"
+"    - Procent: valoarea taxei este un procent din preț:\n"
+"        De exemplu: 100 * (1 + 10%) = 110 (preț fără taxă)\n"
+"        De exemplu: 110 / (1 + 10%) = 100 (preț cu taxă)\n"
+"    - Procent cu taxă inclusă: valoarea taxei se calculează prin împărțirea "
+"prețului:\n"
+"        De exemplu: 180 / (1 - 10%) = 200 (preț fără taxă)\n"
+"        De exemplu: 200 * (1 - 10%) = 180 (preț cu taxă)\n"
 "        "
 
 #. module: account_tax_python
@@ -78,19 +79,33 @@ msgid ""
 ":param base: float, actual amount on which the tax is applied\n"
 ":param price_unit: float\n"
 ":param quantity: float\n"
-":param product: A object representing the product\n"
-msgstr ""
-"Calculează suma taxei.\n"
+":param product: An object representing the product,\n"
+"read a field with product.<field>, e.g. product.weight.\n"
+":param uom: An object representing the unit of measure,\n"
+"read a field with uom.<field>, e.g. uom.factor.\n"
 "\n"
-":param base: float, suma reală pe care se aplică taxa\n"
+"Examples:\n"
+"- quantity * uom.factor\n"
+"- product.weight * quantity * uom.factor"
+msgstr ""
+"Calculați valoarea taxei.\n"
+"\n"
+":param base: float, valoarea efectivă asupra căreia se aplică taxa\n"
 ":param price_unit: float\n"
 ":param quantity: float\n"
-":param product: Un obiect reprezentând produsul\n"
+":param product: Un obiect care reprezintă produsul,\n"
+"citiți un câmp folosind product.<field>, de exemplu product.weight.\n"
+":param uom: Un obiect care reprezintă unitatea de măsură,\n"
+"citiți un câmp folosind uom.<field>, de exemplu uom.factor.\n"
+"\n"
+"Exemple:\n"
+"- quantity * uom.factor\n"
+"- product.weight * quantity * uom.factor"
 
 #. module: account_tax_python
 #: model:ir.model.fields.selection,name:account_tax_python.selection__account_tax__amount_type__code
 msgid "Custom Formula"
-msgstr "Formulă Personalizată"
+msgstr "Formulă personalizată"
 
 #. module: account_tax_python
 #: model:ir.module.module,shortdesc:base.module_account_tax_python
@@ -100,7 +115,7 @@ msgstr "Definiți taxele prin cod Python"
 #. module: account_tax_python
 #: model:ir.model.fields,field_description:account_tax_python.field_account_tax__display_name
 msgid "Display Name"
-msgstr "Nume de Afișare"
+msgstr "Nume afișat"
 
 #. module: account_tax_python
 #. odoo-python
@@ -116,7 +131,7 @@ msgstr "Formulă"
 #. module: account_tax_python
 #: model:ir.model.fields,field_description:account_tax_python.field_account_tax__formula_decoded_info
 msgid "Formula Decoded Info"
-msgstr "Informații Formulă Decodificată"
+msgstr "Informații despre formula decodificată"
 
 #. module: account_tax_python
 #: model:ir.model.fields,field_description:account_tax_python.field_account_tax__id
@@ -159,7 +174,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_tax_python/tools/formula_utils.py:0
 msgid "Only product['string'] or uom['string'] read-access is allowed"
-msgstr "Este permis accesul doar la citirea product['string'] sau uom['string']"
+msgstr ""
+"Este permis accesul doar la citirea product['string'] sau uom['string']"
 
 #. module: account_tax_python
 #. odoo-python
@@ -193,3 +209,18 @@ msgstr "Identificator necunoscut: %s"
 #: model:ir.module.module,summary:base.module_account_tax_python
 msgid "Use python code to define taxes"
 msgstr "Folosiți cod Python pentru a defini taxele"
+
+#~ msgid ""
+#~ "Compute the amount of the tax.\n"
+#~ "\n"
+#~ ":param base: float, actual amount on which the tax is applied\n"
+#~ ":param price_unit: float\n"
+#~ ":param quantity: float\n"
+#~ ":param product: A object representing the product\n"
+#~ msgstr ""
+#~ "Calculează suma taxei.\n"
+#~ "\n"
+#~ ":param base: float, suma reală pe care se aplică taxa\n"
+#~ ":param price_unit: float\n"
+#~ ":param quantity: float\n"
+#~ ":param product: Un obiect reprezentând produsul\n"

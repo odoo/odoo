@@ -32,7 +32,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-11-28 19:35+0000\n"
 "Last-Translator: Toma Tomov <toma.tomov@gmail.com>\n"
 "Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-20/"
@@ -1252,11 +1252,6 @@ msgstr "<span>Номер на фактура</span>"
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "<span>New</span>"
 msgstr "<span>Ново</span>"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.setup_financial_year_opening_form
-msgid "<span>Not Subject to VAT</span>"
-msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -2631,8 +2626,8 @@ msgid ""
 "Accrual entry created on %(date)s: %(accrual_entry)s.                And its "
 "reverse entry: %(reverse_entry)s."
 msgstr ""
-"Запис за начисляване, създаден на %(date)s: %(accrual_entry)"
-"s.                И неговия обратен запис: %(reverse_entry)s."
+"Запис за начисляване, създаден на %(date)s: %"
+"(accrual_entry)s.                И неговия обратен запис: %(reverse_entry)s."
 
 #. module: account
 #. odoo-javascript
@@ -8151,6 +8146,12 @@ msgid "EU Intra-community Distance Selling"
 msgstr "ЕС вътреобщностна доставка"
 
 #. module: account
+#. odoo-python
+#: code:addons/account/models/res_config_settings.py:0
+msgid "EU OSS tax mapping has been successfully activated and updated."
+msgstr ""
+
+#. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
 msgid "EX WORKS"
 msgstr "EX WORKS"
@@ -8745,7 +8746,8 @@ msgstr "Изрази"
 #. module: account
 #: model:ir.model.constraint,message:account.constraint_account_report_expression_domain_engine_subformula_required
 msgid "Expressions using 'domain' engine should all have a subformula."
-msgstr "Всички изрази, използващи 'domain' двигател, трябва да имат подформула."
+msgstr ""
+"Всички изрази, използващи 'domain' двигател, трябва да имат подформула."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_line__external_formula
@@ -10143,8 +10145,8 @@ msgid ""
 msgstr ""
 "Ако е зададена, тази стойност ще се използва в документи като етикет на "
 "междинна сума, изключваща тази данъчна група, преди да се покаже. Ако не е "
-"зададено, данъчната група ще се показва след междинната сума „Необложена сума"
-"“."
+"зададено, данъчната група ще се показва след междинната сума „Необложена "
+"сума“."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_payment_term__active
@@ -12080,7 +12082,8 @@ msgstr "Less Payment"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "Let artificial intelligence scan your bill. Pay easily."
-msgstr "Оставете изкуственият интелект да сканира фактурата ви. Плащайте лесно."
+msgstr ""
+"Оставете изкуственият интелект да сканира фактурата ви. Плащайте лесно."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -15510,7 +15513,8 @@ msgstr "Покупки"
 #: model:account.account,description:account.22_account_account_us_improvements
 msgid ""
 "Purchases of installations related to buildings, like solar panels or HVAC"
-msgstr "Покупка на инсталации, свързани със сгради, като соларни панели или ОВК"
+msgstr ""
+"Покупка на инсталации, свързани със сгради, като соларни панели или ОВК"
 
 #. module: account
 #: model:account.account,description:account.22_account_account_us_land
@@ -18929,7 +18933,8 @@ msgstr ""
 #: code:addons/account/models/partner.py:0
 msgid ""
 "The commercial partner has been updated for all related accounting entries."
-msgstr "Търговският партньор беше обновен за всички свързани счетоводни записи."
+msgstr ""
+"Търговският партньор беше обновен за всички свързани счетоводни записи."
 
 #. module: account
 #. odoo-python
@@ -19317,8 +19322,8 @@ msgstr ""
 msgid ""
 "The move could not be posted for the following reason: %(error_message)s"
 msgstr ""
-"Записът не можа да бъде осчетоводен поради следната причина: %(error_message)"
-"s"
+"Записът не можа да бъде осчетоводен поради следната причина: %"
+"(error_message)s"
 
 #. module: account
 #. odoo-python
@@ -21180,7 +21185,8 @@ msgstr "Комунални услуги"
 #. module: account
 #: model:account.account,description:account.22_account_account_us_utilities
 msgid "Utility bills for water, gas, electricity, heating, etc"
-msgstr "Сметки за комунални услуги за вода, газ, електричество, отопление и др."
+msgstr ""
+"Сметки за комунални услуги за вода, газ, електричество, отопление и др."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_accrued_orders_wizard__currency_id
@@ -21689,7 +21695,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/account/static/src/js/tours/account.js:0
 msgid "Write here <b>your own email address</b> to test the flow."
-msgstr "Напишете тук <b>вашия собствен имейл адрес</b>, за да тествате процеса."
+msgstr ""
+"Напишете тук <b>вашия собствен имейл адрес</b>, за да тествате процеса."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_register__writeoff_is_exchange_account
@@ -21971,7 +21978,8 @@ msgstr ""
 msgid ""
 "You can't provide an amount in foreign currency without specifying a foreign "
 "currency."
-msgstr "Не можете да зададете сума в чужда валута, без да укажете чужда валута."
+msgstr ""
+"Не можете да зададете сума в чужда валута, без да укажете чужда валута."
 
 #. module: account
 #. odoo-python
@@ -22486,7 +22494,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/res_partner_bank.py:0
 msgid "You do not have the right to trust or un-trust a bank account."
-msgstr "Нямате право да доверявате или да премахвате доверие на банкова сметка."
+msgstr ""
+"Нямате право да доверявате или да премахвате доверие на банкова сметка."
 
 #. module: account
 #. odoo-python
@@ -23174,8 +23183,8 @@ msgid ""
 "{{ object.company_id.name }} - New invoice in "
 "{{ object.journal_id.display_name or 'Invoices' }} journal"
 msgstr ""
-"{{ object.company_id.name }} - Нова фактура в дневник {{ "
-"object.journal_id.display_name or 'Invoices' }}"
+"{{ object.company_id.name }} - Нова фактура в дневник "
+"{{ object.journal_id.display_name or 'Invoices' }}"
 
 #. module: account
 #: model:mail.template,subject:account.email_template_edi_credit_note
@@ -23196,8 +23205,8 @@ msgid ""
 "{{ object.company_id.name }} Self-billing credit note (Ref {{ object.name or "
 "'n/a' }})"
 msgstr ""
-"{{ object.company_id.name }} Кредитно известие при самофактуриране (Реф. {{ "
-"object.name or 'n/a' }})"
+"{{ object.company_id.name }} Кредитно известие при самофактуриране (Реф. "
+"{{ object.name or 'n/a' }})"
 
 #. module: account
 #: model:mail.template,subject:account.email_template_edi_self_billing_invoice
@@ -23205,8 +23214,8 @@ msgid ""
 "{{ object.company_id.name }} Self-billing invoice (Ref {{ object.name or 'n/"
 "a' }})"
 msgstr ""
-"{{ object.company_id.name }} Фактура при самофактуриране (Реф. {{ "
-"object.name or 'n/a' }})"
+"{{ object.company_id.name }} Фактура при самофактуриране (Реф. "
+"{{ object.name or 'n/a' }})"
 
 #. module: account
 #: model:mail.template,subject:account.mail_template_data_payment_receipt

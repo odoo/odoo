@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:40+0000\n"
 "PO-Revision-Date: 2026-08-31 16:18+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -32,16 +32,47 @@ msgstr ""
 
 #. module: google_address_autocomplete
 #: model_terms:ir.ui.view,arch_db:google_address_autocomplete.res_config_settings_view_form
-msgid ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                        Create a Google Project and get a key"
+msgid "(irreversible, change the API key afterwards to the new one)"
 msgstr ""
 
 #. module: google_address_autocomplete
 #: model_terms:ir.ui.view,arch_db:google_address_autocomplete.res_config_settings_view_form
 msgid ""
 "<i class=\"oi\" data-icon=\"east\"/>\n"
-"                        Enable billing on your Google Project"
+"                            Create a Google Project and get a key"
+msgstr ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            建立 Google 專案項目並獲取密鑰"
+
+#. module: google_address_autocomplete
+#: model_terms:ir.ui.view,arch_db:google_address_autocomplete.res_config_settings_view_form
+msgid ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            Enable billing on your Google Project"
+msgstr ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            啟用 Google 專案項目的賬單功能"
+
+#. module: google_address_autocomplete
+#: model_terms:ir.ui.view,arch_db:google_address_autocomplete.res_config_settings_view_form
+msgid ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            Enable the Places API (New) on your Google "
+"Project"
+msgstr ""
+
+#. module: google_address_autocomplete
+#: model_terms:ir.ui.view,arch_db:google_address_autocomplete.res_config_settings_view_form
+msgid ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            Get an API key"
+msgstr ""
+
+#. module: google_address_autocomplete
+#: model_terms:ir.ui.view,arch_db:google_address_autocomplete.res_config_settings_view_form
+msgid ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            Set up a Google Project for the Places API (New)"
 msgstr ""
 
 #. module: google_address_autocomplete
@@ -111,10 +142,21 @@ msgid "Google Places API Key"
 msgstr "Google Places API 密鑰"
 
 #. module: google_address_autocomplete
+#: model:ir.model.fields,field_description:google_address_autocomplete.field_res_config_settings__google_places_use_api_new
+msgid "Google Places Use Api New"
+msgstr ""
+
+#. module: google_address_autocomplete
 #: model:ir.model.fields,field_description:google_address_autocomplete.field_res_config_settings__id
 #: model:ir.model.fields,field_description:google_address_autocomplete.field_res_partner__id
 msgid "ID"
 msgstr "識別碼"
+
+#. module: google_address_autocomplete
+#. odoo-python
+#: code:addons/google_address_autocomplete/models/res_config_settings.py:0
+msgid "Only administrators can switch to the Places API (New)."
+msgstr ""
 
 #. module: google_address_autocomplete
 #: model_terms:ir.ui.view,arch_db:google_address_autocomplete.res_config_settings_view_form
@@ -140,6 +182,16 @@ msgid "Street field"
 msgstr "街道欄位"
 
 #. module: google_address_autocomplete
+#: model_terms:ir.ui.view,arch_db:google_address_autocomplete.res_config_settings_view_form
+msgid "Switch to the new one"
+msgstr ""
+
+#. module: google_address_autocomplete
+#: model_terms:ir.ui.view,arch_db:google_address_autocomplete.res_config_settings_view_form
+msgid "This API is deprecated."
+msgstr ""
+
+#. module: google_address_autocomplete
 #. odoo-python
 #: code:addons/google_address_autocomplete/controllers/google_address_autocomplete.py:0
 msgid "You don't have access to the full autocomplete feature."
@@ -150,17 +202,3 @@ msgstr "你沒有權限使用完整的自動完成功能。"
 #: code:addons/google_address_autocomplete/static/src/address_autocomplete/google_address_autocomplete.js:0
 msgid "Zip field"
 msgstr "郵遞區號欄位"
-
-msgid ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            Create a Google Project and get a key"
-msgstr ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            建立 Google 專案項目並獲取密鑰"
-
-msgid ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            Enable billing on your Google Project"
-msgstr ""
-"<i class=\"oi\" data-icon=\"east\"/>\n"
-"                            啟用 Google 專案項目的賬單功能"

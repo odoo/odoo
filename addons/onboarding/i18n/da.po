@@ -9,16 +9,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:44+0000\n"
-"PO-Revision-Date: 2026-09-09 13:58+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"PO-Revision-Date: 2026-12-03 07:37+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "onboarding/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: onboarding
 #: model:ir.module.module,description:base.module_onboarding
@@ -27,11 +27,14 @@ msgid ""
 "This module allows to manage onboardings and their progress\n"
 "================================================================================\n"
 msgstr ""
+"\n"
+"Modulet gør det muligt at administrere onboardinger og deres fremdrift\n"
+"======================================================================\n"
 
 #. module: onboarding
 #: model:ir.model.fields,help:onboarding.field_onboarding_onboarding__progress_ids
 msgid "All Onboarding Progress Records (across companies)."
-msgstr ""
+msgstr "Alle poster for onboardingfremdrift (på tværs af virksomheder)."
 
 #. module: onboarding
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_step
@@ -42,11 +45,13 @@ msgstr "Færdig!"
 #: model:ir.model.fields,help:onboarding.field_onboarding_onboarding_step__progress_ids
 msgid "All related Onboarding Progress Step Records (across companies)"
 msgstr ""
+"Alle relaterede poster for trin i onboardingfremdrift (på tværs af "
+"virksomheder)"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding_step__step_image_alt
 msgid "Alt Text for the Step Image"
-msgstr ""
+msgstr "Alternativ tekst til trinnets billede"
 
 #. module: onboarding
 #. odoo-python
@@ -55,16 +60,18 @@ msgid ""
 "An \"Opening Action\" is required for the following steps to be linked to an "
 "onboarding panel: %(step_titles)s"
 msgstr ""
+"Der kræves en \"Åbningshandling\" for, at følgende trin kan knyttes til et "
+"onboardingpanel: %(step_titles)s"
 
 #. module: onboarding
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_container
 msgid "Are you sure you want to hide these configuration steps?"
-msgstr ""
+msgstr "Er du sikker på, at du vil skjule disse konfigurationstrin?"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding_step__button_text
 msgid "Button text"
-msgstr ""
+msgstr "Knaptekst"
 
 #. module: onboarding
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_container
@@ -74,17 +81,17 @@ msgstr "Luk"
 #. module: onboarding
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_container
 msgid "Close Panel"
-msgstr ""
+msgstr "Luk panel"
 
 #. module: onboarding
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_container
 msgid "Close the onboarding panel"
-msgstr ""
+msgstr "Luk onboardingpanelet"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__panel_close_action_name
 msgid "Closing action"
-msgstr ""
+msgstr "Lukkehandling"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_progress__company_id
@@ -96,7 +103,7 @@ msgstr "Virksomhed"
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__current_onboarding_state
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding_step__current_step_state
 msgid "Completion State"
-msgstr ""
+msgstr "Fuldførelsesstatus"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__create_uid
@@ -122,7 +129,7 @@ msgstr "Beskrivelse"
 #. module: onboarding
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_container
 msgid "Discard"
-msgstr ""
+msgstr "Kassér"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__display_name
@@ -143,12 +150,12 @@ msgstr "Udført"
 #. module: onboarding
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_container
 msgid "Get them out of my sight!"
-msgstr ""
+msgstr "Fjern dem fra mit syn!"
 
 #. module: onboarding
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_container
 msgid "Hide Onboarding Tips"
-msgstr ""
+msgstr "Skjul onboardingtips"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__id
@@ -161,7 +168,7 @@ msgstr "ID"
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding_step__is_per_company
 msgid "Is per company"
-msgstr ""
+msgstr "Er pr. virksomhed"
 
 #. module: onboarding
 #: model:ir.model.fields.selection,name:onboarding.selection__onboarding_onboarding__current_onboarding_state__just_done
@@ -197,22 +204,24 @@ msgstr "Lad os gøre det"
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding_step__done_icon
 msgid "Material Symbols Icon when completed"
-msgstr ""
+msgstr "Material Symbols-ikon ved fuldførelse"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__text_completed
 msgid "Message at completion"
-msgstr ""
+msgstr "Besked ved fuldførelse"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__name
 msgid "Name of the onboarding"
-msgstr ""
+msgstr "Onboardingens navn"
 
 #. module: onboarding
 #: model:ir.model.fields,help:onboarding.field_onboarding_onboarding__panel_close_action_name
 msgid "Name of the onboarding model action to execute when closing the panel."
 msgstr ""
+"Navnet på den handling på onboardingmodellen, der skal køres, når panelet "
+"lukkes."
 
 #. module: onboarding
 #: model:ir.model.fields,help:onboarding.field_onboarding_onboarding_step__panel_step_open_action_name
@@ -220,6 +229,8 @@ msgid ""
 "Name of the onboarding step model action to execute when opening the step, "
 "e.g. action_open_onboarding_1_step_1"
 msgstr ""
+"Navnet på den handling på modellen for onboardingtrin, der skal køres, når "
+"trinnet åbnes, f.eks. action_open_onboarding_1_step_1"
 
 #. module: onboarding
 #. odoo-python
@@ -243,37 +254,37 @@ msgstr "Onboarding"
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__current_progress_id
 msgid "Onboarding Progress"
-msgstr ""
+msgstr "Onboardingfremdrift"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__progress_ids
 msgid "Onboarding Progress Records"
-msgstr ""
+msgstr "Poster for onboardingfremdrift"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding_step__progress_ids
 msgid "Onboarding Progress Step Records"
-msgstr ""
+msgstr "Poster for trin i onboardingfremdrift"
 
 #. module: onboarding
 #: model:ir.model,name:onboarding.model_onboarding_progress_step
 msgid "Onboarding Progress Step Tracker"
-msgstr ""
+msgstr "Sporing af trin i onboardingfremdrift"
 
 #. module: onboarding
 #: model:ir.model.fields,help:onboarding.field_onboarding_onboarding_step__current_progress_step_id
 msgid "Onboarding Progress Step for the current context (company)."
-msgstr ""
+msgstr "Trin i onboardingfremdrift for den aktuelle kontekst (virksomhed)."
 
 #. module: onboarding
 #: model:ir.model,name:onboarding.model_onboarding_progress
 msgid "Onboarding Progress Tracker"
-msgstr ""
+msgstr "Sporing af onboardingfremdrift"
 
 #. module: onboarding
 #: model:ir.model.fields,help:onboarding.field_onboarding_onboarding__current_progress_id
 msgid "Onboarding Progress for the current context (company)."
-msgstr ""
+msgstr "Onboardingfremdrift for den aktuelle kontekst (virksomhed)."
 
 #. module: onboarding
 #: model:ir.model,name:onboarding.model_onboarding_onboarding_step
@@ -284,33 +295,33 @@ msgstr "Onboarding Trin"
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_progress_step__step_state
 msgid "Onboarding Step Progress"
-msgstr ""
+msgstr "Fremdrift for onboardingtrin"
 
 #. module: onboarding
 #: model:ir.actions.act_window,name:onboarding.action_view_onboarding_step
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_onboarding_step_view_tree
 msgid "Onboarding Steps"
-msgstr ""
+msgstr "Onboardingtrin"
 
 #. module: onboarding
 #: model:ir.module.module,shortdesc:base.module_onboarding
 msgid "Onboarding Toolbox"
-msgstr ""
+msgstr "Onboardingværktøjer"
 
 #. module: onboarding
 #: model:ir.model.constraint,message:onboarding.constraint_onboarding_onboarding_route_name_uniq
 msgid "Onboarding alias must be unique."
-msgstr ""
+msgstr "Onboardingaliasset skal være unikt."
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_progress__onboarding_state
 msgid "Onboarding progress"
-msgstr ""
+msgstr "Onboardingfremdrift"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__step_ids
 msgid "Onboarding steps"
-msgstr ""
+msgstr "Onboardingtrin"
 
 #. module: onboarding
 #: model:ir.actions.act_window,name:onboarding.action_view_onboarding_onboarding
@@ -319,37 +330,37 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_onboarding_step_view_form
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_onboarding_view_tree
 msgid "Onboardings"
-msgstr ""
+msgstr "Onboardinger"
 
 #. module: onboarding
 #: model:ir.ui.menu,name:onboarding.menu_onboarding_step
 msgid "Onboardings Steps"
-msgstr ""
+msgstr "Onboardingtrin"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__route_name
 msgid "One word name"
-msgstr ""
+msgstr "Navn på ét ord"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding_step__panel_step_open_action_name
 msgid "Opening action"
-msgstr ""
+msgstr "Åbningshandling"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_progress__progress_step_ids
 msgid "Progress Steps Trackers"
-msgstr ""
+msgstr "Sporing af fremdriftstrin"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_progress_step__progress_ids
 msgid "Related Onboarding Progress Tracker"
-msgstr ""
+msgstr "Relateret sporing af onboardingfremdrift"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_progress__onboarding_id
 msgid "Related onboarding tracked"
-msgstr ""
+msgstr "Relateret sporet onboarding"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__sequence
@@ -360,12 +371,12 @@ msgstr "Sekvens"
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__is_per_company
 msgid "Should be done per company?"
-msgstr ""
+msgstr "Skal det gøres pr. virksomhed?"
 
 #. module: onboarding
 #: model:ir.model.fields,help:onboarding.field_onboarding_onboarding_step__step_image_alt
 msgid "Show when impossible to load the image"
-msgstr ""
+msgstr "Vises, når billedet ikke kan indlæses"
 
 #. module: onboarding
 #. odoo-python
@@ -376,17 +387,17 @@ msgstr "Trin gennemført!"
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding_step__step_image
 msgid "Step Image"
-msgstr ""
+msgstr "Trinbillede"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding_step__step_image_filename
 msgid "Step Image Filename"
-msgstr ""
+msgstr "Filnavn på trinbillede"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding_step__current_progress_step_id
 msgid "Step Progress"
-msgstr ""
+msgstr "Fremdrift for trin"
 
 #. module: onboarding
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_onboarding_view_form
@@ -396,17 +407,17 @@ msgstr "Trin"
 #. module: onboarding
 #: model:ir.model.fields,help:onboarding.field_onboarding_onboarding_step__button_text
 msgid "Text on the panel's button to start this step"
-msgstr ""
+msgstr "Tekst på panelets knap til at starte dette trin"
 
 #. module: onboarding
 #: model:ir.model.fields,help:onboarding.field_onboarding_onboarding__text_completed
 msgid "Text shown on onboarding when completed"
-msgstr ""
+msgstr "Tekst, der vises i onboardingen, når den er fuldført"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding_step__done_text
 msgid "Text to show when step is completed"
-msgstr ""
+msgstr "Tekst, der vises, når trinnet er fuldført"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding_step__title
@@ -417,20 +428,20 @@ msgstr "Titel"
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_onboarding_view_form
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_onboarding_view_tree
 msgid "Toggle visibility"
-msgstr ""
+msgstr "Skift synlighed"
 
 #. module: onboarding
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_onboarding__is_onboarding_closed
 #: model:ir.model.fields,field_description:onboarding.field_onboarding_progress__is_onboarding_closed
 msgid "Was panel closed?"
-msgstr ""
+msgstr "Blev panelet lukket?"
 
 #. module: onboarding
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_step
 msgid "o_onboarding_confetti"
-msgstr ""
+msgstr "o_onboarding_confetti"
 
 #. module: onboarding
 #: model_terms:ir.ui.view,arch_db:onboarding.onboarding_panel
 msgid "onboarding.onboarding.step"
-msgstr ""
+msgstr "onboarding.onboarding.step"

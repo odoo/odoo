@@ -13,28 +13,28 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-18 17:39+0000\n"
-"PO-Revision-Date: 2026-09-09 14:05+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"PO-Revision-Date: 2026-12-03 12:33+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "product_expiry/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: product_expiry
 #. odoo-python
 #: code:addons/product_expiry/models/production_lot.py:0
 msgid "\t--Expire on %(date)s--"
-msgstr ""
+msgstr "\t--Udløber %(date)s--"
 
 #. module: product_expiry
 #. odoo-python
 #: code:addons/product_expiry/models/production_lot.py:0
 msgid "\t--Expired--"
-msgstr ""
+msgstr "\t--Udløbet--"
 
 #. module: product_expiry
 #: model:ir.module.module,description:base.module_product_expiry
@@ -53,6 +53,19 @@ msgid ""
 "Also implements the removal strategy First Expiry First Out (FEFO) widely "
 "used, for example, in food industries.\n"
 msgstr ""
+"\n"
+"Spor forskellige datoer på produkter og produktionspartier.\n"
+"======================================================\n"
+"\n"
+"Følgende datoer kan spores:\n"
+"-------------------------------\n"
+"    - udløb af levetid\n"
+"    - bedst før-dato\n"
+"    - fjernelsesdato\n"
+"    - advarselsdato\n"
+"\n"
+"Implementerer også fjernelsesstrategien First Expiry First Out (FEFO), der "
+"bl.a. er udbredt i fødevareindustrien.\n"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_move_form_expiry
@@ -63,6 +76,11 @@ msgid ""
 "            <span class=\"badge rounded-pill float-end text-bg-danger\" "
 "invisible=\"not product_expiry_alert\">Expired</span>"
 msgstr ""
+"<span class=\"badge rounded-pill float-end text-bg-warning\" invisible=\"not "
+"(alert_date &lt;= time.strftime('%Y-%m-%d %H:%M:%S') &lt; expiration_date)\">"
+"Udløber snart</span>\n"
+"            <span class=\"badge rounded-pill float-end text-bg-danger\" "
+"invisible=\"not product_expiry_alert\">Udløbet</span>"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_production_lot_view_kanban
@@ -71,21 +89,24 @@ msgid ""
 "invisible=\"product_qty &lt;= 0 or not product_expiry_alert or not "
 "expiration_date\"/>"
 msgstr ""
+"<span title=\"Advarsel\" class=\"oi text-danger me-2\" data-icon=\"warning\" "
+"invisible=\"product_qty &lt;= 0 or not product_expiry_alert or not "
+"expiration_date\"/>"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_product_form_expiry
 msgid "<span> days after receipt</span>"
-msgstr ""
+msgstr "<span> dage efter modtagelse</span>"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_product_form_expiry
 msgid "<span> days before expiration date</span>"
-msgstr ""
+msgstr "<span> dage før udløbsdato</span>"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Adgangsgrupper"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_product_product__alert_time
@@ -103,12 +124,12 @@ msgstr "Advarselsdatoen er nået"
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.quant_search_view_inherit_product_expiry
 msgid "Alert Lots"
-msgstr ""
+msgstr "Advarselspartier"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_move_form_expiry
 msgid "Alert from"
-msgstr ""
+msgstr "Advarsel fra"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_stock_quant__available_quantity
@@ -127,6 +148,14 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
+"Tilgængeligt antal (beregnet som antal på lager - reserveret antal - antal, "
+"der skal fjernes)\n"
+"I en kontekst med en enkelt lagerlokation omfatter det varer, der er lagret "
+"på denne lokation eller dens underlokationer.\n"
+"I en kontekst med et enkelt lager omfatter det varer, der er lagret på "
+"lagerets lagerlokation eller dens underlokationer.\n"
+"Ellers omfatter det varer, der er lagret på enhver lagerlokation af typen "
+"'intern'."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_label_expiry
@@ -143,7 +172,7 @@ msgstr "Bedst før dato"
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_move_form_expiry
 msgid "Best before"
-msgstr ""
+msgstr "Bedst før"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_stock_lot__use_date
@@ -153,7 +182,7 @@ msgstr "Bedst før (dato)"
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_lot_label_layout
 msgid "Choose the sheet layout to print lot labels"
-msgstr ""
+msgstr "Vælg arkets layout til udskrivning af partietiketter"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_res_config_settings
@@ -236,7 +265,7 @@ msgstr "Visningsnavn"
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_qr_label_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_package_barcode_content_inherit_expiry
 msgid "Exp."
-msgstr ""
+msgstr "Udl."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_move_form_expiry
@@ -270,7 +299,7 @@ msgstr "Udløbsdatoer vil fremgå af leveringssedlen"
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_production_lot_view_kanban
 msgid "Expiration:"
-msgstr ""
+msgstr "Udløb:"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.confirm_expiry_view
@@ -280,13 +309,13 @@ msgstr "Udløbede Lot(s)"
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.quant_search_view_inherit_product_expiry
 msgid "Expired Lots"
-msgstr ""
+msgstr "Udløbne partier"
 
 #. module: product_expiry
 #. odoo-javascript
 #: code:addons/product_expiry/static/src/forecasted_details.xml:0
 msgid "Expired Stock"
-msgstr ""
+msgstr "Udløbet lager"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_stock_lot__product_expiry_reminded
@@ -403,6 +432,8 @@ msgid ""
 "removed from the stock and not be counted in the Fresh On Hand Stock "
 "anymore.It will be computed on the lot/serial number."
 msgstr ""
+"Antal dage før udløbsdatoen, hvorefter varerne skal fjernes fra lageret og "
+"ikke længere tælles med i det friske lager. Beregnes på parti-/serienummeret."
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_product_product__use_time
@@ -421,6 +452,8 @@ msgid ""
 "On hand quantity which hasn't been reserved on a transfer and is still "
 "fresh, in the default unit of measure of the product"
 msgstr ""
+"Antal på lager, der ikke er reserveret på en overførsel og stadig er friskt, "
+"i produktets standardenhed"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_expiry_picking_confirmation__picking_ids
@@ -430,7 +463,7 @@ msgstr "Plukning"
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.confirm_expiry_view
 msgid "Proceed except expired"
-msgstr ""
+msgstr "Fortsæt undtagen udløbne"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_product_template
@@ -456,12 +489,12 @@ msgstr "Varevariant"
 #. module: product_expiry
 #: model:ir.module.module,shortdesc:base.module_product_expiry
 msgid "Products Expiration Date"
-msgstr ""
+msgstr "Produkters udløbsdato"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_stock_quant
 msgid "Quant"
-msgstr ""
+msgstr "Beholdning"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_product_product__removal_time
@@ -476,7 +509,7 @@ msgstr "Fjernelsesdato"
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_production_lot_view_kanban
 msgid "Removal:"
-msgstr ""
+msgstr "Fjernelse:"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_expiry_picking_confirmation__show_lots
@@ -534,6 +567,9 @@ msgid ""
 "removed from the stock and not be counted in the Fresh On Hand Stock "
 "anymore. This date will be used in FEFO removal strategy."
 msgstr ""
+"Den dato, hvor varerne med dette serienummer skal fjernes fra lageret og "
+"ikke længere tælles med i det friske lager. Datoen bruges i "
+"fjernelsesstrategien FEFO."
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_stock_lot__use_date
@@ -548,24 +584,24 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/product_expiry/static/src/forecasted_header.xml:0
 msgid "To Remove"
-msgstr ""
+msgstr "Skal fjernes"
 
 #. module: product_expiry
 #. odoo-javascript
 #: code:addons/product_expiry/static/src/forecasted_details.xml:0
 msgid "To remove now"
-msgstr ""
+msgstr "Skal fjernes nu"
 
 #. module: product_expiry
 #. odoo-javascript
 #: code:addons/product_expiry/static/src/forecasted_details.xml:0
 msgid "To remove on"
-msgstr ""
+msgstr "Skal fjernes den"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_stock_traceability_report
 msgid "Traceability Report"
-msgstr ""
+msgstr "Sporbarhedsrapport"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_stock_picking
@@ -623,42 +659,42 @@ msgstr ""
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.alternative_zpl_lot_label_qr_expiry
 msgid "^A0N,16^TBN,246,23^FH^FD"
-msgstr ""
+msgstr "^A0N,16^TBN,246,23^FH^FD"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.alternative_zpl_lot_label_qr_expiry
 msgid "^A0N,16^TBN,246,23^FH^FDB.b."
-msgstr ""
+msgstr "^A0N,16^TBN,246,23^FH^FDB.b."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_label_zpl_expiry
 msgid "^A0N,21,16^FB170,1,0,R^FH^FDExp."
-msgstr ""
+msgstr "^A0N,21,16^FB170,1,0,R^FH^FDExp."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.alternative_zpl_lot_label_qr_expiry
 msgid "^FO155,"
-msgstr ""
+msgstr "^FO155,"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.alternative_zpl_lot_label_qr_expiry
 msgid "^FO155,145^A0N,16^TBN,246,23^FH^FDExp."
-msgstr ""
+msgstr "^FO155,145^A0N,16^TBN,246,23^FH^FDExp."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_label_zpl_expiry
 msgid "^FO222,22"
-msgstr ""
+msgstr "^FO222,22"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_label_zpl_expiry
 msgid "^FO222,22^A0N,21,16^FB170,1,0,R^FH^FDB.b."
-msgstr ""
+msgstr "^FO222,22^A0N,21,16^FB170,1,0,R^FH^FDB.b."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_label_zpl_expiry
 msgid "^FO222,44"
-msgstr ""
+msgstr "^FO222,44"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.alternative_zpl_lot_label_qr_expiry

@@ -17,7 +17,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-11-21 09:33+0000\n"
+"PO-Revision-Date: 2026-12-03 18:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "mass_mailing/ro/>\n"
@@ -119,17 +119,17 @@ msgstr "Nr. destinatari"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form
 msgid "% Blacklist"
-msgstr "% Listă neagră"
+msgstr "Contacte pe lista neagră (%)"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form
 msgid "% Bounce"
-msgstr "% de respingere"
+msgstr "E-mailuri returnate (%)"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form
 msgid "% Opt-out"
-msgstr "% Renunțare"
+msgstr "Dezabonări (%)"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
@@ -140,17 +140,13 @@ msgstr "% din destinatari"
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing_list.py:0
 msgid "%(contact_name)s subscribed to the following mailing list(s)"
-msgstr ""
-"%(contact_name)s s-a abonat la următoarea/următoarele listă/listă de "
-"corespondență"
+msgstr "%(contact_name)s s-a abonat la următoarele liste de corespondență"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing_list.py:0
 msgid "%(contact_name)s unsubscribed from the following mailing list(s)"
-msgstr ""
-"%(contact_name)s s-a dezabonat de la următoarea/următoarele listă/listă de "
-"corespondență"
+msgstr "%(contact_name)s s-a dezabonat de la următoarele liste de corespondență"
 
 #. module: mass_mailing
 #. odoo-python
@@ -209,7 +205,7 @@ msgstr "%(record_name)s creat din %(link)s"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mass_mailing_kpi_link_trackers
 msgid "%Click (Total)"
-msgstr "% Click (total)"
+msgstr "Rata totală de clicuri (%)"
 
 #. module: mass_mailing
 #. odoo-python
@@ -329,7 +325,7 @@ msgstr "19:30:"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "1X"
-msgstr "1X"
+msgstr "1×"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -352,7 +348,7 @@ msgstr "24H Statistici de %(mailing_type)s \"%(mailing_name)s\""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "2X"
-msgstr "2X"
+msgstr "2×"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -364,7 +360,7 @@ msgstr "Mărimea 2X"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "3X"
-msgstr "3X"
+msgstr "3×"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -376,7 +372,7 @@ msgstr "Mărimea 3X"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "4X"
-msgstr "4X"
+msgstr "4×"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -400,7 +396,7 @@ msgstr "Peste 50.000 de companii"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "5X"
-msgstr "5X"
+msgstr "5×"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -465,8 +461,8 @@ msgid ""
 "                                    <span class=\"text-muted\">Bounce</span>"
 msgstr ""
 "<br/>\n"
-"                                    <span class=\"text-muted\">Răspunsuri</"
-"span>"
+"                                    <span class=\"text-muted\">E-mailuri "
+"returnate</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_kanban
@@ -486,7 +482,7 @@ msgid ""
 "                                    <span class=\"text-muted\">Opt-Out</span>"
 msgstr ""
 "<br/>\n"
-"                                    <span class=\"text-muted\">Renunțare</"
+"                                    <span class=\"text-muted\">Dezabonare</"
 "span>"
 
 #. module: mass_mailing
@@ -619,7 +615,7 @@ msgstr "<i class=\"oi\" data-icon=\"content_copy\"/> Creați o Alternativă"
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_subscription_action_report_optout
 msgid "<i class=\"oi\" data-icon=\"east\"></i> Configure Opt-out Reasons"
 msgstr ""
-"<i class=\"oi\" data-icon=\"east\"></i> Configurează motivele de renunțare"
+"<i class=\"oi\" data-icon=\"east\"></i> Configurați motivele dezabonării"
 
 #. module: mass_mailing
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_filter_action
@@ -1461,7 +1457,7 @@ msgstr "Lista neagră (%s)"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_res_config_settings__show_blacklist_buttons
 msgid "Blacklist Option when Unsubscribing"
-msgstr "Opțiune Lista neagră la dezabonare"
+msgstr "Opțiunea de adăugare pe lista neagră la dezabonare"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_search
@@ -1472,12 +1468,12 @@ msgstr "În lista neagră"
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_bl
 msgid "Blacklisted Address"
-msgstr "Adresă listată în lista neagră"
+msgstr "Adresă de e-mail de pe lista neagră"
 
 #. module: mass_mailing
 #: model:ir.ui.menu,name:mass_mailing.mail_blacklist_mm_menu
 msgid "Blacklisted Email Addresses"
-msgstr "Adrese e-mail listate negre"
+msgstr "Adrese de e-mail de pe lista neagră"
 
 #. module: mass_mailing
 #. odoo-python
@@ -1545,7 +1541,7 @@ msgstr "Lățime conținut"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__body_html
 msgid "Body converted to be sent by mail"
-msgstr "Corp convertit pentru a fi trimis prin poștă"
+msgstr "Conținut convertit pentru trimitere prin e-mail"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1573,12 +1569,12 @@ msgstr "Jos"
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_subscription__message_bounce
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_bounce
 msgid "Bounce"
-msgstr "Salt"
+msgstr "E-mail returnat"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_tree
 msgid "Bounce (%)"
-msgstr "Respins (%)"
+msgstr "E-mailuri returnate (%)"
 
 #. module: mass_mailing
 #. odoo-python
@@ -1587,9 +1583,9 @@ msgid ""
 "Bounce happens when a mailing cannot be delivered (fake address, server "
 "issues, ...). Check each record to see what went wrong."
 msgstr ""
-"Respingerea apare când un mesaj nu poate fi livrat (adresă falsă, probleme "
-"cu serverul, ...). Verificați fiecare înregistrare pentru a vedea ce nu a "
-"funcționat."
+"Un e-mail este returnat atunci când nu poate fi livrat (adresă falsă, "
+"probleme cu serverul etc.). Verificați fiecare înregistrare pentru a afla "
+"cauza."
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__bounced
@@ -1601,7 +1597,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_tree
 msgid "Bounced"
-msgstr "Respins"
+msgstr "Returnat"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__bounced_ratio
@@ -1625,7 +1621,7 @@ msgstr "Construit pentru a rezista"
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing.py:0
 msgid "Business Benefits on %(expected)i %(mailing_type)s Sent"
-msgstr "Beneficii de afaceri pe %(expected)i %(mailing_type)s trimis"
+msgstr "Beneficii comerciale pentru %(expected)i %(mailing_type)s trimise"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1775,8 +1771,8 @@ msgstr ""
 msgid ""
 "Cannot use the model %s to send a mailing. Only mailing models can be used."
 msgstr ""
-"Modelul %s nu poate fi folosit pentru a trimite o campanie. Se pot folosi "
-"doar modelele de mailing."
+"Modelul %s nu poate fi folosit pentru trimiterea campaniei. Sunt acceptate "
+"doar modelele de campanie de e-mail."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1912,14 +1908,14 @@ msgstr "Faceți clic pe acest bloc pentru a-l edita."
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_tree
 msgid "Clicked"
-msgstr "Clic"
+msgstr "A dat clic"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_trace__links_click_datetime
 #: model_terms:ir.ui.view,arch_db:mass_mailing.link_tracker_click_view_list_simplified
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_trace_view_search
 msgid "Clicked On"
-msgstr "Clic pe"
+msgstr "Data accesării"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__clicks_ratio
@@ -1962,7 +1958,7 @@ msgstr "Lansarea colecției"
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_filter__color
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_list__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__color
@@ -2078,7 +2074,7 @@ msgstr "Felicitări, îmi place primul dvs. mail. :)"
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_smtp
 msgid "Connection failed (outgoing mail server problem)"
-msgstr "Conectarea a eșuat (problema la serverului de trimis e-mail)"
+msgstr "Conexiunea a eșuat (problemă la serverul de e-mail de ieșire)"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2588,7 +2584,7 @@ msgstr "Nu salva"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_trace__res_id
 msgid "Document ID"
-msgstr "Document ID"
+msgstr "ID-ul documentului"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_trace__model
@@ -2797,7 +2793,7 @@ msgstr "Îmbunătățește-ți casa chiar astăzi."
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__trace_type__mail
 #: model_terms:ir.ui.view,arch_db:mass_mailing.link_tracker_click_view_search
 msgid "Email"
-msgstr "Email"
+msgstr "E-mail"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -2836,7 +2832,7 @@ msgstr "E-mail adăugat pe lista noastră de blocare"
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_mail_compose_message
 msgid "Email composition wizard"
-msgstr "Asistent de compunere email-uri"
+msgstr "Asistent de redactare a e-mailurilor"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2877,7 +2873,7 @@ msgstr "Emil Foster"
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing.py:0
 msgid "Engagement on %(expected)i %(mailing_type)s Sent"
-msgstr "Angajament pe %(expected)i %(mailing_type)s trimis"
+msgstr "Interacțiuni generate de %(expected)i %(mailing_type)s trimise"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2922,7 +2918,7 @@ msgstr "Excepție"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_search
 msgid "Exclude Blacklisted Emails"
-msgstr "Excludere Email-uri Listă Neagră"
+msgstr "Excludere adrese de e-mail de pe lista neagră"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -3301,7 +3297,7 @@ msgstr "Salut, sunt"
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__utm_campaign__ab_testing_winner_selection__clicks_ratio
 msgid "Highest Click Rate"
-msgstr "Cea mai mare rata de clicuri"
+msgstr "Cea mai mare rată de clicuri"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__utm_campaign__ab_testing_winner_selection__opened_ratio
@@ -3433,10 +3429,10 @@ msgid ""
 "lets you send different mailings to randomly selected recipients and test "
 "the effectiveness of the mailings, without causing duplicate messages."
 msgstr ""
-"Dacă sunt bifate, destinatarii vor fi expediați prin poștă o singură dată "
-"pentru întreaga campanie. Acest lucru vă permite să trimiteți mesaje "
-"diferite către destinatarii selectați la întâmplare și să testați "
-"eficacitatea trimiterilor, fără a provoca mesaje duplicate."
+"Dacă opțiunea este bifată, fiecare destinatar va primi un singur e-mail în "
+"cadrul întregii campanii. Astfel, puteți trimite mesaje diferite unor "
+"destinatari selectați aleatoriu și puteți testa eficiența mesajelor, fără să "
+"trimiteți duplicate."
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_mailing_contact__message_has_error
@@ -3582,12 +3578,12 @@ msgstr "Demo interactiv Odoo"
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_email_invalid
 msgid "Invalid email address"
-msgstr "Adresă de email invalidă"
+msgstr "Adresă de e-mail nevalidă"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_from_invalid
 msgid "Invalid from address"
-msgstr "Invalid de la adresa"
+msgstr "Adresă de expeditor nevalidă"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3616,7 +3612,7 @@ msgstr ""
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__is_ab_test_sent
 msgid "Is Ab Test Sent"
-msgstr "Este trimis testul A/B"
+msgstr "Testul A/B a fost trimis"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__is_body_empty
@@ -3731,7 +3727,9 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "Join us and make your company a better place."
-msgstr "Alătură-te nouă și fă compania ta un loc mai bun"
+msgstr ""
+"Alătură-te nouă și contribuie la transformarea companiei tale într-un loc "
+"mai bun."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3888,7 +3886,7 @@ msgstr "Link"
 #. odoo-python
 #: code:addons/mass_mailing/models/link_tracker.py:0
 msgid "Link Clicks"
-msgstr "Faceți clic pe linkuri"
+msgstr "Clicuri pe linkuri"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3905,7 +3903,7 @@ msgstr "Urmărire Link"
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_link_tracker_click
 msgid "Link Tracker Click"
-msgstr "Faceți clic pe Link Tracker"
+msgstr "Clic înregistrat pe un link"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -3936,12 +3934,12 @@ msgstr "Cont LinkedIn"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.link_tracker_click_view_list_simplified
 msgid "Links Clicks"
-msgstr "Linkuri Clicuri"
+msgstr "Clicuri pe linkuri"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_trace__links_click_ids
 msgid "Links click"
-msgstr "Click Link-uri"
+msgstr "Clicuri pe linkuri"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_filter__name
@@ -4625,7 +4623,7 @@ msgstr "Adresa niciunui destinatar nu a fost respinsă încă!"
 #. odoo-python
 #: code:addons/mass_mailing/models/link_tracker.py:0
 msgid "No Recipient clicked your mailing yet!"
-msgstr "Niciun destinatar nu a accesat încă trimiterea!"
+msgstr "Niciun destinatar nu a dat încă clic pe linkurile din campania dvs.!"
 
 #. module: mass_mailing
 #. odoo-python
@@ -4762,7 +4760,7 @@ msgstr "Număr de adrese blocate"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__clicks_ratio
 msgid "Number of Clicks"
-msgstr "Nr. Click-uri"
+msgstr "Număr de clicuri"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_list__contact_count
@@ -5153,24 +5151,25 @@ msgid ""
 "Opt out flag for a specific mailing list. This field should not be used in a "
 "view without a unique and active mailing list context."
 msgstr ""
-"Opțiune de a nu participa la o listă de distribuție specifică. Acest câmp nu "
-"trebuie folosit într-o vedere fără un context unic și activ pentru o listă de"
+"Indicator de dezabonare pentru o anumită listă de distribuție. Acest câmp nu "
+"trebuie folosit într-o vizualizare fără un context care să identifice o "
+"singură listă de distribuție activă."
 
 #. module: mass_mailing
 #: model:ir.actions.act_window,name:mass_mailing.mailing_subscription_action_report_optout
 #: model:ir.ui.menu,name:mass_mailing.mailing_menu_report_subscribe_reason
 msgid "Opt-Out Report"
-msgstr "Raport renunțare"
+msgstr "Raportul dezabonărilor"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_tree
 msgid "Opt-out (%)"
-msgstr "Nu participați (%)"
+msgstr "Dezabonări (%)"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mail_blacklist__opt_out_reason_id
 msgid "Opt-out Reason"
-msgstr "Motiv renunțare"
+msgstr "Motivul dezabonării"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_optout
@@ -6291,7 +6290,7 @@ msgid ""
 msgstr ""
 "Vorbitori din întreaga lume se vor alătura experților noștri pentru "
 "prezentări inspiraționale despre diverse subiecte. Fiți la curent cu cele "
-"mai noi tendințe și tehnologii din managementul afacerilor."
+"mai noi tendințe și tehnologii din managementul afacerilor"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6807,7 +6806,7 @@ msgid ""
 "bounced."
 msgstr ""
 "Acest e-mail a fost adăugat automat pe lista de blocare din cauza prea "
-"multor respingeri."
+"multor e-mailuri returnate."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_subscription_view_form
@@ -6818,8 +6817,8 @@ msgstr "Acest e-mail este pe lista neagră pentru trimiterile în masă"
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_form
 msgid "This email is blacklisted for mass mailings. Click to unblacklist."
 msgstr ""
-"Acest e-mail este listat pe lista neagră pentru trimiteri în masă. Faceți "
-"clic pentru a debloca lista."
+"Acest e-mail se află pe lista neagră pentru trimiterile în masă. Faceți clic "
+"pentru a-l elimina de pe listă."
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_mailing_contact__email_normalized
@@ -6963,7 +6962,7 @@ msgstr "Total <br/>Contacte"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_tree
 msgid "Total Bounces"
-msgstr "Total respingeri"
+msgstr "Total e-mailuri returnate"
 
 #. module: mass_mailing
 #: model:ir.model.constraint,message:mass_mailing.constraint_mailing_trace_check_res_id_is_set
@@ -7734,7 +7733,7 @@ msgstr "butonul pentru a salva trimiterile în Biblioteca de șabloane."
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mailing_preview_iframe/mailing_preview_iframe.xml:0
 msgid "close"
-msgstr "inchideți"
+msgstr "închideți"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_form
@@ -7985,7 +7984,7 @@ msgstr "vor primi această versiune.<br/>"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_links.xml:0
 msgid "www.example.com"
-msgstr "www.exemplu.com"
+msgstr "www.example.com"
 
 #. module: mass_mailing
 #. odoo-javascript

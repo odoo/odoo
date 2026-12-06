@@ -15,7 +15,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:38+0000\n"
-"PO-Revision-Date: 2026-11-23 19:33+0000\n"
+"PO-Revision-Date: 2026-12-01 23:30+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
 "20/payment/pt_BR/>\n"
@@ -96,7 +96,6 @@ msgstr ""
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.amount_input
-#, fuzzy
 msgid "<small>Amount</small>"
 msgstr "<small>Valor</small>"
 
@@ -139,16 +138,15 @@ msgstr ""
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
-#, fuzzy
 msgid ""
 "<span invisible=\"is_live\" class=\"badge rounded-pill text-bg-warning "
 "fs-6\">\n"
 "                            Test Mode\n"
 "                        </span>"
 msgstr ""
-"<span invisible=\"is_live\" class=\"badge rounded-pill text-bg-warning "
-"fs-6\">\n"
-"                            Modo de Teste\n"
+"<span invisible=\"is_live\" class=\"badge rounded-pill text-bg-warning fs-"
+"6\">\n"
+"                            Modo de teste\n"
 "                        </span>"
 
 #. module: payment
@@ -201,14 +199,13 @@ msgstr ""
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
-#, fuzzy
 msgid ""
 "<strong>Warning:</strong> Creating a payment provider from scratch is not\n"
 "                        supported; please use the <em>Duplicate</em> action "
 "instead."
 msgstr ""
-"<strong>Aviso:</strong> A criação de um provedor de pagamentos do zero não é "
-"suportada; utilize a ação <em>Duplicar</em> em vez disso."
+"<strong>Aviso:</strong> A criação de um provedor de pagamento do zero não é\n"
+"                        suportada; use a ação <em>Duplicar</em> em vez disso."
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.pay
@@ -280,9 +277,8 @@ msgstr "Permitir salvar formas de pagamento"
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_method__allow_amount_selection
-#, fuzzy
 msgid "Allow splitting payments across several payment methods."
-msgstr "Permitir dividir pagamentos entre vários métodos de pagamento."
+msgstr "Permitir dividir pagamentos entre várias formas de pagamento."
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__captured_amount
@@ -346,13 +342,12 @@ msgstr "Tem certeza de que deseja excluir esta forma de pagamento?"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
-#, fuzzy
 msgid ""
 "Are you sure you want to void the authorized transaction? "
 "This                                  action can't be undone."
 msgstr ""
-"Tem certeza de que deseja anular a transação autorizada? Esta ação não pode "
-"ser desfeita."
+"Tem certeza de que deseja anular a transação autorizada? Essa"
+"                                  ação não pode ser desfeita."
 
 #. module: payment
 #: model:payment.provider,name:payment.payment_provider_asiapay
@@ -443,19 +438,17 @@ msgstr "Capturar transação"
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_provider__capture_manually
 #: model:ir.model.fields,help:payment.field_payment_transaction__capture_manually
-#, fuzzy
 msgid ""
 "Capture the amount from Odoo, when the delivery is completed. Use this if "
 "you want to charge your customers cards only when you are sure you can ship "
 "the goods to them."
 msgstr ""
-"Capture o valor pelo Odoo quando a entrega for concluída. Use isso se você "
-"quiser cobrar os cartões dos clientes somente quando tiver certeza de que "
-"pode enviar as mercadorias para eles."
+"Capture o valor no Odoo quando a entrega for concluída. Use isso se quiser "
+"cobrar os cartões de seus clientes apenas quando tiver certeza de que poderá "
+"enviar as mercadorias para eles."
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_transaction__child_transaction_count
-#, fuzzy
 msgid "Child Transaction Count"
 msgstr "Contagem de transações filhas"
 
@@ -701,7 +694,6 @@ msgstr "Erro"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_data__error_traceback
-#, fuzzy
 msgid "Error Traceback"
 msgstr "Rastreamento de erro"
 
@@ -730,9 +722,8 @@ msgstr ""
 #. module: payment
 #. odoo-python
 #: code:addons/payment/const.py:0
-#, fuzzy
 msgid "Express checkout not supported"
-msgstr "não há suporte para checkout expresso"
+msgstr "Checkout expresso não suportado"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_data__errored
@@ -829,14 +820,13 @@ msgstr "ID"
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_provider__is_live
-#, fuzzy
 msgid ""
 "If live mode is disabled, a fake payment is processed through a test payment "
 "interface. This mode is advised when setting up the provider."
 msgstr ""
-"Se o modo ativo estiver desativado, um pagamento falso será processado "
-"através de uma interface de pagamento de teste. Este modo é recomendado ao "
-"configurar o provedor."
+"Se o modo de produção estiver desativado, um pagamento fictício será "
+"processado por meio de uma interface de pagamento de teste. Esse modo é "
+"recomendado ao configurar o provedor."
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_method__image
@@ -846,23 +836,20 @@ msgstr "Imagem"
 #. module: payment
 #. odoo-python
 #: code:addons/payment/const.py:0
-#, fuzzy
 msgid "Incompatible country"
-msgstr "país incompatível"
+msgstr "País incompatível"
 
 #. module: payment
 #. odoo-python
 #: code:addons/payment/const.py:0
-#, fuzzy
 msgid "Incompatible currency"
-msgstr "moeda incompatível"
+msgstr "Moeda incompatível"
 
 #. module: payment
 #. odoo-python
 #: code:addons/payment/const.py:0
-#, fuzzy
 msgid "Incompatible website"
-msgstr "site incompatível"
+msgstr "Site incompatível"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_provider__inline_form_view_id
@@ -892,7 +879,6 @@ msgstr "Instalado"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_res_config_settings__installed_provider_id
-#, fuzzy
 msgid "Installed Provider"
 msgstr "Provedor instalado"
 
@@ -998,20 +984,17 @@ msgstr "Suporta captura manual"
 #. module: payment
 #. odoo-python
 #: code:addons/payment/const.py:0
-#, fuzzy
 msgid "Manual capture not supported"
-msgstr "sem suporte para captura manual"
+msgstr "Captura manual não suportada"
 
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
-#, fuzzy
 msgid "Manually confirmed by the user."
 msgstr "Confirmado manualmente pelo usuário."
 
 #. module: payment
 #: model:ir.actions.server,name:payment.action_confirm_payment_transaction
-#, fuzzy
 msgid "Mark as Confirmed"
 msgstr "Marcar como confirmado"
 
@@ -1057,9 +1040,8 @@ msgstr "Quantidade Mínima"
 #. module: payment
 #. odoo-python
 #: code:addons/payment/const.py:0
-#, fuzzy
 msgid "Minimum or maximum amount exceeded"
-msgstr "quantidade mínima ou máxima excedida"
+msgstr "Valor mínimo ou máximo excedido"
 
 #. module: payment
 #: model:payment.provider,name:payment.payment_provider_mollie
@@ -1264,7 +1246,6 @@ msgstr "Mecanismo de pagamento"
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_provider.py:0
-#, fuzzy
 msgid "Payment History"
 msgstr "Histórico de pagamentos"
 
@@ -1374,16 +1355,14 @@ msgstr "Forma de pagamento"
 #. module: payment
 #. odoo-javascript
 #: code:addons/payment/static/src/interactions/payment_form.js:0
-#, fuzzy
 msgid "Payment method unavailable"
-msgstr "Método de pagamento indisponível"
+msgstr "Forma de pagamento indisponível"
 
 #. module: payment
 #. odoo-python
 #: code:addons/payment/const.py:0
-#, fuzzy
 msgid "Payment method with duplicate code"
-msgstr "Método de pagamento com código duplicado"
+msgstr "Forma de pagamento com código duplicado"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.availability_report
@@ -1410,28 +1389,25 @@ msgstr "Prestadores de serviços de pagamento"
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
-#, fuzzy
 msgid ""
 "Payment transactions should not be updated directly. Either use _record() to "
 "queue payment data for processing, or pass payment_safe_write=True to the "
 "context after ensuring that the update can tolerate a rollback."
 msgstr ""
-"As transações de pagamento não devem ser atualizadas diretamente. Utilize "
-"_record() para colocar os dados de pagamento na fila de processamento ou "
-"passe payment_safe_write=True para o contexto depois de garantir que a "
-"atualização tolera um rollback."
+"As transações de pagamento não devem ser atualizadas diretamente. Use _record"
+"() para colocar os dados de pagamento na fila para processamento ou passe "
+"payment_safe_write=True no contexto após garantir que a atualização possa "
+"tolerar uma reversão."
 
 #. module: payment
 #: model:ir.actions.server,name:payment.post_processing_cron_ir_actions_server
-#, fuzzy
 msgid "Payment: Run Post-processing"
-msgstr "Pagamento: Executar pós-processamento"
+msgstr "Pagamento: executar pós-processamento"
 
 #. module: payment
 #: model:ir.actions.server,name:payment.processing_cron_ir_actions_server
-#, fuzzy
 msgid "Payment: Run Processing"
-msgstr "Pagamento: Executar processamento"
+msgstr "Pagamento: executar processamento"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_token_form
@@ -1460,15 +1436,13 @@ msgstr "Mensagem de pendência"
 #: model_terms:ir.ui.view,arch_db:payment.payment_data_form
 #: model_terms:ir.ui.view,arch_db:payment.payment_data_list
 #: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
-#, fuzzy
 msgid "Pending Updates"
 msgstr "Atualizações pendentes"
 
 #. module: payment
 #: model:ir.model,name:payment.model_payment_data
-#, fuzzy
 msgid "Pending payment data payload to process"
-msgstr "Payload de dados de pagamento pendente para processar"
+msgstr "Carga de dados de pagamento pendente para processamento"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_transaction__partner_phone
@@ -1478,15 +1452,13 @@ msgstr "Telefone"
 #. module: payment
 #. odoo-javascript
 #: code:addons/payment/static/src/interactions/payment_form.js:0
-#, fuzzy
 msgid "Please choose another payment method."
-msgstr "Escolha outro método de pagamento."
+msgstr "Por favor, escolha outra forma de pagamento."
 
 #. module: payment
 #: model_terms:payment.provider,pending_msg:payment.payment_provider_transfer
-#, fuzzy
 msgid "Please find the payment details below."
-msgstr "Encontre os detalhes do pagamento abaixo."
+msgstr "Veja os detalhes do pagamento abaixo."
 
 #. module: payment
 #. odoo-python
@@ -1516,7 +1488,6 @@ msgstr "Pós-processamento"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_transaction_form
-#, fuzzy
 msgid "Post-processed"
 msgstr "Pós-processado"
 
@@ -1528,15 +1499,13 @@ msgstr "Forma de pagamento primária"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_provider__primary_payment_method_ids
-#, fuzzy
 msgid "Primary Payment Methods"
-msgstr "Métodos de pagamento primários"
+msgstr "Formas de pagamento principais"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_provider__processed_amount
-#, fuzzy
 msgid "Processed Amount"
-msgstr "Montante processado"
+msgstr "Valor processado"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.confirm
@@ -1653,7 +1622,6 @@ msgstr "Modelo do documento relacionado"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
-#, fuzzy
 msgid "Restrictions"
 msgstr "Restrições"
 
@@ -2001,9 +1969,9 @@ msgstr ""
 
 #. module: payment
 #: model:ir.module.module,summary:base.module_payment
-#, fuzzy
 msgid "The payment engine used by payment provider modules."
-msgstr "O mecanismo de pagamento usado pelo módulo do provedor de pagamento."
+msgstr ""
+"O mecanismo de pagamento usado pelos módulos de provedores de pagamento."
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_method__support_manual_capture
@@ -2035,16 +2003,14 @@ msgstr ""
 
 #. module: payment
 #: model:ir.model.constraint,message:payment.constraint_payment_method_provider_id_code_uniq
-#, fuzzy
 msgid "The provider already has a payment method with this code."
-msgstr "O provedor já possui um método de pagamento com este código."
+msgstr "O provedor já possui uma forma de pagamento com este código."
 
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
-#, fuzzy
 msgid "The provider must not be archived to make a request."
-msgstr "O provedor não deve estar arquivado para realizar uma solicitação."
+msgstr "O provedor não deve estar arquivado para fazer uma solicitação."
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_token__provider_ref
@@ -2058,9 +2024,8 @@ msgstr "A referência do provedor da transação"
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_method__provider_id
-#, fuzzy
 msgid "The provider supporting this payment method."
-msgstr "O provedor que suporta este método de pagamento."
+msgstr "O provedor que oferece suporte a esta forma de pagamento."
 
 #. module: payment
 #. odoo-python
@@ -2168,17 +2133,13 @@ msgstr ""
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_provider.py:0
-#, fuzzy
 msgid ""
 "This action will also archive %s tokens that are registered with this "
 "provider."
-msgstr ""
-"Essa ação também arquivará %s tokens que estão registrados com essa forma de "
-"pagamento. "
+msgstr "Esta ação também arquivará %s tokens registrados neste provedor."
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_provider__allow_tokenization
-#, fuzzy
 msgid ""
 "This controls whether customers can save their payment methods as payment "
 "tokens. A payment token is an anonymous link to the payment method details "
@@ -2186,11 +2147,9 @@ msgid ""
 "next purchase."
 msgstr ""
 "Isso controla se os clientes podem salvar suas formas de pagamento como "
-"tokens de pagamento.\n"
-"Um token de pagamento é um link anônimo para as informações da forma de "
-"pagamento salva no\n"
-"banco de dados do provedor, permitindo que o cliente o reutilize em uma "
-"próxima compra."
+"tokens de pagamento. Um token de pagamento é um link anônimo para os "
+"detalhes da forma de pagamento salvos no banco de dados do provedor, "
+"permitindo que o cliente o reutilize em uma próxima compra."
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_provider__allow_express_checkout
@@ -2244,7 +2203,6 @@ msgstr "Token"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_provider__token_count
-#, fuzzy
 msgid "Token Count"
 msgstr "Contagem de tokens"
 
@@ -2272,16 +2230,14 @@ msgstr ""
 #. module: payment
 #. odoo-python
 #: code:addons/payment/const.py:0
-#, fuzzy
 msgid "Tokenization not supported"
-msgstr "sem suporte para tokenização"
+msgstr "Tokenização não suportada"
 
 #. module: payment
 #. odoo-python
 #: code:addons/payment/const.py:0
-#, fuzzy
 msgid "Tokenization without payment no supported"
-msgstr "tokenização sem pagamento não suportada"
+msgstr "Tokenização sem pagamento não suportada"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
@@ -2421,12 +2377,11 @@ msgstr "Xendit"
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_token.py:0
-#, fuzzy
 msgid ""
 "You can't unarchive tokens linked to inactive payment methods or archived "
 "providers."
 msgstr ""
-"Você não pode desarquivar tokens vinculados a métodos de pagamento inativos "
+"Não é possível desarquivar tokens vinculados a formas de pagamento inativas "
 "ou provedores arquivados."
 
 #. module: payment
@@ -2448,12 +2403,11 @@ msgstr "Não é possível excluir a forma de pagamento padrão."
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_provider.py:0
-#, fuzzy
 msgid ""
 "You cannot delete the payment provider %s; archive or uninstall it instead."
 msgstr ""
-"Você não pode excluir o provedor de pagamento %s; arquive ou desinstale-o em "
-"vez disso."
+"Não é possível excluir o provedor de pagamento %s; em vez disso, arquive-o "
+"ou desinstale-o."
 
 #. module: payment
 #. odoo-python
@@ -2472,9 +2426,8 @@ msgstr ""
 
 #. module: payment
 #: model_terms:payment.provider,done_msg:payment.payment_provider_pay_on_invoice
-#, fuzzy
 msgid "Your order is confirmed, you will receive your invoice shortly."
-msgstr "Seu pedido foi confirmado, você receberá sua fatura em breve."
+msgstr "Seu pedido foi confirmado; você receberá sua fatura em breve."
 
 #. module: payment
 #. odoo-python
@@ -2610,9 +2563,8 @@ msgstr "O seu pagamento ainda não foi processado."
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_status
-#, fuzzy
 msgid "Your payment is being processed."
-msgstr "O seu pagamento está sendo processado."
+msgstr "Seu pagamento está sendo processado."
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_status
@@ -2628,9 +2580,8 @@ msgstr "A forma de pagamento foi salva."
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
-#, fuzzy
 msgid "Your payment method has not been saved yet."
-msgstr "O seu método de pagamento ainda não foi salvo."
+msgstr "Sua forma de pagamento ainda não foi salva."
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.form
@@ -2672,15 +2623,13 @@ msgstr "provedor"
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
-#, fuzzy
 msgid "source_transaction_id"
 msgstr "source_transaction_id"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.no_pms_available_warning
-#, fuzzy
 msgid "the website administrator."
-msgstr "o administrador do Site."
+msgstr "o administrador do site."
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.company_mismatch_warning
@@ -2694,7 +2643,6 @@ msgstr ""
 #. module: payment
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
-#, fuzzy
 msgid "transaction_id"
 msgstr "transaction_id"
 

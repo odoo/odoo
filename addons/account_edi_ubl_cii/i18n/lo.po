@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~19.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:39+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-11-23 08:33+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-20/"
@@ -335,8 +335,8 @@ msgid ""
 "Could not retrieve a partner corresponding to '%s' with the same VAT and "
 "country. A new partner was created."
 msgstr ""
-"ບໍ່ສາມາດຄົ້ນຫາຄູ່ຄ້າທີ່ກົງກັບ '%s' ທີ່ມີເລກປະຈຳຕົວຜູ້ເສຍອາກອນ ແລະ ປະເທດດຽວກັນ. ຄູ່ຄ້າໃໝ່ໄດ້ຖືກສ້າງຂຶ້ນແລ້"
-"ວ."
+"ບໍ່ສາມາດຄົ້ນຫາຄູ່ຄ້າທີ່ກົງກັບ '%s' ທີ່ມີເລກປະຈຳຕົວຜູ້ເສຍອາກອນ ແລະ ປະເທດດຽວກັນ. "
+"ຄູ່ຄ້າໃໝ່ໄດ້ຖືກສ້າງຂຶ້ນແລ້ວ."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -345,6 +345,14 @@ msgid ""
 "Could not retrieve a partner corresponding to '%s' with the same VAT. A new "
 "partner was created."
 msgstr "ບໍ່ສາມາດຄົ້ນຫາຄູ່ຄ້າທີ່ກົງກັບ '%s' ທີ່ມີເລກອາກອນດຽວກັນ. ຄູ່ຄ້າໃໝ່ຖືກສ້າງຂຶ້ນແລ້ວ."
+
+#. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
+msgid ""
+"Could not retrieve a partner corresponding to '%s' with the same endpoint. A "
+"new partner was created."
+msgstr ""
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -376,20 +384,24 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
+msgid ""
+"Could not retrieve the tax for line '%(line)s': a new tax '%(tax_name)s' was "
+"created."
+msgstr ""
+
+#. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid "Could not retrieve the tax: %(amount)s %% for line '%(line)s'."
 msgstr "ບໍ່ສາມາດດຶງຂໍ້ມູນອາກອນ: %(amount)s %% ສຳລັບລາຍການ '%(line)s'."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
-msgid "Could not retrieve the tax: %(tax_percentage)s %% for line '%(line)s'."
-msgstr "ບໍ່ສາມາດດຶງຂໍ້ມູນອາກອນ: %(tax_percentage)s %% ສຳລັບລາຍການ '%(line)s'."
-
-#. module: account_edi_ubl_cii
-#. odoo-python
-#: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
-msgid "Could not retrieve the tax: %s for the document level allowance/charge."
-msgstr "ບໍ່ສາມາດດຶງຂໍ້ມູນອາກອນ: %s ສຳລັບສ່ວນຫຼຸດ/ຄ່າທຳນຽມໃນລະດັບເອກະສານ."
+msgid ""
+"Could not retrieve the tax: %(amount)s %% for the document level allowance/"
+"charge."
+msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,website_form_label:account_edi_ubl_cii.model_res_partner
@@ -2344,3 +2356,11 @@ msgstr "fx"
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
 msgid "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
 msgstr "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
+
+#~ msgid ""
+#~ "Could not retrieve the tax: %(tax_percentage)s %% for line '%(line)s'."
+#~ msgstr "ບໍ່ສາມາດດຶງຂໍ້ມູນອາກອນ: %(tax_percentage)s %% ສຳລັບລາຍການ '%(line)s'."
+
+#~ msgid ""
+#~ "Could not retrieve the tax: %s for the document level allowance/charge."
+#~ msgstr "ບໍ່ສາມາດດຶງຂໍ້ມູນອາກອນ: %s ສຳລັບສ່ວນຫຼຸດ/ຄ່າທຳນຽມໃນລະດັບເອກະສານ."

@@ -22,7 +22,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-21 18:59+0000\n"
+"PO-Revision-Date: 2026-12-04 20:07+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "point_of_sale/ro/>\n"
@@ -128,7 +128,7 @@ msgstr "%s este aproape să rămână fără hârtie."
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/partner_list/partner_list.js:0
 msgid "%s customer(s) found for \"%s\"."
-msgstr "%s client(i) gasit(i) pentru \"%s\"."
+msgstr "Au fost găsiți %s clienți pentru „%s”."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -158,8 +158,8 @@ msgid ""
 "%s is more than %s% of the order's total amount. Are you sure of this tip "
 "amount?"
 msgstr ""
-"%s depășește %s% din valoarea totală a comenzii. Sigur vrei să folosești "
-"acest bacșiș?"
+"Bacșișul de %s depășește %s% din valoarea totală a comenzii. Confirmați "
+"această valoare?"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -171,7 +171,7 @@ msgstr "au mai rămas %s"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/progress_bar/progress_bar.js:0
 msgid "%s min. left"
-msgstr "au mai rămas %s min."
+msgstr "%s min. rămase"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -218,7 +218,7 @@ msgstr "(DUPLICAT !)"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "(Replace [printer_ip] with the printer IP address)"
-msgstr "(Înlocuiește [printer_ip] cu adresa IP a imprimantei)"
+msgstr "(Înlocuiți [printer_ip] cu adresa IP a imprimantei.)"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -422,8 +422,8 @@ msgid ""
 "(is_invoiced)sfor             %(pos_name)s amounting in %(amount)s from %"
 "(company_name)s. </p>"
 msgstr ""
-"<p>Dragă %(client_name)s,<br/>Aici este bonul tău %(is_invoiced)spentru %"
-"(pos_name)s în valoare de %(amount)s de la %(company_name)s. </p>"
+"<p>Dragă %(client_name)s,<br/>Iată bonul tău %(is_invoiced)s pentru %"
+"(pos_name)s, în valoare de %(amount)s, emis de %(company_name)s.</p>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
@@ -616,7 +616,8 @@ msgstr "<strong>Total</strong>"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_pos_category_form_view
 msgid "<sup title=\"Only works for online and self order\">?</sup>"
 msgstr ""
-"<sup title=\"Funcționează doar pentru comenzi online și self order\">?</sup>"
+"<sup title=\"Funcționează doar pentru comenzile online și cele prin "
+"autoservire\">?</sup>"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -666,7 +667,8 @@ msgstr "O plată cu acest uuid există deja"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_preset.py:0
 msgid "A percentage service fee must be between 0% and 100%."
-msgstr "Un comision de serviciu procentual trebuie să fie între 0% și 100%."
+msgstr ""
+"Comisionul de serviciu calculat procentual trebuie să fie între 0% și 100%."
 
 #. module: point_of_sale
 #. odoo-python
@@ -801,8 +803,8 @@ msgid ""
 "Access the below URL but replace [printer_ip] with your current Printer IP "
 "address"
 msgstr ""
-"Accesează URL-ul de mai jos și înlocuiește [printer_ip] cu adresa IP actuală "
-"a imprimantei"
+"Accesați adresa URL de mai jos și înlocuiți [printer_ip] cu adresa IP "
+"curentă a imprimantei"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__access_warning
@@ -831,8 +833,8 @@ msgid ""
 "Account used as outstanding account when creating accounting payment records "
 "for bank payments."
 msgstr ""
-"Cont folosit ca și cont de restanță la crearea înregistrărilor de plată "
-"contabilă pentru plăți bancare."
+"Cont folosit pentru plățile nealocate la crearea înregistrărilor contabile "
+"aferente plăților bancare."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -946,8 +948,8 @@ msgid ""
 "Add a 5-digit code on the receipt to allow the user to request the invoice "
 "for an order on the portal."
 msgstr ""
-"Adaugă un cod de 5 cifre pe bon pentru a permite utilizatorului să solicite "
-"factura pentru o comandă din portal."
+"Adăugați pe bon un cod de 5 cifre, pentru ca utilizatorul să poată solicita "
+"din portal factura unei comenzi."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1144,9 +1146,9 @@ msgid ""
 "the Sales Journal set on this point of sale if you use the Accounting "
 "application."
 msgstr ""
-"Toate listele de preț disponibile trebuie să se afle în aceeași monedă ca și "
-"compania sau în Jurnalul de vânzări stabilite în acest punct de vânzare dacă "
-"utilizați aplicația Contabilitate."
+"Dacă utilizați aplicația Contabilitate, toate listele de prețuri disponibile "
+"trebuie să fie în aceeași monedă cu moneda companiei sau cu cea a jurnalului "
+"de vânzări configurat la acest punct de vânzare."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1172,8 +1174,8 @@ msgid ""
 "All payment methods must be in the same currency as the Sales Journal or the "
 "company currency if that is not set."
 msgstr ""
-"Toate metodele de plată trebuie să se afle în aceeași monedă ca și Jurnalul "
-"de vânzări sau moneda companiei, dacă nu este setată."
+"Toate metodele de plată trebuie să fie în aceeași monedă cu cea a jurnalului "
+"de vânzări sau, dacă aceasta nu este configurată, cu moneda companiei."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_preset__is_return
@@ -1238,7 +1240,7 @@ msgstr "Permite să știți dacă costul total a fost deja calculat sau nu"
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__iface_printbill
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_iface_printbill
 msgid "Allows to print the Bill before payment."
-msgstr "Permite să imprimați factura înainte de efectuarea plății"
+msgstr "Permite imprimarea notei de plată înainte de efectuarea plății."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1299,8 +1301,8 @@ msgid ""
 "An error occurred when loading product prices. Make sure all pricelists are "
 "available in the POS."
 msgstr ""
-"A apărut o eroare la încărcarea prețurilor. Asigurați-vă că toate listele de "
-"preț sunt disponibile în POS."
+"A apărut o eroare la încărcarea prețurilor produselor. Asigurați-vă că toate "
+"listele de prețuri sunt disponibile în punctul de vânzare."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1327,8 +1329,8 @@ msgid ""
 "An error occurred while trying to generate an invoice. Try again from the "
 "order tab or generate the invoice from the backend."
 msgstr ""
-"A apărut o eroare la generarea facturii. Încearcă din nou din fila comenzii "
-"sau generează factura din interfața administrativă."
+"A apărut o eroare la generarea facturii. Încercați din nou din fila comenzii "
+"sau generați factura din interfața de administrare."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__name
@@ -1414,13 +1416,13 @@ msgstr "Sunteți sigur(ă) că clientul dorește să plătească"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 msgid "Are you sure you want to cancel the ongoing payment?"
-msgstr ""
+msgstr "Sigur vrei să anulezi plata în curs?"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 msgid "Are you sure you want to force the ongoing payment?"
-msgstr ""
+msgstr "Sigur vrei să forțezi plata în curs?"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1635,13 +1637,13 @@ msgstr "Înapoi"
 #: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/login_screen/login_screen.js:0
 msgid "Backend"
-msgstr "Backend"
+msgstr "Administrare"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/order_payment_validation.js:0
 msgid "Backend Invoice"
-msgstr "Factură backend"
+msgstr "Factură din interfața de administrare"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__customer_display_bg_img
@@ -1835,10 +1837,10 @@ msgid ""
 "purchase amount, period). Rewards can be discounts (% or amount) or free "
 "products."
 msgstr ""
-"Îmbunătățiți-vă vânzările cu mai multe tipuri de programe: Cupoane, "
-"Promoții, Card cadou, Fidelitate. Condiții specifice pot fi stabilite "
-"(produse, clienți, valoare minimă de achiziție, perioadă). Recompensele pot "
-"fi reduceri (% sau valoare) sau produse gratuite."
+"Creșteți vânzările cu mai multe tipuri de programe: cupoane, promoții, "
+"carduri cadou și programe de fidelitate. Puteți stabili condiții specifice "
+"(produse, clienți, valoarea minimă a achiziției, perioadă). Recompensele pot "
+"consta în reduceri (procentuale sau valorice) ori produse gratuite."
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__card_brand
@@ -2215,17 +2217,19 @@ msgid ""
 "Casual slim t-shirt 100% cotton with white embroidery. Various sizes "
 "available"
 msgstr ""
-"Tricou slim casual 100% bumbac cu broderie albă. Disponibil în diverse mărimi"
+"Tricou casual cu croială slim, din bumbac 100%, cu broderie albă. Disponibil "
+"în diverse mărimi"
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.t_shirt_slim_product_template
 msgid "Casual slim t-shirt 100% cotton. Various sizes available"
-msgstr "Tricou slim casual 100% bumbac. Disponibil în diverse mărimi"
+msgstr ""
+"Tricou casual cu croială slim, din bumbac 100%. Disponibil în diverse mărimi"
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.casual_t_shirt_product_template
 msgid "Casual t-shirt 100% cotton. Various colors and sizes available."
-msgstr "Tricou casual 100% bumbac. Disponibil în diverse culori și mărimi."
+msgstr "Tricou casual din bumbac 100%. Disponibil în diverse culori și mărimi."
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.product_pos_category_action
@@ -2623,7 +2627,7 @@ msgstr "Monede/Bancnote"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_template_form_view
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_template_view_form_normalized_pos
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_product_product__color
@@ -2839,7 +2843,7 @@ msgstr "Timp de expirare a conexiunii (ms)"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 msgid "Connection error"
-msgstr "Eroare conexiune"
+msgstr "Eroare de conexiune"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2961,7 +2965,7 @@ msgstr "Țară"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__country_code
 msgid "Country Code"
-msgstr "Codul tarii"
+msgstr "Codul țării"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_pricelist_view_kanban_pos
@@ -3326,7 +3330,7 @@ msgstr "Raport zilnic"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 msgid "Daily Sales Report"
-msgstr "Rapoarte zilnice de vanzari"
+msgstr "Raport zilnic de vânzări"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_session_form
@@ -3438,7 +3442,7 @@ msgstr "Taxa de vânzare implicită"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Default Sales Tax"
-msgstr "Taxa de vanzare Implicita"
+msgstr "Taxa de vânzare implicită"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -3918,7 +3922,7 @@ msgstr "Comenzi editate în timpul sesiunii:%s"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_partner_form_pos_ui
 msgid "Email"
-msgstr "Email"
+msgstr "E-mail"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__user_id
@@ -3960,7 +3964,8 @@ msgstr "Activează LNA în baza ta de date"
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_use_fast_payment
 msgid "Enable fast payment methods to validate orders on the product screen."
 msgstr ""
-"Activează metodele de plată rapidă pentru a valida comenzile pe ecranul"
+"Activează metodele de plată rapidă pentru a valida comenzile direct din "
+"ecranul produsului."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4003,8 +4008,8 @@ msgid ""
 "Ensure that there is an existing bank journal. Check if chart of accounts is "
 "installed in your company."
 msgstr ""
-"Asigurați-vă că există un jurnal bancar. Verificați dacă planul de conturi "
-"este instalat în compania dvs."
+"Asigurați-vă că există un jurnal bancar și că planul de conturi este "
+"instalat pentru compania dumneavoastră."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4805,10 +4810,10 @@ msgid ""
 "                Invocing/Accounting app will create Bank and Cash payment\n"
 "                methods automatically."
 msgstr ""
-"Instalare plan de conturi din Setările generale din\n"
-"                Aplicația de facturare / contabilitate va crea automat "
-"metode de \n"
-"               plată bancară și în numerar"
+"Instalarea planului de conturi din Setările generale ale\n"
+"                aplicației Facturare/Contabilitate va crea automat metodele "
+"de plată\n"
+"                prin bancă și numerar."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_payment_method_view_form
@@ -4932,7 +4937,7 @@ msgstr "Este mod chioșc"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__is_refund
 msgid "Is Refund"
-msgstr "Este retur"
+msgstr "Este o rambursare"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__is_singly_invoiced
@@ -5017,10 +5022,10 @@ msgid ""
 "Would you like to set %(customer_name)s as the customer for the selected POS "
 "order(s)?"
 msgstr ""
-"Se pare că comanda(ele) POS %(order_ref)s nu are un client.\n"
+"Comenzile POS %(order_ref)s nu au un client.\n"
 "\n"
-"Doriți să setați %(customer_name)s ca client pentru comanda(ele) POS "
-"selectată(e)?"
+"Doriți să setați %(customer_name)s drept client pentru comenzile POS "
+"selectate?"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5311,7 +5316,7 @@ msgstr "Leagă sertarul de bani"
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_product_uom
 msgid "Link between products and their UoMs"
-msgstr "Legătură între produse și UoM-urile lor"
+msgstr "Legătură între produse și unitățile lor de măsură"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5488,7 +5493,8 @@ msgstr "Numele siglei"
 #: code:addons/point_of_sale/static/src/backend/test_epos/test_epos.js:0
 msgid "Low voltage unrecoverable error occurred, please check the printer"
 msgstr ""
-"A apărut o eroare nerecuperabilă de tensiune joasă. Verifică imprimanta."
+"A apărut o eroare nerecuperabilă cauzată de tensiunea scăzută. Verificați "
+"imprimanta"
 
 #. module: point_of_sale
 #: model:pos.category,name:point_of_sale.pos_category_lower
@@ -5880,7 +5886,7 @@ msgstr "Sumarul următoarei activități"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__activity_type_id
 msgid "Next Activity Type"
-msgstr "Tip de activitate urmatoare"
+msgstr "Tipul activității următoare"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5981,7 +5987,7 @@ msgstr "Nu există date încă!"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "No invoice journal configured for this POS session."
-msgstr "Niciun jurnal de facturi configurat pentru această sesiune POS."
+msgstr "Nu este configurat niciun jurnal de facturi pentru această sesiune POS."
 
 #. module: point_of_sale
 #. odoo-python
@@ -6056,7 +6062,7 @@ msgstr "Niciun slot disponibil pentru această zi"
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_make_invoice.py:0
 msgid "No valid orders were selected. No new invoices could be generated"
-msgstr "Nu au fost selectate comenzi valide. Nu s-au putut genera facturi noi."
+msgstr "Nu au fost selectate comenzi valide. Nu s-au putut genera facturi noi"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__barcode_nomenclature_id
@@ -6637,7 +6643,7 @@ msgstr "Afișare"
 #: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.xml:0
 msgid "Open Cashbox"
-msgstr "Deschideti Caseta pentru numerar"
+msgstr "Deschideți sertarul de numerar"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6807,12 +6813,12 @@ msgstr "Comandă"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "Order %s is not fully paid."
-msgstr "Comanda%snu este complet plătită."
+msgstr "Comanda %s nu este plătită integral."
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__order_backend_seq_id
 msgid "Order Backend Sequence"
-msgstr "Secvență backend comandă"
+msgstr "Secvența comenzilor din interfața de administrare"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_make_invoice__count
@@ -6929,8 +6935,8 @@ msgstr "Comandă(i)"
 #: model:ir.model.fields,help:point_of_sale.field_pos_order_line__refund_orderline_ids
 msgid "Orderlines in this field are the lines that refunded this orderline."
 msgstr ""
-"Linii comandă în acest câmp sunt liniile care au restituit această linie de "
-"comandă."
+"Acest câmp conține liniile de comandă care reprezintă rambursări ale acestei "
+"linii."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7144,7 +7150,7 @@ msgstr "Dispozitiv POS din configurația #%s"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "POS order backend from config #%s"
-msgstr "Comandă backend POS din configurația #%s"
+msgstr "Comandă POS din interfața de administrare, pentru configurația #%s"
 
 #. module: point_of_sale
 #. odoo-python
@@ -8470,7 +8476,7 @@ msgstr "Unitate produs"
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_uom_uom
 msgid "Product Unit of Measure"
-msgstr "Unitate de măsură produs"
+msgstr "Unitatea de măsură a produsului"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_product_product
@@ -8635,13 +8641,13 @@ msgstr "Motiv"
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_printer__use_type__receipt
 msgid "Receipt"
-msgstr "Recepție"
+msgstr "Bon"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "Receipt %s"
-msgstr "Recepție%s"
+msgstr "Bonul %s"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_res_company__receipt_address
@@ -9251,7 +9257,7 @@ msgstr "Imprimare securizată activată"
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__access_token
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__access_token
 msgid "Security Token"
-msgstr "Security Token"
+msgstr "Token de securitate"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9331,7 +9337,7 @@ msgstr "Interfețele de auto-comandă nu sunt afectate."
 #: model:ir.model.fields,field_description:point_of_sale.field_res_company__point_of_sale_use_ticket_qr_code
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__point_of_sale_use_ticket_qr_code
 msgid "Self-service invoicing"
-msgstr "Facturare self-service"
+msgstr "Facturare prin autoservire"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -9705,7 +9711,7 @@ msgstr "Bon simplificat"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/models/pos_order.js:0
 msgid "Slot"
-msgstr "Slot"
+msgstr "Interval"
 
 #. module: point_of_sale
 #: model:product.template,name:point_of_sale.small_shelf_product_template
@@ -9774,9 +9780,9 @@ msgid ""
 "issues. You can exit the Point of Sale, but do not close the session before "
 "the issue has been resolved."
 msgstr ""
-"Unele comenzi nu au putut fi trimise pe server din cauza problemelor legate "
-"de conexiunea la internet. Puteți ieși din punctul de vânzare, dar nu "
-"închideți sesiunea înainte ca problema să fie rezolvată"
+"Unele comenzi nu au putut fi trimise la server din cauza problemelor de "
+"conexiune la internet. Puteți ieși din punctul de vânzare, dar nu închideți "
+"sesiunea până la remedierea problemei."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9800,7 +9806,7 @@ msgstr "Lipsește unele informații necesare."
 #: code:addons/point_of_sale/static/src/app/utils/order_payment_validation.js:0
 msgid "Some, if not all, post-processing after syncing order failed."
 msgstr ""
-"Unele, dacă nu toate, post-procesarea după sincronizarea comenzii a eșuat."
+"Unele operațiuni de procesare ulterioară sincronizării comenzii au eșuat."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9891,7 +9897,7 @@ msgstr "Stoc, configurator produse, reaprovizionare, reduceri"
 #: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 #: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 msgid "Stop"
-msgstr "Stop"
+msgstr "Oprește"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10056,7 +10062,7 @@ msgstr "La pachet / Livrare / Membri"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/scale_screen/scale_screen.xml:0
 msgid "Tare"
-msgstr "Tara"
+msgstr "Tară"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10081,7 +10087,7 @@ msgstr "Afișează taxa"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__price_subtotal
 msgid "Tax Excl."
-msgstr "Fără taxe"
+msgstr "Fără TVA"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
@@ -10102,7 +10108,7 @@ msgstr "CIF"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__price_subtotal_incl
 msgid "Tax Incl."
-msgstr "Cu taxe"
+msgstr "Cu TVA"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
@@ -10339,7 +10345,8 @@ msgstr "Clientul implicit folosit la închiderea sesiunii PoS"
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "The default pricelist must be included in the available pricelists."
 msgstr ""
-"Lista de prețuri implicită trebuie inclusă în lista de liste disponibile"
+"Lista de prețuri implicită trebuie să se regăsească printre listele de "
+"prețuri disponibile."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10348,8 +10355,8 @@ msgid ""
 "The default pricelist must belong to no company or the company of the point "
 "of sale."
 msgstr ""
-"Lista de prețuri implicită trebuie să aparțină niciunei companii sau "
-"companiei PoS-ului"
+"Lista de prețuri implicită trebuie să fie neasociată unei companii sau "
+"asociată companiei punctului de vânzare."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10447,8 +10454,8 @@ msgstr ""
 msgid ""
 "The invoice will be downloaded on your device whenever you invoice an order"
 msgstr ""
-"Factura va fi descărcată pe dispozitiv de fiecare dată când facturezi o "
-"comandă"
+"Factura se va descărca pe dispozitiv de fiecare dată când emiteți o factură "
+"pentru o comandă"
 
 #. module: point_of_sale
 #. odoo-python
@@ -10585,8 +10592,8 @@ msgstr ""
 msgid ""
 "The points of sale for the payment method %s must belong to its company."
 msgstr ""
-"Punctele de vânzare pentru metoda de plată %s trebuie să aparțină companiei "
-"sale."
+"Punctele de vânzare asociate metodei de plată %s trebuie să aparțină "
+"companiei acesteia."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_account_bank_statement_line__reversed_pos_order_id
@@ -10632,8 +10639,8 @@ msgid ""
 "The product will be available after this hour for online order and self "
 "order."
 msgstr ""
-"The product will be available after this hour for online order and self "
-"order."
+"Produsul va fi disponibil după această oră pentru comenzile online și cele "
+"prin autoservire."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_category__hour_until
@@ -10641,15 +10648,17 @@ msgid ""
 "The product will be available until this hour for online order and self "
 "order."
 msgstr ""
-"The product will be available until this hour for online order and self "
-"order."
+"Produsul va fi disponibil până la această oră pentru comenzile online și "
+"cele prin autoservire."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_order__currency_rate
 msgid ""
 "The rate of the currency to the currency of rate applicable at the date of "
 "the order"
-msgstr "Rata monedei la moneda de curs aplicabilă la data comenzii"
+msgstr ""
+"Cursul de schimb aplicabil la data comenzii pentru conversia din moneda "
+"companiei în moneda comenzii"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__iface_print_auto
@@ -10671,8 +10680,8 @@ msgid ""
 "The requested quantity to be refunded is higher than the ordered quantity. "
 "%s is requested while only %s can be refunded."
 msgstr ""
-"Cantitatea solicitată pentru a fi rambursată este mai mare decât cantitatea "
-"comandată. %s este solicitat în timp ce numai %s poate fi rambursat."
+"Cantitatea solicitată pentru rambursare depășește cantitatea comandată. Se "
+"solicită %s, dar se pot rambursa doar %s."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10680,8 +10689,7 @@ msgstr ""
 msgid ""
 "The requested quantity to be refunded is higher than the refundable quantity."
 msgstr ""
-"Cantitatea solicitată pentru retur este mai mare decât cantitatea "
-"rambursabilă."
+"Cantitatea solicitată pentru rambursare depășește cantitatea rambursabilă."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10704,8 +10712,8 @@ msgid ""
 "The selected pricelists must belong to no company or the company of the "
 "point of sale."
 msgstr ""
-"Listele de prețuri selectate nu trebuie să aparțină nici unei companii sau "
-"companiei punctului de vânzare."
+"Listele de prețuri selectate trebuie să fie neasociate unei companii sau "
+"asociate companiei punctului de vânzare."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_config_kanban
@@ -10758,8 +10766,8 @@ msgid ""
 "The transactions are processed by Adyen. Set your Adyen credentials on the "
 "related payment method."
 msgstr ""
-"Tranzacțiile sunt procesate de Adyen. Setați-vă certificatele Adyen pe "
-"metoda de plată aferentă."
+"Tranzacțiile sunt procesate de Adyen. Configurați datele de autentificare "
+"Adyen în metoda de plată corespunzătoare."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -10800,8 +10808,8 @@ msgid ""
 "The transactions are processed by Pine Labs. Set your Pine Labs credentials "
 "on the related payment method."
 msgstr ""
-"The transactions are processed by Pine Labs. Set your Pine Labs credentials "
-"on the related payment method."
+"Tranzacțiile sunt procesate de Pine Labs. Configurați datele de "
+"autentificare Pine Labs în metoda de plată asociată."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -10814,8 +10822,8 @@ msgid ""
 "The transactions are processed by QFPay. Set your QFPay credentials on the "
 "related payment method."
 msgstr ""
-"The transactions are processed by QFPay. Set your QFPay credentials on the "
-"related payment method."
+"Tranzacțiile sunt procesate de QFPay. Configurați datele de autentificare "
+"QFPay în metoda de plată asociată."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__module_pos_razorpay
@@ -10834,8 +10842,8 @@ msgid ""
 "The transactions are processed by Stripe. Set your Stripe credentials on the "
 "related payment method."
 msgstr ""
-"Tranzacțiile sunt procesate de Stripe. Setați-vă certificatele Stripe pe "
-"metoda de plată aferentă."
+"Tranzacțiile sunt procesate de Stripe. Configurați datele de autentificare "
+"Stripe în metoda de plată corespunzătoare."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__module_pos_viva_com
@@ -10904,8 +10912,8 @@ msgid ""
 "There is no Chart of Accounts configured on the company. Please go to the "
 "invoicing settings to install a Chart of Accounts."
 msgstr ""
-"Nu există un grafic de conturi configurat pe companie. Vă rugăm să accesați "
-"setările de facturare pentru a instala un grafic de conturi."
+"Compania nu are configurat un plan de conturi. Accesați setările de "
+"facturare pentru a instala un plan de conturi."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10961,8 +10969,8 @@ msgid ""
 "This barcode is not compatible with the GS1 standard. Consider configuring a "
 "fallback barcode parser from the PoS settings."
 msgstr ""
-"This barcode is not compatible with the GS1 standard. Consider configuring a "
-"fallback barcode parser from the PoS settings."
+"Acest cod de bare nu este compatibil cu standardul GS1. Configurați un "
+"parser de rezervă pentru coduri de bare din setările POS."
 
 #. module: point_of_sale
 #. odoo-python
@@ -11073,14 +11081,14 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "This order is being cancelled, please wait a moment."
-msgstr ""
+msgstr "Comanda este în curs de anulare. Așteaptă puțin."
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid ""
 "This order is currently syncing, please wait a moment before cancelling it."
-msgstr ""
+msgstr "Comanda se sincronizează. Așteaptă puțin înainte de a o anula."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11088,7 +11096,7 @@ msgstr ""
 msgid ""
 "This order is currently syncing, please wait a moment before loading it."
 msgstr ""
-"Această comandă se sincronizează acum; așteaptă puțin înainte de a o încărca."
+"Comanda se sincronizează momentan. Așteptați puțin înainte de a o încărca."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11306,8 +11314,7 @@ msgstr "Pentru a înregistra noi comenzi, începeți o nouă sesiune."
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "To return product(s), you need to open a session in the POS %s"
-msgstr ""
-"Pentru a returna produsul (ele), trebuie să deschideți o sesiune în POS%s"
+msgstr "Pentru a returna produse, trebuie să deschideți o sesiune în POS-ul %s"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11813,7 +11820,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "We duly advise you to use Chrome or Brave browser."
-msgstr "Îți recomandăm să folosești browserul Chrome sau Brave."
+msgstr "Vă recomandăm să folosiți browserul Chrome sau Brave."
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__custom_website
@@ -12019,10 +12026,10 @@ msgid ""
 "pricelist, or create a pos.order in a python test with Form tool, or edit "
 "the form view in studio if no PoS order exist"
 msgstr ""
-"Nu puteți: crea o comandă de poziție din interfața de backend, sau anulați "
-"lista de prețuri, sau creați o comandă de poziție într-un test python cu "
-"Formularul de instrumente, sau editați vizualizarea formularului în studio "
-"dacă nu există nicio comandă de poziție"
+"Nu puteți efectua aceste acțiuni: să creați o comandă POS din interfața de "
+"administrare, să eliminați lista de prețuri, să creați o comandă pos.order "
+"într-un test Python cu instrumentul Form sau să editați vizualizarea "
+"formularului în Studio dacă nu există nicio comandă POS"
 
 #. module: point_of_sale
 #. odoo-python
@@ -12096,7 +12103,8 @@ msgstr ""
 msgid ""
 "You cannot close the POS while there are still draft orders for the day."
 msgstr ""
-"You cannot close the POS while there are still draft orders for the day."
+"Nu puteți închide POS-ul cât timp există comenzi în ciornă pentru ziua "
+"respectivă."
 
 #. module: point_of_sale
 #. odoo-python
@@ -12213,8 +12221,8 @@ msgid ""
 "You do not have permission to open a POS session. Please try opening a "
 "session with a different user"
 msgstr ""
-"Nu aveți permisiunea de a deschide o sesiune PoS. Încercați să deschideți o "
-"sesiune cu un alt utilizator."
+"Nu aveți permisiunea de a deschide o sesiune POS. Încercați să deschideți o "
+"sesiune cu un alt utilizator"
 
 #. module: point_of_sale
 #. odoo-python
@@ -12267,7 +12275,7 @@ msgstr "Trebuie să eliminați mai întâi acest produs din combo-ul %s"
 msgid ""
 "You must have at least one payment method configured to launch a session."
 msgstr ""
-"Trebuie să aveți cel puțin o metodă de plată configurată pentru a lansa o"
+"Trebuie să configurați cel puțin o metodă de plată pentru a porni o sesiune."
 
 #. module: point_of_sale
 #. odoo-python
@@ -12283,7 +12291,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "You need a loss and profit account on your cash journal."
-msgstr "Ai nevoie de un cont de pierdere și profit pe jurnalul tău de numerar."
+msgstr "Ai nevoie de un cont de profit și pierdere în jurnalul de numerar."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -12438,7 +12446,7 @@ msgstr "ex. Cheese Burger"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "e.g. Company Address, Website"
-msgstr "de exemplu. Adresa companiei, site-ul web"
+msgstr "de exemplu, adresa companiei sau site-ul web"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_preset_form
@@ -12453,19 +12461,18 @@ msgstr "de ex. Imprimantă bucătărie"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
 msgid "e.g. NYC Shop"
-msgstr "de exemplu. Magazinul din NYC"
+msgstr "de exemplu, magazinul din New York"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "e.g. Return Policy, Thanks for shopping with us!"
 msgstr ""
-"de exemplu. Politica de returnare, Mulțumim pentru cumpărăturile făcute la "
-"noi!"
+"de exemplu, politica de retur sau mesajul „Vă mulțumim pentru cumpărături!”"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_pos_category_form_view
 msgid "e.g. Soft Drinks"
-msgstr "de exemplu. Băuturi Răcoritoare"
+msgstr "de exemplu, băuturi răcoritoare"
 
 #. module: point_of_sale
 #. odoo-javascript

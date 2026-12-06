@@ -16,7 +16,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-13 17:38+0000\n"
-"PO-Revision-Date: 2026-11-21 09:54+0000\n"
+"PO-Revision-Date: 2026-12-05 04:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "hr_recruitment/ro/>\n"
@@ -793,7 +793,7 @@ msgstr "Număr de activități"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__activity_exception_decoration
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__activity_exception_decoration
 msgid "Activity Exception Decoration"
-msgstr "Activitate Excepție Decorare"
+msgstr "Decor pentru excepțiile de activitate"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_mail_activity_plan
@@ -931,7 +931,7 @@ msgstr "Alias"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_contact
 msgid "Alias Contact Security"
-msgstr "Alias Contact Security"
+msgstr "Permisiuni de contactare a aliasului"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_domain_id
@@ -946,7 +946,7 @@ msgstr "Alias Nume de domeniu"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_full_name
 msgid "Alias Email"
-msgstr "Alias Email"
+msgstr "Alias de e-mail"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_source__alias_id
@@ -1055,7 +1055,7 @@ msgstr "Candidaț/i fără email"
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_activity
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Applicants"
-msgstr "Candidati"
+msgstr "Candidați"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__applicant_hired
@@ -1121,13 +1121,15 @@ msgid ""
 "Applications received from this Email won't be linked to a contact.There "
 "will be no email address set on the Applicant either."
 msgstr ""
-"Aplicațiile primite de la acest email nu vor fi legate de un contact. Nu va "
-"fi setată nici o adresă de email pe solicitant."
+"Candidaturile primite la această adresă de e-mail nu vor fi asociate unui "
+"contact. Candidatului nu i se va atribui nicio adresă de e-mail."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__application_count
 msgid "Applications with the same email or phone or mobile"
-msgstr "Candidați cu același email sau număr de telefon"
+msgstr ""
+"Candidaturi cu aceeași adresă de e-mail, același număr de telefon sau "
+"același număr de mobil"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__create_date
@@ -1198,8 +1200,8 @@ msgstr "Alocat"
 msgid ""
 "At least one applicant doesn't have a email; you can't use send email option."
 msgstr ""
-"Cel puțin un solicitant nu are email; nu puteți folosi opțiunea de trimitere "
-"email."
+"Cel puțin un candidat nu are adresă de e-mail; nu puteți folosi opțiunea de "
+"trimitere a e-mailului."
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_ir_attachment
@@ -1227,7 +1229,7 @@ msgstr "Disponibilitate"
 #. module: hr_recruitment
 #: model:hr.recruitment.degree,name:hr_recruitment.degree_bachelor
 msgid "Bachelor Degree"
-msgstr "Diploma de licenta"
+msgstr "Diplomă de licență"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__biweekly
@@ -1255,7 +1257,7 @@ msgstr "Blocat(ă)"
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__body_has_template_value
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_refuse_single__body_has_template_value
 msgid "Body content is the same as the template"
-msgstr "Conținutul mesajului este același cu template-ul"
+msgstr "Conținutul mesajului este identic cu cel din șablon"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__message_bounce
@@ -1281,8 +1283,8 @@ msgid ""
 "statistics according to the source of the application: LinkedIn, Monster, "
 "Indeed, etc."
 msgstr ""
-"Prin setarea unui alias pentru un post, e-mailurile trimise la această "
-"adresă creează automat aplicări. Puteți utiliza chiar mai multe trackere "
+"Prin asocierea unui alias cu un post, e-mailurile trimise la această adresă "
+"creează automat candidaturi. Puteți folosi mai mulți parametri de urmărire "
 "pentru a obține statistici în funcție de sursa candidaturii: LinkedIn, "
 "Monster, Indeed etc."
 
@@ -1311,7 +1313,7 @@ msgstr "Poate edita corpul"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_graph_view_job
 msgid "Cases By Stage and Estimates"
-msgstr "Cazuri dupa Etapa si Estimari"
+msgstr "Cazuri în funcție de etapă și estimări"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_applicant_category
@@ -1322,12 +1324,12 @@ msgstr "Categoria aplicantului"
 #. odoo-javascript
 #: code:addons/hr_recruitment/static/src/js/tours/hr_recruitment.js:0
 msgid "Choose an application email."
-msgstr "Alegeți un email pentru aplicare."
+msgstr "Alegeți adresa de e-mail pentru candidatură."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_talent_pool__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__color
@@ -1372,7 +1374,7 @@ msgstr "Configurează"
 #. module: hr_recruitment
 #: model:mail.template,description:hr_recruitment.email_template_data_applicant_congratulations
 msgid "Confirmation email sent to all new job applications"
-msgstr "Email de confirmare trimis către toate aplicările noi"
+msgstr "E-mail de confirmare trimis pentru toate candidaturile noi"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_res_partner
@@ -1428,7 +1430,7 @@ msgstr "Creează"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Create Employee"
-msgstr "Creati Angajatul"
+msgstr "Creează un angajat"
 
 #. module: hr_recruitment
 #. odoo-python
@@ -1450,7 +1452,7 @@ msgstr "Creați un post"
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.mail_activity_plan_action_config_hr_applicant
 msgid "Create a Recruitment Activity Plan"
-msgstr "Creează un plan de activitate recrutare"
+msgstr "Creează un plan de activități pentru recrutare"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_job_platforms
@@ -1519,7 +1521,7 @@ msgstr "Moneda"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__no_of_employee
 msgid "Current Number of Employees"
-msgstr "Numărul Actual de Angajati"
+msgstr "Numărul actual de angajați"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_bounced_content
@@ -1813,14 +1815,14 @@ msgstr "Duplică acest profil de candidat/talent pentru posturile selectate"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_source__email
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Email"
-msgstr "Email"
+msgstr "E-mail"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_email
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_simple_form
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
 msgid "Email Alias"
-msgstr "Email Alias"
+msgstr "Alias de e-mail"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_get_refuse_reason_view_form
@@ -1842,8 +1844,8 @@ msgid ""
 "Email alias for this job position. New emails will automatically create new "
 "applicants for this job position."
 msgstr ""
-"Email alias pentru acest post. Email-urile noi vor crea automat candidati "
-"noi pentru acest post."
+"Aliasul de e-mail pentru acest post. E-mailurile noi vor crea automat "
+"candidați noi pentru acest post."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_domain
@@ -1935,7 +1937,7 @@ msgstr "Salariul suplimentar estimat"
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__expected_employees
 msgid ""
 "Expected number of employees for this job position after new recruitment."
-msgstr "Numărul prevazut de angajati pentru acest post dupa noua recrutare."
+msgstr "Numărul preconizat de angajați pentru acest post după o nouă recrutare."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__extended_interviewer_ids
@@ -2191,7 +2193,7 @@ msgid ""
 "If you archive these job positions, all their applicants will be archived "
 "too. Are you sure?"
 msgstr ""
-"Dacă arhivați aceste posturi, toate candidaturile lor vor fi arhivate. Sigur "
+"Dacă arhivați aceste posturi, toți candidații lor vor fi arhivați. Sigur "
 "doriți să continuați?"
 
 #. module: hr_recruitment
@@ -2246,7 +2248,7 @@ msgstr "Industrie"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_res_config_settings__module_hr_recruitment_survey
 msgid "Interview Forms"
-msgstr "Formulare Interviu"
+msgstr "Formulare de interviu"
 
 #. module: hr_recruitment
 #: model:res.groups,name:hr_recruitment.group_hr_recruitment_interviewer
@@ -2259,8 +2261,9 @@ msgid ""
 "Interviewer right will give access to all job position/applications where "
 "the employee is defined. It will allow to refuse, plan meetings."
 msgstr ""
-"Interviewer right will give access to all job position/applications where "
-"the employee is defined. It will allow to refuse, plan meetings."
+"Dreptul de intervievator oferă acces la toate posturile și candidaturile în "
+"care este desemnat angajatul. Acesta îi permite să respingă candidați și să "
+"programeze întâlniri."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__interviewer_ids
@@ -2367,7 +2370,7 @@ msgstr "Poziția postului creată"
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_recruitment_config_jobs
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "Job Positions"
-msgstr "Pozitii functie"
+msgstr "Posturi"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
@@ -2377,7 +2380,7 @@ msgstr "Postarea de locuri de muncă"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_res_company__job_properties_definition
 msgid "Job Properties"
-msgstr "Proprietăți job"
+msgstr "Proprietăți ale postului"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__job_source_ids
@@ -2521,7 +2524,7 @@ msgstr "Să creăm acest nou angajat acum."
 #. odoo-javascript
 #: code:addons/hr_recruitment/static/src/js/tours/hr_recruitment.js:0
 msgid "Let’s go back to the dashboard."
-msgstr "Haideți sa mergem înapoi la dashboard."
+msgstr "Haideți să revenim la tabloul de bord."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__linkedin_profile
@@ -2790,7 +2793,7 @@ msgstr "Aplicații noi"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_digest_digest__kpi_hr_recruitment_new_colleagues
 msgid "New Employees"
-msgstr "Angajati Noi"
+msgstr "Angajați noi"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_department__new_hired_employee
@@ -2830,7 +2833,7 @@ msgstr "Sumarul următoarei activități"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__activity_type_id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__activity_type_id
 msgid "Next Activity Type"
-msgstr "Tip de activitate urmatoare"
+msgstr "Tipul activității următoare"
 
 #. module: hr_recruitment
 #. odoo-python
@@ -2948,7 +2951,7 @@ msgstr "Numărul de zile de închidere"
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__no_of_employee
 msgid "Number of employees currently occupying this job position."
-msgstr "Numărul de angajati care ocupa in prezent aceasta functie."
+msgstr "Numărul de angajați care ocupă în prezent acest post."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__message_has_error_counter
@@ -3024,9 +3027,9 @@ msgid ""
 "attached, even if they did not reply to it. If set, this will disable the "
 "creation of new records completely."
 msgstr ""
-"Id-ul optional al unei înregistrări la care vor fi atașate toate mesajele "
-"primite, chiar dacă nu i-au răspuns. Dacă este setat, acesta va dezactiva "
-"complet crearea de înregistrări noi."
+"ID-ul opțional al unui fir de discuție (înregistrare) la care vor fi atașate "
+"toate mesajele primite, chiar dacă acestea nu sunt răspunsuri în acel fir. "
+"Dacă este setat, nu se vor mai crea deloc înregistrări noi."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_applicant_get_refuse_reason__lang
@@ -3037,10 +3040,10 @@ msgid ""
 "usually be a placeholder expression that provides the appropriate language, "
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
-"Limba de traducere opțională (cod ISO) de selectat la trimiterea unui email. "
-"Dacă nu este setată, se va folosi limba principală a partenerului. De "
-"obicei, aceasta ar trebui să fie o expresie substituent care furnizează "
-"limba potrivită, de exemplu {{ object.partner_id.lang }}."
+"Limba opțională (cod ISO) folosită la trimiterea unui e-mail. Dacă nu este "
+"specificată, se folosește limba principală a partenerului. De regulă, acest "
+"câmp trebuie să conțină o expresie substituent care furnizează limba "
+"corespunzătoare, de exemplu {{ object.partner_id.lang }}."
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -3061,7 +3064,7 @@ msgstr "Model părinte"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_parent_thread_id
 msgid "Parent Record Thread ID"
-msgstr "ID-ul thread-ului înregistrării părinte"
+msgstr "ID-ul firului de discuție al înregistrării părinte"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_parent_model_id
@@ -3211,7 +3214,7 @@ msgstr "Recrutare"
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.hr_job_stage_act
 msgid "Recruitment / Applicants Stages"
-msgstr "Etapele Recrutarii / Candidati"
+msgstr "Recrutare / Etape de candidatură"
 
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.action_hr_recruitment_report_filtered_department
@@ -3222,7 +3225,7 @@ msgstr "Etapele Recrutarii / Candidati"
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_pivot
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search
 msgid "Recruitment Analysis"
-msgstr "Analiza Recrutarii"
+msgstr "Analiza recrutării"
 
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.mail_activity_plan_action_config_hr_applicant
@@ -3237,7 +3240,7 @@ msgstr "Etapă de recrutare"
 #. module: hr_recruitment
 #: model:mail.template,name:hr_recruitment.email_template_data_applicant_congratulations
 msgid "Recruitment: Application Acknowledgement"
-msgstr "Recrutare: Confirmare de primire a aplicării"
+msgstr "Recrutare: Confirmare de primire a candidaturii"
 
 #. module: hr_recruitment
 #: model:mail.template,name:hr_recruitment.email_template_data_applicant_interest
@@ -3332,12 +3335,12 @@ msgstr ""
 #. module: hr_recruitment
 #: model:hr.applicant.refuse.reason,name:hr_recruitment.refuse_reason_2
 msgid "Refused by applicant: job fit"
-msgstr "Respins de solicitant: nepotrivire cu jobul"
+msgstr "Refuzat de candidat: nepotrivire cu postul"
 
 #. module: hr_recruitment
 #: model:hr.applicant.refuse.reason,name:hr_recruitment.refuse_reason_8
 msgid "Refused by applicant: salary"
-msgstr "Respins de solicitant: salariu"
+msgstr "Refuzat de candidat: salariu"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job_platform__regex
@@ -3430,7 +3433,7 @@ msgstr "Eroare livrare SMS"
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__salary_expected
 msgid "Salary Expected by Applicant"
-msgstr "Salariul dorit de catre Candidat"
+msgstr "Salariul așteptat de la candidat"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__salary_expected_extra
@@ -3445,12 +3448,12 @@ msgstr "Pachet salarial"
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__salary_proposed
 msgid "Salary Proposed by the Organisation"
-msgstr "Salariul propus de catre Organizatie"
+msgstr "Salariul propus de organizație"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__salary_proposed_extra
 msgid "Salary Proposed by the Organisation, extra advantages"
-msgstr "Salariul propus de Organizatie, plus bonusuri"
+msgstr "Salariul propus de organizație, avantaje suplimentare"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
@@ -3476,7 +3479,7 @@ msgstr "Salvați-l !"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_kanban_view_applicant
 msgid "Schedule Interview"
-msgstr "Programeaza un Interviu"
+msgstr "Programează un interviu"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__schedule_pay
@@ -3638,7 +3641,7 @@ msgstr "Sursa"
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_recruitment_source
 msgid "Source of Applicants"
-msgstr "Sursa Candidati"
+msgstr "Sursă de recrutare"
 
 #. module: hr_recruitment
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_recruitment_utm_sources
@@ -3648,12 +3651,12 @@ msgstr "Surse"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_source_tree
 msgid "Sources of Applicants"
-msgstr "Surse Candidati"
+msgstr "Surse de recrutare"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Sourcing"
-msgstr "Sourcing"
+msgstr "Surse de recrutare"
 
 #. module: hr_recruitment
 #: model:hr.applicant.refuse.reason,name:hr_recruitment.refuse_reason_7
@@ -3664,8 +3667,8 @@ msgstr "Spam"
 #: model:ir.model.fields,help:hr_recruitment.field_hr_recruitment_stage__job_ids
 msgid "Specific jobs that use this stage. Other jobs will not use this stage."
 msgstr ""
-"Joburi specifice care folosesc această etapă. Alte joburi nu vor folosi "
-"această etapă."
+"Posturi de muncă specifice care folosesc această etapă. Celelalte posturi de "
+"muncă nu vor folosi această etapă."
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_get_refuse_reason_view_form
@@ -3910,7 +3913,7 @@ msgstr ""
 #. module: hr_recruitment
 #: model:ir.model.constraint,message:hr_recruitment.constraint_hr_recruitment_degree_name_uniq
 msgid "The name of the Degree of Recruitment must be unique!"
-msgstr "Numele Gradului Recrutarii trebuie sa fie unic!"
+msgstr "Denumirea nivelului de studii trebuie să fie unică!"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_name
@@ -3932,8 +3935,9 @@ msgid ""
 "The regex facilitates to extract information from the subject or body of the "
 "received email to autopopulate the Applicant's name field"
 msgstr ""
-"Regex-ul facilitează extragerea informațiilor din subiectul sau corpul e-"
-"mailului primit pentru a completa automat câmpul nume candidat."
+"Expresia regulată permite extragerea informațiilor din subiectul sau corpul "
+"e-mailului primit pentru completarea automată a câmpului pentru numele "
+"candidatului"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__medium_id
@@ -3968,8 +3972,8 @@ msgid ""
 "This is the source of the link, e.g. Search Engine, another domain, or name "
 "of email list"
 msgstr ""
-"Aceasta este sursa link-ului, de ex. Motor de căutare, un alt domeniu sau "
-"numele listei de e-mailuri"
+"Aceasta este sursa linkului, de exemplu un motor de căutare, un alt domeniu "
+"sau numele unei liste de e-mail"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_recruitment_stage__fold
@@ -3977,8 +3981,7 @@ msgid ""
 "This stage is folded in the kanban view when there are no records in that "
 "stage to display."
 msgstr ""
-"Stadiul este pliat in vizualizarea kanban când nu sunt înregistrări de "
-"afișat în acest stadiu"
+"În vizualizarea Kanban, etapa este restrânsă când nu conține înregistrări."
 
 #. module: hr_recruitment
 #: model:digest.tip,name:hr_recruitment.digest_tip_hr_recruitment_0
@@ -3999,7 +4002,7 @@ msgstr "Activitățile de astăzi"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__expected_employees
 msgid "Total Forecasted Employees"
-msgstr "Total Angajati Estimati"
+msgstr "Numărul total estimat de angajați"
 
 #. module: hr_recruitment
 #: model:ir.module.module,summary:base.module_hr_recruitment
@@ -4159,7 +4162,7 @@ msgstr "Ce vreți să recrutați astăzi? Alegeți un titlu de post ..."
 #: model:mail.template,description:hr_recruitment.email_template_data_applicant_not_interested
 #: model:mail.template,description:hr_recruitment.email_template_data_applicant_refuse
 msgid "When you refuse an application, you can choose this template"
-msgstr "Atunci când refuzați o aplicare, puteți alege acest șablon"
+msgstr "Atunci când respingeți o candidatură, puteți alege acest șablon"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -4237,7 +4240,7 @@ msgstr "Trebuie să definiți un nume de contact pentru acest solicitant."
 #: model:mail.template,subject:hr_recruitment.email_template_data_applicant_not_interested
 #: model:mail.template,subject:hr_recruitment.email_template_data_applicant_refuse
 msgid "Your Job Application: {{ object.job_id.name }}"
-msgstr "Aplicarea dvs. pentru job: {{ object.job_id.name }}"
+msgstr "Candidatura dvs. pentru postul {{ object.job_id.name }}"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_talent_pool_view_form
@@ -4324,7 +4327,7 @@ msgstr "ex. compania-mea.com"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_simple_form
 msgid "e.g. sales-manager"
-msgstr "de exemplu. manager de vanzari"
+msgstr "de exemplu, manager de vânzări"
 
 #. module: hr_recruitment
 #. odoo-python

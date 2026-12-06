@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:38+0000\n"
-"PO-Revision-Date: 2026-11-20 22:08+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-04 20:03+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-20/website_sale/es_419/>\n"
@@ -34,6 +34,8 @@ msgid ""
 "%(product_name)s requires a minimum of %(min_qty)g; please add %"
 "(missing_qty)g more to your cart."
 msgstr ""
+"%(product_name)s requiere una cantidad mínima de %(min_qty)g. Agrega %"
+"(missing_qty)g más a tu carrito."
 
 #. module: website_sale
 #. odoo-python
@@ -473,30 +475,30 @@ msgstr ""
 "                    <t t-if=\"'website_id' in object and object.website_id\" "
 "t-set=\"logo_src\" t-value=\"object.website_id.image_url(object.website_id, "
 "'logo')\"></t>\n"
-"                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/"
-"logo.png?company=#{object.company_id.id}\"></t>\n"
+"                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display: block; "
 "height: 50px; margin: 0 0 16px;\" alt=\"Logotipo\">\n"
 "                    <p style=\"margin: 0 0 12px; padding: 0px; line-height: "
 "18px; font-size: 14px;\">\n"
-"                        Hola <t t-out=\"object.partner_id.display_name\"></t>"
-",\n"
+"                        Hola <t t-out=\"object.partner_id.display_name\"></"
+"t>,\n"
 "                        <br><br>\n"
 "                        ¿Nos ayudarías a calificar tu orden?\n"
 "                        <br>\n"
 "                        <t t-if=\"not is_html_empty(object.user_id.signature)"
 "\">\n"
-"                            <div style=\"font-size: 14px; margin: 0 0 "
-"16px;\"><t t-out=\"object.user_id.signature\"></t></div>\n"
+"                            <div style=\"font-size: 14px; margin: 0 0 16px;"
+"\"><t t-out=\"object.user_id.signature\"></t></div>\n"
 "                        </t>\n"
 "                        <br>\n"
 "                        <t t-foreach=\"object.order_line.filtered(lambda l: "
 "l._is_sellable())\" t-as=\"line\">\n"
-"                            <t t-set=\"product\" t-value=\"line.product_id\">"
-"</t>\n"
+"                            <t t-set=\"product\" t-"
+"value=\"line.product_id\"></t>\n"
 "                            <table width=\"100%\" t-attf-style=\"font-size: "
-"14px; border-collapse: collapse; margin-bottom: 10px; max-width: 590px; {"
-"{not line_last and 'border-bottom: 1px solid #dee2e6;'}}\">\n"
+"14px; border-collapse: collapse; margin-bottom: 10px; max-width: 590px; "
+"{{not line_last and 'border-bottom: 1px solid #dee2e6;'}}\">\n"
 "                                <tr>\n"
 "                                    <td style=\"width: 84px; padding: 10px "
 "10px 10px 0; vertical-align: top;\">\n"
@@ -506,8 +508,8 @@ msgstr ""
 "object.website_id._get_product_image_ratio_height() or '64px'}}; object-fit: "
 "cover; object-position: center;\" alt=\"Imagen del producto\">\n"
 "                                    </td>\n"
-"                                    <td style=\"padding: 10px 10px 10px 0;\">"
-"\n"
+"                                    <td style=\"padding: 10px 10px 10px "
+"0;\">\n"
 "                                        <div>\n"
 "                                            <h3 t-attf-style=\"font-size: "
 "14px; margin-bottom: {{line.product_id.product_template_attribute_value_ids "
@@ -520,9 +522,9 @@ msgstr ""
 "                                            <span t-"
 "if=\"line.product_id.product_template_attribute_value_ids\" style=\"color: "
 "#6c757d;\">\n"
-"                                                <t t-out=\"', '.join"
-"(line.product_id.product_template_attribute_value_ids.mapped('name'))\"></t>"
-"\n"
+"                                                <t t-out=\"', "
+"'.join(line.product_id.product_template_attribute_value_ids.mapped('name'))"
+"\"></t>\n"
 "                                            </span>\n"
 "                                        </div>\n"
 "                                    </td>\n"
@@ -551,12 +553,16 @@ msgid ""
 "                                <span class=\"d-none d-md-inline\">Add to "
 "cart</span>"
 msgstr ""
+"<i class=\"oi d-md-none\" data-icon=\"shopping_cart\" role=\"presentation\"/"
+">\n"
+"                                <span class=\"d-none d-md-inline\">Agregar "
+"al carrito</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.billing_address_list
 #: model_terms:ir.ui.view,arch_db:website_sale.delivery_address_list
 msgid "<i class=\"oi me-1\" data-icon=\"add\"/>Add"
-msgstr ""
+msgstr "<i class=\"oi me-1\" data-icon=\"add\"/>Agregar"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
@@ -594,6 +600,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_sale.s_add_to_cart
 msgid "<i class=\"oi me-2\" data-icon=\"add_shopping_cart\"/>Add to Cart"
 msgstr ""
+"<i class=\"oi me-2\" data-icon=\"add_shopping_cart\"/>Agregar al carrito"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.confirmation
@@ -620,6 +627,8 @@ msgid ""
 "<i class=\"oi me-2\" data-icon=\"mail\"/>\n"
 "                    Notify me"
 msgstr ""
+"<i class=\"oi me-2\" data-icon=\"mail\"/>\n"
+"                    Notifícame"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_compare
@@ -687,6 +696,9 @@ msgid ""
 "hidden=\"true\"/>\n"
 "                                            Out of stock"
 msgstr ""
+"<i class=\"oi oi-filled me-2 text-danger\" data-icon=\"circle\" aria-"
+"hidden=\"true\"/>\n"
+"                                            Agotado"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
@@ -694,6 +706,8 @@ msgid ""
 "<i class=\"oi oi-filled me-2\" data-icon=\"notifications\"/>\n"
 "                    Subscribed"
 msgstr ""
+"<i class=\"oi oi-filled me-2\" data-icon=\"notifications\"/>\n"
+"                    Suscrito"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_wishlist
@@ -736,6 +750,9 @@ msgid ""
 "                                            <span class=\"o_label small "
 "ms-1\">Contact Us</span>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled\" data-icon=\"mail\" role=\"presentation\"/>\n"
+"                                            <span class=\"o_label small "
+"ms-1\">Contáctanos</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.dynamic_filter_template_product_product_products_item
@@ -743,6 +760,8 @@ msgid ""
 "<i class=\"oi oi-fw\" data-icon=\"shopping_cart\" role=\"presentation\"/"
 "><span class=\"o_label small ms-1\">Add to Cart</span>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"shopping_cart\" role=\"presentation\"/"
+"><span class=\"o_label small ms-1\">Agregar al carrito</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -1154,8 +1173,8 @@ msgstr ""
 "                <div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <t t-if=\"website\" t-set=\"logo_src\" t-"
 "value=\"website.image_url(website, 'logo')\"></t>\n"
-"                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/"
-"logo.png?company=#{object.company_id.id}\"></t>\n"
+"                    <t t-else=\"\" t-set=\"logo_src\" t-valuef=\"/logo.png?"
+"company=#{object.company_id.id}\"></t>\n"
 "                    <img t-att-src=\"logo_src\" style=\"display:block; "
 "height:50px; margin:0 0 16px;\" alt=\"Logotipo\">\n"
 "                    <p>\n"
@@ -1166,16 +1185,16 @@ msgstr ""
 "otra vez!</p>\n"
 "                    <div t-if=\"not is_html_empty(user.signature)\" "
 "style=\"font-size: 14px; margin: 0 0 16px;\">\n"
-"                        <t t-out=\"user.signature or ''\">Mitchell Admin</t>"
-"\n"
+"                        <t t-out=\"user.signature or ''\">Mitchell Admin</"
+"t>\n"
 "                    </div>\n"
-"                    <div t-attf-style=\"margin-bottom: 22px; font-size: "
-"14px;\">\n"
+"                    <div t-attf-style=\"margin-bottom: 22px; font-size: 14px;"
+"\">\n"
 "                        <a t-att-href=\"website.get_base_url() + "
-"object.website_url\" t-attf-style=\"background-color: {"
-"{website.company_id.email_secondary_color or '#875A7B'}}; padding: 8px 16px "
-"8px 16px; text-decoration: none; color: {"
-"{website.company_id.email_primary_color or '#fff'}}; border-radius: 5px; "
+"object.website_url\" t-attf-style=\"background-color: "
+"{{website.company_id.email_secondary_color or '#875A7B'}}; padding: 8px 16px "
+"8px 16px; text-decoration: none; color: "
+"{{website.company_id.email_primary_color or '#fff'}}; border-radius: 5px; "
 "font-size:14px;\">\n"
 "                            Ordénalo ahora\n"
 "                        </a>\n"
@@ -1186,31 +1205,33 @@ msgstr ""
 "                            <tr>\n"
 "                                <td width=\"24%\" style=\"max-width: 120px; "
 "padding: 0 10px 10px 0; vertical-align: top;\">\n"
-"                                    <img t-att-src=\"website.image_url"
-"(object, 'image_1920')\" style=\"width: 100px; height: 100px; object-fit: "
-"contain;\" alt=\"Imagen del producto\">\n"
+"                                    <img t-att-"
+"src=\"website.image_url(object, 'image_1920')\" style=\"width: 100px; "
+"height: 100px; object-fit: contain;\" alt=\"Imagen del producto\">\n"
 "                                </td>\n"
 "                                <td style=\"padding-bottom: 8px; vertical-"
 "align: top;\">\n"
 "                                    <h2 t-att-style=\"'margin:0; font-"
 "size:14px; color:%s;' % ((website and "
 "website.company_id.email_secondary_color) or '#875A7B')\">\n"
-"                                        <strong t-out=\"object.name or ''\">"
-"Paquete de escritorio</strong>\n"
+"                                        <strong t-out=\"object.name or "
+"''\">Paquete de escritorio</strong>\n"
 "                                    </h2>\n"
 "                                    <p t-"
-"if=\"object.product_template_attribute_value_ids\" style=\"margin: 4px 0;\">"
-"\n"
-"                                        (<t t-out=\"', '.join"
-"(object.product_template_attribute_value_ids.mapped('name'))\">Madera</t>)\n"
+"if=\"object.product_template_attribute_value_ids\" style=\"margin: 4px "
+"0;\">\n"
+"                                        (<t t-out=\"', "
+"'.join(object.product_template_attribute_value_ids.mapped('name'))\">Madera</"
+"t>)\n"
 "                                    </p>\n"
 "                                    <t t-out=\"object.description_ecommerce "
 "or ''\">Descripción del escritorio</t>\n"
 "                                </td>\n"
 "                                <td width=\"19%\" align=\"right\" "
 "style=\"max-width: 100%; vertical-align: top;\">\n"
-"                                    <t t-out=\"format_amount(ctx.get"
-"('product_price') or 0, object.currency_id)\">$4500</t>\n"
+"                                    <t t-"
+"out=\"format_amount(ctx.get('product_price') or 0, object.currency_id)"
+"\">$4500</t>\n"
 "                                </td>\n"
 "                            </tr>\n"
 "                        </table>\n"
@@ -1966,6 +1987,8 @@ msgstr ""
 msgid ""
 "A stock notification can only exist once per product, website and partner."
 msgstr ""
+"Solo puede existir una notificación de disponibilidad por producto, sitio "
+"web y contacto."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_donation_form
@@ -2011,12 +2034,12 @@ msgstr "Aceptar términos"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_pricelist__code
 msgid "Access Code"
-msgstr ""
+msgstr "Código de acceso"
 
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Grupos de acceso"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__access_token
@@ -2026,7 +2049,7 @@ msgstr "Token de acceso"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_document__attached_on_sale
 msgid "Accessible"
-msgstr ""
+msgstr "Accesible"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -2089,7 +2112,7 @@ msgstr "Agregar"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_tag_option.xml:0
 msgid "Add Image"
-msgstr ""
+msgstr "Agregar imagen"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_normal_form_view
@@ -2144,7 +2167,7 @@ msgstr "Agrega una dirección"
 #: model_terms:ir.ui.view,arch_db:website_sale.container_dropzone_above_product_details
 #: model_terms:ir.ui.view,arch_db:website_sale.container_dropzone_below_product_details
 msgid "Add elements to all products"
-msgstr ""
+msgstr "Agregar elementos a todos los productos"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines_quantity
@@ -2248,7 +2271,7 @@ msgstr "Todos los productos"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option_plugin.js:0
 msgid "All categories"
-msgstr ""
+msgstr "Todas las categorías"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2383,7 +2406,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/product_image/attribute_value_selector/attribute_value_selector.xml:0
 msgid "Apply to attributes"
-msgstr ""
+msgstr "Aplicar a los atributos"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2416,7 +2439,7 @@ msgstr "Categorías de atributos"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_image__attribute_value_ids
 msgid "Attribute Value"
-msgstr ""
+msgstr "Valor del atributo"
 
 #. module: website_sale
 #: model:ir.ui.menu,name:website_sale.menu_product_attribute_action
@@ -3000,7 +3023,7 @@ msgstr "Color"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_category_options.xml:0
 msgid "Color Filter"
-msgstr ""
+msgstr "Filtro de color"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3040,7 +3063,7 @@ msgstr "Empresa"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/checkout_page_option.xml:0
 msgid "Company Details"
-msgstr ""
+msgstr "Datos de la empresa"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3425,7 +3448,7 @@ msgstr "Defina una nueva cinta de opciones"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.website_sale_pricelist_form_view
 msgid "Defined on website"
-msgstr ""
+msgstr "Definido en el sitio web"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_ribbon__assign
@@ -3844,13 +3867,13 @@ msgstr "Cajones"
 #: model:ir.model.fields,field_description:website_sale.field_product_product__dropzone_above_price
 #: model:ir.model.fields,field_description:website_sale.field_product_template__dropzone_above_price
 msgid "Drop Zone Above Price"
-msgstr ""
+msgstr "Zona de colocación sobre el precio"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__dropzone_above_specification
 #: model:ir.model.fields,field_description:website_sale.field_product_template__dropzone_above_specification
 msgid "Drop Zone Above Specification"
-msgstr ""
+msgstr "Zona de colocación sobre las especificaciones"
 
 #. module: website_sale
 #: model:ir.model.constraint,message:website_sale.constraint_product_wishlist_product_unique_partner_id
@@ -3903,12 +3926,12 @@ msgstr "eCommerce: Petición de calificación de la orden"
 #. module: website_sale
 #: model:mail.template,name:website_sale.mail_template_sale_withdrawal_request_confirmation
 msgid "Ecommerce: Withdrawal Request Confirmation"
-msgstr ""
+msgstr "Comercio electrónico: Confirmación de solicitud de retiro"
 
 #. module: website_sale
 #: model:mail.template,name:website_sale.mail_template_withdrawal_request_notification
 msgid "Ecommerce: Withdrawal Request Notification"
-msgstr ""
+msgstr "Comercio electrónico: Notificación de solicitud de retiro"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3944,6 +3967,8 @@ msgstr "Correo electrónico"
 msgid ""
 "Email addresses of the recipients of the withdrawal request notification"
 msgstr ""
+"Direcciones de correo electrónico de los destinatarios de la notificación de "
+"solicitud de retiro"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4007,7 +4032,7 @@ msgstr "Paso adicional"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_website__extra_step_category_ids
 msgid "Extra Step Categories"
-msgstr ""
+msgstr "Categorías del paso adicional"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.extra_info
@@ -4163,12 +4188,12 @@ msgstr "Síguenos"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_abandoned_cart_search
 msgid "Follow-up Sent"
-msgstr ""
+msgstr "Seguimiento enviado"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_abandoned_cart_search
 msgid "Follow-up to Send"
-msgstr ""
+msgstr "Seguimiento por enviar"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__message_follower_ids
@@ -4347,7 +4372,7 @@ msgstr "Gestiona tu lista de deseos desde el icono del menú."
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_image__has_attribute_value
 msgid "Has Attribute Value"
-msgstr ""
+msgstr "Tiene valor de atributo"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__has_message
@@ -4499,6 +4524,8 @@ msgid ""
 "If set, the extra step is only shown when the cart contains products from "
 "these eCommerce categories."
 msgstr ""
+"Si esta opción está activada, el paso adicional solo aparecerá cuando el "
+"carrito contenga productos de estas categorías de Comercio electrónico."
 
 #. module: website_sale
 #: model:mail.template,description:website_sale.mail_template_sale_cart_recovery
@@ -4960,6 +4987,8 @@ msgstr "URL del enlace"
 #: code:addons/website_sale/controllers/cart.py:0
 msgid "Linked lines must be added to the cart with their parent."
 msgstr ""
+"Las líneas vinculadas deben agregarse al carrito junto con su elemento "
+"principal."
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__website__ecommerce_access__logged_in
@@ -5075,7 +5104,7 @@ msgstr "Mínimo"
 #: model:ir.model.fields,field_description:website_sale.field_product_product__minimum_quantity
 #: model:ir.model.fields,field_description:website_sale.field_product_template__minimum_quantity
 msgid "Minimum Quantity"
-msgstr ""
+msgstr "Cantidad mínima"
 
 #. module: website_sale
 #. odoo-javascript
@@ -5772,7 +5801,7 @@ msgstr "Tarjetas de producto"
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_document__attached_on_sale__shown_on_product_page
 msgid "On Product Page"
-msgstr ""
+msgstr "En la página del producto"
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_ribbon__assign__sale
@@ -5912,12 +5941,12 @@ msgstr "Líneas de orden mostradas en el sitio web"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/website_sale_form_editor.edit.js:0
 msgid "Order Number"
-msgstr ""
+msgstr "Número de orden"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_withdrawal_request__order_reference
 msgid "Order Reference"
-msgstr ""
+msgstr "Referencia de la orden"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart
@@ -6029,7 +6058,7 @@ msgstr "Ancho de la página"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.total
 msgid "Paid"
-msgstr ""
+msgstr "Pagado"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_public_category__parent_id
@@ -6211,7 +6240,7 @@ msgstr "Precio - Bajo a alto"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.website_sale_pricelist_form_view
 msgid "Price Display"
-msgstr ""
+msgstr "Visualización de precios"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.filter_products_price
@@ -6258,7 +6287,7 @@ msgstr "Regla de la lista de precios"
 #: code:addons/website_sale/static/src/website_builder/footer_copyright_option.xml:0
 #: code:addons/website_sale/static/src/website_builder/header_elements_option.xml:0
 msgid "Pricelist Selector"
-msgstr ""
+msgstr "Selector de listas de precios"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_product_wishlist__pricelist_id
@@ -6268,7 +6297,7 @@ msgstr "Lista de precios cuando se agregó"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.pricelist_selector
 msgid "Pricelist: {{0}}"
-msgstr ""
+msgstr "Lista de precios: {{0}}"
 
 #. module: website_sale
 #: model:ir.ui.menu,name:website_sale.menu_catalog_pricelists
@@ -6285,7 +6314,7 @@ msgstr "Los precios cambiaron. Revisa tu carrito."
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_image__type__primary
 msgid "Primary"
-msgstr ""
+msgstr "Principal"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -6476,7 +6505,7 @@ msgstr "Cintas de opciones del producto"
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_product_stock_notification
 msgid "Product Stock Notification"
-msgstr ""
+msgstr "Notificación de disponibilidad del producto"
 
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_product_tag
@@ -6575,7 +6604,7 @@ msgstr "Productos"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.snippets
 msgid "Products Carousel"
-msgstr ""
+msgstr "Carrusel de productos"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6587,7 +6616,7 @@ msgstr "Diseño de los productos"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.snippets
 msgid "Products Grid"
-msgstr ""
+msgstr "Cuadrícula de productos"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6788,13 +6817,13 @@ msgstr "Reordenar"
 #: model:ir.actions.server,name:website_sale.dynamic_snippet_latest_sold_products_action
 #: model:website.snippet.filter,name:website_sale.dynamic_filter_latest_sold_products
 msgid "Recently Sold"
-msgstr ""
+msgstr "Vendidos recientemente"
 
 #. module: website_sale
 #: model:ir.actions.server,name:website_sale.dynamic_snippet_latest_viewed_products_action
 #: model:website.snippet.filter,name:website_sale.dynamic_filter_latest_viewed_products
 msgid "Recently Viewed (per user)"
-msgstr ""
+msgstr "Vistos recientemente (por usuario)"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6884,11 +6913,9 @@ msgstr "Eliminar de la lista de deseos"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_tag_image_option.xml:0
 msgid "Remove image"
-msgstr ""
+msgstr "Eliminar imagen"
 
 #. module: website_sale
-#. odoo-javascript
-#: code:addons/website_sale/static/src/interactions/product_page.js:0
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines_quantity
 #: model_terms:ir.ui.view,arch_db:website_sale.product_quantity
 msgid "Remove one"
@@ -6930,7 +6957,7 @@ msgstr "Reemplazar imagen"
 #. module: website_sale
 #: model:ir.model,website_form_label:website_sale.model_withdrawal_request
 msgid "Request Withdrawal"
-msgstr ""
+msgstr "Solicitar retiro"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__send_order_rating_emails
@@ -6965,7 +6992,7 @@ msgstr "Restringir paquetes"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/checkout_page_option.xml:0
 msgid "Restrict to"
-msgstr ""
+msgstr "Restringir a"
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_delivery_carrier__website_id
@@ -7183,7 +7210,7 @@ msgstr "Buscar {{0}} de forma general"
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_image__type__secondary
 msgid "Secondary"
-msgstr ""
+msgstr "Secundario"
 
 #. module: website_sale
 #. odoo-javascript
@@ -7246,13 +7273,13 @@ msgstr "Vender cuando no haya existencias"
 #. module: website_sale
 #: model:ir.module.module,summary:base.module_website_sale
 msgid "Sell your products online"
-msgstr ""
+msgstr "Vende tus productos en línea"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__send_abandoned_cart_followup
 #: model:ir.model.fields,field_description:website_sale.field_website__send_abandoned_cart_followup
 msgid "Send Follow-up"
-msgstr ""
+msgstr "Enviar seguimiento"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_view_form
@@ -7272,7 +7299,7 @@ msgstr "Enviar después"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Send automated reminders for cart recovery"
-msgstr ""
+msgstr "Envía recordatorios automáticos para recuperar carritos abandonados"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_order_view_form
@@ -7289,11 +7316,12 @@ msgstr "Enviado a clientes para solicitar comentarios en el pedido"
 msgid ""
 "Sent to the customer to confirm their withdrawal request has been received"
 msgstr ""
+"Se envía al cliente para confirmar que recibimos su solicitud de retiro"
 
 #. module: website_sale
 #: model:mail.template,description:website_sale.mail_template_withdrawal_request_notification
 msgid "Sent to the internal team when a withdrawal request is submitted"
-msgstr ""
+msgstr "Se envía al equipo interno cuando se presenta una solicitud de retiro"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_public_category__seo_name
@@ -7658,6 +7686,8 @@ msgstr ""
 #: code:addons/website_sale/models/sale_order.py:0
 msgid "Some products don't meet the minimum quantity required to be purchased."
 msgstr ""
+"Algunos productos no cumplen con la cantidad mínima necesaria para "
+"comprarlos."
 
 #. module: website_sale
 #. odoo-python
@@ -7666,6 +7696,8 @@ msgid ""
 "Some products in your cart are not available for purchase in your country. "
 "Please remove them or contact us."
 msgstr ""
+"Algunos productos de tu carrito no están disponibles para su compra en tu "
+"país. Elimínalos o contáctanos."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sort
@@ -7719,7 +7751,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/dynamic_snippet_products_option.xml:0
 msgid "Split variants"
-msgstr ""
+msgstr "Dividir variantes"
 
 #. module: website_sale
 #: model:product.public.category,name:website_sale.public_category_boxes_stackable
@@ -7759,7 +7791,7 @@ msgstr "Estilo"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cta_wrapper
 msgid "Subscribe"
-msgstr ""
+msgstr "Suscríbete"
 
 #. module: website_sale
 #. odoo-javascript
@@ -7874,12 +7906,12 @@ msgstr ""
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_pricelist__tax_display__tax_excluded
 msgid "Taxes Excluded"
-msgstr ""
+msgstr "Impuestos excluidos"
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__product_pricelist__tax_display__tax_included
 msgid "Taxes Included"
-msgstr ""
+msgstr "Impuestos incluidos"
 
 #. module: website_sale
 #. odoo-python
@@ -8049,19 +8081,13 @@ msgstr "El importe mínimo de donación es %(amount)s"
 #. module: website_sale
 #: model:ir.model.constraint,message:website_sale.constraint_product_template_minimum_quantity_non_negative
 msgid "The minimum quantity must be greater than or equal to 0."
-msgstr ""
+msgstr "La cantidad mínima debe ser mayor o igual a 0."
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/sale_order_line.py:0
 msgid "The minimum quantity to purchase for this product is %(min_qty)s."
-msgstr ""
-
-#. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/product_template.py:0
-msgid "The minimum quantity to purchase this product is %(min_qty)s."
-msgstr ""
+msgstr "La cantidad mínima para comprar este producto es %(min_qty)s."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -8081,6 +8107,8 @@ msgid ""
 "The number of selected combo items must match the number of available combo "
 "choices."
 msgstr ""
+"El número de artículos seleccionados del combo debe coincidir con el número "
+"de opciones disponibles."
 
 #. module: website_sale
 #. odoo-python
@@ -8235,7 +8263,7 @@ msgstr "Este producto (ya) no está disponible en esta unidad de medida."
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid "This product is not available for purchase in your country."
-msgstr ""
+msgstr "Este producto no está disponible para su compra en tu país."
 
 #. module: website_sale
 #. odoo-python
@@ -8248,6 +8276,7 @@ msgstr "Este producto no es compatible con las notificaciones de existencias."
 #: code:addons/website_sale/controllers/cart.py:0
 msgid "This product is part of a combo and can't be updated individually."
 msgstr ""
+"Este producto forma parte de un combo y no puedes actualizarlo por separado."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.coupon_form
@@ -8272,6 +8301,8 @@ msgid ""
 "Time when the 'Send abandoned cart' feature was activated for emails "
 "followup."
 msgstr ""
+"Hora en que se activó la función 'Enviar carrito abandonado' para los "
+"correos de seguimiento."
 
 #. module: website_sale
 #. odoo-javascript
@@ -8385,7 +8416,7 @@ msgstr ""
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid "Try to refine your search criteria."
-msgstr ""
+msgstr "Intenta refinar los criterios de búsqueda."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
@@ -8461,17 +8492,19 @@ msgstr "Órdenes sin pagar"
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__group_unpublish_out_of_stock
 #: model:res.groups,name:website_sale.group_unpublish_out_of_stock
 msgid "Unpublish Out-of-Stock Products"
-msgstr ""
+msgstr "Despublicar productos sin existencias"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Unpublish out-of-stock products"
-msgstr ""
+msgstr "Despublica productos sin existencias"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Unpublish/Republish products based on stock availability."
 msgstr ""
+"Despublicar o volver a publicar productos según la disponibilidad de sus "
+"existencias."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.dynamic_filter_template_product_public_category_default
@@ -8533,7 +8566,7 @@ msgstr "Variante"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__variant_image_ids
 msgid "Variant Extra Images"
-msgstr ""
+msgstr "Imágenes adicionales de variantes"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_product__variant_ribbon_id
@@ -8679,6 +8712,8 @@ msgstr ""
 msgid ""
 "We could not find any order matching this email address and order number."
 msgstr ""
+"No encontramos ninguna orden que coincida con esta dirección de correo "
+"electrónico y este número de orden."
 
 #. module: website_sale
 #. odoo-python
@@ -8911,23 +8946,23 @@ msgstr "De 91 cm"
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_withdrawal_request
 msgid "Withdrawal Request"
-msgstr ""
+msgstr "Solicitud de retiro"
 
 #. module: website_sale
 #: model:mail.template,subject:website_sale.mail_template_withdrawal_request_notification
 msgid "Withdrawal Request - {{ object.order_reference }}"
-msgstr ""
+msgstr "Solicitud de retiro - {{ object.order_reference }}"
 
 #. module: website_sale
 #: model:mail.template,subject:website_sale.mail_template_sale_withdrawal_request_confirmation
 msgid "Withdrawal Request Confirmation"
-msgstr ""
+msgstr "Confirmación de solicitud de retiro"
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/models/withdrawal_request.py:0
 msgid "Withdrawal Requested"
-msgstr ""
+msgstr "Retiro solicitado"
 
 #. module: website_sale
 #. odoo-python
@@ -8980,13 +9015,13 @@ msgstr "No puede usar un video como la imagen principal de un producto."
 #. odoo-python
 #: code:addons/website_sale/models/product_template.py:0
 msgid "You can't use a video as the template's main image."
-msgstr ""
+msgstr "No puedes usar un video como imagen principal de la plantilla."
 
 #. module: website_sale
 #. odoo-python
 #: code:addons/website_sale/controllers/cart.py:0
 msgid "You cannot add a combo item separately from its combo."
-msgstr ""
+msgstr "No puedes agregar un artículo de un combo por separado."
 
 #. module: website_sale
 #: model_terms:ir.actions.act_window,help:website_sale.sale_report_action_carts
@@ -9087,7 +9122,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/website_sale/models/payment_transaction.py:0
 msgid "Your order will be confirmed after payment is received."
-msgstr ""
+msgstr "Confirmaremos tu orden cuando recibamos el pago."
 
 #. module: website_sale
 #. odoo-python
@@ -9096,6 +9131,8 @@ msgid ""
 "Your payment of %(formatted_amount)s has been processed. Pay the remaining "
 "amount to confirm your order."
 msgstr ""
+"Procesamos tu pago de %(formatted_amount)s. Paga el importe restante para "
+"confirmar tu orden."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart
@@ -9201,7 +9238,7 @@ msgstr "Visibilidad del filtro de comercio electrónico"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_pricelist__tax_display
 msgid "eCommerce Price Display"
-msgstr ""
+msgstr "Visualización de precios de Comercio electrónico"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_digest_digest__kpi_website_sale_total
@@ -9211,7 +9248,7 @@ msgstr "Ventas del comercio electrónico"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_sale_order__website_id
 msgid "eCommerce Website"
-msgstr ""
+msgstr "Comercio electrónico y Sitio web"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.header_cart_link
@@ -9383,7 +9420,7 @@ msgstr "diapositiva"
 #. odoo-python
 #: code:addons/website_sale/models/withdrawal_request.py:0
 msgid "string"
-msgstr ""
+msgstr "cadena"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.accept_terms_and_conditions
@@ -9409,6 +9446,9 @@ msgstr "tucorreo@gmail.com"
 #: model:mail.template,subject:website_sale.email_template_back_in_stock
 msgid "{{ object.name or 'Product' }} is back in stock"
 msgstr "{{ object.name or 'El producto' }} ya está disponible de nuevo"
+
+#~ msgid "The minimum quantity to purchase this product is %(min_qty)s."
+#~ msgstr "La cantidad mínima para comprar este producto es %(min_qty)s."
 
 #~ msgid "Page"
 #~ msgstr "Página"

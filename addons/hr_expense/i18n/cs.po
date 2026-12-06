@@ -21,17 +21,17 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 16:37+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Czech <https://translate.odoo.com/projects/odoo-s19-4/"
-"hr_expense/cs/>\n"
+"PO-Revision-Date: 2026-12-04 20:06+0000\n"
+"Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
+"Language-Team: Czech <https://translate.odoo.com/projects/odoo-20/hr_expense/"
+"cs/>\n"
 "Language: cs\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n "
 "<= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_expense
 #: model:ir.module.module,description:base.module_hr_expense
@@ -59,6 +59,28 @@ msgid ""
 "on timesheet module so that you are able to automatically re-invoice your "
 "customers' expenses if your work by project.\n"
 msgstr ""
+"\n"
+"Spravujte výdaje podle zaměstnanců\n"
+"============================\n"
+"\n"
+"Tato aplikace umožňuje spravovat denní výdaje vašich zaměstnanců. Poskytuje "
+"vám přístup k poznámkám o odměnách vašich zaměstnanců a dává vám právo tyto "
+"poznámky vyplňovat, ověřovat nebo odmítat. Po ověření vytvoří fakturu pro "
+"zaměstnance.\n"
+"Zaměstnanec si může zakódovat své vlastní výdaje a validační tok ho zaúčtuje "
+"automaticky do účetnictví po ověření manažery.\n"
+"\n"
+"\n"
+"Celý tok je implementován jako:\n"
+"---------------------------------\n"
+"* Výdaje\n"
+"* Předáno zaměstnancem jeho vedoucímu\n"
+"* Schváleno jeho manažerem\n"
+"* Ověření účetním a vytvořením účetních záznamů\n"
+"\n"
+"Tento modul také používá analytické účetnictví a je kompatibilní s modulem "
+"Faktura na časovém rozvrhu, takže pokud pracujete podle projektu, můžete "
+"automaticky přeúčtovat výdaje vašich zákazníků.\n"
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense__has_existing_bill
@@ -419,7 +441,7 @@ msgstr "Přiložte účtenku - obvykle obrázek nebo soubor PDF."
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_ir_attachment
 msgid "Attachment"
-msgstr ""
+msgstr "Příloha"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_attachment_count
@@ -609,7 +631,7 @@ msgstr "Směnný kurz"
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__date
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Date"
-msgstr ""
+msgstr "Datum"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
@@ -1385,7 +1407,7 @@ msgstr "Vraťme se na vaše výdaje."
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__limit_amount
 msgid "Limit"
-msgstr ""
+msgstr "Omezení"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -1749,7 +1771,7 @@ msgstr ""
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_account_payment
 msgid "Payment"
-msgstr ""
+msgstr "Platba"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_method_line_id
@@ -2066,7 +2088,7 @@ msgstr "Odesílejte přijaté faktury OCR za účelem generování nákladů"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__sequence
 msgid "Sequence"
-msgstr ""
+msgstr "Sekvence"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -2151,7 +2173,7 @@ msgstr ""
 #. module: hr_expense
 #: model:ir.module.module,summary:base.module_hr_expense
 msgid "Submit, validate and reinvoice employee expenses"
-msgstr ""
+msgstr "Předložit, ověřit a přefakturovat náklady na zaměstnance"
 
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__submitted
@@ -2452,7 +2474,7 @@ msgstr "Jednotková cena"
 #: code:addons/hr_expense/models/ir_actions_report.py:0
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Unknown"
-msgstr ""
+msgstr "Neznámá"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense

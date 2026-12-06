@@ -18,16 +18,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-09-09 13:59+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"PO-Revision-Date: 2026-12-03 11:28+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "mass_mailing/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mass_mailing
 #. odoo-python
@@ -38,6 +38,10 @@ msgid ""
 "currently matches your rules!</p>\n"
 "            "
 msgstr ""
+"\n"
+"                <p class=\"o_view_nocontent_smiling_face\">Ingen poster "
+"matcher i øjeblikket dine regler!</p>\n"
+"            "
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_import_view_form
@@ -46,6 +50,9 @@ msgid ""
 "\"Rick Sanchez\" <rick_sanchez@example.com>\n"
 "victor_hugo@example.com"
 msgstr ""
+"\"Damien Roberts\" <d.roberts@example.com>\n"
+"\"Rick Sanchez\" <rick_sanchez@example.com>\n"
+"victor_hugo@example.com"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -55,6 +62,9 @@ msgid ""
 "proficiency and meticulous approach greatly enhanced our project. I couldn't "
 "be happier with the final product!\""
 msgstr ""
+"\"Samarbejdet med dette team var ubesværet fra start til slut. Deres "
+"kompetencer og omhyggelige tilgang løftede vores projekt markant. Jeg kunne "
+"ikke være gladere for slutresultatet!\""
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -85,6 +95,8 @@ msgid ""
 "\"This company transformed our business. Their solutions are innovative and "
 "reliable\""
 msgstr ""
+"\"Denne virksomhed har forandret vores forretning. Deres løsninger er "
+"innovative og pålidelige\""
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -101,22 +113,22 @@ msgstr ""
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__recipients_count
 msgid "# Of Recipients"
-msgstr ""
+msgstr "Antal modtagere"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form
 msgid "% Blacklist"
-msgstr ""
+msgstr "% blacklistet"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form
 msgid "% Bounce"
-msgstr ""
+msgstr "% afvist"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form
 msgid "% Opt-out"
-msgstr ""
+msgstr "% fravalgt"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
@@ -127,43 +139,43 @@ msgstr "% af modtagere"
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing_list.py:0
 msgid "%(contact_name)s subscribed to the following mailing list(s)"
-msgstr ""
+msgstr "%(contact_name)s har tilmeldt sig følgende mailingliste(r)"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing_list.py:0
 msgid "%(contact_name)s unsubscribed from the following mailing list(s)"
-msgstr ""
+msgstr "%(contact_name)s har afmeldt sig følgende mailingliste(r)"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mailing_contact_to_list.py:0
 msgid "%(count)s added"
-msgstr ""
+msgstr "%(count)s tilføjet"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mailing_contact_to_list.py:0
 msgid "%(count)s already subscribed"
-msgstr ""
+msgstr "%(count)s allerede tilmeldt"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mailing_contact_to_list.py:0
 msgid "%(count)s ignored (no email)"
-msgstr ""
+msgstr "%(count)s ignoreret (ingen e-mail)"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mailing_contact_to_list.py:0
 msgid "%(count)s opted out"
-msgstr ""
+msgstr "%(count)s har fravalgt"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mailing_contact_import.py:0
 msgid "%(imported_count)s contacts have been imported."
-msgstr ""
+msgstr "%(imported_count)s kontakter er importeret."
 
 #. module: mass_mailing
 #. odoo-python
@@ -172,18 +184,21 @@ msgid ""
 "%(imported_count)s contacts have been imported. %(duplicate_count)s contacts "
 "are duplicates and have been ignored."
 msgstr ""
+"%(imported_count)s kontakter er importeret. %(duplicate_count)s kontakter er "
+"dubletter og er ignoreret."
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/res_company.py:0
 msgid "%(key)s is not a valid social link field name, use `write` instead."
 msgstr ""
+"%(key)s er ikke et gyldigt feltnavn for sociale links, brug `write` i stedet."
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing_contact.py:0
 msgid "%(record_name)s created from %(link)s"
-msgstr ""
+msgstr "%(record_name)s oprettet fra %(link)s"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mass_mailing_kpi_link_trackers
@@ -194,7 +209,7 @@ msgstr "%Klik (Samlet)"
 #. odoo-python
 #: code:addons/mass_mailing/models/ir_mail_server.py:0
 msgid "(scheduled for %s)"
-msgstr ""
+msgstr "(planlagt til %s)"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -203,6 +218,8 @@ msgid ""
 ", I've focused on creating elegant, user-centric designs that are both "
 "scalable and easy to maintain."
 msgstr ""
+", har jeg fokuseret på at skabe elegante, brugercentrerede designs, der både "
+"er skalerbare og nemme at vedligeholde."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -210,6 +227,7 @@ msgstr ""
 msgid ""
 ", a design expert specializing in responsive web and mobile app interfaces."
 msgstr ""
+", en designekspert med speciale i responsive web- og mobilapp-brugerflader."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -218,13 +236,14 @@ msgid ""
 ", ensuring that your interior reflects a sophisticated yet inviting "
 "atmosphere."
 msgstr ""
+", så din indretning afspejler en sofistikeret, men indbydende atmosfære."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid ""
 ", turning every corner of your home into a sanctuary of happiness and ease."
-msgstr ""
+msgstr ", så hvert hjørne af dit hjem bliver et fristed for glæde og ro."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -234,12 +253,15 @@ msgid ""
 "duplicate the blocks to create your own layout. Add images or icons to "
 "customize the blocks."
 msgstr ""
+". Vælg et billede eller en farve som baggrund. Du kan endda ændre størrelse "
+"på og duplikere blokkene for at lave dit eget layout. Tilføj billeder eller "
+"ikoner for at tilpasse blokkene."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_website_snippets.xml:0
 msgid ". Complimentary care packs included with every sofa."
-msgstr ""
+msgstr ". Gratis plejepakker følger med hver sofa."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -250,6 +272,10 @@ msgid ""
 "relationship connection. This shows up in small quirks like word choices or "
 "phrases. Write from your point of view, not from someone else's experience."
 msgstr ""
+". Overvej at fortælle en god historie, der giver personlighed. En historie "
+"med personlighed til potentielle kunder hjælper med at skabe en relation. "
+"Det viser sig i små detaljer som ordvalg eller vendinger. Skriv ud fra dit "
+"eget synspunkt, ikke ud fra andres oplevelser."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -259,47 +285,50 @@ msgid ""
 "sound fake and lack emotion. No one will be interested. Write for one "
 "person. If it's genuine for the one, it's genuine for the rest."
 msgstr ""
+". Hvis du forsøger at skrive med et bredt, generelt publikum for øje, vil "
+"din historie lyde falsk og mangle følelser. Ingen vil være interesserede. "
+"Skriv til én person. Hvis det er ægte for den ene, er det ægte for resten."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "/ month"
-msgstr ""
+msgstr "/ måned"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "18h30:"
-msgstr ""
+msgstr "18.30:"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "19h00:"
-msgstr ""
+msgstr "19.00:"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "19h30:"
-msgstr ""
+msgstr "19.30:"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "1X"
-msgstr ""
+msgstr "1X"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "24/7 Support"
-msgstr ""
+msgstr "24/7 Support"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_res_config_settings__mass_mailing_reports
 msgid "24H Stat Mailing Reports"
-msgstr ""
+msgstr "24-timers statistikrapporter for udsendelser"
 
 #. module: mass_mailing
 #. odoo-python
@@ -311,85 +340,85 @@ msgstr "24T statistikker for %(mailing_type)s \"%(mailing_name)s\""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "2X"
-msgstr ""
+msgstr "2X"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "2X Size"
-msgstr ""
+msgstr "2X størrelse"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "3X"
-msgstr ""
+msgstr "3X"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "3X Size"
-msgstr ""
+msgstr "3X størrelse"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "4X"
-msgstr ""
+msgstr "4X"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "4X Size"
-msgstr ""
+msgstr "4X størrelse"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "5 Color Mistakes That Are Ruining Your Home's Vibe"
-msgstr ""
+msgstr "5 farvefejl, der ødelægger stemningen i dit hjem"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "50,000+ companies"
-msgstr ""
+msgstr "Over 50.000 virksomheder"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "5X"
-msgstr ""
+msgstr "5X"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/image_tool_option.xml:0
 msgid "5X Size"
-msgstr ""
+msgstr "5X størrelse"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "7 Design Secrets of the World's Most Beautiful Homes"
-msgstr ""
+msgstr "7 designhemmeligheder fra verdens smukkeste hjem"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "8.00am - 12.00pm"
-msgstr ""
+msgstr "kl. 8.00-12.00"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "8.00am - 6.00pm"
-msgstr ""
+msgstr "kl. 8.00-18.00"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "8h:"
-msgstr ""
+msgstr "kl. 8:"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_kanban
@@ -400,6 +429,11 @@ msgid ""
 "Contacts\n"
 "                                    </span>"
 msgstr ""
+"<br/>\n"
+"                                    <span class=\"text-muted\">\n"
+"                                        <i class=\"oi\" data-icon=\"mail\"/> "
+"Kontakter\n"
+"                                    </span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_kanban
@@ -408,6 +442,9 @@ msgid ""
 "                                    <span class=\"text-muted\">Blacklist</"
 "span>"
 msgstr ""
+"<br/>\n"
+"                                    <span class=\"text-muted\">Blacklist</"
+"span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_kanban
@@ -415,6 +452,9 @@ msgid ""
 "<br/>\n"
 "                                    <span class=\"text-muted\">Bounce</span>"
 msgstr ""
+"<br/>\n"
+"                                    <span class=\"text-muted\">Afvisning</"
+"span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_kanban
@@ -423,6 +463,9 @@ msgid ""
 "                                    <span class=\"text-muted\">Mailings</"
 "span>"
 msgstr ""
+"<br/>\n"
+"                                    <span class=\"text-muted\">Udsendelser</"
+"span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_kanban
@@ -430,6 +473,8 @@ msgid ""
 "<br/>\n"
 "                                    <span class=\"text-muted\">Opt-Out</span>"
 msgstr ""
+"<br/>\n"
+"                                    <span class=\"text-muted\">Fravalg</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.theme_default_template
@@ -440,6 +485,11 @@ msgid ""
 "reduce the costs of digital signatures, attract new customers and increase "
 "sales."
 msgstr ""
+"<br/>Vi vil gerne benytte lejligheden til at byde dig velkommen i vores "
+"voksende fællesskab!\n"
+"                <br/>Din platform er klar til brug og hjælper dig med at "
+"reducere omkostningerne til digitale underskrifter, tiltrække nye kunder og "
+"øge salget."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_kanban
@@ -447,31 +497,33 @@ msgid ""
 "<i class=\"oi me-1\" data-icon=\"crisis_alert\" title=\"Recipient Model\" "
 "aria-hidden=\"true\"/>"
 msgstr ""
+"<i class=\"oi me-1\" data-icon=\"crisis_alert\" title=\"Modtagermodel\" aria-"
+"hidden=\"true\"/>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_kanban_templates
 msgid "<i class=\"oi me-1\" role=\"img\" data-icon=\"archive\"/>Archive"
-msgstr ""
+msgstr "<i class=\"oi me-1\" role=\"img\" data-icon=\"archive\"/>Arkivér"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_kanban_templates
 msgid "<i class=\"oi me-1\" role=\"img\" data-icon=\"brush\"/>Use this"
-msgstr ""
+msgstr "<i class=\"oi me-1\" role=\"img\" data-icon=\"brush\"/>Anvend"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_kanban_templates
 msgid "<i class=\"oi me-1\" role=\"img\" data-icon=\"content_copy\"/>Duplicate"
-msgstr ""
+msgstr "<i class=\"oi me-1\" role=\"img\" data-icon=\"content_copy\"/>Duplikér"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_kanban_templates
 msgid "<i class=\"oi me-1\" role=\"img\" data-icon=\"delete\"/>Delete"
-msgstr ""
+msgstr "<i class=\"oi me-1\" role=\"img\" data-icon=\"delete\"/>Slet"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_kanban_templates
 msgid "<i class=\"oi me-1\" role=\"img\" data-icon=\"unarchive\"/>Unarchive"
-msgstr ""
+msgstr "<i class=\"oi me-1\" role=\"img\" data-icon=\"unarchive\"/>Aktivér"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_kanban
@@ -479,6 +531,8 @@ msgid ""
 "<i class=\"oi me-2\" data-icon=\"crisis_alert\" role=\"img\" aria-"
 "label=\"Lead/Opportunity\"/>"
 msgstr ""
+"<i class=\"oi me-2\" data-icon=\"crisis_alert\" role=\"img\" aria-"
+"label=\"Lead/mulighed\"/>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_kanban_templates
@@ -486,6 +540,8 @@ msgid ""
 "<i class=\"oi me-2\" title=\"Mailing Model\" role=\"img\" data-"
 "icon=\"crisis_alert\"/>"
 msgstr ""
+"<i class=\"oi me-2\" title=\"Udsendelsesmodel\" role=\"img\" data-"
+"icon=\"crisis_alert\"/>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_kanban
@@ -493,6 +549,8 @@ msgid ""
 "<i class=\"oi oi-filled text-primary me-2\" data-icon=\"mail\" "
 "title=\"Email\"/>"
 msgstr ""
+"<i class=\"oi oi-filled text-primary me-2\" data-icon=\"mail\" title=\"E-"
+"mail\"/>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -506,6 +564,9 @@ msgid ""
 "                                                    Send Winner Now\n"
 "                                                </span>"
 msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"mail\"/><span name=\"ab_test_auto\">\n"
+"                                                    Send vinder nu\n"
+"                                                </span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
@@ -514,6 +575,9 @@ msgid ""
 "                        The sum of all percentages for this A/B campaign "
 "totals"
 msgstr ""
+"<i class=\"oi text-danger\" data-icon=\"warning\" aria-hidden=\"true\"/>\n"
+"                        Summen af alle procentdele for denne A/B-kampagne er "
+"i alt"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_kanban
@@ -522,6 +586,9 @@ msgid ""
 "                                    <span class=\"text-muted "
 "fs-5\">Mailings</span>"
 msgstr ""
+"<i class=\"oi text-muted me-1\" data-icon=\"send\" aria-hidden=\"true\"/>\n"
+"                                    <span class=\"text-muted fs-5\">"
+"Udsendelser</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -536,12 +603,12 @@ msgstr "<i class=\"oi\" data-icon=\"content_copy\"/> Opret et alternativ"
 #. module: mass_mailing
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_subscription_action_report_optout
 msgid "<i class=\"oi\" data-icon=\"east\"></i> Configure Opt-out Reasons"
-msgstr ""
+msgstr "<i class=\"oi\" data-icon=\"east\"></i> Konfigurér årsager til fravalg"
 
 #. module: mass_mailing
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_filter_action
 msgid "<i>e.g. \"Recent shoppers\" or \"B2B leads in Canada\"</i>"
-msgstr ""
+msgstr "<i>f.eks. \"Nylige kunder\" eller \"B2B-leads i Canada\"</i>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -553,6 +620,12 @@ msgid ""
 "address must belong to this database.\n"
 "                                                </small>"
 msgstr ""
+"<small class=\"oe_edit_only text-muted mb-2\" style=\"font-size:74%\" "
+"invisible=\"reply_to_mode == 'update' or mailing_model_name in "
+"['mailing.contact', 'res.partner', 'mailing.list']\">\n"
+"                                                    For at spore svar skal "
+"adressen tilhøre denne database.\n"
+"                                                </small>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.res_partner_view_form
@@ -562,11 +635,15 @@ msgid ""
 "                        <span class=\"o_stat_text\" "
 "invisible=\"mailing_contact_ids.length == 1\">Mailing Contacts</span>"
 msgstr ""
+"<span class=\"o_stat_text\" invisible=\"mailing_contact_ids.length != 1\">"
+"Udsendelseskontakt</span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"mailing_contact_ids.length == 1\">Udsendelseskontakter</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_trace_view_form
 msgid "<span class=\"o_stat_text\">Open Recipient</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Åbn modtager</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_kanban
@@ -584,6 +661,9 @@ msgid ""
 "label=\"Scheduled date\"/>\n"
 "                                        <span>Next Batch</span>"
 msgstr ""
+"<span class=\"oi me-2 small my-auto\" data-icon=\"hourglass_empty\" aria-"
+"label=\"Planlagt dato\"/>\n"
+"                                        <span>Næste batch</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_kanban
@@ -591,32 +671,36 @@ msgid ""
 "<span class=\"oi oi-filled me-2 small my-auto\" data-icon=\"send\" aria-"
 "label=\"Sent date\"/>"
 msgstr ""
+"<span class=\"oi oi-filled me-2 small my-auto\" data-icon=\"send\" aria-"
+"label=\"Afsendelsesdato\"/>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_form_split_name
 msgid ""
 "<span class=\"opacity-50\" invisible=\"name\">e.g. \"John Smith\"</span>"
 msgstr ""
+"<span class=\"opacity-50\" invisible=\"name\">f.eks. \"John Smith\"</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_kanban
 msgid "<span class=\"text-muted fs-6\">Created by</span>"
-msgstr ""
+msgstr "<span class=\"text-muted fs-6\">Oprettet af</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_kanban
 msgid "<span class=\"text-muted fs-6\">Recipients</span>"
-msgstr ""
+msgstr "<span class=\"text-muted fs-6\">Modtagere</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_kanban
 msgid "<span invisible=\"not mailing_on_mailing_list\">Mailing Contact</span>"
 msgstr ""
+"<span invisible=\"not mailing_on_mailing_list\">Udsendelseskontakt</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "<span invisible=\"not scheduled or not process\">, </span>"
-msgstr ""
+msgstr "<span invisible=\"not scheduled or not process\">, </span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -624,6 +708,8 @@ msgid ""
 "<span name=\"mailing_schedule_type_now_text\">This mailing will be sent as "
 "soon as possible.</span>"
 msgstr ""
+"<span name=\"mailing_schedule_type_now_text\">Udsendelsen sendes hurtigst "
+"muligt.</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -634,52 +720,52 @@ msgstr "<span name=\"next_departure_text\">Denne mailing plan er for </span>"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "<span name=\"process_text\">emails are being processed</span>"
-msgstr ""
+msgstr "<span name=\"process_text\">e-mails behandles</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid ""
 "<span name=\"refresh_text\">This mailing will be sent as soon as possible.</"
 "span>"
-msgstr ""
+msgstr "<span name=\"refresh_text\">Udsendelsen sendes hurtigst muligt.</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid ""
 "<span name=\"scheduled_text\">emails are in queue and will be sent soon</"
 "span>"
-msgstr ""
+msgstr "<span name=\"scheduled_text\">e-mails er i kø og sendes snart</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.digest_mail_main
 msgid "<span style=\"color: #878d97;\">Turn off Mailing Reports</span>"
-msgstr ""
+msgstr "<span style=\"color: #878d97;\">Slå udsendelsesrapporter fra</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "<span>.</span>"
-msgstr ""
+msgstr "<span>.</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "<span>Recipients</span>"
-msgstr ""
+msgstr "<span>Modtagere</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
 msgid "<span>There wasn't enough recipients left for this mailing</span>"
-msgstr ""
+msgstr "<span>Der var ikke nok modtagere tilbage til denne udsendelse</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "<u>Refresh <i class=\"oi ms-1\" data-icon=\"refresh\"/></u>"
-msgstr ""
+msgstr "<u>Opdatér <i class=\"oi ms-1\" data-icon=\"refresh\"/></u>"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "A Breath of Fresh Air"
-msgstr ""
+msgstr "Et frisk pust"
 
 #. module: mass_mailing
 #. odoo-python
@@ -691,13 +777,13 @@ msgstr "En kampagne bør være angivet, når A/B test er aktiveret"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "A color block"
-msgstr ""
+msgstr "En farveblok"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/fontfamily_picker.js:0
 msgid "A fallback font will be used for some email clients"
-msgstr ""
+msgstr "Der bruges en reserveskrifttype i nogle e-mailprogrammer"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -718,12 +804,14 @@ msgid ""
 "A features section highlights your product's key attributes, engaging "
 "visitors and boosting conversions."
 msgstr ""
+"En funktionssektion fremhæver dit produkts vigtigste egenskaber, engagerer "
+"de besøgende og øger konverteringen."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "A great product"
-msgstr ""
+msgstr "Et fantastisk produkt"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -735,7 +823,7 @@ msgstr "En fantastisk titel"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "A love letter to the space you call your own."
-msgstr ""
+msgstr "En kærlighedserklæring til det rum, du kalder dit eget."
 
 #. module: mass_mailing
 #: model:ir.model.constraint,message:mass_mailing.constraint_mailing_subscription_unique_contact_list
@@ -756,11 +844,14 @@ msgid ""
 "A similar template with subject %(subject)s and model %(modelName)s already "
 "exists.\\n\\nDo you want to proceed ?"
 msgstr ""
+"Der findes allerede en lignende skabelon med emnet %(subject)s og modellen %"
+"(modelName)s.\\n\\n"
+"Vil du fortsætte?"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_utm_campaign__ab_testing_winner_mailing_id
 msgid "A/B Campaign Winner Mailing"
-msgstr ""
+msgstr "A/B-kampagnens vinder-e-mail"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.utm_campaign_view_form
@@ -799,7 +890,7 @@ msgstr "A/B Test beskrivelse"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__ab_testing_version_name
 msgid "A/B Testing Version"
-msgstr ""
+msgstr "A/B-testversion"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__ab_testing_pc
@@ -834,24 +925,24 @@ msgstr "VIS ALLIGEVEL MULIGHEDER"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "About our product line"
-msgstr ""
+msgstr "Om vores produktlinje"
 
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Adgangsgrupper"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "Access all modules"
-msgstr ""
+msgstr "Adgang til alle moduler"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "Account management"
-msgstr ""
+msgstr "Kontoadministration"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__message_needaction
@@ -869,7 +960,7 @@ msgstr "Aktiv"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_ir_mail_server__active_mailing_ids
 msgid "Active mailing using this mail server"
-msgstr ""
+msgstr "Aktiv udsendelse, der bruger denne mailserver"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__activity_ids
@@ -884,7 +975,7 @@ msgstr "Markering af undtagelsesaktivitet"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "Aktivitetsplaner"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__activity_state
@@ -910,47 +1001,47 @@ msgstr ""
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_mailing_contact_to_list
 msgid "Add (Mailing) Contacts to Mailing List"
-msgstr ""
+msgstr "Tilføj (udsendelses)kontakter til mailingliste"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/plugins/schedule_option_plugin.js:0
 msgid "Add Activity"
-msgstr ""
+msgstr "Tilføj aktivitet"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/snippet_visibility_option.xml:0
 msgid "Add Conditions"
-msgstr ""
+msgstr "Tilføj betingelser"
 
 #. module: mass_mailing
 #: model:ir.actions.client,name:mass_mailing.res_partner_to_list_results_action
 msgid "Add Contacts to Mailing List results"
-msgstr ""
+msgstr "Resultater af tilføjelse af kontakter til mailingliste"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_links.xml:0
 msgid "Add Custom Link"
-msgstr ""
+msgstr "Tilføj brugerdefineret link"
 
 #. module: mass_mailing
 #: model:ir.actions.act_window,name:mass_mailing.mailing_contact_to_list_action
 msgid "Add Mailing Contacts to a Mailing List"
-msgstr ""
+msgstr "Tilføj udsendelseskontakter til en mailingliste"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Add a caption or a short message to reinforce the visual."
-msgstr ""
+msgstr "Tilføj en billedtekst eller en kort besked, der understøtter billedet."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/bento_blocks_add_card_option.xml:0
 msgid "Add a card"
-msgstr ""
+msgstr "Tilføj et kort"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -962,13 +1053,13 @@ msgstr "Tilføj et godt slogan."
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Add a second line for details or pricing."
-msgstr ""
+msgstr "Tilføj en ekstra linje med detaljer eller priser."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Add a short intro to set the context before the visuals."
-msgstr ""
+msgstr "Tilføj en kort intro, der sætter rammen før billederne."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_tree
@@ -978,18 +1069,18 @@ msgstr "Tilføj til liste"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_to_list_view_form
 msgid "Add to Lists"
-msgstr ""
+msgstr "Tilføj til lister"
 
 #. module: mass_mailing
 #: model:ir.actions.act_window,name:mass_mailing.res_partner_to_list_action
 msgid "Add to Mailing List"
-msgstr ""
+msgstr "Tilføj til mailingliste"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mailing_contact_to_list.py:0
 msgid "Added to Mailing Lists"
-msgstr ""
+msgstr "Tilføjet til mailinglister"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -1006,7 +1097,7 @@ msgstr "Justering"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Aline Turner"
-msgstr ""
+msgstr "Aline Turner"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1024,7 +1115,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_footer_snippets.xml:0
 msgid "All Rights Reserved"
-msgstr ""
+msgstr "Alle rettigheder forbeholdes"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1040,7 +1131,7 @@ msgstr "Tillad A/B testning"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_subscription_optout_view_tree
 msgid "Allow Feedback"
-msgstr ""
+msgstr "Tillad feedback"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.res_config_settings_view_form
@@ -1053,6 +1144,7 @@ msgid ""
 "Allow the recipient to manage themselves their state in the blacklist via "
 "the unsubscription page."
 msgstr ""
+"Lad modtageren selv administrere sin blacklist-status via afmeldingssiden."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.res_config_settings_view_form
@@ -1062,12 +1154,16 @@ msgid ""
 "is hidden on the unsubscription page. The 'come Back' button will always be "
 "visible in any case to allow leads and partners to re-subscribe."
 msgstr ""
+"Lad modtageren selv administrere sin blacklist-status via afmeldingssiden. "
+"Hvis indstillingen er aktiv, skjules knappen 'Blacklist mig' på "
+"afmeldingssiden. Knappen 'Kom tilbage' er altid synlig, så leads og "
+"kontakter kan tilmelde sig igen."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/js/tours/mass_mailing_tour.js:0
 msgid "Alright, let's send this mailing"
-msgstr ""
+msgstr "Okay, lad os sende denne udsendelse"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1109,14 +1205,14 @@ msgstr "Fantastiske sider"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_feedback.xml:0
 msgid "An error occurred. Please retry later or contact us."
-msgstr ""
+msgstr "Der opstod en fejl. Prøv igen senere, eller kontakt os."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_blocklist.xml:0
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_form.xml:0
 msgid "An error occurred. Please retry later."
-msgstr ""
+msgstr "Der opstod en fejl. Prøv igen senere."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1128,13 +1224,13 @@ msgstr "Og en god undertitel"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Another color block"
-msgstr ""
+msgstr "En yderligere farveblok"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_website_snippets.xml:0
 msgid "App Store"
-msgstr ""
+msgstr "App Store"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
@@ -1163,22 +1259,22 @@ msgstr "Arkiveret"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/views/mailing_template_kanban_view/mailing_template_kanban_record.js:0
 msgid "Are you sure that you want to archive this record?"
-msgstr ""
+msgstr "Er du sikker på, at du vil arkivere denne post?"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.page_mailing_confirm_unsubscribe
 msgid "Are you sure you want to unsubscribe from our mailing list?"
-msgstr ""
+msgstr "Er du sikker på, at du vil afmelde dig vores mailingliste?"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.page_mailing_confirm_unsubscribe
 msgid "Are you sure you want to unsubscribe from the mailing list \""
-msgstr ""
+msgstr "Er du sikker på, at du vil afmelde dig mailinglisten \""
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_subscription_optout__is_feedback
 msgid "Ask For Feedback"
-msgstr ""
+msgstr "Bed om feedback"
 
 #. module: mass_mailing
 #. odoo-python
@@ -1198,7 +1294,7 @@ msgstr "Vedhæft fil"
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_ir_attachment
 msgid "Attachment"
-msgstr ""
+msgstr "Vedhæftning"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__message_attachment_count
@@ -1215,13 +1311,13 @@ msgstr "Vedhæftede filer"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Automate your daily tasks."
-msgstr ""
+msgstr "Automatisér dine daglige opgaver."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_website_snippets.xml:0
 msgid "Available for iOS and Android."
-msgstr ""
+msgstr "Fås til iOS og Android."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_tree
@@ -1232,13 +1328,13 @@ msgstr "Gennemsnit"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Award-winning collection"
-msgstr ""
+msgstr "Prisvindende kollektion"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "BOOKCASES"
-msgstr ""
+msgstr "REOLER"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1254,37 +1350,39 @@ msgstr "Baggrundsfarve"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Balanced"
-msgstr ""
+msgstr "Afbalanceret"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__mailing_on_mailing_list
 msgid "Based on Mailing Lists"
-msgstr ""
+msgstr "Baseret på mailinglister"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Be short, be specific, and let your brand's voice shine"
-msgstr ""
+msgstr "Vær kort og præcis, og lad dit brands stemme skinne igennem"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Be the first to find out all the latest new, products and trends."
 msgstr ""
+"Vær blandt de første til at få besked om de nyeste nyheder, produkter og "
+"trends."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Beautiful snippets"
-msgstr ""
+msgstr "Flotte byggeblokke"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Become a Member"
-msgstr ""
+msgstr "Bliv medlem"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1299,24 +1397,26 @@ msgid ""
 "Benefit from tax-free shopping, simplifying your purchase and enhancing your "
 "savings without any extra costs."
 msgstr ""
+"Få glæde af skattefri shopping, der gør dine køb nemmere og øger dine "
+"besparelser uden ekstra omkostninger."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Best practices to digitize your company"
-msgstr ""
+msgstr "Bedste praksis for at digitalisere din virksomhed"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Best,"
-msgstr ""
+msgstr "Bedste hilsner"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_option.xml:0
 msgid "Big"
-msgstr ""
+msgstr "Stor"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__is_blacklisted
@@ -1354,7 +1454,7 @@ msgstr "Blokerede e-mailadresser"
 #. odoo-python
 #: code:addons/mass_mailing/controllers/main.py:0
 msgid "Blocklist removal request from portal"
-msgstr ""
+msgstr "Anmodning om fjernelse fra blokeringsliste via portal"
 
 #. module: mass_mailing
 #. odoo-python
@@ -1363,12 +1463,14 @@ msgid ""
 "Blocklist removal request from portal of mailing %(mailing_link)s (document %"
 "(record_link)s)"
 msgstr ""
+"Anmodning om fjernelse fra blokeringsliste via portal fra udsendelsen %"
+"(mailing_link)s (dokument %(record_link)s)"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/controllers/main.py:0
 msgid "Blocklist request from portal"
-msgstr ""
+msgstr "Anmodning om blokering via portal"
 
 #. module: mass_mailing
 #. odoo-python
@@ -1377,6 +1479,8 @@ msgid ""
 "Blocklist request from portal of mailing %(mailing_link)s (document %"
 "(record_link)s)"
 msgstr ""
+"Anmodning om blokering via portal fra udsendelsen %(mailing_link)s (dokument "
+"%(record_link)s)"
 
 #. module: mass_mailing
 #. odoo-python
@@ -1385,6 +1489,8 @@ msgid ""
 "Blocklist request from unsubscribe link of mailing %(mailing_link)s (direct "
 "link usage)"
 msgstr ""
+"Anmodning om blokering via afmeldingslink i udsendelsen %(mailing_link)s "
+"(direkte brug af link)"
 
 #. module: mass_mailing
 #. odoo-python
@@ -1393,6 +1499,8 @@ msgid ""
 "Blocklist request from unsubscribe link of mailing %(mailing_link)s "
 "(document %(record_link)s)"
 msgstr ""
+"Anmodning om blokering via afmeldingslink i udsendelsen %(mailing_link)s "
+"(dokument %(record_link)s)"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__body_arch
@@ -1450,6 +1558,8 @@ msgid ""
 "Bounce happens when a mailing cannot be delivered (fake address, server "
 "issues, ...). Check each record to see what went wrong."
 msgstr ""
+"En afvisning sker, når en udsendelse ikke kan leveres (falsk adresse, "
+"serverproblemer osv.). Tjek hver post for at se, hvad der gik galt."
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__bounced
@@ -1473,13 +1583,13 @@ msgstr "Antal afviste"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Browse our documentation"
-msgstr ""
+msgstr "Gennemse vores dokumentation"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Built to last"
-msgstr ""
+msgstr "Bygget til at holde"
 
 #. module: mass_mailing
 #. odoo-python
@@ -1491,7 +1601,7 @@ msgstr "Virksomhedsfordele ved %(expected)i %(mailing_type)s Sendt"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Business Case"
-msgstr ""
+msgstr "Business case"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1509,13 +1619,13 @@ msgstr "Knaptekst"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Buy Now"
-msgstr ""
+msgstr "Køb nu"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headings_snippets.xml:0
 msgid "By John Doe"
-msgstr ""
+msgstr "Af John Doe"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1528,25 +1638,25 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "CABINETS"
-msgstr ""
+msgstr "SKABE"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "CEO of MyCompany"
-msgstr ""
+msgstr "Direktør hos MyCompany"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "CHAIRS"
-msgstr ""
+msgstr "STOLE"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "CONSOLE"
-msgstr ""
+msgstr "KONSOL"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__calendar_date
@@ -1608,7 +1718,7 @@ msgstr "Annulleret"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__canceled_ratio
 msgid "Cancelled Ratio"
-msgstr ""
+msgstr "Andel annulleret"
 
 #. module: mass_mailing
 #. odoo-python
@@ -1617,6 +1727,8 @@ msgid ""
 "Cannot set an owner on '%(server)s': it is configured as the dedicated Email "
 "Marketing server."
 msgstr ""
+"Der kan ikke angives en ejer på '%(server)s': den er konfigureret som den "
+"dedikerede server til e-mailmarketing."
 
 #. module: mass_mailing
 #. odoo-python
@@ -1624,6 +1736,8 @@ msgstr ""
 msgid ""
 "Cannot set an owner on '%(server)s': it is used by mailing '%(mailing)s'."
 msgstr ""
+"Der kan ikke angives en ejer på '%(server)s': den bruges af udsendelsen '%"
+"(mailing)s'."
 
 #. module: mass_mailing
 #. odoo-python
@@ -1631,18 +1745,20 @@ msgstr ""
 msgid ""
 "Cannot use the model %s to send a mailing. Only mailing models can be used."
 msgstr ""
+"Modellen %s kan ikke bruges til at sende en udsendelse. Kun "
+"udsendelsesmodeller kan bruges."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/bento_blocks_add_card_option.xml:0
 msgid "Cards"
-msgstr ""
+msgstr "Kort"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_inner_snippets.xml:0
 msgid "Category"
-msgstr ""
+msgstr "Kategori"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1659,12 +1775,12 @@ msgstr "Skift ikoner"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.res_config_settings_view_form
 msgid "Check how well your mailing is doing a day after it has been sent"
-msgstr ""
+msgstr "Se, hvordan din udsendelse klarer sig en dag efter afsendelse"
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_res_config_settings__mass_mailing_reports
 msgid "Check how well your mailing is doing a day after it has been sent."
-msgstr ""
+msgstr "Se, hvordan din udsendelse klarer sig en dag efter afsendelse."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1700,12 +1816,12 @@ msgstr "Teknisk direktør"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/js/tours/mass_mailing_tour.js:0
 msgid "Choose a <b>template</b>."
-msgstr ""
+msgstr "Vælg en <b>skabelon</b>."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_schedule_date_view_form
 msgid "Choose a date"
-msgstr ""
+msgstr "Vælg en dato"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1718,7 +1834,7 @@ msgstr "Vælg dine mailing abonnementer"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_option.xml:0
 msgid "Circle"
-msgstr ""
+msgstr "Cirkel"
 
 #. module: mass_mailing
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_mailing_action_templates
@@ -1727,6 +1843,9 @@ msgid ""
 "<b>Save as Template</b> to save your mailings,<br>\n"
 "                or create a new Template from scratch."
 msgstr ""
+"Klik <i class=\"oi\" role=\"img\" data-icon=\"more_vert\"></i> og vælg <b>"
+"Gem som skabelon</b> for at gemme dine udsendelser,<br>\n"
+"                eller opret en ny skabelon fra bunden."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1735,18 +1854,20 @@ msgid ""
 "Click on the \"Save as Template\" button to add this mailing to your "
 "templates."
 msgstr ""
+"Klik på knappen \"Gem som skabelon\" for at tilføje denne udsendelse til "
+"dine skabeloner."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/js/tours/mass_mailing_tour.js:0
 msgid "Click on the actions gear icon."
-msgstr ""
+msgstr "Klik på tandhjulsikonet for handlinger."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/js/tours/mass_mailing_tour.js:0
 msgid "Click on this block to edit it."
-msgstr ""
+msgstr "Klik på denne blok for at redigere den."
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__clicked
@@ -1769,37 +1890,37 @@ msgstr "Klikkede på"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__clicks_ratio
 msgid "Clicks Ratio"
-msgstr ""
+msgstr "Klikrate"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Client Testimonials"
-msgstr ""
+msgstr "Kundeudtalelser"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mailing_preview_iframe/mailing_preview_iframe.xml:0
 msgid "Close"
-msgstr ""
+msgstr "Luk"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Closed"
-msgstr ""
+msgstr "Lukket"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/mass_mailing_builder.xml:0
 msgid "Code View"
-msgstr ""
+msgstr "Kodevisning"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Collection launch"
-msgstr ""
+msgstr "Lancering af kollektion"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1818,7 +1939,7 @@ msgstr "Farve index"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Color blocks are a simple and effective way to"
-msgstr ""
+msgstr "Farveblokke er en enkel og effektiv måde at"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
@@ -1828,7 +1949,7 @@ msgstr "Kom tilbage"
 #. module: mass_mailing
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_subscription_action_report_optout
 msgid "Come back later to discover why contacts unsubscribe.<br>"
-msgstr ""
+msgstr "Kom tilbage senere for at se, hvorfor kontakter afmelder sig.<br>"
 
 #. module: mass_mailing
 #. odoo-python
@@ -1837,6 +1958,8 @@ msgid ""
 "Come back once your mailing has been sent to track who clicked on the "
 "embedded links."
 msgstr ""
+"Kom tilbage, når din udsendelse er sendt, for at se, hvem der klikkede på de "
+"indlejrede links."
 
 #. module: mass_mailing
 #. odoo-python
@@ -1844,13 +1967,14 @@ msgstr ""
 msgid ""
 "Come back once your mailing has been sent to track who opened your mailing."
 msgstr ""
+"Kom tilbage, når din udsendelse er sendt, for at se, hvem der åbnede den."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_links.xml:0
 #: model:ir.model,name:mass_mailing.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Virksomhed"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__company_name
@@ -1861,7 +1985,7 @@ msgstr "Virksomhedsnavn"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "Complete CRM for any team"
-msgstr ""
+msgstr "Komplet CRM til ethvert team"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1893,24 +2017,24 @@ msgstr "Konfiguration"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_links.xml:0
 msgid "Configure Company"
-msgstr ""
+msgstr "Konfigurér virksomhed"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.res_config_settings_view_form
 msgid "Configure Outgoing Mail Servers"
-msgstr ""
+msgstr "Konfigurér udgående mailservere"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/components/company_update_dialog.js:0
 msgid "Configure your Social Media Links for %s"
-msgstr ""
+msgstr "Konfigurér dine links til sociale medier for %s"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_links.xml:0
 msgid "Configure your social media links."
-msgstr ""
+msgstr "Konfigurér dine links til sociale medier."
 
 #. module: mass_mailing
 #: model_terms:web_tour.tour,rainbow_man_message:mass_mailing.mass_mailing_tour
@@ -1929,6 +2053,8 @@ msgid ""
 "Consistent performance and uptime ensure efficient, reliable service with "
 "minimal interruptions and quick response times."
 msgstr ""
+"Stabil ydeevne og høj oppetid sikrer en effektiv og pålidelig service med "
+"minimale afbrydelser og hurtige svartider."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1957,19 +2083,19 @@ msgstr "Kontaktnavn"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.res_config_settings_view_form
 msgid "Contact Naming"
-msgstr ""
+msgstr "Navngivning af kontakter"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headers_snippets.xml:0
 #: model_terms:ir.ui.view,arch_db:mass_mailing.s_mail_block_header_logo_and_stacked_menu
 msgid "Contact Us"
-msgstr ""
+msgstr "Kontakt os"
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_mailing_contact_import__contact_list
 msgid "Contact list that will be imported, one contact per line"
-msgstr ""
+msgstr "Kontaktliste, der skal importeres, én kontakt pr. linje"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1989,19 +2115,19 @@ msgstr "Adressebog"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/company_team_options.xml:0
 msgid "Content Width"
-msgstr ""
+msgstr "Indholdsbredde"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Continue reading"
-msgstr ""
+msgstr "Læs videre"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing.py:0
 msgid "Could not retrieve URL: %s"
-msgstr ""
+msgstr "URL'en kunne ikke hentes: %s"
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_mailing_contact__message_bounce
@@ -2018,17 +2144,17 @@ msgstr "Land"
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_form
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_tree
 msgid "Create Date"
-msgstr ""
+msgstr "Oprettelsesdato"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form_simplified
 msgid "Create Mailing List"
-msgstr ""
+msgstr "Opret mailingliste"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mail_compose_message__mass_mailing_create
 msgid "Create Mass Mailing"
-msgstr ""
+msgstr "Opret masseudsendelse"
 
 #. module: mass_mailing
 #: model:ir.model,website_form_label:mass_mailing.model_res_partner
@@ -2039,7 +2165,7 @@ msgstr "Opret en kunde"
 #: model:ir.actions.act_window,name:mass_mailing.action_mailing_filter_quick_create
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_filter_action
 msgid "Create a Dynamic List"
-msgstr ""
+msgstr "Opret en dynamisk liste"
 
 #. module: mass_mailing
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_mailing_action_mail
@@ -2076,18 +2202,18 @@ msgstr "Opret en alternativ version"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_kanban
 msgid "Created"
-msgstr ""
+msgstr "Oprettet"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_list_template
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_search_templates
 msgid "Created By"
-msgstr ""
+msgstr "Oprettet af"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_search_templates
 msgid "Created On"
-msgstr ""
+msgstr "Oprettet den"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__create_uid
@@ -2132,13 +2258,13 @@ msgstr "Oprettelse periode"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Creative Director"
-msgstr ""
+msgstr "Kreativ direktør"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Curated Industry Insights"
-msgstr ""
+msgstr "Udvalgt brancheindsigt"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.email_designer_snippets
@@ -2149,13 +2275,13 @@ msgstr "Tilpasset"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_option.xml:0
 msgid "Custom Color"
-msgstr ""
+msgstr "Brugerdefineret farve"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Customer Service"
-msgstr ""
+msgstr "Kundeservice"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2209,7 +2335,7 @@ msgstr "Standard"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_option.xml:0
 msgid "Default Colors"
-msgstr ""
+msgstr "Standardfarver"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2220,7 +2346,7 @@ msgstr "Standard Omvendt"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.res_config_settings_view_form
 msgid "Default Server"
-msgstr ""
+msgstr "Standardserver"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_kanban
@@ -2242,12 +2368,14 @@ msgid ""
 "Delete the above image or replace it with a picture that illustrates your "
 "message. Click on the picture to change its"
 msgstr ""
+"Slet billedet ovenfor, eller erstat det med et billede, der illustrerer dit "
+"budskab. Klik på billedet for at ændre dets"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Deliciously crafted for every taste!"
-msgstr ""
+msgstr "Lækkert lavet til enhver smag!"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__delivered
@@ -2262,7 +2390,7 @@ msgstr "Leveret"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_trace_view_search
 msgid "Delivered On"
-msgstr ""
+msgstr "Leveret den"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2279,35 +2407,35 @@ msgstr "Design en blændende email, angiv modtagere og spor dens resultater."
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mass_mailing_save_as_template_cog_menu/mass_mailing_save_as_template_cog_menu.js:0
 msgid "Design added to your Template Library!"
-msgstr ""
+msgstr "Designet er tilføjet til dit skabelonbibliotek!"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Design for the soul"
-msgstr ""
+msgstr "Design til sjælen"
 
 #. module: mass_mailing
 #: model:ir.module.module,summary:base.module_mass_mailing
 msgid "Design, send and track emails"
-msgstr ""
+msgstr "Design, send og spor e-mails"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Designed for You"
-msgstr ""
+msgstr "Designet til dig"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mailing_preview_mode_toggle/mailing_preview_mode_toggle.xml:0
 msgid "Desktop Preview"
-msgstr ""
+msgstr "Forhåndsvisning på computer"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_spam
 msgid "Detected As Spam"
-msgstr ""
+msgstr "Registreret som spam"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2323,19 +2451,19 @@ msgstr "Kassér"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/components/company_update_dialog.js:0
 msgid "Discord Account"
-msgstr ""
+msgstr "Discord-konto"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Discover New"
-msgstr ""
+msgstr "Oplev nyt"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Discover all features"
-msgstr ""
+msgstr "Oplev alle funktioner"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2347,19 +2475,19 @@ msgstr "Opdag all funktionerne"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Discover more"
-msgstr ""
+msgstr "Få mere at vide"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Discover our main"
-msgstr ""
+msgstr "Oplev vores vigtigste"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Discover pieces that age beautifully."
-msgstr ""
+msgstr "Oplev møbler, der ældes smukt."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2368,12 +2496,15 @@ msgid ""
 "Discover the thrill of a home that truly reflects your soul. It's more than "
 "just decor; it's about creating a space so vibrant and curated that"
 msgstr ""
+"Oplev glæden ved et hjem, der virkelig afspejler din sjæl. Det er mere end "
+"blot indretning; det handler om at skabe et rum, der er så levende og "
+"gennemtænkt, at"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_option.xml:0
 msgid "Disk"
-msgstr ""
+msgstr "Disk"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_ir_attachment__display_name
@@ -2415,7 +2546,7 @@ msgstr "Visningsnavn"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mass_mailing_save_as_template_cog_menu/mass_mailing_save_as_template_cog_menu.js:0
 msgid "Do not save"
-msgstr ""
+msgstr "Gem ikke"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_trace__res_id
@@ -2440,7 +2571,7 @@ msgstr "Domæne"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
 msgid "Don't forget to send your preferred version"
-msgstr ""
+msgstr "Glem ikke at sende din foretrukne version"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2449,6 +2580,9 @@ msgid ""
 "Don't settle for the ordinary. Our artisans obsess over every detail to "
 "create the perfection your home demands. Own a masterpiece today."
 msgstr ""
+"Nøjes ikke med det almindelige. Vores håndværkere er besatte af hver eneste "
+"detalje for at skabe den perfektion, dit hjem fortjener. Få dit eget "
+"mesterværk i dag."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2460,7 +2594,7 @@ msgstr "Rolig, mailing kontakten vi oprettede er en intern bruger."
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_inner_snippets.xml:0
 msgid "Don't write about products or services here, write about solutions."
-msgstr ""
+msgstr "Skriv ikke om produkter eller tjenester her – skriv om løsninger."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2490,12 +2624,12 @@ msgstr "Udkast"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/plugins/mass_mailing_setup_plugin.js:0
 msgid "Drag blocks here"
-msgstr ""
+msgstr "Træk blokke hertil"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.s_social_media
 msgid "Drop here to add your social media links."
-msgstr ""
+msgstr "Slip her for at tilføje dine links til sociale medier."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2521,19 +2655,19 @@ msgstr "Kopieret email"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/fields/domain_savable_field/domain_savable_field.js:0
 msgid "Dynamic List saved!"
-msgstr ""
+msgstr "Dynamisk liste gemt!"
 
 #. module: mass_mailing
 #: model:ir.actions.act_window,name:mass_mailing.mailing_filter_action
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__mailing_filter_ids
 #: model:ir.ui.menu,name:mass_mailing.menu_email_mass_mailing_dynamic_lists
 msgid "Dynamic Lists"
-msgstr ""
+msgstr "Dynamiske lister"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "Dynamic Lists:"
-msgstr ""
+msgstr "Dynamiske lister:"
 
 #. module: mass_mailing
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_filter_action
@@ -2542,6 +2676,9 @@ msgid ""
 "                Define your rules to automatically target recipients who "
 "match specific conditions."
 msgstr ""
+"Dynamiske lister er smarte lister, der opdaterer sig selv.\n"
+"                Definér dine regler for automatisk at målrette modtagere, "
+"der opfylder bestemte betingelser."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2556,12 +2693,14 @@ msgid ""
 "Each piece is more than just furniture; it's a recognized masterpiece of "
 "craftsmanship and style."
 msgstr ""
+"Hvert stykke er mere end blot et møbel; det er et anerkendt mesterværk inden "
+"for håndværk og stil."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Easy returns"
-msgstr ""
+msgstr "Nemme returneringer"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2573,19 +2712,19 @@ msgstr "Kantafstand"
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_kanban
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_kanban
 msgid "Edit"
-msgstr ""
+msgstr "Redigér"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/snippet_visibility_option.xml:0
 msgid "Edit Conditions"
-msgstr ""
+msgstr "Redigér betingelser"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/iframe/mass_mailing_iframe.js:0
 msgid "Edit Design"
-msgstr ""
+msgstr "Redigér design"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2597,19 +2736,19 @@ msgstr "Rediger stile"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Elegance That Inspires"
-msgstr ""
+msgstr "Elegance, der inspirerer"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Elegant"
-msgstr ""
+msgstr "Elegant"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Elevate your home today."
-msgstr ""
+msgstr "Løft dit hjem i dag."
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_link_tracker_click__email
@@ -2642,6 +2781,8 @@ msgstr "E-mail markedsføring"
 msgid ""
 "Email Marketing uses it as its default mail server to send mass mailings"
 msgstr ""
+"E-mailmarketing bruger den som standardmailserver til at sende "
+"masseudsendelser"
 
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_mail_thread
@@ -2652,7 +2793,7 @@ msgstr "E-mail-tråd"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_blocklist.xml:0
 msgid "Email added to our blocklist"
-msgstr ""
+msgstr "E-mail tilføjet til vores blokeringsliste"
 
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_mail_compose_message
@@ -2663,19 +2804,19 @@ msgstr "Guide til at oprette e-mail"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_blocklist.xml:0
 msgid "Email removed from our blocklist"
-msgstr ""
+msgstr "E-mail fjernet fra vores blokeringsliste"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "Email support"
-msgstr ""
+msgstr "E-mailsupport"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/fontfamily_picker.js:0
 msgid "Email-safe fonts"
-msgstr ""
+msgstr "E-mailsikre skrifttyper"
 
 #. module: mass_mailing
 #. odoo-python
@@ -2692,7 +2833,7 @@ msgstr "Email statistikker"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Emil Foster"
-msgstr ""
+msgstr "Emil Foster"
 
 #. module: mass_mailing
 #. odoo-python
@@ -2711,7 +2852,7 @@ msgstr "Engagér besøgende"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Enhance Your"
-msgstr ""
+msgstr "Forbedr din"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2720,6 +2861,8 @@ msgid ""
 "Enhance your experience with our user-focused designs, ensuring you get the "
 "best value."
 msgstr ""
+"Forbedr din oplevelse med vores brugerfokuserede design, så du får mest "
+"mulig værdi."
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_trace_report__error
@@ -2746,12 +2889,12 @@ msgstr "Udeluk blokerede emails"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "Exclude Blacklisted Recipients"
-msgstr ""
+msgstr "Udelad blacklistede modtagere"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
 msgid "Exclude Me"
-msgstr ""
+msgstr "Udelad mig"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_search
@@ -2767,7 +2910,7 @@ msgstr "Forventet"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Experience"
-msgstr ""
+msgstr "Erfaring"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2776,6 +2919,8 @@ msgid ""
 "Experience the perfect harmony of form and function. Each piece is "
 "meticulously designed with"
 msgstr ""
+"Oplev den perfekte harmoni mellem form og funktion. Hvert stykke er "
+"omhyggeligt designet med"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2783,31 +2928,31 @@ msgstr ""
 msgid ""
 "Experience unparalleled comfort, cutting-edge design, and performance-"
 "enhancing"
-msgstr ""
+msgstr "Oplev enestående komfort, banebrydende design og ydeevneforbedrende"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Expert Tips & How-Tos"
-msgstr ""
+msgstr "Eksperttips og vejledninger"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_inner_snippets.xml:0
 msgid "Explain the benefits you offer."
-msgstr ""
+msgstr "Forklar de fordele, du tilbyder."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Explore everything"
-msgstr ""
+msgstr "Udforsk det hele"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/components/company_update_dialog.js:0
 msgid "Facebook Account"
-msgstr ""
+msgstr "Facebook-konto"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__failed
@@ -2828,7 +2973,7 @@ msgstr "Fejltype"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Fair pricing"
-msgstr ""
+msgstr "Fair priser"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2859,7 +3004,7 @@ msgstr "Præsentation af funktioner"
 #. odoo-python
 #: code:addons/mass_mailing/controllers/main.py:0
 msgid "Feedback from %(author_name)s"
-msgstr ""
+msgstr "Feedback fra %(author_name)s"
 
 #. module: mass_mailing
 #. odoo-python
@@ -2887,13 +3032,13 @@ msgstr "Første liste af funktioner"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Focus on the unique spark that gave it personality."
-msgstr ""
+msgstr "Fokusér på den unikke gnist, der gav det personlighed."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_links.xml:0
 msgid "Follow Us on"
-msgstr ""
+msgstr "Følg os på"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__message_follower_ids
@@ -2917,7 +3062,7 @@ msgstr "Font familie"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headings_snippets.xml:0
 msgid "For over 13 years"
-msgstr ""
+msgstr "I over 13 år"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -2940,13 +3085,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Free shipping"
-msgstr ""
+msgstr "Gratis levering"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Friday"
-msgstr ""
+msgstr "Fredag"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing_test__email_from
@@ -2958,48 +3103,48 @@ msgstr "Fra"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "GET $20 OFF"
-msgstr ""
+msgstr "FÅ 20 $ I RABAT"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Gain real-time insights."
-msgstr ""
+msgstr "Få indsigt i realtid."
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_trace__is_test_trace
 msgid "Generated for testing"
-msgstr ""
+msgstr "Genereret til test"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Get started"
-msgstr ""
+msgstr "Kom i gang"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Get the latest updates"
-msgstr ""
+msgstr "Få de seneste opdateringer"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_footer_snippets.xml:0
 msgid "Gifts"
-msgstr ""
+msgstr "Gaver"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/components/company_update_dialog.js:0
 msgid "Github Account"
-msgstr ""
+msgstr "GitHub-konto"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_website_snippets.xml:0
 msgid "Google Play Store"
-msgstr ""
+msgstr "Google Play Butik"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3017,18 +3162,24 @@ msgid ""
 "traditional craftsmanship. Every detail is a deliberate choice, intended to "
 "turn your house into a personal gallery where you can truly relax in style."
 msgstr ""
+"Godt design handler om mere end at fylde et rum; det handler om at skabe en "
+"livsstil, der føles både luksuriøs og meningsfuld. Vores møbler er "
+"omhyggeligt lavet til at give dit rum sjæl og forener moderne idéer med "
+"varmen fra traditionelt håndværk. Hver detalje er et bevidst valg, der skal "
+"gøre dit hus til et personligt galleri, hvor du virkelig kan slappe af med "
+"stil."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Great stories are"
-msgstr ""
+msgstr "Gode historier er"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Great stories have a"
-msgstr ""
+msgstr "Gode historier har en"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3037,12 +3188,14 @@ msgid ""
 "Growth capability is a system's ability to scale and adapt, meeting "
 "increasing demands and evolving needs for long-term success."
 msgstr ""
+"Vækstkapacitet er et systems evne til at skalere og tilpasse sig, så det kan "
+"imødekomme stigende krav og ændrede behov for langsigtet succes."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Guides & Resources"
-msgstr ""
+msgstr "Vejledninger og ressourcer"
 
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_ir_http
@@ -3059,7 +3212,7 @@ msgstr "Har besked"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Head of Design"
-msgstr ""
+msgstr "Designchef"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3071,25 +3224,25 @@ msgstr "Overskrift"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/tabs/design_tab.xml:0
 msgid "Heading 1"
-msgstr ""
+msgstr "Overskrift 1"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/tabs/design_tab.xml:0
 msgid "Heading 2"
-msgstr ""
+msgstr "Overskrift 2"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/tabs/design_tab.xml:0
 msgid "Heading 3"
-msgstr ""
+msgstr "Overskrift 3"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/tabs/design_tab.xml:0
 msgid "Heading 4"
-msgstr ""
+msgstr "Overskrift 4"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3101,7 +3254,7 @@ msgstr "Her er din rabatkode - men skynd dig! Slutter 28/9"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headings_snippets.xml:0
 msgid "Hi there, I'm"
-msgstr ""
+msgstr "Hej, jeg hedder"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__utm_campaign__ab_testing_winner_selection__clicks_ratio
@@ -3122,7 +3275,7 @@ msgstr "Højeste svarrate"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Highlight one key benefit in a single sentence."
-msgstr ""
+msgstr "Fremhæv én vigtig fordel i en enkelt sætning."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3135,28 +3288,28 @@ msgstr "Fremhæver nøgleattributter"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "How is your data secured?"
-msgstr ""
+msgstr "Hvordan sikres dine data?"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_website_snippets.xml:0
 msgid "Huge holiday sale savings. Don't miss out."
-msgstr ""
+msgstr "Store besparelser på juleudsalget. Gå ikke glip af det."
 
 #. module: mass_mailing
 #: model:mailing.subscription.optout,name:mass_mailing.mailing_subscription_optout_data_1
 msgid "I changed my mind"
-msgstr ""
+msgstr "Jeg har fortrudt"
 
 #. module: mass_mailing
 #: model:mailing.subscription.optout,name:mass_mailing.mailing_subscription_optout_data_0
 msgid "I never subscribed to this list"
-msgstr ""
+msgstr "Jeg har aldrig tilmeldt mig denne liste"
 
 #. module: mass_mailing
 #: model:mailing.subscription.optout,name:mass_mailing.mailing_subscription_optout_data_2
 msgid "I receive too many emails from this list"
-msgstr ""
+msgstr "Jeg modtager for mange e-mails fra denne liste"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_ir_attachment__id
@@ -3258,6 +3411,8 @@ msgid ""
 "If set, a mass mailing will be created so that you can track its results in "
 "the Email Marketing app."
 msgstr ""
+"Hvis angivet, oprettes der en masseudsendelse, så du kan følge resultaterne "
+"i appen E-mailmarketing."
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_mailing_contact__is_blacklisted
@@ -3274,6 +3429,7 @@ msgstr ""
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headings_snippets.xml:0
 msgid "If you're ready to transform your website into a high-converting asset"
 msgstr ""
+"Hvis du er klar til at gøre din hjemmeside til et aktiv med høj konvertering"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3287,6 +3443,8 @@ msgstr "Tekst billede tekst"
 msgid ""
 "Image size excessive, imported images must be smaller than 42 million pixel"
 msgstr ""
+"Billedet er for stort; importerede billeder skal være mindre end 42 "
+"millioner pixels"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3304,7 +3462,7 @@ msgstr "Importer"
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_kanban
 msgid "Import Contacts"
-msgstr ""
+msgstr "Importér kontakter"
 
 #. module: mass_mailing
 #. odoo-python
@@ -3313,12 +3471,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_import_view_form
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "Import Mailing Contacts"
-msgstr ""
+msgstr "Importér udsendelseskontakter"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_import_view_form
 msgid "Import contacts in"
-msgstr ""
+msgstr "Importér kontakter i"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_mailing__state__in_queue
@@ -3333,48 +3491,51 @@ msgid ""
 "place that brings you a sense of calm and clarity. Our collection focuses on "
 "clean lines and comfortable shapes."
 msgstr ""
+"I en verden med højt tempo bør dit hjem være dit ultimative tilflugtssted – "
+"et privat sted, der giver ro og klarhed. Vores kollektion fokuserer på rene "
+"linjer og behagelige former."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "In this section, you can address common questions efficiently."
-msgstr ""
+msgstr "I dette afsnit kan du besvare ofte stillede spørgsmål effektivt."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Innovation Hub"
-msgstr ""
+msgstr "Innovationscentrum"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/editor/plugins/unsubscribe_command_plugin.js:0
 msgid "Insert an unsubscribe link"
-msgstr ""
+msgstr "Indsæt et afmeldingslink"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/components/company_update_dialog.js:0
 msgid "Instagram Account"
-msgstr ""
+msgstr "Instagram-konto"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "Instant setup, satisfied or reimbursed."
-msgstr ""
+msgstr "Øjeblikkelig opsætning, tilfredshed eller pengene tilbage."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Integrate with your favorite apps."
-msgstr ""
+msgstr "Integrér med dine foretrukne apps."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Interactive Odoo demo"
-msgstr ""
+msgstr "Interaktiv Odoo-demo"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_email_invalid
@@ -3384,19 +3545,19 @@ msgstr "Ugyldig email adresse"
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_from_invalid
 msgid "Invalid from address"
-msgstr ""
+msgstr "Ugyldig afsenderadresse"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Invest in the Future"
-msgstr ""
+msgstr "Invester i fremtiden"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Iris Joe"
-msgstr ""
+msgstr "Iris Joe"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3414,7 +3575,7 @@ msgstr ""
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__is_ab_test_sent
 msgid "Is Ab Test Sent"
-msgstr ""
+msgstr "Er A/B-test sendt"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__is_body_empty
@@ -3430,29 +3591,29 @@ msgstr "Er følger"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_utm_campaign__is_mailing_campaign_activated
 msgid "Is Mailing Campaign Activated"
-msgstr ""
+msgstr "Er e-mailkampagnen aktiveret"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__is_template
 msgid "Is Template"
-msgstr ""
+msgstr "Er skabelon"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__ab_testing_is_winner_mailing
 msgid "Is the Winner of its Campaign"
-msgstr ""
+msgstr "Er vinder af sin kampagne"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Is the website user-friendly?"
-msgstr ""
+msgstr "Er hjemmesiden brugervenlig?"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headers_snippets.xml:0
 msgid "Issue"
-msgstr ""
+msgstr "Problem"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3469,38 +3630,39 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "James Carter"
-msgstr ""
+msgstr "James Carter"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Jane DOE"
-msgstr ""
+msgstr "Jane DOE"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Jody Roberts"
-msgstr ""
+msgstr "Jody Roberts"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "John DOE"
-msgstr ""
+msgstr "John DOE"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headings_snippets.xml:0
 msgid "John Doe"
-msgstr ""
+msgstr "John Doe"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Join our inner circle for exclusive benefits and early access."
 msgstr ""
+"Bliv en del af vores inderkreds, og få eksklusive fordele og tidlig adgang."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3509,6 +3671,8 @@ msgid ""
 "Join our inner circle to enjoy exclusive privileges and turn every curated "
 "choice into a journey of refined inspiration."
 msgstr ""
+"Bliv en del af vores inderkreds, og nyd eksklusive privilegier, der gør "
+"hvert udvalgt valg til en rejse af raffineret inspiration."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3517,18 +3681,20 @@ msgid ""
 "Join our mailing list to receive carefully curated resources, tips, and "
 "updates straight to your inbox."
 msgstr ""
+"Tilmeld dig vores mailingliste, og få nøje udvalgte ressourcer, tips og "
+"opdateringer direkte i din indbakke."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "Join us and make your company a better place."
-msgstr ""
+msgstr "Slut dig til os og gør din virksomhed til et bedre sted."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Julian Thorne"
-msgstr ""
+msgstr "Julian Thorne"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__kpi_mail_required
@@ -3544,13 +3710,13 @@ msgstr "Behold arkiver"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Keep it short so it reads well on mobile."
-msgstr ""
+msgstr "Hold det kort, så det er let at læse på mobil."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Key Milestone"
-msgstr ""
+msgstr "Vigtig milepæl"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.theme_default_template
@@ -3565,7 +3731,7 @@ msgstr "Sprog"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__last_clicked_datetime
 msgid "Last Clicked On"
-msgstr ""
+msgstr "Sidst klikket den"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__last_name
@@ -3575,12 +3741,12 @@ msgstr "Efternavn"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__last_opened_datetime
 msgid "Last Opened On"
-msgstr ""
+msgstr "Sidst åbnet den"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__last_replied_datetime
 msgid "Last Replied On"
-msgstr ""
+msgstr "Sidst besvaret den"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_trace_view_search
@@ -3621,7 +3787,7 @@ msgstr "Sidst opdateret den"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_option.xml:0
 msgid "Layout"
-msgstr ""
+msgstr "Layout"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3629,7 +3795,7 @@ msgstr ""
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Learn More"
-msgstr ""
+msgstr "Få mere at vide"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3649,7 +3815,7 @@ msgstr "Venstre"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Let's get in touch"
-msgstr ""
+msgstr "Lad os tage en snak"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3661,13 +3827,13 @@ msgstr "Lad os prøve Email Marketing applikationen."
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "Limited customization"
-msgstr ""
+msgstr "Begrænset tilpasning"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/fontfamily_picker.js:0
 msgid "Limited-support fonts"
-msgstr ""
+msgstr "Skrifttyper med begrænset understøttelse"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -3679,13 +3845,13 @@ msgstr "Link"
 #. odoo-python
 #: code:addons/mass_mailing/models/link_tracker.py:0
 msgid "Link Clicks"
-msgstr ""
+msgstr "Linkklik"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/tabs/design_tab.xml:0
 msgid "Link Style"
-msgstr ""
+msgstr "Link-stil"
 
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_link_tracker
@@ -3701,12 +3867,12 @@ msgstr "Link sporer klik"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "Link Trackers"
-msgstr ""
+msgstr "Linksporinger"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__link_trackers_count
 msgid "Link Trackers Count"
-msgstr ""
+msgstr "Antal linksporinger"
 
 #. module: mass_mailing
 #. odoo-python
@@ -3715,17 +3881,19 @@ msgid ""
 "Link Trackers will measure how many times each link is clicked as well as "
 "the proportion of %s who clicked at least once in your mailing."
 msgstr ""
+"Linksporinger måler, hvor mange gange der klikkes på hvert link, og andelen "
+"af %s, der har klikket mindst én gang i din udsendelse."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/components/company_update_dialog.js:0
 msgid "Linkedin Account"
-msgstr ""
+msgstr "LinkedIn-konto"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.link_tracker_click_view_list_simplified
 msgid "Links Clicks"
-msgstr ""
+msgstr "Linkklik"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_trace__links_click_ids
@@ -3736,7 +3904,7 @@ msgstr "Links klik"
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_filter__name
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form_simplified
 msgid "List Name"
-msgstr ""
+msgstr "Listenavn"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact_import__mailing_list_ids
@@ -3746,7 +3914,7 @@ msgstr "Lister"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_search
 msgid "Lists that are created by me"
-msgstr ""
+msgstr "Lister oprettet af mig"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_trace__mail_mail_id
@@ -3831,7 +3999,7 @@ msgstr "Mailing"
 #: model:ir.actions.act_window,name:mass_mailing.mailing_trace_report_action_mail
 #: model:ir.ui.menu,name:mass_mailing.mailing_menu_report_mailing
 msgid "Mailing Analysis"
-msgstr ""
+msgstr "Udsendelsesanalyse"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_trace_report__campaign
@@ -3847,7 +4015,7 @@ msgstr "Mailing kampagner"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/tabs/design_tab.xml:0
 msgid "Mailing Color"
-msgstr ""
+msgstr "Udsendelsesfarve"
 
 #. module: mass_mailing
 #. odoo-python
@@ -3860,7 +4028,7 @@ msgstr "Mailing kontakt"
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_mailing_contact_import
 msgid "Mailing Contact Import"
-msgstr ""
+msgstr "Import af udsendelseskontakter"
 
 #. module: mass_mailing
 #. odoo-python
@@ -3874,12 +4042,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_search
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_tree
 msgid "Mailing Contacts"
-msgstr ""
+msgstr "Udsendelseskontakter"
 
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_mailing_filter
 msgid "Mailing Dynamic List"
-msgstr ""
+msgstr "Dynamisk udsendelsesliste"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_ir_model__is_mailing_enabled
@@ -3889,7 +4057,7 @@ msgstr "Mailforsendelser aktiveret"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_search
 msgid "Mailing Filters"
-msgstr ""
+msgstr "Udsendelsesfiltre"
 
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_mailing_list
@@ -3904,7 +4072,7 @@ msgstr "Adresseliste"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
 msgid "Mailing List #"
-msgstr ""
+msgstr "Mailingliste nr."
 
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_mailing_subscription
@@ -3937,12 +4105,12 @@ msgstr "Adresselister"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "Mailing Lists:"
-msgstr ""
+msgstr "Mailinglister:"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_report_deactivated
 msgid "Mailing Reports Turned Off"
-msgstr ""
+msgstr "Udsendelsesrapporter slået fra"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_report_deactivated
@@ -3951,6 +4119,8 @@ msgid ""
 "                                If needed, they can be turned back on from "
 "the"
 msgstr ""
+"Udsendelsesrapporter er slået fra for alle brugere. <br/>\n"
+"                                Om nødvendigt kan de slås til igen fra"
 
 #. module: mass_mailing
 #. odoo-python
@@ -3962,7 +4132,7 @@ msgstr "Mailing statistikker"
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_mailing_subscription_optout
 msgid "Mailing Subscription Reason"
-msgstr ""
+msgstr "Årsag til udsendelsesabonnement"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
@@ -4010,7 +4180,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_form
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_tree
 msgid "Mailing filters"
-msgstr ""
+msgstr "Udsendelsesfiltre"
 
 #. module: mass_mailing
 #: model:ir.actions.act_window,name:mass_mailing.action_create_mass_mailings_from_campaign
@@ -4041,7 +4211,7 @@ msgstr "Administrér mailudsendelses kampagner"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.page_mailing_has_unsubscribed
 msgid "Manage Subscriptions"
-msgstr ""
+msgstr "Administrér abonnementer"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.res_config_settings_view_form
@@ -4051,7 +4221,7 @@ msgstr "Administrer masse mailing kampagner"
 #. module: mass_mailing
 #: model:portal.entry,description:mass_mailing.portal_entry_newsletters
 msgid "Manage your subscribed newsletters"
-msgstr ""
+msgstr "Administrér dine nyhedsbrevsabonnementer"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__utm_campaign__ab_testing_winner_selection__manual
@@ -4073,7 +4243,7 @@ msgstr "Markedsføring"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Marketing Director"
-msgstr ""
+msgstr "Marketingdirektør"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_trace_report__name
@@ -4098,7 +4268,7 @@ msgstr "Mailudsendelse"
 #. odoo-python
 #: code:addons/mass_mailing/models/ir_mail_server.py:0
 msgid "Mass Mailing \"%s\""
-msgstr ""
+msgstr "Masseudsendelse \"%s\""
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mail_compose_message__campaign_id
@@ -4118,7 +4288,7 @@ msgstr "Statistikker for mailudsendelser"
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__ir_ui_view__technical_usage__mass_mailing
 msgid "Mass Mailing Technical"
-msgstr ""
+msgstr "Masseudsendelse teknisk"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_list__mailing_ids
@@ -4129,7 +4299,7 @@ msgstr "Mailudsendelser"
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_mailing_mailing__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols-ikon, f.eks. checklist"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -4156,13 +4326,13 @@ msgstr "Mød vores team"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_form.xml:0
 msgid "Membership updated"
-msgstr ""
+msgstr "Medlemskab opdateret"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_footer_snippets.xml:0
 msgid "Men"
-msgstr ""
+msgstr "Mænd"
 
 #. module: mass_mailing
 #: model:ir.actions.server,name:mass_mailing.mailing_list_merge_action
@@ -4191,7 +4361,7 @@ msgstr "Beskeder"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Mich Stark"
-msgstr ""
+msgstr "Mich Stark"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -4212,6 +4382,9 @@ msgid ""
 "                   <span style=\"font-size: 12px; font-weight: bolder;"
 "\">Customer Service</span>"
 msgstr ""
+"Michael Fletcher<br/>\n"
+"                   <span style=\"font-size: 12px; font-weight: bolder;\">"
+"Kundeservice</span>"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_email_missing
@@ -4221,36 +4394,36 @@ msgstr "Mangler emailadresse"
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_from_missing
 msgid "Missing from address"
-msgstr ""
+msgstr "Afsenderadresse mangler"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mailing_preview_mode_toggle/mailing_preview_mode_toggle.xml:0
 msgid "Mobile Preview"
-msgstr ""
+msgstr "Forhåndsvisning på mobil"
 
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_ir_model
 msgid "Model"
-msgstr ""
+msgstr "Model"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/fields/domain_savable_field/domain_savable_field.js:0
 msgid "Model id"
-msgstr ""
+msgstr "Model-ID"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Monday"
-msgstr ""
+msgstr "Mandag"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "More Details"
-msgstr ""
+msgstr "Flere detaljer"
 
 #. module: mass_mailing
 #. odoo-python
@@ -4268,7 +4441,7 @@ msgstr "Mosaik"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headers_snippets.xml:0
 msgid "My Account"
-msgstr ""
+msgstr "Min konto"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__my_activity_date_deadline
@@ -4278,7 +4451,7 @@ msgstr "Deadline på mine aktiviteter"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_search
 msgid "My Lists"
-msgstr ""
+msgstr "Mine lister"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_search
@@ -4288,7 +4461,7 @@ msgstr "Mine mailings"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_search_templates
 msgid "My Templates"
-msgstr ""
+msgstr "Mine skabeloner"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__name
@@ -4306,44 +4479,44 @@ msgstr "Navn / E-mail"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Need a quick summary?"
-msgstr ""
+msgstr "Brug for et hurtigt overblik?"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Need help?"
-msgstr ""
+msgstr "Har du brug for hjælp?"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Networking: Walking Dinner & Drinks"
-msgstr ""
+msgstr "Netværk: walking dinner og drinks"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_footer_snippets.xml:0
 msgid "New"
-msgstr ""
+msgstr "Ny"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "New Blog post"
-msgstr ""
+msgstr "Nyt blogindlæg"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_kanban
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_kanban
 #: model_terms:ir.ui.view,arch_db:mass_mailing.utm_campaign_view_form
 msgid "New Mailing"
-msgstr ""
+msgstr "Ny udsendelse"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mailing_contact_import.py:0
 msgid "New contacts imported"
-msgstr ""
+msgstr "Nye kontakter importeret"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -4380,18 +4553,18 @@ msgstr "Næste aktivitetstype"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__next_departure_is_past
 msgid "Next Departure Is Past"
-msgstr ""
+msgstr "Næste afgang er overskredet"
 
 #. module: mass_mailing
 #: model:res.groups.privilege,placeholder:mass_mailing.res_groups_privilege_email_marketing
 msgid "No"
-msgstr ""
+msgstr "Nej"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing.py:0
 msgid "No Link Tracker for that mailing!"
-msgstr ""
+msgstr "Ingen linksporing for denne udsendelse!"
 
 #. module: mass_mailing
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_trace_report_action_mail
@@ -4402,36 +4575,36 @@ msgstr "Ingen mailingdata endnu!"
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing_trace.py:0
 msgid "No Recipient address bounced yet!"
-msgstr ""
+msgstr "Ingen modtageradresser er afvist endnu!"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/link_tracker.py:0
 msgid "No Recipient clicked your mailing yet!"
-msgstr ""
+msgstr "Ingen modtagere har klikket i din udsendelse endnu!"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing_trace.py:0
 msgid "No Recipient opened your mailing yet!"
-msgstr ""
+msgstr "Ingen modtagere har åbnet din udsendelse endnu!"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing_trace.py:0
 msgid "No Recipient received your mailing yet!"
-msgstr ""
+msgstr "Ingen modtagere har modtaget din udsendelse endnu!"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing_trace.py:0
 msgid "No Recipient replied to your mailing yet!"
-msgstr ""
+msgstr "Ingen modtagere har svaret på din udsendelse endnu!"
 
 #. module: mass_mailing
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_mailing_action_templates
 msgid "No Templates Yet"
-msgstr ""
+msgstr "Ingen skabeloner endnu"
 
 #. module: mass_mailing
 #. odoo-python
@@ -4440,12 +4613,14 @@ msgid ""
 "No contacts were imported. All email addresses are already in the mailing "
 "list."
 msgstr ""
+"Der blev ikke importeret nogen kontakter. Alle e-mailadresser findes "
+"allerede på mailinglisten."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "No customization"
-msgstr ""
+msgstr "Ingen tilpasninger"
 
 #. module: mass_mailing
 #: model_terms:ir.actions.act_window,help:mass_mailing.action_view_mail_mail_statistics_mailing
@@ -4456,13 +4631,13 @@ msgstr "Ingen data endnu!"
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_subscription_action_report_optout
 #: model_terms:ir.actions.act_window,help:mass_mailing.mailing_subscription_optout_action
 msgid "No data yet."
-msgstr ""
+msgstr "Ingen data endnu."
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing.py:0
 msgid "No design has been created yet!"
-msgstr ""
+msgstr "Der er ikke oprettet noget design endnu!"
 
 #. module: mass_mailing
 #. odoo-python
@@ -4493,19 +4668,19 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "No support"
-msgstr ""
+msgstr "Ingen support"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mailing_contact_import.py:0
 msgid "No valid email address found."
-msgstr ""
+msgstr "Der blev ikke fundet nogen gyldig e-mailadresse."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_option.xml:0
 msgid "None"
-msgstr ""
+msgstr "Ingen"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__email_normalized
@@ -4522,12 +4697,12 @@ msgstr "Normaliseret email adresse"
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_form.xml:0
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
 msgid "Not subscribed"
-msgstr ""
+msgstr "Ikke tilmeldt"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_view_generic
 msgid "Nothing to see yet!"
-msgstr ""
+msgstr "Intet at se endnu!"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__message_needaction_counter
@@ -4725,7 +4900,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_website_snippets.xml:0
 msgid "Odoo Mobile"
-msgstr ""
+msgstr "Odoo Mobil"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
@@ -4752,6 +4927,9 @@ msgid ""
 "Oops! You can't add more than %(count)s contacts to a Mailing List at once.\n"
 "Please reduce your selection and try again."
 msgstr ""
+"Ups! Du kan ikke tilføje mere end %(count)s kontakter til en mailingliste ad "
+"gangen.\n"
+"Reducér dit udvalg, og prøv igen."
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__opened
@@ -4782,13 +4960,13 @@ msgstr "Åbnet forhold"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/editor/plugins/mass_mailing_link_plugin.js:0
 msgid "Opens the link in a new browser tab"
-msgstr ""
+msgstr "Åbner linket i en ny browserfane"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Opportunities"
-msgstr ""
+msgstr "Salgsmuligheder"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__opt_out
@@ -4802,12 +4980,14 @@ msgid ""
 "Opt out flag for a specific mailing list. This field should not be used in a "
 "view without a unique and active mailing list context."
 msgstr ""
+"Fravalgsflag for en bestemt mailingliste. Feltet bør ikke bruges i en "
+"visning uden en unik og aktiv mailinglistekontekst."
 
 #. module: mass_mailing
 #: model:ir.actions.act_window,name:mass_mailing.mailing_subscription_action_report_optout
 #: model:ir.ui.menu,name:mass_mailing.mailing_menu_report_subscribe_reason
 msgid "Opt-Out Report"
-msgstr ""
+msgstr "Fravalgsrapport"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_tree
@@ -4817,7 +4997,7 @@ msgstr "Afmeldt (%)"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mail_blacklist__opt_out_reason_id
 msgid "Opt-out Reason"
-msgstr ""
+msgstr "Årsag til fravalg"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_optout
@@ -4837,12 +5017,16 @@ msgid ""
 "usually be a placeholder expression that provides the appropriate language, "
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
+"Valgfrit oversættelsessprog (ISO-kode), der vælges ved afsendelse af en e-"
+"mail. Hvis det ikke er angivet, bruges den primære kontakts sprog. Det bør "
+"normalt være et pladsholderudtryk, der giver det rette sprog, f.eks. {{ "
+"object.partner_id.lang }}."
 
 #. module: mass_mailing
 #: model:ir.actions.act_window,name:mass_mailing.mailing_subscription_optout_action
 #: model:ir.ui.menu,name:mass_mailing.mailing_subscription_optout_menu
 msgid "Optout Reasons"
-msgstr ""
+msgstr "Årsager til fravalg"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -4876,7 +5060,7 @@ msgstr "Vores referencer"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Our finest selection"
-msgstr ""
+msgstr "Vores fineste udvalg"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -4885,18 +5069,21 @@ msgid ""
 "Our product line offers a range of innovative solutions designed to meet "
 "your needs. Each product is crafted for quality and reliability."
 msgstr ""
+"Vores produktlinje omfatter en række innovative løsninger, der er designet "
+"til at opfylde dine behov. Hvert produkt er skabt med fokus på kvalitet og "
+"pålidelighed."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Our products"
-msgstr ""
+msgstr "Vores produkter"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Our products are carefully selected to meet your needs."
-msgstr ""
+msgstr "Vores produkter er nøje udvalgt til at opfylde dine behov."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -4905,6 +5092,8 @@ msgid ""
 "Our support team is available 24/7 to assist with any inquiries or issues, "
 "ensuring you get help whenever you need it."
 msgstr ""
+"Vores supportteam står klar til at hjælpe 24/7, hvis du har spørgsmål eller "
+"oplever problemer, så du altid får den hjælp, du har brug for."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -4919,6 +5108,8 @@ msgid ""
 "Our website is designed for easy navigation, allowing you to find the "
 "information you need quickly and efficiently."
 msgstr ""
+"Vores hjemmeside er designet til at være nem at navigere, så du hurtigt og "
+"effektivt finder de oplysninger, du har brug for."
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__trace_status__outgoing
@@ -4928,13 +5119,13 @@ msgstr "Udgående"
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_mail_mail
 msgid "Outgoing Mail"
-msgstr ""
+msgstr "Udgående mail"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "PREORDER ONLINE"
-msgstr ""
+msgstr "FORUDBESTIL ONLINE"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -4946,13 +5137,13 @@ msgstr "Buffer"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/padding_option.xml:0
 msgid "Padding ↔"
-msgstr ""
+msgstr "Polstring ↔"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/padding_option.xml:0
 msgid "Padding ↕"
-msgstr ""
+msgstr "Polstring ↕"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -4964,12 +5155,12 @@ msgstr "Paragraf"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Pastas"
-msgstr ""
+msgstr "Pastaretter"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_tree
 msgid "Paste"
-msgstr ""
+msgstr "Indsæt"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__pending
@@ -5005,18 +5196,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Performance"
-msgstr ""
+msgstr "Ydeevne"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Pete Bluestork"
-msgstr ""
+msgstr "Pete Bluestork"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.res_config_settings_view_form
 msgid "Pick a dedicated outgoing mail server for your mass mailings"
-msgstr ""
+msgstr "Vælg en dedikeret udgående mailserver til dine masseudsendelser"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5028,31 +5219,31 @@ msgstr "Vælg <b>email emnet</b>."
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Pizzas"
-msgstr ""
+msgstr "Pizzaer"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.email_designer_themes
 msgid "Plain Text"
-msgstr ""
+msgstr "Almindelig tekst"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/interactions/subscribe.js:0
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
 msgid "Please let us know why you updated your subscription."
-msgstr ""
+msgstr "Fortæl os, hvorfor du har ændret dit abonnement."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/interactions/subscribe.js:0
 msgid "Please let us know why you want to be in our block list."
-msgstr ""
+msgstr "Fortæl os, hvorfor du vil på vores blokeringsliste."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Popular Links"
-msgstr ""
+msgstr "Populære links"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5071,12 +5262,15 @@ msgid ""
 "Prevent sending messages to blacklisted contacts. Disable only when "
 "absolutely necessary."
 msgstr ""
+"Forhindr afsendelse af beskeder til kontakter på blacklisten. Deaktivér kun, "
+"når det er absolut nødvendigt."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/editor/plugins/mass_mailing_link_plugin.js:0
 msgid "Prevents the new page from accessing the original window (security)"
 msgstr ""
+"Forhindrer den nye side i at få adgang til det oprindelige vindue (sikkerhed)"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__preview
@@ -5088,14 +5282,14 @@ msgstr "Forhåndsvisning"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing_test__body_html
 msgid "Preview Body"
-msgstr ""
+msgstr "Forhåndsvis brødtekst"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing.py:0
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_test_form
 msgid "Preview Mailing"
-msgstr ""
+msgstr "Forhåndsvis udsendelse"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing_test__preview_text
@@ -5106,13 +5300,13 @@ msgstr "Forhåndsvisning af tekst"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing_test__preview_record_ref
 msgid "Preview for"
-msgstr ""
+msgstr "Forhåndsvisning for"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/tabs/design_tab.xml:0
 msgid "Primary Button"
-msgstr ""
+msgstr "Primær knap"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__process
@@ -5141,13 +5335,13 @@ msgstr "Egenskaber"
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__properties_base_definition_id
 msgid "Properties Base Definition"
-msgstr ""
+msgstr "Basisdefinition af egenskaber"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_inner_snippets.xml:0
 msgid "Put the focus on what you have to say!"
-msgstr ""
+msgstr "Sæt fokus på det, du har at sige!"
 
 #. module: mass_mailing
 #. odoo-python
@@ -5177,19 +5371,19 @@ msgstr "Bedømmelser"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Reaching new heights together"
-msgstr ""
+msgstr "Opnå nye højder sammen"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Read More"
-msgstr ""
+msgstr "Læs mere"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Read Now"
-msgstr ""
+msgstr "Læs nu"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5200,7 +5394,7 @@ msgstr "Klar til at lette!"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "Ready to unleash emails?"
-msgstr ""
+msgstr "Klar til at sende e-mails afsted?"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_subscription__opt_out_reason_id
@@ -5213,7 +5407,7 @@ msgstr "Årsag"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_form
 msgid "Received"
-msgstr ""
+msgstr "Modtaget"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__received_ratio
@@ -5226,7 +5420,7 @@ msgstr "Modtaget mængde"
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mail_compose_message.py:0
 msgid "Received the mailing <b>{mailing_name}</b>"
-msgstr ""
+msgstr "Modtog udsendelsen <b>{mailing_name}</b>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_calendar
@@ -5280,7 +5474,7 @@ msgstr "Modtagere reel model"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/plugins/record_snapshot_option_plugin.js:0
 msgid "Record"
-msgstr ""
+msgstr "Post"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5289,18 +5483,20 @@ msgid ""
 "Redefine your daily rituals with interiors that inspire. From the moment you "
 "walk through the door, our pieces evoke a sense of"
 msgstr ""
+"Giv dine daglige ritualer nyt liv med en indretning, der inspirerer. Fra det "
+"øjeblik, du træder ind ad døren, vækker vores møbler en følelse af"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Reliability"
-msgstr ""
+msgstr "Pålidelighed"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/editor/plugins/mass_mailing_link_plugin.js:0
 msgid "Removes referrer information sent to the target site"
-msgstr ""
+msgstr "Fjerner henvisningsoplysninger, der sendes til målsiden"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__render_model
@@ -5312,6 +5508,7 @@ msgstr "Gengivelsesmodel"
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Replace this block with the authentic, singular story of your product."
 msgstr ""
+"Erstat denne blok med den autentiske, enestående historie om dit produkt."
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__replied
@@ -5376,7 +5573,7 @@ msgstr "Tilpas til kvart størrelse"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/tabs/design_tab.xml:0
 msgid "Resize Three Quarters"
-msgstr ""
+msgstr "Tilpas til tre fjerdedele"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__user_id
@@ -5416,13 +5613,13 @@ msgstr "Fejl ved SMS-levering"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "SOFAS"
-msgstr ""
+msgstr "SOFAER"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "Sales & marketing for 2"
-msgstr ""
+msgstr "Salg og marketing for 2"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5439,7 +5636,7 @@ msgstr "Prøve mail guide"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Saturday"
-msgstr ""
+msgstr "Lørdag"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5447,67 +5644,67 @@ msgstr ""
 #: code:addons/mass_mailing/static/src/builder/mass_mailing_builder.xml:0
 #: code:addons/mass_mailing/static/src/components/mass_mailing_save_as_template_cog_menu/mass_mailing_save_as_template_cog_menu.js:0
 msgid "Save"
-msgstr ""
+msgstr "Gem"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mailing_filter_form_view_dialog/mailing_filter_form_view_dialog.xml:0
 msgid "Save & Apply"
-msgstr ""
+msgstr "Gem og anvend"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/mass_mailing_builder.xml:0
 msgid "Save & Quit"
-msgstr ""
+msgstr "Gem og afslut"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/fields/domain_savable_field/domain_savable_field.js:0
 msgid "Save As a Dynamic List"
-msgstr ""
+msgstr "Gem som dynamisk liste"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mass_mailing_save_as_template_cog_menu/mass_mailing_save_as_template_cog_menu.xml:0
 msgid "Save as Template"
-msgstr ""
+msgstr "Gem som skabelon"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/fields/domain_savable_field/domain_savable_field.js:0
 msgid "Save as a Dynamic List"
-msgstr ""
+msgstr "Gem som dynamisk liste"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mailing_filter_form_view_dialog/mailing_filter_form_view_dialog.xml:0
 msgid "Save for later"
-msgstr ""
+msgstr "Gem til senere"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/js/tours/mass_mailing_tour.js:0
 msgid "Save your changes."
-msgstr ""
+msgstr "Gem dine ændringer."
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_filter__create_uid
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_tree
 msgid "Saved by"
-msgstr ""
+msgstr "Gemt af"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Savor our fresh, local cuisine with a modern twist."
-msgstr ""
+msgstr "Nyd vores friske, lokale køkken med et moderne twist."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Scalability"
-msgstr ""
+msgstr "Skalerbarhed"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5554,7 +5751,7 @@ msgstr "Planlagt til den"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_kanban
 msgid "Scheduled on {{0}}"
-msgstr ""
+msgstr "Planlagt til {{0}}"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5566,47 +5763,47 @@ msgstr "Anden liste af funktioner"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/tabs/design_tab.xml:0
 msgid "Secondary Button"
-msgstr ""
+msgstr "Sekundær knap"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Secure payment"
-msgstr ""
+msgstr "Sikker betaling"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "See all options"
-msgstr ""
+msgstr "Se alle muligheder"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "See how"
-msgstr ""
+msgstr "Se hvordan"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_inner_snippets.xml:0
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_website_snippets.xml:0
 msgid "See more"
-msgstr ""
+msgstr "Se mere"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "Select a Target"
-msgstr ""
+msgstr "Vælg et mål"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_form
 msgid "Select a Target Model..."
-msgstr ""
+msgstr "Vælg en målmodel ..."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_test_form
 msgid "Select a record"
-msgstr ""
+msgstr "Vælg en post"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5617,22 +5814,22 @@ msgstr "Vælg og slet blokke for at fjerne funktioner."
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "Select dynamic lists..."
-msgstr ""
+msgstr "Vælg dynamiske lister ..."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_to_list_view_form
 msgid "Select lists..."
-msgstr ""
+msgstr "Vælg lister ..."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_import_view_form
 msgid "Select mailing lists"
-msgstr ""
+msgstr "Vælg mailinglister"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "Select recipients..."
-msgstr ""
+msgstr "Vælg modtagere ..."
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_mailing_mailing__ab_testing_winner_selection
@@ -5660,7 +5857,7 @@ msgstr "Send fra"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.email_compose_form_mass_mailing
 msgid "Send Mass Mailing"
-msgstr ""
+msgstr "Send masseudsendelse"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_to_list_view_form
@@ -5674,16 +5871,17 @@ msgid ""
 "Send a report to the mailing responsible one day after the mailing has been "
 "sent."
 msgstr ""
+"Send en rapport til den ansvarlige for udsendelsen en dag efter afsendelse."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_test_send_test_form
 msgid "Send a sample mailing for testing purpose to the address below."
-msgstr ""
+msgstr "Send en testudsendelse til adressen nedenfor."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_view_generic
 msgid "Send a test version of your mailing to preview its design"
-msgstr ""
+msgstr "Send en testversion af din udsendelse for at se designet"
 
 #. module: mass_mailing
 #: model:ir.model,website_form_label:mass_mailing.model_mail_mail
@@ -5704,13 +5902,14 @@ msgstr "Send på den"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_test_send_test_form
 msgid "Send test"
-msgstr ""
+msgstr "Send test"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mass_mailing_link_popover/mass_mailing_link_popover.js:0
 msgid "Send the original url instead of wrapping it into a tracking url."
 msgstr ""
+"Send den oprindelige URL i stedet for at pakke den ind i en sporings-URL."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -5762,19 +5961,19 @@ msgstr "Afsendt periode"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_kanban
 msgid "Sent on {{0}}"
-msgstr ""
+msgstr "Sendt den {{0}}"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_feedback.xml:0
 msgid "Sent. Thanks you for your feedback!"
-msgstr ""
+msgstr "Sendt. Tak for din feedback!"
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_res_config_settings__mass_mailing_split_contact_name
 #: model_terms:ir.ui.view,arch_db:mass_mailing.res_config_settings_view_form
 msgid "Separate Mailing Contact Names into two fields"
-msgstr ""
+msgstr "Opdel navne på udsendelseskontakter i to felter"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5803,7 +6002,7 @@ msgstr "Indstillinger"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_report_deactivated
 msgid "Settings Menu."
-msgstr ""
+msgstr "menuen Indstillinger."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5816,31 +6015,31 @@ msgstr "Shop"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_website_snippets.xml:0
 msgid "Shop Now"
-msgstr ""
+msgstr "Køb nu"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Shop now"
-msgstr ""
+msgstr "Køb nu"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/tabs/design_tab.xml:0
 msgid "Show \"View in Browser\""
-msgstr ""
+msgstr "Vis \"Vis i browser\""
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_list__is_public
 msgid "Show In Preferences"
-msgstr ""
+msgstr "Vis i præferencer"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_option.xml:0
 msgid "Side"
-msgstr ""
+msgstr "Side"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.theme_default_template
@@ -5851,13 +6050,13 @@ msgstr "Signatur"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mass_mailing_save_as_template_cog_menu/mass_mailing_save_as_template_cog_menu.js:0
 msgid "Similar template found!"
-msgstr ""
+msgstr "Lignende skabelon fundet!"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Simple"
-msgstr ""
+msgstr "Enkel"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
@@ -5865,6 +6064,8 @@ msgid ""
 "Since the date and time for this test has not been scheduled, don't forget "
 "to manually send your preferred version."
 msgstr ""
+"Da dato og tidspunkt for denne test ikke er planlagt, så glem ikke at sende "
+"din foretrukne version manuelt."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5889,7 +6090,7 @@ msgstr "Fast"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Sophia Langston"
-msgstr ""
+msgstr "Sophia Langston"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__source_id
@@ -5906,12 +6107,15 @@ msgid ""
 "talks on various topics. Stay on top of the latest business management "
 "trends & technologies"
 msgstr ""
+"Talere fra hele verden slutter sig til vores eksperter og holder "
+"inspirerende oplæg om forskellige emner. Hold dig opdateret med de nyeste "
+"trends og teknologier inden for virksomhedsledelse"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_website_snippets.xml:0
 msgid "Special Offers"
-msgstr ""
+msgstr "Særlige tilbud"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_mailing__reply_to_mode__new
@@ -5925,28 +6129,31 @@ msgid ""
 "Speed and efficiency ensure tasks are completed quickly and resources are "
 "used optimally, enhancing productivity and satisfaction."
 msgstr ""
+"Hurtighed og effektivitet sikrer, at opgaver udføres hurtigt, og at "
+"ressourcerne udnyttes optimalt, hvilket øger både produktivitet og "
+"tilfredshed."
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_res_config_settings__mass_mailing_split_contact_name
 msgid "Split First and Last Name"
-msgstr ""
+msgstr "Opdel fornavn og efternavn"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_option.xml:0
 msgid "Square"
-msgstr ""
+msgstr "Firkantet"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/iframe/mass_mailing_iframe.js:0
 msgid "Start Designing"
-msgstr ""
+msgstr "Begynd at designe"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.email_designer_themes
 msgid "Start From Scratch"
-msgstr ""
+msgstr "Start fra bunden"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -5964,19 +6171,19 @@ msgstr "Start ved at oprette din første <b>Mailing</b>."
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/js/tours/mass_mailing_tour.js:0
 msgid "Start by creating your first Mailing."
-msgstr ""
+msgstr "Start med at oprette din første udsendelse."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Start with the customer - find out what they want and give it to them."
-msgstr ""
+msgstr "Start med kunden – find ud af, hvad de ønsker, og giv dem det."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Starting from $29.99"
-msgstr ""
+msgstr "Fra 29,99 $"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_trace_report_view_search
@@ -6015,19 +6222,19 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Stay Ahead with weekly insights & updates"
-msgstr ""
+msgstr "Vær på forkant med ugentlig indsigt og opdateringer"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Stay in the Loop !"
-msgstr ""
+msgstr "Hold dig opdateret!"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Step Up Your Game"
-msgstr ""
+msgstr "Bliv endnu bedre"
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_mailing_trace__links_click_datetime
@@ -6045,24 +6252,24 @@ msgstr "Emne"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Subscribe"
-msgstr ""
+msgstr "Tilmeld"
 
 #. module: mass_mailing
 #: model:ir.model,website_form_label:mass_mailing.model_mailing_contact
 msgid "Subscribe to Newsletter"
-msgstr ""
+msgstr "Tilmeld dig nyhedsbrevet"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_form.xml:0
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
 msgid "Subscribed"
-msgstr ""
+msgstr "Tilmeldt"
 
 #. module: mass_mailing
 #: model:portal.entry,name:mass_mailing.portal_entry_newsletters
 msgid "Subscribed Newsletters"
-msgstr ""
+msgstr "Tilmeldte nyhedsbreve"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_form
@@ -6070,7 +6277,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_subscription_view_search
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_subscription_view_tree
 msgid "Subscription Date"
-msgstr ""
+msgstr "Tilmeldingsdato"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__subscription_ids
@@ -6086,42 +6293,42 @@ msgstr "Abonnementer"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
 msgid "Successfully Unsubscribed"
-msgstr ""
+msgstr "Afmeldt"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.page_mailing_has_unsubscribed
 msgid "Successfully unsubscribed!"
-msgstr ""
+msgstr "Du er afmeldt!"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Sullivan Mitchell"
-msgstr ""
+msgstr "Sullivan Mitchell"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Sunday"
-msgstr ""
+msgstr "Søndag"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/fontfamily_picker.js:0
 msgid "Supported by most popular email clients"
-msgstr ""
+msgstr "Understøttes af de fleste populære e-mailprogrammer"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "TABLES"
-msgstr ""
+msgstr "BORDE"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Table Ronde"
-msgstr ""
+msgstr "Table Ronde"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__tag_ids
@@ -6136,23 +6343,23 @@ msgstr "Tag fremtidig skema dato"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_list_template
 msgid "Target"
-msgstr ""
+msgstr "Mål"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_search_templates
 msgid "Target Model"
-msgstr ""
+msgstr "Målmodel"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Tax free"
-msgstr ""
+msgstr "Skattefri"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_ir_ui_view__technical_usage
 msgid "Technical Usage"
-msgstr ""
+msgstr "Teknisk brug"
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_mailing_mailing__mail_server_available
@@ -6174,30 +6381,30 @@ msgstr "Skabelon"
 #: model:ir.actions.act_window,name:mass_mailing.mailing_mailing_action_templates
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_search_templates
 msgid "Template Library"
-msgstr ""
+msgstr "Skabelonbibliotek"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing_contact.py:0
 msgid "Template for Mailing Contacts"
-msgstr ""
+msgstr "Skabelon til udsendelseskontakter"
 
 #. module: mass_mailing
 #: model:ir.ui.menu,name:mass_mailing.mass_mailing_template_menu
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_list_template
 msgid "Templates"
-msgstr ""
+msgstr "Skabeloner"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing.py:0
 msgid "Templates are only supported for Email mailings."
-msgstr ""
+msgstr "Skabeloner understøttes kun for e-mailudsendelser."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_mailing_view_search_templates
 msgid "Templates that are assigned to me"
-msgstr ""
+msgstr "Skabeloner, der er tildelt mig"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_trace_view_form
@@ -6209,18 +6416,18 @@ msgstr "Test"
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing.py:0
 msgid "Test Mailing"
-msgstr ""
+msgstr "Testudsendelse"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_trace_view_search
 msgid "Test Traces"
-msgstr ""
+msgstr "Testspor"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mailing_mailing_test.py:0
 msgid "Test mailing could not be sent to %s:"
-msgstr ""
+msgstr "Testudsendelsen kunne ikke sendes til %s:"
 
 #. module: mass_mailing
 #. odoo-python
@@ -6278,37 +6485,37 @@ msgstr "A/B testprocenten skal være mellem 0 og 100%"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "The Essential Guide to Timeless Furniture Investing"
-msgstr ""
+msgstr "Den essentielle guide til at investere i tidløse møbler"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "The Innovation Behind Our Product"
-msgstr ""
+msgstr "Innovationen bag vores produkt"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "The Interior Trend You Can't Afford to Miss"
-msgstr ""
+msgstr "Indretningstrenden, du ikke må gå glip af"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "The Joy of Coming Home"
-msgstr ""
+msgstr "Glæden ved at komme hjem"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "The Mastery of Making"
-msgstr ""
+msgstr "Kunsten at skabe"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "The art of the escape"
-msgstr ""
+msgstr "Kunsten at slappe af"
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_mailing_subscription__opt_out
@@ -6318,18 +6525,18 @@ msgstr "Kontakten har valgt ikke at modtage mails fra denne liste længere"
 #. module: mass_mailing
 #: model:mailing.subscription.optout,name:mass_mailing.mailing_subscription_optout_data_3
 msgid "The content of these emails is not relevant to me"
-msgstr ""
+msgstr "Indholdet af disse e-mails er ikke relevant for mig"
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_link_tracker_click__email
 msgid "The email address of the entity that clicked the link"
-msgstr ""
+msgstr "E-mailadressen på den enhed, der klikkede på linket"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing_filter.py:0
 msgid "The filter domain is not valid for this recipients."
-msgstr ""
+msgstr "Filterdomænet er ikke gyldigt for disse modtagere."
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_mailing_list__is_public
@@ -6337,6 +6544,8 @@ msgid ""
 "The mailing list can be accessible by recipients in the subscription "
 "management page to allow them to update their preferences."
 msgstr ""
+"Mailinglisten kan tilgås af modtagerne på siden til administration af "
+"abonnementer, så de kan opdatere deres præferencer."
 
 #. module: mass_mailing
 #. odoo-python
@@ -6345,6 +6554,8 @@ msgid ""
 "The saved filters target different recipients and are incompatible with this "
 "mailing."
 msgstr ""
+"De gemte filtre målretter forskellige modtagere og er ikke kompatible med "
+"denne udsendelse."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
@@ -6374,6 +6585,9 @@ msgid ""
 "effortless click when a sleek silhouette meets a soft, lived-in texture, "
 "turning a house into a haven that truly moves you..."
 msgstr ""
+"Der er en særlig magi i et rum, der bare føles rigtigt. Det er det "
+"ubesværede klik, når en elegant silhuet møder en blød, levet tekstur og gør "
+"et hus til et fristed, der virkelig berører dig ..."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
@@ -6384,7 +6598,7 @@ msgstr "Denne"
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mailing_contact_to_list.py:0
 msgid "This action should be used with a single kind of Contacts as input."
-msgstr ""
+msgstr "Denne handling skal bruges med én slags kontakter som input."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6409,11 +6623,13 @@ msgid ""
 "This email has been automatically added in blocklist because of too much "
 "bounced."
 msgstr ""
+"Denne e-mail er automatisk tilføjet til blokeringslisten på grund af for "
+"mange afvisninger."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_subscription_view_form
 msgid "This email is blacklisted for mass mailings"
-msgstr ""
+msgstr "Denne e-mail er blacklistet for masseudsendelser"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_form
@@ -6439,7 +6655,7 @@ msgstr "Dette er nyttigt hvis dine marketing kampagner udgøres af flere emails"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "This text will appear in inboxes, next to the subject"
-msgstr ""
+msgstr "Denne tekst vises i indbakken ud for emnet"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.res_config_settings_view_form
@@ -6462,31 +6678,31 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Thursday"
-msgstr ""
+msgstr "Torsdag"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/components/company_update_dialog.js:0
 msgid "Tiktok Account"
-msgstr ""
+msgstr "TikTok-konto"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Timeless Design"
-msgstr ""
+msgstr "Tidløst design"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_option.xml:0
 msgid "Title Position"
-msgstr ""
+msgstr "Titelposition"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mailing_preview_iframe/mass_mailing_preview_record_field.xml:0
 msgid "To"
-msgstr ""
+msgstr "Til"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6504,7 +6720,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "To be successful your content needs to be useful to your readers."
-msgstr ""
+msgstr "Dit indhold har mest effekt, hvis det er nyttigt for dine læsere."
 
 #. module: mass_mailing
 #. odoo-python
@@ -6529,12 +6745,14 @@ msgid ""
 "To track how many replies this mailing gets, make sure its reply-to address "
 "belongs to this database."
 msgstr ""
+"For at spore, hvor mange svar denne udsendelse får, skal du sikre dig, at "
+"svaradressen tilhører denne database."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_people_snippets.xml:0
 msgid "Tony Fred"
-msgstr ""
+msgstr "Tony Fred"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6554,7 +6772,7 @@ msgstr "I alt"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_kanban
 msgid "Total <br/>Contacts"
-msgstr ""
+msgstr "I alt <br/>Kontakter"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_tree
@@ -6564,7 +6782,7 @@ msgstr "Samlet Afvisninger"
 #. module: mass_mailing
 #: model:ir.model.constraint,message:mass_mailing.constraint_mailing_trace_check_res_id_is_set
 msgid "Traces have to be linked to records with a not null res_id."
-msgstr ""
+msgstr "Spor skal være knyttet til poster med en res_id, der ikke er tom."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -6579,18 +6797,21 @@ msgid ""
 "that only get better with time. By using the finest woods and textiles, we "
 "create furniture that doesn't just sit in a room—it grows with it."
 msgstr ""
+"Ægte elegance kan mærkes og har rod i materialer af høj kvalitet, der kun "
+"bliver bedre med tiden. Ved at bruge det fineste træ og de fineste tekstiler "
+"skaber vi møbler, der ikke bare står i et rum – de vokser med det."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "True luxury is measured in decades."
-msgstr ""
+msgstr "Ægte luksus måles i årtier."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "True luxury is more rewarding as a member."
-msgstr ""
+msgstr "Ægte luksus er endnu mere givende som medlem."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
@@ -6601,7 +6822,7 @@ msgstr "Prøv forskellige variationer i kampagnen for at sammenligne deres"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Tuesday"
-msgstr ""
+msgstr "Tirsdag"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6623,7 +6844,7 @@ msgstr "Type registreret undtagelsesaktivitet."
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_link_tracker_click__url
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_utm_campaign
@@ -6651,13 +6872,13 @@ msgstr "UTM kilde"
 #: model:ir.model.fields,help:mass_mailing.field_mailing_mailing__source_id
 #: model:ir.model.fields,help:mass_mailing.field_mailing_trace__source_id
 msgid "UTM Source: source tracking (mass_mailing, newsletter, mass_sms, ...)"
-msgstr ""
+msgstr "UTM-kilde: sporing af kilde (mass_mailing, newsletter, mass_sms, ...)"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_kanban
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_kanban
 msgid "Unarchive"
-msgstr ""
+msgstr "Aktivér"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__unknown
@@ -6668,7 +6889,7 @@ msgstr "Ukendt fejl"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Unlock your full potential"
-msgstr ""
+msgstr "Frigør dit fulde potentiale"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6685,7 +6906,7 @@ msgstr "Afmeld"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/editor/plugins/unsubscribe_command_plugin.js:0
 msgid "Unsubscribe Link"
-msgstr ""
+msgstr "Afmeldingslink"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_subscription__opt_out_datetime
@@ -6698,12 +6919,12 @@ msgstr "Dato for afmeldelse af abonnement"
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Unveil Our Exclusive Collections"
-msgstr ""
+msgstr "Løft sløret for vores eksklusive kollektioner"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_tree
 msgid "Upload"
-msgstr ""
+msgstr "Upload"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_import_view_form
@@ -6714,7 +6935,7 @@ msgstr "Upload en fil"
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__use_exclusion_list
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "Use Exclusion List"
-msgstr ""
+msgstr "Brug udelukkelsesliste"
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_mailing_mailing__mail_server_id
@@ -6732,7 +6953,7 @@ msgstr ""
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
 msgid "Use alternative versions to be able to select the winner."
-msgstr ""
+msgstr "Brug alternative versioner for at kunne vælge vinderen."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6744,18 +6965,18 @@ msgstr "Anvend nu"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/themes/theme_selector/theme_selector.xml:0
 msgid "Use the Save as Template under the"
-msgstr ""
+msgstr "Brug Gem som skabelon under"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "Use this"
-msgstr ""
+msgstr "Anvend"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "Use this block for an offer, update, or new release."
-msgstr ""
+msgstr "Brug denne blok til et tilbud, en opdatering eller en ny lancering."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6763,6 +6984,8 @@ msgstr ""
 msgid ""
 "Use this call-out to reinforce the main message and drive one clear action."
 msgstr ""
+"Brug dette udråb til at understrege hovedbudskabet og føre til én tydelig "
+"handling."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6781,6 +7004,9 @@ msgid ""
 "                    From here, you'll be able to overview the rate of "
 "replies, clicks, bounces..."
 msgstr ""
+"Brug denne menu til at følge resultaterne af dine udsendelser.<br>\n"
+"                    Herfra kan du få overblik over svar-, klik- og "
+"afvisningsrater ..."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6790,6 +7016,9 @@ msgid ""
 "or right-aligned image alongside textual content. Duplicate the element to "
 "create a list that fits your needs."
 msgstr ""
+"Brug denne byggeblok til at bygge forskellige komponenter med et venstre- "
+"eller højrejusteret billede sammen med tekstindhold. Duplikér elementet for "
+"at oprette en liste, der passer til dine behov."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6813,13 +7042,13 @@ msgstr "Gyldige email modtagere"
 #: code:addons/mass_mailing/wizard/mailing_contact_to_list.py:0
 #: model:ir.model,name:mass_mailing.model_ir_ui_view
 msgid "View"
-msgstr ""
+msgstr "Vis"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headers_snippets.xml:0
 msgid "View in Browser"
-msgstr ""
+msgstr "Vis i browser"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6831,7 +7060,7 @@ msgstr "Synlighed"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_footer_snippets.xml:0
 msgid "Visit"
-msgstr ""
+msgstr "Besøg"
 
 #. module: mass_mailing
 #. odoo-python
@@ -6840,11 +7069,12 @@ msgid ""
 "Wait until your mailing has been sent to check how many recipients you "
 "managed to reach."
 msgstr ""
+"Vent, til din udsendelse er sendt, for at se, hvor mange modtagere du nåede."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_import_view_form
 msgid "Want to import country, company name and more?"
-msgstr ""
+msgstr "Vil du importere land, virksomhedsnavn og mere?"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__warning_message
@@ -6866,7 +7096,7 @@ msgstr "Vi er i godt selskab."
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "We blend heritage craft with the finest materials."
-msgstr ""
+msgstr "Vi forener traditionelt håndværk med de fineste materialer."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6875,6 +7105,8 @@ msgid ""
 "We deliver personalized solutions, ensuring that every customer receives top-"
 "tier service tailored to their needs."
 msgstr ""
+"Vi tilbyder individuelle løsningsmodeller, der sikrer, at alle kunder får "
+"førsteklasses service skræddersyet til deres behov."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6884,12 +7116,15 @@ msgid ""
 "is engineered to streamline your workflow, eliminate bottlenecks, and help "
 "you scale faster than ever before."
 msgstr ""
+"Vi tilbyder ikke bare værktøjer; vi giver dig en konkurrencefordel. Vores "
+"platform er udviklet til at strømline dine arbejdsgange, fjerne flaskehalse "
+"og hjælpe dig med at vokse hurtigere end nogensinde før."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "We offer a wide range of products to choose from."
-msgstr ""
+msgstr "Vi tilbyder et bredt udvalg af produkter at vælge imellem."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6898,6 +7133,8 @@ msgid ""
 "We provide 24/7 support through various channels, including live chat, "
 "email, and phone, to assist with any queries."
 msgstr ""
+"Vi tilbyder døgnsupport via flere kanaler, herunder livechat, e-mail og "
+"telefon, så alle dine spørgsmål bliver besvaret."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6906,18 +7143,20 @@ msgid ""
 "We provide transparent pricing that offers great value, ensuring you always "
 "get the best deal without hidden costs."
 msgstr ""
+"Vi tilbyder gennemsigtige priser, så du altid får maksimal værdi uden "
+"skjulte gebyrer."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Wednesday"
-msgstr ""
+msgstr "Onsdag"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Welcome"
-msgstr ""
+msgstr "Velkommen"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.email_designer_themes
@@ -6928,13 +7167,13 @@ msgstr "Velkomstbesked"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "What We Offer"
-msgstr ""
+msgstr "Det tilbyder vi"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_inner_snippets.xml:0
 msgid "What do you want to promote?"
-msgstr ""
+msgstr "Hvad vil du promovere?"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -6946,13 +7185,13 @@ msgstr "Det siger vores kunder om os."
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "What sets us apart?"
-msgstr ""
+msgstr "Hvad adskiller os?"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "What support do we offer?"
-msgstr ""
+msgstr "Hvilken support tilbyder vi?"
 
 #. module: mass_mailing
 #: model:ir.actions.act_window,name:mass_mailing.mailing_mailing_schedule_date_action
@@ -6963,32 +7202,32 @@ msgstr "Hvornår vil du afsende din mailinger?"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Where ideas come to life"
-msgstr ""
+msgstr "Hvor idéer opstår"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Where innovation meets performance"
-msgstr ""
+msgstr "Hvor innovation møder ydeevne"
 
 #. module: mass_mailing
 #: model:ir.model.fields,help:mass_mailing.field_ir_model__is_mailing_enabled
 msgid ""
 "Whether this model supports marketing mailing capabilities (notably email "
 "and SMS)."
-msgstr ""
+msgstr "Om modellen understøtter marketingudsendelser (især e-mail og SMS)."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Why Your Living Room Feels Unfinished (And How to Fix It)"
-msgstr ""
+msgstr "Hvorfor din stue føles ufærdig (og hvordan du løser det)"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "Why settle for a generic solution?"
-msgstr ""
+msgstr "Hvorfor nøjes med en standardløsning?"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -7006,7 +7245,7 @@ msgstr "Valg af vinder"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_footer_snippets.xml:0
 msgid "Women"
-msgstr ""
+msgstr "Kvinder"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -7026,6 +7265,8 @@ msgid ""
 "Write one or two paragraphs describing your product or services. To be "
 "successful, your content needs to be useful to your readers."
 msgstr ""
+"Skriv et eller to afsnit, der beskriver dit produkt eller dine tjenester. "
+"For at få succes skal dit indhold være nyttigt for dine læsere."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -7034,6 +7275,8 @@ msgid ""
 "Write one or two paragraphs describing your product, services or a specific "
 "feature."
 msgstr ""
+"Skriv et eller to afsnit, der beskriver dit produkt, dine tjenester eller en "
+"bestemt funktion."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_import_view_form
@@ -7041,54 +7284,58 @@ msgid ""
 "Write or paste email addresses in the field below.\n"
 "                    Each line will be imported as a mailing list contact."
 msgstr ""
+"Skriv eller indsæt e-mailadresser i feltet nedenfor.\n"
+"                    Hver linje importeres som en kontakt på mailinglisten."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/tabs/design_tab.xml:0
 msgid "X"
-msgstr ""
+msgstr "X"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/components/company_update_dialog.js:0
 msgid "X Account"
-msgstr ""
+msgstr "X-konto"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/tabs/design_tab.xml:0
 msgid "Y"
-msgstr ""
+msgstr "Y"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_footer_snippets.xml:0
 msgid "YOUR COMPANY"
-msgstr ""
+msgstr "DIN VIRKSOMHED"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/controllers/main.py:0
 msgid "You are no longer part of our mailing list(s)."
-msgstr ""
+msgstr "Du er ikke længere på vores mailingliste(r)."
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/controllers/main.py:0
 msgid "You are no longer part of our services and will not be contacted again."
 msgstr ""
+"Du er ikke længere en del af vores tjenester og vil ikke blive kontaktet "
+"igen."
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/controllers/main.py:0
 msgid "You are no longer part of the %(mailing_name)s mailing list."
-msgstr ""
+msgstr "Du er ikke længere på mailinglisten %(mailing_name)s."
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/controllers/main.py:0
 msgid "You are no longer part of the %(mailing_names)s mailing list."
-msgstr ""
+msgstr "Du er ikke længere på mailinglisterne %(mailing_names)s."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
@@ -7117,6 +7364,9 @@ msgid ""
 "mailings in Mass Mailing:\n"
 "%(mailing_names)s"
 msgstr ""
+"Du kan ikke slette disse UTM-medier, da de er knyttet til følgende "
+"udsendelser i Masseudsendelse:\n"
+"%(mailing_names)s"
 
 #. module: mass_mailing
 #. odoo-python
@@ -7126,6 +7376,9 @@ msgid ""
 "mailings in Mass Mailing:\n"
 "%(mailing_names)s"
 msgstr ""
+"Du kan ikke slette disse UTM-kilder, da de er knyttet til følgende "
+"udsendelser i Masseudsendelse:\n"
+"%(mailing_names)s"
 
 #. module: mass_mailing
 #: model_terms:ir.actions.act_window,help:mass_mailing.action_create_mass_mailings_from_campaign
@@ -7141,14 +7394,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mailing_contact_import.py:0
 msgid "You have to much emails, please upload a file."
-msgstr ""
+msgstr "Du har for mange e-mails. Upload en fil."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_form.xml:0
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
 msgid "You may also be interested in"
-msgstr ""
+msgstr "Du er måske også interesseret i"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -7163,13 +7416,15 @@ msgid ""
 "You should give either list_ids, either subscription_ids to create new "
 "contacts."
 msgstr ""
+"Du skal angive enten list_ids eller subscription_ids for at oprette nye "
+"kontakter."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_form.xml:0
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
 msgid "You will not hear from us anymore."
-msgstr ""
+msgstr "Du hører ikke fra os igen."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -7177,7 +7432,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
 msgid ""
 "You will not receive any news from those mailing lists you are a member of:"
-msgstr ""
+msgstr "Du modtager ikke længere nyheder fra de mailinglister, du er medlem af:"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -7187,24 +7442,26 @@ msgstr ""
 msgid ""
 "You're seeing this because you've shopped with us or joined our mailing list."
 msgstr ""
+"Du ser dette, fordi du har handlet hos os eller tilmeldt dig vores "
+"mailingliste."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headings_snippets.xml:0
 msgid "Your Subtitle"
-msgstr ""
+msgstr "Din undertitel"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headings_snippets.xml:0
 msgid "Your Super Article Title"
-msgstr ""
+msgstr "Din fantastiske artikeltitel"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headings_snippets.xml:0
 msgid "Your Title"
-msgstr ""
+msgstr "Din titel"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -7213,6 +7470,8 @@ msgid ""
 "Your custom snippet was successfully saved as %s. Find it in your custom "
 "snippets collection."
 msgstr ""
+"Din brugerdefinerede byggeblok er gemt som %s. Du finder den i din samling "
+"af brugerdefinerede byggeblokke."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -7221,41 +7480,43 @@ msgid ""
 "Your data is protected by advanced encryption and security protocols, "
 "keeping your personal information safe."
 msgstr ""
+"Dine data beskyttes med avanceret kryptering og sikkerhedsprotokoller, så "
+"dine personlige oplysninger altid er sikre."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_form.xml:0
 msgid "Your email is currently"
-msgstr ""
+msgstr "Din e-mail er i øjeblikket"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
 msgid "Your email is currently <strong>in our block list</strong>."
-msgstr ""
+msgstr "Din e-mail er i øjeblikket <strong>på vores blokeringsliste</strong>."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "Your journey starts here"
-msgstr ""
+msgstr "Din rejse starter her"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/components/company_update_dialog.js:0
 msgid "Youtube Account"
-msgstr ""
+msgstr "YouTube-konto"
 
 #. module: mass_mailing
 #. odoo-python
 #: code:addons/mass_mailing/wizard/mailing_mailing_test.py:0
 msgid "[TEST] %(mailing_subject)s"
-msgstr ""
+msgstr "[TEST] %(mailing_subject)s"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "[speaker] & [speaker]'s conference"
-msgstr ""
+msgstr "Konference med [taler] og [taler]"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -7263,43 +7524,44 @@ msgstr ""
 msgid ""
 "behind the product, inspiring a deeper connection beyond simple features."
 msgstr ""
+"bag produktet, der inspirerer til en dybere forbindelse end blot funktioner."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/themes/theme_selector/theme_selector.xml:0
 msgid "button to save your mailings to your Template Library."
-msgstr ""
+msgstr "-knappen for at gemme dine udsendelser i dit skabelonbibliotek."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/components/mailing_preview_iframe/mailing_preview_iframe.xml:0
 msgid "close"
-msgstr ""
+msgstr "luk"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_filter_view_form
 msgid "e.g. \"B2B Canadian Customers\""
-msgstr ""
+msgstr "f.eks. \"B2B-kunder i Canada\""
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_form_split_name
 msgid "e.g. \"John\""
-msgstr ""
+msgstr "f.eks. \"John\""
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_form_split_name
 msgid "e.g. \"Smith\""
-msgstr ""
+msgstr "f.eks. \"Smith\""
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
 msgid "e.g. 'Header with product picture'"
-msgstr ""
+msgstr "f.eks. 'Sidehoved med produktbillede'"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_form
 msgid "e.g. Azure Interior"
-msgstr ""
+msgstr "f.eks. Azure Interior"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form
@@ -7309,7 +7571,7 @@ msgstr "f.eks. forbrugernyhedsbrev"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mail_blacklist_view_form
 msgid "e.g. I received too many emails"
-msgstr ""
+msgstr "f.eks. Jeg modtog for mange e-mails"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_form
@@ -7319,7 +7581,7 @@ msgstr "f.eks. John Smith"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form_simplified
 msgid "e.g. Monthly Newsletter"
-msgstr ""
+msgstr "f.eks. Månedligt nyhedsbrev"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -7329,12 +7591,12 @@ msgstr "f.eks. Nyt Udsalg på alle T-shirts"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_form
 msgid "e.g. Roadshow"
-msgstr ""
+msgstr "f.eks. Roadshow"
 
 #. module: mass_mailing
 #: model:ir.model.constraint,message:mass_mailing.constraint_mailing_mailing_email_from
 msgid "email from is required for non-template 'mail' mailings"
-msgstr ""
+msgstr "afsenderadresse er påkrævet for 'mail'-udsendelser uden skabelon"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_test_send_test_form
@@ -7342,30 +7604,32 @@ msgid ""
 "email1@example.com\n"
 "email2@example.com"
 msgstr ""
+"email1@example.com\n"
+"email2@example.com"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "even when only written"
-msgstr ""
+msgstr "selv når de kun er skrevet"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "every time you step inside."
-msgstr ""
+msgstr "hver gang du træder ind."
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "for everyone"
-msgstr ""
+msgstr "for alle"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "for just one person"
-msgstr ""
+msgstr "til én person"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
@@ -7376,7 +7640,7 @@ msgstr "havende"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_headings_snippets.xml:0
 msgid "hit reply and let's work together."
-msgstr ""
+msgstr "tryk på svar, så arbejder vi sammen."
 
 #. module: mass_mailing
 #. odoo-python
@@ -7388,7 +7652,7 @@ msgstr "ID"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_form.xml:0
 msgid "in our block list"
-msgstr ""
+msgstr "på vores blokeringsliste"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
@@ -7407,6 +7671,10 @@ msgid ""
 "not be sent</b>, as only 1 email will be sent for each unique recipient in "
 "this campaign."
 msgstr ""
+"af alle potentielle modtagere.<br/>\n"
+"                        <b class=\"text-danger\">Nogle af udsendelserne "
+"bliver ikke sendt</b>, da der kun sendes 1 e-mail til hver unik modtager i "
+"denne kampagne."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -7417,37 +7685,37 @@ msgstr "på"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "personality"
-msgstr ""
+msgstr "personlighed"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "premium materials"
-msgstr ""
+msgstr "førsteklasses materialer"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "present and highlight your content"
-msgstr ""
+msgstr "præsentere og fremhæve dit indhold"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "pure delight"
-msgstr ""
+msgstr "ren glæde"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "rounded corner"
-msgstr ""
+msgstr "afrundet hjørne"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_marketing_snippets.xml:0
 msgid "run Odoo."
-msgstr ""
+msgstr "kører Odoo."
 
 #. module: mass_mailing
 #: model:ir.model,name:mass_mailing.model_mailing_mailing_schedule_date
@@ -7458,13 +7726,13 @@ msgstr "planlæg en mailforsendelse"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "soul"
-msgstr ""
+msgstr "sjæl"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_columns_snippets.xml:0
 msgid "style."
-msgstr ""
+msgstr "stil."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -7473,6 +7741,8 @@ msgid ""
 "technology with this latest innovation, crafted to elevate every athlete's "
 "journey."
 msgstr ""
+"teknologi med denne nyeste innovation, skabt til at løfte enhver atlets "
+"rejse."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
@@ -7483,18 +7753,18 @@ msgstr "den"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "three benefits"
-msgstr ""
+msgstr "tre fordele"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_text_snippets.xml:0
 msgid "through unique work choices. This explains the"
-msgstr ""
+msgstr "gennem unikke arbejdsvalg. Det forklarer"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
 msgid "to the remaining recipients."
-msgstr ""
+msgstr "til de resterende modtagere."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
@@ -7504,29 +7774,29 @@ msgstr "vil blive sendt"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
 msgid "will receive this version."
-msgstr ""
+msgstr "modtager denne version."
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.ab_testing_description
 msgid "will receive this version.<br/>"
-msgstr ""
+msgstr "modtager denne version.<br/>"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/builder/options/social_media_links.xml:0
 msgid "www.example.com"
-msgstr ""
+msgstr "www.example.com"
 
 #. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/snippets/mass_mailing_images_snippets.xml:0
 msgid "you'll beam with pride"
-msgstr ""
+msgstr "du vil stråle af stolthed"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_tree
 msgid "✉ Blacklisted"
-msgstr ""
+msgstr "✉ Blacklistet"
 
 #~ msgid "Favorite"
 #~ msgstr "Favorit"

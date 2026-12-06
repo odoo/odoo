@@ -13,16 +13,15 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-11 17:43+0000\n"
-"PO-Revision-Date: 2026-09-09 14:03+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/uom/"
-"da/>\n"
+"PO-Revision-Date: 2026-12-02 14:43+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/uom/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: uom
 #: model:ir.module.module,description:base.module_uom
@@ -31,16 +30,19 @@ msgid ""
 "This is the base module for managing Units of measure.\n"
 "========================================================================\n"
 msgstr ""
+"\n"
+"Dette er basismodulet til håndtering af måleenheder.\n"
+"========================================================================\n"
 
 #. module: uom
 #: model:ir.model.fields,field_description:uom.field_uom_uom__factor
 msgid "Absolute Quantity"
-msgstr ""
+msgstr "Absolut mængde"
 
 #. module: uom
 #: model:ir.model,name:uom.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Adgangsgrupper"
 
 #. module: uom
 #: model:ir.model.fields,field_description:uom.field_uom_uom__active
@@ -99,6 +101,7 @@ msgid ""
 "How much bigger or smaller this unit is compared to the reference UoM for "
 "this unit"
 msgstr ""
+"Hvor meget større eller mindre denne enhed er i forhold til referenceenheden"
 
 #. module: uom
 #: model:ir.model.fields,field_description:uom.field_res_groups__id
@@ -109,12 +112,12 @@ msgstr "ID"
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_kwh
 msgid "KWH"
-msgstr ""
+msgstr "kWh"
 
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_litre
 msgid "L"
-msgstr ""
+msgstr "L"
 
 #. module: uom
 #: model:ir.model.fields,field_description:uom.field_uom_uom__write_uid
@@ -134,12 +137,12 @@ msgstr "Håndtering af mange måleenheder"
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_minute
 msgid "Minutes"
-msgstr ""
+msgstr "Minutter"
 
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_pack_6
 msgid "Pack of 6"
-msgstr ""
+msgstr "Pakke med 6"
 
 #. module: uom
 #: model:ir.model.fields,field_description:uom.field_uom_uom__parent_path
@@ -151,7 +154,7 @@ msgstr "Overordnet sti"
 #: code:addons/uom/static/src/components/many2one_uom/many2one_uom_field.js:0
 #: code:addons/uom/static/src/components/many2x_uom_tags/many2x_uom_tags.js:0
 msgid "Product Field Name"
-msgstr ""
+msgstr "Navn på produktfelt"
 
 #. module: uom
 #: model:ir.model,name:uom.model_uom_uom
@@ -168,24 +171,24 @@ msgstr "Mængde"
 #: code:addons/uom/static/src/components/many2one_uom/many2one_uom_field.js:0
 #: code:addons/uom/static/src/components/many2x_uom_tags/many2x_uom_tags.js:0
 msgid "Quantity Field Name"
-msgstr ""
+msgstr "Navn på mængdefelt"
 
 #. module: uom
 #: model:ir.model.fields,field_description:uom.field_uom_uom__relative_uom_id
 #: model_terms:ir.ui.view,arch_db:uom.uom_uom_view_form
 msgid "Reference Unit"
-msgstr ""
+msgstr "Referenceenhed"
 
 #. module: uom
 #. odoo-python
 #: code:addons/uom/models/uom_uom.py:0
 msgid "Reference unit of measure is missing."
-msgstr ""
+msgstr "Referencemåleenheden mangler."
 
 #. module: uom
 #: model:ir.model.fields,field_description:uom.field_uom_uom__related_uom_ids
 msgid "Related UoMs"
-msgstr ""
+msgstr "Relaterede måleenheder"
 
 #. module: uom
 #: model_terms:ir.ui.view,arch_db:uom.uom_uom_view_search
@@ -209,6 +212,11 @@ msgid ""
 "Therefore, changing core units of measure in a running database is not "
 "recommended."
 msgstr ""
+"Nogle kritiske felter er blevet ændret på %s.\n"
+"Bemærk, at eksisterende data IKKE opdateres af denne ændring.\n"
+"\n"
+"Da måleenheder påvirker hele systemet, kan det give alvorlige problemer.\n"
+"Derfor frarådes det at ændre centrale måleenheder i en database i drift."
 
 #. module: uom
 #: model:ir.model.constraint,message:uom.constraint_uom_uom_factor_gt_zero
@@ -223,6 +231,8 @@ msgid ""
 "%s\n"
 "You can archive them instead."
 msgstr ""
+"Følgende måleenheder bruges af systemet og kan ikke slettes: %s\n"
+"Du kan arkivere dem i stedet."
 
 #. module: uom
 #: model:ir.model.fields,help:uom.field_uom_uom__active
@@ -234,7 +244,7 @@ msgstr ""
 #. module: uom
 #: model:ir.model.fields,field_description:uom.field_uom_uom__name
 msgid "Unit Name"
-msgstr ""
+msgstr "Navn på enhed"
 
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_unit
@@ -255,7 +265,7 @@ msgstr "Enheder"
 #. module: uom
 #: model:ir.module.module,shortdesc:base.module_uom
 msgid "Units of measure"
-msgstr ""
+msgstr "Måleenheder"
 
 #. module: uom
 #. odoo-javascript
@@ -297,7 +307,7 @@ msgstr "fod³"
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_gram
 msgid "g"
-msgstr ""
+msgstr "g"
 
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_gal
@@ -332,7 +342,7 @@ msgstr "lb"
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_meter
 msgid "m"
-msgstr ""
+msgstr "m"
 
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_mile
@@ -342,7 +352,7 @@ msgstr "mil"
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_milliliter
 msgid "ml"
-msgstr ""
+msgstr "ml"
 
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_millimeter
@@ -372,7 +382,7 @@ msgstr "qt (US)"
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_ton
 msgid "t"
-msgstr ""
+msgstr "t"
 
 #. module: uom
 #: model:uom.uom,name:uom.product_uom_yard

@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-25 17:37+0000\n"
-"PO-Revision-Date: 2026-11-20 06:17+0000\n"
+"PO-Revision-Date: 2026-12-04 20:05+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "account_debit_note/ro/>\n"
@@ -74,12 +74,12 @@ msgstr "<strong>Data notei de debit</strong>"
 #. module: account_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
 msgid "<strong>Invoice Date</strong>"
-msgstr "<strong>Data Factură</strong>"
+msgstr "<strong>Data facturii</strong>"
 
 #. module: account_debit_note
 #: model:ir.model,name:account_debit_note.model_account_debit_note
 msgid "Add Debit Note wizard"
-msgstr "Asistent adăugare notă de debit"
+msgstr "Asistent de adăugare a notei de debit"
 
 #. module: account_debit_note
 #: model_terms:ir.ui.view,arch_db:account_debit_note.report_invoice_document_inherit_debit_note
@@ -113,12 +113,12 @@ msgstr ""
 #. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__copy_lines
 msgid "Copy Lines"
-msgstr "Copiază linii"
+msgstr "Copiază liniile"
 
 #. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__country_code
 msgid "Country Code"
-msgstr "Cod țară"
+msgstr "Codul țării"
 
 #. module: account_debit_note
 #: model:ir.actions.act_window,name:account_debit_note.action_view_account_move_debit
@@ -211,8 +211,8 @@ msgstr "ID"
 #: model:ir.model.fields,help:account_debit_note.field_account_debit_note__journal_id
 msgid "If empty, uses the journal of the journal entry to be debited."
 msgstr ""
-"Dacă este gol, se folosește jurnalul înregistrării contabile ce urmează a fi "
-"debitată."
+"Dacă nu este completat, se folosește jurnalul înregistrării contabile pentru "
+"care se creează nota de debit."
 
 #. module: account_debit_note
 #: model:ir.model.fields,help:account_debit_note.field_account_debit_note__copy_lines
@@ -243,17 +243,17 @@ msgstr "Jurnal"
 #. module: account_debit_note
 #: model:ir.model,name:account_debit_note.model_account_move
 msgid "Journal Entry"
-msgstr "Înregistrare contabilă"
+msgstr "Notă contabilă"
 
 #. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__journal_type
 msgid "Journal Type"
-msgstr "Tip jurnal"
+msgstr "Tipul jurnalului"
 
 #. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__write_uid
 msgid "Last Updated by"
-msgstr "Ultima actualizare de"
+msgstr "Ultima actualizare făcută de"
 
 #. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__write_date
@@ -263,12 +263,12 @@ msgstr "Ultima actualizare la"
 #. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__move_ids
 msgid "Move"
-msgstr "Mișcare"
+msgstr "Document contabil"
 
 #. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__move_type
 msgid "Move Type"
-msgstr "Tip mișcare"
+msgstr "Tipul documentului contabil"
 
 #. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_bank_statement_line__debit_note_count
@@ -303,7 +303,7 @@ msgid ""
 "The ISO country code in two chars. \n"
 "You can use this field for quick search."
 msgstr ""
-"Codul de țară ISO în două caractere.\n"
+"Codul ISO al țării, format din două caractere.\n"
 "Puteți folosi acest câmp pentru căutare rapidă."
 
 #. module: account_debit_note
@@ -315,7 +315,7 @@ msgstr "Notele de debit create pentru această factură"
 #. module: account_debit_note
 #: model:ir.model.fields,field_description:account_debit_note.field_account_debit_note__journal_id
 msgid "Use Specific Journal"
-msgstr "Folosește jurnal specific"
+msgstr "Folosește un jurnal specific"
 
 #. module: account_debit_note
 #. odoo-python
@@ -337,7 +337,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_debit_note/wizard/account_debit_note.py:0
 msgid "You can only debit posted moves."
-msgstr "Puteți debita doar mișcări contabilizate."
+msgstr ""
+"Puteți crea o notă de debit doar pentru înregistrări contabile validate."
 
 #. module: account_debit_note
 #. odoo-python

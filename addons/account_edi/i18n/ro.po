@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-11-20 06:17+0000\n"
+"PO-Revision-Date: 2026-12-04 20:05+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "account_edi/ro/>\n"
@@ -51,19 +51,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi/models/account_move.py:0
 msgid "%(count)s Electronic invoicing error(s)"
-msgstr "%(count)s eroare(e) de facturare electronică"
+msgstr "Erori de facturare electronică (%(count)s)"
 
 #. module: account_edi
 #. odoo-python
 #: code:addons/account_edi/models/account_move.py:0
 msgid "%(count)s Electronic invoicing info(s)"
-msgstr "%(count)s informație(i) de facturare electronică"
+msgstr "Informații despre facturarea electronică (%(count)s)"
 
 #. module: account_edi
 #. odoo-python
 #: code:addons/account_edi/models/account_move.py:0
 msgid "%(count)s Electronic invoicing warning(s)"
-msgstr "%(count)s avertisment(e) de facturare electronică"
+msgstr "Avertismente de facturare electronică (%(count)s)"
 
 #. module: account_edi
 #. odoo-python
@@ -120,7 +120,7 @@ msgstr ""
 #. module: account_edi
 #: model_terms:ir.ui.view,arch_db:account_edi.view_move_form_inherit
 msgid "Call off EDI Cancellation"
-msgstr "Anulează anularea EDI"
+msgstr "Retrage cererea de anulare EDI"
 
 #. module: account_edi
 #: model:ir.model.fields.selection,name:account_edi.selection__account_edi_document__state__cancelled
@@ -146,7 +146,7 @@ msgstr "Cod"
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_journal__compatible_edi_ids
 msgid "Compatible Edi"
-msgstr "EDI compatibil"
+msgstr "Formate EDI compatibile"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_edi_document__create_uid
@@ -190,12 +190,12 @@ msgstr "Format EDI"
 #. module: account_edi
 #: model:ir.model.fields,help:account_edi.field_account_journal__compatible_edi_ids
 msgid "EDI format that support moves in this journal"
-msgstr "Format EDI care suportă mișcări în acest jurnal"
+msgstr "Formate EDI compatibile cu documentele acestui jurnal"
 
 #. module: account_edi
 #: model:ir.actions.server,name:account_edi.ir_cron_edi_network_ir_actions_server
 msgid "EDI: Perform web services operations"
-msgstr "EDI: Execută operațiuni web services"
+msgstr "EDI: efectuează operațiuni prin servicii web"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_bank_statement_line__edi_blocking_level
@@ -218,13 +218,13 @@ msgstr "Document EDI"
 #: model:ir.model.fields,field_description:account_edi.field_account_bank_statement_line__edi_error_count
 #: model:ir.model.fields,field_description:account_edi.field_account_move__edi_error_count
 msgid "Edi Error Count"
-msgstr "Număr erori EDI"
+msgstr "Numărul erorilor EDI"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_bank_statement_line__edi_error_message
 #: model:ir.model.fields,field_description:account_edi.field_account_move__edi_error_message
 msgid "Edi Error Message"
-msgstr "Mesaj eroare EDI"
+msgstr "Mesajul erorii EDI"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_edi_document__edi_format_id
@@ -235,19 +235,19 @@ msgstr "Format EDI"
 #: model:ir.model.fields,field_description:account_edi.field_account_bank_statement_line__edi_show_abandon_cancel_button
 #: model:ir.model.fields,field_description:account_edi.field_account_move__edi_show_abandon_cancel_button
 msgid "Edi Show Abandon Cancel Button"
-msgstr "Buton EDI Abandonare Anulare"
+msgstr "Afișează butonul pentru retragerea cererii de anulare EDI"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_bank_statement_line__edi_show_cancel_button
 #: model:ir.model.fields,field_description:account_edi.field_account_move__edi_show_cancel_button
 msgid "Edi Show Cancel Button"
-msgstr "Buton EDI Anulare"
+msgstr "Afișează butonul de anulare EDI"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_bank_statement_line__edi_show_force_cancel_button
 #: model:ir.model.fields,field_description:account_edi.field_account_move__edi_show_force_cancel_button
 msgid "Edi Show Force Cancel Button"
-msgstr "Buton EDI Forțare Anulare"
+msgstr "Afișează butonul de anulare forțată EDI"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_bank_statement_line__edi_web_services_to_process
@@ -258,7 +258,7 @@ msgstr "Servicii web EDI de procesat"
 #. module: account_edi
 #: model:ir.model,name:account_edi.model_account_edi_document
 msgid "Electronic Document for an account.move"
-msgstr "Document electronic pentru o mișcare contabilă"
+msgstr "Document electronic asociat unui document contabil (account.move)"
 
 #. module: account_edi
 #: model:ir.actions.act_window,name:account_edi.action_open_edi_documents
@@ -299,7 +299,8 @@ msgstr "Nume format"
 #: model:ir.model.fields,help:account_edi.field_account_bank_statement_line__edi_error_count
 #: model:ir.model.fields,help:account_edi.field_account_move__edi_error_count
 msgid "How many EDIs are in error for this move?"
-msgstr "Câte EDI-uri sunt în eroare pentru această mișcare?"
+msgstr ""
+"Câte documente EDI sunt în stare de eroare pentru acest document contabil?"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_edi_document__id
@@ -316,7 +317,7 @@ msgstr "ID"
 #. module: account_edi
 #: model:ir.module.module,shortdesc:base.module_account_edi
 msgid "Import/Export Invoices From XML/PDF"
-msgstr "Importă/exportă facturi din XML/PDF"
+msgstr "Importă/exportă facturi în format XML/PDF"
 
 #. module: account_edi
 #: model:ir.model.fields.selection,name:account_edi.selection__account_edi_document__blocking_level__info
@@ -344,13 +345,13 @@ msgstr "Jurnal"
 #. module: account_edi
 #: model:ir.model,name:account_edi.model_account_move
 msgid "Journal Entry"
-msgstr "Înregistrare jurnal"
+msgstr "Notă contabilă"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_edi_document__write_uid
 #: model:ir.model.fields,field_description:account_edi.field_account_edi_format__write_uid
 msgid "Last Updated by"
-msgstr "Ultima actualizare de"
+msgstr "Ultima actualizare făcută de"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_edi_document__write_date
@@ -361,7 +362,7 @@ msgstr "Ultima actualizare la"
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_edi_document__move_id
 msgid "Move"
-msgstr "Mișcare"
+msgstr "Document contabil"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_edi_document__name
@@ -372,7 +373,8 @@ msgstr "Nume"
 #. module: account_edi
 #: model:ir.model.constraint,message:account_edi.constraint_account_edi_document_unique_edi_document_by_move_by_format
 msgid "Only one edi document by move by format"
-msgstr "Doar un document edi per mișcare per format"
+msgstr ""
+"Este permis un singur document EDI pentru fiecare document contabil și format"
 
 #. module: account_edi
 #: model_terms:ir.ui.view,arch_db:account_edi.view_move_form_inherit
@@ -382,12 +384,12 @@ msgstr "Procesează acum"
 #. module: account_edi
 #: model:ir.model,name:account_edi.model_account_resequence_wizard
 msgid "Remake the sequence of Journal Entries."
-msgstr "Refă secvența înregistrărilor de jurnal."
+msgstr "Refaceți secvența de intrări în jurnal."
 
 #. module: account_edi
 #: model:ir.model,name:account_edi.model_ir_actions_report
 msgid "Report Action"
-msgstr "Acțiune raport"
+msgstr "Acțiune pentru raport"
 
 #. module: account_edi
 #: model_terms:ir.ui.view,arch_db:account_edi.view_move_form_inherit
@@ -425,7 +427,8 @@ msgstr "Stare"
 #: model:ir.model.fields,help:account_edi.field_account_move__edi_state
 msgid "The aggregated state of all the EDIs with web-service of this move"
 msgstr ""
-"Starea agregată a tuturor EDI-urilor cu web-service pentru această mișcare"
+"Starea cumulată a tuturor documentelor EDI cu servicii web pentru acest "
+"document contabil"
 
 #. module: account_edi
 #: model:ir.model.fields,help:account_edi.field_account_edi_document__attachment_id
@@ -433,8 +436,8 @@ msgid ""
 "The file generated by edi_format_id when the invoice is posted (and this "
 "document is processed)."
 msgstr ""
-"Fișierul generat de edi_format_id când factura este validată (și acest "
-"document este procesat)."
+"Fișierul generat de edi_format_id la validarea facturii (și la procesarea "
+"acestui document)."
 
 #. module: account_edi
 #. odoo-python
@@ -442,7 +445,8 @@ msgstr ""
 msgid ""
 "The following documents have already been sent and cannot be resequenced: %s"
 msgstr ""
-"Următoarele documente au fost deja trimise și nu pot fi resecuențiate: %s"
+"Următoarele documente au fost deja trimise și nu li se poate modifica "
+"numerotarea: %s"
 
 #. module: account_edi
 #: model_terms:ir.ui.view,arch_db:account_edi.view_move_form_inherit
@@ -465,7 +469,7 @@ msgstr "Acest cod există deja"
 #. odoo-python
 #: code:addons/account_edi/models/account_edi_document.py:0
 msgid "This document is being sent by another process already. "
-msgstr "Acest document este deja trimis de un alt proces. "
+msgstr "Un alt proces trimite deja acest document. "
 
 #. module: account_edi
 #. odoo-python
@@ -481,13 +485,13 @@ msgstr ""
 #: model:ir.model.fields.selection,name:account_edi.selection__account_edi_document__state__to_cancel
 #: model:ir.model.fields.selection,name:account_edi.selection__account_move__edi_state__to_cancel
 msgid "To Cancel"
-msgstr "A anula"
+msgstr "De anulat"
 
 #. module: account_edi
 #: model:ir.model.fields.selection,name:account_edi.selection__account_edi_document__state__to_send
 #: model:ir.model.fields.selection,name:account_edi.selection__account_move__edi_state__to_send
 msgid "To Send"
-msgstr "A trimite"
+msgstr "De trimis"
 
 #. module: account_edi
 #: model:ir.model.fields.selection,name:account_edi.selection__account_edi_document__blocking_level__warning
@@ -503,9 +507,9 @@ msgid ""
 "has already been sent. Please use the 'Request EDI Cancellation' button "
 "instead."
 msgstr ""
-"Nu puteți edita următoarea înregistrare de jurnal %s deoarece un document "
-"electronic a fost deja trimis. Vă rugăm să folosiți butonul 'Solicită "
-"anularea EDI'."
+"Nu puteți modifica următoarea notă contabilă %s, deoarece documentul "
+"electronic a fost deja trimis. Folosiți în schimb butonul „Solicită anularea "
+"EDI”."
 
 #. module: account_edi
 #. odoo-python
@@ -513,8 +517,8 @@ msgstr ""
 msgid ""
 "You can't unlink an attachment being an EDI document sent to the government."
 msgstr ""
-"Nu puteți elimina un atașament care este un document EDI trimis către "
-"autorități."
+"Nu puteți detașa un atașament care conține un document EDI trimis "
+"autorităților."
 
 #. module: account_edi
 #: model_terms:ir.ui.view,arch_db:account_edi.view_move_form_inherit

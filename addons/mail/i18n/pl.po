@@ -44,8 +44,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-26 10:11+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-03 14:34+0000\n"
 "Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-20/mail/pl/"
 ">\n"
@@ -123,6 +123,70 @@ msgid ""
 "For more specific needs, you may also assign custom-defined actions\n"
 "(technically: Server Actions) to be triggered for each incoming mail.\n"
 msgstr ""
+"\n"
+"\n"
+"Czat, bramka pocztowa i kanały prywatne.\n"
+"========================================\n"
+"\n"
+"Komunikuj się ze współpracownikami, klientami i gośćmi w Odoo.\n"
+"\n"
+"Dyskusje/Czat\n"
+"-------------\n"
+"Przyjazne dla użytkownika funkcje modułu „Dyskusje” umożliwiające "
+"komunikację\n"
+"indywidualną lub grupową (czat tekstowy, rozmowy głosowe i wideorozmowy),\n"
+"zapraszanie gości oraz udostępnianie im dokumentów — wszystko w czasie\n"
+"rzeczywistym.\n"
+"\n"
+"Bramka pocztowa\n"
+"---------------\n"
+"Uproszczone wysyłanie informacji i dokumentów. Możesz wysyłać wiadomości\n"
+"e-mail bezpośrednio z Odoo, korzystając z szerokich możliwości "
+"konfiguracji.\n"
+"Na przykład zaprojektuj estetyczny szablon wiadomości e-mail dla faktur\n"
+"i używaj go dla wszystkich klientów, bez konieczności powtarzania tej samej\n"
+"pracy za każdym razem.\n"
+"\n"
+"Chatter\n"
+"-------\n"
+"Prowadź całą komunikację kontekstową bezpośrednio na dokumencie. Na "
+"przykład\n"
+"na karcie kandydata możesz od razu opublikować aktualizację, aby wysłać do\n"
+"niego e-mail, zaplanować kolejną rozmowę kwalifikacyjną, załączyć umowę,\n"
+"dodać specjalistę HR do listy obserwujących w celu powiadamiania o ważnych\n"
+"wydarzeniach (za pomocą podtypów) itp.\n"
+"\n"
+"\n"
+"Pobieraj pocztę przychodzącą z serwerów POP/IMAP.\n"
+"=================================================\n"
+"Wprowadź parametry swoich kont POP/IMAP, a wszystkie przychodzące na nie\n"
+"wiadomości e-mail będą automatycznie pobierane do systemu Odoo. Obsługiwane\n"
+"są wszystkie serwery zgodne z protokołami POP3/IMAP, w tym serwery\n"
+"wymagające szyfrowanego połączenia SSL/TLS.\n"
+"Pozwala to łatwo tworzyć oparte na poczcie e-mail przepływy pracy dla wielu\n"
+"dokumentów Odoo obsługujących wiadomości e-mail, takich jak:\n"
+"\n"
+"* Leady/Szanse CRM\n"
+"* Reklamacje CRM\n"
+"* Zgłoszenia projektu\n"
+"* Zadania projektu\n"
+"* Rekrutacja HR (Kandydaci)\n"
+"\n"
+"Wystarczy zainstalować odpowiednią aplikację, aby móc przypisać dowolny z "
+"tych\n"
+"typów dokumentów (Leady, Zgłoszenia projektu) do swoich kont poczty\n"
+"przychodzącej. Nowe wiadomości e-mail automatycznie utworzą nowe dokumenty\n"
+"wybranego typu, dzięki czemu integracja skrzynki pocztowej z Odoo jest\n"
+"niezwykle prosta. Co więcej, dokumenty te działają bezpośrednio jako\n"
+"minikonwersacje synchronizowane przez e-mail. Możesz odpowiadać "
+"bezpośrednio\n"
+"z poziomu Odoo, a odpowiedzi będą automatycznie pobierane i dołączane do "
+"tego\n"
+"samego dokumentu *konwersacji*.\n"
+"W przypadku bardziej szczegółowych potrzeb możesz również przypisać\n"
+"niestandardowe akcje (technicznie: Akcje serwera), które będą uruchamiane "
+"dla\n"
+"każdej wiadomości przychodzącej.\n"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__followers_type
@@ -1442,7 +1506,7 @@ msgstr "Aktywna domena"
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_pivot
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Activities"
-msgstr "Czynności"
+msgstr "Aktywności"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
@@ -1506,7 +1570,7 @@ msgstr "Przegląd aktywności"
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_plan_id
 #: model:ir.model.fields,field_description:mail.field_ir_cron__activity_plan_id
 msgid "Activity Plan"
-msgstr "Plan działania"
+msgstr "Plan aktywności"
 
 #. module: mail
 #: model:ir.actions.act_window,name:mail.mail_activity_plan_action
@@ -1518,7 +1582,7 @@ msgstr "Plan działania"
 #: model:ir.ui.menu,name:mail.menu_mail_activity_plan
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Activity Plans"
-msgstr "Plany działania"
+msgstr "Plany aktywności"
 
 #. module: mail
 #. odoo-python
@@ -1575,18 +1639,18 @@ msgstr "Nazwa rodzaju aktywności"
 #: model:ir.ui.menu,name:mail.menu_mail_activity_type
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Activity Types"
-msgstr "Typy czynności"
+msgstr "Typy aktywności"
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/res_role.py:0
 msgid "Activity Types: %(types)s"
-msgstr ""
+msgstr "Typy aktywności: %(types)s"
 
 #. module: mail
 #: model:ir.model,name:mail.model_mail_activity_plan_template
 msgid "Activity plan template"
-msgstr "Szablon planu działań"
+msgstr "Szablon planu aktywności"
 
 #. module: mail
 #: model_terms:ir.actions.act_window,help:mail.mail_activity_plan_action
@@ -1621,7 +1685,7 @@ msgstr "Aktywność: %s"
 #. odoo-python
 #: code:addons/mail/models/mail_activity.py:0
 msgid "Activity: Todo"
-msgstr "Działanie: Do zrobienia"
+msgstr "Aktywność: Do zrobienia"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_followers_edit__operation__add
@@ -2539,7 +2603,7 @@ msgstr "Zautomatyzowane powiadomienia ukierunkowane"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__automated
 msgid "Automated activity"
-msgstr "Zautomatyzowana czynność"
+msgstr "Zautomatyzowana aktywność"
 
 #. module: mail
 #. odoo-javascript
@@ -3381,7 +3445,7 @@ msgstr ""
 #: model:ir.model.fields,help:mail.field_mail_activity__activity_decoration
 #: model:ir.model.fields,help:mail.field_mail_activity_type__decoration_type
 msgid "Change the background color of the related activities of this type."
-msgstr "Zmień kolor tła powiązanych czynności tego typu."
+msgstr "Zmień kolor tła powiązanych aktywności tego typu."
 
 #. module: mail
 #. odoo-javascript
@@ -4693,7 +4757,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/views/web/list/archive_disabled_list_controller.js:0
 msgid "Delete Activities"
-msgstr "Usuń czynności"
+msgstr "Usuń aktywności"
 
 #. module: mail
 #. odoo-javascript
@@ -6339,7 +6403,7 @@ msgstr "Przyszłe"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_partner_view_search_inherit_mail
 msgid "Future Activities"
-msgstr "Przyszłe czynności"
+msgstr "Przyszłe aktywności"
 
 #. module: mail
 #. odoo-javascript
@@ -8107,7 +8171,7 @@ msgstr "Zaległe"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_partner_view_search_inherit_mail
 msgid "Late Activities"
-msgstr "Czynności zaległe"
+msgstr "Zaległe aktywności"
 
 #. module: mail
 #. odoo-python
@@ -8188,13 +8252,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/views/web/fields/list_activity/list_activity.js:0
 msgid "List Activity"
-msgstr "Lista działań"
+msgstr "Lista aktywności"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/channel_commands.js:0
 msgid "List the members of this conversation"
-msgstr ""
+msgstr "Wyświetl listę członków tej konwersacji"
 
 #. module: mail
 #. odoo-javascript
@@ -8297,7 +8361,7 @@ msgstr "Notatka"
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_without_record_access
 msgid "Log an Activity"
-msgstr "Zaplanuj czynność"
+msgstr "Zaplanuj aktywność"
 
 #. module: mail
 #. odoo-javascript
@@ -8361,7 +8425,7 @@ msgstr "Wiersz harmonogramu aktywności poczty"
 #: model:ir.model.fields,field_description:mail.field_mail_mail__mail_activity_type_id
 #: model:ir.model.fields,field_description:mail.field_mail_message__mail_activity_type_id
 msgid "Mail Activity Type"
-msgstr "Typ czynności - wiadomość"
+msgstr "Typ aktywności - wiadomość"
 
 #. module: mail
 #: model:ir.model,name:mail.model_mail_blacklist
@@ -9125,7 +9189,7 @@ msgstr "Model"
 #. odoo-python
 #: code:addons/mail/models/mail_tracking_duration_mixin.py:0
 msgid "Model configuration does not support the rotting feature"
-msgstr "Konfiguracja modelu nie obsługuje funkcji bezczynności."
+msgstr "Konfiguracja modelu nie obsługuje funkcji bezczynności"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__res_model_change
@@ -9210,7 +9274,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
 #: model_terms:ir.ui.view,arch_db:mail.res_partner_view_search_inherit_mail
 msgid "My Activities"
-msgstr "Moje czynności"
+msgstr "Moje aktywności"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__my_activity_date_deadline
@@ -9354,7 +9418,7 @@ msgstr "Nowa wiadomość"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_tree
 msgid "Next Activities"
-msgstr "Następne czynności"
+msgstr "Następne aktywności"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_date_deadline
@@ -9363,7 +9427,7 @@ msgstr "Następne czynności"
 #: model:ir.model.fields,field_description:mail.field_res_partner__activity_date_deadline
 #: model:ir.model.fields,field_description:mail.field_res_users__activity_date_deadline
 msgid "Next Activity Deadline"
-msgstr "Termin kolejnej czynności"
+msgstr "Termin kolejnej aktywności"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_cron__activity_summary
@@ -9371,7 +9435,7 @@ msgstr "Termin kolejnej czynności"
 #: model:ir.model.fields,field_description:mail.field_res_partner__activity_summary
 #: model:ir.model.fields,field_description:mail.field_res_users__activity_summary
 msgid "Next Activity Summary"
-msgstr "Podsumowanie kolejnej czynności"
+msgstr "Podsumowanie kolejnej aktywności"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_cron__activity_type_id
@@ -9379,7 +9443,7 @@ msgstr "Podsumowanie kolejnej czynności"
 #: model:ir.model.fields,field_description:mail.field_res_partner__activity_type_id
 #: model:ir.model.fields,field_description:mail.field_res_users__activity_type_id
 msgid "Next Activity Type"
-msgstr "Typ następnej czynności"
+msgstr "Typ następnej aktywności"
 
 #. module: mail
 #. odoo-javascript
@@ -10090,8 +10154,9 @@ msgstr "Tylko administratorzy mogą eksportować wiadomość mail."
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
-msgstr "Tylko administratorzy mogą modyfikować 'model' i pola 'res_id'."
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -10241,7 +10306,7 @@ msgstr "Otwarta"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/chat_window.js:0
 msgid "Open Actions Menu"
-msgstr "Otwórz menu czynności"
+msgstr "Otwórz menu aktywności"
 
 #. module: mail
 #. odoo-javascript
@@ -12231,7 +12296,7 @@ msgstr "Harmonogram"
 #: code:addons/mail/static/src/core/web/activity_model_patch.js:0
 #: code:addons/mail/static/src/core/web/store_service_patch.js:0
 msgid "Schedule Activity"
-msgstr "Planowane akywności"
+msgstr "Planowane aktywności"
 
 #. module: mail
 #. odoo-javascript
@@ -12248,7 +12313,7 @@ msgstr "Pozycje harmonogramu"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity_list_popover.xml:0
 msgid "Schedule activities to help you get things done."
-msgstr "Zaplanuj działania, które pomogą ci załatwić sprawy."
+msgstr "Zaplanuj aktywności, które pomogą ci załatwić sprawy."
 
 #. module: mail
 #. odoo-javascript
@@ -12260,7 +12325,7 @@ msgstr "Zaplanuj aktywność"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity_list_popover.xml:0
 msgid "Schedule an activity"
-msgstr "Zaplanuj czynność"
+msgstr "Zaplanuj aktywność"
 
 #. module: mail
 #. odoo-javascript
@@ -12879,8 +12944,8 @@ msgstr "Ustaw aktywne na fałsz aby ukryć kanał bez usuwania go"
 msgid ""
 "Set up activity types and use activity plans to assign multiple activities"
 msgstr ""
-"Skonfiguruj typy działań i używaj planów działań, aby przypisywać wiele "
-"działań"
+"Skonfiguruj typy aktywności i używaj planów aktywności, aby przypisywać "
+"wiele aktywności"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
@@ -12947,6 +13012,12 @@ msgstr "Udostępnione wszystkim użytkownikom"
 #: model:ir.model.fields,field_description:mail.field_mail_canned_response__source
 msgid "Shortcut"
 msgstr "Skrót"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
+msgid "Show %(count)s more"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -13131,7 +13202,7 @@ msgid ""
 "available when managing activities for other models."
 msgstr ""
 "Określ model, jeśli działanie powinno być specyficzne dla modelu i "
-"niedostępne podczas zarządzania czynnościami dla innych modeli."
+"niedostępne podczas zarządzania aktywnościami dla innych modeli."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__crud_model_id
@@ -13264,10 +13335,10 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
-"Status na podstawie czynności\n"
+"Status na podstawie aktywności\n"
 "Zaległe: Termin już minął\n"
-"Dzisiaj: Data czynności przypada na dzisiaj\n"
-"Zaplanowane: Przyszłe czynności."
+"Dzisiaj: Data aktywności przypada na dzisiaj\n"
+"Zaplanowane: Przyszłe aktywności."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_duration_mixin__duration_tracking
@@ -13430,7 +13501,7 @@ msgstr "Podtypy"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__suggested_next_type_id
 msgid "Suggest Next Activity"
-msgstr "Zaproponuj następną czynność"
+msgstr "Zaproponuj następną aktywność"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_activity_plan_template__suggested_next_type_id
@@ -13737,6 +13808,12 @@ msgstr ""
 "Typ aktywności \"%(activity_type_name)s\" nie jest zgodny z planem \"%"
 "(plan_name)s\" ponieważ jest ograniczony do modelu \"%"
 "(activity_type_model)s\"."
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
@@ -14171,7 +14248,7 @@ msgstr "To jest początek kanału #%(channelName)s"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/chat_bubble.js:0
+#: code:addons/mail/static/src/core/common/thread_preview.js:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_item.js:0
 msgid "This is the start of your conversation"
 msgstr ""
@@ -14225,7 +14302,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/views/web/fields/activity_exception/activity_exception.xml:0
 msgid "This record has an exception activity."
-msgstr "Ten rekord ma wyjątkową czynność."
+msgstr "Ten rekord ma wyjątek."
 
 #. module: mail
 #. odoo-javascript
@@ -14511,7 +14588,7 @@ msgstr "Na dzisiaj"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_partner_view_search_inherit_mail
 msgid "Today Activities"
-msgstr "Dzisiejsze czynności"
+msgstr "Dzisiejsze aktywności"
 
 #. module: mail
 #. odoo-javascript
@@ -16215,6 +16292,12 @@ msgstr "Nie możesz przypinać wiadomości w kanale tylko do odczytu."
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/models/mail_thread.py:0
+msgid "You cannot post on this record."
+msgstr ""
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/models/ir_actions_server.py:0
 msgid ""
 "You cannot set both an activity type and an activity plan on a server action."
@@ -17175,6 +17258,9 @@ msgstr ""
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr "🔒 Prywatne"
+
+#~ msgid "Only administrators can modify 'model' and 'res_id' fields."
+#~ msgstr "Tylko administratorzy mogą modyfikować 'model' i pola 'res_id'."
 
 #~ msgid "Cannot search, too many messages"
 #~ msgstr "Nie można przeprowadzić wyszukiwania. Zbyt wiele wiadomości."

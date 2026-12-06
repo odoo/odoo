@@ -21,8 +21,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-27 04:19+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-02 10:33+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/account/"
 "ja/>\n"
@@ -1503,11 +1503,6 @@ msgstr "<span>請求書番号</span>"
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "<span>New</span>"
 msgstr "<span>新規</span>"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.setup_financial_year_opening_form
-msgid "<span>Not Subject to VAT</span>"
-msgstr "<span>VAT(付加価値税)の対象外</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -4592,7 +4587,7 @@ msgstr ""
 msgid ""
 "Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
 "(move_date)s."
-msgstr ""
+msgstr "自動記帳が有効です：%(auto_post_name)s。次回の会計日：%(move_date)s。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -7431,7 +7426,7 @@ msgstr "カスタマイズ"
 #. module: account
 #: model:onboarding.onboarding.step,description:account.onboarding_onboarding_step_base_document_layout
 msgid "Customize the look of your documents."
-msgstr "ドキュメントデザインをカスタマイズ"
+msgstr "ドキュメントのデザインをカスタマイズします。"
 
 #. module: account
 #: model:account.account,description:account.22_account_account_us_import_fees
@@ -7736,7 +7731,7 @@ msgstr "デフォルト購入税"
 #: code:addons/account/models/account_tax.py:0
 #: code:addons/account/models/company.py:0
 msgid "Default Purchase Tax must be a tax with 'Purchases' type."
-msgstr ""
+msgstr "デフォルトの仕入税は「購買」タイプの税である必要があります。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__account_sale_tax_id
@@ -7749,7 +7744,7 @@ msgstr "デフォルト販売税"
 #: code:addons/account/models/account_tax.py:0
 #: code:addons/account/models/company.py:0
 msgid "Default Sale Tax must be a tax with 'Sales' type."
-msgstr ""
+msgstr "デフォルトの販売税は「販売」タイプの税である必要があります。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__company_price_include
@@ -8732,6 +8727,12 @@ msgstr "EDI フォーマット"
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "EU Intra-community Distance Selling"
 msgstr "EU域内遠隔販売"
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/res_config_settings.py:0
+msgid "EU OSS tax mapping has been successfully activated and updated."
+msgstr ""
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -11781,7 +11782,7 @@ msgstr "請求書が送信されました"
 #. odoo-python
 #: code:addons/account/models/account_move_send.py:0
 msgid "Invoices sent successfully."
-msgstr "請求書が送信されました、"
+msgstr "請求書が送信されました。"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -12621,12 +12622,12 @@ msgstr "顧客がポータルで請求書を支払えるようにする"
 #. odoo-javascript
 #: code:addons/account/static/src/js/tours/account.js:0
 msgid "Let's send the invoice."
-msgstr "請求書を送付しましょう"
+msgstr "請求書を送付しましょう。"
 
 #. module: account
 #: model:onboarding.onboarding.step,button_text:account.onboarding_onboarding_step_company_data
 msgid "Let's start!"
-msgstr "はじめましょう"
+msgstr "始めましょう!"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_line__hierarchy_level
@@ -12708,7 +12709,7 @@ msgstr "流動資金"
 msgid ""
 "List of taxes to replace when applying any of the stipulated fiscal "
 "positions."
-msgstr "指定された会計ポジションを適用する際に置き換える税の一覧"
+msgstr "指定された会計ポジションを適用する際に置き換える税の一覧。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__load_more_limit
@@ -13764,7 +13765,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_payment.py:0
 msgid "No outstanding account could be found to make the payment"
-msgstr "未消込勘定が見つからず、支払うことができませんでした。"
+msgstr "未消込勘定が見つからず、支払うことができませんでした"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
@@ -13967,7 +13968,7 @@ msgstr "11月"
 #. odoo-javascript
 #: code:addons/account/static/src/js/tours/account.js:0
 msgid "Now, we'll create your first invoice"
-msgstr "最初の請求書を作成します。"
+msgstr "最初の請求書を作成します"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__num_journals_without_account_bank
@@ -14241,7 +14242,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/chart_template.py:0
 msgid "Only administrators can install chart templates"
-msgstr "管理者のみがチャートのテンプレートをインストールすることができます。"
+msgstr "管理者のみがチャートのテンプレートをインストールすることができます"
 
 #. module: account
 #. odoo-python
@@ -15806,7 +15807,8 @@ msgid ""
 "Production of printed or digital materials, such as photocopies, brochures, "
 "flyers, manuals."
 msgstr ""
-"コピー、パンフレット、チラシ、マニュアルなどの印刷物またはデジタル資料の作成"
+"コピー、パンフレット、チラシ、マニュアルなどの印刷物またはデジタル資料の作"
+"成。"
 
 #. module: account
 #. odoo-javascript
@@ -16180,7 +16182,7 @@ msgstr "認識日"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Recompute all taxes and accounts based on this fiscal position"
-msgstr "この会計ポジションに基づき、すべての税および勘定科目を計算し直します。"
+msgstr "この会計ポジションに基づき、すべての税および勘定科目を計算し直します"
 
 #. module: account
 #. odoo-python
@@ -16297,7 +16299,7 @@ msgstr "参照"
 msgid ""
 "Reference of the document used to issue this payment. Eg. check number, file "
 "name, etc."
-msgstr "この支払の発行に使用された文書の参照。例: 小切手番号、ファイル名など"
+msgstr "この支払の発行に使用された文書の参照。例: 小切手番号、ファイル名など。"
 
 #. module: account
 #. odoo-javascript
@@ -16417,7 +16419,7 @@ msgstr ""
 #. module: account
 #: model:ir.model,name:account.model_account_resequence_wizard
 msgid "Remake the sequence of Journal Entries."
-msgstr "仕訳の付番を作り直す"
+msgstr "仕訳の付番を作り直します。"
 
 #. module: account
 #. odoo-python
@@ -17073,7 +17075,7 @@ msgstr "サニタイズ済口座番号"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__sanitized_account_number
 msgid "Sanitized Bank Account Number"
-msgstr ""
+msgstr "サニタイズ済銀行口座番号"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
@@ -17102,8 +17104,7 @@ msgstr "QRコードをスキャン<br/>またはクリックしてオンライ�
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_qr_code_preview
 msgid "Scan this QR Code with<br/>your banking application"
-msgstr ""
-"このバーコードを<br/>あなたの銀行アプリケーションでスキャンして下さい。"
+msgstr "このバーコードを<br/>あなたの銀行アプリケーションでスキャンして下さい"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__search_account_id
@@ -17635,7 +17636,7 @@ msgstr "価格を設定します。"
 #: model:ir.model.fields,help:account.field_res_partner__use_partner_credit_limit
 #: model:ir.model.fields,help:account.field_res_users__use_partner_credit_limit
 msgid "Set a value greater than 0.0 to activate a credit limit check"
-msgstr "0.0より大きい値を設定すると、信用限度額のチェックが有効化されます。"
+msgstr "0.0より大きい値を設定すると、信用限度額のチェックが有効化されます"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_account_tag__active
@@ -17660,7 +17661,7 @@ msgstr "税を設定"
 #. module: account
 #: model:onboarding.onboarding.step,description:account.onboarding_onboarding_step_chart_of_accounts
 msgid "Set up your chart of accounts and record initial balances."
-msgstr "勘定科目表を設定して、開始残高を記録"
+msgstr "勘定科目表を設定して、開始残高を記録。"
 
 #. module: account
 #. odoo-javascript
@@ -17677,7 +17678,7 @@ msgstr "会社データを設定"
 #. module: account
 #: model:onboarding.onboarding.step,description:account.onboarding_onboarding_step_company_data
 msgid "Set your company's data for documents header/footer."
-msgstr "ドキュメントヘッダ/フッタ用に会社情報を設定"
+msgstr "ドキュメントヘッダ/フッタ用に会社情報を設定します。"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_report_line__action_id
@@ -18840,7 +18841,7 @@ msgstr "税の法的注記"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Taxes are also displayed in local currency on invoices"
-msgstr "顧客請求書にも現地通貨で税金が表示されます。"
+msgstr "顧客請求書にも現地通貨で税金が表示されます"
 
 #. module: account
 #. odoo-python
@@ -19897,7 +19898,7 @@ msgstr "消込のモデルは、選択された台帳から利用できるよう
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The recurrence will end on %(date)s (included)."
-msgstr ""
+msgstr "繰り返しは%(date)s (当日を含む)に終了します。"
 
 #. module: account
 #. odoo-python
@@ -20598,7 +20599,7 @@ msgstr "この仕訳は、%(date)sに自動記帳されるよう設定されて�
 msgid ""
 "This move is configured to be posted automatically at the accounting date: %"
 "(date)s."
-msgstr ""
+msgstr "この仕訳は会計日(%(date)s)に自動的に記帳されるよう設定されています。"
 
 #. module: account
 #. odoo-python
@@ -23599,6 +23600,9 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} {{ object.payment_receipt_title }} (参照"
 "{{ object.name or 'n/a' }})"
+
+#~ msgid "<span>Not Subject to VAT</span>"
+#~ msgstr "<span>VAT(付加価値税)の対象外</span>"
 
 #~ msgid ""
 #~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"

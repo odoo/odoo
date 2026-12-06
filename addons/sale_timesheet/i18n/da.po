@@ -15,16 +15,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-09 17:40+0000\n"
-"PO-Revision-Date: 2026-09-09 14:10+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"PO-Revision-Date: 2026-12-02 14:43+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "sale_timesheet/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_timesheet
 #. odoo-python
@@ -88,6 +88,13 @@ msgid ""
 "according to the order/contract you work on. This allows to\n"
 "have real delivered quantities in sales orders.\n"
 msgstr ""
+"\n"
+"Gør det muligt at sælge tidsregistreringer i salgsordrer\n"
+"=============================================\n"
+"\n"
+"Modulet angiver det rigtige produkt på alle tidsregistreringslinjer\n"
+"ud fra den ordre/kontrakt, du arbejder på. Det giver\n"
+"faktisk leverede mængder i salgsordrerne.\n"
 
 #. module: sale_timesheet
 #. odoo-python
@@ -97,20 +104,21 @@ msgid ""
 "distribution of the sale order item '%(so_line_name)s' linked to the "
 "timesheet."
 msgstr ""
-"'%(missing_plan_names)s' analytisk plan(er) kræver en analytisk distribution "
-"af salgsordrelinjen '%(so_line_name)s' knyttet til timesedlen."
+"Den/de analytiske plan(er) '%(missing_plan_names)s' skal angives i den "
+"analytiske fordeling for salgsordrelinjen '%(so_line_name)s', der er knyttet "
+"til tidsregistreringen."
 
 #. module: sale_timesheet
 #: model:ir.actions.report,print_report_name:sale_timesheet.timesheet_report_account_move
 msgid "('%s Timesheets' % (object.name))"
-msgstr ""
+msgstr "('Tidsregistreringer for %s' % (object.name))"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,job_details:sale_timesheet.job_engineer
 #: model_terms:hr.job,job_details:sale_timesheet.job_interior_designer
 #: model_terms:hr.job,job_details:sale_timesheet.job_labour
 msgid "1 Onsite Interview"
-msgstr "1 Interview på stedet"
+msgstr "1 interview på stedet"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,job_details:sale_timesheet.job_engineer
@@ -124,7 +132,7 @@ msgstr "1 telefonopkald"
 #: model_terms:hr.job,website_description:sale_timesheet.job_interior_designer
 #: model_terms:hr.job,website_description:sale_timesheet.job_labour
 msgid "12 days / year, including <br>6 of your choice."
-msgstr "12 dage / år, inklusiv <br>6 du vælger."
+msgstr "12 dage/år, heraf <br>6 efter eget valg."
 
 #. module: sale_timesheet
 #: model_terms:hr.job,job_details:sale_timesheet.job_engineer
@@ -203,8 +211,8 @@ msgid ""
 "order associated with this timesheet entry has been cancelled.\" "
 "invisible=\"sale_order_state != 'cancel'\"/>"
 msgstr ""
-"<span class=\"oi text-warning\" data-icon=\"warning\" title=\"The sales "
-"order associated with this timesheet entry has been cancelled.\" "
+"<span class=\"oi text-warning\" data-icon=\"warning\" title=\"Salgsordren, "
+"der er knyttet til denne tidsregistrering, er annulleret.\" "
 "invisible=\"sale_order_state != 'cancel'\"/>"
 
 #. module: sale_timesheet
@@ -234,46 +242,48 @@ msgid ""
 "<span class=\"text-muted\">Timesheets without a sales order item are "
 "reported as </span>"
 msgstr ""
+"<span class=\"text-muted\">Tidsregistreringer uden salgsordrelinje "
+"rapporteres som </span>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.report_timesheet_sale_timesheet
 msgid "<span>Sales Order Item: </span>"
-msgstr ""
+msgstr "<span>Salgsordrelinje: </span>"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_rating:sale_timesheet.job_engineer
 #: model_terms:hr.job,website_rating:sale_timesheet.job_interior_designer
 #: model_terms:hr.job,website_rating:sale_timesheet.job_labour
 msgid "<strong class=\"s_rating_title\">Administrative Work</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Administrativt arbejde</strong>"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_rating:sale_timesheet.job_engineer
 #: model_terms:hr.job,website_rating:sale_timesheet.job_interior_designer
 #: model_terms:hr.job,website_rating:sale_timesheet.job_labour
 msgid "<strong class=\"s_rating_title\">Autonomy</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Selvstændighed</strong>"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_rating:sale_timesheet.job_engineer
 #: model_terms:hr.job,website_rating:sale_timesheet.job_interior_designer
 #: model_terms:hr.job,website_rating:sale_timesheet.job_labour
 msgid "<strong class=\"s_rating_title\">Customer Relationship</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Kunderelationer</strong>"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_rating:sale_timesheet.job_engineer
 #: model_terms:hr.job,website_rating:sale_timesheet.job_interior_designer
 #: model_terms:hr.job,website_rating:sale_timesheet.job_labour
 msgid "<strong class=\"s_rating_title\">Personal Evolution</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Personlig udvikling</strong>"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_rating:sale_timesheet.job_engineer
 #: model_terms:hr.job,website_rating:sale_timesheet.job_interior_designer
 #: model_terms:hr.job,website_rating:sale_timesheet.job_labour
 msgid "<strong class=\"s_rating_title\">Technical Expertise</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Teknisk ekspertise</strong>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_my_task_inherit
@@ -319,6 +329,14 @@ msgid ""
 "this line\n"
 "  - Stock Moves: the quantity comes from confirmed pickings\n"
 msgstr ""
+"Afhængigt af produktets konfiguration kan den leverede mængde beregnes "
+"automatisk:\n"
+"  - Manuelt: mængden angives manuelt på linjen\n"
+"  - Analytisk fra udgifter: mængden er summen af mængderne fra bogførte "
+"udgifter\n"
+"  - Tidsregistrering: mængden er summen af timer registreret på opgaver "
+"knyttet til denne linje\n"
+"  - Lagerbevægelser: mængden kommer fra bekræftede plukninger\n"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -383,6 +401,13 @@ msgid ""
 "done\"\n"
 "spirit. To be successful, you will have solid solving problem skills."
 msgstr ""
+"Som medarbejder hos os <b>samarbejder du med alle afdelinger om at skabe og "
+"lancere banebrydende produkter.</b> Bliv en del af en virksomhed i vækst, "
+"der tilbyder gode fordele og muligheder for at udvikle dig og lære sammen "
+"med dygtige ledere. Vi søger en erfaren og fremragende medarbejder. <br><br> "
+"Stillingen er både <b>kreativ og stringent</b>, og du skal kunne tænke ud af "
+"boksen. Vi forventer, at kandidaten er proaktiv og har en \"få det gjort\"-"
+"indstilling. For at lykkes skal du have stærke problemløsningsevner."
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -578,7 +603,7 @@ msgstr "Medarbejder"
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_hr_employee_departure
 msgid "Employee Departure"
-msgstr ""
+msgstr "Medarbejderfratrædelse"
 
 #. module: sale_timesheet
 #: model:ir.model.fields.selection,name:sale_timesheet.selection__project_project__pricing_type__employee_rate
@@ -660,7 +685,7 @@ msgstr "Timeløn"
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_my_timesheets_inherit
 msgid "Hours Ordered,"
-msgstr "Købte timer,"
+msgstr "Bestilte timer,"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_my_timesheets_inherit
@@ -697,7 +722,7 @@ msgstr "Indretningsarkitekt"
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.product_product_interior_designing_product_template
 msgid "Interior Designing"
-msgstr "Indretningsarkitekt"
+msgstr "Indretningsdesign"
 
 #. module: sale_timesheet
 #. odoo-python
@@ -755,7 +780,7 @@ msgstr "Journalbilag"
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_account_move_reversal
 msgid "Journal Entry Reversal"
-msgstr ""
+msgstr "Tilbageførsel af postering"
 
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_account_move_line
@@ -792,7 +817,7 @@ msgstr "Sidst opdateret den"
 #: model_terms:hr.job,website_description:sale_timesheet.job_interior_designer
 #: model_terms:hr.job,website_description:sale_timesheet.job_labour
 msgid "Lead the entire sales cycle"
-msgstr "Angiv hele salgscyklusen"
+msgstr "Led hele salgsprocessen"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_product_product__service_type
@@ -837,7 +862,7 @@ msgstr "Milepælsydelser"
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.hr_timesheet_line_search
 msgid "Mine"
-msgstr ""
+msgstr "Mine"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -930,6 +955,8 @@ msgid ""
 "Notify the salesperson about an upsell opportunity when completed work "
 "exceeds"
 msgstr ""
+"Giv sælgeren besked om en mersalgsmulighed, når det udførte arbejde "
+"overstiger"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_timesheets_analysis_report__timesheet_revenues
@@ -964,7 +991,7 @@ msgstr ""
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.timesheet_sale_page
 msgid "Order"
-msgstr ""
+msgstr "Ordre"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -1143,7 +1170,7 @@ msgstr "Salgsordrer"
 #. module: sale_timesheet
 #: model:ir.module.module,shortdesc:base.module_sale_timesheet
 msgid "Sales Timesheet"
-msgstr ""
+msgstr "Salgstidsregistrering"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_project_project__sale_line_employee_ids
@@ -1204,7 +1231,7 @@ msgstr "Søg i salgsordrelinje"
 #. module: sale_timesheet
 #: model:ir.module.module,summary:base.module_sale_timesheet
 msgid "Sell based on timesheets"
-msgstr ""
+msgstr "Sælg ud fra tidsregistreringer"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.res_config_settings_view_form
@@ -1214,7 +1241,7 @@ msgstr "Sælg servicer og fakturér brugt tid"
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.product_service_deliver_timesheet_1_product_template
 msgid "Senior Architect (Invoice on Timesheets)"
-msgstr "Seniorarkitekt (fakturering baseret på timesedler)"
+msgstr "Seniorarkitekt (fakturering baseret på tidsregistreringer)"
 
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.time_product_product_template
@@ -1242,7 +1269,7 @@ msgstr "Serviceydelser"
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_account_move_send
 msgid "Shared Send Invoice Wizard Functions"
-msgstr ""
+msgstr "Fælles funktioner til guiden Send faktura"
 
 #. module: sale_timesheet
 #: model:hr.job,name:sale_timesheet.job_engineer
@@ -1431,31 +1458,31 @@ msgstr "Tidsregistrering"
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Fixed Price)"
-msgstr ""
+msgstr "Tidsregistreringer (fast pris)"
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Manual)"
-msgstr ""
+msgstr "Tidsregistreringer (manuel)"
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Milestones)"
-msgstr ""
+msgstr "Tidsregistreringer (milepæle)"
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Non-Billable)"
-msgstr ""
+msgstr "Tidsregistreringer (ikke fakturerbare)"
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Time & Materials)"
-msgstr ""
+msgstr "Tidsregistreringer (tid og materialer)"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.timesheets_analysis_report_pivot_invoice_type
@@ -1562,6 +1589,17 @@ msgid ""
 "        Make sure to use the right format and order e.g. Improve the "
 "configuration screen 5h #feature #v16 @Mitchell !"
 msgstr ""
+"Brug disse nøgleord i titlen til at angive nye opgaver:\n"
+"\n"
+"        30h Tildel 30 timer til opgaven\n"
+"        #tags Angiv tags på opgaven\n"
+"        @user Tildel opgaven til en bruger\n"
+"        ! Giv opgaven mellem prioritet\n"
+"        !! Giv opgaven høj prioritet\n"
+"        !!! Giv opgaven akut prioritet\n"
+"\n"
+"        Sørg for at bruge det rigtige format og den rigtige rækkefølge, "
+"f.eks. Forbedr konfigurationsskærmen 5h #feature #v16 @Mitchell !"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -1602,8 +1640,8 @@ msgid ""
 "You cannot link a billable project to a sales order item that comes from an "
 "expense or a vendor bill."
 msgstr ""
-"Det er ikke muligt at knytte et fakturerbart projekt til en salgsordre, der "
-"kommer fra en udgift eller en leverandørfaktura."
+"Det er ikke muligt at knytte et fakturerbart projekt til en salgsordrelinje, "
+"der kommer fra en udgift eller en leverandørfaktura."
 
 #. module: sale_timesheet
 #. odoo-python
@@ -1612,20 +1650,20 @@ msgid ""
 "You cannot link a billable project to a sales order item that is not a "
 "service."
 msgstr ""
-"Det er ikke muligt at knytte et fakturerbart projekt til en salgsordre, der "
-"ikke er en ydelse."
+"Det er ikke muligt at knytte et fakturerbart projekt til en salgsordrelinje, "
+"der ikke er en ydelse."
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "You cannot modify timsheets that are already invoiced."
-msgstr ""
+msgstr "Du kan ikke redigere tidsregistreringer, der allerede er faktureret."
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "You cannot remove timsheets that are already invoiced."
-msgstr ""
+msgstr "Du kan ikke fjerne tidsregistreringer, der allerede er faktureret."
 
 #. module: sale_timesheet
 #: model:ir.model.fields.selection,name:sale_timesheet.selection__project_project__billing_type__manually
@@ -1641,12 +1679,12 @@ msgstr "resterende dage"
 #. module: sale_timesheet
 #: model:ir.model.fields.selection,name:sale_timesheet.selection__project_project__billing_type__not_billable
 msgid "not billable"
-msgstr "Ikke fakturerbar"
+msgstr "ikke fakturerbar"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.view_product_timesheet_form
 msgid "of the hours sold."
-msgstr ""
+msgstr "af de solgte timer."
 
 #. module: sale_timesheet
 #. odoo-python

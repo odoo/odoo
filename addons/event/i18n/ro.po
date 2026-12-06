@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-11-21 10:57+0000\n"
+"PO-Revision-Date: 2026-12-05 16:30+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/event/"
 "ro/>\n"
@@ -48,18 +48,18 @@ msgid ""
 "registration\n"
 msgstr ""
 "\n"
-"Organizarea și gestionarea evenimentelor.\n"
-"=========================================\n"
+"Organizarea și gestionarea evenimentelor\n"
+"========================================\n"
 "\n"
 "Modulul Evenimente vă ajută să organizați eficient evenimentele și "
-"activitățile asociate: planificarea, urmărirea înscrierilor,\n"
-"prezența participanților și altele.\n"
+"activitățile aferente: planificarea, urmărirea înscrierilor,\n"
+"evidența prezenței etc.\n"
 "\n"
 "Funcții principale\n"
 "------------------\n"
-"* Gestionează evenimentele și înscrierile\n"
-"* Folosește e-mailuri pentru a confirma automat înscrierile la evenimente și "
-"a trimite confirmări\n"
+"* Gestionați evenimentele și înscrierile\n"
+"* Folosiți e-mailurile pentru a confirma automat înscrierile și a trimite "
+"mesaje de confirmare\n"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question__event_count
@@ -84,7 +84,7 @@ msgstr "%(event_name)s (%(count)s locuri rămase)"
 #. odoo-python
 #: code:addons/event/models/event_event.py:0
 msgid "%(event_name)s (Sold out)"
-msgstr "%(event_name)s (Vândut)"
+msgstr "%(event_name)s (Epuizat)"
 
 #. module: event
 #. odoo-python
@@ -114,7 +114,7 @@ msgstr "%(slot_name)s (Epuizat)"
 #. odoo-python
 #: code:addons/event/models/event_event.py:0
 msgid "%(slot_name)s: missing %(count)s seat(s)"
-msgstr "%(slot_name)s: lipsesc locuri %(count)s"
+msgstr "%(slot_name)s: lipsesc locuri (%(count)s)"
 
 #. module: event
 #. odoo-python
@@ -126,7 +126,7 @@ msgstr "%(ticket_name)s (%(count)s locuri rămase)"
 #. odoo-python
 #: code:addons/event/models/event_ticket.py:0
 msgid "%(ticket_name)s (Sold out)"
-msgstr "%(ticket_name)s (Vândut)"
+msgstr "%(ticket_name)s (Epuizat)"
 
 #. module: event
 #: model:ir.actions.report,print_report_name:event.action_report_event_event_attendee_list
@@ -158,13 +158,13 @@ msgid ""
 "'Full Page Ticket - %s - %s' % ((object.event_id.name or "
 "'Event').replace('/',''), (object.name or '').replace('/',''))"
 msgstr ""
-"'Full Page Ticket - %s - %s' % ((object.event_id.name or "
-"'Event').replace('/',''), (object.name or '').replace('/',''))"
+"'Bilet pe o pagină - %s - %s' % ((object.event_id.name or 'Eveniment')"
+".replace('/',''), (object.name or '').replace('/',''))"
 
 #. module: event
 #: model:ir.actions.report,print_report_name:event.action_report_event_event_full_page_ticket
 msgid "'Full Page Ticket - %s' % (object.name or 'Event').replace('/','')"
-msgstr "'Full Page Ticket - %s' % (object.name or 'Event').replace('/','')"
+msgstr "'Bilet pe o pagină - %s' % (object.name or 'Eveniment').replace('/','')"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_formatted_event_address
@@ -190,8 +190,8 @@ msgid ""
 "<b>Business Room</b> - To discuss implementation methodologies, best sales "
 "practices, etc."
 msgstr ""
-"<b>Cameră de afaceri</b> - Pentru a discuta metodologiile de implementare, "
-"cele mai bune practici de vânzare etc."
+"<b>Sala de afaceri</b> - Pentru a discuta despre metodologiile de "
+"implementare, cele mai bune practici de vânzări etc."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -199,8 +199,8 @@ msgid ""
 "<b>Technical Rooms</b> - One dedicated to advanced Odoo developers, one for "
 "new developers."
 msgstr ""
-"<b>Camere Tehnice</b> - Unul dedicat dezvoltatorilor Odoo avansați, unul "
-"dedicat dezvoltatorilor noi."
+"<b>Săli tehnice</b> - Una dedicată dezvoltatorilor Odoo cu experiență, "
+"cealaltă dezvoltatorilor noi."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -208,9 +208,9 @@ msgid ""
 "<b>The Design Fair is preceded by 2 days of Training Sessions for experts!</"
 "b><br> We propose 3 different training sessions, 2 days each."
 msgstr ""
-"<b>Târgul de design este precedat de 2 zile de sesiuni de instruire pentru "
-"experți!</b><br> Vă propunem 3 sesiuni de antrenament diferite, câte 2 zile "
-"fiecare."
+"<b>Târgul de design este precedat de două zile de sesiuni de instruire "
+"pentru experți!</b><br> Vă propunem trei sesiuni de instruire diferite, "
+"fiecare cu durata de două zile."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -232,16 +232,16 @@ msgid ""
 "contribute, there is a free ticket, therefore, catering and access to "
 "evening events aren't included."
 msgstr ""
-"<b>Întregul eveniment este deschis tuturor publicului!</b> <br>Solicităm o "
-"taxă de participare de 49,50 € pentru costurile pentru cele 3 zile (pauze de "
-"cafea, catering, băuturi și un concert surprinzător și petrecere cu bere)."
-"<br> Pentru cei care nu doresc să contribuie, există un bilet gratuit, prin "
-"urmare, cateringul și accesul la evenimentele de seară nu sunt incluse."
+"<b>Evenimentul este deschis publicului larg!</b> <br>Percepem o taxă de "
+"participare de 49,50 € pentru a acoperi costurile celor trei zile (pauze de "
+"cafea, catering, băuturi, un concert-surpriză și o petrecere cu bere).<br> "
+"Cei care nu doresc să contribuie pot alege un bilet gratuit, care nu include "
+"cateringul și accesul la evenimentele de seară."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
 msgid "<b>Workshop Room</b> - Mainly for developers."
-msgstr "<b>Sala de atelier</b> - În principal pentru dezvoltatori."
+msgstr "<b>Sala pentru ateliere</b> - În principal pentru dezvoltatori."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_full_page_ticket
@@ -270,8 +270,8 @@ msgid ""
 "tracks online through a Youtube integration</span>"
 msgstr ""
 "<br/>\n"
-"                                        <span class=\"text-"
-"muted\">Transmiteți-vă sesiunile online prin integrare Youtube</span>"
+"                                        <span class=\"text-muted\">"
+"Transmiteți-vă sesiunile online prin integrarea YouTube</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -293,17 +293,16 @@ msgid ""
 "community module, a case study, methodology feedback, technical, etc. Each "
 "presentation must be in English.</em>"
 msgstr ""
-"<em>Dacă doriți să faceți o prezentare, vă rugăm să trimiteți propunerea "
-"dvs. de subiect cât mai curând posibil pentru aprobare către domnul Famke "
-"Jenssens la ngh [at] yourcompany [dot] com. Prezentările ar trebui să fie, "
-"de exemplu, o prezentare a unui modul comunitar, un studiu de caz, feedback "
-"metodologic, tehnic etc. Fiecare prezentare trebuie să fie în limba engleză."
-"</em>"
+"<em>Dacă doriți să susțineți o prezentare, trimiteți cât mai curând "
+"propunerea de subiect spre aprobare domnului Famke Jenssens, la ngh [at] "
+"yourcompany [dot] com. Prezentările pot trata, de exemplu, un modul "
+"comunitar, un studiu de caz, metodologia sau aspecte tehnice. Fiecare "
+"prezentare trebuie susținută în limba engleză.</em>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_kanban
 msgid "<i class=\"oi me-2\" data-icon=\"east\" title=\"End date\"/>"
-msgstr "<i class=\"oi me-2\" data-icon=\"east\" title=\"Dată sfârșit\"/>"
+msgstr "<i class=\"oi me-2\" data-icon=\"east\" title=\"Data încheierii\"/>"
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -312,12 +311,12 @@ msgid ""
 "conferences are in <b>English</b>!"
 msgstr ""
 "<i class=\"oi me-2\" data-icon=\"info\"></i>Acest eveniment și toate "
-"conferințele sunt în <b>Engleză</b>!"
+"conferințele se desfășoară în <b>engleză</b>!"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_slot_form
 msgid "<i class=\"oi mx-2\" data-icon=\"arrow_forward\" title=\"to\"/>"
-msgstr "<i class=\"oi mx-2\" data-icon=\"arrow_forward\" title=\"to\"/>"
+msgstr "<i class=\"oi mx-2\" data-icon=\"arrow_forward\" title=\"până la\"/>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_kanban
@@ -414,7 +413,7 @@ msgid ""
 "<span class=\"badge text-bg-secondary o_wevent_badge float-end\">SPEAKER</"
 "span>"
 msgstr ""
-"<span class=\"badge text-bg-secondary o_wevent_badge float-end\">SPEAKER</"
+"<span class=\"badge text-bg-secondary o_wevent_badge float-end\">VORBITOR</"
 "span>"
 
 #. module: event
@@ -880,7 +879,7 @@ msgstr ""
 "'#FFFFFF'}}; text-decoration: none !important; font-weight: 400; background-"
 "color: {{object.event_id.company_id.email_secondary_color or '#875A7B'}}; "
 "border-radius:3px\">\n"
-"                        Descarcă ecusoanele\n"
+"                        Descărcați ecusoanele\n"
 "                    </a>\n"
 "                    <t t-if=\"not object.company_id.uses_default_logo\">\n"
 "                        <img t-att-src=\"'/logo.png?company=%s' % "
@@ -924,7 +923,7 @@ msgstr ""
 "                    <table style=\"width: auto;\">\n"
 "                        <tr>\n"
 "                            <td>\n"
-"                                <strong>Adaugă acest eveniment în calendar</"
+"                                <strong>Adăugați evenimentul în calendar</"
 "strong>\n"
 "                            </td>\n"
 "                            <td>\n"
@@ -1179,7 +1178,7 @@ msgstr ""
 "and event_address.static_map_url_is_valid\" t-att-"
 "src=\"event_address.static_map_url\" style=\"vertical-align:bottom; width: "
 "100%;\" alt=\"Google Maps\">\n"
-"                                    <t t-else=\"\">Vezi locația pe Google "
+"                                    <t t-else=\"\">Vedeți locația pe Google "
 "Maps</t>\n"
 "                                </a>\n"
 "                            </div>\n"
@@ -1658,14 +1657,14 @@ msgstr ""
 "decoration: none !important; font-weight: 400; background-color: {"
 "{object.event_id.company_id.email_secondary_color or '#875A7B'}}; border-"
 "radius:3px\">\n"
-"                            Vezi biletele\n"
+"                            Vedeți biletele\n"
 "                        </a>\n"
 "                        <a t-else=\"event_website_url\" t-att-"
 "href=\"event_website_url\" target=\"_blank\" style=\"padding: 8px 12px; font-"
 "size: 12px; color: #FFFFFF; text-decoration: none !important; font-weight: "
 "400; background-color: #875A7B; border: 0px solid #875A7B; border-"
 "radius:3px\">\n"
-"                            Vezi online\n"
+"                            Vizualizați online\n"
 "                        </a>\n"
 "                    </div>\n"
 "                </td><td valign=\"middle\" align=\"right\">\n"
@@ -1721,7 +1720,7 @@ msgstr ""
 "                    <table style=\"width: auto;\">\n"
 "                        <tr>\n"
 "                            <td>\n"
-"                                <strong>Adaugă acest eveniment în calendar</"
+"                                <strong>Adăugați evenimentul în calendar</"
 "strong>\n"
 "                            </td>\n"
 "                            <td>\n"
@@ -1974,7 +1973,7 @@ msgstr ""
 "event_address.static_map_url_is_valid\" t-attf-src=\"{{ "
 "event_address.static_map_url }}\" style=\"vertical-align:bottom; width: "
 "100%;\" alt=\"Google Maps\">\n"
-"                                <span t-else=\"\">Vezi locația pe Google "
+"                                <span t-else=\"\">Vedeți locația pe Google "
 "Maps</span>\n"
 "                            </a>\n"
 "                        </div>\n"
@@ -2476,14 +2475,14 @@ msgstr ""
 "decoration: none !important; font-weight: 400; background-color: {"
 "{object.event_id.company_id.email_secondary_color or '#875A7B'}}; border-"
 "radius:3px\">\n"
-"                            Vezi biletele\n"
+"                            Vedeți biletele\n"
 "                        </a>\n"
 "                        <a t-else=\"event_website_url\" t-att-"
 "href=\"event_website_url\" target=\"_blank\" style=\"padding: 8px 12px; font-"
 "size: 12px; color: #FFFFFF; text-decoration: none !important; font-weight: "
 "400; background-color: #875A7B; border: 0px solid #875A7B; border-"
 "radius:3px\">\n"
-"                            Vezi online\n"
+"                            Vizualizați online\n"
 "                        </a>\n"
 "                    </div>\n"
 "                </td><td valign=\"middle\" align=\"right\">\n"
@@ -2556,7 +2555,7 @@ msgstr ""
 "                    <table style=\"width: auto;\">\n"
 "                        <tr>\n"
 "                            <td>\n"
-"                                <strong>Adaugă acest eveniment în calendar</"
+"                                <strong>Adăugați evenimentul în calendar</"
 "strong>\n"
 "                            </td>\n"
 "                            <td>\n"
@@ -2811,7 +2810,7 @@ msgstr ""
 "and event_address.static_map_url_is_valid\" t-att-"
 "src=\"event_address.static_map_url\" style=\"vertical-align:bottom; width: "
 "100%;\" alt=\"Google Maps\">\n"
-"                                    <t t-else=\"\">Vezi locația pe Google "
+"                                    <t t-else=\"\">Vedeți locația pe Google "
 "Maps</t>\n"
 "                                </a>\n"
 "                            </div>\n"
@@ -2858,7 +2857,7 @@ msgstr "O întrebare implicită trebuie să fie reutilizabilă."
 #: model:ir.model.fields,help:event.field_event_type_ticket__description
 msgid ""
 "A description of the ticket that you want to communicate to your customers."
-msgstr "O descriere a biletului pe care doriți să le comunicați clienților."
+msgstr "O descriere a biletului pe care doriți să o comunicați clienților."
 
 #. module: event
 #. odoo-python
@@ -2883,15 +2882,15 @@ msgid ""
 "A slot end hour must be later than its start hour.\n"
 "%s"
 msgstr ""
-"Ora de încheiere a unui slot trebuie să fie ulterioară orei de începere a "
-"acestuia.\n"
+"Ora de încheiere a unui interval trebuie să fie ulterioară orei de începere "
+"a acestuia.\n"
 "%s"
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_slot.py:0
 msgid "A slot hour must be between 0:00 and 23:59."
-msgstr "O oră de slot trebuie să fie între 0:00 și 23:59."
+msgstr "Ora unui interval trebuie să fie între 0:00 și 23:59."
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_event__badge_format__a4_french_fold
@@ -2906,7 +2905,7 @@ msgstr "A6"
 #. module: event
 #: model:portal.entry,description:event.portal_events_client
 msgid "Access all your event tickets"
-msgstr "Accesează toate biletele evenimentului"
+msgstr "Accesați toate biletele evenimentului"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_needaction
@@ -2930,7 +2929,7 @@ msgstr "Activități"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
 msgid "Activities of"
-msgstr "Activitățile lui"
+msgstr "Activitățile utilizatorului"
 
 #. module: event
 #: model:event.tag.category,name:event.event_tag_category_2
@@ -2941,7 +2940,7 @@ msgstr "Activitate"
 #: model:ir.model.fields,field_description:event.field_event_event__activity_exception_decoration
 #: model:ir.model.fields,field_description:event.field_event_registration__activity_exception_decoration
 msgid "Activity Exception Decoration"
-msgstr "Activitate Excepție Decorare"
+msgstr "Indicatorul vizual al excepției activității"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__activity_plans_ids
@@ -2964,13 +2963,14 @@ msgstr "Pictograma tipului de activitate"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
 msgid "Activity type"
-msgstr "Tip activitate"
+msgstr "Tip de activitate"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
 msgid "Add a description that will appear as a tooltip for this stage"
 msgstr ""
-"Adăugați o descriere care va apărea ca un tooltip pentru această etapă."
+"Adăugați o descriere care va fi afișată ca mesaj explicativ pentru această "
+"etapă"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
@@ -2983,8 +2983,8 @@ msgid ""
 "Add a navigation menu to your event web pages with schedule, tracks, a track "
 "proposal form, etc."
 msgstr ""
-"Adăugare meniu navigare la paginile dvs. web de eveniment cu programare, "
-"piese, un formular de propunere de piese etc."
+"Adăugați un meniu de navigare la paginile web ale evenimentului, cu "
+"programul, sesiunile, un formular de propunere a sesiunilor etc."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -3012,7 +3012,7 @@ msgstr ""
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__address_search
 msgid "Address"
-msgstr "Adresa"
+msgstr "Adresă"
 
 #. module: event
 #: model:res.groups,name:event.group_event_manager
@@ -3022,7 +3022,7 @@ msgstr "Administrator"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_website_event_exhibitor
 msgid "Advanced Sponsors"
-msgstr "Sponsori Avansați"
+msgstr "Sponsori de nivel superior"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__interval_type__after_sub
@@ -3064,7 +3064,7 @@ msgid ""
 "All the communication emails sent to attendees will be translated in this "
 "language."
 msgstr ""
-"Toate emailurile de comunicare trimise participanților vor fi traduse în "
+"Toate e-mailurile de informare trimise participanților vor fi traduse în "
 "această limbă."
 
 #. module: event
@@ -3101,10 +3101,10 @@ msgid ""
 "        Special discount codes will be handed out during the various "
 "streams, make sure to be there on time."
 msgstr ""
-"Și de data aceasta, intrăm pe deplin ONLINE! Ne întâlnește în fluxurile "
-"noastre live din confortul casei tale.<br>\n"
-"        Coduri speciale de reducere vor fi distribuite în timpul diferitelor "
-"fluxuri, asigurați-vă că sunteți acolo la timp."
+"Și de data aceasta, evenimentul va fi complet ONLINE! Alăturați-vă "
+"transmisiunilor noastre în direct din confortul propriei locuințe.<br>\n"
+"        În timpul transmisiunilor vor fi oferite coduri speciale de "
+"reducere; nu ratați ocazia."
 
 #. module: event
 #: model:event.stage,name:event.event_stage_announced
@@ -3114,7 +3114,7 @@ msgstr "Anunțat"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question_answer__name
 msgid "Answer"
-msgstr "Raspuns"
+msgstr "Răspuns"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.action_event_registration_report
@@ -3122,7 +3122,7 @@ msgstr "Raspuns"
 #: model_terms:ir.ui.view,arch_db:event.event_registration_answer_view_pivot
 #: model_terms:ir.ui.view,arch_db:event.event_registration_answer_view_tree
 msgid "Answer Breakdown"
-msgstr "Răspuns la defalcare"
+msgstr "Defalcarea răspunsurilor"
 
 #. module: event
 #. odoo-javascript
@@ -3151,7 +3151,7 @@ msgid ""
 "Around one hundred ballons will simultaneously take flight and turn the sky "
 "into a beautiful canvas of colours."
 msgstr ""
-"Aproximativ o sută de baloane vor lua zbor simultan și vor transforma cerul "
+"Aproximativ o sută de baloane vor zbura simultan și vor transforma cerul "
 "într-o frumoasă pânză de culori."
 
 #. module: event
@@ -3174,16 +3174,16 @@ msgid ""
 "founded TinyERP. This was the first phase of OpenERP which would later "
 "became Odoo, the most installed open-source business software worldwide."
 msgstr ""
-"La doar 13 ani, John DOE începe deja să dezvolte primele sale aplicații de "
-"afaceri pentru clienți. După stăpânirea ingineriei civile, a fondat TinyERP. "
-"Aceasta a fost prima fază a OpenERP, care va deveni ulterior Odoo, cel mai "
-"instalat software de afaceri open-source la nivel mondial"
+"La doar 13 ani, John DOE începuse deja să dezvolte primele sale aplicații de "
+"afaceri pentru clienți. După ce a absolvit studiile de inginerie civilă, a "
+"fondat TinyERP. Aceasta a fost prima etapă a OpenERP, care avea să devină "
+"ulterior Odoo, cel mai instalat software open-source pentru afaceri din lume."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_attachment_count
 #: model:ir.model.fields,field_description:event.field_event_registration__message_attachment_count
 msgid "Attachment Count"
-msgstr "Număr atașamente"
+msgstr "Număr de atașamente"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -3195,13 +3195,13 @@ msgstr "Prezență"
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Attended"
-msgstr "Participare"
+msgstr "A participat"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__date_closed
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Attended Date"
-msgstr "Data Participării"
+msgstr "Data participării"
 
 #. module: event
 #. odoo-python
@@ -3232,12 +3232,12 @@ msgstr "Listă participanți"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__name
 msgid "Attendee Name"
-msgstr "Nume Participant"
+msgstr "Numele participantului"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__registration_answer_choice_ids
 msgid "Attendee Selection Answers"
-msgstr "Selecție de răspunsuri ale participanților"
+msgstr "Răspunsuri la întrebările cu selecție"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.attendee_list
@@ -3264,7 +3264,10 @@ msgid ""
 "Attendees\n"
 "                                    <span invisible=\"not is_multi_slots\"> "
 "per slot</span>"
-msgstr "Participanți <span invisible=\"not is_multi_slots\"> e pe slot</span>"
+msgstr ""
+"Participanți\n"
+"                                    <span invisible=\"not is_multi_slots\"> "
+"pe interval</span>"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__seats_available
@@ -3344,7 +3347,7 @@ msgstr "Înainte de începerea evenimentului"
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_event__kanban_state__blocked
 msgid "Blocked"
-msgstr "Blocat(ă)"
+msgstr "Blocat"
 
 #. module: event
 #: model:res.partner,website_short_description:event.res_partner_event_1
@@ -3378,8 +3381,8 @@ msgid ""
 "Bring your outdoor field hockey season to the next level by taking the field "
 "at this 9th annual Field Hockey tournament."
 msgstr ""
-"Aduceți sezonul de hochei pe câmp în aer liber la nivelul următor luând "
-"terenul la acest al 9-lea turneu anual de hochei pe câmp."
+"Ridicați la un nou nivel sezonul de hochei pe iarbă în aer liber, "
+"participând la cea de-a 9-a ediție anuală a turneului."
 
 #. module: event
 #: model:event.event,name:event.event_4
@@ -3400,7 +3403,7 @@ msgstr "Anulează"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form
 msgid "Cancel Registration"
-msgstr "Anulează Înregistrarea"
+msgstr "Anulează înregistrarea"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_event__kanban_state__cancel
@@ -3431,8 +3434,8 @@ msgid ""
 "Chamber Works reserves the right to cancel, re-name or re-locate the event "
 "or change the dates on which it is held."
 msgstr ""
-"Chamber Works își rezervă dreptul de a anula, redenumi sau re-localiza "
-"evenimentul sau de a modifica datele la care a avut loc."
+"Chamber Works își rezervă dreptul de a anula evenimentul, de a-i schimba "
+"numele sau locația ori de a modifica datele desfășurării."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_question__once_per_order
@@ -3462,12 +3465,12 @@ msgstr "Închide"
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__color
 #: model:ir.model.fields,field_description:event.field_event_slot__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_tag__color
 msgid "Color Index"
-msgstr "Index Culori"
+msgstr "Index de culoare"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.action_event_registration_report
@@ -3479,7 +3482,7 @@ msgstr "Reveniți odată ce aveți înregistrări pentru a vedea răspunsurile."
 #: model_terms:res.partner,website_description:event.res_partner_event_3
 #: model_terms:res.partner,website_description:event.res_partner_event_4
 msgid "Come see us live, we hope to meet you!"
-msgstr "Veniți să ne vedeți live, sperăm să vă cunoaștem!"
+msgstr "Veniți la eveniment; sperăm să ne întâlnim!"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -3537,7 +3540,7 @@ msgstr "Conferință pentru Arhitecți"
 #. module: event
 #: model_terms:event.event,description:event.event_0
 msgid "Conferences, workshops and trainings will be organized in 6 rooms:"
-msgstr "Conferințe, ateliere și instruiri vor fi organizate în 6 săli:"
+msgstr "Conferințele, atelierele și cursurile se vor desfășura în 6 săli:"
 
 #. module: event
 #: model:ir.model,name:event.model_res_config_settings
@@ -3580,7 +3583,7 @@ msgstr "Țară"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Create Booths and manage their reservations"
-msgstr "Creați standuri și gestionați rezervările lor"
+msgstr "Creați standuri și gestionați rezervările acestora"
 
 #. module: event
 #: model:ir.model,website_form_label:event.model_res_partner
@@ -3645,7 +3648,7 @@ msgstr "Creat de"
 #: model:ir.model.fields,field_description:event.field_event_type_mail__create_date
 #: model:ir.model.fields,field_description:event.field_event_type_ticket__create_date
 msgid "Created on"
-msgstr "Creat în"
+msgstr "Creat la"
 
 #. module: event
 #: model:event.tag,name:event.event_tag_category_2_tag_1
@@ -3691,9 +3694,8 @@ msgid ""
 "you will not be able to sell tickets anymore. Set 0 to ignore this rule set "
 "as unlimited."
 msgstr ""
-"Definiți numărul de bilete disponibile. Dacă aveți prea multe înregistrări, "
-"nu veți mai putea vinde bilete. Setați 0 pentru a ignora acest set de reguli "
-"ca nelimitat."
+"Definiți numărul de bilete disponibile. Dacă înscrierile depășesc limita, nu "
+"veți mai putea vinde bilete. Setați valoarea la 0 pentru a dezactiva limita."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__description
@@ -3720,7 +3722,7 @@ msgstr "Descoperiți cum să dezvoltați o afacere durabilă cu experții noștr
 #. module: event
 #: model_terms:res.partner,website_description:event.res_partner_event_1
 msgid "Discover more"
-msgstr "Descoperă mai mult"
+msgstr "Află mai multe"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_digest_digest__display_name
@@ -3760,7 +3762,7 @@ msgstr "Afișează fusul orar"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__sequence
 msgid "Display order"
-msgstr "Afișare comandă"
+msgstr "Ordinea de afișare"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_full_page_ticket
@@ -3770,7 +3772,7 @@ msgstr "Descărcați biletele"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_full_page_ticket
 msgid "Download Tickets <i class=\"oi ms-1\" data-icon=\"download\"/>"
-msgstr "Descărcați biletele<i class=\"oi ms-1\" data-icon=\"download\"/>"
+msgstr "Descărcați biletele <i class=\"oi ms-1\" data-icon=\"download\"/>"
 
 #. module: event
 #: model_terms:event.event,description:event.event_2
@@ -3778,9 +3780,9 @@ msgid ""
 "During this conference, our team will give a detailed overview of our "
 "business applications. You’ll know all the benefits of using it."
 msgstr ""
-"În timpul acestei conferințe, echipa noastră va oferi o prezentare detaliată "
-"a aplicațiilor noastre de afaceri. Veți cunoaște toate avantajele utilizării "
-"acestuia."
+"În timpul acestei conferințe, echipa noastră va prezenta în detaliu "
+"aplicațiile noastre de afaceri. Veți afla toate avantajele utilizării "
+"acestora."
 
 #. module: event
 #. odoo-javascript
@@ -3793,12 +3795,12 @@ msgstr "Editează biletul"
 #: model:ir.model.fields,field_description:event.field_event_registration__email
 #: model:ir.model.fields.selection,name:event.selection__event_question__question_type__email
 msgid "Email"
-msgstr "Email"
+msgstr "E-mail"
 
 #. module: event
 #: model:ir.model,name:event.model_mail_template
 msgid "Email Template"
-msgstr "Șablon email"
+msgstr "Șablon de e-mail"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -3813,9 +3815,10 @@ msgid ""
 "- Set to 0 or 1 to disable.\n"
 "- Enter 2 or more to define the maximum number of allowed entries."
 msgstr ""
-"Activează biletele cu intrări multiple\n"
-"- Setează 0 sau 1 pentru dezactivare.\n"
-"- Introdu 2 sau mai multe pentru a defini numărul maxim de intrări permise."
+"Activați biletele cu intrări multiple\n"
+"- Setați la 0 sau 1 pentru a dezactiva funcția.\n"
+"- Introduceți 2 sau mai multe pentru a defini numărul maxim de intrări "
+"permise."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_res_config_settings__use_event_barcode
@@ -3827,7 +3830,7 @@ msgstr ""
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__date_end
 msgid "End Date"
-msgstr "Dată sfârșit"
+msgstr "Data încheierii"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_slot__end_datetime
@@ -3837,7 +3840,7 @@ msgstr "Data de sfârșit"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_stage__pipe_end
 msgid "End Stage"
-msgstr "Încheiere Stadiu"
+msgstr "Etapă finală"
 
 #. module: event
 #: model:event.stage,name:event.event_stage_done
@@ -3853,7 +3856,7 @@ msgstr "Ora de încheiere"
 #: model:event.event,subtitle:event.event_2
 msgid "Enhance your architectural business and improve professional skills."
 msgstr ""
-"Îmbunătățiți afacerea dvs. de arhitectură și îmbunătățiți abilitățile "
+"Dezvoltați-vă afacerea de arhitectură și îmbunătățiți-vă competențele "
 "profesionale."
 
 #. module: event
@@ -3890,7 +3893,7 @@ msgstr "Eveniment"
 #. module: event
 #: model:ir.model,name:event.model_event_mail
 msgid "Event Automated Mailing"
-msgstr "Trimitere Automată Evenimente"
+msgstr "Trimitere automată de e-mailuri pentru evenimente"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__event_type_id
@@ -3899,43 +3902,43 @@ msgstr "Trimitere Automată Evenimente"
 #: model_terms:ir.ui.view,arch_db:event.event_tag_category_view_tree
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 msgid "Event Category"
-msgstr "Categoria Evenimentului"
+msgstr "Categoria evenimentului"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_tag_view_form
 msgid "Event Category Tag"
-msgstr "Etichetă Categorie Eveniment"
+msgstr "Categorie de etichete pentru evenimente"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__event_end_date
 msgid "Event End Date"
-msgstr "Data de Sfârșit a Evenimentului"
+msgstr "Data încheierii evenimentului"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Event Gamification"
-msgstr "Competiție Eveniment"
+msgstr "Gamificarea evenimentelor"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form
 msgid "Event Information"
-msgstr "Informații Eveniment"
+msgstr "Informații despre eveniment"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_mail_form
 msgid "Event Mail Scheduler"
-msgstr "Planificator E-mail Eveniment"
+msgstr "Programarea e-mailurilor pentru eveniment"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_mail_tree
 msgid "Event Mail Schedulers"
-msgstr "Planificatori E-mail Eveniment"
+msgstr "Programări de e-mailuri pentru evenimente"
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/template_reference_field/field_event_mail_template_reference.js:0
 msgid "Event Mail Template Reference"
-msgstr "Referință șablon email eveniment"
+msgstr "Referință la șablonul de e-mail al evenimentului"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_view_activity
@@ -3951,13 +3954,13 @@ msgstr "Organizarea evenimentului"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__event_organizer_id
 msgid "Event Organizer"
-msgstr "Organizator Eveniment"
+msgstr "Organizatorul evenimentului"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.event_question_action
 #: model:ir.model,name:event.model_event_question
 msgid "Event Question"
-msgstr "Întrebare Eveniment"
+msgstr "Întrebare despre eveniment"
 
 #. module: event
 #: model:ir.model,name:event.model_event_question_answer
@@ -3980,7 +3983,7 @@ msgstr "Înregistrare eveniment"
 #. module: event
 #: model:ir.model,name:event.model_event_registration_answer
 msgid "Event Registration Answer"
-msgstr "Răspuns la înregistrarea evenimentului"
+msgstr "Răspuns la înregistrarea la eveniment"
 
 #. module: event
 #. odoo-python
@@ -3991,28 +3994,28 @@ msgstr "Înregistrări eveniment"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__event_user_id
 msgid "Event Responsible"
-msgstr "Responsabil Eveniment"
+msgstr "Responsabilul evenimentului"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_share_url
 msgid "Event Share URL"
-msgstr "URL de partajare eveniment"
+msgstr "URL de distribuire a evenimentului"
 
 #. module: event
 #: model:ir.model,name:event.model_event_slot
 msgid "Event Slot"
-msgstr "Slot eveniment"
+msgstr "Intervalul evenimentului"
 
 #. module: event
 #: model:ir.model,name:event.model_event_stage
 msgid "Event Stage"
-msgstr "Stadiu Eveniment"
+msgstr "Etapă a evenimentului"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.event_stage_action
 #: model:ir.ui.menu,name:event.event_stage_menu
 msgid "Event Stages"
-msgstr "Stadii Evenimente"
+msgstr "Etapele evenimentelor"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__event_begin_date
@@ -4028,14 +4031,14 @@ msgstr "Etichetă Eveniment"
 #. module: event
 #: model:ir.model,name:event.model_event_tag_category
 msgid "Event Tag Category"
-msgstr "Categorie Etichetă Eveniment"
+msgstr "Categorie de etichete pentru eveniment"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.event_tag_category_action_tree
 #: model:ir.ui.menu,name:event.menu_event_category
 #: model_terms:ir.ui.view,arch_db:event.event_tag_view_tree
 msgid "Event Tags Categories"
-msgstr "Categorie Etichete Eveniment"
+msgstr "Categorii de etichete pentru evenimente"
 
 #. module: event
 #: model:ir.model,name:event.model_event_type
@@ -4043,25 +4046,25 @@ msgstr "Categorie Etichete Eveniment"
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_tree
 msgid "Event Template"
-msgstr "Șablon Eveniment"
+msgstr "Șablon de eveniment"
 
 #. module: event
 #: model:ir.model,name:event.model_event_type_ticket
 #: model_terms:ir.ui.view,arch_db:event.event_type_ticket_view_form_from_type
 msgid "Event Template Ticket"
-msgstr "Bilet Șablon Eveniment"
+msgstr "Bilet pentru șablonul de eveniment"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_type_ticket_view_tree_from_type
 msgid "Event Template Tickets"
-msgstr "Bilete Șablon Eveniment"
+msgstr "Bilete pentru șabloanele de eveniment"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.action_event_type
 #: model:ir.ui.menu,name:event.menu_event_type
 #: model_terms:ir.ui.view,arch_db:event.event_type_view_search
 msgid "Event Templates"
-msgstr "Șabloane Eveniment"
+msgstr "Șabloane de eveniment"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.action_event_type
@@ -4071,20 +4074,21 @@ msgid ""
 "\"Workshop\",\n"
 "                \"Roadshow\", \"Online Webinar\", etc)."
 msgstr ""
-"Șabloanele de eveniment combină configurații pe care le folosiți frecvent și "
-"sunt de obicei bazate pe tipurile de evenimente pe care le organizați (ex: "
-"\"Workshop\", \"Roadshow\", \"Webinar online\" etc)."
+"Șabloanele de eveniment reunesc setările folosite frecvent și se\n"
+"                bazează de obicei pe tipurile de evenimente pe care le "
+"organizați (de ex. „atelier”,\n"
+"                „eveniment itinerant”, „webinar online” etc.)."
 
 #. module: event
 #: model:ir.model,name:event.model_event_event_ticket
 #: model:ir.model.fields,field_description:event.field_event_event__event_ticket_ids
 msgid "Event Ticket"
-msgstr "Bilet"
+msgstr "Bilet de eveniment"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_type_mail__event_type_id
 msgid "Event Type"
-msgstr "Tipul Evenimentului"
+msgstr "Tipul evenimentului"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question__event_type_ids
@@ -4094,7 +4098,7 @@ msgstr "Tipuri de evenimente"
 #. module: event
 #: model:ir.actions.act_window,name:event.event_registration_action_tree
 msgid "Event registrations"
-msgstr "Înregistrări Eveniment"
+msgstr "Înregistrări la evenimente"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.event_stage_action
@@ -4102,33 +4106,33 @@ msgid ""
 "Event stages are used to track the progress of an Event from its origin "
 "until its conclusion."
 msgstr ""
-"Stadiile evenimentelor sunt folosite pentru a urmări progresul unui "
-"eveniment de la început până la final."
+"Etapele evenimentului vă ajută să-i urmăriți progresul de la început până la "
+"încheiere."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_form_view
 msgid "Event's Ticket"
-msgstr "Biletul Evenimentului"
+msgstr "Biletul evenimentului"
 
 #. module: event
 #: model:ir.actions.server,name:event.event_mail_scheduler_ir_actions_server
 msgid "Event: Mail Scheduler"
-msgstr "Eveniment: Planificator E-mail"
+msgstr "Eveniment: programarea e-mailurilor"
 
 #. module: event
 #: model:mail.template,name:event.event_registration_mail_template_badge
 msgid "Event: Registration Badge"
-msgstr "Eveniment: Înregistrare Badge"
+msgstr "Eveniment: insignă de înregistrare"
 
 #. module: event
 #: model:mail.template,name:event.event_subscription
 msgid "Event: Registration Confirmation"
-msgstr "Eveniment: Confirmare Înregistrare"
+msgstr "Eveniment: confirmarea înregistrării"
 
 #. module: event
 #: model:mail.template,name:event.event_reminder
 msgid "Event: Reminder"
-msgstr "Eveniment: Memento"
+msgstr "Eveniment: memento"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.action_event_view
@@ -4149,7 +4153,7 @@ msgstr "Evenimente"
 #. module: event
 #: model:ir.actions.act_window,name:event.action_event_mail
 msgid "Events Mail Schedulers"
-msgstr "Planificatori E-mail Eveniment"
+msgstr "Programări de e-mailuri pentru evenimente"
 
 #. module: event
 #: model:ir.module.module,shortdesc:base.module_event
@@ -4160,7 +4164,7 @@ msgstr "Organizarea evenimentelor"
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_tree
 msgid "Events Stage"
-msgstr "Stadii Evenimente"
+msgstr "Etapele evenimentelor"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_stage__pipe_end
@@ -4184,13 +4188,13 @@ msgid ""
 "studies, methodology or developments. Be there and see directly from the "
 "source the features of the new version!"
 msgstr ""
-"În fiecare an invităm comunitatea noastră, partenerii și utilizatorii finali "
-"să vină și să ne întâlnească! Este un eveniment ideal pentru a ne reuni și a "
-"prezenta noi funcții, planul versiunilor viitoare, realizările software-"
-"ului, ateliere, sesiuni de instruire, etc ...\n"
-"            Acest eveniment este de asemenea o ocazie de a prezenta cazurile "
-"de studiu ale partenerilor noștri, metodologia sau dezvoltările. Fiți acolo "
-"și vedeați direct de la sursă funcțiile versiunii noi!"
+"În fiecare an, invităm comunitatea, partenerii și utilizatorii finali să ni "
+"se alăture și să ne cunoască! Este evenimentul ideal pentru a ne întâlni și "
+"a prezenta funcționalități noi, planurile pentru versiunile viitoare, "
+"realizările software-ului, ateliere și sesiuni de instruire etc.\n"
+"            Totodată, partenerii noștri își pot prezenta studiile de caz, "
+"metodologia sau dezvoltările. Veniți să descoperiți direct de la sursă "
+"funcționalitățile noii versiuni!"
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -4200,20 +4204,20 @@ msgid ""
 "of future versions, achievements of the software, workshops, training "
 "sessions, etc...."
 msgstr ""
-"În fiecare an, invităm comunitatea noastră, partenerii și utilizatorii "
-"finali să vină să ne întâlnească! Este evenimentul ideal pentru a ne reuni "
-"și a prezenta noi caracteristici, foaia de parcurs a versiunilor viitoare, "
-"realizările software-ului, ateliere, sesiuni de formare etc."
+"În fiecare an, invităm comunitatea, partenerii și utilizatorii finali să ni "
+"se alăture. Este ocazia ideală să ne întâlnim și să prezentăm "
+"funcționalități noi, planurile pentru versiunile viitoare, realizările "
+"software-ului, ateliere și sesiuni de instruire etc."
 
 #. module: event
 #: model:event.type,name:event.event_type_0
 msgid "Exhibition"
-msgstr "Expoziţie"
+msgstr "Expoziție"
 
 #. module: event
 #: model:event.event,subtitle:event.event_3
 msgid "Experience live music, local food and beverages."
-msgstr "Experimentați muzică live, mâncare și băuturi locale."
+msgstr "Bucurați-vă de muzică live, mâncare și băuturi locale."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_slot__end_hour
@@ -4227,8 +4231,8 @@ msgid ""
 "Finished events. Odoo will automatically move them to this stage once their "
 "end date has passed."
 msgstr ""
-"Evenimente finalizate. Odoo le va muta automat în această etapă după ce data "
-"de sfârșit a trecut."
+"Evenimente încheiate. Odoo le va muta automat în această etapă după "
+"depășirea datei de încheiere."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_stage__fold
@@ -4295,10 +4299,9 @@ msgid ""
 "attendees), above this number the registrations are not accepted. If the "
 "event has multiple slots, this maximum number is applied per slot."
 msgstr ""
-"Pentru fiecare eveniment puteți defini un număr maxim de locuri (număr de "
-"participanți), peste acest număr înregistrările nu sunt acceptate. Dacă "
-"evenimentul are mai multe sloturi, acest număr maxim se aplică pentru "
-"fiecare slot."
+"Pentru fiecare eveniment, puteți stabili numărul maxim de locuri (numărul de "
+"participanți); înscrierile peste această limită nu sunt acceptate. Dacă "
+"evenimentul are mai multe intervale, limita se aplică fiecărui interval."
 
 #. module: event
 #: model:event.event.ticket,description:event.event_0_ticket_1
@@ -4308,7 +4311,7 @@ msgstr "Pentru doar 10, aveți acces la catering. Da, da."
 #. module: event
 #: model:event.event.ticket,name:event.event_0_ticket_0
 msgid "Free"
-msgstr "Disponibil"
+msgstr "Gratuit"
 
 #. module: event
 #: model:event.event.ticket,description:event.event_0_ticket_0
@@ -4332,13 +4335,13 @@ msgid ""
 "From this dashboard you can report, analyze and detect trends regarding your "
 "event registrations."
 msgstr ""
-"De pe acest tablou de bord puteți raporta, analiza și detecta tendințe "
-"privind înregistrările dvs. de evenimente."
+"Din acest tablou de bord puteți raporta, analiza și identifica tendințe "
+"privind înscrierile la evenimente."
 
 #. module: event
 #: model:ir.actions.report,name:event.action_report_event_registration_full_page_ticket
 msgid "Full Page Ticket"
-msgstr "Tichet pe pagină întreagă"
+msgstr "Bilet pe o pagină întreagă"
 
 #. module: event
 #: model:ir.actions.report,name:event.action_report_event_event_full_page_ticket
@@ -4369,7 +4372,7 @@ msgstr "Întrebări generale"
 #. module: event
 #: model:event.event,subtitle:event.event_0
 msgid "Get Inspired • Stay Connected • Have Fun"
-msgstr "Inspirați-vă • Rămâneți conectat • Distrați-vă"
+msgstr "Inspirați-vă • Rămâneți în contact • Distrați-vă"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__mail_state
@@ -4399,14 +4402,13 @@ msgstr "API static Google Maps"
 #. module: event
 #: model:event.event,name:event.event_1
 msgid "Great Reno Ballon Race"
-msgstr "Mare cursă de baloane Reno"
+msgstr "Marea cursă de baloane din Reno"
 
 #. module: event
 #: model_terms:web_tour.tour,rainbow_man_message:event.event_tour
 msgid "Great! Now all you have to do is wait for your attendees to show up!"
 msgstr ""
-"Grozav! Acum tot ce trebuie să faceți este să așteptați ca participanții "
-"dvs. să apară!"
+"Minunat! Acum nu mai trebuie decât să așteptați sosirea participanților!"
 
 #. module: event
 #. odoo-javascript
@@ -4437,12 +4439,12 @@ msgstr ""
 #. module: event
 #: model_terms:event.event,description:event.event_3
 msgid "Here it is, the 12th edition of our Live Musical Festival!"
-msgstr "Iată, ediția a 12-a a Festivalului nostru de Muzică Live!"
+msgstr "Iată ediția a 12-a a Festivalului nostru de muzică live!"
 
 #. module: event
 #: model:event.event,name:event.event_5
 msgid "Hockey Tournament"
-msgstr "Turneu de Hockey"
+msgstr "Turneu de hochei"
 
 #. module: event
 #. odoo-javascript
@@ -4527,13 +4529,14 @@ msgstr "Selectare pictogramă"
 #: model:ir.model.fields,help:event.field_event_event__activity_exception_icon
 #: model:ir.model.fields,help:event.field_event_registration__activity_exception_icon
 msgid "Icon to indicate an exception activity."
-msgstr "Pictograma pentru a indica o activitate de excepție."
+msgstr "Pictogramă care indică o activitate excepțională."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__message_needaction
 #: model:ir.model.fields,help:event.field_event_registration__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr "Dacă este selectat, mesajele noi necesită atenția dumneavoastră."
+msgstr ""
+"Dacă este bifată această casetă, mesajele noi necesită atenția dumneavoastră."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__message_has_error
@@ -4541,7 +4544,7 @@ msgstr "Dacă este selectat, mesajele noi necesită atenția dumneavoastră."
 #: model:ir.model.fields,help:event.field_event_registration__message_has_error
 #: model:ir.model.fields,help:event.field_event_registration__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr "Dacă este bifată, unele mesaje au o eroare de livrare."
+msgstr "Dacă este bifată această casetă, unele mesaje au eșuat la livrare."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__start_sale_datetime
@@ -4553,7 +4556,7 @@ msgstr ""
 #. module: event
 #: model_terms:event.event,ticket_instructions:event.event_0
 msgid "If you don't have this ticket, you will <b>not</b> be allowed entry!"
-msgstr "Dacă nu aveți acest bilet, <b>nu</b> veți fi permisă intrarea!"
+msgstr "Dacă nu aveți acest bilet, <b>nu</b> vi se va permite intrarea!"
 
 #. module: event
 #: model_terms:event.event,description:event.event_5
@@ -4564,10 +4567,10 @@ msgid ""
 "                to chat with experienced players and trainers once the "
 "tournament is over!"
 msgstr ""
-"Dacă nu știi nimic despre hochei, aceasta este o introducere excelentă în "
-"acest sport minunat, deoarece vei putea vedea procesul de antrenament și vei "
-"avea timp\n"
-"să discuți cu jucători și antrenori experimentați după terminarea turneului!"
+"Dacă nu cunoașteți hocheiul, acest eveniment este o introducere excelentă în "
+"acest sport. Veți putea urmări un antrenament și veți avea timp\n"
+"                să discutați cu jucătorii și antrenorii experimentați după "
+"turneu!"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__interval_unit__now
@@ -4588,7 +4591,7 @@ msgstr "În desfășurare"
 #. module: event
 #: model:ir.model.fields,help:event.field_event_question__is_default
 msgid "Include by default in new events."
-msgstr "Includeți în mod implicit în evenimentele noi."
+msgstr "Includeți întrebarea în evenimentele noi în mod implicit."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__date_tz
@@ -4605,9 +4608,8 @@ msgid ""
 "Indicates when the communication is sent. If the event has multiple slots, "
 "the interval is related to each time slot instead of the whole event."
 msgstr ""
-"Indică momentul în care este trimisă comunicarea. Dacă evenimentul are mai "
-"multe intervale, intervalul se referă la fiecare interval de timp în parte, "
-"nu la întregul eveniment."
+"Indică momentul trimiterii comunicării. Dacă evenimentul are mai multe "
+"intervale, perioada se aplică fiecărui interval, nu întregului eveniment."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__ticket_entry_limit
@@ -4617,13 +4619,13 @@ msgstr "Limită inițială de intrări"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Insert dynamic Google Maps in your email templates"
-msgstr "Inserează Google Maps dinamic în șabloanele tale de email"
+msgstr "Inserați hărți Google Maps dinamice în șabloanele de e-mail"
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_barcode.xml:0
 msgid "Install"
-msgstr "Instalare"
+msgstr "Instalați"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__interval_nbr
@@ -4640,13 +4642,13 @@ msgstr "Introducere, CRM, Managementul vânzărilor"
 #. odoo-python
 #: code:addons/event/models/event_registration.py:0
 msgid "Invalid event / slot choice"
-msgstr "Eveniment/slot invalid"
+msgstr "Eveniment sau interval nevalid"
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_registration.py:0
 msgid "Invalid event / ticket choice"
-msgstr "Eveniment Nevalid / Alegere Bilet"
+msgstr "Eveniment sau bilet nevalid"
 
 #. module: event
 #. odoo-javascript
@@ -4657,22 +4659,22 @@ msgstr "Bilet invalid"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__sale_available
 msgid "Is Available"
-msgstr "Este Valabil"
+msgstr "Este disponibil"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__is_multi_slots
 msgid "Is Event Multi Slots"
-msgstr "Este evenimentul Multi Slots"
+msgstr "Evenimentul are intervale multiple"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__is_expired
 msgid "Is Expired"
-msgstr "Este Expirat"
+msgstr "A expirat"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__is_finished
 msgid "Is Finished"
-msgstr "Este Finalizat"
+msgstr "Este finalizat"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_is_follower
@@ -4683,17 +4685,17 @@ msgstr "Este urmăritor"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__is_multi_slots
 msgid "Is Multi Slots"
-msgstr "Este Multi Slots"
+msgstr "Are intervale multiple"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__is_one_day
 msgid "Is One Day"
-msgstr "Ești la o Zi"
+msgstr "Este de o zi"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__is_ongoing
 msgid "Is Ongoing"
-msgstr "Este în Curs de Desfășurare"
+msgstr "Este în desfășurare"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question__is_reusable
@@ -4704,14 +4706,14 @@ msgstr "Este reutilizabil"
 #. odoo-python
 #: code:addons/event/models/event_mail.py:0
 msgid "It failed with error %(error)s."
-msgstr "A eșuat cu eroarea „ %(error)s ”."
+msgstr "A eșuat cu eroarea „%(error)s”."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_type__seats_max
 msgid "It will select this default maximum value when you choose this event"
 msgstr ""
-"Va selecta aceasta valoare maxima implicita atunci cand alegeti acest "
-"eveniment"
+"La selectarea acestui eveniment, se va folosi această valoare maximă "
+"implicită"
 
 #. module: event
 #: model_terms:event.event,description:event.event_2
@@ -4738,12 +4740,12 @@ msgstr "Alătură-te celei mai mari curse de baloane din toate timpurile!"
 #: model_terms:event.event,description:event.event_6
 #: model_terms:ir.ui.view,arch_db:event.event_default_descripton
 msgid "Join us for this 24 hours Event"
-msgstr "Alăturați-vă pentru acest eveniment de 24 de ore"
+msgstr "Alăturați-vă nouă la acest eveniment de 24 de ore"
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
 msgid "Join us for this 3-day Event"
-msgstr "Alăturați-vă pentru acest eveniment de 3 zile"
+msgstr "Alăturați-vă nouă la acest eveniment de 3 zile"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__kanban_state
@@ -4763,7 +4765,7 @@ msgstr "Limba"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Last 30 days"
-msgstr "Ultimele 30 zile"
+msgstr "Ultimele 30 de zile"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__last_registration_id
@@ -4826,13 +4828,13 @@ msgstr "Activități întârziate"
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Let's create your first <b>event</b>."
-msgstr "Să-ți creăm primul <b>eveniment</b>."
+msgstr "Creați primul <b>eveniment</b>."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__seats_limited
 #: model:ir.model.fields,field_description:event.field_event_type_ticket__seats_limited
 msgid "Limit Attendees"
-msgstr "Limită participanți"
+msgstr "Limită de participanți"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__seats_limited
@@ -4840,17 +4842,17 @@ msgstr "Limită participanți"
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 msgid "Limit Registrations"
-msgstr "Limitare Înregistrări"
+msgstr "Limită de înscrieri"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__limit_max_per_order
 msgid "Limit per Order"
-msgstr "Limită per comandă"
+msgstr "Limită pe comandă"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__event_url
 msgid "Link where the online event will take place."
-msgstr "Link către locul unde va avea loc evenimentul online."
+msgstr "Link către pagina evenimentului online."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -4860,7 +4862,7 @@ msgstr "Difuzare în direct"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_website_event_track_live
 msgid "Live Mode"
-msgstr "Mod Live"
+msgstr "Mod live"
 
 #. module: event
 #: model:event.event,name:event.event_3
@@ -4873,44 +4875,44 @@ msgstr "Festivalul de muzică live"
 #: model:ir.model.fields.selection,name:event.selection__event_type_mail__notification_type__mail
 #: model:ir.model.fields.selection,name:event.selection__event_type_mail__template_ref__mail_template
 msgid "Mail"
-msgstr "E-Mail"
+msgstr "E-mail"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__mail_registration_ids
 msgid "Mail Registration"
-msgstr "Înregistrare Mail"
+msgstr "Programare e-mail la înscriere"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_mail_ids
 #: model:ir.model.fields,field_description:event.field_event_type__event_type_mail_ids
 msgid "Mail Schedule"
-msgstr "Programare Mail"
+msgstr "Programarea e-mailurilor"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail_registration__scheduler_id
 #: model:ir.model.fields,field_description:event.field_event_mail_slot__scheduler_id
 msgid "Mail Scheduler"
-msgstr "Programator Mail"
+msgstr "Programare e-mail"
 
 #. module: event
 #: model:ir.ui.menu,name:event.menu_event_mail_schedulers
 msgid "Mail Schedulers"
-msgstr "Programatori Mail"
+msgstr "Programări de e-mailuri"
 
 #. module: event
 #: model:ir.model,name:event.model_event_type_mail
 msgid "Mail Scheduling on Event Category"
-msgstr "Programare Eveniment pe Categorie Eveniment"
+msgstr "Programarea e-mailurilor pentru categoria de eveniment"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail_registration__mail_sent
 msgid "Mail Sent"
-msgstr "Mail Trimis"
+msgstr "E-mail trimis"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__mail_slot_ids
 msgid "Mail Slot"
-msgstr "Fanta pentru corespondență"
+msgstr "Interval de programare a e-mailurilor"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__main_registration_id
@@ -4921,7 +4923,7 @@ msgstr "Înscriere principală"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Manage & publish a schedule with tracks"
-msgstr "Gestionează și publică un program cu sesiuni"
+msgstr "Gestionați și publicați un program cu sesiuni"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_list
@@ -4944,7 +4946,7 @@ msgstr "Marc Demo"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_tree
 msgid "Mark as Attending"
-msgstr "Marcați ca participant"
+msgstr "Marchează ca prezent"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form
@@ -4966,14 +4968,14 @@ msgstr "Maximum"
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__seats_max
 #: model:ir.model.fields,field_description:event.field_event_type_ticket__seats_max
 msgid "Maximum Attendees"
-msgstr "Maximum de participanți"
+msgstr "Număr maxim de participanți"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__seats_max
 #: model:ir.model.fields,field_description:event.field_event_type__seats_max
 #: model_terms:ir.ui.view,arch_db:event.view_event_tree
 msgid "Maximum Seats"
-msgstr "Maximum de Locuri"
+msgstr "Număr maxim de locuri"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event_ticket__limit_max_per_order
@@ -4987,7 +4989,7 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_view_tree_from_event
 msgid "Maximum per slot"
-msgstr "Maxim pe slot"
+msgstr "Număr maxim pe interval"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__utm_medium_id
@@ -4999,7 +5001,7 @@ msgstr "Mediu"
 #: model:ir.model.fields,field_description:event.field_event_event__message_has_error
 #: model:ir.model.fields,field_description:event.field_event_registration__message_has_error
 msgid "Message Delivery error"
-msgstr "Eroare livrare mesaj"
+msgstr "Eroare la livrarea mesajului"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_ids
@@ -5016,7 +5018,7 @@ msgstr "Luni"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Multiple Slots"
-msgstr "Sloturi multiple"
+msgstr "Intervale multiple"
 
 #. module: event
 #: model:event.tag,name:event.event_tag_category_2_tag_2
@@ -5065,7 +5067,7 @@ msgstr "Nou(ă)"
 #: code:addons/event/static/src/views/event_slot/calendar/event_slot_calendar_controller.js:0
 #: code:addons/event/static/src/views/event_slot/list/event_slot_list_controller.js:0
 msgid "New Slot"
-msgstr "Slot nou"
+msgstr "Interval nou"
 
 #. module: event
 #. odoo-python
@@ -5074,14 +5076,14 @@ msgid ""
 "New attendance by this attendee created at %(attendance_datetime)s, see %"
 "(attendance_link)s"
 msgstr ""
-"Această persoană a participat pentru prima dată la %(attendance_datetime)s; "
-"vezi %(attendance_link)s"
+"A fost înregistrată o nouă prezență a acestui participant la %"
+"(attendance_datetime)s; consultați %(attendance_link)s"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__activity_calendar_event_id
 #: model:ir.model.fields,field_description:event.field_event_registration__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr "Următoarea activitate din calendar"
+msgstr "Următorul eveniment din calendarul activităților"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__activity_date_deadline
@@ -5093,7 +5095,7 @@ msgstr "Data limită pentru următoarea activitate"
 #: model:ir.model.fields,field_description:event.field_event_event__activity_summary
 #: model:ir.model.fields,field_description:event.field_event_registration__activity_summary
 msgid "Next Activity Summary"
-msgstr "Sumarul următoarei activități"
+msgstr "Rezumatul următoarei activități"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__activity_type_id
@@ -5109,12 +5111,12 @@ msgstr "Nu"
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.action_event_registration_report
 msgid "No Answers yet!"
-msgstr "Nu există răspunsuri încă!"
+msgstr "Încă nu există răspunsuri!"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.event_registration_action
 msgid "No Attendees expected yet!"
-msgstr "Nu sunt așteptați participanți încă!"
+msgstr "Încă nu sunt așteptați participanți!"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.act_event_registration_from_event
@@ -5122,7 +5124,7 @@ msgstr "Nu sunt așteptați participanți încă!"
 #: model_terms:ir.actions.act_window,help:event.event_registration_action_kanban
 #: model_terms:ir.actions.act_window,help:event.event_registration_action_stats_from_event
 msgid "No Attendees yet!"
-msgstr "Nu sunt participanți încă!"
+msgstr "Încă nu sunt participanți!"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.event_question_action
@@ -5178,8 +5180,8 @@ msgstr "Nimic programat încă!"
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Now that your event is ready, click here to move it to another stage."
 msgstr ""
-"Acum că evenimentul dvs. este gata, Click Aici pentru a-l muta într-un alt "
-"stadiu."
+"Acum că evenimentul este pregătit, faceți clic aici pentru a-l muta în altă "
+"etapă."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_needaction_counter
@@ -5197,13 +5199,13 @@ msgstr "Număr de participanți"
 #: model:ir.model.fields,field_description:event.field_event_event__seats_reserved
 #: model:ir.model.fields,field_description:event.field_event_slot__seats_reserved
 msgid "Number of Registrations"
-msgstr "Numărul de Înregistrări"
+msgstr "Număr de înregistrări"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__seats_taken
 #: model:ir.model.fields,field_description:event.field_event_slot__seats_taken
 msgid "Number of Taken Seats"
-msgstr "Număr locuri ocupate"
+msgstr "Număr de locuri ocupate"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_has_error_counter
@@ -5253,13 +5255,13 @@ msgstr "O dată per comandă"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Ongoing Events"
-msgstr "Evenimente în Curs"
+msgstr "Evenimente în curs"
 
 #. module: event
 #: model:event.tag,name:event.event_tag_category_3_tag_1
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
 msgid "Online"
-msgstr "Activ"
+msgstr "Online"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_kanban
@@ -5279,7 +5281,7 @@ msgstr "Expozanți online"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_website_event_sale
 msgid "Online Ticketing"
-msgstr "Bilet Online"
+msgstr "Vânzarea biletelor online"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -5306,13 +5308,13 @@ msgid ""
 "OpenElec Applications reserves the right to cancel, re-name or re-locate the "
 "event or change the dates on which it is held."
 msgstr ""
-"Aplicațiile OpenElec își rezervă dreptul de a anula, redenumi sau re-"
-"localiza evenimentul sau de a modifica datele la care a avut loc."
+"OpenElec Applications își rezervă dreptul de a anula evenimentul, de a-i "
+"schimba numele sau locația ori de a modifica datele desfășurării."
 
 #. module: event
 #: model:event.event,name:event.event_7
 msgid "OpenWood Collection Online Reveal"
-msgstr "Colecția OpenWood Reveal Online"
+msgstr "Dezvăluirea online a colecției OpenWood"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__organizer_id
@@ -5326,8 +5328,8 @@ msgid ""
 "Our newest collection will be revealed online! Interact with us on our live "
 "streams!"
 msgstr ""
-"Cea mai nouă colecție va fi dezvăluită online! Interacționați cu noi pe "
-"fluxurile noastre live!"
+"Cea mai nouă colecție va fi dezvăluită online! Interacționați cu noi în "
+"transmisiunile live!"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
@@ -5361,19 +5363,21 @@ msgstr "Număr de telefon"
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Pick a start date."
-msgstr "Alege o dată de început."
+msgstr "Alegeți o dată de început."
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Pick an end date."
-msgstr "Alege o dată de sfârșit."
+msgstr "Alegeți o dată de sfârșit."
 
 #. module: event
 #: model_terms:event.event,ticket_instructions:event.event_0
 msgid ""
 "Please come <b>at least</b> 30 minutes before the beginning of the event."
-msgstr "Vă rugăm să veniți <b>cel puțin</b> 30 de minute înainte de începerea"
+msgstr ""
+"Vă rugăm să ajungeți cu <b>cel puțin</b> 30 de minute înainte de începerea "
+"evenimentului."
 
 #. module: event
 #. odoo-python
@@ -5425,7 +5429,7 @@ msgstr "Proprietăți"
 #: model_terms:event.event,description:event.event_2
 msgid "Purchase, Sales &amp; Purchase management, Financial accounting."
 msgstr ""
-"Achiziție, Vânzări &amp; Managementul achizițiilor, Contabilitate financiară."
+"Achiziții, vânzări și gestionarea achizițiilor, contabilitate financiară."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.attendee_list
@@ -5461,7 +5465,7 @@ msgstr "Întrebări"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_website_event_track_quiz
 msgid "Quiz on Tracks"
-msgstr "Test pe melodii"
+msgstr "Test despre sesiuni"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__rating_ids
@@ -5479,8 +5483,7 @@ msgstr "Pregătit pentru etapa următoare"
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Ready to <b>organize events</b> in a few minutes? Let's get started!"
 msgstr ""
-"Sunteți gata să <b>organizați evenimente</b> în câteva minute? Haide să "
-"începem!"
+"Sunteți gata să <b>organizați evenimente</b> în câteva minute? Să începem!"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_registration__state__open
@@ -5516,7 +5519,7 @@ msgstr "Data înregistrării"
 #: model:res.groups,name:event.group_event_registration_desk
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Registration Desk"
-msgstr "Birou Înregistrare"
+msgstr "Birou de înregistrare"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__end_sale_datetime
@@ -5526,17 +5529,17 @@ msgstr "Înregistrare încheiată"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Registration ID"
-msgstr "Id Înregistrare"
+msgstr "ID-ul înregistrării"
 
 #. module: event
 #: model:ir.model,name:event.model_event_mail_registration
 msgid "Registration Mail Scheduler"
-msgstr "Planificator Mail de Înregistrare"
+msgstr "Programarea e-mailurilor pentru înregistrare"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_mail_form
 msgid "Registration Mails"
-msgstr "Mailuri Înregistrare"
+msgstr "E-mailuri de înregistrare"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__registration_properties_definition
@@ -5546,18 +5549,18 @@ msgstr "Proprietăți înregistrare"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__start_sale_datetime
 msgid "Registration Start"
-msgstr "Start Înregistrare"
+msgstr "Începutul înregistrărilor"
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_ticket.py:0
 msgid "Registration for %s"
-msgstr "Înregistrare pentru%s"
+msgstr "Înregistrare pentru %s"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_mail_form
 msgid "Registration mail"
-msgstr "Mail Înregistrare"
+msgstr "E-mail de înregistrare"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_registrations_open
@@ -5567,7 +5570,7 @@ msgstr "Înregistrare deschisă"
 #. module: event
 #: model:ir.actions.act_window,name:event.event_registration_action_stats_from_event
 msgid "Registration statistics"
-msgstr "Statistici Înregistrare"
+msgstr "Statistici de înregistrare"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_digest_digest__kpi_nbr_of_registrations
@@ -5604,7 +5607,7 @@ msgstr "Intrări rămase"
 #. odoo-python
 #: code:addons/event/models/event_mail.py:0
 msgid "Rendering of template failed with error: %(error)s."
-msgstr "Renderizarea șablonului a eșuat cu eroarea: %(error)s."
+msgstr "Generarea șablonului a eșuat cu eroarea: %(error)s."
 
 #. module: event
 #: model:ir.ui.menu,name:event.menu_reporting_events
@@ -5614,7 +5617,7 @@ msgstr "Raportare"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__seats_reserved
 msgid "Reserved Seats"
-msgstr "Locuri Rezervate"
+msgstr "Locuri rezervate"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__user_id
@@ -5632,7 +5635,7 @@ msgstr "Utilizator responsabil"
 #. module: event
 #: model:ir.actions.report,name:event.action_report_event_registration_responsive_html_ticket
 msgid "Responsive Html Full Page Ticket"
-msgstr "Bilet pagină întreagă HTML Responsiv"
+msgstr "Bilet HTML adaptabil, pe o pagină întreagă"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
@@ -5647,19 +5650,19 @@ msgstr "Strada Păcii 123"
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__mail_state__running
 msgid "Running"
-msgstr "În execuție"
+msgstr "În desfășurare"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_has_sms_error
 #: model:ir.model.fields,field_description:event.field_event_registration__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr "Eroare livrare SMS"
+msgstr "Eroare la livrarea SMS-ului"
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Save the ticket."
-msgstr "Salvează biletul."
+msgstr "Salvați biletul."
 
 #. module: event
 #. odoo-javascript
@@ -5670,13 +5673,13 @@ msgstr "Scanează sau atinge"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Schedule & Tracks"
-msgstr "Planificare și Trasee"
+msgstr "Program și sesiuni"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__scheduled_date
 #: model:ir.model.fields,field_description:event.field_event_mail_slot__scheduled_date
 msgid "Schedule Date"
-msgstr "Programați Data"
+msgstr "Data programată"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.action_event_view
@@ -5684,8 +5687,8 @@ msgid ""
 "Schedule and organize your events: handle registrations, send automated "
 "confirmation emails, sell tickets, etc."
 msgstr ""
-"Planificați și organizați evenimentele: gestionați înregistrările, trimiteți "
-"mailuri de confirmare automate, vânzare de bilete, etc."
+"Planificați și organizați evenimentele, gestionați înscrierile, trimiteți "
+"automat e-mailuri de confirmare, vindeți bilete etc."
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__mail_state__scheduled
@@ -5700,7 +5703,7 @@ msgstr "Oră planificată"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__mail_registration_ids
 msgid "Scheduler Emails"
-msgstr "Emailuri programate"
+msgstr "E-mailuri programate"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
@@ -5710,9 +5713,7 @@ msgstr "Căutare întrebare eveniment"
 #. module: event
 #: model_terms:event.event,description:event.event_5
 msgid "Seasoned Hockey Fans and curious people, this tournament is for you!"
-msgstr ""
-"Fani experimentați ai hocheiului și persoane curioase, acest turneu este "
-"pentru voi!"
+msgstr "Fani împătimiți ai hocheiului și curioși, acest turneu este pentru voi!"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -5734,7 +5735,7 @@ msgstr "Selectați participant"
 #. odoo-javascript
 #: code:addons/event/static/src/views/event_slot/calendar/event_slot_multi_selection_buttons.xml:0
 msgid "Select days to add slots"
-msgstr "Selectează zilele pentru a adăuga intervale"
+msgstr "Selectați zilele pentru a adăuga intervale"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_registration_answer_view_tree
@@ -5749,12 +5750,12 @@ msgstr "Selecție"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Sell tickets on your website"
-msgstr "Vinde bilete pe Website-ul tău"
+msgstr "Vindeți bilete pe site-ul dumneavoastră"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Sell tickets with Point of Sale"
-msgstr "Vinde bilete cu Punct de Vânzare"
+msgstr "Vindeți bilete prin Punctul de vânzare (POS)"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -5785,13 +5786,13 @@ msgstr "Trimis"
 msgid ""
 "Sent automatically to attendees if there is a reminder defined on the event"
 msgstr ""
-"Trimis automat participanților dacă există un amintire definită pentru "
+"Trimis automat participanților dacă a fost configurat un memento pentru "
 "eveniment"
 
 #. module: event
 #: model:mail.template,description:event.event_registration_mail_template_badge
 msgid "Sent automatically to someone after they registered to an event"
-msgstr "Trimis automat către cineva după ce s-au înregistrat la un eveniment"
+msgstr "Trimis automat unei persoane după înscrierea la eveniment"
 
 #. module: event
 #: model:mail.template,description:event.event_subscription
@@ -5822,8 +5823,8 @@ msgid ""
 "Shangai Pterocarpus Furniture brings honesty and seriousness to wood "
 "industry while helping customers deal with trees, flowers and fungi."
 msgstr ""
-"Mobilierul Pterocarpus Shangai aduce onestitate și seriozitate industriei "
-"lemnului, ajutând în același timp clienții să se ocupe de copaci, flori și "
+"Shangai Pterocarpus Furniture Co., Ltd. aduce onestitate și seriozitate în "
+"industria lemnului și își ajută clienții să lucreze cu arbori, flori și "
 "ciuperci."
 
 #. module: event
@@ -5840,7 +5841,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:event.field_event_registration__event_slot_id
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Slot"
-msgstr "Slot"
+msgstr "Interval"
 
 #. module: event
 #: model:ir.model,name:event.model_event_mail_slot
@@ -5852,17 +5853,18 @@ msgstr "Planificator de e-mailuri"
 #: code:addons/event/models/event_registration.py:0
 msgid "Slot choice is mandatory on multi-slots events."
 msgstr ""
-"Alegerea slotului este obligatorie pentru evenimentele cu mai multe sloturi."
+"Alegerea intervalului este obligatorie pentru evenimentele cu mai multe "
+"intervale."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Slot(s)"
-msgstr "Slot(uri)"
+msgstr "Interval(e)"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_mail__mail_slot_ids
 msgid "Slot-based communication"
-msgstr "Comunicare bazată pe sloturi"
+msgstr "Comunicare bazată pe intervale"
 
 #. module: event
 #. odoo-python
@@ -5873,12 +5875,12 @@ msgstr "Comunicare bazată pe sloturi"
 #: model_terms:ir.ui.view,arch_db:event.view_event_slot_calendar
 #: model_terms:ir.ui.view,arch_db:event.view_event_slot_tree
 msgid "Slots"
-msgstr "Sloturi"
+msgstr "Intervale"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_slot_count
 msgid "Slots Count"
-msgstr "Număr de sloturi"
+msgstr "Număr de intervale"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_registrations_sold_out
@@ -5918,7 +5920,7 @@ msgstr "Nume etapă"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_stage__description
 msgid "Stage description"
-msgstr "Descriere Stadiu"
+msgstr "Descrierea etapei"
 
 #. module: event
 #: model:event.event.ticket,name:event.event_0_ticket_1
@@ -5965,7 +5967,7 @@ msgstr "URL hartă statică valid"
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_list
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Stats"
-msgstr "Status"
+msgstr "Statistici"
 
 #. module: event
 #. odoo-python
@@ -5986,9 +5988,9 @@ msgid ""
 "Planned: Future activities."
 msgstr ""
 "Stare bazată pe activități\n"
-"Întârziată: data scadentă este deja trecută\n"
-"Astăzi: activității pentru astăzi\n"
-"Planificate: activități viitoare."
+"Întârziată: data scadentă a trecut deja\n"
+"Astăzi: data activității este astăzi\n"
+"Planificată: activități viitoare."
 
 #. module: event
 #. odoo-javascript
@@ -6007,9 +6009,9 @@ msgid ""
 "Tag color. No color means no display in kanban or front-end, to distinguish "
 "internal tags from public categorization tags."
 msgstr ""
-"Culoarea etichetei. Nici o culoare nu înseamnă afișare în kanban sau front-"
-"end, pentru a distinge etichetele interne de etichetele de clasificare "
-"publică."
+"Culoarea etichetei. Dacă nu este aleasă nicio culoare, eticheta nu se "
+"afișează în vizualizarea Kanban sau pe site. Astfel, etichetele interne se "
+"disting de cele publice, folosite pentru categorisire."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__tag_ids
@@ -6062,7 +6064,9 @@ msgstr ""
 msgid ""
 "The Great Reno Balloon Race is the world's largest free hot-air ballooning "
 "event."
-msgstr "Reno Balloon este cel mai mare eveniment de balon aerian din lume."
+msgstr ""
+"Marea cursă de baloane cu aer cald din Reno este cel mai mare eveniment "
+"gratuit de balonism din lume."
 
 #. module: event
 #: model_terms:event.event,description:event.event_5
@@ -6079,8 +6083,8 @@ msgid ""
 "The best aeronauts of the world will gather on this event to offer you the "
 "most spectacular show."
 msgstr ""
-"Cei mai buni aeronauți din lume se vor aduna la acest eveniment pentru a vă "
-"oferi cel mai spectaculos spectacol."
+"Cei mai buni piloți de balon din lume se vor reuni la acest eveniment pentru "
+"a vă oferi un spectacol de neuitat."
 
 #. module: event
 #. odoo-python
@@ -6099,9 +6103,9 @@ msgid ""
 "The event is sold out if no more seats are available on event. If ticketing "
 "is used and all tickets are sold out, the event will be sold out."
 msgstr ""
-"Evenimentul este epuizat dacă nu mai sunt disponibile locuri la eveniment. "
-"Dacă se utilizează tichetarea și toate biletele sunt epuizate, evenimentul "
-"va fi epuizat."
+"Evenimentul este epuizat dacă nu mai sunt locuri disponibile. Dacă se "
+"folosesc bilete și toate biletele s-au epuizat, evenimentul este considerat "
+"epuizat."
 
 #. module: event
 #: model_terms:event.event,description:event.event_7
@@ -6132,8 +6136,8 @@ msgid ""
 "registrations linked to them:\n"
 "- %s"
 msgstr ""
-"Următoarele bilete nu pot fi șterse în timp ce au o sau mai multe "
-"înregistrări legate de ele: \n"
+"Următoarele bilete nu pot fi șterse dacă au una sau mai multe înscrieri "
+"asociate:\n"
 "- %s"
 
 #. module: event
@@ -6143,8 +6147,8 @@ msgid ""
 "The limit per order cannot be greater than %(limit_orderable)s. Please check "
 "ticket %(ticket_name)s"
 msgstr ""
-"Limita per comandă nu poate fi mai mare de %(limit_orderable)s. Vă rugăm să "
-"verificați biletul %(ticket_name)s"
+"Limita pe comandă nu poate depăși %(limit_orderable)s. Verificați biletul %"
+"(ticket_name)s"
 
 #. module: event
 #. odoo-python
@@ -6153,8 +6157,8 @@ msgid ""
 "The limit per order cannot be greater than the maximum seats number. Please "
 "check ticket %(ticket_name)s"
 msgstr ""
-"Limita per comandă nu poate fi mai mare decât numărul maxim de locuri. Vă "
-"rugăm să verificați biletul %(ticket_name)s"
+"Limita pe comandă nu poate depăși numărul maxim de locuri. Verificați "
+"biletul %(ticket_name)s"
 
 #. module: event
 #. odoo-python
@@ -6162,8 +6166,7 @@ msgstr ""
 msgid ""
 "The limit per order must be positive. Please check ticket %(ticket_name)s"
 msgstr ""
-"Limita per comandă trebuie să fie pozitivă. Vă rugăm să verificați biletul %"
-"(ticket_name)s"
+"Limita pe comandă trebuie să fie pozitivă. Verificați biletul %(ticket_name)s"
 
 #. module: event
 #. odoo-javascript
@@ -6187,8 +6190,8 @@ msgid ""
 "The stop date cannot be earlier than the start date. Please check ticket %"
 "(ticket_name)s"
 msgstr ""
-"Data de oprire nu poate fi anterioară datei de început. Vă rugăm să "
-"verificați biletul %(ticket_name)s"
+"Data de încheiere nu poate fi anterioară datei de început. Verificați "
+"biletul %(ticket_name)s"
 
 #. module: event
 #. odoo-python
@@ -6253,9 +6256,9 @@ msgid ""
 "methodology or developments. Be there and see directly from the source the "
 "features of the version 12!"
 msgstr ""
-"Acest eveniment este, de asemenea, o oportunitate de a prezenta studiile de "
-"caz, metodologia sau evoluțiile partenerilor noștri. Fii acolo și vezi "
-"direct de la sursă caracteristicile versiunii 12!"
+"Evenimentul este și o ocazie de a prezenta studiile de caz, metodologia sau "
+"dezvoltările partenerilor noștri. Veniți să descoperiți direct de la sursă "
+"funcționalitățile versiunii 12!"
 
 #. module: event
 #: model_terms:event.event,description:event.event_7
@@ -6265,10 +6268,10 @@ msgid ""
 "        It will require a good Internet connection to get the best video "
 "quality."
 msgstr ""
-"Acest eveniment este complet online și GRATUIT, dacă ați plătit pentru "
-"bilete, ar trebui să primiți o rambursare.<br>\n"
-"        Va fi necesară o conexiune bună la internet pentru a obține cea mai "
-"bună calitate video."
+"Evenimentul se desfășoară integral online și este GRATUIT. Dacă ați plătit "
+"bilete, veți primi o rambursare.<br>\n"
+"        Pentru o calitate video optimă, este necesară o conexiune bună la "
+"internet."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__ticket_instructions
@@ -6296,8 +6299,8 @@ msgid ""
 "This is the perfect place for spending a nice day with your family, we "
 "guarantee you will be leaving with beautiful everlasting memories!"
 msgstr ""
-"Este locul perfect pentru a petrece o zi frumoasă cu familia ta, garantăm că "
-"vei pleca cu amintiri de neuitat!"
+"Este locul ideal pentru a petrece o zi frumoasă alături de familie. Vă "
+"garantăm că veți pleca cu amintiri de neuitat!"
 
 #. module: event
 #: model_terms:event.event,description:event.event_3
@@ -6305,9 +6308,8 @@ msgid ""
 "This is the perfect place for spending a nice time with your friends while "
 "listening to some of the most iconic rock songs of all times!"
 msgstr ""
-"Acesta este locul perfect pentru a petrece un timp plăcut cu prietenii tăi "
-"în timp ce asculti unele dintre cele mai iconice melodii rock din toate "
-"timpurile!"
+"Este locul ideal pentru a petrece clipe plăcute alături de prieteni, "
+"ascultând unele dintre cele mai cunoscute piese rock din toate timpurile!"
 
 #. module: event
 #. odoo-python
@@ -6338,7 +6340,7 @@ msgstr "Acest bilet nu este pentru un eveniment în desfășurare"
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_view_form_from_event
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Ticket"
-msgstr "Tichet"
+msgstr "Bilet"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__ticket_instructions
@@ -6346,7 +6348,7 @@ msgstr "Tichet"
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 msgid "Ticket Instructions"
-msgstr "Instrucțiuni pentru tichet"
+msgstr "Instrucțiuni pentru bilet"
 
 #. module: event
 #. odoo-javascript
@@ -6356,12 +6358,12 @@ msgstr "Instrucțiuni pentru tichet"
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Ticket Type"
-msgstr "Tip tichet"
+msgstr "Tipul biletului"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.attendee_list
 msgid "Ticket type"
-msgstr "Tip tichet"
+msgstr "Tipul biletului"
 
 #. module: event
 #. odoo-javascript
@@ -6370,8 +6372,8 @@ msgid ""
 "Ticket types allow you to distinguish your attendees. Let's <b>create</b> a "
 "new one."
 msgstr ""
-"Tipurile de tichete vă permit să distingeți participanții! Haide să "
-"<b>creăm</b> unul nou."
+"Tipurile de bilete vă permit să deosebiți participanții. Haideți să <b>"
+"creăm</b> un tip nou."
 
 #. module: event
 #. odoo-javascript
@@ -6379,13 +6381,13 @@ msgstr ""
 msgid ""
 "Ticket types allow you to distinguish your attendees. Let's create a new one."
 msgstr ""
-"Tipurile de bilet vă permit să diferențiați participanții. Creați un tip nou."
+"Tipurile de bilete vă permit să deosebiți participanții. Creați un tip nou."
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "Ticket was first scanned on"
-msgstr "Biletul a fost scanat pentru prima dată pe"
+msgstr "Biletul a fost scanat pentru prima dată la"
 
 #. module: event
 #. odoo-python
@@ -6395,7 +6397,7 @@ msgstr "Biletul a fost scanat pentru prima dată pe"
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 msgid "Tickets"
-msgstr "Tichete"
+msgstr "Bilete"
 
 #. module: event
 #: model_terms:event.event,ticket_instructions:event.event_0
@@ -6405,12 +6407,12 @@ msgstr "Tichetele pot fi tipărite sau scanate direct de pe telefonul dvs."
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_pos_event
 msgid "Tickets with PoS"
-msgstr "Bilete cu Punct de Vânzare"
+msgstr "Bilete la punctul de vânzare (POS)"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_event_sale
 msgid "Tickets with Sale"
-msgstr "Bilete cu Vânzare"
+msgstr "Bilete prin comenzi de vânzare"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_type__default_timezone
@@ -6449,27 +6451,27 @@ msgstr "Total participanți"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_view_tree_from_event
 msgid "Total Registration"
-msgstr "Înregistrare totală"
+msgstr "Număr total de înregistrări"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Total Registrations for this Event"
-msgstr "Înregistrări Totale pentru acest Eveniment"
+msgstr "Numărul total de înregistrări pentru acest eveniment"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_website_event_track
 msgid "Tracks and Agenda"
-msgstr "Urmărire și Agenda"
+msgstr "Sesiuni și agendă"
 
 #. module: event
 #: model:event.type,name:event.event_type_1
 msgid "Training"
-msgstr "Instructaj"
+msgstr "Formare"
 
 #. module: event
 #: model:ir.module.module,summary:base.module_event
 msgid "Trainings, Conferences, Meetings, Exhibitions, Registrations"
-msgstr "Instruiri, conferințe, întâlniri, expoziții, înscrieri"
+msgstr "Cursuri, conferințe, întâlniri, expoziții și înscrieri"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form
@@ -6482,13 +6484,13 @@ msgid ""
 "Tree Dealers brings honesty and seriousness to wood industry while helping "
 "customers deal with trees, flowers and fungi."
 msgstr ""
-"Dealerii de copaci aduc onestitate și seriozitate industriei lemnului, "
-"ajutând în același timp clienții să se ocupe de copaci, flori și ciuperci."
+"Tree Dealers aduce onestitate și seriozitate industriei lemnului, ajutându-"
+"și clienții să lucreze cu arbori, flori și ciuperci."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_type_mail__interval_type
 msgid "Trigger"
-msgstr "Declansați"
+msgstr "Declanșator"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__interval_type
@@ -6570,12 +6572,12 @@ msgstr "Viitoare"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
 msgid "Upcoming events from today"
-msgstr "Evenimentele de azi"
+msgstr "Evenimente viitoare începând de astăzi"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
 msgid "Upcoming/Running"
-msgstr "Viitoare/În execuție"
+msgstr "Viitoare/în desfășurare"
 
 #. module: event
 #. odoo-javascript
@@ -6603,25 +6605,25 @@ msgstr "Folosește cod de bare pentru eveniment"
 #: model_terms:ir.actions.act_window,help:event.event_tag_category_action_tree
 msgid "Use Event Tag Categories to classify and organize your event tags."
 msgstr ""
-"Utilizați categoriile de etichete de eveniment pentru a clasifica și "
-"organiza etichetele dvs. de eveniment."
+"Utilizați categoriile de etichete pentru evenimente pentru a vă clasifica și "
+"organiza etichetele."
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Use the breadcrumbs to go back to your kanban overview."
 msgstr ""
-"Folosește firul de navigare pentru a reveni la vizualizarea generală Kanban."
+"Folosiți firul de navigare pentru a reveni la prezentarea generală Kanban."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__seats_used
 msgid "Used Seats"
-msgstr "Locuri Folosite"
+msgstr "Locuri ocupate"
 
 #. module: event
 #: model:res.groups,name:event.group_event_user
 msgid "User"
-msgstr "Operator"
+msgstr "Utilizator"
 
 #. module: event
 #: model:event.event.ticket,name:event.event_0_ticket_2
@@ -6635,12 +6637,12 @@ msgstr "VIP"
 #: model:ir.model.fields,field_description:event.field_event_event__address_id
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
 msgid "Venue"
-msgstr "Loc de întâlnire"
+msgstr "Locație"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__contact_address_inline
 msgid "Venue (formatted for one line uses)"
-msgstr "Locație (formatată pentru utilizări pe o singură linie)"
+msgstr "Locație (formatată pentru afișare pe un singur rând)"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -6655,14 +6657,13 @@ msgid ""
 "Wait until Attendees register to your Event or create their registrations "
 "manually."
 msgstr ""
-"Așteptați până când participanții se înregistrează la evenimentul dvs. sau "
-"creați înregistrările lor manual."
+"Așteptați ca participanții să se înscrie la eveniment sau creați manual "
+"înscrierile."
 
 #. module: event
 #: model_terms:event.event,description:event.event_2
 msgid "Warehouse management, Manufacturing (MRP) &amp; Sales, Import/Export."
-msgstr ""
-"Gestionarea depozitelor, Fabricarea (MRP) &amp; Vânzări, Import/Export."
+msgstr "Gestionarea depozitelor, producție (MRP), vânzări, import și export."
 
 #. module: event
 #: model_terms:event.event,description:event.event_1
@@ -6672,9 +6673,9 @@ msgid ""
 "We reserve the right to cancel, re-name or re-locate the event or change the "
 "dates on which it is held in case the weather fails us."
 msgstr ""
-"Ne rezervăm dreptul de a anula, redenumi sau re-localiza evenimentul sau de "
-"a modifica datele la care se desfășoară în cazul în care vremea nu ne "
-"reușește."
+"Ne rezervăm dreptul de a anula evenimentul, de a-i schimba numele sau "
+"locația ori de a modifica datele desfășurării în caz de condiții "
+"meteorologice nefavorabile."
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__interval_unit__weeks
@@ -6704,7 +6705,7 @@ msgstr "Dacă evenimentul a început"
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event_ticket__sale_available
 msgid "Whether it is possible to sell these tickets"
-msgstr "Dacă este posibil să vând aceste bilete"
+msgstr "Indică dacă aceste bilete pot fi vândute"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event_ticket__is_sold_out
@@ -6714,12 +6715,12 @@ msgstr "Dacă locurile nu sunt disponibile pentru acest bilet."
 #. module: event
 #: model:ir.model.fields,help:event.field_event_slot__is_sold_out
 msgid "Whether seats are sold out for this slot."
-msgstr "Dacă locurile pentru acest slot sunt epuizate."
+msgstr "Indică dacă nu mai sunt locuri disponibile pentru acest interval."
 
 #. module: event
 #: model:event.event.ticket,description:event.event_0_ticket_2
 msgid "You are truly among the best."
-msgstr "Ești cu adevărat printre cei mai buni."
+msgstr "Sunteți cu adevărat printre cei mai buni."
 
 #. module: event
 #. odoo-python
@@ -6729,8 +6730,9 @@ msgid ""
 "(registration_id)s. Please try again from the original registration of this "
 "attendee."
 msgstr ""
-"Nu puteți anula ultima prezență din subînscrierea cu ID-ul %(registration_id)"
-"s. Încercați din nou din înscrierea inițială a acestui participant."
+"Nu puteți anula ultima prezență asociată subînscrierii cu ID-ul %"
+"(registration_id)s. Încercați din nou din înregistrarea principală a "
+"participantului."
 
 #. module: event
 #. odoo-python
@@ -6738,8 +6740,7 @@ msgstr ""
 msgid ""
 "You cannot change the question type of a question that already has answers!"
 msgstr ""
-"Nu puteți schimba tipul de întrebare a unei întrebări care are deja "
-"răspunsuri!"
+"Nu puteți schimba tipul unei întrebări dacă aceasta are deja răspunsuri!"
 
 #. module: event
 #. odoo-python
@@ -6767,22 +6768,22 @@ msgstr "Nu puteți șterge un răspuns care a fost deja selectat de participanț
 #. module: event
 #: model:mail.template,subject:event.event_registration_mail_template_badge
 msgid "Your badge for {{ object.event_id.name }}"
-msgstr "Insigna ta pentru {{ object.event_id.name }}"
+msgstr "Insigna dumneavoastră pentru evenimentul {{ object.event_id.name }}"
 
 #. module: event
 #: model:mail.template,subject:event.event_subscription
 msgid "Your registration at {{ object.event_id.name }}"
-msgstr "Înregistrarea ta la {{ object.event_id.name }}"
+msgstr "Înscrierea dumneavoastră la evenimentul {{ object.event_id.name }}"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_tag_category_view_form
 msgid "e.g. \"12-16 years old\""
-msgstr "ex: \"12-16 ani\""
+msgstr "de ex.: „12–16 ani”"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_tag_category_view_form
 msgid "e.g. \"Age Category\""
-msgstr "ex: \"Categorie de vârstă\""
+msgstr "de ex.: „Categorie de vârstă”"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form
@@ -6792,12 +6793,12 @@ msgstr "ex: \"Azure Interior\""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_form
 msgid "e.g. \"Do you have any diet restrictions?\""
-msgstr "de exemplu, \"Aveți restricții alimentare?\""
+msgstr "de ex.: „Aveți restricții alimentare?”"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
 msgid "e.g. \"Promoting\""
-msgstr "ex: \"Promovare\""
+msgstr "de ex.: „Promovare”"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -6808,24 +6809,23 @@ msgstr "De exemplu: „https://www.odoo.com”"
 #: model_terms:ir.ui.view,arch_db:event.event_event_view_form_quick_create
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "e.g. Conference for Architects"
-msgstr "de exemplu. Conferință pentru Arhitecți"
+msgstr "de ex.: conferință pentru arhitecți"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 msgid "e.g. How to get to your event, door closing time, ..."
-msgstr ""
-"de exemplu. Cum să ajungeți la evenimentul dvs., ora închiderii ușilor, ..."
+msgstr "de ex.: cum ajungeți la eveniment, ora la care se închid ușile etc."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 msgid "e.g. Online Conferences"
-msgstr "de exemplu. Conferințe Online"
+msgstr "de ex.: conferințe online"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_form_view
 msgid "e.g. VIP Ticket"
-msgstr "de exemplu. Bilet VIP"
+msgstr "de ex.: bilet VIP"
 
 #. module: event
 #. odoo-python
@@ -6884,8 +6884,8 @@ msgid ""
 "registrations have started if the current datetime is after the earliest "
 "starting date of tickets."
 msgstr ""
-"înregistrările au început dacă data curentă este după cea mai devreme dată "
-"de începere a biletelor."
+"Indică faptul că înscrierile au început dacă data și ora curente sunt "
+"ulterioare celei mai timpurii date de începere a vânzării biletelor."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_view_kanban_from_event

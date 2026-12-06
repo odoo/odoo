@@ -9,21 +9,21 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:43+0000\n"
-"PO-Revision-Date: 2026-09-09 13:58+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"PO-Revision-Date: 2026-12-03 07:37+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "project_sms/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: project_sms
 #: model:ir.model,website_form_label:project_sms.model_project_task
 msgid "Create a Task"
-msgstr ""
+msgstr "Opret en opgave"
 
 #. module: project_sms
 #: model:ir.model.fields,field_description:project_sms.field_project_project__display_name
@@ -31,7 +31,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:project_sms.field_project_task__display_name
 #: model:ir.model.fields,field_description:project_sms.field_project_task_type__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Visningsnavn"
 
 #. module: project_sms
 #: model:ir.model.fields,field_description:project_sms.field_project_project__id
@@ -39,7 +39,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:project_sms.field_project_task__id
 #: model:ir.model.fields,field_description:project_sms.field_project_task_type__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: project_sms
 #: model:ir.model.fields,help:project_sms.field_project_project_stage__sms_template_id
@@ -47,6 +47,8 @@ msgid ""
 "If set, an SMS Text Message will be automatically sent to the customer when "
 "the project reaches this stage."
 msgstr ""
+"Hvis angivet, sendes der automatisk en sms til kunden, når projektet når "
+"denne fase."
 
 #. module: project_sms
 #: model:ir.model.fields,help:project_sms.field_project_task_type__sms_template_id
@@ -54,12 +56,14 @@ msgid ""
 "If set, an SMS Text Message will be automatically sent to the customer when "
 "the task reaches this stage."
 msgstr ""
+"Hvis angivet, sendes der automatisk en sms til kunden, når opgaven når denne "
+"fase."
 
 #. module: project_sms
 #: model_terms:ir.ui.view,arch_db:project_sms.project_project_stage_view_form_inherit_project_sms
 #: model_terms:ir.ui.view,arch_db:project_sms.task_type_edit_view_form_inherit_project_sms
 msgid "No text message"
-msgstr ""
+msgstr "Ingen sms"
 
 #. module: project_sms
 #: model:ir.model,name:project_sms.model_project_project
@@ -69,7 +73,7 @@ msgstr "Projekt"
 #. module: project_sms
 #: model:ir.module.module,shortdesc:base.module_project_sms
 msgid "Project - SMS"
-msgstr ""
+msgstr "Projekt - sms"
 
 #. module: project_sms
 #: model:ir.model,name:project_sms.model_project_project_stage
@@ -92,7 +96,7 @@ msgstr "Send SMS"
 #: model:ir.module.module,description:base.module_project_sms
 #: model:ir.module.module,summary:base.module_project_sms
 msgid "Send text messages when project/task stage move"
-msgstr ""
+msgstr "Send sms, når et projekt eller en opgave skifter fase"
 
 #. module: project_sms
 #: model:ir.model,name:project_sms.model_project_task
@@ -119,3 +123,14 @@ msgid ""
 "        Make sure to use the right format and order e.g. Improve the "
 "configuration screen 5h #feature #v16 @Mitchell !"
 msgstr ""
+"Brug disse nøgleord i titlen, når du opretter nye opgaver:\n"
+"\n"
+"        30h Afsæt 30 timer til opgaven\n"
+"        #tags Sæt tags på opgaven\n"
+"        @bruger Tildel opgaven til en bruger\n"
+"        ! Giv opgaven middel prioritet\n"
+"        !! Giv opgaven høj prioritet\n"
+"        !!! Giv opgaven hastende prioritet\n"
+"\n"
+"        Sørg for at bruge det rigtige format og den rigtige rækkefølge, "
+"f.eks. Forbedr konfigurationsskærmen 5h #feature #v16 @Mitchell !"

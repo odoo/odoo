@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-20 22:09+0000\n"
+"PO-Revision-Date: 2026-12-04 07:33+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-20/point_of_sale/es_419/>\n"
@@ -79,7 +79,7 @@ msgstr "%(old_pm)s cambió a %(new_pm)s para %(old_amount)s"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_payment_method.py:0
 msgid "%(payment_method)s POS session %(session)s"
-msgstr ""
+msgstr "%(payment_method)s de la sesión del PdV %(session)s"
 
 #. module: point_of_sale
 #. odoo-python
@@ -103,7 +103,7 @@ msgstr "REEMBOLSO DE %(refunded_order)s"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/order_summary/order_summary.js:0
 msgid "%s + Others"
-msgstr ""
+msgstr "%s + Otros"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -175,25 +175,25 @@ msgstr "La actualización de %s no está permitida"
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "(%(price_excl)s) + %(amount)s = %(price_recalc)s incl."
-msgstr ""
+msgstr "(%(price_excl)s) + %(amount)s = %(price_recalc)s incl."
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "(%(price_excl)s) × %(factor)s = %(price_recalc)s incl."
-msgstr ""
+msgstr "(%(price_excl)s) × %(factor)s = %(price_recalc)s incl."
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "(%(price_incl)s) ÷ %(factor)s = %(price_excl)s excl."
-msgstr ""
+msgstr "(%(price_incl)s) ÷ %(factor)s = %(price_excl)s excl."
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "(%(price_incl)s) − %(amount)s = %(price_excl)s excl."
-msgstr ""
+msgstr "(%(price_incl)s) − %(amount)s = %(price_excl)s excl."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_change_receipt
@@ -397,6 +397,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"payments\" role=\"img\" aria-label=\"Currency\" "
 "title=\"Currency\"/>"
 msgstr ""
+"<i class=\"oi\" data-icon=\"payments\" role=\"img\" aria-label=\"Moneda\" "
+"title=\"Moneda\"/>"
 
 #. module: point_of_sale
 #. odoo-python
@@ -554,7 +556,7 @@ msgstr "<strong>NOTA DEL CLIENTE</strong>"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 msgid "<strong>Config names: </strong>"
-msgstr ""
+msgstr "<strong>Nombres de las configuraciones: </strong>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -613,19 +615,20 @@ msgstr "? Si hace clic en \"confirmar\" validará el pago."
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "A customer is required on the order to create an invoice."
-msgstr ""
+msgstr "Se requiere un cliente en la orden para crear una factura."
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_payment_method.py:0
 msgid "A customer is required to use the payment method %s."
-msgstr ""
+msgstr "Se requiere un cliente para usar el método de pago %s."
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_payment.py:0
 msgid "A customer must be set on the order to pay with a customer account."
 msgstr ""
+"Debes definir un cliente en la orden para pagar con una cuenta de cliente."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__uuid
@@ -767,7 +770,7 @@ msgstr "Acceso denegado"
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Grupos de acceso"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__access_token
@@ -780,6 +783,8 @@ msgstr "Token de acceso"
 msgid ""
 "Access printer configuration panel by putting this URL in your search bar:"
 msgstr ""
+"Accede al panel de configuración de la impresora al escribir esta URL en la "
+"barra de búsqueda:"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -788,6 +793,8 @@ msgid ""
 "Access the below URL but replace [printer_ip] with your current Printer IP "
 "address"
 msgstr ""
+"Accede a la siguiente URL, pero reemplaza [printer_ip] con la IP actual de "
+"tu impresora"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__access_warning
@@ -827,7 +834,7 @@ msgstr "Contabilidad"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Accounting settings for PoS"
-msgstr ""
+msgstr "Ajustes de contabilidad del PdV"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__message_needaction
@@ -905,7 +912,7 @@ msgstr "Añadir"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_quick_create/product_quick_create_dialog.xml:0
 msgid "Add & New"
-msgstr ""
+msgstr "Agregar y crear nuevo"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -1141,6 +1148,9 @@ msgid ""
 "records (products, pricelists, pricelist rules, …), this can take several "
 "minutes."
 msgstr ""
+"Todos los datos se descargarán de nuevo desde el servidor. En bases de datos "
+"con muchos registros (productos, listas de precios, reglas de listas de "
+"precios, etc.), este proceso puede tardar varios minutos."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -1252,7 +1262,7 @@ msgstr "El importe de %(old_pm)s cambió de %(old_amount)s a %(new_amount)s"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__amount_currency
 msgid "Amount in currency"
-msgstr ""
+msgstr "Importe en moneda"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1393,13 +1403,13 @@ msgstr "¿Quieres proceder con el pago?"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 msgid "Are you sure you want to cancel the ongoing payment?"
-msgstr ""
+msgstr "¿De verdad quieres cancelar el pago en curso?"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 msgid "Are you sure you want to force the ongoing payment?"
-msgstr ""
+msgstr "¿De verdad quieres forzar el pago en curso?"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1426,7 +1436,7 @@ msgstr "A partir del"
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_config__session_closing_mode__closing
 msgid "At closing"
-msgstr ""
+msgstr "Al cierre"
 
 #. module: point_of_sale
 #. odoo-python
@@ -1678,23 +1688,23 @@ msgstr "Aplicación bancaria (código QR)"
 #: model:ir.model,name:point_of_sale.model_account_bank_statement
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__bank_statement_id
 msgid "Bank Statement"
-msgstr ""
+msgstr "Estado de cuenta bancario"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_account_bank_statement_line
 msgid "Bank Transaction"
-msgstr ""
+msgstr "Transacción bancaria"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__bank_statement_line_ids
 msgid "Bank Transactions"
-msgstr ""
+msgstr "Transacciones bancarias"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Bank difference for %(pm)s in %(session)s"
-msgstr ""
+msgstr "Diferencia bancaria de %(pm)s en %(session)s"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1764,7 +1774,7 @@ msgstr "Antes de 19.1:"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Bill"
-msgstr ""
+msgstr "Factura"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__iface_printbill
@@ -1836,7 +1846,7 @@ msgstr "Panes"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Break Combo"
-msgstr ""
+msgstr "Separar combo"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2034,7 +2044,7 @@ msgstr "Efectivo de la tienda de ropa"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "Cash Control - %s"
-msgstr ""
+msgstr "Control de efectivo - %s"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2115,7 +2125,7 @@ msgstr "Redondeo de efectivo:"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Cash Statement for %(method_name)s in %(session)s"
-msgstr ""
+msgstr "Extracto de efectivo de %(method_name)s en %(session)s"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2133,7 +2143,7 @@ msgstr "Control de efectivo - apertura"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Cash correction from %(session)s"
-msgstr ""
+msgstr "Corrección de efectivo de %(session)s"
 
 #. module: point_of_sale
 #. odoo-python
@@ -2376,7 +2386,7 @@ msgstr "Elige un cliente"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/chose_combo_popup/chose_combo_popup.xml:0
 msgid "Choose a combo to apply"
-msgstr ""
+msgstr "Elige un combo para aplicar"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -2500,7 +2510,7 @@ msgstr "Bloqueando"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__closing_balance
 msgid "Closing Balance"
-msgstr ""
+msgstr "Saldo de cierre"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_session__state__closing_control
@@ -2517,7 +2527,7 @@ msgstr "Fecha de cierre"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__closing_difference
 msgid "Closing Difference"
-msgstr ""
+msgstr "Diferencia al cierre"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__use_closing_entry_by_product
@@ -2530,13 +2540,13 @@ msgstr "Asiento de cierre por producto"
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__closing_journal_id
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_closing_journal_id
 msgid "Closing Journal"
-msgstr ""
+msgstr "Diario de cierre"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__session_closing_mode
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_session_closing_mode
 msgid "Closing Mode"
-msgstr ""
+msgstr "Modo de cierre"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__closing_notes
@@ -2558,7 +2568,7 @@ msgstr "Cerrar sesión"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Closing entries"
-msgstr ""
+msgstr "Asientos de cierre"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2671,7 +2681,7 @@ msgstr "Empleador de la empresa"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_payment_method_view_form
 msgid "Company currency"
-msgstr ""
+msgstr "Moneda de la empresa"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__company_has_template
@@ -2694,13 +2704,13 @@ msgstr "Nombre completo"
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "Computed tax amount: %(price_excl)s → %(price_recalc)s incl."
-msgstr ""
+msgstr "Importe de impuestos calculado: %(price_excl)s → %(price_recalc)s incl."
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "Computed tax amount: %(price_incl)s → %(price_excl)s excl."
-msgstr ""
+msgstr "Importe de impuestos calculado: %(price_incl)s → %(price_excl)s excl."
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_price_inclusion_wizard__config_id
@@ -2909,7 +2919,7 @@ msgstr "Tasa de cambio de la moneda de la empresa a de la orden."
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__correction_move_ids
 msgid "Correction Entries"
-msgstr ""
+msgstr "Asientos de corrección"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3192,7 +3202,7 @@ msgstr "Pantalla del cliente"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/customer_display/customer_display_qr_code_popup.js:0
 msgid "Customer Display opened in a new window"
-msgstr ""
+msgstr "La pantalla del cliente se abrió en una nueva ventana"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3200,6 +3210,8 @@ msgstr ""
 msgid ""
 "Customer Display opened in a new window. Allow popups to use a second screen."
 msgstr ""
+"La pantalla del cliente se abrió en una nueva ventana. Permite las ventanas "
+"emergentes para usar una segunda pantalla."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3256,7 +3268,7 @@ msgstr "Se requiere la dirección del cliente"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "Customer invoice from %(pos_reference)s"
-msgstr ""
+msgstr "Factura del cliente de %(pos_reference)s"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3302,7 +3314,7 @@ msgstr "Diario"
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__session_closing_daily_hour
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_session_closing_daily_hour
 msgid "Daily Closing Hour"
-msgstr ""
+msgstr "Hora de cierre diario"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3371,7 +3383,7 @@ msgstr "Predeterminado"
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__default_partner_id
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_default_partner_id
 msgid "Default Customer"
-msgstr ""
+msgstr "Cliente predeterminado"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__default_fiscal_position_id
@@ -3387,7 +3399,7 @@ msgstr "Diarios predeterminados"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Default PoS Partner for closing"
-msgstr ""
+msgstr "Contacto predeterminado del PdV para el cierre"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__default_preset_id
@@ -3783,12 +3795,14 @@ msgid ""
 "Do you want to stop the snooze early and make the %s available again "
 "immediately?"
 msgstr ""
+"¿Quieres detener la indisponibilidad antes de tiempo y que %s vuelva a estar "
+"disponible de inmediato?"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/order_tracker_dropdown/order_tracker_dropdown.xml:0
 msgid "Done"
-msgstr ""
+msgstr "Hecho"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4316,7 +4330,7 @@ msgstr "Generar un código en el ticket"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Generate the accounting entries for your PoS orders."
-msgstr ""
+msgstr "Genera los asientos contables de tus órdenes del PdV."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4353,7 +4367,7 @@ msgstr "Descuentos globales"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
 msgid "Global Invoice"
-msgstr ""
+msgstr "Factura global"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4405,7 +4419,7 @@ msgstr "Enrutamiento HTTP"
 #. module: point_of_sale
 #: model:ir.module.module,summary:base.module_point_of_sale
 msgid "Handle checkouts and payments for shops and restaurants."
-msgstr ""
+msgstr "Gestiona los pagos y el proceso de cobro de tiendas y restaurantes."
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__has_active_session
@@ -4494,7 +4508,7 @@ msgstr "Hora del día para la orden"
 #: code:addons/point_of_sale/models/pos_config.py:0
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
 msgid "How do you want to display prices?"
-msgstr ""
+msgstr "¿Cómo quieres mostrar los precios?"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4663,6 +4677,8 @@ msgid ""
 "If this endpoint does not return a 404 error and displays a blank page, "
 "everything is ready."
 msgstr ""
+"Si este punto de conexión no devuelve un error 404 y muestra una página en "
+"blanco, todo está listo."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_order_line__refunded_orderline_id
@@ -4767,7 +4783,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Info"
-msgstr ""
+msgstr "Información"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_template_form_view
@@ -4904,7 +4920,7 @@ msgstr "Es un seguidor"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__is_globally_invoiced
 msgid "Is Globally Invoiced"
-msgstr ""
+msgstr "Facturado de forma global"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__use_kiosk_mode
@@ -4919,7 +4935,7 @@ msgstr "Es un reembolso"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__is_singly_invoiced
 msgid "Is Singly Invoiced"
-msgstr ""
+msgstr "Facturado de forma individual"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__is_total_cost_computed
@@ -5037,7 +5053,7 @@ msgstr "Asiento contable"
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_account_move_line
 msgid "Journal Item"
-msgstr ""
+msgstr "Apunte contable"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__journal_id
@@ -5045,6 +5061,8 @@ msgstr ""
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_journal_id
 msgid "Journal used for customer invoices and refunds credit notes. "
 msgstr ""
+"Diario que se utiliza para las facturas de clientes y las notas de crédito "
+"por reembolsos. "
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -5052,12 +5070,16 @@ msgid ""
 "Journal used for the customer invoices, and for the session closing entries "
 "when no Closing Journal is set."
 msgstr ""
+"Diario que se utiliza para las facturas de clientes y los asientos de cierre "
+"de sesión cuando no hay un diario de cierre definido."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__closing_journal_id
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_closing_journal_id
 msgid "Journal used specifically for PoS session closing and reverse entries"
 msgstr ""
+"Diario que se utiliza en particular para el cierre de sesiones del PdV y los "
+"asientos de reversión"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_payment_method_kanban
@@ -5629,6 +5651,8 @@ msgid ""
 "Message: %(messages)s\n"
 "Please update the %(invalid_fields)s"
 msgstr ""
+"Mensaje: %(messages)s\n"
+"Actualiza los siguientes campos: %(invalid_fields)s"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__message_ids
@@ -6047,6 +6071,8 @@ msgstr "Nomenclatura"
 msgid ""
 "Non-cash and non-bank payment methods can only have the company currency."
 msgstr ""
+"Los métodos de pago que no sean en efectivo ni bancarios solo pueden usar la "
+"moneda de la empresa."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_payment_method_view_form
@@ -6174,17 +6200,17 @@ msgstr "Número de órdenes donde los artículos de esta orden se reembolsaron"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__account_move_count
 msgid "Number of related journal entries"
-msgstr ""
+msgstr "Número de asientos contables relacionados"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__refund_move_count
 msgid "Number of related refunds journal entries"
-msgstr ""
+msgstr "Número de asientos contables de reembolsos relacionados"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__sale_move_count
 msgid "Number of related sales journal entries"
-msgstr ""
+msgstr "Número de asientos contables de ventas relacionados"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -6480,6 +6506,11 @@ msgid ""
 "rounding\n"
 "                            creates permanent discrepancies."
 msgstr ""
+"Odoo almacena un precio por producto. La forma en que se aplica el impuesto "
+"a\n"
+"                            ese precio no se puede revertir desde el punto "
+"de vista matemático, por lo que el redondeo\n"
+"                            genera discrepancias permanentes."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6538,6 +6569,8 @@ msgstr "Reservación en línea para el punto de venta"
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "Only Point of Sale managers can modify a Point of Sale configuration."
 msgstr ""
+"Solo los responsables de Punto de venta pueden modificar la configuración "
+"del punto de venta."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6567,6 +6600,7 @@ msgstr "Aplicar redondeo solamente en efectivo"
 #: code:addons/point_of_sale/models/pos_payment_method.py:0
 msgid "Only cash payment methods can use cash payment lines."
 msgstr ""
+"Solo los métodos de pago en efectivo pueden usar líneas de pago en efectivo."
 
 #. module: point_of_sale
 #. odoo-python
@@ -6581,7 +6615,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Only one cash payment method can be used in a session."
-msgstr ""
+msgstr "Solo se puede usar un método de pago en efectivo por sesión."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__restrict_price_control
@@ -6629,7 +6663,7 @@ msgstr "Abrir pantalla para clientes"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 msgid "Open Menu"
-msgstr ""
+msgstr "Abrir menú"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_payment_method__open_session_ids
@@ -6688,7 +6722,7 @@ msgstr "Apertura"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__opening_balance
 msgid "Opening Balance"
-msgstr ""
+msgstr "Saldo de apertura"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6707,7 +6741,7 @@ msgstr "Fecha de apertura"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 msgid "Opening Date:"
-msgstr ""
+msgstr "Fecha de apertura:"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__opening_notes
@@ -6751,6 +6785,8 @@ msgid ""
 "Optional journal for the session closing entries, to keep their sequence and "
 "their options apart from the customer invoices."
 msgstr ""
+"Diario opcional para los asientos de cierre de sesión, para mantener su "
+"secuencia y sus opciones separadas de las facturas de clientes."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_product_product__pos_optional_product_ids
@@ -6937,7 +6973,7 @@ msgstr "Análisis de órdenes"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Orders journal"
-msgstr ""
+msgstr "Diario de órdenes"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7033,7 +7069,7 @@ msgstr "Número de órdenes del PdV"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_move_line__pos_order_line_id
 msgid "POS Order Line"
-msgstr ""
+msgstr "Línea de la orden del PdV"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_order_line_form
@@ -7098,19 +7134,19 @@ msgstr "Sesiones de PdV"
 #: model:ir.model.fields,field_description:point_of_sale.field_account_bank_statement_line__pos_session_correction_id
 #: model:ir.model.fields,field_description:point_of_sale.field_account_move__pos_session_correction_id
 msgid "POS Sessions from Corrections"
-msgstr ""
+msgstr "Sesiones del PdV de correcciones"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_bank_statement_line__pos_session_refunds_id
 #: model:ir.model.fields,field_description:point_of_sale.field_account_move__pos_session_refunds_id
 msgid "POS Sessions from Refunds"
-msgstr ""
+msgstr "Sesiones del PdV de reembolsos"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_bank_statement_line__pos_session_sales_id
 #: model:ir.model.fields,field_description:point_of_sale.field_account_move__pos_session_sales_id
 msgid "POS Sessions from Sales"
-msgstr ""
+msgstr "Sesiones del PdV de ventas"
 
 #. module: point_of_sale
 #. odoo-python
@@ -7139,12 +7175,12 @@ msgstr "Línea de la orden de PdV de la configuración #%s"
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_account_move_line__pos_order_line_id
 msgid "POS order line that generated this invoice line."
-msgstr ""
+msgstr "Línea de la orden del PdV que generó esta línea de factura."
 
 #. module: point_of_sale
 #: model:ir.actions.server,name:point_of_sale.ir_cron_pos_auto_order_invoicing_ir_actions_server
 msgid "POS: Auto Order Invoicing"
-msgstr ""
+msgstr "PdV: Facturación automática de órdenes"
 
 #. module: point_of_sale
 #: model:ir.actions.server,name:point_of_sale.ir_cron_process_pos_orders_ir_actions_server
@@ -7191,7 +7227,7 @@ msgstr "Categoría principal"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Partial reversal of %s for PoS Order invoicing"
-msgstr ""
+msgstr "Reversión parcial de %s para la facturación de órdenes del PdV"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_partner_form_pos_ui
@@ -7365,7 +7401,7 @@ msgstr "Solicitud de pago pendiente"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Payment reversal %s"
-msgstr ""
+msgstr "Reversión del pago %s"
 
 #. module: point_of_sale
 #. odoo-python
@@ -7569,6 +7605,7 @@ msgstr "Configuración del PdV"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_payment_method_view_form
 msgid "PoS Config default partner receivable"
 msgstr ""
+"Cuenta por cobrar del contacto predeterminado de la configuración del PdV"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -7658,7 +7695,7 @@ msgstr "Categoría de Punto de venta"
 #. odoo-python
 #: code:addons/point_of_sale/models/account_journal.py:0
 msgid "Point of Sale Closing"
-msgstr ""
+msgstr "Cierre del punto de venta"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_config_search
@@ -7764,7 +7801,7 @@ msgstr "Métodos de pago del punto de venta"
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_price_inclusion_wizard
 msgid "Point of Sale Price Inclusion Wizard"
-msgstr ""
+msgstr "Asistente para incluir impuestos en los precios del punto de venta"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_printer
@@ -7774,7 +7811,7 @@ msgstr "Impresora del punto de venta"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_category_search
 msgid "Point of Sale Product Categories"
-msgstr ""
+msgstr "Categorías de productos del punto de venta"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_session
@@ -7850,7 +7887,7 @@ msgstr "Número de órdenes de PdV"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_tax__pos_order_line_ids
 msgid "Pos Order Line"
-msgstr ""
+msgstr "Línea de la orden del PdV"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_bank_statement_line__pos_payment_ids
@@ -8044,7 +8081,7 @@ msgstr "Tipo de precio"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "Price discount from %(list_price)s to %(price_unit)s"
-msgstr ""
+msgstr "Descuento en el precio de %(list_price)s a %(price_unit)s"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8188,6 +8225,8 @@ msgid ""
 "Print one ticket for each product instead of one ticket grouping all "
 "products of the order."
 msgstr ""
+"Imprime un recibo por cada producto en lugar de agrupar todos los productos "
+"de la orden en un solo recibo."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8260,7 +8299,7 @@ msgstr "La tapa de la impresora está abierta. Ciérrala e inténtalo de nuevo."
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Printer's local IP address is printed"
-msgstr ""
+msgstr "Se imprimió la dirección IP local de la impresora"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8771,7 +8810,7 @@ msgstr "Reembolsos"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__refund_move_ids
 msgid "Refunds Entry"
-msgstr ""
+msgstr "Asiento de reembolsos"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8782,7 +8821,7 @@ msgstr "Caja"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__move_ids
 msgid "Related Journal Entries"
-msgstr ""
+msgstr "Asientos contables relacionados"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8805,7 +8844,7 @@ msgstr "Volver a cargar datos"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "Reload Data?"
-msgstr ""
+msgstr "¿Volver a cargar los datos?"
 
 #. module: point_of_sale
 #: model:ir.actions.client,name:point_of_sale.action_client_pos_menu
@@ -8937,7 +8976,7 @@ msgstr "Asientos contables de reversión"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Reversal of %s"
-msgstr ""
+msgstr "Reversión de %s"
 
 #. module: point_of_sale
 #. odoo-python
@@ -8985,7 +9024,7 @@ msgstr "Error de redondeo en líneas de pago"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Rounding reversal: %s"
-msgstr ""
+msgstr "Reversión del redondeo: %s"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
@@ -9000,7 +9039,7 @@ msgstr "Redondeos"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Run manually"
-msgstr ""
+msgstr "Ejecutar de forma manual"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9074,7 +9113,7 @@ msgstr "Detalles de ventas"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__sale_move_ids
 msgid "Sales Entry"
-msgstr ""
+msgstr "Asiento de ventas"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__sale_journal
@@ -9210,7 +9249,7 @@ msgstr "Impresión segura"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Secure printing enabled"
-msgstr ""
+msgstr "Impresión segura activada"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_bus_mixin__access_token
@@ -9239,7 +9278,7 @@ msgstr "Selecciona un cliente con una dirección válida."
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_payment_method_view_form
 msgid "Select a journal"
-msgstr ""
+msgstr "Selecciona un diario"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9275,7 +9314,7 @@ msgstr "Seleccione los productos a reembolsar y establezca la cantidad"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/select_default_payment_method_popup/select_default_payment_method_popup.xml:0
 msgid "Select your default payment method"
-msgstr ""
+msgstr "Selecciona tu método de pago predeterminado"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__attribute_value_ids
@@ -9302,7 +9341,7 @@ msgstr "Autofacturación"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Sell variants of a product using attributes (size, color, etc.)"
-msgstr ""
+msgstr "Vende variantes de un producto con atributos (talla, color, etc.)"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9419,7 +9458,7 @@ msgstr "Sesión"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.js:0
 msgid "Session Already Closed"
-msgstr ""
+msgstr "La sesión ya está cerrada"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -9686,17 +9725,17 @@ msgstr "Posponer"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__pos_snooze_ids
 msgid "Snoozed Records"
-msgstr ""
+msgstr "Registros pospuestos"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_snooze__type
 msgid "Snoozed for?"
-msgstr ""
+msgstr "¿Durante cuánto tiempo se pospone?"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_snooze
 msgid "Snoozed records for Point of Sale"
-msgstr ""
+msgstr "Registros pospuestos del punto de venta"
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_cinnamon_roll_product_template
@@ -9716,7 +9755,7 @@ msgstr "Algunas órdenes ya se están facturando. Inténtalo de nuevo más tarde
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Some orders are not globally invoiced."
-msgstr ""
+msgstr "Algunas órdenes no están facturadas de forma global."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9842,7 +9881,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/loader/loader.js:0
 msgid "Still loading, thank you for your patience…"
-msgstr ""
+msgstr "Cargando. Agradecemos tu paciencia…"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10051,7 +10090,7 @@ msgstr "Impuestos excl."
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
 msgid "Tax Excluded"
-msgstr ""
+msgstr "Impuestos excluidos"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_account_tax_group
@@ -10072,7 +10111,7 @@ msgstr "Impuestos incl."
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
 msgid "Tax Included"
-msgstr ""
+msgstr "Impuestos incluidos"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -10089,13 +10128,13 @@ msgstr "Valor de la selección del régimen fiscal"
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "Tax excluded:"
-msgstr ""
+msgstr "Impuestos excluidos:"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "Tax included:"
-msgstr ""
+msgstr "Impuestos incluidos:"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_config__iface_tax_included__subtotal
@@ -10171,7 +10210,7 @@ msgstr "Prueba"
 #. odoo-python
 #: code:addons/point_of_sale/controllers/main.py:0
 msgid "The %s must be filled in your details."
-msgstr ""
+msgstr "Debes completar el campo %s con tus datos."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10263,6 +10302,8 @@ msgid ""
 "The cash payment method must have a linked bank statement to open the cash "
 "control."
 msgstr ""
+"El método de pago en efectivo debe tener un estado de cuenta bancario "
+"vinculado para abrir el control de caja."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10286,6 +10327,8 @@ msgid ""
 "The currency in which the payment was made, if different from the order's "
 "currency."
 msgstr ""
+"La moneda en la que se realizó el pago, si es distinta de la moneda de la "
+"orden."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10297,7 +10340,7 @@ msgstr "Hay un cuerpo extraño en el cortador, revisa su mecanismo"
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__default_partner_id
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_default_partner_id
 msgid "The default customer used in PoS session closing"
-msgstr ""
+msgstr "El cliente predeterminado usado para el cierre de la sesión del PdV"
 
 #. module: point_of_sale
 #. odoo-python
@@ -10405,6 +10448,8 @@ msgid ""
 "The hour at which the session will be automatically closed when the closing "
 "mode is set to 'Daily'."
 msgstr ""
+"La hora a la que la sesión se cerrará de forma automática si el método de "
+"cierre está configurado como 'Diario'."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -10474,6 +10519,9 @@ msgid ""
 "to %(total)s because they were changed on another device. The order stays "
 "open until the difference is settled."
 msgstr ""
+"La orden se validó con un total de %(paid)s, pero ahora sus líneas suman %"
+"(total)s porque se modificaron en otro dispositivo. La orden seguirá abierta "
+"hasta que se liquide la diferencia."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10490,7 +10538,7 @@ msgstr "La bandeja está vacía, pon más papel en la impresora"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "The partner account will be used to generate out receipts."
-msgstr ""
+msgstr "La cuenta del contacto se utilizará para generar recibos."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10507,6 +10555,9 @@ msgid ""
 "payments cannot be posted.\n"
 "Set an outstanding account on it."
 msgstr ""
+"El método de pago %(payment_method)s no tiene una cuenta de pagos pendientes "
+"asignadas, por lo que no se pueden contabilizar sus pagos.\n"
+"Configura una cuenta de pagos pendientes para este método."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10524,6 +10575,8 @@ msgid ""
 "The payment method you choose will be linked to your device. You can change "
 "it later from the menu on top right."
 msgstr ""
+"El método de pago que elijas se vinculará a tu dispositivo. Puedes cambiarlo "
+"más adelante desde el menú ubicado en la parte superior derecha."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__iface_available_categ_ids
@@ -10621,6 +10674,8 @@ msgstr "El recibo se imprimirá automáticamente al final de cada orden."
 #: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.js:0
 msgid "The register cannot be opened while offline. Please try again."
 msgstr ""
+"No es posible abrir la caja registradora si no tienes conexión. Inténtalo de "
+"nuevo."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10687,7 +10742,7 @@ msgstr "El tiempo de inicio debe ser antes del tiempo de finalización."
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "The time at which the POS will post its accounting entries."
-msgstr ""
+msgstr "La hora a la que el punto de venta registrará los asientos contables."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10810,7 +10865,7 @@ msgstr ""
 #: code:addons/point_of_sale/models/pos_payment_method.py:0
 msgid ""
 "The type of the payment method must be the same as the type of the journal."
-msgstr ""
+msgstr "El tipo de método de pago debe coincidir con el tipo de diario."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10849,6 +10904,8 @@ msgid ""
 "There is more than one cash payment method for this PoS Config. Please "
 "correct your configuration."
 msgstr ""
+"Hay más de un método de pago en efectivo para esta configuración de PdV. "
+"Corrige la configuración."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
@@ -10904,6 +10961,8 @@ msgstr "Estos métodos de pago estarán disponibles para pagar con rapidez"
 msgid ""
 "This action will delete all unsaved orders and other locally stored data"
 msgstr ""
+"Esta acción eliminará todas las órdenes sin guardar y el resto de datos "
+"almacenados de forma local"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11022,14 +11081,14 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "This order is being cancelled, please wait a moment."
-msgstr ""
+msgstr "Esta orden se está cancelando, espera un momento."
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid ""
 "This order is currently syncing, please wait a moment before cancelling it."
-msgstr ""
+msgstr "Esta orden se está sincronizando. Espera un momento antes de abrirla."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11060,7 +11119,7 @@ msgstr "Esta línea de la orden ya se envió a la cocina y no puedes editarla."
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/models/pos_payment_method.js:0
 msgid "This payment method is currently in use."
-msgstr ""
+msgstr "Este método de pago está en uso ahora mismo."
 
 #. module: point_of_sale
 #. odoo-python
@@ -11293,7 +11352,7 @@ msgstr "Descuento total"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
 msgid "Total Items"
-msgstr ""
+msgstr "Total de artículos"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11348,7 +11407,7 @@ msgstr "Total de impuestos:"
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_payment__amount_currency
 msgid "Total amount of the payment in the order's currency."
-msgstr ""
+msgstr "Importe total del pago en la moneda de la orden."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_payment__amount
@@ -11650,7 +11709,7 @@ msgstr "Número de identificación fiscal"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 msgid "VAT:"
-msgstr ""
+msgstr "IVA:"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11666,6 +11725,9 @@ msgid ""
 "Validation Error: You cannot assign multiple Cash payment methods to the "
 "same POS Shop. Please create a single Cash payment method for each shop."
 msgstr ""
+"Error de validación: No puedes asignar varios métodos de pago en efectivo a "
+"la misma tienda de PdV. Crea un solo método de pago en efectivo para cada "
+"tienda."
 
 #. module: point_of_sale
 #. odoo-python
@@ -11876,6 +11938,9 @@ msgid ""
 "using it is already opened. Make sure to close all open pos session before "
 "proceeding."
 msgstr ""
+"No tienes permiso para modificar la configuración de redondeo mientras haya "
+"una sesión de PdV abierta que la esté utilizando. Asegúrate de cerrar todas "
+"las sesiones de PdV abiertas antes de continuar."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11972,6 +12037,9 @@ msgid ""
 "Point of Sale session.\n"
 "Close all related PoS sessions first and try again."
 msgstr ""
+"No puedes archivar ni eliminar categorías de productos de PdV que se estén "
+"utilizando en una sesión activa de Punto de venta.\n"
+"Primero cierra todas las sesiones de PdV relacionadas e inténtalo de nuevo."
 
 #. module: point_of_sale
 #. odoo-python
@@ -11980,6 +12048,8 @@ msgid ""
 "You cannot archive/delete a category which is currently in use in a point of "
 "sale."
 msgstr ""
+"No puedes archivar ni eliminar una categoría que esté actualmente en uso en "
+"un punto de venta."
 
 #. module: point_of_sale
 #. odoo-python
@@ -11988,6 +12058,9 @@ msgid ""
 "You cannot archive/delete a product that is set as a special product in a "
 "Point of Sale configuration. Please change the configuration first."
 msgstr ""
+"No puedes archivar ni eliminar un producto que está definido como producto "
+"especial en una configuración de Punto de venta. Primero cambia la "
+"configuración."
 
 #. module: point_of_sale
 #. odoo-python
@@ -12016,6 +12089,8 @@ msgid ""
 "You cannot close the POS when invoices are not posted.\n"
 "Invoices: %(invoices)s"
 msgstr ""
+"No puedes cerrar el PdV si hay facturas sin registrar.\n"
+"Facturas: %(invoices)s"
 
 #. module: point_of_sale
 #. odoo-python
@@ -12035,7 +12110,7 @@ msgstr "No puede crear una sesión que inicie antes del %(lock_date_info)s"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "You cannot create an invoice for orders with different currencies."
-msgstr ""
+msgstr "No puedes crear una factura para órdenes con diferentes monedas."
 
 #. module: point_of_sale
 #. odoo-python
@@ -12093,18 +12168,22 @@ msgid ""
 "You cannot have more than one cash payment method on a point of sale "
 "configuration."
 msgstr ""
+"No puedes tener más de un método de pago en efectivo en una configuración de "
+"punto de venta."
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order_line.py:0
 msgid "You cannot refund more than the outstanding quantity for this product."
 msgstr ""
+"No puedes reembolsar una cantidad superior a la pendiente de este producto."
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "You cannot remove %(pms)s from %(config)s while it has an open session."
 msgstr ""
+"No puedes eliminar %(pms)s de %(config)s mientras tenga una sesión abierta."
 
 #. module: point_of_sale
 #. odoo-python
@@ -12112,6 +12191,7 @@ msgstr ""
 msgid ""
 "You cannot remove '%(pm)s' from %(configs)s while it has an open session."
 msgstr ""
+"No puedes eliminar %(pm)s de %(configs)s mientras tenga una sesión abierta."
 
 #. module: point_of_sale
 #. odoo-python
@@ -12236,6 +12316,8 @@ msgid ""
 "You want to sell a product at %(price_incl)s using tax \"%(tax_name)s\" (%"
 "(amount_type_label)s)"
 msgstr ""
+"Quieres vender un producto a %(price_incl)s con el impuesto \"%(tax_name)s\" "
+"(%(amount_type_label)s)"
 
 #. module: point_of_sale
 #. odoo-python
@@ -12330,7 +12412,7 @@ msgstr "de descuento en"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/customer_display/customer_display.xml:0
 msgid "discount on"
-msgstr ""
+msgstr "descuento en"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_partner_form_pos_ui

@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-11-13 10:36+0000\n"
+"PO-Revision-Date: 2026-12-04 20:02+0000\n"
 "Last-Translator: Cristina Paniagua Ramiro <crpan@odoo.com>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-20/"
 "google_gmail/pt/>\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: google_gmail
 #: model_terms:ir.ui.view,arch_db:google_gmail.fetchmail_server_view_form
@@ -27,7 +27,8 @@ msgstr ""
 msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"settings\" title=\"Edit Settings\"/>"
 msgstr ""
-"<i class=\"oi oi-filled\" data-icon=\"settings\" title=\"Edit Settings\"/>"
+"<i class=\"oi oi-filled\" data-icon=\"settings\" title=\"Editar "
+"configurações\"/>"
 
 #. module: google_gmail
 #: model_terms:ir.ui.view,arch_db:google_gmail.fetchmail_server_view_form
@@ -37,7 +38,7 @@ msgid ""
 "                        Connect your Gmail account"
 msgstr ""
 "<i class=\"oi\" data-icon=\"east\"/>\n"
-"                        Conecte sua conta do Gmail"
+"                        Conecte a sua conta do Gmail"
 
 #. module: google_gmail
 #: model_terms:ir.ui.view,arch_db:google_gmail.fetchmail_server_view_form
@@ -90,13 +91,13 @@ msgstr "Ativo"
 #. odoo-python
 #: code:addons/google_gmail/controllers/main.py:0
 msgid "An error occurred during the authentication process."
-msgstr ""
+msgstr "Ocorreu um erro durante o processo de autenticação."
 
 #. module: google_gmail
 #. odoo-python
 #: code:addons/google_gmail/models/google_gmail_mixin.py:0
 msgid "An error occurred when fetching the access token."
-msgstr "Houve um erro ao buscar o token de acesso."
+msgstr "Ocorreu um erro ao obter o token de acesso."
 
 #. module: google_gmail
 #: model:ir.model.fields,field_description:google_gmail.field_ir_mail_server__smtp_authentication
@@ -116,9 +117,9 @@ msgid ""
 "You will be redirected to the Gmail login page where you will need to accept "
 "the permission."
 msgstr ""
-"Conecte sua conta do Gmail com o processo de autenticação OAuth. \n"
-"Você será redirecionado para a página de login do Gmail, onde precisará "
-"aceitar a permissão."
+"Associe a sua conta do Gmail através do processo de autenticação OAuth.\n"
+"Será redirecionado para a página de início de sessão do Gmail, onde terá de "
+"conceder a autorização."
 
 #. module: google_gmail
 #. odoo-python
@@ -129,10 +130,10 @@ msgid ""
 "this server. To extend its use, you should set a \"mail.default.from\" "
 "system parameter."
 msgstr ""
-"Conecte sua conta do Gmail com o processo de autenticação OAuth. \n"
-"Por padrão, somente um usuário com um endereço de e-mail correspondente "
-"poderá usar esse servidor. Para estender seu uso, você deve definir um "
-"parâmetro de sistema \"mail.default.from\"."
+"Associe a sua conta do Gmail através do processo de autenticação OAuth.\n"
+"Por predefinição, apenas um utilizador com um endereço de e-mail "
+"correspondente poderá utilizar este servidor. Para alargar a sua utilização, "
+"deverá definir o parâmetro de sistema \"mail.default.from\"."
 
 #. module: google_gmail
 #: model:ir.model.fields,field_description:google_gmail.field_fetchmail_server__display_name
@@ -146,17 +147,17 @@ msgstr "Nome a apresentar"
 #. module: google_gmail
 #: model:ir.model.fields.selection,name:google_gmail.selection__res_users__outgoing_mail_server_type__gmail
 msgid "Gmail"
-msgstr ""
+msgstr "Gmail"
 
 #. module: google_gmail
 #: model:ir.model.fields,field_description:google_gmail.field_res_config_settings__google_gmail_client_identifier
 msgid "Gmail Client Id"
-msgstr "ID do cliente Gmail"
+msgstr "ID do cliente do Gmail"
 
 #. module: google_gmail
 #: model:ir.model.fields,field_description:google_gmail.field_res_config_settings__google_gmail_client_secret
 msgid "Gmail Client Secret"
-msgstr "Segredo do cliente Gmail"
+msgstr "Segredo do cliente do Gmail"
 
 #. module: google_gmail
 #: model:ir.model.fields.selection,name:google_gmail.selection__fetchmail_server__server_type__gmail
@@ -167,7 +168,7 @@ msgstr "Autenticação OAuth do Gmail"
 #. module: google_gmail
 #: model:ir.module.module,description:base.module_google_gmail
 msgid "Gmail support for incoming / outgoing mail servers"
-msgstr ""
+msgstr "Suporte do Gmail para servidores de correio de entrada e de saída"
 
 #. module: google_gmail
 #: model_terms:ir.ui.view,arch_db:google_gmail.google_gmail_oauth_error
@@ -177,7 +178,7 @@ msgstr "Voltar"
 #. module: google_gmail
 #: model:ir.module.module,shortdesc:base.module_google_gmail
 msgid "Google Gmail"
-msgstr ""
+msgstr "Google Gmail"
 
 #. module: google_gmail
 #: model:ir.model,name:google_gmail.model_google_gmail_mixin
@@ -197,12 +198,12 @@ msgstr "ID"
 #. module: google_gmail
 #: model_terms:ir.ui.view,arch_db:google_gmail.res_config_settings_view_form
 msgid "ID of your Google app"
-msgstr "ID do seu aplicativo Google"
+msgstr "ID da sua aplicação Google"
 
 #. module: google_gmail
 #: model:ir.model,name:google_gmail.model_fetchmail_server
 msgid "Incoming Mail Server"
-msgstr "Servidor de recebimento de e-mails"
+msgstr "Servidor de correio de entrada"
 
 #. module: google_gmail
 #. odoo-python
@@ -211,25 +212,25 @@ msgid ""
 "Incorrect Connection Security for Gmail mail server “%s”. Please set it to "
 "\"TLS (STARTTLS)\"."
 msgstr ""
-"Segurança de conexão do servidor de e-mail do Gmail“%s” incorreta. Defina-o "
-"como \"TLS (STARTTLS)\"."
+"A segurança da ligação do servidor de correio do Gmail “%s” está incorreta. "
+"Defina-a como \"TLS (STARTTLS)\"."
 
 #. module: google_gmail
 #: model:ir.model,name:google_gmail.model_ir_mail_server
 msgid "Mail Server"
-msgstr "Servidor de e-mail"
+msgstr "Servidor de correio"
 
 #. module: google_gmail
 #. odoo-python
 #: code:addons/google_gmail/models/google_gmail_mixin.py:0
 msgid "Only the administrator can link a Gmail mail server."
-msgstr "Somente o administrador pode vincular um servidor de e-mail do Gmail."
+msgstr "Apenas o administrador pode associar um servidor de correio do Gmail."
 
 #. module: google_gmail
 #. odoo-python
 #: code:addons/google_gmail/models/google_gmail_mixin.py:0
 msgid "Oops, we could not authenticate you. Please try again later."
-msgstr ""
+msgstr "Não foi possível efetuar a autenticação. Tente novamente mais tarde."
 
 #. module: google_gmail
 #. odoo-python
@@ -238,23 +239,26 @@ msgid ""
 "Oops, you're creating an authorization to send from %(email_login)s but your "
 "address is %(email_server)s. Make sure your addresses match!"
 msgstr ""
+"Está a criar uma autorização para enviar a partir de %(email_login)s, mas o "
+"seu endereço é %(email_server)s. Certifique-se de que os endereços "
+"correspondem!"
 
 #. module: google_gmail
 #: model:ir.model.fields,field_description:google_gmail.field_res_users__outgoing_mail_server_type
 msgid "Outgoing Mail Server Type"
-msgstr ""
+msgstr "Tipo de servidor de correio de saída"
 
 #. module: google_gmail
 #. odoo-python
 #: code:addons/google_gmail/models/google_gmail_mixin.py:0
 msgid "Please configure your Gmail credentials."
-msgstr "Configure suas credenciais do Gmail."
+msgstr "Configure as suas credenciais do Gmail."
 
 #. module: google_gmail
 #. odoo-python
 #: code:addons/google_gmail/models/google_gmail_mixin.py:0
 msgid "Please enter a valid email address."
-msgstr ""
+msgstr "Introduza um endereço de e-mail válido."
 
 #. module: google_gmail
 #. odoo-python
@@ -264,9 +268,9 @@ msgid ""
 "address). This should be the same account as the one used for the Gmail "
 "OAuthentication Token."
 msgstr ""
-"Preencha o campo \"Usuário\" com seu nome de usuário do Gmail (seu endereço "
-"de e-mail). Essa deve ser a mesma conta usada para o token de de "
-"OAuthentication do Gmail."
+"Preencha o campo \"Nome de utilizador\" com o seu nome de utilizador do "
+"Gmail (o seu endereço de e-mail). Deve utilizar a mesma conta que foi "
+"utilizada para obter o token de autenticação OAuth do Gmail."
 
 #. module: google_gmail
 #. odoo-python
@@ -275,13 +279,13 @@ msgid ""
 "Please leave the password field empty for Gmail mail server “%s”. The OAuth "
 "process does not require it"
 msgstr ""
-"Deixe vazio o campo de senha do servidor de e-mail do Gmail “%s”. O processo "
-"de OAuth não a exige"
+"Deixe o campo da palavra-passe do servidor de correio do Gmail “%s” vazio. O "
+"processo OAuth não requer uma palavra-passe"
 
 #. module: google_gmail
 #: model_terms:ir.ui.view,arch_db:google_gmail.ir_mail_server_view_form
 msgid "Read More"
-msgstr "Leia mais"
+msgstr "Ler mais"
 
 #. module: google_gmail
 #: model:ir.model.fields,field_description:google_gmail.field_fetchmail_server__google_gmail_refresh_token
@@ -294,7 +298,7 @@ msgstr "Atualizar token"
 #. odoo-python
 #: code:addons/google_gmail/models/fetchmail_server.py:0
 msgid "SSL is required for server “%s”."
-msgstr "SSL é obrigatório para o servidor “%s”."
+msgstr "É obrigatório utilizar SSL no servidor “%s”."
 
 #. module: google_gmail
 #: model_terms:ir.ui.view,arch_db:google_gmail.res_config_settings_view_form
@@ -304,7 +308,7 @@ msgstr "Segredo"
 #. module: google_gmail
 #: model_terms:ir.ui.view,arch_db:google_gmail.res_config_settings_view_form
 msgid "Secret of your Google app"
-msgstr "Segredo do seu aplicativo do Google"
+msgstr "Segredo da sua aplicação Google"
 
 #. module: google_gmail
 #: model:ir.model.fields,field_description:google_gmail.field_fetchmail_server__server_type
@@ -315,7 +319,7 @@ msgstr "Tipo de servidor"
 #. odoo-python
 #: code:addons/google_gmail/tools.py:0
 msgid "Something went wrong. Try again later"
-msgstr ""
+msgstr "Ocorreu um erro. Tente novamente mais tarde"
 
 #. module: google_gmail
 #: model:ir.model.fields,help:google_gmail.field_fetchmail_server__google_gmail_uri
@@ -329,7 +333,7 @@ msgstr "O URL para gerar o código de autorização do Google"
 #: model:ir.model.fields,field_description:google_gmail.field_google_gmail_mixin__google_gmail_uri
 #: model:ir.model.fields,field_description:google_gmail.field_ir_mail_server__google_gmail_uri
 msgid "URI"
-msgstr "URL"
+msgstr "URI"
 
 #. module: google_gmail
 #: model:ir.model,name:google_gmail.model_res_users
@@ -340,4 +344,4 @@ msgstr "Utilizador"
 #. odoo-python
 #: code:addons/google_gmail/tools.py:0
 msgid "You don't have an active subscription"
-msgstr ""
+msgstr "Não tem uma subscrição ativa"

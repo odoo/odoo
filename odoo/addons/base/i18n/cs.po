@@ -23,8 +23,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-06 17:49+0000\n"
-"PO-Revision-Date: 2026-11-16 14:33+0000\n"
-"Last-Translator: Lukáš Matějovský <lukas.matejovsky.71@gmail.com>\n"
+"PO-Revision-Date: 2026-12-04 20:02+0000\n"
+"Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Czech <https://translate.odoo.com/projects/odoo-20/base/cs/>\n"
 "Language: cs\n"
 "MIME-Version: 1.0\n"
@@ -826,6 +826,12 @@ msgid ""
 "                                            Update if compromised.\n"
 "                                        </span>"
 msgstr ""
+"<span class=\"o_form_label\">\n"
+"                                            Změna hesla\n"
+"                                        </span>\n"
+"                                        <span class=\"text-muted\">\n"
+"                                            Změňte, pokud bylo prozrazeno.\n"
+"                                        </span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_upgrade_install
@@ -873,6 +879,9 @@ msgid ""
 "                                            Check if they are yours.\n"
 "                                        </span>"
 msgstr ""
+"<span class=\"text-muted\">\n"
+"                                            Zkontrolujte, zda patří vám.\n"
+"                                        </span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
@@ -882,6 +891,9 @@ msgid ""
 "                                            Connect external services.\n"
 "                                        </span>"
 msgstr ""
+"<span class=\"text-muted\">\n"
+"                                            Připojení externích služeb.\n"
+"                                        </span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.demo_force_install_form
@@ -6323,7 +6335,7 @@ msgstr "Vytvořit"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Create %(model_name)s"
-msgstr ""
+msgstr "Vytvořit %(model_name)s"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -7889,7 +7901,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Duplicate ..."
-msgstr ""
+msgstr "Duplikát ..."
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__object_copy
@@ -8847,7 +8859,7 @@ msgstr "Datum platnosti"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_users_apikeys_view_kanban
 msgid "Expires on:"
-msgstr ""
+msgstr "Platnost do:"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_url__explanation
@@ -9491,7 +9503,7 @@ msgstr "Folio 27 210 x 330 mm"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Following child actions have warnings: %(children)s"
-msgstr ""
+msgstr "Následující podřazené akce mají varování: %(children)s"
 
 #. module: base
 #. odoo-python
@@ -9500,6 +9512,8 @@ msgid ""
 "Following child actions should have the same groups (%(groups)s): %"
 "(children)s"
 msgstr ""
+"Následující podřazené akce by měly mít stejné skupiny (%(groups)s): %"
+"(children)s"
 
 #. module: base
 #. odoo-python
@@ -9507,6 +9521,8 @@ msgstr ""
 msgid ""
 "Following child actions should have the same model (%(model)s): %(children)s"
 msgstr ""
+"Následující podřazené akce by měly mít stejný model (%(groups)s): %(children)"
+"s"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__font
@@ -10023,6 +10039,10 @@ msgid ""
 "remove the following fields from the webhook payload:\n"
 "%(restricted_fields)s"
 msgstr ""
+"Pole omezená pro skupinu nelze zahrnout do datové části webhooku, protože by "
+"to mohlo umožnit jakémukoli uživateli náhodně vyzradit citlivé informace. Z "
+"datové části webhooku budete muset odstranit následující pole:\n"
+"%(restricted_fields)s"
 
 #. module: base
 #. odoo-python
@@ -10410,6 +10430,8 @@ msgid ""
 "I'll be happy to send a webhook for you, but you really need to give me a "
 "URL to reach out to..."
 msgstr ""
+"Velice rád pro tebe pošlu webhook, ale fakt bych potřeboval zadat to URL, "
+"které mám volat..."
 
 #. module: base
 #. odoo-python
@@ -10417,6 +10439,8 @@ msgstr ""
 msgid ""
 "I'm sorry to say that JSON fields (such as '%s') are currently not supported."
 msgstr ""
+"Je mi líto, ale JSON pole (jako například \"%s\") nejsou v současné době "
+"podporována."
 
 #. module: base
 #. odoo-python
@@ -16008,7 +16032,7 @@ msgstr "Chyba rekurze v závislostech modulů!"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Recursion found in child server actions"
-msgstr ""
+msgstr "Byla nalezena rekurze u serverových podřízených akcích"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_data__reference
@@ -17310,6 +17334,8 @@ msgstr "Serverová akce"
 msgid ""
 "Server action %(action_name)s has one or more warnings, address them first."
 msgstr ""
+"Serverová akce %(action_name)s je jedno nebo více varování, nejprve je "
+"vyřiďte."
 
 #. module: base
 #. odoo-python
@@ -18989,6 +19015,10 @@ msgid ""
 "You can't traverse non-relational fields (even in the quantum realm). Make "
 "sure only the last field in the path is non-relational."
 msgstr ""
+"Cesta obsažená v poli \"%(searched_field)s\" obsahuje ne-relační pole (%"
+"(current_field)s), které není posledním polem v zadané cestě. Nemůžete "
+"procházet přes pole bez relace (ani v kvantovém světě). Ujistěte se, že "
+"pouze poslední pole v cestě není relační."
 
 #. module: base
 #. odoo-python
@@ -20306,7 +20336,7 @@ msgstr "Aktualizovat seznam modulů"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Update Preferences"
-msgstr ""
+msgstr "Uložit preference"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__object_write
@@ -21729,7 +21759,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "You don't have enough access rights to run this action."
-msgstr ""
+msgstr "K provedení této akce nemáte dostatečná přístupová práva."
 
 #. module: base
 #. odoo-python

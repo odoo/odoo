@@ -10,16 +10,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-23 17:41+0000\n"
-"PO-Revision-Date: 2026-09-09 13:56+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"PO-Revision-Date: 2026-12-03 11:30+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "microsoft_calendar/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: microsoft_calendar
 #. odoo-python
@@ -77,6 +77,10 @@ msgid ""
 "secret on the Microsoft Azure portal or try to stop and restart your "
 "calendar synchronisation."
 msgstr ""
+"Der opstod en fejl under generering af tokenet. Din godkendelseskode kan "
+"være ugyldig eller allerede udløbet [%s]. Kontrollér dit klient-ID og din "
+"hemmelighed på Microsoft Azure-portalen, eller prøv at stoppe og genstarte "
+"din kalendersynkronisering."
 
 #. module: microsoft_calendar
 #: model:ir.model,name:microsoft_calendar.model_calendar_attendee
@@ -92,7 +96,7 @@ msgstr "Kalenderbegivenhed"
 #. odoo-python
 #: code:addons/microsoft_calendar/models/calendar_event.py:0
 msgid "Calendar Event imported from Outlook"
-msgstr ""
+msgstr "Kalenderbegivenhed importeret fra Outlook"
 
 #. module: microsoft_calendar
 #: model_terms:ir.ui.view,arch_db:microsoft_calendar.res_config_settings_view_form
@@ -119,7 +123,7 @@ msgstr "Konfigurer"
 #. module: microsoft_calendar
 #: model_terms:ir.ui.view,arch_db:microsoft_calendar.microsoft_calendar_reset_account_view_form
 msgid "Continue"
-msgstr ""
+msgstr "Fortsæt"
 
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_microsoft_calendar_account_reset__create_uid
@@ -134,12 +138,12 @@ msgstr "Oprettet den"
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_microsoft_calendar_account_reset__delete_events
 msgid "Delete synced events from Odoo"
-msgstr ""
+msgstr "Slet synkroniserede begivenheder fra Odoo"
 
 #. module: microsoft_calendar
 #: model:ir.actions.act_window,name:microsoft_calendar.microsoft_calendar_reset_account_action
 msgid "Disconnect Outlook Calendar"
-msgstr ""
+msgstr "Afbryd forbindelsen til Outlook-kalender"
 
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_calendar_alarm_manager__display_name
@@ -161,6 +165,8 @@ msgid ""
 "Due to an Outlook Calendar limitation, recurrence updates must be done "
 "directly in Outlook Calendar."
 msgstr ""
+"På grund af en begrænsning i Outlook-kalenderen skal ændringer af "
+"gentagelser foretages direkte i Outlook-kalenderen."
 
 #. module: microsoft_calendar
 #. odoo-python
@@ -171,6 +177,10 @@ msgid ""
 "If this recurrence is not shown in Outlook Calendar, you must delete it in "
 "Odoo Calendar and recreate it in Outlook Calendar."
 msgstr ""
+"På grund af en begrænsning i Outlook-kalenderen skal ændringer af "
+"gentagelser foretages direkte i Outlook-kalenderen.\n"
+"Hvis gentagelsen ikke vises i Outlook-kalenderen, skal du slette den i Odoo "
+"Kalender og oprette den igen i Outlook-kalenderen."
 
 #. module: microsoft_calendar
 #. odoo-python
@@ -179,6 +189,8 @@ msgid ""
 "Due to an Outlook Calendar limitation, recurrent events must be created "
 "directly in Outlook Calendar."
 msgstr ""
+"På grund af en begrænsning i Outlook-kalenderen skal gentagne begivenheder "
+"oprettes direkte i Outlook-kalenderen."
 
 #. module: microsoft_calendar
 #: model:ir.model,name:microsoft_calendar.model_calendar_alarm_manager
@@ -216,6 +228,8 @@ msgid ""
 "For having a different organizer in your event, it is necessary that the "
 "organizer have its Odoo Calendar synced with Outlook Calendar."
 msgstr ""
+"For at have en anden arrangør af din begivenhed skal arrangøren have sin "
+"Odoo Kalender synkroniseret med Outlook-kalenderen."
 
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_calendar_alarm_manager__id
@@ -242,7 +256,7 @@ msgstr ""
 #. module: microsoft_calendar
 #: model:ir.model.fields,help:microsoft_calendar.field_res_config_settings__cal_microsoft_sync_paused
 msgid "Indicates if synchronization with Outlook Calendar is paused or not."
-msgstr ""
+msgstr "Angiver, om synkroniseringen med Outlook-kalenderen er sat på pause."
 
 #. module: microsoft_calendar
 #. odoo-python
@@ -251,6 +265,7 @@ msgid ""
 "It is necessary adding the proposed organizer as attendee before saving the "
 "event."
 msgstr ""
+"Den foreslåede arrangør skal tilføjes som deltager, før begivenheden gemmes."
 
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_res_users__microsoft_last_sync_date
@@ -261,7 +276,7 @@ msgstr "Seneste synkroniseringsdato"
 #. module: microsoft_calendar
 #: model_terms:ir.ui.view,arch_db:microsoft_calendar.view_users_form
 msgid "Last Sync Time"
-msgstr ""
+msgstr "Seneste synkroniseringstidspunkt"
 
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_microsoft_calendar_account_reset__write_uid
@@ -277,7 +292,7 @@ msgstr "Sidst opdateret den"
 #: model:ir.model.fields,help:microsoft_calendar.field_res_users__microsoft_last_sync_date
 #: model:ir.model.fields,help:microsoft_calendar.field_res_users_settings__microsoft_last_sync_date
 msgid "Last synchronization date with Outlook Calendar"
-msgstr ""
+msgstr "Seneste synkroniseringsdato med Outlook-kalenderen"
 
 #. module: microsoft_calendar
 #: model:ir.model,name:microsoft_calendar.model_microsoft_calendar_account_reset
@@ -288,7 +303,7 @@ msgstr "Microsoft Kalender Konto Nulstil"
 #: model:ir.model.fields,field_description:microsoft_calendar.field_res_users__microsoft_account_email
 #: model:ir.model.fields,field_description:microsoft_calendar.field_res_users_settings__microsoft_account_email
 msgid "Microsoft Calendar Email"
-msgstr ""
+msgstr "E-mail til Microsoft-kalender"
 
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_res_config_settings__cal_microsoft_client_id
@@ -314,12 +329,12 @@ msgstr "Microsoft Gentagelse Master ID"
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_calendar_event__microsoft_sync_active
 msgid "Microsoft Sync Active"
-msgstr ""
+msgstr "Microsoft-synkronisering aktiv"
 
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_res_config_settings__cal_microsoft_sync_paused
 msgid "Microsoft Synchronization Paused"
-msgstr ""
+msgstr "Microsoft-synkronisering sat på pause"
 
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_calendar_event__need_sync_m
@@ -344,7 +359,7 @@ msgstr "Påmindelse"
 #: model:ir.model.fields,field_description:microsoft_calendar.field_calendar_recurrence__microsoft_id
 #: model:ir.model.fields,field_description:microsoft_calendar.field_microsoft_calendar_sync__microsoft_id
 msgid "Organizer event Id"
-msgstr ""
+msgstr "Arrangørens begivenheds-ID"
 
 #. module: microsoft_calendar
 #. odoo-javascript
@@ -361,13 +376,13 @@ msgstr "Outlook Kalender"
 #. module: microsoft_calendar
 #: model_terms:ir.ui.view,arch_db:microsoft_calendar.calendar_calendar_view_form_inherit_microsoft_calendar
 msgid "Outlook Sync"
-msgstr ""
+msgstr "Outlook-synkronisering"
 
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_res_users__microsoft_synchronization_stopped
 #: model:ir.model.fields,field_description:microsoft_calendar.field_res_users_settings__microsoft_synchronization_stopped
 msgid "Outlook Synchronization stopped"
-msgstr ""
+msgstr "Outlook-synkronisering stoppet"
 
 #. module: microsoft_calendar
 #. odoo-python
@@ -377,6 +392,9 @@ msgid ""
 "the day of the previous event, and cannot be moved to or after the day of "
 "the following event."
 msgstr ""
+"Begrænsning i Outlook: I en gentagelse kan en begivenhed ikke flyttes til "
+"eller før dagen for den forrige begivenhed og ikke til eller efter dagen for "
+"den følgende begivenhed."
 
 #. module: microsoft_calendar
 #: model:ir.actions.server,name:microsoft_calendar.ir_cron_sync_all_cals_ir_actions_server
@@ -386,17 +404,17 @@ msgstr "Outlook: synkronisering"
 #. module: microsoft_calendar
 #: model_terms:ir.ui.view,arch_db:microsoft_calendar.res_config_settings_view_form
 msgid "Pause Synchronization"
-msgstr ""
+msgstr "Sæt synkronisering på pause"
 
 #. module: microsoft_calendar
 #: model_terms:ir.ui.view,arch_db:microsoft_calendar.view_microsoft_calendar_event_form
 msgid "Recurring events can only be edited from Outlook."
-msgstr ""
+msgstr "Gentagne begivenheder kan kun redigeres fra Outlook."
 
 #. module: microsoft_calendar
 #: model_terms:ir.ui.view,arch_db:microsoft_calendar.view_microsoft_calendar_event_form
 msgid "Recurring events must be created directly in Outlook Calendar."
-msgstr ""
+msgstr "Gentagne begivenheder skal oprettes direkte i Outlook-kalenderen."
 
 #. module: microsoft_calendar
 #: model_terms:ir.ui.view,arch_db:microsoft_calendar.view_users_form
@@ -438,7 +456,7 @@ msgstr "Token gyldighed"
 #: model:ir.model.fields,field_description:microsoft_calendar.field_calendar_recurrence__ms_universal_event_id
 #: model:ir.model.fields,field_description:microsoft_calendar.field_microsoft_calendar_sync__ms_universal_event_id
 msgid "Universal event Id"
-msgstr ""
+msgstr "Universelt begivenheds-ID"
 
 #. module: microsoft_calendar
 #: model:ir.model,name:microsoft_calendar.model_res_users
@@ -454,17 +472,17 @@ msgstr "Bruger indstillinger"
 #. module: microsoft_calendar
 #: model_terms:ir.ui.view,arch_db:microsoft_calendar.view_users_form
 msgid "User Token"
-msgstr ""
+msgstr "Brugertoken"
 
 #. module: microsoft_calendar
 #: model_terms:ir.ui.view,arch_db:microsoft_calendar.res_config_settings_view_form
 msgid "Value"
-msgstr ""
+msgstr "Værdi"
 
 #. module: microsoft_calendar
 #: model_terms:ir.ui.view,arch_db:microsoft_calendar.microsoft_calendar_reset_account_view_form
 msgid "What should happen to previously synced events?"
-msgstr ""
+msgstr "Hvad skal der ske med tidligere synkroniserede begivenheder?"
 
 #~ msgid "Client Secret"
 #~ msgstr "Klienthemmelighed"
