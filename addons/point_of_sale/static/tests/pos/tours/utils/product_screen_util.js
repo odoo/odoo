@@ -1049,7 +1049,7 @@ export function selectFilter(name) {
 export function productIsSnoozed(product_name) {
     return [
         {
-            trigger: `article.product.opacity-50:has(.product-name:contains('${product_name}'))`,
+            trigger: `article.product.product-snoozed:has(.product-name:contains('${product_name}'))`,
             content: "Check that the product card is grayed out",
         },
     ];
@@ -1057,7 +1057,7 @@ export function productIsSnoozed(product_name) {
 export function productIsNotSnoozed(product_name) {
     return [
         {
-            trigger: `article.product:not(.opacity-50):has(.product-name:contains('${product_name}'))`,
+            trigger: `article.product:not(.product-snoozed):has(.product-name:contains('${product_name}'))`,
             content: "Check that the product card is not grayed out",
         },
     ];
