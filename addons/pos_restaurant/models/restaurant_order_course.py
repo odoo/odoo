@@ -26,8 +26,8 @@ class RestaurantOrderCourse(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if vals.get('fired') and not self.fired_date:
-            vals['fired_date'] = fields.Datetime.now()
+        if vals.get('fired'):
+            vals['fired_date'] = self.fired_date or vals.get('fired_date') or fields.Datetime.now()
         return super().write(vals)
 
     @api.model
@@ -40,4 +40,4 @@ class RestaurantOrderCourse(models.Model):
 
     @api.model
     def _load_pos_data_fields(self, config):
-        return ['name', 'course_id', 'uuid', 'fired', 'order_id', 'line_ids', 'index', 'write_date']
+        return ['name', 'course_id', 'uuid', 'fired', 'order_id', 'line_ids', 'index', 'write_date', 'fired_date']

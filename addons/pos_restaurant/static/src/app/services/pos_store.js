@@ -167,7 +167,7 @@ patch(PosStore.prototype, {
             order.cleanCourses();
             const firstCourse = order.getFirstCourse();
             if (firstCourse && !firstCourse.fired) {
-                firstCourse.fired = true;
+                this.markCourseFired(firstCourse);
                 order.deselectCourse();
             }
         }
@@ -915,9 +915,13 @@ patch(PosStore.prototype, {
         order.serviceFeeLines.forEach((line) => (line.course_id = order.getLastCourse()));
         return course;
     },
+    markCourseFired(course) {
+        course.fired = true;
+        course.fired_date = luxon.DateTime.now();
+    },
     async fireCourse(course) {
         const order = course.order_id;
-        course.fired = true;
+        this.markCourseFired(course);
         order.deselectCourse();
         await this.printCourseTicket(course);
         return true;
