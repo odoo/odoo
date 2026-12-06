@@ -239,6 +239,25 @@ class TestWorkEntryType(TransactionCase):
         self.assertIn(be_type, rule.country_work_entry_type_ids,
             "A rule without company nor country should offer the time types of the active company's country")
 
+    def test_schedule_default_time_type(self):
+        """ The lines of a working schedule show the time type used when they have none: the
+        attendance type (002.00) among the types allowed for the schedule's company. """
+        arch = self.env['resource.calendar.attendance'].get_views(
+            [(self.env.ref('resource.view_resource_calendar_attendance_tree').id, 'list')]
+        )['views']['list']['arch']
+        node = etree.fromstring(arch).xpath("//field[@name='work_entry_type_id']")[0]
+        self.assertIn("'default_domain': [('code', '=', '002.00')]", node.get('options'))
+
+        be_company = self.env['res.company'].create({'name': 'BE Co', 'country_id': self.env.ref('base.be').id})
+        be_calendar = self.env['resource.calendar'].create({'name': 'BE Calendar', 'company_id': be_company.id})
+        default_type = self.env['hr.work.entry.type'].search([
+            ('resource_calendar_selectable', '=', True),
+            ('id', 'in', be_calendar.attendance_ids[:1].allowed_work_entry_type_ids.ids),
+            ('code', '=', '002.00'),
+        ], limit=1)
+        self.assertEqual(default_type, be_company._get_default_attendance_work_entry_type())
+        self.assertEqual(default_type.country_id, self.env.ref('base.be'))
+
     def test_schedule_time_type_domains(self):
         """ The time type dropdowns of the working schedules keep the country domain of the
         model, and the public holidays (absences) are not limited to working time types. """

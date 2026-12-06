@@ -1,8 +1,12 @@
-import { Component, useProps } from "@odoo/owl";
+import { Component, onWillStart, signal, t, useOnChange, useProps } from "@odoo/owl";
+import { Domain } from "@web/core/domain";
+import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
+import { useService } from "@web/core/utils/hooks";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import {
     buildM2OFieldDescription,
+    extractM2OFieldProps,
     many2OneFieldProps,
 } from "@web/views/fields/many2one/many2one_field";
 import { computeM2OProps, Many2One } from "@web/views/fields/many2one/many2one";
@@ -35,14 +39,55 @@ export class Many2OneWorkEntryTypeField extends Component {
     static components = {
         Many2One,
     };
-    props = useProps(many2OneFieldProps);
+    props = useProps({
+        ...many2OneFieldProps,
+        defaultDomain: t.array().optional(),
+    });
+
+    setup() {
+        this.orm = useService("orm");
+        this.defaultName = signal("");
+        onWillStart(() => this.loadDefaultName());
+        useOnChange(
+            () => [this.props.defaultDomain && JSON.stringify(this.defaultTypeDomain)],
+            () => this.loadDefaultName()
+        );
+    }
+
+    get defaultTypeDomain() {
+        return Domain.and([
+            computeM2OProps(this.props).domain(),
+            this.props.defaultDomain,
+        ]).toList();
+    }
+
+    async loadDefaultName() {
+        if (!this.props.defaultDomain) {
+            this.defaultName.set("");
+            return;
+        }
+        const [workEntryType] = await this.orm
+            .cache()
+            .searchRead(
+                this.props.record.fields[this.props.name].relation,
+                this.defaultTypeDomain,
+                ["display_name"],
+                { limit: 1 }
+            );
+        this.defaultName.set(workEntryType?.display_name || "");
+    }
+
     get m2oProps() {
-        return {
+        const props = {
             ...computeM2OProps(this.props),
             specification: Object.fromEntries(
                 badgeFields.getAll().map(({ name }) => [name, {}])
             ),
         };
+        if (!props.value && this.defaultName()) {
+            props.placeholder = this.defaultName();
+        }
+        return props;
     }
 
     get workEntryTypeData() {
@@ -50,8 +95,23 @@ export class Many2OneWorkEntryTypeField extends Component {
     }
 }
 
+const many2OneWorkEntryTypeFieldDescription = buildM2OFieldDescription(Many2OneWorkEntryTypeField);
+
 export const many2OneWorkEntryTypeField = {
-    ...buildM2OFieldDescription(Many2OneWorkEntryTypeField),
+    ...many2OneWorkEntryTypeFieldDescription,
+    supportedOptions: [
+        ...many2OneWorkEntryTypeFieldDescription.supportedOptions,
+        {
+            label: _t("Default time type domain"),
+            name: "default_domain",
+            type: "string",
+            help: _t("Time type used when the field is empty: the first one matching this domain and the domain of the field. Its name is shown as placeholder."),
+        },
+    ],
+    extractProps: (staticInfo, dynamicInfo) => ({
+        ...extractM2OFieldProps(staticInfo, dynamicInfo),
+        defaultDomain: staticInfo.options.default_domain,
+    }),
     relatedFields: badgeDependencies,
 };
 
