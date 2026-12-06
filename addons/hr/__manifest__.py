@@ -117,9 +117,6 @@
         'web.assets_tests': [
             'hr/static/tests/tours/**/*',
         ],
-        'web._assets_bootstrap_backend': [
-            'hr/static/src/scss/css_variables.scss',
-        ],
         'web.report_assets_pdf': [
             'hr/static/src/scss/report_employee_cv.scss',
         ],
