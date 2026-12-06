@@ -54,6 +54,24 @@
             <field name="incoterm_location" position="after">
                 <field name="shipping_weight" readonly="True"/>
             </field>
+            <xpath
+                expr="//form//field[@name='product_template_id']"
+                position="attributes"
+            >
+                <attribute name="required" add="not is_delivery" separator="and"/>
+            </xpath>
+            <xpath
+                expr="//list[@name='sol_list']//field[@name='product_template_id']"
+                position="attributes"
+            >
+                <attribute name="required" add="not is_delivery" separator="and"/>
+            </xpath>
+            <xpath
+                expr="//list[@name='sol_list']//field[@name='product_id']"
+                position="attributes"
+            >
+                <attribute name="required" add="not is_delivery" separator="and"/>
+            </xpath>
         </field>
     </record>
 

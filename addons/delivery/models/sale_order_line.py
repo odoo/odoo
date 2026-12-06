@@ -34,6 +34,13 @@ class SaleOrderLine(models.Model):
         self.ensure_one()
         return self.is_delivery
 
+    def _prepare_invoice_line(self, **optional_values):
+        res = super()._prepare_invoice_line(**optional_values)
+        delivery_account = self.is_delivery and self.company_id.delivery_account_id
+        if delivery_account and "account_id" not in optional_values:
+            res["account_id"] = self.order_id.fiscal_position_id.map_account(delivery_account).id
+        return res
+
     def _get_accrual_domain(self, date=False):
         """ Reused by account.accrued.orders.wizard and stock_account's
         Stock Valuation report. """
