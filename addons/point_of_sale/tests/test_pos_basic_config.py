@@ -598,3 +598,36 @@ class TestPoSBasicConfig(TestPoSCommon):
 
         with self.assertRaisesRegex(UserError, "close and validate"):
             bank_pm.journal_id = False
+
+    def test_cash_move_on_closed_session(self):
+        """ A cash move sent for a closed session (e.g. by a PoS that missed the closing)
+        must be registered on the open session of the same PoS, so that its expected cash
+        matches the counted cash. Without open session, it is kept on the closed session.
+        """
+        cash_pm = self.config._get_cash_payment_method()
+        closed_session = self.open_new_session(0)
+        order_data = self.create_ui_order_data([(self.product3, 10)])
+        amount_paid = order_data['amount_paid']
+        self.env['pos.order'].sync_from_ui([order_data])
+        closed_session.close_session_from_ui({cash_pm.id: amount_paid})
+        self.assertEqual(closed_session.state, 'closed')
+
+        # Stale PoS sends a cash-out for the closed session while a new one is open
+        open_session = self.open_new_session(amount_paid)
+        closed_session_lines = closed_session.bank_statement_line_ids
+        open_session_lines = open_session.bank_statement_line_ids
+        closed_session.try_cash_in_out('out', 100, 'withdrawal', False)
+        self.assertEqual(closed_session.bank_statement_line_ids, closed_session_lines)
+        self.assertEqual((open_session.bank_statement_line_ids - open_session_lines).amount, -100)
+        self.assertEqual(open_session.bank_statement_id.balance_end, amount_paid - 100)
+
+        # Closing with the real drawer count gives no cash correction
+        open_session_lines = open_session.bank_statement_line_ids
+        open_session.close_session_from_ui({cash_pm.id: amount_paid - 100})
+        new_lines = open_session.bank_statement_line_ids - open_session_lines
+        self.assertFalse(new_lines.filtered(lambda l: l.payment_ref.startswith('Cash correction')))
+
+        # No open session: the cash move is kept on the session it was sent for
+        open_session_lines = open_session.bank_statement_line_ids
+        open_session.try_cash_in_out('out', 50, 'withdrawal', False)
+        self.assertEqual((open_session.bank_statement_line_ids - open_session_lines).amount, -50)
