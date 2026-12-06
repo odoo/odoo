@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:44+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -72,27 +72,26 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Hello <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,"
-"<br/><br/>\n"
+"<br><br>\n"
 "        We are glad to inform you that your order has been shipped.\n"
 "        <t t-if=\"object.tracking_ref\">\n"
 "            Your tracking reference is\n"
 "            <strong>\n"
 "                <t t-if=\"object.tracking_url\">\n"
 "                    <a t-attf-href=\"{{ object.tracking_url }}\" "
-"target=\"_blank\" t-out=\"object.tracking_ref\"/>.\n"
+"target=\"_blank\" t-out=\"object.tracking_ref\"></a>.\n"
 "                </t>\n"
 "                <t t-else=\"\">\n"
-"                    <t t-out=\"object.tracking_ref\"/>.\n"
+"                    <t t-out=\"object.tracking_ref\"></t>.\n"
 "                </t>\n"
 "            </strong>\n"
 "        </t>\n"
-"        <br/><br/>\n"
-"        Please find your delivery order attached for more details.<br/><br/"
-">\n"
+"        <br><br>\n"
+"        Please find your delivery order attached for more details.<br><br>\n"
 "        Thank you,\n"
 "        <t t-if=\"user.signature\">\n"
-"            <br/>\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
 "    </p>\n"
@@ -101,28 +100,28 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>様<br/"
-"><br/>\n"
+"        <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>様"
+"<br><br>\n"
 "        いつもお世話になっております。ご注文商品の発送が完了いたしましたので"
 "お知らせいたします。\n"
 "        <t t-if=\"object.tracking_ref\">\n"
-"            追跡番号は\n"
+"             追跡番号は\n"
 "            <strong>\n"
 "                <t t-if=\"object.tracking_url\">\n"
 "                    <a t-attf-href=\"{{ object.tracking_url }}\" "
-"target=\"_blank\" t-out=\"object.tracking_ref\"/>です。\n"
+"target=\"_blank\" t-out=\"object.tracking_ref\"></a>.\n"
 "                </t>\n"
 "                <t t-else=\"\">\n"
-"                    <t t-out=\"object.tracking_ref\"/>.\n"
+"                    <t t-out=\"object.tracking_ref\"></t>.\n"
 "                </t>\n"
 "            </strong>\n"
 "        </t>\n"
-"        <br/><br/>\n"
-"        詳細につきましては、添付の配送指示書をご確認ください。<br/><br/>\n"
+"        <br><br>\n"
+"        詳細につきましては、添付の配送伝票をご確認ください。<br><br>\n"
 "        よろしくお願いいたします。\n"
 "        <t t-if=\"user.signature\">\n"
-"            <br/>\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"            <br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "        </t>\n"
 "    </p>\n"
@@ -250,14 +249,34 @@ msgid "Add a delivery method"
 msgstr "配送方法を追加"
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_order_form_with_carrier
-msgid "Add shipping"
-msgstr "配送方法を追加"
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_price_rule_tree
+msgid "Add a rule"
+msgstr ""
 
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
 msgid "Additional margin"
 msgstr "追加マージン"
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "All countries"
+msgstr ""
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "All pricelists"
+msgstr ""
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "All states"
+msgstr ""
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "All zip"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__allow_cash_on_delivery
@@ -292,19 +311,9 @@ msgstr ""
 "があります。"
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid "Availability"
-msgstr "利用可能条件"
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_choose_delivery_carrier__available_carrier_ids
 msgid "Available Carriers"
 msgstr "可能な配送業者"
-
-#. module: delivery
-#: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__delivery_type__base_on_rule
-msgid "Based on Rules"
-msgstr "計算ルールに基づく"
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__can_generate_return
@@ -373,6 +382,11 @@ msgstr "条件"
 #: model:ir.model,name:delivery.model_res_config_settings
 msgid "Config Settings"
 msgstr "構成設定"
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "Configuration"
+msgstr ""
 
 #. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.res_config_settings_view_form
@@ -459,6 +473,11 @@ msgid "Define a new delivery method"
 msgstr "新規配送方法の登録"
 
 #. module: delivery
+#: model:ir.module.module,summary:base.module_delivery
+msgid "Deliver orders with your own drivers."
+msgstr ""
+
+#. module: delivery
 #: model:ir.ui.menu,name:delivery.sale_menu_action_delivery_carrier_form
 #: model:product.category,name:delivery.product_category_deliveries
 msgid "Deliveries"
@@ -468,11 +487,6 @@ msgstr "デリバリー"
 #: model_terms:ir.ui.view,arch_db:delivery.view_delivery_price_rule_form
 msgid "Delivery Cost"
 msgstr "配送費用"
-
-#. module: delivery
-#: model:ir.module.module,shortdesc:base.module_delivery
-msgid "Delivery Costs"
-msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__delivery_currency_id
@@ -506,7 +520,6 @@ msgstr "配送方法選択ウィザード"
 
 #. module: delivery
 #: model:ir.actions.act_window,name:delivery.action_delivery_carrier_form
-#: model_terms:ir.ui.view,arch_db:delivery.delivery_provider_module_kanban
 msgid "Delivery Methods"
 msgstr "配送方法"
 
@@ -546,6 +559,13 @@ msgstr "配送価格ルール"
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__product_id
 msgid "Delivery Product"
 msgstr "配送プロダクト"
+
+#. module: delivery
+#. odoo-python
+#: code:addons/delivery/models/delivery_carrier.py:0
+#: model:ir.actions.server,name:delivery.action_delivery_provider_modules
+msgid "Delivery Providers"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_sale_order__delivery_set
@@ -688,15 +708,6 @@ msgstr ""
 "ピッキングに基づいて出荷品の請求をする場合は、このフィールドに入力します。"
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid ""
-"Filling this form allows you to make the delivery method available according "
-"to the content of the order or its destination."
-msgstr ""
-"このフォームに記入することで、オーダ内容や配送先に応じて配送方法を選択できる"
-"ようになります。"
-
-#. module: delivery
 #: model_terms:ir.ui.view,arch_db:delivery.res_config_settings_view_form
 msgid "Find a Delivery Provider"
 msgstr "配送プロバイダーを探す"
@@ -707,15 +718,9 @@ msgid "Fixed Margin"
 msgstr "固定マージン"
 
 #. module: delivery
-#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__fixed_price
-#: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__delivery_type__fixed
-msgid "Fixed Price"
-msgstr "固定価格"
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__free_over
-msgid "Free if order amount is above"
-msgstr "オーダ金額が次以上で無料"
+msgid "Free above"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__return_label_on_delivery
@@ -734,7 +739,7 @@ msgstr "レートの取得と出荷の作成"
 
 #. module: delivery
 #. odoo-javascript
-#: code:addons/delivery/static/src/widgets/carrier_rates_loader.xml:0
+#: code:addons/delivery/static/src/backend/widgets/carrier_rates_loader.xml:0
 msgid "Get all rates"
 msgstr ""
 
@@ -773,28 +778,15 @@ msgstr ""
 "ることができます。"
 
 #. module: delivery
-#: model:ir.model.fields,help:delivery.field_delivery_carrier__max_volume
-msgid ""
-"If the total volume of the order is over this volume, the method won't be "
-"available."
-msgstr "オーダの総容積がこの量を超える場合、この方法は利用できません。"
-
-#. module: delivery
-#: model:ir.model.fields,help:delivery.field_delivery_carrier__max_weight
-msgid ""
-"If the total weight of the order is over this weight, the method won't be "
-"available."
-msgstr "オーダの総重量がこの量を超える場合、この方法は利用できません。"
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard_line__product_image
 msgid "Image 128"
 msgstr "画像128"
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid "Install more Providers"
-msgstr "プロバイダーを追加"
+#: model:ir.model.fields.selection,name:delivery.selection__delivery_carrier__delivery_type__in_house
+#: model:ir.module.module,shortdesc:base.module_delivery
+msgid "In-house Delivery"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__shipping_insurance
@@ -854,7 +846,7 @@ msgstr "最終更新日"
 
 #. module: delivery
 #. odoo-javascript
-#: code:addons/delivery/static/src/widgets/carrier_rates_loader.xml:0
+#: code:addons/delivery/static/src/backend/widgets/carrier_rates_loader.xml:0
 msgid "Loading Rates"
 msgstr ""
 
@@ -919,18 +911,6 @@ msgid "Name"
 msgstr "名称"
 
 #. module: delivery
-#. odoo-python
-#: code:addons/delivery/models/delivery_carrier.py:0
-msgid "New Providers"
-msgstr "新規プロバイダー"
-
-#. module: delivery
-#. odoo-python
-#: code:addons/delivery/models/delivery_carrier.py:0
-msgid "Not available for current order"
-msgstr "現在のオーダ用に利用不可"
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard__name
 msgid "Note Reference"
 msgstr "メモ参照"
@@ -976,11 +956,6 @@ msgid "Payment Transaction"
 msgstr ""
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid "Please select a country before choosing a state or a zip prefix."
-msgstr "都道府県または郵便番号を選択する前に、国を選択して下さい。"
-
-#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_zip_prefix__name
 msgid "Prefix"
 msgstr "プレフィクス"
@@ -1004,6 +979,7 @@ msgstr ""
 "み一致し、1000 には一致しません)"
 
 #. module: delivery
+#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__fixed_price
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable__price
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable_factor__price
 msgid "Price"
@@ -1016,12 +992,18 @@ msgid "Price Rules"
 msgstr "価格ルール"
 
 #. module: delivery
-#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
-msgid "Pricing"
-msgstr "価格設定"
+#: model:ir.model.fields,help:delivery.field_delivery_carrier__fixed_price
+msgid "Price of the delivery when no pricing rule matches."
+msgstr ""
+
+#. module: delivery
+#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__pricelist_ids
+msgid "Pricelists"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__price_rule_ids
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
 msgid "Pricing Rules"
 msgstr "価格設定ルール"
 
@@ -1049,6 +1031,11 @@ msgid "Provider"
 msgstr "プロバイダー"
 
 #. module: delivery
+#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__provider_icon
+msgid "Provider Icon"
+msgstr ""
+
+#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard_line__product_uom_qty
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable__quantity
 #: model:ir.model.fields.selection,name:delivery.selection__delivery_price_rule__variable_factor__quantity
@@ -1059,6 +1046,11 @@ msgstr "数量"
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard_line__remaining_qty_to_ship
 msgid "Remaining Qty To Ship"
 msgstr "出荷残数"
+
+#. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_delivery_carrier_form
+msgid "Restrictions"
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_carrier__get_return_label_from_portal
@@ -1124,6 +1116,11 @@ msgid "Shipped"
 msgstr "出荷済"
 
 #. module: delivery
+#: model_terms:ir.ui.view,arch_db:delivery.view_order_form_with_carrier
+msgid "Shipping"
+msgstr ""
+
+#. module: delivery
 #: model:ir.model.fields,field_description:delivery.field_delivery_note_wizard__shipping_date
 msgid "Shipping Date"
 msgstr "出荷日"
@@ -1174,6 +1171,11 @@ msgid "Supports Shipping Insurance"
 msgstr "運送保険をサポート"
 
 #. module: delivery
+#: model:ir.model.fields,field_description:delivery.field_delivery_carrier__support_test_environment
+msgid "Test Environment"
+msgstr ""
+
+#. module: delivery
 #: model:delivery.carrier,name:delivery.delivery_carrier
 #: model:product.template,name:delivery.product_product_delivery_poste_product_template
 msgid "The Poste"
@@ -1201,6 +1203,11 @@ msgid ""
 msgstr ""
 "この方法は、オーダの少なくとも1つのプロダクトにこれらのタグがある場合にのみ使"
 "用できます。"
+
+#. module: delivery
+#: model:ir.model.fields,help:delivery.field_delivery_carrier__pricelist_ids
+msgid "The method is available only if the order uses one of these pricelists."
+msgstr ""
 
 #. module: delivery
 #: model:ir.model.fields,help:delivery.field_delivery_carrier__get_return_label_from_portal
@@ -1426,9 +1433,3 @@ msgid ""
 msgstr ""
 "{{ object.so_id.company_id.name }} 出荷のご連絡 (参照 {{ object.so_id.name "
 "or 'n/a' }})"
-
-#~ msgid "<i class=\"oi me-1\" data-icon=\"east\"/>Get rate"
-#~ msgstr "<i class=\"oi me-1\" data-icon=\"east\"/>レート取得"
-
-#~ msgid "Your payment has been processed but is waiting for approval."
-#~ msgstr "お支払いは処理されましたが、承認待ちです。"

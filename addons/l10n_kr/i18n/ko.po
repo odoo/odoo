@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.4alpha1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 18:13+0000\n"
+"POT-Creation-Date: 2026-12-04 18:19+0000\n"
 "PO-Revision-Date: 2026-08-31 12:56+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Korean <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -32,6 +32,15 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_kr.kr_partner_address_form
 msgid "-city/-gun/-gu, -eup/myun"
 msgstr "시/군/구"
+
+#. module: l10n_kr
+#. odoo-python
+#: code:addons/l10n_kr/tools/partner_identifiers.py:0
+msgid ""
+"4-digit number the NTS assigns to each sub-business place under business-"
+"unit taxation. Not used for the head office or for branches with their own "
+"business registration number."
+msgstr ""
 
 #. module: l10n_kr
 #: model:ir.model,name:l10n_kr.model_account_chart_template
@@ -127,6 +136,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_kr.field_account_move__l10n_kr_issuance_type
 #: model:ir.model.fields,field_description:l10n_kr.field_res_partner__l10n_kr_default_issuance_type
 #: model:ir.model.fields,field_description:l10n_kr.field_res_users__l10n_kr_default_issuance_type
+#: model_terms:ir.ui.view,arch_db:l10n_kr.view_account_invoice_filter_l10n_kr
 msgid "Proof of Issuance"
 msgstr ""
 
@@ -145,6 +155,12 @@ msgid ""
 msgstr ""
 
 #. module: l10n_kr
+#. odoo-python
+#: code:addons/l10n_kr/tools/partner_identifiers.py:0
+msgid "Sub-Business Number"
+msgstr ""
+
+#. module: l10n_kr
 #: model:ir.model.fields.selection,name:l10n_kr.selection__account_move__l10n_kr_issuance_type__tax_invoice
 #: model:ir.model.fields.selection,name:l10n_kr.selection__res_partner__l10n_kr_default_issuance_type__tax_invoice
 msgid "Tax Invoice"
@@ -159,6 +175,23 @@ msgstr ""
 #: model:ir.model.fields.selection,name:l10n_kr.selection__account_move__l10n_kr_issuance_type__tax_exempt_invoice
 #: model:ir.model.fields.selection,name:l10n_kr.selection__res_partner__l10n_kr_default_issuance_type__tax_exempt_invoice
 msgid "Tax-exempt Invoice"
+msgstr ""
+
+#. module: l10n_kr
+#. odoo-python
+#: code:addons/l10n_kr/models/account_move.py:0
+msgid ""
+"The proof of issuance doesn't seem to match the tax on this invoice. Please "
+"check the tax or the proof of issuance so it's reported correctly in your "
+"VAT return."
+msgstr ""
+
+#. module: l10n_kr
+#. odoo-python
+#: code:addons/l10n_kr/models/account_move.py:0
+msgid ""
+"This invoice mixes items with different tax types (VAT 10%, VAT 0%, tax-"
+"exempt), consider splitting into separate invoices."
 msgstr ""
 
 #. module: l10n_kr

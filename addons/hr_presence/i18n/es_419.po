@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:33+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -35,13 +35,24 @@ msgid ""
 "\n"
 "Allows to contact directly the employee in case of unjustified absence.\n"
 msgstr ""
+"\n"
+"Control de presencia de los empleados\n"
+"==========================\n"
+"\n"
+"Según:\n"
+"    * La dirección IP\n"
+"    * La sesión del usuario\n"
+"    * Los correos enviados\n"
+"\n"
+"Permite contactar directamente al empleado en caso de ausencia "
+"injustificada.\n"
 
 #. module: hr_presence
 #: model:mail.template,body_html:hr_presence.mail_template_presence
 msgid ""
 "<div>\n"
 "                    Dear <t t-out=\"object.name or ''\">Abigail Peterson</t>,"
-"<br/><br/>\n"
+"<br><br>\n"
 "We hope this message finds you well. It has come to our attention that you "
 "are currently not present at work, and there is no record of a time off "
 "request from you. If this absence is due to an oversight on our part, we "
@@ -50,13 +61,13 @@ msgid ""
 "you have any questions or need assistance, do not hesitate to reach out to "
 "your manager or the HR department at your earliest convenience.\n"
 "Thank you for your prompt attention to this matter.\n"
-"                    <br/>Best Regards,<br/><br/>\n"
+"                    <br>Best Regards,<br><br>\n"
 "                </div>\n"
 "            "
 msgstr ""
 "<div>\n"
 "                    Apreciable <t t-out=\"object.name or ''\">Abigail "
-"Peterson</t>,<br/><br/>\n"
+"Peterson</t>,<br><br>\n"
 "Esperamos que te encuentres bien. Notamos que no te presentaste a realizar "
 "tus actividades laborales y no tenemos ningún registro que indique que "
 "solicitaste algún permiso. Te pedimos una disculpa en caso de que hayamos "
@@ -65,7 +76,7 @@ msgstr ""
 "Contacta a tu gerente o al departamento de recursos humanos lo antes posible "
 "en caso de que tengas alguna duda o si necesitas ayuda.\n"
 "Agradecemos tu colaboración para solucionar esta situación.\n"
-"                    <br/>Saludos,<br/><br/>\n"
+"                    <br>Saludos,<br><br>\n"
 "                </div>\n"
 "            "
 
@@ -83,11 +94,6 @@ msgstr "Empresa"
 #: model:ir.model,name:hr_presence.model_res_config_settings
 msgid "Config Settings"
 msgstr "Ajustes de configuración"
-
-#. module: hr_presence
-#: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_time_off
-msgid "Create a Time Off"
-msgstr "Crear un tiempo personal"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__display_name
@@ -113,7 +119,7 @@ msgstr "Empleado"
 #. module: hr_presence
 #: model:ir.module.module,shortdesc:base.module_hr_presence
 msgid "Employee Presence Control"
-msgstr ""
+msgstr "Control de presencia de empleados"
 
 #. module: hr_presence
 #: model:sms.template,name:hr_presence.sms_template_data_hr_presence
@@ -168,24 +174,6 @@ msgid "Ip Connected"
 msgstr "IP conectado"
 
 #. module: hr_presence
-#: model:ir.model.fields,field_description:hr_presence.field_hr_employee__manually_set_presence
-#: model:ir.model.fields,field_description:hr_presence.field_hr_employee_public__manually_set_presence
-msgid "Manually Set Presence"
-msgstr "Establecer asistencia de forma manual"
-
-#. module: hr_presence
-#: model:ir.model.fields,field_description:hr_presence.field_hr_employee__manually_set_present
-#: model:ir.model.fields,field_description:hr_presence.field_hr_employee_public__manually_set_present
-msgid "Manually Set Present"
-msgstr "Establecer asistencia de forma manual"
-
-#. module: hr_presence
-#. odoo-javascript
-#: code:addons/hr_presence/static/src/presence_cog_menu/presence_cog_menu.xml:0
-msgid "Presence Control"
-msgstr "Registro de la asistencia"
-
-#. module: hr_presence
 #: model:ir.model,name:hr_presence.model_hr_employee_public
 msgid "Public Employee"
 msgstr "Empleado público"
@@ -207,25 +195,9 @@ msgstr ""
 "trabajó sin solicitar tiempo personal"
 
 #. module: hr_presence
-#: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_absent
-msgid "Set Absent"
-msgstr "Establecer como ausente"
-
-#. module: hr_presence
-#: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_present
-msgid "Set Present"
-msgstr "Establecer como presente"
-
-#. module: hr_presence
 #: model:mail.template,subject:hr_presence.mail_template_presence
 msgid "Unexpected Absence"
 msgstr "Ausencia inesperada"
-
-#. module: hr_presence
-#. odoo-python
-#: code:addons/hr_presence/models/hr_employee.py:0
-msgid "Unplanned Absence"
-msgstr "Ausencia imprevista"
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_res_users_log

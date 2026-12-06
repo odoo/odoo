@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~12.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 15:16+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -163,6 +163,11 @@ msgid "P24"
 msgstr ""
 
 #. module: payment_buckaroo
+#: model:payment.method,name:payment_buckaroo.payment_method_paypal
+msgid "PayPal"
+msgstr ""
+
+#. module: payment_buckaroo
 #: model:ir.model,name:payment_buckaroo.model_payment_provider
 msgid "Payment Provider"
 msgstr "مزود الدفع"
@@ -178,11 +183,6 @@ msgid "Payment Transaction"
 msgstr "معاملة السداد"
 
 #. module: payment_buckaroo
-#: model:payment.method,name:payment_buckaroo.payment_method_paypal
-msgid "Paypal"
-msgstr ""
-
-#. module: payment_buckaroo
 #: model:payment.method,name:payment_buckaroo.payment_method_poste_pay
 msgid "PostePay"
 msgstr ""
@@ -196,7 +196,7 @@ msgstr "تم استلام البيانات دون مفاتيح المعاملة"
 #. module: payment_buckaroo
 #: model:payment.method,name:payment_buckaroo.payment_method_sepa_direct_debit
 msgid "SEPA Direct Debit"
-msgstr ""
+msgstr "خصم SEPA المباشر"
 
 #. module: payment_buckaroo
 #: model_terms:ir.ui.view,arch_db:payment_buckaroo.payment_provider_form
@@ -227,7 +227,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/payment_buckaroo/models/payment_transaction.py:0
 msgid "Unknown status code: %s."
-msgstr ""
+msgstr "رمز حالة غير معروف: %s."
 
 #. module: payment_buckaroo
 #: model:payment.method,name:payment_buckaroo.payment_method_visa

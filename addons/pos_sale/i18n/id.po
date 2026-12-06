@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:11+0000\n"
 "Last-Translator: \"Tiffany Chang (tic)\" <tic@odoo.com>\n"
 "Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -34,6 +34,11 @@ msgid ""
 "This module adds a custom Sales Team for the Point of Sale. This enables you "
 "to view and manage your point of sale sales with more ease.\n"
 msgstr ""
+"\n"
+"\n"
+"Modul ini menambahkan Tim Penjualan kustom untuk Point of Sale. Ini "
+"memungkinkan Anda untuk melihat dan mengelola penjualan point of sale Anda "
+"dengan lebih mudah.\n"
 
 #. module: pos_sale
 #. odoo-python
@@ -51,7 +56,7 @@ msgstr "%(old_name)s (Dibatalkan)"
 #. odoo-javascript
 #: code:addons/pos_sale/static/src/app/components/orderline/orderline.xml:0
 msgid "(tax incl.)"
-msgstr ""
+msgstr "(termasuk pajak)"
 
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.pos_orderline_receipt_information
@@ -68,13 +73,13 @@ msgstr "Order baru telah dibuat."
 #. odoo-javascript
 #: code:addons/pos_sale/static/src/app/services/pos_store.js:0
 msgid "Apply a down payment (fixed amount)"
-msgstr "Terapkan down payment (jumlah tetap"
+msgstr "Terapkan uang muka (jumlah tetap)"
 
 #. module: pos_sale
 #. odoo-javascript
 #: code:addons/pos_sale/static/src/app/services/pos_store.js:0
 msgid "Apply a down payment (percentage)"
-msgstr "Terapkan down payment (persentase)"
+msgstr "Terapkan uang muka (persentase)"
 
 #. module: pos_sale
 #: model:ir.model,name:pos_sale.model_res_config_settings
@@ -85,6 +90,12 @@ msgstr "Pengaturan Konfigurasi"
 #: model:ir.model,name:pos_sale.model_res_partner
 msgid "Contact"
 msgstr "Kontak"
+
+#. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
+msgid "Could not load the sale order for payment."
+msgstr ""
 
 #. module: pos_sale
 #: model:ir.model,website_form_label:pos_sale.model_res_partner
@@ -100,17 +111,12 @@ msgstr "Kurs Mata Uang"
 #: model:ir.model.fields,field_description:pos_sale.field_pos_config__default_product_id
 #: model:ir.model.fields,field_description:pos_sale.field_res_config_settings__pos_default_product_id
 msgid "Default Product"
-msgstr ""
-
-#. module: pos_sale
-#: model:product.template,name:pos_sale.default_sol_product_product_template
-msgid "Default Product (POS)"
-msgstr ""
+msgstr "Produk Default"
 
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.res_config_settings_view_form
 msgid "Default Sale Product"
-msgstr ""
+msgstr "Produk Penjualan Default"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__qty_delivered
@@ -120,7 +126,7 @@ msgstr "Kuantitas Pengiriman"
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__sale_order_line_name
 msgid "Description"
-msgstr ""
+msgstr "Deskripsi"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_account_move__display_name
@@ -145,11 +151,6 @@ msgstr "Nama Tampilan"
 #: code:addons/pos_sale/static/src/app/services/pos_store.js:0
 msgid "Down Payment"
 msgstr "Uang Muka"
-
-#. module: pos_sale
-#: model:product.template,name:pos_sale.default_downpayment_product_product_template
-msgid "Down Payment (POS)"
-msgstr "Uang Muka (POS)"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__down_payment_details
@@ -182,7 +183,7 @@ msgstr "Saldo jatuh tempo: %s"
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__has_default_product
 msgid "Has Default Product"
-msgstr ""
+msgstr "Memiliki Produk Default"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_account_move__id
@@ -208,24 +209,6 @@ msgid "Invoiced"
 msgstr "Telah Difakturkan"
 
 #. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid ""
-"It seems that you didn't configure a down payment product in your point of "
-"sale. You can go to your point of sale configuration to choose one."
-msgstr ""
-"Sepertinya Anda tidak mengonfigurasi produk down payment di POS Anda. Anda "
-"dapat mengunjungi konfigurasi POS untuk memilih satu."
-
-#. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid ""
-"It seems that you didn't configure a down payment product in your point of "
-"sale. You can go to your point of sale settings to choose one."
-msgstr ""
-
-#. module: pos_sale
 #: model:ir.model,name:pos_sale.model_account_move
 msgid "Journal Entry"
 msgstr "Entri Jurnal"
@@ -233,12 +216,12 @@ msgstr "Entri Jurnal"
 #. module: pos_sale
 #: model:ir.model,name:pos_sale.model_account_move_line
 msgid "Journal Item"
-msgstr ""
+msgstr "Item Jurnal"
 
 #. module: pos_sale
 #: model:ir.module.module,summary:base.module_pos_sale
 msgid "Link module between Point of Sale and Sales"
-msgstr ""
+msgstr "Modul link antara POS dan Sales"
 
 #. module: pos_sale
 #. odoo-python
@@ -256,12 +239,6 @@ msgstr "Sale Order yang di-Link"
 #: code:addons/pos_sale/models/pos_order.py:0
 msgid "Linked Sale Orders"
 msgstr "Sale Orders yang di-Link"
-
-#. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid "No down payment product"
-msgstr "Tidak ada down payment produk"
 
 #. module: pos_sale
 #: model:ir.actions.act_window,name:pos_sale.pos_session_action_from_crm_team
@@ -282,7 +259,7 @@ msgstr "Baris order Ditransfer ke POS"
 #. module: pos_sale
 #: model:ir.module.module,shortdesc:base.module_pos_sale
 msgid "POS - Sales"
-msgstr ""
+msgstr "POS - Sales"
 
 #. module: pos_sale
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__order_reference__pos_order
@@ -293,6 +270,12 @@ msgstr "Pesanan POS"
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__state__paid
 msgid "Paid"
 msgstr "Lunas"
+
+#. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/backend/pay_in_pos_field/pay_in_pos_field.xml:0
+msgid "Pay in PoS"
+msgstr ""
 
 #. module: pos_sale
 #: model:ir.model,name:pos_sale.model_pos_config
@@ -312,7 +295,7 @@ msgstr "Baris Pesanan POS"
 #. module: pos_sale
 #: model:ir.model,name:pos_sale.model_pos_order_receipt
 msgid "Point of Sale Order Receipt Generator"
-msgstr ""
+msgstr "Pembuat Struk Order POS"
 
 #. module: pos_sale
 #: model:ir.model,name:pos_sale.model_pos_session
@@ -330,6 +313,11 @@ msgid "Pos Order Count"
 msgstr "Jumlah Order POS"
 
 #. module: pos_sale
+#: model:ir.model.fields,field_description:pos_sale.field_sale_order__pos_session_options
+msgid "Pos Session Options"
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__state__done
 msgid "Posted"
 msgstr "Terekam"
@@ -338,6 +326,13 @@ msgstr "Terekam"
 #: model:ir.model,name:pos_sale.model_product_template
 msgid "Product"
 msgstr "Produk"
+
+#. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/components/screens/product_screen/control_buttons/control_buttons.js:0
+#: code:addons/pos_sale/static/src/app/components/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "Quotation / Order"
+msgstr "Penawaran / Order"
 
 #. module: pos_sale
 #. odoo-javascript
@@ -393,7 +388,7 @@ msgstr "Sales dilaporkan ke tim sales berikut"
 #. odoo-javascript
 #: code:addons/pos_sale/static/src/app/services/pos_store.js:0
 msgid "Settle the order"
-msgstr "Settle pesanan"
+msgstr "Selesaikan pesanan"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__sale_order_line_id
@@ -413,6 +408,12 @@ msgid ""
 msgstr "Nilai mata uang ke mata uang yang berlaku pada tanggal pesanan"
 
 #. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
+msgid "There is nothing left to settle on this sale order."
+msgstr "Tidak ada lagi yang perlu diselesaikan terkait order penjualan ini."
+
+#. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_config__crm_team_id
 #: model:ir.model.fields,help:pos_sale.field_pos_session__crm_team_id
 #: model:ir.model.fields,help:pos_sale.field_res_config_settings__pos_crm_team_id
@@ -423,6 +424,8 @@ msgstr "Sale POS ini akan dikaitkan ke Tim Sales ini."
 #: model_terms:ir.ui.view,arch_db:pos_sale.res_config_settings_view_form
 msgid "This product will be applied on description only Sale order lines."
 msgstr ""
+"Produk ini hanya akan diterapkan pada baris order penjualan yang berisi "
+"deskripsi."
 
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.res_config_settings_view_form
@@ -434,6 +437,7 @@ msgstr "Produk ini akan diterapkan saat down payment dibuat"
 #: model:ir.model.fields,help:pos_sale.field_res_config_settings__pos_default_product_id
 msgid "This product will be used as default product on productless SOLs."
 msgstr ""
+"Produk ini akan digunakan sebagai produk default pada SOL tanpa produk."
 
 #. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_config__down_payment_product_id
@@ -442,11 +446,20 @@ msgid "This product will be used as down payment on a sale order."
 msgstr "Produk ini akan digunakan sebagai down payment pada sale order."
 
 #. module: pos_sale
+#. odoo-python
+#: code:addons/pos_sale/models/sale_order.py:0
+msgid "This sale order can no longer be paid in this session."
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_order_line__has_default_product
 msgid ""
 "To check whether the product is default product from pos.config or not. In "
 "case of description only SOLs we use default product from pos.config."
 msgstr ""
+"Untuk memeriksa apakah produk tersebut merupakan produk default dari "
+"POS.config atau tidak. Jika deskripsinya hanya berupa SOL, kami menggunakan "
+"produk default dari POS.config."
 
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.view_pos_order_form_inherit_pos_sale
@@ -454,6 +467,8 @@ msgid ""
 "Transferred<br/>\n"
 "                                from Sale"
 msgstr ""
+"Ditransfer<br/>\n"
+"                                dari Penjualan"
 
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.view_order_form_inherit_pos_sale
@@ -461,6 +476,8 @@ msgid ""
 "Transferred<br/>\n"
 "                            to POS"
 msgstr ""
+"Ditransfer<br/>\n"
+"                            ke POS"
 
 #. module: pos_sale
 #. odoo-javascript
@@ -485,13 +502,4 @@ msgstr "id"
 #. odoo-javascript
 #: code:addons/pos_sale/static/src/app/components/orderline/orderline.xml:0
 msgid "x"
-msgstr ""
-
-#~ msgid "Amount To Pay In POS"
-#~ msgstr "Jumlah Untuk Dibayar di POS"
-
-#~ msgid ""
-#~ "Amount left to pay in POS to avoid double payment or double invoicing."
-#~ msgstr ""
-#~ "Jumlah tersisa untuk dibayar di POS untuk menghindari pembayaran ganda "
-#~ "atau faktur dobel."
+msgstr "x"

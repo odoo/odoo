@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.4a1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 18:12+0000\n"
+"POT-Creation-Date: 2026-12-04 18:18+0000\n"
 "PO-Revision-Date: 2026-09-09 13:58+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-master/"
@@ -24,8 +24,17 @@ msgstr ""
 msgid ""
 "\n"
 "- Support for the mandatory electronic invoicing in France\n"
-"- Send and receive documents via the Odoo approved platform\n"
+"- Send and receive documents via the Odoo Approved Platform\n"
 msgstr ""
+"\n"
+"- Prise en charge de la facturation électronique obligatoire en France\n"
+"- Envoi et réception de documents via la Plateforme Agréée Odoo\n"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/wizard/account_move_send_wizard.py:0
+msgid " (Customer not available for French E-Invoicing)"
+msgstr " (Client non disponible pour la facturation électronique française)"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_pdp_registration__pdp_pilot_phase
@@ -52,6 +61,12 @@ msgstr "%(amount)s %(currency_code)s (incluant %(tax_percent)s%% de TVA)"
 
 #. module: l10n_fr_pdp
 #. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
+msgid "%(error_source)s:"
+msgstr "%(error_source)s :"
+
+#. module: l10n_fr_pdp
+#. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_move_send.py:0
 msgid "%s has requested electronic invoices reception via French E-Invoicing."
 msgstr ""
@@ -70,6 +85,8 @@ msgid ""
 "<i class=\"oi me-2\" data-icon=\"warning\"/>Authentication in progress. "
 "Clicking \"Cancel\" will abort the process."
 msgstr ""
+"<i class=\"oi me-2\" data-icon=\"warning\"/>Authentification en cours. "
+"Cliquer sur \"Annuler\" interrompra le processus."
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
@@ -77,15 +94,24 @@ msgid ""
 "<i class=\"oi\" data-icon=\"warning\"/>You can only send and receive <span "
 "class=\"o_form_label\">unregulated</span> messages currently."
 msgstr ""
+"<i class=\"oi\" data-icon=\"warning\"/>Vous ne pouvez actuellement envoyer "
+"et recevoir que des messages <span class=\"o_form_label\">non réglementés</"
+"span>."
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
 msgid ""
 "<span class=\"text-muted\">\n"
-"                                    Enable e-reporting\n"
+"                                    Enable e-reporting &amp; sending of "
+"invoices to the PPF\n"
 "                                </span>\n"
 "                                <br/>"
 msgstr ""
+"<span class=\"text-muted\">\n"
+"                                    Activer l’e-reporting &amp; l’envoi des "
+"factures au PPF\n"
+"                                </span>\n"
+"                                <br/>"
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
@@ -124,11 +150,34 @@ msgid ""
 "not in warnings\">Migrate to Odoo (Demo)</span>\n"
 "                        </span>"
 msgstr ""
+"<span invisible=\"edi_mode != 'prod'\">\n"
+"                            <span invisible=\"'company_pdp_annuaire_warning' "
+"in warnings\">Valider l’inscription</span>\n"
+"                            <span invisible=\"'company_pdp_annuaire_warning' "
+"not in warnings\">Migrer vers Odoo</span>\n"
+"                        </span>\n"
+"                        <span invisible=\"edi_mode != 'test'\">\n"
+"                            <span invisible=\"'company_pdp_annuaire_warning' "
+"in warnings\">Valider l’inscription (Test)</span>\n"
+"                            <span invisible=\"'company_pdp_annuaire_warning' "
+"not in warnings\">Migrer vers Odoo (Test)</span>\n"
+"                        </span>\n"
+"                        <span invisible=\"edi_mode != 'demo'\">\n"
+"                            <span invisible=\"'company_pdp_annuaire_warning' "
+"in warnings\">Valider l’inscription (Démo)</span>\n"
+"                            <span invisible=\"'company_pdp_annuaire_warning' "
+"not in warnings\">Migrer vers Odoo (Démo)</span>\n"
+"                        </span>"
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
 msgid "<span><strong>Disconnected from the Approved Platform!</strong></span>"
 msgstr "<span><strong>Déconnecté de la Plateforme Agréée !</strong></span>"
+
+#. module: l10n_fr_pdp
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
+msgid "<strong>Contact us</strong>"
+msgstr "<strong>Contactez-nous</strong>"
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -137,6 +186,8 @@ msgid ""
 "A French e-invoicing response with Response Code '%(status)s' could not be "
 "sent to the Approved Platform."
 msgstr ""
+"Une réponse de facturation électronique française avec le code de réponse '%"
+"(status)s' n’a pas pu être envoyée à la Plateforme Agréée."
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -145,6 +196,15 @@ msgid ""
 "A French e-invoicing response with Response Code '%(status)s' was sent to "
 "the Approved Platform."
 msgstr ""
+"Une réponse de facturation électronique française avec le code de réponse '%"
+"(status)s' a été envoyée à la Plateforme Agréée."
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_cii.py:0
+#: code:addons/l10n_fr_pdp/models/account_edi_xml_ubl_21_fr.py:0
+msgid "A downpayment of %s was detected."
+msgstr "Un acompte de %s a été détecté."
 
 #. module: l10n_fr_pdp
 #: model:ir.model,name:l10n_fr_pdp.model_account_edi_proxy_client_user
@@ -154,7 +214,7 @@ msgstr "Compte EDI de l'utilisateur proxy"
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_list_view_move_ereporting
 msgid "Accounting Date"
-msgstr ""
+msgstr "Date comptable"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__l10n_fr_pdp_reports_flow__operation_type__purchase
@@ -167,6 +227,8 @@ msgid "Action Needed"
 msgstr "Nécessite une action"
 
 #. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_journal.py:0
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
 msgid "Activate Electronic Invoicing"
 msgstr "Activer la facturation électronique"
@@ -208,9 +270,11 @@ msgstr "Icône du type d’activité"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,help:l10n_fr_pdp.field_l10n_fr_pdp_reports_flow__transport_message
-msgid "Additional message or error returned by the PDP transport API."
+msgid ""
+"Additional message or error returned by the Approved Platform transport API."
 msgstr ""
-"Message ou erreur supplémentaire renvoyé(e) par l’API de transport PDP."
+"Message supplémentaire ou erreur renvoyée par l'API de transport de la "
+"Plateforme Agréée."
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_pdp_response_wizard__note
@@ -221,13 +285,19 @@ msgstr "Note complémentaire"
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_move.py:0
 msgid "Address country code must contain two letters%s."
-msgstr ""
+msgstr "Le code pays de l’adresse doit comporter deux lettres%s."
 
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_move.py:0
 msgid "Address zip code must not exceed 10 characters%s."
-msgstr ""
+msgstr "Le code postal de l’adresse ne doit pas dépasser 10 caractères%s."
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
+msgid "Admissible"
+msgstr "Recevable"
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -280,7 +350,7 @@ msgstr ""
 #. module: l10n_fr_pdp
 #: model:ir.model,name:l10n_fr_pdp.model_l10n_fr_pdp_annuaire_line
 msgid "Annuaire Line"
-msgstr ""
+msgstr "Ligne de l’annuaire"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_res_company__l10n_fr_pdp_annuaire_start_date
@@ -296,6 +366,9 @@ msgid ""
 "(Platform%(platform_name)s with ID %(platform_id)s). By registering, you "
 "confirm that you want to migrate to Odoo."
 msgstr ""
+"Une autre plateforme est déjà associée à cet identifiant dans l’annuaire "
+"(plateforme%(platform_name)s avec l’identifiant %(platform_id)s). En vous "
+"inscrivant, vous confirmez vouloir migrer vers Odoo."
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -307,18 +380,30 @@ msgstr "Approuvé"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_edi_proxy_client_user__proxy_type__pdp
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
 msgid "Approved Platform"
 msgstr "Plateforme Agréée"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_res_company__l10n_fr_pdp_registered
-msgid "Approved Platform Registerd"
-msgstr "Plateforme agréée enregistrée"
-
-#. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_res_config_settings__l10n_fr_pdp_registered
 msgid "Approved Platform Registered"
 msgstr "Plateforme agréée enregistrée"
+
+#. module: l10n_fr_pdp
+#: model:ir.model,name:l10n_fr_pdp.model_pdp_registration
+msgid "Approved Platform Registration"
+msgstr "Inscription à la Plateforme Agréée"
+
+#. module: l10n_fr_pdp
+#: model:ir.actions.server,name:l10n_fr_pdp.ir_cron_pdp_get_regulatory_documents_ir_actions_server
+msgid "Approved Platform: Retrieve New Regulatory Documents"
+msgstr "Plateforme Agréée : récupérer les nouveaux documents réglementaires"
+
+#. module: l10n_fr_pdp
+#: model:ir.actions.server,name:l10n_fr_pdp.ir_cron_pdp_send_lifecycles_ir_actions_server
+msgid "Approved Platform: Send Lifecycles"
+msgstr "Plateforme Agréée : envoyer les cycles de vie"
 
 #. module: l10n_fr_pdp
 #: model:ir.model,name:l10n_fr_pdp.model_ir_attachment
@@ -361,7 +446,7 @@ msgstr "Status de l'authentification"
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_partner_lookup__available_annuaire_line_ids
 msgid "Available Annuaire Lines"
-msgstr ""
+msgstr "Lignes de l’annuaire disponibles"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_pdp_response_wizard__available_statuses
@@ -371,12 +456,12 @@ msgstr "Statuts disponibles"
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__pdp_response_wizard__reason_code__coord_banc_err
 msgid "Bank Account Information Error"
-msgstr ""
+msgstr "Erreur dans les informations du compte bancaire"
 
 #. module: l10n_fr_pdp
 #: model:ir.model,name:l10n_fr_pdp.model_account_edi_cii
 msgid "Base helpers for CII"
-msgstr ""
+msgstr "Fonctions utilitaires de base pour CII"
 
 #. module: l10n_fr_pdp
 #: model:ir.model,name:l10n_fr_pdp.model_account_edi_ubl
@@ -413,6 +498,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.pdp_registration_form
 msgid "Cancel"
 msgstr "Annuler"
+
+#. module: l10n_fr_pdp
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_view_move_form
+msgid "Cancel E-Invoice Sending"
+msgstr "Annuler l’envoi de la facture électronique"
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.pdp_registration_form
@@ -462,7 +552,7 @@ msgstr "Cliquez sur \"Envoyer quand même\" pour les soumettre malgré tout."
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.view_l10n_fr_pdp_partner_lookup_form
 msgid "Close"
-msgstr ""
+msgstr "Fermer"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__l10n_fr_pdp_reports_flow__period_status__closed
@@ -474,6 +564,8 @@ msgstr "Fermé"
 msgid ""
 "Common functions for EDI documents: generate the data, the constraints, etc"
 msgstr ""
+"Fonctions communes aux documents EDI : génération des données, des "
+"contraintes, etc."
 
 #. module: l10n_fr_pdp
 #: model:ir.model,name:l10n_fr_pdp.model_res_company
@@ -528,6 +620,15 @@ msgstr "Contact"
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
 msgid "Contact Email"
 msgstr "E-mail de contact"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_peppol_response.py:0
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_move__peppol_move_state__contested
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ref_response_code__contested
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__response_code__contested
+msgid "Contested"
+msgstr "En litige"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__pdp_response_wizard__reason_code__contrat_term
@@ -597,8 +698,23 @@ msgstr "Démo"
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
+msgid "Deposited"
+msgstr "Déposée"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 msgid "Details:"
-msgstr ""
+msgstr "Détails :"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_peppol_response.py:0
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_move__peppol_move_state__direct_payment_requested
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ref_response_code__direct_payment_requested
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__response_code__direct_payment_requested
+msgid "Direct Payment Requested"
+msgstr "Demande de paiement direct"
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_view_send_wizard_form
@@ -632,13 +748,13 @@ msgstr "Remise accordée"
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_edi_common__display_name
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_edi_proxy_client_user__display_name
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_edi_ubl__display_name
-#: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_edi_xml_cii__display_name
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_edi_xml_ubl_21_fr__display_name
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_journal__display_name
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_move__display_name
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_move_send__display_name
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_move_send_wizard__display_name
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_peppol_response__display_name
+#: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_tax__display_name
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_annuaire_line__display_name
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_partner_lookup__display_name
@@ -665,6 +781,15 @@ msgid "Done"
 msgstr "Fait"
 
 #. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_cii.py:0
+#: code:addons/l10n_fr_pdp/models/account_edi_xml_ubl_21_fr.py:0
+msgid "Downpayment %s not found. Imported amounts will probably be incorrect."
+msgstr ""
+"Aucun acompte de %s trouvé. Les montants importés seront probablement "
+"incorrects."
+
+#. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_flow_form
 msgid "Due Date"
 msgstr "Échéance"
@@ -686,14 +811,35 @@ msgid "Duplicate Invoice"
 msgstr "Dupliquer la facture"
 
 #. module: l10n_fr_pdp
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
+msgid "E-Invoicing Error"
+msgstr "Erreur de facturation électronique"
+
+#. module: l10n_fr_pdp
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
+msgid "E-Invoicing Out Of Scope"
+msgstr "Hors du champ de la facturation électronique"
+
+#. module: l10n_fr_pdp
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
+msgid "E-Invoicing Pending"
+msgstr "Facturation électronique en attente"
+
+#. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_res_company__l10n_fr_pdp_pilot_phase
 msgid "E-Invoicing Pilot Phase"
 msgstr "Phase pilote de facturation électronique"
 
 #. module: l10n_fr_pdp
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_view_account_invoice_filter
 msgid "E-Invoicing Ready"
 msgstr "Prêt pour la facturation électronique"
+
+#. module: l10n_fr_pdp
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
+msgid "E-Invoicing Sent"
+msgstr "Facturation électronique envoyée"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_res_partner__pdp_verification_display_state
@@ -713,14 +859,7 @@ msgstr "Statut de la facturation électronique"
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 msgid "E-Invoicing Status Update"
-msgstr ""
-
-#. module: l10n_fr_pdp
-#. odoo-javascript
-#: code:addons/l10n_fr_pdp/static/src/js/pdp_info.xml:0
-msgid "E-Invoicing will be mandatory starting September 1 2026"
-msgstr ""
-"La facturation électronique sera obligatoire à partir du 1er septembre 2026"
+msgstr "Mise à jour du statut de facturation électronique"
 
 #. module: l10n_fr_pdp
 #: model:ir.actions.act_window,name:l10n_fr_pdp.l10n_fr_pdp_reports_action_flows
@@ -735,8 +874,8 @@ msgstr "E-reporting : attention requise"
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
-msgid "E-Reporting Periodicity"
-msgstr "Périodicité de l’e-reporting"
+msgid "E-Reporting Frequency"
+msgstr ""
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_bank_statement_line__l10n_fr_pdp_status
@@ -784,6 +923,17 @@ msgid "EDI user"
 msgstr "Utilisateur EDI"
 
 #. module: l10n_fr_pdp
+#: model:ir.model,name:l10n_fr_pdp.model_account_tax
+msgid "ETA tax codes mixin"
+msgstr "Mixin des codes de taxe ETA"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_journal.py:0
+msgid "Electronic Invoicing Settings"
+msgstr "Paramètres de facturation électronique"
+
+#. module: l10n_fr_pdp
 #. odoo-javascript
 #: code:addons/l10n_fr_pdp/static/src/js/pdp_info.xml:0
 msgid ""
@@ -812,6 +962,15 @@ msgid "End date"
 msgstr "Date de fin"
 
 #. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_peppol_response.py:0
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_move__peppol_move_state__endorsed
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ref_response_code__endorsed
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__response_code__endorsed
+msgid "Endorsed"
+msgstr "Approuvé par un agent"
+
+#. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.pdp_response_wizard_form
 msgid "Enter an optional note here..."
 msgstr "Saisissez une note facultative ici..."
@@ -835,25 +994,32 @@ msgstr "Nombre d’écritures en erreur"
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
-msgid "Errors from %(error_source)s:"
-msgstr ""
-
-#. module: l10n_fr_pdp
-#. odoo-python
-#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 msgid "Errors:"
-msgstr ""
+msgstr "Erreurs :"
 
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/pdp_flow_xml_builder.py:0
 msgid "Exempt from tax"
-msgstr ""
+msgstr "Exonéré de taxe"
 
 #. module: l10n_fr_pdp
-#: model:ir.model,name:l10n_fr_pdp.model_account_edi_xml_cii
-msgid "Factur-x/ZUGFeRD CII 2.2.0"
-msgstr ""
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_peppol_response.py:0
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_move__peppol_move_state__factored
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ref_response_code__factored
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__response_code__factored
+msgid "Factored"
+msgstr "Affacturé"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_peppol_response.py:0
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_move__peppol_move_state__factored_confidential
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ref_response_code__factored_confidential
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__response_code__factored_confidential
+msgid "Factored Confidentially"
+msgstr "Affacturé confidentiel"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__res_company__pdp_kyc_status__fail
@@ -882,6 +1048,14 @@ msgstr ""
 "(response_code)s » émis le %(issue_date)s."
 
 #. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/res_partner.py:0
+msgid "Failed to query annuaire lines for identifier %(siren)s: %(error)s"
+msgstr ""
+"Échec de la recherche des lignes de l’annuaire pour l’identifiant %"
+"(siren)s : %(error)s"
+
+#. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_reports_send_wizard__flow_id
 msgid "Flow"
 msgstr "Flux"
@@ -895,8 +1069,8 @@ msgstr "Le flux %(name)s a déjà été envoyé."
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_res_company__l10n_fr_pdp_periodicity
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_res_config_settings__l10n_fr_pdp_periodicity
-msgid "Flow 10 Report Periodicity"
-msgstr "Périodicité de déclaration du flux 10"
+msgid "Flow 10 Report Frequency"
+msgstr ""
 
 #. module: l10n_fr_pdp
 #: model:ir.model,name:l10n_fr_pdp.model_pdp_flow_10_xml_builder
@@ -957,11 +1131,15 @@ msgid ""
 "another PA, registration may take up to two weeks, depending on their "
 "response time."
 msgstr ""
+"Pour information : l’annuaire de l’administration française peut être mis à "
+"jour une fois par jour. Vous devriez donc effectuer votre validation demain. "
+"Si vous avez demandé une migration depuis une autre PA, l’inscription peut "
+"prendre jusqu’à deux semaines, selon son délai de réponse."
 
 #. module: l10n_fr_pdp
 #: model:ir.module.module,shortdesc:base.module_l10n_fr_pdp
 msgid "France - E-Invoicing (Approved Platform)"
-msgstr ""
+msgstr "France - Facturation électronique (Plateforme Agréée)"
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -987,20 +1165,33 @@ msgid "Free on Odoo"
 msgstr "Gratuit sur Odoo"
 
 #. module: l10n_fr_pdp
-#. odoo-python
-#: code:addons/l10n_fr_pdp/wizard/account_move_send_wizard.py:0
-msgid "French E-Invoicing"
-msgstr "Facturation électronique française"
+#: model:ir.model,name:l10n_fr_pdp.model_pdp_response_wizard
+msgid "French E-Invoicing Response Wizard"
+msgstr "Assistant de réponse de facturation électronique française"
 
 #. module: l10n_fr_pdp
-#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
-msgid "French Electronic Invoicing"
-msgstr "Facturation électronique française"
+#. odoo-javascript
+#: code:addons/l10n_fr_pdp/static/src/js/pdp_info.xml:0
+msgid "French E-Invoicing will be mandatory starting September 1 2026"
+msgstr ""
+"La facturation électronique française sera obligatoire à compter du 1er "
+"septembre 2026"
 
 #. module: l10n_fr_pdp
 #: model:ir.model,name:l10n_fr_pdp.model_l10n_fr_pdp_reports_flow
-msgid "French PDP Flow"
-msgstr "Flux PDP français"
+msgid "French E-Reporting Flow"
+msgstr "Flux d’e-reporting français"
+
+#. module: l10n_fr_pdp
+#: model:ir.actions.server,name:l10n_fr_pdp.ir_cron_l10n_fr_pdp_generate_flows_ir_actions_server
+msgid "French E-Reporting: Generate Flux 10 Flows"
+msgstr "E-reporting français : générer les flux 10"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/res_company.py:0
+msgid "French e-invoicing identifier"
+msgstr "Identifiant de facturation électronique française"
 
 #. module: l10n_fr_pdp
 #. odoo-javascript
@@ -1026,18 +1217,18 @@ msgstr "Grace"
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
+msgid "Group By E-Invoicing Status"
+msgstr "Regrouper par statut de facturation électronique"
+
+#. module: l10n_fr_pdp
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
 msgid "Group By Invoice Month"
 msgstr "Grouper par mois de facturation"
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
-msgid "Group By Last PDP Flow"
-msgstr "Grouper par dernier flux PDP"
-
-#. module: l10n_fr_pdp
-#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
-msgid "Group By PDP Status"
-msgstr "Grouper par statut PDP"
+msgid "Group By Last French E-Reporting Flow"
+msgstr "Regrouper par dernier flux d’e-reporting français"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_reports_flow__has_message
@@ -1049,13 +1240,13 @@ msgstr "A un message"
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_edi_common__id
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_edi_proxy_client_user__id
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_edi_ubl__id
-#: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_edi_xml_cii__id
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_edi_xml_ubl_21_fr__id
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_journal__id
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_move__id
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_move_send__id
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_move_send_wizard__id
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_peppol_response__id
+#: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_tax__id
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_ir_attachment__id
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_annuaire_line__id
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_partner_lookup__id
@@ -1104,6 +1295,11 @@ msgid "If checked, some messages have a delivery error."
 msgstr "Si coché, certains messages ont une erreur de livraison."
 
 #. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_peppol_response.py:0
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_move__peppol_move_state__in_hand
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ref_response_code__in_hand
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__response_code__in_hand
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__pdp_response_wizard__status__in_hand
 msgid "In Hand"
 msgstr "En main"
@@ -1138,6 +1334,12 @@ msgstr ""
 "commerce)."
 
 #. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
+msgid "Inadmissible"
+msgstr "Irrecevable"
+
+#. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
 msgid "Incoming Invoices Journal"
 msgstr "Journal des factures entrantes"
@@ -1160,12 +1362,12 @@ msgstr "Adresse de facturation électronique incorrecte"
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__pdp_response_wizard__reason_code__siret_err
 msgid "Incorrect or missing SIRET number"
-msgstr ""
+msgstr "Numéro SIRET incorrect ou manquant"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__pdp_response_wizard__reason_code__ref_err
 msgid "Incorrect reference"
-msgstr ""
+msgstr "Référence incorrecte"
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -1215,9 +1417,18 @@ msgid "Invalid partner VAT (%(vat)s)."
 msgstr "TVA du partenaire non valide (%(vat)s)."
 
 #. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_move_send.py:0
+msgid ""
+"Invoice %s exceeds the size limit of 10 MB to be sent via Approved Platform."
+msgstr ""
+"La facture %s dépasse la limite de 10 Mo pour un envoi via la Plateforme "
+"Agréée."
+
+#. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_list_view_move_ereporting
 msgid "Invoice Date"
-msgstr ""
+msgstr "Date de facturation"
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_flow_form
@@ -1293,8 +1504,8 @@ msgstr "Le dernier flux est en erreur"
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_bank_statement_line__l10n_fr_pdp_last_flow_id
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_move__l10n_fr_pdp_last_flow_id
-msgid "Last PDP Flow"
-msgstr "Dernier flux PDP"
+msgid "Last French E-Reporting Flow"
+msgstr "Dernier flux d’e-reporting français"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_annuaire_line__write_uid
@@ -1338,7 +1549,7 @@ msgstr "Informations légales manquantes"
 msgid ""
 "Legal reporting period for transaction and payments flows according to the "
 "TVA regime table.\n"
-"        Real Monthly Normal Regime : transactions reported by decade, "
+"        Real Monthly Normal Regime : transactions reported every 10 days, "
 "payments reported monthly\n"
 "        Real Normal Quarterly Regime : transactions reported monthly, "
 "payments reported monthly\n"
@@ -1348,17 +1559,6 @@ msgid ""
 "payments reported bimonthly\n"
 "        "
 msgstr ""
-"Période légale de déclaration pour les flux de transactions et de paiements "
-"selon le tableau du régime de TVA.\n"
-"        Régime réel normal mensuel : transactions déclarées par décade, "
-"paiements déclarés mensuellement\n"
-"        Régime réel normal trimestriel : transactions déclarées "
-"mensuellement, paiements déclarés mensuellement\n"
-"        Régime simplifié de TVA (mensuel) : transactions déclarées "
-"mensuellement, paiements déclarés mensuellement\n"
-"        Régime de franchise de TVA (bimestriel) : transactions déclarées "
-"bimestriellement, paiements déclarés bimestriellement\n"
-"        "
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_bank_statement_line__pdp_lifecycle_residual
@@ -1388,7 +1588,7 @@ msgstr "Statut obligatoire"
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,help:l10n_fr_pdp.field_l10n_fr_pdp_reports_flow__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Icône Material Symbols, par exemple checklist"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_reports_flow__message_has_error
@@ -1427,12 +1627,12 @@ msgstr "Code postal de l’adresse manquant%s."
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__pdp_response_wizard__reason_code__justif_abs
 msgid "Missing or Insufficient Supporting Documentation"
-msgstr ""
+msgstr "Justificatifs manquants ou insuffisants"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__pdp_response_wizard__reason_code__code_routage_err
 msgid "Missing or incorrect CODE_ROUTAGE"
-msgstr ""
+msgstr "CODE_ROUTAGE manquant ou incorrect"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_reports_flow__move_ids
@@ -1464,7 +1664,7 @@ msgstr "Nom"
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_annuaire_line__nature
 msgid "Nature"
-msgstr ""
+msgstr "Nature"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_reports_flow__activity_calendar_event_id
@@ -1490,21 +1690,22 @@ msgstr "Type d'activités à venir"
 #. odoo-python
 #: code:addons/l10n_fr_pdp/wizard/account_move_send_wizard.py:0
 msgid "No Siren/Siret"
-msgstr ""
+msgstr "Aucun SIREN/SIRET"
 
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/pdp_flow.py:0
-msgid "No active PDP proxy user is configured for company %(company)s."
+msgid ""
+"No active Approved Platform connection is configured for company %(company)s."
 msgstr ""
-"Aucun utilisateur proxy PDP actif n’est configuré pour la société %"
-"(company)s."
+"Aucune connexion active à la Plateforme Agréée n’est configurée pour la "
+"société %(company)s."
 
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/res_partner.py:0
 msgid "No annuaire lines found for that identifier"
-msgstr ""
+msgstr "Aucune ligne de l’annuaire trouvée pour cet identifiant"
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -1526,9 +1727,31 @@ msgid "None"
 msgstr "Aucun"
 
 #. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_peppol_response.py:0
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_move__peppol_move_state__not_factored
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ref_response_code__not_factored
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__response_code__not_factored
+msgid "Not Factored"
+msgstr "Non affacturé"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/wizard/account_move_send_wizard.py:0
+msgid "Not registered"
+msgstr "Non inscrit"
+
+#. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__res_partner__pdp_verification_display_state__not_verified
 msgid "Not verified yet"
 msgstr "Pas encore vérifié"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
+msgid ""
+"Note: This status is not transmitted to the public entity by Chorus Pro."
+msgstr ""
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_reports_flow__message_needaction_counter
@@ -1590,78 +1813,19 @@ msgstr "Hors champ d’application"
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 msgid "PA Invoice"
-msgstr ""
+msgstr "Facture PA"
 
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 msgid "PA Lifecycle"
-msgstr ""
+msgstr "Cycle de vie PA"
 
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 msgid "PA Status:"
-msgstr ""
-
-#. module: l10n_fr_pdp
-#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
-msgid "PDP Error"
-msgstr "Erreur PDP"
-
-#. module: l10n_fr_pdp
-#: model:ir.actions.server,name:l10n_fr_pdp.ir_cron_l10n_fr_pdp_generate_flows_ir_actions_server
-msgid "PDP Generate Flux 10 Flows"
-msgstr "Générer les flux 10 PDP"
-
-#. module: l10n_fr_pdp
-#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
-msgid "PDP Out Of Scope"
-msgstr "Hors champ d’application PDP"
-
-#. module: l10n_fr_pdp
-#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
-msgid "PDP Pending"
-msgstr "PDP en attente"
-
-#. module: l10n_fr_pdp
-#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
-msgid "PDP Ready"
-msgstr "PDP prêt"
-
-#. module: l10n_fr_pdp
-#: model:ir.model,name:l10n_fr_pdp.model_pdp_registration
-msgid "PDP Registration"
-msgstr "Inscription PDP"
-
-#. module: l10n_fr_pdp
-#: model:ir.model,name:l10n_fr_pdp.model_pdp_response_wizard
-msgid "PDP Response wizard"
-msgstr "Assistant de réponse PDP"
-
-#. module: l10n_fr_pdp
-#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_move_search
-msgid "PDP Sent"
-msgstr "PDP envoyé"
-
-#. module: l10n_fr_pdp
-#: model:ir.actions.server,name:l10n_fr_pdp.ir_cron_pdp_get_regulatory_documents_ir_actions_server
-msgid "PDP: Retrieve new regulatory documents"
-msgstr "PDP : récupérer les nouveaux documents réglementaires"
-
-#. module: l10n_fr_pdp
-#: model:ir.actions.server,name:l10n_fr_pdp.ir_cron_pdp_send_lifecycles_ir_actions_server
-msgid "PDP: Send lifecycles"
-msgstr "PDP : envoyer les cycles de vie"
-
-#. module: l10n_fr_pdp
-#. odoo-javascript
-#: code:addons/l10n_fr_pdp/static/src/js/pdp_info.xml:0
-msgid ""
-"PEPPOL is the secure standard for e-invoices used in EU and across the world."
-msgstr ""
-"PEPPOL est la norme sécurisée pour les factures électroniques utilisée dans "
-"l’UE et partout dans le monde."
+msgstr "Statut PA :"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_pdp_registration__account_peppol_proxy_state
@@ -1671,8 +1835,14 @@ msgstr "Statut PEPPOL"
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
+msgid "PPF Flow 10 response: %(status)s (%(status_code)s)."
+msgstr "Réponse du flux 10 du PPF : %(status)s (%(status_code)s)."
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 msgid "PPF Invoice"
-msgstr ""
+msgstr "Facture PPF"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_bank_statement_line__pdp_ppf_move_state
@@ -1684,7 +1854,7 @@ msgstr "Statut de la facture PPF"
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 msgid "PPF Lifecycle"
-msgstr ""
+msgstr "Cycle de vie PPF"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_bank_statement_line__pdp_ppf_lifecycle_state
@@ -1701,12 +1871,21 @@ msgstr "Statut PPF"
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 msgid "PPF Status:"
-msgstr ""
+msgstr "Statut PPF :"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__pdp_response_wizard__status__pd
 msgid "Paid"
 msgstr "Payé"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_peppol_response.py:0
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_move__peppol_move_state__partially_approved
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ref_response_code__partially_approved
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__response_code__partially_approved
+msgid "Partially Approved"
+msgstr "Approuvé partiellement"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,help:l10n_fr_pdp.field_pdp_registration__pdp_pilot_phase
@@ -1723,13 +1902,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_partner_lookup__partner_id
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_list_view_move_ereporting
 msgid "Partner"
-msgstr ""
+msgstr "Partenaire"
 
 #. module: l10n_fr_pdp
 #: model:ir.model,name:l10n_fr_pdp.model_l10n_fr_pdp_partner_lookup
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.view_l10n_fr_pdp_partner_lookup_form
 msgid "Partner Lookup"
-msgstr ""
+msgstr "Recherche de partenaire"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__res_partner__pdp_verification_display_state__pdp_not_valid_format
@@ -1741,7 +1920,7 @@ msgstr "Le partenaire ne peut pas recevoir ce format"
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_move.py:0
 msgid "Partner country code must contain two letters%s."
-msgstr ""
+msgstr "Le code pays du partenaire doit comporter deux lettres%s."
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__res_partner__pdp_verification_display_state__pdp_valid
@@ -1762,6 +1941,15 @@ msgstr "Le partenaire n’est pas sur Peppol"
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__res_partner__pdp_verification_display_state__peppol_valid
 msgid "Partner is on Peppol"
 msgstr "Le partenaire est sur Peppol"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_peppol_response.py:0
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_move__peppol_move_state__payee_account_changed
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ref_response_code__payee_account_changed
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__response_code__payee_account_changed
+msgid "Payee Account Changed"
+msgstr "Changement de compte à payer"
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -1808,6 +1996,15 @@ msgstr "Informations de paiement"
 #: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 msgid "Payment Info:"
 msgstr "Informations de paiement :"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_peppol_response.py:0
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_move__peppol_move_state__payment_sent
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ref_response_code__payment_sent
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__response_code__payment_sent
+msgid "Payment Sent"
+msgstr "Paiement transmis"
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_flow_form
@@ -1888,17 +2085,17 @@ msgstr "Phase pilote"
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_annuaire_line__platform_id
 msgid "Platform"
-msgstr ""
+msgstr "Plateforme"
 
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 msgid ""
-"Please fill the company routing endpoint with the PDP scheme (0225:"
-"<identifier>)."
+"Please fill the company routing endpoint with the French e-invoicing scheme "
+"(0225:<identifier>)."
 msgstr ""
-"Veuillez renseigner le point de terminaison d’acheminement de la société "
-"avec le schéma PDP (0225:<identifier>)."
+"Veuillez renseigner le point de terminaison de routage de la société avec le "
+"schéma de facturation électronique française (0225:<identifier>)."
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -1960,8 +2157,8 @@ msgstr "Évaluations"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,help:l10n_fr_pdp.field_l10n_fr_pdp_reports_flow__transport_status
-msgid "Raw status returned by the PDP transport API."
-msgstr "Statut brut renvoyé par l’API de transport de la PDP."
+msgid "Raw status returned by the Approved Platform transport API."
+msgstr "Statut brut renvoyé par l'API de transport de la Plateforme Agréée."
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_move__l10n_fr_pdp_status__ready
@@ -2050,10 +2247,17 @@ msgstr "Refusée"
 
 #. module: l10n_fr_pdp
 #. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 #: code:addons/l10n_fr_pdp/models/account_peppol_response.py:0
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ref_response_code__re
 msgid "Rejected"
 msgstr "Rejeté"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/pdp_flow.py:0
+msgid "Rejected flows are rebuilt when resent."
+msgstr "Les flux rejetés sont reconstruits lors d’un nouvel envoi."
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -2080,6 +2284,15 @@ msgstr "Code de réponse"
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_reports_flow__activity_user_id
 msgid "Responsible User"
 msgstr "Utilisateur responsable"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_peppol_response.py:0
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_move__peppol_move_state__routing_error
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ref_response_code__routing_error
+#: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__response_code__routing_error
+msgid "Routing Error"
+msgstr "Erreur de routage"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_reports_flow__message_has_sms_error
@@ -2111,12 +2324,12 @@ msgstr "Rechercher les exportations EDI"
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_partner_form_l10n_fr_pdp
 msgid "Search endpoint"
-msgstr ""
+msgstr "Rechercher un point de terminaison"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_l10n_fr_pdp_partner_lookup__selected_line_id
 msgid "Selected Line"
-msgstr ""
+msgstr "Ligne sélectionnée"
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_flow_form
@@ -2131,14 +2344,14 @@ msgid "Send Flow"
 msgstr "Envoyer le flux"
 
 #. module: l10n_fr_pdp
+#: model:ir.model,name:l10n_fr_pdp.model_l10n_fr_pdp_reports_send_wizard
+msgid "Send French E-Reporting Flow Wizard"
+msgstr "Assistant d’envoi des flux d’e-reporting français"
+
+#. module: l10n_fr_pdp
 #: model:ir.model,name:l10n_fr_pdp.model_account_move_send_wizard
 msgid "Send Invoice Wizard"
 msgstr "Assistant d’envoi de facture"
-
-#. module: l10n_fr_pdp
-#: model:ir.model,name:l10n_fr_pdp.model_l10n_fr_pdp_reports_send_wizard
-msgid "Send PDP Flow Wizard"
-msgstr "Assistant d’envoi du flux PDP"
 
 #. module: l10n_fr_pdp
 #: model:ir.actions.server,name:l10n_fr_pdp.l10n_fr_pdp_action_open_response_wizard
@@ -2202,14 +2415,15 @@ msgstr "Écriture envoyée"
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_bank_statement_line__l10n_fr_pdp_sent_in_flow_ids
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_move__l10n_fr_pdp_sent_in_flow_ids
-msgid "Sent in PDP Flows"
-msgstr "Envoyé dans les flux PDP"
+msgid "Sent in French E-Reporting Flows"
+msgstr "Envoyé dans les flux d’e-reporting français"
 
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/res_partner.py:0
 msgid "Set up your routing endpoint to enable the lookup"
 msgstr ""
+"Configurez votre point de terminaison de routage pour activer la recherche"
 
 #. module: l10n_fr_pdp
 #: model:ir.model,name:l10n_fr_pdp.model_account_move_send
@@ -2360,18 +2574,20 @@ msgstr "Réussite"
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__response_code__suspended
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__pdp_response_wizard__status__suspended
 msgid "Suspended"
-msgstr ""
+msgstr "Suspendue"
 
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_move.py:0
 msgid "Tax %(tax)s is not supported by French e-reporting%(ref_move)s."
 msgstr ""
+"La taxe %(tax)s n’est pas prise en charge par l’e-reporting français%"
+"(ref_move)s."
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_list_view_move_ereporting
 msgid "Tax Excluded"
-msgstr ""
+msgstr "Hors taxes"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_flow_number__1
@@ -2419,6 +2635,28 @@ msgstr ""
 "qu’Odoo traite mes factures électroniques."
 
 #. module: l10n_fr_pdp
+#. odoo-javascript
+#: code:addons/l10n_fr_pdp/static/src/js/pdp_info.xml:0
+msgid "The Approved Platform"
+msgstr "La Plateforme Agréée"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/pdp_flow.py:0
+msgid "The Approved Platform did not return a flow tracking identifier."
+msgstr "La Plateforme Agréée n’a pas renvoyé d’identifiant de suivi du flux."
+
+#. module: l10n_fr_pdp
+#. odoo-javascript
+#: code:addons/l10n_fr_pdp/static/src/js/pdp_info.xml:0
+msgid ""
+"The Approved Platform securely sends and receives electronic invoices in "
+"compliance with French regulations."
+msgstr ""
+"La Plateforme Agréée envoie et reçoit des factures électroniques de manière "
+"sécurisée, conformément à la réglementation française."
+
+#. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/wizard/pdp_response_wizard.py:0
 msgid "The EUR currency is missing."
@@ -2442,12 +2680,6 @@ msgstr "L’identifiant est requis."
 
 #. module: l10n_fr_pdp
 #. odoo-python
-#: code:addons/l10n_fr_pdp/models/pdp_flow.py:0
-msgid "The PDP proxy did not return a flow tracking identifier."
-msgstr "Le proxy PDP n’a renvoyé aucun identifiant de suivi du flux."
-
-#. module: l10n_fr_pdp
-#. odoo-python
 #: code:addons/l10n_fr_pdp/wizard/pdp_registration.py:0
 msgid "The SIREN of the company could not be determined."
 msgstr "Le SIREN de la société n’a pas pu être déterminé."
@@ -2456,7 +2688,7 @@ msgstr "Le SIREN de la société n’a pas pu être déterminé."
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_move.py:0
 msgid "The company SIREN is missing or invalid."
-msgstr ""
+msgstr "Le SIREN de la société est manquant ou invalide."
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -2473,12 +2705,6 @@ msgid ""
 msgstr ""
 "La date à laquelle la société est inscrite dans l’annuaire pour la "
 "facturation électronique française."
-
-#. module: l10n_fr_pdp
-#. odoo-javascript
-#: code:addons/l10n_fr_pdp/static/src/js/pdp_info.xml:0
-msgid "The e-invoicing network"
-msgstr "Le réseau de facturation électronique"
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -2499,8 +2725,10 @@ msgstr "Le payload du flux est manquant. Construisez le payload avant l’envoi.
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_xml_ubl_21_fr.py:0
-msgid "The following partner's PDP identifier is missing: %s"
-msgstr "L’identifiant PDP du partenaire suivant est manquant : %s"
+msgid "The following partner's French e-invoicing identifier is missing: %s"
+msgstr ""
+"L’identifiant de facturation électronique française du partenaire suivant "
+"est manquant : %s"
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -2536,6 +2764,34 @@ msgid ""
 "The invoice has been sent to the Approved Platform. The following "
 "attachments were sent with the XML:"
 msgstr ""
+"La facture a été envoyée à la Plateforme Agréée. Les pièces jointes "
+"suivantes ont été envoyées avec le fichier XML :"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_xml_ubl_21_fr.py:0
+msgid "The invoice number must not exceed 20 characters: %s"
+msgstr ""
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_move.py:0
+msgid "The partner VAT number is required for EU e-reporting."
+msgstr "Le numéro de TVA du partenaire est requis pour l’e-reporting européen."
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_move.py:0
+msgid "The partner identifier required for Flow 10 is missing."
+msgstr "L’identifiant du partenaire requis pour le flux 10 est manquant."
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
+msgid "The payment info could not be sent to the Approved Platform"
+msgstr ""
+"Les informations de paiement n’ont pas pu être envoyées à la Plateforme "
+"Agréée"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,help:l10n_fr_pdp.field_pdp_response_wizard__currency_id
@@ -2545,8 +2801,26 @@ msgstr "La devise du paiement."
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/wizard/pdp_registration.py:0
-msgid "There is a connection to Peppol (non-PA) already"
-msgstr "Il existe déjà une connexion à Peppol (non-PA)"
+msgid "There is already another e-invoicing connection."
+msgstr "Une autre connexion de facturation électronique existe déjà."
+
+#. module: l10n_fr_pdp
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_view_move_form
+msgid ""
+"There was an error while sending this invoice via the Approved Platform."
+msgstr ""
+"Une erreur s’est produite lors de l’envoi de cette facture via la Plateforme "
+"Agréée."
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/wizard/pdp_registration.py:0
+msgid ""
+"This authentication was already successful. Please use the refresh button to "
+"update its status."
+msgstr ""
+"Cette authentification a déjà réussi. Veuillez utiliser le bouton "
+"d’actualisation pour mettre à jour son statut."
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -2574,7 +2848,18 @@ msgstr "Cela n’est possible que pour la 'plateforme agréée'."
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_xml_ubl_21_fr.py:0
 msgid "This partner is behind Chorus PRO. Please install the module '%s'"
+msgstr "Ce partenaire utilise Chorus PRO. Veuillez installer le module '%s'"
+
+#. module: l10n_fr_pdp
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.pdp_registration_form
+msgid ""
+"This will cancel all ongoing processes, including manual authentication "
+"currently in progress. Are you sure you want to cancel this process? If yes "
+"click on 'OK'."
 msgstr ""
+"Cette action annulera tous les processus en cours, y compris "
+"l’authentification manuelle en cours. Êtes-vous sûr de vouloir annuler ce "
+"processus ? Si oui, cliquez sur « OK »."
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -2592,18 +2877,18 @@ msgstr "Pour refuser une facture, veuillez sélectionner un code de motif."
 #. odoo-python
 #: code:addons/l10n_fr_pdp/wizard/pdp_response_wizard.py:0
 msgid "To suspend an invoice please enter a Note."
-msgstr ""
+msgstr "Pour suspendre une facture, veuillez saisir une note."
 
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/wizard/pdp_response_wizard.py:0
 msgid "To suspend an invoice please select a Reason Code."
-msgstr ""
+msgstr "Pour suspendre une facture, veuillez sélectionner un code de motif."
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_list_view_move_ereporting
 msgid "Total"
-msgstr ""
+msgstr "Total"
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -2667,8 +2952,14 @@ msgstr ""
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
+msgid "Unknown"
+msgstr "Inconnu"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
 msgid "Unknown error"
-msgstr ""
+msgstr "Erreur inconnue"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__pdp_response_wizard__reason_code__emmet_inc
@@ -2690,7 +2981,7 @@ msgstr "Statut de réponse non pris en charge : ' %s'."
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_move.py:0
 msgid "VAT number for %s must not exceed 18 characters."
-msgstr ""
+msgstr "Le numéro de TVA de %s ne doit pas dépasser 18 caractères."
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_reports_view_flow_form
@@ -2753,13 +3044,6 @@ msgid "You are sending from"
 msgstr "Vous envoyez depuis"
 
 #. module: l10n_fr_pdp
-#: model:ir.model.constraint,message:l10n_fr_pdp.constraint_account_edi_proxy_client_user_peppol_proxy_types_conflict
-msgid "You can not have both a Peppol and a PDP proxy user"
-msgstr ""
-"Vous ne pouvez pas avoir à la fois un utilisateur proxy Peppol et un "
-"utilisateur proxy PDP"
-
-#. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/wizard/pdp_registration.py:0
 msgid "You can now send and receive electronic invoices."
@@ -2768,9 +3052,10 @@ msgstr "Vous pouvez désormais envoyer et recevoir des factures électroniques."
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_move_send.py:0
-msgid "You can send this invoice electronically via Approved Platform."
+msgid "You can send this invoice electronically via the Approved Platform."
 msgstr ""
-"Vous pouvez envoyer cette facture électroniquement via la plateforme agréée."
+"Vous pouvez envoyer cette facture par voie électronique via la Plateforme "
+"Agréée."
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -2782,13 +3067,22 @@ msgstr "Vous ne pouvez pas supprimer une pièce jointe liée à un flux envoyé.
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/account_edi_xml_ubl_21_fr.py:0
 msgid "You cannot create a Credit Note without an original invoice: %s"
-msgstr ""
+msgstr "Vous ne pouvez pas créer d’avoir sans facture d’origine : %s"
 
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/pdp_flow.py:0
 msgid "You cannot delete sent flows."
 msgstr "Vous ne pouvez pas supprimer les flux envoyés."
+
+#. module: l10n_fr_pdp
+#: model:ir.model.constraint,message:l10n_fr_pdp.constraint_account_edi_proxy_client_user_peppol_proxy_types_conflict
+msgid ""
+"You cannot have both an Approved Platform connection and another e-invoicing "
+"connection."
+msgstr ""
+"Vous ne pouvez pas avoir à la fois une connexion à la Plateforme Agréée et "
+"une autre connexion de facturation électronique."
 
 #. module: l10n_fr_pdp
 #. odoo-python
@@ -2810,26 +3104,19 @@ msgstr ""
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
-msgid "Your Peppol ID"
-msgstr "Votre ID Peppol"
+msgid "Your French e-invoicing ID"
+msgstr "Votre identifiant de facturation électronique française"
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
 msgid ""
 "Your database is not linked to the Approved Platform anymore. This might be "
 "due to a database duplication or restoration.\n"
-"                                        Make sure to reconnect the correct "
-"database."
+"                                        <br/>"
 msgstr ""
-"Votre base de données n’est plus liée à la plateforme agréée. Cela peut être "
+"Votre base de données n’est plus liée à la Plateforme Agréée. Cela peut être "
 "dû à une duplication ou à une restauration de la base de données.\n"
-"                                        Assurez-vous de reconnecter la bonne "
-"base de données."
-
-#. module: l10n_fr_pdp
-#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
-msgid "Your french e-invoicing ID"
-msgstr "Your french e-invoicing ID"
+"                                        <br/>"
 
 #. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
@@ -2857,8 +3144,10 @@ msgstr "[Flux %(flow_number)s] %(main_message)s"
 #. module: l10n_fr_pdp
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/res_partner.py:0
-msgid "by Approved Platform"
-msgstr "par Plateforme Agréée"
+#: code:addons/l10n_fr_pdp/tests/test_messages.py:0
+#: code:addons/l10n_fr_pdp/wizard/account_move_send_wizard.py:0
+msgid "by the Approved Platform"
+msgstr "par la Plateforme Agréée"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_res_partner__invoice_edi_format
@@ -2870,46 +3159,45 @@ msgstr "format eInvoice"
 #. odoo-python
 #: code:addons/l10n_fr_pdp/models/res_partner.py:0
 msgid ""
-"endpoint must be 9 or 14 characters long and they must be numbers to enable "
-"the lookup (ie: siren, siret)"
+"endpoint must begin with a 9 or 14 digits number to enable the lookup (ie: "
+"siren, siret), followed by an optional suffix starting with an underscore "
+"(ie: 123456789_ABC)"
 msgstr ""
+"Le point de terminaison doit commencer par un numéro de 9 ou 14 chiffres "
+"pour permettre la recherche (c’est-à-dire : SIREN, SIRET), éventuellement "
+"suivi d’un suffixe commençant par un trait de soulignement (par exemple : "
+"123456789_ABC)"
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
+msgid "error"
+msgstr "erreur"
 
 #. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ppf_state__received
 msgid "received"
 msgstr "reçu"
 
-#~ msgid ""
-#~ "<span class=\"text-muted\">\n"
-#~ "                                    Enable e-reporting &amp; sending of "
-#~ "invoices to the PPF\n"
-#~ "                                </span>\n"
-#~ "                                <br/>"
-#~ msgstr ""
-#~ "<span class=\"text-muted\">\n"
-#~ "                                    Activer l’e-reporting &amp; l’envoi "
-#~ "des factures au PPF\n"
-#~ "                                </span>\n"
-#~ "                                <br/>"
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
+msgid "sent"
+msgstr "envoyé"
 
-#~ msgid ""
-#~ "<span class=\"text-muted\">\n"
-#~ "                                    Participate in the pilot phase\n"
-#~ "                                </span>\n"
-#~ "                                <br/>"
-#~ msgstr ""
-#~ "<span class=\"text-muted\">\n"
-#~ "                                    Participer à la phase pilote\n"
-#~ "                                </span>\n"
-#~ "                                <br/>"
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/res_company.py:0
+msgid "the Approved Platform"
+msgstr "la Plateforme Agréée"
 
-#~ msgid "Factur-x/XRechnung CII 2.2.0"
-#~ msgstr "Factur-x/XRechnung CII 2.2.0"
+#. module: l10n_fr_pdp
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.res_config_settings_view_form
+msgid "to reconnect your database."
+msgstr "pour reconnecter votre base de données."
 
-#~ msgid ""
-#~ "For information: French administration annuaire can be updated once a day "
-#~ "so your validation should be done tomorrow."
-#~ msgstr ""
-#~ "Pour information : l’annuaire de l’administration française peut être mis "
-#~ "à jour une fois par jour, votre validation devrait donc être effectuée "
-#~ "demain."
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
+msgid "unknown"
+msgstr "inconnu"

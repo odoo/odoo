@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 13:52+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -35,6 +35,10 @@ msgid ""
 "The check settings are located in the accounting journals configuration "
 "page.\n"
 msgstr ""
+"\n"
+"本模块提供通过打印支票进行付款的基础功能。\n"
+"它作为依赖模块，供提供各国专属支票模板的模块调用。\n"
+"支票相关设置位于会计日记账配置页面。\n"
 
 #. module: account_check_printing
 #. odoo-python
@@ -102,7 +106,7 @@ msgstr "支票打印"
 #. module: account_check_printing
 #: model:ir.module.module,shortdesc:base.module_account_check_printing
 msgid "Check Printing Base"
-msgstr ""
+msgstr "支票打印基础模块"
 
 #. module: account_check_printing
 #: model:ir.model.fields,field_description:account_check_printing.field_res_config_settings__account_check_printing_margin_right
@@ -129,7 +133,7 @@ msgstr "支票号码只能由数字组成"
 #. module: account_check_printing
 #: model:ir.module.module,summary:base.module_account_check_printing
 msgid "Check printing basic features"
-msgstr ""
+msgstr "支票打印基础功能"
 
 #. module: account_check_printing
 #: model:ir.model.fields,help:account_check_printing.field_account_journal__check_manual_sequencing
@@ -384,11 +388,6 @@ msgstr ""
 "为了禁用打印功能，请选择'没有'"
 
 #. module: account_check_printing
-#: model_terms:ir.ui.view,arch_db:account_check_printing.view_account_payment_form_inherited
-msgid "Sent"
-msgstr "已发送"
-
-#. module: account_check_printing
 #: model:ir.model.fields,help:account_check_printing.field_account_journal__check_next_number
 msgid "Sequence number of the next printed check."
 msgstr "下个打印支票的序列编号"
@@ -412,7 +411,8 @@ msgstr "检查布局出现问题，请在开票/记账设置中选择其他布�
 msgid ""
 "The check number you entered (%(num)s) exceeds the maximum allowed value of %"
 "(max)d. Please enter a smaller number."
-msgstr "您输入的支票号码（%(num)s ）超过了%(max)d 的允许最大值。请输入较小的数字。"
+msgstr ""
+"您输入的支票号码（%(num)s ）超过了%(max)d 的允许最大值。请输入较小的数字。"
 
 #. module: account_check_printing
 #. odoo-python

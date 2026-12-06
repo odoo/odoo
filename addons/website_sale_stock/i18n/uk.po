@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 19:17+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Ukrainian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -80,18 +80,10 @@ msgstr "Оберіть точку видачі"
 
 #. module: website_sale_stock
 #. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-#: code:addons/website_sale_stock/static/src/js/location_selector/map_container/map_container.js:0
+#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_component.xml:0
 #, fuzzy
 msgid "Choose this location"
 msgstr "Оберіть цю локацію"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_schedule/location_schedule.js:0
-#, fuzzy
-msgid "Closed"
-msgstr "Закрито"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_res_config_settings
@@ -135,6 +127,12 @@ msgid "Display Name"
 msgstr "Назва для відображення"
 
 #. module: website_sale_stock
+#. odoo-javascript
+#: code:addons/website_sale_stock/static/src/js/pickup_location_many2one/pickup_location_many2one.xml:0
+msgid "Edit"
+msgstr ""
+
+#. module: website_sale_stock
 #: model:ir.model.fields,field_description:website_sale_stock.field_choose_delivery_carrier__id
 #: model:ir.model.fields,field_description:website_sale_stock.field_delivery_carrier__id
 #: model:ir.model.fields,field_description:website_sale_stock.field_product_product__id
@@ -156,14 +154,7 @@ msgstr "Опубліковано"
 
 #. module: website_sale_stock
 #. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-#, fuzzy
-msgid "List view"
-msgstr "Список перегляду"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
+#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_component.xml:0
 #, fuzzy
 msgid "Loading..."
 msgstr "Завантаження..."
@@ -174,13 +165,6 @@ msgid "Manage product inventory & availability"
 msgstr ""
 
 #. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-#, fuzzy
-msgid "Map view"
-msgstr "Перегляд карти"
-
-#. module: website_sale_stock
 #. odoo-python
 #: code:addons/website_sale_stock/models/delivery_carrier.py:0
 #, fuzzy
@@ -189,18 +173,10 @@ msgstr "Для цієї адреси доставки немає пунктів 
 
 #. module: website_sale_stock
 #. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
+#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_component.xml:0
 #, fuzzy
 msgid "No result"
 msgstr "Немає результату"
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location/location.js:0
-#: code:addons/website_sale_stock/static/src/js/location_selector/map_container/map_container.js:0
-#, fuzzy
-msgid "Opening hours"
-msgstr "Відкриті години"
 
 #. module: website_sale_stock
 #. odoo-javascript
@@ -271,13 +247,6 @@ msgid "Sales Order"
 msgstr "Замовлення на продаж"
 
 #. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-#, fuzzy
-msgid "Search"
-msgstr "Пошук"
-
-#. module: website_sale_stock
 #: model_terms:ir.ui.view,arch_db:website_sale_stock.pickup_delivery_method
 msgid "Select a location"
 msgstr ""
@@ -305,13 +274,6 @@ msgstr ""
 #: model:ir.model.fields,help:website_sale_stock.field_delivery_carrier__website_url
 msgid "The full relative URL to access the document through the website."
 msgstr ""
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/map_container/map_container.js:0
-#, fuzzy
-msgid "There was an error loading the map"
-msgstr "Сталася помилка під час завантаження карти"
 
 #. module: website_sale_stock
 #: model:ir.model,name:website_sale_stock.model_stock_picking
@@ -362,13 +324,3 @@ msgstr ""
 #: code:addons/website_sale_stock/models/stock_picking.py:0
 msgid "You must select a pickup address with this delivery method."
 msgstr ""
-
-#. module: website_sale_stock
-#. odoo-javascript
-#: code:addons/website_sale_stock/static/src/js/location_selector/location_selector_dialog/location_selector_dialog.xml:0
-msgid "Zip or City"
-msgstr ""
-
-#, fuzzy
-#~ msgid "Out of stock"
-#~ msgstr "Немає на складі"

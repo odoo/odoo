@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 14:11+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/"
@@ -40,6 +40,19 @@ msgid ""
 "internal transfer document is needed.\n"
 "\n"
 msgstr ""
+"\n"
+"Verwaltung von Streckengeschäften\n"
+"===========================\n"
+"\n"
+"Dieses Modul fügt sowohl eine vordefinierte Kommissionierart für das "
+"Streckengeschäft als auch eine Beschaffungsroute hinzu, um die Erstellung "
+"von Produkten und Aufträgen für Streckengeschäfte zu ermöglichen.\n"
+"\n"
+"Beim Streckengeschäft wird die Ware direkt vom Lieferanten zum Kunden "
+"geliefert (direkte Lieferung), ohne das Händlerlager zu durchlaufen. In "
+"diesem Fall ist kein internes Umlagerungsdokument (Lieferschein) "
+"erforderlich.\n"
+"\n"
 
 #. module: stock_dropshipping
 #: model:ir.model,name:stock_dropshipping.model_res_company
@@ -47,6 +60,7 @@ msgid "Company"
 msgstr "Unternehmen"
 
 #. module: stock_dropshipping
+#: model:ir.model.fields,field_description:stock_dropshipping.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_product_product__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_purchase_order__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_purchase_order_line__display_name
@@ -54,6 +68,7 @@ msgstr "Unternehmen"
 #: model:ir.model.fields,field_description:stock_dropshipping.field_sale_order__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_sale_order_line__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_lot__display_name
+#: model:ir.model.fields,field_description:stock_dropshipping.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking_type__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_replenish_mixin__display_name
@@ -65,7 +80,7 @@ msgstr "Anzeigename"
 #: model:ir.module.module,shortdesc:base.module_stock_dropshipping
 #: model:ir.module.module,summary:base.module_stock_dropshipping
 msgid "Drop Shipping"
-msgstr ""
+msgstr "Streckengeschäft"
 
 #. module: stock_dropshipping
 #: model:ir.model.fields.selection,name:stock_dropshipping.selection__stock_picking_type__code__dropship
@@ -89,6 +104,7 @@ msgid "Dropships"
 msgstr "Streckengeschäfte"
 
 #. module: stock_dropshipping
+#: model:ir.model.fields,field_description:stock_dropshipping.field_account_move_line__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_product_product__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_purchase_order__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_purchase_order_line__id
@@ -96,6 +112,7 @@ msgstr "Streckengeschäfte"
 #: model:ir.model.fields,field_description:stock_dropshipping.field_sale_order__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_sale_order_line__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_lot__id
+#: model:ir.model.fields,field_description:stock_dropshipping.field_stock_move_line__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking_type__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_replenish_mixin__id
@@ -109,6 +126,11 @@ msgid "Is a Dropship"
 msgstr "Ist Streckengeschäft"
 
 #. module: stock_dropshipping
+#: model:ir.model,name:stock_dropshipping.model_account_move_line
+msgid "Journal Item"
+msgstr "Buchungszeile"
+
+#. module: stock_dropshipping
 #: model:ir.model,name:stock_dropshipping.model_stock_lot
 msgid "Lot/Serial"
 msgstr "Los/Serie"
@@ -117,6 +139,11 @@ msgstr "Los/Serie"
 #: model:ir.model,name:stock_dropshipping.model_stock_picking_type
 msgid "Picking Type"
 msgstr "Kommissionierart"
+
+#. module: stock_dropshipping
+#: model:ir.model,name:stock_dropshipping.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr "Produktbewegungen (Lagerbuchungszeile)"
 
 #. module: stock_dropshipping
 #: model:ir.model,name:stock_dropshipping.model_stock_replenish_mixin
@@ -167,6 +194,3 @@ msgstr "Transfer"
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking_type__code
 msgid "Type of Operation"
 msgstr "Vorgangsart"
-
-msgid "Operation Category"
-msgstr "Vorgangskategorie"

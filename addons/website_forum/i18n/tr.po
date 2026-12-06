@@ -29,7 +29,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 15:34+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -47,6 +47,8 @@ msgid ""
 "\n"
 "Ask questions, get answers, no distractions\n"
 msgstr ""
+"\n"
+"Sorular sorun, cevaplar alın, dikkat dağılmasın\n"
 
 #. module: website_forum
 #. odoo-javascript
@@ -210,7 +212,7 @@ msgstr "Bir yayının bağlantısını kaldırmak için %d karma gerekli."
 #. odoo-python
 #: code:addons/website_forum/models/forum_post.py:0
 msgid "%d karma required to update a flagged post."
-msgstr ""
+msgstr "%d karma, işaretli bir gönderiyi güncellemek için gereklidir."
 
 #. module: website_forum
 #. odoo-python
@@ -228,19 +230,19 @@ msgstr "Bir yayını doğrulamak için %d karma gerekli."
 #. odoo-python
 #: code:addons/website_forum/models/forum_post_comment.py:0
 msgid "%i karma required to comment."
-msgstr ""
+msgstr "%i karma, yorum yapmak için gereklidir."
 
 #. module: website_forum
 #. odoo-python
 #: code:addons/website_forum/models/forum_post_comment.py:0
 msgid "%i karma required to delete a comment."
-msgstr ""
+msgstr "%i karma, bir yorumu silmek için gereklidir."
 
 #. module: website_forum
 #. odoo-python
 #: code:addons/website_forum/models/forum_post_comment.py:0
 msgid "%i karma required to edit a comment."
-msgstr ""
+msgstr "%i karma, bir yorumu düzenlemek için gereklidir."
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_index_tags
@@ -282,11 +284,9 @@ msgstr ""
 #. module: website_forum
 #: model_terms:forum.forum,welcome_message:website_forum.forum_help
 msgid ""
-"<a class=\"btn btn-primary forum_register_url o_translate_inline\" href=\"/"
-"web/login\">Sign up</a>"
+"<a class=\"btn btn-primary forum_register_url o_translate_inline "
+"o_link_readonly\" href=\"/web/signup\">Sign up</a>"
 msgstr ""
-"<a class=\"btn btn-primary forum_register_url o_translate_inline\" href=\"/"
-"web/login\">Kaydolun</a>"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_display
@@ -466,68 +466,82 @@ msgstr "<br/>tarafından"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.user_profile_content
-msgid "<i class=\"oi d-inline-block\" data-icon=\"east\"/> Go to Forums"
-msgstr "<i class=\"oi d-inline-block\" data-icon=\"east\"/> Forumlara Git"
+msgid ""
+"<i class=\"oi d-inline-block\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/> Go to Forums"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.404
 msgid ""
-"<i class=\"oi display-inline-block\" data-icon=\"east\"/> Return to "
-"questions list"
+"<i class=\"oi display-inline-block\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/> Return to questions list"
 msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.display_post
 msgid ""
-"<i class=\"oi me-1 d-lg-none\" data-icon=\"reply\"/>\n"
+"<i class=\"oi me-1 d-lg-none\" data-icon=\"reply\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                0"
 msgstr ""
-"<i class=\"oi me-1 d-lg-none\" data-icon=\"reply\"/>\n"
-"                0"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_model_nav
-msgid "<i class=\"oi me-1\" data-icon=\"bug_report\"/>Filter Tool"
-msgstr "<i class=\"oi me-1\" data-icon=\"bug_report\"/>Filtre Aracı"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"bug_report\" role=\"img\" aria-"
+"hidden=\"true\"/>Filter Tool"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.display_post_question_block
-msgid "<i class=\"oi me-1\" data-icon=\"check\"/>Solved"
-msgstr "<i class=\"oi me-1\" data-icon=\"check\"/>Çözüldü"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/"
+">Solved"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_post_view_kanban
-msgid "<i class=\"oi me-1\" data-icon=\"forum\" title=\"Forum\"/>"
-msgstr "<i class=\"oi me-1\" data-icon=\"forum\" title=\"Forum\"/>"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"forum\" role=\"img\" aria-hidden=\"true\" "
+"title=\"Forum\"/>"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_post_view_kanban
-msgid "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
-msgstr "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"public\" role=\"img\" aria-hidden=\"true\" "
+"title=\"Website\"/>"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_description_full
 #: model_terms:ir.ui.view,arch_db:website_forum.post_display
-msgid "<i class=\"oi me-1\" data-icon=\"reply\"/>Reply"
-msgstr "<i class=\"oi me-1\" data-icon=\"reply\"/>Yanıtlayın"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"reply\" role=\"img\" aria-hidden=\"true\"/"
+">Reply"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_post_view_kanban
-msgid "<i class=\"oi me-1\" data-icon=\"visibility\" title=\"Views\"/>"
-msgstr "<i class=\"oi me-1\" data-icon=\"visibility\" title=\"Views\"/>"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"visibility\" role=\"img\" aria-"
+"hidden=\"true\" title=\"Views\"/>"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.new_question
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"keyboard_arrow_left\"/>Back to All Posts"
+"<i class=\"oi me-2\" data-icon=\"keyboard_arrow_left\" role=\"img\" aria-"
+"hidden=\"true\"/>Back to All Posts"
 msgstr ""
-"<i class=\"oi me-2\" data-icon=\"keyboard_arrow_left\"/>Tüm Yazılara Geri Dön"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.user_sidebar_body
-msgid "<i class=\"oi oi-filled oi-fw opacity-50\" data-icon=\"group\"/> People"
+msgid ""
+"<i class=\"oi oi-filled oi-fw opacity-50\" data-icon=\"group\" role=\"img\" "
+"aria-hidden=\"true\"/> People"
 msgstr ""
-"<i class=\"oi oi-filled oi-fw opacity-50\" data-icon=\"group\"/> İnsanlar"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.user_profile_content
@@ -550,172 +564,179 @@ msgstr ""
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_display
 msgid ""
-"<i class=\"oi oi-filled\" data-icon=\"edit\"/>\n"
+"<i class=\"oi oi-filled\" data-icon=\"edit\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                                Edit<span class=\"d-none d-lg-inline\"> your "
 "answer</span>"
 msgstr ""
-"<i class=\"oi oi-filled\" data-icon=\"edit\"/>\n"
-"                           <span class=\"d-none d-lg-inline\">Cevabınızı</"
-"span>düzenleyin"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.moderation_queue
-msgid "<i class=\"oi oi-filled\" data-icon=\"flag\"/> Country"
-msgstr "<i class=\"oi oi-filled\" data-icon=\"flag\"/>Ülke"
+msgid ""
+"<i class=\"oi oi-filled\" data-icon=\"flag\" role=\"img\" aria-"
+"hidden=\"true\"/> Country"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.moderation_queue
-msgid "<i class=\"oi oi-filled\" data-icon=\"person\"/> User"
-msgstr "<i class=\"oi oi-filled\" data-icon=\"person\"/> Kullanıcı"
+msgid ""
+"<i class=\"oi oi-filled\" data-icon=\"person\" role=\"img\" aria-"
+"hidden=\"true\"/> User"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_description_full
-msgid "<i class=\"oi oi-fw me-1\" data-icon=\"check\"/>Accept"
-msgstr "<i class=\"oi oi-fw me-1\" data-icon=\"check\"/>Almak"
+msgid ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>Accept"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.no_results_message
 msgid ""
-"<i class=\"oi oi-fw me-1\" data-icon=\"check\"/>Be less specific in your "
-"wording for a wider search result."
+"<i class=\"oi oi-fw me-1\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>Be less specific in your wording for a wider search result."
 msgstr ""
-"<i class=\"oi oi-fw me-1\" data-icon=\"check\"/>Daha geniş bir arama sonucu "
-"için daha az spesifik ifadeler kullanın."
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.no_results_message
 msgid ""
-"<i class=\"oi oi-fw me-1\" data-icon=\"check\"/>Check your spelling and try "
-"again."
+"<i class=\"oi oi-fw me-1\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>Check your spelling and try again."
 msgstr ""
-"<i class=\"oi oi-fw me-1\" data-icon=\"check\"/>Yazımını kontrol et ve "
-"tekrar dene."
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.follow_button
-msgid "<i class=\"oi oi-fw me-1\" data-icon=\"check\"/>Following"
-msgstr "<i class=\"oi oi-fw me-1\" data-icon=\"check\"/>Aşağıdaki"
+msgid ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>Following"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.no_results_message
 msgid ""
-"<i class=\"oi oi-fw me-1\" data-icon=\"check\"/>Try searching for one or two "
-"words."
+"<i class=\"oi oi-fw me-1\" data-icon=\"check\" role=\"img\" aria-"
+"hidden=\"true\"/>Try searching for one or two words."
 msgstr ""
-"<i class=\"oi oi-fw me-1\" data-icon=\"check\"/>Bir veya iki kelime aramayı "
-"deneyin."
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_description_full
-msgid "<i class=\"oi oi-fw me-1\" data-icon=\"close\"/>Reject"
-msgstr "<i class=\"oi oi-fw me-1\" data-icon=\"close\"/>Reddetmek"
+msgid ""
+"<i class=\"oi oi-fw me-1\" data-icon=\"close\" role=\"img\" aria-"
+"hidden=\"true\"/>Reject"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.user_sidebar_body
-msgid "<i class=\"oi oi-fw opacity-50\" data-icon=\"security\"/> Badges"
-msgstr "<i class=\"oi oi-fw opacity-50\" data-icon=\"security\"/> Rozetler"
+msgid ""
+"<i class=\"oi oi-fw opacity-50\" data-icon=\"security\" role=\"img\" aria-"
+"hidden=\"true\"/> Badges"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.user_sidebar
 #: model_terms:ir.ui.view,arch_db:website_forum.user_sidebar_mobile
-msgid "<i class=\"oi oi-fw\" data-icon=\"info\"/> About this forum"
-msgstr "<i class=\"oi oi-fw\" data-icon=\"info\"/> Bu forum hakkında"
+msgid ""
+"<i class=\"oi oi-fw\" data-icon=\"info\" role=\"img\" aria-hidden=\"true\"/> "
+"About this forum"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.vote
 msgid ""
-"<i class=\"oi\" data-icon=\"arrow_drop_down\" data-bs-toggle=\"tooltip\" "
-"data-bs-placement=\"top\" title=\"Downvote\"/>"
+"<i class=\"oi\" data-icon=\"arrow_drop_down\" role=\"img\" aria-"
+"label=\"Downvote\" data-bs-toggle=\"tooltip\" data-bs-placement=\"top\" "
+"title=\"Downvote\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"arrow_drop_down\" data-bs-toggle=\"tooltip\" "
-"data-bs-placement=\"top\" title=\"Downvote\"/>"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.vote
 msgid ""
-"<i class=\"oi\" data-icon=\"arrow_drop_up\" data-bs-toggle=\"tooltip\" data-"
-"bs-placement=\"top\" title=\"Upvote\"/>"
+"<i class=\"oi\" data-icon=\"arrow_drop_up\" role=\"img\" aria-"
+"label=\"Upvote\" data-bs-toggle=\"tooltip\" data-bs-placement=\"top\" "
+"title=\"Upvote\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"arrow_drop_up\" data-bs-toggle=\"tooltip\" data-"
-"bs-placement=\"top\" title=\"Upvote\"/>"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.user_votes
-msgid "<i class=\"oi\" data-icon=\"arrow_forward\"/> Go To Forums"
-msgstr "<i class=\"oi\" data-icon=\"arrow_forward\"/> Forumlara Git"
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" role=\"img\" aria-"
+"hidden=\"true\"/> Go To Forums"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.show_flag_validator
-msgid "<i class=\"oi\" data-icon=\"check\"/> Accept"
-msgstr "<i class=\"oi\" data-icon=\"check\"/> Kabul et"
+msgid ""
+"<i class=\"oi\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/> "
+"Accept"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.edit_post
 #: model_terms:ir.ui.view,arch_db:website_forum.new_question
 msgid ""
-"<i class=\"oi\" data-icon=\"check\"/> How to configure TPS and TVQ's "
-"canadian taxes?"
+"<i class=\"oi\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/> How "
+"to configure TPS and TVQ's canadian taxes?"
 msgstr ""
-"<i class=\"oi\" data-icon=\"check\"/> TPS ve TVQ'nun Kanada vergileri nasıl "
-"yapılandırılır?"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.moderation_queue
-msgid "<i class=\"oi\" data-icon=\"check\"/><span class=\"ms-2\">Accept</span>"
+msgid ""
+"<i class=\"oi\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/><span "
+"class=\"ms-2\">Accept</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"check\"/><span class=\"ms-2\">Kabul et</span>"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.edit_post
 #: model_terms:ir.ui.view,arch_db:website_forum.new_question
 msgid ""
-"<i class=\"oi\" data-icon=\"close\"/> Good morning to all! Please, can "
-"someone help solve my tax computation problem in Canada? Thanks!"
+"<i class=\"oi\" data-icon=\"close\" role=\"img\" aria-hidden=\"true\"/> Good "
+"morning to all! Please, can someone help solve my tax computation problem in "
+"Canada? Thanks!"
 msgstr ""
-"<i class=\"oi\" data-icon=\"close\"/> Herkese günaydın! Lütfen, biri "
-"Kanada'daki vergi hesaplama sorunumu çözmeme yardımcı olabilir mi? "
-"Teşekkürler!"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.show_flag_validator
-msgid "<i class=\"oi\" data-icon=\"close\"/> Reject"
-msgstr "<i class=\"oi\" data-icon=\"close\"/> Red"
+msgid ""
+"<i class=\"oi\" data-icon=\"close\" role=\"img\" aria-hidden=\"true\"/> "
+"Reject"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.moderation_queue
 msgid ""
-"<i class=\"oi\" data-icon=\"close\"/><span class=\"ms-2\">Offensive</span>"
+"<i class=\"oi\" data-icon=\"close\" role=\"img\" aria-hidden=\"true\"/><span "
+"class=\"ms-2\">Offensive</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"close\"/><span class=\"ms-2\">Saldırgan</span>"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.moderation_queue
-msgid "<i class=\"oi\" data-icon=\"close\"/><span class=\"ms-2\">Reject</span>"
+msgid ""
+"<i class=\"oi\" data-icon=\"close\" role=\"img\" aria-hidden=\"true\"/><span "
+"class=\"ms-2\">Reject</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"close\"/><span class=\"ms-2\">Reddet</span>"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_display
 msgid ""
-"<i class=\"oi\" data-icon=\"family_history\" data-bs-toggle=\"tooltip\" data-"
-"bs-placement=\"top\" title=\"Share\"/>"
+"<i class=\"oi\" data-icon=\"family_history\" role=\"img\" data-bs-"
+"toggle=\"tooltip\" data-bs-placement=\"top\" aria-label=\"Share\" "
+"title=\"Share\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"family_history\" data-bs-toggle=\"tooltip\" data-"
-"bs-placement=\"top\" title=\"Paylaşın\"/>"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_dropdown
 msgid ""
-"<i class=\"oi\" data-icon=\"more_horiz\" data-bs-toggle=\"tooltip\" data-bs-"
-"placement=\"top\" title=\"More\"/>"
+"<i class=\"oi\" data-icon=\"more_horiz\" role=\"img\" aria-label=\"More\" "
+"data-bs-toggle=\"tooltip\" data-bs-placement=\"top\" title=\"More\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"more_horiz\" data-bs-toggle=\"tooltip\" data-bs-"
-"placement=\"top\" title=\"More\"/>"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.moderation_queue
-msgid "<i class=\"oi\" data-icon=\"text_fields\"/> Text"
-msgstr "<i class=\"oi\" data-icon=\"text_fields\"/> Metin"
+msgid ""
+"<i class=\"oi\" data-icon=\"text_fields\" role=\"img\" aria-hidden=\"true\"/"
+"> Text"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.user_profile_content
@@ -796,10 +817,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_forum.new_question
 msgid ""
 "<span class=\"form-text small text-muted me-1\"><i class=\"oi\" data-"
-"icon=\"lightbulb\"/> Tip:</span>"
+"icon=\"lightbulb\" role=\"img\" aria-hidden=\"true\"/> Tip:</span>"
 msgstr ""
-"<span class=\"form-text small text-muted me-1\"><i class=\"oi\" data-"
-"icon=\"lightbulb\"/> İpucu:</span>"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_forum_view_form
@@ -964,7 +983,7 @@ msgstr "Tümü"
 #. odoo-javascript
 #: code:addons/website_forum/static/src/website_builder/forum_floating_snippets_plugin.js:0
 msgid "All Forums"
-msgstr ""
+msgstr "Tüm Forumlar"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.user_sidebar_body
@@ -1015,7 +1034,7 @@ msgstr "Cevap 15 yada daha fazla oyla kabul edildi"
 #. odoo-python
 #: code:addons/website_forum/models/forum_post.py:0
 msgid "Answer converted to comment in \"%s\""
-msgstr ""
+msgstr "Cevap, \"%s\" içinde yoruma dönüştürüldü"
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_forum__karma_gen_answer_downvote
@@ -1265,13 +1284,18 @@ msgstr "En İyi Yanıt"
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_post_comment__body
 msgid "Body"
+msgstr "Gövde"
+
+#. module: website_forum
+#: model:ir.model.fields,field_description:website_forum.field_forum_forum__custom_forum_header_bottom
+msgid "Bottom HTML Container"
 msgstr ""
 
 #. module: website_forum
 #. odoo-javascript
 #: code:addons/website_forum/static/src/xml/public_templates.xml:0
 msgid "By sharing you answer, you will get additional"
-msgstr ""
+msgstr "Cevabınızı paylaşarak, fazladan kazanacaksınız"
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_post__can_accept
@@ -1352,13 +1376,13 @@ msgstr "Görüntüleyebilir"
 #. odoo-python
 #: code:addons/website_forum/models/forum_post_comment.py:0
 msgid "Cannot change the post of a comment."
-msgstr ""
+msgstr "Bir yorumun gönderisi değiştirilemez."
 
 #. module: website_forum
 #. odoo-python
 #: code:addons/website_forum/models/forum_post.py:0
 msgid "Cannot convert a question to a comment"
-msgstr ""
+msgstr "Bir soru yoruma dönüştürülemez"
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_forum__karma_edit_retag
@@ -1369,7 +1393,7 @@ msgstr "Soru etiketleri değiştirme"
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Check edit button is there"
-msgstr ""
+msgstr "Düzenle düğmesinin orada olduğunu kontrol edin"
 
 #. module: website_forum
 #: model:gamification.badge,name:website_forum.badge_p_4
@@ -1378,28 +1402,33 @@ msgid "Chief Commentator"
 msgstr "Baş Yorumcu"
 
 #. module: website_forum
+#: model_terms:ir.ui.view,arch_db:website_forum.forum_filter_tag
+msgid "Clear filter"
+msgstr ""
+
+#. module: website_forum
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Click here to accept this answer."
-msgstr ""
+msgstr "Bu cevabı kabul etmek için tıklayınız."
 
 #. module: website_forum
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Click to post your answer."
-msgstr ""
+msgstr "Cevabınızı göndermek için tıklayınız."
 
 #. module: website_forum
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Click to post your question."
-msgstr ""
+msgstr "Sorunuzu göndermek için tıklayınız."
 
 #. module: website_forum
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Click to reply."
-msgstr ""
+msgstr "Cevap vermek için tıklayın."
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_dropdown
@@ -1431,13 +1460,13 @@ msgstr "Gönderiyi Kapat"
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Close search bar"
-msgstr ""
+msgstr "Arama çubuğunu kapat"
 
 #. module: website_forum
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Close this dialog."
-msgstr ""
+msgstr "Bu iletişim kutusunu kapat."
 
 #. module: website_forum
 #: model:ir.model.fields.selection,name:website_forum.selection__forum_post__state__close
@@ -1470,6 +1499,12 @@ msgstr "Kapanış"
 #: model:ir.model.fields,field_description:website_forum.field_forum_post_reason__name
 msgid "Closing Reason"
 msgstr "Kapanma Sebebi"
+
+#. module: website_forum
+#. odoo-javascript
+#: code:addons/website_forum/static/src/interactions/website_forum.js:0
+msgid "Collapse the reply box"
+msgstr ""
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_tag__color
@@ -1506,7 +1541,7 @@ msgstr "Baş Yorumcu"
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_post__comment_ids
 msgid "Comments"
-msgstr ""
+msgstr "Yorumlar"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_all_oe_structure_forum_all_top
@@ -1538,7 +1573,7 @@ msgstr "İçerik"
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_post__write_date_content
 msgid "Content Updated on"
-msgstr ""
+msgstr "İçerik güncellenme tarihi"
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_forum__karma_comment_convert_all
@@ -1590,7 +1625,7 @@ msgstr "Yeni bir forum gönderisi oluştur"
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Create a new post in this forum by clicking on the button."
-msgstr ""
+msgstr "Düğmeye tıklayarak bu forumda yeni bir gönderi oluşturun."
 
 #. module: website_forum
 #: model_terms:ir.actions.act_window,help:website_forum.forum_tag_action
@@ -1615,7 +1650,7 @@ msgstr "Yeni etiketler oluştur"
 #. odoo-javascript
 #: code:addons/website_forum/static/src/xml/website_forum_tags_wrapper.xml:0
 msgid "Create option \""
-msgstr ""
+msgstr "Seçenek oluştur \""
 
 #. module: website_forum
 #: model_terms:gamification.badge,description:website_forum.badge_32
@@ -1813,6 +1848,11 @@ msgstr "Uygunsuz içerik paylaştığı için olumsuz oy"
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.header
 msgid "Drag blocks here to add them on all forum"
+msgstr "Blokları tüm forum sayfalarına eklemek için buraya sürükleyin"
+
+#. module: website_forum
+#: model_terms:ir.ui.view,arch_db:website_forum.header
+msgid "Drag blocks here to add them on this forum only"
 msgstr ""
 
 #. module: website_forum
@@ -1875,7 +1915,7 @@ msgstr "Editör Özellikleri : Resim ve bağlantı"
 #. module: website_forum
 #: model:ir.model,name:website_forum.model_mail_thread
 msgid "Email Thread"
-msgstr ""
+msgstr "E-Posta İşlemleri"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.no_results_message
@@ -1899,10 +1939,16 @@ msgstr "Aydın"
 #: model_terms:ir.ui.view,arch_db:website_forum.new_question
 msgid ""
 "Example\n"
-"                            <i class=\"oi\" data-icon=\"help\"/>"
+"                            <i class=\"oi\" data-icon=\"help\" role=\"img\" "
+"aria-hidden=\"true\"/>"
 msgstr ""
-"Örnek\n"
-"                            <i class=\"oi\" data-icon=\"help\"/>"
+
+#. module: website_forum
+#. odoo-javascript
+#: code:addons/website_forum/static/src/interactions/website_forum.js:0
+#: model_terms:ir.ui.view,arch_db:website_forum.post_answer
+msgid "Expand the reply box"
+msgstr ""
 
 #. module: website_forum
 #. odoo-javascript
@@ -1968,6 +2014,11 @@ msgstr ""
 "Bir gönderinin son etkinliğini takip etmek için kullanılan alan. Her "
 "yanıtlandığında veya gönderiye ya da yanıtlarından birine bir yorum "
 "eklendiğinde güncellenir."
+
+#. module: website_forum
+#: model_terms:ir.ui.view,arch_db:website_forum.user_profile_content
+msgid "Filter"
+msgstr ""
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.moderation_queue
@@ -2074,6 +2125,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:website_forum.field_forum_tag__forum_id
 #: model:ir.module.module,shortdesc:base.module_website_forum
 #: model:ir.ui.menu,name:website_forum.menu_website_forum_global
+#: model:website.menu,name:website_forum.190_menu_website_forums
+#: model:website.menu,name:website_forum.191_menu_website_forums
 #: model:website.menu,name:website_forum.menu_website_forums
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_forum_view_form
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_forum_view_search
@@ -2115,7 +2168,7 @@ msgstr "Forum Mesajı"
 #. module: website_forum
 #: model:ir.model,name:website_forum.model_forum_post_comment
 msgid "Forum Post Comment"
-msgstr ""
+msgstr "Forum Gönderisi Yorumu"
 
 #. module: website_forum
 #: model:ir.actions.act_window,name:website_forum.forum_post_action
@@ -2169,7 +2222,7 @@ msgstr "Bu etiket kullanıldığında bildirim alın"
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Give your post title."
-msgstr ""
+msgstr "Gönderinizin başlığını verin."
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.no_results_message
@@ -2246,12 +2299,12 @@ msgstr "Guru (15)"
 #. module: website_forum
 #: model:ir.model,name:website_forum.model_ir_http
 msgid "HTTP Routing"
-msgstr ""
+msgstr "HTTP Yönlendirme"
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_forum__can_access
 msgid "Has Access"
-msgstr ""
+msgstr "Erişimi Var"
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_post__uid_has_answered
@@ -2313,13 +2366,6 @@ msgstr "İşaretliyse, yeni mesajlar dikkatinize sunulacak."
 #: model:ir.model.fields,help:website_forum.field_forum_forum__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "İşaretliyse, bazı mesajlar gönderi hatası içermektedir."
-
-#. module: website_forum
-#: model:ir.model.fields,help:website_forum.field_forum_forum__karma_dofollow
-msgid ""
-"If the author has not enough karma, a nofollow attribute is added to links"
-msgstr ""
-"Eğer yazarın yeterli karması yoksa, bağlantılara takip etme özelliği eklenir"
 
 #. module: website_forum
 #: model_terms:forum.forum,faq:website_forum.forum_help
@@ -2400,7 +2446,7 @@ msgstr "Uygunsuz ve kabul edilemez ifadeler"
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Insert tags related to your question."
-msgstr ""
+msgstr "Sorunuzla alakalı etiketler girin."
 
 #. module: website_forum
 #: model:forum.post.reason,name:website_forum.reason_11
@@ -2554,7 +2600,7 @@ msgstr "Liste"
 #. module: website_forum
 #: model:ir.module.module,summary:base.module_website_forum
 msgid "Manage a forum with FAQ and Q&A"
-msgstr ""
+msgstr "SSS ve Soru-Cevap ile bir forumu yönetme"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_display
@@ -2580,7 +2626,7 @@ msgstr "Spam olarak işaretle"
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_all_oe_structure_forum_all_top
 msgid "Meet our community members"
-msgstr ""
+msgstr "Topluluk üyelerimizle tanışın"
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_forum__message_has_error
@@ -2682,7 +2728,7 @@ msgstr "Yeni Cevap"
 #: model:mail.message.subtype,description:website_forum.mt_comment_new
 #: model:mail.message.subtype,name:website_forum.mt_comment_new
 msgid "New Comment"
-msgstr ""
+msgstr "Yeni Yorum"
 
 #. module: website_forum
 #: model:ir.actions.act_window,name:website_forum.forum_forum_action_add
@@ -2707,7 +2753,7 @@ msgstr "Yeni soru"
 #. odoo-python
 #: code:addons/website_forum/models/forum_post_comment.py:0
 msgid "New comment in %s"
-msgstr ""
+msgstr "Şu konumda yeni yorum: %s"
 
 #. module: website_forum
 #: model:ir.model.fields.selection,name:website_forum.selection__forum_forum__default_order__create_date_desc
@@ -2745,11 +2791,6 @@ msgstr "Henüz gönderi yok"
 #: model_terms:ir.ui.view,arch_db:website_forum.user_profile_content
 msgid "No results."
 msgstr "Sonuç yok."
-
-#. module: website_forum
-#: model:ir.model.fields,field_description:website_forum.field_forum_forum__karma_dofollow
-msgid "Nofollow links"
-msgstr "Takip Edilmeyen Bağlantılar"
 
 #. module: website_forum
 #: model:forum.post.reason,name:website_forum.reason_4
@@ -2829,9 +2870,15 @@ msgstr "Saldırgan Mesajlar"
 
 #. module: website_forum
 #. odoo-javascript
+#: code:addons/website_forum/static/src/interactions/website_forum.js:0
+msgid "Oh no! Please sign in to perform this action"
+msgstr "Hay aksi! Bu işlemi gerçekleştirmek için lütfen oturum açın"
+
+#. module: website_forum
+#. odoo-javascript
 #: code:addons/website_forum/static/src/xml/public_templates.xml:0
 msgid "On average,"
-msgstr ""
+msgstr "Ortalamada,"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.no_results_message
@@ -2840,6 +2887,7 @@ msgstr "Hay aksi!"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_forum_view_form
+#: model_terms:ir.ui.view,arch_db:website_forum.post_comment
 msgid "Options"
 msgstr "Seçenekler"
 
@@ -2981,7 +3029,7 @@ msgstr "Bir [Silinmiş] veya [Kapalı] sorusuna cevap göndermek mümkün değil
 #. odoo-python
 #: code:addons/website_forum/models/forum_post.py:0
 msgid "Posting answer on a [Flagged] question is not possible."
-msgstr ""
+msgstr "[İşaretli] bir soruya cevap yazmak mümkün değildir."
 
 #. module: website_forum
 #: model:ir.actions.act_window,name:website_forum.forum_post_action_forum_main
@@ -3025,13 +3073,13 @@ msgstr "Bilgili"
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Put your answer here."
-msgstr ""
+msgstr "Cevabınızı buraya koyun."
 
 #. module: website_forum
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Put your question here."
-msgstr ""
+msgstr "Sorunuzu buraya koyun."
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_post__parent_id
@@ -3049,7 +3097,7 @@ msgstr "Soru %s"
 #: model:mail.message.subtype,description:website_forum.mt_ask_validation
 #: model:mail.message.subtype,name:website_forum.mt_ask_validation
 msgid "Question Ask Validation"
-msgstr ""
+msgstr "Soru Sorma Doğrulaması"
 
 #. module: website_forum
 #. odoo-python
@@ -3209,6 +3257,16 @@ msgid "Relevance Computation"
 msgstr "İlgili Hesaplama"
 
 #. module: website_forum
+#: model_terms:ir.ui.view,arch_db:website_forum.forum_model_nav
+msgid "Remove search"
+msgstr ""
+
+#. module: website_forum
+#: model_terms:ir.ui.view,arch_db:website_forum.forum_model_nav
+msgid "Remove tag"
+msgstr ""
+
+#. module: website_forum
 #. odoo-python
 #: code:addons/website_forum/models/forum_post.py:0
 msgid "Remove validated answer"
@@ -3323,7 +3381,7 @@ msgstr "İlgili İkinci Parametre"
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_post_template_new_answer
 msgid "See answer"
-msgstr ""
+msgstr "Cevabı gör"
 
 #. module: website_forum
 #. odoo-python
@@ -3345,13 +3403,13 @@ msgstr "Hepsini Seç"
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Select a forum to post your question in."
-msgstr ""
+msgstr "Sorunuzu göndermek için bir forum seçin."
 
 #. module: website_forum
 #. odoo-javascript
 #: code:addons/website_forum/static/src/js/tours/website_forum.js:0
 msgid "Select found select menu item"
-msgstr ""
+msgstr "Bulunan seçim menüsü öğesini seçin"
 
 #. module: website_forum
 #: model:gamification.badge,name:website_forum.badge_a_8
@@ -3578,14 +3636,14 @@ msgstr "Kabul edilen yanıt silindi"
 #: model:ir.model.fields,help:website_forum.field_forum_post__website_absolute_url
 #: model:ir.model.fields,help:website_forum.field_forum_tag__website_absolute_url
 msgid "The full absolute URL to access the document through the website."
-msgstr ""
+msgstr "Belgeye web sitesi üzerinden erişmek için tam mutlak URL."
 
 #. module: website_forum
 #: model:ir.model.fields,help:website_forum.field_forum_forum__website_url
 #: model:ir.model.fields,help:website_forum.field_forum_post__website_url
 #: model:ir.model.fields,help:website_forum.field_forum_tag__website_url
 msgid "The full relative URL to access the document through the website."
-msgstr ""
+msgstr "Belgeye web sitesi üzerinden erişmek için tam göreli URL."
 
 #. module: website_forum
 #: model_terms:forum.forum,faq:website_forum.forum_help
@@ -3779,6 +3837,11 @@ msgid "Toolbar with button groups"
 msgstr "Düğme gruplarına sahip araç çubuğu"
 
 #. module: website_forum
+#: model:ir.model.fields,field_description:website_forum.field_forum_forum__custom_forum_top
+msgid "Top HTML Container"
+msgstr ""
+
+#. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_post_view_tree
 msgid "Total Answers"
 msgstr "Cevapların Tamamı"
@@ -3929,8 +3992,10 @@ msgstr "Görüntüle"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_display
-msgid "View my answer <i class=\"oi ms-1\" data-icon=\"east\"/>"
-msgstr "Cevabımı görüntüle<i class=\"oi ms-1\" data-icon=\"east\"/>"
+msgid ""
+"View my answer <i class=\"oi ms-1\" data-icon=\"east\" role=\"img\" aria-"
+"hidden=\"true\"/>"
+msgstr ""
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_post__views
@@ -3983,7 +4048,7 @@ msgstr "Web Sitesi / Forum"
 #: model:ir.model.fields,field_description:website_forum.field_forum_post__website_absolute_url
 #: model:ir.model.fields,field_description:website_forum.field_forum_tag__website_absolute_url
 msgid "Website Absolute URL"
-msgstr ""
+msgstr "Web Sitesi Mutlak URL"
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_forum__website_url
@@ -4065,7 +4130,7 @@ msgstr "Zaten bekleyen bir postanız var"
 #. odoo-python
 #: code:addons/website_forum/models/forum_post.py:0
 msgid "You can post only one answer."
-msgstr ""
+msgstr "Yalnızca bir cevap gönderebilirsiniz."
 
 #. module: website_forum
 #. odoo-javascript
@@ -4260,6 +4325,7 @@ msgid ""
 "has been posted and requires your validation. Click here to access the "
 "question :"
 msgstr ""
+"gönderildi ve onayınızı bekliyor. Soruya erişmek için buraya tıklayın :"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_post_template_new_question
@@ -4269,7 +4335,7 @@ msgstr "yayınlanmıştır. Soruya ulaşmak için tıklayınız:"
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_post_template_new_answer
 msgid "has been posted. Click here to access the question:"
-msgstr ""
+msgstr "gönderildi. Soruya erişmek için buraya tıklayın:"
 
 #. module: website_forum
 #. odoo-javascript
@@ -4304,6 +4370,8 @@ msgid ""
 "if your\n"
 "        answer is selected as the right one. See what you can do with karma"
 msgstr ""
+"eğer senin\n"
+"         cevap doğru olarak seçilir. Karma ile neler yapabileceğinizi görün"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.no_results_message
@@ -4375,6 +4443,8 @@ msgid ""
 "on social networks get an answer within\n"
 "        5 hours. Questions shared on two social networks have"
 msgstr ""
+"sosyal ağlarda 5 saat içinde cevap gelir. Sorular iki sosyal ağ üzerinden "
+"paylaşılır"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_all_all_entries

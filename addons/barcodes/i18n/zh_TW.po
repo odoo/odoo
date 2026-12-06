@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 14:12+0000\n"
 "Last-Translator: \"Tony Ng (ngto)\" <ngto@odoo.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -49,14 +49,14 @@ msgstr ""
 #. module: barcodes
 #: model_terms:ir.actions.act_window,help:barcodes.action_barcode_nomenclature_form
 msgid ""
-"A barcode nomenclature defines how the point of sale identify and interprets "
+"A barcode format defines how the point of sale identify and interprets "
 "barcodes"
-msgstr "一個條碼命名規則定義了POS如何識別和詮釋條碼"
+msgstr ""
 
 #. module: barcodes
 #: model_terms:ir.actions.act_window,help:barcodes.action_barcode_nomenclature_form
-msgid "Add a new barcode nomenclature"
-msgstr "增加新條碼命名規則"
+msgid "Add a new barcode format"
+msgstr ""
 
 #. module: barcodes
 #: model:ir.model.fields,field_description:barcodes.field_barcode_rule__alias
@@ -71,13 +71,13 @@ msgstr "總是"
 
 #. module: barcodes
 #: model:ir.model.fields,help:barcodes.field_barcode_rule__name
-msgid "An internal identification for this barcode nomenclature rule"
-msgstr "此條碼命名規則的內部標識"
+msgid "An internal identification for this barcode format rule"
+msgstr ""
 
 #. module: barcodes
 #: model:ir.model.fields,help:barcodes.field_barcode_nomenclature__name
-msgid "An internal identification of the barcode nomenclature"
-msgstr "條碼命名規則的內部識別"
+msgid "An internal identification of the barcode format"
+msgstr ""
 
 #. module: barcodes
 #: model:ir.model.fields.selection,name:barcodes.selection__barcode_rule__encoding__any
@@ -98,17 +98,21 @@ msgid "Barcode"
 msgstr "條碼"
 
 #. module: barcodes
-#: model:ir.model,name:barcodes.model_barcode_nomenclature
 #: model:ir.model.fields,field_description:barcodes.field_barcode_nomenclature__name
 #: model:ir.model.fields,field_description:barcodes.field_barcode_rule__barcode_nomenclature_id
 #: model_terms:ir.ui.view,arch_db:barcodes.view_barcode_nomenclature_form
-msgid "Barcode Nomenclature"
-msgstr "條碼命名規則"
+msgid "Barcode Format"
+msgstr ""
 
 #. module: barcodes
 #: model:ir.actions.act_window,name:barcodes.action_barcode_nomenclature_form
 #: model_terms:ir.ui.view,arch_db:barcodes.view_barcode_nomenclature_tree
-msgid "Barcode Nomenclatures"
+msgid "Barcode Formats"
+msgstr ""
+
+#. module: barcodes
+#: model:ir.model,name:barcodes.model_barcode_nomenclature
+msgid "Barcode Nomenclature"
 msgstr "條碼命名規則"
 
 #. module: barcodes
@@ -409,6 +413,3 @@ msgstr "用於規則排序，這樣較小序列的規則最先匹配"
 msgid ""
 "You cannot delete '%(name)s' because it's the default barcode nomenclature."
 msgstr "不可刪除「%(name)s」，因為它是預設使用的條碼命名規則。"
-
-#~ msgid "Enter a barcode..."
-#~ msgstr "輸入條碼⋯"
