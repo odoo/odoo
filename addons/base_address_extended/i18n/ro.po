@@ -38,6 +38,14 @@ msgid ""
 "\n"
 "It is primarily used for EDIs that might need a special city code.\n"
 msgstr ""
+"\n"
+"Gestionarea adreselor extinse\n"
+"=============================\n"
+"\n"
+"Acest modul permite selectarea unui oraș dintr-o listă (în anumite țări).\n"
+"\n"
+"Este folosit în principal de EDI-urile care pot necesita un cod special "
+"pentru oraș.\n"
 
 #. module: base_address_extended
 #: model_terms:ir.ui.view,arch_db:base_address_extended.view_res_country_city_extended_form
@@ -47,7 +55,7 @@ msgstr "<span class=\"o_stat_text\">Orașe</span>"
 #. module: base_address_extended
 #: model:ir.module.module,summary:base.module_base_address_extended
 msgid "Add extra fields on addresses"
-msgstr ""
+msgstr "Adaugă câmpuri suplimentare la adrese"
 
 #. module: base_address_extended
 #: model:ir.model.fields,help:base_address_extended.field_res_country__enforce_cities
@@ -57,8 +65,8 @@ msgid ""
 "Check this box to ensure every address created in that country has a 'City' "
 "chosen in the list of the country's cities."
 msgstr ""
-"Bifați această casetă pentru a vă asigura că fiecare adresă creată în acea "
-"țară are un \"oraș\" ales în lista orașelor țării."
+"Bifați această casetă pentru ca fiecare adresă din țara respectivă să "
+"includă o localitate selectată din lista de localități a țării."
 
 #. module: base_address_extended
 #: model:ir.actions.act_window,name:base_address_extended.action_res_city_tree
@@ -93,7 +101,7 @@ msgstr "Țară"
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__country_code
 msgid "Country Code"
-msgstr ""
+msgstr "Codul țării"
 
 #. module: base_address_extended
 #: model:ir.model,website_form_label:base_address_extended.model_res_partner
@@ -108,7 +116,7 @@ msgstr "Creat de"
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__create_date
 msgid "Created on"
-msgstr "Creat în"
+msgstr "Creat la"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__display_name
@@ -125,33 +133,35 @@ msgid ""
 "country separately\n"
 "                to enforce any address of it to have a city in this list."
 msgstr ""
-"Afișați și gestionați lista tuturor localităților care pot fi atribuite "
-"partenerilor din sistem. Rețineți că o opțiune poate fi setată separat la "
-"fiecare țară pentru a avea o listă de localități."
+"Afișați și gestionați lista localităților care pot fi asociate "
+"înregistrărilor partenerilor.\n"
+"                Pentru fiecare țară se poate activa separat o opțiune\n"
+"                care impune ca toate adresele din acea țară să conțină o "
+"localitate din această listă."
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__street_number2
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__street_number2
 msgid "Door"
-msgstr "Ușă"
+msgstr "Apartament"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_country__enforce_cities
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__country_enforce_cities
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__country_enforce_cities
 msgid "Enforce Cities"
-msgstr "Impune localități"
+msgstr "Impune selectarea localității"
 
 #. module: base_address_extended
 #: model:ir.module.module,shortdesc:base.module_base_address_extended
 msgid "Extended Addresses"
-msgstr ""
+msgstr "Adrese extinse"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__street_number
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__street_number
 msgid "House"
-msgstr "Casă"
+msgstr "Număr"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__id
@@ -163,12 +173,12 @@ msgstr "ID"
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__write_uid
 msgid "Last Updated by"
-msgstr "Ultima actualizare făcută de"
+msgstr "Ultima actualizare efectuată de"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__write_date
 msgid "Last Updated on"
-msgstr "Ultima actualizare pe"
+msgstr "Ultima actualizare la"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__name
@@ -179,7 +189,7 @@ msgstr "Nume"
 #. module: base_address_extended
 #: model_terms:ir.ui.view,arch_db:base_address_extended.view_city_filter
 msgid "Search City"
-msgstr "Căutați localitate"
+msgstr "Căutați o localitate"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__state_id
@@ -190,7 +200,7 @@ msgstr "Județ"
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__street_name
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__street_name
 msgid "Street Name"
-msgstr "Nume Stradă"
+msgstr "Numele străzii"
 
 #. module: base_address_extended
 #: model:ir.model.fields,help:base_address_extended.field_res_city__country_code
@@ -198,6 +208,8 @@ msgid ""
 "The ISO country code in two chars. \n"
 "You can use this field for quick search."
 msgstr ""
+"Codul ISO al țării din două caractere.\n"
+"Puteți utiliza acest câmp pentru căutări rapide."
 
 #. module: base_address_extended
 #: model_terms:ir.ui.view,arch_db:base_address_extended.res_city_view_form
@@ -207,27 +219,9 @@ msgstr "Cod poștal"
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__zipcode
 msgid "Zip"
-msgstr "Cod postal"
+msgstr "Cod poștal"
 
 #. module: base_address_extended
 #: model_terms:ir.ui.view,arch_db:base_address_extended.res_city_view_form
 msgid "e.g. London"
-msgstr ""
-
-#~ msgid "<span> - </span>"
-#~ msgstr "<span> - </span>"
-
-#~ msgid "Door #"
-#~ msgstr "Ușă #"
-
-#~ msgid "House #"
-#~ msgstr "Nr. Casă"
-
-#~ msgid "Street"
-#~ msgstr "Stradă"
-
-#~ msgid "Street 2..."
-#~ msgstr "Strada 2..."
-
-#~ msgid "Street..."
-#~ msgstr "Strada..."
+msgstr "de exemplu, Londra"

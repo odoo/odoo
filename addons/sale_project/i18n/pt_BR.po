@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 18:09+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -50,12 +50,22 @@ msgid ""
 "=============================================\n"
 "This module allows to generate a project/task from sales orders.\n"
 msgstr ""
+"\n"
+"Permite criar tarefas a partir do seu pedido de venda\n"
+"=============================================\n"
+"Este módulo permite gerar um projeto/tarefa a partir de pedidos de venda.\n"
+
+#. module: sale_project
+#. odoo-python
+#: code:addons/sale_project/models/project_project.py:0
+msgid "%(name)s's Forecast Margins"
+msgstr ""
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/project_project.py:0
 msgid "%(name)s's Margins"
-msgstr ""
+msgstr "%(name)s - Margens"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
@@ -195,12 +205,6 @@ msgid "Billable Type"
 msgstr "Tipo faturável"
 
 #. module: sale_project
-#. odoo-python
-#: code:addons/sale_project/models/sale_order_line.py:0
-msgid "Cancelled"
-msgstr "Cancelado"
-
-#. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.sale_project_line_search
 msgid "Category"
 msgstr "Categoria"
@@ -219,7 +223,7 @@ msgstr "Confirmar e fechar"
 #. odoo-javascript
 #: code:addons/sale_project/static/src/views/project_form/project_project_form_controller.js:0
 msgid "Confirmation Required"
-msgstr ""
+msgstr "Confirmação necessária"
 
 #. module: sale_project
 #. odoo-python
@@ -304,6 +308,16 @@ msgid "Defined on quotation"
 msgstr "Definido na cotação"
 
 #. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Delivered"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Delivered Qty"
+msgstr ""
+
+#. module: sale_project
 #: model:product.template,name:sale_project.product_service_create_project_only_product_template
 msgid "Digital Marketing Campaign (project)"
 msgstr "Campanha de marketing digital (projeto)"
@@ -333,20 +347,27 @@ msgid "Display Sales Order"
 msgstr "Exibir pedido de venda"
 
 #. module: sale_project
-#. odoo-python
-#: code:addons/sale_project/models/sale_order_line.py:0
-msgid "Done"
-msgstr "Concluído"
-
-#. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.product_template_form_view_invoice_policy_inherit_sale_project
 msgid "Empty project"
 msgstr "Projeto vazio"
 
 #. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
+msgid "Estimated Costs"
+msgstr ""
+
+#. module: sale_project
 #: model:product.template,name:sale_project.product_product_flooring_product_template
 msgid "Flooring Services"
 msgstr "Serviços de instalação de pisos"
+
+#. module: sale_project
+#: model:ir.actions.act_window,name:sale_project.action_order_report_projected_margins
+#: model:ir.actions.act_window,name:sale_project.action_project_forecast_margin
+#: model:ir.embedded.actions,name:sale_project.project_embedded_action_project_projected_margin
+#: model:ir.ui.menu,name:sale_project.analytic_projected_margins_menu_project
+msgid "Forecast Margins"
+msgstr ""
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_account_analytic_line__id
@@ -369,12 +390,6 @@ msgstr "ID"
 
 #. module: sale_project
 #. odoo-python
-#: code:addons/sale_project/models/sale_order_line.py:0
-msgid "In Progress"
-msgstr "Em andamento"
-
-#. module: sale_project
-#. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Invoice your milestones when they are reached."
 msgstr "Fature os marcos quando eles forem alcançados."
@@ -383,6 +398,16 @@ msgstr "Fature os marcos quando eles forem alcançados."
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Invoice your time and material to customers"
 msgstr "Fature seu tempo e material para clientes"
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Invoiced"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Invoiced Qty"
+msgstr ""
 
 #. module: sale_project
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_invoices
@@ -409,6 +434,9 @@ msgid ""
 "create tasks in it or use it as a template. Are you sure you want to "
 "continue?"
 msgstr ""
+"Tornar este projeto não faturável o desvinculará de quaisquer produtos que "
+"criem tarefas nele ou o utilizem como modelo. Tem certeza de que deseja "
+"continuar?"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_product_product__service_type
@@ -433,7 +461,13 @@ msgstr ""
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_project_actual_margin
 #: model:ir.ui.menu,name:sale_project.analytic_margins_menu_project
 msgid "Margins"
-msgstr ""
+msgstr "Margens"
+
+#. module: sale_project
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
+msgid "Materials"
+msgstr "Material"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_sale_order_line__qty_delivered_method
@@ -460,6 +494,12 @@ msgid "New project"
 msgstr "Novo projeto"
 
 #. module: sale_project
+#: model_terms:ir.actions.act_window,help:sale_project.action_order_report_projected_margins
+#: model_terms:ir.actions.act_window,help:sale_project.action_project_forecast_margin
+msgid "No data to display"
+msgstr ""
+
+#. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_form
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_tree
 #: model_terms:ir.ui.view,arch_db:sale_project.view_sale_project_inherit_form
@@ -477,13 +517,15 @@ msgid "Office Furniture Set (task)"
 msgstr "Conjunto de móveis para escritório (tarefa)"
 
 #. module: sale_project
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__30_other_costs
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Other Costs"
 msgstr "Outros custos"
 
 #. module: sale_project
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__11_other_revenues
-msgid "Other Revenues"
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
+msgid "Other Revenue"
 msgstr "Outras receitas"
 
 #. module: sale_project
@@ -524,6 +566,7 @@ msgstr "Pré-pago/preço fixo"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_product_template
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
 msgid "Product"
 msgstr "Produto"
 
@@ -577,7 +620,7 @@ msgstr "Marcos do projeto"
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_sale_order__project_required
 msgid "Project Required"
-msgstr ""
+msgstr "Projeto necessário"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__project_template_id
@@ -589,7 +632,7 @@ msgstr "Modelo de projeto"
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__sale_warning_text
 msgid "Project Template Warning"
-msgstr ""
+msgstr "Aviso de modelo de projeto"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_template_create_wizard
@@ -599,7 +642,7 @@ msgstr "Assistente de criação de modelo de projeto"
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_project__sale_warning_text
 msgid "Project Warning"
-msgstr ""
+msgstr "Planejamento de projetos"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__project_sale_order_id
@@ -626,27 +669,12 @@ msgstr "Linha do modelo de cotação"
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Real Costs"
-msgstr ""
+msgstr "Custos reais"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__category_report__revenues
-msgid "Revenues"
-msgstr ""
-
-#. module: sale_project
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__01_revenues_fixed
-msgid "Revenues (Fixed Price)"
-msgstr "Receitas (Preço Fixo)"
-
-#. module: sale_project
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__07_revenues_manual
-msgid "Revenues (Manual)"
-msgstr "Receitas (Manual)"
-
-#. module: sale_project
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__05_revenues_milestones
-msgid "Revenues (Milestones)"
-msgstr "Receitas (Marcos)"
+msgid "Revenue"
+msgstr "Receita"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__role_to_users_ids
@@ -656,7 +684,7 @@ msgstr "Função para usuários"
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Sales"
-msgstr ""
+msgstr "Vendas"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
@@ -666,6 +694,15 @@ msgstr "Vendas e faturamento"
 #. module: sale_project
 #: model:ir.module.module,shortdesc:base.module_sale_project
 msgid "Sales - Project"
+msgstr "Vendas - Projeto"
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_view_graph_project_forecast_margin
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_view_pivot_project_forecast_margin
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_view_projected_margins_graph
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_view_projected_margins_pivot
+msgid "Sales Analysis"
 msgstr ""
 
 #. module: sale_project
@@ -800,9 +837,38 @@ msgid "Service Invoicing Policy"
 msgstr "Política de faturamento de serviço"
 
 #. module: sale_project
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__10_service_revenues
-msgid "Service Revenues"
-msgstr "Receitas de serviço"
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
+msgid "Service Revenue (Fixed Price)"
+msgstr "Receita de serviço (preço fixo)"
+
+#. module: sale_project
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
+msgid "Service Revenue (Manual)"
+msgstr "Receita de serviço (manual)"
+
+#. module: sale_project
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
+msgid "Service Revenue (Milestones)"
+msgstr "Receita de serviço (marcos)"
+
+#. module: sale_project
+#. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
+msgid "Service Revenue (Time & Materials)"
+msgstr "Receita de serviço (tempo e materiais)"
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Sold"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Sold Qty"
+msgstr ""
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__sale_order_state
@@ -824,7 +890,7 @@ msgstr "Tarefa criada (%(name)s): %(link)s"
 #. module: sale_project
 #: model:ir.module.module,summary:base.module_sale_project
 msgid "Task Generation from Sales Orders"
-msgstr ""
+msgstr "Geração de tarefas a partir de pedidos de venda"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_task_recurrence
@@ -845,7 +911,7 @@ msgstr "Modelo de tarefa"
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__sale_warning_text
 msgid "Task Warning"
-msgstr ""
+msgstr "Aviso de tarefa"
 
 #. module: sale_project
 #: model:project.project,label_tasks:sale_project.so_template_project
@@ -898,23 +964,59 @@ msgid ""
 "The project couldn't be created because you don't have the right to create a "
 "project"
 msgstr ""
+"O projeto não pôde ser criado porque você não tem permissão para criar um "
+"projeto"
 
 #. module: sale_project
-#. odoo-python
-#: code:addons/sale_project/models/sale_order_line.py:0
-msgid "This task has been created from: %(order_link)s (%(product_name)s)"
-msgstr "Essa tarefa foi criada a partir de: %(order_link)s (%(product_name)s)"
-
-#. module: sale_project
-#. odoo-python
-#: code:addons/sale_project/models/sale_order_line.py:0
-msgid "To Do"
-msgstr "A fazer"
+#: model_terms:ir.actions.act_window,help:sale_project.action_order_report_projected_margins
+#: model_terms:ir.actions.act_window,help:sale_project.action_project_forecast_margin
+msgid "This report performs analysis on forecast margins of sales orders."
+msgstr ""
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__task_to_invoice
 msgid "To invoice"
 msgstr "A faturar"
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Cost"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Delivered"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Delivered Qty"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Invoiced"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Invoiced Qty"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Margin"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Sold"
+msgstr ""
+
+#. module: sale_project
+#: model_terms:ir.ui.view,arch_db:sale_project.sale_report_projected_margins_list
+msgid "Total Sold Qty"
+msgstr ""
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__service_type
@@ -951,10 +1053,10 @@ msgstr ""
 
 #. module: sale_project
 #. odoo-python
+#: code:addons/sale_project/models/account_analytic_line.py:0
 #: code:addons/sale_project/models/project_project.py:0
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_vendor_bills
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_vendor_bills_dashboard
-#: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__12_vendor_bill
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Vendor Bills"
 msgstr "Faturas de fornecedor"
@@ -969,7 +1071,7 @@ msgstr "Exibir pedido de venda"
 #: model:ir.model.fields,help:sale_project.field_project_task__sale_warning_text
 #: model:ir.model.fields,help:sale_project.field_project_template_create_wizard__sale_warning_text
 msgid "Warning for the partner as set by the user."
-msgstr ""
+msgstr "Aviso para o parceiro definido pelo usuário."
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_service_create_project_and_task_product_template

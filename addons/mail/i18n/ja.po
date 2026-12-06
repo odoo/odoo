@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-04 11:11+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s19-4/mail/"
@@ -116,36 +116,6 @@ msgstr ""
 "        "
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_gateway_allowed.py:0
-msgid ""
-"\n"
-"            <p class=\"o_view_nocontent_smiling_face\">\n"
-"                Add addresses to the Allowed List\n"
-"            </p><p>\n"
-"                To protect you from spam and reply loops, Odoo automatically "
-"blocks emails\n"
-"                coming to your gateway past a threshold of <b>%(threshold)i</"
-"b> emails every <b>%(minutes)i</b>\n"
-"                minutes. If there are some addresses from which you need to "
-"receive very frequent\n"
-"                updates, you can however add them below and Odoo will let "
-"them go through.\n"
-"            </p>"
-msgstr ""
-"\n"
-"            <p class=\"o_view_nocontent_smiling_face\">\n"
-"                許可済リストにアドレスを追加\n"
-"            </p><p>\n"
-"                スパムや返信のループからお客様を守るため、Odooは自動的に\n"
-"                ゲートウェイに来るしきい値 <b>%(threshold)i</b>Eメールを超え"
-"るEメール(<b>%(minutes)i</b>分毎)をブロック\n"
-"                します。非常に頻繁に更新を受取る必要があるアドレスについて"
-"は、\n"
-"                以下に追加することで、Odooはそれらを通過させます。\n"
-"            </p>"
-
-#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.message_document_unfollowed
 msgid "\" no longer followed"
 msgstr "\" もうフォローされていない"
@@ -162,22 +132,10 @@ msgid "# Messages"
 msgstr "# メッセージ"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/wizard/mail_activity_schedule.py:0
-msgid "%(activity)s, assigned to %(name)s, due on the %(deadline)s"
-msgstr "%(activity)s、担当者: %(name)s、期日 %(deadline)s"
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/store_service_patch.js:0
 msgid "%(amount)s items marked as read"
 msgstr "%(amount)s 件を既読にしました"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/common/out_of_focus_service.js:0
-msgid "%(author name)s from %(channel name)s"
-msgstr "%(author name)s  %(channel name)sから"
 
 #. module: mail
 #. odoo-javascript
@@ -251,6 +209,12 @@ msgstr "%(count)s サーバアクション"
 msgid ""
 "%(count)s activities on \"%(res_name)s\" (%(model_description)s) assigned to "
 "you"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_empty_channel.js:0
+msgid "%(count)s followers"
 msgstr ""
 
 #. module: mail
@@ -328,12 +292,6 @@ msgid "%(extraCount)s more"
 msgstr "%(extraCount)s 以上"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
-msgid "%(file1)s and %(count)d other attachments"
-msgstr "%(file1)s と %(count)d 他の添付"
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "%(file1)s and %(count)s other attachments"
@@ -341,11 +299,27 @@ msgstr "%(file1)s と %(count)s 他の添付"
 
 #. module: mail
 #. odoo-javascript
-#. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "%(file1)s and %(file2)s"
 msgstr "%(file1)s および %(file2)s"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_thread.py:0
+msgid "%(first_attachment)s and %(count)d other attachments"
+msgstr ""
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_thread.py:0
+msgid "%(first_attachment)s and %(second_attachment)s"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/follower_subtype_dialog.js:0
+msgid "%(follower_name)s is no longer following this record."
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -473,6 +447,20 @@ msgid "%(user)s just connected for the first time. Wish them luck!"
 msgstr "%(user)s さんが初めて接続しました。応援のメッセージを送りましょう!"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/notification_message.js:0
+msgid ""
+"%(user)s pinned %(message_link_start)sa message%(message_link_end)s to this "
+"channel."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/message_model.js:0
+msgid "%(user)s pinned a message to this channel."
+msgstr ""
+
+#. module: mail
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel_rtc_session.py:0
 msgid "%(user)s started a call"
@@ -505,12 +493,6 @@ msgid ""
 msgstr ""
 "%(user_name)sがあなたを%(strong_start)s%(channel_name)s%(strong_end)sチャンネ"
 "ルに招待しています。"
-
-#. module: mail
-#. odoo-python
-#: code:addons/mail/models/discuss/discuss_channel.py:0
-msgid "%(user_name)s pinned a message to this channel."
-msgstr "%(user_name)sはこのチャネルにメッセージをピンしました"
 
 #. module: mail
 #. odoo-python
@@ -687,6 +669,12 @@ msgstr "1件のメッセージ"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_empty_channel.js:0
+msgid "1 follower"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
 msgid "1 hour"
 msgstr "1時間"
@@ -817,6 +805,7 @@ msgstr ""
 msgid ""
 "<i class=\"oi oi-filled mb-2\" data-icon=\"person\" title=\"Assigned to\"/>"
 msgstr ""
+"<i class=\"oi oi-filled mb-2\" data-icon=\"person\" title=\"Assigned to\"/>"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
@@ -824,6 +813,7 @@ msgstr ""
 msgid ""
 "<i class=\"oi oi-filled pt-1\" data-icon=\"sticky_note_2\" title=\"Note\"/>"
 msgstr ""
+"<i class=\"oi oi-filled pt-1\" data-icon=\"sticky_note_2\" title=\"メモ\"/>"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
@@ -831,12 +821,21 @@ msgstr ""
 msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"calendar_today\" title=\"Due date\"/>"
 msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"calendar_today\" title=\"期日\"/>"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"group\" role=\"img\" title=\"Role\" "
 "aria-label=\"Role\" style=\"font-size: 12px;\"/>"
+msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"group\" role=\"img\" title=\"Role\" "
+"aria-label=\"Role\" style=\"font-size: 12px;\"/>"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
+msgid "<i class=\"oi oi-filled\" data-icon=\"phone\" title=\"Phone number\"/>"
 msgstr ""
 
 #. module: mail
@@ -869,14 +868,14 @@ msgstr ""
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_form
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_kanban
-msgid "<i class=\"oi\" data-icon=\"login\" role=\"img\"/> Join"
-msgstr "<i class=\"oi\" data-icon=\"login\" role=\"img\"/> 参加する"
+msgid "<i class=\"oi\" data-icon=\"login\" aria-hidden=\"true\"/> Join"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_form
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_kanban
-msgid "<i class=\"oi\" data-icon=\"logout\" role=\"img\"/> Leave"
-msgstr "<i class=\"oi\" data-icon=\"logout\" role=\"img\"/> 退出"
+msgid "<i class=\"oi\" data-icon=\"logout\" aria-hidden=\"true\"/> Leave"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
@@ -1171,10 +1170,18 @@ msgstr "そのアドレスは個人用メールサーバで使用中です。ご
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/__init__.py:0
+#: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid ""
 "A place to connect and exchange news with colleagues across the company."
 msgstr "社内の同僚とつながり、情報を交換する場です。"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/notification_message.js:0
+msgid ""
+"A recording is being processed and will be available %(anchor_start)shere%"
+"(anchor_end)s."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_res_role_unique_name
@@ -1350,6 +1357,7 @@ msgstr "購読の際デフォルトで有効化されます。"
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__active
 #: model:ir.model.fields,field_description:mail.field_mail_template__active
 #: model:ir.model.fields,field_description:mail.field_res_role__active
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_view_search
 msgid "Active"
 msgstr "有効"
@@ -1361,6 +1369,7 @@ msgstr "有効なドメイン"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_input.js:0
 #: code:addons/mail/static/src/core/web/activity_menu.xml:0
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_ids
 #: model:ir.model.fields,field_description:mail.field_ir_cron__activity_ids
@@ -1371,6 +1380,7 @@ msgstr "有効なドメイン"
 #: model:ir.ui.menu,name:mail.menu_mail_activities_section
 #: model:mail.message.subtype,name:mail.mt_activities
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_template_view_tree
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_tree
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_search
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_tree
@@ -1526,6 +1536,7 @@ msgstr "活動計画テンプレート"
 
 #. module: mail
 #: model_terms:ir.actions.act_window,help:mail.mail_activity_plan_action
+#: model_terms:ir.actions.act_window,help:mail.mail_activity_plan_action_my
 msgid ""
 "Activity plans are used to assign a list of activities in just a few clicks\n"
 "                    (e.g. \"Onboarding\", \"Prospect Follow-up\", \"Project "
@@ -1540,12 +1551,6 @@ msgstr ""
 #: model:ir.model,name:mail.model_mail_activity_schedule
 msgid "Activity schedule plan Wizard"
 msgstr "活動スケジュール計画ウィザード"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Activity type:"
-msgstr "活動タイプ:"
 
 #. module: mail
 #. odoo-python
@@ -1638,15 +1643,20 @@ msgid "Add a description"
 msgstr "説明を追加"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
-msgid "Add a new %(document)s or send an email to %(email_link)s"
-msgstr "新しい%(document)sを追加するか、%(email_link)sにメールを送信します"
+#: model_terms:ir.ui.view,arch_db:mail.mail_gateway_allowed_view_help
+msgid "Add addresses to the Allowed List"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.actions.act_window,help:mail.mail_blacklist_action
 msgid "Add an email address to the blacklist"
 msgstr "ブラックリストにメールアドレスを追加する"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/create_poll_option_dialog.xml:0
+msgid "Add an emoji"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -1741,7 +1751,7 @@ msgstr "管理者"
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/__init__.py:0
+#: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "Administrators"
 msgstr "管理者"
 
@@ -1942,8 +1952,8 @@ msgid ""
 "Aliases %(alias_names)s is already used as bounce or catchall address. "
 "Please choose another alias."
 msgstr ""
-"エイリアス%(alias_names)sはすでにバウンスまたはキャッチオールアドレスとして使"
-"用されています。他のエイリアスを選択して下さい。"
+"エイリアス%(alias_names)sはすでに不達またはキャッチオールアドレスとして使用さ"
+"れています。他のエイリアスを選択して下さい。"
 
 #. module: mail
 #. odoo-javascript
@@ -1964,6 +1974,12 @@ msgstr "すべての活動"
 #: model:ir.model.fields.selection,name:mail.selection__res_users_settings__channel_notifications__all
 msgid "All Messages"
 msgstr "すべてのメッセージ"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/follower_subtype_dialog.xml:0
+msgid "All Notifications"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -2034,7 +2050,7 @@ msgstr "メッセージの読み込み中にエラーが発生しました。"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "An unexpected error occurred during the creation of the chat."
 msgstr "チャットの作成中に予期しないエラーが発生しました。"
 
@@ -2056,6 +2072,18 @@ msgstr "および他の1会員。"
 #: model:ir.model.fields,field_description:mail.field_mail_template__model_id
 msgid "Applies to"
 msgstr "適用"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Apply a privacy blur to your surroundings."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Applying recording request"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_form
@@ -2208,7 +2236,7 @@ msgstr "開始時に確認"
 #: code:addons/mail/static/src/core/web/activity_assign_popover.xml:0
 #: code:addons/mail/static/src/core/web/activity_list_popover_item.xml:0
 msgid "Assign"
-msgstr ""
+msgstr "割り当て"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_server_action_form_template
@@ -2230,7 +2258,7 @@ msgstr "自分に割当"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__plan_on_demand_role_id
 msgid "Assigned Role"
-msgstr ""
+msgstr "割り当てられた役割"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__plan_on_demand_user_id
@@ -2248,18 +2276,14 @@ msgid "Assigned to"
 msgstr "担当者"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Assigned to:"
-msgstr ""
-
-#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__responsible_type
 msgid "Assignment"
 msgstr "割当"
 
 #. module: mail
 #. odoo-javascript
+#. odoo-python
+#: code:addons/mail/models/mail_poll.py:0
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
 msgid "At least two options are required"
 msgstr "少なくとも2つの選択肢が必要です"
@@ -2290,7 +2314,6 @@ msgid "Attachment"
 msgstr "添付ファイル"
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_channel__message_attachment_count
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_attachment_count
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_attachment_count
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_attachment_count
@@ -2341,6 +2364,12 @@ msgstr "添付"
 #: code:addons/mail/static/src/discuss/call/common/call_context_menu.xml:0
 msgid "Audio player:"
 msgstr "オーディオプレイヤー:"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/views/fields/discuss_call_history_indicators/discuss_call_history_indicators_field.js:0
+msgid "Audio recording"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_alias__alias_contact__partners
@@ -2396,7 +2425,7 @@ msgstr "承認グループ"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/change_layout_dialog.js:0
 msgid "Auto (dynamic)"
-msgstr ""
+msgstr "自動(動的)"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_mail__auto_delete
@@ -2421,9 +2450,15 @@ msgstr "自動サブスクリプション"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Auto-focus speaker"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "Auto-translate future messages?"
-msgstr ""
+msgstr "今後メッセージを自動翻訳しますか?"
 
 #. module: mail
 #. odoo-python
@@ -2449,18 +2484,23 @@ msgid "Automated message"
 msgstr "自動メッセージ"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Automatically enlarge the person currently speaking."
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
 msgid "Available everywhere"
 msgstr "どこでも利用可能"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/chat_window.xml:0
 #: code:addons/mail/static/src/core/common/message_in_reply.xml:0
-#: code:addons/mail/static/src/core/public_web/discuss_content.xml:0
 #: code:addons/mail/static/src/core/web/activity_assign_popover.xml:0
 #: code:addons/mail/static/src/discuss/call/common/call_invitation.xml:0
 #: code:addons/mail/static/src/discuss/call/common/call_participant_card.xml:0
+#: code:addons/mail/static/src/discuss/core/public/public_self_menu.xml:0
 #: code:addons/mail/static/src/discuss/core/public_web/sub_channel_preview.xml:0
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__avatar_128
 #: model:ir.model.fields,field_description:mail.field_mail_guest__avatar_1920
@@ -2523,6 +2563,12 @@ msgstr "背景ぼかし処理のパフォーマンスに関する警告"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/blur_manager.js:0
+msgid "Background blur could not be loaded"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
 msgid "Background blur intensity"
 msgstr "背景ブラー強度"
@@ -2557,12 +2603,15 @@ msgstr "一括構成"
 #: code:addons/mail/models/mail_thread.py:0
 msgid "Batch log cannot support attachments that is not a per-document dict"
 msgstr ""
+"一括処理では、ドキュメントごとの辞書形式でない添付ファイルはサポートされてい"
+"ません"
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_thread.py:0
 msgid "Batch log cannot support recipients that is not a per-document dict"
 msgstr ""
+"一括処理ログは、ドキュメントごとの辞書ではない受信者をサポートできません"
 
 #. module: mail
 #. odoo-python
@@ -2570,6 +2619,8 @@ msgstr ""
 msgid ""
 "Batch log cannot support tracking values that is not a per-document dict"
 msgstr ""
+"バッチログでは、ドキュメント単位の辞書(dict)形式以外の変更履歴(値)はサポート"
+"されていません"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__delay_from__before_plan_date
@@ -2617,6 +2668,12 @@ msgstr ""
 #: code:addons/mail/static/src/discuss/call/common/quick_video_settings.xml:0
 msgid "Blur Background"
 msgstr "背景ぼかし"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Blur video background"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__body_html
@@ -2669,7 +2726,7 @@ msgstr "ブックマーク"
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/mail_boolean_toggle_label/boolean_toggle_label_field.js:0
 msgid "Boolean Label"
-msgstr ""
+msgstr "ブール値ラベル"
 
 #. module: mail
 #. odoo-javascript
@@ -2680,18 +2737,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_res_users__message_bounce
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__mail_bounce
 msgid "Bounce"
-msgstr "バウンス"
+msgstr "不達"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias_domain__bounce_alias
 msgid "Bounce Alias"
-msgstr "バウンスエイリアス"
+msgstr "不達エイリアス"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias_domain__bounce_email
 #: model:ir.model.fields,field_description:mail.field_res_company__bounce_email
 msgid "Bounce Email"
-msgstr "バウンスEメール"
+msgstr "不達Eメール"
 
 #. module: mail
 #. odoo-python
@@ -2700,13 +2757,13 @@ msgid ""
 "Bounce alias %(bounce)s is already used for another domain with same name. "
 "Use another bounce or simply use the other alias domain."
 msgstr ""
-"バウンスエイリアス %(bounce)sは同じ名前で別のドメインに既に使用されています。"
-"他のバウンスを使用するか他のエイリアスドメインを使用して下さい。"
+"不達エイリアス %(bounce)sは同じ名前で別のドメインに既に使用されています。他の"
+"不達を使用するか他のエイリアスドメインを使用して下さい。"
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_mail_alias_domain_bounce_email_uniques
 msgid "Bounce emails should be unique"
-msgstr "バウンスEメールは一意である必要があります。"
+msgstr "不達Eメールは一意である必要があります。"
 
 #. module: mail
 #. odoo-python
@@ -2715,9 +2772,9 @@ msgid ""
 "Bounce/Catchall '%(matching_alias_name)s' is already used by %"
 "(document_name)s. Choose another alias or change it on the other document."
 msgstr ""
-"バウンス/キャッチオール '%(matching_alias_name)s' は既に %(document_name)sに"
-"よって使用されています。他のエイリアスを選択するか、他のドキュメントで変更し"
-"て下さい。"
+"不達/キャッチオール '%(matching_alias_name)s' は既に %(document_name)sによっ"
+"て使用されています。他のエイリアスを選択するか、他のドキュメントで変更して下"
+"さい。"
 
 #. module: mail
 #. odoo-python
@@ -2726,8 +2783,8 @@ msgid ""
 "Bounce/Catchall '%(matching_alias_name)s' is already used. Choose another "
 "alias or change it on the linked model."
 msgstr ""
-"バウンス/キャッチオール '%(matching_alias_name)s' は既に使用されています。他"
-"のエイリアスを選択するか、リンクしたモデルで変更して下さい。"
+"不達/キャッチオール '%(matching_alias_name)s' は既に使用されています。他のエ"
+"イリアスを選択するか、リンクしたモデルで変更して下さい。"
 
 #. module: mail
 #. odoo-javascript
@@ -2814,6 +2871,8 @@ msgid "CTRL"
 msgstr "CTRL"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
 #: model:mail.activity.type,name:mail.mail_activity_data_call
 #: model:mail.activity.type,summary:mail.mail_activity_data_call
 msgid "Call"
@@ -2822,12 +2881,18 @@ msgstr "通話"
 #. module: mail
 #: model:ir.model,name:mail.model_mail_call_artifact
 msgid "Call Artifact"
-msgstr ""
+msgstr "通話アーティファクト"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief.js:0
 msgid "Call Debrief"
+msgstr "通話後の振り返り"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/views/fields/discuss_call_history_duration/discuss_call_history_duration_field.js:0
+msgid "Call Duration"
 msgstr ""
 
 #. module: mail
@@ -2837,15 +2902,22 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_message__call_history_ids
 #: model:ir.ui.menu,name:mail.discuss_call_history_menu
 #: model_terms:ir.ui.view,arch_db:mail.discuss_call_history_view_form
+#: model_terms:ir.ui.view,arch_db:mail.discuss_call_history_view_search
 #: model_terms:ir.ui.view,arch_db:mail.discuss_call_history_view_tree
 msgid "Call History"
 msgstr "通話履歴"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/views/fields/discuss_call_history_indicators/discuss_call_history_indicators_field.js:0
+msgid "Call Recording Indicators"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
 msgid "Call Switch Confirmation"
-msgstr ""
+msgstr "通話切り替えの確認"
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_call_history_channel_id_not_null_constraint
@@ -2905,7 +2977,7 @@ msgstr "読み取り専用チャネルでの自己編集が可能"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel_member__can_unlink
 msgid "Can Unlink"
-msgstr ""
+msgstr "リンク解除可能"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__can_write
@@ -2960,7 +3032,7 @@ msgstr "メッセージをキャンセル"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "Cancel auto-translate?"
-msgstr ""
+msgstr "自動翻訳をキャンセルしますか?"
 
 #. module: mail
 #. odoo-javascript
@@ -3017,6 +3089,7 @@ msgstr "返信定型文"
 #: code:addons/mail/models/res_config_settings.py:0
 msgid "Cannot activate custom SFU client without providing a source."
 msgstr ""
+"ソースを指定せずにカスタムSFUクライアントをアクティブにすることはできません。"
 
 #. module: mail
 #. odoo-python
@@ -3050,7 +3123,7 @@ msgstr "%(channel_names)sのチャネルタイプを変更できません。"
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "Cannot change the member combination of: %(channel_names)s"
-msgstr ""
+msgstr "%(channel_names)s のメンバー構成を変更できません"
 
 #. module: mail
 #. odoo-python
@@ -3091,12 +3164,6 @@ msgstr "読み取り専用チャネルでは通話に参加できません。"
 #: code:addons/mail/models/mail_activity.py:0
 msgid "Cannot search, too many activities"
 msgstr "検索できません。活動が多すぎます"
-
-#. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_message.py:0
-msgid "Cannot search, too many messages"
-msgstr "検索できません。メッセージが多すぎます"
 
 #. module: mail
 #. odoo-python
@@ -3206,30 +3273,30 @@ msgstr "CC"
 #: model:ir.model.fields,field_description:mail.field_mail_mail__recipient_cc_ids
 #: model:ir.model.fields,field_description:mail.field_mail_template__partner_cc
 msgid "Cc (Partners)"
-msgstr ""
+msgstr "Cc (取引先)"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__partner_cc_allowed
 msgid "Cc Usage Allowed"
-msgstr ""
+msgstr "Ccの使用を許可"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/chatter/web/composer_patch.xml:0
 msgid "Cc recipients"
-msgstr ""
+msgstr "Cc受信者"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/chatter/web/composer_patch.xml:0
 msgid "Cc:"
-msgstr ""
+msgstr "Cc:"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_actions.js:0
 msgid "Change Layout"
-msgstr ""
+msgstr "レイアウトを変更"
 
 #. module: mail
 #: model:ir.actions.act_window,name:mail.action_res_users_my_fullpage
@@ -3240,19 +3307,25 @@ msgstr "個人設定を変更"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/public_web/discuss_content.xml:0
 msgid "Change Picture"
-msgstr ""
+msgstr "画像を変更"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/change_layout_dialog.xml:0
 msgid "Change layout"
-msgstr ""
+msgstr "レイアウトを変更"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_activity__activity_decoration
 #: model:ir.model.fields,help:mail.field_mail_activity_type__decoration_type
 msgid "Change the background color of the related activities of this type."
 msgstr "このタイプの関連活動の背景色を変更します。"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_input.js:0
+msgid "Changes"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -3289,7 +3362,7 @@ msgstr "チャネルメンバ"
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/discuss_channel_member_list/discuss_channel_member_list_field.js:0
 msgid "Channel Members"
-msgstr ""
+msgstr "チャネルメンバー"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__channel_name_member_ids
@@ -3399,12 +3472,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
 msgid "Chat with your coworkers on desktop or on mobile."
-msgstr ""
+msgstr "デスクトップやモバイルで同僚とチャット。"
 
 #. module: mail
 #: model:ir.module.module,summary:base.module_mail
 msgid "Chat, mail gateway and private channels"
-msgstr ""
+msgstr "チャット、メールゲートウェイ、プライベートチャネル"
 
 #. module: mail
 #. odoo-javascript
@@ -3426,7 +3499,7 @@ msgstr "子メッセージ"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_server_action_form_template
 msgid "Choose a role..."
-msgstr ""
+msgstr "役割を選択..."
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_server_action_form_template
@@ -3453,7 +3526,7 @@ msgstr "オンデマンド割当で活動の割当を選択します。"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_server_action_form_template
 msgid "Choose followers..."
-msgstr ""
+msgstr "フォロワーを選択..."
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.account_security_alert
@@ -3463,8 +3536,9 @@ msgstr "市区町村、都道府県(地域)、国"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/search_input.xml:0
+#: code:addons/mail/static/src/views/fields/activity_model_selector/activity_model_selector.xml:0
 msgid "Clear"
-msgstr ""
+msgstr "クリア"
 
 #. module: mail
 #. odoo-javascript
@@ -3474,8 +3548,8 @@ msgstr "時間をクリア"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/public_web/discuss_search.xml:0
-msgid "Clear search"
+#: code:addons/mail/static/src/core/common/im_status_dropdown.xml:0
+msgid "Clear status message"
 msgstr ""
 
 #. module: mail
@@ -3494,7 +3568,7 @@ msgstr "クリックして有効化"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message.js:0
 msgid "Click to see delivery errors"
-msgstr ""
+msgstr "クリックして配信エラーを確認"
 
 #. module: mail
 #. odoo-javascript
@@ -3506,11 +3580,12 @@ msgstr "クリックして添付ファイルを見る"
 #. odoo-javascript
 #: code:addons/mail/static/src/js/tours/discuss_channel_tour.js:0
 msgid "Click to view more actions on the message"
-msgstr ""
+msgstr "クリックしてメッセージの操作一覧を表示"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/chatter/web/scheduled_message.js:0
+#: code:addons/mail/static/src/core/common/chat_hub.xml:0
 #: code:addons/mail/static/src/core/common/poll_votes_panel.xml:0
 #: code:addons/mail/static/src/core/common/search_message_input.xml:0
 #: code:addons/mail/static/src/discuss/call/common/meeting_ready_banner.xml:0
@@ -3570,9 +3645,21 @@ msgstr "検索を終了"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
+msgid "Collaborate with coworkers and customers in video calls."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/public_web/messaging_menu/call_participants.js:0
 msgid "Collapse participants"
 msgstr "参加者を退室させる"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu.js:0
+msgid "Collapse sidebar"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_compose_message__reply_to_mode__new
@@ -3587,24 +3674,24 @@ msgstr "CCに指定する受信者のメールアドレス(カンマ区切り)"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Comma-separated ids of Cc recipient partners"
-msgstr ""
+msgstr "Cｃ宛先取引先ID(カンマ区切り)"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Comma-separated ids of To recipient partners"
-msgstr ""
+msgstr "宛先取引先ID(カンマ区切り)"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_template__partner_cc
 msgid ""
 "Comma-separated ids of recipient Cc partners (placeholders may be used here)"
-msgstr ""
+msgstr "Cc宛先の取引先の ID(カンマ区切り)(ここにはプレースホルダを使用可能)"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_template__partner_to
 msgid ""
 "Comma-separated ids of recipient To partners (placeholders may be used here)"
-msgstr ""
+msgstr "宛先取引先ID(カンマ区切り)(ここにはプレースホルダを使用可能)"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_template_preview__email_to
@@ -3635,7 +3722,7 @@ msgstr "コメントオプション"
 #. module: mail
 #: model:ir.model,name:mail.model_bus_bus
 msgid "Communication Bus"
-msgstr ""
+msgstr "コミュニケーションバス"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias_domain__company_ids
@@ -3663,6 +3750,12 @@ msgstr "会社"
 #: model:ir.model.fields,field_description:mail.field_res_partner__contact_address_inline
 #: model:ir.model.fields,field_description:mail.field_res_users__contact_address_inline
 msgid "Complete Address inline"
+msgstr "完全な住所(1行表示)"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
+msgid "Compose"
 msgstr ""
 
 #. module: mail
@@ -3683,24 +3776,12 @@ msgstr "Eメール作成"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity.xml:0
 msgid "Compose Mail"
-msgstr ""
+msgstr "メールを作成"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__composition_mode
 msgid "Composition mode"
 msgstr "合成モード"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/action_dialog_patch.js:0
-msgid "Compress"
-msgstr ""
-
-#. module: mail
-#. odoo-python
-#: code:addons/mail/models/discuss/discuss_channel_member.py:0
-msgid "Conference: %s"
-msgstr "会議: %s"
 
 #. module: mail
 #: model:ir.model,name:mail.model_res_config_settings
@@ -3785,13 +3866,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_context_menu.xml:0
 msgid "Connection type:"
-msgstr ""
+msgstr "接続タイプ:"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_context_menu.xml:0
 msgid "Connection:"
-msgstr ""
+msgstr "接続:"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_fetchmail_server__is_ssl
@@ -3874,17 +3955,18 @@ msgstr "内容"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/composer.xml:0
 msgid "Continue with Full Composer?"
-msgstr ""
+msgstr "フルコンポーザー(詳細な作成画面)で続行しますか?"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.discuss_call_history_view_search
 #: model_terms:ir.ui.view,arch_db:mail.discuss_call_history_view_tree
 msgid "Conversation"
-msgstr ""
+msgstr "会話"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__channel_type
 msgid "Conversation Type"
-msgstr ""
+msgstr "会話タイプ"
 
 #. module: mail
 #. odoo-javascript
@@ -3899,8 +3981,6 @@ msgid "Conversation hidden."
 msgstr "会話は非表示です。"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/common/search_message_input.js:0
 #: model:ir.actions.act_window,name:mail.discuss_channel_action_view
 msgid "Conversations"
 msgstr "会話"
@@ -3909,19 +3989,31 @@ msgstr "会話"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/thread_actions.js:0
 msgid "Convert to Chat"
+msgstr "チャットに変換"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
+msgid "Copied!"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/common/channel_invitation.xml:0
+msgid "Copy Invitation Link"
 msgstr ""
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/thread_actions.js:0
 msgid "Copy Invite Link"
-msgstr ""
+msgstr "招待リンクをコピー"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_actions.js:0
 msgid "Copy Message Link"
-msgstr ""
+msgstr "メッセージリンクをコピー"
 
 #. module: mail
 #. odoo-javascript
@@ -3933,7 +4025,7 @@ msgstr "テキストをコピー"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/meeting_ready_banner.xml:0
 msgid "Copy link"
-msgstr ""
+msgstr "リンクをコピー"
 
 #. module: mail
 #. odoo-python
@@ -3947,6 +4039,30 @@ msgstr "メールサーバに接続できません。送信メールサーバ設
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief.js:0
 msgid "Could not load call recordings"
+msgstr "通話録音を読み込めませんでした"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.js:0
+msgid "Could not load the voice message."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Could not start the recording"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Could not stop the recording"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.js:0
+msgid "Couldn't show the camera preview. Check that your camera is available."
 msgstr ""
 
 #. module: mail
@@ -3996,7 +4112,7 @@ msgstr "チャネルを作成"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/channel_invitation.js:0
 msgid "Create Chat"
-msgstr ""
+msgstr "チャットを作成"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_link_preview__create_date
@@ -4015,7 +4131,7 @@ msgstr "グループチャットを作成"
 #: code:addons/mail/static/src/core/common/composer_actions.js:0
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
 msgid "Create Poll"
-msgstr ""
+msgstr "投票を作成"
 
 #. module: mail
 #. odoo-javascript
@@ -4051,16 +4167,9 @@ msgid "Create an Activity Plan"
 msgstr "活動プランを作成"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
-msgid "Create new %(document)s"
-msgstr "新しい%(document)sを作成しましょう"
-
-#. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
-msgid "Create new %(document)s by sending an email to %(email_link)s"
-msgstr "%(email_link)sに電子メールを送信して、新しい%(document)sを作成します"
+#: model_terms:ir.actions.act_window,help:mail.mail_activity_plan_action_my
+msgid "Create your own Activity Plan"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
@@ -4118,7 +4227,7 @@ msgstr "作成者"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity.xml:0
 msgid "Created by:"
-msgstr ""
+msgstr "作成者："
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_call_history__create_date
@@ -4170,7 +4279,7 @@ msgstr "作成日"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity.xml:0
 msgid "Created on:"
-msgstr ""
+msgstr "作成日："
 
 #. module: mail
 #. odoo-javascript
@@ -4202,7 +4311,7 @@ msgstr "現在のユーザはこのメッセージをブックマークしてい
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_bounced_content
 msgid "Custom Bounced Message"
-msgstr "カスタムバウンスメッセージ"
+msgstr "カスタム不達メッセージ"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
@@ -4222,7 +4331,7 @@ msgstr "カスタムICEサーバ"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Custom SFU Bundle"
-msgstr ""
+msgstr "カスタム SFU バンドル"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
@@ -4267,6 +4376,12 @@ msgstr "DTLS:"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public/public_self_menu.xml:0
+msgid "Dark Theme"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_context_menu.xml:0
 msgid "Data channel:"
 msgstr "データチャネル:"
@@ -4290,6 +4405,8 @@ msgid ""
 "Date and time at which the invitation was last sent to this member. Cleared "
 "when the member joins, so a value means the invitation is still pending."
 msgstr ""
+"このメンバーに招待状が最後に送信された日時。メンバーが参加するとクリアされる"
+"ため、値が存在する場合は招待が保留中であることを意味します。"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_fetchmail_server__error_date
@@ -4508,13 +4625,13 @@ msgstr "削除"
 #. odoo-javascript
 #: code:addons/mail/static/src/chatter/web/chatter_patch.js:0
 msgid "Delete %(count)s files"
-msgstr ""
+msgstr "%(count)s ファイルを削除"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/chatter/web/chatter_patch.js:0
 msgid "Delete 1 file"
-msgstr ""
+msgstr "1つのファイルを削除"
 
 #. module: mail
 #. odoo-javascript
@@ -4526,7 +4643,7 @@ msgstr "活動を削除"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/attachment_delete_dialog.js:0
 msgid "Delete All"
-msgstr ""
+msgstr "すべて削除"
 
 #. module: mail
 #. odoo-javascript
@@ -4538,13 +4655,13 @@ msgstr "添付ファイルを削除"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/attachment_delete_dialog.js:0
 msgid "Delete Attachment & Duplicates"
-msgstr ""
+msgstr "添付ファイルと重複を削除"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/attachment_delete_dialog.js:0
 msgid "Delete Attachments"
-msgstr ""
+msgstr "添付ファイルを削除"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__auto_delete
@@ -4574,7 +4691,7 @@ msgstr "すべてのプレビューを削除"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/attachment_delete_dialog.xml:0
 msgid "Delete only Duplicates"
-msgstr ""
+msgstr "重複のみを削除"
 
 #. module: mail
 #. odoo-javascript
@@ -4659,7 +4776,7 @@ msgstr "canned_responseが現在他のユーザと共有されているかどう
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "Disable"
-msgstr ""
+msgstr "無効化する"
 
 #. module: mail
 #. odoo-javascript
@@ -4676,7 +4793,6 @@ msgstr "背景ぼかしを無効化"
 #: code:addons/mail/static/src/core/common/message_delete_dialog.xml:0
 #: code:addons/mail/static/src/core/common/message_pin_dialog.xml:0
 #: code:addons/mail/static/src/core/web/activity_assign_popover.xml:0
-#: code:addons/mail/static/src/core/web/activity_markasdone_popover.xml:0
 #: code:addons/mail/static/src/core/web/follower_subtype_dialog.xml:0
 #: code:addons/mail/static/src/core/web/recipients_input_tags_list_popover.xml:0
 #: code:addons/mail/static/src/discuss/core/public_web/discuss_command_palette.xml:0
@@ -4694,7 +4810,7 @@ msgstr "編集を破棄"
 #. odoo-javascript
 #: code:addons/mail/static/src/chatter/web/chatter.xml:0
 msgid "Discard selection"
-msgstr ""
+msgstr "選択を解除"
 
 #. module: mail
 #. odoo-javascript
@@ -4735,7 +4851,7 @@ msgstr "ディスカス: チャネルメンバミュート解除"
 #. module: mail
 #: model:ir.actions.server,name:mail.ir_cron_discuss_channel_sync_last_interest_dt_ir_actions_server
 msgid "Discuss: sync channel last interest"
-msgstr ""
+msgstr "ディスカス：チャンネル最終利用日時の同期"
 
 #. module: mail
 #: model:ir.model,name:mail.model_discuss_category
@@ -4752,6 +4868,12 @@ msgstr "ディスカッションチャンネル"
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu.xml:0
 msgid "Dismiss"
 msgstr "閉じる"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/fullscreen_hint.xml:0
+msgid "Dismiss hint"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -4964,7 +5086,7 @@ msgstr "ドメイン"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/channel_member_actions.js:0
 msgid "Don't worry, they can rejoin later or be invited back at any time."
-msgstr ""
+msgstr "後から再参加することも、いつでも再招待することも可能です。"
 
 #. module: mail
 #. odoo-javascript
@@ -4981,7 +5103,7 @@ msgstr "完了"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity_markasdone_popover.xml:0
 msgid "Done & Schedule Next"
-msgstr ""
+msgstr "完了して次をスケジュール"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__date_done
@@ -5015,25 +5137,32 @@ msgstr "ファイルをダウンロード"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
 msgid "Download Logs"
-msgstr ""
+msgstr "ログをダウンロード"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_context_menu.xml:0
 msgid "Download:"
+msgstr "ダウンロード："
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/thread_preview.xml:0
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_item_patch.xml:0
+msgid "Draft"
 msgstr ""
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/mail_attachment_dropzone.xml:0
 msgid "Drop files here"
-msgstr ""
+msgstr "ここにファイルをドロップ"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity_list_popover_item.js:0
 msgid "Due %s"
-msgstr ""
+msgstr "期日 %s"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__date_deadline
@@ -5045,13 +5174,13 @@ msgstr "期日"
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_date_deadline_range
 #: model:ir.model.fields,field_description:mail.field_ir_cron__activity_date_deadline_range
 msgid "Due In"
-msgstr ""
+msgstr "期日まであと"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity.xml:0
 msgid "Due in"
-msgstr ""
+msgstr "期日まであと"
 
 #. module: mail
 #. odoo-javascript
@@ -5063,7 +5192,7 @@ msgstr "期日まであと%s日"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity_list_popover_item.js:0
 msgid "Due in 1 week"
-msgstr ""
+msgstr "期限まであと1週間"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
@@ -5075,7 +5204,7 @@ msgstr "期日"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity.xml:0
 msgid "Due on:"
-msgstr ""
+msgstr "期日："
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_date_deadline_range_type
@@ -5116,19 +5245,19 @@ msgstr "ダイナミックレポート"
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__activity_user_type__generic
 msgid "Dynamic User"
-msgstr ""
+msgstr "動的ユーザ"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public/welcome_page.xml:0
 msgid "E.g: John Doe"
-msgstr ""
+msgstr "例：John Doe"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
 msgid "Edge Softness"
-msgstr ""
+msgstr "エッジのぼかし"
 
 #. module: mail
 #. odoo-javascript
@@ -5148,7 +5277,7 @@ msgstr "編集"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Edit Client Bundle"
-msgstr ""
+msgstr "クライアントバンドルを編集"
 
 #. module: mail
 #. odoo-javascript
@@ -5173,19 +5302,19 @@ msgstr "スケジュール済ノートを編集"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/composer_actions.js:0
 msgid "Edit in Full Composer"
-msgstr ""
+msgstr "フルコンポーザーで編集"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/composer.js:0
 msgid "Editing message"
-msgstr ""
+msgstr "メッセージを編集中"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/composer.js:0
 msgid "Editing note"
-msgstr ""
+msgstr "メモを編集中"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__email
@@ -5268,7 +5397,7 @@ msgstr "メール一括送信"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__email_notification_allow_header
 msgid "Email Notification Allow Header"
-msgstr ""
+msgstr "メール通知許可ヘッダー"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__email_layout_xmlid
@@ -5405,7 +5534,7 @@ msgstr "絵文字"
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_poll_option__option_emoji
 msgid "Emoji of the poll option"
-msgstr ""
+msgstr "投票選択肢の絵文字"
 
 #. module: mail
 #. odoo-javascript
@@ -5439,6 +5568,12 @@ msgstr "順序付き追跡を有効にする"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Enable Push-to-talk"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_preview.js:0
 msgid "Enable background blur"
 msgstr "背景ぼかしを有効化"
@@ -5449,15 +5584,15 @@ msgid "End (ms)"
 msgstr "終了 (ms)"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_discuss_call_history__end_dt
+msgid "End Date"
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief.js:0
 msgid "End Date Field"
 msgstr "終了日フィールド"
-
-#. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_call_history__end_dt
-msgid "End Dt"
-msgstr "終了日時"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_poll__end_message_id
@@ -5610,6 +5745,7 @@ msgstr ""
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_alias__alias_contact__everyone
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
 msgid "Everyone"
 msgstr "全員"
 
@@ -5636,7 +5772,6 @@ msgstr "全画面表示を終了 (F)"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message.js:0
-#: code:addons/mail/static/src/core/web/action_dialog_patch.js:0
 msgid "Expand"
 msgstr "展開"
 
@@ -5645,6 +5780,12 @@ msgstr "展開"
 #: code:addons/mail/static/src/discuss/call/public_web/messaging_menu/call_participants.js:0
 msgid "Expand participants"
 msgstr "参加者を拡大"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu.js:0
+msgid "Expand sidebar"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_push_device__expiration_time
@@ -5691,7 +5832,13 @@ msgstr "SFUサーバのロードに失敗し、P2Pにフォールバックして
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/message.xml:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
+msgid "Failed to post the message (%s). Click to retry"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Failed to post the message. Click to retry"
 msgstr "メッセージの投稿に失敗しました。クリックして再試行して下さい"
 
@@ -5862,19 +6009,19 @@ msgstr "メッセージをフィルタリング"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
 msgid "Find channels to follow below"
-msgstr ""
+msgstr "以下からフォローするチャネルを探してください"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_empty_channel.xml:0
 msgid "Find more channels"
-msgstr ""
+msgstr "さらにチャネルを検索"
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_activity.py:0
 msgid "First Activity: %s"
-msgstr ""
+msgstr "最初の活動：%s"
 
 #. module: mail
 #. odoo-javascript
@@ -5891,7 +6038,6 @@ msgstr "フォロー"
 
 #. module: mail
 #: model:ir.actions.act_window,name:mail.action_view_followers
-#: model:ir.model.fields,field_description:mail.field_discuss_channel__message_follower_ids
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_follower_ids
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_follower_ids
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_follower_ids
@@ -5911,7 +6057,6 @@ msgid "Followers"
 msgstr "フォロワー"
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_channel__message_partner_ids
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_partner_ids
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_partner_ids
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_partner_ids
@@ -5973,12 +6118,6 @@ msgstr "フォロワーが削除されました"
 #: code:addons/mail/wizard/mail_followers_edit.py:0
 msgid "Followers updated"
 msgstr "フォロワーが更新されました"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/chatter/web/chatter_patch.js:0
-msgid "Following"
-msgstr "フォロー中"
 
 #. module: mail
 #. odoo-python
@@ -6186,13 +6325,13 @@ msgstr "ゲートウェイ"
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/__init__.py:0
+#: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "General"
 msgstr "一般"
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/__init__.py:0
+#: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "General channel for administrators."
 msgstr "管理者向けの一般チャネルです。"
 
@@ -6350,9 +6489,29 @@ msgid "Has Attachments"
 msgstr "添付ファイルあり"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_discuss_call_history__has_audio
+msgid "Has Audio"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__has_dynamic_reports
 msgid "Has Dynamic Reports"
 msgstr "動的レポートあり"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_model__is_mail_activity
+msgid "Has Email Activity"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_model__is_mail_blacklist
+msgid "Has Email Blacklist"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_model__is_mail_thread
+msgid "Has Email Thread"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__has_error
@@ -6365,24 +6524,9 @@ msgid "Has External Mail Server"
 msgstr "外部のメールサーバーを有しています"
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_ir_model__is_mail_activity
-msgid "Has Mail Activity"
-msgstr "メール活動あり"
-
-#. module: mail
-#: model:ir.model.fields,field_description:mail.field_ir_model__is_mail_blacklist
-msgid "Has Mail Blacklist"
-msgstr "メールブラックリストあり"
-
-#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__has_mail_server
 msgid "Has Mail Server"
 msgstr "メールサーバあり"
-
-#. module: mail
-#: model:ir.model.fields,field_description:mail.field_ir_model__is_mail_thread
-msgid "Has Mail Thread"
-msgstr "メールスレッドあり"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_message_search
@@ -6412,6 +6556,11 @@ msgid "Has Poll"
 msgstr "投票あり"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_discuss_call_history__has_recording
+msgid "Has Recording"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template_preview__has_several_languages_installed
 msgid "Has Several Languages Installed"
 msgstr "複数の言語インストール済"
@@ -6420,6 +6569,11 @@ msgstr "複数の言語インストール済"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__has_thumbnail
 msgid "Has Thumbnail"
 msgstr "サムネイルあり"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_discuss_call_history__has_video
+msgid "Has Video"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__has_warning
@@ -6448,7 +6602,7 @@ msgstr "オンデマンド担当者あり"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel_member__is_unread
 msgid "Has unread messages"
-msgstr ""
+msgstr "未読メッセージあり"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_mail__headers
@@ -6516,6 +6670,12 @@ msgstr ""
 "サブタイプの構成とは関係なく、パブリック/ポータルユーザーに非表示にします。"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/quick_voice_settings.js:0
+msgid "Hold %(shortcut)s to speak"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_fetchmail_server__server
 msgid "Hostname or IP of the mail server"
 msgstr "ホスト名あるいはEメールサーバのIP"
@@ -6524,7 +6684,7 @@ msgstr "ホスト名あるいはEメールサーバのIP"
 #. odoo-javascript
 #: code:addons/mail/static/src/js/tours/discuss_channel_tour.js:0
 msgid "Hover over your message to reveal its actions"
-msgstr ""
+msgstr "メッセージの上にカーソルを置くと、その操作ボタンが表示されます"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_users__notification_type
@@ -6751,7 +6911,6 @@ msgid "If checked, new messages require your attention."
 msgstr "チェックした場合は、新しいメッセージに注意が必要です。"
 
 #. module: mail
-#: model:ir.model.fields,help:mail.field_discuss_channel__message_has_error
 #: model:ir.model.fields,help:mail.field_ir_access__message_has_error
 #: model:ir.model.fields,help:mail.field_ir_actions_server__message_has_error
 #: model:ir.model.fields,help:mail.field_ir_cron__message_has_error
@@ -6959,9 +7118,15 @@ msgid "Image is a link"
 msgstr "画像はリンクです"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/editor/plugins/error_handlers.js:0
+msgid "Image processing error, try saving again or re-upload them."
+msgstr ""
+
+#. module: mail
 #: model:mail.message.subtype,name:mail.mt_important_notification
 msgid "Important Notification"
-msgstr ""
+msgstr "重要な通知"
 
 #. module: mail
 #. odoo-python
@@ -6984,7 +7149,7 @@ msgstr "Odoo内"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/public_web/messaging_menu/messaging_menu_item_patch.xml:0
 msgid "In a call"
-msgstr ""
+msgstr "通話中"
 
 #. module: mail
 #. odoo-javascript
@@ -7007,6 +7172,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/channel_member_list_patch.js:0
 msgid "In this call"
+msgstr "この通話内"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
+msgid "Inactive"
 msgstr ""
 
 #. module: mail
@@ -7068,10 +7238,9 @@ msgid ""
 msgstr "この活動がユーザによってではなく自動的に作成されたことを示します。"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Info"
-msgstr "情報"
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
+msgid "Inherit"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -7407,7 +7576,6 @@ msgid "Is Editor"
 msgstr "編集者である"
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_channel__message_is_follower
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_is_follower
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_is_follower
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_is_follower
@@ -7436,11 +7604,6 @@ msgstr "通話中"
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__is_member
 msgid "Is Member"
 msgstr "メンバ"
-
-#. module: mail
-#: model:ir.model.fields,field_description:mail.field_mail_notification__is_read
-msgid "Is Read"
-msgstr "既読"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel_member__is_self
@@ -7537,7 +7700,7 @@ msgstr "many2oneフィールドのIDを滞在秒数にマッピングするJSON"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/discuss/call/common/call_actions.js:0
+#: code:addons/mail/static/src/discuss/call/common/call_action_list.js:0
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_list
 msgid "Join"
 msgstr "参加"
@@ -7552,7 +7715,7 @@ msgstr "通話に参加"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public/welcome_page.xml:0
-#: code:addons/mail/static/src/discuss/core/web/thread_actions.js:0
+#: code:addons/mail/static/src/discuss/core/public_web/thread_actions.js:0
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_invitation_template
 msgid "Join Channel"
 msgstr "チャネルに参加"
@@ -7694,6 +7857,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_template__lang
 msgid "Language"
 msgstr "言語"
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_message_translation__target_lang
+msgid "Language code used as the target for the translation request."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__last_interest_dt
@@ -7991,7 +8159,7 @@ msgstr "読込中..."
 #: code:addons/mail/static/src/core/common/navigable_list.xml:0
 #: code:addons/mail/static/src/discuss/core/common/channel_invitation.xml:0
 msgid "Loading…"
-msgstr "ロード中…"
+msgstr "読み込み中…"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__fetchmail_server__server_type__local
@@ -8018,8 +8186,8 @@ msgid ""
 "Local-part of email used for Return-Path used when emails bounce e.g. "
 "'bounce' in 'bounce@example.com'"
 msgstr ""
-"'bounce@example.com'内の'bounce'など、メールがバウンスしたときに使用される返"
-"信パスに使用されるメールのローカルパート。"
+"'bounce@example.com'内の'bounce'など、メールが不達したときに使用される返信パ"
+"スに使用されるメールのローカルパート。"
 
 #. module: mail
 #. odoo-javascript
@@ -8038,6 +8206,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mail.mail_scheduled_message_view_form
 msgid "Log Now"
 msgstr "今すぐログ"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Log RTC events"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
@@ -8337,7 +8511,6 @@ msgstr "既読にする"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity_markasdone_popover.xml:0
-#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_without_record_access
 msgid "Mark Done"
@@ -8405,6 +8578,11 @@ msgid "Media Attachment"
 msgstr "メディア添付ファイル"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_call_artifact__media_ids
+msgid "Media Attachment (all)"
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief.js:0
 msgid "Media Error"
@@ -8415,15 +8593,6 @@ msgstr "メディアエラー"
 #: code:addons/mail/models/mail_call_artifact.py:0
 msgid "Media artifacts overlap."
 msgstr "メディアの乱れが重なっています。"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/discuss/call/common/call_settings.js:0
-#: code:addons/mail/static/src/discuss/call/common/device_select.js:0
-msgid "Media devices unobtainable. SSL might not be set up properly."
-msgstr ""
-"メディアデバイスが入手できません。SSLが正しく設定されていない可能性がありま"
-"す。"
 
 #. module: mail
 #. odoo-javascript
@@ -8444,8 +8613,14 @@ msgid "Meeting Start"
 msgstr ""
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_call_artifact.py:0
+msgid "Meeting recording from “%(channel)s”"
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Meeting, %(date)s"
 msgstr "ミーティング、%(date)s"
 
@@ -8476,6 +8651,7 @@ msgstr ""
 #: code:addons/mail/static/src/discuss/core/common/channel_member_list.xml:0
 #: code:addons/mail/static/src/discuss/core/common/thread_actions.js:0
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__channel_member_ids
+#: model:ir.model.fields,field_description:mail.field_res_role__user_ids
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_form
 msgid "Members"
 msgstr "メンバー"
@@ -8522,7 +8698,7 @@ msgstr "メニュー"
 #. module: mail
 #: model:ir.model,name:mail.model_base_partner_merge_automatic_wizard
 msgid "Merge Partner Wizard"
-msgstr "パートナーをマージするウィザード"
+msgstr "取引先統合ウィザード"
 
 #. module: mail
 #. odoo-python
@@ -8571,7 +8747,6 @@ msgid "Message Actions"
 msgstr ""
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_channel__message_has_error
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_has_error
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_has_error
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_has_error
@@ -8611,11 +8786,18 @@ msgid "Message Notification"
 msgstr "メッセージ通知"
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_ui_view__technical_usage__mail_post_source
+msgid "Message Post Source"
+msgstr ""
+
+#. module: mail
 #: model:ir.model,name:mail.model_mail_message_reaction
 msgid "Message Reaction"
 msgstr "メッセージの反応"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/message_reaction_menu.xml:0
 #: model:ir.actions.act_window,name:mail.mail_message_reaction_action
 #: model:ir.ui.menu,name:mail.mail_message_reaction_menu
 msgid "Message Reactions"
@@ -8644,6 +8826,7 @@ msgstr "メッセージ翻訳APIキー"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__name
+#: model_terms:ir.ui.view,arch_db:mail.view_message_search
 msgid "Message Type"
 msgstr "メッセージタイプ"
 
@@ -8657,12 +8840,6 @@ msgstr "セパレータを表示する前のメッセージID"
 #: code:addons/mail/static/src/core/common/thread_model.js:0
 msgid "Message pinned"
 msgstr "固定されたメッセージ"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
-msgid "Message posted on \"%s\""
-msgstr "%s'に投稿されたメッセージ"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_mail__email_to
@@ -8738,6 +8915,7 @@ msgstr "メッセージID"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_input.js:0
 #: code:addons/mail/static/src/core/web/messaging_menu_in_dropdown.xml:0
 #: code:addons/mail/static/src/js/tools/debug_manager.js:0
 #: model:ir.actions.act_window,name:mail.act_server_history
@@ -8746,6 +8924,7 @@ msgstr "メッセージID"
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__message_ids
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_ids
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_ids
+#: model:ir.model.fields,field_description:mail.field_ir_attachment__message_ids
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_ids
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__message_ids
 #: model:ir.model.fields,field_description:mail.field_mail_thread__message_ids
@@ -8969,6 +9148,12 @@ msgid "My Channels"
 msgstr "自分のチャネル"
 
 #. module: mail
+#: model:ir.actions.act_window,name:mail.mail_activity_plan_action_my
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
+msgid "My Plans"
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
 msgid "My Requests"
 msgstr "自分の依頼"
@@ -9058,7 +9243,7 @@ msgstr "新規ミーティング"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "New Meeting Confirmation"
 msgstr ""
 
@@ -9086,6 +9271,12 @@ msgstr ""
 #: code:addons/mail/static/src/core/common/out_of_focus_service.js:0
 msgid "New message"
 msgstr "新規メッセージ"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_view.xml:0
+msgid "Next"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_tree
@@ -9134,6 +9325,12 @@ msgstr "来週"
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
 msgid "Next activity"
 msgstr "次の活動"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/tabs.xml:0
+msgid "Next tabs"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -9201,12 +9398,6 @@ msgstr "チャネルが見つかりませんでした。作成してみましょ
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/action_list.xml:0
-msgid "No content."
-msgstr "コンテンツがありません。"
-
-#. module: mail
-#. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/discuss_command_palette.js:0
 msgid "No conversation found"
 msgstr "会話が見つかりません"
@@ -9228,6 +9419,12 @@ msgstr "会話が選択されていません。"
 #: code:addons/mail/wizard/mail_followers_edit.py:0
 msgid "No documents found for the selected records."
 msgstr "選択したレコードのドキュメントが見つかりません。"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_model_patch.js:0
+msgid "No install needed."
+msgstr ""
 
 #. module: mail
 #. odoo-python
@@ -9435,6 +9632,8 @@ msgid "Note"
 msgstr "メモ"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_input.js:0
 #: model:mail.message.subtype,name:mail.mt_note
 msgid "Notes"
 msgstr "メモ"
@@ -9598,13 +9797,13 @@ msgstr "フォロワーへの通知をスキップ"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Notify all members of this conversation"
 msgstr "この会話のすべてのメンバーに通知"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Notify all members of this conversation who are online"
 msgstr "この会話に参加しているオンライン中のメンバー全員に通知"
 
@@ -9663,7 +9862,6 @@ msgstr ""
 "ます。"
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_channel__message_has_error_counter
 #: model:ir.model.fields,field_description:mail.field_ir_access__message_has_error_counter
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__message_has_error_counter
 #: model:ir.model.fields,field_description:mail.field_ir_cron__message_has_error_counter
@@ -9695,7 +9893,6 @@ msgid "Number of messages requiring action"
 msgstr "対応が必要なメッセージ数"
 
 #. module: mail
-#: model:ir.model.fields,help:mail.field_discuss_channel__message_has_error_counter
 #: model:ir.model.fields,help:mail.field_ir_access__message_has_error_counter
 #: model:ir.model.fields,help:mail.field_ir_actions_server__message_has_error_counter
 #: model:ir.model.fields,help:mail.field_ir_cron__message_has_error_counter
@@ -9812,8 +10009,9 @@ msgstr "管理者のみがメールメッセージをエクスポートできま
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
-msgstr "管理者のみが 'model' および 'res_id' フィールドを修正できます。"
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -9948,12 +10146,6 @@ msgstr ""
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/thread_actions.js:0
-msgid "Open"
-msgstr "開く"
-
-#. module: mail
-#. odoo-javascript
 #: code:addons/mail/static/src/core/common/chat_window.js:0
 msgid "Open Actions Menu"
 msgstr "アクションメニューを開く"
@@ -10079,6 +10271,7 @@ msgstr ""
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
+#: code:addons/mail/static/src/views/web/activity/activity_renderer.xml:0
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Options"
 msgstr "オプション"
@@ -10428,7 +10621,7 @@ msgstr "未更新フィールドへのパス 例: 'partner_id.name'"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.xml:0
+#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.js:0
 msgid "Pause"
 msgstr "一時保留"
 
@@ -10480,10 +10673,17 @@ msgstr "権限設定：巨大なトグルボタンを押す女性"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__phone
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__phone
 #: model:ir.model.fields,field_description:mail.field_res_partner__phone
 #: model:ir.model.fields,field_description:mail.field_res_users__phone
 msgid "Phone"
 msgstr "電話"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
+msgid "Phone number"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__category__phonecall
@@ -10662,7 +10862,7 @@ msgstr "計画"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.xml:0
+#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.js:0
 msgid "Play"
 msgstr "演奏する"
 
@@ -10680,6 +10880,7 @@ msgstr "再生エラー"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/voice_message/common/voice_playback_rate.xml:0
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief_media_controls.xml:0
 msgid "Playback speed"
 msgstr "再生速度"
@@ -10777,6 +10978,12 @@ msgstr "投票はまもなく終了します"
 #: code:addons/mail/static/src/chatter/web/chatter.xml:0
 msgid "Pop out Attachments"
 msgstr "ポップアウト添付"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_view.js:0
+msgid "Pop out is not supported on mobile."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__port
@@ -10918,12 +11125,6 @@ msgstr ""
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/discuss/call/common/quick_voice_settings.js:0
-msgid "Press [%(shortcut)s]"
-msgstr "[%(shortcut)s]をクリック"
-
-#. module: mail
-#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
 msgid "Press any key to register it as your shortcut."
 msgstr "任意のキーを押して、ショートカットとして登録してください。"
@@ -10949,6 +11150,30 @@ msgstr "プレビュー"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Preview Camera"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Preview your camera and background settings."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_view.xml:0
+msgid "Previous"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/tabs.xml:0
+msgid "Previous tabs"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/change_layout_dialog.xml:0
 msgid "Prioritize tiles with video"
 msgstr "動画付きタイルを優先"
@@ -10971,14 +11196,10 @@ msgstr "非公開"
 #. module: mail
 #: model:ir.model.fields,help:mail.field_fetchmail_server__object_id
 msgid ""
-"Process each incoming mail as part of a conversation corresponding to this "
+"Process each incoming email as part of a conversation corresponding to this "
 "document type. This will create new documents for new conversations, or "
 "attach follow-up emails to the existing conversations (documents)."
 msgstr ""
-"受信Eメールを、この文書タイプに対応する交信の一部として処理する。\r\n"
-"\r\n"
-"そうすると、新しい交信のための新しい文書を作成するか、既存の交信（文書）への"
-"追跡Eメールを添付します。"
 
 #. module: mail
 #. odoo-javascript
@@ -10996,12 +11217,12 @@ msgstr "公開チャネル"
 #. module: mail
 #: model:ir.model,name:mail.model_publisher_warranty_contract
 msgid "Publisher Warranty Contract"
-msgstr "出版社保証契約"
+msgstr "パブリッシャー保証契約"
 
 #. module: mail
 #: model:ir.actions.server,name:mail.ir_cron_module_update_notification_ir_actions_server
 msgid "Publisher: Update Notification"
-msgstr "出版社:更新通知"
+msgstr "パブリッシャー:更新通知"
 
 #. module: mail
 #: model:ir.model,name:mail.model_mail_push
@@ -11021,7 +11242,7 @@ msgstr "プッシュツートーク"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/discuss/call/common/ptt_extension_service.js:0
+#: code:addons/mail/static/src/discuss/call/common/ptt_extension_plugin.js:0
 msgid ""
 "Push-to-Talk works only while this tab is in focus. To use it outside this "
 "tab, we recommend installing our %(anchor_start)sextension%(anchor_end)s."
@@ -11217,10 +11438,81 @@ msgid "Record Thread ID"
 msgstr "レコードのスレッドID"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Record the call"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__crud_model_id
 #: model:ir.model.fields,field_description:mail.field_ir_cron__crud_model_id
 msgid "Record to Create"
 msgstr "作成するレコード"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Record transcription"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Record video"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Recording"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_call_artifact__recording_started_by_id
+msgid "Recording Started By"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_call_artifact__recording_upload_pending
+msgid "Recording Upload Pending"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Recording cannot start due to insufficient disk space"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Recording has started"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_recording_indicator.xml:0
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Recording in progress"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Recording is not allowed"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Recording stopped due to an internal error"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "Recording stopped due to timeout"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_mail__references
@@ -11242,7 +11534,7 @@ msgstr "新しいショートカットを登録"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_actions.js:0
 msgid "Reject"
-msgstr "拒否"
+msgstr "却下"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_partner__parent_id
@@ -11287,8 +11579,8 @@ msgstr "関連ドキュメントモデル名"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template_preview__mail_template_id
-msgid "Related Mail Template"
-msgstr "関連メールテンプレート"
+msgid "Related Email Template"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_followers__partner_id
@@ -11348,6 +11640,12 @@ msgstr "ブラックリストから住所を削除する"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_model.js:0
 msgid "Remove all"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/mail_composer_attachment_list.xml:0
+msgid "Remove attachment"
 msgstr ""
 
 #. module: mail
@@ -11433,12 +11731,6 @@ msgstr ""
 "テンプレートで定義されていないため %(field_name)sのレンダリングは不可能です。"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.xml:0
-msgid "Repeat"
-msgstr "繰返し"
-
-#. module: mail
 #: model:ir.model.fields,help:mail.field_ir_cron__interval_number
 msgid "Repeat every x."
 msgstr "すべての x で繰り返す"
@@ -11454,6 +11746,12 @@ msgstr ""
 msgid ""
 "Replace the default SFU client bundle, it should be compatible with the SFU "
 "server you are using"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/voice_message/common/voice_player.js:0
+msgid "Replay"
 msgstr ""
 
 #. module: mail
@@ -11572,7 +11870,7 @@ msgstr "対象レコードアクセス リンク解除"
 #: model:ir.model.fields,field_description:mail.field_mail_mail__res_access_write
 #: model:ir.model.fields,field_description:mail.field_mail_message__res_access_write
 msgid "Res Access Write"
-msgstr "対象レコードの書き込み権限"
+msgstr "対象レコードの書込権限"
 
 #. module: mail
 #. odoo-javascript
@@ -11647,6 +11945,12 @@ msgid "Restrict usage to a user"
 msgstr "利用を特定のユーザーに制限"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/message.xml:0
+msgid "Restricted"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_mail__restricted_attachment_count
 msgid "Restricted attachments"
 msgstr "制限された添付"
@@ -11699,19 +12003,13 @@ msgstr "着信セッション"
 #: model_terms:ir.ui.view,arch_db:mail.res_role_view_search
 #: model_terms:ir.ui.view,arch_db:mail.res_role_view_tree
 msgid "Role"
-msgstr "役職"
+msgstr "役割"
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/views/web/activity/activity_cell.xml:0
 msgid "Role Assigned"
 msgstr "割当られた役割"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Role:"
-msgstr "役割："
 
 #. module: mail
 #: model:ir.actions.act_window,name:mail.res_role_action
@@ -11801,7 +12099,6 @@ msgstr "販売担当者"
 #. odoo-javascript
 #: code:addons/mail/static/src/views/web/fields/scheduled_date_field/scheduled_date_dialog.xml:0
 #: model_terms:ir.ui.view,arch_db:mail.email_compose_message_wizard_form
-#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 #: model_terms:ir.ui.view,arch_db:mail.mail_scheduled_message_view_form
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form_sfu_client_source
@@ -11821,6 +12118,12 @@ msgstr "テンプレートとして保存"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
+msgid "Save detailed RTC connection logs for troubleshooting."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/common/composer.js:0
 #: code:addons/mail/static/src/core/common/composer_actions.js:0
 msgid "Save editing"
@@ -11830,6 +12133,12 @@ msgstr "編集を保存"
 #: model:ir.model,name:mail.model_discuss_gif_favorite
 msgid "Save favorite GIF from Tenor API"
 msgstr "Tenor APIからお気に入りのGIFを保存"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/convert_inline/hooks.js:0
+msgid "Saving email optimized images..."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__delay_count
@@ -11853,6 +12162,11 @@ msgstr "活動をスケジュール"
 #: code:addons/mail/static/src/core/web/store_service_patch.js:0
 msgid "Schedule Activity On Selected Records"
 msgstr "選択済レコード上で活動をスケジュール"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__schedule_as_plan
+msgid "Schedule As Plan"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__plan_schedule_line_ids
@@ -11952,12 +12266,6 @@ msgstr "スクリプト"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/public_web/discuss_search.xml:0
-msgid "Search"
-msgstr "検索"
-
-#. module: mail
-#. odoo-javascript
 #: code:addons/mail/static/src/core/common/search_message_input.js:0
 msgid "Search %(threadName)s"
 msgstr "%(threadName)sを検索"
@@ -11966,6 +12274,12 @@ msgstr "%(threadName)sを検索"
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_view_search
 msgid "Search Alias"
 msgstr "エイリアス検索"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/discuss_search.xml:0
+msgid "Search Conversation"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_ice_server_search
@@ -12017,12 +12331,6 @@ msgstr "会話を検索"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/web/mention_list.js:0
-msgid "Search for a user..."
-msgstr "ユーザを検索..."
-
-#. module: mail
-#. odoo-javascript
 #: code:addons/mail/static/src/core/common/search_input.xml:0
 msgid "Search is loading..."
 msgstr "検索中..."
@@ -12041,7 +12349,6 @@ msgstr "人を検索して招待する"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/web/mention_list.js:0
 #: code:addons/mail/static/src/discuss/gif_picker/common/gif_picker.xml:0
 msgid "Search..."
 msgstr "検索..."
@@ -12071,10 +12378,10 @@ msgid "Security Update: Password Changed"
 msgstr "セキュリティ更新:  パスワードが変更されました"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/models/discuss/discuss_channel.py:0
-msgid "See all pinned messages."
-msgstr "すべてのピンされたメッセージを見る"
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/notification_message.js:0
+msgid "See %(pins_link_start)sall pinned messages%(pins_link_end)s."
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -12194,7 +12501,6 @@ msgstr "セルフメンバ"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/composer.js:0
 #: code:addons/mail/static/src/core/common/composer_actions.js:0
-#: code:addons/mail/static/src/core/web/activity.xml:0
 #: model_terms:ir.ui.view,arch_db:mail.email_compose_message_wizard_form
 msgid "Send"
 msgstr "送信"
@@ -12477,6 +12783,12 @@ msgid "Set Scheduled Date"
 msgstr "予定日を設定"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/im_status_dropdown.xml:0
+msgid "Set a status message"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__active
 msgid "Set active to false to hide the channel without removing it."
 msgstr "チャンネルを削除せずに非表示にするには、「有効」をオフにして下さい。"
@@ -12551,11 +12863,6 @@ msgid "Shortcut"
 msgstr "ショートカット"
 
 #. module: mail
-#: model:ir.model.fields,help:mail.field_mail_message_translation__target_lang
-msgid "Shortened language code used as the target for the translation request."
-msgstr "翻訳要求のターゲットとして使用される短縮言語コード。"
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/command_palette.js:0
 msgid "Show All Activities"
@@ -12621,6 +12928,19 @@ msgstr "カメラプレビューを表示"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/chat_hub.xml:0
+msgid "Show conversations"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_list.js:0
+#: code:addons/mail/static/src/core/common/attachment_list.xml:0
+msgid "Show in Conversation"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/views/web/fields/html_composer_message_field/content_expandable_plugin.xml:0
 msgid "Show trimmed content"
 msgstr "省略された内容を表示"
@@ -12632,6 +12952,14 @@ msgid "Showing first %(limit)s members. Narrow your search to see more."
 msgstr ""
 "%(limit)s のメンバーを最初に表示しています。検索条件を絞り込んで、さらに表示"
 "してください。"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_result.js:0
+msgid ""
+"Showing the first %(count)s messages found. Narrow your search or scroll to "
+"see more."
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -12679,6 +13007,14 @@ msgstr "だから......お気に入りのGIFを探しに行くなどでしょう
 #: code:addons/mail/wizard/mail_activity_schedule.py:0
 msgid "Some activities are unassigned and will be assigned to you:"
 msgstr "一部の活動が未割り当てのため、あなたに割り当てられます:"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/editor/plugins/email_image_format_plugin.js:0
+msgid ""
+"Some images are hosted on an external domain, their reliability for emails "
+"can not be guaranteed. Upload them from your device if possible."
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_notification_view_form
@@ -12767,19 +13103,19 @@ msgid "Start Call Message"
 msgstr "通話開始メッセージ"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_discuss_call_history__start_dt
+msgid "Start Date"
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief.js:0
 msgid "Start Date Field"
 msgstr "開始日フィールド"
 
 #. module: mail
-#: model:ir.model.fields,field_description:mail.field_discuss_call_history__start_dt
-msgid "Start Dt"
-msgstr "開始日時"
-
-#. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Start Meeting"
 msgstr ""
 
@@ -12808,8 +13144,15 @@ msgstr "会話を開始"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Start a new Meeting?"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_actions.js:0
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Start recording"
 msgstr ""
 
 #. module: mail
@@ -12847,6 +13190,11 @@ msgid "Status"
 msgstr "ステータス"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_res_users__status_message
+msgid "Status Message"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__activity_state
 #: model:ir.model.fields,help:mail.field_ir_cron__activity_state
 #: model:ir.model.fields,help:mail.field_mail_activity_mixin__activity_state
@@ -12862,6 +13210,13 @@ msgstr ""
 "遅延: 期限が既に過ぎています\n"
 "今日: 活動日は今日です\n"
 "予定: 今後の活動です"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/im_status_dropdown.xml:0
+#: code:addons/mail/static/src/core/web/avatar_card/avatar_card.xml:0
+msgid "Status message"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_duration_mixin__duration_tracking
@@ -12928,6 +13283,14 @@ msgstr ""
 #: code:addons/mail/static/src/discuss/call/common/call_presentation_bar.xml:0
 msgid "Stop presenting"
 msgstr "画面共有を停止"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_actions.js:0
+#: code:addons/mail/static/src/discuss/call/common/call_recording_indicator.xml:0
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Stop recording"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_compose_message__reply_to_mode__update
@@ -13065,8 +13428,15 @@ msgstr ""
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_actions.js:0
+#: code:addons/mail/static/src/discuss/call/common/quick_video_settings.xml:0
 msgid "Switch Camera"
 msgstr "カメラを切り替え"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/fullscreen_hint.xml:0
+msgid "Switch to fullscreen mode"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -13079,6 +13449,17 @@ msgstr ""
 #: code:addons/mail/models/res_users.py:0
 msgid "Switching back to the default server."
 msgstr "デフォルトサーバに戻します。"
+
+#. module: mail
+#: model:ir.actions.act_window,name:mail.ir_ui_view_action_usage_mail_post
+#: model:ir.ui.menu,name:mail.ir_ui_view_menu_usage_mail_post
+msgid "System Notifications"
+msgstr ""
+
+#. module: mail
+#: model_terms:ir.actions.act_window,help:mail.ir_ui_view_action_usage_mail_post
+msgid "System Notifications are templates used when generating emails"
+msgstr ""
 
 #. module: mail
 #: model:ir.model,name:mail.model_ir_config_parameter
@@ -13117,13 +13498,14 @@ msgstr "登録番号"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
-#: model:ir.ui.menu,name:mail.discuss_technical
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Technical"
 msgstr "技術設定"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_ui_view__technical_usage
 #: model:ir.model.fields,field_description:mail.field_mail_activity__technical_usage
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
 msgid "Technical Usage"
 msgstr "技術用途"
 
@@ -13311,6 +13693,12 @@ msgstr ""
 "す。"
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr ""
+
+#. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
 msgid "The category name must be unique"
 msgstr "カテゴリ名は一意にしてください"
@@ -13483,12 +13871,6 @@ msgstr "操作はこのドメインのレコードにのみ許可されます"
 #: code:addons/mail/wizard/mail_activity_schedule.py:0
 msgid "The plan \"%(plan_name)s\" cannot be launched:"
 msgstr "プラン\"%(plan_name)s\"はローンチできませんでした。"
-
-#. module: mail
-#. odoo-python
-#: code:addons/mail/wizard/mail_activity_schedule.py:0
-msgid "The plan \"%(plan_name)s\" has been started"
-msgstr "プラン\"%(plan_name)s\"が開始されました。"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_ir_cron__priority
@@ -13685,7 +14067,7 @@ msgstr "この会話にはまだスレッドがありません。"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "This conversation isn’t available."
 msgstr "この会話は利用できません。"
 
@@ -13714,13 +14096,13 @@ msgid ""
 "This field is used to search on email address as the primary email field can "
 "contain more than strictly an email address."
 msgstr ""
-"プライマリ電子メールフィールドには厳密に電子メールアドレス以上のものを含める"
-"ことができるため、このフィールドは電子メールアドレスを検索するために使用され"
-"ます。"
+"メイン電子メールフィールドには厳密に電子メールアドレス以上のものを含めること"
+"ができるため、このフィールドは電子メールアドレスを検索するために使用されま"
+"す。"
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/__init__.py:0
+#: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "This is a space for the whole team to connect and share updates."
 msgstr "ここは、チーム全体がつながり、最新情報をシェアするための場です。"
 
@@ -13738,7 +14120,7 @@ msgstr "ここが #%(channelName)s チャネルの始まりです"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/chat_bubble.js:0
+#: code:addons/mail/static/src/core/common/thread_preview.js:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_item.js:0
 msgid "This is the start of your conversation"
 msgstr "ここが会話の始まりです"
@@ -13834,7 +14216,7 @@ msgstr "このタスクは%(numberOfDays)s 日間、このステージで停滞�
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "This thread is no longer available."
 msgstr "このスレッドはもう使用できません。"
 
@@ -13989,6 +14371,13 @@ msgid "To peer:"
 msgstr "ピアへ:"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_gateway_allowed_view_help
+msgid ""
+"To protect you from spam and reply loops, Odoo automatically blocks emails\n"
+"                    coming to your gateway past a threshold of"
+msgstr ""
+
+#. module: mail
 #: model:mail.activity.type,name:mail.mail_activity_data_todo
 #: model:mail.activity.type,summary:mail.mail_activity_data_todo
 msgid "To-Do"
@@ -14003,6 +14392,7 @@ msgstr "宛先:"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
+#: code:addons/mail/static/src/core/web/activity.xml:0
 #: code:addons/mail/static/src/core/web/activity_list_popover.xml:0
 #: code:addons/mail/static/src/core/web/activity_list_popover_item.js:0
 #: code:addons/mail/static/src/core/web/activity_menu.xml:0
@@ -14079,15 +14469,15 @@ msgstr "本日の活動"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Today:"
-msgstr "今日:"
-
-#. module: mail
-#. odoo-javascript
 #: code:addons/mail/static/src/core/common/quick_reaction_menu.xml:0
 msgid "Toggle Emoji Picker"
 msgstr "トグル絵文字ピッカー"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/messaging_menu_in_dropdown.js:0
+msgid "Toggle Messaging Menu"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -14096,12 +14486,19 @@ msgid "Toggle Presentation Audio"
 msgstr "プレゼンテーション音声を切り替え"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/public_web/messaging_menu/call_participants.xml:0
+msgid "Toggle participants"
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Token"
 msgstr ""
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
 #: code:addons/mail/static/src/core/web/activity_list_popover_item.js:0
 #: code:addons/mail/static/src/views/web/list/mail_activity_list_reschedule.xml:0
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
@@ -14122,10 +14519,12 @@ msgid "Tomorrow Morning"
 msgstr "明日の朝"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Tomorrow:"
-msgstr "明日:"
+#. odoo-python
+#: code:addons/mail/models/mail_message.py:0
+msgid ""
+"Too many messages to be processed.\n"
+"Please apply additional filters to reduce the number of potential messages."
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_search
@@ -14149,15 +14548,15 @@ msgid "Track in chatter"
 msgstr ""
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/common/search_message_input.js:0
-msgid "Tracked Changes"
-msgstr "変更履歴"
-
-#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_message__message_type__tracking
 msgid "Tracking"
 msgstr "追跡"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Transcription in progress"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -14185,6 +14584,12 @@ msgstr "翻訳本文"
 #: code:addons/mail/static/src/core/common/message.xml:0
 msgid "Translation Failure"
 msgstr "翻訳失敗"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/google_translate.py:0
+msgid "Translation service unavailable"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
@@ -14332,6 +14737,12 @@ msgid "UUID"
 msgstr "UUID"
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_activity_plan.py:0
+msgid "Uh oh! Shared plans are only editable by their owners."
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_permission_denied_dialog.js:0
 msgid "Unable to access your camera"
@@ -14418,6 +14829,12 @@ msgid "Unexpected IM status %(status)s"
 msgstr "想定外のIMステータス：%(status)s"
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/im_status.py:0
+msgid "Unexpected status message"
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_actions.js:0
 #: code:addons/mail/static/src/core/web/follower_list.xml:0
@@ -14489,7 +14906,6 @@ msgstr "会話をミュート解除"
 #: code:addons/mail/static/src/core/common/follower_model.js:0
 #: code:addons/mail/static/src/core/common/message_model.js:0
 #: code:addons/mail/static/src/core/web/recipients_input.js:0
-#: code:addons/mail/static/src/core/web/recipients_popover.js:0
 #: code:addons/mail/static/src/views/web/fields/many2many_tags_email/many2many_tags_email.js:0
 msgid "Unnamed"
 msgstr "無名"
@@ -14586,6 +15002,7 @@ msgstr "無題"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/follower_subtype_dialog.xml:0
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
 msgid "Update"
 msgstr "更新"
 
@@ -14604,6 +15021,18 @@ msgstr "フォロワーを更新"
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Update Mail Layout"
 msgstr "メールレイアウトを更新"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid "Updating recording"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
+msgid "Upload"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__category__upload_file
@@ -14635,6 +15064,11 @@ msgid "Uploading"
 msgstr "アップロード"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
+msgid "Usage"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__activity_user_type
 #: model:ir.model.fields,help:mail.field_ir_cron__activity_user_type
 msgid ""
@@ -14648,12 +15082,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__use_call_server
 msgid "Use Call Server"
 msgstr "通話サーバを使用"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
-msgid "Use Camera"
-msgstr "カメラを使用"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__external_email_server_default
@@ -14687,12 +15115,6 @@ msgid "Use Klipy API"
 msgstr "Klipy APIを使用"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
-msgid "Use Microphone"
-msgstr "マイクを使用"
-
-#. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__use_sfu_server
 msgid "Use SFU server"
 msgstr "SFUサーバを使用"
@@ -14718,6 +15140,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Use an Outlook Server"
 msgstr "Outlookサーバを使用"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
+msgid "Use camera"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.actions.act_window,help:mail.mail_canned_response_action
@@ -14752,6 +15180,12 @@ msgstr "一括で使用"
 #: code:addons/mail/models/mail_thread.py:0
 msgid "Use message_notify to send a notification to an user."
 msgstr "message_notifyを使用してユーザに通知を送る"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
+msgid "Use microphone"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -14872,6 +15306,7 @@ msgstr "ユーザ設定"
 #. module: mail
 #: model:ir.actions.act_window,name:mail.res_users_settings_action
 #: model:ir.model,name:mail.model_res_users_settings
+#: model:ir.ui.menu,name:mail.menu_discuss_user_settings
 #: model:ir.ui.menu,name:mail.res_users_settings_menu
 #: model_terms:ir.ui.view,arch_db:mail.res_users_settings_view_form
 #: model_terms:ir.ui.view,arch_db:mail.res_users_settings_view_tree
@@ -14962,9 +15397,8 @@ msgid "Username"
 msgstr "ユーザ名"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan__user_ids
 #: model:ir.model.fields,field_description:mail.field_mail_presence__user_id
-#: model:ir.model.fields,field_description:mail.field_res_role__user_ids
-#: model_terms:ir.ui.view,arch_db:mail.res_role_view_search
 msgid "Users"
 msgstr "ユーザ"
 
@@ -14974,6 +15408,11 @@ msgid ""
 "Users are notified whenever one of their roles is @-mentioned in a "
 "conversation."
 msgstr "ユーザは、会話の中で自分の役割が@で言及されるたびに通知されます。"
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_activity_plan__user_ids
+msgid "Users who can use this activity plan"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_config_settings__restrict_template_rendering
@@ -15052,9 +15491,25 @@ msgstr "動画設定"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+msgid ""
+"Video captures participants' audio, video, and screen shares. Transcription "
+"creates a written record of the call. Results will be available in the chat "
+"and call history once they are ready."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_context_menu.xml:0
 msgid "Video player:"
 msgstr "動画プレイヤー:"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/recording_dialog.xml:0
+#: code:addons/mail/static/src/views/fields/discuss_call_history_indicators/discuss_call_history_indicators_field.js:0
+msgid "Video recording"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -15067,6 +15522,7 @@ msgstr "通話タブで表示できるビデオ"
 #: code:addons/mail/models/mail_thread.py:0
 #: model:ir.model,name:mail.model_ir_ui_view
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_form
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_calendar
 msgid "View"
 msgstr "ビュー"
@@ -15076,6 +15532,11 @@ msgstr "ビュー"
 #: code:addons/mail/models/mail_thread.py:0
 msgid "View %s"
 msgstr "%sを見る"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
+msgid "View Architecture"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -15095,6 +15556,12 @@ msgstr "プロフィールを表示"
 #: code:addons/mail/static/src/core/common/message_actions.js:0
 msgid "View Reactions"
 msgstr "反応を見る"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/web/thread_actions.js:0
+msgid "View Recordings"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -15127,6 +15594,12 @@ msgid "View hidden conversations"
 msgstr "非表示の会話を見る"
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_call_artifact.py:0
+msgid "View recording"
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/poll.xml:0
 msgid "View results"
@@ -15137,6 +15610,11 @@ msgstr "結果を表示"
 #: code:addons/mail/static/src/discuss/call/common/call_invitation.js:0
 msgid "View the %(channel_name)s channel"
 msgstr "%(channel_name)s チャネルを見る"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.ir_ui_view_view_search_mail
+msgid "Views"
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.discuss_my_conversations_view_search
@@ -15178,7 +15656,7 @@ msgstr "音声 & 動画設定"
 #. module: mail
 #. odoo-javascript
 #. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
+#: code:addons/mail/models/discuss/ir_attachment.py:0
 #: code:addons/mail/static/src/core/common/attachment_model.js:0
 #: code:addons/mail/static/src/discuss/voice_message/common/composer_actions_patch.js:0
 msgid "Voice Message"
@@ -15297,7 +15775,7 @@ msgstr "#%(channelName)s へようこそ!"
 
 #. module: mail
 #. odoo-python
-#: code:addons/mail/__init__.py:0
+#: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "Welcome to the #General channel 🎉"
 msgstr "#General チャネルへようこそ 🎉"
 
@@ -15470,6 +15948,7 @@ msgstr "はい、削除してください"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
 #: code:addons/mail/static/src/core/web/activity_list_popover_item.js:0
 msgid "Yesterday"
 msgstr "昨日"
@@ -15479,12 +15958,6 @@ msgstr "昨日"
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "Yesterday at %(time)s"
 msgstr "昨日 %(time)s"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "Yesterday:"
-msgstr "昨日:"
 
 #. module: mail
 #. odoo-javascript
@@ -15545,6 +16018,12 @@ msgid "You are no longer following \"%(thread_name)s\"."
 msgstr "もう\"%(thread_name)s\"をフォローしていません。"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/follower_subtype_dialog.js:0
+msgid "You are no longer following this record."
+msgstr ""
+
+#. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to change the target record of a scheduled message."
@@ -15562,6 +16041,12 @@ msgstr "個人用メールサーバの作成は許可されていません。"
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to send this scheduled message"
 msgstr "このスケジュール済メッセージを送る権利がありません"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
+msgid "You are not allowed to stop the recording"
+msgstr ""
 
 #. module: mail
 #. odoo-python
@@ -15602,13 +16087,13 @@ msgstr "%(field_name)sに書くことはできません。"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "You can only chat with existing users."
 msgstr "チャットできるのは既存のユーザーのみです。"
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "You can only chat with partners that have a dedicated user."
 msgstr "専用ユーザーがいるパートナーとのみチャットできます。"
 
@@ -15621,8 +16106,14 @@ msgstr "一度にダウンロードできるファイルは %s 個までです�
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
-msgid "You can still turn off your %s anytime."
-msgstr "%s はいつでもオフにできます。"
+msgid "You can still turn off your camera anytime."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
+msgid "You can still turn off your microphone anytime."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_partner__vat
@@ -15692,6 +16183,12 @@ msgstr "読み取り専用チャネルでは、メッセージを固定するこ
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/models/mail_thread.py:0
+msgid "You cannot post on this record."
+msgstr ""
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/models/ir_actions_server.py:0
 msgid ""
 "You cannot set both an activity type and an activity plan on a server action."
@@ -15737,6 +16234,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid ""
+"You do not have the rights to change the name, description or avatar as a "
+"regular member of these read-only channels: %(channels)s."
+msgstr ""
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel.py:0
+msgid ""
 "You do not have the rights to change the read-only state of: %(channels)s."
 msgstr "%(channels)s の読み取り専用ステータスを変更する権限がありません。"
 
@@ -15772,7 +16277,7 @@ msgstr "抽象モデルにテンプレートを定義することはできませ
 
 #. module: mail
 #. odoo-javascript
-#: code:addons/mail/static/src/core/common/store_service.js:0
+#: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "You will leave the ongoing call and automatically join the new meeting."
 msgstr ""
 
@@ -15901,6 +16406,18 @@ msgstr ""
 "メールサーバを作成することはできません。"
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/mail_call_artifact.py:0
+msgid "Your meeting recording is available in Odoo."
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/core/public/public_self_menu.xml:0
+msgid "Your name"
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_users_form_mail
 #: model_terms:ir.ui.view,arch_db:mail.view_users_form_simple_modif_mail
 msgid "Your out-of-office message..."
@@ -16026,17 +16543,13 @@ msgid "created this channel."
 msgstr "このチャンネルを作成しました"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/js/rotting_mixin/rotting_statusbar.xml:0
-msgid "d"
-msgstr "d"
-
-#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.account_security_alert
 msgid "day, month dd, yyyy - hh:mm:ss (GMT)"
 msgstr "曜日、月日、年、 - hh:mm:ss (GMT)"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/web/activity.xml:0
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__delay_unit__days
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__delay_unit__days
 msgid "days"
@@ -16045,14 +16558,8 @@ msgstr "日"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "days overdue:"
-msgstr "遅延日数:"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "days:"
-msgstr "日:"
+msgid "days overdue"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -16064,12 +16571,6 @@ msgstr "耳が不自由な"
 #: model:ir.model.fields,field_description:mail.field_mail_push__mail_push_device_id
 msgid "devices"
 msgstr "デバイス"
-
-#. module: mail
-#. odoo-python
-#: code:addons/mail/models/mail_thread.py:0
-msgid "document"
-msgstr "ドキュメント"
 
 #. module: mail
 #. odoo-javascript
@@ -16119,7 +16620,7 @@ msgstr ""
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_domain_view_form
 msgid "e.g. \"bounce\""
-msgstr "例 \"bounce\""
+msgstr "例 \"不達\""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_domain_view_form
@@ -16249,9 +16750,8 @@ msgid "emails To"
 msgstr "宛先メールアドレス"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_empty_channel.xml:0
-msgid "followers"
+#: model_terms:ir.ui.view,arch_db:mail.mail_gateway_allowed_view_help
+msgid "emails every"
 msgstr ""
 
 #. module: mail
@@ -16259,12 +16759,6 @@ msgstr ""
 #: code:addons/mail/static/src/core/web/activity.xml:0
 msgid "for"
 msgstr "対象:"
-
-#. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/core/web/activity.xml:0
-msgid "for @"
-msgstr "対象 ＠"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.message_origin_link
@@ -16369,6 +16863,15 @@ msgid "microphone"
 msgstr "マイク"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_gateway_allowed_view_help
+msgid ""
+"minutes. If there are some addresses from which you need to receive very "
+"frequent\n"
+"                    updates, you can however add them below and Odoo will "
+"let them go through."
+msgstr ""
+
+#. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_thread.py:0
 msgid "model %s does not accept document creation"
@@ -16461,10 +16964,27 @@ msgid "owner_user_id must be unique"
 msgstr "owner_user_id は一意でなければなりません"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.message_pin_notification
+msgid "pinned a message to this channel."
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_participant_card.xml:0
 msgid "raising hand"
 msgstr "挙げている手"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_recording_indicator.xml:0
+msgid "recording audio only"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_recording_indicator.xml:0
+msgid "recording video"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -16544,6 +17064,12 @@ msgid "template"
 msgstr "テンプレート"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/call_recording_indicator.xml:0
+msgid "transcription active"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_ice_server__server_type__turn
 msgid "turn:"
 msgstr "turn:"
@@ -16597,6 +17123,7 @@ msgstr "が投稿しました:"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/discuss/voice_message/common/voice_playback_rate.xml:0
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief_media_controls.xml:0
 msgid "x"
 msgstr "x"

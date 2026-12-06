@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:11+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -43,6 +43,11 @@ msgid ""
 "This module adds a custom Sales Team for the Point of Sale. This enables you "
 "to view and manage your point of sale sales with more ease.\n"
 msgstr ""
+"\n"
+"\n"
+"Ten moduł dodaje niestandardowy zespół sprzedaży dla punktu sprzedaży. "
+"Umożliwia to łatwiejsze przeglądanie i zarządzanie sprzedażą w punkcie "
+"sprzedaży.\n"
 
 #. module: pos_sale
 #. odoo-python
@@ -96,6 +101,12 @@ msgid "Contact"
 msgstr "Kontakt"
 
 #. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
+msgid "Could not load the sale order for payment."
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model,website_form_label:pos_sale.model_res_partner
 msgid "Create a Customer"
 msgstr "Utwórz klienta"
@@ -112,11 +123,6 @@ msgid "Default Product"
 msgstr ""
 
 #. module: pos_sale
-#: model:product.template,name:pos_sale.default_sol_product_product_template
-msgid "Default Product (POS)"
-msgstr ""
-
-#. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.res_config_settings_view_form
 msgid "Default Sale Product"
 msgstr ""
@@ -129,7 +135,7 @@ msgstr "Wielkość zamówienia"
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__sale_order_line_name
 msgid "Description"
-msgstr ""
+msgstr "Opis"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_account_move__display_name
@@ -154,11 +160,6 @@ msgstr "Nazwa wyświetlana"
 #: code:addons/pos_sale/static/src/app/services/pos_store.js:0
 msgid "Down Payment"
 msgstr "Zaliczka"
-
-#. module: pos_sale
-#: model:product.template,name:pos_sale.default_downpayment_product_product_template
-msgid "Down Payment (POS)"
-msgstr "Zaliczka (POS)"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__down_payment_details
@@ -217,27 +218,6 @@ msgid "Invoiced"
 msgstr "Zafakturowano"
 
 #. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid ""
-"It seems that you didn't configure a down payment product in your point of "
-"sale. You can go to your point of sale configuration to choose one."
-msgstr ""
-"Wygląda na to, że w punkcie sprzedaży nie skonfigurowano produktu zaliczki. "
-"Możesz przejść do konfiguracji punktu sprzedaży, aby go wybrać."
-
-#. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid ""
-"It seems that you didn't configure a down payment product in your point of "
-"sale. You can go to your point of sale settings to choose one."
-msgstr ""
-"Wygląda na to, że nie skonfigurowałeś produktu zaliczki w swoim Punkcie "
-"Sprzedaży. Możesz przejść do ustawień Punktu Sprzedaży, aby wybrać taki "
-"produkt."
-
-#. module: pos_sale
 #: model:ir.model,name:pos_sale.model_account_move
 msgid "Journal Entry"
 msgstr "Zapis dziennika"
@@ -250,7 +230,7 @@ msgstr "Pozycja zapisu"
 #. module: pos_sale
 #: model:ir.module.module,summary:base.module_pos_sale
 msgid "Link module between Point of Sale and Sales"
-msgstr ""
+msgstr "Moduł łączący Punkt Sprzedaży i Sprzedaż"
 
 #. module: pos_sale
 #. odoo-python
@@ -268,12 +248,6 @@ msgstr "Powiązane zamówienie sprzedaży"
 #: code:addons/pos_sale/models/pos_order.py:0
 msgid "Linked Sale Orders"
 msgstr "Powiązane zamówienia sprzedaży"
-
-#. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid "No down payment product"
-msgstr "Produkt bez zaliczki"
 
 #. module: pos_sale
 #: model:ir.actions.act_window,name:pos_sale.pos_session_action_from_crm_team
@@ -294,7 +268,7 @@ msgstr "Linie zamówień przeniesione do punktu sprzedaży"
 #. module: pos_sale
 #: model:ir.module.module,shortdesc:base.module_pos_sale
 msgid "POS - Sales"
-msgstr ""
+msgstr "POS - Sprzedaż"
 
 #. module: pos_sale
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__order_reference__pos_order
@@ -305,6 +279,12 @@ msgstr "Zamówienie POS"
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__state__paid
 msgid "Paid"
 msgstr "Zapłacone"
+
+#. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/backend/pay_in_pos_field/pay_in_pos_field.xml:0
+msgid "Pay in PoS"
+msgstr ""
 
 #. module: pos_sale
 #: model:ir.model,name:pos_sale.model_pos_config
@@ -342,6 +322,11 @@ msgid "Pos Order Count"
 msgstr "Liczba zamówień PoS"
 
 #. module: pos_sale
+#: model:ir.model.fields,field_description:pos_sale.field_sale_order__pos_session_options
+msgid "Pos Session Options"
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__state__done
 msgid "Posted"
 msgstr "Zaksięgowano"
@@ -350,6 +335,13 @@ msgstr "Zaksięgowano"
 #: model:ir.model,name:pos_sale.model_product_template
 msgid "Product"
 msgstr "Produkt"
+
+#. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/components/screens/product_screen/control_buttons/control_buttons.js:0
+#: code:addons/pos_sale/static/src/app/components/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "Quotation / Order"
+msgstr ""
 
 #. module: pos_sale
 #. odoo-javascript
@@ -425,6 +417,12 @@ msgid ""
 msgstr "Kurs waluty do waluty kursu obowiązującego w dniu zlecenia"
 
 #. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
+msgid "There is nothing left to settle on this sale order."
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_config__crm_team_id
 #: model:ir.model.fields,help:pos_sale.field_pos_session__crm_team_id
 #: model:ir.model.fields,help:pos_sale.field_res_config_settings__pos_crm_team_id
@@ -454,6 +452,12 @@ msgstr ""
 msgid "This product will be used as down payment on a sale order."
 msgstr ""
 "Ten produkt zostanie wykorzystany jako przedpłata na zamówienie sprzedaży."
+
+#. module: pos_sale
+#. odoo-python
+#: code:addons/pos_sale/models/sale_order.py:0
+msgid "This sale order can no longer be paid in this session."
+msgstr ""
 
 #. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_order_line__has_default_product
@@ -504,12 +508,3 @@ msgstr "id"
 #: code:addons/pos_sale/static/src/app/components/orderline/orderline.xml:0
 msgid "x"
 msgstr ""
-
-#~ msgid "Amount To Pay In POS"
-#~ msgstr "Kwota do zapłaty w PoS"
-
-#~ msgid ""
-#~ "Amount left to pay in POS to avoid double payment or double invoicing."
-#~ msgstr ""
-#~ "Pozostała kwota do zapłaty w PoS, aby uniknąć podwójnej płatności lub "
-#~ "podwójnego fakturowania."

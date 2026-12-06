@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-09 14:04+0000\n"
 "Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
@@ -30,32 +30,33 @@ msgid ""
 "\n"
 "Sell event tickets through eCommerce app.\n"
 msgstr ""
+"\n"
+"Sælg billetter til arrangementer via webshoppen.\n"
 
 #. module: website_event_sale
 #: model_terms:ir.ui.view,arch_db:website_event_sale.event_confirmation
-#, fuzzy
 msgid "<b>End</b>"
 msgstr "<b>Slut</b>"
 
 #. module: website_event_sale
 #: model_terms:ir.ui.view,arch_db:website_event_sale.event_confirmation
-#, fuzzy
 msgid "<b>Start</b>"
 msgstr "<b>Start</b>"
 
 #. module: website_event_sale
 #: model_terms:ir.ui.view,arch_db:website_event_sale.event_confirmation
-msgid "<i class=\"oi me-2\" data-icon=\"check\" role=\"img\"/>Registered"
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/"
+">Registered"
 msgstr ""
 
 #. module: website_event_sale
 #: model_terms:ir.ui.view,arch_db:website_event_sale.registration_attendee_details
 msgid ""
 "<span>Sign In</span>\n"
-"                <span class=\"oi\" data-icon=\"login\"/>"
+"                <span class=\"oi\" data-icon=\"login\" role=\"img\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
-"<span>Log på</span>\n"
-"                <span class=\"oi\" data-icon=\"login\"/>"
 
 #. module: website_event_sale
 #. odoo-python
@@ -87,7 +88,7 @@ msgstr "Visningsnavn"
 #. module: website_event_sale
 #: model:ir.model,name:website_event_sale.model_event_event
 msgid "Event"
-msgstr ""
+msgstr "Arrangement"
 
 #. module: website_event_sale
 #: model:ir.model,name:website_event_sale.model_event_sale_report
@@ -95,14 +96,7 @@ msgid "Event Sales Report"
 msgstr "Salgsrapport for arrangementer"
 
 #. module: website_event_sale
-#: model_terms:ir.ui.view,arch_db:website_event_sale.event_confirmation
-#, fuzzy
-msgid "Event Subtitle"
-msgstr "Arrangementets underoverskrift"
-
-#. module: website_event_sale
 #: model:ir.model,name:website_event_sale.model_event_event_ticket
-#, fuzzy
 msgid "Event Ticket"
 msgstr "Billet til arrangement"
 
@@ -146,6 +140,11 @@ msgstr "ID"
 #. module: website_event_sale
 #: model:ir.module.module,shortdesc:base.module_website_event_sale
 msgid "Online Event Ticketing"
+msgstr "Onlinebilletsalg til arrangementer"
+
+#. module: website_event_sale
+#: model_terms:ir.ui.view,arch_db:website_event_sale.event_confirmation
+msgid "Online event"
 msgstr ""
 
 #. module: website_event_sale
@@ -155,7 +154,6 @@ msgstr "Prislisteregel"
 
 #. module: website_event_sale
 #: model:ir.model,name:website_event_sale.model_product_template
-#, fuzzy
 msgid "Product"
 msgstr "Produkt"
 
@@ -183,7 +181,7 @@ msgstr "Salgsordrelinje"
 #. module: website_event_sale
 #: model:ir.module.module,summary:base.module_website_event_sale
 msgid "Sell event tickets online"
-msgstr ""
+msgstr "Sælg billetter til arrangementer online"
 
 #. module: website_event_sale
 #. odoo-python
@@ -196,12 +194,11 @@ msgstr ""
 #. module: website_event_sale
 #. odoo-python
 #: code:addons/website_event_sale/models/sale_order.py:0
-#, fuzzy
 msgid ""
 "Sorry, only %(remaining_seats)d seats are still available for the %(ticket)s "
 "ticket for the %(event)s event%(slot)s."
 msgstr ""
-"Beklager, der er kun %(remaining_seats)d pladser tilbage af billetten %"
+"Beklager, der er kun %(remaining_seats)d pladser tilbage med billetten %"
 "(ticket)s til arrangementet %(event)s%(slot)s."
 
 #. module: website_event_sale
