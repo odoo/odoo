@@ -7,7 +7,32 @@ from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.addons.payment.tests.common import PaymentCommon
 
 
-class AccountPaymentCommon(PaymentCommon, AccountTestInvoicingCommon):
+class AccountPaymentFlowCommon(PaymentCommon):
+    """Common to run complete payment flows with the dummy provider, payments included."""
+
+    def _enable_complete_payment_flow(self):
+        """Override of `payment` to let the post-processing register the dummy provider's payments.
+
+        :rtype: None
+        """
+        super()._enable_complete_payment_flow()
+        PaymentMethod = self.env['account.payment.method'].sudo()
+        if PaymentMethod.search_count([('code', '=', 'none'), ('payment_type', '=', 'inbound')]):
+            return  # Already set up, e.g., by `AccountPaymentCommon`
+        PaymentMethod.create({
+            'name': "Dummy Method",
+            'code': 'none',
+            'payment_type': 'inbound',
+        })
+        provider_sudo = self.provider.sudo()
+        journal = self.env['account.journal'].sudo().search(
+            provider_sudo._get_journal_domain(), limit=1
+        )
+        self.assertTrue(journal, "A bank journal is required to register the dummy payments.")
+        provider_sudo.journal_id = journal  # Create the payment method line through the inverse
+
+
+class AccountPaymentCommon(AccountPaymentFlowCommon, AccountTestInvoicingCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
