@@ -94,6 +94,12 @@ Help your customers with this chat, and analyse their feedback.
             ('remove', 'mail/static/src/utils/common/format.js'),
             ('remove', 'mail/static/src/utils/common/html.js'),
             'im_livechat/static/src/embed/frontend/**/*',
+            ('remove', 'im_livechat.assets_embed_composer'),
+        ],
+        # Lazy loaded with the editor by the composer of the livechat.
+        'im_livechat.assets_embed_composer': [
+            ('include', 'mail.assets_composer_helpers'),
+            'im_livechat/static/src/embed/common/composer_patch.js',
         ],
         'web.assets_backend': [
             'im_livechat/static/src/js/colors_reset_button/*',
@@ -124,6 +130,7 @@ Help your customers with this chat, and analyse their feedback.
         'im_livechat.assets_embed_core': [
             'im_livechat/static/src/core/common/**/*',
             'im_livechat/static/src/embed/common/**/*',
+            ('remove', 'mail.assets_composer_helpers'),
         ],
         'im_livechat.assets_embed_external': [
             'im_livechat/static/src/embed/external/**/*',
@@ -154,6 +161,10 @@ Help your customers with this chat, and analyse their feedback.
         "portal.assets_chatter_helpers": [
             "im_livechat/static/src/core/common/**/*",
             ("remove", "im_livechat/static/src/core/common/**/*.css"),
+            ("remove", "mail.assets_composer_helpers"),
+        ],
+        "mail.assets_composer_helpers": [
+            "im_livechat/static/src/core/common/composer_patch.js",
         ],
     },
     'author': 'Odoo S.A.',
