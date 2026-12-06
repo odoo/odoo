@@ -16,7 +16,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 14:27+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/mrp/"
@@ -129,8 +129,8 @@ msgstr "Sequenza di magazzino dopo la produzione %(name)s"
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_mo_overview.py:0
-msgid "%(producible_qty)s Ready"
-msgstr "%(producible_qty)s Pronta"
+msgid "%(producible_qty)s Ready To Produce"
+msgstr ""
 
 #. module: mrp
 #. odoo-python
@@ -192,11 +192,6 @@ msgid "'Bom Overview - %s' % object.display_name"
 msgstr "'Panoramica DB - %s' % object.display_name"
 
 #. module: mrp
-#: model:ir.actions.report,print_report_name:mrp.action_report_finished_product
-msgid "'Finished products - %s' % object.name"
-msgstr "\"Prodotti finiti - %s\" % object.name"
-
-#. module: mrp
 #: model:ir.actions.report,print_report_name:mrp.action_report_mrp_mo_overview
 msgid "'MO Overview - %s' % object.display_name"
 msgstr "'Panoramica ordine di produzione - %s' % object.display_name"
@@ -204,7 +199,7 @@ msgstr "'Panoramica ordine di produzione - %s' % object.display_name"
 #. module: mrp
 #: model:ir.actions.report,print_report_name:mrp.action_report_mrp_packages
 msgid "'Packages - %s' % (object.name)"
-msgstr ""
+msgstr "'Colli - %s' % (object.name)"
 
 #. module: mrp
 #: model:ir.actions.report,print_report_name:mrp.action_report_production_order
@@ -227,13 +222,13 @@ msgstr "(in"
 #. odoo-python
 #: code:addons/mrp/models/stock_rule.py:0
 msgid "+ %d days"
-msgstr ""
+msgstr "+ %d giorni"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_rule.py:0
 msgid "+ %s days"
-msgstr ""
+msgstr "+ %s giorni"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
@@ -291,6 +286,8 @@ msgid ""
 "<i class=\"oi me-1 my-auto\" data-icon=\"schedule\" title=\"planned date "
 "start\"/>"
 msgstr ""
+"<i class=\"oi me-1 my-auto\" data-icon=\"schedule\" title=\"inizio data "
+"pianificata\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.workcenter_line_kanban
@@ -298,6 +295,8 @@ msgid ""
 "<i class=\"oi me-1\" data-icon=\"hourglass_bottom\" title=\"time remaining\"/"
 ">"
 msgstr ""
+"<i class=\"oi me-1\" data-icon=\"hourglass_bottom\" title=\"tempo "
+"rimanente\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
@@ -305,6 +304,8 @@ msgid ""
 "<i class=\"oi mx-1 mt-1\" data-icon=\"build\" role=\"img\" title=\"Child "
 "MO's\"/>"
 msgstr ""
+"<i class=\"oi mx-1 mt-1\" data-icon=\"build\" role=\"img\" title=\"Ordini di "
+"produzione secondari\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
@@ -312,6 +313,8 @@ msgid ""
 "<i class=\"oi mx-1 mt-1\" data-icon=\"calendar_today\" role=\"img\" "
 "title=\"Deadline\"/>"
 msgstr ""
+"<i class=\"oi mx-1 mt-1\" data-icon=\"calendar_today\" role=\"img\" "
+"title=\"Scadenza\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
@@ -319,13 +322,17 @@ msgid ""
 "<i class=\"oi mx-1 mt-1\" data-icon=\"hourglass_bottom\" role=\"img\" "
 "title=\"Remaining Time\"/>"
 msgstr ""
+"<i class=\"oi mx-1 mt-1\" data-icon=\"hourglass_bottom\" role=\"img\" "
+"title=\"Tempo rimanente\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
 msgid ""
-"<i class=\"oi mx-1 mt-1\" data-icon=\"inventory_2\" role=\"img\" "
+"<i class=\"oi mx-1 mt-1\" data-icon=\"package_2\" role=\"img\" "
 "title=\"Components Availability\"/>"
 msgstr ""
+"<i class=\"oi mx-1 mt-1\" data-icon=\"package_2\" role=\"img\" "
+"title=\"Disponibilità componenti\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
@@ -405,12 +412,12 @@ msgstr ""
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "<span class=\"o_stat_text order-2\">Components</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text order-2\">Componenti</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "<span class=\"o_stat_text order-2\">Sub Assemblies</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text order-2\">Sottoassiemi</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -461,7 +468,7 @@ msgstr "<span class=\"o_stat_text\">Produzione</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "<span class=\"o_stat_text\">Moves</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Movimenti</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
@@ -486,7 +493,7 @@ msgstr "<span class=\"o_stat_text\">Panoramica</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "<span class=\"o_stat_text\">Packages</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Pacchi</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
@@ -546,7 +553,7 @@ msgstr ""
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_form_view
 msgid "<span invisible=\"time_mode == 'manual'\"> / last </span>"
-msgstr "<span invisible=\"time_mode == 'manual'\"> /fine </span>"
+msgstr "<span invisible=\"time_mode == 'manual'\"> /ultimi </span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_form_view
@@ -561,6 +568,17 @@ msgstr ""
 "<span name=\"to_produce\" class=\"fw-bold text-nowrap\">Da produrre</span>"
 
 #. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
+msgid ""
+"<span>\n"
+"                                    Serial Numbers\n"
+"                                </span>"
+msgstr ""
+"<span>\n"
+"                                    Numeri di serie\n"
+"                               </span>"
+
+#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 msgid ""
 "<span>\n"
@@ -570,6 +588,11 @@ msgstr ""
 "<span>\n"
 "            Componenti\n"
 "        </span>"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
+msgid "<span>/</span>"
+msgstr "<span>/</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_kanban
@@ -618,11 +641,6 @@ msgstr "<strong>Durata effettiva</strong>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
-msgid "<strong>Barcode</strong>"
-msgstr "<strong>Codice a barre</strong>"
-
-#. module: mrp
-#: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Deadline:</strong><br/>"
 msgstr "<strong>Scadenza:</strong><br/>"
 
@@ -668,8 +686,13 @@ msgstr "<strong>Prodotto:</strong><br/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
-msgid "<strong>Quantity Producing:</strong><br/>"
-msgstr "<strong>Quantità in produzione:</strong><br/>"
+msgid "<strong>Production Date:</strong><br/>"
+msgstr "<strong>Data di produzione:</strong><br/>"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
+msgid "<strong>Quantity Produced:</strong><br/>"
+msgstr "<strong>Quantità prodotta:</strong><br/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
@@ -694,13 +717,18 @@ msgid "<strong>Source:</strong><br/>"
 msgstr "<strong>Origine:</strong><br/>"
 
 #. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
+msgid "<strong>Start/Stop</strong>"
+msgstr "<strong>Avvia/Interrompi</strong>"
+
+#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_bom
 msgid "<strong>Unit Cost</strong>"
 msgstr "<strong>Costo unitario</strong>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
-msgid "<strong>WorkCenter</strong>"
+msgid "<strong>Work Center</strong>"
 msgstr "<strong>Centro di lavoro</strong>"
 
 #. module: mrp
@@ -730,7 +758,7 @@ msgstr "Un prodotto con DiBa di tipo kit non può avere una regola di riordino."
 #. module: mrp
 #: model:ir.model,name:mrp.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Gruppi di accesso"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_rule__action
@@ -1075,6 +1103,7 @@ msgstr "Numero allegati"
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_line/mrp_bom_overview_line.js:0
+#: code:addons/mrp/static/src/components/bom_overview_line/mrp_bom_overview_line.xml:0
 msgid "Attachments"
 msgstr "Allegati"
 
@@ -1130,17 +1159,14 @@ msgstr ""
 
 #. module: mrp
 #. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview_display_filter/mrp_mo_overview_display_filter.js:0
-msgid "Availabilities"
-msgstr "Disponibilità"
-
-#. module: mrp
-#. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 msgid "Availabilities on products."
 msgstr "Disponibilità sui prodotti."
 
 #. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/components/mo_overview_display_filter/mrp_mo_overview_display_filter.js:0
+#: code:addons/mrp/static/src/mrp_forecasted/forecast_widget.xml:0
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_workcenter_productivity_loss_type__loss_type__availability
 msgid "Availability"
 msgstr "Disponibilità"
@@ -1158,6 +1184,11 @@ msgstr "Perdite di disponibilità"
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__components_availability_state__available
 msgid "Available"
 msgstr "Disponibile"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__available_packaging_ids
+msgid "Available Packaging"
+msgstr "Imballaggi disponibili"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__produce_delay
@@ -1264,7 +1295,6 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__barcode
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__barcode
-#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 msgid "Barcode"
 msgstr "Codice a barre"
 
@@ -1425,22 +1455,8 @@ msgstr "DiBa"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_product_product__bom_line_ids
 #: model:ir.model.fields,field_description:mrp.field_product_template__bom_line_ids
-#: model_terms:ir.ui.view,arch_db:mrp.mrp_product_template_search_view
 msgid "BoM Components"
 msgstr "Componenti DiBa"
-
-#. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-#: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
-msgid "BoM Cost"
-msgstr "Costo DiBa"
-
-#. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview_display_filter/mrp_mo_overview_display_filter.js:0
-msgid "BoM Costs"
-msgstr "Costi DiBa"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__bom_line_id
@@ -1712,6 +1728,11 @@ msgid "Color Index"
 msgstr "Indice colore"
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__columns
+msgid "Columns"
+msgstr "Colonne"
+
+#. module: mrp
 #: model:ir.model,name:mrp.model_res_company
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__company_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_byproduct__company_id
@@ -1748,7 +1769,7 @@ msgstr "Componente"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__component_count
 msgid "Component Count"
-msgstr ""
+msgstr "Numero di componenti"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__components_availability
@@ -1766,6 +1787,7 @@ msgstr "Componente OdP in bozza"
 #: code:addons/mrp/models/stock_move.py:0
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__move_raw_ids
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
+#: model_terms:ir.ui.view,arch_db:mrp.mrp_product_template_search_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Components"
@@ -1817,6 +1839,7 @@ msgid "Configuration"
 msgstr "Configurazione"
 
 #. module: mrp
+#: model:ir.actions.server,name:mrp.action_production_order_confirm
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_consumption_warning_form
 msgid "Confirm"
@@ -1845,11 +1868,13 @@ msgid "Conflicts"
 msgstr "Conflitti"
 
 #. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__product_consumed_qty_uom
+#: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:mrp.production_message
-#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 msgid "Consumed"
 msgstr "Consumato"
 
@@ -1869,6 +1894,11 @@ msgid "Consumed in Operation"
 msgstr "Utilizzato nell'operazione"
 
 #. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
+msgid "Consumed/To Consume"
+msgstr "Utilizzato/Da utilizzare"
+
+#. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_consumption_warning
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_consumption_warning_form
 msgid "Consumption Warning"
@@ -1878,6 +1908,11 @@ msgstr "Avviso consumo"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__continuous
 msgid "Continuous Production"
 msgstr "Produzione continua"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__custom_quantity
+msgid "Copies"
+msgstr "Copie"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_bom_tree_view
@@ -1914,35 +1949,9 @@ msgid "Cost Share (%)"
 msgstr "Quota dei costi (%)"
 
 #. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-msgid "Cost as it is currently accumulated"
-msgstr "Costo come attualmente accumulato"
-
-#. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__cost_mode
 msgid "Cost based on"
 msgstr "Costo basato su"
-
-#. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-msgid "Cost based on cost projection"
-msgstr "Costo basato sulle proiezioni dei costi"
-
-#. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-msgid "Cost based on related replenishments. Otherwise cost from product form"
-msgstr ""
-"Costo basato sui rifornimenti correlati. Altrimenti costo dalla scheda "
-"prodotto"
-
-#. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-msgid "Cost based on the BoM"
-msgstr "Costo basato sulla DiBa"
 
 #. module: mrp
 #. odoo-javascript
@@ -2047,6 +2056,7 @@ msgstr "Ordine di produzione creato"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__create_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__create_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__create_uid
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__create_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__create_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__create_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__create_uid
@@ -2075,6 +2085,7 @@ msgstr "Creato da"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__create_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__create_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__create_date
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__create_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__create_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__create_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__create_date
@@ -2103,8 +2114,8 @@ msgstr "Crea un nuovo numero di lotto"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
-msgid "Creates a new serial number"
-msgstr "Crea un nuovo numero di serie"
+msgid "Creates new serial numbers"
+msgstr "Crea nuovi numeri di serie"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__currency_id
@@ -2283,11 +2294,11 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__resource_calendar_id
 msgid ""
-"Define the working schedule of the resource. If not set, the resource will "
-"have fully flexible working hours."
+"Define the working schedule of the resource. Assign a flexible calendar for "
+"fully flexible working hours."
 msgstr ""
-"Definisci l'orario di lavoro di una risorsa. Se non configurato, la risorsa "
-"avrà un orario completamente flessibile."
+"Definisci l’orario di lavoro della risorsa. Assegna un calendario flessibile "
+"per orari di lavoro completamente flessibili."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__delay_alert_date
@@ -2334,7 +2345,7 @@ msgstr "Ubicazione di destinazione"
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_detailed_operations
 msgid "Detailed Operations"
-msgstr ""
+msgstr "Operazioni dettagliate"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -2381,6 +2392,7 @@ msgstr "Mostra"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__display_name
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__display_name
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__display_name
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__display_name
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__display_name
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__display_name
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__display_name
@@ -2403,7 +2415,6 @@ msgstr "Mostra"
 #: model:ir.model.fields,field_description:mrp.field_product_replenish__display_name
 #: model:ir.model.fields,field_description:mrp.field_product_template__display_name
 #: model:ir.model.fields,field_description:mrp.field_product_uom__display_name
-#: model:ir.model.fields,field_description:mrp.field_report_mrp_label_production_view_pdf__display_name
 #: model:ir.model.fields,field_description:mrp.field_report_mrp_report_bom_structure__display_name
 #: model:ir.model.fields,field_description:mrp.field_report_mrp_report_mo_overview__display_name
 #: model:ir.model.fields,field_description:mrp.field_report_stock_report_stock_rule__display_name
@@ -2534,6 +2545,16 @@ msgstr ""
 "istruzioni) o controlli qualità."
 
 #. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
+msgid "Edit Serial Numbers"
+msgstr "Modifica numeri di serie"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
+msgid "Edit generated serial numbers"
+msgstr "Modifica numeri di serie generati"
+
+#. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse_orderpoint__effective_bom_id
 msgid "Effective Bill of Materials"
 msgstr "Distinta base effettiva"
@@ -2568,14 +2589,6 @@ msgstr "Fine"
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "End Date"
 msgstr "Data fine"
-
-#. module: mrp
-#: model:ir.model.fields,help:mrp.field_mrp_bom_line__tracking
-#: model:ir.model.fields,help:mrp.field_mrp_production__product_tracking
-#: model:ir.model.fields,help:mrp.field_mrp_unbuild__has_tracking
-#: model:ir.model.fields,help:mrp.field_mrp_workorder__product_tracking
-msgid "Ensure the traceability of a storable product in your warehouse."
-msgstr "Garantisce la tracciabilità di un prodotto stoccabile nel magazzino."
 
 #. module: mrp
 #: model:mrp.workcenter.productivity.loss,name:mrp.block_reason1
@@ -2644,7 +2657,12 @@ msgstr "Durata attesa"
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "Exploded BoM Lines"
-msgstr ""
+msgstr "Righe distinta base aperte"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__extra_html
+msgid "Extra Content"
+msgstr "Contenuto aggiuntivo"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_list
@@ -2664,14 +2682,19 @@ msgid "Finished Product"
 msgstr "Prodotto finito"
 
 #. module: mrp
-#: model:ir.actions.report,name:mrp.action_report_finished_product
+#: model:ir.actions.server,name:mrp.action_print_finished_product_pdf
 msgid "Finished Product Label (PDF)"
 msgstr "Etichetta prodotto finito (PDF)"
 
 #. module: mrp
-#: model:ir.actions.report,name:mrp.label_manufacture_template
+#: model:ir.actions.server,name:mrp.action_print_finished_product_zpl
 msgid "Finished Product Label (ZPL)"
 msgstr "Etichetta prodotto finito (ZPL)"
+
+#. module: mrp
+#: model:ir.model,name:mrp.model_mrp_finished_product_label_layout
+msgid "Finished Product Label Layout"
+msgstr "Layout etichetta prodotto finito"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__move_finished_ids
@@ -2732,7 +2755,6 @@ msgstr "Previsione"
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_line/mrp_bom_overview_line.xml:0
 #: code:addons/mrp/static/src/components/mo_overview_line/mrp_mo_overview_line.xml:0
-#: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Forecast Report"
 msgstr "Resoconto previsionale"
 
@@ -2759,6 +2781,8 @@ msgstr ""
 "di tipo “interno”."
 
 #. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/mrp_forecasted/forecast_widget.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Forecasted"
 msgstr "Previste"
@@ -2772,6 +2796,11 @@ msgstr "Problema previsto"
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__forecasted_location_id
 msgid "Forecasted Location"
 msgstr "Ubicazione prevista"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__print_format
+msgid "Format"
+msgstr "Formato"
 
 #. module: mrp
 #. odoo-javascript
@@ -2820,15 +2849,11 @@ msgstr "Genera"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
-msgid "Generate Lot"
-msgstr "Genera lotto"
+msgid "Generate Lot Number"
+msgstr "Genera numero di lotto"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
-msgid "Generate Serial"
-msgstr "Genera seriale"
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_serials_form
 msgid "Generate Serial Numbers"
 msgstr "Genera numeri di serie"
@@ -2920,22 +2945,13 @@ msgid "Hours"
 msgstr "Ore"
 
 #. module: mrp
-#: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__hours_per_day
-msgid "Hours per Day"
-msgstr "Ore al giorno"
-
-#. module: mrp
-#: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__hours_per_week
-msgid "Hours per Week"
-msgstr "Ore alla settimana"
-
-#. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_change_production_qty__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_byproduct__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__id
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__id
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__id
@@ -2958,7 +2974,6 @@ msgstr "Ore alla settimana"
 #: model:ir.model.fields,field_description:mrp.field_product_replenish__id
 #: model:ir.model.fields,field_description:mrp.field_product_template__id
 #: model:ir.model.fields,field_description:mrp.field_product_uom__id
-#: model:ir.model.fields,field_description:mrp.field_report_mrp_label_production_view_pdf__id
 #: model:ir.model.fields,field_description:mrp.field_report_mrp_report_bom_structure__id
 #: model:ir.model.fields,field_description:mrp.field_report_mrp_report_mo_overview__id
 #: model:ir.model.fields,field_description:mrp.field_report_stock_report_stock_rule__id
@@ -3182,6 +3197,7 @@ msgstr "Riferimento interno"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_moves
+#: model:ir.actions.act_window,name:mrp.action_mrp_unbuild_moves
 msgid "Inventory Moves"
 msgstr "Movimenti di inventario"
 
@@ -3191,11 +3207,21 @@ msgid "Inventory Route"
 msgstr "Percorso magazzino"
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_stock_warehouse__sam_loc_id
+msgid "Inventory after Manufacturing Location"
+msgstr ""
+
+#. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__move_line_ids
 msgid "Inventory moves for which you must scan a lot number at this work order"
 msgstr ""
 "Movimenti d'inventario per i quali deve essere letto un numero di lotto "
 "nell'ordine di lavoro"
+
+#. module: mrp
+#: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__invisible
+msgid "Invisible"
+msgstr "Invisibile"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__is_delayed
@@ -3291,7 +3317,7 @@ msgstr "Kit"
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_print_labels
 msgid "Labels"
-msgstr ""
+msgstr "Etichette"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
@@ -3320,6 +3346,7 @@ msgstr "Laptop con 16GB di RAM"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__write_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__write_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__write_uid
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__write_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__write_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__write_uid
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__write_uid
@@ -3348,6 +3375,7 @@ msgstr "Ultimo aggiornamento di"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__write_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning__write_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__write_date
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__write_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__write_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__write_date
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__write_date
@@ -3441,6 +3469,12 @@ msgstr "Collegamento tra prodotti e UdM"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "List view of detailed operations"
+msgstr "Vista elenco delle operazioni dettagliate"
+
+#. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/views/mrp_load_samples/mrp_load_samples_views.xml:0
+msgid "Load Sample Data"
 msgstr ""
 
 #. module: mrp
@@ -3588,11 +3622,6 @@ msgid "MRP Boolean Icon"
 msgstr "Icona booleano MRP"
 
 #. module: mrp
-#: model:ir.model,name:mrp.model_report_mrp_label_production_view_pdf
-msgid "MRP Finished Product Label Report"
-msgstr "Resoconto etichette prodotti terminati MRP"
-
-#. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_res_config_settings__group_mrp_routings
 msgid "MRP Work Orders"
 msgstr "Ordini di lavoro MRP"
@@ -3730,10 +3759,13 @@ msgstr "Ordine di produzione"
 #: code:addons/mrp/models/mrp_workorder.py:0
 #: code:addons/mrp/models/stock_picking.py:0
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_form
+#: model:ir.actions.act_window,name:mrp.action_picking_tree_mrp_operation
+#: model:ir.actions.act_window,name:mrp.action_picking_tree_mrp_operation_graph
 #: model:ir.actions.act_window,name:mrp.mrp_production_action
 #: model:ir.actions.act_window,name:mrp.mrp_production_action_picking_deshboard
 #: model:ir.model.fields,field_description:mrp.field_stock_picking__production_ids
 #: model:ir.ui.menu,name:mrp.menu_mrp_production_action
+#: model:ir.ui.menu,name:mrp.mrp_operation_picking
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
@@ -3747,7 +3779,7 @@ msgstr "Ordini di produzione"
 #. module: mrp
 #: model:ir.module.module,summary:base.module_mrp
 msgid "Manufacturing Orders & BOMs"
-msgstr ""
+msgstr "Ordini di produzione e distinte base"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
@@ -3819,13 +3851,6 @@ msgstr ""
 "produzione.\n"
 
 #. module: mrp
-#: model:ir.actions.act_window,name:mrp.action_picking_tree_mrp_operation
-#: model:ir.actions.act_window,name:mrp.action_picking_tree_mrp_operation_graph
-#: model:ir.ui.menu,name:mrp.mrp_operation_picking
-msgid "Manufacturings"
-msgstr "Produzioni"
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
 msgid "Marc Demo"
 msgstr "Marc Demo"
@@ -3853,12 +3878,18 @@ msgstr "Disponibilità materiale"
 #: model:ir.model.fields,help:mrp.field_mrp_unbuild__activity_type_icon
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Icona Material Symbols, ad es. elenco di controllo"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split__max_batch_size
 msgid "Max Batch Size"
 msgstr "Dimensione lotto massima"
+
+#. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/mrp_forecasted/forecast_widget.xml:0
+msgid "Max Producible"
+msgstr ""
 
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_production_order_merge
@@ -3909,6 +3940,7 @@ msgstr "Mancano le informazioni sul percorso per i componenti."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__move_id
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__move_ids
 msgid "Move"
 msgstr "Movimento"
 
@@ -4028,7 +4060,7 @@ msgstr "Tipologia prossima attività"
 #. module: mrp
 #: model:res.groups.privilege,placeholder:mrp.res_groups_privilege_manufacturing
 msgid "No"
-msgstr ""
+msgstr "N°"
 
 #. module: mrp
 #. odoo-python
@@ -4351,6 +4383,87 @@ msgid ""
 "manufacturing operations.\n"
 "\n"
 msgstr ""
+"Pianificazione risorse Produzione Odoo\n"
+"------------------------------------\n"
+"\n"
+"Gestisci le distinte base, pianifica gli ordini di produzione, traccia gli "
+"ordini di lavoro con\n"
+"l'app Odoo <a href=\"https://www.odoo.com/app/manufacturing\">MRP open "
+"source</a>.\n"
+"\n"
+"Gestisci tutte le operazioni di assemblaggio o produzione con Odoo. "
+"Pianifica\n"
+"automaticamente gli ordini di produzione e di lavoro. Revisiona la "
+"pianificazione\n"
+"proposta con le viste kanban e gantt. Utilizza le funzionalità analitiche\n"
+"avanzate per individuare i colli di bottiglia nelle capacità delle risorse e "
+"nelle ubicazioni del magazzino.\n"
+"\n"
+"Pianifica gli ordini di produzione in modo efficiente\n"
+"-----------------------------------------\n"
+"\n"
+"Programma gli ordini di produzione e di lavoro in maniera automatica in base "
+"alle\n"
+"regole di approviggionamento, alle quantità previste e alla domanda "
+"(richiesta per una\n"
+"parte basata su un'altra parte che la consuma).\n"
+"\n"
+"Definisci master data flessibili\n"
+"---------------------------\n"
+"\n"
+"Ottieni la flessibilità di creare distinte base multilivello, percorsi "
+"opzionali,\n"
+"cambiamenti di versione e distinte base fittizie. È possibile utilizzare le "
+"Diba per kit o per\n"
+"ordini di produzione.\n"
+"\n"
+"Flessibilità per tutte le operazioni\n"
+"---------------------------------\n"
+"\n"
+"Modifica manualmente tutte le operazioni proposte a qualsiasi livello di "
+"progresso. Con Odoo\n"
+"e il suo sistema non rigido sarai tranquillo.\n"
+"\n"
+"Programma gli ordini di lavoro\n"
+"--------------------\n"
+"\n"
+"Controlla le capacità delle risorse e sistema i colli di bottiglia. "
+"Definisci i percorsi e pianifica gli\n"
+"orari di lavoro e le capacità delle tue risorse. Individua rapidamente i "
+"requisiti\n"
+"e i colli di bottiglia della risorsa per garantire che la produzione "
+"rispetti le date\n"
+"di spedizione pianificate.\n"
+"\n"
+"\n"
+"Interfaccia utente produttiva\n"
+"---------------------------\n"
+"\n"
+"Organizza gli ordini di produzione e di lavoro come preferisci. Elabora i "
+"prossimi\n"
+"ordini dalla vista elenco, controlla nella vista calendario e modifica il "
+"piano\n"
+"proposto nella vista Gantt.\n"
+"\n"
+"\n"
+"Analitica Magazzino e Produzione\n"
+"-----------------------------------\n"
+"\n"
+"Traccia l'evoluzione del valore dello stock secondo il livello delle "
+"attività\n"
+"di produzione a seconda dell'avanzamento nel processo di trasformazione.\n"
+"\n"
+"Completamente integrato con le operazioni\n"
+"--------------------------------\n"
+"\n"
+"Ottieni una precisa pianificazione delle risorse di produzione grazie alla "
+"completa integrazione\n"
+"con le app Vendite e Acquisti. L'integrazione con la contabilità permette di "
+"effettuare\n"
+"una valutazione in tempo reale e più profonda della contabilità e resoconti "
+"più dettagliati sui costi e ricavi relativi alle\n"
+"operazioni di produzione.\n"
+"\n"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
@@ -4532,31 +4645,24 @@ msgstr ""
 "Efficacia totale dell'impianto (OEE): senza tempi di lavorazione o di blocco"
 
 #. module: mrp
-#: model:ir.model.fields.selection,name:mrp.selection__stock_picking_type__done_mrp_lot_label_to_print__pdf
-#: model:ir.model.fields.selection,name:mrp.selection__stock_picking_type__generated_mrp_lot_label_to_print__pdf
-#: model:ir.model.fields.selection,name:mrp.selection__stock_picking_type__mrp_product_label_to_print__pdf
-msgid "PDF"
-msgstr "PDF"
-
-#. module: mrp
 #: model:ir.model,name:mrp.model_stock_package
 msgid "Package"
-msgstr ""
+msgstr "Collo"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Package Content"
-msgstr ""
+msgstr "Contenuto del collo"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__package_history_ids
 msgid "Package History"
-msgstr ""
+msgstr "Cronologia collo"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Package Label"
-msgstr ""
+msgstr "Etichetta collo"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -4569,12 +4675,17 @@ msgstr "Codice a barre collo"
 #: model:ir.actions.report,name:mrp.action_report_mrp_packages
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Packages"
-msgstr ""
+msgstr "Colli"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__packages_count
 msgid "Packages Count"
-msgstr ""
+msgstr "Numero colli"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__packaging_id
+msgid "Packaging"
+msgstr "Imballaggio"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__bom_id
@@ -4678,11 +4789,6 @@ msgid "Picking before Manufacturing Location"
 msgstr "Ubicazione di prelievo prima della produzione"
 
 #. module: mrp
-#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
-msgid "Pieces"
-msgstr "Pezzi"
-
-#. module: mrp
 #: model:ir.actions.server,name:mrp.action_plan_workorders
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
@@ -4691,8 +4797,7 @@ msgid "Plan"
 msgstr "Pianifica"
 
 #. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/views/mrp_workorder_kanban/mrp_workorder_kanban_controller.xml:0
+#: model_terms:ir.ui.view,arch_db:mrp.workcenter_line_kanban
 msgid "Plan MO"
 msgstr "Pianifica OdP"
 
@@ -4705,7 +4810,7 @@ msgstr "Pianifica ordini"
 #. odoo-javascript
 #: code:addons/mrp/static/src/views/mrp_workorder_kanban/mrp_workorder_kanban_header.xml:0
 msgid "Plan Work Order"
-msgstr ""
+msgstr "Pianifica ordine di lavoro"
 
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_plan_at_date
@@ -4729,6 +4834,16 @@ msgstr "Pianificato"
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__date_start
 msgid "Planned Date"
 msgstr "Data pianificata"
+
+#. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
+msgid ""
+"Planned cost before the MO is done. Once the MO is done its actual cost "
+"based on consumption."
+msgstr ""
+"Costo previsto prima del completamento dell'ordine di produzione. Una volta "
+"completato l'ordine, il costo effettivo sarà basato sul consumo."
 
 #. module: mrp
 #: model:ir.ui.menu,name:mrp.mrp_planning_menu_root
@@ -4792,18 +4907,6 @@ msgid "Please specify the produced serial numbers."
 msgstr "Specifica i numeri di serie generati."
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_workorder.py:0
-msgid "Please unblock the work center to start the work order."
-msgstr "Sblocca il centro di lavoro per avviare l'ordine."
-
-#. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_workorder.py:0
-msgid "Please unblock the work center to validate the work order"
-msgstr "Sblocca il centro di lavoro per convalidare l'ordine."
-
-#. module: mrp
 #: model:product.template,name:mrp.product_product_wood_ply_product_template
 msgid "Ply Layer"
 msgstr "Pannello multistrato"
@@ -4844,6 +4947,16 @@ msgid "Previous Date Start"
 msgstr "Data di inizio precedente"
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__pricelist_id
+msgid "Pricelist"
+msgstr "Listino prezzi"
+
+#. module: mrp
+#: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__primary
+msgid "Primary"
+msgstr "Primario"
+
+#. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_control_panel/mrp_bom_overview_control_panel.xml:0
 #: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
@@ -4851,19 +4964,31 @@ msgid "Print"
 msgstr "Stampa"
 
 #. module: mrp
-#: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
-msgid "Print label as:"
-msgstr ""
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__print_packaging
+msgid "Print Packaging"
+msgstr "Stampa imballaggio"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__with_price
+msgid "Print With Price"
+msgstr "Stampa con prezzo"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
-msgid "Print labels as:"
+msgid "Print label as:"
 msgstr "Stampa etichetta come:"
+
+#. module: mrp
+#: model:ir.model.fields,help:mrp.field_mrp_finished_product_label_layout__print_packaging
+msgid "Print labels with each delivery order line's packaging."
+msgstr ""
+"Stampa le etichette sull’imballaggio di ciascuna riga dell’ordine di "
+"consegna."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Print on \"Put in Pack\""
-msgstr ""
+msgstr "Stampa su \"Crea collo\""
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
@@ -4951,6 +5076,7 @@ msgstr "Prodotta nell'operazione"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__product_tmpl_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__bom_product_tmpl_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__product_id
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__product_ids
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__product_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split__product_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__product_id
@@ -4961,12 +5087,16 @@ msgstr "Prodotta nell'operazione"
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_search
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_unbuild_search_view
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_bom
-#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_bom_filter
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_work_order_search
 msgid "Product"
 msgstr "Prodotto"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
+msgid "Product Barcode"
+msgstr "Codice a barre prodotto"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__capacity_ids
@@ -5030,6 +5160,16 @@ msgstr "Mixin rifornimento prodotto"
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__product_tmpl_id
 msgid "Product Template"
 msgstr "Modello prodotto"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__product_tmpl_ids
+msgid "Product Tmpl"
+msgstr "Mod. prodotto"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__product_uom_ids
+msgid "Product Uom"
+msgstr "UdM prodotto"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_product_product
@@ -5176,6 +5316,7 @@ msgstr "Perdite di produttività"
 #: model:ir.actions.act_window,name:mrp.product_template_action
 #: model:ir.ui.menu,name:mrp.menu_mrp_bom
 #: model:ir.ui.menu,name:mrp.menu_mrp_product_form
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 msgid "Products"
 msgstr "Prodotti"
 
@@ -5299,6 +5440,11 @@ msgstr ""
 "Quantità che può essere prodotta con l'attuale disponibilità di componenti"
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__move_quantity
+msgid "Quantity to print"
+msgstr "Quantità da stampare"
+
+#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
 msgid "RAM"
 msgstr "RAM"
@@ -5328,16 +5474,9 @@ msgstr "Pronto"
 
 #. module: mrp
 #. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-#: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
-msgid "Real Cost"
-msgstr "Costo reale"
-
-#. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview_display_filter/mrp_mo_overview_display_filter.js:0
-msgid "Real Costs"
-msgstr "Costi reali"
+#: code:addons/mrp/static/src/mrp_forecasted/forecast_widget.xml:0
+msgid "Ready To Produce"
+msgstr ""
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__duration
@@ -5464,16 +5603,9 @@ msgid "Reserve"
 msgstr "Prenota"
 
 #. module: mrp
-#. odoo-javascript
-#: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
-#: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
-msgid "Reserved"
-msgstr "Prenotato"
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Reset to Draft"
-msgstr ""
+msgstr "Reimposta a bozza"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__resource_id
@@ -5520,6 +5652,11 @@ msgid "Routing Work Centers"
 msgstr "Centri di lavoro ciclo di produzione"
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__rows
+msgid "Rows"
+msgstr "Righe"
+
+#. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_routing_action
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid ""
@@ -5543,6 +5680,7 @@ msgstr "Errore di consegna SMS"
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__barcode
 msgid "Scan to select the workcenter in shopfloor."
 msgstr ""
+"Scansiona per selezionare il centro di lavoro nella linea di produzione."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split_line__date
@@ -5614,6 +5752,11 @@ msgid "Search for mrp workcenter"
 msgstr "Ricerca centri di lavoro MRP"
 
 #. module: mrp
+#: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__secondary
+msgid "Secondary"
+msgstr "Secondario"
+
+#. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_routing.py:0
 msgid "Select Operations to Copy"
@@ -5623,11 +5766,9 @@ msgstr "Seleziona le operazioni da copiare"
 #: model:ir.model.fields,help:mrp.field_mrp_bom__allow_operation_dependencies
 #: model:ir.model.fields,help:mrp.field_mrp_routing_workcenter__allow_operation_dependencies
 msgid ""
-"Select to customise operation dependencies. When checked, operations will be "
+"Select to customize operation dependencies. When checked, operations will be "
 "in parallel by default."
 msgstr ""
-"Seleziona per personalizzare le dipendenze delle operazioni. Se selezionato, "
-"le operazioni saranno eseguite in parallelo per impostazione predefinita."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__sequence
@@ -5643,6 +5784,7 @@ msgstr "Sequenza"
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_serials_form
 msgid "Serial Numbers"
 msgstr "Numeri di serie"
@@ -5678,7 +5820,7 @@ msgstr "Configura come distinta base"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Set to In Progress"
-msgstr ""
+msgstr "Imposta su In corso"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_configuration
@@ -5733,11 +5875,6 @@ msgstr "Mostra pulsante Operazioni di copia"
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Show Details"
 msgstr "Mostra dettagli"
-
-#. module: mrp
-#: model:ir.model.fields,field_description:mrp.field_mrp_production__show_final_lots
-msgid "Show Final Lots"
-msgstr "Mostra lotti finali"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_generate_bom
@@ -5980,14 +6117,9 @@ msgid "Stock Movements of Produced Goods"
 msgstr "Movimenti di magazzino delle merci prodotte"
 
 #. module: mrp
-#: model:ir.actions.act_window,name:mrp.action_mrp_unbuild_moves
-msgid "Stock Moves"
-msgstr "Movimenti di magazzino"
-
-#. module: mrp
 #: model:ir.model,name:mrp.model_stock_package_history
 msgid "Stock Package History"
-msgstr ""
+msgstr "Cronologia collo scorte"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_forecasted_product_product
@@ -6000,14 +6132,9 @@ msgid "Stock Rule"
 msgstr "Regola di giacenza"
 
 #. module: mrp
-#: model:ir.model.fields,field_description:mrp.field_stock_warehouse__sam_loc_id
-msgid "Stock after Manufacturing Location"
-msgstr "Ubicazione di giacenza dopo la produzione"
-
-#. module: mrp
 #: model:ir.model,name:mrp.model_stock_replenishment_info
 msgid "Stock delivery time information"
-msgstr ""
+msgstr "Informazioni tempi di consegna scorte"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_report_stock_report_stock_rule
@@ -6028,7 +6155,7 @@ msgstr "DiBa secondaria"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__subassembly_count
 msgid "Subassembly Count"
-msgstr ""
+msgstr "Numero sottoassiemi"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_res_config_settings__module_mrp_subcontracting
@@ -6083,6 +6210,19 @@ msgstr ""
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__has_routing_lines
 msgid "Technical field for workcenter views"
 msgstr "Campo tecnico per le viste dei centri di lavoro"
+
+#. module: mrp
+#: model:ir.model.fields,help:mrp.field_mrp_bom_line__tracking
+#: model:ir.model.fields,help:mrp.field_mrp_production__product_tracking
+#: model:ir.model.fields,help:mrp.field_mrp_unbuild__has_tracking
+#: model:ir.model.fields,help:mrp.field_mrp_workorder__product_tracking
+msgid ""
+"Technical field holding the tracking method. False on a storable product "
+"means it's tracked by quantity only."
+msgstr ""
+"Campo tecnico che contiene il metodo di tracciabilità. Il valore \"False\" "
+"su un prodotto stoccabile indica che viene tracciato solo in base alla "
+"quantità."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__reserve_visible
@@ -6143,6 +6283,8 @@ msgstr "L'ordine arretrato %s è stato creato."
 #: model:ir.model.constraint,message:mrp.constraint_mrp_workcenter_barcode_company_uniq
 msgid "The barcode for a workcenter must be unique per company."
 msgstr ""
+"Il codice a barre di un centro di lavoro deve essere univoco per ogni "
+"azienda."
 
 #. module: mrp
 #. odoo-python
@@ -6165,6 +6307,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "The day after tomorrow"
 msgstr "Dopodomani"
+
+#. module: mrp
+#. odoo-python
+#: code:addons/mrp/models/mrp_production.py:0
+msgid "The end date cannot be set in the future."
+msgstr "La data di fine non può essere impostata in un momento futuro."
 
 #. module: mrp
 #. odoo-python
@@ -6339,7 +6487,6 @@ msgstr "Non ci sono componenti da consumare. Sei sicuro di voler continuare?"
 
 #. module: mrp
 #. odoo-python
-#: code:addons/mrp/models/mrp_workorder.py:0
 #: code:addons/mrp/report/mrp_report_bom_structure.py:0
 msgid "There is no defined calendar on workcenter %s."
 msgstr "Non è stato definito nessun calendario per il centro di lavoro %s."
@@ -6360,6 +6507,8 @@ msgstr "Ancora nessun movimento di prodotto"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "This MO cannot be planned because it has no Work Orders to Plan."
 msgstr ""
+"Questo ordine di produzione non può essere pianificato perché non presenta "
+"ordini di lavoro da pianificare."
 
 #. module: mrp
 #. odoo-python
@@ -6573,6 +6722,7 @@ msgstr "Da pianificare"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
+#: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_editable_view
 msgid "To Produce"
 msgstr "Da produrre"
 
@@ -6580,7 +6730,7 @@ msgstr "Da produrre"
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
 msgid "To Replenish"
-msgstr ""
+msgstr "Da rifornire"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__search_date_category__today
@@ -6650,6 +6800,11 @@ msgstr "Totale ordini in ritardo"
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__workorder_blocked_count
 msgid "Total Pending Orders"
 msgstr "Totale ordini in attesa"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_view_backorders
+msgid "Total Produced"
+msgstr "Totale prodotto"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
@@ -6729,8 +6884,8 @@ msgstr "Documento di tracciabilità"
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__product_tracking
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__has_tracking
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__product_tracking
-msgid "Tracking"
-msgstr "Monitoraggio"
+msgid "Tracking Method"
+msgstr "Metodo di tracciamento"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_picking
@@ -6741,6 +6896,11 @@ msgstr "Trasferimento"
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Transfers"
 msgstr "Trasferimenti"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__barcode_format
+msgid "Type"
+msgstr "Tipologia"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__code
@@ -6754,6 +6914,26 @@ msgstr "Tipo di operazione"
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Tipo di attività eccezione sul record."
+
+#. module: mrp
+#. odoo-python
+#: code:addons/mrp/models/mrp_bom.py:0
+msgid ""
+"Unable to load samples when you already have existing bills of materials"
+msgstr ""
+
+#. module: mrp
+#. odoo-python
+#: code:addons/mrp/models/mrp_production.py:0
+msgid ""
+"Unable to load samples when you already have existing manufacturing orders"
+msgstr ""
+
+#. module: mrp
+#. odoo-python
+#: code:addons/mrp/models/mrp_workcenter.py:0
+msgid "Unable to load samples when you already have existing work centers"
+msgstr ""
 
 #. module: mrp
 #. odoo-python
@@ -6861,8 +7041,8 @@ msgid ""
 msgstr "UdM è l'unità di misura per il controllo del magazzino"
 
 #. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
-#: model_terms:ir.ui.view,arch_db:mrp.report_simple_label4x12
 msgid "Units"
 msgstr "Unità"
 
@@ -6962,6 +7142,11 @@ msgid "Validate"
 msgstr "Valida"
 
 #. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_production__validate_button_style
+msgid "Validate Button Style"
+msgstr "Convalida stile pulsante"
+
+#. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_control_panel/mrp_bom_overview_control_panel.xml:0
 msgid "Variant"
@@ -6971,6 +7156,12 @@ msgstr "Variante"
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "Vendor ABC"
 msgstr "Fornitore ABC"
+
+#. module: mrp
+#. odoo-javascript
+#: code:addons/mrp/static/src/mrp_forecasted/forecast_widget.xml:0
+msgid "View Forecast"
+msgstr ""
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
@@ -6986,7 +7177,7 @@ msgstr "Visibile a tutti"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move_line__visual_lot_name
 msgid "Visual Pre-generated Lot"
-msgstr ""
+msgstr "Lotto pregenerato visivo"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__reservation_state__confirmed
@@ -7129,6 +7320,12 @@ msgid "Work Center"
 msgstr "Centro di lavoro"
 
 #. module: mrp
+#. odoo-python
+#: code:addons/mrp/models/mrp_workcenter.py:0
+msgid "Work Center Blocked: %s"
+msgstr "Centro di lavoro bloccato: %s"
+
+#. module: mrp
 #: model:ir.model,name:mrp.model_mrp_workcenter_capacity
 msgid "Work Center Capacity"
 msgstr "Capacità centro di lavoro"
@@ -7148,6 +7345,12 @@ msgstr "Carichi centro di lavoro"
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
 msgid "Work Center Name"
 msgstr "Nome centro di lavoro"
+
+#. module: mrp
+#. odoo-python
+#: code:addons/mrp/models/mrp_workcenter.py:0
+msgid "Work Center Unblocked"
+msgstr "Centro di lavoro sbloccato"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_routing_workcenter
@@ -7576,16 +7779,6 @@ msgstr ""
 "Configurazione / Perdite di produttività."
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_production.py:0
-msgid ""
-"You need to supply Lot/Serial Number for products and 'consume' them: %"
-"(missing_products)s"
-msgstr ""
-"È necessario fornire il numero di lotto/serie per i prodotti e "
-"\"utilizzarli\": %(missing_products)s"
-
-#. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_backorder
 msgid "You produced less than the initial demand"
 msgstr "La produzione è inferiore alla domanda iniziale"
@@ -7607,11 +7800,63 @@ msgstr ""
 "direttamente la quantità del prodotto kit."
 
 #. module: mrp
-#: model:ir.model.fields.selection,name:mrp.selection__stock_picking_type__done_mrp_lot_label_to_print__zpl
-#: model:ir.model.fields.selection,name:mrp.selection__stock_picking_type__generated_mrp_lot_label_to_print__zpl
-#: model:ir.model.fields.selection,name:mrp.selection__stock_picking_type__mrp_product_label_to_print__zpl
-msgid "ZPL"
-msgstr "ZPL"
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__zpl_preview
+msgid "ZPL Preview"
+msgstr "Anteprima ZPL"
+
+#. module: mrp
+#: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__zpl_template
+msgid "ZPL Template"
+msgstr "Modello ZPL"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid "^FO14,67^BY2^BCN,74,N^FH^FD"
+msgstr "^FO14,67^BY2^BCN,74,N^FH^FD"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid "^FO14,90^A0N,22^FB378,1,0,C^FDNo barcode available^FS"
+msgstr "^FO14,90^A0N,22^FB378,1,0,C^FDNessun codice a barre disponibile^FS"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid "^FO222,159^A0N,21,16^FB170,1,0,R^FH^FD"
+msgstr "^FO222,159^A0N,21,16^FB170,1,0,R^FH^FD"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid "^FS"
+msgstr "^FS"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid ""
+"^FS\n"
+"^FO14,159^A0N,21,16^FB170,1,0,L^FH^FD"
+msgstr ""
+"^FS\n"
+"^FO14,159^A0N,21,16^FB170,1,0,L^FH^FD"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid ""
+"^FS\n"
+"^FO250,23^A0N,23,18^FB142,1,0,R^FH^FD"
+msgstr ""
+"^FS\n"
+"^FO250,23^A0N,23,18^FB142,1,0,R^FH^FD"
+
+#. module: mrp
+#: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
+msgid ""
+"^PW406\n"
+"^LL203\n"
+"^FO14,23^A0N,23^FB235,1,0,L^FH^FD"
+msgstr ""
+"^PW406\n"
+"^LL203\n"
+"^FO14,23^A0N,23^FB235,1,0,L^FH^FD"
 
 #. module: mrp
 #. odoo-python
@@ -7664,12 +7909,6 @@ msgstr ""
 
 #. module: mrp
 #. odoo-python
-#: code:addons/mrp/models/mrp_production.py:0
-msgid "manufacturing order"
-msgstr "ordine di produzione"
-
-#. module: mrp
-#. odoo-python
 #: code:addons/mrp/report/stock_allocation_report.py:0
 msgid "manufacturing orders"
 msgstr "ordini di produzione"
@@ -7715,176 +7954,3 @@ msgstr "durata reale"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "split"
 msgstr "divisi"
-
-#~ msgid "Allocation Report Labels"
-#~ msgstr "Etichette resoconto allocazione"
-
-#~ msgid "Allocation Report for Manufacturing Orders"
-#~ msgstr "Resoconto allocazione per ordini di produzione"
-
-#~ msgid "Create backorder"
-#~ msgstr "Crea ordine residuo"
-
-#~ msgid "MRP Reception Report"
-#~ msgstr "Rendiconto ricezione MRP"
-
-#~ msgid "No Backorder"
-#~ msgstr "Nessun ordine residuo"
-
-#~ msgid "Operation Category"
-#~ msgstr "Categoria operazione"
-
-#~ msgid "Produce All"
-#~ msgstr "Produci tutto"
-
-#~ msgid "Set Quantities & Validate"
-#~ msgstr "Configura quantità e convalida"
-
-#~ msgid "Show Produce"
-#~ msgstr "Mostra Produci"
-
-#~ msgid "Show Produce All"
-#~ msgstr "Mostra Produci tutti"
-
-#~ msgid "Stock Reception Report"
-#~ msgstr "Rapporto di ricezione giacenze"
-
-#~ msgid "Technical field to check if produce all button can be shown"
-#~ msgstr ""
-#~ "Campo tecnico per verificare se il pulsante produci tutto può essere "
-#~ "mostrato"
-
-#~ msgid "Technical field to check if produce button can be shown"
-#~ msgstr ""
-#~ "Campo tecnico per verificare se il pulsante produci può essere mostrato"
-
-#~ msgid "Use Reception Report with Manufacturing Orders"
-#~ msgstr "Usa il resoconto di ricezione con gli ordini di produzione"
-
-#~ msgid ""
-#~ "View and allocate production quantities to customer orders or other "
-#~ "manufacturing orders"
-#~ msgstr ""
-#~ "Visualizza e assegna le quantità per la produzione agli ordini dei "
-#~ "clienti o ad altri ordini di produzione"
-
-#~ msgid "Check availability"
-#~ msgstr "Controlla disponibilità"
-
-#~ msgid ""
-#~ "Create operation level dependencies that will influence both planning and "
-#~ "the status of work orders upon MO confirmation. If this feature is "
-#~ "ticked, and nothing is specified, Odoo will assume that all operations "
-#~ "can be started simultaneously."
-#~ msgstr ""
-#~ "Crea dipendenze a livello di operazione che influenzano sia la "
-#~ "pianificazione che lo stato degli ordini di lavoro alla conferma "
-#~ "dell'ordine di produzione. Se questa funzione è spuntata e non viene "
-#~ "specificato nulla, Odoo presuppone che tutte le operazioni possano essere "
-#~ "avviate contemporaneamente."
-
-#~ msgid "Custom Work Order Dependencies"
-#~ msgstr "Dipendenze personalizzate ordine di lavoro"
-
-#~ msgid "MO Cancelled"
-#~ msgstr "OdP annullato"
-
-#~ msgid "MO Confirmed"
-#~ msgstr "OdP confermato"
-
-#~ msgid "MO Done"
-#~ msgstr "OdP completato"
-
-#~ msgid "MO Planned"
-#~ msgstr "OdP pianificato"
-
-#~ msgid "MO Progress"
-#~ msgstr "Avanzamento OdP"
-
-#~ msgid "MO To Close"
-#~ msgstr "OdP da chiudere"
-
-#~ msgid "Operation Dependencies"
-#~ msgstr "Dipendenze operazione"
-
-#~ msgid ""
-#~ "Set the order that work orders should be processed in. Activate the "
-#~ "feature within each BoM's Miscellaneous tab"
-#~ msgstr ""
-#~ "Configura l'ordini in cui vuoi che vengano elaborati gli ordini di "
-#~ "lavoro. Attiva la funzionalità per ogni scheda miscellanea DiBa."
-
-#, fuzzy
-#~ msgid "Show BoM Lines"
-#~ msgstr "Mostra righe DiBa"
-
-#~ msgid "The number of products already handled by this work order"
-#~ msgstr "Il numero di prodotti già gestiti da questo ordine di lavoro"
-
-#, fuzzy
-#~ msgid "Time Remaining"
-#~ msgstr "Tempo restante"
-
-#~ msgid "Total To Consume"
-#~ msgstr "Totale da consumare"
-
-#~ msgid "Unbuild: %s"
-#~ msgstr "Disassembla: %s"
-
-#~ msgid "Use Operation Dependencies"
-#~ msgstr "Usa dipendenze operazioni"
-
-#~ msgid "Website Messages"
-#~ msgstr "Messaggi sito web"
-
-#~ msgid "Website communication history"
-#~ msgstr "Cronologia comunicazioni sito web"
-
-#~ msgid "days"
-#~ msgstr "giorni"
-
-#~ msgid "Final Location from procurement"
-#~ msgstr "Ubicazione definitiva dal rifornimento"
-
-#~ msgid ""
-#~ "<p class=\"o_view_nocontent_smiling_face\">\n"
-#~ "                        Upload files to your product\n"
-#~ "                    </p><p>\n"
-#~ "                        Use this feature to store any files, like "
-#~ "drawings or specifications.\n"
-#~ "                    </p>"
-#~ msgstr ""
-#~ "<p class=\"o_view_nocontent_smiling_face\">\n"
-#~ "                        Caricare file per il prodotto\n"
-#~ "                    </p><p>\n"
-#~ "                        Usare questa funzionalità per memorizzare "
-#~ "qualsiasi file, come i disegni o le specifiche.\n"
-#~ "                    </p>"
-
-#~ msgid "Attachments Count"
-#~ msgstr "Numero allegati"
-
-#~ msgid "Files attached to the product."
-#~ msgstr "I file sono stati allegati al prodotto."
-
-#~ msgid "Hidden"
-#~ msgstr "Nascosto"
-
-#~ msgid ""
-#~ "Leave hidden if document only accessible on product form.\n"
-#~ "Select Bill of Materials to visualise this document as a product "
-#~ "attachment when this product is in a bill of material."
-#~ msgstr ""
-#~ "Lascia nascosto se il documento è accessibile solo nella scheda "
-#~ "prodotto.\n"
-#~ "Seleziona le Distinte base per visualizzare il documento come allegato al "
-#~ "prodotto quando questo è presente in una distinta base."
-
-#~ msgid "MRP : Visible at"
-#~ msgstr "MRP: visibile per"
-
-#~ msgid "Product Attachments"
-#~ msgstr "Allegati prodotto"
-
-#~ msgid "Product Document"
-#~ msgstr "Documento prodotto"

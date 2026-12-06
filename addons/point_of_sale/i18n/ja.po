@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-02 09:51+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -26,6 +26,14 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Weblate 2026.8.1\n"
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_session.py:0
+msgid ""
+"\n"
+"Opening Notes: %s"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -39,7 +47,7 @@ msgstr " (返金)"
 #: code:addons/point_of_sale/receipt/pos_order_receipt.py:0
 #: code:addons/point_of_sale/static/src/app/models/pos_order_line.js:0
 msgid " (after discount)"
-msgstr ""
+msgstr "（割引後）"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -47,7 +55,7 @@ msgstr ""
 #: code:addons/point_of_sale/receipt/pos_order_receipt.py:0
 #: code:addons/point_of_sale/static/src/app/models/pos_order_line.js:0
 msgid " (before discount)"
-msgstr ""
+msgstr "（割引前）"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -58,7 +66,7 @@ msgstr "% 値引"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_orderline_receipt_information
 msgid "% discount off on"
-msgstr ""
+msgstr "% 割引 対象:"
 
 #. module: point_of_sale
 #. odoo-python
@@ -86,7 +94,7 @@ msgstr "%(old_pm)sが %(new_pm)s に変わりました (%(old_amount)sに関し�
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_payment_method.py:0
 msgid "%(payment_method)s POS session %(session)s"
-msgstr ""
+msgstr "%(payment_method)sのPOSセッション%(session)s"
 
 #. module: point_of_sale
 #. odoo-python
@@ -110,7 +118,7 @@ msgstr "%(refunded_order)s 返金"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/order_summary/order_summary.js:0
 msgid "%s + Others"
-msgstr ""
+msgstr "%s + その他"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -179,25 +187,25 @@ msgstr "%s 更新は許可されていません"
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "(%(price_excl)s) + %(amount)s = %(price_recalc)s incl."
-msgstr ""
+msgstr "(%(price_excl)s) + %(amount)s = %(price_recalc)s (税込)"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "(%(price_excl)s) × %(factor)s = %(price_recalc)s incl."
-msgstr ""
+msgstr "(%(price_excl)s) × %(factor)s = %(price_recalc)s (税込)"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "(%(price_incl)s) ÷ %(factor)s = %(price_excl)s excl."
-msgstr ""
+msgstr "(%(price_incl)s) ÷ %(factor)s = %(price_excl)s (税抜)"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "(%(price_incl)s) − %(amount)s = %(price_excl)s excl."
-msgstr ""
+msgstr "(%(price_incl)s) − %(amount)s = %(price_excl)s (税抜)"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_change_receipt
@@ -290,19 +298,19 @@ msgstr "コットンデニムの5ポケット・ジーンズ。"
 msgid ""
 "<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
 "                    <t t-set=\"client_name\" t-"
-"value=\"object.partner_id.name\"/>\n"
+"value=\"object.partner_id.name\"></t>\n"
 "                    <t t-set=\"store_name\" t-"
-"value=\"object.config_id.name\"/>\n"
+"value=\"object.config_id.name\"></t>\n"
 "                    <t t-set=\"tz\" t-"
-"value=\"object.company_id.partner_id.tz\"/>\n"
+"value=\"object.company_id.partner_id.tz\"></t>\n"
 "                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
-"user.lang\"/>\n"
+"user.lang\"></t>\n"
 "                    <div>\n"
 "                        <t t-if=\"client_name\">Hello <t t-"
 "out=\"client_name\">Client name</t>,</t>\n"
 "                        <t t-else=\"\">Hello,</t>\n"
 "                    </div>\n"
-"                    <br/>\n"
+"                    <br>\n"
 "                    <div>Thank you for purchasing from <t t-"
 "out=\"store_name\">Store name</t>!</div>\n"
 "                    <div>Attached, you will find your receipt for the "
@@ -312,42 +320,41 @@ msgid ""
 "time_format='short',                          lang_code=lg)\">time</t>.</"
 "span>\n"
 "                    </div>\n"
-"                    <br/>\n"
+"                    <br>\n"
 "                    <div>With kind regards,</div>\n"
-"                    <br/>\n"
+"                    <br>\n"
 "                    <t t-out=\"store_name\">Store name</t>\n"
 "                </div>\n"
 "            "
 msgstr ""
 "<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
 "                    <t t-set=\"client_name\" t-"
-"value=\"object.partner_id.name\"/>\n"
+"value=\"object.partner_id.name\"></t>\n"
 "                    <t t-set=\"store_name\" t-"
-"value=\"object.config_id.name\"/>\n"
+"value=\"object.config_id.name\"></t>\n"
 "                    <t t-set=\"tz\" t-"
-"value=\"object.company_id.partner_id.tz\"/>\n"
+"value=\"object.company_id.partner_id.tz\"></t>\n"
 "                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
-"user.lang\"/>\n"
+"user.lang\"></t>\n"
 "                    <div>\n"
-"                        <t t-if=\"client_name\"><t t-"
-"out=\"client_name\">Client name</t>様</t>\n"
-"                        <t t-else=\"\">平素はご愛顧いただきありがとうございま"
+"                        <t t-if=\"client_name\"><t t-out=\"client_name\">顧客"
+"名</t>様</t>\n"
+"                        <t t-else=\"\">いつもご愛顧いただきありがとうございま"
 "す。</t>\n"
 "                    </div>\n"
-"                    <br/>\n"
-"                    <div><t t-out=\"store_name\">店舗名</t>をご利用いただき誠"
-"にありがとうございます。</div>\n"
-"                    <div>添付にて領収書をお送りさせていただきます。<span><t "
-"t-out=\"format_datetime(dt=object.date_order, tz=tz, dt_format=&quot;EEEE d "
-"MMMM&quot;,                          lang_code=lg) or ''\">日付</t> <t t-"
+"                    <br>\n"
+"                    <div>この度は、<t t-out=\"store_name\">Store name</t>!</"
+"div>をご利用いただき、誠にありがとうございました。\n"
+"                    <div>添付にて<span><t t-"
+"out=\"format_datetime(dt=object.date_order, tz=tz, dt_format=&quot;EEEE d "
+"MMMM&quot;,                          lang_code=lg) or ''\">日</t> <t t-"
 "out=\"format_time(time=object.date_order, tz=tz, "
-"time_format='short',                          lang_code=lg)\">時間</t></"
-"span>\n"
+"time_format='short',                          lang_code=lg)\">時</t>のご購入"
+"のレシートをお送りいたしますのでご査収ください。</span>\n"
 "                    </div>\n"
-"                    <br/>\n"
-"                    <div>よろしくお願いいたします。またのご利用をお待ちしてお"
-"ります。</div>\n"
-"                    <br/>\n"
+"                    <br>\n"
+"                    <div>よろしくお願いいたします。</div>\n"
+"                    <br>\n"
 "                    <t t-out=\"store_name\">店舗名</t>\n"
 "                </div>\n"
 "            "
@@ -358,6 +365,8 @@ msgid ""
 "<i class=\"d-none d-md-inline-flex oi oi-filled\" data-icon=\"business\" "
 "title=\"Company\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline-flex oi oi-filled\" data-icon=\"business\" "
+"title=\"会社\"/>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_partner_form_pos_ui
@@ -365,6 +374,8 @@ msgid ""
 "<i class=\"d-none d-md-inline-flex oi oi-filled\" data-icon=\"mail\" "
 "title=\"Email\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline-flex oi oi-filled\" data-icon=\"mail\" "
+"title=\"メール\"/>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_partner_form_pos_ui
@@ -372,6 +383,8 @@ msgid ""
 "<i class=\"d-none d-md-inline-flex oi oi-filled\" data-icon=\"phone\" "
 "title=\"Phone\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline-flex oi oi-filled\" data-icon=\"phone\" "
+"title=\"電話\"/>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -393,6 +406,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"payments\" role=\"img\" aria-label=\"Currency\" "
 "title=\"Currency\"/>"
 msgstr ""
+"<i class=\"oi\" data-icon=\"payments\" role=\"img\" aria-label=\"Currency\" "
+"title=\"通貨\"/>"
 
 #. module: point_of_sale
 #. odoo-python
@@ -437,27 +452,27 @@ msgstr ""
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_printer_kanban
 msgid "<span class=\"text-muted\">No Categories</span>"
-msgstr ""
+msgstr "<span class=\"text-muted\">カテゴリなし</span>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_pricelist_view_kanban_pos
 msgid "<span class=\"text-muted\">No Company Selected</span>"
-msgstr ""
+msgstr "<span class=\"text-muted\">会社が選択されていません</span>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_pricelist_view_kanban_pos
 msgid "<span class=\"text-muted\">No Country Groups</span>"
-msgstr ""
+msgstr "<span class=\"text-muted\">国グループなし</span>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_payment_method_kanban
 msgid "<span class=\"text-muted\">No Journal</span>"
-msgstr ""
+msgstr "<span class=\"text-muted\">仕訳帳なし</span>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_payment_method_kanban
 msgid "<span class=\"text-muted\">No Point of Sale</span>"
-msgstr ""
+msgstr "<span class=\"text-muted\">POSなし</span>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_preset_form
@@ -491,7 +506,7 @@ msgstr "<span>残高</span>"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_config_kanban
 msgid "<span>Closing</span>"
-msgstr "<span>クローズ</span>"
+msgstr "<span>締め処理中</span>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_config_kanban
@@ -534,11 +549,6 @@ msgid "<strong>Amount of discounts</strong>:"
 msgstr "<strong>値引金額</strong>:"
 
 #. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
-msgid "<strong>Amounting to:</strong>"
-msgstr "<strong>金額:</strong>"
-
-#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_change_receipt
 msgid "<strong>CUSTOMER NOTE</strong>"
 msgstr "<strong>顧客メモ</strong>"
@@ -546,7 +556,7 @@ msgstr "<strong>顧客メモ</strong>"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 msgid "<strong>Config names: </strong>"
-msgstr ""
+msgstr "<strong>設定名</strong>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -577,12 +587,17 @@ msgstr "<strong>セッション開始メモ:</strong>"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
 msgid "<strong>Receipt</strong>"
-msgstr ""
+msgstr "<strong>レシート</strong>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.report_invoice_document
 msgid "<strong>Source Invoice</strong>"
 msgstr "<strong>参照元顧客請求書</strong>"
+
+#. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
+msgid "<strong>Total:</strong>"
+msgstr ""
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -599,6 +614,24 @@ msgstr "<sup title=\"Only works for online and self order\">?</sup>"
 #: code:addons/point_of_sale/static/src/app/utils/order_payment_validation.js:0
 msgid "? Clicking \"Confirm\" will validate the payment."
 msgstr "? \"確定\" をクリックすると、支払いが検証されます。"
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_order.py:0
+msgid "A customer is required on the order to create an invoice."
+msgstr "請求書を作成するには、オーダに顧客が必要です。"
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_payment_method.py:0
+msgid "A customer is required to use the payment method %s."
+msgstr "支払方法 %s を使用するには、顧客が必要です。"
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_payment.py:0
+msgid "A customer must be set on the order to pay with a customer account."
+msgstr "顧客アカウントで支払うには、オーダに顧客を設定する必要があります。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__uuid
@@ -623,19 +656,19 @@ msgstr "この uuid による支払いはすでに存在します"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_preset.py:0
 msgid "A percentage service fee must be between 0% and 100%."
-msgstr ""
+msgstr "サービス手数料(パーセント)は0% ~ 100%の間で設定してください。"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_preset.py:0
 msgid "A service fee requires a non-negative amount."
-msgstr ""
+msgstr "サービス料には負でない金額(0以上)を入力してください。"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_preset.py:0
 msgid "A service fee requires a service fee product."
-msgstr ""
+msgstr "サービス料にはサービス料プロダクトが必要です。"
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.action_pos_session
@@ -651,8 +684,8 @@ msgid ""
 "A session is currently opened for this PoS. Some settings can only be "
 "changed after the session is closed."
 msgstr ""
-"現在、このPoSのセッションが開かれています。一部の設定は、セッションが閉じられ"
-"た後にのみ変更できます。"
+"このPOSでは現在セッションが開始されています。一部の設定は、セッション締め後に"
+"のみ変更できます。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_order__sequence_number
@@ -720,20 +753,20 @@ msgstr "Stripe決済端末での支払いを受け付ける"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+msgid "Accept payments with a SumUp payment terminal"
+msgstr ""
+
+#. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Accept payments with an Adyen payment terminal"
 msgstr "Adyen決済端末での支払いを受け付ける"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "Access Denied"
 msgstr "アクセスが拒否されました。"
-
-#. module: point_of_sale
-#: model:ir.model,name:point_of_sale.model_res_groups
-msgid "Access Groups"
-msgstr ""
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__access_token
@@ -745,7 +778,7 @@ msgstr "アクセストークン"
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid ""
 "Access printer configuration panel by putting this URL in your search bar:"
-msgstr ""
+msgstr "このURLを検索バーに入力して、プリンタ設定パネルにアクセスしてください:"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -754,6 +787,8 @@ msgid ""
 "Access the below URL but replace [printer_ip] with your current Printer IP "
 "address"
 msgstr ""
+"以下のURLにアクセスし、[printer_ip]をご利用の現在のプリンタIPアドレスに置き換"
+"えてください"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__access_warning
@@ -792,7 +827,7 @@ msgstr "会計"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Accounting settings for PoS"
-msgstr ""
+msgstr "POS用会計設定"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__message_needaction
@@ -870,12 +905,7 @@ msgstr "追加"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_quick_create/product_quick_create_dialog.xml:0
 msgid "Add & New"
-msgstr ""
-
-#. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
-msgid "Add Printer"
-msgstr "プリンタを追加"
+msgstr "追加して新規"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -903,7 +933,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Add a closing note..."
-msgstr "終了ノートを追加..."
+msgstr "締めメモを追加…"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -998,7 +1028,7 @@ msgstr "%(payment_method)s を %(amount)s追加しました"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_preset_form
 msgid "Additional Fee"
-msgstr ""
+msgstr "追加料金"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
@@ -1104,6 +1134,8 @@ msgid ""
 "records (products, pricelists, pricelist rules, …), this can take several "
 "minutes."
 msgstr ""
+"すべてのデータがサーバから再ダウンロードされます。レコード数が多いデータベー"
+"ス(プロダクト、価格表、価格表ルールなど)では、数分かかることがあります。"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -1136,6 +1168,11 @@ msgstr "すべての販売明細"
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Allow"
 msgstr "許可"
+
+#. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+msgid "Allow Bookings"
+msgstr ""
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -1213,13 +1250,7 @@ msgstr ""
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__amount_currency
 msgid "Amount in currency"
-msgstr ""
-
-#. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/number_popup/number_popup.js:0
-msgid "Amount of guests"
-msgstr "ゲスト人数"
+msgstr "通貨金額"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_order_tree
@@ -1311,7 +1342,7 @@ msgstr "このPOSについては、すでに別のセッションが開かれて
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "Any shop"
 msgstr "すべての店舗"
 
@@ -1352,6 +1383,18 @@ msgstr "顧客が支払いを望んでいることを確認しますか"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
+msgid "Are you sure you want to cancel the ongoing payment?"
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
+msgid "Are you sure you want to force the ongoing payment?"
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/tip_screen/tip_screen.js:0
 msgid "Are you sure?"
 msgstr "間違いありませんか?"
@@ -1375,7 +1418,7 @@ msgstr "時点:"
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_config__session_closing_mode__closing
 msgid "At closing"
-msgstr ""
+msgstr "クローズ時"
 
 #. module: point_of_sale
 #. odoo-python
@@ -1413,12 +1456,12 @@ msgstr "属性"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__module_l10n_at_pos
 msgid "Austria Fiscalization"
-msgstr ""
+msgstr "オーストリア会計監査"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Austria Fiskaly"
-msgstr ""
+msgstr "オーストリアFiskaly"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -1452,6 +1495,7 @@ msgstr "自動レシート印刷"
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_use_download_invoice
 msgid "Automatically download the invoice PDF when an order is invoiced."
 msgstr ""
+"オーダが請求書発行された際に、請求書のPDFを自動的にダウンロードします。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_printer__use_cashdrawer
@@ -1558,6 +1602,7 @@ msgstr "戻る"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/login_screen/login_screen.js:0
 msgid "Backend"
 msgstr "バックエンド"
@@ -1592,7 +1637,7 @@ msgstr "ベーグル"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "Bakery"
 msgstr "ベーカリー"
 
@@ -1623,27 +1668,27 @@ msgstr "銀行アプリ (QRコード)"
 #: model:ir.model,name:point_of_sale.model_account_bank_statement
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__bank_statement_id
 msgid "Bank Statement"
-msgstr ""
+msgstr "銀行取引明細書"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_account_bank_statement_line
-msgid "Bank Statement Line"
-msgstr "銀行取引明細書内容"
+msgid "Bank Transaction"
+msgstr "銀行取引"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__bank_statement_line_ids
-msgid "Bank Statement Lines"
-msgstr ""
+msgid "Bank Transactions"
+msgstr "銀行取引"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Bank difference for %(pm)s in %(session)s"
-msgstr ""
+msgstr "%(pm)sの銀行差額( %(session)s)"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "Bar"
 msgstr "バー"
 
@@ -1663,8 +1708,8 @@ msgstr ""
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
-msgid "Barcode Nomenclature"
-msgstr "バーコード表現ルール"
+msgid "Barcode Format"
+msgstr ""
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_barcode_rule
@@ -1691,7 +1736,7 @@ msgstr "ベース"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_preset__service_fee_based_on
 msgid "Based on"
-msgstr ""
+msgstr "基準"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1704,6 +1749,12 @@ msgstr "Chromiumベースのブラウザでのみ動作することに注意し�
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Before 19.1:"
 msgstr "19.1以前:"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "Bill"
+msgstr "請求書"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__iface_printbill
@@ -1744,21 +1795,12 @@ msgstr "ブルーベリーマフィン"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
-msgid "Booking"
-msgstr "予約"
-
-#. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid ""
-"Boost your sales with multiple kinds of programs: Coupons, Promotions, Gift "
+"Boost your sales with multiple types of programs: Coupons, Promotions, Gift "
 "Card, Loyalty. Specific conditions can be set (products, customers, minimum "
 "purchase amount, period). Rewards can be discounts (% or amount) or free "
 "products."
 msgstr ""
-"クーポン、プロモーション、ギフトカード、ロイヤリティなど、様々なキャンペーン"
-"で売上を向上させます。特定な条件を設定できます (プロダクト、お客様、最低購入"
-"数、期間)。リワードとしては、値引 (%又は値引額)や無料プロダクトを提供できま"
-"す。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__card_brand
@@ -1769,6 +1811,12 @@ msgstr "カードのブランド"
 #: model:pos.category,name:point_of_sale.pos_category_breads
 msgid "Breads"
 msgstr "パン"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "Break Combo"
+msgstr "コンボを解除"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1807,7 +1855,7 @@ msgstr "キャンセル済"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_sale_details_receipt
 msgid "CANCELLED:"
-msgstr ""
+msgstr "キャンセル済:"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_cash_move_receipt
@@ -1828,6 +1876,7 @@ msgstr "金額がゼロの場合、QRコードを作成できません"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/select_default_payment_method_popup/select_default_payment_method_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/select_default_printer_popup/select_default_printer_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
@@ -1835,6 +1884,8 @@ msgid "Cancel"
 msgstr "キャンセル"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 #: model:ir.actions.server,name:point_of_sale.pos_order_set_cancel
 msgid "Cancel Order"
 msgstr "オーダをキャンセル"
@@ -1865,7 +1916,7 @@ msgstr "オーダ明細を編集できません"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/order_summary/order_summary.js:0
 msgid "Cannot modify a service fee"
-msgstr ""
+msgstr "サービス料は変更できません"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1963,13 +2014,7 @@ msgstr "現金 洋服店"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "Cash Control - %s"
-msgstr ""
-
-#. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
-msgid "Cash Count"
-msgstr "現金カウント"
+msgstr "現金管理 - %s"
 
 #. module: point_of_sale
 #. odoo-python
@@ -1985,12 +2030,7 @@ msgstr "入金"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
-msgid "Cash In / Out"
-msgstr "現金入金/出金"
-
-#. module: point_of_sale
-#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Cash In/Out"
 msgstr "キャッシュイン/アウト"
@@ -2032,7 +2072,7 @@ msgstr "現金レシート"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__current_cash_register_balance
 msgid "Cash Register"
-msgstr ""
+msgstr "キャッシュレジスタ"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -2043,7 +2083,7 @@ msgstr "現金丸め："
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Cash Statement for %(method_name)s in %(session)s"
-msgstr ""
+msgstr "現金明細 %(method_name)s (%(session)s)"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2061,6 +2101,12 @@ msgstr "現金管理 - オープニング"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Cash correction from %(session)s"
+msgstr "%(session)sからの現金調整"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
+msgid "Cash details"
 msgstr ""
 
 #. module: point_of_sale
@@ -2074,6 +2120,12 @@ msgstr "キャッシュドロワーが開きました (%(ACTION)s)"
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "Cash in / out"
 msgstr "現金入金/出金"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.js:0
+msgid "Cash in/out"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2148,7 +2200,7 @@ msgstr ""
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_printer_kanban
 msgid "Categories:"
-msgstr ""
+msgstr "カテゴリ:"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2231,7 +2283,7 @@ msgstr "プリンタの接続状態を要確認："
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__cash_control
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_cash_control
 msgid "Check the amount of the cashbox at opening and closing."
-msgstr "開閉時にキャッシュボックスの金額を確認してください。"
+msgstr "開始時と締め時に、キャッシュドロワーの金額を確認します。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2297,7 +2349,7 @@ msgstr "顧客を選択"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/chose_combo_popup/chose_combo_popup.xml:0
 msgid "Choose a combo to apply"
-msgstr ""
+msgstr "適用するコンボを選択"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -2328,7 +2380,7 @@ msgstr "適用したい税を選択してください"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.xml:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.xml:0
 msgid "Choose your store"
 msgstr "店舗を選ぶ"
 
@@ -2361,7 +2413,7 @@ msgstr "クラッシックな革ベルト、どんなワードローブにも必
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Click here to close the session"
-msgstr "セッションを終了するにはここをクリックしてください"
+msgstr "セッションを締めるにはここをクリック"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__barcode_rule__type__client
@@ -2385,6 +2437,7 @@ msgstr "クローズ"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Close Register"
 msgstr "レジ締め"
@@ -2392,24 +2445,18 @@ msgstr "レジ締め"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_session_form
 msgid "Close Session & Post Entries"
-msgstr "セッションクローズ & 記帳"
+msgstr "セッションを締めて仕訳を記帳"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Close debug widget"
-msgstr "デバッグウィジットをクローズ"
+msgstr "デバッグウィジェットを閉じる"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_session__state__closed
 msgid "Closed & Posted"
-msgstr "クローズ済・記帳済"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_session.py:0
-msgid "Closed Register"
-msgstr "レジ締め完了"
+msgstr "締め済・記帳済"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -2487,8 +2534,14 @@ msgid "Closing note"
 msgstr "クロージングメモ"
 
 #. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_session.py:0
+msgid "Closing notes: %s\n"
+msgstr ""
+
+#. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 #: model:product.category,name:point_of_sale.product_category_clothes
 msgid "Clothes"
 msgstr "服"
@@ -2611,6 +2664,11 @@ msgid "Complete Name"
 msgstr ""
 
 #. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
+msgid "Complete your information:"
+msgstr ""
+
+#. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "Computed tax amount: %(price_excl)s → %(price_recalc)s incl."
@@ -2637,11 +2695,6 @@ msgstr "構成設定"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
 msgid "Configuration"
 msgstr "設定"
-
-#. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
-msgid "Configurations &gt; Settings"
-msgstr "設定 &gt; 管理設定"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_config_kanban
@@ -2671,6 +2724,7 @@ msgstr "少なくとも1つのPOSを構成します。"
 #: code:addons/point_of_sale/static/src/app/components/popups/error_dialog/error_dialog.js:0
 #: code:addons/point_of_sale/static/src/app/components/popups/money_details_popup/money_details_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/number_popup/number_popup.js:0
+#: code:addons/point_of_sale/static/src/app/components/popups/select_default_payment_method_popup/select_default_payment_method_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/select_default_printer_popup/select_default_printer_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/components/tour_selector_popup/tour_selector_popup.xml:0
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_confirm_action_wizard
@@ -2693,12 +2747,6 @@ msgid "Connect a compatible scale directly via USB to this device"
 msgstr ""
 
 #. module: point_of_sale
-#: model:ir.model.fields,help:point_of_sale.field_pos_config__preparation_devices
-#: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_preparation_devices
-msgid "Connect preparation printers to print to the bar, kitchen,..."
-msgstr "バーやキッチンなどに印刷するための調理用プリンターを接続します..."
-
-#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Connect preparation printers to your PoS"
@@ -2718,18 +2766,13 @@ msgid "Connect printers to your PoS"
 msgstr "POSにプリンタを接続"
 
 #. module: point_of_sale
-#: model:ir.model.fields,help:point_of_sale.field_pos_config__other_devices
-#: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_other_devices
-msgid "Connect printers to your PoS."
-msgstr "POSにプリンタを接続します。"
-
-#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Connected Devices"
 msgstr "接続デバイス設定"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.js:0
 #: code:addons/point_of_sale/static/src/app/utils/error_handlers.js:0
 msgid "Connection Lost"
 msgstr "接続がなくなりました"
@@ -2820,9 +2863,9 @@ msgid "Conversion rate from company currency to order currency."
 msgstr "会社の通貨から注文通貨への換算レート。"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_session.py:0
-msgid "Convert POS Order to Invoice"
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/loader/critical_pos_error/critical_pos_error.xml:0
+msgid "Copy to clipboard"
 msgstr ""
 
 #. module: point_of_sale
@@ -2837,12 +2880,6 @@ msgid "Cost:"
 msgstr "原価:"
 
 #. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
-msgid "Count"
-msgstr "カウント"
-
-#. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_preset__count_linked_config
 msgid "Count Linked Config"
 msgstr "数量関連設定"
@@ -2853,17 +2890,9 @@ msgid "Count Linked Orders"
 msgstr "関連オーダ数"
 
 #. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 msgid "Counted"
 msgstr "棚卸数量"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_order.py:0
-msgid "Counterpart for invoice payment %s"
-msgstr ""
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_res_country
@@ -2926,6 +2955,12 @@ msgstr "手動で作成"
 #. odoo-python
 #: code:addons/point_of_sale/models/res_partner.py:0
 msgid "Create Partner"
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
+msgid "Create Product"
 msgstr ""
 
 #. module: point_of_sale
@@ -3024,6 +3059,7 @@ msgstr "かぎ針編みポンチョ ユニサイズ"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment_method__currency_ids
+#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_payment_method_view_form
 msgid "Currencies"
 msgstr ""
 
@@ -3099,6 +3135,8 @@ msgid "Customer Account"
 msgstr "顧客アカウント"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Customer Display"
 msgstr "顧客表示"
@@ -3133,6 +3171,13 @@ msgstr "顧客請求書"
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "Customer Invoices"
 msgstr "顧客請求書"
+
+#. module: point_of_sale
+#: model:ir.model.fields,field_description:point_of_sale.field_pos_config__welcome_message
+#: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_welcome_message
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+msgid "Customer Message"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3195,7 +3240,7 @@ msgstr "顧客"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__use_custom_receipt_info
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_use_custom_receipt_info
-msgid "Customise info"
+msgid "Customize info"
 msgstr ""
 
 #. module: point_of_sale
@@ -3275,6 +3320,12 @@ msgstr ""
 #: model:ir.model,name:point_of_sale.model_decimal_precision
 msgid "Decimal Precision"
 msgstr "小数精度"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/inputs/numeric_input/numeric_input.xml:0
+msgid "Decrease"
+msgstr ""
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -3399,6 +3450,7 @@ msgstr "検証の遅延"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/cash_move_popup/cash_move_list_popup/cash_move_list_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
 msgid "Delete"
 msgstr "削除"
@@ -3414,6 +3466,12 @@ msgstr "オーダを削除しますか？"
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Delete all indexed DB"
 msgstr "インデックス付きデータベースをすべて削除"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
+msgid "Delete order"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3436,6 +3494,13 @@ msgstr "デモ名"
 #: model:product.template,description_sale:point_of_sale.product_rye_bread_product_template
 msgid "Dense and dark, made with rye flour, perfect for sandwiches."
 msgstr "ライ麦粉を使った濃厚な味わいで、サンドイッチに最適。"
+
+#. module: point_of_sale
+#: model:ir.model.fields,field_description:point_of_sale.field_pos_config__module_pos_deposit
+#: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_module_pos_deposit
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+msgid "Deposit Management"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3481,8 +3546,6 @@ msgid "Device Sequence"
 msgstr "デバイスシーケンス"
 
 #. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__amount_difference
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 msgid "Difference"
@@ -3541,6 +3604,7 @@ msgstr "値引:"
 #: code:addons/point_of_sale/static/src/app/components/popups/text_input_popup/text_input_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/customer_display/customer_display_qr_code_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/partner_list/partner_list.xml:0
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
 msgid "Discard"
 msgstr "破棄"
@@ -3632,7 +3696,6 @@ msgstr "値引"
 #: model:ir.model.fields,field_description:point_of_sale.field_res_country__display_name
 #: model:ir.model.fields,field_description:point_of_sale.field_res_country_state__display_name
 #: model:ir.model.fields,field_description:point_of_sale.field_res_currency__display_name
-#: model:ir.model.fields,field_description:point_of_sale.field_res_groups__display_name
 #: model:ir.model.fields,field_description:point_of_sale.field_res_lang__display_name
 #: model:ir.model.fields,field_description:point_of_sale.field_res_partner__display_name
 #: model:ir.model.fields,field_description:point_of_sale.field_res_users__display_name
@@ -3693,7 +3756,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/order_tracker_dropdown/order_tracker_dropdown.xml:0
 msgid "Done"
-msgstr ""
+msgstr "完了"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3726,15 +3789,10 @@ msgid "Download Logs"
 msgstr ""
 
 #. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
-msgid "Download Receipt"
-msgstr ""
-
-#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
-msgid "Download a report with all the sales of the current PoS Session"
-msgstr "現在のPOSセッションのすべての売上を含むレポートを印刷します"
+msgid "Download Sales Report"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3780,7 +3838,7 @@ msgstr "取引先を編集"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/order_details_dialog/order_details_dialog.xml:0
 msgid "Edit Payment"
-msgstr ""
+msgstr "支払を編集"
 
 #. module: point_of_sale
 #: model:ir.actions.act_window,name:point_of_sale.product_template_action_edit_pos
@@ -3843,7 +3901,7 @@ msgstr "空の注文"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Enable LNA on your database"
-msgstr ""
+msgstr "データベースでLNAを有効化"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__use_fast_payment
@@ -3858,6 +3916,8 @@ msgid ""
 "Enable the “Use Local Network Access” checkbox directly on the printer "
 "configuration."
 msgstr ""
+"プリンタ設定で「ローカルネットワークアクセスを使用」チェックボックスを有効に"
+"します。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_product_product__to_weight
@@ -3868,6 +3928,10 @@ msgid ""
 "of the unit price. This applies to both normal POS usage and when integrated "
 "with a hardware scale."
 msgstr ""
+"このオプションは、プロダクトを重量で販売する場合に有効にしてください。有効に"
+"すると、はかり(スケール)が利用できない場合に「価格」ボタンは単価ではなく数量"
+"を更新します。この動作は、通常のPOS利用時と、ハードウェアのはかりと連携してい"
+"る場合の両方に適用されます。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_details_wizard__end_date
@@ -3899,13 +3963,13 @@ msgstr "次のオーダを処理する前に、払戻しが検証済であるこ
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/partner_list/partner_list.xml:0
 msgid "Enter"
-msgstr ""
+msgstr "入力"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Environment check"
-msgstr ""
+msgstr "環境チェック"
 
 #. module: point_of_sale
 #. odoo-python
@@ -3922,12 +3986,12 @@ msgstr "エラー: インターネット接続がありません"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_price_inclusion_wizard__example_text
 msgid "Example Text"
-msgstr ""
+msgstr "例のテキスト"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
 msgid "Example:"
-msgstr ""
+msgstr "例:"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3948,9 +4012,10 @@ msgstr "PoSデータをエクスポート"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Export data"
-msgstr ""
+msgstr "データをエクスポート"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
@@ -3994,15 +4059,21 @@ msgid "Fast Payment Validation"
 msgstr "迅速な支払い確認"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/product_info_popup/product_info_popup.xml:0
+msgid "Favorite"
+msgstr ""
+
+#. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__use_custom_receipt_info
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_use_custom_receipt_info
 msgid "Fill in if your shop does not have the same info as your company"
-msgstr ""
+msgstr "店舗情報が会社情報と異なる場合に入力してください"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Fill in if your shop has different info from your company"
-msgstr ""
+msgstr "店舗情報が会社情報と異なる場合に入力してください"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4044,12 +4115,12 @@ msgstr ""
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Fiscalization"
-msgstr ""
+msgstr "会計監査"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_preset__service_fee_type__fixed
 msgid "Fixed Price"
-msgstr ""
+msgstr "固定価格"
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_butter_croissant_product_template
@@ -4073,7 +4144,7 @@ msgstr "柔軟な税"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "Floor plan, tips, self order, etc."
 msgstr "フロアプラン、チップ、セルフオーダなど。"
 
@@ -4102,11 +4173,11 @@ msgstr "フォロワー (取引先)"
 #. module: point_of_sale
 #: model:product.category,name:point_of_sale.product_category_food
 msgid "Food"
-msgstr ""
+msgstr "フード"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "Food, but over the counter"
 msgstr "食品、ただし店頭販売"
 
@@ -4139,6 +4210,13 @@ msgid "Force done"
 msgstr "強制終了"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
+#: code:addons/point_of_sale/static/src/app/screens/ticket_screen/order_details_dialog/order_details_dialog.xml:0
+msgid "Forced"
+msgstr ""
+
+#. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_payment__force_outstanding_account_id
 msgid "Forced Outstanding Account"
 msgstr "強制未消込勘定"
@@ -4146,7 +4224,7 @@ msgstr "強制未消込勘定"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__foreign_currency_id
 msgid "Foreign Currency"
-msgstr ""
+msgstr "外国通貨"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4158,12 +4236,7 @@ msgstr "無料"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/product_info_banner/product_info_banner.xml:0
 msgid "Free To Use:"
-msgstr ""
-
-#. module: point_of_sale
-#: model:ir.model.fields,field_description:point_of_sale.field_product_combo__qty_free
-msgid "Free quantity"
-msgstr "無料数量"
+msgstr "利用可能:"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__full_product_name
@@ -4174,7 +4247,7 @@ msgstr "完全なプロダクト名"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/print_popup/print_popup.js:0
 msgid "Full Receipt"
-msgstr ""
+msgstr "フルレシート"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_order__invoice_status__invoiced
@@ -4183,7 +4256,7 @@ msgstr "全額請求済"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "Furniture"
 msgstr "家具"
 
@@ -4208,13 +4281,13 @@ msgstr "チケットにコードを生成"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Generate the accounting entries for your PoS orders."
-msgstr ""
+msgstr "POSオーダの会計仕訳を生成します。"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/scale_screen/scale_screen.xml:0
 msgid "Get Weight"
-msgstr ""
+msgstr "重量を計る"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
@@ -4227,7 +4300,7 @@ msgstr "請求書を入手"
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__basic_receipt
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_basic_receipt
 msgid "Gift Receipt"
-msgstr ""
+msgstr "ギフトレシート"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_category__sequence
@@ -4243,7 +4316,7 @@ msgstr "全体割引"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
 msgid "Global Invoice"
-msgstr ""
+msgstr "グローバル請求書"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4256,7 +4329,7 @@ msgstr "戻る"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Google chrome, Microsoft Edge, Brave, Opera, Arc and others"
-msgstr ""
+msgstr "Google Chrome、Microsoft Edge、Brave、Opera、Arcなど"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4295,7 +4368,7 @@ msgstr "HTTPルーティング"
 #. module: point_of_sale
 #: model:ir.module.module,summary:base.module_point_of_sale
 msgid "Handle checkouts and payments for shops and restaurants."
-msgstr ""
+msgstr "ショップやレストランの会計処理と支払処理"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__has_active_session
@@ -4349,11 +4422,6 @@ msgid "Hide details"
 msgstr "詳細を非表示"
 
 #. module: point_of_sale
-#: model:ir.model.fields,help:point_of_sale.field_res_config_settings__group_pos_preset
-msgid "Hide or show the Presets menu in the Point of Sale configuration."
-msgstr "POS の設定で、プリセットメニューを表示または非表示にします。"
-
-#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Hide pictures in POS"
 msgstr "POSでの画像を非表示にする"
@@ -4381,19 +4449,19 @@ msgstr "オーダの時間帯"
 #: code:addons/point_of_sale/models/pos_config.py:0
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
 msgid "How do you want to display prices?"
-msgstr ""
+msgstr "価格をどのように表示しますか?"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "How to configure my devices properly:"
-msgstr ""
+msgstr "デバイスを適切に設定する方法:"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "How to configure my printers"
-msgstr ""
+msgstr "プリンタの設定方法"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -4474,7 +4542,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:point_of_sale.field_res_country__id
 #: model:ir.model.fields,field_description:point_of_sale.field_res_country_state__id
 #: model:ir.model.fields,field_description:point_of_sale.field_res_currency__id
-#: model:ir.model.fields,field_description:point_of_sale.field_res_groups__id
 #: model:ir.model.fields,field_description:point_of_sale.field_res_lang__id
 #: model:ir.model.fields,field_description:point_of_sale.field_res_partner__id
 #: model:ir.model.fields,field_description:point_of_sale.field_res_users__id
@@ -4622,14 +4689,21 @@ msgid "In order to delete a sale, it must be new or cancelled."
 msgstr "販売を削除するために、それは新規またはキャンセルする必要があります。"
 
 #. module: point_of_sale
+#: model:ir.model.fields,field_description:point_of_sale.field_product_combo__included_qty
+#: model_terms:ir.ui.view,arch_db:point_of_sale.product_combo_view_form
+msgid "Included"
+msgstr ""
+
+#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/tip_screen/tip_screen.js:0
 msgid "Includes a %s tip"
 msgstr ""
 
 #. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.product_combo_view_form
-msgid "Includes free"
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/inputs/numeric_input/numeric_input.xml:0
+msgid "Increase"
 msgstr ""
 
 #. module: point_of_sale
@@ -4642,9 +4716,21 @@ msgstr ""
 "場合と比較できます。"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "Info"
+msgstr ""
+
+#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_template_form_view
 msgid "Information about your product."
 msgstr "プロダクトに関する情報。"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
+msgid "Install App"
+msgstr ""
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.action_pos_payment_method_form
@@ -4755,15 +4841,16 @@ msgid "Invoices"
 msgstr "請求書"
 
 #. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
-msgid "Invoicing confirmation"
-msgstr "請求確認"
-
-#. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__message_is_follower
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__message_is_follower
 msgid "Is Follower"
 msgstr "フォロー中"
+
+#. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_payment_form
+#: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
+msgid "Is Forced"
+msgstr ""
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__is_globally_invoiced
@@ -4823,18 +4910,23 @@ msgid "Is this payment change?"
 msgstr "この支払いは変更されますか?"
 
 #. module: point_of_sale
+#: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__is_forced
+msgid "Is this payment forced?"
+msgstr ""
+
+#. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/account_tax.py:0
 msgid ""
 "It is forbidden to modify a tax used in a POS order not posted. You must "
 "close the POS sessions before modifying the tax."
 msgstr ""
-"掲載されていないPOS注文で使用される税金を変更することは禁じられています。税金"
-"を変更する前に、POSセッションを閉じる必要があります。"
+"未記帳のPOSオーダで使用されている税は変更できません。税を変更する前に、POS"
+"セッションを締めてください。"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "It seems like you do not have enough rights to create a shop."
 msgstr "ショップを作成する権限がありません。"
 
@@ -4848,11 +4940,9 @@ msgstr "データを読み込む権限がないようです。"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/barcode_reader_service.js:0
 msgid ""
-"It seems that no barcode nomenclature is set in your point of sale. You can "
-"add it in the settings of your shop."
+"It seems that no barcode format is set in your point of sale. You can add it "
+"in the settings of your shop."
 msgstr ""
-"POSにバーコード命名規則が設定されていないようです。ショップの設定で追加できま"
-"す。"
 
 #. module: point_of_sale
 #. odoo-python
@@ -4890,6 +4980,24 @@ msgstr "ジーンズコンボ"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_payment_method_view_search
 msgid "Journal"
 msgstr "仕訳帳"
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_payment_method.py:0
+msgid ""
+"Journal '%(journal_name)s' has no incoming payment method, so the payments "
+"of POS method '%(payment_method)s' cannot be recorded. Add a line with the "
+"'Manual Payment' method in the journal's 'Incoming Payments' tab."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_payment_method.py:0
+msgid ""
+"Journal '%(journal_name)s' has no outgoing payment method, so the payments "
+"of POS method '%(payment_method)s' cannot be recorded. Add a line with the "
+"'Manual Payment' method in the journal's 'Outgoing Payments' tab."
+msgstr ""
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_account_move
@@ -4976,7 +5084,7 @@ msgstr "LNA許可ステータス"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "LNA not supported message"
-msgstr ""
+msgstr "LNAはサポートされていません"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__name
@@ -5091,29 +5199,24 @@ msgstr ""
 "仕訳で使用される会社の売掛金勘定(POS用)を上書きします。"
 
 #. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_payment_method_view_form
-msgid "Leave empty to use the receivable account of customer"
-msgstr "顧客の売掛金勘定を使用する場合は空のままにして下さい。"
-
-#. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_payment_method__journal_id
 msgid ""
 "Leave empty to use the receivable account of customer.\n"
 "Defines the journal where to book the accumulated payments (or individual "
 "payment if Identify Customer is true) after closing the session.\n"
 "For cash journal, we directly write to the default account in the journal "
-"via statement lines.\n"
+"via bank transactions.\n"
 "For bank journal, we write to the outstanding account specified in this "
 "payment method.\n"
 "Only cash and bank journals are allowed."
 msgstr ""
-"顧客の売掛金勘定を使用する場合は、空のままにします。\n"
-"セッション終了後、累積支払(または顧客の識別がTRUEの場合は個別支払)を計上する"
-"仕訳を定義します。\n"
-"現金出納帳の場合は、明細行を使用して出納帳のデフォルト勘定に直接書き込みま"
-"す。\n"
+"空欄にすると、顧客の売掛金勘定が使用されます。\n"
+"セッション締め後、蓄積された支払(「顧客を識別」が有効な場合は個別の支払)を記"
+"帳する仕訳帳を定義します。\n"
+"現金仕訳帳の場合、銀行打刻データを通じて仕訳帳のデフォルト勘定に直接書き込ま"
+"れます。\n"
 "銀行仕訳帳の場合、この支払方法で指定された未消込勘定に書き込まれます。\n"
-"現金出納帳と銀行仕訳帳のみが許可されます。"
+"現金仕訳帳および銀行仕訳帳のみが許可されています。"
 
 #. module: point_of_sale
 #: model:product.template,name:point_of_sale.letter_tray_product_template
@@ -5159,7 +5262,7 @@ msgstr "プロダクトと単位のリンク"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Link your printers to your POS (ePOS)"
-msgstr ""
+msgstr "プリンタをPOS (ePOS)に連携"
 
 #. module: point_of_sale
 #. odoo-python
@@ -5176,7 +5279,7 @@ msgstr "リンク済POS設定"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_category__pos_config_ids
 msgid "Linked PoS Configurations"
-msgstr ""
+msgstr "リンク済POS設定"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_order__reversed_move_ids
@@ -5184,8 +5287,8 @@ msgid ""
 "List of journal entries created when this POS order was reversed and "
 "invoiced after session close."
 msgstr ""
-"このPOSオーダが取消(リバース)され、セッション終了後に請求書発行された際に作成"
-"された仕訳の一覧です。"
+"このPOSオーダを取消(リバース)し、セッション締め後に請求書を作成した際に作成さ"
+"れた仕訳の一覧です。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5217,6 +5320,9 @@ msgid ""
 "'Automatic Certificate Update' option is enabled in the printer settings. It "
 "can also be the IP address of a Zebra network printer."
 msgstr ""
+"EpsonレシートプリンタのローカルIPアドレス、またはプリンタ設定で「自動証明書更"
+"新」オプションが有効になっている場合はシリアル番号。Zebraネットワークプリンタ"
+"のIPアドレスも指定できます。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5229,10 +5335,10 @@ msgstr "ローカルネットワークアクセス"
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid ""
 "Local Network Access (LNA) is a Chrome feature that allows your browser to "
-"communicate \n"
-"                directly with your local network. It means you can make your "
-"browser communicate with \n"
-"                your devices without the need for importing certificates."
+"communicate\n"
+"                    directly with your local network. It means you can make "
+"your browser communicate with\n"
+"                    your devices without the need for importing certificates."
 msgstr ""
 
 #. module: point_of_sale
@@ -5315,13 +5421,13 @@ msgstr "ロゴ"
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__custom_logo_name
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_custom_logo_name
 msgid "Logo Name"
-msgstr ""
+msgstr "ロゴ名"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/test_epos/test_epos.js:0
 msgid "Low voltage unrecoverable error occurred, please check the printer"
-msgstr ""
+msgstr "低電圧による回復不能なエラーが発生しました。プリンタを確認してください"
 
 #. module: point_of_sale
 #: model:pos.category,name:point_of_sale.pos_category_lower
@@ -5343,7 +5449,7 @@ msgstr "磁気ボード"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_info_popup/snooze_dialog/snooze_dialog.js:0
 msgid "Make %s unavailable for:"
-msgstr ""
+msgstr "%s を以下の対象で利用不可にする:"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_payment
@@ -5377,6 +5483,11 @@ msgstr "時間ごとにオーダを管理"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Manage promotion that will grant customers discounts or gifts"
 msgstr "顧客に値引やギフトを付与するプロモーションの管理"
+
+#. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+msgid "Manage refundable deposits for products e.g. bottles and crates"
+msgstr ""
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_order_line__price_type__manual
@@ -5416,7 +5527,7 @@ msgstr "マージン & コスト"
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_session__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols のアイコン (例：checklist)"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5427,7 +5538,7 @@ msgstr "最大値を超過しました"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_combo_view_form
 msgid "Maximum items"
-msgstr ""
+msgstr "最大項目数"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_product_combo__qty_max
@@ -5481,6 +5592,8 @@ msgid ""
 "Message: %(messages)s\n"
 "Please update the %(invalid_fields)s"
 msgstr ""
+"メッセージ: %(messages)s\n"
+"%(invalid_fields)sを更新してください"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__message_ids
@@ -5518,7 +5631,7 @@ msgstr "モバイル"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/order_details_dialog/order_details_dialog.xml:0
 msgid "Mode"
-msgstr ""
+msgstr "モード"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__module_pos_hr
@@ -5535,12 +5648,15 @@ msgstr "ブルーベリーたっぷりのしっとりふわふわマフィン。
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
 msgid "More"
-msgstr ""
+msgstr "さらに表示"
 
 #. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
-msgid "More settings:"
-msgstr "詳しい設定:"
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/partner_list/partner_line/partner_line.xml:0
+#: code:addons/point_of_sale/static/src/app/screens/product_screen/action_pad/action_pad.xml:0
+#: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "More options"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5550,7 +5666,7 @@ msgstr "午前"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "Multi colors and sizes"
 msgstr "様々な色とサイズ"
 
@@ -5578,19 +5694,19 @@ msgstr "自分のセッション"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "My browser is above version 142"
-msgstr ""
+msgstr "ブラウザのバージョンが142以降です"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "My browser is chromium based (Chrome, Edge, Brave, etc.)"
-msgstr ""
+msgstr "Chromiumベースのブラウザを使用しています (Chrome、Edge、Braveなど)"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "My printer can be connected through ethernet cables (recommended)"
-msgstr ""
+msgstr "プリンタはイーサネットケーブルで接続できます (推奨)"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5628,16 +5744,17 @@ msgstr "名称"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_partner_form_pos_ui
 msgid "Name (company or person)"
-msgstr ""
+msgstr "名前(会社または個人)"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 msgid "Navigation Menu"
-msgstr ""
+msgstr "ナビゲーションメニュー"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
+#: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
 msgid "Need an invoice?"
 msgstr "請求書が必要ですか?"
 
@@ -5722,18 +5839,18 @@ msgstr "次の注文リスト"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Next number:"
-msgstr ""
+msgstr "次の番号："
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "Next session"
-msgstr ""
+msgstr "次回のセッション"
 
 #. module: point_of_sale
 #: model:res.groups.privilege,placeholder:point_of_sale.res_groups_privilege_point_of_sale
 msgid "No"
-msgstr ""
+msgstr "いいえ"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5798,7 +5915,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/partner_list/partner_list.xml:0
 msgid "No customers found, press"
-msgstr ""
+msgstr "顧客が見つかりません。押してください"
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.action_pos_sale_graph
@@ -5838,7 +5955,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.js:0
 msgid "No order to print changes for."
-msgstr ""
+msgstr "変更内容を印刷するオーダがありません。"
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.action_pos_payment_form
@@ -5856,13 +5973,7 @@ msgstr "\"%s\" 用に他のプロダクトが見つかりません。"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/product_screen.xml:0
 msgid "No products found for"
-msgstr ""
-
-#. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/test_epos/test_epos.js:0
-msgid "No receipt printers configured for this POS."
-msgstr "このPOSにはレシートプリンタが設定されていません。"
+msgstr "以下用のプロダクトが見つかりません:"
 
 #. module: point_of_sale
 #. odoo-python
@@ -5880,7 +5991,7 @@ msgstr "セッションが見つかりません"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/preset_slots_popup/preset_slots_popup.xml:0
 msgid "No slot available for this day"
-msgstr ""
+msgstr "その日に空きがありません"
 
 #. module: point_of_sale
 #. odoo-python
@@ -5898,13 +6009,15 @@ msgstr "体系"
 #: code:addons/point_of_sale/models/pos_payment_method.py:0
 msgid ""
 "Non-cash and non-bank payment methods can only have the company currency."
-msgstr ""
+msgstr "現金以外および銀行以外の決済方法では、会社通貨のみを使用できます。"
 
 #. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_payment_method_view_form
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_printer_form
 msgid "None"
-msgstr ""
+msgstr "なし"
 
 #. module: point_of_sale
 #. odoo-python
@@ -5915,7 +6028,7 @@ msgstr "不要"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_report_pos_order_search
 msgid "Not Cancelled"
-msgstr "キャンセルされていない"
+msgstr "未キャンセル"
 
 #. module: point_of_sale
 #. odoo-python
@@ -5932,7 +6045,7 @@ msgstr "請求外"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/printer/base_printer.js:0
 msgid "Not implemented"
-msgstr ""
+msgstr "実装されていません"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_preset__identification__none
@@ -5965,7 +6078,7 @@ msgstr "ノート"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Now your printer is properly configured to work with LNA"
-msgstr ""
+msgstr "プリンタはLNAと連携するように正しく設定されました"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5996,9 +6109,15 @@ msgid "Number of errors"
 msgstr "エラー数"
 
 #. module: point_of_sale
-#: model:ir.model.fields,help:point_of_sale.field_product_combo__qty_free
+#: model:ir.model.fields,help:point_of_sale.field_product_combo__included_qty
 msgid "Number of free items included in the combo."
 msgstr "コンボに含まれる無料アイテムの数。"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/number_popup/number_popup.js:0
+msgid "Number of guests"
+msgstr ""
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_order_line__refunded_qty
@@ -6025,17 +6144,17 @@ msgstr "このオーダのプロダクトが返金されたオーダ数"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__account_move_count
 msgid "Number of related journal entries"
-msgstr ""
+msgstr "関連する仕訳数"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__refund_move_count
 msgid "Number of related refunds journal entries"
-msgstr ""
+msgstr "関連する返金仕訳帳の仕訳数"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__sale_move_count
 msgid "Number of related sales journal entries"
-msgstr ""
+msgstr "関連する販売仕訳帳の仕訳数"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -6046,7 +6165,7 @@ msgstr "取引数:"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Number stack:"
-msgstr ""
+msgstr "数値スタック:"
 
 #. module: point_of_sale
 #: model:ir.module.module,description:base.module_point_of_sale
@@ -6175,6 +6294,129 @@ msgid ""
 "interaction history, profiles, and more.\n"
 "\n"
 msgstr ""
+"Odoo Point of Sale\n"
+"-----------------------------\n"
+"\n"
+"Odoo POSは\n"
+"は、インストール不要で利用できる、非常にすっきりしたインターフェースを提供し"
+"ます。最新のハードウェア上で、\n"
+"オンライン/オフラインの両方で動作します。\n"
+"\n"
+"自社の在庫管理や会計機能と完全に連携されるため、\n"
+"複数のアプリを連携させる手間をかけることなく、\n"
+"全店舗のリアルタイム統計や一括集計が可能です。\n"
+"\n"
+"お手持ちのハードウェアをそのまま活用\n"
+"---------------------------------------\n"
+"\n"
+"### ウェブブラウザで動作\n"
+"\n"
+"OdooのPOSはウェブアプリケーションで、ウェブサイトを表示できるデバイスであれ"
+"ば、\n"
+"ほとんど設定なしで動作します。\n"
+"\n"
+"\n"
+"### タッチパネルもキーボードも対応\n"
+"\n"
+"iPadのようなマルチタッチタブレットから、キーボードレスの抵抗膜方式タッチパネ"
+"ル端末まで、各種\n"
+"タッチ対応デバイスで快適に\n"
+"動作します。\n"
+"\n"
+"### スケールとプリンター\n"
+"\n"
+"バーコードスキャナーやプリンターは、特別な設定なしで箱から出してすぐに利用可"
+"能。\n"
+"はかり、キャッシュドロア、その他周辺機器は、プロキシAPI経由で\n"
+"利用できます。\n"
+"\n"
+"オンラインでもオフラインでも\n"
+"------------------\n"
+"\n"
+"### 接続が不安定でも、OdooのPOSは信頼性を保ちます\n"
+"\n"
+"新店舗の展開はインターネット接続さえあれば十分です: **インストール不要、専"
+"用\n"
+"ハードウェア不要**。 **iPad、タブレットPC、ノートPC**、または業務用POS端末な"
+"ど、さまざまな機器で\n"
+"動作します。\n"
+"\n"
+"POSの起動にはインターネット接続が必要ですが、いったん起動すれば、\n"
+"完全に切断された後でも運用を継続できます。\n"
+"\n"
+"\n"
+"非常にすっきりしたユーザインターフェース\n"
+"----------------------------\n"
+"\n"
+"### シンプルで美しい\n"
+"\n"
+"見た目が悪く時代遅れのPOSソフトには別れを告げ、現代の小売業向けに設計された\n"
+"Odooのウェブインターフェースをお楽しみください。\n"
+"\n"
+"### 生産性を重視した設計\n"
+"\n"
+"レストランでも店舗でも、複数のオーダを並行して処理できるため、\n"
+"お客様を待たせることなくスムーズに対応できます。\n"
+"\n"
+"\n"
+"### 超高速検索\n"
+"\n"
+"プロダクトのスキャンはもちろん、階層型カテゴリーの閲覧、全商品を対象とした超"
+"高速フィルタにより、\n"
+"目的のプロダクト情報へ瞬時にアクセスできます。\n"
+"\n"
+"統合された在庫管理\n"
+"-------------------------------\n"
+"\n"
+"店舗、EC、販売チームなど、すべての販売チャネルをリアルタイムに統合・集計でき"
+"ます。\n"
+"在庫をリアルタイムで把握し、正確な需要予測にもとづいて\n"
+"調達を管理できます。\n"
+"\n"
+"手元ですぐに使える本格的な倉庫管理システムで、在庫有無\n"
+"(引当可能数)を確認し、調達依頼を簡単に作成できます。\n"
+"\n"
+"店舗での顧客サービスの提供\n"
+"----------------------------------\n"
+"\n"
+"店舗での各種サービスを統合し、顧客体験を大幅に向上させます。修理の受付、\n"
+"保証期間の管理、問い合わせ追跡、配送注文の計画まで\n"
+"柔軟に対応できます。\n"
+"\n"
+"請求書発行・会計システムとの連携\n"
+"----------------------------------\n"
+"\n"
+"数クリックで顧客向け請求書を発行。売上や現金の動きをリアルタイムに管理し、"
+"Odooの強力なレポート機能\n"
+"を活用して店舗運営の効率化に向けた\n"
+"スマートな意思決定を行えます。.\n"
+"\n"
+"もう複数のソフトウェアを無理に連携させる必要はありません。すべての販売・在庫"
+"オペレーションが総勘定元帳\n"
+"に自動的に記帳されます。\n"
+"\n"
+"全店舗で一元化されたデータ管理\n"
+"------------------------------\n"
+"\n"
+"新商品、価格戦略、プロモーションを、指定した店舗へ自動的に反映。\n"
+"一元化された顧客データベースを活用でき、全店舗にまたがる\n"
+"グローバル戦略も複雑な操作なしでコントロール可能です。\n"
+"\n"
+"バックエンドにOdooを導入すれば、小規模店舗から大企業・多国籍企業まで\n"
+"幅広い規模に適した実績あるシステムを利用できます。\n"
+"\n"
+"店舗内外で顧客を深く理解\n"
+"--------------------------------------\n"
+"\n"
+"成功しているブランドは、店舗・オンラインを含むすべてのチャネルにわたる顧客関"
+"係を統合し、\n"
+"精度の高い顧客プロファイルを作成して、購買意思決定の\n"
+"タイミングでコミュニケーションを取ります。\n"
+"\n"
+"\n"
+"Odooなら、チャネル横断の売上、やり取りの履歴、プロファイルなどを含む、\n"
+"360°の顧客ビューを実現できます。\n"
+"\n"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6196,6 +6438,11 @@ msgid ""
 "rounding\n"
 "                            creates permanent discrepancies."
 msgstr ""
+"Odooでは1つのプロダクトにつき1つの価格のみを保持します。その価格に対する税計"
+"算は\n"
+"                            数学的に逆算できない(不可逆である)ため、端数処理"
+"によって\n"
+"                            恒久的な差異が生じる場合があります。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6214,7 +6461,7 @@ msgstr "ご確認ください!"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_info_popup/product_info_popup.xml:0
 msgid "On hand:"
-msgstr ""
+msgstr "手持在庫:"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -6249,6 +6496,12 @@ msgid "Online reservation for Point of Sale"
 msgstr "POS用オンライン予約"
 
 #. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_config.py:0
+msgid "Only Point of Sale managers can modify a Point of Sale configuration."
+msgstr "POSマネージャのみがPOS設定を変更できます。"
+
+#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/models/pos_order_line.js:0
 msgid ""
@@ -6274,7 +6527,7 @@ msgstr "現金にのみ丸めを適用する"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_payment_method.py:0
 msgid "Only cash payment methods can use cash payment lines."
-msgstr ""
+msgstr "現金支払方法のみが、現金支払明細を使用できます。"
 
 #. module: point_of_sale
 #. odoo-python
@@ -6287,7 +6540,7 @@ msgstr "'現金'または'銀行'タイプの仕訳帳のみ、支払方法で�
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Only one cash payment method can be used in a session."
-msgstr ""
+msgstr "1つのセッションで使用できる現金支払方法は1つだけです。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__restrict_price_control
@@ -6304,7 +6557,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/loader/critical_pos_error/critical_pos_error.xml:0
 msgid "Oops!"
-msgstr ""
+msgstr "おっと!"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6320,9 +6573,10 @@ msgstr "開く"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.xml:0
 msgid "Open Cashbox"
-msgstr ""
+msgstr "キャッシュドロワーを開く"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6334,6 +6588,12 @@ msgstr "顧客ディスプレイを開く"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 msgid "Open Menu"
+msgstr "メニューを開く"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
+msgid "Open Orders"
 msgstr ""
 
 #. module: point_of_sale
@@ -6353,7 +6613,7 @@ msgstr "レジをオープン"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Open cashbox"
-msgstr ""
+msgstr "キャッシュドロワーを開く"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6371,7 +6631,7 @@ msgstr "お金の詳細ポップアップを開く"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Open your POS and try to print a ticket"
-msgstr ""
+msgstr "POSを開いて、チケットの印刷を試してください"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__user_id
@@ -6393,7 +6653,7 @@ msgstr "オープニング"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__opening_balance
 msgid "Opening Balance"
-msgstr ""
+msgstr "開始残高"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6412,7 +6672,7 @@ msgstr "開始日"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 msgid "Opening Date:"
-msgstr ""
+msgstr "開始日:"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__opening_notes
@@ -6426,17 +6686,17 @@ msgid "Opening cash"
 msgstr "開始現金"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_session.py:0
-msgid "Opening control message: "
-msgstr "開始管理メッセージ: "
-
-#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.xml:0
 msgid "Opening note"
 msgstr "オープニングメモ"
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_session.py:0
+msgid "Opening notes: %s\n"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6456,6 +6716,8 @@ msgid ""
 "Optional journal for the session closing entries, to keep their sequence and "
 "their options apart from the customer invoices."
 msgstr ""
+"セッション締め仕訳に使用する任意の仕訳帳です。顧客請求書とは別の連番と設定で"
+"管理できます。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_product_product__pos_optional_product_ids
@@ -6470,7 +6732,7 @@ msgstr ""
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_preset_form
 msgid "Options"
-msgstr ""
+msgstr "オプション"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6513,13 +6775,13 @@ msgstr "オーダ日"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/order_details_dialog/order_details_dialog.js:0
 msgid "Order Details: "
-msgstr ""
+msgstr "オーダ詳細: "
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/order_details_dialog/order_details_dialog.xml:0
 msgid "Order Info"
-msgstr ""
+msgstr "オーダ情報"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__order_line_seq_id
@@ -6550,7 +6812,7 @@ msgstr "オーダプリンタ"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Order Receipt"
-msgstr ""
+msgstr "オーダレシート"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__name
@@ -6563,7 +6825,7 @@ msgstr "オーダ参照"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/order_details_dialog/order_details_dialog.js:0
 msgid "Order Reference"
-msgstr ""
+msgstr "オーダ参照番号"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__order_seq_id
@@ -6574,6 +6836,12 @@ msgstr "オーダシーケンス"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/order_details_dialog/order_details_dialog.js:0
 msgid "Order Time"
+msgstr "オーダ時間"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
+msgid "Order details"
 msgstr ""
 
 #. module: point_of_sale
@@ -6590,17 +6858,17 @@ msgstr "オーダ明細"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "Order saved for later"
-msgstr ""
+msgstr "オーダを一時保存しました"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_preset__service_fee_based_on__post_discount
 msgid "Order total after discount(s)"
-msgstr ""
+msgstr "割引後のオーダ合計"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_preset__service_fee_based_on__pre_discount
 msgid "Order total before discount(s)"
-msgstr ""
+msgstr "割引前のオーダ合計"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_preset_form
@@ -6639,14 +6907,19 @@ msgstr "オーダ分析"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Orders journal"
-msgstr ""
+msgstr "オーダ仕訳帳"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.xml:0
+msgid "Orders status"
+msgstr "オーダステータス"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
-#: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.xml:0
-msgid "Orders status"
-msgstr "オーダステータス"
+msgid "Orders:"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6669,13 +6942,7 @@ msgstr "元の税"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_prep_line__pos_order_line_id
 msgid "Original pos order line"
-msgstr ""
-
-#. module: point_of_sale
-#: model:ir.model.fields,field_description:point_of_sale.field_pos_config__other_devices
-#: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_other_devices
-msgid "Other Devices"
-msgstr "他のデバイス"
+msgstr "元のPOSオーダ明細"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
@@ -6701,7 +6968,7 @@ msgstr "未消込勘定"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_sale_details_receipt
 msgid "PAYMENTS:"
-msgstr ""
+msgstr "支払:"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_template_search_view_pos
@@ -6718,7 +6985,7 @@ msgstr "POS設定"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "POS LNA denied message"
-msgstr ""
+msgstr "POS LNA拒否メッセージ"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_product_product__pos_optional_product_ids
@@ -6735,7 +7002,7 @@ msgstr "POSオーダ数"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_move_line__pos_order_line_id
 msgid "POS Order Line"
-msgstr ""
+msgstr "POSオーダ明細"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_order_line_form
@@ -6800,19 +7067,19 @@ msgstr "POSセッション"
 #: model:ir.model.fields,field_description:point_of_sale.field_account_bank_statement_line__pos_session_correction_id
 #: model:ir.model.fields,field_description:point_of_sale.field_account_move__pos_session_correction_id
 msgid "POS Sessions from Corrections"
-msgstr ""
+msgstr "訂正POSセッション"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_bank_statement_line__pos_session_refunds_id
 #: model:ir.model.fields,field_description:point_of_sale.field_account_move__pos_session_refunds_id
 msgid "POS Sessions from Refunds"
-msgstr ""
+msgstr "返金POSセッション"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_bank_statement_line__pos_session_sales_id
 #: model:ir.model.fields,field_description:point_of_sale.field_account_move__pos_session_sales_id
 msgid "POS Sessions from Sales"
-msgstr ""
+msgstr "販売POSセッション"
 
 #. module: point_of_sale
 #. odoo-python
@@ -6830,33 +7097,33 @@ msgstr "設定 #%sのPOSオーダバックエンド"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "POS order from config #%s"
-msgstr ""
+msgstr "設定 #%sのPOSオーダ"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "POS order line from config #%s"
-msgstr ""
+msgstr "設定 #%s のPOSオーダ明細"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_account_move_line__pos_order_line_id
 msgid "POS order line that generated this invoice line."
-msgstr ""
+msgstr "この請求書明細行を生成したPOSオーダ明細行。"
 
 #. module: point_of_sale
 #: model:ir.actions.server,name:point_of_sale.ir_cron_pos_auto_order_invoicing_ir_actions_server
 msgid "POS: Auto Order Invoicing"
-msgstr ""
+msgstr "POS: POSオーダの自動請求"
 
 #. module: point_of_sale
 #: model:ir.actions.server,name:point_of_sale.ir_cron_process_pos_orders_ir_actions_server
 msgid "POS: Process Order Tasks"
-msgstr ""
+msgstr "POS: オーダタスクを処理"
 
 #. module: point_of_sale
 #: model:ir.actions.server,name:point_of_sale.ir_cron_snooze_cleanup_ir_actions_server
 msgid "POS: Product Snooze cleanup"
-msgstr ""
+msgstr "POS: プロダクト一時保留のクリーンアップ"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6877,12 +7144,12 @@ msgstr "パン・オ・ショコラ"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_printer__paper_size
 msgid "Paper Size"
-msgstr ""
+msgstr "用紙サイズ"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_printer__paper_size_keys
 msgid "Paper Size Keys"
-msgstr ""
+msgstr "用紙サイズのキー"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_category__parent_id
@@ -6890,9 +7157,20 @@ msgid "Parent Category"
 msgstr "親カテゴリ"
 
 #. module: point_of_sale
+#: model:ir.model.fields,field_description:point_of_sale.field_pos_category__parent_path
+msgid "Parent Path"
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_session.py:0
+msgid "Partial reversal of %s for PoS Order invoicing"
+msgstr "POSオーダ請求における%sの部分逆仕訳"
+
+#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_partner_form_pos_ui
 msgid "Partners"
-msgstr ""
+msgstr "取引先"
 
 #. module: point_of_sale
 #: model:pos.category,name:point_of_sale.pos_category_pastries
@@ -6924,6 +7202,12 @@ msgid "Payment"
 msgstr "支払"
 
 #. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_order.py:0
+msgid "Payment %(payment_method)s of %(amount)s was forced"
+msgstr ""
+
+#. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__payment_method_authcode
 msgid "Payment APPR Code"
 msgstr "支払APPRコード"
@@ -6939,7 +7223,7 @@ msgstr "支払日"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/order_details_dialog/order_details_dialog.xml:0
 msgid "Payment Info"
-msgstr ""
+msgstr "支払情報"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__payment_method_issuer_bank
@@ -6956,6 +7240,8 @@ msgid "Payment Method"
 msgstr "支払方法"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 #: model:ir.actions.act_window,name:point_of_sale.action_pos_payment_method_form
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__payment_method_ids
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__payment_method_ids
@@ -6981,7 +7267,7 @@ msgstr "支払名デモ"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment_method__payment_provider
 msgid "Payment Provider"
-msgstr ""
+msgstr "決済プロバイダー"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__ticket
@@ -7021,6 +7307,12 @@ msgid "Payment changes:"
 msgstr "支払変更:"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
+msgid "Payment forced"
+msgstr ""
+
+#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Payment method"
 msgstr "支払方法"
@@ -7035,7 +7327,7 @@ msgstr "利用可能な支払方法"
 msgid ""
 "Payment provider that will be used to process payments made with this "
 "payment method."
-msgstr ""
+msgstr "この決済方法で行われる支払いの処理に使用される決済プロバイダーです。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__payment_ref_no
@@ -7057,11 +7349,13 @@ msgstr "支払要求は保留中"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Payment reversal %s"
-msgstr ""
+msgstr "支払逆仕訳 %s"
 
 #. module: point_of_sale
+#. odoo-javascript
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
+#: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.js:0
 #: model:ir.actions.act_window,name:point_of_sale.action_pos_payment_form
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__payment_ids
 #: model:ir.ui.menu,name:point_of_sale.menu_pos_payment
@@ -7086,12 +7380,6 @@ msgid "Payments Methods"
 msgstr "支払方法"
 
 #. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
-msgid "Payments in"
-msgstr ""
-
-#. module: point_of_sale
 #: model:product.template,name:point_of_sale.product_pecan_pie_product_template
 msgid "Pecan Pie"
 msgstr "ピーカンパイ"
@@ -7099,18 +7387,18 @@ msgstr "ピーカンパイ"
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_preset__service_fee_type__percent
 msgid "Percent"
-msgstr ""
+msgstr "パーセント"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "Percentage"
-msgstr ""
+msgstr "パーセント"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 msgid "Period:"
-msgstr ""
+msgstr "期間："
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7125,7 +7413,7 @@ msgstr "電話"
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__custom_phone
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_custom_phone
 msgid "Phone Nb"
-msgstr ""
+msgstr "電話番号"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -7144,9 +7432,9 @@ msgstr "Pine Labs決済端末"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.xml:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.xml:0
 msgid "Please"
-msgstr ""
+msgstr "お願いします。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7167,8 +7455,8 @@ msgid ""
 "Please close all the point of sale sessions in this period before closing "
 "it. Open sessions are: %s "
 msgstr ""
-"終了する前に、この期間のすべてのPOSセッションを終了してください。開いている"
-"セッションは次のとおりです:%s "
+"この期間を締める前に、この期間内のPOSセッションをすべて締めてください。未締め"
+"のセッション: %s"
 
 #. module: point_of_sale
 #. odoo-python
@@ -7178,9 +7466,9 @@ msgid ""
 "this payment method.\n"
 "Open sessions: %s"
 msgstr ""
-"この支払い方法を変更する前に、以下のオープンPOSセッションを閉じて検証して下さ"
+"この支払方法を変更する前に、次の未締めのPOSセッションを締めて、確定してくださ"
 "い。\n"
-"オープンセッション: %s"
+"未締めのセッション: %s"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -7202,18 +7490,14 @@ msgid ""
 "Please ensure the printer is turned on and connected to the network before "
 "retrying."
 msgstr ""
+"再試行する前に、プリンタの電源が入っており、ネットワークに接続されていること"
+"を確認してください。"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/printer/base_printer.js:0
 msgid "Please ensure you are connected to the internet before retrying."
 msgstr "再試行する前に、インターネットに接続されていることを確認してください。"
-
-#. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
-msgid ""
-"Please enter your billing information <small class=\"text-muted\">or</small>"
-msgstr "請求情報を入力して下さい、<small class=\"text-muted\">または</small>"
 
 #. module: point_of_sale
 #. odoo-python
@@ -7225,13 +7509,13 @@ msgstr "すべての必要なフィールドに入力して下さい。"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_status/payment_status.xml:0
 msgid "Please select a payment method"
-msgstr ""
+msgstr "支払方法を選択して下さい"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/models/pos_order.js:0
 msgid "Please select a time slot before proceeding."
-msgstr ""
+msgstr "先に時間帯を選択してください。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7253,7 +7537,7 @@ msgstr "POS設定"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_payment_method_view_form
 msgid "PoS Config default partner receivable"
-msgstr ""
+msgstr "POS設定のデフォルトの取引先売掛金"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -7343,7 +7627,7 @@ msgstr "POSカテゴリ"
 #. odoo-python
 #: code:addons/point_of_sale/models/account_journal.py:0
 msgid "Point of Sale Closing"
-msgstr ""
+msgstr "POS締め"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_config_search
@@ -7402,23 +7686,23 @@ msgstr "POSマネージャーグループ"
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_order
 msgid "Point of Sale Order"
-msgstr ""
+msgstr "POSオーダ"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_order_line
 msgid "Point of Sale Order Line"
-msgstr ""
+msgstr "POSオーダ明細行"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_order_receipt
 msgid "Point of Sale Order Receipt Generator"
-msgstr ""
+msgstr "POS販売オーダレシートジェネレータ"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "Point of Sale Order cancelled"
-msgstr ""
+msgstr "POSオーダがキャンセルされました"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_order_search
@@ -7434,12 +7718,12 @@ msgstr "POSオーダレポート"
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_payment
 msgid "Point of Sale Payment"
-msgstr ""
+msgstr "POS支払"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_payment_method
 msgid "Point of Sale Payment Method"
-msgstr ""
+msgstr "POS支払方法"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_journal__pos_payment_method_ids
@@ -7449,7 +7733,7 @@ msgstr "POS支払い方法"
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_price_inclusion_wizard
 msgid "Point of Sale Price Inclusion Wizard"
-msgstr ""
+msgstr "POS価格内訳ウィザード"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_printer
@@ -7459,7 +7743,7 @@ msgstr "POSプリンタ"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_category_search
 msgid "Point of Sale Product Categories"
-msgstr ""
+msgstr "POSプロダクトカテゴリ"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_session
@@ -7477,7 +7761,7 @@ msgstr "POSユーザーグループ"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_payment_method_kanban
 msgid "Point of Sale:"
-msgstr ""
+msgstr "POS："
 
 #. module: point_of_sale
 #: model:mail.template,name:point_of_sale.email_template_pos_receipt
@@ -7494,7 +7778,7 @@ msgstr "POS"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Point of sale configuration:"
-msgstr ""
+msgstr "POS設定:"
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_crocheted_poncho_unisize_product_template
@@ -7536,7 +7820,7 @@ msgstr "注文数"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_tax__pos_order_line_ids
 msgid "Pos Order Line"
-msgstr ""
+msgstr "POSオーダ明細"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_bank_statement_line__pos_payment_ids
@@ -7547,12 +7831,12 @@ msgstr "POS支払"
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_prep_line
 msgid "Pos Preparation Line"
-msgstr ""
+msgstr "POS調理明細"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_prep_order
 msgid "Pos Preparation Order"
-msgstr ""
+msgstr "POS調理オーダ"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_pos_category_form_view
@@ -7614,28 +7898,29 @@ msgstr "記帳済"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/customer_display/customer_display.xml:0
 msgid "Powered by"
-msgstr ""
+msgstr "Powered by"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt_footer
 msgid "Powered by <strong>Odoo</strong>"
-msgstr ""
+msgstr "Powered by <strong>Odoo</strong>"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_printer__use_type__preparation
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_printer_search
 msgid "Preparation"
 msgstr "準備"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_prep_order__prep_line_ids
 msgid "Preparation Lines"
-msgstr ""
+msgstr "調理明細"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_prep_line__prep_order_id
 msgid "Preparation Order"
-msgstr ""
+msgstr "調理オーダ"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__preparation_printer_ids
@@ -7651,20 +7936,14 @@ msgid "Preparation capacity"
 msgstr "調理キャパシティ"
 
 #. module: point_of_sale
-#: model:ir.model.fields,field_description:point_of_sale.field_pos_config__preparation_devices
-#: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_preparation_devices
-msgid "Preparation devices"
-msgstr ""
-
-#. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__prep_line_ids
 msgid "Preparation lines"
-msgstr ""
+msgstr "調理明細"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__prep_order_ids
 msgid "Preparation orders"
-msgstr ""
+msgstr "調理オーダ"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7677,18 +7956,12 @@ msgid "Preset"
 msgstr "プリセット"
 
 #. module: point_of_sale
-#: model:res.groups,name:point_of_sale.group_pos_preset
-msgid "Preset Menu"
-msgstr "プリセットメニュー"
-
-#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
 msgid "Preset time"
 msgstr "プリセット時間"
 
 #. module: point_of_sale
 #: model:ir.actions.act_window,name:point_of_sale.action_pos_preset_form
-#: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__group_pos_preset
 #: model:ir.ui.menu,name:point_of_sale.menu_pos_preset
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_preset_tree
 msgid "Presets"
@@ -7700,6 +7973,8 @@ msgid ""
 "Presets are group of settings that you can apply in pos in one click "
 "(takeaway, delivery...)."
 msgstr ""
+"プリセットは、POSでワンクリックで適用できる一連の設定です(例：テイクアウト、"
+"デリバリーなど)。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7728,7 +8003,7 @@ msgstr "価格タイプ"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "Price discount from %(list_price)s to %(price_unit)s"
-msgstr ""
+msgstr "価格値引き：%(list_price)s~%(price_unit)s"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7753,6 +8028,8 @@ msgid "Priced Product"
 msgstr "価格設定済プロダクト"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 #: model:ir.model,name:point_of_sale.model_product_pricelist
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__pricelist_id
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_preset__pricelist_id
@@ -7806,9 +8083,16 @@ msgid "Print"
 msgstr "印刷"
 
 #. module: point_of_sale
-#: model:ir.model.fields,field_description:point_of_sale.field_pos_order__print_history
-msgid "Print History"
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/backend/print_receipt/print_receipt.xml:0
+msgid "Print Receipt"
 msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
+msgid "Print Report"
+msgstr "レポートを印刷"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7820,32 +8104,32 @@ msgstr "現在のPoSセッションのすべての売上を含むレポートを
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Print cash move receipt"
-msgstr ""
+msgstr "現金移動レシートを印刷"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Print cash receipt"
-msgstr ""
+msgstr "現金レシートを印刷"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Print changes receipt"
-msgstr ""
+msgstr "変更レシートを印刷"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Print details receipt"
-msgstr ""
+msgstr "詳細レシートを印刷"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__basic_receipt
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_basic_receipt
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Print gift ticket without prices. Can be used for gifts."
-msgstr ""
+msgstr "価格を含めずにギフトチケットを印刷します。ギフトに使用できます。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_res_company__point_of_sale_use_ticket_qr_code
@@ -7864,12 +8148,14 @@ msgid ""
 "Print one ticket for each product instead of one ticket grouping all "
 "products of the order."
 msgstr ""
+"オーダのすべてのプロダクトをまとめたチケットを1枚印刷する代わりに、プロダクト"
+"ごとに1枚のチケットを印刷します。"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Print order receipt"
-msgstr ""
+msgstr "オーダレシートを印刷"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -7880,7 +8166,7 @@ msgstr "支払いが登録されると、領収書を自動的に印刷します
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Print tip receipt"
-msgstr ""
+msgstr "チップレシートを印刷"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_printer__product_categories_ids
@@ -7891,18 +8177,18 @@ msgstr "印刷対象製品カテゴリ"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Printer Checkbox"
-msgstr ""
+msgstr "プリンタチェックボックス"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_printer__printer_ip
 msgid "Printer IP Address"
-msgstr ""
+msgstr "プリンタIPアドレス"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_printer.py:0
 msgid "Printer IP Address cannot be empty."
-msgstr ""
+msgstr "プリンタIPアドレスを空にすることはできません。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_printer__name
@@ -7913,7 +8199,7 @@ msgstr "プリンタ名"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Printer Password Location"
-msgstr ""
+msgstr "プリンタパスワードロケーション"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_printer__printer_type
@@ -7924,27 +8210,30 @@ msgstr "プリンタタイプ"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/test_epos/test_epos.js:0
 msgid "Printer cover is open, please close it before printing"
-msgstr ""
+msgstr "プリンタのカバーが開いています。印刷する前に閉じてください。"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/printer/epson_printer.js:0
 msgid "Printer cover is open. Please close it and try again!"
 msgstr ""
+"プリンタのカバーが開いています。カバーを閉じて、もう一度お試しください。"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Printer's local IP address is printed"
-msgstr ""
+msgstr "プリンタのローカルIPアドレスが印刷されます"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/select_default_printer_popup/select_default_printer_popup.xml:0
 #: model:ir.actions.act_window,name:point_of_sale.action_pos_printer_form
 #: model:ir.ui.menu,name:point_of_sale.menu_pos_printers
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_printer
+#: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_printer_search
 msgid "Printers"
 msgstr "プリンター"
 
@@ -7955,6 +8244,8 @@ msgid ""
 "            orders at the kitchen/bar, the bills or the receipts for the "
 "customers."
 msgstr ""
+"プリンタは通常、レストランやバーでキッチン/バーの注文票、\n"
+"            請求書、または顧客向けのレシートを印刷するために使用されます。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7968,7 +8259,7 @@ msgstr "プリントに失敗しました"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt_header
 msgid "Pro forma receipt"
-msgstr ""
+msgstr "伝票レシート"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7980,7 +8271,7 @@ msgstr "とにかく進める"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/feedback_payment_summary/feedback_payment_summary.xml:0
 msgid "Processing..."
-msgstr ""
+msgstr "処理中..."
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_product_template
@@ -8028,7 +8319,7 @@ msgstr "プロダクトコンボ項目"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_category__product_count
 msgid "Product Count"
-msgstr ""
+msgstr "プロダクト数"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_product_product__public_description
@@ -8039,7 +8330,7 @@ msgstr "プロダクト説明"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_prep_line__product_id
 msgid "Product ID"
-msgstr ""
+msgstr "プロダクトID"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8075,7 +8366,7 @@ msgstr "プロダクト数量"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Product Reference Price"
-msgstr ""
+msgstr "プロダクト参考価格"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_product_tag
@@ -8122,7 +8413,7 @@ msgstr "プロダクトバリアント"
 msgid ""
 "Product attribute allow you to manage the different variation possible for a "
 "product."
-msgstr ""
+msgstr "プロダクト属性を使用すると、プロダクトのバリエーションを管理できます。"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -8148,11 +8439,6 @@ msgid "Products"
 msgstr "プロダクト"
 
 #. module: point_of_sale
-#: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
-msgid "Products:"
-msgstr "プロダクト:"
-
-#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Promotions, Coupons, Gift Card & Loyalty Program"
 msgstr "プロモーション、クーポン、ギフトカード & ロイヤリティプログラム"
@@ -8160,12 +8446,12 @@ msgstr "プロモーション、クーポン、ギフトカード & ロイヤリ
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "QFPay"
-msgstr ""
+msgstr "QFPay"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__module_pos_qfpay
 msgid "QFPay Payment Terminal"
-msgstr ""
+msgstr "QFPay決済端末"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8184,7 +8470,7 @@ msgstr "QRコードフォーマット"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/qr_code_popup/qr_code_popup.xml:0
 msgid "QR Payment"
-msgstr ""
+msgstr "QR決済"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__res_company__point_of_sale_ticket_portal_url_display_mode__qr_code
@@ -8212,7 +8498,7 @@ msgstr "数量"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_prep_line__cancelled
 msgid "Quantity of cancelled product"
-msgstr ""
+msgstr "キャンセル済プロダクトの数量"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
@@ -8223,7 +8509,7 @@ msgstr "数量:"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_payment_method.py:0
 msgid "Quick Pay (QR Code)"
-msgstr ""
+msgstr "Quick Pay (QRコード)"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_cash_move_receipt
@@ -8238,7 +8524,7 @@ msgstr "返金済:"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__consolidation_rate
 msgid "Rate"
-msgstr ""
+msgstr "レート"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__rating_ids
@@ -8272,6 +8558,7 @@ msgstr "理由"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_printer__use_type__receipt
+#: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_printer_search
 msgid "Receipt"
 msgstr "入荷"
 
@@ -8285,7 +8572,7 @@ msgstr "領収書%s"
 #: model:ir.model.fields,field_description:point_of_sale.field_res_company__receipt_address
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__custom_address_placeholder
 msgid "Receipt Address"
-msgstr ""
+msgstr "レシート住所"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__receipt_footer
@@ -8319,44 +8606,50 @@ msgstr "レシートプリンタ"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Receipt Printers"
-msgstr ""
+msgstr "レシートプリンタ"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__receipt_address
 msgid "Receipt address"
-msgstr ""
+msgstr "レシート住所"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.xml:0
+#: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.js:0
 msgid "Receipt and invoice sent successfully"
 msgstr "レシートと請求書が正常に送信されました。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__email
 msgid "Receipt email"
-msgstr ""
+msgstr "レシートメール"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__logo
 msgid "Receipt logo"
-msgstr ""
+msgstr "レシートロゴ"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__phone
 msgid "Receipt phone"
-msgstr ""
+msgstr "レシート電話番号"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.xml:0
+#: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.js:0
 msgid "Receipt sent successfully"
 msgstr "レシートが正常に送信されました。"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/backend/print_receipt/print_receipt.js:0
+msgid "Receipt sent to %s."
+msgstr ""
+
+#. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__website
 msgid "Receipt website"
-msgstr ""
+msgstr "レシートウェブサイト"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_template_form_view
@@ -8397,7 +8690,7 @@ msgstr "返金完了"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 msgid "Refund available"
-msgstr ""
+msgstr "返金対応可能"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8409,7 +8702,7 @@ msgstr "返金処理中"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
 msgid "Refunded"
-msgstr ""
+msgstr "返金済"
 
 #. module: point_of_sale
 #. odoo-python
@@ -8442,7 +8735,7 @@ msgstr "返金"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__refund_move_ids
 msgid "Refunds Entry"
-msgstr ""
+msgstr "返金仕訳"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8451,22 +8744,36 @@ msgid "Register"
 msgstr "登録"
 
 #. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_session.py:0
+msgid "Register Closed\n"
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_session.py:0
+msgid "Register Opened"
+msgstr ""
+
+#. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__move_ids
 msgid "Related Journal Entries"
-msgstr ""
+msgstr "関連する仕訳"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/models/utils/indexed_db.js:0
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "Reload"
-msgstr ""
+msgstr "再読込み"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/navbar/burger_menu/burger_menu_dialog.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/confirmation_dialog/confirmation_dialog.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/error_dialog/error_dialog.js:0
 #: code:addons/point_of_sale/static/src/app/components/popups/error_dialog/error_dialog.xml:0
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "Reload Data"
 msgstr "データを再読込み"
 
@@ -8474,7 +8781,7 @@ msgstr "データを再読込み"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "Reload Data?"
-msgstr ""
+msgstr "データを再読み込みしますか?"
 
 #. module: point_of_sale
 #: model:ir.actions.client,name:point_of_sale.action_client_pos_menu
@@ -8485,7 +8792,7 @@ msgstr "POSメニューを再ロード"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/loader/critical_pos_error/critical_pos_error.xml:0
 msgid "Reload data"
-msgstr ""
+msgstr "データを再読込"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8517,6 +8824,12 @@ msgid "Reporting"
 msgstr "レポーティング"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
+msgid "Reprint preparation tickets"
+msgstr ""
+
+#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_request_with_code
 msgid "Request Invoice"
 msgstr "請求書をリクエスト"
@@ -8539,7 +8852,7 @@ msgstr "担当ユーザ"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "Restaurant"
 msgstr "レストラン"
 
@@ -8562,7 +8875,7 @@ msgstr "マネージャーのみ価格変更できる"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "Retail"
 msgstr "小売"
 
@@ -8577,7 +8890,7 @@ msgstr "再試行"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 msgid "Retry Payment Request"
-msgstr ""
+msgstr "支払依頼を再試行"
 
 #. module: point_of_sale
 #. odoo-python
@@ -8600,19 +8913,13 @@ msgstr "返却済"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__reversed_move_ids
 msgid "Reversal Journal Entries"
-msgstr ""
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_order.py:0
-msgid "Reversal for %s"
-msgstr ""
+msgstr "逆仕訳"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Reversal of %s"
-msgstr ""
+msgstr "%sの逆仕訳"
 
 #. module: point_of_sale
 #. odoo-python
@@ -8660,28 +8967,30 @@ msgstr "支払明細の丸め誤差"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Rounding reversal: %s"
-msgstr ""
+msgstr "丸め逆仕訳: %s"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
 msgid "Rounding:"
-msgstr ""
+msgstr "丸め:"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Roundings"
-msgstr ""
+msgstr "丸め"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Run manually"
-msgstr ""
+msgstr "手動で実行"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/tour_selector_popup/tour_selector_popup.xml:0
 msgid "Running a fake tour will create random orders. Use at your own risk."
 msgstr ""
+"偽のツアーを実行すると、ランダムなオーダが作成されます。ご自身の責任でご利用"
+"下さい。"
 
 #. module: point_of_sale
 #: model:product.template,name:point_of_sale.product_rye_bread_product_template
@@ -8709,13 +9018,13 @@ msgstr "販売済:"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "SSL Settings"
-msgstr ""
+msgstr "SSL設定"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "SSL/TLS > Basic"
-msgstr ""
+msgstr "SSL/TLS > 基本"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_report_pos_order__nbr_lines
@@ -8747,7 +9056,7 @@ msgstr "販売詳細"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__sale_move_ids
 msgid "Sales Entry"
-msgstr ""
+msgstr "販売仕訳"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__sale_journal
@@ -8758,7 +9067,7 @@ msgstr "売上仕訳帳"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "Sales Last 7 Days"
-msgstr ""
+msgstr "直近7日間の販売"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -8778,6 +9087,13 @@ msgid "Save"
 msgstr "保存"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/product_screen/action_pad/action_pad.xml:0
+#: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "Save order"
+msgstr ""
+
+#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Save this page and come back here to set up the feature."
@@ -8787,31 +9103,31 @@ msgstr "このページを保存して、戻って機能を設定してくださ
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/scale_screen/scale_screen.js:0
 msgid "Scale error"
-msgstr ""
+msgstr "秤エラー"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/scale/web_serial_scale_interface.js:0
 msgid "Scale is over capacity"
-msgstr ""
+msgstr "スケールが容量オーバーです"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/scale/web_serial_scale_interface.js:0
 msgid "Scale is under zero"
-msgstr ""
+msgstr "スケールの値が0未満です"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Scan"
-msgstr ""
+msgstr "スキャン"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/customer_display/customer_display_qr_code_popup.xml:0
 msgid "Scan QR"
-msgstr ""
+msgstr "QRコードをスキャン"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8826,7 +9142,7 @@ msgstr ""
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 #: code:addons/point_of_sale/static/src/customer_display/customer_display.xml:0
 msgid "Scan the QR for payment"
-msgstr ""
+msgstr "お支払い用QRコードを読み取ってください"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_preset_form
@@ -8877,13 +9193,13 @@ msgstr "プロダクトを検索..."
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Secure printing"
-msgstr ""
+msgstr "セキュア印刷"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "Secure printing enabled"
-msgstr ""
+msgstr "セキュア印刷が有効です"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_bus_mixin__access_token
@@ -8907,7 +9223,12 @@ msgstr "POSを選択してオーダ共有を始めて下さい。"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/order_payment_validation.js:0
 msgid "Select a customer with a valid address."
-msgstr ""
+msgstr "有効な住所を持つ顧客を選択してください。"
+
+#. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.pos_payment_method_view_form
+msgid "Select a journal"
+msgstr "仕訳帳を選択"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8920,6 +9241,12 @@ msgstr "支払方法を選択してオーダを検証して下さい。"
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
 msgid "Select an order or scan QR code"
 msgstr "オーダを選択またはQRコードをスキャン"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
+msgid "Select currency"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8937,7 +9264,13 @@ msgstr "価格表を選択"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
 msgid "Select the product(s) to refund and set the quantity"
-msgstr ""
+msgstr "プロダクトを選択して返金および数量を設定して下さい"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/select_default_payment_method_popup/select_default_payment_method_popup.xml:0
+msgid "Select your default payment method"
+msgstr "デフォルトの支払方法を選択してください"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__attribute_value_ids
@@ -8964,10 +9297,11 @@ msgstr "セルフサービス顧客請求"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Sell variants of a product using attributes (size, color, etc.)"
-msgstr ""
+msgstr "属性(サイズ、色など)を使用してプロダクトのバリエーションを販売できます"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/feedback_screen/feedback_screen.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
@@ -8978,7 +9312,7 @@ msgstr "送信"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 msgid "Send Cancel Request"
-msgstr ""
+msgstr "キャンセル依頼を送信"
 
 #. module: point_of_sale
 #. odoo-python
@@ -8997,7 +9331,7 @@ msgstr "支払い要求を送信する"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/feedback_screen/feedback_screen.xml:0
 msgid "Send Receipt"
-msgstr ""
+msgstr "レシートを送信"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9012,8 +9346,14 @@ msgstr "SMSを使用してテキスト領収書を送信"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.xml:0
-msgid "Sending"
+#: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.js:0
+msgid "Send receipt"
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.js:0
+msgid "Sending failed. Please try again."
 msgstr ""
 
 #. module: point_of_sale
@@ -9026,6 +9366,7 @@ msgstr "顧客にレシートを添付して送信"
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_category__sequence
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_note__sequence
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment_method__sequence
+#: model:ir.model.fields,field_description:point_of_sale.field_pos_preset__sequence
 msgid "Sequence"
 msgstr "シーケンス"
 
@@ -9038,29 +9379,29 @@ msgstr "シーケンス番号"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/order_details_dialog/order_details_dialog.js:0
 msgid "Served By"
-msgstr ""
+msgstr "担当者:"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
 msgid "Served by"
-msgstr ""
+msgstr "担当者:"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_preset__service_fee
 #: model:product.template,name:point_of_sale.product_product_service_fee_product_template
 msgid "Service Fee"
-msgstr ""
+msgstr "サービス手数料"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_preset__service_fee_product_id
 msgid "Service Fee Product"
-msgstr ""
+msgstr "サービス手数料プロダクト"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/order_summary/order_summary.js:0
 msgid "Service fees cannot be modified from the order."
-msgstr ""
+msgstr "サービス手数料はオーダから変更することはできません。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9081,7 +9422,7 @@ msgstr "セッション"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.js:0
 msgid "Session Already Closed"
-msgstr ""
+msgstr "セッションはすでに締められています"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -9117,7 +9458,7 @@ msgstr "セッションは7日間オープン"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 msgid "Session:"
-msgstr ""
+msgstr "セッション:"
 
 #. module: point_of_sale
 #: model:ir.actions.act_window,name:point_of_sale.action_pos_session
@@ -9138,7 +9479,7 @@ msgstr "最大差額を設定"
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__set_tip_after_payment
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_set_tip_after_payment
 msgid "Set Tip After Payment"
-msgstr ""
+msgstr "支払後チップを設定"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -9158,7 +9499,7 @@ msgstr "セッション終了時の計算上の金額と実際の金額の最大
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.action_pos_note_model
 msgid "Set default notes that you can use in one click when taking an order."
-msgstr ""
+msgstr "オーダ時にワンクリックで使用できるデフォルトのメモを設定します。"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -9169,6 +9510,13 @@ msgstr "プロダクト毎に複数の価格や自動値引などを設定"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Set the background image of your customer display"
 msgstr "顧客ディスプレイの背景画像を設定します"
+
+#. module: point_of_sale
+#: model:ir.model.fields,help:point_of_sale.field_pos_config__welcome_message
+#: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_welcome_message
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+msgid "Set the message that will be displayed on the PoS customer display"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9204,7 +9552,7 @@ msgstr "このページの設定はこのPOSに適用します。"
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/tip_screen/tip_screen.xml:0
 msgid "Settle"
-msgstr ""
+msgstr "支払う"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9216,7 +9564,7 @@ msgstr "セットアップ"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/select_default_printer_popup/select_default_printer_popup.xml:0
 msgid "Several receipt printers are available"
-msgstr ""
+msgstr "複数のレシートプリンタが利用可能"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -9242,7 +9590,7 @@ msgstr "モレロチェリーのフィリングが入ったショートクラス
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Shortcut to skip payment screen"
-msgstr ""
+msgstr "支払い画面をスキップするショートカット"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__show_category_images
@@ -9260,7 +9608,7 @@ msgstr "プロダクト画像を表示"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
 msgid "Show QR Code"
-msgstr ""
+msgstr "QRコードを表示"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -9277,7 +9625,7 @@ msgstr "POSインターフェイスにカテゴリ画像を表示します。"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/loader/critical_pos_error/critical_pos_error.xml:0
 msgid "Show details"
-msgstr ""
+msgstr "詳細を表示"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__module_pos_hr
@@ -9314,13 +9662,13 @@ msgstr "サインイン"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_tip_receipt
 msgid "Signature:"
-msgstr ""
+msgstr "署名："
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/print_popup/print_popup.js:0
 msgid "Simplified Receipt"
-msgstr ""
+msgstr "簡易レシート"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9337,22 +9685,22 @@ msgstr "小さな棚"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_info_popup/product_info_popup.xml:0
 msgid "Snooze"
-msgstr ""
+msgstr "一時保留"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__pos_snooze_ids
 msgid "Snoozed Records"
-msgstr ""
+msgstr "一時保留中のレコード"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_snooze__type
 msgid "Snoozed for?"
-msgstr ""
+msgstr "一時保留の期間は?"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_pos_snooze
 msgid "Snoozed records for Point of Sale"
-msgstr ""
+msgstr "POSの一時保留レコード"
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_cinnamon_roll_product_template
@@ -9370,6 +9718,12 @@ msgstr ""
 "一部のオーダはすでに請求処理中です。しばらくしてからもう一度お試しください。"
 
 #. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_session.py:0
+msgid "Some orders are not globally invoiced."
+msgstr "一部のオーダは一括請求(グローバル請求)されていません。"
+
+#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid ""
@@ -9377,8 +9731,8 @@ msgid ""
 "errors. You can exit the Point of Sale, but do not close the session before "
 "the issue has been resolved."
 msgstr ""
-"一部の注文は、構成エラーのためにサーバーに送信できませんでした。 POSを終了す"
-"ることはできますが、問題が解決するまでセッションを閉じないでください。"
+"一部のオーダーは、設定の不備によりサーバへ送信できませんでした。POSは終了でき"
+"ますが、問題が解決するまでセッションを締めないでください。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9388,23 +9742,25 @@ msgid ""
 "issues. You can exit the Point of Sale, but do not close the session before "
 "the issue has been resolved."
 msgstr ""
-"インターネット接続の問題により、一部の注文をサーバーに送信できませんでした。 "
-"POSを終了することはできますが、問題が解決するまでセッションを閉じないでくださ"
-"い。"
+"一部のオーダは、インターネット接続の問題によりサーバへ送信できませんでした。"
+"POSは終了できますが、問題が解決するまでセッションを締めないでください。"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/pos_app.js:0
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid ""
 "Some paid orders have not been synced to the server yet. Closing or "
 "reloading now may cause data loss."
 msgstr ""
+"一部の支払済オーダがまだサーバに同期されていません。締め処理または再読込みを"
+"行うと、データが失われる可能性があります。"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/order_payment_validation.js:0
 msgid "Some required information is missing."
-msgstr ""
+msgstr "必要な情報が一部不足しています。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9420,6 +9776,8 @@ msgid ""
 "Something went wrong... If you really are stuck, share the report with your "
 "friendly support service"
 msgstr ""
+"問題が発生しました... どうしても解決できない場合は、サポートサービスにレポー"
+"トを共有して下さい"
 
 #. module: point_of_sale
 #: model:product.template,name:point_of_sale.product_sourdough_loaf_product_template
@@ -9429,7 +9787,7 @@ msgstr "サワードウ・ローフ"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_printer__is_split_per_product
 msgid "Split per product"
-msgstr ""
+msgstr "プロダクトごとに分割"
 
 #. module: point_of_sale
 #: model:product.template,name:point_of_sale.sport_shoes_product_template
@@ -9439,12 +9797,12 @@ msgstr "スポーツシューズ"
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_printer__paper_size__58
 msgid "Standard 58mm"
-msgstr ""
+msgstr "標準 58mm"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_printer__paper_size__80
 msgid "Standard 80mm"
-msgstr ""
+msgstr "標準 80mm"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_details_wizard__start_date
@@ -9454,12 +9812,12 @@ msgstr "開始日"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_snooze__start_time
 msgid "Start Time"
-msgstr ""
+msgstr "開始時刻"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_partner_form_pos_ui
 msgid "State"
-msgstr ""
+msgstr "都道府県・州"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__state
@@ -9485,7 +9843,13 @@ msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/app/components/loader/loader.js:0
+msgid "Still loading, thank you for your patience…"
+msgstr "読み込み中です。少々お待ちください…"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "Stock, product configurator, replenishment, discounts"
 msgstr "在庫、プロダクト設定、補充、値引"
 
@@ -9500,17 +9864,17 @@ msgstr "停止"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "Stop Snooze"
-msgstr ""
+msgstr "一時保留を停止"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_partner_form_pos_ui
 msgid "Street 2..."
-msgstr ""
+msgstr "住所2..."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_partner_form_pos_ui
 msgid "Street..."
-msgstr ""
+msgstr "町名番地..."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -9550,7 +9914,7 @@ msgstr "値引前小計"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_tip_receipt
 msgid "Subtotal:"
-msgstr ""
+msgstr "小計:"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9564,6 +9928,11 @@ msgid "Sum of subtotals"
 msgstr "小計の合計"
 
 #. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+msgid "SumUp"
+msgstr ""
+
+#. module: point_of_sale
 #: model:product.template,name:point_of_sale.summer_hat_product_template
 msgid "Summer Hat"
 msgstr "サマーハット"
@@ -9572,6 +9941,11 @@ msgstr "サマーハット"
 #: model:product.template,description_sale:point_of_sale.summer_hat_product_template
 msgid "Summer hat, ideal for beach days and sunny weather."
 msgstr "サマーハット。ビーチや天気の良い日にぴったり。"
+
+#. module: point_of_sale
+#: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__module_pos_sumup
+msgid "Sumup Payment Terminal"
+msgstr ""
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_pecan_pie_product_template
@@ -9585,7 +9959,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "System Parameter Setup"
-msgstr ""
+msgstr "システムパラメータ設定"
 
 #. module: point_of_sale
 #: model:product.template,name:point_of_sale.t_shirt_slim_product_template
@@ -9600,56 +9974,56 @@ msgstr "Tシャツ＆パンツコンボ"
 #. module: point_of_sale
 #: model:product.combo,name:point_of_sale.tshirt_combo
 msgid "T-shirt Combo"
-msgstr ""
+msgstr "Tシャツコンボ"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_sale_details_receipt
 msgid "TAXES:"
-msgstr ""
+msgstr "税額:"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_printer__paper_size__tm_l100_40
 msgid "TM-L100 series (40mm)"
-msgstr ""
+msgstr "TM-L100シリーズ (40mm)"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_printer__paper_size__tm_p60_60
 msgid "TM-P60 series (60mm)"
-msgstr ""
+msgstr "TM-P60シリーズ (60mm)"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_printer__paper_size__tm_u22_58
 msgid "TM-U220 series (58mm)"
-msgstr ""
+msgstr "TM-U220シリーズ (58mm)"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_printer__paper_size__tm_u22_70
 msgid "TM-U220 series (70mm)"
-msgstr ""
+msgstr "TM-U220シリーズ (70mm)"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_printer__paper_size__tm_u22_76
 msgid "TM-U220 series (76mm)"
-msgstr ""
+msgstr "TM-U220シリーズ (76mm)"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_printer__paper_size__tm_u33_70
 msgid "TM-U330 series (70mm)"
-msgstr ""
+msgstr "TM-U330シリーズ (70mm)"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_printer__paper_size__tm_u33_76
 msgid "TM-U330 series (76mm)"
-msgstr ""
+msgstr "TM-U330シリーズ (76mm)"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_sale_details_receipt
 msgid "TOTAL:"
-msgstr ""
+msgstr "合計："
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.js:0
 msgid "Tables, menus, kitchen display, etc."
 msgstr "テーブル、メニュー、キッチンディスプレイなど"
 
@@ -9662,7 +10036,7 @@ msgstr "テイクアウト / デリバリー / 会員"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/scale_screen/scale_screen.xml:0
 msgid "Tare"
-msgstr ""
+msgstr "風袋"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9671,6 +10045,8 @@ msgid "Tare Weight:"
 msgstr "風袋重量:"
 
 #. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 #: model:ir.model,name:point_of_sale.model_account_tax
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
 msgid "Tax"
@@ -9690,7 +10066,7 @@ msgstr "税抜"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
 msgid "Tax Excluded"
-msgstr ""
+msgstr "税抜"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_account_tax_group
@@ -9701,7 +10077,7 @@ msgstr "税グループ"
 #. odoo-python
 #: code:addons/point_of_sale/receipt/pos_order_receipt.py:0
 msgid "Tax ID"
-msgstr ""
+msgstr "税ID"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__price_subtotal_incl
@@ -9711,7 +10087,7 @@ msgstr "税込"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
 msgid "Tax Included"
-msgstr ""
+msgstr "税込"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -9728,13 +10104,13 @@ msgstr "税制選択値"
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "Tax excluded:"
-msgstr ""
+msgstr "税込:"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "Tax included:"
-msgstr ""
+msgstr "税抜:"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_config__iface_tax_included__subtotal
@@ -9805,6 +10181,12 @@ msgstr ""
 #: code:addons/point_of_sale/static/src/backend/test_epos/test_epos_button.xml:0
 msgid "Test"
 msgstr "テスト"
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/controllers/main.py:0
+msgid "The %s must be filled in your details."
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-python
@@ -9996,29 +10378,31 @@ msgstr ""
 "%s"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/product_combo.py:0
-msgid "The free quantity must be smaller or equal to the maximum quantity."
-msgstr "無料数量は、最大数量以下でなければなりません。"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/product_combo.py:0
-msgid "The free quantity of a combo must be greater or equal to 1."
-msgstr ""
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/product_combo.py:0
-msgid "The free quantity of an upsell combo must be equal to 0."
-msgstr ""
-
-#. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__session_closing_daily_hour
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_session_closing_daily_hour
 msgid ""
 "The hour at which the session will be automatically closed when the closing "
 "mode is set to 'Daily'."
+msgstr ""
+"締めモードが「日次」に設定されている場合に、セッションが自動的に締められる時"
+"刻です。"
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/product_combo.py:0
+msgid "The included quantity must be smaller or equal to the maximum quantity."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/product_combo.py:0
+msgid "The included quantity of a combo must be greater or equal to 1."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/product_combo.py:0
+msgid "The included quantity of an upsell combo must be equal to 0."
 msgstr ""
 
 #. module: point_of_sale
@@ -10079,6 +10463,15 @@ msgstr "オーダの配送/ピックアップ日は未来の日付です。キ�
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
+msgid ""
+"The order was validated with a total of %(paid)s, but its lines now amount "
+"to %(total)s because they were changed on another device. The order stays "
+"open until the difference is settled."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_order.py:0
 msgid "The paid amount is different from the total amount of the order."
 msgstr "支払金額がオーダの合計金額と異なります。"
 
@@ -10101,10 +10494,27 @@ msgstr ""
 
 #. module: point_of_sale
 #. odoo-python
+#: code:addons/point_of_sale/models/pos_payment_method.py:0
+msgid ""
+"The payment method %(payment_method)s has no outstanding account, its "
+"payments cannot be posted.\n"
+"Set an outstanding account on it."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-python
 #: code:addons/point_of_sale/models/pos_payment.py:0
 msgid ""
 "The payment method selected is not allowed in the config of the POS session."
 msgstr "選択した支払い方法は、POSセッションの構成では許可されていません。"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/select_default_payment_method_popup/select_default_payment_method_popup.xml:0
+msgid ""
+"The payment method you choose will be linked to your device. You can change "
+"it later from the menu on top right."
+msgstr ""
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__iface_available_categ_ids
@@ -10192,6 +10602,12 @@ msgstr "領収書は、各注文の最後に自動的に印刷されます。"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.js:0
+msgid "The register cannot be opened while offline. Please try again."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.js:0
 msgid ""
 "The requested quantity to be refunded is higher than the ordered quantity. "
@@ -10238,14 +10654,18 @@ msgstr "セッションは異常に長い間開かれました。閉鎖をご検
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "The session is being closed by another user. The page will be reloaded."
-msgstr ""
-"セッションが他のユーザによって終了されています。ページが再読み込みされます。"
+msgstr "別のユーザがこのセッションを締めています。ページを再読み込みします。"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_preset.py:0
 msgid "The start time must be before the end time."
 msgstr "開始時間は終了時間より前にして下さい。"
+
+#. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+msgid "The time at which the POS will post its accounting entries."
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10344,6 +10764,18 @@ msgid ""
 msgstr ""
 "取引はStripeによって処理されます。関連する支払方法にStripeの認証情報を設定し"
 "て下さい。"
+
+#. module: point_of_sale
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
+msgid "The transactions are processed by SumUp on the terminal."
+msgstr ""
+
+#. module: point_of_sale
+#: model:ir.model.fields,help:point_of_sale.field_res_config_settings__module_pos_sumup
+msgid ""
+"The transactions are processed by SumUp. Set your SumUp credentials on the "
+"related payment method."
+msgstr ""
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__module_pos_viva_com
@@ -10565,6 +10997,19 @@ msgstr ""
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid "This order is being cancelled, please wait a moment."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid ""
+"This order is currently syncing, please wait a moment before cancelling it."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid ""
 "This order is currently syncing, please wait a moment before loading it."
 msgstr ""
@@ -10585,6 +11030,12 @@ msgstr ""
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/order_summary/order_summary.js:0
 msgid ""
 "This orderline has already been sent to the kitchen and cannot be edited."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/models/pos_payment_method.js:0
+msgid "This payment method is currently in use."
 msgstr ""
 
 #. module: point_of_sale
@@ -10630,8 +11081,8 @@ msgstr "チケットコード"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_request_with_code
-msgid "Ticket Nr"
-msgstr "チケット番号"
+msgid "Ticket No."
+msgstr ""
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_tiger_white_loaf_product_template
@@ -10744,7 +11195,7 @@ msgstr "チップ"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_config_kanban
 msgid "To Close"
-msgstr "クローズ対象"
+msgstr "未締め"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_order__invoice_status__to_invoice
@@ -10918,6 +11369,12 @@ msgstr ""
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 msgid "Transaction cancelled"
 msgstr "取引がキャンセルされました"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
+msgid "Transactions"
+msgstr ""
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -11163,6 +11620,7 @@ msgstr "VAT（Value Added Tax）"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.xml:0
 msgid "Validate"
 msgstr "検証"
@@ -11244,6 +11702,7 @@ msgstr "ウォールシェルフユニット"
 #. module: point_of_sale
 #. odoo-javascript
 #. odoo-python
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 #: code:addons/point_of_sale/wizard/pos_make_invoice.py:0
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_confirm_action_wizard
@@ -11288,7 +11747,8 @@ msgstr "計量対象プロダクト"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/customer_display/customer_display.xml:0
+#: code:addons/point_of_sale/static/src/customer_display/customer_display.js:0
+#: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Welcome"
 msgstr ""
 
@@ -11380,6 +11840,8 @@ msgid ""
 "using it is already opened. Make sure to close all open pos session before "
 "proceeding."
 msgstr ""
+"未締めのPOSセッションで使用中のため、この丸め設定は変更できません。次に進む前"
+"に、未締めのPOSセッションをすべて締めてください。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11448,6 +11910,8 @@ msgid ""
 "You can't reset this invoice to draft because the POS session is still open. "
 "Please close the ongoing session first, then try again."
 msgstr ""
+"POSセッションが未締めのため、この請求書を下書きに戻すことはできません。先に未"
+"締めのセッションを締めてから、もう一度お試しください。"
 
 #. module: point_of_sale
 #. odoo-python
@@ -11469,6 +11933,9 @@ msgid ""
 "Point of Sale session.\n"
 "Close all related PoS sessions first and try again."
 msgstr ""
+"有効なPOSセッションで使用されているPOS商品カテゴリは、アーカイブ/削除できませ"
+"ん。\n"
+"関連する未締めのPOSセッションをすべて締めてから、もう一度お試しください。"
 
 #. module: point_of_sale
 #. odoo-python
@@ -11511,13 +11978,15 @@ msgid ""
 "You cannot close the POS when invoices are not posted.\n"
 "Invoices: %(invoices)s"
 msgstr ""
+"請求書が未記帳の場合、POSを締めることはできません。\n"
+"請求書: %(invoices)s"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid ""
 "You cannot close the POS while there are still draft orders for the day."
-msgstr "その日の未確定オーダが残っている間は、POSを閉じることができません。"
+msgstr "本日のオーダに下書きが残っているため、POSを締めることはできません。"
 
 #. module: point_of_sale
 #. odoo-python
@@ -11578,6 +12047,25 @@ msgstr "記帳済オーダの支払を編集することはできません。"
 msgid ""
 "You cannot have more than one cash payment method on a point of sale "
 "configuration."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_order_line.py:0
+msgid "You cannot refund more than the outstanding quantity for this product."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_config.py:0
+msgid "You cannot remove %(pms)s from %(config)s while it has an open session."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_payment_method.py:0
+msgid ""
+"You cannot remove '%(pm)s' from %(configs)s while it has an open session."
 msgstr ""
 
 #. module: point_of_sale
@@ -11699,8 +12187,8 @@ msgid ""
 "Your PoS Session is open since %(date)s, we advise you to close it and to "
 "create a new one."
 msgstr ""
-"PoSセッションは%(date)s以降開いています。閉じて、新しいセッションを作成するこ"
-"とをお勧めします。"
+"POSセッションは %(date)s からオープン中です。セッションを締めて、新しいセッ"
+"ションを作成することをおすすめします。"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
@@ -11888,12 +12376,6 @@ msgid "external_qr"
 msgstr ""
 
 #. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.xml:0
-msgid "failed. Please try again"
-msgstr ""
-
-#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
 msgid "fill all relevant information"
 msgstr "関連情報をすべて記入"
@@ -11913,7 +12395,7 @@ msgstr "の注文のために"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_info_popup/product_info_popup.xml:0
 msgid "from"
-msgstr ""
+msgstr "から"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -11941,12 +12423,6 @@ msgstr "ID"
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.xml:0
-msgid "in progress"
-msgstr ""
-
-#. module: point_of_sale
-#. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/product_screen.xml:0
 msgid "in this category."
 msgstr ""
@@ -11959,7 +12435,7 @@ msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.xml:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.xml:0
 msgid "install a chart of accounts"
 msgstr "勘定科目表をインストール"
 
@@ -12005,7 +12481,13 @@ msgstr ""
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
-msgid "open orders planned for later."
+msgid "open orders for the next few days."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_config.py:0
+msgid "order"
 msgstr ""
 
 #. module: point_of_sale
@@ -12015,15 +12497,15 @@ msgid "order(s) for the next few days:"
 msgstr ""
 
 #. module: point_of_sale
+#. odoo-python
+#: code:addons/point_of_sale/models/pos_config.py:0
+msgid "orders"
+msgstr ""
+
+#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_preset_form
 msgid "orders per"
 msgstr "オーダ数、以下ごと:"
-
-#. module: point_of_sale
-#. odoo-javascript
-#: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
-msgid "orders:"
-msgstr ""
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__custom_phone_placeholder
@@ -12061,7 +12543,7 @@ msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
-#: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.xml:0
+#: code:addons/point_of_sale/static/src/backend/pos_onboarding_scenarios/pos_onboarding_scenarios.xml:0
 msgid "to activate the buttons."
 msgstr ""
 
@@ -12089,11 +12571,3 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_sale_details_receipt_product_line
 msgid "x"
 msgstr ""
-
-#~ msgid ""
-#~ "Whenever you close a session, one entry is generated in the following "
-#~ "accounting journal for all the orders not invoiced. Invoices are recorded "
-#~ "in accounting separately."
-#~ msgstr ""
-#~ "セッションを閉じるたびに、請求されていないすべての注文について、次の会計仕"
-#~ "訳帳に1つのエントリが生成されます。請求書は個別に会計に記録されます。"

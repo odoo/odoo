@@ -26,7 +26,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-04 12:56+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-s19-4/crm/"
@@ -46,7 +46,7 @@ msgstr "# leads/möjligheter denna månad"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_recurring_plan__number_of_months
 msgid "# Months"
-msgstr "# månader"
+msgstr "Antal månader"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__lead_unassigned_count
@@ -271,7 +271,7 @@ msgstr ""
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "<span> %</span>"
-msgstr ""
+msgstr "<span> %</span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_team_member_view_form
@@ -309,6 +309,13 @@ msgid ""
 "default.\n"
 "                                </span>"
 msgstr ""
+"<span>Tilldela regelbundet leads baserat på prioritet och filter.</span><br/"
+">\n"
+"                                <span invisible=\"not "
+"crm_use_auto_assignment\">\n"
+"                                    Alla försäljningsteam använder "
+"inställningen som standard.\n"
+"                                </span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_stage_form
@@ -330,21 +337,21 @@ msgstr ""
 msgid ""
 "<t>\n"
 "Hi <t t-out=\"object.partner_id and object.partner_id.name or ''\">Acme "
-"Corporation</t>,<br/><br/>\n"
+"Corporation</t>,<br><br>\n"
 "Welcome to <t t-out=\"object.company_id.name or ''\">My Company (San "
 "Francisco)</t>.\n"
 "It's great to meet you! Now that you're on board, you'll discover what <t t-"
 "out=\"object.company_id.name or ''\">My Company (San Francisco)</t> has to "
 "offer. My name is <t t-out=\"object.user_id.name or ''\">Marc Demo</t> and "
-"I'll help you get the most out of Odoo. Could we plan a quick demo soon?<br/"
-">\n"
-"Feel free to reach out at any time!<br/><br/>\n"
-"Best,<br/>\n"
+"I'll help you get the most out of Odoo. Could we plan a quick demo soon?"
+"<br>\n"
+"Feel free to reach out at any time!<br><br>\n"
+"Best,<br>\n"
 "<t t-if=\"object.user_id\">\n"
 "    <b><t t-out=\"object.user_id.name or ''\">Marc Demo</t></b>\n"
-"    <br/>Email: <t t-out=\"object.user_id.email or "
+"    <br>Email: <t t-out=\"object.user_id.email or "
 "''\">mark.brown23@example.com</t>\n"
-"    <br/>Phone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
+"    <br>Phone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
 "</t>\n"
 "<t t-else=\"\">\n"
 "    <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</"
@@ -537,6 +544,12 @@ msgid "Add a qualification step before the creation of an opportunity"
 msgstr "Lägg till ett kvalificeringssteg innan en möjlighet skapas"
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_tag_ids
+msgid ""
+"Add tags to sort your opportunities at a glance (e.g. Product, Services)."
+msgstr ""
+
+#. module: crm
 #: model:ir.actions.act_window,name:crm.mail_followers_edit_action_from_lead
 msgid "Add/Remove Followers"
 msgstr "Lägg till/ta bort följare"
@@ -609,8 +622,8 @@ msgstr "Aliasobjekt"
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/components/team_switcher/team_switcher.js:0
-msgid "All Sales Teams"
-msgstr ""
+msgid "All Teams"
+msgstr "Alla team"
 
 #. module: crm
 #. odoo-javascript
@@ -635,8 +648,7 @@ msgid "Archived"
 msgstr "Arkiverade"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid ""
 "As you are a member of no Sales Team, you are showed the entire Pipeline.<br/"
 ">"
@@ -962,6 +974,7 @@ msgid "Configuration"
 msgstr "Inställningar"
 
 #. module: crm
+#: model:web_tutorial.tutorial,end_message:crm.crm_tutorial
 #: model_terms:web_tour.tour,rainbow_man_message:crm.crm_tour
 msgid "Congrats, best of luck catching such big fish! :)"
 msgstr "Grattis! Lycka till med storfisket! :)"
@@ -1143,10 +1156,9 @@ msgid "Create a lead mining request directly from the opportunity pipeline."
 msgstr "Skapa en leadgenerering direkt från din pipeline."
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 #: model_terms:ir.actions.act_window,help:crm.crm_case_form_view_salesteams_lead
 #: model_terms:ir.actions.act_window,help:crm.crm_case_form_view_salesteams_opportunity
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "Create a new lead"
 msgstr "Skapa nytt lead"
 
@@ -1156,9 +1168,8 @@ msgid "Create an Opportunity"
 msgstr "Skapa en möjlighet"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "Create an opportunity to start playing with your pipeline."
 msgstr "Skapa en möjlighet för att börja leka med din pipeline."
 
@@ -1274,6 +1285,13 @@ msgid "Deadline: %s"
 msgstr "Förfallodatum: %s"
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_won
+msgid ""
+"Deal closed? Mark the opportunity as won. If it's lost, mark it as lost "
+"instead, to keep track of why."
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_defaults
 msgid "Default Values"
 msgstr "Standardvärden"
@@ -1286,7 +1304,7 @@ msgstr "Ange eventuell intäkt på möjligheten"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_kanban_view_leads
 msgid "Delete"
-msgstr "Ta bort"
+msgstr "Radera"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lost_reason__name
@@ -1421,7 +1439,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "Duration: %s"
-msgstr "Tidsperiod: %s"
+msgstr "Tid: %s"
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_action_forecast
@@ -1677,13 +1695,13 @@ msgstr "Framtida aktiviteter"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.xml:0
 msgid "Generate"
-msgstr ""
+msgstr "Nya leads"
 
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 msgid "Generate leads from Outlook & Gmail"
-msgstr ""
+msgstr "Skapa leads från Outlook och Gmail"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__module_crm_iap_mine
@@ -1736,6 +1754,11 @@ msgid "Go, go, go! Congrats for your first deal."
 msgstr "Kör, kör, kör! Grattis till din första affär."
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_new
+msgid "Got a new lead? Click here to create your first opportunity."
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__has_message
 msgid "Has Message"
 msgstr "Har meddelande"
@@ -1773,6 +1796,11 @@ msgstr "Historisk vinstfrekvens"
 #: model:ir.model.fields.selection,name:crm.selection__res_config_settings__crm_auto_assignment_interval_type__hours
 msgid "Hours"
 msgstr "Timmar"
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_expected_revenue
+msgid "How much could this deal bring in? Enter the expected revenue."
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_calendar_event__id
@@ -1870,13 +1898,13 @@ msgstr "Importera & Synkronisera"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 msgid "Import leads from CSV"
-msgstr ""
+msgstr "Importera leads från en CSV-fil"
 
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 msgid "Import leads from a CSV or Excel file"
-msgstr ""
+msgstr "Importera leads från en CSV- eller Excel-fil"
 
 #. module: crm
 #: model:ir.model.fields.selection,name:crm.selection__crm_team_member__assignment_rules__limited
@@ -1921,7 +1949,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 msgid "Installing \"%(module_name)s\""
-msgstr ""
+msgstr "Installerar \"%(module_name)s\""
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_res_config_settings__crm_auto_assignment_interval_type
@@ -1959,6 +1987,11 @@ msgstr "Är steget för vunna affärer?"
 #: model:ir.model.fields,field_description:crm.field_crm_lead__is_automated_probability
 msgid "Is automated probability?"
 msgstr "Är automatiserad sannolikhet?"
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_priority
+msgid "Is it a promising one? Add stars to make it stand out in your pipeline."
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__duration_tracking
@@ -2127,7 +2160,7 @@ msgstr "Berika leads"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
 msgid "Lead Generation"
-msgstr "Leadgenerering"
+msgstr "Lead-generering"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
@@ -2264,7 +2297,7 @@ msgstr "Antal leads"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_calendar_view_leads
 msgid "Leads Generation"
-msgstr "Leadsgeneration"
+msgstr "Lead-generering"
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_all_leads
@@ -2295,7 +2328,7 @@ msgstr "Otilldelade leads"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_merge_opportunity__opportunity_ids
 msgid "Leads/Opportunities"
-msgstr "Leads/möjligheter"
+msgstr "Leads/Möjligheter"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_utm_campaign__crm_lead_count
@@ -2370,6 +2403,11 @@ msgid "Located in"
 msgstr "Beläget i"
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_edit
+msgid "Looking good! Now open the opportunity to see all its details."
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_action_my_activities
 msgid "Looks like nothing is planned."
 msgstr "Det verkar som om inget är planerat."
@@ -2394,7 +2432,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Lost"
-msgstr "Förlorad"
+msgstr "Förlorade"
 
 #. module: crm
 #. odoo-python
@@ -2450,6 +2488,12 @@ msgid "Mail plugins"
 msgstr ""
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_stage_id
+msgid ""
+"Making progress? Move the opportunity to the next stage of your pipeline."
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
 msgid "Manage Recurring Plans"
 msgstr "Hantera återkommande planer"
@@ -2465,6 +2509,13 @@ msgstr ""
 msgid ""
 "Manage members or partners. Members get levels and pricelists, partners "
 "allow lead assignment and commission plans."
+msgstr ""
+"Hantera medlemmar eller partners. Medlemmar får nivåer och prislistor, "
+"partners möjliggör tilldelning av leads och provisionsplaner."
+
+#. module: crm
+#: model:web_tutorial.tutorial,title:crm.crm_tutorial
+msgid "Manage your sales pipeline"
 msgstr ""
 
 #. module: crm
@@ -2508,7 +2559,7 @@ msgstr "Marknadsföring:"
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols-ikon, t.ex. checklista"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__lead_all_assigned_month_exceeded
@@ -2650,7 +2701,7 @@ msgstr "Mina leads"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "My Opportunities"
-msgstr ""
+msgstr "Mina möjligheter"
 
 #. module: crm
 #: model:ir.ui.menu,name:crm.menu_crm_opportunities
@@ -2682,7 +2733,7 @@ msgstr "Ny möjlighet"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr "Nästa kalenderhändelse"
+msgstr "Nästa aktivitetshändelse i kalendern"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__activity_date_deadline
@@ -2830,6 +2881,11 @@ msgid "Not specified"
 msgstr "Ej specificerat"
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_description
+msgid "Note what your customer needs, so nothing gets forgotten."
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__description
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "Notes"
@@ -2892,7 +2948,7 @@ msgstr "Antal leads som tilldelats denna medlem under de senaste 30 dagarna"
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr "Antal meddelanden som kräver åtgärd"
+msgstr "Antal meddelanden som kräver en åtgärd"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__message_has_error_counter
@@ -3126,6 +3182,7 @@ msgstr "Möjligheter tilldelade mig"
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead__type__opportunity
 #: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_tree_view_oppor
+#: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_team_view_kanban_dashboard
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Opportunity"
@@ -3472,7 +3529,7 @@ msgstr "Kvalificerad"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 msgid "Qualify leads with a Survey"
-msgstr ""
+msgstr "Kvalificera leads med en enkät"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__rating_ids
@@ -3574,7 +3631,7 @@ msgstr "Återställ"
 #: model:ir.model.fields,field_description:crm.field_crm_lead__is_rotting
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Rotting"
-msgstr "Rotting"
+msgstr "Ruttna"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_stage_form
@@ -3594,7 +3651,7 @@ msgstr "Pågående"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr "SMS leveransfel"
+msgstr "Leveransfel för sms"
 
 #. module: crm
 #: model:ir.ui.menu,name:crm.crm_menu_sales
@@ -3683,7 +3740,7 @@ msgstr "Sök möjligheter"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 msgid "Search in our directory of 580M+ entities"
-msgstr ""
+msgstr "Sök i vårt register med 580+ miljoner enheter"
 
 #. module: crm
 #. odoo-javascript
@@ -3711,7 +3768,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 msgid "Send an email and get leads from replies"
-msgstr ""
+msgstr "Skicka e-post och få leads baserat på svar"
 
 #. module: crm
 #: model:ir.actions.act_window,name:crm.action_lead_mail_compose
@@ -3729,10 +3786,8 @@ msgstr "Sekvens"
 #: model_terms:ir.actions.act_window,help:crm.crm_recurring_plan_action
 msgid ""
 "Set Recurring Plans on Opportunities to display the contracts' renewal "
-"periodicity<br>(e.g: Monthly, Yearly)."
+"frequency<br>(e.g: Monthly, Yearly)."
 msgstr ""
-"Ange återkommande planer på möjligheter för att visa kontraktens "
-"förnyelseperiodicitet<br>(t.ex.: månadsvis, årligen)."
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_stage_action
@@ -3957,12 +4012,12 @@ msgstr "Taggad som"
 #: model:ir.model.fields,field_description:crm.field_crm_lead__tag_ids
 #: model:ir.ui.menu,name:crm.menu_crm_lead_categ
 msgid "Tags"
-msgstr "Etiketter"
+msgstr "Taggar"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
 msgid "Tags:"
-msgstr "Etiketter:"
+msgstr "Taggar:"
 
 #. module: crm
 #. odoo-javascript
@@ -4244,16 +4299,12 @@ msgstr ""
 "grupper om %(max_length)s."
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
-msgid ""
-"To work with the CRM, you should <a name=\"%d\" type=\"action\" "
-"tabindex=\"-1\">join a Team.</a>"
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
+msgid "To work with the CRM, you should"
 msgstr ""
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "To work with the CRM, you should be added to a Team."
 msgstr ""
 
@@ -4308,7 +4359,7 @@ msgstr "Försök skicka e-post"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/lead_generation_dropdown/lead_generation_dropdown.js:0
 msgid "Turn visitors into leads via a form"
-msgstr ""
+msgstr "Omvandla besökare till leads via ett formulär"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_activity_report__lead_type
@@ -4351,7 +4402,7 @@ msgstr "UX: begränsa till leads företag, eller alla om inget företag"
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Unassigned"
-msgstr "Otilldelad"
+msgstr "Otilldelade"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_team_view_kanban_dashboard
@@ -4432,18 +4483,9 @@ msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "Use the <i>New</i> button, or send an email to"
 msgstr "Använd knappen <i>Ny</i> eller skicka ett e-postmeddelande till"
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
-msgid ""
-"Use the <i>New</i> button, or send an email to %(email_link)s to test the "
-"email gateway."
-msgstr ""
-"Använd knappen <i>Ny</i> eller skicka ett e-postmeddelande till %"
-"(email_link)s för att testa e-postgatewayen."
 
 #. module: crm
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_7
@@ -4549,10 +4591,23 @@ msgid "What went wrong?"
 msgstr "Vad var det som gick fel?"
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_name
+msgid ""
+"What's the deal about? Name your opportunity, or keep the one made from the "
+"customer."
+msgstr ""
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_partner_id
+msgid ""
+"Who is it for? Type a few letters to find your customer, or create a new one."
+msgstr ""
+
+#. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/views/crm_kanban/crm_column_progress.js:0
 msgid "Without activities scheduled"
-msgstr ""
+msgstr "Utan planerade aktiviteter"
 
 #. module: crm
 #: model:crm.stage,name:crm.stage_lead4
@@ -4564,7 +4619,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Won"
-msgstr "Vunnen"
+msgstr "Vunna"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead_scoring_frequency__won_count
@@ -4757,10 +4812,15 @@ msgid "incoming email"
 msgstr "inkommande e-post"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
+msgid "join a Team."
+msgstr ""
+
+#. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lost_reason.py:0
 msgid "lost_reason_id"
-msgstr "förlorad_orsak_id"
+msgstr "lost_reason_id"
 
 #. module: crm
 #. odoo-javascript
@@ -4805,6 +4865,7 @@ msgstr "denna ledning"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "to test the email gateway."
 msgstr "för att testa e-postbrygga."
 
@@ -4838,10 +4899,3 @@ msgstr "giltig e-postadress"
 #: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
 msgid "valid phone number"
 msgstr "giltigt telefonnummer"
-
-#~ msgid ""
-#~ "<i class=\"oi\" data-icon=\"east\"/>\n"
-#~ "                                Install Extension"
-#~ msgstr ""
-#~ "<i class=\"oi\" data-icon=\"east\"/>\n"
-#~ "                                Installera tillägg"

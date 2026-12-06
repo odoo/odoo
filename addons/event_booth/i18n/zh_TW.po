@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-11 09:32+0000\n"
 "Last-Translator: \"Tony Ng (ngto)\" <ngto@odoo.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -176,6 +176,7 @@ msgstr "可用攤位"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_booked_template
+#: model_terms:ir.ui.view,arch_db:event_booth.event_booth_unbooked_template
 msgid "Booth"
 msgstr "攤位"
 
@@ -225,6 +226,11 @@ msgstr "攤位仍然可用的攤位類別。前台使用"
 #: model_terms:ir.ui.view,arch_db:event_booth.event_type_booth_view_search
 msgid "Booth Type"
 msgstr "攤位類型"
+
+#. module: event_booth
+#: model:mail.message.subtype,name:event_booth.mt_event_booth_unbooked
+msgid "Booth Unbooked"
+msgstr ""
 
 #. module: event_booth
 #: model_terms:ir.actions.act_window,help:event_booth.event_booth_category_action
@@ -718,8 +724,7 @@ msgstr "例如第一攤位巷 1"
 msgid "e.g. Premium Booth"
 msgstr "例如高級攤位"
 
-msgid "Website Messages"
-msgstr "網站資訊"
-
-msgid "Website communication history"
-msgstr "網站溝通記錄"
+#. module: event_booth
+#: model_terms:ir.ui.view,arch_db:event_booth.event_booth_unbooked_template
+msgid "has been unbooked"
+msgstr ""
