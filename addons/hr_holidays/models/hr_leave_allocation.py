@@ -194,7 +194,7 @@ class HrLeaveAllocation(models.Model):
         for allocation in self:
             # the time off approver of the employee, not for his own allocations
             allocation.is_manager = is_officer or (
-                allocation.employee_id.leave_manager_id == self.env.user
+                allocation.employee_id._is_acting_approver('leave_manager_id')
                 and allocation.employee_id.user_id != self.env.user
             )
 
@@ -1069,7 +1069,7 @@ class HrLeaveAllocation(models.Model):
         validation_type = self.validation_type
 
         is_officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
-        is_time_off_manager = self.employee_id.leave_manager_id == self.env.user
+        is_time_off_manager = self.employee_id._is_acting_approver('leave_manager_id')
 
         if is_officer:
             if validation_type == 'both':
@@ -1307,7 +1307,7 @@ class HrLeaveAllocation(models.Model):
         current_employee = self.env.user.employee_id
         is_administrator = self.env.user.has_group('hr_holidays.group_hr_holidays_manager')
         for allocation in self:
-            is_time_off_manager = allocation.employee_id.leave_manager_id == self.env.user
+            is_time_off_manager = allocation.employee_id._is_acting_approver('leave_manager_id')
             error_message = ""
             dict_all_possible_state = allocation._get_next_states_by_state()
             if allocation.state == state:
