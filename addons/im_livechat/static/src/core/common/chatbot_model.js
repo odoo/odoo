@@ -66,7 +66,7 @@ export class Chatbot extends Record {
         if (this.completed) {
             return;
         }
-        if (this.channel_id.isLastCommentFromVisitor) {
+        if (this.channel_id.isLastCommentFromVisitor()) {
             await this.processAnswer(this.channel_id.newestPersistentCommentOfAllMessages);
         }
         if (!this.currentStep?.expectAnswer || this.currentStep?.completed) {
@@ -98,6 +98,10 @@ export class Chatbot extends Record {
      * @param {import("models").Message} message
      */
     async processAnswer(message) {
+        if (!message) {
+            this.isProcessingAnswer = false;
+            return;
+        }
         if (
             this.channel_id.livechat_agent_history_ids.length ||
             this.channel_id.notEq(message.thread.channel) ||
