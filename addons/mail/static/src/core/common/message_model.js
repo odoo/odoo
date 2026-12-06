@@ -23,6 +23,7 @@ import { deserializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { user } from "@web/core/user";
+import { KeepLast } from "@web/core/utils/concurrency";
 import {
     createDocumentFragmentFromContent,
     createElementWithContent,
@@ -190,6 +191,8 @@ export class Message extends Record {
     translationSource;
     /** @type {string|undefined} */
     translationErrors;
+    /** Only the answer of the latest translation request is kept. */
+    translationKeepLast = new KeepLast();
     /** @type {string} */
     message_type;
     /** @type {string} model of the record the message is posted on */
@@ -842,8 +845,22 @@ export class Message extends Record {
     }
 
     async toggleTranslation() {
+        if (this.showTranslation) {
+            this.showTranslation = false;
+            return;
+        }
+        await this.translate();
+    }
+    /** @param {Promise<Object>} [translation] from a request translating several messages */
+    async translate(translation) {
         if (!this.translationValue) {
-            const resp = await rpc("/mail/message/translate", { message_id: this.id });
+            const resp = await this.translationKeepLast.add(
+                translation ??
+                    rpc("/mail/message/translate", {
+                        message_id: this.id,
+                        target_lang: this.thread?.translationTargetLang(),
+                    })
+            );
             if (!resp) {
                 return;
             }
@@ -852,7 +869,7 @@ export class Message extends Record {
             this.translationSource = lang_name;
             this.translationErrors = error;
         }
-        this.showTranslation = !this.showTranslation && Boolean(this.translationValue);
+        this.showTranslation = Boolean(this.translationValue);
     }
     afterToggleTranslation() {
         if (!this.thread?.channel || this.thread.autoTranslateEnabled === this.showTranslation) {

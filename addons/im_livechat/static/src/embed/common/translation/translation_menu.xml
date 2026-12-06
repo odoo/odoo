@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="im_livechat.LivechatTranslationMenu">
+        <div class="o-livechat-LivechatTranslationMenu">
+            <div class="dropdown-header">Translate</div>
+            <DropdownItem class="'d-flex align-items-center gap-2'" attrs="{ role: 'menuitemradio', 'aria-checked': this.selectedLang() ? 'false' : 'true' }" onSelected="() => this.props.thread.showOriginalMessages()">
+                <i class="oi" t-att-class="{ invisible: this.selectedLang() }" data-icon="check" role="img" aria-hidden="true"/>
+                View Original
+            </DropdownItem>
+            <div class="dropdown-divider"/>
+            <div class="o-livechat-LivechatTranslationMenu-languages overflow-auto">
+                <t t-foreach="this.props.thread.store.translationLanguages" t-as="language" t-key="language[0]">
+                    <DropdownItem class="'d-flex align-items-center gap-2'" attrs="{ role: 'menuitemradio', 'aria-checked': language[0] === this.selectedLang() ? 'true' : 'false', 'data-lang': language[0] }" onSelected="() => this.props.thread.selectTranslationLang(language[0])">
+                        <i class="oi" t-att-class="{ invisible: language[0] !== this.selectedLang() }" data-icon="check" role="img" aria-hidden="true"/>
+                        <t t-out="language[1]"/>
+                    </DropdownItem>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

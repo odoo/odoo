@@ -358,6 +358,20 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
             ],
         )
 
+    def test_channel_get_livechat_agent_languages(self):
+        operator = self.operators[0]
+        operator.livechat_lang_ids = self.env["res.lang"]._activate_lang("fr_FR")
+        data = self.make_jsonrpc_request(
+            "/im_livechat/get_session",
+            {
+                "previous_operator_id": operator.partner_id.id,
+                "channel_id": self.livechat_channel.id,
+            },
+        )["store_data"]
+        histories = data["im_livechat.channel.member.history"]
+        [agent_history] = [h for h in histories if h["livechat_member_type"] == "agent"]
+        self.assertEqual(agent_history["livechat_lang_codes"], [operator.lang, "fr_FR"])
+
     def _open_livechat_discuss_channel(self):
         discuss_channels = []
         for _i in range(5):

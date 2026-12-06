@@ -1,3 +1,4 @@
+import { LivechatTranslationMenu } from "@im_livechat/embed/common/translation/translation_menu";
 import { registerThreadAction, threadActionsRegistry } from "@mail/core/common/thread_actions";
 import "@mail/discuss/call/common/thread_actions";
 
@@ -16,6 +17,15 @@ registerThreadAction("restart", {
     },
     sequence: 99,
     sequenceQuick: 15,
+});
+registerThreadAction("translate", {
+    condition: ({ owner, thread }) =>
+        thread?.hasVisitorTranslation() && !owner.isDiscussSidebarChannelActions,
+    icon: "translate",
+    name: _t("Translate"),
+    panel: { component: LivechatTranslationMenu, props: ({ thread }) => ({ thread }) },
+    sequence: 98,
+    sequenceQuick: 25,
 });
 
 const callSettingsAction = threadActionsRegistry.get("call-settings");

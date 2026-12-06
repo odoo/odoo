@@ -21,6 +21,8 @@ livechatRoutingMap
     .add("/mail/message/post", "/im_livechat/cors/message/post")
     .add("/mail/message/reaction", "/im_livechat/cors/message/reaction")
     .add("/mail/message/translate", "/im_livechat/cors/message/translate")
+    .add("/mail/message/translate/batch", "/im_livechat/cors/message/translate/batch")
+    .add("/mail/message/translate/languages", "/im_livechat/cors/message/translate/languages")
     .add("/mail/message/update_content", "/im_livechat/cors/message/update_content")
     .add("/mail/rtc/channel/join_call", "/im_livechat/cors/rtc/channel/join_call")
     .add("/mail/rtc/channel/leave_call", "/im_livechat/cors/rtc/channel/leave_call")

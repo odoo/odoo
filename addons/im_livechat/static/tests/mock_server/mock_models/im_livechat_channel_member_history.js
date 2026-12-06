@@ -17,9 +17,26 @@ export class LivechatChannelMemberHistory extends models.ServerModel {
     member_id = fields.Many2one({ relation: "discuss.channel.member" });
     partner_id = fields.Many2one({ relation: "res.partner" });
 
+    _get_livechat_lang_codes(history) {
+        /** @type {import("mock_models").ResLang} */
+        const ResLang = this.env["res.lang"];
+        /** @type {import("mock_models").ResPartner} */
+        const ResPartner = this.env["res.partner"];
+        /** @type {import("mock_models").ResUsers} */
+        const ResUsers = this.env["res.users"];
+
+        const [partner] = ResPartner.browse(history.partner_id);
+        const langIds = ResUsers.browse(partner.user_ids).flatMap((user) => user.livechat_lang_ids);
+        const codes = [partner.lang, ...ResLang.browse(langIds).map((lang) => lang.code)];
+        return [...new Set(codes.filter(Boolean))];
+    }
+
     _store_member_history_fields(res) {
         res.attr("channel_id");
         res.one("guest_id", ["name"], { predicate: (r) => !r.partner_id });
+        res.attr("livechat_lang_codes", (r) => this._get_livechat_lang_codes(r), {
+            predicate: (r) => r.livechat_member_type === "agent" && this.env.user?.share !== false,
+        });
         res.attr("livechat_member_type");
         res.attr("member_id");
         // sudo: res.partner - reading partner of an accessible channel member history is acceptable
