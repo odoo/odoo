@@ -1,13 +1,4 @@
-import {
-    Component,
-    onMounted,
-    onWillUpdateProps,
-    proxy,
-    signal,
-    t,
-    usePlugin,
-    useProps,
-} from "@odoo/owl";
+import { Component, onMounted, proxy, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
 import { Domain } from "@web/core/domain";
@@ -160,9 +151,6 @@ export class PropertyDefinition extends Component {
         this._syncStateWithProps(propertyDefinition);
 
         this._domInputIdPrefix = uuid();
-
-        // update the state and fetch needed information
-        onWillUpdateProps((newProps) => this._syncStateWithProps(newProps.value));
 
         onMounted(() => {
             // focus the property label, when we open the property definition
