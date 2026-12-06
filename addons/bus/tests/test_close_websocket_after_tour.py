@@ -1,5 +1,6 @@
 import gc
 import threading
+from concurrent.futures import Future
 from unittest.mock import patch
 from weakref import WeakSet
 
@@ -27,6 +28,9 @@ class TestCloseWebsocketAfterTour(WebsocketCase):
             self.assertEqual(len(websocket_module._websocket_instances), 1)
             nonlocal websocket_created
             websocket_created = True
+            stopped = Future()
+            stopped.set_result(None)
+            return stopped
 
         # Open a socket that won't be closed when calling browser.close()
         mocked_brower_class.return_value.navigate_to.side_effect = navigate_to_side_effect
