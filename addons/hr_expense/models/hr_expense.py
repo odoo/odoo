@@ -1560,8 +1560,16 @@ class HrExpense(models.Model):
         )
 
     @api.model
+<<<<<<< 84bd9e14255d98849fdcf2f29ddf2e5c0a4eace7
     def get_expense_dashboard(self, domain=None):
         expense_state = {
+||||||| 6409214f4ab43244c1bcdaa67064b6ea2f4fa3e4
+    def get_expense_dashboard(self):
+        expense_state = {
+=======
+    def get_expense_dashboard(self):
+        expense_filters = {
+>>>>>>> 49829a70b0f3976c5496184b9266c2c2606c5263
             'draft': {
                 'description': _("To Submit"),
                 'amount': 0.0,
@@ -1572,18 +1580,18 @@ class HrExpense(models.Model):
                 'amount': 0.0,
                 'currency': self.env.company.currency_id.id,
             },
-            'approved': {
+            'to_pay': {
                 'description': _("Waiting Reimbursement"),
                 'amount': 0.0,
                 'currency': self.env.company.currency_id.id,
             }
         }
         if not self.env.user.employee_ids:
-            return expense_state
+            return expense_filters
         # Counting the expenses to display in the dashboard:
         # - To Submit: contains the expenses paid either by the employee or by the company, and that are draft or reported
         # - Waiting approval: contains expenses paid by the employee or paid by the company, and that have been submitted but still need to be approved/refused
-        # - To be reimbursed: contains ONLY expenses paid by the employee that are approved or posted, the payment has not yet been made
+        # - Waiting Reimbursement: contains ONLY expenses paid by the employee that are approved or posted, the payment has not yet been made
         base_domain = [
             ('employee_id', 'child_of', self.env.user.employee_ids.ids),
             '|', ('state', 'in', ('draft', 'submitted')),
@@ -1594,8 +1602,11 @@ class HrExpense(models.Model):
 
         fetched_expenses = self._read_group(base_domain, ['state'], ['total_amount:sum'])
         for state, total_amount_sum in fetched_expenses:
-            expense_state['approved' if state == 'posted' else state]['amount'] += total_amount_sum
-        return expense_state
+            if state in ('approved', 'posted'):
+                expense_filters['to_pay']['amount'] += total_amount_sum
+            else:
+                expense_filters[state]['amount'] += total_amount_sum
+        return expense_filters
 
     def action_approve_duplicates(self):
         root = self.env['ir.model.data']._xmlid_to_res_id("base.partner_root")
