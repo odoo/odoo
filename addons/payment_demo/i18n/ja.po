@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 14:36+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -19,51 +19,6 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Weblate 2026.8.1\n"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small><b>City</b></small>"
-msgstr "<small><b>都市</b></small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small><b>Country</b></small>"
-msgstr "<small><b>国</b></small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small><b>Name</b></small>"
-msgstr "<small><b>名前</b></small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small><b>Street and Number</b></small>"
-msgstr "<small><b>町名番地</b></small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small><b>Zip Code</b></small>"
-msgstr "<small><b>郵便番号</b></small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small>Email</small>"
-msgstr "<small>Eメール</small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.payment_details
-msgid "<small>Payment Details (test data)</small>"
-msgstr "<small>支払詳細(テストデータ)</small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.payment_details
-msgid "<small>Payment Status</small>"
-msgstr "<small>支払ステータス</small>"
-
-#. module: payment_demo
-#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
-msgid "<small>Street 2</small>"
-msgstr "<small>町名番地2</small>"
 
 #. module: payment_demo
 #: model_terms:ir.ui.view,arch_db:payment_demo.express_checkout_form
@@ -104,6 +59,11 @@ msgid "Cancelled"
 msgstr "キャンセル済"
 
 #. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "City"
+msgstr ""
+
+#. module: payment_demo
 #: model_terms:ir.ui.view,arch_db:payment_demo.express_checkout_form
 msgid "Close"
 msgstr "閉じる"
@@ -122,6 +82,11 @@ msgstr "確定"
 #: model:ir.model.fields.selection,name:payment_demo.selection__payment_token__demo_simulated_state__done
 msgid "Confirmed"
 msgstr "確定済"
+
+#. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "Country"
+msgstr ""
 
 #. module: payment_demo
 #: model:ir.model.fields.selection,name:payment_demo.selection__payment_provider__code__demo
@@ -148,6 +113,11 @@ msgid "Display Name"
 msgstr "表示名"
 
 #. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "Email"
+msgstr ""
+
+#. module: payment_demo
 #: model:ir.model.fields.selection,name:payment_demo.selection__payment_token__demo_simulated_state__error
 #: model_terms:ir.ui.view,arch_db:payment_demo.payment_details
 msgid "Error"
@@ -166,6 +136,11 @@ msgid "ID"
 msgstr "ID"
 
 #. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "Name"
+msgstr ""
+
+#. module: payment_demo
 #. odoo-javascript
 #: code:addons/payment_demo/static/src/interactions/express_checkout.js:0
 msgid "No delivery method is available."
@@ -182,6 +157,11 @@ msgid "Pay with Demo"
 msgstr "デモで支払う"
 
 #. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.payment_details
+msgid "Payment Details (test data)"
+msgstr ""
+
+#. module: payment_demo
 #: model:ir.model,name:payment_demo.model_payment_provider
 msgid "Payment Provider"
 msgstr "決済プロバイダー"
@@ -189,6 +169,11 @@ msgstr "決済プロバイダー"
 #. module: payment_demo
 #: model:ir.module.module,shortdesc:base.module_payment_demo
 msgid "Payment Provider: Demo"
+msgstr ""
+
+#. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.payment_details
+msgid "Payment Status"
 msgstr ""
 
 #. module: payment_demo
@@ -269,6 +254,16 @@ msgid "Simulated State"
 msgstr "シュミレートステータス"
 
 #. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "Street 2"
+msgstr ""
+
+#. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "Street and Number"
+msgstr ""
+
+#. module: payment_demo
 #: model_terms:ir.ui.view,arch_db:payment_demo.payment_details
 msgid "Successful"
 msgstr "成功"
@@ -310,8 +305,7 @@ msgstr "XXXX XXXX XXXX XXXX"
 msgid "You selected the following demo payment status: %s"
 msgstr "以下のデモ支払ステータスを選択しました: %s"
 
-msgid "Demo providers should never be enabled."
-msgstr "デモプロバイダーは決して有効にしてはいけません。"
-
-msgid "Test Mode"
-msgstr "テストモード"
+#. module: payment_demo
+#: model_terms:ir.ui.view,arch_db:payment_demo.express_inline_form
+msgid "Zip Code"
+msgstr ""

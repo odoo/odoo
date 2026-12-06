@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 20:27+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -31,6 +31,9 @@ msgid ""
 "Allows users to send documents by post\n"
 "=====================================================\n"
 msgstr ""
+"\n"
+"Permite que los usuarios envíen documentos por correo postal\n"
+"=====================================================\n"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__error_code__attachment_error
@@ -116,6 +119,7 @@ msgstr "Cancelar"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__canceled
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Cancelled"
 msgstr "Cancelado"
 
@@ -173,6 +177,7 @@ msgstr "Creado por"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__create_date
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Created on"
 msgstr "Creado el"
 
@@ -192,7 +197,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:snailmail.field_res_partner__display_name
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__attachment_raw
@@ -215,6 +220,7 @@ msgstr "Hilo de correo electrónico"
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__error_code
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__error
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Error"
 msgstr "Error"
 
@@ -248,6 +254,7 @@ msgstr "ID"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__pending
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "In Queue"
 msgstr "En cola"
 
@@ -297,7 +304,7 @@ msgstr ""
 
 #. module: snailmail
 #. odoo-python
-#: code:addons/snailmail/controller/snailmail_webhook.py:0
+#: code:addons/snailmail/controllers/snailmail_webhook.py:0
 msgid "Letter is delivered successfully"
 msgstr ""
 
@@ -309,12 +316,13 @@ msgstr "Carta enviada por correo postal"
 
 #. module: snailmail
 #. odoo-python
-#: code:addons/snailmail/controller/snailmail_webhook.py:0
+#: code:addons/snailmail/controllers/snailmail_webhook.py:0
 msgid "Letter was unable to be delivered"
 msgstr ""
 
 #. module: snailmail
 #: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_list
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Letters"
 msgstr "Cartas"
 
@@ -331,7 +339,7 @@ msgstr "Mensaje"
 #. module: snailmail
 #: model:ir.model,name:snailmail.model_mail_notification
 msgid "Message Notification"
-msgstr ""
+msgstr "Mensaje de notificación"
 
 #. module: snailmail
 #. odoo-javascript
@@ -400,6 +408,7 @@ msgstr "Imprimir en color"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__process
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Processing"
 msgstr ""
 
@@ -434,6 +443,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__sent
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Sent"
 msgstr "Enviado"
 
@@ -446,7 +456,7 @@ msgstr "Enviado por"
 #: model:iap.service,name:snailmail.iap_service_snailmail
 #: model:ir.module.module,shortdesc:base.module_snailmail
 msgid "Snail Mail"
-msgstr ""
+msgstr "Correo postal"
 
 #. module: snailmail
 #. odoo-python
@@ -557,6 +567,7 @@ msgstr "Provincia"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__state
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Status"
 msgstr "Estado"
 
@@ -690,19 +701,3 @@ msgstr ""
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__zip
 msgid "Zip"
 msgstr "C.P."
-
-#~ msgid "The document was correctly sent by post.<br>The tracking id is %s"
-#~ msgstr ""
-#~ "El documento se envió correctamente por correo postal.<br>El ID de "
-#~ "rastreo es %s"
-
-#~ msgid ""
-#~ "When a letter is created, the status is 'Pending'.\n"
-#~ "If the letter is correctly sent, the status goes in 'Sent',\n"
-#~ "If not, it will got in state 'Error' and the error message will be "
-#~ "displayed in the field 'Error Message'."
-#~ msgstr ""
-#~ "Cuando se crea una carta, el estado es \"Pendiente\".\n"
-#~ "Si la carta se envió correctamente, el estado va a \"Enviado\",\n"
-#~ "De lo contrario, se pondrá en estado 'Error' y el mensaje de error se "
-#~ "mostrará en el campo 'Mensaje de error'."
