@@ -83,7 +83,7 @@ class SlideChannel(models.Model):
     slide_ids = fields.One2many('slide.slide', 'channel_id', string="Slides and categories", copy=True)
     slide_content_ids = fields.One2many('slide.slide', string='Content', compute="_compute_category_and_slide_ids")
     slide_category_ids = fields.One2many('slide.slide', string='Categories', compute="_compute_category_and_slide_ids")
-    slide_last_update = fields.Date('Last Update', compute='_compute_slide_last_update', store=True)
+    slide_last_update = fields.Datetime('Last Update', compute='_compute_slide_last_update', store=True)
     slide_partner_ids = fields.One2many(
         'slide.slide.partner', 'channel_id', string="Slide User Data",
         copy=False, groups='website_slides.group_website_slides_officer')
@@ -256,9 +256,9 @@ class SlideChannel(models.Model):
             )
         )]
 
-    @api.depends('slide_ids.is_published')
+    @api.depends('slide_ids.is_published', 'name', 'description', 'description_short', 'description_html', 'image_1920')
     def _compute_slide_last_update(self):
-        self.slide_last_update = fields.Date.context_today(self)
+        self.slide_last_update = fields.Datetime.now()
 
     @api.depends('channel_partner_all_ids.channel_id', 'channel_partner_all_ids.member_status')
     def _compute_members_counts(self):
