@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 19:35+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -44,6 +44,11 @@ msgid ""
 "The check settings are located in the accounting journals configuration "
 "page.\n"
 msgstr ""
+"\n"
+"Bu modül, çek basarak ödeme yapmayı mümkün kılacak temel işlevleri sunar.\n"
+"Ülkeye özgü çek şablonları sağlayan modüller için bağımlılık olarak "
+"kullanılmalıdır.\n"
+"Çek ayarları, muhasebe yevmiyeleri yapılandırma sayfasında bulunur.\n"
 
 #. module: account_check_printing
 #. odoo-python
@@ -113,7 +118,7 @@ msgstr "Çek Yazdırma"
 #. module: account_check_printing
 #: model:ir.module.module,shortdesc:base.module_account_check_printing
 msgid "Check Printing Base"
-msgstr ""
+msgstr "Çek Yazdırma Temeli"
 
 #. module: account_check_printing
 #: model:ir.model.fields,field_description:account_check_printing.field_res_config_settings__account_check_printing_margin_right
@@ -140,7 +145,7 @@ msgstr "Çek numaraları sadece rakamlardan oluşabilir"
 #. module: account_check_printing
 #: model:ir.module.module,summary:base.module_account_check_printing
 msgid "Check printing basic features"
-msgstr ""
+msgstr "Yazdırmanın temel özelliklerini kontrol edin"
 
 #. module: account_check_printing
 #: model:ir.model.fields,help:account_check_printing.field_account_journal__check_manual_sequencing
@@ -181,7 +186,7 @@ msgstr "Yazdırılacak Çekler"
 #. module: account_check_printing
 #: model:ir.model,name:account_check_printing.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Firma"
 
 #. module: account_check_printing
 #: model:ir.model,name:account_check_printing.model_res_config_settings
@@ -325,7 +330,7 @@ msgstr "Hiçbiri"
 #. module: account_check_printing
 #: model:ir.model,name:account_check_printing.model_account_payment
 msgid "Payment"
-msgstr ""
+msgstr "Ödeme"
 
 #. module: account_check_printing
 #: model:ir.model,name:account_check_printing.model_account_payment_method
@@ -402,11 +407,6 @@ msgid ""
 msgstr ""
 "Çeklerinizi yazdıracağınız çek kağıdına karşılık gelen formatı seçin.\n"
 "Yazdırma özelliklerini devre dışı bırakmak için, 'Hiçbiri' seçeneğini seçin."
-
-#. module: account_check_printing
-#: model_terms:ir.ui.view,arch_db:account_check_printing.view_account_payment_form_inherited
-msgid "Sent"
-msgstr "Gönderildi"
 
 #. module: account_check_printing
 #: model:ir.model.fields,help:account_check_printing.field_account_journal__check_next_number

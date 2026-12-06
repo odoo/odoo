@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:59+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -25,6 +25,8 @@ msgid ""
 "\n"
 "Create booths for your favorite event.\n"
 msgstr ""
+"\n"
+"为您喜爱的活动创建展位。\n"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_booked_template
@@ -136,7 +138,7 @@ msgstr "活动异常标示"
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "活动计划"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__activity_state
@@ -172,6 +174,7 @@ msgstr "可用的展位"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_booked_template
+#: model_terms:ir.ui.view,arch_db:event_booth.event_booth_unbooked_template
 msgid "Booth"
 msgstr "展位"
 
@@ -221,6 +224,11 @@ msgstr "仍可使用的展位类别。在前端使用"
 #: model_terms:ir.ui.view,arch_db:event_booth.event_type_booth_view_search
 msgid "Booth Type"
 msgstr "展位类型"
+
+#. module: event_booth
+#: model:mail.message.subtype,name:event_booth.mt_event_booth_unbooked
+msgid "Booth Unbooked"
+msgstr ""
 
 #. module: event_booth
 #: model_terms:ir.actions.act_window,help:event_booth.event_booth_category_action
@@ -356,7 +364,7 @@ msgstr "活动展位"
 #. module: event_booth
 #: model:ir.module.module,shortdesc:base.module_event_booth
 msgid "Events Booths"
-msgstr ""
+msgstr "活动展位"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__message_follower_ids
@@ -470,12 +478,12 @@ msgstr "上次更新日期"
 #. module: event_booth
 #: model:ir.module.module,summary:base.module_event_booth
 msgid "Manage event booths"
-msgstr ""
+msgstr "管理活动展位"
 
 #. module: event_booth
 #: model:ir.model.fields,help:event_booth.field_event_booth__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols 图标，例如 checklist"
 
 #. module: event_booth
 #: model:ir.model.fields,field_description:event_booth.field_event_booth__message_has_error
@@ -715,8 +723,7 @@ msgstr "例如：第一展位巷1"
 msgid "e.g. Premium Booth"
 msgstr "例如：高级展位"
 
-msgid "Website Messages"
-msgstr "网站消息"
-
-msgid "Website communication history"
-msgstr "网站沟通记录"
+#. module: event_booth
+#: model_terms:ir.ui.view,arch_db:event_booth.event_booth_unbooked_template
+msgid "has been unbooked"
+msgstr ""

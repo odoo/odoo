@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~15.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:51+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -37,26 +37,35 @@ msgid ""
 "from sales order. It adds sales name and sales Reference on production "
 "order.\n"
 msgstr ""
+"\n"
+"Modulo che offre all'utente la possibilità di installare contemporaneamente "
+"i moduli MRP e vendite.\n"
+"====================================================================================\n"
+"\n"
+"Viene sostanzialmente utilizzato quando si vuole tenere traccia di ordini di "
+"produzione generati\n"
+"da un ordine di vendita. Aggiunge all'ordine di produzione il nome e il "
+"riferimento di vendita.\n"
 
 #. module: sale_mrp
 #: model_terms:ir.ui.view,arch_db:sale_mrp.sale_order_portal_content_inherit_sale_mrp
 msgid "<i class=\"oi oi-fw\" data-icon=\"check\"/> Manufactured"
-msgstr ""
+msgstr "<i class=\"oi oi-fw\" data-icon=\"check\"/> Fabbricato"
 
 #. module: sale_mrp
 #: model_terms:ir.ui.view,arch_db:sale_mrp.sale_order_portal_content_inherit_sale_mrp
 msgid "<i class=\"oi oi-fw\" data-icon=\"close\"/> Cancelled"
-msgstr ""
+msgstr "<i class=\"oi oi-fw\" data-icon=\"close\"/> Annullato"
 
 #. module: sale_mrp
 #: model_terms:ir.ui.view,arch_db:sale_mrp.sale_order_portal_content_inherit_sale_mrp
 msgid "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> Confirmed"
-msgstr ""
+msgstr "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> Confermato"
 
 #. module: sale_mrp
 #: model_terms:ir.ui.view,arch_db:sale_mrp.sale_order_portal_content_inherit_sale_mrp
 msgid "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> In Progress"
-msgstr ""
+msgstr "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> In corso"
 
 #. module: sale_mrp
 #: model_terms:ir.ui.view,arch_db:sale_mrp.mrp_production_form_view_sale
@@ -97,6 +106,7 @@ msgstr "Numero di OdV alla fonte"
 #: model:ir.model.fields,field_description:sale_mrp.field_sale_order_line__display_name
 #: model:ir.model.fields,field_description:sale_mrp.field_stock_move__display_name
 #: model:ir.model.fields,field_description:sale_mrp.field_stock_rule__display_name
+#: model:ir.model.fields,field_description:sale_mrp.field_stock_warehouse_orderpoint__display_name
 msgid "Display Name"
 msgstr "Nome visualizzato"
 
@@ -107,6 +117,7 @@ msgstr "Nome visualizzato"
 #: model:ir.model.fields,field_description:sale_mrp.field_sale_order_line__id
 #: model:ir.model.fields,field_description:sale_mrp.field_stock_move__id
 #: model:ir.model.fields,field_description:sale_mrp.field_stock_rule__id
+#: model:ir.model.fields,field_description:sale_mrp.field_stock_warehouse_orderpoint__id
 msgid "ID"
 msgstr "ID"
 
@@ -123,7 +134,7 @@ msgstr "Ordine di produzione"
 #. module: sale_mrp
 #: model_terms:ir.ui.view,arch_db:sale_mrp.sale_order_portal_content_inherit_sale_mrp
 msgid "Manufacturing Orders"
-msgstr ""
+msgstr "Ordini di produzione"
 
 #. module: sale_mrp
 #. odoo-python
@@ -135,6 +146,11 @@ msgstr "Ordini di produzione generati da %s"
 #: model:ir.model.fields,field_description:sale_mrp.field_sale_order__mrp_production_ids
 msgid "Manufacturing orders associated with this sales order."
 msgstr "Ordini di produzione associati all'ordine di vendita."
+
+#. module: sale_mrp
+#: model:ir.model,name:sale_mrp.model_stock_warehouse_orderpoint
+msgid "Minimum Inventory Rule"
+msgstr "Regola scorte minime"
 
 #. module: sale_mrp
 #: model:ir.model.fields,field_description:sale_mrp.field_mrp_production__sale_line_id
@@ -154,7 +170,7 @@ msgstr "Riga ordine di vendita"
 #. module: sale_mrp
 #: model:ir.module.module,shortdesc:base.module_sale_mrp
 msgid "Sales and MRP Management"
-msgstr ""
+msgstr "Gestione Vendite e MRP"
 
 #. module: sale_mrp
 #. odoo-python
@@ -171,18 +187,3 @@ msgstr "Movimento di magazzino"
 #: model:ir.model,name:sale_mrp.model_stock_rule
 msgid "Stock Rule"
 msgstr "Regola di magazzino"
-
-#~ msgid "Journal Item"
-#~ msgstr "Movimento contabile"
-
-#~ msgid "<i class=\"oi oi-fw\" data-icon=\"check\"/> <b>Manufactured</b>"
-#~ msgstr "<i class=\"oi oi-fw\" data-icon=\"check\"/> <b>Realizzato</b>"
-
-#~ msgid "<i class=\"oi oi-fw\" data-icon=\"close\"/> <b>Cancelled</b>"
-#~ msgstr "<i class=\"oi oi-fw\" data-icon=\"close\"/> <b>Annullato</b>"
-
-#~ msgid "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> <b>Confirmed</b>"
-#~ msgstr "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> <b>Confermato</b>"
-
-#~ msgid "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> <b>In progress</b>"
-#~ msgstr "<i class=\"oi oi-fw\" data-icon=\"schedule\"/> <b>In corso</b>"

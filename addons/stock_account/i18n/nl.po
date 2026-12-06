@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 20:29+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -44,6 +44,20 @@ msgid ""
 "------------------------------------------------------\n"
 "* Stock Inventory Value at given date (support dates in the past)\n"
 msgstr ""
+"\n"
+"WMS boekhoudmodule\n"
+"======================\n"
+"Deze module is de brug tussen de modules 'Voorraad' en 'Boekhouding' en "
+"staat je toe om financiële boekingen te maken om je voorraad te waarderen\n"
+"\n"
+"Hoofdeigenschappen\n"
+"------------\n"
+"* Voorraadwaardering (periodiek of automatisch)\n"
+"* Factuur vanuit picking\n"
+"\n"
+"Dashboard / Rapporten voor voorraadbeheer bevatten:\n"
+"------------------------------------------------------\n"
+"Voorraadwaarde op een gegeven datum (ondersteunt datums in het verleden)\n"
 
 #. module: stock_account
 #. odoo-python
@@ -54,14 +68,33 @@ msgstr " [Geboekt op %s]"
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_lot.py:0
-msgid "%(lot)s price update from %(old_price)s to %(new_price)s by %(user)s"
-msgstr "%(lot)s prijsupdate van %(old_price)s naar %(new_price)s door %(user)s"
+msgid ""
+"%(lot)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by %"
+"(user)s"
+msgstr ""
+"%(lot)s kostenupdate van %(old_value)s naar %(new_value)s voor %(quantity)s "
+"door %(user)s"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product_value.py:0
+msgid ""
+"%(move)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by "
+"%(user)s"
+msgstr ""
+"%(move)s kostenupdate van %(old_value)s naar %(new_value)s voor %(quantity)s "
+"door %(user)s"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "%(quantity)s %(uom)s at product's cost"
 msgstr "%(quantity)s %(uom)s tegen productkost"
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.view_move_form
+msgid "<span class=\"o_stat_text\">Product Value</span>"
+msgstr "<span class=\"o_stat_text\">Productwaarde</span>"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
@@ -96,12 +129,19 @@ msgstr "AVCO-Waarde"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Toegangsgroepen"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__account_move_id
+msgid "Account Move"
+msgstr "Boeking"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_move__cogs_aml_ids
 msgid "Account move lines using this move in order to compute their COGS"
 msgstr ""
+"Boekingsregels die deze boeking gebruiken om hun kostprijs (cogs) te "
+"berekenen"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_inventory_adjustment_name__accounting_date
@@ -149,6 +189,16 @@ msgstr "Waardering aanpassen: %(product)s"
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Adjusted on %(date)s by %(user)s"
 msgstr "Aangepast op %(date)s door %(user)s"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__adjustment
+msgid "Adjustment"
+msgstr "Aanpassing"
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
+msgid "Adjustments"
+msgstr "Aanpassingen"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_res_config_settings__module_stock_landed_costs
@@ -199,12 +249,12 @@ msgstr "Bacon"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__cogs_aml_ids
 msgid "COGS lines"
-msgstr ""
+msgstr "COGS-regels"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_move_line__cogs_move_ids
 msgid "COGS stock moves"
-msgstr ""
+msgstr "COGS voorraadboekingen"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_bank_statement_line__closing_datetime
@@ -265,9 +315,19 @@ msgid "Cost Method"
 msgstr "Kostprijsmethode"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_res_company__account_cost_of_production_account_id
 #: model_terms:ir.ui.view,arch_db:stock_account.view_location_form_inherit
 msgid "Cost of Production"
 msgstr "Productiekosten"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product.py:0
+msgid ""
+"Cost update from %(old_value)s to %(new_value)s for %(quantity)s by %(user)s"
+msgstr ""
+"Kostprijsupdate van %(old_value)s naar %(new_value)s voor %(quantity)s door %"
+"(user)s"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_category__property_cost_method
@@ -329,6 +389,13 @@ msgstr ""
 "voorraadwaardering. Indien leeg wordt de voorraaddatum gebruikt."
 
 #. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_res_company__account_cost_of_production_account_id
+msgid ""
+"Default account used to value stock moves to and from production locations "
+"that don't have an account set."
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__description
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__description
 msgid "Description"
@@ -369,6 +436,11 @@ msgstr "Schermnaam"
 #: model:res.groups,name:stock_account.group_lot_on_invoice
 msgid "Display Serial & Lot Number on Invoices"
 msgstr "Toon serie & partijnummer op facturen"
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
+msgid "Done By"
+msgstr "Gedaan door"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_location__valuation_account_id
@@ -438,6 +510,15 @@ msgstr ""
 "partijnummer uitgevoerd."
 
 #. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_stock_move__order_partner_id
+msgid ""
+"If the move originates from a document from another company, contains that "
+"company's partner, otherwise the move's partner."
+msgstr ""
+"Als de boeking voortkomt uit een document van een ander bedrijf, bevat deze "
+"de relatie van dat bedrijf, anders de partner van de boeking."
+
+#. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_location.py:0
 msgid "Invalid search operator or value"
@@ -464,12 +545,12 @@ msgstr "Voorraadverlies"
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_account_move_line__cogs_move_ids
 msgid "Inventory moves used to compute COGS values."
-msgstr ""
+msgstr "Voorraadboekingen gebruikt om COGS-waarden te berekenen."
 
 #. module: stock_account
 #: model:ir.module.module,summary:base.module_stock_account
 msgid "Inventory, Logistic, Valuation, Accounting"
-msgstr ""
+msgstr "Voorraad, logistiek, voorraadwaardering, boekhouding"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__invoice_line_ids
@@ -502,6 +583,8 @@ msgid "Is valued inside the company"
 msgstr "Wordt gewaardeerd binnen het bedrijf"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product_value.py:0
 #: model:ir.model,name:stock_account.model_account_move
 msgid "Journal Entry"
 msgstr "Boeking"
@@ -562,9 +645,25 @@ msgid "Move"
 msgstr "verplaatsing"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__new_cost
+msgid "New Unit Cost"
+msgstr "Nieuwe stukprijs"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__new_value
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_form_view
 msgid "New Value"
 msgstr "Nieuwe waarde"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__old_cost
+msgid "Old Unit Cost"
+msgstr "Oude stukprijs"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__old_value
+msgid "Old Value"
+msgstr "Oude warde"
 
 #. module: stock_account
 #. odoo-python
@@ -573,6 +672,31 @@ msgid "Only is set (= True) is supported in search for remaining_qty."
 msgstr ""
 "Alleen 'is ingesteld' (= True) wordt ondersteund bij het zoeken naar "
 "remaining_qty."
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_stock_move__origin_company_id
+msgid ""
+"Only set if the move is generated from a document belonging to another "
+"company"
+msgstr ""
+"Alleen ingesteld als de boeking wordt gegenereerd vanuit een document dat "
+"bij een ander bedrijf hoort"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__order_partner_id
+msgid "Order Partner"
+msgstr "Orderpartner"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__origin_company_id
+msgid "Origin Company"
+msgstr "Oorspronkelijk bedrijf"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Others"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_picking_type
@@ -585,15 +709,10 @@ msgid "Price Unit"
 msgstr "Prijseenheid"
 
 #. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/product.py:0
-msgid "Price update from %(old_price)s to %(new_price)s by %(user)s"
-msgstr "Prijsupdate van %(old_price)s naar %(new_price)s door %(user)s"
-
-#. module: stock_account
 #: model:ir.model,name:stock_account.model_product_template
 #: model:ir.model.fields,field_description:stock_account.field_product_value__product_id
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__product_id
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
 msgid "Product"
 msgstr "Product"
 
@@ -620,7 +739,12 @@ msgid "Product Quantity Updated"
 msgstr "Bijgewerkte producthoeveelheid"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/account_move.py:0
 #: model:ir.model,name:stock_account.model_product_value
+#: model:ir.model.fields,field_description:stock_account.field_account_bank_statement_line__product_value_id
+#: model:ir.model.fields,field_description:stock_account.field_account_move__product_value_id
+#: model:ir.model.fields,field_description:stock_account.field_stock_move__product_value_ids
 #: model:ir.model.fields.selection,name:stock_account.selection__stock_avco_report__res_model_name__product_value
 msgid "Product Value"
 msgstr "Productwaarde"
@@ -637,6 +761,8 @@ msgid ""
 "Product should be passed as an argument in order to get the unit price for "
 "moves in a kit."
 msgstr ""
+"Het product moet als argument worden doorgegeven om de eenheidsprijs voor "
+"boekingen in een kit te verkrijgen."
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_res_company__account_production_wip_account_id
@@ -651,6 +777,11 @@ msgstr "Productie WIP Overheadrekening"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_quant
 msgid "Quant"
+msgstr "Hoeveelheid"
+
+#. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__quantity
+msgid "Quantity"
 msgstr "Hoeveelheid"
 
 #. module: stock_account
@@ -698,6 +829,11 @@ msgid ""
 "cost.\n"
 "        "
 msgstr ""
+"Standaard kostprijs: De producten worden gewaardeerd tegen de kostprijs "
+"zoals ingesteld op het product\n"
+"        Gemiddelde kostprijs (AVCO): De producten worden gewaardeerd tegen "
+"de gewogen gemiddelde waarde.\n"
+"        "
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_avco_report
@@ -719,8 +855,6 @@ msgid "Stock Replenishment Report"
 msgstr "Voorraadaanvulling rapport"
 
 #. module: stock_account
-#. odoo-javascript
-#: code:addons/stock_account/static/src/stock_account_forecasted/forecasted_header.js:0
 #: model:ir.model,name:stock_account.model_account_stock_valuation_report
 msgid "Stock Valuation"
 msgstr "Voorraadwaarde"
@@ -729,6 +863,16 @@ msgstr "Voorraadwaarde"
 #: model:ir.model.fields,field_description:stock_account.field_stock_location__valuation_account_id
 msgid "Stock Valuation Account"
 msgstr "Voorraadwaarde rekening"
+
+#. module: stock_account
+#: model:ir.model.fields,help:stock_account.field_product_value__product_tracking
+msgid ""
+"Technical field holding the tracking method. False on a storable product "
+"means it's tracked by quantity only."
+msgstr ""
+"Technisch veld dat de trackingmethode aangeeft. Als dit veld 'False' is voor "
+"een voorraadproduct, betekent dit dat het product alleen op basis van "
+"hoeveelheid wordt bijgehouden."
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_product_product__company_currency_id
@@ -798,6 +942,11 @@ msgid "Total Value"
 msgstr "Totale waarde"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_product_value__product_tracking
+msgid "Tracking Method"
+msgstr "Trackingmethode"
+
+#. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_picking
 msgid "Transfer"
 msgstr "Verplaatsing"
@@ -846,6 +995,12 @@ msgid "Valuation"
 msgstr "Waarde"
 
 #. module: stock_account
+#: model:ir.actions.act_window,name:stock_account.product_value_list_action
+#: model:ir.ui.menu,name:stock_account.valuation_adjustments_menu
+msgid "Valuation Adjustments"
+msgstr "Aanpassingen voorraadwaardering"
+
+#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_product__company_currency_id
 #: model:ir.model.fields,field_description:stock_account.field_stock_lot__company_currency_id
 msgid "Valuation Currency"
@@ -857,6 +1012,12 @@ msgstr "Valuta van de waardering"
 #: model:ir.model.fields,field_description:stock_account.field_stock_lot__lot_valuated
 msgid "Valuation by Lot/Serial"
 msgstr "Waardering per partij-/serienummer"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Valuation correction following a cost change on: %s"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__value
@@ -885,6 +1046,12 @@ msgid "Value based on original move %(reference)s"
 msgstr "Waarde gebaseerd op oorspronkelijke verplaatsing %(reference)s"
 
 #. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Value from previous move %(references)s"
+msgstr "Waarde van vorige boeking %(references)s"
+
+#. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_lot__standard_price
 msgid ""
 "Value of the lot (automatically computed in AVCO).\n"
@@ -898,9 +1065,14 @@ msgstr ""
 "        Wordt gebruikt om marges op verkooporders te berekenen."
 
 #. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
+msgid "View Account Move"
+msgstr "Boeking bekijken"
+
+#. module: stock_account
 #: model:ir.module.module,shortdesc:base.module_stock_account
 msgid "WMS Accounting"
-msgstr ""
+msgstr "WMS boekhouding"
 
 #. module: stock_account
 #. odoo-python
@@ -921,16 +1093,6 @@ msgstr ""
 "%s"
 
 #. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/stock_picking.py:0
-msgid ""
-"You cannot modify the scheduled date of operation %s because it falls within "
-"a locked fiscal period."
-msgstr ""
-"Je kunt de geplande datum van de bewerking %s niet wijzigen omdat deze "
-"binnen een vergrendelde boekhoudperiode valt."
-
-#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__account_move_id
 msgid "stock_move_id"
 msgstr "stock_move_id"
@@ -939,228 +1101,3 @@ msgstr "stock_move_id"
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
 msgid "units"
 msgstr "eenheden"
-
-#~ msgid "Account"
-#~ msgstr "Rekening"
-
-#~ msgid "Account Chart Template"
-#~ msgstr "Grootboekschema sjabloon"
-
-#~ msgid "Accrual"
-#~ msgstr "Transactiebasis"
-
-#~ msgid "All Warehouses"
-#~ msgstr "Alle magazijnen"
-
-#~ msgid "As of"
-#~ msgstr "Vanaf"
-
-#~ msgid ""
-#~ "At closing, register the inventory variation of the period into a "
-#~ "specific account"
-#~ msgstr ""
-#~ "Registreer bij het afsluiten de inventariswijziging van de periode op een "
-#~ "specifieke rekening"
-
-#~ msgid "At the date of"
-#~ msgstr "Op de datum:"
-
-#~ msgid "Closing: Stock Variation Global for company [%(company)s]"
-#~ msgstr "Aflsuiting: Globale voorraadmutatie voor bedrijf [%(company)s]"
-
-#~ msgid "Closing: Stock Variation Over Period"
-#~ msgstr "Afsluiting: Voorraadmutatie gedurende de periode"
-
-#~ msgid "Cogs Origin"
-#~ msgstr "Oorsprong cogs"
-
-#~ msgid ""
-#~ "Counterpart used at closing for accounting adjustments to inventory "
-#~ "valuation."
-#~ msgstr ""
-#~ "Tegenwaarde gebruikt bij het afsluiten voor boekhoudkundige aanpassingen "
-#~ "aan de voorraadwaardering."
-
-#~ msgid "Credit"
-#~ msgstr "Credit"
-
-#~ msgid "Daily"
-#~ msgstr "Dagelijks"
-
-#~ msgid "Debit"
-#~ msgstr "Debet"
-
-#~ msgid "Ending Stock"
-#~ msgstr "Eindsaldo"
-
-#~ msgid "Everything is correctly closed"
-#~ msgstr "Alles is correct afgesloten"
-
-#~ msgid "Expense Account"
-#~ msgstr "Kostenrekening"
-
-#~ msgid "Expense Account Active"
-#~ msgstr "Kostenrekening actief"
-
-#~ msgid "For Perpetual Continental Only"
-#~ msgstr "Enkel voor permanente continentale methode"
-
-#~ msgid "Generate Entry"
-#~ msgstr "Boeking genereren"
-
-#~ msgid "Initial Balance"
-#~ msgstr "Beginsaldo"
-
-#~ msgid "Inventory Closing"
-#~ msgstr "Voorraadafsluiting"
-
-#~ msgid "Inventory Period"
-#~ msgstr "Voorraadwaarderingsperiode"
-
-#~ msgid "Inventory Valuation"
-#~ msgstr "Voorraadwaardering"
-
-#~ msgid ""
-#~ "It exists closing entries after the selected date. Cancel them before "
-#~ "generate an entry prior to them"
-#~ msgstr ""
-#~ "Er zijn afsluitboekingen na de geselecteerde datum. Annuleer deze voordat "
-#~ "je een boeking vóór deze boekingen genereert"
-
-#~ msgid "Journal Items"
-#~ msgstr "Boekingsregels"
-
-#~ msgid "Manual"
-#~ msgstr "Handmatig"
-
-#~ msgid "Monthly"
-#~ msgstr "Maandelijks"
-
-#~ msgid ""
-#~ "Only the value 'periodic' and 'real_time' are accepted to search on "
-#~ "valuation field."
-#~ msgstr ""
-#~ "Alleen de waarden 'periodic' en 'real_time' worden geaccepteerd voor het "
-#~ "zoeken in het waarderingsveld."
-
-#~ msgid "Options"
-#~ msgstr "Opties"
-
-#~ msgid "Periodic (at closing)"
-#~ msgstr "Periodiek (bij afsluiting)"
-
-#~ msgid ""
-#~ "Periodic: The accounting entries are suggested manually in the inventory "
-#~ "valuation report.\n"
-#~ "        Perpetual: An accounting entry is automatically created to value "
-#~ "the inventory when a product is billed or invoiced.\n"
-#~ "        "
-#~ msgstr ""
-#~ "Periodiek: De boekhoudkundige posten worden handmatig voorgesteld in het "
-#~ "voorraadwaarderingsrapport.\n"
-#~ "Permanent: Er wordt automatisch een boekhoudkundige post aangemaakt om de "
-#~ "voorraad te waarderen wanneer een product wordt gefactureerd.\n"
-#~ "        "
-
-#~ msgid "Perpetual (at invoicing)"
-#~ msgstr "Permanent (bij facturatie)"
-
-#~ msgid "Please set the Journal for Inventory Valuation in the settings."
-#~ msgstr "Stel het dagboek in voor voorraadwaardering in de instellingen."
-
-#~ msgid ""
-#~ "Please set the Valuation Account for Inventory Valuation in the settings."
-#~ msgstr "Stel de voorraadwaarderingsrekening in in de instellingen."
-
-#~ msgid "Price Difference Account"
-#~ msgstr "Prijsverschillenrekening"
-
-#~ msgid "Price Difference Account Active"
-#~ msgstr "Prijsverschilrekening actief"
-
-#~ msgid ""
-#~ "Standard Price: The products are valued at their standard cost defined on "
-#~ "the product.\n"
-#~ "        Average Cost (AVCO): The products are valued at weighted average "
-#~ "cost.\n"
-#~ "        First In First Out (FIFO): The products are valued supposing "
-#~ "those that enter the company first will also leave it first.\n"
-#~ "        "
-#~ msgstr ""
-#~ "Standaardkostprijs: De producten worden gewaardeerd tegen de kostprijs "
-#~ "zoals ingesteld op het product\n"
-#~ "Gemiddelde kostprijs (AVCO): De producten worden gewaardeerd tegen de "
-#~ "gewogen gemiddelde waarde.\n"
-#~ "First In First Out (FIFO): De producten worden gewaardeerd, waarbij ervan "
-#~ "uit wordt gegaan dat de producten die het bedrijf als eerste binnenkomen "
-#~ "ook als eerste het bedrijf verlaten.\n"
-#~ "        "
-
-#~ msgid "Stock Account"
-#~ msgstr "Voorraadrekening"
-
-#~ msgid "Stock Account: Inventory Valuation Closing"
-#~ msgstr "Voorraadrekening: Afsluiting Voorraadwaardering"
-
-#~ msgid "Stock Closing"
-#~ msgstr "Voorraadsluiting"
-
-#~ msgid "Stock Journal"
-#~ msgstr "Voorraad dagboek"
-
-#~ msgid "Stock Valuation Account Active"
-#~ msgstr "Voorraadwaarderingsrekening Actief"
-
-#~ msgid "Stock Variation"
-#~ msgstr "Voorraadmutatie"
-
-#~ msgid "Stock Variation Account"
-#~ msgstr "Voorraadmutatierekening"
-
-#~ msgid "Stock Variation Account Active"
-#~ msgstr "Voorraadmutatieaccount actief"
-
-#~ msgid "Variation Account"
-#~ msgstr "Mutatierekening"
-
-#~ msgid "Variation Account Active"
-#~ msgstr "Mutatierekening Actief"
-
-#~ msgid ""
-#~ "When automated inventory valuation is enabled on a product, this account "
-#~ "will hold the current value of the products."
-#~ msgstr ""
-#~ "Wanneer automatische voorraadwaardering is geactiveerd bij een product, "
-#~ "dan zal deze rekening de huidige waarde van de producten bevatten."
-
-#~ msgid ""
-#~ "When doing automated inventory valuation, this is the Accounting Journal "
-#~ "in which entries will be automatically posted when stock moves are "
-#~ "processed."
-#~ msgstr ""
-#~ "Wanneer je automatische voorraadwaardering doet, dan is dit het dagboek "
-#~ "waarin automatisch de boekingen worden gemaakt, wanneer de "
-#~ "voorraadverplaatsingen worden verwerkt."
-
-#~ msgid ""
-#~ "With perpetual valuation, this account will hold the price difference "
-#~ "between the standard price and the bill price."
-#~ msgstr ""
-#~ "Bij permanente waardering bevat deze rekening het prijsverschil tussen de "
-#~ "standaardkostprijs en de factuurprijs."
-
-#~ msgid "You can only use the '=' operator to search on valuation field."
-#~ msgstr ""
-#~ "Je kunt alleen de operator '=' gebruiken om te zoeken in het "
-#~ "waarderingsveld."
-
-#~ msgid ""
-#~ "Value of the product (automatically computed in AVCO).\n"
-#~ "        Used to value the product when the purchase cost is not known "
-#~ "(e.g. inventory adjustment).\n"
-#~ "        Used to compute margins on sale orders."
-#~ msgstr ""
-#~ "Productwaarde (automatisch berekend in AVCO).\n"
-#~ "        Wordt gebruikt om het product te waarderen als de inkoopkosten "
-#~ "niet bekend zijn (bv. voorraadaanpassing).\n"
-#~ "        Wordt gebruikt om marges op verkooporders te berekenen."

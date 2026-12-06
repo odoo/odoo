@@ -45,8 +45,8 @@ msgstr ""
 "\n"
 "                {{ (object.company_id.name + ': Votre commande n° ' + "
 "object.origin + ' a été retirée.' if object.origin else "
-"object.company_id.name + ': Votre commande a été retirée.') if hasattr"
-"(object, 'delivery_type') and object.delivery_type == 'in_store' else "
+"object.company_id.name + ': Votre commande a été retirée.') if "
+"hasattr(object, 'delivery_type') and object.delivery_type == 'in_store' else "
 "(object.company_id.name + ': Nous avons le plaisir de vous informer que "
 "votre commande n° ' + object.origin + ' a été expédiée.' if object.origin "
 "else object.company_id.name + ': Nous avons le plaisir de vous informer que "
@@ -154,12 +154,12 @@ msgstr "SMS envoyé au client une fois la commande livrée."
 #: model:ir.module.module,description:base.module_stock_sms
 #: model:ir.module.module,summary:base.module_stock_sms
 msgid "Send text messages when final stock move"
-msgstr ""
+msgstr "Envoyer des SMS lors de la validation du dernier mouvement de stock"
 
 #. module: stock_sms
 #: model:ir.module.module,shortdesc:base.module_stock_sms
 msgid "Stock - SMS"
-msgstr ""
+msgstr "Stock - SMS"
 
 #. module: stock_sms
 #: model:ir.model,name:stock_sms.model_stock_picking

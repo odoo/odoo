@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-09-10 09:11+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-master/"
@@ -78,26 +78,14 @@ msgstr "% (行合計の)"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "%(axis_name)s: %(value)s"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(col2Header)s vs %(col1Header)s"
 msgstr "%(col2Header)s vs%(col1Header)s"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "%(count)s matches in '%(sheetName)s'"
-msgstr " '%(sheetName)s' に %(count)s 件一致しました"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "%(count)s matches in all sheets"
-msgstr "すべてのシートで %(count)s 件一致"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "%(count)s matches in range %(range)s of '%(sheetName)s'"
-msgstr "%(count)s件一致 範囲：%(range)s '%(sheetName)s' 内"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -216,6 +204,24 @@ msgstr "%(seconds)s s"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(seriesHeader)s over time"
 msgstr "%(seriesHeader)s推移"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "%(total)s matches in '%(sheetName)s'"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "%(total)s matches in all sheets"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "%(total)s matches in range %(rangeString)s of '%(sheetName)s'"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -453,6 +459,12 @@ msgstr "1は片側検定、2は両側検定。"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "1 is hidden"
+msgstr "1件が非表示です"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "1 match in '%(sheetName)s'"
 msgstr "'%(sheetName)s' に 1 件一致"
 
@@ -465,7 +477,7 @@ msgstr "すべてのシートで1件一致"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "1 match in range %(range)s of '%(sheetName)s'"
+msgid "1 match in range %(rangeString)s of '%(sheetName)s'"
 msgstr ""
 
 #. module: spreadsheet
@@ -790,7 +802,7 @@ msgstr "平均"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Absolute count per category."
-msgstr ""
+msgstr "カテゴリごとの絶対数。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -912,7 +924,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Add a description text"
-msgstr ""
+msgstr "説明テキストを追加"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -924,7 +936,7 @@ msgstr "主要値の説明を追加"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Add a redirection link"
-msgstr ""
+msgstr "リダイレクトリンクを追加"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1031,6 +1043,7 @@ msgstr ""
 msgid ""
 "All ranges in [[FUNCTION_NAME]] must have the same number of rows (got %s)."
 msgstr ""
+"[[FUNCTION_NAME]]のすべての範囲は同じ行数である必要があります(%sを取得)。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1056,7 +1069,6 @@ msgstr "すべての範囲は同じサイズである必要があります。"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/global_filters/components/date_filter_dropdown/date_filter_dropdown.js:0
-#: code:addons/spreadsheet/static/src/global_filters/components/default_date_value/default_date_value.js:0
 #: code:addons/spreadsheet/static/src/global_filters/helpers.js:0
 msgid "All time"
 msgstr "常に"
@@ -1065,7 +1077,7 @@ msgstr "常に"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Alpha must be between 0 and 1."
-msgstr ""
+msgstr "アルファは0から1の間である必要があります。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1194,12 +1206,6 @@ msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Analyze performance"
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Angle from the X axis to a point (x,y), in radians."
 msgstr "X軸から点(x、y)までのラジアン角度。"
@@ -1208,7 +1214,7 @@ msgstr "X軸から点(x、y)までのラジアン角度。"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Annotation"
-msgstr ""
+msgstr "注釈"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1325,6 +1331,12 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Appends strings to one another."
 msgstr "文字列を相互に追加します。"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Apply"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1450,7 +1462,7 @@ msgstr "区切り文字を1つ以上指定してください。"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "At least one measure/dimension and/or filter is not correct."
-msgstr ""
+msgstr "少なくとも1つの指標/ディメンション、またはフィルタが正しくありません。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1479,8 +1491,8 @@ msgstr "自動"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Automatic evaluation is disabled. Press F9 to recalculate."
-msgstr ""
+msgid "Automatic evaluation is disabled. Press"
+msgstr "自動評価は無効です。以下をクリックしてください:"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1505,7 +1517,7 @@ msgstr "平均からの標準偏差。"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Average of a dataset after discarding a fraction of data from the ends."
-msgstr ""
+msgstr "データセットの両端から一定割合のデータを除外した平均値です。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1598,12 +1610,14 @@ msgstr "バー"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Bar for the first series, line for the second — good for mixed scales."
 msgstr ""
+"第1系列を棒グラフ、第2系列を折れ線グラフで表示 — 異なる尺度(スケール)の比較に"
+"最適です。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Bar for the primary metric, line for the others."
-msgstr ""
+msgstr "主要指標を棒グラフ、その他を折れ線グラフで表示します。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1645,13 +1659,13 @@ msgstr "期間の開始"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Best for visualizing time-series trends."
-msgstr ""
+msgstr "時系列トレンドの可視化に最適です。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Better when category labels are long."
-msgstr ""
+msgstr "カテゴリラベルが長い場合に適しています。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1750,19 +1764,19 @@ msgstr "右下"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Bubble"
-msgstr ""
+msgstr "バブル"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Bubble chart design"
-msgstr ""
+msgstr "バブルグラフのデザイン"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Bubble color"
-msgstr ""
+msgstr "バブルの色"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1779,8 +1793,8 @@ msgstr "バブルサイズ"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "By %(header)s"
-msgstr "%(header)s別"
+msgid "By %(title)s"
+msgstr "%(title)sごと"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2004,6 +2018,8 @@ msgstr "リンクされたシートが隠されているためリンクを開け
 msgid ""
 "Cannot perform this action on merged cells. Unmerge the cells and try again."
 msgstr ""
+"結合されたセルではこの操作を実行できません。セルの結合を解除してから、もう一"
+"度お試しください。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2101,6 +2117,12 @@ msgstr "大文字と小文字を区別する (デフォルト)"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Categories"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Categories / Labels"
 msgstr "カテゴリ / ラベル"
@@ -2190,7 +2212,7 @@ msgstr "グラフ"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/index.js:0
+#: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
 msgid "Chart #%(odooChartId)s"
 msgstr "グラフ #%(odooChartId)s"
 
@@ -2202,7 +2224,7 @@ msgstr "グラフ情報"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/chart/odoo_link/chart_menu.js:0
+#: code:addons/spreadsheet/static/src/chart/odoo_link/components/chart_menu.js:0
 msgid "Chart Odoo Link"
 msgstr "グラフOdooリンク"
 
@@ -2211,6 +2233,12 @@ msgstr "グラフOdooリンク"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Chart copied to clipboard"
 msgstr "グラフをクリップボードにコピーしました"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Chart options"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2513,12 +2541,6 @@ msgstr "右の列"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "Column statistics"
-msgstr "列の統計"
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Columns"
 msgstr "列"
@@ -2798,12 +2820,6 @@ msgstr "年/月/日を日付に変換します。"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/components/share_button/share_button.js:0
-msgid "Copied"
-msgstr "複製対象"
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Copy"
 msgstr "コピー"
@@ -2829,6 +2845,12 @@ msgstr "グラフを画像としてコピー"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Copy formula to clipboard"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Copy of %s"
 msgstr "%sのコピー"
 
@@ -2836,7 +2858,7 @@ msgstr "%sのコピー"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Correlation between the two numeric metrics across entities."
-msgstr ""
+msgstr "エンティティ間の2つの数値指標の相関関係。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2859,6 +2881,7 @@ msgstr "ラジアンで指定された角度のコタンジェント。"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 #: code:addons/spreadsheet/static/src/pivot/pivot_helpers.js:0
 msgid "Count"
 msgstr "カウント"
@@ -2919,7 +2942,7 @@ msgstr "表のような範囲から値をカウントします。"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Create carousel"
-msgstr ""
+msgstr "カルーセルを作成"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3100,6 +3123,12 @@ msgstr "カスタムセパレータ"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Custom size"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Cut"
 msgstr "切り取り"
 
@@ -3143,7 +3172,7 @@ msgstr "データ検証"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Data analysis"
-msgstr ""
+msgstr "データ分析"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3165,6 +3194,9 @@ msgid ""
 "referenced cell). Please verify the formula or retry later. Contact odoo.com/"
 "help if the problem persists."
 msgstr ""
+"サーバエラーまたは数式の問題(参照セル内の問題である可能性があります)により、"
+"データの読み込みに失敗しました。数式を確認するか、後ほど再試行してください。"
+"問題が解決しない場合は、odoo.com/helpまでお問い合わせください。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3202,12 +3234,6 @@ msgstr "データソースが削除されました"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Data validation"
 msgstr "データ検証"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Data visualization"
-msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3391,6 +3417,12 @@ msgstr "指定された日付の曜日(数値として)。"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Day of week"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_feature_plugin.js:0
 msgid "Days"
 msgstr "日"
@@ -3441,7 +3473,7 @@ msgstr "学位"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Degrees of freedom must be >= 1."
-msgstr ""
+msgstr "自由度は1以上である必要があります。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3514,7 +3546,7 @@ msgstr "項目を削除"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Delete named range"
-msgstr ""
+msgstr "名前付き範囲を削除"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3538,7 +3570,7 @@ msgstr "%s - %s行を削除"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Delete selected items"
-msgstr ""
+msgstr "選択した項目を削除"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3611,7 +3643,7 @@ msgstr "降順"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Design"
-msgstr ""
+msgstr "デザイン"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3705,19 +3737,19 @@ msgstr "表示スタイル"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % difference from \"%s\" : %s"
-msgstr ""
+msgstr "「%s」からの差分%として表示：%s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % difference from next \"%s\""
-msgstr ""
+msgstr "次の「%s」との差分%として表示"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % difference from previous \"%s\""
-msgstr ""
+msgstr "前の「%s」との差分%として表示"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3928,12 +3960,6 @@ msgstr "距離"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "Distribution"
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Division by zero"
 msgstr "ゼロによる除算"
 
@@ -4012,6 +4038,12 @@ msgstr ""
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Earliest date"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Edit"
 msgstr "編集"
 
@@ -4074,6 +4106,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Emphasizes total volume over time."
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Empty value fits height to content"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Empty value resets width to %s px"
 msgstr ""
 
 #. module: spreadsheet
@@ -4302,6 +4346,12 @@ msgstr "指定された正規表現に基づいて文字列からテキストを
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "FALSE"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "FILTER has mismatched sizes on the range and conditions."
 msgstr "フィルタは範囲と条件でサイズが不一致です。"
 
@@ -4497,6 +4547,12 @@ msgstr "第1四分位数 (第25パーセンタイル)"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Fit to data"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Fit to height"
 msgstr ""
 
@@ -4529,6 +4585,12 @@ msgstr "1つまたは複数の範囲のすべての値を1つの列に平坦化�
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Flip axes"
 msgstr "軸反転"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Font"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4642,12 +4704,6 @@ msgstr "固定"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Frequency"
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Friday"
 msgstr "金曜"
@@ -4668,12 +4724,6 @@ msgstr "金曜日/土曜日が週末"
 #: model_terms:ir.ui.view,arch_db:spreadsheet.public_spreadsheet_layout
 msgid "Frozen and copied on"
 msgstr "固定され以下に複製済:"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/components/share_button/share_button.xml:0
-msgid "Frozen version - Anyone can view"
-msgstr "固定版 - 誰でも閲覧可"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4821,6 +4871,12 @@ msgstr "ゲージデザイン"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Gauge Metric"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "General"
 msgstr "一般"
 
@@ -4829,12 +4885,6 @@ msgstr "一般"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "General statistics"
 msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/components/share_button/share_button.xml:0
-msgid "Generating sharing link"
-msgstr "シェアリンクを生成中"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4963,33 +5013,33 @@ msgstr "%(label)sへ移動"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/chart/odoo_link/figure_component.js:0
+#: code:addons/spreadsheet/static/src/chart/odoo_link/components/figure_component.js:0
 msgid "Go to Baseline record"
 msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/chart/odoo_link/figure_component.js:0
+#: code:addons/spreadsheet/static/src/chart/odoo_link/components/figure_component.js:0
 msgid "Go to Baseline records"
 msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/chart/odoo_link/figure_component.js:0
+#: code:addons/spreadsheet/static/src/chart/odoo_link/components/figure_component.js:0
 msgid "Go to Key record"
-msgstr ""
+msgstr "キーレコードへ移動"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/chart/odoo_link/figure_component.js:0
+#: code:addons/spreadsheet/static/src/chart/odoo_link/components/figure_component.js:0
 msgid "Go to Key records"
-msgstr ""
+msgstr "キーレコードへ移動"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/chart/odoo_link/figure_component.js:0
+#: code:addons/spreadsheet/static/src/chart/odoo_link/components/figure_component.js:0
 msgid "Go to link"
-msgstr ""
+msgstr "リンクへ移動"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5025,7 +5075,7 @@ msgstr "以上。"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Green"
-msgstr ""
+msgstr "緑"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5092,7 +5142,7 @@ msgstr "行 %s - %sをグループ化"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Grouped bars per entity for direct metric comparison."
-msgstr ""
+msgstr "エンティティごとにグループ化した棒で、指標を直接比較できます。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5104,7 +5154,7 @@ msgstr "グループ"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "HARMEAN requires strictly positive values."
-msgstr ""
+msgstr "HARMEAN には正の値のみを指定する必要があります。"
 
 #. module: spreadsheet
 #: model:ir.model,name:spreadsheet.model_ir_http
@@ -5117,20 +5167,20 @@ msgstr "HTTPルーティング"
 msgid ""
 "Half-width of the confidence interval for a population mean (normal "
 "distribution)."
-msgstr ""
+msgstr "母平均の信頼区間の半幅(正規分布)を返します。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
 "Half-width of the confidence interval for a population mean (t-distribution)."
-msgstr ""
+msgstr "母平均の信頼区間の半幅（t分布）を返します。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Harmonic mean of a dataset."
-msgstr ""
+msgstr "データセットの調和平均。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5149,6 +5199,18 @@ msgstr "ヘッダ"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Headers and labels"
 msgstr "ヘッダーとラベル"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Heatmap"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Heatmap options"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5220,7 +5282,7 @@ msgstr "階層"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Highlights the most recent value compared to the previous one."
-msgstr ""
+msgstr "直前の値と比較して最新の値を強調表示します。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5657,6 +5719,12 @@ msgstr "行を下に挿入"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Insert scorecard"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Insert sheet"
 msgstr "シートを挿入"
 
@@ -5991,7 +6059,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "KURT requires non-constant data."
-msgstr ""
+msgstr "KURTには定数でないデータが必要です。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6027,7 +6095,7 @@ msgstr "ラベルが無効です"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Landscape"
-msgstr ""
+msgstr "横"
 
 #. module: spreadsheet
 #: model:ir.model,name:spreadsheet.model_res_lang
@@ -6044,7 +6112,7 @@ msgstr "直近12か月"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/global_filters/helpers.js:0
 msgid "Last 30 Days"
-msgstr "過去30日"
+msgstr "直近30日"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6086,7 +6154,7 @@ msgstr "日付の前または後の月の最終日。"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Last day of the month a date falls in."
-msgstr ""
+msgstr "日付が属する月の最終日。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6099,6 +6167,12 @@ msgstr "特定の日付が属する四半期の末日"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Last day of the year a specific date falls in."
 msgstr "特定の日付が属する年の末日"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Latest date"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6116,7 +6190,7 @@ msgstr "左軸"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Legal (216 x 356 mm)"
-msgstr ""
+msgstr "リーガル（216 x 356 mm）"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6146,19 +6220,19 @@ msgstr "より小さい"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Letter (216 x 279 mm)"
-msgstr ""
+msgstr "レター（216 x 279 mm）"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Level 1"
-msgstr ""
+msgstr "レベル1"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Level 2"
-msgstr ""
+msgstr "レベル2"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6217,7 +6291,7 @@ msgstr "シートへリンク"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/index.js:0
+#: code:addons/spreadsheet/static/src/list/plugins/list_core_global_filter_plugin.js:0
 msgid "List #%(list_id)s"
 msgstr "リスト数%(list_id)s"
 
@@ -6225,7 +6299,7 @@ msgstr "リスト数%(list_id)s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Load more..."
-msgstr ""
+msgstr "さらに読み込む…"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6237,7 +6311,7 @@ msgstr "ローカル"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Lock sheet"
-msgstr ""
+msgstr "シートをロック"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6297,7 +6371,7 @@ msgstr "Lookup"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Lower bound value"
-msgstr ""
+msgstr "下限値"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6327,31 +6401,31 @@ msgstr "磁気"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Major horizontal gridlines"
-msgstr ""
+msgstr "主水平グリッド線"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Major vertical gridlines"
-msgstr ""
+msgstr "主垂直グリッド線"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Manage named ranges"
-msgstr ""
+msgstr "名前付き範囲を管理"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Manual"
-msgstr ""
+msgstr "手動"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Manual calculation"
-msgstr ""
+msgstr "手動計算"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6384,12 +6458,13 @@ msgid ""
 "Match(es) cannot be replaced as they are part of a formula or inside a "
 "locked sheet"
 msgstr ""
+"一致箇所は数式の一部であるか、ロックされたシート内にあるため置換できません"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Matches in the following hidden sheets:"
-msgstr ""
+msgstr "以下の非表示シート内の一致箇所："
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6487,13 +6562,13 @@ msgstr "\"%s\" の集計項目オプション"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Measures"
-msgstr ""
+msgstr "集計項目"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Median"
-msgstr ""
+msgstr "中央値"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6643,13 +6718,13 @@ msgstr "数値データセット内の最小値。"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Minor horizontal gridlines"
-msgstr ""
+msgstr "水平補助グリッド線"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Minor vertical gridlines"
-msgstr ""
+msgstr "垂直補助グリッド線"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6799,20 +6874,20 @@ msgstr "右に移動"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Multi-series By %(categoryHeader)s"
-msgstr ""
+msgstr "%(categoryHeader)s別の複数系列"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Multiple colors"
-msgstr ""
+msgstr "複数の色"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Name"
-msgstr ""
+msgstr "名前"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6830,31 +6905,31 @@ msgstr "単位名"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Named Ranges"
-msgstr ""
+msgstr "名前付き範囲"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Named ranges"
-msgstr ""
+msgstr "名前付き範囲"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Named_Range"
-msgstr ""
+msgstr "Named_Range"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Natural fit for a 0–100% range."
-msgstr ""
+msgstr "0〜100%の範囲に最適"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Natural fit for symmetric or opposing values per category."
-msgstr ""
+msgstr "カテゴリごとに左右対称または対立する値を表すのに最適です。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6894,9 +6969,10 @@ msgstr "新規ピボット"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/global_filters/components/date_filter_dropdown/date_filter_dropdown.xml:0
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Next"
-msgstr ""
+msgstr "次へ"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6908,13 +6984,19 @@ msgstr "決済日後の次回クーポン日"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/hooks.js:0
 msgid "No"
-msgstr ""
+msgstr "いいえ"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "No Color"
 msgstr "色なし"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "No Data"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6940,7 +7022,7 @@ msgstr "キャプチャグループが見つかりませんでした。"
 msgid ""
 "No chart suggestions available for the selected data. Note that the order of "
 "selected\n"
-"        columns can impact chart suggestions."
+"            columns can impact chart suggestions."
 msgstr ""
 
 #. module: spreadsheet
@@ -6953,19 +7035,19 @@ msgstr "列なし"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No content to print"
-msgstr ""
+msgstr "印刷するコンテンツがありません"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "No legend available"
-msgstr ""
+msgstr "利用可能な凡例がありません"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No match found in DGET evaluation."
-msgstr ""
+msgstr "DGETの評価で一致するものが見つかりません。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6988,73 +7070,73 @@ msgstr "一致する項目が見つかりませんでした。"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "No numeric values to display."
-msgstr ""
+msgid "No region is available"
+msgstr "利用可能な地域がありません"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "No results"
-msgstr ""
+msgstr "結果なし"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No results for the given arguments of TOCOL."
-msgstr ""
+msgstr "TOCOLの指定された引数に対する結果がありません。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No results for the given arguments of TOROW."
-msgstr ""
+msgstr "TOROWの指定された引数に対する結果がありません。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No rotation"
-msgstr ""
+msgstr "回転なし"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No rows"
-msgstr ""
+msgstr "行なし"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No selected cells had whitespace trimmed."
-msgstr ""
+msgstr "選択したセルに削除対象の空白はありませんでした。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No sorting"
-msgstr ""
+msgstr "並べ替えなし"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No text to split."
-msgstr ""
+msgstr "分割するテキストがありません。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No unique values found"
-msgstr ""
+msgstr "一意の値が見つかりませんでした"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "No unused data source in this category."
-msgstr ""
+msgstr "このカテゴリには未使用のデータソースがありません。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "No values to display."
+msgid "Non-empty cells"
 msgstr ""
 
 #. module: spreadsheet
@@ -7076,7 +7158,7 @@ msgstr "北アメリカ"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Not equal."
-msgstr ""
+msgstr "等しくありません。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7088,13 +7170,13 @@ msgstr "11月"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Nth largest element from a data set."
-msgstr ""
+msgstr "データセット内のN番目に大きい要素。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Nth smallest element in a data set."
-msgstr ""
+msgstr "データセット内のN番目に小さい要素。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7112,67 +7194,67 @@ msgstr "数字フォーマティング"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number of columns in a specified array or range."
-msgstr ""
+msgstr "指定した配列または範囲内の列数。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number of coupons between settlement and maturity."
-msgstr ""
+msgstr "受渡日から満期日までの利札の枚数。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number of days between two dates on a 360-day year (months of 30 days)."
-msgstr ""
+msgstr "1年を360日(1か月を30日)とした、2つの日付の間の日数。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number of days between two dates."
-msgstr ""
+msgstr "2つの日付の間の日数。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number of empty values."
-msgstr ""
+msgstr "空の値の数。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number of payment periods for an investment."
-msgstr ""
+msgstr "投資の支払回数。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number of periods for an investment to reach a value."
-msgstr ""
+msgstr "投資が一定の価値に達するまでの期間数。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number of rows in a specified array or range."
-msgstr ""
+msgstr "指定された配列または範囲の行数。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number or range to add together."
-msgstr ""
+msgstr "加算する数値または範囲。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number or range to calculate for the product."
-msgstr ""
+msgstr "積を計算する数値または範囲。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number too large"
-msgstr ""
+msgstr "数値が大きすぎます"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7184,73 +7266,91 @@ msgstr "数字:"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 0 (Monday) trough 6 (Sunday)"
-msgstr ""
+msgstr "0(月曜)〜6(日曜)の数値"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Friday) trough 7 (Thursday)"
-msgstr ""
+msgstr "1(金曜)〜7(木曜)の数値"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Monday) trough 7 (Sunday)"
-msgstr ""
+msgstr "1(月曜)～7(日曜)の数値"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Saturday) trough 7 (Friday)"
-msgstr ""
+msgstr "1(土曜)〜7(金曜)の数値"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Sunday) trough 7 (Saturday)"
-msgstr ""
+msgstr "1(日曜)〜7(土曜)の数値"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Thursday) trough 7 (Wednesday)"
-msgstr ""
+msgstr "1(木曜)〜7(水曜)の数値"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Tuesday) trough 7 (Monday)"
-msgstr ""
+msgstr "1(火曜)〜7(月曜)の数値"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Wednesday) trough 7 (Tuesday)"
-msgstr ""
+msgstr "1(水曜)〜7(火曜)の数値"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numerical average value in a dataset, ignoring text."
-msgstr ""
+msgstr "文字列を無視したデータセット内の数値の平均値。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numerical average value in a dataset."
-msgstr ""
+msgstr "データセット内の数値の平均値。"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "OFFSET evaluates to an out of bounds range."
+msgstr "OFFSETの評価結果が範囲外です。"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Occurrences"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Occurrences by"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Occurrences of \"%s\""
 msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/helpers/geo_json_service.js:0
 msgid "Oceania"
-msgstr ""
+msgstr "オセアニア"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7268,19 +7368,19 @@ msgstr "Odooバーグラフ"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
 msgid "Odoo Combo Chart"
-msgstr ""
+msgstr "Odoo複合グラフ"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
 msgid "Odoo Funnel Chart"
-msgstr ""
+msgstr "Odooファネルグラフ"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
 msgid "Odoo Geo Chart"
-msgstr ""
+msgstr "Odoo地図グラフ"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7298,7 +7398,7 @@ msgstr "Odoo円グラフ"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
 msgid "Odoo Pyramid Chart"
-msgstr ""
+msgstr "Odooピラミッドグラフ"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7310,7 +7410,7 @@ msgstr "Odooラダーグラフ"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
 msgid "Odoo Scatter Chart"
-msgstr ""
+msgstr "Odoo散布図"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7322,19 +7422,19 @@ msgstr "Odooスプレッドシート"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
 msgid "Odoo Sunburst Chart"
-msgstr ""
+msgstr "Odooサンバーストグラフ"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
 msgid "Odoo Treemap Chart"
-msgstr ""
+msgstr "Odooツリーマップグラフ"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
 msgid "Odoo Waterfall Chart"
-msgstr ""
+msgstr "Odooウォーターフォールグラフ"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7372,7 +7472,7 @@ msgstr "指定された基準値の1つ以上が欠落しています。"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "One series per inner category, grouped by outer category."
-msgstr ""
+msgstr "内側カテゴリごとに1つの系列を作成し、外側カテゴリでグループ化。"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7610,7 +7710,7 @@ msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/index.js:0
+#: code:addons/spreadsheet/static/src/pivot/plugins/pivot_core_global_filter_plugin.js:0
 msgid "Pivot #%(pivot_id)s"
 msgstr "ピボット数%(pivot_id)s"
 
@@ -7768,6 +7868,14 @@ msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid ""
+"Press the \"Re-analyze\" button too see the performance profile. This may "
+"take a while."
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Pressure"
 msgstr ""
@@ -7783,6 +7891,12 @@ msgstr "プレビュー"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Preview text"
 msgstr "プレビューテキスト"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/global_filters/components/date_filter_dropdown/date_filter_dropdown.xml:0
+msgid "Previous"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7928,6 +8042,30 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Quarter & Year"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Quarter 1"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Quarter 2"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Quarter 3"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Quarter 4"
 msgstr ""
 
 #. module: spreadsheet
@@ -8095,6 +8233,12 @@ msgstr "領域"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Region %(region)s is not available"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Reject the input"
 msgstr "入力を拒否"
 
@@ -8217,6 +8361,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Reset size"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Resize column"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Resize row"
 msgstr ""
 
 #. module: spreadsheet
@@ -8613,12 +8769,6 @@ msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Rows to ignore"
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Running total"
 msgstr "累積合計"
@@ -8836,12 +8986,6 @@ msgstr "レコードを見る"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Select a single column to view statistics."
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Select all"
 msgstr "全て選択"
 
@@ -8849,9 +8993,9 @@ msgstr "全て選択"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid ""
-"Select cells containing data to see chart suggestions. Note that the order "
-"of selected\n"
-"        columns can impact chart suggestions."
+"Select cells containing data to see suggestions. Note that the order of "
+"selected\n"
+"      columns can impact suggestions."
 msgstr ""
 
 #. module: spreadsheet
@@ -8946,12 +9090,6 @@ msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/components/share_button/share_button.xml:0
-msgid "Share"
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Share of total per category."
 msgstr ""
@@ -8961,12 +9099,6 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Share of total percentage across categories."
 msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/components/share_button/share_button.xml:0
-msgid "Share to web"
-msgstr "Web共有"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9146,6 +9278,12 @@ msgstr ""
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Shows occurrences for each time slot."
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shows the evolution of all values over the range."
 msgstr ""
 
@@ -9243,6 +9381,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Size must be >= 2."
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Size must be an integer"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Size must be between %(min)s and %(max)s pixels"
 msgstr ""
 
 #. module: spreadsheet
@@ -9444,12 +9594,6 @@ msgstr "スプレッドシートファイル"
 #: model:ir.model,name:spreadsheet.model_spreadsheet_mixin
 msgid "Spreadsheet mixin"
 msgstr "スプレッドシートMixin"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/components/share_button/share_button.xml:0
-msgid "Spreadsheet published"
-msgstr "スプレッドシート公開"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9707,18 +9851,6 @@ msgstr "日曜日/月曜日が週末です"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Switch to next column"
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "Switch to previous column"
-msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Switch to straight-line depreciation"
 msgstr "定額法に切り替え"
@@ -9733,6 +9865,12 @@ msgstr "記号"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "T.TEST requires non-constant data."
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "TRUE"
 msgstr ""
 
 #. module: spreadsheet
@@ -10281,6 +10419,12 @@ msgstr "チャート定義が原因不明で無効です"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "The chart is deactivated"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The column index of the column to be returned."
 msgstr ""
@@ -10377,12 +10521,6 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The data points to return the y values for on the ideal curve fit."
 msgstr ""
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "The data range is invalid"
-msgstr "日付範囲が無効です"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13529,6 +13667,12 @@ msgstr ""
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "The values range is invalid"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The vertical axis values range is invalid"
 msgstr ""
 
@@ -13666,12 +13810,6 @@ msgid ""
 msgstr ""
 "この関数は2つの通貨コードを引数に取り、最初の通貨から2番目の通貨への為替レー"
 "トを浮動小数で返します。"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
-msgid "This may take a while."
-msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13820,12 +13958,6 @@ msgstr "合計"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Total row"
 msgstr "合計行"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "Total rows"
-msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14584,6 +14716,12 @@ msgstr "縦軸の位置"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "Vertical axis values"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Vertical comparison across named items."
 msgstr ""
@@ -15253,6 +15391,12 @@ msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "here"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "in the past month"
 msgstr "先月"
@@ -15352,6 +15496,12 @@ msgstr "1年前"
 #: code:addons/spreadsheet/static/src/global_filters/helpers.js:0
 msgid "or"
 msgstr "又は"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "or F9 to recalculate."
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15506,39 +15656,3 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "yesterday"
 msgstr "昨日"
-
-#~ msgid "Currency not available for this company."
-#~ msgstr "この会社では通貨は利用できません。"
-
-#~ msgid ""
-#~ "This operation is not possible due to a merge. Please remove the merges "
-#~ "first than try again."
-#~ msgstr ""
-#~ "マージのためこの操作ができません。マージを削除してから再試行して下さい。"
-
-#~ msgid "%(matches)s matches in %(sheetName)s"
-#~ msgstr "%(matches)s一致、 %(sheetName)sでの"
-
-#~ msgid "%(matches)s matches in range %(range)s of %(sheetName)s"
-#~ msgstr "%(matches)s 一致、範囲 %(range)s 、%(sheetName)sでの"
-
-#~ msgid "%s matches in all sheets"
-#~ msgstr "%s 一致(全シート内)"
-
-#~ msgid "At least one measure and/or dimension is not correct."
-#~ msgstr "1つ以上の指標またはディメンションが正しくありません。"
-
-#~ msgid "Change color"
-#~ msgstr "色を変更"
-
-#~ msgid "Filters"
-#~ msgstr "フィルタ"
-
-#~ msgid "First day of the month preceding a date."
-#~ msgstr "日付の前月の初日"
-
-#~ msgid "Last day of the month following a date."
-#~ msgstr "日付の翌月末日"
-
-#~ msgid "Show Filters"
-#~ msgstr "フィルタを表示"

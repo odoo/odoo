@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 17:54+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -68,6 +68,24 @@ msgstr ""
 "connexion Internet et réessayer."
 
 #. module: pos_viva_com
+#. odoo-python
+#: code:addons/pos_viva_com/models/pos_payment_method.py:0
+msgid ""
+"Could not find a connected terminal with the ID %s. Please check the "
+"terminal ID and try again."
+msgstr ""
+
+#. module: pos_viva_com
+#. odoo-javascript
+#: code:addons/pos_viva_com/static/src/app/payment_viva_com.js:0
+msgid ""
+"Could not sync the order before starting the Viva.com payment. Please try "
+"again."
+msgstr ""
+"Impossible de synchroniser la commande avant de lancer le paiement Viva.com. "
+"Veuillez réessayer."
+
+#. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment__display_name
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment_method__display_name
 msgid "Display Name"
@@ -82,7 +100,7 @@ msgstr "ID"
 #. module: pos_viva_com
 #: model:ir.module.module,summary:base.module_pos_viva_com
 msgid "Integrate your PoS with a Viva.com payment terminal"
-msgstr ""
+msgstr "Intégrez votre Point de Vente à un terminal de paiement Viva.com"
 
 #. module: pos_viva_com
 #. odoo-javascript
@@ -145,6 +163,12 @@ msgstr ""
 "paiement..."
 
 #. module: pos_viva_com
+#. odoo-javascript
+#: code:addons/pos_viva_com/static/src/app/hooks/use_viva_app.js:0
+msgid "Oh snap !"
+msgstr "Oups !"
+
+#. module: pos_viva_com
 #. odoo-python
 #: code:addons/pos_viva_com/models/pos_payment_method.py:0
 msgid "Only 'group_pos_user' are allowed to cancel a Viva.com payment"
@@ -179,6 +203,12 @@ msgstr ""
 
 #. module: pos_viva_com
 #. odoo-javascript
+#: code:addons/pos_viva_com/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
+msgid "Pay with the Viva Wallet application"
+msgstr "Payer avec l'application Viva Wallet"
+
+#. module: pos_viva_com
+#. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/hooks/use_viva_app.js:0
 msgid ""
 "Please note that your order has not been finalized, try again or choose "
@@ -194,11 +224,13 @@ msgid ""
 "Please note that your order has not been finalized, try again or choose "
 "another payment method. (%s)"
 msgstr ""
+"Veuillez noter que votre commande n’a pas été finalisée, réessayez ou "
+"choisissez un autre mode de paiement. (%s)"
 
 #. module: pos_viva_com
 #: model:ir.module.module,shortdesc:base.module_pos_viva_com
 msgid "PoS Viva.com"
-msgstr ""
+msgstr "Point de Vente - Viva.com"
 
 #. module: pos_viva_com
 #: model:ir.model,name:pos_viva_com.model_pos_payment
@@ -236,14 +268,31 @@ msgstr ""
 "ID de session de la transaction, stocké pour pouvoir rembourser le paiement."
 
 #. module: pos_viva_com
+#. odoo-python
+#: code:addons/pos_viva_com/models/pos_payment_method.py:0
+msgid "Terminal %s is ready to use."
+msgstr ""
+
+#. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment_method__viva_com_terminal_id
 msgid "Terminal ID"
 msgstr "ID terminal"
 
 #. module: pos_viva_com
+#: model_terms:ir.ui.view,arch_db:pos_viva_com.pos_payment_method_view_form_inherit_pos_viva_com
+msgid "Test"
+msgstr ""
+
+#. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment_method__viva_com_test_mode
 msgid "Test mode"
 msgstr "Mode test"
+
+#. module: pos_viva_com
+#. odoo-python
+#: code:addons/pos_viva_com/models/pos_payment_method.py:0
+msgid "There are some issues between us and Viva.com, try again later."
+msgstr "Un problème est survenu entre nous et Viva.com, réessayez plus tard."
 
 #. module: pos_viva_com
 #. odoo-python
@@ -268,6 +317,12 @@ msgid ""
 msgstr ""
 "Impossible de récupérer le jeton Bearer de Viva.com : veuillez vérifier que "
 "l’ID client et le secret client sont corrects"
+
+#. module: pos_viva_com
+#. odoo-javascript
+#: code:addons/pos_viva_com/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
+msgid "Use Viva app"
+msgstr "Utiliser l'application Viva"
 
 #. module: pos_viva_com
 #: model_terms:ir.ui.view,arch_db:pos_viva_com.pos_payment_method_view_form_inherit_pos_viva_com
@@ -311,6 +366,47 @@ msgstr "Erreur de paiement Viva Wallet"
 #: code:addons/pos_viva_com/static/src/app/payment_viva_com.js:0
 msgid "Viva.com Error"
 msgstr "Erreur Viva.com"
+
+#. module: pos_viva_com
+#. odoo-javascript
+#: code:addons/pos_viva_com/static/src/app/hooks/use_viva_app.js:0
+#: code:addons/pos_viva_com/static/src/app/payment_viva_com.js:0
+msgid "Viva.com Payment Error"
+msgstr "Erreur de paiement Viva.com"
+
+#. module: pos_viva_com
+#. odoo-javascript
+#: code:addons/pos_viva_com/static/src/app/utils/error_messages.js:0
+msgid ""
+"Viva.com charged %s, which does not match the total for this order (%s). The "
+"customer may have been charged; refund the transaction on the Viva terminal "
+"before retrying."
+msgstr ""
+"Viva.com a débité %s, ce qui ne correspond pas au total de cette commande "
+"(%s). Le client a peut-être été débité ; remboursez la transaction sur le "
+"terminal Viva avant de réessayer."
+
+#. module: pos_viva_com
+#. odoo-javascript
+#: code:addons/pos_viva_com/static/src/app/utils/error_messages.js:0
+msgid ""
+"Viva.com charged in %s, which does not match the currency set for this order "
+"(%s). The customer may have been charged; refund the transaction on the Viva "
+"terminal before retrying."
+msgstr ""
+"Viva.com a effectué le débit en %s, ce qui ne correspond pas à la devise "
+"définie pour cette commande (%s). Le client a peut-être été débité ; "
+"remboursez la transaction sur le terminal Viva avant de réessayer."
+
+#. module: pos_viva_com
+#. odoo-javascript
+#: code:addons/pos_viva_com/static/src/app/utils/error_messages.js:0
+msgid ""
+"Viva.com payment could not be validated. The customer may have been charged; "
+"refund the transaction on the Viva terminal before retrying."
+msgstr ""
+"Le paiement Viva.com n'a pas pu être validé. Le client a peut-être été "
+"débité ; remboursez la transaction sur le terminal Viva avant de réessayer."
 
 #. module: pos_viva_com
 #. odoo-javascript

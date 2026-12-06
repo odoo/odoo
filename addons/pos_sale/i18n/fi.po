@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 14:02+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/"
@@ -39,6 +39,10 @@ msgid ""
 "This module adds a custom Sales Team for the Point of Sale. This enables you "
 "to view and manage your point of sale sales with more ease.\n"
 msgstr ""
+"\n"
+"\n"
+"Tämä moduuli lisää mukautetun myyntitiimin Kassajärjestelmään. Näin voit "
+"tarkastella ja hallita kassajärjestelmiesi myyntiä helpommin.\n"
 
 #. module: pos_sale
 #. odoo-python
@@ -61,7 +65,7 @@ msgstr "(sis. verot)"
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.pos_orderline_receipt_information
 msgid "<strong>Sale Order: </strong>"
-msgstr ""
+msgstr "<strong>Myyntitilaus: </strong>"
 
 #. module: pos_sale
 #. odoo-javascript
@@ -92,6 +96,12 @@ msgid "Contact"
 msgstr "Yhteydenotto"
 
 #. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
+msgid "Could not load the sale order for payment."
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model,website_form_label:pos_sale.model_res_partner
 msgid "Create a Customer"
 msgstr "Luo asiakas"
@@ -105,17 +115,12 @@ msgstr "Valuuttakurssi"
 #: model:ir.model.fields,field_description:pos_sale.field_pos_config__default_product_id
 #: model:ir.model.fields,field_description:pos_sale.field_res_config_settings__pos_default_product_id
 msgid "Default Product"
-msgstr ""
-
-#. module: pos_sale
-#: model:product.template,name:pos_sale.default_sol_product_product_template
-msgid "Default Product (POS)"
-msgstr ""
+msgstr "Oletustuote"
 
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.res_config_settings_view_form
 msgid "Default Sale Product"
-msgstr ""
+msgstr "Oletusmyyntituote"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__qty_delivered
@@ -125,7 +130,7 @@ msgstr "Toimitusmäärä"
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__sale_order_line_name
 msgid "Description"
-msgstr ""
+msgstr "Kuvaus"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_account_move__display_name
@@ -150,11 +155,6 @@ msgstr "Näyttönimi"
 #: code:addons/pos_sale/static/src/app/services/pos_store.js:0
 msgid "Down Payment"
 msgstr "Ennakkomaksu"
-
-#. module: pos_sale
-#: model:product.template,name:pos_sale.default_downpayment_product_product_template
-msgid "Down Payment (POS)"
-msgstr "Käsiraha (Kassa)"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__down_payment_details
@@ -187,7 +187,7 @@ msgstr "Erääntynyt saldo: %s"
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_pos_order_line__has_default_product
 msgid "Has Default Product"
-msgstr ""
+msgstr "Sisältää oletustuotteen"
 
 #. module: pos_sale
 #: model:ir.model.fields,field_description:pos_sale.field_account_move__id
@@ -213,24 +213,6 @@ msgid "Invoiced"
 msgstr "Laskutettu"
 
 #. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid ""
-"It seems that you didn't configure a down payment product in your point of "
-"sale. You can go to your point of sale configuration to choose one."
-msgstr ""
-"Näyttää siltä, ettet ole määrittänyt ennakkomaksutuotetta "
-"Kassajärjestelmässäsi. Voit valita sellaisen Kassajärjestelmän asetuksista."
-
-#. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid ""
-"It seems that you didn't configure a down payment product in your point of "
-"sale. You can go to your point of sale settings to choose one."
-msgstr ""
-
-#. module: pos_sale
 #: model:ir.model,name:pos_sale.model_account_move
 msgid "Journal Entry"
 msgstr "Päiväkirjan kirjaus"
@@ -243,7 +225,7 @@ msgstr "Kirjausrivi"
 #. module: pos_sale
 #: model:ir.module.module,summary:base.module_pos_sale
 msgid "Link module between Point of Sale and Sales"
-msgstr ""
+msgstr "Kassajärjestelmän ja myynnin välinen yhdysmoduuli"
 
 #. module: pos_sale
 #. odoo-python
@@ -261,12 +243,6 @@ msgstr "Linkitetty myyntitilaus"
 #: code:addons/pos_sale/models/pos_order.py:0
 msgid "Linked Sale Orders"
 msgstr "Linkitetyt myyntitilaukset"
-
-#. module: pos_sale
-#. odoo-javascript
-#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
-msgid "No down payment product"
-msgstr "Ei käsirahatuotetta"
 
 #. module: pos_sale
 #: model:ir.actions.act_window,name:pos_sale.pos_session_action_from_crm_team
@@ -287,7 +263,7 @@ msgstr "Tilausrivit siirretty kassaan"
 #. module: pos_sale
 #: model:ir.module.module,shortdesc:base.module_pos_sale
 msgid "POS - Sales"
-msgstr ""
+msgstr "Kassajärjestelmä - Myynti"
 
 #. module: pos_sale
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__order_reference__pos_order
@@ -298,6 +274,12 @@ msgstr "Kassajärjestelmän tilaus"
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__state__paid
 msgid "Paid"
 msgstr "Maksettu"
+
+#. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/backend/pay_in_pos_field/pay_in_pos_field.xml:0
+msgid "Pay in PoS"
+msgstr ""
 
 #. module: pos_sale
 #: model:ir.model,name:pos_sale.model_pos_config
@@ -335,6 +317,11 @@ msgid "Pos Order Count"
 msgstr "Kassajärjestelmän tilausten määrä"
 
 #. module: pos_sale
+#: model:ir.model.fields,field_description:pos_sale.field_sale_order__pos_session_options
+msgid "Pos Session Options"
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model.fields.selection,name:pos_sale.selection__sale_report__state__done
 msgid "Posted"
 msgstr "Kirjattu"
@@ -343,6 +330,13 @@ msgstr "Kirjattu"
 #: model:ir.model,name:pos_sale.model_product_template
 msgid "Product"
 msgstr "Tuote"
+
+#. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/components/screens/product_screen/control_buttons/control_buttons.js:0
+#: code:addons/pos_sale/static/src/app/components/screens/product_screen/control_buttons/control_buttons.xml:0
+msgid "Quotation / Order"
+msgstr "Tarjous / Tilaus"
 
 #. module: pos_sale
 #. odoo-javascript
@@ -419,6 +413,12 @@ msgstr ""
 "Valuutan kurssi suhteessa tilauspäivänä sovellettavaan valuuttakurssiin"
 
 #. module: pos_sale
+#. odoo-javascript
+#: code:addons/pos_sale/static/src/app/services/pos_store.js:0
+msgid "There is nothing left to settle on this sale order."
+msgstr "Tässä myyntitilauksessa ei ole enää mitään selvitettävää."
+
+#. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_config__crm_team_id
 #: model:ir.model.fields,help:pos_sale.field_pos_session__crm_team_id
 #: model:ir.model.fields,help:pos_sale.field_res_config_settings__pos_crm_team_id
@@ -429,6 +429,7 @@ msgstr "Tämän kassan myynti liittyy tähän myyntiryhmään."
 #: model_terms:ir.ui.view,arch_db:pos_sale.res_config_settings_view_form
 msgid "This product will be applied on description only Sale order lines."
 msgstr ""
+"Tämä tuote lisätään myyntitilausriveille, jotka sisältävät vain kuvauksen."
 
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.res_config_settings_view_form
@@ -440,6 +441,8 @@ msgstr "Tätä tuotetta käytetään, kun käsiraha maksetaan"
 #: model:ir.model.fields,help:pos_sale.field_res_config_settings__pos_default_product_id
 msgid "This product will be used as default product on productless SOLs."
 msgstr ""
+"Tätä tuotetta käytetään oletustuotteena myyntitilausriveillä, joilla ei ole "
+"tuotetta."
 
 #. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_config__down_payment_product_id
@@ -448,11 +451,20 @@ msgid "This product will be used as down payment on a sale order."
 msgstr "Tätä tuotetta käytetään käsirahana myyntitilauksessa."
 
 #. module: pos_sale
+#. odoo-python
+#: code:addons/pos_sale/models/sale_order.py:0
+msgid "This sale order can no longer be paid in this session."
+msgstr ""
+
+#. module: pos_sale
 #: model:ir.model.fields,help:pos_sale.field_pos_order_line__has_default_product
 msgid ""
 "To check whether the product is default product from pos.config or not. In "
 "case of description only SOLs we use default product from pos.config."
 msgstr ""
+"Sen tarkistamiseksi, onko tuote kassajärjestelmän asetusten (pos.config) "
+"oletustuote. Jos kyseessä on vain kuvauksen sisältävä myyntitilausrivi, "
+"käytetään pos.config-oletustuotetta."
 
 #. module: pos_sale
 #: model_terms:ir.ui.view,arch_db:pos_sale.view_pos_order_form_inherit_pos_sale
@@ -496,12 +508,3 @@ msgstr "Tunnus"
 #: code:addons/pos_sale/static/src/app/components/orderline/orderline.xml:0
 msgid "x"
 msgstr "x"
-
-#~ msgid "Amount To Pay In POS"
-#~ msgstr "Maksettava summa Kassajärjestelmässä"
-
-#~ msgid ""
-#~ "Amount left to pay in POS to avoid double payment or double invoicing."
-#~ msgstr ""
-#~ "Maksettavana oleva summa Kassajärjestelmässä kaksinkertaisen maksun tai "
-#~ "-laskutuksen välttämiseksi."

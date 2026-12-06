@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 18:12+0000\n"
+"POT-Creation-Date: 2026-12-04 18:18+0000\n"
 "PO-Revision-Date: 2026-08-31 15:07+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -31,6 +31,22 @@ msgid ""
 "includes\n"
 "taxes and the Quetzal currency."
 msgstr ""
+"\n"
+"Este es el módulo base para gestionar el plan de cuentas para Guatemala.\n"
+"=====================================================================\n"
+"\n"
+"Agrega una nomenclatura contable para Guatemala. También incluye impuestos y "
+"la divisa Quetzal."
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_affiliation__age
+msgid "AGE: Agro-export Regime"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_affiliation__agr
+msgid "AGR: Agricultural Regime"
+msgstr ""
 
 #. module: l10n_gt
 #: model:ir.model,name:l10n_gt.model_account_chart_template
@@ -38,40 +54,256 @@ msgid "Account Chart Template"
 msgstr "Plantilla del plan de cuentas"
 
 #. module: l10n_gt
+#: model:ir.model.fields,field_description:l10n_gt.field_product_product__l10n_gt_agricultural_product
+#: model:ir.model.fields,field_description:l10n_gt.field_product_template__l10n_gt_agricultural_product
+msgid "Agricultural Product"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields,help:l10n_gt.field_product_product__l10n_gt_agricultural_product
+#: model:ir.model.fields,help:l10n_gt.field_product_template__l10n_gt_agricultural_product
+msgid ""
+"Agricultural products are withheld at the higher VAT rate when the retention "
+"agent is an exporter."
+msgstr ""
+
+#. module: l10n_gt
 #. odoo-python
 #: code:addons/l10n_gt/tools/partner_identifiers.py:0
 msgid "CUI"
+msgstr "CUI"
+
+#. module: l10n_gt
+#: model:ir.model,name:l10n_gt.model_res_company
+msgid "Company"
 msgstr ""
 
 #. module: l10n_gt
 #: model:ir.model,name:l10n_gt.model_res_partner
 msgid "Contact"
-msgstr ""
+msgstr "Contacto"
 
 #. module: l10n_gt
 #: model:ir.model,website_form_label:l10n_gt.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Crear un cliente"
 
 #. module: l10n_gt
 #: model:ir.model.fields,field_description:l10n_gt.field_account_chart_template__display_name
+#: model:ir.model.fields,field_description:l10n_gt.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:l10n_gt.field_account_payment_register__display_name
+#: model:ir.model.fields,field_description:l10n_gt.field_account_payment_register_withholding_line__display_name
+#: model:ir.model.fields,field_description:l10n_gt.field_account_tax__display_name
+#: model:ir.model.fields,field_description:l10n_gt.field_product_template__display_name
+#: model:ir.model.fields,field_description:l10n_gt.field_res_company__display_name
 #: model:ir.model.fields,field_description:l10n_gt.field_res_partner__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
 #. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_affiliation__eca
+msgid "ECA: Coffee Exporter"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model,name:l10n_gt.model_account_tax
+msgid "ETA tax codes mixin"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_affiliation__exe
+msgid "EXE: Exempt Small Taxpayer Regime"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_affiliation__exi
+msgid "EXI: VAT Exempt (Entities or institutions legally exempt from VAT)"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_withholding_type__exporter
+msgid "Exporter"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_withholding_type__exporter_29_89
+msgid "Exporter Decree 29-89"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_affiliation__gen
+msgid "GEN: General VAT Regime"
+msgstr ""
+
+#. module: l10n_gt
 #: model:ir.module.module,shortdesc:base.module_l10n_gt
 msgid "Guatemala - Accounting"
-msgstr ""
+msgstr "Guatemala - Contabilidad"
 
 #. module: l10n_gt
 #. odoo-python
 #: code:addons/l10n_gt/tools/partner_identifiers.py:0
 msgid "Guatemalan unique identification code."
-msgstr ""
+msgstr "Código de identificación único de Guatemala."
 
 #. module: l10n_gt
 #: model:ir.model.fields,field_description:l10n_gt.field_account_chart_template__id
+#: model:ir.model.fields,field_description:l10n_gt.field_account_move_line__id
+#: model:ir.model.fields,field_description:l10n_gt.field_account_payment_register__id
+#: model:ir.model.fields,field_description:l10n_gt.field_account_payment_register_withholding_line__id
+#: model:ir.model.fields,field_description:l10n_gt.field_account_tax__id
+#: model:ir.model.fields,field_description:l10n_gt.field_product_template__id
+#: model:ir.model.fields,field_description:l10n_gt.field_res_company__id
 #: model:ir.model.fields,field_description:l10n_gt.field_res_partner__id
 msgid "ID"
 msgstr "ID"
+
+#. module: l10n_gt
+#: model:ir.model.fields,field_description:l10n_gt.field_res_partner__l10n_gt_isr_withholding_agent
+#: model:ir.model.fields,field_description:l10n_gt.field_res_users__l10n_gt_isr_withholding_agent
+msgid "ISR Retention Agent"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model,name:l10n_gt.model_account_move_line
+msgid "Journal Item"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields,field_description:l10n_gt.field_account_tax__l10n_gt_currency_id
+msgid "L10N Gt Currency"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields,field_description:l10n_gt.field_account_tax__l10n_gt_max_taxable_base
+msgid "Maximum Taxable Base"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields,field_description:l10n_gt.field_account_tax__l10n_gt_minimum_base_threshold
+msgid "Minimum Base Threshold"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields,field_description:l10n_gt.field_account_tax__l10n_gt_nontaxable_base
+msgid "Non-Taxable Base"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_affiliation__pecu
+msgid "PECU: Livestock Regime"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_affiliation__pee
+msgid "PEE: Special Electronic Small Taxpayer"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_affiliation__peq
+msgid "PEQ: Small Taxpayer Regime"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_affiliation__prim
+msgid "PRIM: Primary Regime"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields,help:l10n_gt.field_account_tax__l10n_gt_max_taxable_base
+msgid ""
+"Part of the base above this amount is not withheld by this tax. Leave empty "
+"for no limit."
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model,name:l10n_gt.model_account_payment_register
+msgid "Pay"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model,name:l10n_gt.model_account_payment_register_withholding_line
+msgid "Payment register withholding line"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model,name:l10n_gt.model_product_template
+msgid "Product"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_withholding_type__public_sector
+msgid "Public Sector"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields,help:l10n_gt.field_res_partner__l10n_gt_vat_withholding_type
+#: model:ir.model.fields,help:l10n_gt.field_res_users__l10n_gt_vat_withholding_type
+msgid ""
+"Regime under which VAT is withheld. Leave empty if not a VAT retention agent."
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields,help:l10n_gt.field_res_company__l10n_gt_vat_affiliation
+#: model:ir.model.fields,help:l10n_gt.field_res_partner__l10n_gt_vat_affiliation
+#: model:ir.model.fields,help:l10n_gt.field_res_users__l10n_gt_vat_affiliation
+msgid ""
+"Selects the VAT affiliation of the taxpayer:\n"
+"        GEN - General VAT Regime - Applicable to taxpayers with commercial, "
+"industrial or service activities. They must declare and pay VAT monthly, "
+"using the tax debit and credit method.\n"
+"        EXE - VAT Exempt - Applies to government entities, non-profit "
+"associations and exempt activities according to the law. They do not "
+"generate or pay VAT, but must meet specific requirements before the SAT.\n"
+"        PEQ - Small Taxpayer - For individuals or legal entities with annual "
+"income up to a limit established by the SAT. They pay a fixed percentage of "
+"their gross sales and file quarterly returns.\n"
+"        PEE - Small Electronic Taxpayer - Similar to the Small Taxpayer "
+"regime, but adapted for electronic operations, allowing digital declarations "
+"and billing.\n"
+"        AGR - Agricultural Regime - Designed for agricultural activities "
+"with specific tax benefits, allowing credits and declarations adapted to "
+"agroindustrial production.\n"
+"        AGE - Electronic Agricultural Regime - Same as the agricultural "
+"regime, but for taxpayers who operate electronically, facilitating tax "
+"declaration and control processes.\n"
+"        ECA - Exporter of Goods and Services - Explanation: For companies "
+"that export. It allows you to request tax credit refunds for exports and "
+"enjoy certain tax benefits.\n"
+"        EXI - Exempt for Specific Income - Explanation: Applies to sectors "
+"or activities exempt from taxes according to special legislation, such as "
+"diplomatic services and certain exports of specific goods or services.\n"
+"        PRIM - Primary Regime.\n"
+"        PECU - Livestock Regime.\n"
+"        "
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields.selection,name:l10n_gt.selection__res_partner__l10n_gt_vat_withholding_type__special_taxpayer
+msgid "Special Taxpayer"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields,help:l10n_gt.field_account_tax__l10n_gt_minimum_base_threshold
+msgid ""
+"The withholding only applies once the untaxed amount of the document reaches "
+"this amount."
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields,help:l10n_gt.field_account_tax__l10n_gt_nontaxable_base
+msgid "This amount is deducted from the base before applying the tax."
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields,field_description:l10n_gt.field_res_company__l10n_gt_vat_affiliation
+#: model:ir.model.fields,field_description:l10n_gt.field_res_partner__l10n_gt_vat_affiliation
+#: model:ir.model.fields,field_description:l10n_gt.field_res_users__l10n_gt_vat_affiliation
+msgid "VAT Affiliation"
+msgstr ""
+
+#. module: l10n_gt
+#: model:ir.model.fields,field_description:l10n_gt.field_res_partner__l10n_gt_vat_withholding_type
+#: model:ir.model.fields,field_description:l10n_gt.field_res_users__l10n_gt_vat_withholding_type
+msgid "VAT Retention Type"
+msgstr ""

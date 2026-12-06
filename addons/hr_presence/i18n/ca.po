@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:33+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Catalan <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -40,7 +40,7 @@ msgstr ""
 msgid ""
 "<div>\n"
 "                    Dear <t t-out=\"object.name or ''\">Abigail Peterson</t>,"
-"<br/><br/>\n"
+"<br><br>\n"
 "We hope this message finds you well. It has come to our attention that you "
 "are currently not present at work, and there is no record of a time off "
 "request from you. If this absence is due to an oversight on our part, we "
@@ -49,25 +49,10 @@ msgid ""
 "you have any questions or need assistance, do not hesitate to reach out to "
 "your manager or the HR department at your earliest convenience.\n"
 "Thank you for your prompt attention to this matter.\n"
-"                    <br/>Best Regards,<br/><br/>\n"
+"                    <br>Best Regards,<br><br>\n"
 "                </div>\n"
 "            "
 msgstr ""
-"<div>\n"
-"                    Benvolgut/da <t t-out=\"object.name or ''\">Abigail "
-"Peterson</t>:<br/><br/>\n"
-"Esperem que estigui bé. Ens hem adonat que vostè no és present a la feina i, "
-"segons els nostres registres, no hi ha cap sol·licitud d'absència "
-"presentada. Si es tracta d'un error per la nostra part, li preguem que ens "
-"disculpi.\n"
-"Si us plau, li demanem que prengui les mesures necessàries per gestionar "
-"aquesta absència no planificada. Si té qualsevol pregunta o necessita "
-"assistència per la nostra part, no dubti a posar-se en contacte amb el seu "
-"mànager o amb el departament de recursos humans.\n"
-"Agrairíem que ens respongués al més aviat possible.\n"
-"                    <br/>Salutacions cordials,<br/><br/>\n"
-"                </div>\n"
-"            "
 
 #. module: hr_presence
 #: model_terms:ir.ui.view,arch_db:hr_presence.hr_employee_view_search
@@ -83,11 +68,6 @@ msgstr ""
 #: model:ir.model,name:hr_presence.model_res_config_settings
 msgid "Config Settings"
 msgstr "Paràmetres de configuració"
-
-#. module: hr_presence
-#: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_time_off
-msgid "Create a Time Off"
-msgstr "Crear una absència"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__display_name
@@ -165,24 +145,6 @@ msgid "Ip Connected"
 msgstr "Ip Conectada"
 
 #. module: hr_presence
-#: model:ir.model.fields,field_description:hr_presence.field_hr_employee__manually_set_presence
-#: model:ir.model.fields,field_description:hr_presence.field_hr_employee_public__manually_set_presence
-msgid "Manually Set Presence"
-msgstr ""
-
-#. module: hr_presence
-#: model:ir.model.fields,field_description:hr_presence.field_hr_employee__manually_set_present
-#: model:ir.model.fields,field_description:hr_presence.field_hr_employee_public__manually_set_present
-msgid "Manually Set Present"
-msgstr "Estableix manualment el present"
-
-#. module: hr_presence
-#. odoo-javascript
-#: code:addons/hr_presence/static/src/presence_cog_menu/presence_cog_menu.xml:0
-msgid "Presence Control"
-msgstr "Registre de l'assistència"
-
-#. module: hr_presence
 #: model:ir.model,name:hr_presence.model_hr_employee_public
 msgid "Public Employee"
 msgstr ""
@@ -204,25 +166,9 @@ msgstr ""
 "treballant malgrat no estar-hi"
 
 #. module: hr_presence
-#: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_absent
-msgid "Set Absent"
-msgstr ""
-
-#. module: hr_presence
-#: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_present
-msgid "Set Present"
-msgstr ""
-
-#. module: hr_presence
 #: model:mail.template,subject:hr_presence.mail_template_presence
 msgid "Unexpected Absence"
 msgstr "Absència inesperada"
-
-#. module: hr_presence
-#. odoo-python
-#: code:addons/hr_presence/models/hr_employee.py:0
-msgid "Unplanned Absence"
-msgstr ""
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_res_users_log

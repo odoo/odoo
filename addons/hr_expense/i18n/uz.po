@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-08-31 16:39+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -35,10 +35,9 @@ msgid ""
 "\n"
 "This application allows you to manage your employees' daily expenses. It "
 "gives you access to your employees’ fee notes and give you the right to "
-"complete and validate or refuse the notes. After validation it creates an "
-"invoice for the employee.\n"
-"Employee can encode their own expenses and the validation flow puts it "
-"automatically in the accounting after validation by managers.\n"
+"complete and validate or refuse the notes.\n"
+"Employee can encode their own expenses, and approved expenses can then be "
+"marked as paid.\n"
 "\n"
 "\n"
 "The whole flow is implemented as:\n"
@@ -46,29 +45,12 @@ msgid ""
 "* Draft expense\n"
 "* Submitted by the employee to his manager\n"
 "* Approved by his manager\n"
-"* Validation by the accountant and accounting entries creation\n"
+"* Paid\n"
 "\n"
-"This module also uses analytic accounting and is compatible with the invoice "
-"on timesheet module so that you are able to automatically re-invoice your "
-"customers' expenses if your work by project.\n"
+"This module is compatible with the Invoicing, Sale, Project and Payroll app "
+"in order to re-invoice expenses to your customers and reimburse your "
+"employees through their payslips.\n"
 msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__has_existing_bill
-msgid ""
-" - When a bill already exists, the payment will use the supplier payable "
-"account so it can be matched with the bill.\n"
-"                 - When no bill exists, the payment will be recorded "
-"directly on the expense account, as usual.\n"
-"            "
-msgstr ""
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "%(employee_name)s: %(expense_name)s"
-msgstr "%(employee_name)s: %(expense_name)s"
 
 #. module: hr_expense
 #. odoo-python
@@ -113,13 +95,10 @@ msgstr ""
 
 #. module: hr_expense
 #: model:ir.actions.report,print_report_name:hr_expense.action_report_hr_expense
-#, fuzzy
 msgid ""
-"'Expense - %s - %s' % (object.employee_id.name, (object.name).replace('/', "
-"''))"
+"'Expense - %s - %s' % (object.employee_id.name, (object.name or "
+"'').replace('/', ''))"
 msgstr ""
-"'Xarajat - %s - %s' % (object.employee_id.name, (object.name).replace('/', "
-"''))"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
@@ -145,25 +124,9 @@ msgid "<i class=\"oi\" data-icon=\"east\"/> Setup your alias domain"
 msgstr ""
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-msgid "<span class=\"mx-1\" invisible=\"split_possible\">/</span>"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_payment_form_inherit_expense
-#, fuzzy
-msgid "<span class=\"o_stat_text\">Expense</span>"
-msgstr "<span class=\"o_stat_text\">Xarajat</span>"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-#, fuzzy
-msgid "<span class=\"o_stat_text\">Journal Entry</span>"
-msgstr "<span class=\"o_stat_text\">Jurnal yozuvi</span>"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "<span class=\"o_stat_text\">Payment</span>"
+#: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
+msgid ""
+"<span class=\"text-muted\" invisible=\"standard_price\">Per expense</span>"
 msgstr ""
 
 #. module: hr_expense
@@ -174,21 +137,14 @@ msgstr "<span>@</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-#, fuzzy
-msgid "<span>Date:</span>"
-msgstr "<span>Sana:</span>"
+msgid "<span>Approver:</span>"
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 #, fuzzy
 msgid "<span>Employee:</span>"
 msgstr "<span>Xodim:</span>"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-#, fuzzy
-msgid "<span>Manager:</span>"
-msgstr "<span>Menejer:</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
@@ -205,24 +161,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
 msgid "A new expense is waiting for your approval in Odoo."
 msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__account_id
-#, fuzzy
-msgid "Account"
-msgstr "Hisob"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-#, fuzzy
-msgid "Accounting"
-msgstr "Buxgalteriya hisobi"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-#, fuzzy
-msgid "Accounting Date"
-msgstr "Buxgalteriya sanasi"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_needaction
@@ -272,6 +210,11 @@ msgid "Activity Types"
 msgstr "Faoliyat turlari"
 
 #. module: hr_expense
+#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
+msgid "Add non reimbursed expenses in pay runs."
+msgstr ""
+
+#. module: hr_expense
 #: model:res.groups,name:hr_expense.group_hr_expense_manager
 #, fuzzy
 msgid "Administrator"
@@ -288,37 +231,6 @@ msgstr "Taxallus"
 #, fuzzy
 msgid "All Approver"
 msgstr "Barcha tasdiqlovchilar"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-#, fuzzy
-msgid "All Paid"
-msgstr "Hammasi to‘langan"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-#, fuzzy
-msgid "All payment methods allowed"
-msgstr "Barcha to‘lov usullariga ruxsat berilgan"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-#, fuzzy
-msgid "All to Pay"
-msgstr "To‘lanishi kerak bo‘lgan hammasi"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-#, fuzzy
-msgid "All to Post"
-msgstr "Hammasini joylashtirish"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__amount_residual
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-#, fuzzy
-msgid "Amount Due"
-msgstr "To‘lanishi kerak bo‘lgan summa"
 
 #. module: hr_expense
 #. odoo-python
@@ -340,15 +252,6 @@ msgid "An error occurred during the upload"
 msgstr "Yuklash paytida xatolik yuz berdi"
 
 #. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__account_id
-msgid ""
-"An expense account is expected for employee paid expenses and company paid "
-"expenses without a matched bill.\n"
-"For company paid expenses with a matched bill, the account needs to be the "
-"payable account of the bill."
-msgstr ""
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/views/expense_form_view.js:0
 msgid ""
@@ -357,8 +260,6 @@ msgid ""
 msgstr ""
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split_form_view
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Analytic"
 msgstr ""
@@ -371,7 +272,6 @@ msgstr "Tahliliy hisob"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__analytic_distribution
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__analytic_distribution
 #, fuzzy
 msgid "Analytic Distribution"
 msgstr "Analitik taqsimot"
@@ -384,21 +284,18 @@ msgstr "Analitik reja qo‘llanilishi"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__analytic_precision
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__analytic_precision
 #, fuzzy
 msgid "Analytic Precision"
 msgstr "Analitik aniqlik"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__approval_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__approval_date
 #, fuzzy
 msgid "Approval Date"
 msgstr "Tasdiqlash sanasi"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__approval_state
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__approval_state
 #, fuzzy
 msgid "Approval State"
 msgstr "Tasdiqlash holati"
@@ -415,11 +312,15 @@ msgstr "Tasdiqlash"
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__approved
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__approved
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense_split__approval_state__approved
 #: model:mail.message.subtype,name:hr_expense.mt_expense_approved
 #, fuzzy
 msgid "Approved"
 msgstr "Tasdiqlangan"
+
+#. module: hr_expense
+#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__manager_id
+msgid "Approver"
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -474,40 +375,14 @@ msgid "Auto-validation"
 msgstr "Avtomatik tekshirish"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__accounting_date
-msgid "Bill Date"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_post_wizard_view
-msgid "Bill date"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__tax_ids
-#, fuzzy
-msgid ""
-"Both price-included and price-excluded taxes will behave as price-included "
-"taxes for expenses."
-msgstr ""
-"Narxga kiritilgan va narxdan tashqari soliqlarning ikkalasi ham xarajatlar "
-"uchun narxga kiritilgan soliqlar kabi hisoblanadi."
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-#, fuzzy
-msgid "Business Trip"
-msgstr "Xizmat safari"
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_approve
 #, fuzzy
 msgid "Can Approve"
 msgstr "Tasdiqlash huquqi"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_edit_account
-msgid "Can Edit Account"
+#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_pay
+msgid "Can Pay"
 msgstr ""
 
 #. module: hr_expense
@@ -515,11 +390,6 @@ msgstr ""
 #, fuzzy
 msgid "Can Reset"
 msgstr "Qayta o‘rnatish huquqi"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Cap Reimbursement to Policy"
-msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -552,14 +422,18 @@ msgid "Communication"
 msgstr "Aloqa"
 
 #. module: hr_expense
-#: model:ir.model,name:hr_expense.model_res_company
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__company_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__company_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__company_id
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 #, fuzzy
 msgid "Company"
 msgstr "Kompaniya"
+
+#. module: hr_expense
+#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__company_account
+msgid "Company Card"
+msgstr ""
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_res_config_settings
@@ -578,12 +452,6 @@ msgstr "Konfiguratsiya"
 #, fuzzy
 msgid "Cost:"
 msgstr "Narxi:"
-
-#. module: hr_expense
-#: model_terms:ir.actions.act_window,help:hr_expense.action_hr_expense_account
-#, fuzzy
-msgid "Create a new expense"
-msgstr "Yangi xarajat kiritish"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -605,23 +473,16 @@ msgstr "Statistika olish uchun yangi xarajatlar kiriting."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-#, fuzzy
 msgid ""
 "Create prepaid virtual and physical cards for both one-time and recurring "
-"expenses, integrated into Odoo through Stripe Issuing."
+"expenses,                                      integrated into Odoo through "
+"Stripe Issuing."
 msgstr ""
-"Stripe Issuing orqali Odoo tizimiga integratsiyalashgan bir martalik va "
-"takroriy xarajatlar uchun oldindan to‘langan virtual va jismoniy kartalarni "
-"yarating."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__create_uid
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__create_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__create_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__create_uid
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__create_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__create_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__create_uid
 #, fuzzy
 msgid "Created by"
 msgstr "Yaratuvchi"
@@ -629,27 +490,13 @@ msgstr "Yaratuvchi"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__create_date
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__create_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__create_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__create_date
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__create_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__create_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__create_date
 #, fuzzy
 msgid "Created on"
 msgstr "Yaratilgan sana"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-#, fuzzy
-msgid "Credit Card"
-msgstr "Kredit karta"
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__currency_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__currency_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__currency_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__currency_id
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 #, fuzzy
 msgid "Currency"
 msgstr "Valyuta"
@@ -662,6 +509,7 @@ msgstr "Valyuta kursi"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__date
+#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Date"
 msgstr ""
 
@@ -678,20 +526,6 @@ msgid "Default Alias Name for Expenses"
 msgstr "Xarajatlar uchun standart taxallus nomi"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_res_company__expense_journal_id
-#: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__expense_journal_id
-#, fuzzy
-msgid "Default Expense Journal"
-msgstr "Standart xarajatlar jurnali"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-#, fuzzy
-msgid "Default accounting journal for expenses paid by employees."
-msgstr ""
-"Xodimlar tomonidan to‘langan xarajatlar uchun standart buxgalteriya jurnali."
-
-#. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_department
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__department_id
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -701,7 +535,6 @@ msgstr "Bo‘lim"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__name
 #, fuzzy
 msgid "Description"
 msgstr "Tavsif"
@@ -715,26 +548,18 @@ msgstr "Cheklaringizni OCR va Sun'iy intellekt yordamida raqamlashtiring"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_account__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_applicability__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_move__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_move_line__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment_register__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_account_tax__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_department__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee_public__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__display_name
+#: model:ir.model.fields,field_description:hr_expense.field_hr_version__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_product_product__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_product_template__display_name
-#: model:ir.model.fields,field_description:hr_expense.field_res_company__display_name
+#: model:ir.model.fields,field_description:hr_expense.field_publisher_warranty_contract__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__display_name
 #, fuzzy
 msgid "Display Name"
@@ -742,7 +567,6 @@ msgstr "Ko‘rsatiladigan nom"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__distribution_analytic_account_ids
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__distribution_analytic_account_ids
 #, fuzzy
 msgid "Distribution Analytic Account"
 msgstr "Taqsimot tahliliy hisobi"
@@ -788,41 +612,21 @@ msgstr ""
 
 #. module: hr_expense
 #. odoo-python
-#: code:addons/hr_expense/models/account_move.py:0
-#, fuzzy
-msgid ""
-"Each expense paid by the company must have a distinct and dedicated journal "
-"entry."
-msgstr ""
-"Kompaniya tomonidan to‘langan har bir xarajat alohida va maxsus jurnal "
-"yozuviga ega bo‘lishi kerak."
-
-#. module: hr_expense
+#: code:addons/hr_expense/models/ir_actions_report.py:0
 #: model:ir.model,name:hr_expense.model_hr_employee
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__employee_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__employee_id
+#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__own_account
+#: model:res.groups.privilege,placeholder:hr_expense.res_groups_privilege_expenses
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
+#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 #, fuzzy
 msgid "Employee"
 msgstr "Xodim"
 
 #. module: hr_expense
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__own_account
-msgid "Employee (Through a Purchase Receipt)"
+#: model:ir.model,name:hr_expense.model_hr_version
+msgid "Employee Contract"
 msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-#, fuzzy
-msgid "Employee Expense Journal"
-msgstr "Xodimlar xarajatlari jurnali"
-
-#. module: hr_expense
-#: model:ir.actions.act_window,name:hr_expense.action_hr_expense_account
-#: model:ir.ui.menu,name:hr_expense.menu_hr_expense_account_employee_expenses
-#, fuzzy
-msgid "Employee Expenses"
-msgstr "Xodimlar xarajatlari"
 
 #. module: hr_expense
 #. odoo-python
@@ -839,13 +643,6 @@ msgstr ""
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
-msgid ""
-"Enter a name then choose a product and configure the amount of your expense."
-msgstr ""
-
-#. module: hr_expense
-#. odoo-javascript
-#: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Enter the total amount of the expense."
 msgstr ""
 
@@ -856,30 +653,11 @@ msgid "Enter your name to create your employee profile."
 msgstr ""
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Exceeds company limit"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__existing_bill_id
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Existing Bill"
-msgstr ""
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/webclient/share_target/expense_share_target_item.js:0
-#: model:account.journal,name:hr_expense.hr_expense_account_journal
 #: model:ir.model,name:hr_expense.model_hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_account_bank_statement_line__expense_ids
-#: model:ir.model.fields,field_description:hr_expense.field_account_move__expense_ids
-#: model:ir.model.fields,field_description:hr_expense.field_account_move_line__expense_id
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment__expense_ids
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__expense_ids
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__expense_ids
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__expense_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__expense_id
 #: model:ir.model.fields.selection,name:hr_expense.selection__account_analytic_applicability__business_domain__expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_employee_view_form_inherit_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -908,6 +686,7 @@ msgstr "Xarajatni takroran tasdiqlash"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__expense_manager_id
+#: model:ir.model.fields,field_description:hr_expense.field_hr_version__expense_manager_id
 #, fuzzy
 msgid "Expense Approver"
 msgstr "Xarajatni tasdiqlovchi"
@@ -937,17 +716,6 @@ msgid "Expense Manager"
 msgstr "Xarajatlar boshqaruvchisi"
 
 #. module: hr_expense
-#: model:ir.model,name:hr_expense.model_hr_expense_post_wizard
-#, fuzzy
-msgid "Expense Posting Wizard"
-msgstr "Xarajatlarni kiritish yordamchisi"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_hr_expense_product_job_position_limit
-msgid "Expense Product Limit by Job Position"
-msgstr ""
-
-#. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.hr_expense_product
 #: model:ir.ui.menu,name:hr_expense.menu_hr_product
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -967,24 +735,6 @@ msgid "Expense Report Image"
 msgstr "Xarajat hisoboti tasviri"
 
 #. module: hr_expense
-#: model:ir.model,name:hr_expense.model_hr_expense_split
-#, fuzzy
-msgid "Expense Split"
-msgstr "Xarajatni bo‘lish"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__expense_split_line_ids
-#, fuzzy
-msgid "Expense Split Line"
-msgstr "Xarajatni bo‘lish qatori"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_hr_expense_split_wizard
-#, fuzzy
-msgid "Expense Split Wizard"
-msgstr "Xarajatni bo‘lish yordamchisi"
-
-#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_approve_duplicate_view_form
 #, fuzzy
 msgid "Expense Validate Duplicate"
@@ -995,13 +745,6 @@ msgstr "Xarajat takrorlanishini tekshirish"
 #, fuzzy
 msgid "Expense approved"
 msgstr "Xarajat tasdiqlandi"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "Expense created from a split."
-msgstr "Bo‘lishdan yaratilgan xarajat."
 
 #. module: hr_expense
 #: model:mail.message.subtype,description:hr_expense.mt_expense_paid
@@ -1034,15 +777,7 @@ msgstr "Xarajat qoralamaga qaytarildi"
 
 #. module: hr_expense
 #. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "Expense split"
-msgstr "Xarajatni bo‘lish"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_move.py:0
-#: code:addons/hr_expense/models/account_payment.py:0
+#: code:addons/hr_expense/models/ir_actions_report.py:0
 #: model:ir.model.fields,field_description:hr_expense.field_product_product__can_be_expensed
 #: model:ir.model.fields,field_description:hr_expense.field_product_template__can_be_expensed
 #: model:ir.module.module,shortdesc:base.module_hr_expense
@@ -1055,7 +790,6 @@ msgstr "Xarajatni bo‘lish"
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_template_search_view_inherit_hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_form_inherit_expense
 #, fuzzy
 msgid "Expenses"
 msgstr "Xarajatlar"
@@ -1075,13 +809,6 @@ msgstr "Xarajatlar tahlili"
 #, fuzzy
 msgid "Expenses Report"
 msgstr "Xarajatlar hisoboti"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "Expenses of %(employee)s"
-msgstr "%(employee)s ning xarajatlari"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -1184,16 +911,21 @@ msgid "Gifts to customers or vendors"
 msgstr "Mijozlar yoki ta'minotchilarga sovg‘alar"
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "Go to Account"
-msgstr "Hisobga o‘tish"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Go to the Settings tab to configure the expense approver."
+msgstr ""
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Go to the expense"
+msgstr ""
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Go to the expenses"
 msgstr ""
 
 #. module: hr_expense
@@ -1201,16 +933,6 @@ msgstr ""
 #, fuzzy
 msgid "Guideline"
 msgstr "Yo‘riqnoma"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_existing_bill
-msgid "Has Existing Bill"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_expense_job_position_limit
-msgid "Has Expense Job Position Limit"
-msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_message
@@ -1230,11 +952,6 @@ msgid "Hotel, plane ticket, taxi, etc."
 msgstr "Mehmonxona, samolyot chiptasi, taksi va hokazo."
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_account_tax__hr_expense_ids
-msgid "Hr Expense"
-msgstr ""
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__hr_expense_alias_domain_id
 #, fuzzy
 msgid "Hr Expense Alias Domain"
@@ -1243,26 +960,18 @@ msgstr "Hr Xarajat taxallus domeni"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_account__id
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_applicability__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_move__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_move_line__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_payment_register__id
-#: model:ir.model.fields,field_description:hr_expense.field_account_tax__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_department__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee_public__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__id
+#: model:ir.model.fields,field_description:hr_expense.field_hr_version__id
 #: model:ir.model.fields,field_description:hr_expense.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:hr_expense.field_ir_attachment__id
 #: model:ir.model.fields,field_description:hr_expense.field_product_product__id
 #: model:ir.model.fields,field_description:hr_expense.field_product_template__id
-#: model:ir.model.fields,field_description:hr_expense.field_res_company__id
+#: model:ir.model.fields,field_description:hr_expense.field_publisher_warranty_contract__id
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__id
 #, fuzzy
 msgid "ID"
@@ -1295,18 +1004,6 @@ msgstr ""
 "Agar belgilangan bo‘lsa, ba'zi xabarlarda yetkazib berish xatosi mavjud."
 
 #. module: hr_expense
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__in_payment
-#, fuzzy
-msgid "In Payment"
-msgstr "To‘lov jarayonida"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__tax_ids
-#, fuzzy
-msgid "Included taxes"
-msgstr "Soliqlar kiritilgan"
-
-#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 #, fuzzy
 msgid "Incoming Emails"
@@ -1332,11 +1029,6 @@ msgid "Is Editable By Current User"
 msgstr "Joriy foydalanuvchi tomonidan tahrirlash mumkinmi"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__is_expense_exceeding_job_position_limit
-msgid "Is Expense Exceeding Job Position Limit"
-msgstr ""
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_is_follower
 #, fuzzy
 msgid "Is Follower"
@@ -1354,96 +1046,11 @@ msgid "Is currency_id different from the company_currency_id"
 msgstr "Valyuta ID si kompaniya valyuta ID sidan farq qiladimi"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__product_has_cost
-#, fuzzy
-msgid "Is product with non zero cost selected"
-msgstr "Noldan farqli qiymatga ega mahsulot tanlanganmi"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 #, fuzzy
 msgid "It all begins here - let's go!"
 msgstr "Hammasi shu yerdan boshlanadi - qani ketdik!"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__expense_job_position_limit_amount
-msgid "Job Position Limit"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__expense_job_position_limit_amount_currency
-msgid "Job Position Limit in Currency"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_product_product__expense_job_position_limit_ids
-msgid "Job Position Limits"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__job_ids
-msgid "Job Positions"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__journal_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__employee_journal_id
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_post_wizard_view
-#, fuzzy
-msgid "Journal"
-msgstr "Jurnal"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_move
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__account_move_id
-#, fuzzy
-msgid "Journal Entry"
-msgstr "Jurnal yozuvi"
-
-#. module: hr_expense
-#: model:mail.message.subtype,name:hr_expense.mt_expense_entry_delete
-#, fuzzy
-msgid "Journal Entry Deleted"
-msgstr "Jurnal yozuvi o‘chirildi"
-
-#. module: hr_expense
-#: model:mail.message.subtype,name:hr_expense.mt_expense_entry_draft
-#, fuzzy
-msgid "Journal Entry Reset to Draft"
-msgstr "Jurnal yozuvi qoralama holatiga qaytarildi"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_move_line
-#, fuzzy
-msgid "Journal Item"
-msgstr "Jurnal elementi"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_move.py:0
-#, fuzzy
-msgid "Journal entry created from these expenses: %(links)s"
-msgstr "Ushbu xarajatlardan yaratilgan jurnal yozuvi: %(links)s"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_move.py:0
-#, fuzzy
-msgid "Journal entry created from this expense: %(link)s"
-msgstr "Ushbu xarajatdan yaratilgan jurnal yozuvi: %(link)s"
-
-#. module: hr_expense
-#: model:mail.message.subtype,description:hr_expense.mt_expense_entry_delete
-#, fuzzy
-msgid "Journal entry deleted"
-msgstr "Jurnal yozuvi o‘chirildi"
-
-#. module: hr_expense
-#: model:mail.message.subtype,description:hr_expense.mt_expense_entry_draft
-#, fuzzy
-msgid "Journal entry reset to draft"
-msgstr "Jurnal yozuvi qoralama holatiga qaytarildi"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__label_currency_rate
@@ -1459,11 +1066,7 @@ msgstr ""
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__write_uid
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__write_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__write_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__write_uid
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__write_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__write_uid
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__write_uid
 #, fuzzy
 msgid "Last Updated by"
 msgstr "Oxirgi yangilovchi"
@@ -1471,11 +1074,7 @@ msgstr "Oxirgi yangilovchi"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__write_date
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_approve_duplicate__write_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_post_wizard__write_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__write_date
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__write_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__write_date
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__write_date
 #, fuzzy
 msgid "Last Updated on"
 msgstr "Oxirgi yangilangan sana"
@@ -1485,11 +1084,6 @@ msgstr "Oxirgi yangilangan sana"
 #, fuzzy
 msgid "Late Activities"
 msgstr "Kechikkan faoliyatlar"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_product_job_position_limit__job_ids
-msgid "Leave empty to define the limit for all job positions."
-msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__hr_expense_use_mailgateway
@@ -1516,24 +1110,11 @@ msgid "Let's go back to your expenses."
 msgstr "Keling, xarajatlaringizga qaytaylik"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__limit_amount
-msgid "Limit"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
-msgid "Limits"
-msgstr ""
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__module_hr_expense_stripe
-#, fuzzy
 msgid ""
-"Link your stripe issuing account to manage company credit cards for your "
+"Link your Stripe issuing account to manage company credit cards for your "
 "employees through Odoo"
 msgstr ""
-"Xodimlaringiz uchun kompaniya kredit kartalarini Odoo orqali boshqarish "
-"uchun Stripe emissiya hisobingizni ulang"
 
 #. module: hr_expense
 #. odoo-python
@@ -1549,22 +1130,10 @@ msgid "Main Attachment"
 msgstr "Asosiy ilova"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__manager_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__manager_id
-#, fuzzy
-msgid "Manager"
-msgstr "Menejer"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
-#, fuzzy
-msgid ""
-"Managers can approve the expense here, then an accountant can post the "
-"accounting entries."
+msgid "Managers can approve the expense here, then it can be reimbursed."
 msgstr ""
-"Menejerlar bu yerda xarajatni tasdiqlashlari, keyin esa buxgalter "
-"buxgalteriya yozuvlarini kiritishi mumkin."
 
 #. module: hr_expense
 #. odoo-javascript
@@ -1583,6 +1152,11 @@ msgstr ""
 #, fuzzy
 msgid "Marc Demo"
 msgstr "Mark Demo"
+
+#. module: hr_expense
+#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__marked_as_paid
+msgid "Marked as Paid"
+msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense__activity_type_icon
@@ -1620,6 +1194,24 @@ msgid "Mitchell Admin"
 msgstr "Mitchell Admin"
 
 #. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Multiple Approvers"
+msgstr ""
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Multiple employees"
+msgstr ""
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "Multiple payment modes"
+msgstr ""
+
+#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 #, fuzzy
 msgid "My Activities"
@@ -1654,13 +1246,6 @@ msgstr "Nomi"
 
 #. module: hr_expense
 #. odoo-python
-#: code:addons/hr_expense/wizard/hr_expense_post_wizard.py:0
-#, fuzzy
-msgid "New expense entries"
-msgstr "Yangi xarajat yozuvlari"
-
-#. module: hr_expense
-#. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 #, fuzzy
 msgid "New expenses waiting for your approval"
@@ -1691,16 +1276,6 @@ msgid "Next Activity Type"
 msgstr "Keyingi faoliyat turi"
 
 #. module: hr_expense
-#: model:res.groups.privilege,placeholder:hr_expense.res_groups_privilege_expenses
-msgid "No"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "No (Direct Expense)"
-msgstr ""
-
-#. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 #, fuzzy
@@ -1715,20 +1290,20 @@ msgid "No data yet!"
 msgstr "Hali ma'lumot yo‘q!"
 
 #. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "No employee"
+msgstr ""
+
+#. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.hr_expense_product
 msgid "No expense products found. Let's create one!"
 msgstr ""
 
 #. module: hr_expense
 #. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "No work contact found for the employee %(name)s, please configure one."
-msgstr "%(name)s xodim uchun ish kontakti topilmadi, iltimos, uni sozlang."
-
-#. module: hr_expense
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__company_account
-msgid "None (Paid by Company)"
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid "None (automatic)"
 msgstr ""
 
 #. module: hr_expense
@@ -1754,18 +1329,6 @@ msgstr "Harakatlar soni"
 #, fuzzy
 msgid "Number of Attachments"
 msgstr "Ilovalar soni"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_account_bank_statement_line__nb_expenses
-#: model:ir.model.fields,field_description:hr_expense.field_account_move__nb_expenses
-#, fuzzy
-msgid "Number of Expenses"
-msgstr "Xarajatlar soni"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__split_expense_count
-msgid "Number of Split Expenses"
-msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_has_error_counter
@@ -1800,30 +1363,6 @@ msgid "Odoo"
 msgstr "Odoo"
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid ""
-"Odoo had a look at your expense, its product, your company and the journal "
-"but came back with empty hands.\n"
-"Give Odoo a hand to find an account by setting up an expense account.\n"
-"%(expense)s %(expense_name)s.\n"
-msgstr ""
-"Odoo sizning xarajatingizni, mahsulotingizni, kompaniyangizni va jurnalni "
-"ko‘rib chiqdi, lekin natija topilmadi. Xarajat hisobini o‘rnatish orqali "
-"hisobni topishda Odooga yordam bering. %(expense)s %(expense_name)s."
-
-#. module: hr_expense
-#: model_terms:ir.actions.act_window,help:hr_expense.action_hr_expense_account
-#, fuzzy
-msgid ""
-"Once you have created your expense, submit it to your manager who will "
-"validate it."
-msgstr ""
-"Xarajatingizni yaratganingizdan so‘ng, uni tasdiqlash uchun menejeringizga "
-"yuboring."
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 #, fuzzy
@@ -1837,12 +1376,8 @@ msgstr ""
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid ""
-"Only HR Officers, accountants, or the concerned employee can reset to draft."
+msgid "Only approved expenses paid by the employee can be paid."
 msgstr ""
-"Faqat HR xodimlari, hisobchilar yoki tegishli xodimgina loyihaga qaytarishi "
-"mumkin."
 
 #. module: hr_expense
 #. odoo-python
@@ -1850,34 +1385,6 @@ msgstr ""
 #, fuzzy
 msgid "Only draft expenses can have a total of 0."
 msgstr "Faqat loyiha holatidagi xarajatlargina 0 ga teng bo‘lishi mumkin."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "Only expense paid by the employee can be posted with the wizard"
-msgstr ""
-"Faqat xodim tomonidan to‘langan xarajatlar ustun orqali joylashtirilishi "
-"mumkin"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "Only one expense can be linked to a particular payment"
-msgstr "Faqat bitta xarajat ma'lum bir to‘lovga bog‘lanishi mumkin"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/product_product.py:0
-msgid "Only one generic expense limit can be defined per product."
-msgstr ""
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid "Only submitted expenses exceeding a job position limit can be capped."
-msgstr ""
 
 #. module: hr_expense
 #. odoo-javascript
@@ -1892,18 +1399,6 @@ msgid "Open the actions menu."
 msgstr ""
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__split_expense_origin_id
-#, fuzzy
-msgid "Origin Split Expense"
-msgstr "Asl taqsimlangan xarajat"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__split_expense_origin_id
-#, fuzzy
-msgid "Original expense from a split."
-msgstr "Taqsimlangan asl xarajat."
-
-#. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__paid
 #: model:mail.message.subtype,name:hr_expense.mt_expense_paid
 #, fuzzy
@@ -1911,10 +1406,15 @@ msgid "Paid"
 msgstr "To‘langan"
 
 #. module: hr_expense
+#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_mode
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-#, fuzzy
-msgid "Paid by Company"
-msgstr "Kompaniya tomonidan to‘langan"
+msgid "Paid by"
+msgstr ""
+
+#. module: hr_expense
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
+msgid "Paid by Company card"
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -1923,106 +1423,17 @@ msgid "Paid by Employee"
 msgstr "Xodim tomonidan to‘langan"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-#, fuzzy
-msgid "Partner"
-msgstr "Hamkor"
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_payment_register
+#. odoo-javascript
+#: code:addons/hr_expense/static/src/views/list.xml:0
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Pay"
 msgstr ""
-
-#. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_payment
-msgid "Payment"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_method_line_id
-#, fuzzy
-msgid "Payment Method"
-msgstr "To‘lov usuli"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_payment.py:0
-#, fuzzy
-msgid "Payment created for: %s"
-msgstr "%s uchun to‘lov yaratildi"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-#, fuzzy
-msgid "Payment method allowed for expenses paid by company."
-msgstr ""
-"Kompaniya tomonidan to‘lanadigan xarajatlar uchun ruxsat berilgan to‘lov "
-"usuli."
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-#, fuzzy
-msgid "Payment methods"
-msgstr "To‘lov usullari"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_res_company__company_expense_allowed_payment_method_line_ids
-#: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__company_expense_allowed_payment_method_line_ids
-#, fuzzy
-msgid "Payment methods available for expenses paid by company"
-msgstr ""
-"Kompaniya tomonidan to‘lanadigan xarajatlar uchun mavjud to‘lov usullari"
 
 #. module: hr_expense
 #: model_terms:product.template,description:hr_expense.expense_product_communication_product_template
 #, fuzzy
 msgid "Phone bills, postage, etc."
 msgstr "Telefon to‘lovlari, pochta xarajatlari va boshqalar."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"Please specify if the expenses were paid by the company, reimbursed to the "
-"employee directly, or in a payslip."
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Post"
-msgstr ""
-
-#. module: hr_expense
-#. odoo-javascript
-#: code:addons/hr_expense/static/src/views/list.xml:0
-msgid "Post Entries"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_post_wizard_view
-#, fuzzy
-msgid "Post Expenses"
-msgstr "Xarajatlarni joylashtirish"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "Post expenses"
-msgstr "Xarajatlarni joylashtirish"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "Post expenses paid by the employee"
-msgstr "Xodim tomonidan to‘langan xarajatlarni joylashtirish"
-
-#. module: hr_expense
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__posted
-#, fuzzy
-msgid "Posted"
-msgstr "Joylashtirildi"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register_no_user
@@ -2038,10 +1449,16 @@ msgid "Price:"
 msgstr "Narx:"
 
 #. module: hr_expense
+#. odoo-javascript
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+#: code:addons/hr_expense/static/src/views/list.xml:0
+msgid "Print"
+msgstr ""
+
+#. module: hr_expense
 #: model:ir.model,name:hr_expense.model_product_template
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__product_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__product_id
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__product_id
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 #, fuzzy
 msgid "Product"
@@ -2094,6 +1511,11 @@ msgid "Public Employee"
 msgstr "Davlat xodimi"
 
 #. module: hr_expense
+#: model:ir.model,name:hr_expense.model_publisher_warranty_contract
+msgid "Publisher Warranty Contract"
+msgstr ""
+
+#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__quantity
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 #, fuzzy
@@ -2136,12 +1558,6 @@ msgid "Reference"
 msgstr "Havola"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
-#, fuzzy
-msgid "Refund employees via their payslips."
-msgstr "Xodimlarning xarajatlarini ish haqi to‘lov qog‘ozlari orqali qoplang."
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/views/list.xml:0
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_approve_duplicate_view_form
@@ -2160,7 +1576,6 @@ msgstr "Xarajatni rad etish"
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__refused
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__refused
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense_split__approval_state__refused
 #: model:mail.message.subtype,name:hr_expense.mt_expense_refused
 #, fuzzy
 msgid "Refused"
@@ -2177,17 +1592,6 @@ msgstr "Xarajatlarni ish haqi to‘lov qog‘ozida qoplash"
 #, fuzzy
 msgid "Reimburse in Payslip"
 msgstr "Ish haqi to‘lov qog‘ozida qoplash"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_mode
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-msgid "Reimbursement"
-msgstr ""
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Related"
-msgstr ""
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_ir_actions_report
@@ -2212,6 +1616,18 @@ msgstr "Hisobotlar"
 #, fuzzy
 msgid "Reset"
 msgstr "Qayta o‘rnatish"
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+msgid "Reset the expense to draft to change its payment mode."
+msgstr ""
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+msgid "Reset the expense to remove its payment."
+msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__activity_user_id
@@ -2268,11 +1684,6 @@ msgid "Scan"
 msgstr ""
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Select Bill..."
-msgstr ""
-
-#. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Select a product to proceed."
@@ -2292,21 +1703,13 @@ msgstr ""
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_employee__expense_manager_id
-#, fuzzy
+#: model:ir.model.fields,help:hr_expense.field_hr_version__expense_manager_id
 msgid ""
 "Select the user responsible for approving \"Expenses\" of this employee.\n"
-"If empty, the approval is done by an Administrator or Approver (determined "
-"in settings/users)."
+"If empty, the approval is done by the department manager (if they are an "
+"expense approver), otherwise by the employee's manager. If there is none, "
+"the expense is auto-validated."
 msgstr ""
-"Ushbu xodimning \"Xarajatlar\"ini tasdiqlash uchun mas'ul foydalanuvchini "
-"tanlang. Agar bo‘sh bo‘lsa, tasdiqlash Administrator yoki Tasdiqlovchi "
-"(sozlamalar/foydalanuvchilarda belgilangan) tomonidan amalga oshiriladi."
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__selectable_payment_method_line_ids
-#, fuzzy
-msgid "Selectable Payment Method Line"
-msgstr "Tanlanadigan to‘lov usuli satri"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -2323,11 +1726,6 @@ msgstr ""
 #, fuzzy
 msgid "Send bills to OCR to generate expenses"
 msgstr "Xarajatlarni yaratish uchun hisob-fakturalarni OCRga yuboring"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__sequence
-msgid "Sequence"
-msgstr ""
 
 #. module: hr_expense
 #. odoo-javascript
@@ -2349,18 +1747,6 @@ msgid "Show all records whose next activity date is past"
 msgstr "Keyingi faoliyat sanasi o‘tib ketgan barcha yozuvlarni ko‘rsatish"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-#, fuzzy
-msgid "Source Document"
-msgstr "Manba hujjati"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_post_wizard__accounting_date
-#, fuzzy
-msgid "Specify the bill date of the related vendor bill."
-msgstr "Tegishli sotuvchi hisob-fakturasining sana ko‘rsating."
-
-#. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_product_product__can_be_expensed
 #: model:ir.model.fields,help:hr_expense.field_product_template__can_be_expensed
 #, fuzzy
@@ -2368,30 +1754,8 @@ msgid "Specify whether the product can be selected in an expense."
 msgstr "Mahsulotni xarajatda tanlash mumkinligini belgilang."
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-#, fuzzy
-msgid "Split"
-msgstr "Bo‘lish"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#: code:addons/hr_expense/wizard/hr_expense_split_wizard.py:0
-#, fuzzy
-msgid "Split Expenses"
-msgstr "Xarajatlarni bo‘lish"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__split_possible
-#, fuzzy
-msgid "Split Possible"
-msgstr "Bo‘lish imkoniyati mavjud"
-
-#. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__state
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
 #, fuzzy
 msgid "Status"
 msgstr "Holat"
@@ -2431,7 +1795,6 @@ msgstr ""
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__submitted
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__submitted
-#: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense_split__approval_state__submitted
 #, fuzzy
 msgid "Submitted"
 msgstr "Yuborildi"
@@ -2455,59 +1818,9 @@ msgid "Switch to the list view."
 msgstr ""
 
 #. module: hr_expense
-#: model:ir.model,name:hr_expense.model_account_tax
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__tax_ids
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split_form_view
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-#, fuzzy
-msgid "Tax"
-msgstr "Soliq"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-#, fuzzy
-msgid "Tax 15%"
-msgstr "15% soliq"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
-#, fuzzy
-msgid "Tax Excluded"
-msgstr "Soliqsiz"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__tax_amount
-#, fuzzy
-msgid "Tax amount"
-msgstr "Soliq miqdori"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__tax_amount_currency
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__tax_amount_currency
-#, fuzzy
-msgid "Tax amount in Currency"
-msgstr "Valyutadagi soliq miqdori"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__tax_amount
-#, fuzzy
-msgid "Tax amount in company currency"
-msgstr "Korxona valyutasidagi soliq miqdori"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__tax_amount_currency
-#, fuzzy
-msgid "Tax amount in currency"
-msgstr "Valyutadagi soliq miqdori"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__tax_amount_currency
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-#, fuzzy
-msgid "Taxes"
-msgstr "Soliqlar"
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
+msgid "Taxes included"
+msgstr ""
 
 #. module: hr_expense
 #: model:res.groups,name:hr_expense.group_hr_expense_team_approver
@@ -2523,38 +1836,9 @@ msgstr ""
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "The account %(name)s (%(code)s) is archived. Activate it to continue"
-msgstr ""
-"%(name)s (%(code)s) hisobi arxivlangan. Davom etish uchun uni faollashtiring"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/ir_actions_report.py:0
 msgid ""
-"The attachment (%(attachment_name)s) has not been added to the report due to "
-"the following error: '%(error)s'"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_res_company__expense_journal_id
-#: model:ir.model.fields,help:hr_expense.field_res_config_settings__expense_journal_id
-#, fuzzy
-msgid "The company's default journal used when an employee expense is created."
-msgstr ""
-"Xodim xarajati yaratilganda foydalaniladigan kompaniyaning standart jurnali"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "The current user has no related employee. Please, create one."
-msgstr "Joriy foydalanuvchining bog‘liq xodimi yo‘q. Iltimos, uni yarating"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/res_company.py:0
-msgid "The employee expense journal must be a purchase journal."
+"The current user has no related employee. Please, create one in %(company)s, "
+"or switch to a company where they have one."
 msgstr ""
 
 #. module: hr_expense
@@ -2573,47 +1857,11 @@ msgid ""
 msgstr ""
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"The following expenses payment method leads to several accounts payable and "
-"this isn't supported:\n"
-"%(expenses)s"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_post_wizard__employee_journal_id
-#, fuzzy
-msgid "The journal used when the expense is paid by employee."
-msgstr "Xarajat xodim tomonidan to‘langanda foydalaniladigan jurnal"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense__payment_method_line_id
-#, fuzzy
-msgid "The payment method used when the expense is paid by the company."
-msgstr "Xarajat kompaniya tomonidan to‘langanda qo‘llaniladigan to‘lov usuli"
-
-#. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 #, fuzzy
 msgid "The status of all your current expenses is visible from here."
 msgstr "Barcha joriy xarajatlaringiz holati shu yerdan ko‘rinadi"
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_split_wizard__split_possible
-#, fuzzy
-msgid "The sum of after split shut remain the same"
-msgstr "Bo‘lingandan keyin yig‘indi o‘zgarishsiz qolishi kerak"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-msgid ""
-"The vendor is required for expenses using SEPA Credit Transfer as the "
-"payment method.\n"
-"Please set a vendor on the following expenses: %s"
-msgstr ""
 
 #. module: hr_expense
 #. odoo-python
@@ -2630,8 +1878,11 @@ msgid "There you go - expense management in a nutshell!"
 msgstr "Mana sizga - xarajatlarni boshqarish haqida qisqacha ma'lumot!"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "This expense exceeds the limit of"
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+msgid ""
+"These receipts cannot be read, replace them to print the report:\n"
+"%(receipts)s"
 msgstr ""
 
 #. module: hr_expense
@@ -2642,17 +1893,10 @@ msgid "Tip: Snap pictures of your receipts with the remote app"
 msgstr "Maslahat: Mobil ilova orqali cheklar rasmini oling"
 
 #. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_help
 #, fuzzy
 msgid "Tip: try sending receipts by email"
 msgstr "Maslahat: Cheklarni elektron pochta orqali yuborishga harakat qiling"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
-#, fuzzy
-msgid "To Post"
-msgstr "Joylashtirish uchun"
 
 #. module: hr_expense
 #. odoo-python
@@ -2670,17 +1914,13 @@ msgstr "Bugungi faoliyatlar"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__total_amount
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split_form_view
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
 #, fuzzy
 msgid "Total"
 msgstr "Jami"
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__total_amount_currency
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_expenses_analysis_tree
 #, fuzzy
 msgid "Total Amount"
@@ -2688,45 +1928,9 @@ msgstr "Umumiy summa"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__total_amount_currency
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__total_amount_currency
 #, fuzzy
 msgid "Total In Currency"
 msgstr "Valyutadagi umumiy summa"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_expenses_analysis_tree
-#, fuzzy
-msgid "Total Taxes"
-msgstr "Jami soliqlar"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__untaxed_amount
-#, fuzzy
-msgid "Total Untaxed Amount"
-msgstr "Soliqsiz umumiy summa"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__untaxed_amount_currency
-#, fuzzy
-msgid "Total Untaxed Amount In Currency"
-msgstr "Valyutadagi soliqsiz umumiy summa"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Total With Conversion"
-msgstr ""
-
-#. module: hr_expense
-#: model:ir.model.fields,help:hr_expense.field_hr_expense_split_wizard__total_amount_currency_original
-#, fuzzy
-msgid "Total amount of the original Expense that we are splitting"
-msgstr "Biz bo‘layotgan asl xarajatning umumiy miqdori"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__total_amount_currency_original
-#, fuzzy
-msgid "Total amount original"
-msgstr "Asl umumiy summa"
 
 #. module: hr_expense
 #: model:product.template,name:hr_expense.expense_product_travel_accommodation_product_template
@@ -2765,10 +1969,11 @@ msgid "Unit Price"
 msgstr "Birlik narxi"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
-#, fuzzy
-msgid "Untaxed Amount"
-msgstr "Soliqsiz summa"
+#. odoo-python
+#: code:addons/hr_expense/models/ir_actions_report.py:0
+#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
+msgid "Unknown"
+msgstr ""
 
 #. module: hr_expense
 #. odoo-javascript
@@ -2846,21 +2051,9 @@ msgid ""
 msgstr ""
 
 #. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense__product_has_tax
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__product_has_tax
-#, fuzzy
-msgid "Whether tax is defined on a selected product"
-msgstr "Tanlangan mahsulot uchun soliq belgilanganmi"
-
-#. module: hr_expense
-#: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__wizard_id
-#, fuzzy
-msgid "Wizard"
-msgstr "Yo‘riqnoma"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Yes (Match to Bill)"
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+msgid "You are not allowed to pay expenses."
 msgstr ""
 
 #. module: hr_expense
@@ -2872,35 +2065,14 @@ msgstr "Endi uni quyidagi havola orqali menejerga yuborishingiz mumkin."
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "You can only generate an accounting entry for approved expense(s)."
-msgstr ""
-"Faqat tasdiqlangan xarajat(lar) uchun buxgalteriya yozuvini yaratishingiz "
-"mumkin."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You can't add an attachment to an expense once it has been approved."
 msgstr ""
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/ir_attachment.py:0
-msgid ""
-"You can't delete attachments from an expense once it has been submitted."
+msgid "You can't delete attachments from an expense you can no longer edit."
 msgstr ""
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid ""
-"You can't post simultaneously employee-paid expenses belonging to different "
-"companies"
-msgstr ""
-"Turli kompaniyalarga tegishli xodimlar tomonidan to‘lanadigan xarajatlarni "
-"bir vaqtning o‘zida joylashtirish mumkin emas"
 
 #. module: hr_expense
 #. odoo-python
@@ -2914,16 +2086,8 @@ msgstr "Quyidagi sabablar tufayli tasdiqlay olmaysiz: %(reasons)s"
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "You cannot cancel an expense linked to a posted journal entry"
-msgstr "Joylangan jurnal yozuvi bilan bog‘liq xarajatni bekor qila olmaysiz"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "You cannot delete a posted or approved expense."
-msgstr "Joylashtirilgan yoki tasdiqlangan xarajatni o‘chira olmaysiz."
+msgid "You cannot delete a paid or approved expense."
+msgstr ""
 
 #. module: hr_expense
 #. odoo-python
@@ -2931,16 +2095,6 @@ msgstr "Joylashtirilgan yoki tasdiqlangan xarajatni o‘chira olmaysiz."
 #, fuzzy
 msgid "You cannot delete an analytic account that is used in an expense."
 msgstr "Xarajatda ishlatiladigan tahliliy hisobni o‘chira olmaysiz."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/account_payment.py:0
-#, fuzzy
-msgid ""
-"You cannot do this modification since the payment is linked to an expense."
-msgstr ""
-"To‘lov xarajat bilan bog‘langanligi sababli bu o‘zgartirishni amalga oshira "
-"olmaysiz."
 
 #. module: hr_expense
 #. odoo-python
@@ -2952,27 +2106,25 @@ msgstr "Xarajatning xavfsizlik maydonlarini qo‘lda tahrirlay olmaysiz"
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
 msgid ""
 "You cannot refuse:\n"
-" %(reasons)s"
-msgstr "Quyidagi sabablar tufayli rad eta olmaysiz: %(reasons)s"
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "You cannot reset to draft an expense linked to a posted journal entry."
+"%(reasons)s"
 msgstr ""
-"Joylangan jurnal yozuviga biriktirilgan xarajatni qayta loyihalash holatiga "
-"qaytarish mumkin emas."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "You cannot split an expense that is already posted."
-msgstr "Allaqachon joylangan xarajatni bo‘la olmaysiz."
+msgid ""
+"You cannot reset this expense to draft. You either do not have sufficient "
+"rights or the expense is too far in the validation process"
+msgstr ""
+
+#. module: hr_expense
+#: model:ir.model.constraint,message:hr_expense.constraint_hr_expense_check_date_not_draft
+msgid ""
+"You cannot submit or process an expense without a date. Please set a date "
+"first."
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
@@ -2989,29 +2141,8 @@ msgstr "Bu xarajatni yuborish uchun kerakli ruxsatga ega emassiz."
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "You do not have the rights to edit this expense."
-msgstr "Ushbu xarajatni tahrirlash huquqiga ega emassiz."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You don't have the access rights to modify this expense."
 msgstr ""
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/wizard/hr_expense_post_wizard.py:0
-#, fuzzy
-msgid "You don't have the rights to create accounting entries."
-msgstr "Buxgalteriya yozuvlarini yaratish huquqiga ega emassiz."
-
-#. module: hr_expense
-#. odoo-python
-#: code:addons/hr_expense/models/hr_expense.py:0
-#, fuzzy
-msgid "You need to add a manual payment method on the journal (%s)"
-msgstr "Jurnalga qo‘lda to‘lash usulini qo‘shishingiz kerak (%s)"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_refuse_reason
@@ -3026,20 +2157,10 @@ msgid "Your expense has been successfully registered."
 msgstr "Xarajatingiz muvaffaqiyatli ro‘yxatdan o‘tkazildi."
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "Your job position has a limit of"
-msgstr ""
-
-#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 #, fuzzy
 msgid "alias"
 msgstr "taxallus"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "defined for this job position."
-msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -3072,21 +2193,10 @@ msgid "expense"
 msgstr "xarajat"
 
 #. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
-msgid "for this expense. You may not be fully reimbursed!"
-msgstr ""
-
-#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_refuse_reason
 #, fuzzy
 msgid "has been refused"
 msgstr "rad etildi"
-
-#. module: hr_expense
-#: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
-#, fuzzy
-msgid "no taxes"
-msgstr "soliqlar yo‘q"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -3111,11 +2221,3 @@ msgstr ""
 #, fuzzy
 msgid "with the same receipt already exists."
 msgstr "Xuddi shunday chek allaqachon mavjud."
-
-#, fuzzy
-msgid "Website Messages"
-msgstr "Veb-sayt xabarlari"
-
-#, fuzzy
-msgid "Website communication history"
-msgstr "Veb-sayt aloqa tarixi"

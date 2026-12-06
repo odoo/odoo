@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-09-11 16:32+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -38,10 +38,10 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Dear <t t-out=\"object.partner_id.name or 'participant' or "
-"''\">participant</t><br/><br/>\n"
+"''\">participant</t><br><br>\n"
 "        Unfortunately, you have failed the certification and are no longer a "
 "member of the course: <t t-out=\"object.slide_partner_id.channel_id.name or "
-"''\">Basics of Gardening</t>.<br/><br/>\n"
+"''\">Basics of Gardening</t>.<br><br>\n"
 "        Don't hesitate to enroll again!\n"
 "        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
 "            <a t-att-"
@@ -61,11 +61,11 @@ msgstr ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Apreciable <t t-out=\"object.partner_id.name or 'participante' or "
-"''\">participante</t><br/><br/>\n"
-"        Desafortunadamente, no aprobó la certificación y ya no es miembro "
-"del curso: <t t-out=\"object.slide_partner_id.channel_id.name or "
-"''\">Fundamentos de jardinería</t>.<br/><br/>\n"
-"        ¡No dude en inscribirse otra vez!\n"
+"''\">participante</t>:<br><br>\n"
+"        Lo sentimos, no aprobaste la certificación y ya no eres miembro del "
+"curso: <t t-out=\"object.slide_partner_id.channel_id.name or "
+"''\">Fundamentos de jardinería</t>.<br><br>\n"
+"        ¡No dudes en inscribirte otra vez!\n"
 "        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
 "            <a t-att-"
 "href=\"(object.slide_partner_id.channel_id.website_absolute_url)\" t-attf-"
@@ -73,45 +73,43 @@ msgstr ""
 "'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
 "{{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
 "font-size:13px;\">\n"
-"                Inscríbase ahora\n"
+"                Incríbete ahora\n"
 "            </a>\n"
 "        </div>\n"
-"        Gracias por su participación.\n"
+"        Gracias por tu participación.\n"
 "    \n"
 "</div>\n"
 "            "
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.slide_content_detailed
-msgid "<i class=\"oi me-1\" data-icon=\"east\"/>Add Questions to this Survey"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">Add Questions to this Survey"
 msgstr ""
-"<i class=\"oi me-1\" data-icon=\"east\"/>Agregar preguntas a la encuesta"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.display_certificate
-msgid "<i class=\"oi me-1\" data-icon=\"east\"/>All Certifications"
-msgstr "<i class=\"oi me-1\" data-icon=\"east\"/>Todas las certificaciones"
-
-#. module: website_slides_survey
-#: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_fill_form_done_inherit_website_slides
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"chevron_backward\" aria-hidden=\"true\"/>Go "
-"back to course"
+"<i class=\"oi me-1\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">All Certifications"
 msgstr ""
-"<i class=\"oi me-2\" data-icon=\"chevron_backward\" aria-hidden=\"true\"/"
-">Regresar al curso"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_fill_form_done_inherit_website_slides
 msgid ""
-"<i class=\"oi oi-filled d-none d-md-inline\" data-icon=\"share\" aria-"
-"label=\"Share certification\" title=\"Share certification\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/>Go back to course"
+msgstr ""
+
+#. module: website_slides_survey
+#: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_fill_form_done_inherit_website_slides
+msgid ""
+"<i class=\"oi oi-filled d-none d-md-inline\" data-icon=\"share\" "
+"role=\"img\" aria-label=\"Share certification\" title=\"Share "
+"certification\"/>\n"
 "                        <span class=\"d-md-none\">Share certification</span>"
 msgstr ""
-"<i class=\"oi oi-filled d-none d-md-inline\" data-icon=\"share\" aria-"
-"label=\"Compartir certificación\" title=\"Compartir certificación\"/>\n"
-"                        <span class=\"d-md-none\">Compartir certificación</"
-"span>"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.slide_content_detailed
@@ -126,31 +124,31 @@ msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.display_certificate
-msgid "<i class=\"oi\" data-icon=\"arrow_forward\"/> Get Certified"
-msgstr "<i class=\"oi\" data-icon=\"arrow_forward\"/> Certificarse"
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" role=\"img\" aria-"
+"hidden=\"true\"/> Get Certified"
+msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.display_certificate
 msgid ""
-"<i class=\"oi\" data-icon=\"download\" aria-label=\"Download certification\" "
-"title=\"Download Certification\"/>"
+"<i class=\"oi\" data-icon=\"download\" role=\"img\" aria-label=\"Download "
+"certification\" title=\"Download Certification\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"download\" aria-label=\"Descargar "
-"certificación\" title=\"Descargar certificación\"/>"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.user_profile_content
-msgid "<i class=\"oi\" data-icon=\"east\"/> See Certifications"
-msgstr "<i class=\"oi\" data-icon=\"east\"/> Ver certificaciones"
+msgid ""
+"<i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/> See "
+"Certifications"
+msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.display_certificate
 msgid ""
-"<i class=\"oi\" data-icon=\"family_history\" aria-label=\"Share\" "
-"title=\"Share\"/>"
+"<i class=\"oi\" data-icon=\"family_history\" role=\"img\" aria-"
+"label=\"Share\" title=\"Share\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"family_history\" aria-label=\"Compartir\" "
-"title=\"Compartir\"/>"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.badge_content
@@ -180,16 +178,14 @@ msgstr "<span class=\"text-muted\">Certificaciones</span>"
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_survey_view_kanban
 msgid "<span>Courses</span>"
-msgstr ""
+msgstr "<span>Cursos</span>"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.course_main
 msgid ""
 "<span>Start Now</span><i class=\"oi ms-2 align-middle\" data-"
-"icon=\"chevron_forward\"/>"
+"icon=\"chevron_forward\" role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
-"<span>Comienza ahora</span><i class=\"oi ms-2 align-middle\" data-"
-"icon=\"chevron_forward\"/>"
 
 #. module: website_slides_survey
 #: model:ir.model.constraint,message:website_slides_survey.constraint_slide_slide_check_survey_id
@@ -607,11 +603,9 @@ msgstr "Información del suscriptor"
 #. module: website_slides_survey
 #: model:ir.model.fields,help:website_slides_survey.field_slide_slide__slide_type
 msgid ""
-"Subtype of the slide category, allows more precision on the actual file "
-"type / source type."
+"Subtype of the slide category, allowing more precision on the specific file "
+"type or source type."
 msgstr ""
-"Subtipo de la categoría de diapositivas, permite una mayor precisión en el "
-"tipo de archivo o de fuente real."
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_survey_view_tree_slides
@@ -757,10 +751,3 @@ msgstr "No aprobó el curso: {{ object.slide_partner_id.channel_id.name }}"
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.user_profile_content
 msgid "You have not taken any certification yet."
 msgstr "No ha hecho ninguna certificación."
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                        <span class=\"text-muted\">Courses</span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                        <span class=\"text-muted\">Cursos</span>"
