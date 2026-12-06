@@ -7129,3 +7129,31 @@ class TestStockMove(TestStockCommon):
             receipt.action_cancel()
             lead_days_description = loads(repl_info.with_company(company).json_lead_days)['lead_days_description']
             self.assertIn(f"{orderpoint.company_id.horizon_days:g}", lead_days_description[0][1])
+
+    def test_trigger_scheduler_batched_parent_child_locations(self):
+        """Batched _trigger_scheduler() ignores moves staying inside the
+        orderpoint's location subtree and triggers when leaving it.
+        """
+        orderpoint = self.env['stock.warehouse.orderpoint'].create({
+            'product_id': self.productA.id,
+            'location_id': self.stock_location.id,
+            'trigger': 'auto',
+            'product_min_qty': 5.0,
+            'product_max_qty': 10.0,
+        })
+        triggered = []
+        self.patch(
+            self.env.registry['stock.warehouse.orderpoint'],
+            '_procure_orderpoint_confirm',
+            lambda recs, *a, **kw: triggered.append(set(recs.ids)),
+        )
+        internal_move, outgoing_move = self.env['stock.move'].create([
+            {'product_id': self.productA.id, 'uom_id': self.uom_unit.id, 'product_uom_qty': 2.0,
+             'location_id': self.shelf_1.id, 'location_dest_id': self.shelf_2.id},
+            {'product_id': self.productA.id, 'uom_id': self.uom_unit.id, 'product_uom_qty': 2.0,
+             'location_id': self.shelf_1.id, 'location_dest_id': self.customer_location.id},
+        ])
+        internal_move._trigger_scheduler()
+        self.assertEqual(triggered, [])
+        (internal_move | outgoing_move)._trigger_scheduler()
+        self.assertEqual(triggered, [{orderpoint.id}])
