@@ -40,11 +40,22 @@ msgid ""
 "'carrier_tracking_ref') and object.carrier_tracking_ref else '') }}\n"
 "            "
 msgstr ""
+"\n"
+"                {{ (object.company_id.name + ': Din ordre nr. ' + "
+"object.origin + ' er afhentet.' if object.origin else object.company_id.name "
+"+ ': Din ordre er afhentet.') if hasattr(object, 'delivery_type') and "
+"object.delivery_type == 'in_store' else (object.company_id.name + ': Vi er "
+"glade for at kunne fortælle, at din ordre nr. ' + object.origin + ' er "
+"afsendt.' if object.origin else object.company_id.name + ': Vi er glade for "
+"at kunne fortælle, at din ordre er afsendt.') + (' Dit sporingsnummer er ' + "
+"(object.carrier_tracking_ref) + '.' if hasattr(object, "
+"'carrier_tracking_ref') and object.carrier_tracking_ref else '') }}\n"
+"            "
 
 #. module: stock_sms
 #: model:ir.model,name:stock_sms.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Virksomhed"
 
 #. module: stock_sms
 #: model:ir.model,name:stock_sms.model_res_config_settings
@@ -134,18 +145,18 @@ msgstr "SMS-skabelon"
 #: model:ir.model.fields,help:stock_sms.field_res_company__stock_sms_confirmation_template_id
 #: model:ir.model.fields,help:stock_sms.field_res_config_settings__stock_sms_confirmation_template_id
 msgid "SMS sent to the customer once the order is delivered."
-msgstr ""
+msgstr "SMS sendt til kunden, når ordren er leveret."
 
 #. module: stock_sms
 #: model:ir.module.module,description:base.module_stock_sms
 #: model:ir.module.module,summary:base.module_stock_sms
 msgid "Send text messages when final stock move"
-msgstr ""
+msgstr "Send SMS'er ved sidste lagerbevægelse"
 
 #. module: stock_sms
 #: model:ir.module.module,shortdesc:base.module_stock_sms
 msgid "Stock - SMS"
-msgstr ""
+msgstr "Lager - SMS"
 
 #. module: stock_sms
 #: model:ir.model,name:stock_sms.model_stock_picking

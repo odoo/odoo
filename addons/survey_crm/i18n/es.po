@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:59+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -30,6 +30,12 @@ msgid ""
 "An option on the suggested answers can be activated to make them lead-"
 "generating.\n"
 msgstr ""
+"\n"
+"Integración entre Encuestas y CRM.\n"
+"Permite la creación de una oportunidad a partir de una encuesta cuando el "
+"participante selecciona respuestas que generan leads.\n"
+"Se puede activar una opción en las respuestas sugeridas para que generen "
+"oportunidades.\n"
 
 #. module: survey_crm
 #. odoo-python
@@ -63,7 +69,7 @@ msgstr "<span class=\"o_stat_text\">Lead</span>"
 #. module: survey_crm
 #: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_kanban
 msgid "<span>Leads</span>"
-msgstr ""
+msgstr "<span>Leads</span>"
 
 #. module: survey_crm
 #: model:survey.question.answer,value:survey_crm.lead_qualification_question_answer_row_3
@@ -136,8 +142,7 @@ msgid "Create Leads"
 msgstr "Crea leads"
 
 #. module: survey_crm
-#. odoo-python
-#: code:addons/survey_crm/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_help
 msgid "Create leads when key answers are chosen"
 msgstr "Crear oportunidades (leads) cuando se elijan las respuestas clave"
 
@@ -153,7 +158,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:survey_crm.field_survey_survey__display_name
 #: model:ir.model.fields,field_description:survey_crm.field_survey_user_input__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: survey_crm
 #. odoo-python
@@ -164,7 +169,7 @@ msgstr "Expansión de las ventas"
 #. module: survey_crm
 #: model:ir.module.module,summary:base.module_survey_crm
 msgid "Generate leads from surveys"
-msgstr ""
+msgstr "Generar leads a partir de encuestas"
 
 #. module: survey_crm
 #. odoo-python
@@ -208,8 +213,7 @@ msgid "Lead Generating"
 msgstr "Generación de oportunidades (leads)"
 
 #. module: survey_crm
-#. odoo-python
-#: code:addons/survey_crm/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_help
 msgid "Lead Qualification"
 msgstr "Calificación de leads"
 
@@ -287,6 +291,11 @@ msgid "Reducing costs"
 msgstr "Reducción de costes"
 
 #. module: survey_crm
+#: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_help
+msgid "Select Lead Qualification template"
+msgstr ""
+
+#. module: survey_crm
 #: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_form
 msgid "Select a Sales team"
 msgstr "Selecciona un equipo de ventas"
@@ -310,7 +319,7 @@ msgstr "Encuesta"
 #. module: survey_crm
 #: model:ir.module.module,shortdesc:base.module_survey_crm
 msgid "Survey CRM"
-msgstr ""
+msgstr "Encuestas y CRM"
 
 #. module: survey_crm
 #: model:ir.model,name:survey_crm.model_survey_question_answer
@@ -428,10 +437,3 @@ msgstr "sesión en directo"
 #: code:addons/survey_crm/models/survey_user_input.py:0
 msgid "survey"
 msgstr "encuesta"
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                        <span class=\"text-muted\">Leads</span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                        <span class=\"text-muted\">Leads</span>"

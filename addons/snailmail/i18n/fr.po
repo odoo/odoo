@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 20:27+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -32,6 +32,9 @@ msgid ""
 "Allows users to send documents by post\n"
 "=====================================================\n"
 msgstr ""
+"\n"
+"Permet aux utilisateurs d’envoyer des documents par la poste\n"
+"=====================================================\n"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__error_code__attachment_error
@@ -105,7 +108,7 @@ msgstr "Recto-verso"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "Bounced"
-msgstr ""
+msgstr "Non distribué"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__error_code__credit_error
@@ -121,6 +124,7 @@ msgstr "Annuler"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__canceled
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Cancelled"
 msgstr "Annulé"
 
@@ -178,6 +182,7 @@ msgstr "Créé par"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__create_date
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Created on"
 msgstr "Créé le"
 
@@ -185,7 +190,7 @@ msgstr "Créé le"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "Dispatched"
-msgstr ""
+msgstr "Expédié"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_ir_actions_report__display_name
@@ -220,6 +225,7 @@ msgstr "Discussion par e-mail"
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__error_code
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__error
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Error"
 msgstr "Erreur"
 
@@ -253,6 +259,7 @@ msgstr "ID"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__pending
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "In Queue"
 msgstr "Dans la file d'attente"
 
@@ -276,7 +283,7 @@ msgstr "Nom de destinataire invalide."
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__error_code__letter_undeliverable
 msgid "LETTER_UNDELIVERABLE"
-msgstr ""
+msgstr "LETTER_UNDELIVERABLE"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__write_uid
@@ -298,13 +305,13 @@ msgstr "Lettre"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "Letter Undeliverable"
-msgstr ""
+msgstr "Lettre non distribuable"
 
 #. module: snailmail
 #. odoo-python
-#: code:addons/snailmail/controller/snailmail_webhook.py:0
+#: code:addons/snailmail/controllers/snailmail_webhook.py:0
 msgid "Letter is delivered successfully"
-msgstr ""
+msgstr "La lettre a été distribuée avec succès"
 
 #. module: snailmail
 #. odoo-python
@@ -314,12 +321,13 @@ msgstr "Lettre envoyée par la poste"
 
 #. module: snailmail
 #. odoo-python
-#: code:addons/snailmail/controller/snailmail_webhook.py:0
+#: code:addons/snailmail/controllers/snailmail_webhook.py:0
 msgid "Letter was unable to be delivered"
-msgstr ""
+msgstr "La lettre n’a pas pu être distribuée"
 
 #. module: snailmail
 #: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_list
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Letters"
 msgstr "Lettres"
 
@@ -405,8 +413,9 @@ msgstr "Imprimer en couleur"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__process
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Processing"
-msgstr ""
+msgstr "En cours de traitement"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__partner_id
@@ -439,6 +448,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__sent
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Sent"
 msgstr "Envoyé"
 
@@ -451,7 +461,7 @@ msgstr "Envoyé par"
 #: model:iap.service,name:snailmail.iap_service_snailmail
 #: model:ir.module.module,shortdesc:base.module_snailmail
 msgid "Snail Mail"
-msgstr ""
+msgstr "Envoi postal"
 
 #. module: snailmail
 #. odoo-python
@@ -527,7 +537,7 @@ msgstr "Erreur d'essai pour l'envoi postal"
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__mail_notification__failure_type__sn_undeliverable
 msgid "Snailmail Undeliverable"
-msgstr ""
+msgstr "Envoi postal non distribuable"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__mail_notification__failure_type__sn_error
@@ -537,7 +547,7 @@ msgstr "Erreur inconnue pour l'envoi postal"
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__letter_uid
 msgid "Snailmail letter ID"
-msgstr ""
+msgstr "ID de la lettre postale"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_mail_mail__snailmail_error
@@ -562,6 +572,7 @@ msgstr "Statut"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__state
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Status"
 msgstr "Statut"
 
@@ -609,6 +620,8 @@ msgid ""
 "The document has been accepted by postal service provider and is being "
 "processed.<br>The tracking id is %s"
 msgstr ""
+"Le document a été accepté par le prestataire de services postaux et est en "
+"cours de traitement.<br>Le numéro de suivi est %s"
 
 #. module: snailmail
 #. odoo-python
@@ -666,6 +679,13 @@ msgid ""
 "If not sent or delivered, it will got in state 'Error' and the error message "
 "will be displayed in the field 'Error Message'."
 msgstr ""
+"Lorsqu’une lettre est créée, le statut est 'En attente'.\n"
+"Si la lettre est correctement envoyée au prestataire, le statut passe à 'En "
+"cours de traitement',\n"
+"Si le prestataire confirme que la lettre a été distribuée, le statut passe à "
+"'Envoyé'.\n"
+"Si elle n’est pas envoyée ou distribuée, elle passe au statut 'Erreur' et le "
+"message d’erreur s’affiche dans le champ 'Message d’erreur'."
 
 #. module: snailmail
 #. odoo-python
@@ -692,19 +712,3 @@ msgstr ""
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__zip
 msgid "Zip"
 msgstr "Code postal"
-
-#~ msgid "The document was correctly sent by post.<br>The tracking id is %s"
-#~ msgstr ""
-#~ "Le document a été correctement envoyé par la poste.<br>Le numéro de suivi "
-#~ "est %s"
-
-#~ msgid ""
-#~ "When a letter is created, the status is 'Pending'.\n"
-#~ "If the letter is correctly sent, the status goes in 'Sent',\n"
-#~ "If not, it will got in state 'Error' and the error message will be "
-#~ "displayed in the field 'Error Message'."
-#~ msgstr ""
-#~ "Quand une lettre est créée, le statut est 'En attente'.\n"
-#~ "Si la lettre est correctement envoyée, le statut devient 'Envoyé',\n"
-#~ "Sinon, le statut passera à 'Erreur' et un message d'erreur sera affiché "
-#~ "dans le champ 'Message d'erreur'."

@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 19:00+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -41,15 +41,14 @@ msgstr "- %(certification)s (Kurslar - %(courses)s)"
 
 #. module: website_slides_survey
 #: model:mail.template,body_html:website_slides_survey.mail_template_user_input_certification_failed
-#, fuzzy
 msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Dear <t t-out=\"object.partner_id.name or 'participant' or "
-"''\">participant</t><br/><br/>\n"
+"''\">participant</t><br><br>\n"
 "        Unfortunately, you have failed the certification and are no longer a "
 "member of the course: <t t-out=\"object.slide_partner_id.channel_id.name or "
-"''\">Basics of Gardening</t>.<br/><br/>\n"
+"''\">Basics of Gardening</t>.<br><br>\n"
 "        Don't hesitate to enroll again!\n"
 "        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
 "            <a t-att-"
@@ -66,42 +65,34 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\"> <p "
-"style=\"margin: 0px; padding: 0px; font-size: 13px;\"> Hurmatli <t t-"
-"out=\"object.partner_id.name yoki 'ishtirokchi' yoki ''\">ishtirokchi</t><br/"
-"><br/> Afsuski, siz sertifikatdan o‘ta olmadingiz va endi <t t-"
-"out=\"object.slide_partner_id.channel_id.name yoki ''\">Bog‘dorchilik "
-"asoslari</t> kursining a'zosi emassiz.<br/><br/> Qayta ro‘yxatdan o‘tishdan "
-"tortinmang!         </p><div style=\"margin: 16px 0px 16px 0px;\"> <a t-att-"
-"href=\"(object.slide_partner_id.channel_id.website_absolute_url)\" t-attf-"
-"style=\"background-color: {{user.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
-"{{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
-"font-size:13px;\"> Hoziroq ro‘yxatdan o‘ting </a> </div> Ishtirokingiz uchun "
-"tashakkur.      </div>"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.slide_content_detailed
-msgid "<i class=\"oi me-1\" data-icon=\"east\"/>Add Questions to this Survey"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">Add Questions to this Survey"
 msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.display_certificate
-msgid "<i class=\"oi me-1\" data-icon=\"east\"/>All Certifications"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">All Certifications"
 msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_fill_form_done_inherit_website_slides
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"chevron_backward\" aria-hidden=\"true\"/>Go "
-"back to course"
+"<i class=\"oi me-2\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/>Go back to course"
 msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_fill_form_done_inherit_website_slides
 msgid ""
-"<i class=\"oi oi-filled d-none d-md-inline\" data-icon=\"share\" aria-"
-"label=\"Share certification\" title=\"Share certification\"/>\n"
+"<i class=\"oi oi-filled d-none d-md-inline\" data-icon=\"share\" "
+"role=\"img\" aria-label=\"Share certification\" title=\"Share "
+"certification\"/>\n"
 "                        <span class=\"d-md-none\">Share certification</span>"
 msgstr ""
 
@@ -115,26 +106,30 @@ msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.display_certificate
-msgid "<i class=\"oi\" data-icon=\"arrow_forward\"/> Get Certified"
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" role=\"img\" aria-"
+"hidden=\"true\"/> Get Certified"
 msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.display_certificate
 msgid ""
-"<i class=\"oi\" data-icon=\"download\" aria-label=\"Download certification\" "
-"title=\"Download Certification\"/>"
+"<i class=\"oi\" data-icon=\"download\" role=\"img\" aria-label=\"Download "
+"certification\" title=\"Download Certification\"/>"
 msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.user_profile_content
-msgid "<i class=\"oi\" data-icon=\"east\"/> See Certifications"
+msgid ""
+"<i class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/> See "
+"Certifications"
 msgstr ""
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.display_certificate
 msgid ""
-"<i class=\"oi\" data-icon=\"family_history\" aria-label=\"Share\" "
-"title=\"Share\"/>"
+"<i class=\"oi\" data-icon=\"family_history\" role=\"img\" aria-"
+"label=\"Share\" title=\"Share\"/>"
 msgstr ""
 
 #. module: website_slides_survey
@@ -176,7 +171,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.course_main
 msgid ""
 "<span>Start Now</span><i class=\"oi ms-2 align-middle\" data-"
-"icon=\"chevron_forward\"/>"
+"icon=\"chevron_forward\" role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_slides_survey
@@ -660,13 +655,10 @@ msgstr "Obunachi ma'lumoti"
 
 #. module: website_slides_survey
 #: model:ir.model.fields,help:website_slides_survey.field_slide_slide__slide_type
-#, fuzzy
 msgid ""
-"Subtype of the slide category, allows more precision on the actual file "
-"type / source type."
+"Subtype of the slide category, allowing more precision on the specific file "
+"type or source type."
 msgstr ""
-"Slayd toifasining kichik turi, haqiqiy fayl turi / manba turiga aniqlik "
-"kiritish imkonini beradi."
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_survey_view_tree_slides
@@ -822,9 +814,3 @@ msgstr ""
 #, fuzzy
 msgid "You have not taken any certification yet."
 msgstr "Siz hali hech qanday sertifikat olmadingiz."
-
-#, fuzzy
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                        <span class=\"text-muted\">Courses</span>"
-#~ msgstr "<br/> <span class=\"text-muted\">Kurslar</span>"

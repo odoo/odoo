@@ -35,7 +35,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-09 14:02+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/"
@@ -62,6 +62,17 @@ msgid ""
 "answers of question and according to that survey is done. Partners are also\n"
 "sent mails with personal token for the invitation of the survey.\n"
 msgstr ""
+"\n"
+"Luo kauniita kyselyitä ja visualisoi vastaukset\n"
+"==============================================\n"
+"\n"
+"Riippuu eri käyttäjien vastauksista tai arvioista kysymyksiin. \n"
+"Kyselyssä voi olla useita sivuja. Jokainen sivu voi sisältää useita "
+"kysymyksiä ja\n"
+"kullakin kysymyksellä voi olla useita vastauksia. Eri käyttäjät voivat antaa "
+"erilaisia\n"
+"vastauksia kysymyksiin, ja kysely etenee niiden mukaan. Kumppaneille\n"
+"lähetetään myös sähköpostia kyselyn henkilökohtaisella kutsutunnisteella.\n"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__question_count
@@ -180,7 +191,7 @@ msgid ""
 "                <a href=\"/\"><img t-if=\"not "
 "object.survey_id.create_uid.company_id.uses_default_logo\" t-attf-src=\"/"
 "logo.png?company={{ object.survey_id.create_uid.company_id.id }}\" "
-"style=\"vertical-align:baseline;max-width:100px;\"/></a>\n"
+"style=\"vertical-align:baseline;max-width:100px;\"></a>\n"
 "            </td><td style=\"text-align:right;vertical-align:middle;\">\n"
 "                    Certification: <t t-out=\"object.survey_id.display_name "
 "or ''\">Feedback Form</t>\n"
@@ -200,49 +211,13 @@ msgid ""
 "                    certification\n"
 "                </p>\n"
 "                <p>Congratulations for passing the test with a score of "
-"<strong t-out=\"object.scoring_percentage\"/>%!</p>\n"
+"<strong t-out=\"object.scoring_percentage\"></strong>%!</p>\n"
 "            </td></tr>\n"
 "        </tbody>\n"
 "    </table>\n"
 "</div>\n"
 "            "
 msgstr ""
-"<div style=\"background:#F0F0F0;color:#515166;padding:10px 0px;font-"
-"family:Arial,Helvetica,sans-serif;font-size:14px;\">\n"
-"    <table style=\"width:600px;margin:5px auto;\">\n"
-"        <tbody>\n"
-"            <tr><td>\n"
-"                <!-- We use the logo of the company that created the survey "
-"(to handle multi company cases) -->\n"
-"                <a href=\"/\"><img t-if=\"not "
-"object.survey_id.create_uid.company_id.uses_default_logo\" t-attf-src=\"/"
-"logo.png?company={{ object.survey_id.create_uid.company_id.id }}\" "
-"style=\"vertical-align:baseline;max-width:100px;\"/></a>\n"
-"            </td><td style=\"text-align:right;vertical-align:middle;\">\n"
-"                    Sertifiointi: <t t-out=\"object.survey_id.display_name "
-"or ''\">Palautelomake</t>\n"
-"            </td></tr>\n"
-"        </tbody>\n"
-"    </table>\n"
-"    <table style=\"width:600px;margin:0px auto;background:white;border:1px "
-"solid #e1e1e1;\">\n"
-"        <tbody>\n"
-"            <tr><td style=\"padding:15px 20px 10px 20px;\">\n"
-"                <p>Hyvä <span t-out=\"object.partner_id.name or "
-"'participant'\">osallistuja</span></p>\n"
-"                <p>\n"
-"                    Ohessa on liitteenä\n"
-"                       <strong t-out=\"object.survey_id.display_name or "
-"''\">Huonekalujen luominen</strong>\n"
-"                    sertifiointi\n"
-"                </p>\n"
-"                <p>Onnittelut testin läpäisystä: pistemääräsi oli <strong t-"
-"out=\"object.scoring_percentage\"/>%!</p>\n"
-"            </td></tr>\n"
-"        </tbody>\n"
-"    </table>\n"
-"</div>\n"
-"            "
 
 #. module: survey
 #: model:mail.template,body_html:survey.mail_template_user_input_invite
@@ -250,7 +225,7 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "        Dear <t t-out=\"object.partner_id.name or "
-"'participant'\">participant</t><br/><br/>\n"
+"'participant'\">participant</t><br><br>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            You have been invited to take a new certification.\n"
 "        </t>\n"
@@ -274,7 +249,7 @@ msgid ""
 "        </div>\n"
 "        <t t-if=\"object.deadline\">\n"
 "            Please answer the survey for <t t-"
-"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br/><br/>\n"
+"out=\"format_date(object.deadline) or ''\">05/05/2021</t>.<br><br>\n"
 "        </t>\n"
 "        <t t-if=\"object.survey_id.certification\">\n"
 "            We wish you good luck!\n"
@@ -286,43 +261,6 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
-"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Hyvä <t t-out=\"object.partner_id.name or "
-"'participant'\">osallistuja</t><br/><br/>\n"
-"        <t t-if=\"object.survey_id.certification\">\n"
-"            Sinut on kutsuttu suorittamaan uusi sertifiointi.\n"
-"        </t>\n"
-"        <t t-else=\"\">\n"
-"            Luomme parhaillamme kyselyä ja arvostaisimme vastaustasi.\n"
-"        </t>\n"
-"        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
-"            <a t-att-href=\"(object.get_start_url())\" t-attf-"
-"style=\"background-color: {{user.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
-"{{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
-"font-size:13px;\">\n"
-"                <t t-if=\"object.survey_id.certification\">\n"
-"                    Aloita sertifiointi\n"
-"                </t>\n"
-"                <t t-else=\"\">\n"
-"                    Aloita kysely\n"
-"                </t>\n"
-"            </a>\n"
-"        </div>\n"
-"        <t t-if=\"object.deadline\">\n"
-"            Vastaa kyselyyn <t t-out=\"format_date(object.deadline) or "
-"''\">05/05/2021</t> mennessä.<br/><br/>\n"
-"        </t>\n"
-"        <t t-if=\"object.survey_id.certification\">\n"
-"            Toivotamme sinulle onnea!\n"
-"        </t>\n"
-"        <t t-else=\"\">\n"
-"            Kiitos etukäteen osallistumisesta.\n"
-"        </t>\n"
-"    \n"
-"</div>\n"
-"            "
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_question_form
@@ -755,7 +693,7 @@ msgstr "Toimenpiteen tila"
 #: model:ir.model.fields,field_description:survey.field_survey_survey__activity_type_icon
 #: model:ir.model.fields,field_description:survey.field_survey_user_input__activity_type_icon
 msgid "Activity Type Icon"
-msgstr "Toimintotyypin kuvake"
+msgstr "Toimenpidetyypin kuvake"
 
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
@@ -940,9 +878,8 @@ msgid "Ask something..."
 msgstr ""
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
 #: model:ir.model.fields.selection,name:survey.selection__survey_survey__survey_type__assessment
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Assessment"
 msgstr "Arviointi"
 
@@ -1175,6 +1112,11 @@ msgstr "Sertifioinnin ansiomerkkiä ei ole määritetty kyselylle %(survey_name)
 #. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.certification_report_view_general
 msgid "Certification failed"
+msgstr ""
+
+#. module: survey
+#: model:ir.model.fields,field_description:survey.field_survey_user_input__certification_number
+msgid "Certification n°"
 msgstr ""
 
 #. module: survey
@@ -1786,6 +1728,12 @@ msgid "Duplicate Question"
 msgstr "Tuplakysymys"
 
 #. module: survey
+#. odoo-javascript
+#: code:addons/survey/static/src/question_page/description_page_field.xml:0
+msgid "Edit"
+msgstr ""
+
+#. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_kanban
 msgid "Edit Survey"
 msgstr "Muokkaa kyselyä"
@@ -1952,8 +1900,7 @@ msgid "Gamification Challenge"
 msgstr "Pelillistämishaaste"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Gather feedbacks from your employees and customers"
 msgstr "Kerää palautetta työntekijöiltäsi ja asiakkailtasi"
 
@@ -2006,10 +1953,9 @@ msgid "Handle existing"
 msgstr "Käsittele nykyisiä"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
-msgid "Handle quiz & certifications"
-msgstr "Käsittele testejä & sertifikaatteja"
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Handle quiz &amp; certifications"
+msgstr ""
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__has_message
@@ -2170,7 +2116,7 @@ msgstr "Kuvake"
 #: model:ir.model.fields,help:survey.field_survey_survey__activity_exception_icon
 #: model:ir.model.fields,help:survey.field_survey_user_input__activity_exception_icon
 msgid "Icon to indicate an exception activity."
-msgstr "Kuvake, joka kertoo poikkeustoiminnosta."
+msgstr "Poikkeustoimenpiteeseen viittaava kuvake."
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_user_input__access_token
@@ -2651,6 +2597,7 @@ msgstr "Rajoitettu määrä yrityksiä"
 #. odoo-python
 #: code:addons/survey/models/templates/survey_survey.py:0
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Live Session"
 msgstr "Live-istunto"
 
@@ -2696,8 +2643,7 @@ msgid "Mail Template"
 msgstr "Viestipohja"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Make your presentations more fun by sharing questions live"
 msgstr "Tee esityksistäsi hauskempia jakamalla kysymyksiä livenä"
 
@@ -2711,7 +2657,7 @@ msgstr "Pakollinen vastaus"
 #: model:ir.model.fields,help:survey.field_survey_survey__activity_type_icon
 #: model:ir.model.fields,help:survey.field_survey_user_input__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbols -kuvake, esim. muistilista"
 
 #. module: survey
 #: model:ir.model.fields.selection,name:survey.selection__survey_question__question_type__matrix
@@ -2963,7 +2909,7 @@ msgstr "Seuraavan toimenpiteen määräaika"
 #: model:ir.model.fields,field_description:survey.field_survey_survey__activity_summary
 #: model:ir.model.fields,field_description:survey.field_survey_user_input__activity_summary
 msgid "Next Activity Summary"
-msgstr "Seuraavan toimenpiteen tiivitelmä"
+msgstr "Seuraavan toimenpiteen yhteenveto"
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_survey__activity_type_id
@@ -2995,8 +2941,7 @@ msgid "No Questions yet!"
 msgstr "Ei vielä kysymyksiä!"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "No Survey Found"
 msgstr "Kyselyitä ei löydetty"
 
@@ -3436,8 +3381,7 @@ msgid "Pick a Template..."
 msgstr "Valitse mallipohja..."
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Pick a sample or"
 msgstr "Valitse esimerkki tai"
 
@@ -3942,6 +3886,21 @@ msgid "See you soon!"
 msgstr "Nähdään pian!"
 
 #. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Assessment template"
+msgstr ""
+
+#. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Live Session template"
+msgstr ""
+
+#. module: survey
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
+msgid "Select Survey template"
+msgstr ""
+
+#. module: survey
 #: model_terms:ir.ui.view,arch_db:survey.survey_fill_header
 msgid "Select a language"
 msgstr "Valitse kieli"
@@ -3980,7 +3939,7 @@ msgstr "Lähetä sähköpostilla"
 #. module: survey
 #: model:ir.module.module,summary:base.module_survey
 msgid "Send your surveys or share them live."
-msgstr ""
+msgstr "Lähetä kyselysi tai jaa ne reaaliaikaisesti."
 
 #. module: survey
 #: model:mail.template,description:survey.mail_template_certification
@@ -4187,8 +4146,7 @@ msgid "Start date and time"
 msgstr "Aloituspäivä ja -aika"
 
 #. module: survey
-#. odoo-javascript
-#: code:addons/survey/static/src/views/components/survey_survey_action_helper/survey_survey_action_helper.xml:0
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 msgid "Start from scratch"
 msgstr "Aloita tyhjästä"
 
@@ -4211,10 +4169,10 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
-"Tila aktiviteetin perusteella\n"
-"Myöhässä: Eräpäivä on menneisyydessä\n"
-"Tänään: Eräpäivä on tänään\n"
-"Suunniteltu: Toimenpiteitä tulevaisuudessa."
+"Tila toimenpiteiden perusteella\n"
+"Myöhässä: Eräpäivä on jo mennyt\n"
+"Tänään: Toimenpiteen päivämäärä on tänään\n"
+"Suunniteltu: Tulevat toimenpiteet."
 
 #. module: survey
 #: model:survey.question.answer,value:survey.survey_demo_food_preferences_q4_sug1
@@ -4293,8 +4251,6 @@ msgid "Suggestion"
 msgstr "Ehdotus"
 
 #. module: survey
-#. odoo-python
-#: code:addons/survey/models/templates/survey_survey.py:0
 #: model:ir.model,name:survey.model_survey_survey
 #: model:ir.model.fields,field_description:survey.field_gamification_badge__survey_id
 #: model:ir.model.fields,field_description:survey.field_survey_invite__survey_id
@@ -4306,6 +4262,7 @@ msgstr "Ehdotus"
 #: model_terms:ir.ui.view,arch_db:survey.survey_question_search
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_activity
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_form
+#: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_help
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_search
 #: model_terms:ir.ui.view,arch_db:survey.survey_survey_view_tree
 #: model_terms:ir.ui.view,arch_db:survey.survey_user_input_line_view_search
@@ -4547,6 +4504,12 @@ msgstr ""
 #: model:ir.model.constraint,message:survey.constraint_survey_survey_badge_uniq
 msgid "The badge for each survey should be unique!"
 msgstr "Jokaisen kyselyn ansiomerkin on oltava yksilöllinen!"
+
+#. module: survey
+#. odoo-python
+#: code:addons/survey/models/survey_user_input.py:0
+msgid "The certification number must consist only of digits."
+msgstr ""
 
 #. module: survey
 #: model:survey.question.answer,value:survey.survey_feedback_p2_q2_row4
@@ -4898,7 +4861,7 @@ msgstr "Tyyppi"
 #: model:ir.model.fields,help:survey.field_survey_survey__activity_exception_decoration
 #: model:ir.model.fields,help:survey.field_survey_user_input__activity_exception_decoration
 msgid "Type of the exception activity on record."
-msgstr "Kirjattu poikkeustoimenpiteen tyyppi."
+msgstr "Kirjatun poikkeustoimenpiteen tyyppi."
 
 #. module: survey
 #: model:ir.model.fields,field_description:survey.field_survey_question__suggested_answer_ids
@@ -5521,24 +5484,3 @@ msgid ""
 msgstr ""
 "⚠️ Tämä kysymys on sijoitettu ennen joitakin tai kaikkia sen käynnistäviä "
 "tekijöitä, ja sen voi jättää väliin."
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">Completed</"
-#~ "span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-muted\">Valmis</"
-#~ "span>"
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-"
-#~ "muted\">Registered</span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                                    <span class=\"text-"
-#~ "muted\">Rekisteröity</span>"
-
-#~ msgid "<span class=\"mx-1\">-</span>"
-#~ msgstr "<span class=\"mx-1\">|</span>"

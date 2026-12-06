@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2017-11-16 08:08+0000\n"
 "Last-Translator: Martin Trigaux <mat@odoo.com>, 2017\n"
 "Language-Team: Faroese (https://www.transifex.com/odoo/teams/41243/fo/)\n"
@@ -287,21 +287,21 @@ msgstr ""
 msgid ""
 "<t>\n"
 "Hi <t t-out=\"object.partner_id and object.partner_id.name or ''\">Acme "
-"Corporation</t>,<br/><br/>\n"
+"Corporation</t>,<br><br>\n"
 "Welcome to <t t-out=\"object.company_id.name or ''\">My Company (San "
 "Francisco)</t>.\n"
 "It's great to meet you! Now that you're on board, you'll discover what <t t-"
 "out=\"object.company_id.name or ''\">My Company (San Francisco)</t> has to "
 "offer. My name is <t t-out=\"object.user_id.name or ''\">Marc Demo</t> and "
-"I'll help you get the most out of Odoo. Could we plan a quick demo soon?<br/"
-">\n"
-"Feel free to reach out at any time!<br/><br/>\n"
-"Best,<br/>\n"
+"I'll help you get the most out of Odoo. Could we plan a quick demo soon?"
+"<br>\n"
+"Feel free to reach out at any time!<br><br>\n"
+"Best,<br>\n"
 "<t t-if=\"object.user_id\">\n"
 "    <b><t t-out=\"object.user_id.name or ''\">Marc Demo</t></b>\n"
-"    <br/>Email: <t t-out=\"object.user_id.email or "
+"    <br>Email: <t t-out=\"object.user_id.email or "
 "''\">mark.brown23@example.com</t>\n"
-"    <br/>Phone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
+"    <br>Phone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
 "</t>\n"
 "<t t-else=\"\">\n"
 "    <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</"
@@ -355,6 +355,11 @@ msgstr ""
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
 msgid "Accept Emails From"
+msgstr ""
+
+#. module: crm
+#: model:ir.model,name:crm.model_res_groups
+msgid "Access Groups"
 msgstr ""
 
 #. module: crm
@@ -474,6 +479,12 @@ msgid "Add a qualification step before the creation of an opportunity"
 msgstr ""
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_tag_ids
+msgid ""
+"Add tags to sort your opportunities at a glance (e.g. Product, Services)."
+msgstr ""
+
+#. module: crm
 #: model:ir.actions.act_window,name:crm.mail_followers_edit_action_from_lead
 msgid "Add/Remove Followers"
 msgstr ""
@@ -544,7 +555,7 @@ msgstr ""
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/components/team_switcher/team_switcher.js:0
-msgid "All Sales Teams"
+msgid "All Teams"
 msgstr ""
 
 #. module: crm
@@ -570,11 +581,10 @@ msgid "Archived"
 msgstr ""
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid ""
-"As you are a member of no Sales Team, you are showed the Pipeline of <b>all "
-"teams by default.</b>"
+"As you are a member of no Sales Team, you are showed the entire Pipeline.<br/"
+">"
 msgstr ""
 
 #. module: crm
@@ -887,6 +897,7 @@ msgid "Configuration"
 msgstr ""
 
 #. module: crm
+#: model:web_tutorial.tutorial,end_message:crm.crm_tutorial
 #: model_terms:web_tour.tour,rainbow_man_message:crm.crm_tour
 msgid "Congrats, best of luck catching such big fish! :)"
 msgstr ""
@@ -1066,10 +1077,9 @@ msgid "Create a lead mining request directly from the opportunity pipeline."
 msgstr ""
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 #: model_terms:ir.actions.act_window,help:crm.crm_case_form_view_salesteams_lead
 #: model_terms:ir.actions.act_window,help:crm.crm_case_form_view_salesteams_opportunity
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "Create a new lead"
 msgstr ""
 
@@ -1079,9 +1089,8 @@ msgid "Create an Opportunity"
 msgstr ""
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "Create an opportunity to start playing with your pipeline."
 msgstr ""
 
@@ -1197,6 +1206,13 @@ msgid "Deadline: %s"
 msgstr ""
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_won
+msgid ""
+"Deal closed? Mark the opportunity as won. If it's lost, mark it as lost "
+"instead, to keep track of why."
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_defaults
 msgid "Default Values"
 msgstr ""
@@ -1274,6 +1290,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:crm.field_ir_config_parameter__display_name
 #: model:ir.model.fields,field_description:crm.field_mail_activity__display_name
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:crm.field_res_groups__display_name
 #: model:ir.model.fields,field_description:crm.field_res_partner__display_name
 #: model:ir.model.fields,field_description:crm.field_res_users__display_name
 #: model:ir.model.fields,field_description:crm.field_utm_campaign__display_name
@@ -1639,6 +1656,11 @@ msgid "Go, go, go! Congrats for your first deal."
 msgstr ""
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_new
+msgid "Got a new lead? Click here to create your first opportunity."
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__has_message
 msgid "Has Message"
 msgstr ""
@@ -1674,6 +1696,11 @@ msgid "Hours"
 msgstr ""
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_expected_revenue
+msgid "How much could this deal bring in? Enter the expected revenue."
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_calendar_event__id
 #: model:ir.model.fields,field_description:crm.field_crm_activity_report__id
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__id
@@ -1693,6 +1720,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:crm.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:crm.field_mail_activity__id
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__id
+#: model:ir.model.fields,field_description:crm.field_res_groups__id
 #: model:ir.model.fields,field_description:crm.field_res_partner__id
 #: model:ir.model.fields,field_description:crm.field_res_users__id
 #: model:ir.model.fields,field_description:crm.field_utm_campaign__id
@@ -1839,6 +1867,11 @@ msgstr ""
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__is_automated_probability
 msgid "Is automated probability?"
+msgstr ""
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_priority
+msgid "Is it a promising one? Add stars to make it stand out in your pipeline."
 msgstr ""
 
 #. module: crm
@@ -2244,6 +2277,11 @@ msgid "Located in"
 msgstr ""
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_edit
+msgid "Looking good! Now open the opportunity to see all its details."
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_action_my_activities
 msgid "Looks like nothing is planned."
 msgstr ""
@@ -2322,6 +2360,12 @@ msgid "Mail plugins"
 msgstr ""
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_stage_id
+msgid ""
+"Making progress? Move the opportunity to the next stage of your pipeline."
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
 msgid "Manage Recurring Plans"
 msgstr ""
@@ -2337,6 +2381,11 @@ msgstr ""
 msgid ""
 "Manage members or partners. Members get levels and pricelists, partners "
 "allow lead assignment and commission plans."
+msgstr ""
+
+#. module: crm
+#: model:web_tutorial.tutorial,title:crm.crm_tutorial
+msgid "Manage your sales pipeline"
 msgstr ""
 
 #. module: crm
@@ -2680,6 +2729,11 @@ msgid "Not specified"
 msgstr ""
 
 #. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_lead_form_description
+msgid "Note what your customer needs, so nothing gets forgotten."
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__description
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "Notes"
@@ -2961,6 +3015,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead__type__opportunity
 #: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_tree_view_oppor
+#: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_team_view_kanban_dashboard
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Opportunity"
@@ -3550,7 +3605,7 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:crm.crm_recurring_plan_action
 msgid ""
 "Set Recurring Plans on Opportunities to display the contracts' renewal "
-"periodicity<br>(e.g: Monthly, Yearly)."
+"frequency<br>(e.g: Monthly, Yearly)."
 msgstr ""
 
 #. module: crm
@@ -4019,16 +4074,12 @@ msgid ""
 msgstr ""
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
-msgid ""
-"To work with the CRM, you should <a name=\"%d\" type=\"action\" "
-"tabindex=\"-1\">join a Team.</a>"
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
+msgid "To work with the CRM, you should"
 msgstr ""
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "To work with the CRM, you should be added to a Team."
 msgstr ""
 
@@ -4192,15 +4243,8 @@ msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "Use the <i>New</i> button, or send an email to"
-msgstr ""
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
-msgid ""
-"Use the <i>New</i> button, or send an email to %(email_link)s to test the "
-"email gateway."
 msgstr ""
 
 #. module: crm
@@ -4301,6 +4345,19 @@ msgstr ""
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_lost_view_form
 msgid "What went wrong?"
+msgstr ""
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_name
+msgid ""
+"What's the deal about? Name your opportunity, or keep the one made from the "
+"customer."
+msgstr ""
+
+#. module: crm
+#: model_terms:web_tutorial.step,message:crm.crm_tutorial_step_pipeline_kanban_partner_id
+msgid ""
+"Who is it for? Type a few letters to find your customer, or create a new one."
 msgstr ""
 
 #. module: crm
@@ -4508,6 +4565,11 @@ msgid "incoming email"
 msgstr ""
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
+msgid "join a Team."
+msgstr ""
+
+#. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lost_reason.py:0
 msgid "lost_reason_id"
@@ -4556,6 +4618,7 @@ msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "to test the email gateway."
 msgstr ""
 

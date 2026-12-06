@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 18:26+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -21,10 +21,27 @@ msgstr ""
 "X-Generator: Weblate 2026.8.1\n"
 
 #. module: sale_stock_product_expiry
+#: model:ir.model,name:sale_stock_product_expiry.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: sale_stock_product_expiry
+#: model:ir.model.fields,field_description:sale_stock_product_expiry.field_res_config_settings__group_exp_date_on_invoice
+#: model:res.groups,name:sale_stock_product_expiry.group_exp_date_on_invoice
+msgid "Display Expiration Dates on Invoices"
+msgstr ""
+
+#. module: sale_stock_product_expiry
 #: model:ir.model.fields,field_description:sale_stock_product_expiry.field_account_move__display_name
+#: model:ir.model.fields,field_description:sale_stock_product_expiry.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:sale_stock_product_expiry.field_sale_order_line__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
+
+#. module: sale_stock_product_expiry
+#: model_terms:ir.ui.view,arch_db:sale_stock_product_expiry.res_config_settings_view_form
+msgid "Expiration dates will appear on the invoice"
+msgstr ""
 
 #. module: sale_stock_product_expiry
 #. odoo-javascript
@@ -40,6 +57,7 @@ msgstr "Stock frais prévu"
 
 #. module: sale_stock_product_expiry
 #: model:ir.model.fields,field_description:sale_stock_product_expiry.field_account_move__id
+#: model:ir.model.fields,field_description:sale_stock_product_expiry.field_res_config_settings__id
 #: model:ir.model.fields,field_description:sale_stock_product_expiry.field_sale_order_line__id
 msgid "ID"
 msgstr "ID"
@@ -55,11 +73,14 @@ msgid ""
 "Modifications to the forecast widget on SO lines to show fresh stock, i.e. "
 "ignoring stock to be removed due to expiration."
 msgstr ""
+"Modifications du widget de prévision sur les lignes de commande client pour "
+"afficher le stock frais, c.-à-d. en excluant le stock à retirer en raison de "
+"son expiration."
 
 #. module: sale_stock_product_expiry
 #: model:ir.module.module,shortdesc:base.module_sale_stock_product_expiry
 msgid "Sale Stock Product Expiry"
-msgstr ""
+msgstr "Ventes - Stock - Dates d'expiration des produits"
 
 #. module: sale_stock_product_expiry
 #: model:ir.model,name:sale_stock_product_expiry.model_sale_order_line

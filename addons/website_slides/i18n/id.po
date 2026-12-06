@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:41+0000\n"
+"POT-Creation-Date: 2026-12-04 17:37+0000\n"
 "PO-Revision-Date: 2026-09-11 06:33+0000\n"
 "Last-Translator: \"Nurul Aini Akrima Sabila (nuaas)\" <nuaas@odoo.com>\n"
 "Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-master/"
@@ -38,7 +38,7 @@ msgid ""
 "\n"
 " * Integrated course and lesson management\n"
 " * Fullscreen navigation\n"
-" * Support Youtube videos, Google documents, PDF, images, articles\n"
+" * Support YouTube videos, Google documents, PDF, images, articles\n"
 " * Test knowledge with quizzes\n"
 " * Filter and Tag\n"
 " * Statistics\n"
@@ -251,7 +251,7 @@ msgstr "<b>Tidak Berkategori</b>"
 msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Hello<br/><br/>\n"
+"        Hello<br><br>\n"
 "        You have been enrolled to a new course: <t t-"
 "out=\"object.channel_id.name or ''\">Basics of Gardening</t>.\n"
 "    </p>\n"
@@ -272,23 +272,23 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Halo<br/><br/>\n"
-"        Anda telah terdaftar di kursus baru: <t t-"
+"        Halo<br><br>\n"
+"        Anda telah didaftarkan ke kursus baru: <t t-"
 "out=\"object.channel_id.name or ''\">Dasar-Dasar Berkebun</t>.\n"
-"   </p>\n"
-"</div> \n"
+"    </p>\n"
+"</div>\n"
 "<div style=\"margin: 32px 0px 32px 0px;\">\n"
 "    <a t-att-href=\"object.invitation_link\" style=\"background-color: "
 "#875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; "
 "border-radius: 5px; font-size:13px;\">\n"
-"       <t t-if=\"enroll_mode\"> Klik di sini untuk memulai kursus </t> <t t-"
+"        <t t-if=\"enroll_mode\"> Klik di sini untuk memulai kursus </t> <t t-"
 "else=\"\"> Klik di sini untuk memulai </t>\n"
 "    </a>\n"
 "</div>\n"
 "<div style=\"margin: 0px; padding: 0px; font-size:13px;\">\n"
 "    Nikmati konten eksklusif ini!\n"
 "</div>\n"
-"<div>&amp;nbsp;</div> \n"
+"<div>&amp;nbsp;</div>\n"
 "            "
 
 #. module: website_slides
@@ -296,7 +296,7 @@ msgstr ""
 msgid ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Hello<br/><br/>\n"
+"        Hello<br><br>\n"
 "        You have been invited to check out this course: <t t-"
 "out=\"object.channel_id.name or ''\">Basics of Gardening</t>.\n"
 "    </p>\n"
@@ -317,8 +317,8 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Halo<br/><br/>\n"
-"        Anda diundang untuk mengikuti kursus ini: <t t-"
+"        Halo<br><br>\n"
+"        Anda diundang untuk melihat kursus ini: <t t-"
 "out=\"object.channel_id.name or ''\">Dasar-Dasar Berkebun</t>.\n"
 "    </p>\n"
 "</div>\n"
@@ -326,7 +326,7 @@ msgstr ""
 "    <a t-att-href=\"object.invitation_link\" style=\"background-color: "
 "#875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; "
 "border-radius: 5px; font-size:13px;\">\n"
-"        <t t-if=\"enroll_mode\"> Klik di sini untuk memulai kurses </t> <t t-"
+"        <t t-if=\"enroll_mode\"> Klik di sini untuk memulai kursus </t> <t t-"
 "else=\"\"> Klik di sini untuk memulai </t>\n"
 "    </a>\n"
 "</div>\n"
@@ -343,11 +343,11 @@ msgid ""
 "                    <div style=\"margin: 0px; padding: 0px; font-size: 13px;"
 "\">\n"
 "                        <p style=\"margin: 0px;\">Hello <t t-"
-"out=\"object.partner_id.name or ''\">Brandon Freeman</t>,</p><br/>\n"
+"out=\"object.partner_id.name or ''\">Brandon Freeman</t>,</p><br>\n"
 "                        <p><b>Congratulations!</b></p>\n"
 "                        <p>You've completed the course <b t-"
 "out=\"object.channel_id.name or ''\">Basics of Gardening</b></p>\n"
-"                        <p>Check out the other available courses.</p><br/>\n"
+"                        <p>Check out the other available courses.</p><br>\n"
 "\n"
 "                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
 "center;\">\n"
@@ -361,9 +361,9 @@ msgid ""
 "                        </div>\n"
 "                        Enjoy this exclusive content!\n"
 "                        <t t-if=\"object.channel_id.user_id.signature\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"object.channel_id.user_id.signature or ''\">Mitchell "
+"quote=\"1\"><t t-out=\"object.channel_id.user_id.signature or ''\">Mitchell "
 "Admin</t></div>\n"
 "                        </t>\n"
 "                    </div>\n"
@@ -373,12 +373,12 @@ msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <div style=\"margin: 0px; padding: 0px; font-size: 13px;"
 "\">\n"
-"                        <p style=\"margin: 0px;\">Hello <t t-"
-"out=\"object.partner_id.name or ''\">Brandon Freeman</t>,</p><br/>\n"
+"                        <p style=\"margin: 0px;\">Halo <t t-"
+"out=\"object.partner_id.name or ''\">Brandon Freeman</t>,</p><br>\n"
 "                        <p><b>Selamat!</b></p>\n"
-"                        <p>Anda berhasil menyelesaikan kursus <b t-"
+"                        <p>Anda telah menyelesaikan kursus <b t-"
 "out=\"object.channel_id.name or ''\">Dasar-Dasar Berkebun</b></p>\n"
-"                        <p>Lihat kursus lainnya.</p><br/>\n"
+"                        <p>Lihat kursus lainnya.</p><br>\n"
 "\n"
 "                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
 "center;\">\n"
@@ -387,14 +387,14 @@ msgstr ""
 "'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
 "{{object.channel_id.user_id.company_id.email_primary_color or '#FFFFFF'}}; "
 "border-radius: 5px;\">\n"
-"                                Telusuri kursus\n"
+"                                Jelajahi kursus\n"
 "                            </a>\n"
 "                        </div>\n"
 "                        Nikmati konten eksklusif ini!\n"
 "                        <t t-if=\"object.channel_id.user_id.signature\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"object.channel_id.user_id.signature or ''\">Mitchell "
+"quote=\"1\"><t t-out=\"object.channel_id.user_id.signature or ''\">Mitchell "
 "Admin</t></div>\n"
 "                        </t>\n"
 "                    </div>\n"
@@ -407,7 +407,7 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
 "\">\n"
-"                        Hello<br/><br/>\n"
+"                        Hello<br><br>\n"
 "                        <t t-out=\"user.name or ''\">Mitchell Admin</t> "
 "shared the <strong t-out=\"object.name or ''\">document</strong> with you!\n"
 "                        </p><div style=\"margin: 16px 8px 16px 8px; text-"
@@ -415,7 +415,7 @@ msgid ""
 "                            <a t-att-href=\"object.website_absolute_url\">\n"
 "                                <img t-att-alt=\"object.name\" t-attf-"
 "src=\"{{ ctx.get('base_url') }}/web/image/slide.channel/{{ object.id }}/"
-"image_256\" style=\"height:auto; width:150px; margin: 16px;\"/>\n"
+"image_256\" style=\"height:auto; width:150px; margin: 16px;\">\n"
 "                            </a>\n"
 "                        </div>\n"
 "                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
@@ -429,9 +429,9 @@ msgid ""
 "''\">Document</strong></a>\n"
 "                        </div>\n"
 "                        <t t-if=\"user.signature\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "                        </t>\n"
 "                    \n"
 "                </div>\n"
@@ -440,16 +440,15 @@ msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
 "\">\n"
-"                        Halo<br/><br/>\n"
+"                        Halo<br><br>\n"
 "                        <t t-out=\"user.name or ''\">Mitchell Admin</t> "
-"membagikan <strong t-out=\"object.name or ''\">dokumen</strong> kepada "
-"Anda!\n"
+"membagikan <strong t-out=\"object.name or ''\">dokumen</strong>!\n"
 "                        </p><div style=\"margin: 16px 8px 16px 8px; text-"
 "align: center;\">\n"
 "                            <a t-att-href=\"object.website_absolute_url\">\n"
 "                                <img t-att-alt=\"object.name\" t-attf-"
 "src=\"{{ ctx.get('base_url') }}/web/image/slide.channel/{{ object.id }}/"
-"image_256\" style=\"height:auto; width:150px; margin: 16px;\"/>\n"
+"image_256\" style=\"height:auto; width:150px; margin: 16px;\">\n"
 "                            </a>\n"
 "                        </div>\n"
 "                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
@@ -463,9 +462,9 @@ msgstr ""
 "''\">Dokumen</strong></a>\n"
 "                        </div>\n"
 "                        <t t-if=\"user.signature\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "                        </t>\n"
 "                    \n"
 "                </div>\n"
@@ -477,7 +476,7 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
 "\">\n"
-"                        Hello<br/><br/>\n"
+"                        Hello<br><br>\n"
 "                        <t t-out=\"user.name or ''\">Mitchell Admin</t> "
 "shared the <t t-out=\"object.slide_category or ''\">document</t> <strong t-"
 "out=\"object.name or ''\">Trees</strong> with you!\n"
@@ -485,9 +484,9 @@ msgid ""
 "align: center;\">\n"
 "                            <a t-att-href=\"(object.website_share_url + '?"
 "fullscreen=1') if ctx.get('fullscreen') else object.website_share_url\">\n"
-"                                <img t-att-alt=\"object.name\" t-attf-"
-"src=\"{{ ctx.get('base_url') }}/web/image/slide.slide/{{ object.id }}/"
-"image_1024\" style=\"height:auto; width:150px; margin: 16px;\"/>\n"
+"                                <img t-att-alt=\"object.name\" t-att-"
+"src=\"object.get_image_1024_src()\" style=\"height:auto; width:150px; "
+"margin: 16px;\">\n"
 "                            </a>\n"
 "                        </div>\n"
 "                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
@@ -500,9 +499,9 @@ msgid ""
 "\">View <strong t-out=\"object.name or ''\">Trees</strong></a>\n"
 "                        </div>\n"
 "                        <t t-if=\"user.signature\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "                        </t>\n"
 "                    \n"
 "                </div>\n"
@@ -511,17 +510,17 @@ msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
 "\">\n"
-"                        Halo<br/><br/>\n"
+"                        Halo<br><br>\n"
 "                        <t t-out=\"user.name or ''\">Mitchell Admin</t> "
 "membagikan <t t-out=\"object.slide_category or ''\">dokumen</t> <strong t-"
-"out=\"object.name or ''\">Pohon</strong> dengan Anda!\n"
+"out=\"object.name or ''\">Pohon</strong> kepada Anda!\n"
 "                        </p><div style=\"margin: 16px 8px 16px 8px; text-"
 "align: center;\">\n"
 "                            <a t-att-href=\"(object.website_share_url + '?"
 "fullscreen=1') if ctx.get('fullscreen') else object.website_share_url\">\n"
-"                                <img t-att-alt=\"object.name\" t-attf-"
-"src=\"{{ ctx.get('base_url') }}/web/image/slide.slide/{{ object.id }}/"
-"image_1024\" style=\"height:auto; width:150px; margin: 16px;\"/>\n"
+"                                <img t-att-alt=\"object.name\" t-att-"
+"src=\"object.get_image_1024_src()\" style=\"height:auto; width:150px; "
+"margin: 16px;\">\n"
 "                            </a>\n"
 "                        </div>\n"
 "                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
@@ -531,12 +530,12 @@ msgstr ""
 "attf-style=\"background-color: {{user.company_id.email_secondary_color or "
 "'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
 "{{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px;"
-"\">Lihat <strong t-out=\"object.name or ''\">Pojok</strong></a>\n"
+"\">Lihat <strong t-out=\"object.name or ''\">Pohon</strong></a>\n"
 "                        </div>\n"
 "                        <t t-if=\"user.signature\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "                        </t>\n"
 "                    \n"
 "                </div>\n"
@@ -548,19 +547,19 @@ msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
 "\">\n"
-"                        Hello<br/><br/>\n"
+"                        Hello<br><br>\n"
 "                        There is something new in the course <strong t-"
 "out=\"object.channel_id.name or ''\">Trees, Wood and Gardens</strong> you "
-"are following:<br/><br/>\n"
+"are following:<br><br>\n"
 "                        </p><center><strong t-out=\"object.name or "
 "''\">Trees</strong></center>\n"
 "                        <t t-if=\"object.image_1024\">\n"
 "                            <div style=\"padding: 16px 8px 16px 8px; text-"
 "align: center;\">\n"
 "                                <a t-att-href=\"object.website_share_url\">\n"
-"                                <img t-att-alt=\"object.name\" t-attf-"
-"src=\"{{ ctx.get('base_url') }}/web/image/slide.slide/{{ object.id }}/"
-"image_1024\" style=\"height:auto; width:150px; margin: 16px;\"/>\n"
+"                                <img t-att-alt=\"object.name\" t-att-"
+"src=\"object.get_image_1024_src()\" style=\"height:auto; width:150px; "
+"margin: 16px;\">\n"
 "                            </a>\n"
 "                        </div>\n"
 "                        </t>\n"
@@ -575,9 +574,9 @@ msgid ""
 "                        </div>\n"
 "                        Enjoy this exclusive content!\n"
 "                        <t t-if=\"user.signature\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "                        </t>\n"
 "                    \n"
 "                </div>\n"
@@ -586,19 +585,19 @@ msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
 "\">\n"
-"                        Halo<br/><br/>\n"
-"                        Terdapat sesuatu yang baru di kursus <strong t-"
-"out=\"object.channel_id.name or ''\">Trees, Wood and Gardens</strong> yang "
-"Anda ikuti:<br/><br/>\n"
+"                        Halo<br><br>\n"
+"                        Ada yang baru di kursus <strong t-"
+"out=\"object.channel_id.name or ''\">Pohon, Kayu, dan Kebun</strong> yang "
+"Anda ikuti:<br><br>\n"
 "                        </p><center><strong t-out=\"object.name or "
 "''\">Pohon</strong></center>\n"
 "                        <t t-if=\"object.image_1024\">\n"
 "                            <div style=\"padding: 16px 8px 16px 8px; text-"
 "align: center;\">\n"
 "                                <a t-att-href=\"object.website_share_url\">\n"
-"                                <img t-att-alt=\"object.name\" t-attf-"
-"src=\"{{ ctx.get('base_url') }}/web/image/slide.slide/{{ object.id }}/"
-"image_1024\" style=\"height:auto; width:150px; margin: 16px;\"/>\n"
+"                                <img t-att-alt=\"object.name\" t-att-"
+"src=\"object.get_image_1024_src()\" style=\"height:auto; width:150px; "
+"margin: 16px;\">\n"
 "                            </a>\n"
 "                        </div>\n"
 "                        </t>\n"
@@ -613,97 +612,123 @@ msgstr ""
 "                        </div>\n"
 "                        Nikmati konten eksklusif ini!\n"
 "                        <t t-if=\"user.signature\">\n"
-"                            <br/>\n"
+"                            <br>\n"
 "                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
-"quote=\"1\"/><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
 "                        </t>\n"
 "                    \n"
 "                </div>\n"
 "            "
 
 #. module: website_slides
-#: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_question
 msgid ""
-"<i class=\"oi me-1\" data-icon=\"add\"/> <span class=\"d-none d-md-inline-"
-"block\">Add Content</span>"
+"<i class=\"o_wslides_js_quiz_icon o_wslides_js_quiz_edit_question oi p-1 "
+"text-muted\" data-icon=\"pencil_square\" role=\"button\" aria-label=\"Edit "
+"question\"/>\n"
+"                <i class=\"o_wslides_js_quiz_icon "
+"o_wslides_js_quiz_delete_question oi oi-filled p-1 text-muted\" data-"
+"icon=\"delete\" role=\"button\" aria-label=\"Delete question\"/>"
 msgstr ""
-"<i class=\"oi me-1\" data-icon=\"add\"/> <span class=\"d-none d-md-inline-"
-"block\">Tambahkan Konten</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list
-msgid "<i class=\"oi me-1\" data-icon=\"add\"/><span>Add Content</span>"
-msgstr "<i class=\"oi me-1\" data-icon=\"add\"/><span>Tambahkan Konten</span>"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/> "
+"<span class=\"d-none d-md-inline-block\">Add Content</span>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/"
+"><span>Add Content</span>"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.lesson_card
-msgid "<i class=\"oi me-1\" data-icon=\"check\"/>Completed"
-msgstr "<i class=\"oi me-1\" data-icon=\"check\"/>Selesai"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/"
+">Completed"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_cards
-msgid "<i class=\"oi me-1\" data-icon=\"cloud_upload\"/>Add Content"
-msgstr "<i class=\"oi me-1\" data-icon=\"cloud_upload\"/>Tambahkan Konten"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"cloud_upload\" role=\"img\" aria-"
+"hidden=\"true\"/>Add Content"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen_sidebar_category
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"download\" role=\"img\" aria-"
+"label=\"Download\"/>"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.user_profile_content
-msgid "<i class=\"oi me-1\" data-icon=\"east\"/>All Courses"
-msgstr "<i class=\"oi me-1\" data-icon=\"east\"/>Semua Kursus"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/"
+">All Courses"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list
-msgid "<i class=\"oi me-1\" data-icon=\"folder\"/><span>Add Section</span>"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"folder\" role=\"img\" aria-hidden=\"true\"/"
+"><span>Add Section</span>"
 msgstr ""
-"<i class=\"oi me-1\" data-icon=\"folder\"/><span>Tambahkan Bagian</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_cards
-msgid "<i class=\"oi me-1\" data-icon=\"folder\"/>Add a section"
-msgstr "<i class=\"oi me-1\" data-icon=\"folder\"/>Tambahkan bagian"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"folder\" role=\"img\" aria-hidden=\"true\"/"
+">Add a section"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_cards
-msgid "<i class=\"oi me-1\" data-icon=\"ink_eraser\"/>Clear filters"
-msgstr "<i class=\"oi me-1\" data-icon=\"ink_eraser\"/>Bersihkan filter"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"ink_eraser\" role=\"img\" aria-"
+"hidden=\"true\"/>Clear filters"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_pages_kanban_view
-msgid "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
-msgstr "<i class=\"oi me-1\" data-icon=\"public\" title=\"Website\"/>"
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"public\" role=\"img\" aria-"
+"label=\"Website\" title=\"Website\"/>"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_search_tags
 msgid ""
-"<i class=\"oi me-2 text-muted\" data-icon=\"label\"/>\n"
+"<i class=\"oi me-2 text-muted\" data-icon=\"label\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "          My Courses"
 msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_add_buttons
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"add\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/>\n"
 "            <span>Add Question</span>"
 msgstr ""
-"<i class=\"oi me-2\" data-icon=\"add\"/>\n"
-"            <span>Tambahkan Pertanyaan</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_add_buttons
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"add\"/>\n"
+"<i class=\"oi me-2\" data-icon=\"add\" role=\"img\" aria-hidden=\"true\"/>\n"
 "            <span>Add Quiz</span>"
 msgstr ""
-"<i class=\"oi me-2\" data-icon=\"add\"/>\n"
-"            <span>TambahkanQuiz</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
 msgid ""
-"<i class=\"oi me-2\" data-icon=\"chevron_backward\"/> <span class=\"d-none d-"
-"sm-inline-block\">Prev</span>"
+"<i class=\"oi me-2\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"hidden=\"true\"/> <span class=\"d-none d-sm-inline-block\">Prev</span>"
 msgstr ""
-"<i class=\"oi me-2\" data-icon=\"chevron_backward\"/> <span class=\"d-none d-"
-"sm-inline-block\">Sebelumnya</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
@@ -713,6 +738,13 @@ msgid ""
 msgstr ""
 "<i class=\"oi me-2\" data-icon=\"code\" aria-label=\"article\" role=\"img\" "
 "title=\"Artikel\"/>"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen_sidebar_category
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"download\" role=\"img\" aria-"
+"label=\"Download\"/>"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
@@ -731,6 +763,12 @@ msgid ""
 msgstr ""
 "<i class=\"oi me-2\" data-icon=\"image\" aria-label=\"Infographic\" "
 "role=\"img\" title=\"Infografik\"/>"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen_sidebar_category
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"link\" role=\"img\" aria-label=\"Link\"/>"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
@@ -771,20 +809,25 @@ msgstr ""
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
 msgid ""
-"<i class=\"oi me-xl-2 my-1\" data-icon=\"desktop_windows\"/>\n"
+"<i class=\"oi me-xl-2 my-1\" data-icon=\"desktop_windows\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                <span class=\"d-none d-xl-inline-block\">Fullscreen</span>"
 msgstr ""
-"<i class=\"oi me-xl-2 my-1\" data-icon=\"desktop_windows\"/>\n"
-"                <span class=\"d-none d-xl-inline-block\">Fullscreen</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
 msgid ""
-"<i class=\"oi me-xl-2 my-1\" data-icon=\"family_history\"/>\n"
+"<i class=\"oi me-xl-2 my-1\" data-icon=\"family_history\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                <span class=\"d-none d-xl-inline-block\">Share</span>"
 msgstr ""
-"<i class=\"oi me-xl-2 my-1\" data-icon=\"family_history\"/>\n"
-"                <span class=\"d-none d-xl-inline-block\">Share</span>"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_main
+msgid ""
+"<i class=\"oi oi-filled m-0 ms-2 p-0 text-black-50\" data-icon=\"trophy\" "
+"role=\"img\" aria-label=\"Completion\"/>"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_view_kanban
@@ -796,117 +839,144 @@ msgstr ""
 "role=\"img\" title=\"Quiz\"/>"
 
 #. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_question
+msgid ""
+"<i class=\"oi oi-filled text-danger d-none\" data-icon=\"cancel\" "
+"role=\"img\" aria-label=\"Wrong answer\"/>"
+msgstr ""
+
+#. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_aside_training_category
-msgid "<i class=\"oi oi-filled text-warning\" data-icon=\"flag\"/> Quiz"
-msgstr "<i class=\"oi oi-filled text-warning\" data-icon=\"flag\"/> Quiz"
+msgid ""
+"<i class=\"oi oi-filled text-warning\" data-icon=\"flag\" role=\"img\" aria-"
+"hidden=\"true\"/> Quiz"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
-msgid "<i class=\"oi oi-filled\" data-icon=\"forum\"/> Comments"
+msgid ""
+"<i class=\"oi oi-filled\" data-icon=\"forum\" role=\"img\" aria-"
+"hidden=\"true\"/> Comments"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_aside_training_category
+msgid ""
+"<i class=\"oi oi-fw\" data-icon=\"download\" role=\"img\" aria-"
+"label=\"Download\"/>"
 msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.embed_slide
-msgid "<i class=\"oi oi-spin me-2\" data-icon=\"autorenew\"/><b>Loading...</b>"
-msgstr "<i class=\"oi oi-spin me-2\" data-icon=\"autorenew\"/><b>Memuat...</b>"
+msgid ""
+"<i class=\"oi oi-spin me-2\" data-icon=\"autorenew\" role=\"img\" aria-"
+"hidden=\"true\"/><b>Loading...</b>"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen_sidebar_category
-msgid "<i class=\"oi text-warning\" data-icon=\"sports_score\"/>Quiz"
-msgstr "<i class=\"oi text-warning\" data-icon=\"sports_score\"/>Quiz"
+msgid ""
+"<i class=\"oi text-warning\" data-icon=\"sports_score\" role=\"img\" aria-"
+"hidden=\"true\"/>Quiz"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.user_profile_content
-msgid "<i class=\"oi\" data-icon=\"arrow_forward\"/> Start Learning"
-msgstr "<i class=\"oi\" data-icon=\"arrow_forward\"/> Mulai Belajar"
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" role=\"img\" aria-"
+"hidden=\"true\"/> Start Learning"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
-msgid "<i class=\"oi\" data-icon=\"bar_chart\"/> Statistics"
-msgstr "<i class=\"oi\" data-icon=\"bar_chart\"/> Statistik"
+msgid ""
+"<i class=\"oi\" data-icon=\"bar_chart\" role=\"img\" aria-hidden=\"true\"/> "
+"Statistics"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_card
-msgid "<i class=\"oi\" data-icon=\"check\" aria-hidden=\"true\"/> Completed"
-msgstr ""
-
-#. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_join
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_my
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
-msgid "<i class=\"oi\" data-icon=\"check\"/> Completed"
-msgstr "<i class=\"oi\" data-icon=\"check\"/> Selesai"
+msgid ""
+"<i class=\"oi\" data-icon=\"check\" role=\"img\" aria-hidden=\"true\"/> "
+"Completed"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
 msgid ""
-"<i class=\"oi\" data-icon=\"family_history\"/>\n"
+"<i class=\"oi\" data-icon=\"family_history\" role=\"img\" aria-"
+"hidden=\"true\"/>\n"
 "                        <span class=\"d-none d-md-inline-block ms-2\">Share</"
 "span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"family_history\"/>\n"
-"                        <span class=\"d-none d-md-inline-block ms-2\">Share</"
-"span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_sidebar
-msgid "<i class=\"oi\" data-icon=\"family_history\"/> Share"
-msgstr "<i class=\"oi\" data-icon=\"family_history\"/> Share"
+msgid ""
+"<i class=\"oi\" data-icon=\"family_history\" role=\"img\" aria-"
+"hidden=\"true\"/> Share"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
-msgid "<i class=\"oi\" data-icon=\"home\"/> About"
-msgstr "<i class=\"oi\" data-icon=\"home\"/> Tentang"
+msgid ""
+"<i class=\"oi\" data-icon=\"home\" role=\"img\" aria-hidden=\"true\"/> About"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_main
-msgid "<i class=\"oi\" data-icon=\"home\"/> Course"
-msgstr "<i class=\"oi\" data-icon=\"home\"/> Kursus"
+msgid ""
+"<i class=\"oi\" data-icon=\"home\" role=\"img\" aria-hidden=\"true\"/> Course"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
 msgid ""
-"<i class=\"oi\" data-icon=\"home\"/><span class=\"d-none d-md-inline-block "
-"ms-1\">Back to course</span>"
+"<i class=\"oi\" data-icon=\"home\" role=\"img\" aria-hidden=\"true\"/><span "
+"class=\"d-none d-md-inline-block ms-1\">Back to course</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"home\"/><span class=\"d-none d-md-inline-block "
-"ms-1\">Kembali ke kursus</span>"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_question
+msgid "<i class=\"oi\" data-icon=\"info\" role=\"img\" aria-label=\"Info\"/>"
+msgstr ""
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_aside_training_category
+msgid "<i class=\"oi\" data-icon=\"link\" role=\"img\" aria-label=\"Link\"/>"
+msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_join
 msgid ""
-"<i class=\"oi\" data-icon=\"lock\"/>\n"
+"<i class=\"oi\" data-icon=\"lock\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                        <span>Course Locked</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"lock\"/>\n"
-"                        <span>Kursus Dikunci</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
 msgid ""
-"<i class=\"oi\" data-icon=\"logout\"/><span class=\"d-none d-md-inline-block "
-"ms-1\">Exit Fullscreen</span>"
+"<i class=\"oi\" data-icon=\"logout\" role=\"img\" aria-hidden=\"true\"/"
+"><span class=\"d-none d-md-inline-block ms-1\">Exit Fullscreen</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"logout\"/><span class=\"d-none d-md-inline-block "
-"ms-1\">Exit Fullscreen</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_fullscreen
 msgid ""
-"<i class=\"oi\" data-icon=\"menu\"/><span class=\"d-none d-md-inline-block "
-"ms-1\">Lessons</span>"
+"<i class=\"oi\" data-icon=\"menu\" role=\"img\" aria-hidden=\"true\"/><span "
+"class=\"d-none d-md-inline-block ms-1\">Lessons</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"menu\"/><span class=\"d-none d-md-inline-block "
-"ms-1\">Kursus</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.embed_slide
 msgid ""
-"<i class=\"oi\" data-icon=\"share\" aria-label=\"Share\" title=\"Share\"/>\n"
+"<i class=\"oi\" data-icon=\"share\" role=\"img\" aria-label=\"Share\" "
+"title=\"Share\"/>\n"
 "                                            Share"
 msgstr ""
-"<i class=\"oi\" data-icon=\"share\" aria-label=\"Share\" title=\"Share\"/>\n"
-"                                            Share"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.embed_slide_forbidden
@@ -921,7 +991,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_my
 msgid ""
 "<small class=\"text-muted d-none d-md-inline\"><i class=\"oi me-1\" data-"
-"icon=\"check\" role=\"img\"/>You are enrolled</small>"
+"icon=\"check\" role=\"img\" aria-hidden=\"true\"/>You are enrolled</small>"
 msgstr ""
 
 #. module: website_slides
@@ -939,23 +1009,17 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_main
 msgid ""
 "<small><span class=\"badge text-bg-success fw-normal\"><i class=\"oi\" data-"
-"icon=\"check\"/> Completed</span></small>"
+"icon=\"check\" role=\"img\" aria-hidden=\"true\"/> Completed</span></small>"
 msgstr ""
-"<small><span class=\"badge text-bg-success fw-normal\"><i class=\"oi\" data-"
-"icon=\"check\"/> Selesai</span></small>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list_sample
 msgid ""
 "<span class=\"badge fw-bold m-1 text-bg-warning\">\n"
 "                            <i class=\"oi oi-filled oi-fw\" data-"
-"icon=\"flag\"/> 10 xp\n"
+"icon=\"flag\" role=\"img\" aria-hidden=\"true\"/> 10 xp\n"
 "                        </span>"
 msgstr ""
-"<span class=\"badge fw-bold m-1 text-bg-warning\">\n"
-"                            <i class=\"oi oi-filled oi-fw\" data-"
-"icon=\"flag\"/> 10 xp\n"
-"                        </span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list_sample
@@ -992,17 +1056,15 @@ msgstr "<span class=\"badge text-bg-success fw-normal m-1\">Pratinjau</span>"
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_my
 msgid ""
 "<span class=\"d-none d-md-inline me-2 me-md-0\">Start now</span><i "
-"class=\"oi d-md-none\" data-icon=\"east\" aria-hidden=\"true\"/>"
+"class=\"oi d-md-none\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
 msgid ""
 "<span class=\"d-none d-sm-inline-block\">Next</span> <i class=\"oi ms-2\" "
-"data-icon=\"chevron_forward\"/>"
+"data-icon=\"chevron_forward\" role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
-"<span class=\"d-none d-sm-inline-block\">Berikutnya</span> <i class=\"oi "
-"ms-2\" data-icon=\"chevron_forward\"/>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_main
@@ -1013,7 +1075,7 @@ msgstr "<span class=\"fw-normal\">Perbaruan terakhir:</span>"
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_my
 msgid ""
 "<span class=\"me-2 d-none d-md-inline\">Continue</span><i class=\"oi\" data-"
-"icon=\"east\" aria-hidden=\"true\"/>"
+"icon=\"east\" role=\"img\" aria-hidden=\"true\"/>"
 msgstr ""
 
 #. module: website_slides
@@ -1043,7 +1105,7 @@ msgstr "<span class=\"o_stat_text\">Embed Views</span>"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.res_config_settings_view_form
 msgid ""
-"<span class=\"oi\" data-icon=\"east\"/>\n"
+"<span class=\"oi\" data-icon=\"east\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                                        Create a Google Project and Get a Key"
 msgstr ""
 
@@ -1055,11 +1117,9 @@ msgstr "<span class=\"p-2\">Konten Kursus</span>"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_card_information_badge
 msgid ""
-"<span class=\"position-absolute top-0 badge bg-secondary mt-2 ms-2\">New "
-"Content</span>"
+"<span class=\"position-absolute pe-none top-0 badge bg-secondary mt-2 "
+"ms-2\">New Content</span>"
 msgstr ""
-"<span class=\"position-absolute top-0 badge bg-secondary mt-2 ms-2\">Konten "
-"Baru</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
@@ -1126,31 +1186,20 @@ msgstr "<span class=\"text-muted\">Bagian-bagian computer science</span>"
 msgid ""
 "<span id=\"first\" class=\"me-1 me-sm-2\" title=\"First slide\" aria-"
 "label=\"First slide\" role=\"button\"><i class=\"oi\" data-"
-"icon=\"skip_previous\"/></span>\n"
+"icon=\"skip_previous\" role=\"img\" aria-hidden=\"true\"/></span>\n"
 "                                        <span id=\"previous\" class=\"mx-1 "
 "mx-sm-2\" title=\"Previous slide\" aria-label=\"Previous slide\" "
-"role=\"button\"><i class=\"oi oi-filled\" data-icon=\"arrow_circle_left\"/></"
-"span>\n"
+"role=\"button\"><i class=\"oi oi-filled\" data-icon=\"arrow_circle_left\" "
+"role=\"img\" aria-hidden=\"true\"/></span>\n"
 "                                        <span id=\"next\" class=\"mx-1 mx-"
 "sm-2\" title=\"Next slide\" aria-label=\"Next slide\" role=\"button\"><i "
-"class=\"oi oi-filled\" data-icon=\"arrow_circle_right\"/></span>\n"
+"class=\"oi oi-filled\" data-icon=\"arrow_circle_right\" role=\"img\" aria-"
+"hidden=\"true\"/></span>\n"
 "                                        <span id=\"last\" class=\"mx-1 mx-"
 "sm-2\" title=\"Last slide\" aria-label=\"Last slide\" role=\"button\"><i "
-"class=\"oi\" data-icon=\"skip_next\"/></span>"
+"class=\"oi\" data-icon=\"skip_next\" role=\"img\" aria-hidden=\"true\"/></"
+"span>"
 msgstr ""
-"<span id=\"first\" class=\"me-1 me-sm-2\" title=\"First slide\" aria-"
-"label=\"First slide\" role=\"button\"><i class=\"oi\" data-"
-"icon=\"skip_previous\"/></span>\n"
-"                                        <span id=\"previous\" class=\"mx-1 "
-"mx-sm-2\" title=\"Previous slide\" aria-label=\"Previous slide\" "
-"role=\"button\"><i class=\"oi oi-filled\" data-icon=\"arrow_circle_left\"/></"
-"span>\n"
-"                                        <span id=\"next\" class=\"mx-1 mx-"
-"sm-2\" title=\"Next slide\" aria-label=\"Next slide\" role=\"button\"><i "
-"class=\"oi oi-filled\" data-icon=\"arrow_circle_right\"/></span>\n"
-"                                        <span id=\"last\" class=\"mx-1 mx-"
-"sm-2\" title=\"Last slide\" aria-label=\"Last slide\" role=\"button\"><i "
-"class=\"oi\" data-icon=\"skip_next\"/></span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.embed_slide
@@ -1158,14 +1207,9 @@ msgid ""
 "<span id=\"fullscreen\" class=\"ms-1 ms-sm-2\" title=\"View fullscreen\" "
 "aria-label=\"Fullscreen\" role=\"button\">\n"
 "                                            <i class=\"oi\" data-"
-"icon=\"open_with\"/>\n"
+"icon=\"open_with\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                                        </span>"
 msgstr ""
-"<span id=\"fullscreen\" class=\"ms-1 ms-sm-2\" title=\"View fullscreen\" "
-"aria-label=\"Fullscreen\" role=\"button\">\n"
-"                                            <i class=\"oi\" data-"
-"icon=\"open_with\"/>\n"
-"                                        </span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.embed_slide
@@ -1173,24 +1217,14 @@ msgid ""
 "<span id=\"zoomout\" class=\"d-inline ms-2 me-2\" title=\"Zoom out\" aria-"
 "label=\"Zoom out\" role=\"button\">\n"
 "                                            <i class=\"oi\" data-"
-"icon=\"zoom_out\"/>\n"
+"icon=\"zoom_out\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                                        </span>\n"
 "                                        <span id=\"zoomin\" class=\"d-"
 "inline\" title=\"Zoom in\" aria-label=\"Zoom in\" role=\"button\">\n"
 "                                            <i class=\"oi\" data-"
-"icon=\"zoom_in\"/>\n"
+"icon=\"zoom_in\" role=\"img\" aria-hidden=\"true\"/>\n"
 "                                        </span>"
 msgstr ""
-"<span id=\"zoomout\" class=\"d-inline ms-2 me-2\" title=\"Zoom out\" aria-"
-"label=\"Zoom out\" role=\"button\">\n"
-"                                            <i class=\"oi\" data-"
-"icon=\"zoom_out\"/>\n"
-"                                        </span>\n"
-"                                        <span id=\"zoomin\" class=\"d-"
-"inline\" title=\"Zoom in\" aria-label=\"Zoom in\" role=\"button\">\n"
-"                                            <i class=\"oi\" data-"
-"icon=\"zoom_in\"/>\n"
-"                                        </span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_view_kanban
@@ -1441,7 +1475,7 @@ msgstr "Hak Akses"
 #. module: website_slides
 #: model:portal.entry,description:website_slides.portal_slides_client
 msgid "Access all your e-learning courses"
-msgstr ""
+msgstr "Akses semua kursus e-learning Anda"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_partner_view_tree
@@ -1551,7 +1585,7 @@ msgstr "Tambahkan Tag"
 #. odoo-javascript
 #: code:addons/website_slides/static/src/interactions/category_add.js:0
 msgid "Add a section"
-msgstr "Add a section"
+msgstr "Tambahkan bagian"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_tag_group_view_form
@@ -1652,16 +1686,10 @@ msgid ""
 "All the courses you attend will appear here. <br/>\n"
 "                        <a href=\"/slides/\" class=\"btn-link "
 "o_translate_inline\">\n"
-"                            <i class=\"oi\" data-icon=\"arrow_forward\"/> "
-"Start Learning\n"
+"                            <i class=\"oi\" data-icon=\"arrow_forward\" "
+"role=\"img\" aria-hidden=\"true\"/> Start Learning\n"
 "                        </a>"
 msgstr ""
-"Semua kursus yang Anda ikuti akan muncul di sini. <br/>\n"
-"                        <a href=\"/slides/\" class=\"btn-link "
-"o_translate_inline\">\n"
-"                            <i class=\"oi\" data-icon=\"arrow_forward\"/> "
-"Mulai Belajar\n"
-"                        </a>"
 
 #. module: website_slides
 #: model_terms:slide.channel,description:website_slides.slide_channel_demo_5_furn2
@@ -1744,6 +1772,13 @@ msgid "Answer"
 msgstr "Jawaban"
 
 #. module: website_slides
+#. odoo-javascript
+#: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_question
+msgid "Answer not set"
+msgstr ""
+
+#. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.view_slide_slide_form
 msgid "Answers"
 msgstr "Jawaban"
@@ -1790,14 +1825,12 @@ msgstr "Diarsipkan"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/interactions/slide_archive.js:0
-#: code:addons/website_slides/static/src/xml/slide_management.xml:0
 msgid "Are you sure you want to archive this content?"
 msgstr "Apakah Anda yakin ingin mengarsip konten ini?"
 
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/interactions/category_delete.js:0
-#: code:addons/website_slides/static/src/xml/slide_management.xml:0
 msgid "Are you sure you want to delete this category?"
 msgstr "Apakah Anda yakin ingin menghapus kategori ini?"
 
@@ -1954,6 +1987,12 @@ msgstr "Dapatkan notifikasi saat konten baru ditambahkan."
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel_invite__body_has_template_value
 msgid "Body content is the same as the template"
 msgstr "Konten badan sama dengan templat"
+
+#. module: website_slides
+#. odoo-python
+#: code:addons/website_slides/models/website.py:0
+msgid "Browse Courses"
+msgstr ""
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__can_comment
@@ -2280,12 +2319,6 @@ msgid "Community hero"
 msgstr "Pahlawan komunitas"
 
 #. module: website_slides
-#: model:ir.model.fields,field_description:website_slides.field_res_partner__slide_channel_company_count
-#: model:ir.model.fields,field_description:website_slides.field_res_users__slide_channel_company_count
-msgid "Company Course Count"
-msgstr "Jumlah Kursus Perusahaan"
-
-#. module: website_slides
 #: model:slide.slide,name:website_slides.slide_slide_demo_3_0
 #: model_terms:slide.slide,description:website_slides.slide_slide_demo_3_0
 msgid "Comparing Hardness of Wood Species"
@@ -2305,6 +2338,7 @@ msgstr "Selesaikan profil Anda"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide_partner__completed
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_card
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_partner_view_search
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_partner_view_search
 msgid "Completed"
@@ -2520,6 +2554,12 @@ msgid "Copy the shareable link"
 msgstr "Salin tautan yang dapat dibagi"
 
 #. module: website_slides
+#. odoo-javascript
+#: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
+msgid "Correct answer"
+msgstr ""
+
+#. module: website_slides
 #: model:slide.answer,comment:website_slides.slide_slide_demo_1_4_question_0_0
 #: model:slide.answer,comment:website_slides.slide_slide_demo_2_0_question_0_1
 #: model:slide.answer,comment:website_slides.slide_slide_demo_2_0_question_1_1
@@ -2545,6 +2585,11 @@ msgstr "Betul! Selamat Anda memiliki waktu tambahan"
 #: model:slide.answer,comment:website_slides.slide_slide_demo_5_3_question_0_0
 msgid "Correct! You did it!"
 msgstr "Selamat! Anda berhasil!"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_question
+msgid "Correst answer"
+msgstr ""
 
 #. module: website_slides
 #. odoo-python
@@ -2682,12 +2727,12 @@ msgstr "Tipe Kursus"
 #: model:ir.model.fields,field_description:website_slides.field_website_visitor__visitor_slide_channel_count
 #: model_terms:ir.ui.view,arch_db:website_slides.website_slides_visitor_view_form
 msgid "Course Views"
-msgstr ""
+msgstr "Penayangan Kursus"
 
 #. module: website_slides
 #: model:ir.actions.act_window,name:website_slides.website_slides_visitor_slide_channel_action
 msgid "Course Views History"
-msgstr ""
+msgstr "Riwayat Penayangan Kursus"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__karma_gen_channel_finish
@@ -2729,6 +2774,8 @@ msgstr "Kursus: %s"
 #: model:ir.ui.menu,name:website_slides.website_slides_menu_courses_courses
 #: model:ir.ui.menu,name:website_slides.website_slides_menu_report_courses
 #: model:portal.entry,name:website_slides.portal_slides_client
+#: model:website.menu,name:website_slides.190_website_menu_slides
+#: model:website.menu,name:website_slides.191_website_menu_slides
 #: model:website.menu,name:website_slides.website_menu_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_nav
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_search_bar
@@ -3293,6 +3340,12 @@ msgstr "Masukkan setidaknya dua kemungkinan <b>Jawaban</b>."
 #: code:addons/website_slides/static/src/js/tours/slides_tour.js:0
 msgid "Enter your <b>Question</b>. Be clear and concise."
 msgstr "Masukkan <b>Pertanyaan</b> Anda. Singkat dan jelas."
+
+#. module: website_slides
+#. odoo-javascript
+#: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
+msgid "Error"
+msgstr ""
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_question__answers_validation_error
@@ -4239,7 +4292,7 @@ msgstr "Pencapaian terkini"
 #. module: website_slides
 #: model:website.snippet.filter,name:website_slides.dynamic_filter_latest_courses
 msgid "Latest eLearning Courses"
-msgstr ""
+msgstr "Kursus eLearning Terbaru"
 
 #. module: website_slides
 #. odoo-javascript
@@ -4268,6 +4321,8 @@ msgstr "Pelajari dasar-dasar berkebun!"
 #: model_terms:slide.slide,description:website_slides.slide_slide_demo_5_1
 msgid "Learn to identify quality wood in order to create solid furniture."
 msgstr ""
+"Pelajari cara mengidentifikasi kayu berkualitas untuk membuat furnitur yang "
+"kokoh."
 
 #. module: website_slides
 #. odoo-javascript
@@ -4382,7 +4437,7 @@ msgstr "Kategori Pohon Utama"
 #. module: website_slides
 #: model:ir.module.module,summary:base.module_website_slides
 msgid "Manage and publish an eLearning platform"
-msgstr ""
+msgstr "Kelola dan terbitkan platform eLearning"
 
 #. module: website_slides
 #: model:res.groups,name:website_slides.group_website_slides_manager
@@ -4424,7 +4479,7 @@ msgstr "Tandai jawaban yang benar dengan memberikan tanda <b>benar</b>."
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_channel__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Ikon Material Symbols, misalnya checklist"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_sidebar
@@ -4458,7 +4513,7 @@ msgstr "Gabung Wizard Partner"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_mail_message
 msgid "Message"
-msgstr ""
+msgstr "Pesan"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__message_has_error
@@ -4695,7 +4750,7 @@ msgstr "Tidak ada konten yang ditemukan menggunakan pencarian Anda"
 #. module: website_slides
 #: model_terms:ir.actions.act_window,help:website_slides.website_slides_visitor_slide_channel_action
 msgid "No course views yet for this visitor"
-msgstr ""
+msgstr "Belum ada tayangan kursus untuk pengunjung ini"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_search_results
@@ -4751,7 +4806,7 @@ msgstr "Tidak Dipublikasikan"
 #: model:ir.model.fields.selection,name:website_slides.selection__slide_channel_partner__member_status__joined
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_partner_view_search
 msgid "Not Started"
-msgstr ""
+msgstr "Belum Dimulai"
 
 #. module: website_slides
 #. odoo-python
@@ -5290,6 +5345,11 @@ msgid "Rendering Model"
 msgstr "Model Rendering"
 
 #. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.lesson_content_quiz_question
+msgid "Reorder question"
+msgstr ""
+
+#. module: website_slides
 #: model:ir.ui.menu,name:website_slides.website_slides_menu_report
 msgid "Reporting"
 msgstr "Laporan"
@@ -5656,6 +5716,11 @@ msgid "Set file permissions to"
 msgstr "Tetapkan izin file menjadi"
 
 #. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.courses_search_bar
+msgid "Set filters"
+msgstr ""
+
+#. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_dialog.xml:0
 msgid "Set permissions to"
@@ -5729,8 +5794,8 @@ msgstr "Share di Social Media"
 #. module: website_slides
 #. odoo-javascript
 #: code:addons/website_slides/static/src/js/public/components/slide_share_dialog/slide_share_dialog.xml:0
-msgid "Share on Whatsapp"
-msgstr "Share di Whatsapp"
+msgid "Share on WhatsApp"
+msgstr ""
 
 #. module: website_slides
 #. odoo-javascript
@@ -5765,6 +5830,11 @@ msgstr "Sheet (Excel, Google Sheet, ...)"
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__description_short
 msgid "Short Description"
 msgstr "Keterangan Singkat"
+
+#. module: website_slides
+#: model_terms:ir.ui.view,arch_db:website_slides.slide_aside_training
+msgid "Show / Hide course content"
+msgstr ""
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__visibility
@@ -5814,12 +5884,12 @@ msgstr "Slide / Partner decorated m2m"
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_website_track__slide_channel_id
 msgid "Slide Channel"
-msgstr ""
+msgstr "Saluran Slide"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide__slide_icon_class
 msgid "Slide Icon oi-class"
-msgstr ""
+msgstr "Slide Icon oi-class"
 
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_slide_answer
@@ -5978,11 +6048,9 @@ msgstr "Informasi subscriber"
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_slide__slide_type
 msgid ""
-"Subtype of the slide category, allows more precision on the actual file "
-"type / source type."
+"Subtype of the slide category, allowing more precision on the specific file "
+"type or source type."
 msgstr ""
-"Subtipe untuk kategori slide, memungkinkan akurasi lebih baik untuk tipe "
-"file/sumber yang sebenarnya."
 
 #. module: website_slides
 #. odoo-javascript
@@ -6391,7 +6459,7 @@ msgstr "Total View"
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_website_visitor__visitor_slide_channel_count
 msgid "Total number of views on courses"
-msgstr ""
+msgstr "Jumlah total penayangan kursus"
 
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_gamification_karma_tracking
@@ -6582,7 +6650,7 @@ msgstr "Digunakan untuk mendekorasi tampilan kanban"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_res_users
 msgid "User"
-msgstr "Pengguna"
+msgstr "User"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide__user_vote
@@ -6655,7 +6723,7 @@ msgstr "Lihat kursus"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.dynamic_filter_template_slide_channel_card
 msgid "View {{0}}"
-msgstr ""
+msgstr "Lihat {{0}}"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_view_kanban
@@ -6696,12 +6764,12 @@ msgstr "Terlihat pada website saat ini"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_website_track
 msgid "Visited Page"
-msgstr ""
+msgstr "Halaman yang Dikunjungi"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.website_slides_visitor_page_view_tree
 msgid "Visitor Course Views History"
-msgstr ""
+msgstr "Riwayat Kursus yang Dilihat Pengunjung"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__total_views
@@ -6782,7 +6850,7 @@ msgstr "URL Websi8te"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_website_visitor
 msgid "Website Visitor"
-msgstr ""
+msgstr "Pengunjung Website"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__website_meta_description
@@ -6909,6 +6977,12 @@ msgstr ""
 "Tulis satu atau dua paragraf mendeskripsikan produk, layanan atau fitur "
 "tertentu milik Anda.<br> Agar sukses konten Anda harus berguna untuk pembaca "
 "Anda"
+
+#. module: website_slides
+#. odoo-javascript
+#: code:addons/website_slides/static/src/xml/slide_quiz.xml:0
+msgid "Wrong answer"
+msgstr ""
 
 #. module: website_slides
 #. odoo-javascript
