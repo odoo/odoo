@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<template id="s_card_slider" name="Card Slider">
+    <section class="s_card_slider_wrapper pt48 pb48 overflow-hidden">
+        <t t-set="uniq" t-value="datetime.datetime.now().microsecond"/>
+        <div t-attf-id="myCardSlider{{uniq}}" class="carousel-dark s_card_slider s_carousel_default o_card_slider_loop container o_displayed_items_4 d-flex flex-column-reverse gap-3" role="region" aria-roledescription="card slider">
+            <!-- Controls -->
+            <div class="s_card_slider_arrows_wrapper gap-2">
+                <button class="carousel-control-prev s_card_slider_arrow_prev position-relative w-auto o_not_editable" t-attf-aria-controls="myCardSlider{{uniq}}_inner" aria-label="Previous" title="Previous">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"/>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next s_card_slider_arrow_next position-relative w-auto o_not_editable" t-attf-aria-controls="myCardSlider{{uniq}}_inner" aria-label="Next" title="Next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"/>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+            <!-- Content -->
+            <div class="s_card_slider_inner d-flex overflow-x-auto" t-attf-id="myCardSlider{{uniq}}_inner" aria-live="off">
+                <!-- #01 -->
+                <div class="s_card_slider_item flex-shrink-0" data-name="Card" t-attf-id="myCardSlider{{uniq}}_1" role="tabpanel" aria-roledescription="slide">
+                    <div class="s_card s_card_slider_card card o_no_save o_cc o_cc5 align-items-stretch w-100 h-100 m-0 rounded-3 border oe_unremovable oe_img_bg o_bg_img_center o_bg_img_origin_border_box o_colored_level" style="--box-border-left-width: 0px; --box-border-bottom-width: 0px; --box-border-right-width: 0px; --box-border-top-width: 0px; background-image: url(/web/image/website.set_2_square_md_1)" data-vxml="001" data-snippet="s_card">
+                        <div class="o_we_bg_filter bg-black-50"/>
+                        <div class="card-body" style="text-align: center;">
+                            <p><br/></p>
+                            <h2 class="card-title h3-fs" style="text-align: center;">#1</h2>
+                            <p class="card-text" style="text-align: center;">A card is a flexible and extensible content container. It includes colors and powerful display options.</p>
+                            <a href="#" class="btn btn-secondary">Read More</a>
+                            <p><br/></p>
+                        </div>
+                    </div>
+                </div>
+                <!-- #02 -->
+                <div class="s_card_slider_item flex-shrink-0" data-name="Card" t-attf-id="myCardSlider{{uniq}}_2" role="tabpanel" aria-roledescription="slide">
+                    <div class="s_card s_card_slider_card card o_no_save o_cc o_cc5 align-items-stretch w-100 h-100 m-0 rounded-3 border oe_unremovable oe_img_bg o_bg_img_center o_bg_img_origin_border_box o_colored_level" style="--box-border-left-width: 0px; --box-border-bottom-width: 0px; --box-border-right-width: 0px; --box-border-top-width: 0px; background-image: url(/web/image/website.set_2_square_md_2)" data-vxml="001" data-snippet="s_card">
+                        <div class="o_we_bg_filter bg-black-50"/>
+                        <div class="card-body" style="text-align: center;">
+                            <p><br/></p>
+                            <h2 class="card-title h3-fs" style="text-align: center;">#2</h2>
+                            <p class="card-text" style="text-align: center;">A card is a flexible and extensible content container. It includes colors and powerful display options.</p>
+                            <a href="#" class="btn btn-secondary">Read More</a>
+                            <p><br/></p>
+                        </div>
+                    </div>
+                </div>
+                <!-- #03 -->
+                <div class="s_card_slider_item flex-shrink-0" data-name="Card" t-attf-id="myCardSlider{{uniq}}_3" role="tabpanel" aria-roledescription="slide">
+                    <div class="s_card s_card_slider_card card o_no_save o_cc o_cc5 align-items-stretch w-100 h-100 m-0 rounded-3 border oe_unremovable oe_img_bg o_bg_img_center o_bg_img_origin_border_box o_colored_level" style="--box-border-left-width: 0px; --box-border-bottom-width: 0px; --box-border-right-width: 0px; --box-border-top-width: 0px; background-image: url(/web/image/website.set_2_square_md_3)" data-vxml="001" data-snippet="s_card">
+                        <div class="o_we_bg_filter bg-black-50"/>
+                        <div class="card-body" style="text-align: center;">
+                            <p><br/></p>
+                            <h2 class="card-title h3-fs" style="text-align: center;">#3</h2>
+                            <p class="card-text" style="text-align: center;">A card is a flexible and extensible content container. It includes colors and powerful display options.</p>
+                            <a href="#" class="btn btn-secondary">Read More</a>
+                            <p><br/></p>
+                        </div>
+                    </div>
+                </div>
+                <!-- #04 -->
+                <div class="s_card_slider_item flex-shrink-0" data-name="Card" t-attf-id="myCardSlider{{uniq}}_4" role="tabpanel" aria-roledescription="slide">
+                    <div class="s_card s_card_slider_card card o_no_save o_cc o_cc5 align-items-stretch w-100 h-100 m-0 rounded-3 border oe_unremovable oe_img_bg o_bg_img_center o_bg_img_origin_border_box o_colored_level" style="--box-border-left-width: 0px; --box-border-bottom-width: 0px; --box-border-right-width: 0px; --box-border-top-width: 0px; background-image: url(/web/image/website.set_2_square_md_4)" data-vxml="001" data-snippet="s_card">
+                        <div class="o_we_bg_filter bg-black-50"/>
+                        <div class="card-body" style="text-align: center;">
+                            <p><br/></p>
+                            <h2 class="card-title h3-fs" style="text-align: center;">#4</h2>
+                            <p class="card-text" style="text-align: center;">A card is a flexible and extensible content container. It includes colors and powerful display options.</p>
+                            <a href="#" class="btn btn-secondary">Read More</a>
+                            <p><br/></p>
+                        </div>
+                    </div>
+                </div>
+                <!-- #05 -->
+                <div class="s_card_slider_item flex-shrink-0" data-name="Card" t-attf-id="myCardSlider{{uniq}}_5" role="tabpanel" aria-roledescription="slide">
+                    <div class="s_card s_card_slider_card card o_no_save o_cc o_cc5 align-items-stretch w-100 h-100 m-0 rounded-3 border oe_unremovable oe_img_bg o_bg_img_center o_bg_img_origin_border_box o_colored_level" style="--box-border-left-width: 0px; --box-border-bottom-width: 0px; --box-border-right-width: 0px; --box-border-top-width: 0px; background-image: url(/web/image/website.set_2_square_md_5)" data-vxml="001" data-snippet="s_card">
+                        <div class="o_we_bg_filter bg-black-50"/>
+                        <div class="card-body" style="text-align: center;">
+                            <p><br/></p>
+                            <h2 class="card-title h3-fs" style="text-align: center;">#5</h2>
+                            <p class="card-text" style="text-align: center;">A card is a flexible and extensible content container. It includes colors and powerful display options.</p>
+                            <a href="#" class="btn btn-secondary">Read More</a>
+                            <p><br/></p>
+                        </div>
+                    </div>
+                </div>
+                <!-- #06 -->
+                <div class="s_card_slider_item flex-shrink-0" data-name="Card" t-attf-id="myCardSlider{{uniq}}_6" role="tabpanel" aria-roledescription="slide">
+                    <div class="s_card s_card_slider_card card o_no_save o_cc o_cc5 align-items-stretch w-100 h-100 m-0 rounded-3 border oe_unremovable oe_img_bg o_bg_img_center o_bg_img_origin_border_box o_colored_level" style="--box-border-left-width: 0px; --box-border-bottom-width: 0px; --box-border-right-width: 0px; --box-border-top-width: 0px; background-image: url(/web/image/website.set_2_square_md_6)" data-vxml="001" data-snippet="s_card">
+                        <div class="o_we_bg_filter bg-black-50"/>
+                        <div class="card-body" style="text-align: center;">
+                            <p><br/></p>
+                            <h2 class="card-title h3-fs" style="text-align: center;">#6</h2>
+                            <p class="card-text" style="text-align: center;">A card is a flexible and extensible content container. It includes colors and powerful display options.</p>
+                            <a href="#" class="btn btn-secondary">Read More</a>
+                            <p><br/></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<asset id="website.s_card_slider_000_scss" name="Card Slider 000 SCSS">
+    <bundle>web.assets_frontend</bundle>
+    <path>website/static/src/snippets/s_card_slider/000.scss</path>
+</asset>
+
+</odoo>

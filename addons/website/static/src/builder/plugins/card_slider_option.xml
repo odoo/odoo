@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="website.CardSliderOption">
+    <BuilderRow label.translate="Card">
+        <BuilderButton type="'success'" title.translate="Add Card" action="'addCardSliderItem'">Add Card</BuilderButton>
+    </BuilderRow>
+    <BuilderRow label.translate="Displayed cards" tooltip.translate="Number of cards fully visible at once">
+        <BuilderSelect>
+            <BuilderSelectItem classAction="''">1</BuilderSelectItem>
+            <BuilderSelectItem classAction="'o_displayed_items_2'">2</BuilderSelectItem>
+            <BuilderSelectItem classAction="'o_displayed_items_3'">3</BuilderSelectItem>
+            <BuilderSelectItem classAction="'o_displayed_items_4'">4</BuilderSelectItem>
+            <BuilderSelectItem classAction="'o_displayed_items_5'">5</BuilderSelectItem>
+        </BuilderSelect>
+    </BuilderRow>
+    <BuilderRow label.translate="Arrows">
+        <BuilderSelect>
+            <BuilderSelectItem classAction="'s_carousel_default'">Default</BuilderSelectItem>
+            <BuilderSelectItem classAction="'s_carousel_boxed'">Boxed</BuilderSelectItem>
+            <BuilderSelectItem classAction="'s_carousel_rounded'">Rounded</BuilderSelectItem>
+            <BuilderSelectItem id="'card_slider_arrows_hidden_opt'" classAction="'s_carousel_arrows_hidden'">Hidden</BuilderSelectItem>
+        </BuilderSelect>
+    </BuilderRow>
+    <BuilderContext t-if="!this.isActiveItem('card_slider_arrows_hidden_opt')">
+        <BuilderRow label.translate="Style" level="1">
+            <BuilderSelect>
+                <BuilderSelectItem classAction="''">Regular</BuilderSelectItem>
+                <BuilderSelectItem classAction="'carousel-dark'">Inverted colors</BuilderSelectItem>
+            </BuilderSelect>
+        </BuilderRow>
+        <BuilderRow label.translate="Position" level="1">
+            <BuilderSelect>
+                <BuilderSelectItem classAction="'flex-column'">Top</BuilderSelectItem>
+                <BuilderSelectItem classAction="'flex-column-reverse'">Bottom</BuilderSelectItem>
+            </BuilderSelect>
+        </BuilderRow>
+        <BuilderRow label.translate="Alignment" level="1" applyTo="'.s_card_slider_arrows_wrapper'">
+            <BuilderSelect>
+                <BuilderSelectItem classAction="''">Left</BuilderSelectItem>
+                <BuilderSelectItem classAction="'justify-content-center'">Centered</BuilderSelectItem>
+                <BuilderSelectItem classAction="'justify-content-end'">Right</BuilderSelectItem>
+            </BuilderSelect>
+        </BuilderRow>
+    </BuilderContext>
+    <BuilderRow label.translate="Infinite Loop" tooltip.translate="Go back to the first card after the last one with the arrows, and the other way around">
+        <BuilderCheckbox classAction="'o_card_slider_loop'"/>
+    </BuilderRow>
+    <BuilderRow label.translate="Spacing" tooltip.translate="Spacing between cards">
+        <BuilderRange styleAction="'--card-slider-items-gap'" max="64" min="0" step="4" unit="'px'"/>
+    </BuilderRow>
+    <BuilderRow label.translate="Items Roundness" tooltip.translate="Applies to all items" applyTo="'.s_card_slider_card'">
+        <BuilderRange action="'setClassRange'" actionParam="['rounded-0','rounded-1','rounded-2','rounded-3','rounded-4','rounded-5']" max="5"/>
+    </BuilderRow>
+</t>
+
+<t t-name="website.CardSliderItemOption">
+    <BuilderRow label.translate="Re-order" disabled="!this.state.hasMultiItems">
+        <BuilderButtonGroup preview="false" action="'setCardSliderItemPosition'">
+            <BuilderButton ltrRtlMapping="'first-last'" isLabelLinkedToContent="true"
+                icon="'keyboard_double_arrow_left'"
+                title.translate="Move to first"
+                actionValue="'first'"
+                className="!this.state.hasMultiItems || this.state.isFirstItem ? 'disabled' : ''"/>
+            <BuilderButton ltrRtlMapping="'prev-next'" isLabelLinkedToContent="true"
+                icon="'keyboard_arrow_left'"
+                title.translate="Move to previous"
+                actionValue="'prev'"
+                className="!this.state.hasMultiItems ? 'disabled' : ''"/>
+            <BuilderButton ltrRtlMapping="'prev-next'" isLabelLinkedToContent="true"
+                icon="'keyboard_arrow_right'"
+                title.translate="Move to next"
+                actionValue="'next'"
+                className="!this.state.hasMultiItems ? 'disabled' : ''"/>
+            <BuilderButton ltrRtlMapping="'first-last'" isLabelLinkedToContent="true"
+                icon="'keyboard_double_arrow_right'"
+                title.translate="Move to last"
+                actionValue="'last'"
+                className="!this.state.hasMultiItems || this.state.isLastItem ? 'disabled' : ''"/>
+        </BuilderButtonGroup>
+    </BuilderRow>
+</t>
+
+<t t-name="website.CardSliderItemHeaderMiddleButtons">
+    <t t-set="backward">Move Backward</t>
+    <t t-set="forward">Move Forward</t>
+    <t t-set="slidePrev" t-value="() => this.slide('prev')"/>
+    <t t-set="slideNext" t-value="() => this.slide('next')"/>
+    <t t-set="sameLangDir" t-value="this.env.langDir.content === this.env.langDir.builder"/>
+    <button class="oi oi-fw o_hb_btn btn ms-0 me-1"
+            data-icon="keyboard_arrow_left"
+            t-att-disabled="!this.state.hasMultiItems"
+            t-att-title="sameLangDir ? backward : forward"
+            t-att-aria-label="sameLangDir ? backward : forward"
+            t-on-click="sameLangDir ? slidePrev : slideNext"/>
+    <button class="oi oi-fw o_hb_btn btn me-1"
+            data-icon="keyboard_arrow_right"
+            t-att-disabled="!this.state.hasMultiItems"
+            t-att-title="sameLangDir ? forward : backward"
+            t-att-aria-label="sameLangDir ? forward : backward"
+            t-on-click="sameLangDir ? slideNext : slidePrev"/>
+    <button class="oi oi-fw o_hb_btn btn btn-success-color-hover ms-0 me-1"
+            data-icon="add"
+            title="Add Card"
+            aria-label="Add Card"
+            t-on-click="this.addSlide"/>
+    <button class="oi oi-fw o_hb_btn btn btn-danger-color-hover"
+            data-icon="remove"
+            t-att-disabled="!this.state.hasMultiItems"
+            title="Remove Card"
+            aria-label="Remove Card"
+            t-on-click="this.removeSlide"/>
+</t>
+
+<t t-inherit="website.BuilderOptions" t-inherit-mode="extension">
+    <xpath expr="//t[@id='snippet_specific_options']" position="after">
+        <card_slider_option
+            template="website.CardSliderOption"
+            selector="section"
+            applyTo=".s_card_slider"/>
+        <card_slider_item_option title="Card" selector=".s_card_slider_card"/>
+    </xpath>
+</t>
+
+</templates>
