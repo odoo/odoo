@@ -290,7 +290,8 @@ export class X2ManyField extends Component {
     }
 
     async onAdd({ context, editable } = {}) {
-        context = makeContext([this.props.context, context]);
+        const controlContext = makeContext([context], this.props.context);
+        context = makeContext([this.props.context, controlContext]);
         if (this.isMany2Many) {
             const domain = getFieldDomain(this.props.record, this.props.name, this.props.domain);
             const { string } = this.props;
@@ -306,7 +307,7 @@ export class X2ManyField extends Component {
                 await this.list.leaveEditMode({ canAbandon: false });
             }
             if (!this.list.editedRecord) {
-                return this.addInLine({ context, editable });
+                return this.addInLine({ context: controlContext, editable });
             }
             return;
         }
