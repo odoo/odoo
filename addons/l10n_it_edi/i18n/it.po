@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.5a1+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 18:13+0000\n"
+"POT-Creation-Date: 2026-12-04 18:19+0000\n"
 "PO-Revision-Date: 2026-08-31 12:56+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -26,6 +26,8 @@ msgid ""
 "\n"
 "E-invoice implementation\n"
 msgstr ""
+"\n"
+"Implementazione fattura elettronica\n"
 
 #. module: l10n_it_edi
 #: model:ir.model.fields,help:l10n_it_edi.field_account_bank_statement_line__l10n_it_convention_code
@@ -40,32 +42,32 @@ msgstr ""
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.report_invoice_document
 msgid "<span class=\"fw-bold\">CIG: </span>"
-msgstr ""
+msgstr "<span class=\"fw-bold\">CIG: </span>"
 
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.report_invoice_document
 msgid "<span class=\"fw-bold\">CUP: </span>"
-msgstr ""
+msgstr "<span class=\"fw-bold\">CUP: </span>"
 
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.report_invoice_document
 msgid "<span class=\"fw-bold\">Issue Date: </span>"
-msgstr ""
+msgstr "<span class=\"fw-bold\">Data di emissione: </span>"
 
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.report_invoice_document
 msgid "<span class=\"fw-bold\">Order or Convention Code: </span>"
-msgstr ""
+msgstr "<span class=\"fw-bold\">Codice ordine o convenzione: </span>"
 
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.report_invoice_document
 msgid "<span class=\"fw-bold\">Transport Document(s): </span>"
-msgstr ""
+msgstr "<span class=\"fw-bold\">Documento/i di trasporto: </span>"
 
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.report_invoice_document
 msgid "<span class=\"fw-bold\">Via: </span>"
-msgstr ""
+msgstr "<span class=\"fw-bold\">Via: </span>"
 
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.res_config_settings_view_form
@@ -99,7 +101,7 @@ msgstr ""
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.report_invoice_document
 msgid "<strong>Fiscal Code: </strong>"
-msgstr ""
+msgstr "<strong>Codice fiscale: </strong>"
 
 #. module: l10n_it_edi
 #: model:ir.model.fields.selection,name:l10n_it_edi.selection__account_move__l10n_it_edi_state__accepted_by_pa_partner
@@ -124,6 +126,22 @@ msgstr "Conto EDI utente proxy"
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.report_invoice_document
 msgid "Additional information"
+msgstr "Informazioni aggiuntive"
+
+#. module: l10n_it_edi
+#: model:ir.model.fields,field_description:l10n_it_edi.field_res_partner__l10n_it_administration_reference
+#: model:ir.model.fields,field_description:l10n_it_edi.field_res_users__l10n_it_administration_reference
+msgid "Administration Reference"
+msgstr ""
+
+#. module: l10n_it_edi
+#: model:ir.model.fields,help:l10n_it_edi.field_res_partner__l10n_it_administration_reference
+#: model:ir.model.fields,help:l10n_it_edi.field_res_users__l10n_it_administration_reference
+msgid ""
+"Administrative reference (Riferimento Amministrazione) code agreed with the "
+"customer. Fill it in only when the recipient asks for it, in order to "
+"register the invoice in their system. The allowed value is between 1 to 20 "
+"characters (inclusive)."
 msgstr ""
 
 #. module: l10n_it_edi
@@ -168,6 +186,8 @@ msgstr "File allegato"
 msgid ""
 "Attachments exceed the 5mb limit. Please resize or remove some attachments."
 msgstr ""
+"Gli allegati superano il limite di 5 MB. Ridimensionare o rimuovere alcuni "
+"allegati."
 
 #. module: l10n_it_edi
 #. odoo-python
@@ -350,6 +370,7 @@ msgstr "Il codice destinatario (SDI) deve avere da 6 a 7 caratteri."
 #. module: l10n_it_edi
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_chart_template__display_name
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_edi_proxy_client_user__display_name
+#: model:ir.model.fields,field_description:l10n_it_edi.field_account_journal__display_name
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_move__display_name
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_move_send__display_name
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_payment_method_line__display_name
@@ -372,7 +393,7 @@ msgstr "Data emissione documento"
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.account_invoice_form_l10n_it
 msgid "Document Reason"
-msgstr ""
+msgstr "Motivo documento"
 
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.account_invoice_form_l10n_it
@@ -491,6 +512,7 @@ msgstr "Inoltro al partner in corso"
 #. module: l10n_it_edi
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_chart_template__id
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_edi_proxy_client_user__id
+#: model:ir.model.fields,field_description:l10n_it_edi.field_account_journal__id
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_move__id
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_move_send__id
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_payment_method_line__id
@@ -528,7 +550,7 @@ msgstr ""
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.account_invoice_form_l10n_it
 msgid "Insert your note for sdi here"
-msgstr ""
+msgstr "Inserisci qui la tua nota per SDI"
 
 #. module: l10n_it_edi
 #. odoo-python
@@ -555,7 +577,7 @@ msgstr "Le fatture devono riportare %(number)s un'imposta %(kind)s per riga."
 #. odoo-python
 #: code:addons/l10n_it_edi/models/account_move.py:0
 msgid "Invoices to check"
-msgstr ""
+msgstr "Fatture da controllare"
 
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.account_invoice_form_l10n_it
@@ -608,7 +630,12 @@ msgstr "Italia (Fattura PA)"
 #. module: l10n_it_edi
 #: model:ir.module.module,shortdesc:base.module_l10n_it_edi
 msgid "Italy - E-invoicing"
-msgstr ""
+msgstr "Italia - Fatturazione elettronica"
+
+#. module: l10n_it_edi
+#: model:ir.model,name:l10n_it_edi.model_account_journal
+msgid "Journal"
+msgstr "Registro"
 
 #. module: l10n_it_edi
 #: model:ir.model,name:l10n_it_edi.model_account_move
@@ -619,7 +646,7 @@ msgstr "Registrazione contabile"
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_bank_statement_line__l10n_it_available_document_type_ids
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_move__l10n_it_available_document_type_ids
 msgid "L10N It Available Document Type"
-msgstr ""
+msgstr "Tipo di documento disponibile L10N It"
 
 #. module: l10n_it_edi
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_bank_statement_line__l10n_it_document_type
@@ -852,7 +879,7 @@ msgstr ""
 #. module: l10n_it_edi
 #: model:ir.model.fields,field_description:l10n_it_edi.field_l10n_it_document_type__move_types
 msgid "Move Types"
-msgstr ""
+msgstr "Tipi di movimento"
 
 #. module: l10n_it_edi
 #: model:ir.model.fields,help:l10n_it_edi.field_res_partner__l10n_it_pa_index
@@ -956,7 +983,7 @@ msgstr ""
 #. module: l10n_it_edi
 #: model:ir.model,name:l10n_it_edi.model_account_payment_register
 msgid "Pay"
-msgstr ""
+msgstr "Paga"
 
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.account_invoice_form_l10n_it
@@ -972,7 +999,7 @@ msgstr "Riga metodo di pagamento"
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_bank_statement_line__l10n_it_invoice_cause
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_move__l10n_it_invoice_cause
 msgid "Payment Reason and Notes"
-msgstr ""
+msgstr "Motivo del pagamento e note"
 
 #. module: l10n_it_edi
 #. odoo-python
@@ -1080,6 +1107,7 @@ msgstr "SDI"
 #. module: l10n_it_edi
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_bank_statement_line__l10n_it_edi_state
 #: model:ir.model.fields,field_description:l10n_it_edi.field_account_move__l10n_it_edi_state
+#: model_terms:ir.ui.view,arch_db:l10n_it_edi.view_account_invoice_filter
 msgid "SDI State"
 msgstr "Stato SDI"
 
@@ -1158,34 +1186,33 @@ msgstr "Socio"
 #. odoo-python
 #: code:addons/l10n_it_edi/models/account_move.py:0
 msgid ""
-"Simplified Invoices (TD07) are generally preferred when partner address is "
-"incomplete, so please issue an ordinary invoice instead."
+"Simplified Invoices (TD07, TD08, TD09) can only be issued for a total amount "
+"of up to 400€. Please issue an ordinary invoice instead."
 msgstr ""
+"Le fatture semplificate (TD07, TD08, TD09) possono essere emesse solo per un "
+"importo totale fino a 400 €. Genera una fattura ordinaria."
 
 #. module: l10n_it_edi
 #. odoo-python
-#: code:addons/l10n_it_edi/models/account_move.py:0
+#: code:addons/l10n_it_edi/models/res_partner.py:0
 msgid ""
-"Simplified Invoices (TD07) can only be issued for a total amount of up to "
-"400€. Please issue an ordinary invoice instead."
-msgstr ""
-
-#. module: l10n_it_edi
-#. odoo-python
-#: code:addons/l10n_it_edi/models/account_move.py:0
-msgid ""
-"Simplified Invoices (TD07) can only be used with domestic partners that do "
-"not belong to the Public Administration. Please issue an ordinary invoice "
-"instead."
-msgstr ""
-
-#. module: l10n_it_edi
-#. odoo-python
-#: code:addons/l10n_it_edi/models/account_move.py:0
-msgid ""
-"Simplified Invoices (TD07) cannot be used for self-invoices. Please issue an "
+"Simplified Invoices (TD07, TD08, TD09) can only be used with domestic "
+"partners that do not belong to the Public Administration. Please issue an "
 "ordinary invoice instead."
 msgstr ""
+"Le fatture semplificate (TD07, TD08, TD09) possono essere utilizzate solo "
+"con partner nazionali che non appartengono alla Pubblica Amministrazione. "
+"Genera una fattura ordinaria."
+
+#. module: l10n_it_edi
+#. odoo-python
+#: code:addons/l10n_it_edi/models/account_move.py:0
+msgid ""
+"Simplified Invoices (TD07, TD08, TD09) cannot be used for self-invoices. "
+"Please issue an ordinary invoice instead."
+msgstr ""
+"Le fatture semplificate (TD07, TD08, TD09) non possono essere utilizzate per "
+"le autofatture. Genera una fattura ordinaria."
 
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.account_invoice_form_l10n_it
@@ -1206,7 +1233,7 @@ msgstr "Imposta di bollo"
 #. module: l10n_it_edi
 #: model_terms:ir.ui.view,arch_db:l10n_it_edi.document_tax_totals_inherit_stamp_duty
 msgid "Stamp duty"
-msgstr ""
+msgstr "Imposta di bollo"
 
 #. module: l10n_it_edi
 #. odoo-python
@@ -1287,6 +1314,7 @@ msgstr "Codice identificativo unico di gara"
 #: code:addons/l10n_it_edi/models/account_move.py:0
 msgid "The Document Reason can contain up to 600 characters (currently %s)"
 msgstr ""
+"Il motivo del documento può contenere fino a 600 caratteri (attualmente %s)"
 
 #. module: l10n_it_edi
 #. odoo-python
@@ -1675,7 +1703,7 @@ msgstr "Visualizza fattura/e"
 #. odoo-python
 #: code:addons/l10n_it_edi/models/account_move.py:0
 msgid "View invoices"
-msgstr ""
+msgstr "Visualizza fatture"
 
 #. module: l10n_it_edi
 #. odoo-python
@@ -1724,6 +1752,17 @@ msgstr "Tipo di ritenuta d'acconto. Solo per EDI contabilità italiana."
 #: code:addons/l10n_it_edi/models/account_move.py:0
 msgid "XML FatturaPA"
 msgstr "XML FatturaPA"
+
+#. module: l10n_it_edi
+#. odoo-python
+#: code:addons/l10n_it_edi/models/account_move.py:0
+msgid ""
+"You cannot reset to draft invoices that were sent to the SdI. If you need to "
+"modify them, you must issue a credit or debit note."
+msgstr ""
+"Non è possibile reimpostare a bozza le fatture che sono state inviate allo "
+"SDI. Se è necessario modificarle, è necessario emettere una nota di credito "
+"o di debito."
 
 #. module: l10n_it_edi
 #. odoo-python
@@ -2239,7 +2278,7 @@ msgstr ""
 msgid ""
 "[W] Income from tenders subject to Art. 25-ter of Presidential Decree "
 "600/1973"
-msgstr ""
+msgstr "[W] Redditi da appalti soggetti all’art. 25-ter del D.P.R. 600/1973"
 
 #. module: l10n_it_edi
 #: model:ir.model.fields.selection,name:l10n_it_edi.selection__account_tax__l10n_it_withholding_reason__x
@@ -2344,115 +2383,3 @@ msgstr "withholding_no_enasarco"
 #: code:addons/l10n_it_edi/models/res_partner.py:0
 msgid "zip"
 msgstr "CAP"
-
-#~ msgid "<b>CIG: </b>"
-#~ msgstr "<b>CIG: </b>"
-
-#~ msgid "<b>CUP: </b>"
-#~ msgstr "<b>CUP: </b>"
-
-#~ msgid "<b>Document Date: </b>"
-#~ msgstr "<b>Data documento: </b>"
-
-#~ msgid "<b>Stamp Duty: </b>"
-#~ msgstr "<b>Imposta di bollo: </b>"
-
-#~ msgid "<b>Transport Document: </b>"
-#~ msgstr "<b>Documento di trasporto: </b>"
-
-#~ msgid "<br/><b>Payment Conditions:</b>"
-#~ msgstr "<br/><b>Condizioni di pagamento:</b>"
-
-#~ msgid "Purchase"
-#~ msgstr "Acquisto"
-
-#~ msgid "Sale"
-#~ msgstr "Vendita"
-
-#~ msgid "TP01 pagamento a rate"
-#~ msgstr "TP01 pagamento a rate"
-
-#~ msgid "TP02 pagamento completo"
-#~ msgstr "TP02 pagamento completo"
-
-#~ msgid ""
-#~ "[W] Income from 2015 tinders subject to law art. 25-ter D.P.R. 600/1973"
-#~ msgstr ""
-#~ "[W] Redditi da tinder 2015 soggetti alla legge art. 25-ter D.P.R. 600/1973"
-
-#~ msgid ""
-#~ "<i class=\"fa fa-warning\" role=\"img\" title=\"EDI (Italy)\"/><span "
-#~ "class=\"mx-1\">E-invoicing (Italy)</span>"
-#~ msgstr ""
-#~ "<i class=\"fa fa-warning\" role=\"img\" title=\"EDI (Italy)\"/><span "
-#~ "class=\"mx-1\">Fatturazione elettronica (Italia)</span>"
-
-#~ msgid "Being Sent To SdI"
-#~ msgstr "In invio a SdI"
-
-#~ msgid "Dati Bollo"
-#~ msgstr "Dati Bollo"
-
-#~ msgid "FatturaPA Attachment"
-#~ msgstr "Allegato FatturaPA"
-
-#~ msgid "FatturaPA Transaction"
-#~ msgstr "Transazione FatturaPA"
-
-#~ msgid "L10N It Edi Attachment File"
-#~ msgstr "File allegato L10N It Edi"
-
-#~ msgid "L10N It Edi Header"
-#~ msgstr "Intestazione L10N It Edi"
-
-#~ msgid "Origin Document Date"
-#~ msgstr "Data documento di origine"
-
-#~ msgid "Origin Document Name"
-#~ msgstr "Nome documento di origine"
-
-#~ msgid "Origin Document Type"
-#~ msgstr "Tipo documento di origine"
-
-#~ msgid "Requires user signature"
-#~ msgstr "Richiede Firma Utente"
-
-#~ msgid "SdI Accepted, Accepted by the PA Partner"
-#~ msgstr "SdI Accettato, Accettato dal partner PA"
-
-#~ msgid "SdI Accepted, Forward to Partner Failed"
-#~ msgstr "SdI Accettato, Inoltro al partner fallito"
-
-#~ msgid "SdI Accepted, Forwarded to Partner"
-#~ msgstr "SdI Accettato, Inoltrato al partner"
-
-#~ msgid "SdI Accepted, Forwarding to Partner"
-#~ msgstr "SdI Accettato, Inoltro al partner"
-
-#~ msgid "SdI Accepted, PA Partner Expired Terms"
-#~ msgstr "SdI Accettato, Termini scaduti per il partner PA"
-
-#~ msgid "SdI Accepted, Rejected by the PA Partner"
-#~ msgstr "SdI Accettato, Rifiutato dal partner PA"
-
-#~ msgid "SdI Processing"
-#~ msgstr "SdI in elaborazione"
-
-#~ msgid "SdI Rejected"
-#~ msgstr "SdI Rifiutato"
-
-#~ msgid ""
-#~ "User description of the current state, with hints to make the flow "
-#~ "progress"
-#~ msgstr ""
-#~ "Descrizione utente dello stato attuale, con suggerimenti per far "
-#~ "progredire il flusso"
-
-#~ msgid "Bank account not found, useful informations from XML file:"
-#~ msgstr "Conto bancario non trovato, informazioni utili dal file XML:"
-
-#~ msgid "Partner not found, useful informations from XML file:"
-#~ msgstr "Partner non trovato, informazioni utili dal file XML:"
-
-#~ msgid "Payment due date invalid in XML file: %s"
-#~ msgstr "Data scadenza pagamento non valida nel file XML: %s"

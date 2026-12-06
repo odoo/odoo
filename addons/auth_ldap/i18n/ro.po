@@ -41,13 +41,13 @@ msgid ""
 "    "
 msgstr ""
 "    Filtru folosit pentru a căuta conturi de utilizator în baza de date "
-"LDAP. Este un    filtru LDAP arbitrar sub formă de șir de caractere. Orice "
-"placeholder `%s`    va fi înlocuit cu login-ul (identificatorul) furnizat de "
-"utilizator, filtrul    trebuie să conțină cel puțin un astfel de "
-"placeholder.\n"
+"LDAP. Este un    filtru LDAP arbitrar, exprimat ca șir de caractere. Orice "
+"placeholder `%s`    va fi înlocuit cu datele de conectare (identificatorul) "
+"furnizate de utilizator;    filtrul trebuie să conțină cel puțin un astfel "
+"de placeholder.\n"
 "\n"
-"    Filtrul trebuie să returneze exact un (1) rezultat, altfel "
-"autentificarea va    fi considerată invalidă.\n"
+"    Filtrul trebuie să returneze exact un rezultat; în caz contrar, "
+"conectarea va    fi considerată nevalidă.\n"
 "\n"
 "    Exemplu (atributele reale depind de serverul și configurația LDAP):\n"
 "\n"
@@ -150,17 +150,108 @@ msgid ""
 "         user to a username that does not exist in LDAP, and setup its "
 "groups\n"
 msgstr ""
+"Adaugă suport pentru autentificarea prin server LDAP.\n"
+"=====================================================\n"
+"Acest modul permite utilizatorilor să se conecteze cu numele de utilizator "
+"și parola LDAP și\n"
+"creează automat conturi Odoo pentru aceștia.\n"
+"\n"
+"**Notă:** modulul funcționează numai pe serverele pe care este instalat "
+"modulul Python ``python-ldap``.\n"
+"\n"
+"Configurare:\n"
+"------------\n"
+"După instalarea acestui modul, configurați parametrii LDAP din meniul Setări "
+"generale. Companii diferite\n"
+"pot folosi servere LDAP diferite, cu condiția să aibă\n"
+"nume de utilizator unice (numele de utilizator trebuie să fie unice în "
+"Odoo,\n"
+"inclusiv între companii).\n"
+"\n"
+"Este acceptată și conectarea anonimă la LDAP (pentru serverele LDAP care "
+"permit acest lucru):\n"
+"este suficient să lăsați necompletate câmpurile utilizatorului și parolei "
+"LDAP din configurare.\n"
+"Aceasta nu permite autentificarea anonimă a utilizatorilor; se aplică doar "
+"contului principal LDAP,\n"
+"folosit pentru a verifica dacă un utilizator există înainte de a încerca\n"
+"autentificarea acestuia.\n"
+"\n"
+"Pentru serverele LDAP care acceptă această opțiune, conexiunea poate fi "
+"securizată cu STARTTLS\n"
+"prin activarea opțiunii TLS din configurarea LDAP.\n"
+"\n"
+"Pentru alte opțiuni de configurare LDAP, consultați pagina de manual "
+"ldap.conf:\n"
+"manpage:`ldap.conf(5)`.\n"
+"\n"
+"Considerații de securitate:\n"
+"---------------------------\n"
+"Parolele LDAP ale utilizatorilor nu sunt stocate niciodată în baza de date "
+"Odoo. Serverul LDAP\n"
+"este interogat de fiecare dată când un utilizator trebuie autentificat. "
+"Parola nu este duplicată,\n"
+"iar parolele sunt gestionate într-un singur loc.\n"
+"\n"
+"Odoo nu gestionează modificările parolelor în LDAP; pentru utilizatorii "
+"LDAP, orice schimbare\n"
+"a parolei trebuie efectuată direct în directorul LDAP, prin alte mijloace.\n"
+"\n"
+"În baza de date pot exista atât utilizatori Odoo locali, cât și utilizatori "
+"autentificați prin LDAP\n"
+"(de exemplu, contul Administrator).\n"
+"\n"
+"Cum funcționează:\n"
+"-----------------\n"
+"    * Sistemul încearcă mai întâi să autentifice utilizatorii în\n"
+"      baza de date Odoo locală;\n"
+"    * dacă autentificarea eșuează (de exemplu, deoarece utilizatorul nu are "
+"o parolă locală),\n"
+"      sistemul încearcă apoi autentificarea prin LDAP;\n"
+"\n"
+"În mod implicit, utilizatorii LDAP au parole necompletate în baza de date "
+"Odoo locală\n"
+"(ceea ce înseamnă că nu au acces), astfel că primul pas eșuează întotdeauna, "
+"iar serverul LDAP\n"
+"este interogat pentru autentificare.\n"
+"\n"
+"Activarea STARTTLS asigură criptarea solicitării de autentificare trimise\n"
+"serverului LDAP.\n"
+"\n"
+"Șablon utilizator:\n"
+"------------------\n"
+"În configurarea LDAP din Setări generale, puteți selecta un *Șablon de "
+"utilizator*. Dacă este setat,\n"
+"acest utilizator va servi drept șablon la crearea utilizatorilor locali, "
+"atunci când aceștia se\n"
+"autentifică pentru prima dată prin LDAP. Astfel, puteți preconfigura "
+"grupurile și meniurile implicite\n"
+"pentru utilizatorii noi.\n"
+"\n"
+"**Avertisment:** dacă setați o parolă pentru șablonul de utilizator, aceasta "
+"va fi atribuită ca\n"
+"         parolă locală fiecărui utilizator LDAP nou, devenind efectiv o "
+"*parolă principală* pentru\n"
+"         acești utilizatori (până la modificarea manuală). De regulă, nu "
+"este recomandat. O metodă\n"
+"         simplă de configurare a unui utilizator șablon este să vă conectați "
+"o dată cu un utilizator\n"
+"         LDAP valid, să lăsați Odoo să creeze un utilizator local fără "
+"parolă și cu același nume de\n"
+"         autentificare, apoi să redenumiți acest utilizator cu un nume care "
+"nu există în LDAP și\n"
+"         să-i configurați grupurile.\n"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "An error occurred: %(error)s"
-msgstr ""
+msgstr "A apărut o eroare: %(error)s"
 
 #. module: auth_ldap
 #: model:ir.module.module,shortdesc:base.module_auth_ldap
 msgid "Authentication via LDAP"
-msgstr ""
+msgstr "Autentificare prin LDAP"
 
 #. module: auth_ldap
 #: model:ir.model.fields,help:auth_ldap.field_res_company_ldap__create_user
@@ -168,14 +259,14 @@ msgid ""
 "Automatically create local user accounts for new users authenticating via "
 "LDAP"
 msgstr ""
-"Creează automat conturi de utilizatori locali pentru utilizatorii care se "
-"autentifică prin intermediul LDAP"
+"Crearea automată a conturilor locale pentru utilizatorii noi care se "
+"autentifică prin LDAP"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Cannot contact LDAP server at %(server)s:%(port)d"
-msgstr ""
+msgstr "Serverul LDAP de la %(server)s:%(port)d nu poate fi contactat"
 
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_company
@@ -186,7 +277,7 @@ msgstr "Companie"
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_company_ldap
 msgid "Company LDAP configuration"
-msgstr "Configurație LDAP companie"
+msgstr "Configurația LDAP a companiei"
 
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_config_settings
@@ -197,24 +288,24 @@ msgstr "Setări de configurare"
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Connection Test Failed!"
-msgstr ""
+msgstr "Testul conexiunii a eșuat!"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Connection Test Successful!"
-msgstr ""
+msgstr "Testul de conexiune a reușit!"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Connection to LDAP server at %(server)s:%(port)d timed out"
-msgstr ""
+msgstr "Conexiunea la serverul LDAP de la %(server)s:%(port)d a expirat"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__create_user
 msgid "Create User"
-msgstr "Creați utilizator"
+msgstr "Creare utilizator"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__create_uid
@@ -232,8 +323,8 @@ msgid ""
 "DN of the user search scope: all descendants of this base will be searched "
 "for users."
 msgstr ""
-"DN al domeniului de căutare a utilizatorilor: toți descendenții acestei baze "
-"vor fi căutați pentru utilizatori."
+"DN-ul sferei de căutare a utilizatorilor: căutarea se efectuează în toți "
+"descendenții acestei baze."
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company__display_name
@@ -255,7 +346,7 @@ msgstr "ID"
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Invalid credentials for bind DN %(binddn)s"
-msgstr ""
+msgstr "Date de autentificare nevalide pentru DN-ul de conectare %(binddn)s"
 
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.res_company_ldap_view_tree
@@ -277,17 +368,17 @@ msgstr "Server LDAP"
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__ldap_server
 msgid "LDAP Server address"
-msgstr "Adresă server LDAP"
+msgstr "Adresa serverului LDAP"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__ldap_server_port
 msgid "LDAP Server port"
-msgstr "Port server LDAP"
+msgstr "Portul serverului LDAP"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__ldap_base
 msgid "LDAP base"
-msgstr "Bază LDAP"
+msgstr "Baza LDAP"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__ldap_binddn
@@ -307,7 +398,7 @@ msgstr "Parolă LDAP"
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__write_uid
 msgid "Last Updated by"
-msgstr "Ultima actualizare de"
+msgstr "Ultima actualizare efectuată de"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__write_date
@@ -324,13 +415,13 @@ msgstr "Informații de autentificare"
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "No local user found for LDAP login and not configured to create one"
 msgstr ""
-"Nu a fost găsit niciun utilizator local pentru autentificarea LDAP și nu "
-"este configurat să creeze unul"
+"Nu s-a găsit niciun utilizator local pentru datele de conectare LDAP, iar "
+"crearea automată a utilizatorilor nu este activată"
 
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
 msgid "Process Parameter"
-msgstr "Parametru proces"
+msgstr "Parametrul procesului"
 
 #. module: auth_ldap
 #: model:ir.model.fields,help:auth_ldap.field_res_company_ldap__ldap_tls
@@ -351,18 +442,18 @@ msgstr "Secvență"
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
 msgid "Server Information"
-msgstr "Informații Server"
+msgstr "Informații despre server"
 
 #. module: auth_ldap
 #: model:ir.actions.act_window,name:auth_ldap.action_ldap_installer
 msgid "Setup your LDAP Server"
-msgstr "Configurați serverul dumneavoastră LDAP"
+msgstr "Configurați serverul LDAP"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Successfully connected to LDAP server at %(server)s:%(port)d"
-msgstr ""
+msgstr "Conectarea la serverul LDAP de la %(server)s:%(port)d a reușit"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__user
@@ -372,7 +463,7 @@ msgstr "Utilizator șablon"
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
 msgid "Test Connection"
-msgstr ""
+msgstr "Testați conexiunea"
 
 #. module: auth_ldap
 #: model:ir.model.fields,help:auth_ldap.field_res_company_ldap__ldap_password
@@ -395,12 +486,12 @@ msgstr ""
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__ldap_tls
 msgid "Use TLS"
-msgstr "Folosește TLS"
+msgstr "Utilizați TLS"
 
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_users
 msgid "User"
-msgstr ""
+msgstr "Utilizator"
 
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
@@ -410,4 +501,4 @@ msgstr "Informații utilizator"
 #. module: auth_ldap
 #: model:ir.model.fields,help:auth_ldap.field_res_company_ldap__user
 msgid "User to copy when creating new users"
-msgstr "Utilizator de copiat la crearea utilizatorilor noi"
+msgstr "Utilizatorul care va fi copiat la crearea utilizatorilor noi"

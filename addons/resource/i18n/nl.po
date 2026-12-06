@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 19:45+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -25,6 +25,30 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 2026.8.1\n"
+
+#. module: resource
+#: model:ir.model.fields,help:resource.field_resource_calendar__calendar_type
+#: model:ir.model.fields,help:resource.field_resource_calendar_attendance__calendar_type
+msgid ""
+"\n"
+"    - Fixed: a weekly attendance pattern that repeats identically every "
+"week.\n"
+"    - Variable: attendances set on specific dates rather than a repeating "
+"weekly pattern, such as a one-off schedule or a multi-week rotation.\n"
+"    - Undefined: no predefined slots at all. The resource can work whenever "
+"it wants, optionally up to an hours target.\n"
+"        "
+msgstr ""
+"\n"
+"    - Vast: een wekelijks aanwezigheidspatroon dat zich elke week identiek "
+"herhaalt.\n"
+"    - Variabel: aanwezigheden die op specifieke data zijn vastgelegd in "
+"plaats van een zich herhalend wekelijks patroon, zoals een eenmalig schema "
+"of een rotatie van meerdere weken.\n"
+"    - Ongedefinieerd: helemaal geen vooraf vastgestelde tijdvakken. De "
+"resource kan werken wanneer hij/zij wil, optioneel tot een streefaantal "
+"uren.\n"
+"        "
 
 #. module: resource
 #: model:ir.module.module,description:base.module_resource
@@ -39,6 +63,14 @@ msgid ""
 "calendar\n"
 "associated to every resource. It also manages the leaves of every resource.\n"
 msgstr ""
+"\n"
+"Module voor het beheer van resources.\n"
+"===============================\n"
+"\n"
+"Een resource is iets dat geboekt/ingepland kan worden (een ontwikkelaar op "
+"een taak of een werkplek op een productieorder). Deze module beheert een "
+"resourcekalender gekoppeld aan resources. Het beheert ook de afwezigheden "
+"van elk resource.\n"
 
 #. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_tree
@@ -76,7 +108,7 @@ msgstr "40 uur/week"
 #. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_multi_create_form
 msgid "<i class=\"oi\" data-icon=\"east\" title=\"to\"/>"
-msgstr ""
+msgstr "<i class=\"oi\" data-icon=\"east\" title=\"tot\"/>"
 
 #. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
@@ -116,6 +148,11 @@ msgid "Afternoon"
 msgstr "Middag"
 
 #. module: resource
+#: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
+msgid "All countries"
+msgstr ""
+
+#. module: resource
 #. odoo-javascript
 #: code:addons/resource/static/src/components/resource_calendar_attendance_popover/resource_calendar_attendance_popover.xml:0
 msgid "All events"
@@ -151,11 +188,18 @@ msgstr "Gemiddeld aantal uren per dag"
 
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar__hours_per_day
+#: model:ir.model.fields,help:resource.field_resource_resource__hours_per_day
 msgid ""
 "Average hours per day a resource is supposed to work with this calendar."
 msgstr ""
 "Gemiddeld aantal uren per dag dat een resource met deze kalender hoort te "
 "werken."
+
+#. module: resource
+#. odoo-python
+#: code:addons/resource/models/resource_calendar.py:0
+msgid "Average hours per day must be between 0 and 24."
+msgstr "Het gemiddelde aantal uren per dag moet tussen 0 en 24 liggen."
 
 #. module: resource
 #. odoo-javascript
@@ -177,7 +221,7 @@ msgstr "Dagen gesloten"
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_resource__color
 msgid "Color"
-msgstr ""
+msgstr "Kleur"
 
 #. module: resource
 #: model:ir.model,name:resource.model_res_company
@@ -270,11 +314,11 @@ msgstr "Standaard werkuren"
 #: model:ir.model.fields,help:resource.field_resource_mixin__resource_calendar_id
 #: model:ir.model.fields,help:resource.field_resource_resource__calendar_id
 msgid ""
-"Define the working schedule of the resource. If not set, the resource will "
-"have fully flexible working hours."
+"Define the working schedule of the resource. Assign a flexible calendar for "
+"fully flexible working hours."
 msgstr ""
-"Definieer het werkschema van de resource. Als dit niet is ingesteld, heeft "
-"de resource volledig flexibele werktijden."
+"Definieer het werkschema van de resource. Wijs een flexibele agenda toe voor "
+"volledig flexibele werkuren."
 
 #. module: resource
 #: model_terms:ir.actions.act_window,help:resource.action_resource_calendar_form
@@ -392,18 +436,22 @@ msgid "Hours"
 msgstr "Uur"
 
 #. module: resource
-#: model:ir.model.fields,field_description:resource.field_resource_mixin__hours_per_day
 #: model:ir.model.fields,field_description:resource.field_resource_resource__hours_per_day
 msgid "Hours per Day"
 msgstr "Uren per dag"
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar__hours_per_week
-#: model:ir.model.fields,field_description:resource.field_resource_mixin__hours_per_week
 #: model:ir.model.fields,field_description:resource.field_resource_resource__hours_per_week
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_attendance_tree
 msgid "Hours per Week"
 msgstr "Uren per week"
+
+#. module: resource
+#. odoo-python
+#: code:addons/resource/models/resource_calendar.py:0
+msgid "Hours per week must be between 0 and 168."
+msgstr "Het aantal uren per week moet tussen 0 en 168 liggen."
 
 #. module: resource
 #: model:ir.model.fields.selection,name:resource.selection__resource_resource__resource_type__user
@@ -502,7 +550,7 @@ msgstr "Materiaal"
 #. module: resource
 #: model:ir.actions.act_window,name:resource.action_resource_material_from_calendar
 msgid "Material Resources"
-msgstr ""
+msgstr "Materiële resources"
 
 #. module: resource
 #. odoo-javascript
@@ -569,7 +617,7 @@ msgstr "Telefoon"
 #. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.view_resource_calendar_tree
 msgid "Preview"
-msgstr ""
+msgstr "Voorbeeld"
 
 #. module: resource
 #. odoo-python
@@ -613,12 +661,14 @@ msgstr "Herhalingstype"
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar__reference_calendar_id
 msgid "Reference Calendar"
-msgstr ""
+msgstr "Referentie-agenda"
 
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar__reference_calendar_id
 msgid "Reference working hours used to compute the full-time equivalent."
 msgstr ""
+"Referentie-werktijden die worden gebruikt voor de berekening van het "
+"voltijdsequivalent."
 
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_resource__user_id
@@ -784,25 +834,6 @@ msgid "The attendance should have a duration between 0 and 24 hours"
 msgstr "De aanwezigheid moet een duur hebben tussen 0 en 24 uur"
 
 #. module: resource
-#. odoo-python
-#: code:addons/resource/models/resource_resource.py:0
-msgid ""
-"The average hours per day is too high compared to the number of hours per "
-"week"
-msgstr ""
-"Het gemiddelde aantal uren per dag is te hoog in vergelijking met het aantal "
-"uren per week"
-
-#. module: resource
-#. odoo-python
-#: code:addons/resource/models/resource_resource.py:0
-msgid ""
-"The average hours per day is too low compared to the number of hours per week"
-msgstr ""
-"Het gemiddelde aantal uren per dag is te laag in vergelijking met het aantal "
-"uren per week"
-
-#. module: resource
 #: model:ir.model.constraint,message:resource.constraint_resource_calendar_attendance_check_count
 msgid "The recurrency count should be greater than 0"
 msgstr "Het aantal herhalingen moet groter zijn dan 0"
@@ -924,6 +955,11 @@ msgid "Type"
 msgstr "Soort"
 
 #. module: resource
+#: model:ir.model.fields.selection,name:resource.selection__resource_calendar__calendar_type__undefined
+msgid "Undefined"
+msgstr "Niet gedefinieerd"
+
+#. module: resource
 #: model:ir.model.fields.selection,name:resource.selection__resource_calendar_attendance__recurrency_end_type__date
 msgid "Until"
 msgstr "Tot"
@@ -942,15 +978,10 @@ msgstr "Variabel"
 
 #. module: resource
 #. odoo-javascript
-#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
-msgid "Variable (%(days)s %(dayLabel)s - %(hours)sh)"
-msgstr ""
-
-#. module: resource
-#. odoo-javascript
 #: code:addons/resource/static/src/views/fields/resource_calendar_hours_by_day/resource_calendar_hours_by_day.js:0
-msgid "Variable (%(days)s days - %(hours)sh)"
-msgstr ""
+#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
+msgid "Variable (%(hours)sh on %(days)s days / week)"
+msgstr "Variabel (%(hours)su op %(days)s dagen / week)"
 
 #. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
@@ -1007,10 +1038,9 @@ msgstr "Begintijd"
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar__work_time_rate
 msgid ""
-"Work time rate versus full time working schedule, should be between 0 and "
-"100 %."
+"Work time rate versus the full time working schedule: above 100 % when "
+"working more than the full time."
 msgstr ""
-"Werktijdpercentage versus fulltime werkschema, moet tussen 0 en 100% liggen."
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar_attendance__hour_to
@@ -1028,7 +1058,7 @@ msgstr "Werkuren"
 #. odoo-javascript
 #: code:addons/resource/static/src/views/fields/resource_calendar_hours_by_day/resource_calendar_hours_by_day.js:0
 msgid "Working Hours by Day"
-msgstr ""
+msgstr "Werkuren per dag"
 
 #. module: resource
 #. odoo-python
@@ -1074,117 +1104,6 @@ msgstr ""
 "resource."
 
 #. module: resource
-#. odoo-javascript
-#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
-msgid "day"
-msgstr ""
-
-#. module: resource
-#. odoo-javascript
-#: code:addons/resource/static/src/views/fields/resource_calendar_many2one/resource_calendar_many2one.js:0
-msgid "days"
-msgstr ""
-
-#. module: resource
 #: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
 msgid "from company"
-msgstr ""
-
-#~ msgid "2 Week's Calendar"
-#~ msgstr "Kalender van 2 weken"
-
-#~ msgid "<span class=\"ms-2\">hours/day</span>"
-#~ msgstr "<span class=\"ms-2\">uren/dag</span>"
-
-#~ msgid "<span class=\"ms-2\">hours/week</span>"
-#~ msgstr "<span class=\"ms-2\">uur/week</span>"
-
-#~ msgid "<span>hours/week</span>"
-#~ msgstr "<span>uur/week</span>"
-
-#~ msgid ""
-#~ "Are you sure you want to switch to a 1-week calendar? All work entries "
-#~ "will be lost."
-#~ msgstr ""
-#~ "Ben je zeker dat je de kalenderweergave naar 1 week wilt wisselen? Alle "
-#~ "werkboekingen zullen verloren gaan."
-
-#~ msgid ""
-#~ "Are you sure you want to switch to a 2-week calendar? All work entries "
-#~ "will be lost."
-#~ msgstr ""
-#~ "Ben je zeker dat je de kalenderweergave naar 2 weken wilt wisselen? Alle "
-#~ "werkboekingen zullen verloren gaan."
-
-#~ msgid "Attendances can't overlap."
-#~ msgstr "Aanwezigheden kunnen niet overlappen."
-
-#~ msgid "Avg"
-#~ msgstr "Gem"
-
-#~ msgid "Calendar in 2 weeks mode"
-#~ msgstr "Kalender in 2 weken weergave"
-
-#~ msgid "Explanation"
-#~ msgstr "Uitleg"
-
-#~ msgid "First"
-#~ msgstr "Eerste"
-
-#~ msgid "First week"
-#~ msgstr "Eerste week"
-
-#~ msgid "Required Full Time"
-#~ msgstr "Voltijds vereist"
-
-#~ msgid "Second"
-#~ msgstr "Seconde"
-
-#~ msgid "Second week"
-#~ msgstr "Tweede week"
-
-#~ msgid "Switch"
-#~ msgstr "Wissel"
-
-#~ msgid "Switch to 1-week calendar"
-#~ msgstr "Overschakelen naar 1-week-kalender"
-
-#~ msgid "Switch to 2-weeks calendar"
-#~ msgstr "Overschakelen naar 2-weken-kalender"
-
-#~ msgid ""
-#~ "The current week (from %(first_day)s to %(last_day)s) corresponds to %"
-#~ "(number)s week."
-#~ msgstr ""
-#~ "De huidige week (van %(first_day)s tot %(last_day)s) komt overeen met "
-#~ "week %(number)s."
-
-#~ msgid "Total"
-#~ msgstr "Totaal"
-
-#~ msgid "Week 1 Working Hours"
-#~ msgstr "Week 1 Werktijden"
-
-#~ msgid "Week 2 Working Hours"
-#~ msgstr "Week 2 Werktijden"
-
-#~ msgid "Week Number"
-#~ msgstr "Weeknummer"
-
-#~ msgid "Working Time 1st Week"
-#~ msgstr "Werktijd 1e week"
-
-#~ msgid "Working Time 2nd Week"
-#~ msgstr "Werktijd 2e week"
-
-#~ msgid ""
-#~ "You cannot define hours and duration based attendances for the same day."
-#~ msgstr ""
-#~ "Je kunt geen aanwezigheden op basis van uren en duur voor dezelfde dag "
-#~ "definiëren."
-
-#~ msgid "even"
-#~ msgstr "even"
-
-#~ msgid "odd"
-#~ msgstr "oneven"
+msgstr "van bedrijf"

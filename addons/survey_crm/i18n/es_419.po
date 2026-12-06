@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:59+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -30,6 +30,12 @@ msgid ""
 "An option on the suggested answers can be activated to make them lead-"
 "generating.\n"
 msgstr ""
+"\n"
+"Módulo de enlace entre Encuestas y CRM.\n"
+"Permite crear un lead desde una encuesta cuando el participante selecciona "
+"las respuestas que generan leads.\n"
+"Puedes activar una opción en las respuestas sugeridas para que generen "
+"leads.\n"
 
 #. module: survey_crm
 #. odoo-python
@@ -63,7 +69,7 @@ msgstr "<span class=\"o_stat_text\">Lead</span>"
 #. module: survey_crm
 #: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_kanban
 msgid "<span>Leads</span>"
-msgstr ""
+msgstr "<span>Leads</span>"
 
 #. module: survey_crm
 #: model:survey.question.answer,value:survey_crm.lead_qualification_question_answer_row_3
@@ -134,8 +140,7 @@ msgid "Create Leads"
 msgstr "Crear leads"
 
 #. module: survey_crm
-#. odoo-python
-#: code:addons/survey_crm/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_help
 msgid "Create leads when key answers are chosen"
 msgstr "Crea leads cuando alguien elija las respuestas clave"
 
@@ -205,8 +210,7 @@ msgid "Lead Generating"
 msgstr "Generación de leads"
 
 #. module: survey_crm
-#. odoo-python
-#: code:addons/survey_crm/models/templates/survey_survey.py:0
+#: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_help
 msgid "Lead Qualification"
 msgstr "Calificación de leads"
 
@@ -280,6 +284,11 @@ msgstr "¿Nuestra empresa en el pasado?"
 #: code:addons/survey_crm/models/templates/survey_survey.py:0
 msgid "Reducing costs"
 msgstr "Reducir costos"
+
+#. module: survey_crm
+#: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_help
+msgid "Select Lead Qualification template"
+msgstr ""
 
 #. module: survey_crm
 #: model_terms:ir.ui.view,arch_db:survey_crm.survey_survey_view_form
@@ -423,10 +432,3 @@ msgstr "sesión en vivo"
 #: code:addons/survey_crm/models/survey_user_input.py:0
 msgid "survey"
 msgstr "encuesta"
-
-#~ msgid ""
-#~ "<br/>\n"
-#~ "                        <span class=\"text-muted\">Leads</span>"
-#~ msgstr ""
-#~ "<br/>\n"
-#~ "                        <span class=\"text-muted\">Leads</span>"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 16:58+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Thai <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -172,6 +172,7 @@ msgstr "บูธที่พร้อม"
 
 #. module: event_booth
 #: model_terms:ir.ui.view,arch_db:event_booth.event_booth_booked_template
+#: model_terms:ir.ui.view,arch_db:event_booth.event_booth_unbooked_template
 msgid "Booth"
 msgstr "บูธ"
 
@@ -221,6 +222,11 @@ msgstr "หมวดหมู่บูธที่ยังมีบูธอย
 #: model_terms:ir.ui.view,arch_db:event_booth.event_type_booth_view_search
 msgid "Booth Type"
 msgstr "ประเภทบูธ"
+
+#. module: event_booth
+#: model:mail.message.subtype,name:event_booth.mt_event_booth_unbooked
+msgid "Booth Unbooked"
+msgstr ""
 
 #. module: event_booth
 #: model_terms:ir.actions.act_window,help:event_booth.event_booth_category_action
@@ -714,8 +720,7 @@ msgstr "เช่น ซอยบูธแรก 1"
 msgid "e.g. Premium Booth"
 msgstr "เช่น บูธพรีเมี่ยม"
 
-msgid "Website Messages"
-msgstr "ข้อความเว็บไซต์"
-
-msgid "Website communication history"
-msgstr "ประวัติการสื่อสารของเว็บไซต์"
+#. module: event_booth
+#: model_terms:ir.ui.view,arch_db:event_booth.event_booth_unbooked_template
+msgid "has been unbooked"
+msgstr ""

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
 "PO-Revision-Date: 2026-08-31 20:31+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -29,6 +29,13 @@ msgstr "# 测验问题"
 #: model_terms:ir.ui.view,arch_db:website_event_track_quiz.event_leaderboard
 msgid ". Try another search."
 msgstr ".尝试其他搜索。"
+
+#. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.quiz_question
+msgid ""
+"<i class=\"oi oi-filled text-danger d-none\" data-icon=\"cancel\" "
+"role=\"img\" aria-label=\"Wrong answer\"/>"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model_terms:ir.ui.view,arch_db:website_event_track_quiz.all_visitor_card
@@ -70,6 +77,13 @@ msgstr "答案"
 #. module: website_event_track_quiz
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.quiz_question
+msgid "Answer not set"
+msgstr ""
+
+#. module: website_event_track_quiz
+#. odoo-javascript
+#: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
 msgid "Check answers"
 msgstr "检查答案"
 
@@ -93,7 +107,7 @@ msgstr "混凝土块墙"
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
 msgid "Congratulations, you scored a total of"
-msgstr ""
+msgstr "恭喜，您总共获得"
 
 #. module: website_event_track_quiz
 #: model:ir.model,name:website_event_track_quiz.model_event_quiz_question
@@ -113,8 +127,15 @@ msgstr "正确答案"
 #. module: website_event_track_quiz
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
-msgid "Correct."
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.quiz_question
+msgid "Correct answer"
 msgstr ""
+
+#. module: website_event_track_quiz
+#. odoo-javascript
+#: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
+msgid "Correct."
+msgstr "正确。"
 
 #. module: website_event_track_quiz
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_quiz__create_uid
@@ -179,6 +200,11 @@ msgid "Extra Comment"
 msgstr "额外评论备注"
 
 #. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.pager_nobox
+msgid "First page"
+msgstr ""
+
+#. module: website_event_track_quiz
 #: model_terms:ir.actions.act_window,help:website_event_track_quiz.event_quiz_question_action
 msgid ""
 "From here you will be able to examine all quiz questions you have linked to "
@@ -227,7 +253,7 @@ msgstr "为了避免发生意外，您需要在运输过程中固定好任何此
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
 msgid "Incorrect."
-msgstr ""
+msgstr "错误。"
 
 #. module: website_event_track_quiz
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_track__is_quiz_completed
@@ -247,6 +273,11 @@ msgstr "最后更新人"
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_quiz_question__write_date
 msgid "Last Updated on"
 msgstr "上次更新日期"
+
+#. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.pager_nobox
+msgid "Last page"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model:ir.model.fields,help:website_event_track_quiz.field_event_quiz__repeatable
@@ -279,6 +310,11 @@ msgid "Name"
 msgstr "名称"
 
 #. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.pager_nobox
+msgid "Next page"
+msgstr ""
+
+#. module: website_event_track_quiz
 #: model:event.quiz.answer,text_value:website_event_track_quiz.event_7_track_5_question_0_1
 msgid "No"
 msgstr "否"
@@ -307,7 +343,7 @@ msgstr "分数"
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
 msgid "Oopsie, you did not score any point on this quiz."
-msgstr ""
+msgstr "很遗憾，您本次测验没有得到任何分数。"
 
 #. module: website_event_track_quiz
 #: model:event.quiz.answer,text_value:website_event_track_quiz.event_7_track_1_question_0_2
@@ -336,6 +372,11 @@ msgstr "分数"
 #: model:event.quiz,name:website_event_track_quiz.event_7_track_13_quiz
 msgid "Pretty. Ugly. Lovely."
 msgstr "漂亮。丑陋。可爱的。"
+
+#. module: website_event_track_quiz
+#: model_terms:ir.ui.view,arch_db:website_event_track_quiz.pager_nobox
+msgid "Previous page"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model:ir.model.fields,field_description:website_event_track_quiz.field_event_quiz_answer__question_id
@@ -412,12 +453,12 @@ msgstr "测验"
 #. module: website_event_track_quiz
 #: model:ir.module.module,shortdesc:base.module_website_event_track_quiz
 msgid "Quizzes on Tracks"
-msgstr ""
+msgstr "专题测验"
 
 #. module: website_event_track_quiz
 #: model:ir.module.module,summary:base.module_website_event_track_quiz
 msgid "Quizzes on tracks"
-msgstr ""
+msgstr "专题测验"
 
 #. module: website_event_track_quiz
 #. odoo-javascript
@@ -475,7 +516,7 @@ msgstr "接受测验"
 #. odoo-javascript
 #: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
 msgid "The correct answer was:"
-msgstr ""
+msgstr "正确答案是："
 
 #. module: website_event_track_quiz
 #: model_terms:ir.ui.view,arch_db:website_event_track_quiz.event_leaderboard
@@ -575,6 +616,12 @@ msgstr "木材从哪里来？"
 #: model:event.quiz.answer,text_value:website_event_track_quiz.event_7_track_1_question_0_0
 msgid "Wood"
 msgstr "木头"
+
+#. module: website_event_track_quiz
+#. odoo-javascript
+#: code:addons/website_event_track_quiz/static/src/xml/quiz_templates.xml:0
+msgid "Wrong answer"
+msgstr ""
 
 #. module: website_event_track_quiz
 #: model:event.quiz.answer,text_value:website_event_track_quiz.event_7_track_5_question_0_0

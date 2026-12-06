@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 18:29+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -40,6 +40,16 @@ msgid ""
 "internal transfer document is needed.\n"
 "\n"
 msgstr ""
+"\n"
+"管理代发货订单\n"
+"===========================\n"
+"\n"
+"此模块添加预配置的代发货作业类型，\n"
+"以及允许配置代发货产品和订单的补货路线。\n"
+"\n"
+"使用代发货时，货物由供应商直接转移给客户（直接交货），\n"
+"无需经过零售商的仓库。在此情况下无需内部调拨单据。\n"
+"\n"
 
 #. module: stock_dropshipping
 #: model:ir.model,name:stock_dropshipping.model_res_company
@@ -47,6 +57,7 @@ msgid "Company"
 msgstr "公司"
 
 #. module: stock_dropshipping
+#: model:ir.model.fields,field_description:stock_dropshipping.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_product_product__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_purchase_order__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_purchase_order_line__display_name
@@ -54,6 +65,7 @@ msgstr "公司"
 #: model:ir.model.fields,field_description:stock_dropshipping.field_sale_order__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_sale_order_line__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_lot__display_name
+#: model:ir.model.fields,field_description:stock_dropshipping.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking_type__display_name
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_replenish_mixin__display_name
@@ -65,7 +77,7 @@ msgstr "显示名称"
 #: model:ir.module.module,shortdesc:base.module_stock_dropshipping
 #: model:ir.module.module,summary:base.module_stock_dropshipping
 msgid "Drop Shipping"
-msgstr ""
+msgstr "代发货"
 
 #. module: stock_dropshipping
 #: model:ir.model.fields.selection,name:stock_dropshipping.selection__stock_picking_type__code__dropship
@@ -89,6 +101,7 @@ msgid "Dropships"
 msgstr "代发货"
 
 #. module: stock_dropshipping
+#: model:ir.model.fields,field_description:stock_dropshipping.field_account_move_line__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_product_product__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_purchase_order__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_purchase_order_line__id
@@ -96,6 +109,7 @@ msgstr "代发货"
 #: model:ir.model.fields,field_description:stock_dropshipping.field_sale_order__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_sale_order_line__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_lot__id
+#: model:ir.model.fields,field_description:stock_dropshipping.field_stock_move_line__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking_type__id
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_replenish_mixin__id
@@ -109,6 +123,11 @@ msgid "Is a Dropship"
 msgstr "是代发货"
 
 #. module: stock_dropshipping
+#: model:ir.model,name:stock_dropshipping.model_account_move_line
+msgid "Journal Item"
+msgstr "日记账项目"
+
+#. module: stock_dropshipping
 #: model:ir.model,name:stock_dropshipping.model_stock_lot
 msgid "Lot/Serial"
 msgstr "批次/序列号"
@@ -117,6 +136,11 @@ msgstr "批次/序列号"
 #: model:ir.model,name:stock_dropshipping.model_stock_picking_type
 msgid "Picking Type"
 msgstr "拣货类型"
+
+#. module: stock_dropshipping
+#: model:ir.model,name:stock_dropshipping.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr "产品移动（库存移动行）"
 
 #. module: stock_dropshipping
 #: model:ir.model,name:stock_dropshipping.model_stock_replenish_mixin
@@ -166,4 +190,4 @@ msgstr "调拨"
 #. module: stock_dropshipping
 #: model:ir.model.fields,field_description:stock_dropshipping.field_stock_picking_type__code
 msgid "Type of Operation"
-msgstr ""
+msgstr "作业类型"
