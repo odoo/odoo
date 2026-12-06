@@ -3,10 +3,6 @@
 import json
 from datetime import datetime, timedelta
 from freezegun import freeze_time
-try:
-    import websocket as ws
-except ImportError:
-    ws = None
 
 from odoo.tests import new_test_user
 
@@ -68,17 +64,8 @@ class TestIrWebsocket(WebsocketCase):
             self._assert_presence_notified(websocket, bob, "online")
         # online => online, nothing happens
         ten_minutes_later = datetime.now() + timedelta(minutes=10)
-        with freeze_time(ten_minutes_later):
+        with freeze_time(ten_minutes_later), self.assertBus([]):
             self.env["mail.presence"]._update_presence(bob)
-            self.trigger_notification_dispatching()
-            timeout_occurred = False
-            # Save point rollback of `assertRaises` can compete with `on_websocket_close`
-            # leading to `InvalidSavepoint` errors. We need to avoid it.
-            try:
-                websocket.recv()
-            except ws._exceptions.WebSocketTimeoutException:
-                timeout_occurred = True
-            self.assertTrue(timeout_occurred)
 
     def test_subscribe_discuss_category_without_token(self):
         new_test_user(self.env, login="bob_user", groups="base.group_user")

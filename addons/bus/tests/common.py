@@ -27,9 +27,14 @@ from odoo.tests.common import (
     _registry_test_lock,
 )
 
-from odoo.addons.bus.bus_dispatcher import BusDispatcher
+from odoo.addons.bus.bus_dispatcher import BusDispatcher, dispatch
 from odoo.addons.bus.models.bus import channel_with_db, json_dump
-from odoo.addons.bus.websocket import CloseCode, WebsocketConnectionHandler
+from odoo.addons.bus.websocket import (
+    PING_PONG_MESSAGE,
+    CloseCode,
+    Opcode,
+    WebsocketConnectionHandler,
+)
 
 
 @contextlib.contextmanager
@@ -364,6 +369,7 @@ class WebsocketCase(HttpCase, BusCase):
         for ws in self._websockets:
             if ws.connected:
                 ws.close(CloseCode.CLEAN)
+            ws.shutdown()
         self.wait_remaining_websocket_connections()
 
     def assertCanOpenTestCursor(self):
@@ -411,6 +417,8 @@ class WebsocketCase(HttpCase, BusCase):
             known notification.
         :param wait_for_dispatch: Whether to wait for the notification
             dispatching trigerred by the subscription.
+        :return: The server side ``Websocket`` of the subscription, once it is
+            done (always the case when ``wait_for_dispatch`` is set).
         """
         # A dispatch can be triggered by something unrelated to this subscription (e.g. a
         # NOTIFY for a channel we were already subscribed to) so we must wait for the
@@ -449,7 +457,23 @@ class WebsocketCase(HttpCase, BusCase):
                 sub['data']['last'] = last
             websocket.send(json.dumps(sub))
             if wait_for_dispatch:
-                self.wait_for_event(dispatch_bus_notification_done)
+                self.assertTrue(
+                    self.wait_for_event(dispatch_bus_notification_done),
+                    "No dispatch after the subscription: use wait_for_dispatch=False",
+                )
+        return subscribing_websocket
+
+    def get_subscribed_channels(self, server_websocket):
+        """Return the channels the server side ``server_websocket`` is subscribed to."""
+        return {topic._channel for topic in dispatch._topics_by_websocket.get(server_websocket, ())}
+
+    def wait_for_messages_processed(self, websocket):
+        """Wait for the server to process the messages sent on ``websocket``: it handles
+        them in order, so the answer to a connection check comes after them.
+        """
+        websocket.send_binary(PING_PONG_MESSAGE)
+        opcode, frame = websocket.recv_data_frame()
+        self.assertEqual((opcode, frame.data), (Opcode.BINARY, PING_PONG_MESSAGE))
 
     def trigger_notification_dispatching(self):
         self.env.cr.precommit.run()  # Trigger the creation of bus.bus records
