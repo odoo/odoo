@@ -109,10 +109,20 @@ export class AttachmentList extends Component {
 
     /**
      * @param {import("models").Attachment} attachment
+     * @returns {string|Promise<string>}
+     */
+    getUnlinkConfirmationBody(attachment) {
+        return _t('Are you sure you want to delete "%(name)s"?\nThis action cannot be undone.', {
+            name: attachment.name,
+        });
+    }
+
+    /**
+     * @param {import("models").Attachment} attachment
      * @param {import("models").Attachment[]} [duplicates] every attachment the
      *  clicked one stands for, itself alone most of the time
      */
-    onClickUnlink(attachment, duplicates = [attachment]) {
+    async onClickUnlink(attachment, duplicates = [attachment]) {
         if (this.env.inComposer) {
             this.props.unlinkAttachments(duplicates);
             return true;
@@ -136,15 +146,11 @@ export class AttachmentList extends Component {
                 );
             });
         }
+        const body = await this.getUnlinkConfirmationBody(attachment);
         return new Promise((resolve) => {
             this.dialog.add(ConfirmationDialog, {
                 title: _t("Delete Attachment"),
-                body: _t(
-                    'Are you sure you want to delete "%(name)s"?\nThis action cannot be undone.',
-                    {
-                        name: attachment.name,
-                    }
-                ),
+                body,
                 confirmLabel: _t("Delete Attachment"),
                 cancel: () => resolve(false),
                 confirm: () => {
