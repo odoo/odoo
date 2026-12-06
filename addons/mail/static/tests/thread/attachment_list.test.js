@@ -13,9 +13,11 @@ import { describe, expect, test } from "@odoo/hoot";
 import { mockFetch, mockUserAgent } from "@odoo/hoot-mock";
 import { patchWithCleanup, serverState } from "@web/../tests/web_test_helpers";
 
+import { Attachment } from "@mail/core/common/attachment_model";
 import { downloadFile } from "@web/core/network/download";
 import { getOrigin } from "@web/core/utils/urls";
 import { isMobileOS } from "@web/core/browser/feature_detection";
+import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -570,4 +572,20 @@ test("attachment inlined in the body is not listed", async () => {
     await openFormView("res.partner", serverState.partnerId);
     await contains(".o-mail-Message .o-mail-AttachmentContainer[title='listed.png']");
     await contains(".o-mail-Message .o-mail-AttachmentContainer");
+});
+
+test("no thumbnail generated for attachment being uploaded", async () => {
+    patch(Attachment.prototype, {
+        setThumbnail() {
+            expect.step(`setThumbnail ${this.uploading ? "uploading" : "uploaded"}`);
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const video = new File(["hello, world"], "video.mp4", { type: "video/mp4" });
+    await start();
+    await openDiscuss(channelId);
+    await inputFiles(".o-mail-Composer .o_input_file", [video]);
+    await contains(".o-mail-AttachmentContainer:not(.o-isUploading)[title='video.mp4']");
+    await expect.waitForSteps(["setThumbnail uploaded"]);
 });

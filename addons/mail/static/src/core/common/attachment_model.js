@@ -34,7 +34,7 @@ export class Attachment extends FileModelMixin(Record) {
                     this.setThumbnail();
                 }
             },
-            { immediate: true }
+            { immediate: true, initialRun: false }
         );
     }
 
