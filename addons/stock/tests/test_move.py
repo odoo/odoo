@@ -7153,6 +7153,49 @@ class StockMove(TransactionCase):
         self.assertFalse(move.move_line_ids)
         self.assertEqual(move.quantity, 0.0)
 
+    def test_tracked_moves_quantity_lot_ids_combined_write(self):
+        """ Same as `test_tracked_move_quantity_lot_ids_combined_write`, but
+        with the write done on several moves at once (e.g. a mass edit).
+        The lots must be updated on every move, not only the first one, and
+        every move must have its `quantity` kept in sync with its move lines,
+        not only the last one.
+        """
+        picking_type_out = self.env.ref('stock.picking_type_out')
+        picking_type_out.use_existing_lots = True
+        picking_type_out.use_create_lots = False
+        lots = self.env['stock.lot'].create([
+            {'name': 'SN-MULTI-%d' % i, 'product_id': self.product_serial.id}
+            for i in range(1, 5)
+        ])
+        for lot in lots:
+            self.env['stock.quant']._update_available_quantity(
+                self.product_serial, self.stock_location, 1.0, lot_id=lot,
+            )
+        pickings = self.env['stock.picking'].create([{
+            'picking_type_id': picking_type_out.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'move_ids': [Command.create({
+                'name': self.product_serial.name,
+                'product_id': self.product_serial.id,
+                'product_uom_qty': 2.0,
+                'product_uom': self.product_serial.uom_id.id,
+                'location_id': self.stock_location.id,
+                'location_dest_id': self.customer_location.id,
+            })],
+        } for _i in range(2)])
+        pickings.action_confirm()
+        pickings.action_assign()
+        moves = pickings.move_ids
+        self.assertEqual(len(moves), 2)
+        self.assertEqual(moves.mapped('quantity'), [2.0, 2.0])
+        moves.write({
+            'quantity': 1.0,
+            'lot_ids': [Command.set([])],
+        })
+        self.assertFalse(moves.move_line_ids)
+        self.assertEqual(moves.mapped('quantity'), [0.0, 0.0])
+
     def test_move_is_picked_when_quantity_set_after_empty_pick(self):
         """
         Verify that a stock move remains marked as picked when the quantity

@@ -580,18 +580,22 @@ Please change the quantity done or the rounding precision of your unit of measur
             move.lot_ids = lots_by_move_id.get(move._origin.id, [])
 
     def _set_lot_ids(self):
+        # Read the new lots of every move before writing on any of them: writing
+        # the move lines of a move invalidates `lot_ids` of the next ones.
+        lots_by_move = {move: move.lot_ids for move in self}
         for move in self:
             if move.product_id.tracking != 'serial':
                 continue
+            lot_ids = lots_by_move[move]
             move_lines_commands = []
             mls = move.move_line_ids
             mls_with_lots = mls.filtered(lambda ml: ml.lot_id)
             mls_without_lots = (mls - mls_with_lots)
             for ml in mls_with_lots:
-                if ml.quantity and ml.lot_id not in move.lot_ids:
+                if ml.quantity and ml.lot_id not in lot_ids:
                     move_lines_commands.append((2, ml.id))
             ls = move.move_line_ids.lot_id
-            for lot in move.lot_ids:
+            for lot in lot_ids:
                 if lot not in ls:
                     if mls_without_lots[:1]:  # Updates an existing line without serial number.
                         move_line = mls_without_lots[:1]
@@ -621,7 +625,7 @@ Please change the quantity done or the rounding precision of your unit of measur
         # user-set value is kept and the recompute triggered by this
         # inverse rewriting `move_line_ids` does not override it. Force
         # the recompute to keep `quantity` in sync with the move lines
-        self.env.add_to_compute(move._fields['quantity'], move)
+        self.env.add_to_compute(self._fields['quantity'], self)
 
     @api.depends('picking_type_id', 'date', 'priority', 'state')
     def _compute_reservation_date(self):
