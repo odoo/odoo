@@ -4,7 +4,7 @@ import { generatePdfThumbnail } from "@web/core/utils/pdfjs";
 
 import { FileModelMixin } from "@web/core/file_viewer/file_model";
 import { _t } from "@web/core/l10n/translation";
-import { rpc } from "@web/core/network/rpc";
+import { rpc, RPCError } from "@web/core/network/rpc";
 import { imageUrl, url } from "@web/core/utils/urls";
 
 export class Attachment extends FileModelMixin(Record) {
@@ -124,6 +124,9 @@ export class Attachment extends FileModelMixin(Record) {
         if (this.message && this.store.self_user?.share !== false) {
             return this.message.editable;
         }
+        if (this.thread?.hasWriteAccess === false) {
+            return Boolean(this.ownership_token);
+        }
         return true;
     }
 
@@ -151,7 +154,41 @@ export class Attachment extends FileModelMixin(Record) {
      * globally.
      */
     async remove() {
+<<<<<<< 0fc5ddb5f1fa39a067408d7db01376098d45c3a0
         await this.store.removeAttachments([this]);
+||||||| c561eefe9076642fd5b201cc7924c204f04a0682
+        if (this.id > 0) {
+            await rpc(
+                "/mail/attachment/delete",
+                assignDefined({ attachment_id: this.id }, { access_token: this.ownership_token })
+            );
+        }
+        this.delete();
+=======
+        if (this.id > 0) {
+            try {
+                await rpc(
+                    "/mail/attachment/delete",
+                    assignDefined(
+                        { attachment_id: this.id },
+                        { access_token: this.ownership_token }
+                    )
+                );
+            } catch (error) {
+                if (
+                    error instanceof RPCError &&
+                    error.exceptionName === "werkzeug.exceptions.NotFound"
+                ) {
+                    this.store.env.services.notification.add(_t("Attachment not found"), {
+                        type: "danger",
+                    });
+                } else {
+                    throw error;
+                }
+            }
+        }
+        this.delete();
+>>>>>>> 211c2c3fbf0d7e373a47d54654bba7e967931219
     }
 
     get previewName() {
