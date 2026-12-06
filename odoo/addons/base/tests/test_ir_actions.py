@@ -684,6 +684,7 @@ ZeroDivisionError: division by zero""" % self.test_server_action.id
             'value': '20.99',
         })
         self.assertEqual(self.action._eval_value()[self.action.id], 20.99)
+<<<<<<< a450deb377df51467654cf56177ae5cb5cde8fa5
 
 
 class TestActWindowActions(TransactionCase):
@@ -699,3 +700,21 @@ class TestActWindowActions(TransactionCase):
         # A transient model
         action.res_model = 'base.language.install'
         self.assertFalse(action.can_expand)
+||||||| 9998290aff63c572d2764e81ccb599b284c8da93
+=======
+
+
+class TestActionWindows(TransactionCase):
+    def test_read_passes_empty_help_string(self):
+        action = self.env['ir.actions.act_window'].create({
+            'name': 'Test Action',
+            'res_model': 'res.partner',
+            'help': False,
+        })
+
+        with patch.object(self.env.registry['res.partner'], 'get_empty_list_help') as get_empty_list_help:
+            action.read(['help', 'res_model'])
+
+        get_empty_list_help.assert_called_once()
+        self.assertEqual(get_empty_list_help.call_args.args[0], '')  # help should be neutralized to an empty string
+>>>>>>> 9d3f9c61df466a0d960d05f672559f43eed1a27e
