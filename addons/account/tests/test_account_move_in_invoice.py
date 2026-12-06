@@ -2908,3 +2908,54 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
                 line_form.name = 'edited line'
         bill.action_post()
         self.assertRecordValues(bill, [{'amount_untaxed': 90004.0, 'amount_tax': 18900.84, 'amount_total': 108904.84}])
+
+    def test_in_invoice_avco_cost_same_product_several_lines(self):
+        category = self.env['product.category'].create({
+            'name': 'AVCO',
+            'property_cost_method': 'average',
+        })
+        product = self.env['product.product'].create({
+            'name': 'Widget',
+            'type': 'consu',
+            'is_storable': True,
+            'categ_id': category.id,
+        })
+
+        self._create_invoice(
+            move_type='in_invoice',
+            partner_id=self.partner_a,
+            invoice_line_ids=[
+                self._prepare_invoice_line(product_id=product, quantity=10, price_unit=10),
+                self._prepare_invoice_line(product_id=product, quantity=10, price_unit=20),
+            ],
+            post=True,
+        )
+        self.assertRecordValues(product, [{'standard_price': 15.0, 'qty_available': 20.0}])
+
+    def test_in_invoice_avco_cost_several_bills_posted_together(self):
+        category = self.env['product.category'].create({
+            'name': 'AVCO',
+            'property_cost_method': 'average',
+        })
+        product = self.env['product.product'].create({
+            'name': 'Widget',
+            'type': 'consu',
+            'is_storable': True,
+            'categ_id': category.id,
+        })
+
+        bills = self.env['account.move']
+        for price_unit in (10, 20):
+            bills += self._create_invoice(
+                move_type='in_invoice',
+                partner_id=self.partner_a,
+                invoice_line_ids=[
+                    self._prepare_invoice_line(product_id=product, quantity=10, price_unit=price_unit),
+                ],
+            )
+
+        bills.action_post()
+        self.assertRecordValues(product, [{'standard_price': 15.0, 'qty_available': 20.0}])
+
+        bills.button_draft()
+        self.assertRecordValues(product, [{'standard_price': 20.0, 'qty_available': 0.0}])
