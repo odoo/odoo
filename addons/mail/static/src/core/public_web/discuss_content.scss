@@ -15,7 +15,8 @@
 
 .o-mail-DiscussContent-headerBox,
 .o-mail-DiscussContent-panelContainer {
-    background-color: $o-view-background-color;
+    background-color: var(--mail-DiscussContent-surfaceBg, $o-view-background-color);
+    border-color: var(--mail-DiscussContent-surfaceBorderColor, $border-color) !important;
 }
 
 .o-mail-DiscussContent-selfAvatar {
