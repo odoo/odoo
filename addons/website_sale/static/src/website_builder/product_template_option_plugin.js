@@ -53,7 +53,7 @@ export class SetTagsAction extends BuilderAction {
         for (const tag of addedTags) {
             if (!tagListEl.children?.length) {
                 tagListEl.className =
-                    "o_product_tags o_field_tags d-flex flex-wrap align-items-center gap-2 mb-2 mt-1";
+                    "o_product_tags o_field_tags d-flex flex-wrap align-items-center gap-2 mb-3 mt-1";
             }
 
             const newTagLink = document.createElement("a");
