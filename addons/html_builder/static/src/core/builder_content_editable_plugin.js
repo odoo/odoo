@@ -15,7 +15,7 @@ export class BuilderContentEditablePlugin extends Plugin {
         content_not_editable_selectors: [
             "section:has(> .o_container_small, > .container, > .container-fluid)",
             ".o_not_editable",
-            "[data-oe-field='arch']:empty",
+            "[data-oe-field='arch']:empty:not([data-oe-zws-empty-inline])",
         ],
         content_editable_selectors: [
             "section > .o_container_small",
