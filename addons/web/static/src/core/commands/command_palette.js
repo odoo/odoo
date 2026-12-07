@@ -116,6 +116,7 @@ export class CommandPalette extends Component {
             this.props.bus.addEventListener(`SET-CONFIG`, setConfig);
             onWillDestroy(() => this.props.bus.removeEventListener(`SET-CONFIG`, setConfig));
         }
+        onWillDestroy(() => this.lastDebounceSearch?.cancel());
 
         this.keyId = 1;
         this.race = new Race();
