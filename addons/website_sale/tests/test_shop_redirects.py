@@ -17,27 +17,30 @@ class TestWebsiteSaleShopRedirects(HttpCase, WebsiteSaleCommon):
 
     _test_user_name = 'Test Sales & Product Manager'
 
-    def test_website_sale_shop_redirects(self):
-        parent_category = self.env["product.public.category"].create({"name": "Parent"})
-        test_category = self.env["product.public.category"].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.parent_category = cls.env["product.public.category"].create({"name": "Parent"})
+        cls.test_category = cls.env["product.public.category"].create({
             "name": "Test category",
-            "parent_id": parent_category.id,
+            "parent_id": cls.parent_category.id,
         })
-        self.env["product.template"].create({
+        cls.env["product.template"].create({
             "name": "Test product",
-            "public_categ_ids": [Command.link(test_category.id)],
+            "public_categ_ids": [Command.link(cls.test_category.id)],
             "website_published": True,
         })
 
+    def test_website_sale_shop_redirects(self):
         slug = self.env["ir.http"]._slug
 
         response = self.url_open(
-            f"/shop/category/{slug(test_category)}?some-key=some-value", allow_redirects=False,
+            f"/shop/category/{slug(self.test_category)}?some-key=some-value", allow_redirects=False,
         )
         self.assertEqual(response.status_code, 301)
         self.assertURLEqual(
             response.headers.get("Location"),
-            f"/shop/category/{slug(parent_category)}/{slug(test_category)}?some-key=some-value",
+            f"/shop/category/{slug(self.parent_category)}/{slug(self.test_category)}?some-key=some-value",
         )
 
     def test_ecommerce_product_page_url_unpublished_product(self):
@@ -58,3 +61,42 @@ class TestWebsiteSaleShopRedirects(HttpCase, WebsiteSaleCommon):
         res = self.url_open(url)
 
         self.assertEqual(res.status_code, 404, "Invalid category should return a 404.")
+
+    def test_ecommerce_url_rewrites(self):
+        """
+        Asserts that eCommerce urls still work properly when 308 rewritten.
+        """
+        self.env["website.rewrite"].sudo().create([
+            {
+                "name": "1",
+                "redirect_type": 308,
+                "url_from": "/shop/category/<model('product.public.category'):category>",
+                "url_to": "/test/category/<model('product.public.category'):category>",
+            },
+            {
+                "name": "2",
+                "redirect_type": 308,
+                "url_from": "/shop/category/<model('product.public.category'):_>/<model('product.public.category'):category>",
+                "url_to": "/test/category/<model('product.public.category'):category>/something/<model('product.public.category'):_>",
+            },
+            {
+                "name": "3",
+                "redirect_type": 308,
+                "url_from": "/shop/reload",
+                "url_to": "/test/reload",
+            },
+        ])
+        slug = self.env["ir.http"]._slug
+
+        # These urls should not redirect since they are valid
+        urls = [
+            f"/test/category/{slug(self.parent_category)}",
+            f"/test/category/{slug(self.test_category)}/something/{slug(self.parent_category)}",
+        ]
+        for url in urls:
+            response = self.url_open(url, allow_redirects=False)
+            self.assertEqual(response.status_code, 200)
+
+        # /reload should still work
+        response = self.make_jsonrpc_request("/test/reload", {"category": self.parent_category.id})
+        self.assertTrue(response)
