@@ -112,7 +112,7 @@ export class AttachmentList extends Component {
      * @returns {string}
      */
     getUnlinkConfirmationBody(attachment) {
-        return _t('Are you sure you want to delete "%(name)s"?\nThis action cannot be undone.', {
+        return _t('Ready to say goodbye to "%(name)s"?\nIt will be gone forever!', {
             name: attachment.name,
         });
     }
@@ -148,9 +148,11 @@ export class AttachmentList extends Component {
         }
         return new Promise((resolve) => {
             this.dialog.add(ConfirmationDialog, {
-                title: _t("Delete Attachment"),
+                title: _t("Bye-bye, attachment!"),
                 body: this.getUnlinkConfirmationBody(attachment),
-                confirmLabel: _t("Delete Attachment"),
+                confirmLabel: _t("Delete"),
+                confirmClass: "btn-danger",
+                cancelLabel: _t("No, keep it"),
                 cancel: () => resolve(false),
                 confirm: () => {
                     this.onConfirmUnlink(duplicates);

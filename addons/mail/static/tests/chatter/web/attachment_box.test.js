@@ -69,11 +69,14 @@ test("remove attachment should ask for confirmation", async () => {
     await contains(".o-mail-AttachmentCard");
     await contains("button[title='Remove']");
     await click("button[title='Remove']");
+    await contains(".modal-title:text('Bye-bye, attachment!')");
     await contains(
-        ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.')"
+        ".modal-body:text('Ready to say goodbye to \"Blah.txt\"? It will be gone forever!')"
     );
+    await contains(".modal-footer button.btn-danger:text('Delete')");
+    await contains(".modal-footer button:text('No, keep it')");
     // Confirm the deletion
-    await click(".modal-footer .btn-primary");
+    await click(".modal-footer .btn-danger");
     await contains(".o-mail-AttachmentImage", { count: 0 });
 });
 
@@ -268,9 +271,9 @@ test("removing a copy from the dropdown keeps the other copies", async () => {
     await click(".o-mail-Attachment-duplicateCounter", { text: "3" });
     await click(".o-mail-Attachment-duplicate:eq(0) [title='Remove']");
     await contains(
-        ".modal-body:text('Are you sure you want to delete \"signature.png\"? This action cannot be undone.')"
+        ".modal-body:text('Ready to say goodbye to \"signature.png\"? It will be gone forever!')"
     );
-    await click(".modal-footer .btn-primary");
+    await click(".modal-footer .btn-danger");
     await contains(".o-mail-AttachmentContainer[aria-label='signature.png']");
     await contains(".o-mail-Attachment-duplicateCounter:text('2')");
     await contains(".o-mail-Chatter [aria-label='Attach files']:text('2')");
@@ -485,10 +488,10 @@ test("removing the last attachment should close the attachment box", async () =>
     await contains(".o-mail-AttachmentBox");
     await click("button[title='Remove']");
     await contains(
-        ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.')"
+        ".modal-body:text('Ready to say goodbye to \"Blah.txt\"? It will be gone forever!')"
     );
     // Confirm the deletion
-    await click(".modal-footer .btn-primary");
+    await click(".modal-footer .btn-danger");
     await contains(".o-mail-AttachmentBox", { count: 0 });
 });
 

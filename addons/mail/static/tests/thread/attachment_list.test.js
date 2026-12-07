@@ -135,9 +135,9 @@ test("clicking on the delete attachment button multiple times should do the rpc 
     await start();
     await openDiscuss(channelId);
     await click(".o-mail-Attachment-unlink");
-    await click(".modal-footer .btn-primary");
-    await click(".modal-footer .btn-primary");
-    await click(".modal-footer .btn-primary");
+    await click(".modal-footer .btn-danger");
+    await click(".modal-footer .btn-danger");
+    await click(".modal-footer .btn-danger");
     await contains(".o-mail-Attachment-unlink", { count: 0 });
     await expect.waitForSteps(["attachment_unlink"]); // The unlink method must be called once
 });
