@@ -393,6 +393,8 @@ class Account_Edi_Proxy_ClientUser(models.Model):
         if 'is_in_extractable_state' in move._fields:
             move.is_in_extractable_state = False
 
+        # Link the original before decoding, as for other bill imports, so localizations can preserve it.
+        attachment.write({'res_model': 'account.move', 'res_id': move.id})
         try:
             move._extend_with_attachments(files_data, new=True)
             move._autopost_bill()
@@ -412,7 +414,6 @@ class Account_Edi_Proxy_ClientUser(models.Model):
                 ),
                 attachment_ids=attachment.ids,
             )
-        attachment.write({'res_model': 'account.move', 'res_id': move.id})
         return {'uuid': uuid, 'move': move}
 
     def _peppol_get_duplicate_message_uuids(self, message_uuids):
