@@ -354,7 +354,7 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
         self.assertEqual(imported_invoice.partner_id, partner)
 
     def test_import_partner_retrieval_bank_account_number(self):
-        """Check that the bank account number is used to retieve the partner when importing a non-BIS3 UBL XML."""
+        """Check that the bank account number is used to retrieve the customer when importing a non-BIS3 UBL credit note."""
         partner_bank = self.env['res.partner.bank'].create({
             'acc_number': 'BE43200112345678',
             'partner_id': self.partner_a.id,
@@ -373,7 +373,7 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
 
         invoice = self.env['account.move'].create({
             'partner_id': self.partner_a.id,
-            'move_type': 'out_invoice',
+            'move_type': 'out_refund',
             'invoice_line_ids': [Command.create({'product_id': self.product_a.id})],
             'partner_bank_id': partner_bank.id,
         })
@@ -409,6 +409,23 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
             'vat': 'BE0727720427',
             'country_id': self.env.ref('base.be').id,
         }])
+
+    def test_import_partner_retrieval_own_bank_account_number(self):
+        """ On a customer invoice, PayeeFinancialAccount is the company's own bank account: it must not be used
+        to retrieve the customer when importing a non-BIS3 UBL XML.
+        """
+        company_bank = self.env['res.partner.bank'].create({
+            'acc_number': 'BE43200112345678',
+            'partner_id': self.env.company.partner_id.id,
+            'allow_out_payment': True,
+        })
+        invoice = self._create_invoice_one_line(product_id=self.product_a, partner_bank_id=company_bank, post=True)
+        xml_attachment = self.env['ir.attachment'].create({
+            'raw': self.env['account.edi.xml.ubl_21']._export_invoice(invoice)[0],
+            'name': 'test_invoice.xml',
+        })
+        imported_invoice = self._import_invoice_as_attachment_on(attachment=xml_attachment, journal=self.company_data['default_journal_sale'])
+        self.assertEqual(imported_invoice.partner_id, self.partner_a)
 
     def test_actual_delivery_date_in_cii_xml(self):
 
