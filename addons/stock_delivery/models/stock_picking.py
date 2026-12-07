@@ -195,6 +195,18 @@ class StockPicking(models.Model):
         self.message_post(body=msg)
         self._add_delivery_cost_to_so()
 
+    def _get_lognote_pickings(self):
+        """ Return the pickings that should get the shipping label in their chatter:
+        this picking and the next pickings of its chain that are not done or cancelled.
+        """
+        self.ensure_one()
+        next_pickings = self.env['stock.picking']
+        pickings_to_check = self._get_next_transfers()
+        while pickings_to_check:
+            next_pickings |= pickings_to_check
+            pickings_to_check = pickings_to_check._get_next_transfers() - next_pickings - self
+        return self | next_pickings.filtered(lambda p: p.state not in ('done', 'cancel'))
+
     def _check_carrier_details_compliance(self):
         """Hook to check if a delivery is compliant in regard of the carrier.
         """
