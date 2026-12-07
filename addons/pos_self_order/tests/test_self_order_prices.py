@@ -311,7 +311,7 @@ class TestSelfOrderPrice(SelfOrderCommonTest):
         })
 
         self.original_presets[0].write({
-            'pricelist_id': [Command.clear()],
+            'pricelist_id': False,
             'fiscal_position_id': fp.id,
             'name': 'Take out',
         })
