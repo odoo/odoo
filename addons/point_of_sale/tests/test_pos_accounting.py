@@ -1873,6 +1873,44 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         self.close_session()
         self.assertEqual(order.config_id, self.pos_config)
 
+    def test_pos_branch_closing_with_parent_cash_journal(self):
+        branch = self.env['res.company'].create({
+            'name': 'Sub Company',
+            'parent_id': self.env.company.id,
+            'chart_template': self.env.company.chart_template,
+            'country_id': self.env.company.country_id.id,
+        })
+        self.env.cr.precommit.run()
+        parent_cash_journal = self.env['account.journal'].create({
+            'name': 'Parent Cash',
+            'type': 'cash',
+            'code': 'PCSH',
+        })
+        branch_env = self.env(context=dict(self.env.context, allowed_company_ids=branch.ids))
+        cash_pm = branch_env['pos.payment.method'].create({
+            'name': 'Cash',
+            'type': 'cash',
+            'journal_id': parent_cash_journal.id,
+        })
+        config = branch_env['pos.config'].create({
+            'name': 'Main - Sub Company',
+            'payment_method_ids': [Command.link(cash_pm.id)],
+        })
+
+        session = self.open_pos_session(opening=100, config=config)
+        self.assertEqual(session.bank_statement_id.sudo().company_id, self.env.company)
+        self.env.invalidate_all()
+        closing_data = session.get_closing_control_data()
+        self.assertEqual(closing_data['default_cash_details']['amount'], 100)
+        session.close_session_from_ui({cash_pm.id: 100})
+        self.assertEqual(session.state, 'closed')
+        config.open_ui()
+        self.env.invalidate_all()
+        data = config.current_session_id.load_data({'only_records': True})
+        self.assertEqual(data['pos.config'][0]['_last_opening_balance'], 100)
+        self.env.invalidate_all()
+        self.assertEqual(config.current_cash_register_balance, 100)
+
     def test_pos_order_rounding_two_payment_methods(self):
         """
         This test check the cash rounding is correctly applied when
