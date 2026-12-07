@@ -1,6 +1,7 @@
 import {
     click,
     contains as mailContains,
+    createNotifiedMessage,
     defineMailModels,
     insertText,
     listenStoreFetch,
@@ -89,22 +90,18 @@ test("counter is taking into account failure notification", async () => {
     mockPermission("notifications", "denied");
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ display_name: "general" });
-    const messageId = pyEnv["mail.message"].create({
-        model: "discuss.channel",
-        res_id: channelId,
-        record_name: "general",
-    });
+    const messageId = createNotifiedMessage(
+        pyEnv,
+        { model: "discuss.channel", res_id: channelId, record_name: "general" },
+        "email",
+        ["exception"]
+    );
     const [memberId] = pyEnv["discuss.channel.member"].search([
         ["channel_id", "=", channelId],
         ["partner_id", "=", serverState.partnerId],
     ]);
     pyEnv["discuss.channel.member"].write([memberId], {
         seen_message_id: messageId,
-    });
-    pyEnv["mail.notification"].create({
-        mail_message_id: messageId,
-        notification_status: "exception",
-        notification_type: "email",
     });
     await start();
     await waitFor(".o-mail-MessagingMenuInDropdown-counter:text('2'):count(1)");
@@ -148,59 +145,55 @@ test("can quickly dismiss 'Turn on notification' suggestion", async () => {
     expect(getService("mail.store").isNotificationPermissionDismissed).toBe(true);
 });
 
-test("rendering with chat push notification permissions denied", async () => {
-    mockPermission("notifications", "denied");
-    await start();
-    await openMessagingMenu();
-    await waitForNone(".o-mail-MessagingMenuInDropdown-counter");
-    await waitFor(".o-mail-MessagingMenu-tab:count(3)");
-    await waitForNone(".o-mail-MessagingMenu-tab :text('Notifications')");
-});
+for (const [condition, permission, userAgent] of [
+    ["when permission is denied", "denied"],
+    ["when permission is granted", "granted"],
+    [
+        "in the Android mobile app",
+        "default",
+        "Chrome/0.0.0 Android (OdooMobile; Linux; Android 13; Odoo TestSuite)",
+    ],
+]) {
+    test(`no suggestion to enable chat push notifications ${condition}`, async () => {
+        mockPermission("notifications", permission);
+        if (userAgent) {
+            mockUserAgent(userAgent);
+        }
+        await start();
+        await openMessagingMenu();
+        await waitFor(".o-mail-MessagingMenu:count(1)");
+        await waitForNone(".o-mail-MessagingMenuInDropdown-counter");
+        await waitFor(".o-mail-MessagingMenu-tab:count(3)");
+        await waitForNone(".o-mail-MessagingMenu-tab :text('Notifications')");
+    });
+}
 
-test("rendering with chat push notification permissions accepted", async () => {
-    mockPermission("notifications", "granted");
-    await start();
-    await openMessagingMenu();
-    await waitFor(".o-mail-MessagingMenu:count(1)");
-    await waitForNone(".o-mail-MessagingMenuInDropdown-counter");
-    await waitFor(".o-mail-MessagingMenu-tab:count(3)");
-    await waitForNone(".o-mail-MessagingMenu-tab :text('Notifications')");
-});
-
-test("respond to notification prompt (denied)", async () => {
-    patchBrowserNotification("denied");
-    await start();
-    await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
-    await contains(".o-mail-NotificationItem:count(1)").click();
-    await waitFor(
-        ".o_notification:has(.o_notification_bar.bg-warning):text('Notifications blocked. Odoo will not send notifications on this device.'):count(1)"
-    );
-    await waitForNone(".o-mail-MessagingMenuInDropdown-counter");
-    await openMessagingMenu();
-    await waitFor(".o-mail-MessagingMenu-tab:count(3)");
-    await waitForNone(".o-mail-MessagingMenu-tab :text('Notifications')");
-});
-
-test("respond to notification prompt (granted)", async () => {
-    patchBrowserNotification("granted");
-    await start();
-    await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
-    await contains(".o-mail-NotificationItem:count(1)").click();
-    await waitFor(
-        ".o_notification:has(.o_notification_bar.bg-success):text('Notifications allowed. Odoo will send notifications on this device!'):count(1)"
-    );
-});
-
-test("no suggestion to enable chat push notifications in mobile app", async () => {
-    mockPermission("notifications", "default");
-    // simulate Android Odoo App
-    mockUserAgent("Chrome/0.0.0 Android (OdooMobile; Linux; Android 13; Odoo TestSuite)");
-    await start();
-    await openMessagingMenu();
-    await waitForNone(".o-mail-MessagingMenuInDropdown-counter");
-    await waitFor(".o-mail-MessagingMenu-tab:count(3)");
-    await waitForNone(".o-mail-MessagingMenu-tab :text('Notifications')");
-});
+for (const [permission, barClass, text] of [
+    [
+        "denied",
+        "bg-warning",
+        "Notifications blocked. Odoo will not send notifications on this device.",
+    ],
+    [
+        "granted",
+        "bg-success",
+        "Notifications allowed. Odoo will send notifications on this device!",
+    ],
+]) {
+    test(`respond to notification prompt (${permission})`, async () => {
+        patchBrowserNotification(permission);
+        await start();
+        await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
+        await contains(".o-mail-NotificationItem:count(1)").click();
+        await waitFor(
+            `.o_notification:has(.o_notification_bar.${barClass}):text('${text}'):count(1)`
+        );
+        await waitForNone(".o-mail-MessagingMenuInDropdown-counter");
+        await openMessagingMenu();
+        await waitFor(".o-mail-MessagingMenu-tab:count(3)");
+        await waitForNone(".o-mail-MessagingMenu-tab :text('Notifications')");
+    });
+}
 
 test("Is closed after clicking on new chat", async () => {
     await start();
@@ -212,30 +205,9 @@ test("Is closed after clicking on new chat", async () => {
 test("grouped notifications by document", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({});
-    const [messageId_1, messageId_2] = pyEnv["mail.message"].create([
-        {
-            message_type: "email",
-            model: "res.partner",
-            res_id: partnerId,
-        },
-        {
-            message_type: "email",
-            model: "res.partner",
-            res_id: partnerId,
-        },
-    ]);
-    pyEnv["mail.notification"].create([
-        {
-            mail_message_id: messageId_1,
-            notification_status: "exception",
-            notification_type: "email",
-        },
-        {
-            mail_message_id: messageId_2,
-            notification_status: "bounce",
-            notification_type: "email",
-        },
-    ]);
+    const message = { message_type: "email", model: "res.partner", res_id: partnerId };
+    createNotifiedMessage(pyEnv, message, "email", ["exception"]);
+    createNotifiedMessage(pyEnv, message, "email", ["bounce"]);
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await waitForNone(".o-mail-Chatter");
@@ -248,16 +220,12 @@ test("grouped notifications by document", async () => {
 test("failure notification only shown when no filter is selected", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({});
-    const messageId = pyEnv["mail.message"].create({
-        message_type: "email",
-        model: "res.partner",
-        res_id: partnerId,
-    });
-    pyEnv["mail.notification"].create({
-        mail_message_id: messageId,
-        notification_status: "exception",
-        notification_type: "email",
-    });
+    createNotifiedMessage(
+        pyEnv,
+        { message_type: "email", model: "res.partner", res_id: partnerId },
+        "email",
+        ["exception"]
+    );
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await waitFor(".o-mail-NotificationItem:has(:text('Email Failure: Contact')):count(1)");
@@ -281,30 +249,18 @@ test("'Turn on notifications' suggestion only shown when no filter is selected",
 test("grouped notifications by document model", async () => {
     const pyEnv = await startServer();
     const [partnerId_1, partnerId_2] = pyEnv["res.partner"].create([{}, {}]);
-    const [messageId_1, messageId_2] = pyEnv["mail.message"].create([
-        {
-            message_type: "email",
-            model: "res.partner",
-            res_id: partnerId_1,
-        },
-        {
-            message_type: "email",
-            model: "res.partner",
-            res_id: partnerId_2,
-        },
-    ]);
-    pyEnv["mail.notification"].create([
-        {
-            mail_message_id: messageId_1,
-            notification_status: "exception",
-            notification_type: "email",
-        },
-        {
-            mail_message_id: messageId_2,
-            notification_status: "bounce",
-            notification_type: "email",
-        },
-    ]);
+    createNotifiedMessage(
+        pyEnv,
+        { message_type: "email", model: "res.partner", res_id: partnerId_1 },
+        "email",
+        ["exception"]
+    );
+    createNotifiedMessage(
+        pyEnv,
+        { message_type: "email", model: "res.partner", res_id: partnerId_2 },
+        "email",
+        ["bounce"]
+    );
     mockService("action", {
         doAction(action) {
             expect.step("do_action");
@@ -337,64 +293,49 @@ test("multiple grouped notifications by document model, sorted by the most recen
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({});
     const companyId = pyEnv["res.company"].create({});
-    const [messageId_1, messageId_2] = pyEnv["mail.message"].create([
-        {
-            message_type: "email",
-            model: "res.partner",
-            res_id: partnerId,
-        },
-        {
-            message_type: "email",
-            model: "res.company",
-            res_id: companyId,
-        },
-    ]);
-    pyEnv["mail.notification"].create([
-        {
-            mail_message_id: messageId_1,
-            notification_status: "exception",
-            notification_type: "email",
-        },
-        {
-            mail_message_id: messageId_1,
-            notification_status: "exception",
-            notification_type: "email",
-        },
-        {
-            mail_message_id: messageId_2,
-            notification_status: "bounce",
-            notification_type: "email",
-        },
-        {
-            mail_message_id: messageId_2,
-            notification_status: "bounce",
-            notification_type: "email",
-        },
-    ]);
+    createNotifiedMessage(
+        pyEnv,
+        { message_type: "email", model: "res.partner", res_id: partnerId },
+        "email",
+        ["exception", "exception"]
+    );
+    createNotifiedMessage(
+        pyEnv,
+        { message_type: "email", model: "res.company", res_id: companyId },
+        "email",
+        ["bounce", "bounce"]
+    );
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await waitFor(".o-mail-NotificationItem:count(2)");
     await waitFor(".o-mail-NotificationItem-name:eq(0):text('Email Failure: Company'):count(1)");
     await waitFor(".o-mail-NotificationItem-name:eq(1):text('Email Failure: Contact'):count(1)");
+    await waitFor(".o-mail-NotificationItem-counter:text('2'):count(2)");
 });
 
 test("non-failure notifications are ignored", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({});
-    const messageId = pyEnv["mail.message"].create({
-        message_type: "email",
-        model: "res.partner",
-        res_id: partnerId,
-    });
-    pyEnv["mail.notification"].create({
-        mail_message_id: messageId,
-        notification_status: "ready",
-        notification_type: "email",
-    });
+    const companyId = pyEnv["res.company"].create({});
+    createNotifiedMessage(
+        pyEnv,
+        { message_type: "email", model: "res.partner", res_id: partnerId },
+        "email",
+        ["ready"]
+    );
+    createNotifiedMessage(
+        pyEnv,
+        { message_type: "email", model: "res.company", res_id: companyId },
+        "email",
+        ["exception"]
+    );
     await start();
     await openMessagingMenu();
     await waitFor(".o-mail-MessagingMenu-tab:count(3)");
     await waitForNone(".o-mail-MessagingMenu-tab :text('Notifications')");
+    await waitFor(".o-mail-NotificationItem:has(:text('Email Failure: Company')):count(1)");
+    await animationFrame();
+    expect(".o-mail-NotificationItem:has(:text('Email Failure: Contact'))").toHaveCount(0);
 });
 
 test("mark unread channel as read", async () => {
@@ -431,18 +372,15 @@ test("mark unread channel as read", async () => {
 
 test("mark failure as read", async () => {
     const pyEnv = await startServer();
-    const messageId = pyEnv["mail.message"].create({ message_type: "email" });
+    const messageId = createNotifiedMessage(pyEnv, { message_type: "email" }, "email", [
+        "exception",
+    ]);
     pyEnv["discuss.channel"].create({
         name: "General",
         message_ids: [messageId],
         channel_member_ids: [
             Command.create({ partner_id: serverState.partnerId, seen_message_id: messageId }),
         ],
-    });
-    pyEnv["mail.notification"].create({
-        mail_message_id: messageId,
-        notification_status: "exception",
-        notification_type: "email",
     });
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
@@ -469,40 +407,18 @@ test("different discuss.channel are not grouped", async () => {
         { name: "Channel_1" },
         { name: "Channel_2" },
     ]);
-    const [messageId_1, messageId_2] = pyEnv["mail.message"].create([
-        {
-            message_type: "email",
-            model: "discuss.channel",
-            res_id: channelId_1,
-        },
-        {
-            message_type: "email",
-            model: "discuss.channel",
-            res_id: channelId_2,
-        },
-    ]);
-    pyEnv["mail.notification"].create([
-        {
-            mail_message_id: messageId_1,
-            notification_status: "exception",
-            notification_type: "email",
-        },
-        {
-            mail_message_id: messageId_1,
-            notification_status: "exception",
-            notification_type: "email",
-        },
-        {
-            mail_message_id: messageId_2,
-            notification_status: "bounce",
-            notification_type: "email",
-        },
-        {
-            mail_message_id: messageId_2,
-            notification_status: "bounce",
-            notification_type: "email",
-        },
-    ]);
+    createNotifiedMessage(
+        pyEnv,
+        { message_type: "email", model: "discuss.channel", res_id: channelId_1 },
+        "email",
+        ["exception", "exception"]
+    );
+    createNotifiedMessage(
+        pyEnv,
+        { message_type: "email", model: "discuss.channel", res_id: channelId_2 },
+        "email",
+        ["bounce", "bounce"]
+    );
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await waitFor(
@@ -928,73 +844,38 @@ test("Attachment-only message preview shows file type icon", async () => {
     await waitFor(".o-mail-NotificationItem:eq(4):has(:text('Partner1: Voice Message')):count(1)");
 });
 
-test("Attachment-only message preview shows file names (2 files)", async () => {
-    const pyEnv = await startServer();
-    const partner1 = pyEnv["res.partner"].create({ name: "Partner" });
-    const channel1 = pyEnv["discuss.channel"].create({ name: "test" });
-    pyEnv["mail.message"].create({
-        attachment_ids: [
-            Command.create({
-                mimetype: "application/pdf",
-                name: "File.pdf",
-                res_id: channel1,
-                res_model: "discuss.channel",
-            }),
-            Command.create({
-                mimetype: "image/jpeg",
-                name: "Image.jpeg",
-                res_id: channel1,
-                res_model: "discuss.channel",
-            }),
-        ],
-        author_id: partner1,
-        body: "",
-        model: "discuss.channel",
-        res_id: channel1,
+for (const [count, preview] of [
+    [2, "File.pdf and Image.jpeg"],
+    [3, "File.pdf and 2 other attachments"],
+]) {
+    test(`Attachment-only message preview shows file names (${count} files)`, async () => {
+        const pyEnv = await startServer();
+        const partner1 = pyEnv["res.partner"].create({ name: "Partner" });
+        const channel1 = pyEnv["discuss.channel"].create({ name: "test" });
+        const attachments = [
+            { mimetype: "application/pdf", name: "File.pdf" },
+            { mimetype: "image/jpeg", name: "Image.jpeg" },
+            { mimetype: "video/mp4", name: "Video.mp4" },
+        ];
+        pyEnv["mail.message"].create({
+            attachment_ids: attachments.slice(0, count).map(({ mimetype, name }) =>
+                Command.create({
+                    mimetype,
+                    name,
+                    res_id: channel1,
+                    res_model: "discuss.channel",
+                })
+            ),
+            author_id: partner1,
+            body: "",
+            model: "discuss.channel",
+            res_id: channel1,
+        });
+        await start();
+        await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
+        await waitFor(`.o-mail-NotificationItem-text:text('Partner: ${preview}'):count(1)`);
     });
-    await start();
-    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
-    await waitFor(
-        ".o-mail-NotificationItem-text:text('Partner: File.pdf and Image.jpeg'):count(1)"
-    );
-});
-
-test("Attachment-only message preview shows file names (3 files)", async () => {
-    const pyEnv = await startServer();
-    const partner1 = pyEnv["res.partner"].create({ name: "Partner" });
-    const channel1 = pyEnv["discuss.channel"].create({ name: "test" });
-    pyEnv["mail.message"].create({
-        attachment_ids: [
-            Command.create({
-                mimetype: "application/pdf",
-                name: "File.pdf",
-                res_id: channel1,
-                res_model: "discuss.channel",
-            }),
-            Command.create({
-                mimetype: "image/jpeg",
-                name: "Image.jpeg",
-                res_id: channel1,
-                res_model: "discuss.channel",
-            }),
-            Command.create({
-                mimetype: "video/mp4",
-                name: "Video.mp4",
-                res_id: channel1,
-                res_model: "discuss.channel",
-            }),
-        ],
-        author_id: partner1,
-        body: "",
-        model: "discuss.channel",
-        res_id: channel1,
-    });
-    await start();
-    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
-    await waitFor(
-        ".o-mail-NotificationItem-text:text('Partner: File.pdf and 2 other attachments'):count(1)"
-    );
-});
+}
 
 test("render message preview with message seen indicator in messaging menu", async () => {
     const pyEnv = await startServer();

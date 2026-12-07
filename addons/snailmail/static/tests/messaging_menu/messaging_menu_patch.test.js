@@ -1,6 +1,7 @@
 import {
     click,
     contains,
+    createNotifiedMessage,
     openMessagingMenu,
     start,
     startServer,
@@ -17,16 +18,12 @@ defineSnailmailModels();
 
 test("mark as read", async () => {
     const pyEnv = await startServer();
-    const messageId = pyEnv["mail.message"].create({
-        message_type: "snailmail",
-        model: "res.partner",
-        res_id: serverState.partnerId,
-    });
-    pyEnv["mail.notification"].create({
-        mail_message_id: messageId,
-        notification_status: "exception",
-        notification_type: "snail",
-    });
+    createNotifiedMessage(
+        pyEnv,
+        { message_type: "snailmail", model: "res.partner", res_id: serverState.partnerId },
+        "snail",
+        ["exception"]
+    );
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await waitFor(".o-mail-NotificationItem:count(1)");
@@ -41,40 +38,18 @@ test("mark as read", async () => {
 test("notifications grouped by notification_type", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({});
-    const [messageId_1, messageId_2] = pyEnv["mail.message"].create([
-        {
-            message_type: "snailmail",
-            model: "res.partner",
-            res_id: partnerId,
-        },
-        {
-            message_type: "email",
-            model: "res.partner",
-            res_id: partnerId,
-        },
-    ]);
-    pyEnv["mail.notification"].create([
-        {
-            mail_message_id: messageId_1,
-            notification_status: "exception",
-            notification_type: "snail",
-        },
-        {
-            mail_message_id: messageId_1,
-            notification_status: "exception",
-            notification_type: "snail",
-        },
-        {
-            mail_message_id: messageId_2,
-            notification_status: "exception",
-            notification_type: "email",
-        },
-        {
-            mail_message_id: messageId_2,
-            notification_status: "exception",
-            notification_type: "email",
-        },
-    ]);
+    createNotifiedMessage(
+        pyEnv,
+        { message_type: "snailmail", model: "res.partner", res_id: partnerId },
+        "snail",
+        ["exception", "exception"]
+    );
+    createNotifiedMessage(
+        pyEnv,
+        { message_type: "email", model: "res.partner", res_id: partnerId },
+        "email",
+        ["exception", "exception"]
+    );
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await waitFor(".o-mail-NotificationItem:count(2)");
@@ -100,30 +75,14 @@ test("notifications grouped by notification_type", async () => {
 test("grouped notifications by document model", async (assert) => {
     const pyEnv = await startServer();
     const [partnerId_1, partnerId_2] = pyEnv["res.partner"].create([{}, {}]);
-    const [messageId_1, messageId_2] = pyEnv["mail.message"].create([
-        {
-            message_type: "snailmail",
-            model: "res.partner",
-            res_id: partnerId_1,
-        },
-        {
-            message_type: "snailmail",
-            model: "res.partner",
-            res_id: partnerId_2,
-        },
-    ]);
-    pyEnv["mail.notification"].create([
-        {
-            mail_message_id: messageId_1,
-            notification_status: "exception",
-            notification_type: "snail",
-        },
-        {
-            mail_message_id: messageId_2,
-            notification_status: "exception",
-            notification_type: "snail",
-        },
-    ]);
+    for (const res_id of [partnerId_1, partnerId_2]) {
+        createNotifiedMessage(
+            pyEnv,
+            { message_type: "snailmail", model: "res.partner", res_id },
+            "snail",
+            ["exception"]
+        );
+    }
     mockService("action", {
         doAction(action) {
             expect.step("do_action");
