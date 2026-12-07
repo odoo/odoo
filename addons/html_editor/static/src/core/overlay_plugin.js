@@ -1,7 +1,11 @@
 import { markRaw, EventBus } from "@odoo/owl";
 import { Plugin, shared } from "../plugin";
+import { isOverlapping } from "../utils/dom_info";
 import { getSelection } from "../utils/selection";
 import { EditorOverlay } from "./overlay";
+import { batched } from "@web/core/utils/timing";
+
+export const OVERLAY_COLLISION_GAP = 4;
 
 /**
  * Provides the following feature:
@@ -13,9 +17,15 @@ export class OverlayPlugin extends Plugin {
     static shared = shared(["createOverlay"]);
 
     overlays = [];
+    openOverlays = new Map();
 
     setup() {
         this.targetRectProviders = this.getResource("overlay_selection_target_rect_providers");
+        this.scheduleResolve = batched(() => {
+            if (!this.isDestroyed) {
+                this.resolveCollisions();
+            }
+        });
     }
 
     destroy() {
@@ -31,12 +41,100 @@ export class OverlayPlugin extends Plugin {
      * @param {Function} Component
      * @param {Object} [props={}]
      * @param {Object} [options]
+     * @param {number} [options.stackOrder=0] When overlays collide, overlays
+     *  with a higher value are placed lower in the stacking order.
      * @returns {Overlay}
      */
     createOverlay(Component, props = {}, options) {
         const overlay = new Overlay(this, Component, props, options);
         this.overlays.push(overlay);
         return overlay;
+    }
+
+    /**
+     * @param {Overlay} overlay
+     */
+    registerOpenOverlay(overlay) {
+        this.openOverlays.set(overlay, null);
+    }
+
+    /**
+     * @param {Overlay} overlay
+     */
+    unregisterOpenOverlay(overlay) {
+        if (this.openOverlays.delete(overlay) && this.openOverlays.size) {
+            this.scheduleResolve();
+        }
+    }
+
+    /**
+     * Called after `usePosition` has placed an overlay: its `style.top` is
+     * then the ideal one. Keeps it as the base for collision resolution.
+     *
+     * @param {Overlay} overlay
+     * @param {HTMLElement} el
+     * @param {string} [direction]
+     */
+    onOverlayPositioned(overlay, el, direction) {
+        if (!this.openOverlays.has(overlay)) {
+            return;
+        }
+        const styleTop = parseFloat(el.style.top) || 0;
+        this.openOverlays.set(overlay, { el, styleTop, direction, shift: 0 });
+        if (this.openOverlays.size > 1) {
+            this.scheduleResolve();
+        }
+    }
+
+    /**
+     * An overlay is only moved if it overlaps one that is already placed.
+     *
+     * Each overlay is resolved from its ideal position (its current position
+     * minus the shift applied by the previous pass), so that shifts never
+     * accumulate and an overlay goes back to its ideal position once the
+     * overlay it avoided is gone.
+     */
+    resolveCollisions() {
+        const above = [];
+        const below = [];
+        for (const [overlay, position] of this.openOverlays) {
+            if (!position || position.el.style.visibility === "hidden") {
+                continue;
+            }
+            const { left, right, top, width, height } = position.el.getBoundingClientRect();
+            if (!width || !height) {
+                continue;
+            }
+            (position.direction === "top" ? above : below).push({
+                position,
+                stackOrder: overlay.options?.stackOrder ?? 0,
+                left,
+                right,
+                height,
+                idealTop: top - position.shift,
+            });
+        }
+
+        above.sort((a, b) => b.stackOrder - a.stackOrder);
+        below.sort((a, b) => a.stackOrder - b.stackOrder);
+
+        const placed = [];
+        const stack = (item, jumpPast) => {
+            const { position, left, right, height, idealTop } = item;
+            const at = (top) => ({ left, right, top, bottom: top + height });
+            let top = idealTop;
+            let obstacle;
+            while ((obstacle = placed.find((r) => isOverlapping(at(top), r)))) {
+                top = jumpPast(obstacle);
+            }
+            placed.push(at(top));
+            position.shift = top - idealTop;
+            position.el.style.top = `${position.styleTop + position.shift}px`;
+        };
+        above.forEach((item) =>
+            stack(item, (obstacle) => obstacle.top - item.height - OVERLAY_COLLISION_GAP)
+        );
+        below.forEach((item) => stack(item, (obstacle) => obstacle.bottom + OVERLAY_COLLISION_GAP));
     }
 
     getCustomRect() {
@@ -72,6 +170,7 @@ export class Overlay {
             this.updatePosition();
         } else {
             this.isOpen = true;
+            this.plugin.registerOpenOverlay(this);
             const selection = getSelection(this.plugin.editable);
             let initialSelection;
             if (selection && selection.type !== "None") {
@@ -100,6 +199,8 @@ export class Overlay {
                         editableDocumentHasFocus:
                             this.plugin.dependencies.selection.editableDocumentHasFocus,
                         getIsPreviewing: this.plugin.dependencies.history.getIsPreviewing,
+                        onOverlayPositioned: (el, direction) =>
+                            this.plugin.onOverlayPositioned(this, el, direction),
                     },
                 }),
                 {
@@ -111,6 +212,7 @@ export class Overlay {
 
     close() {
         this.isOpen = false;
+        this.plugin.unregisterOpenOverlay(this);
         if (this._remove) {
             this._remove();
         }

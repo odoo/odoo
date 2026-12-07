@@ -232,12 +232,20 @@ export class ToolbarPlugin extends Plugin {
         if (this.isMobileToolbar) {
             this.overlay = new MobileToolbarOverlay(this.editable);
         } else {
-            this.overlay = this.dependencies.overlay.createOverlay(Toolbar, {
-                positionOptions: {
-                    position: "top-start",
+            this.overlay = this.dependencies.overlay.createOverlay(
+                Toolbar,
+                {
+                    positionOptions: {
+                        position: "top-start",
+                    },
+                    closeOnPointerdown: false,
                 },
-                closeOnPointerdown: false,
-            });
+                {
+                    // Ends up below the other overlays when they collide, so that the
+                    // toolbar dropdowns don't cover them.
+                    stackOrder: 100,
+                }
+            );
         }
         this.state = proxy({ buttonGroups: [], namespace: undefined });
 
