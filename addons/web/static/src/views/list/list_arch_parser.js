@@ -296,6 +296,12 @@ export class ListArchParser {
                 treeAttr.openAction = action && type ? { action, type } : null;
 
                 treeAttr.onCreate = xmlDoc.getAttribute("on_create");
+
+                // hierarchy: indent the `fieldToIndent` column based on the depth
+                // deduced from the `parentPath` field
+                treeAttr.hierarchy = exprToBoolean(xmlDoc.getAttribute("hierarchy") || "");
+                treeAttr.parentPath = xmlDoc.getAttribute("parent_path") || "parent_path";
+                treeAttr.fieldToIndent = xmlDoc.getAttribute("field_to_indent") || "name";
             }
         });
 

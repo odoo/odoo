@@ -252,6 +252,10 @@ export class ListRenderer extends Component {
             this.columns = this.getActiveColumns();
             this.withHandleColumn = this.columns.some((col) => col.widget === "handle");
             this.aggregates = this.computeAggregates();
+            this.hierarchyIndentationEnabled = this.isHierarchyIndentationEnabled();
+            this.hierarchyDepths = this.hierarchyIndentationEnabled
+                ? this.computeHierarchyDepths()
+                : null;
         });
         this.multiCurrencyPopover = usePopover(MultiCurrencyPopover, {
             position: "right",
@@ -1169,6 +1173,97 @@ export class ListRenderer extends Component {
             classNames.push("o_disabled_offline");
         }
         return classNames.join(" ");
+    }
+
+    // -------------------------------------------------------------------------
+    // Hierarchy
+    // -------------------------------------------------------------------------
+
+    isHierarchyIndentationEnabled() {
+        const { archInfo, list } = this.props;
+        return Boolean(
+            archInfo.hierarchy &&
+                !list.orderBy?.length && // avoid indentation in case of ordering
+                this.isGroupByIndentationCompatible(list.groupBy || []) &&
+                this.isDomainIndentationCompatible(list.domain || [])
+        );
+    }
+
+    /**
+     * @param {Array} domain
+     * @returns {boolean}
+     */
+    isDomainIndentationCompatible(domain) {
+        return domain.length === 0; // avoid indentation in case of filtering
+    }
+
+    /**
+     * @param {string[]} groupBy
+     * @returns {boolean}
+     */
+    isGroupByIndentationCompatible(groupBy) {
+        return groupBy.length === 0; // avoid indentation in case of grouping
+    }
+
+    /**
+     * @returns {Map<string, number>} depth by record id
+     */
+    computeHierarchyDepths() {
+        const depths = new Map();
+        for (const record of this.props.list.records) {
+            if (record.data[this.props.archInfo.parentPath]) {
+                depths.set(record.id, this.computeHierarchyDepth(record));
+            }
+        }
+        return depths;
+    }
+
+    /**
+     * @param {RelationalRecord} record
+     * @returns {number}
+     */
+    computeHierarchyDepth(record) {
+        return this.getHierarchyAncestorIds(record).length;
+    }
+
+    /**
+     * @param {RelationalRecord} record
+     * @returns {number[]}
+     */
+    getHierarchyAncestorIds(record) {
+        const path = record.data[this.props.archInfo.parentPath];
+        // Parent path looks like "1/4/12/": the ancestor ids then the record id.
+        return path.split("/").slice(0, -2).map(Number);
+    }
+
+    /**
+     * @param {RelationalRecord} record
+     * @returns {number}
+     */
+    getHierarchyDepth(record) {
+        return this.hierarchyDepths?.get(record.id) || 0;
+    }
+
+    /**
+     * @param {Column} column
+     * @param {RelationalRecord} record
+     * @returns {boolean}
+     */
+    mustBeIndented(column, record) {
+        return (
+            column.name === this.props.archInfo.fieldToIndent && this.getHierarchyDepth(record) > 0
+        );
+    }
+
+    /**
+     * @param {Column} column
+     * @param {RelationalRecord} record
+     * @returns {string | undefined}
+     */
+    getCellStyle(column, record) {
+        if (this.mustBeIndented(column, record)) {
+            return `padding-inline-start: ${this.getHierarchyDepth(record) * 1.5}%;`;
+        }
     }
 
     /**
