@@ -31,7 +31,7 @@
     --o-brand-lightsecondary: #{$o-brand-lightsecondary};
     --o-brand-odoo: #{$o-brand-odoo};
     --o-brand-primary: #{$o-brand-primary};
-    --o-brand-secondary: #{$o-brand-secondary};
+    --o-brand-secondary: #8f8f8f;
     --o-bs-border-color: #{$border-color};
     --o-bs-dropdown-divider-bg: #{$dropdown-divider-bg};
     --o-bs-input-border-color: #{$input-border-color};
@@ -54,8 +54,8 @@
     --o-btn-secondary-active-background: #{map-get(map-get($o-btns-bs-override, 'secondary') or (), 'active-background')};
     --o-btn-secondary-active-border: #{map-get(map-get($o-btns-bs-override, 'secondary') or (), 'active-border')};
     --o-btn-secondary-active-color: #{map-get(map-get($o-btns-bs-override, 'secondary') or (), 'active-color')};
-    --o-bubble-color-size: #{$o-bubble-color-size};
-    --o-bubble-color-size-xl: #{$o-bubble-color-size-xl};
+    --o-bubble-color-size: var(--o-font-size-base);
+    --o-bubble-color-size-xl: calc(var(--o-font-size-base) * 1.36);
     --o-burger-base-bg: #{$o-white};
     --o-burger-topbar-bg: #{$o-gray-100};
     --o-burger-topbar-color: #{$o-black};
@@ -77,8 +77,8 @@
     --o-dropdown-hpadding: #{$o-dropdown-hpadding};
     --o-dropdown-max-height: #{$o-dropdown-max-height};
     --o-dropdown-vpadding: #{$o-dropdown-vpadding};
-    --o-easing-enter: #{$o-easing-enter};
-    --o-easing-exit: #{$o-easing-exit};
+    --o-easing-enter: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+    --o-easing-exit: cubic-bezier(0.3, 0.0, 0.8, 0.15);
     --o-enterprise-action-color: #{$o-enterprise-action-color};
     --o-enterprise-color: #{$o-enterprise-color};
     --o-font-family-monospace: #{inspect($o-font-family-monospace)};
@@ -86,14 +86,16 @@
     --o-font-size-base: #{$o-font-size-base};
     --o-font-size-base-small: #{$o-font-size-base-small};
     --o-font-size-base-smaller: #{$o-font-size-base-smaller};
-    --o-font-size-base-touch: #{$o-font-size-base-touch};
+    --o-font-size-base-touch: #{o-to-rem(16px)};
     --o-font-weight-bold: #{$o-font-weight-bold};
     --o-font-weight-medium: #{$o-font-weight-medium};
     --o-font-weight-normal: #{$o-font-weight-normal};
     --o-form-lightsecondary: #{$o-form-lightsecondary};
-    --o-form-separator-color: #{$o-form-separator-color};
-    --o-form-sheet-min-width: #{$o-form-sheet-min-width};
-    --o-form-spacing-unit: #{$o-form-spacing-unit};
+    --o-form-separator-color: #{invert($o-view-background-color, 10%)};
+    /* A safer value is the large container width. It is the minimum width of the default form view on medium and
+       large screens. */
+    --o-form-sheet-min-width: 990px;
+    --o-form-spacing-unit: 5px;
     --o-form-view-sheet-max-width: 1400px;
     --o-gray-100: #{$o-gray-100};
     --o-gray-200: #{$o-gray-200};
@@ -107,7 +109,7 @@
     --o-horizontal-padding: #{$o-horizontal-padding};
     --o-info: #{$o-info};
     --o-input-border-required: #{$o-input-border-required};
-    --o-input-invalid-bg: #{$o-input-invalid-bg};
+    --o-input-invalid-bg: #{mix($o-danger, $o-input-bg, 10%)};
     --o-input-padding-x: #{$o-input-padding-x};
     --o-input-padding-y: #{$o-input-padding-y};
     --o-kanban-background: #{$o-gray-100};
@@ -123,11 +125,12 @@
     --o-kanban-inside-vgutter: #{$o-spacer * 0.5};
     --o-kanban-record-margin: #{$o-horizontal-padding / 2};
     --o-kanban-small-record-width: 300px;
-    --o-label-font-size-factor: #{$o-label-font-size-factor};
+    --o-label-font-size-factor: 0.8;
     --o-line-height-base: #{$o-line-height-base};
     --o-line-height-sm: #{$o-line-height-sm};
-    --o-line-size: #{$o-line-size};
-    --o-list-footer-bg-color: #{$o-list-footer-bg-color};
+    /* The height of one line of text. List views use it to center elements vertically on a line. */
+    --o-line-size: calc(var(--o-line-height-base) * var(--o-font-size-base));
+    --o-list-footer-bg-color: transparent;
     --o-list-footer-color: #{$o-list-footer-color};
     --o-list-footer-font-weight: #{$o-list-footer-font-weight};
     --o-main-color-muted: #{$o-main-color-muted};
@@ -135,7 +138,6 @@
     --o-main-favorite-color-contrast: #{color-contrast($o-main-favorite-color)};
     --o-main-link-color: #{$o-main-link-color};
     --o-main-text-color: #{$o-main-text-color};
-    --o-modal-animation-duration: #{$o-modal-animation-duration};
     --o-modal-sm: #{$o-modal-sm};
     --o-navbar-background: #{$o-navbar-background};
     --o-navbar-badge-bg: #{$o-success};
@@ -160,8 +162,7 @@
     --o-order-last: #{map-get($order-array, "last")};
     --o-root-font-size: #{$o-root-font-size};
     --o-search-bar-menu-max-width: calc(100vw - #{map-get($spacers, 3) * 2});
-    --o-shadow-color: #{$o-shadow-color};
-    --o-sheet-cancel-hpadding: #{$o-sheet-cancel-hpadding};
+    --o-shadow-color: #303030;
     --o-sheet-vpadding: #{$o-spacer * 1.5};
     --o-spacer: #{$o-spacer};
     --o-success: #{$o-success};

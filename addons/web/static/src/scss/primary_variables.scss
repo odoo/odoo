@@ -15,7 +15,6 @@ $o-enable-backdrop-blur: false !default;
 // Font sizes
 $o-root-font-size: 1rem !default;
 $o-font-size-base: o-to-rem(14px) !default;
-$o-font-size-base-touch: o-to-rem(16px) !default;
 $o-font-size-base-small: o-to-rem(13px) !default;
 $o-font-size-base-smaller: o-to-rem(12px) !default;
 $o-line-height-base: 1.5 !default; // This is BS default
@@ -105,7 +104,6 @@ $o-enterprise-action-color: #017e84 !default;
 $o-brand-odoo: $o-community-color !default;
 $o-brand-primary: $o-community-color !default;
 
-$o-brand-secondary: #8f8f8f !default;
 $o-brand-lightsecondary: $o-gray-100 !default;
 
 $o-action: $o-brand-primary !default;
@@ -125,9 +123,7 @@ $o-theme-text-colors: (
 )!default;
 
 // Gradients
-$o-gradient:    null !default;
 $o-gradient-sm: null !default;
-$o-gradient-lg: null !default;
 $o-gradient-btn:  null !default;
 
 // Opacities
@@ -171,11 +167,9 @@ $o-border-color: $o-gray-300 !default;
 
 $o-view-background-color: #FFFFFF !default;
 $o-control-panel-background-color: $o-view-background-color !default;
-$o-shadow-color: #303030 !default;
 
 $o-form-lightsecondary: #ccc !default;
 
-$o-list-footer-bg-color: transparent !default;
 $o-list-footer-font-weight: bold !default;
 
 // Custom colors generation maps
@@ -205,13 +199,11 @@ $o-input-padding-y: 2px !default;
 $o-input-padding-x: 4px !default;
 
 $o-input-bg: transparent !default;
-$o-input-invalid-bg: mix($o-danger, $o-input-bg, 10%) !default;
 $o-input-border-required: $o-brand-primary !default;
 
 // Layout
 //
 $o-spacer: 16px !default; // = 1rem
-$o-form-spacing-unit: 5px !default;
 $o-horizontal-padding: $o-spacer !default;
 $o-dropdown-hpadding: 20px !default;
 $o-dropdown-vpadding: 3px !default;
@@ -220,10 +212,6 @@ $o-dropdown-max-height: 70vh !default;
 $o-modal-lg: 980px !default;
 $o-modal-md: 620px !default;
 $o-modal-sm: 460px !default;
-
-$o-modal-animation-duration: .4s !default;
-
-$o-label-font-size-factor: 0.8 !default;
 
 
 // == List group
@@ -330,11 +318,3 @@ $o-btns-bs-outline-override: map-merge((
         disabled-color: $o-gray-900,
     ),
 ), $o-btns-bs-outline-override);
-
-
-// == Easings
-
-// Entering easing
-$o-easing-enter: cubic-bezier(0.05, 0.7, 0.1, 1.0) !default;
-// Exit easing
-$o-easing-exit: cubic-bezier(0.3, 0.0, 0.8, 0.15) !default;

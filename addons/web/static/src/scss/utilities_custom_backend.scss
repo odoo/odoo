@@ -31,12 +31,6 @@ $utilities: map-merge(
 );
 
 @if $enable-gradients {
-    :root {
-        --o-gradient:    #{$o-gradient};
-        --o-gradient-sm: #{$o-gradient-sm};
-        --o-gradient-lg: #{$o-gradient-lg};
-    }
-
     $utilities: map-merge(
         $utilities,
         (
@@ -56,12 +50,6 @@ $utilities: map-merge(
 }
 
 @if $o-enable-backdrop-blur {
-    :root {
-        --o-backdrop-blur:    #{$o-backdrop-blur};
-        --o-backdrop-blur-sm: #{$o-backdrop-blur-sm};
-        --o-backdrop-blur-lg: #{$o-backdrop-blur-lg};
-    }
-
     $utilities: map-merge(
         $utilities,
         (
@@ -88,4 +76,3 @@ $utilities: map-merge(
         )
     );
 }
-
