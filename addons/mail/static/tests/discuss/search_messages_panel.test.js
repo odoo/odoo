@@ -44,6 +44,8 @@ test("Should open the search panel when search button is clicked", async () => {
     await waitFor(`${actionPanel("Search Messages")}:count(1)`);
     await waitFor(".o-mail-ActionPanel-header .o-mail-SearchMessageInput:count(1)");
     await waitFor(".o-mail-SearchMessageInput .o-mail-SearchInput input:count(1)");
+    await press("Escape");
+    await waitForNone(actionPanel("Search Messages"));
 });
 
 test.tags("desktop");
