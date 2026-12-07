@@ -181,6 +181,31 @@ class TestBatchPicking(TestStockBatchCommon):
         with self.assertRaises(UserError):
             self.batch.unlink()
 
+    def test_batch_reset_to_ready(self):
+        """ Resetting a done batch keeps its pickings in it, while resetting a single
+        picking of a done batch takes it out of the batch.
+        """
+        self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 10.0)
+        self.env['stock.quant']._update_available_quantity(self.productB, self.stock_location, 10.0)
+        pickings = self.picking_client_1 | self.picking_client_2
+        self.batch.action_confirm()
+        self.batch.action_assign()
+        self.batch.action_done()
+        self.assertEqual(self.batch.state, 'done')
+
+        self.batch.action_reset_to_ready()
+        self.assertEqual(self.batch.state, 'in_progress')
+        self.assertEqual(self.batch.picking_ids, pickings)
+        self.assertEqual(pickings.mapped('state'), ['assigned', 'assigned'])
+
+        self.batch.action_done()
+        self.assertEqual(self.batch.state, 'done')
+
+        self.picking_client_1.action_reset_to_ready()
+        self.assertEqual(self.picking_client_1.state, 'assigned')
+        self.assertFalse(self.picking_client_1.batch_id)
+        self.assertRecordValues(self.batch, [{'state': 'done', 'picking_ids': self.picking_client_2.ids}])
+
     def test_simple_batch_with_wizard(self):
         """ Test a simple batch picking with all quantity for picking available.
         The user use the wizard in order to complete automatically the quantity to
