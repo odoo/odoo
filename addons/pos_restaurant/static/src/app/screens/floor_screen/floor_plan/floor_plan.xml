@@ -19,13 +19,15 @@
                 </div>
             </t>
             <t t-else="">
-                <div t-ref="this.canvasRef" class="o_fp_canvas_inner position-relative" dir="ltr" t-attf-style="{{this.getCanvasStyles()}}">
-                      <t t-foreach="this.getFloorDecorElements()" t-as="element" t-key="element.uuid">
-                         <t t-call="pos_restaurant.floor_screen_element"/>
-                     </t>
-                     <t t-foreach="this.floorPlanStore.getFloorTables()" t-as="element" t-key="element.uuid">
-                         <t t-call="pos_restaurant.floor_screen_element"/>
-                     </t>
+                <div t-ref="this.sizerRef" class="o_fp_canvas_sizer position-relative overflow-hidden" t-attf-style="{{this.getSizerStyles()}}">
+                    <div t-ref="this.canvasRef" class="o_fp_canvas_inner position-relative" dir="ltr" t-attf-style="{{this.getCanvasStyles()}}">
+                        <t t-foreach="this.getFloorDecorElements()" t-as="element" t-key="element.uuid">
+                            <t t-call="pos_restaurant.floor_screen_element"/>
+                        </t>
+                        <t t-foreach="this.floorPlanStore.getFloorTables()" t-as="element" t-key="element.uuid">
+                            <t t-call="pos_restaurant.floor_screen_element"/>
+                        </t>
+                    </div>
                 </div>
             </t>
         </div>

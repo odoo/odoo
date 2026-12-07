@@ -1,4 +1,4 @@
-import { test, expect, animationFrame } from "@odoo/hoot";
+import { test, expect, animationFrame, getFixture } from "@odoo/hoot";
 import { queryOne, waitFor } from "@odoo/hoot-dom";
 import { Component, proxy, xml } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
@@ -7,6 +7,7 @@ import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import { FloorScreen } from "@pos_restaurant/app/screens/floor_screen/floor_screen";
 import { FloorPlan } from "@pos_restaurant/app/screens/floor_screen/floor_plan/floor_plan";
+import { computeFloorPlanView } from "@pos_restaurant/app/services/floor_plan/utils/utils";
 
 const { DateTime } = luxon;
 
@@ -48,4 +49,54 @@ test("floor plan unmounted before the background image is loaded", async () => {
     bgImageLoaded.resolve(true);
     await animationFrame();
     expect(".o_fp_canvas").toHaveCount(0);
+});
+
+test("computeFloorPlanView", () => {
+    const view = (width, height, contentLeft, contentTop, containerWidth, containerHeight) =>
+        computeFloorPlanView(
+            { width, height, contentLeft, contentTop },
+            { width: containerWidth, height: containerHeight }
+        );
+    // 1600x900 plan in 1200x700: shrunk to fit
+    expect(view(1600, 900, 0, 0, 1200, 700)).toEqual({ scale: 0.75, left: 0, top: 0 });
+    // 1600x900 plan in 600x400: never below 50%, scrolls beyond
+    expect(view(1600, 900, 0, 0, 600, 400)).toEqual({ scale: 0.5, left: 0, top: 0 });
+    // 800x500 plan in 1900x1000: unchanged
+    expect(view(800, 500, 0, 0, 1900, 1000)).toEqual({ scale: 1, left: 0, top: 0 });
+    // Single table around (800, 500) fitting the screen: unchanged, margin kept
+    expect(view(900, 600, 800, 500, 1900, 1000)).toEqual({ scale: 1, left: 0, top: 0 });
+    // Tables between x=600 and x=1400 in 1000px: left margin removed instead of
+    // shrinking, top margin kept as the height fits
+    expect(view(1400, 500, 600, 100, 1000, 1000)).toEqual({ scale: 1, left: 600, top: 0 });
+    // Margin used first, then shrunk: content is 1000x500 in 750x1000
+    expect(view(1200, 600, 200, 100, 750, 1000)).toEqual({ scale: 0.75, left: 200, top: 0 });
+    // Container not laid out yet
+    expect(view(1600, 900, 0, 0, 0, 0)).toEqual({ scale: 1, left: 0, top: 0 });
+});
+
+test("floor plan is shrunk down to 50%, without its left margin", async () => {
+    await setupPosEnv();
+    const floorPlanStore = getService("pos_floor_plan");
+    // Plan view, even on small screens (as with "Switch Floor View")
+    floorPlanStore.storedFloorPlanStyle = "default";
+    const size = floorPlanStore.selectedFloor.getSize();
+    const elements = floorPlanStore.selectedFloor.getAllElements();
+    expect(size.contentLeft).toBe(
+        Math.floor(Math.min(...elements.map((el) => el.getBounds().left)))
+    );
+    expect(size.contentLeft).toBeGreaterThan(0);
+
+    const contentWidth = size.width - size.contentLeft;
+    Object.assign(getFixture().style, {
+        width: `${contentWidth * 0.3}px`,
+        height: `${size.height}px`,
+    });
+    await mountWithCleanup(FloorPlan);
+    await waitFor(".o_fp_canvas_inner");
+    await animationFrame();
+    expect(queryOne(".o_fp_canvas_inner").style.transform).toBe(
+        `scale(0.5) translate(${-size.contentLeft}px, 0px)`
+    );
+    // Shown at 50%, +20px padding as it overflows
+    expect(queryOne(".o_fp_canvas").scrollWidth).toBe(contentWidth * 0.5 + 20);
 });

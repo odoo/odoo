@@ -287,10 +287,14 @@ export class Floor {
         let maxH = 0;
         let minLeft = Infinity;
         let minTop = Infinity;
+        let contentLeft = Infinity;
+        let contentTop = Infinity;
         let firstVisibleTable = null;
 
         for (const floorElem of this.getAllElements()) {
             const bounds = floorElem.getBounds();
+            contentLeft = Math.min(contentLeft, Math.floor(bounds.left));
+            contentTop = Math.min(contentTop, Math.floor(bounds.top));
             const elementRight = Math.ceil(bounds.left + bounds.width);
             const elementBottom = Math.ceil(bounds.top + bounds.height);
             maxW = Math.max(maxW, elementRight);
@@ -311,6 +315,8 @@ export class Floor {
         if (bgImage) {
             maxW = Math.max(maxW, bgImage.width || 0);
             maxH = Math.max(maxH, bgImage.height || 0);
+            contentLeft = Math.min(contentLeft, 0);
+            contentTop = Math.min(contentTop, 0);
         }
 
         this.cachedSize = {
@@ -319,6 +325,8 @@ export class Floor {
             firstVisibleTable,
             minLeft: minLeft === Infinity ? 0 : minLeft,
             minTop: minTop === Infinity ? 0 : minTop,
+            contentLeft: contentLeft === Infinity ? 0 : contentLeft,
+            contentTop: contentTop === Infinity ? 0 : contentTop,
         };
         return this.cachedSize;
     }

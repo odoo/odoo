@@ -1,9 +1,12 @@
 import { useLayoutEffect } from "@web/owl2/utils";
 import { FloorPlanBase } from "@pos_restaurant/app/screens/floor_screen/floor_plan_base";
-import { markRaw, onWillUnmount, useListener, proxy } from "@odoo/owl";
+import { markRaw, onWillUnmount, useListener, proxy, signal } from "@odoo/owl";
 import { useDebounced } from "@web/core/utils/timing";
 import { makeDraggableHook } from "@web/core/utils/draggable_hook_builder_owl";
-import { setElementTransform } from "@pos_restaurant/app/services/floor_plan/utils/utils";
+import {
+    computeFloorPlanView,
+    setElementTransform,
+} from "@pos_restaurant/app/services/floor_plan/utils/utils";
 import { calculateBoundsFromTransform } from "@pos_restaurant/app/services/floor_plan/utils/bounds_calculator";
 import { useService } from "@web/core/utils/hooks";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
@@ -16,6 +19,8 @@ export class FloorPlan extends FloorPlanBase {
     static template = "pos_restaurant.floor_plan";
     static components = {};
 
+    sizerRef = signal.ref();
+
     setup() {
         super.setup();
         this.pos = usePos();
@@ -25,7 +30,7 @@ export class FloorPlan extends FloorPlanBase {
         useListener(window, "resize", useDebounced(this.handleWindowResize.bind(this), 100));
         this.scrollFloorId = null;
 
-        this.state = proxy({ tableTimer: {} });
+        this.state = proxy({ tableTimer: {}, view: { scale: 1, left: 0, top: 0 } });
         this._updateTimer();
         const timerInterval = setInterval(() => this._updateTimer(), TIMER_INTERVAL);
         useLayoutEffect(
@@ -126,8 +131,12 @@ export class FloorPlan extends FloorPlanBase {
         }
 
         const size = this.selectedFloor.getSize();
-        let canvasWidth = size.width;
-        let canvasHeight = size.height;
+        const { scale, left, top } = computeFloorPlanView(size, {
+            width: scrollContainer.clientWidth,
+            height: scrollContainer.clientHeight,
+        });
+        let canvasWidth = Math.round((size.width - left) * scale);
+        let canvasHeight = Math.round((size.height - top) * scale);
 
         // Add some padding if overflow
         if (canvasWidth > scrollContainer.clientWidth) {
@@ -143,8 +152,47 @@ export class FloorPlan extends FloorPlanBase {
 
         this.state.canvasWidth = canvasWidth;
         this.state.canvasHeight = canvasHeight;
+        this.state.view = { scale, left, top };
         // Assign the size and style here to be able to scroll correctly
+        this.sizerRef().style = this.getSizerStyles();
         this.canvasRef().style = this.getCanvasStyles();
+    }
+
+    getSizerStyles() {
+        const width = this.formatCanvasSize(this.state.canvasWidth);
+        const height = this.formatCanvasSize(this.state.canvasHeight);
+        return `width:${width};height:${height};`;
+    }
+
+    getCanvasStyles() {
+        const bgCssStyle = this.selectedFloor.getBackgroundStyle();
+        const { scale, left, top } = this.state.view;
+        if (scale === 1 && !left && !top) {
+            return `width:100%;height:100%;${bgCssStyle}`;
+        }
+        // Once scaled down and shifted, the canvas must still cover the whole sizer
+        const size = `width:calc(100% / ${scale} + ${left}px);height:calc(100% / ${scale} + ${top}px);`;
+        const transform = `transform-origin:0 0;transform:scale(${scale}) translate(${-left}px, ${-top}px);`;
+        return `${size}${transform}${bgCssStyle}`;
+    }
+
+    toViewRect(bounds) {
+        const { scale, left, top } = this.state.view;
+        return {
+            left: (bounds.left - left) * scale,
+            top: (bounds.top - top) * scale,
+            width: bounds.width * scale,
+            height: bounds.height * scale,
+        };
+    }
+
+    clientToCanvas(x, y) {
+        const canvasRect = this.canvasRef().getBoundingClientRect();
+        const { scale } = this.state.view;
+        return {
+            x: (x - canvasRect.left) / scale,
+            y: (y - canvasRect.top) / scale,
+        };
     }
 
     getContainerStyle() {
@@ -258,10 +306,9 @@ export class FloorPlan extends FloorPlanBase {
             setElementTransform(element, left, top, table.rotation, table.scale);
         };
 
-        const snapToParent = (element, table, targetTable, canvasRect, x, y) => {
+        const snapToParent = (element, table, targetTable, x, y) => {
             const parentBounds = targetTable.getBounds();
-            const canvasX = x - canvasRect.left;
-            const canvasY = y - canvasRect.top;
+            const { x: canvasX, y: canvasY } = this.clientToCanvas(x, y);
             const dx = canvasX - (parentBounds.left + parentBounds.width / 2);
             const dy = canvasY - (parentBounds.top + parentBounds.height / 2);
 
@@ -305,19 +352,19 @@ export class FloorPlan extends FloorPlanBase {
                 dndContext.tableGeo = table.getGeometry();
 
                 // Calculate offset from cursor to table's logical position
-                const canvasRect = this.canvasRef().getBoundingClientRect();
+                const cursor = this.clientToCanvas(x, y);
                 const tablePos = table.linkedPosition;
                 dndContext.dragOffset = {
-                    x: x - canvasRect.left - tablePos.left,
-                    y: y - canvasRect.top - tablePos.top,
+                    x: cursor.x - tablePos.left,
+                    y: cursor.y - tablePos.top,
                 };
             },
 
             onDrag: ({ element, x, y, addClass }) => {
                 const { table, dragOffset, targetTable } = dndContext;
-                const canvasRect = this.canvasRef().getBoundingClientRect();
-                const newLeft = x - canvasRect.left - dragOffset.x;
-                const newTop = y - canvasRect.top - dragOffset.y;
+                const cursor = this.clientToCanvas(x, y);
+                const newLeft = cursor.x - dragOffset.x;
+                const newTop = cursor.y - dragOffset.y;
 
                 clearTimeout(dndContext.checkTimeout);
                 dndContext.checkTimeout = null;
@@ -339,7 +386,7 @@ export class FloorPlan extends FloorPlanBase {
                         //Still over the same target, schedule a check in case the user doesn't move the cursor
                         dndContext.checkTimeout = setTimeout(() => {
                             dndContext.checkTimeout = null;
-                            snapToParent(element, table, targetTable, canvasRect, x, y);
+                            snapToParent(element, table, targetTable, x, y);
                         }, Math.max(1, TABLE_LINKING_DELAY - (Date.now() - dndContext.time)));
                         return;
                     }
@@ -355,7 +402,7 @@ export class FloorPlan extends FloorPlanBase {
                     return;
                 }
 
-                snapToParent(element, table, targetTable, canvasRect, x, y);
+                snapToParent(element, table, targetTable, x, y);
             },
             onDrop: ({ element }) => {
                 let { targetTable, table, targetSide } = dndContext;

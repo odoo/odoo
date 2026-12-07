@@ -101,3 +101,23 @@ export function applyDefaults(target, defaults) {
     }
     return target;
 }
+
+const FLOOR_PLAN_MIN_SCALE = 0.5;
+
+export function computeFloorPlanView(size, container) {
+    const { width, height, contentLeft, contentTop } = size;
+    const fitsAsIs = width <= container.width && height <= container.height;
+    if (fitsAsIs || !(container.width > 0 && container.height > 0)) {
+        return { scale: 1, left: 0, top: 0 };
+    }
+    const fit = Math.min(
+        container.width / (width - contentLeft),
+        container.height / (height - contentTop)
+    );
+    const scale = Math.min(1, Math.max(FLOOR_PLAN_MIN_SCALE, fit));
+    return {
+        scale,
+        left: Math.round(width * scale) > container.width ? contentLeft : 0,
+        top: Math.round(height * scale) > container.height ? contentTop : 0,
+    };
+}
