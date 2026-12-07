@@ -3,6 +3,7 @@ import { _t } from "@web/core/l10n/translation";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { Component, onMounted, onWillDestroy, proxy, signal, usePlugin } from "@odoo/owl";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
+import { BarcodeReaderPlugin } from "@point_of_sale/app/plugins/barcode_reader_plugin";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { downloadPosLogs, downloadIdbErrors } from "../pretty_console_log";
@@ -14,7 +15,7 @@ export class DebugWidget extends Component {
 
     setup() {
         this.pos = usePos();
-        this.barcodeReader = useService("barcode_reader");
+        this.barcodeReader = usePlugin(BarcodeReaderPlugin);
         this.notification = useService("notification");
         this.numberBuffer = usePlugin(PosNumberBufferPlugin);
         this.dialog = useService("dialog");
@@ -77,9 +78,6 @@ export class DebugWidget extends Component {
         this.state.isOpen = !this.state.isOpen;
     }
     async barcodeScan() {
-        if (!this.barcodeReader) {
-            return;
-        }
         await this.barcodeReader.scan(this.state.barcodeInput);
     }
     async onBarcodeInputKeydown(event) {
@@ -89,7 +87,7 @@ export class DebugWidget extends Component {
         }
     }
     async barcodeScanEAN() {
-        if (!this.barcodeReader) {
+        if (!this.barcodeReader.parser) {
             return;
         }
         const ean = this.barcodeReader.parser.sanitize_ean(this.state.barcodeInput || "0");
