@@ -387,7 +387,7 @@ class HrAttendance(models.Model):
                     issues["is_early_check_out"] |= last_attendance
         return issues
 
-    def _recompute_same_day_issues(self):
+    def _recompute_same_day_issues(self, exclude=None):
         """Recompute the issues of all the attendances on the same days as the attendances in self.
 
         The issues of an attendance depend on the other attendances of its day. For example, a new attendance in the
@@ -397,11 +397,12 @@ class HrAttendance(models.Model):
         It returns the attendances that had an issue before, so that the callers can review the ones that have none
         left. The others stay as they are: an attendance a manager put back to To Review by hand is not reviewed again.
 
-        :return: the attendances of the days that had an issue before the recompute
+        :param hr.attendance exclude: attendances to leave out of the result, usually those the caller just saved
+        :return: the attendances of these days that had an issue before the recompute, except the excluded ones
         :rtype: hr.attendance
         """
         same_day_attendances = self._search_same_day_attendances()
-        had_issue = same_day_attendances.filtered("has_issue")
+        had_issue = (same_day_attendances - (exclude or self.env['hr.attendance'])).filtered("has_issue")
         for fname in ("is_late_check_in", "is_early_check_out"):
             self.env.add_to_compute(self._fields[fname], same_day_attendances)
         # has_issue is not stored, so add_to_compute does not reset it
@@ -603,7 +604,7 @@ class HrAttendance(models.Model):
                 super(HrAttendance, attendances.sudo()).write({'break_duration': break_hours})
 
         # the issues first: they read has_issue before the overtime changes
-        had_issue = (same_day_attendances_before | self)._recompute_same_day_issues()
+        had_issue = (same_day_attendances_before | self)._recompute_same_day_issues(exclude=self)
         if changes_reviewed_fields or changes_refusal:
             (same_day_attendances_before | self._search_same_day_attendances())._recompute_expected_hours()
 
@@ -1250,7 +1251,8 @@ class HrAttendance(models.Model):
             # sudo: the rule applies whoever creates the attendance
             super(HrAttendance, to_raise.sudo()).write({'break_duration': break_hours})
         # the new attendances change the issues of the other attendances of their days
-        had_issue = attendances.filtered_domain(self._get_worked_time_domain())._recompute_same_day_issues()
+        worked = attendances.filtered_domain(self._get_worked_time_domain())
+        had_issue = worked._recompute_same_day_issues(exclude=attendances)
         (attendances._search_same_day_attendances() - attendances)._recompute_expected_hours()
         (attendances | had_issue)._auto_review()
         return attendances
