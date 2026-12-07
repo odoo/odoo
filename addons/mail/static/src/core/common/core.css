@@ -12,21 +12,15 @@
 }
 
 .o-discuss-badge {
-    &, & .o-innerBadge {
-        --o-discuss-badge-bg: var(--o-success); /* sync with --o-navbar-badge-bg */
-        color: white !important;
-        background-color: var(--o-discuss-badge-bg) !important;
-        align-items: center;
-        justify-content: center;
-        padding: 3px 4px;
+    --o-discuss-badge-bg: var(--o-success); /* sync with --o-navbar-badge-bg */
+    color: white !important;
+    background-color: var(--o-discuss-badge-bg) !important;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 4px;
 
-        &.o-muted {
-            --o-discuss-badge-bg: var(--mail-discuss-badge-mutedBg, color-mix(in srgb, var(--gray-500), var(--gray-600)));
-        }
-    }
-
-    & .o-innerBadge {
-        min-width: var(--o-badge-min-width); /* same as .badge, without using .badge to keep semantics of a single .badge */
+    &.o-muted {
+        --o-discuss-badge-bg: var(--mail-discuss-badge-mutedBg, color-mix(in srgb, var(--gray-500), var(--gray-600)));
     }
 }
 
@@ -116,13 +110,11 @@
     color: var(--gray-700) !important;
 }
 
-.o-discuss-badge, .o-discuss-badgeShape {
-    &, & .o-innerBadge {
-        display: flex;
-        transform: translate(0, 0) !important; /* cancel systray style on badge */
-        font-size: calc(.78572 * var(--o-bs-font-size-base)) !important; /* roughly 11px, small but readable */
-        user-select: none;
-    }
+.o-discuss-badge {
+    display: flex;
+    transform: translate(0, 0) !important; /* cancel systray style on badge */
+    font-size: calc(.78572 * var(--o-bs-font-size-base)) !important; /* roughly 11px, small but readable */
+    user-select: none;
 }
 
 .o-dvh-100 {
@@ -143,10 +135,6 @@
 
 .o-opacity-35 {
     opacity: 35%;
-}
-
-.o-opacity-65 {
-    opacity: 65%;
 }
 
 .o-hover-text-underline:hover {
@@ -430,17 +418,6 @@ a.o-discuss-mention {
     -webkit-touch-callout: none; /* disable iOS Safari native selection UI */
     -webkit-user-select: none; /* disable iOS Safari native selection UI */
     user-select: none;
-}
-
-.o-visible-short-delay {
-    animation: o-visible-short-delay-animation 0s ease-in 0.25s forwards;
-    display: none;
-}
-
-@keyframes o-visible-short-delay-animation {
-    to {
-        display: inline-flex;
-    }
 }
 
 /* .o-opacity-hoberable class disable the opacity effect (see opacity-100-hover) on

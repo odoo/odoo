@@ -18,7 +18,6 @@ import {
     removeHtmlComments,
 } from "@mail/utils/common/html";
 
-import { router } from "@web/core/browser/router";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
@@ -388,10 +387,6 @@ export class Message extends Record {
             return winner ? [winner.option_label] : [];
         }
         return this.poll?.option_ids.map((option) => option.option_label) ?? [];
-    }
-
-    get resUrl() {
-        return url(router.stateToUrl({ model: this.thread.model, resId: this.thread.id }));
     }
 
     get isTranslatable() {

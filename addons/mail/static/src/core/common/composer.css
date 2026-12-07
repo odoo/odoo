@@ -89,14 +89,6 @@
         --btn-hover-border-color: transparent;
         --btn-active-bg: var(--btn-hover-bg);
 
-        &.o-small {
-            margin: 0 !important;
-            padding: var(--o-bs-spacer-1) !important;
-        }
-        &.o-large {
-            margin: 0 !important;
-            padding: var(--o-bs-spacer-2) !important;
-        }
         &.o-sendMessageActive {
             --btn-bg: hsl(from var(--primary) h s calc(l + 7.5));
             --btn-border-color: var(--primary);
@@ -176,11 +168,6 @@
     .o-mail-Composer.o-chatWindow & {
         @media (min-height: 325px) {
             max-height: Min(350px, 70vh);
-        }
-    }
-    .o-mail-Composer.o-chatWindowBig & {
-        @media (min-height: 325px) {
-            max-height: Min(550px, 70vh);
         }
     }
 

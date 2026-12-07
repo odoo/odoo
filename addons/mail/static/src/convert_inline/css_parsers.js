@@ -129,9 +129,6 @@ class SimpleSelector {
         }
         return { prefix: this._argumentPrefix, selector: this._argumentSelector };
     }
-    get argumentPrefix() {
-        return this.argumentTokens.prefix;
-    }
     get argumentSelector() {
         return this.argumentTokens.selector;
     }

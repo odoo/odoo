@@ -41,30 +41,11 @@
         text-align-last: center;
     }
 
-    .o-CallDebriefMediaControls-timeLabel, .o-CallDebriefMediaControls-playbackRate {
+    .o-CallDebriefMediaControls-timeLabel {
         font-variant-numeric: tabular-nums;
         user-select: none;
-    }
-
-    .o-CallDebriefMediaControls-timeLabel {
         order: var(--CallDebriefMediaControls__timeLabel-order);
         width: var(--CallDebriefMediaControls__timeLabel-width, auto);
-    }
-
-    .o-CallDebriefMediaControls-playbackRate {
-        --box-shadow-inset: none;
-
-        @media screen and (min-width: 768px), print and (min-width: 188mm) {
-            --bg-opacity: 0;
-        }
-
-        &:hover, &:focus {
-            --bg-opacity: 1;
-        }
-
-        &:focus-visible {
-            box-shadow: var(--o-bs-focus-ring-box-shadow);
-        }
     }
 
     .o-CallDebriefMediaControls-volumeWrapper {
@@ -82,10 +63,5 @@
         /*rtl:end:ignore*/
         display: var(--CallDebriefMediaControls__volumeRange-display, none);
         width: calc(var(--o-bs-spacer-5) * 2);
-    }
-
-    .o-CallDebrief-playbackRateLabel {
-        width: 5ch;
-        height: 2em;
     }
 }
