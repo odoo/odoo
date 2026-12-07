@@ -15,6 +15,7 @@ const discussChannelPatch = {
             },
             { immediate: true, initialRun: false }
         );
+        this.discussAppAsSideChannel = fields.One("DiscussApp", { inverse: "sideChannel" });
         this.lastSubChannelLoaded = fields.One("discuss.channel");
         this.loadSubChannelsDone = false;
         this.messagingMenuTabs = fields.Many("MessagingMenuTab", {
@@ -86,7 +87,7 @@ const discussChannelPatch = {
             name,
         });
         this.store.insert(store_data);
-        this.store["discuss.channel"].get(sub_channel).open({ focus: true });
+        this.store["discuss.channel"].get(sub_channel).open({ focus: true, asSideChannel: true });
     },
     get hasSubChannelFeature() {
         return ["channel", "group"].includes(this.channel_type);
@@ -196,15 +197,23 @@ const discussChannelPatch = {
         }
     },
     /** @override */
-    _openChannel() {
+    _openChannel({ asSideChannel } = {}) {
         if (this.store.discuss.isActive && !this.store.ui.isSmall()) {
-            this.setAsDiscussThread();
+            if (asSideChannel && this.parent_channel_id?.thread?.eq(this.store.discuss.thread)) {
+                this.store.discuss.sideChannel = this;
+            } else {
+                this.setAsDiscussThread();
+            }
             return true;
         }
-        return super._openChannel();
+        return super._openChannel(...arguments);
     },
     get shouldSubscribeToBusChannel() {
-        return super.shouldSubscribeToBusChannel || this.isLocallyPinned;
+        return (
+            super.shouldSubscribeToBusChannel ||
+            this.isLocallyPinned ||
+            Boolean(this.discussAppAsSideChannel)
+        );
     },
     /** @override */
     async _unpinExecute() {

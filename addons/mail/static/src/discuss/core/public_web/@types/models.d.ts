@@ -3,6 +3,7 @@ declare module "models" {
         _computeMessagingMenuTabsWithCounter: () => unknown[];
         autoOpenChatWindowOnNewMessage: Readonly<boolean>;
         createSubChannel: (param0: { initialMessage: Message, name: string }) => Promise<void>;
+        discussAppAsSideChannel: DiscussApp;
         hasSubChannelFeature: Readonly<boolean>;
         inChathubOnNewMessage: Readonly<boolean>;
         lastSubChannelLoaded: DiscussChannel;
@@ -12,6 +13,11 @@ declare module "models" {
         messagingMenuTabsWithCounter: MessagingMenuTab[];
         notifyDescriptionToServer: (description: string) => Promise<unknown>;
         primaryMessagingMenuTab: MessagingMenuTab;
+    }
+    export interface DiscussApp {
+        expandSideChannel: (panelAction?: import("@mail/core/common/thread_actions").ThreadAction) => void;
+        panelActionIdOnExpand: string|undefined;
+        sideChannel: DiscussChannel;
     }
     export interface MessagingMenu {
         channelTab: MessagingMenuTab;
@@ -34,5 +40,9 @@ declare module "models" {
         hasHiddenChannelsFetcher: ReturnType<Store['makeCachedFetchData']>;
         most_popular_channels: DiscussChannel[];
         searchConversations: (searchValue: string) => Promise<void>;
+    }
+    export interface ThreadOpenOptions {
+        /** In the Discuss app, open a sub-channel beside its parent when the parent is displayed. */
+        asSideChannel?: boolean;
     }
 }
