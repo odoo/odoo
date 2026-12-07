@@ -1793,7 +1793,7 @@ class PosOrder(models.Model):
         else:
             order.defer_invoice_pdf = True
 
-        statement = self.session_id.bank_statement_id
+        statement = self.session_id.sudo().bank_statement_id
         if statement:
             statement._compute_balance_end_real()
 
