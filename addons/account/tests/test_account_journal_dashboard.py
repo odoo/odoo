@@ -431,6 +431,20 @@ class TestAccountJournalDashboard(TestAccountJournalDashboardCommon):
         self.assertEqual(dashboard_data.get('misc_operations_balance', 0), None)
         self.assertEqual(dashboard_data.get('misc_class', ''), 'text-warning')
 
+    def test_current_statement_balance_allowed_companies(self):
+        branch = self.env['res.company'].create({'name': 'Branch', 'parent_id': self.env.company.id})
+        self.env.user.company_ids |= branch
+        bank_journal = self.company_data['default_journal_bank']
+        self.env['account.bank.statement.line'].create({
+            'journal_id': bank_journal.id,
+            'amount': 100,
+            'payment_ref': 'test',
+        })
+        self.env.flush_all()
+        branch_journal = bank_journal.with_context(allowed_company_ids=branch.ids)
+        self.assertEqual(branch_journal.current_statement_balance, 0)
+        self.assertEqual(branch_journal.with_company(self.env.company).current_statement_balance, 100)
+
     def test_to_check_posted(self):
         """We want to only have the information on posted moves"""
         journal = self.env['account.journal'].create({
