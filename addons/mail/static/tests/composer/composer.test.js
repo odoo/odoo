@@ -40,7 +40,7 @@ import {
 import { htmlInsertText } from "@mail/../tests/mail_test_helpers_html";
 import { advanceTime, describe, expect, queryFirst, test } from "@odoo/hoot";
 import { animationFrame, tick } from "@odoo/hoot-mock";
-import { Component, markup, onMounted, onWillStart, proxy, xml } from "@odoo/owl";
+import { Component, markup, onMounted, onPatched, onWillStart, proxy, xml } from "@odoo/owl";
 import {
     Command,
     contains,
@@ -90,6 +90,29 @@ test("composer text input: basic rendering when posting a message", async () => 
     await waitFor(
         ".o-mail-Composer-html .o-we-hint[o-we-hint-text='Send a message to all followers and selected contacts…']:count(1)"
     );
+});
+
+test("typing in the composer does not render it again", async () => {
+    let renderCount = 0;
+    patch(Composer.prototype, {
+        setup() {
+            super.setup(...arguments);
+            onPatched(() => renderCount++);
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    // the first character changes the composer from empty to not empty
+    await insertTextInComposer(".o-mail-Composer", "H");
+    await containsTextInComposer(".o-mail-Composer", "H");
+    await animationFrame();
+    renderCount = 0;
+    await insertTextInComposer(".o-mail-Composer", "ello");
+    await containsTextInComposer(".o-mail-Composer", "Hello");
+    await animationFrame();
+    expect(renderCount).toBe(0);
 });
 
 test("composer text input: basic rendering when logging note", async () => {
