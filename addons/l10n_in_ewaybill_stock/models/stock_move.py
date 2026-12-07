@@ -32,14 +32,14 @@ class StockMove(models.Model):
     def _compute_l10n_in_ewaybill_price_unit(self):
         for line in self:
             ewaybill = line.l10n_in_ewaybill_ids and line.l10n_in_ewaybill_ids[0]
-            if ewaybill.state == 'pending' and line.picking_id.country_code == 'IN':
+            if ewaybill and ewaybill.state in ('pending', False) and line.picking_id.country_code == 'IN':
                 line.ewaybill_price_unit = line._l10n_in_get_product_price_unit()
 
     @api.depends('l10n_in_ewaybill_ids.fiscal_position_id')
     def _compute_l10n_in_tax_ids(self):
         for line in self:
             ewaybill = line.l10n_in_ewaybill_ids and line.l10n_in_ewaybill_ids[0]
-            if ewaybill.state == 'pending' and line.picking_id.country_code == 'IN':
+            if ewaybill and ewaybill.state in ('pending', False) and line.picking_id.country_code == 'IN':
                 taxes_details = line._l10n_in_get_product_tax()
                 taxes = taxes_details['taxes']
                 if taxes_details['is_from_order']:

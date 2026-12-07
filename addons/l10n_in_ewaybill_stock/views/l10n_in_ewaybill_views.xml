@@ -5,23 +5,36 @@
         <field name="model">l10n.in.ewaybill</field>
         <field name="inherit_id" ref="l10n_in_ewaybill.l10n_in_ewaybill_form_view"/>
         <field name="arch" type="xml">
-            <xpath expr="//button[@name='action_reset_to_pending']" position="after">
-                <button name="action_set_to_challan"
-                        string="Use as Challan"
-                        type="object"
-                        invisible="state != 'pending' or not picking_id"
-                        data-hotkey="d"/>
-            </xpath>
             <xpath expr="//button[@name='action_print']" position="attributes">
-                <attribute name="invisible">state not in ['generated', 'extended', 'challan']</attribute>
+                <attribute name="invisible">state not in ('generated', 'extended') and applicability == 'ewaybill'</attribute>
             </xpath>
-            <xpath expr="//field[@name='state']" position="attributes">
-                <attribute name="invisible">state == 'challan'</attribute>
+            <!-- The challans are not processed on the e-Waybill portal, so they have no state -->
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="invisible">applicability == 'challan'</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <field name="applicability"
+                       widget="radio"
+                       options="{'horizontal': true}"
+                       nolabel="1"
+                       readonly="state in ('generated', 'extended') or not picking_id"/>
+            </xpath>
+            <!-- The number and date of the challans are encoded manually -->
+            <xpath expr="//div[hasclass('oe_title')]/h1/field[@name='name']" position="attributes">
+                <attribute name="readonly">applicability == 'ewaybill'</attribute>
+                <attribute name="invisible">not name and applicability == 'ewaybill'</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]/h1/span" position="attributes">
+                <attribute name="invisible">name or applicability == 'challan'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='ewaybill_date']" position="attributes">
+                <attribute name="readonly">applicability == 'ewaybill'</attribute>
+                <attribute name="invisible">not ewaybill_date and applicability == 'ewaybill'</attribute>
             </xpath>
             <xpath expr="//group[@name='document_details']" position="after">
                 <group name="fiscal_position"
                        string="Fiscal Position"
-                       readonly="state != 'pending'"
+                       readonly="state in ('generated', 'extended', 'cancel')"
                        invisible="not picking_id">
                     <group>
                         <field name="fiscal_position_id"/>
@@ -50,7 +63,7 @@
                             <field name="move_ids"
                                    mode="list,kanban"
                                    force_save="1"
-                                   readonly="state != 'pending'">
+                                   readonly="state in ('generated', 'extended', 'cancel')">
                                 <list editable="bottom" create="0" delete="0">
                                     <field name="company_currency_id" column_invisible="1"/> <!-- To display the currency symbol  -->
                                     <field name="product_id" readonly="1"/>
@@ -66,7 +79,23 @@
             <xpath expr="//field[@name='type_id']" position="after">
                 <field name="type_description"
                        invisible="sub_type_code != '8'"
-                       required="sub_type_code == '8'"/>
+                       required="sub_type_code == '8' and applicability == 'ewaybill'"/>
+            </xpath>
+            <!-- The transportation details are only required by the e-Waybill portal -->
+            <xpath expr="//field[@name='transporter_id']" position="attributes">
+                <attribute name="required">not mode and applicability == 'ewaybill'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vehicle_type']" position="attributes">
+                <attribute name="required">mode == '1' and applicability == 'ewaybill'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vehicle_no']" position="attributes">
+                <attribute name="required">mode == '1' and not transportation_doc_no and applicability == 'ewaybill'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='transportation_doc_no']" position="attributes">
+                <attribute name="required">mode in ('2', '3', '4', '6') and applicability == 'ewaybill'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='transportation_doc_date']" position="attributes">
+                <attribute name="required">mode in ('2', '3', '4', '6') and applicability == 'ewaybill'</attribute>
             </xpath>
         </field>
     </record>
