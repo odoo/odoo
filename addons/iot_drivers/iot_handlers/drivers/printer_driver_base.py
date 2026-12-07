@@ -4,7 +4,6 @@ import io
 import logging
 from PIL import Image, ImageOps
 import re
-import time
 
 from odoo.addons.iot_drivers.driver import Driver
 from odoo.addons.iot_drivers.event_manager import event_manager
@@ -201,13 +200,12 @@ class PrinterDriverBase(Driver, ABC):
             self.print_raw(drawer, action_unique_id=data.get("action_unique_id"))
 
     def run(self):
-        while True:
+        while not self._stopped.wait(1):
             # We monitor ongoing jobs by polling them every second.
             # Ideally we would receive events instead of polling, but unfortunately CUPS
             # events do not trigger with all printers, and win32print has no event mechanism.
             for job_id in self.job_ids.copy():
                 self._check_job_status(job_id)
-            time.sleep(1)
 
     @abstractmethod
     def print_raw(self, data: dict, action_unique_id: str = "", session_id: str = ""):

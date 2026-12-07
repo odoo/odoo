@@ -24,6 +24,15 @@ class EventManager:
             if self.sessions[session]['time_request'] + ttl > time.time()
         }
 
+    def delete_expired_events(self, ttl=5):
+        """Clear events older than ``ttl`` seconds.
+
+        :param int ttl: time an event stays available to the longpolling route
+        """
+        oldest_time = time.time() - ttl
+        while self.events and self.events[0]['time'] < oldest_time:
+            del self.events[0]
+
     def add_request(self, listener):
         """Create a new session for the listener.
         :param dict listener: listener id and devices
@@ -67,6 +76,7 @@ class EventManager:
             **event,
             'iot_box_identifier': IOT_IDENTIFIER,
         })
+        self.delete_expired_events()
         self.events.append(event)
         for session in self.sessions:
             session_devices = self.sessions[session]['devices']
