@@ -134,9 +134,9 @@ test("clicking on the delete attachment button multiple times should do the rpc 
     await start();
     await openDiscuss(channelId);
     await click(".o-mail-Attachment-unlink");
-    await click(".modal-footer .btn-primary");
-    await click(".modal-footer .btn-primary");
-    await click(".modal-footer .btn-primary");
+    await click(".modal-footer .btn-danger");
+    await click(".modal-footer .btn-danger");
+    await click(".modal-footer .btn-danger");
     await waitForNone(".o-mail-Attachment-unlink");
     await expect.waitForSteps(["attachment_unlink"]); // The unlink method must be called once
 });
@@ -198,7 +198,7 @@ test("deleting an attachment keeps it on access error and drops it when not foun
     await openDiscuss(channelId);
     await waitFor(".o-mail-AttachmentCard:text('test.txt'):count(1)");
     await contains(".o-mail-Attachment-unlink:count(1)").click();
-    await contains(".o_dialog button:text('Delete Attachment'):count(1)").click();
+    await contains(".o_dialog button:text('Delete'):count(1)").click();
     await expect.waitForErrors(["RPC_ERROR: You are not allowed to delete this attachment."]);
     await waitFor(
         ".o_error_dialog p:text('You are not allowed to delete this attachment.'):count(1)"
@@ -209,7 +209,7 @@ test("deleting an attachment keeps it on access error and drops it when not foun
 
     throwAccessError = false;
     await contains(".o-mail-Attachment-unlink:count(1)").click();
-    await contains(".o_dialog button:text('Delete Attachment'):count(1)").click();
+    await contains(".o_dialog button:text('Delete'):count(1)").click();
     await waitFor(
         ".o_notification:has(.o_notification_bar.bg-danger):text('Attachment not found'):count(1)"
     );
