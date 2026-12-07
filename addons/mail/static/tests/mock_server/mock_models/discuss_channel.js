@@ -716,6 +716,7 @@ export class DiscussChannel extends models.ServerModel {
                 self,
                 "mail.record/insert",
                 new Store()
+                    .add(MailMessage.browse(message.id), "_store_message_fields")
                     .add(MailMessage.browse(message.id), (res) =>
                         res.one(
                             "linkedSubChannel",
