@@ -21,6 +21,14 @@ export class DynamicSnippetBlogPostsOption extends BaseOptionComponent {
             templateKey: el.dataset.templateKey,
         }));
     }
+    coverImageActiveParam() {
+        if (
+            this.templateKeyState.templateKey ===
+            "website_blog.dynamic_filter_template_blog_post_single_aside"
+        ) {
+            return { mainParam: "blog_posts_post_cover_active", defaultValue: true };
+        }
+    }
     showPictureSizeOption() {
         return [
             "website_blog.dynamic_filter_template_blog_post_big_picture",
