@@ -751,6 +751,9 @@ class AccountAccount(models.Model):
             ('account_id.deprecated', '=', False),
             ('date', '>=', fields.Date.add(fields.Date.today(), days=-365 * 2)),
         ]
+        company = self.env['res.company'].browse(company_id)
+        if company.account_cash_basis_base_account_id:
+            domain.append(('account_id', '!=', company.account_cash_basis_base_account_id.id))
         if journal_id:
             domain += ['|', ('account_id.allowed_journal_ids', '=', journal_id), ('account_id.allowed_journal_ids', '=', False)]
         if move_type in self.env['account.move'].get_sale_types(include_receipts=True):
@@ -763,7 +766,6 @@ class AccountAccount(models.Model):
             _kind, rhs_table, condition = query._joins['account_move_line__account_id']
             query._joins['account_move_line__account_id'] = (SQL("RIGHT JOIN"), rhs_table, condition)
 
-        company = self.env['res.company'].browse(company_id)
         code_sql = self.with_company(company)._field_to_sql('account_move_line__account_id', 'code', query)
 
         return [r[0] for r in self.env.execute_query(SQL(
