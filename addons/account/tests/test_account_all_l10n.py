@@ -108,3 +108,6 @@ def test_all_l10n(env):
 
     env.cr.execute(SQL("DROP INDEX %s", SQL(", ").join(map(SQL.identifier, idxs))))
     env.cr.commit()
+
+    # the l10n test builds restore this database, generate their assets once here
+    env['ir.qweb']._pregenerate_assets_bundles()
