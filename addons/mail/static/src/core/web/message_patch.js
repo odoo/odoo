@@ -1,20 +1,7 @@
 import { Message } from "@mail/core/common/message";
 import { markEventHandled } from "@web/core/utils/misc";
 
-import {
-    deserializeDate,
-    deserializeDateTime,
-    formatDate,
-    formatDateTime,
-} from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
-import {
-    formatChar,
-    formatFloat,
-    formatInteger,
-    formatMonetary,
-    formatText,
-} from "@web/views/fields/formatters";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { patch } from "@web/core/utils/patch";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
@@ -66,50 +53,5 @@ patch(Message.prototype, {
                 });
             }
         }
-    },
-
-    /** @returns {TranslatedString} */
-    formatTracking(trackingFieldInfo, trackingValue) {
-        switch (trackingFieldInfo.fieldType) {
-            case "boolean":
-                return trackingValue ? _t("Yes") : _t("No");
-            /**
-             * many2one formatter exists but is expecting id/display_name or data
-             * object but only the target record name is known in this context.
-             *
-             * Selection formatter exists but requires knowing all
-             * possibilities and they are not given in this context.
-             */
-            case "char":
-            case "many2one":
-            case "selection":
-                return formatChar(trackingValue);
-            case "date": {
-                const value = trackingValue ? deserializeDate(trackingValue) : trackingValue;
-                return formatDate(value);
-            }
-            case "datetime": {
-                const value = trackingValue ? deserializeDateTime(trackingValue) : trackingValue;
-                return formatDateTime(value);
-            }
-            case "float":
-                return formatFloat(trackingValue, { digits: trackingFieldInfo.floatPrecision });
-            case "integer":
-                return formatInteger(trackingValue);
-            case "text":
-                return formatText(trackingValue);
-            case "monetary":
-                return formatMonetary(trackingValue, {
-                    currencyId: trackingFieldInfo.currencyId,
-                });
-            default:
-                return trackingValue;
-        }
-    },
-
-    /** @returns {TranslatedString} */
-    formatTrackingOrNone(trackingFieldInfo, trackingValue) {
-        const formattedValue = this.formatTracking(trackingFieldInfo, trackingValue);
-        return formattedValue ? this.maybeHighlight(formattedValue) : _t("None");
     },
 });
