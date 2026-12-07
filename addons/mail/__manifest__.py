@@ -181,9 +181,6 @@ For more specific needs, you may also assign custom-defined actions
     # order is what decides which template and which css rule wins, and it matters
     # for js too, even though an import dependency can still change it.
     'assets': {
-        'web._assets_primary_variables': [
-            'mail/static/src/**/primary_variables.scss',
-        ],
         'web.assets_backend': [
             'mail/static/src/scss/*.scss',
             'mail/static/src/scss/*.css',

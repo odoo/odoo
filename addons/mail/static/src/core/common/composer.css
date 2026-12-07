@@ -1,3 +1,12 @@
+/* .o-mail-ChatWindow is in this rule because the radius of its corners uses the pill radius of its composer */
+.o-mail-Composer,
+.o-mail-ChatWindow {
+    --o-mail-Composer-lineHeight: 1.42857143; /* 20px with the default 14px base font size */
+    --o-mail-Composer-lineSize: calc(var(--o-font-size-base) * var(--o-mail-Composer-lineHeight));
+    /* Half the text line plus the 1px container border; vertical padding is added at use sites */
+    --o-mail-Composer-pillRadiusBase: calc(var(--o-mail-Composer-lineSize) / 2 + 1px);
+}
+
 .o-mail-Composer {
     grid-template-areas:
         "sidebar-header core-header"

@@ -1,5 +1,7 @@
 .o_form_view.o_mass_mailing_mailing_form .o_form_renderer {
     .o_notebook .tab-content .tab-pane .o_mail_body {
+        --o-sheet-cancel-hpadding: var(--o-horizontal-padding);
+
         /* cancel the padding of the form_sheet */
         margin: calc(var(--o-sheet-cancel-hpadding) * -1) calc(var(--formView-sheet-padding-x) * -1) -40px;
     }
