@@ -1638,7 +1638,7 @@ class Website(Home):
         This method takes in a `keywords` string and an optional `lang`
         parameter that defines the language and geographical region for
         tailoring search suggestions. It sends a request to Google's
-        autocomplete service and returns the search suggestions in JSON format.
+        autocomplete service and returns the search suggestions.
 
         :param str keywords: the keyword string for which suggestions
             are needed.
@@ -1655,7 +1655,7 @@ class Website(Home):
             default language is set to English (`en`) and the territory to the
             United States (`US`).
 
-        :returns: JSON list of strings
+        :returns: list of strings
             A list of suggested keywords returned by Google's autocomplete
             service. If no suggestions are found or if there's an error (e.g.,
             connection issues), an empty list is returned.
@@ -1670,12 +1670,12 @@ class Website(Home):
             req.raise_for_status()
             response = req.content
         except (OSError, requests.RequestException):
-            return json.dumps([])
+            return []
         try:
             xmlroot = ET.fromstring(response)
         except ET.ParseError:
-            return json.dumps([])
-        return json.dumps([sugg[0].attrib['data'] for sugg in xmlroot if len(sugg) and sugg[0].attrib['data']])
+            return []
+        return [sugg[0].attrib['data'] for sugg in xmlroot if len(sugg) and sugg[0].attrib['data']]
 
     @http.route(['/website/get_media_elements'], type='jsonrpc', auth="user", website=True)
     def get_media_elements(self, models):
@@ -1745,7 +1745,7 @@ class Website(Home):
                 if is_translated:
                     values['source_sha'] = source_sha
                 result.append(values)
-        return json.dumps(result)
+        return result
 
     @http.route(['/website/update_media_elements'], type='jsonrpc', auth="user", website=True)
     def update_media_elements(self, elements):
@@ -1973,9 +1973,9 @@ class Website(Home):
 
     @http.route('/website/google_maps_api_key', type='jsonrpc', auth='public', website=True, replica=True)
     def google_maps_api_key(self):
-        return json.dumps({
+        return {
             'google_maps_api_key': self.env.website.google_maps_api_key or ''
-        })
+        }
 
     @http.route('/website/get_allowed_root_attrs', type='jsonrpc', auth="user", replica=True)
     def allowed_root_attrs(self):
