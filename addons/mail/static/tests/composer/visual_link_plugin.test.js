@@ -12,6 +12,7 @@ import {
 import {
     getEditorFromComposerEl,
     insertTextInComposer,
+    openComposer,
 } from "@mail/../tests/mail_test_helpers_composer";
 import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame, queryFirst, waitUntil } from "@odoo/hoot-dom";
@@ -33,14 +34,6 @@ async function expectVisualLinks(expected) {
         timeout: 1000,
     }).catch(() => {});
     expect(getVisualLinks()).toEqual(expected);
-}
-
-async function openComposer() {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    await start();
-    await openDiscuss(channelId);
-    await contains(".o-mail-Composer-html");
 }
 
 test("typed URL is visually linkified without altering the content", async () => {

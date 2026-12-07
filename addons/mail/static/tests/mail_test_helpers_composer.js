@@ -7,6 +7,7 @@ import { setSelection } from "@html_editor/../tests/_helpers/selection";
 import { deleteBackward, insertLineBreak } from "@html_editor/../tests/_helpers/user_actions";
 
 import { Composer } from "@mail/core/common/composer";
+import { openDiscuss, start, startServer } from "@mail/../tests/mail_test_helpers";
 import { contains, focus, TIMEOUT } from "@mail/../tests/mail_test_helpers_contains";
 import { htmlInsertText } from "@mail/../tests/mail_test_helpers_html";
 import { patch } from "@web/core/utils/patch";
@@ -41,6 +42,15 @@ function findComposerRootRef(selector) {
     return rootRefs.find((rootRef) =>
         rootRefs.every((other) => other === rootRef || !rootRef().contains(other()))
     );
+}
+
+/** Opens a channel in Discuss and waits for the focus in its composer. */
+export async function openComposer() {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Composer-html:focus");
 }
 
 /**
