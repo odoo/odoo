@@ -207,7 +207,7 @@ class TestHrAttendancePerformance(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        new_test_user(cls.env, login='hr_attendance_officer', groups='hr_attendance.group_hr_attendance_user')
+        new_test_user(cls.env, login='hr_attendance_officer', groups='hr_attendance.group_hr_attendance_user', context={'no_reset_password': True})
         employees = cls.env['hr.employee'].create([{'name': f"Employee {i}"} for i in range(10)])
         cls.attendances = cls.env['hr.attendance'].create([{
             'employee_id': employee.id,

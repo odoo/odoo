@@ -17,9 +17,9 @@ class TestHrAttendanceSelfEdit(TransactionCase):
             'country_id': cls.env.ref('base.us').id,
         })
 
-        cls.admin = new_test_user(cls.env, login='user_admin', groups='hr_attendance.group_hr_attendance_manager', company_id=cls.company.id).with_company(cls.company)
+        cls.admin = new_test_user(cls.env, login='user_admin', groups='hr_attendance.group_hr_attendance_manager', company_id=cls.company.id, context={'no_reset_password': True}).with_company(cls.company)
 
-        cls.user_self_edit = new_test_user(cls.env, login='user_self_edit', groups='hr_attendance.group_hr_attendance_own', company_id=cls.company.id).with_company(cls.company)
+        cls.user_self_edit = new_test_user(cls.env, login='user_self_edit', groups='hr_attendance.group_hr_attendance_own', company_id=cls.company.id, context={'no_reset_password': True}).with_company(cls.company)
         cls.emp_self_edit = cls.env['hr.employee'].create({
             'name': "Youssef Ahmed",
             'user_id': cls.user_self_edit.id,
@@ -29,7 +29,7 @@ class TestHrAttendanceSelfEdit(TransactionCase):
             'contract_date_start': date(2020, 1, 1),
         })
 
-        cls.user_other = new_test_user(cls.env, login='user_other', groups='base.group_user', company_id=cls.company.id).with_company(cls.company)
+        cls.user_other = new_test_user(cls.env, login='user_other', groups='base.group_user', company_id=cls.company.id, context={'no_reset_password': True}).with_company(cls.company)
         cls.emp_other = cls.env['hr.employee'].create({
             'name': "Ali Mohammed",
             'user_id': cls.user_other.id,
@@ -76,9 +76,9 @@ class TestHrAttendanceSelfEditViews(TransactionCase):
         cls.company = cls.env['res.company'].create({'name': 'SweatChipChop Inc.'})
         cls.user_self_edit = new_test_user(
             cls.env, login='user_self_edit_views', groups='hr_attendance.group_hr_attendance_own',
-            company_id=cls.company.id)
+            company_id=cls.company.id, context={'no_reset_password': True})
         cls.user_reader = new_test_user(
-            cls.env, login='user_reader_views', groups='base.group_user', company_id=cls.company.id)
+            cls.env, login='user_reader_views', groups='base.group_user', company_id=cls.company.id, context={'no_reset_password': True})
         cls.employees = cls.env['hr.employee'].create([{
             'name': user.name,
             'user_id': user.id,
