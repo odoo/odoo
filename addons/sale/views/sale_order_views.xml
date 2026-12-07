@@ -230,6 +230,16 @@
             <list position="attributes">
                 <attribute name="string">Quotations</attribute>
             </list>
+            <field name="commitment_date" position="after">
+                <field
+                    name="delivery_status"
+                    decoration-success="delivery_status == 'full'"
+                    decoration-warning="delivery_status == 'partial'"
+                    decoration-info="delivery_status in ['pending', 'started']"
+                    widget="badge"
+                    optional="hide"
+                />
+            </field>
         </field>
     </record>
 
