@@ -374,14 +374,12 @@ class WebsiteForum(WebsiteProfile):
     @http.route('/forum/<model("forum.forum"):forum>/question/<model("forum.post"):question>/close', type='http', auth="user", methods=['POST'], website=True)
     def question_close(self, forum, question, **post):
         question.close(reason_id=int(post.get('reason_id', False)))
-        slug = request.env['ir.http']._slug
-        return request.redirect("/forum/%s/%s" % (slug(forum), slug(question)))
+        return request.redirect(request.env['ir.http']._url_for(question.website_url))
 
     @http.route('/forum/<model("forum.forum"):forum>/question/<model("forum.post"):question>/reopen', type='http', auth="user", methods=['POST'], website=True)
     def question_reopen(self, forum, question, **kwarg):
         question.reopen()
-        slug = request.env['ir.http']._slug
-        return request.redirect("/forum/%s/%s" % (slug(forum), slug(question)))
+        return request.redirect(request.env['ir.http']._url_for(question.website_url))
 
     @http.route('/forum/<model("forum.forum"):forum>/question/<model("forum.post"):question>/delete', type='http', auth="user", methods=['POST'], website=True)
     def question_delete(self, forum, question, **kwarg):
@@ -392,8 +390,7 @@ class WebsiteForum(WebsiteProfile):
     @http.route('/forum/<model("forum.forum"):forum>/question/<model("forum.post"):question>/undelete', type='http', auth="user", methods=['POST'], website=True)
     def question_undelete(self, forum, question, **kwarg):
         question.active = True
-        slug = request.env['ir.http']._slug
-        return request.redirect("/forum/%s/%s" % (slug(forum), slug(question)))
+        return request.redirect(request.env['ir.http']._url_for(question.website_url))
 
     # Post
     # --------------------------------------------------
@@ -430,8 +427,7 @@ class WebsiteForum(WebsiteProfile):
         })
         if post_parent:
             post_parent._update_last_activity()
-        slug = request.env['ir.http']._slug
-        return request.redirect(f'/forum/{slug(forum)}/{slug(post_parent) if post_parent else new_question.id}')
+        return request.redirect(request.env['ir.http']._url_for(new_question.website_url))
 
     @http.route('/forum/<model("forum.forum"):forum>/post/<model("forum.post"):post>/comment', type='http', auth="user", methods=['POST'], website=True)
     def post_comment(self, forum, post, **kwargs):
@@ -444,8 +440,7 @@ class WebsiteForum(WebsiteProfile):
                 message_type='comment',
                 subtype_xmlid='mail.mt_comment')
             question._update_last_activity()
-        slug = request.env['ir.http']._slug
-        return request.redirect(f'/forum/{slug(forum)}/{slug(question)}')
+        return request.redirect(request.env['ir.http']._url_for(question.website_url))
 
     @http.route('/forum/<model("forum.forum"):forum>/post/<model("forum.post"):post>/toggle_correct', type='jsonrpc', auth="user", website=True)
     def post_toggle_correct(self, forum, post, **kwargs):
@@ -465,7 +460,7 @@ class WebsiteForum(WebsiteProfile):
         post.unlink()
         slug = request.env['ir.http']._slug
         if question:
-            request.redirect("/forum/%s/%s" % (slug(forum), slug(question)))
+            request.redirect(request.env['ir.http']._url_for(question.website_url))
         return request.redirect("/forum/%s" % slug(forum))
 
     @http.route('/forum/<model("forum.forum"):forum>/post/<model("forum.post"):post>/edit', type='http', auth="user", website=True)
@@ -500,8 +495,7 @@ class WebsiteForum(WebsiteProfile):
         vals['tag_ids'] = forum._tag_to_write_vals(kwargs.get('post_tags', ''))
         post.write(vals)
         question = post.parent_id if post.parent_id else post
-        slug = request.env['ir.http']._slug
-        return request.redirect("/forum/%s/%s" % (slug(forum), slug(question)))
+        return request.redirect(request.env['ir.http']._url_for(question.website_url))
 
     #  JSON utilities
     # --------------------------------------------------
@@ -795,7 +789,7 @@ class WebsiteForum(WebsiteProfile):
         if not post:
             return request.redirect("/forum/%s" % slug(forum))
         question = post.parent_id if post.parent_id else post
-        return request.redirect("/forum/%s/%s" % (slug(forum), request.env['ir.http']._slug(question)))
+        return request.redirect(request.env['ir.http']._url_for(question.website_url))
 
     @http.route('/forum/<model("forum.forum"):forum>/post/<model("forum.post"):post>/convert_to_comment', type='http', auth="user", methods=['POST'], website=True)
     def convert_answer_to_comment(self, forum, post, **kwarg):
@@ -804,7 +798,7 @@ class WebsiteForum(WebsiteProfile):
         slug = request.env['ir.http']._slug
         if not new_msg:
             return request.redirect("/forum/%s" % slug(forum))
-        return request.redirect("/forum/%s/%s" % (slug(forum), request.env['ir.http']._slug(question)))
+        return request.redirect(request.env['ir.http']._url_for(question.website_url))
 
     @http.route('/forum/<model("forum.forum"):forum>/post/<model("forum.post"):post>/comment/<model("mail.message"):comment>/delete', type='jsonrpc', auth="user", website=True)
     def delete_comment(self, forum, post, comment, **kwarg):
