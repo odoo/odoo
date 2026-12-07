@@ -115,3 +115,16 @@ test("closing the register blocks the UI while the session closes", async () => 
     await animationFrame();
     expect(".o_blockUI").toHaveCount(0);
 });
+
+test("closing note is sent with the closing of the session", async () => {
+    await setupPosEnv();
+    onRpc("pos.session", "close_session_from_ui", ({ kwargs }) => {
+        expect.step(kwargs.context.closing_notes);
+        return { status: false };
+    });
+    const popup = await mountWithCleanup(ClosePosPopup, { props: getProps() });
+    popup.state.notes = "Closing early today";
+
+    await popup.closeSession();
+    expect.verifySteps(["Closing early today"]);
+});
