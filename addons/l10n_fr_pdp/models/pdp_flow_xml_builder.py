@@ -128,13 +128,15 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
             for transaction, payments in matched_map.items():
                 summary = self._get_payments_summary(transaction, payments)  # {payment: (subtotals, transaction)}
                 for payment, (subtotals, transaction) in summary.items():
+                    # G6.27: amounts are computed from the reconciled balance, in company currency (EUR).
+                    currency_name = payment.company_currency_id.name
                     if transaction_type == 'b2bi':
                         invoices.append(
-                            get_payment_node(payment.date, subtotals, payment.currency_id.name, transaction)
+                            get_payment_node(payment.date, subtotals, currency_name, transaction)
                         )
                     else:
                         for subtotal in subtotals:
-                            date_currency = frozendict({'date': payment.date, 'currency_name': payment.currency_id.name})
+                            date_currency = frozendict({'date': payment.date, 'currency_name': currency_name})
                             payments_aggregates[date_currency][subtotal['tax']] += subtotal['tax_amount']
 
         for payment_info, subtotals in payments_aggregates.items():
@@ -173,7 +175,8 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
             for tax, subtotal in tax_summary['subtotals'].items():
                 subtotals.append({
                     'tax': None if isinstance(tax, str) and tax == FIXED_CHARGE_SUBTOTAL else tax,
-                    'tax_amount': (subtotal['tax_amount'] + subtotal['taxable_amount']) * partial_to_move_ratio,
+                    # The self-assessed reverse charge VAT is not collected with the payment.
+                    'tax_amount': (subtotal['invoiced_tax_amount'] + subtotal['taxable_amount']) * partial_to_move_ratio,
                 })
             summary[payment] = (subtotals, transaction)
 
@@ -204,9 +207,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
     def _get_b2bi_transaction_nodes(self, flow, moves):
         nodes = []
         for move in moves:
-            is_purchase = move.is_purchase_document(include_receipts=False)
-            seller = move.commercial_partner_id if is_purchase else move.company_id.partner_id
-            buyer = move.company_id.partner_id if is_purchase else move.commercial_partner_id
+            seller, buyer = self._get_move_seller_and_buyer(move)
             invoice_node = {
                 'ID': {'_text': move.name},
                 'IssueDate': {'_text': self._format_date(move.date)},
@@ -233,6 +234,12 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
         return nodes
 
     @api.model
+    def _get_move_seller_and_buyer(self, move):
+        if move.is_purchase_document(include_receipts=False):
+            return move.commercial_partner_id, move.company_id.partner_id
+        return move.company_id.partner_id, move.commercial_partner_id
+
+    @api.model
     def _get_b2c_transaction_nodes(self, moves):
         nodes = []
         summary = self._get_tax_summary(
@@ -243,6 +250,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 'tax_due_date_type_code': self._get_move_tax_data(line.move_id)['tax_due_date_type_code'],
                 'category_code': self._get_line_category_code(line),
             }),
+            deduct_credit_notes=True,
         )
         # _get_tax_summary() preserves the invoice's OSS VAT. Convert each aggregate
         # to Flow 10 by moving OSS bases to the zero-rate subtotal and excluding their VAT.
@@ -408,7 +416,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 **({'LineTwo': {'_text': move.partner_shipping_id.street2}} if move.partner_shipping_id.street2 else {}),
                 'CityName': {'_text': move.partner_shipping_id.city},
                 'PostalZone': {'_text': move.partner_shipping_id.zip},
-                **({'CountrySubentity': {'_text': move.partner_shipping_id.state_id}} if move.partner_shipping_id.state_id else {}),
+                **({'CountrySubentity': {'_text': move.partner_shipping_id.state_id.name}} if move.partner_shipping_id.state_id else {}),
                 'CountryId': {'_text': country_code.upper() if country_code else country_code},
             }
             invoice['Delivery'] = {
@@ -456,12 +464,26 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
         fixed_tax_lines = move.line_ids.filtered(
             lambda line: line.tax_line_id and line.tax_line_id.amount_type == 'fixed'
         )
-        tax_amount = 0 if move._l10n_fr_pdp_uses_foreign_vat() else (
-            abs(move.amount_tax_signed) - abs(sum(fixed_tax_lines.mapped('balance')))
+        # The self-assessed reverse charge VAT is offset by its deductible counterpart in the tax total.
+        reverse_charge_tax_lines = move.line_ids.filtered(
+            lambda line: line.tax_repartition_line_id.factor < 0 and line.tax_line_id.amount_type != 'fixed',
+        )
+        # An 'add_invoice_line' cash rounding only adjusts the amount to pay, it is not a taxable base.
+        cash_rounding_lines = move.line_ids.filtered(
+            lambda line: line.display_type == 'rounding' and not line.tax_repartition_line_id,
+        )
+        tax_amount = 0 if move._l10n_fr_pdp_uses_foreign_vat() else move.direction_sign * (
+            - move.amount_tax_signed
+            - sum(fixed_tax_lines.mapped('balance'))
+            - sum(reverse_charge_tax_lines.mapped('balance'))
+        )
+        untaxed_amount = move.amount_untaxed + move.direction_sign * (
+            sum(fixed_tax_lines.mapped('amount_currency'))
+            - sum(cash_rounding_lines.mapped('amount_currency'))
         )
         invoice['MonetaryTotal'] = {
             'TaxExclusiveAmount': {
-                '_text': move.amount_untaxed + abs(sum(fixed_tax_lines.mapped('amount_currency'))),
+                '_text': float_round(untaxed_amount, 2),  # G1.14
             },  # invoice currency, including fixed charges
             'TaxAmount': {
                 '_text': float_round(tax_amount, 2),  # G1.14: only VAT, in company currency
@@ -470,12 +492,13 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
         }
 
     @api.model
-    def _get_tax_summary(self, move_lines, buyer=None, seller=None, line_validation_function=False, agregation_function=False):
+    def _get_tax_summary(self, move_lines, buyer=None, seller=None, line_validation_function=False, agregation_function=False, deduct_credit_notes=False):
         '''Returns tax summary for given move lines.
         If line_validation_function is given, only lines for which the function returns True
         are included in the summary.
         If agregation_function is given, summary is returned grouped by the value returned
         by the agregation function.
+        If deduct_credit_notes is set, credit note amounts are negative.
         '''
         summaries = defaultdict(lambda: {
             'taxable_amount_total': 0,
@@ -483,6 +506,8 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
             'subtotals': defaultdict(lambda: {
                 'taxable_amount': 0,
                 'tax_amount': 0,
+                # Tax amount charged on the invoice, i.e. without the self-assessed reverse charge VAT.
+                'invoiced_tax_amount': 0,
                 'tax_category_code': None,
                 'exemption_reason': None,
                 'exemption_code': None,
@@ -496,6 +521,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 continue
 
             summary = summaries[agregation_function(line) if agregation_function else None]
+            sign = -1 if deduct_credit_notes and line.move_id.move_type in ('out_refund', 'in_refund') else 1
 
             taxes_res = self._get_line_taxes_result(line)
             tax_items = taxes_res['taxes']
@@ -506,24 +532,32 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 if tax.amount_type != 'fixed':
                     vat_tax_ids.add(tax.id)
             if not vat_tax_ids:
-                base_amount = line.currency_id.round(taxes_res['total_excluded'])
+                base_amount = sign * line.currency_id.round(taxes_res['total_excluded'])
                 subtotal_key = FIXED_CHARGE_SUBTOTAL if tax_items else None
                 summary['subtotals'][subtotal_key]['taxable_amount'] += base_amount
                 summary['taxable_amount_total'] += base_amount
+            # compute_all() returns one item per tax repartition line, each one with the full base.
+            reported_base_tax_ids = set()
             for tax_item in tax_items:
                 tax = taxes_by_id[tax_item['id']]
-                tax_amount = tax_item['amount']
+                tax_amount = sign * tax_item['amount']
                 if tax.amount_type == 'fixed':
                     # Odoo has already added this charge to an affected VAT tax's base.
                     if not vat_tax_ids.intersection(tax_item['tax_ids']):
                         summary['subtotals'][FIXED_CHARGE_SUBTOTAL]['taxable_amount'] += tax_amount
                         summary['taxable_amount_total'] += tax_amount
                     continue
-                base_amount = line.currency_id.round(tax_item['base'])
                 subtotal = summary['subtotals'][tax]
-                subtotal['taxable_amount'] += base_amount
+                subtotal['invoiced_tax_amount'] += tax_amount
+                if tax_item['is_reverse_charge']:
+                    # Deductible counterpart of a self-assessed VAT: it is not part of the transaction VAT.
+                    continue
+                if tax.id not in reported_base_tax_ids:
+                    reported_base_tax_ids.add(tax.id)
+                    base_amount = sign * line.currency_id.round(tax_item['base'])
+                    subtotal['taxable_amount'] += base_amount
+                    summary['taxable_amount_total'] += base_amount
                 subtotal['tax_amount'] += tax_amount
-                summary['taxable_amount_total'] += base_amount
                 summary['tax_total'] += tax_amount
             if buyer and seller:
                 for tax, values in summary['subtotals'].items():
@@ -565,6 +599,13 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
     def _invoice_add_tax_sub_total(self, invoice, move, seller, buyer):
         invoice['TaxSubTotal'] = []
         tax_summary = self._get_tax_summary(move.line_ids, buyer, seller)
+        # Report the tax amounts of the journal items, as in the tax total: they follow the tax rounding
+        # method and the 'biggest_tax' cash rounding. Reverse charge counterparts are not transaction VAT.
+        tax_amounts = defaultdict(float)
+        for line in move.line_ids.filtered(lambda line: line.tax_repartition_line_id.factor > 0):
+            tax_amounts[line.tax_line_id] += move.direction_sign * line.amount_currency
+        for tax, tax_sub_total in tax_summary['subtotals'].items():
+            tax_sub_total['tax_amount'] = tax_amounts.get(tax, 0.0)
         uses_foreign_vat = move._l10n_fr_pdp_uses_foreign_vat()
         for tax, tax_sub_total in tax_summary['subtotals'].items():
             tax_amount = 0 if uses_foreign_vat else float_round(tax_sub_total['tax_amount'], 2)
@@ -588,9 +629,12 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
         for line in move.invoice_line_ids:
             if line.display_type != 'product':
                 continue
+            # G1.16: prices cannot be negative, the sign is carried by the quantity instead.
+            price_unit = abs(line.price_unit)
+            quantity = -line.quantity if line.price_unit < 0 else line.quantity
             res = {
                 'BilledQuantity': {
-                    '_text': line.quantity,
+                    '_text': quantity,
                     'UnitCode': self._get_uom_unece_code(line.product_uom_id),
                 },
             }
@@ -625,8 +669,8 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
             if fixed_charges:
                 res['AllowanceCharge'] = fixed_charges
 
-            allowance_charge = float_round(line.price_unit * line.discount / 100.0, 6)  # G1.16
-            allowance_charge_base = float_round(line.price_unit, 6)  # G1.16
+            allowance_charge = float_round(price_unit * line.discount / 100.0, 6)  # G1.16
+            allowance_charge_base = float_round(price_unit, 6)  # G1.16
             price = float_round(allowance_charge_base - allowance_charge, 6)  # G1.16
             res['Price'] = {
                 'PriceAmount': {'_text': price},
@@ -645,6 +689,9 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
 
     @api.model
     def _get_tax_codes_and_exemption(self, buyer, seller, tax):
+        if tax and tax.type_tax_use == 'purchase' and tax.has_negative_factor:
+            # The buyer reports the VAT it self-assesses under the reverse charge as standard VAT.
+            return 'S', None, None
         res = self._get_tax_unece_codes(buyer, seller, tax or self.env['account.tax'])
         tax_code = res.get('tax_category_code')
         if tax_code not in VALID_TAX_CODES:

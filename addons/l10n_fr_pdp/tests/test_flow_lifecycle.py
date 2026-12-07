@@ -6,7 +6,7 @@ from lxml import etree
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import Form, new_test_user, tagged
-from odoo.tools import file_open
+from odoo.tools import file_open, float_compare
 
 from odoo.addons.l10n_fr_pdp.tests.common import TestL10nFrPdpCommon
 
@@ -1575,12 +1575,13 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         self.assertNotEqual(invoice.currency_id, payment.currency_id)
         self.assertEqual(invoice.currency_id, invoice_currency)
         self.assertEqual(payment.currency_id, payment_currency)
-        self.assertEqual(payment_subtotal.findtext('CurrencyCode'), payment_currency.name)
+        # G6.27: the collected amount must be expressed in euros.
+        self.assertEqual(payment_subtotal.findtext('CurrencyCode'), 'EUR')
         self.assertAlmostEqual(
             float(payment_subtotal.findtext('Amount')),
             expected_payment_amount_eur,
             places=2,
-            msg='TT-95 payment Amount must be converted to EUR even when CurrencyCode is the payment currency',
+            msg='TT-95 payment Amount must be converted to EUR',
         )
 
     def test_payment_on_vendor_bill_creates_purchase_payment_flow(self):
@@ -3194,3 +3195,264 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         )
         self.assertTrue(branch.l10n_fr_f10_enable_reporting)
         self.assertTrue(invoice.l10n_fr_pdp_last_flow_id)
+
+    def _get_reverse_charge_repartition_lines(self, template_tax, deductible_percent):
+        tax_lines = template_tax.invoice_repartition_line_ids.filtered(lambda line: line.repartition_type == 'tax')
+        lines = [Command.create({'repartition_type': 'base'})]
+        if deductible_percent:
+            lines.append(Command.create({
+                'repartition_type': 'tax',
+                'factor_percent': deductible_percent,
+                'account_id': tax_lines.filtered(lambda line: line.factor > 0).account_id.id,
+            }))
+        if deductible_percent < 100.0:
+            # Without account, the non-deductible VAT is added to the purchase cost.
+            lines.append(Command.create({'repartition_type': 'tax', 'factor_percent': 100.0 - deductible_percent}))
+        lines.append(Command.create({
+            'repartition_type': 'tax',
+            'factor_percent': -100.0,
+            'account_id': tax_lines.filtered(lambda line: line.factor < 0).account_id.id,
+        }))
+        return lines
+
+    def _get_reverse_charge_purchase_tax(self, deductible_percent=100.0, tax_exigibility='on_invoice'):
+        """Return a 20% intra-community acquisition tax, self-assessed then deducted for `deductible_percent`."""
+        template_tax = self.env['account.chart.template'].ref('tva_intra_normale_biens')
+        if not float_compare(deductible_percent, 100.0, precision_digits=2) and tax_exigibility == 'on_invoice':
+            return template_tax
+        return self.env['account.tax'].create({
+            'name': f'20% EU reverse charge, {deductible_percent:g}% deductible ({tax_exigibility})',
+            'amount': 20.0,
+            'amount_type': 'percent',
+            'type_tax_use': 'purchase',
+            'tax_scope': template_tax.tax_scope,
+            'company_id': self.company.id,
+            'country_id': template_tax.country_id.id,
+            'tax_group_id': template_tax.tax_group_id.id,
+            'tax_exigibility': tax_exigibility,
+            'cash_basis_transition_account_id': (
+                self._get_purchase_tax_on_payment().cash_basis_transition_account_id.id
+                if tax_exigibility == 'on_payment' else False
+            ),
+            'invoice_repartition_line_ids': self._get_reverse_charge_repartition_lines(template_tax, deductible_percent),
+            'refund_repartition_line_ids': self._get_reverse_charge_repartition_lines(template_tax, deductible_percent),
+        })
+
+    def _create_reverse_charge_vendor_bill(self, tax_ids, amount=1000.0, invoice_date='2025-02-05'):
+        return self._create_reporting_move(
+            'in_invoice',
+            self.b2bi_italian_customer,
+            amount=amount,
+            invoice_date=invoice_date,
+            tax_ids=tax_ids,
+        )
+
+    def _find_invoice_node(self, xml, move):
+        return next(node for node in xml.findall('./TransactionsReport/Invoice') if node.findtext('ID') == move.name)
+
+    def _get_vat_breakdown(self, invoice_node):
+        return sorted(
+            (
+                node.findtext('TaxCategory/Code'),
+                float(node.findtext('TaxCategory/Percent')),
+                float(node.findtext('TaxableAmount')),
+                float(node.findtext('TaxAmount')),
+            )
+            for node in invoice_node.findall('TaxSubTotal')
+        )
+
+    def test_intra_community_acquisition_reports_self_assessed_vat(self):
+        """G1.53: the self-assessed VAT is reported once on its base, whatever its deduction (AIFE UC7)."""
+        for deductible_percent in (100.0, 50.0):
+            with self.subTest(deductible_percent=deductible_percent):
+                bill = self._create_reverse_charge_vendor_bill(self._get_reverse_charge_purchase_tax(deductible_percent))
+                # The self-assessed VAT is offset in accounting, the supplier is only paid the base.
+                self.assertAlmostEqual(bill.amount_total, 1000.0)
+                self.assertFalse(bill._get_l10n_fr_pdp_errors())
+
+                invoice_node = self._find_invoice_node(self._build_flow_xml(bill.l10n_fr_pdp_last_flow_id), bill)
+                self.assertAlmostEqual(float(invoice_node.findtext('MonetaryTotal/TaxExclusiveAmount')), 1000.0)
+                self.assertAlmostEqual(float(invoice_node.findtext('MonetaryTotal/TaxAmount')), 200.0)
+                self.assertEqual(self._get_vat_breakdown(invoice_node), [('S', 20.0, 1000.0, 200.0)])
+
+    def test_reverse_charge_vat_keeps_the_sign_of_its_lines(self):
+        """G1.53: a negative self-assessed VAT reduces the VAT total, a credit note reports positive amounts."""
+        bill = self._create_invoice(
+            move_type='in_invoice',
+            partner_id=self.b2bi_italian_customer,
+            invoice_date=fields.Date.to_date('2025-02-05'),
+            invoice_line_ids=[
+                self._prepare_invoice_line(product_id=self.product_a, price_unit=1000.0, tax_ids=self.env['account.chart.template'].ref('tva_acq_normale')),
+                self._prepare_invoice_line(product_id=self.product_a, price_unit=-100.0, tax_ids=self._get_reverse_charge_purchase_tax()),
+            ],
+            post=True,
+        )
+        refund = self._create_reporting_credit_note(self._create_reverse_charge_vendor_bill(self._get_reverse_charge_purchase_tax()), '2025-02-05')
+        self._refresh_pdp_fields(bill)
+
+        xml = self._build_flow_xml(bill.l10n_fr_pdp_last_flow_id)
+        bill_node = self._find_invoice_node(xml, bill)
+        self.assertAlmostEqual(float(bill_node.findtext('MonetaryTotal/TaxAmount')), 180.0)
+        self.assertEqual(self._get_vat_breakdown(bill_node), [('S', 20.0, -100.0, -20.0), ('S', 20.0, 1000.0, 200.0)])
+        refund_node = self._find_invoice_node(xml, refund)
+        self.assertAlmostEqual(float(refund_node.findtext('MonetaryTotal/TaxAmount')), 200.0)
+        self.assertEqual(self._get_vat_breakdown(refund_node), [('S', 20.0, 1000.0, 200.0)])
+
+    def test_reverse_charge_vat_is_not_reported_as_paid(self):
+        """The self-assessed VAT is part of the transaction, not of the amount paid to the supplier."""
+        bill = self._create_reverse_charge_vendor_bill(
+            self._get_reverse_charge_purchase_tax(tax_exigibility='on_payment'),
+            invoice_date='2025-09-03',
+        )
+        payment = self._register_payment(bill, '2025-09-09', amount=400.0)
+        xml = self._build_flow_xml(payment.move_id.l10n_fr_pdp_last_flow_id)
+        subtotals = xml.findall('./PaymentsReport/Invoice/Payment/SubTotals')
+        self.assertEqual(len(subtotals), 1)
+        self.assertEqual(float(subtotals[0].findtext('TaxPercent')), 20.0)
+        self.assertAlmostEqual(float(subtotals[0].findtext('Amount')), 400.0)
+
+    def test_reverse_charge_acquisition_keeps_fixed_charge_outside_vat(self):
+        """A fixed charge stays out of the VAT breakdown and total of a reverse charge acquisition."""
+        fixed_tax = self.env['account.tax'].create({
+            'name': 'Purchase eco-participation 12.85',
+            'amount_type': 'fixed',
+            'amount': 12.85,
+            'type_tax_use': 'purchase',
+            'tax_scope': 'consu',
+            'company_id': self.company.id,
+            'tax_group_id': self.env['account.tax.group'].create({'name': 'Eco-participation', 'company_id': self.company.id}).id,
+            'sequence': 5,
+        })
+        bill = self._create_reverse_charge_vendor_bill(fixed_tax | self._get_reverse_charge_purchase_tax(), amount=100.0)
+        self.assertFalse(bill._get_l10n_fr_pdp_errors())
+
+        invoice_node = self._find_invoice_node(self._build_flow_xml(bill.l10n_fr_pdp_last_flow_id), bill)
+        self.assertAlmostEqual(float(invoice_node.findtext('MonetaryTotal/TaxExclusiveAmount')), 112.85)
+        self.assertAlmostEqual(float(invoice_node.findtext('MonetaryTotal/TaxAmount')), 20.0)
+        self.assertEqual(self._get_vat_breakdown(invoice_node), [('O', 0.0, 12.85, 0.0), ('S', 20.0, 100.0, 20.0)])
+
+    def test_cash_rounding_line_is_not_reported_as_taxable_amount(self):
+        """G1.53: an 'add_invoice_line' cash rounding adjusts the amount to pay, not the taxable amount."""
+        cash_rounding = self.env['account.cash.rounding'].create({
+            'name': '0.05',
+            'rounding': 0.05,
+            'strategy': 'add_invoice_line',
+            'rounding_method': 'HALF-UP',
+            'profit_account_id': self.company_data['default_account_revenue'].id,
+            'loss_account_id': self.company_data['default_account_expense'].id,
+        })
+        # 10.02 + 2.00 VAT = 12.02, rounded to 12.00.
+        invoice = self._create_invoice_one_line(
+            move_type='out_invoice',
+            partner_id=self.b2bi_customer,
+            product_id=self.product_a,
+            price_unit=10.02,
+            tax_ids=self.env['account.chart.template'].ref('tva_normale'),
+            invoice_cash_rounding_id=cash_rounding,
+            invoice_date=fields.Date.to_date('2025-02-05'),
+            post=True,
+        )
+        invoice.is_move_sent = True
+        self._refresh_pdp_fields(invoice)
+        self.assertAlmostEqual(invoice.amount_untaxed, 10.0)
+
+        invoice_node = self._find_invoice_node(self._build_flow_xml(invoice.l10n_fr_pdp_last_flow_id), invoice)
+        self.assertAlmostEqual(float(invoice_node.findtext('MonetaryTotal/TaxExclusiveAmount')), 10.02)
+        self.assertAlmostEqual(float(invoice_node.findtext('MonetaryTotal/TaxAmount')), 2.0)
+        self.assertEqual(self._get_vat_breakdown(invoice_node), [('S', 20.0, 10.02, 2.0)])
+
+    def test_global_tax_rounding_keeps_vat_breakdown_consistent(self):
+        """G1.53: with a global tax rounding, the VAT breakdown matches the VAT total."""
+        self.company.tax_calculation_rounding_method = 'round_globally'
+        vat_20 = self.env['account.chart.template'].ref('tva_normale')
+        # Without any VAT left after the global rounding, Accounting creates no tax line.
+        for price_units, base, vat in (
+            ([0.03] * 10, 0.3, 0.06),
+            ([0.03] * 4 + [-0.10], 0.02, 0.0),
+        ):
+            with self.subTest(price_units=price_units):
+                invoice = self._create_reporting_invoice_with_lines(
+                    partner=self.b2bi_customer,
+                    lines=[{'price_unit': price_unit, 'tax_ids': vat_20} for price_unit in price_units],
+                )
+                self.assertAlmostEqual(invoice.amount_tax, vat)
+
+                invoice_node = self._find_invoice_node(self._build_flow_xml(invoice.l10n_fr_pdp_last_flow_id), invoice)
+                self.assertAlmostEqual(float(invoice_node.findtext('MonetaryTotal/TaxAmount')), vat)
+                self.assertEqual(self._get_vat_breakdown(invoice_node), [('S', 20.0, base, vat)])
+
+    def test_exempt_tax_without_exemption_reason_code_is_rejected(self):
+        """G1.40: an exempt VAT breakdown cannot be reported without exemption reason code."""
+        exempt_tax = self._get_tax_on_payment().copy({
+            'ubl_cii_tax_category_code': 'E',
+            'ubl_cii_tax_exemption_reason_code': False,
+        })
+        invoice = self._create_reporting_invoice(partner=self.b2bi_customer, tax_ids=exempt_tax)
+        valid_invoice = self._create_reporting_invoice(partner=self.b2bi_customer)
+        flow = invoice.l10n_fr_pdp_last_flow_id
+        self.assertTrue(invoice.l10n_fr_pdp_has_error)
+        self.assertIn('requires a Tax Exemption Reason Code', '\n'.join(invoice._get_l10n_fr_pdp_errors()))
+        reported_ids = [node.findtext('ID') for node in self._build_flow_xml(flow).findall('./TransactionsReport/Invoice')]
+        self.assertEqual(reported_ids, [valid_invoice.name])
+
+        # The flow re-evaluates its moves before building, the fixed invoice is reported again.
+        exempt_tax.ubl_cii_tax_exemption_reason_code = 'VATEX-EU-151'
+        reported_ids = [node.findtext('ID') for node in self._build_flow_xml(flow).findall('./TransactionsReport/Invoice')]
+        self.assertEqual(sorted(reported_ids), sorted([invoice.name, valid_invoice.name]))
+        self.assertFalse(invoice.l10n_fr_pdp_has_error)
+
+        # Untaxed lines are reported as exempt when no other category applies.
+        us_vendor = self.env['res.partner'].create({
+            'name': 'CREATORS COUTURE COMPANY',
+            'street': '1 Main Street',
+            'zip': '10001',
+            'city': 'New York',
+            'country_id': self.env.ref('base.us').id,
+        })
+        bill = self._create_reporting_move('in_invoice', us_vendor, tax_ids=self.env['account.tax'])
+        self.assertIn('Lines without tax are reported as exempt', '\n'.join(bill._get_l10n_fr_pdp_errors()))
+
+    def test_negative_line_reports_positive_price_and_negative_quantity(self):
+        """G1.16: a negative line keeps its amount through a negative quantity."""
+        self.b2bi_italian_customer.state_id = self.env.ref('base.state_it_pa')
+        invoice = self._create_reporting_invoice_with_lines(
+            partner=self.b2bi_italian_customer,
+            lines=[
+                {'price_unit': 100.0, 'tax_ids': self._get_tax_on_payment()},
+                {'price_unit': -20.0, 'tax_ids': self._get_tax_on_payment()},
+            ],
+        )
+
+        invoice_node = self._find_invoice_node(self._build_flow_xml(invoice.l10n_fr_pdp_last_flow_id), invoice)
+        self.assertAlmostEqual(float(invoice_node.findtext('MonetaryTotal/TaxExclusiveAmount')), 80.0)
+        lines = invoice_node.findall('Line')
+        self.assertEqual(
+            [(float(line.findtext('BilledQuantity')), float(line.findtext('Price/PriceAmount'))) for line in lines],
+            [(1.0, 100.0), (-1.0, 20.0)],
+        )
+        self.assertEqual(float(lines[1].findtext('Price/AllowanceChargeBaseAmount')), 20.0)
+        self.assertEqual(invoice_node.findtext('Delivery/Location/CountrySubentity'), 'Palermo')
+
+    def test_b2c_credit_notes_are_deducted_from_daily_aggregates(self):
+        """B2C credit notes reduce the amounts of their day, which can become negative."""
+        vat_20 = self.env['account.chart.template'].ref('tva_normale')
+        invoice = self._create_reporting_invoice(self.b2c_customer, amount=100.0, invoice_date='2025-02-03', tax_ids=vat_20)
+        self._create_reporting_invoice(self.b2c_customer, amount=30.0, invoice_date='2025-02-05', tax_ids=vat_20)
+        self._create_reporting_credit_note(invoice, '2025-02-05')
+
+        xml = self._build_flow_xml(invoice.l10n_fr_pdp_last_flow_id)
+        aggregates = {
+            node.findtext('Date'): (
+                float(node.findtext('TaxExclusiveAmount')),
+                float(node.findtext('TaxTotal')),
+                [
+                    (float(subtotal.findtext('TaxPercent')), float(subtotal.findtext('TaxableAmount')), float(subtotal.findtext('TaxTotal')))
+                    for subtotal in node.findall('TaxSubtotal')
+                ],
+            )
+            for node in xml.findall('./TransactionsReport/Transactions')
+        }
+        self.assertEqual(aggregates, {
+            '20250203': (100.0, 20.0, [(20.0, 100.0, 20.0)]),
+            '20250205': (-70.0, -14.0, [(20.0, -70.0, -14.0)]),
+        })

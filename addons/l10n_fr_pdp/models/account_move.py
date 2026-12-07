@@ -638,6 +638,7 @@ class AccountMove(models.Model):
                             "VAT number for %s must not exceed 18 characters.",
                             partner.display_name,
                         )
+                yield from self._l10n_fr_pdp_get_missing_exemption_code_errors()
 
             for move in (self + self._l10n_fr_pdp_get_referenced_documents()):
                 if not move or move.move_type == 'entry':
@@ -688,6 +689,31 @@ class AccountMove(models.Model):
             error = next(check(), False)
             return [error] if error else []
         return list(check())
+
+    def _l10n_fr_pdp_get_missing_exemption_code_errors(self):
+        """G1.40: a VAT breakdown reported as exempt (E) requires an exemption reason code."""
+        self.ensure_one()
+        if self._l10n_fr_pdp_uses_foreign_vat():
+            return  # Reported with category S, see _get_tax_summary().
+        builder = self.env['pdp.flow.10.xml.builder']
+        seller, buyer = builder._get_move_seller_and_buyer(self)
+        product_lines = self.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+        vat_taxes = product_lines.tax_ids.flatten_taxes_hierarchy().filtered(lambda tax: tax.amount_type != 'fixed')
+        for tax in vat_taxes:
+            tax_code, exemption_code, _exemption_reason = builder._get_tax_codes_and_exemption(buyer, seller, tax)
+            if tax_code == 'E' and not exemption_code:
+                yield self.env._(
+                    "Tax %s is reported as exempt in French e-reporting and requires a Tax Exemption Reason Code.",
+                    tax.display_name,
+                )
+        # Lines without any tax have their own VAT breakdown, see _get_tax_summary().
+        if any(not line.tax_ids for line in product_lines):
+            tax_code, exemption_code, _exemption_reason = builder._get_tax_codes_and_exemption(buyer, seller, False)
+            if tax_code == 'E' and not exemption_code:
+                yield self.env._(
+                    "Lines without tax are reported as exempt in French e-reporting: "
+                    "set a tax with a Tax Exemption Reason Code on them.",
+                )
 
     def _l10n_fr_pdp_get_referenced_documents(self):
         self.ensure_one()
