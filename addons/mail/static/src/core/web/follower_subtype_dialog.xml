@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
     <t t-name="mail.FollowerSubtypeDialog">
-        <Dialog t-if="this.props.follower.partner_id" contentClass="'o-mail-FollowerSubtypeDialog'" bodyClass="'d-flex flex-column gap-3'" size="'sm'" title="this.title">
+        <Dialog t-if="this.props.follower.partner_id" contentClass="'o-mail-FollowerSubtypeDialog'" bodyClass="'d-flex flex-column gap-3'" size="'sm'">
+            <t t-set-slot="header">
+                <div class="d-flex flex-column flex-grow-1 min-w-0">
+                    <h4 class="modal-title text-wrap text-break fs-3">Notification Preferences</h4>
+                    <span class="o-mail-FollowerSubtypeDialog-follower text-muted text-truncate" t-att-title="this.followerLabel()" t-out="this.followerLabel()"/>
+                </div>
+                <button type="button" class="btn-close align-self-start" title="Close" aria-label="Close" tabindex="-1" t-on-click="this.props.close" data-available-offline=""/>
+            </t>
             <t t-set-slot="default">
                 <div t-if="this.isParentModel" class="text-muted" t-out="this.childRecordsHint"/>
                 <div class="d-flex flex-column">

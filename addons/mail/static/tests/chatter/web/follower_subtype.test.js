@@ -4,7 +4,7 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, test, waitFor } from "@odoo/hoot";
+import { describe, test, waitFor, waitForNone } from "@odoo/hoot";
 import { contains, serverState } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
@@ -220,4 +220,41 @@ test("'All Notifications' checkbox toggles every subtype and reflects partial se
     // selecting the last one checks it
     await contains(subtype(2)).click();
     await waitFor(`${all}:checked:not(:indeterminate):count(1)`);
+});
+
+test("header shows the name and email of the follower", async () => {
+    const pyEnv = await startServer();
+    const [threadId, annaId, bobId] = pyEnv["res.partner"].create([
+        { name: "Armstrong" },
+        { name: "Anna", email: '"Anna" <anna@example.com>' },
+        { name: "Bob", email: false },
+    ]);
+    pyEnv["mail.followers"].create([
+        { partner_id: annaId, res_model: "res.partner", res_id: threadId },
+        { partner_id: bobId, res_model: "res.partner", res_id: threadId },
+    ]);
+    await start();
+    await openFormView("res.partner", threadId);
+    await contains(".o-mail-Followers-button:enabled:count(1)").click();
+    await waitFor(
+        ".o-mail-Follower small[title='anna@example.com']:text('anna@example.com'):count(1)"
+    );
+    await contains(
+        ".o-mail-Follower:has(:text('Anna')) [title='Edit Notification Preferences']:count(1)",
+        { visible: false }
+    ).click();
+    await waitFor(
+        ".o-mail-FollowerSubtypeDialog .modal-header .modal-title:text('Notification Preferences'):count(1)"
+    );
+    await waitFor(
+        ".o-mail-FollowerSubtypeDialog-follower:text('Anna (anna@example.com)'):count(1)"
+    );
+    await contains(".o-mail-FollowerSubtypeDialog .modal-header .btn-close:count(1)").click();
+    await waitForNone(".o-mail-FollowerSubtypeDialog");
+    await waitFor(".o-mail-Followers-dropdown:count(1)");
+    await contains(
+        ".o-mail-Follower:has(:text('Bob')) [title='Edit Notification Preferences']:count(1)",
+        { visible: false }
+    ).click();
+    await waitFor(".o-mail-FollowerSubtypeDialog-follower:text('Bob'):count(1)");
 });

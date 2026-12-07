@@ -10,7 +10,7 @@
                         <span class="text-truncate" t-att-class="{ 'opacity-75': !this.props.follower.is_active }" t-att-title="this.props.follower.displayName" t-out="this.props.follower.displayName"/>
                         <small t-if="!this.props.follower.is_active" class="badge border border-dark border-opacity-50 rounded-1 text-muted fw-normal flex-shrink-0 lh-sm px-1 o-py-0_5">Archived</small>
                     </div>
-                    <small t-if="this.props.follower.email" class="text-muted text-truncate" t-att-title="this.props.follower.email" t-out="this.props.follower.email"/>
+                    <small t-if="this.props.follower.partner_id.displayEmail" class="text-muted text-truncate" t-att-title="this.props.follower.partner_id.displayEmail" t-out="this.props.follower.partner_id.displayEmail"/>
                 </div>
             </a>
             <div t-if="this.props.follower.isEditable" class="o-mail-Follower-actions d-flex align-items-center gap-1 flex-shrink-0 me-1">

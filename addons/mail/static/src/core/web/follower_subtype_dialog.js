@@ -43,6 +43,13 @@ export class FollowerSubtypeDialog extends Component {
         return this.subtypes().some((subtype) => subtype.in(this.props.follower.subtype_ids));
     }
 
+    /** Name of the follower, followed by their email when set. */
+    followerLabel() {
+        const { displayName, partner_id } = this.props.follower;
+        const email = partner_id.displayEmail;
+        return email ? `${displayName} (${email})` : displayName;
+    }
+
     /** @param {Event} ev */
     onChangeAllCheckbox(ev) {
         for (const subtype of this.subtypes()) {
@@ -124,10 +131,6 @@ export class FollowerSubtypeDialog extends Component {
         this.store.notification.add(message, { type: "success" });
         this.props.onFollowerChanged(thread);
         this.props.close();
-    }
-
-    get title() {
-        return _t("Notification Preferences");
     }
 
     get isParentModel() {

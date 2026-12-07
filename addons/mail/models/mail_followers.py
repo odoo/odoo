@@ -554,7 +554,7 @@ class MailFollowers(models.Model):
     # --------------------------------------------------
 
     def _store_follower_fields(self, res: Store.FieldList):
-        res.extend(["display_name", "email", "is_active", "name"])
+        res.extend(["display_name", "is_active", "name"])
         # sudo: res.partner - can read partners of found followers, in particular allows
         # by-passing multi-company ACL for portal partners
         res.one("partner_id", "_store_partner_fields", sudo=True)
