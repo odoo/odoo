@@ -2,7 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, exceptions, fields, models, _
-from odoo.addons.mail.models.mail_alias import dot_atom_text
+from odoo.addons.mail.models.mail_alias import dot_atom_text, sanitize_alias_name
 from odoo.exceptions import UserError
 
 
@@ -188,13 +188,13 @@ class MailAliasDomain(models.Model):
     def _sanitize_configuration(self, config_values):
         """ Tool sanitizing configuration values for domains """
         if config_values.get('name'):
-            config_values['name'] = self.env['mail.alias']._sanitize_alias_name(config_values['name'])
+            config_values['name'] = sanitize_alias_name(config_values['name'])
         if config_values.get('bounce_alias'):
-            config_values['bounce_alias'] = self.env['mail.alias']._sanitize_alias_name(config_values['bounce_alias'])
+            config_values['bounce_alias'] = sanitize_alias_name(config_values['bounce_alias'])
         if config_values.get('catchall_alias'):
-            config_values['catchall_alias'] = self.env['mail.alias']._sanitize_alias_name(config_values['catchall_alias'])
+            config_values['catchall_alias'] = sanitize_alias_name(config_values['catchall_alias'])
         if config_values.get('default_from'):
-            config_values['default_from'] = self.env['mail.alias']._sanitize_alias_name(
+            config_values['default_from'] = sanitize_alias_name(
                 config_values['default_from'], is_email=True
             )
         return config_values
