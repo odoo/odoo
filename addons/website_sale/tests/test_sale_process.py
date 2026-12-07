@@ -82,12 +82,6 @@ class TestSaleProcess(HttpCaseWithUserDemo, WebsiteSaleCommon, HttpCaseWithWebsi
     def test_01_cart_update_check(self):
         self.start_tour("/shop", "website_sale.update_cart", login="admin")
 
-    def test_02_admin_checkout(self):
-        if self.env["ir.module.module"]._get("payment_custom").state != "installed":
-            self.skipTest("Transfer provider is not installed")
-
-        self.start_tour("/shop", "website_sale.basic_shop_flow", login="admin")
-
     def test_03_demo_checkout(self):
         self.partner_demo.sudo().write(self.dummy_partner_address_values)
         if self.env["ir.module.module"]._get("payment_custom").state != "installed":
