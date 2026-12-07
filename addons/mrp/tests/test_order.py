@@ -5616,7 +5616,6 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         self.assertLessEqual(sns, mo.lot_producing_ids, "the two original serials are kept")
 
         action = mo.button_mark_done()
-        Form(self.env['mrp.consumption.warning'].with_context(**action['context'])).save().action_confirm()
         self.assertEqual(mo.state, 'done')
         self.assertEqual(mo.qty_produced, 3)
         self.assertEqual(len(mo.lot_producing_ids), 3)
@@ -5666,11 +5665,10 @@ class TestMrpOrder(TestMrpCommon, MailCase):
 
         mo.action_reset_to_progress()
         self.env['change.production.qty'].create({'mo_id': mo.id, 'product_qty': 3}).change_prod_qty()
-        self.assertRecordValues(mo.move_raw_ids, [{'product_uom_qty': 3, 'quantity': 2, 'picked': True}])
         new_pick = mo.picking_ids.filtered(lambda p: p.picking_type_id == warehouse.pbm_type_id and p.state != 'done')
         self.assertEqual(new_pick.move_ids.product_uom_qty, 1)
         new_pick.button_validate()
-        self.assertRecordValues(mo.move_raw_ids, [{'product_uom_qty': 3, 'quantity': 3, 'picked': True}])
+        self.assertRecordValues(mo.move_raw_ids, [{'product_uom_qty': 3, 'quantity': 3}])
 
         mo.button_mark_done()
         self.assertEqual(mo.state, 'done')

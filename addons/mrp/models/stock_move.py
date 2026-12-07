@@ -344,34 +344,8 @@ class StockMove(models.Model):
         if procurements:
             self.env['stock.rule'].run(procurements)
 
-    def _do_unreserve(self):
-        # Moves with a quantity should be protected from unreservation (similar to picked).
-        # This override is to do that for moves which got updated from updating qty_producing as
-        # they are not marked as picked any more
-        if not self.env.context.get('skip_mo_check'):
-            protected = self.filtered(
-                lambda m: m.raw_material_production_id
-                and not m.picked
-                and m.quantity
-                and m.raw_material_production_id.qty_producing > 0
-            )
-            return super(StockMove, self - protected)._do_unreserve()
-        return super()._do_unreserve()
-
     def _action_assign(self, force_qty=False):
-        # Moves with a quantity should be protected from re-assignation (similar to picked).
-        # This override is to do that for moves which got updated from updating qty_producing as
-        # they are not marked as picked any more
-        if not self.env.context.get('skip_mo_check'):
-            protected = self.filtered(
-                lambda m: m.raw_material_production_id
-                and not m.picked
-                and m.quantity
-                and m.raw_material_production_id.qty_producing > 0
-            )
-            res = super(StockMove, self - protected)._action_assign(force_qty=force_qty)
-        else:
-            res = super()._action_assign(force_qty=force_qty)
+        res = super()._action_assign(force_qty=force_qty)
         for move in self.filtered(lambda x: x.production_id or x.raw_material_production_id):
             if move.move_line_ids:
                 move.move_line_ids.write({'production_id': move.raw_material_production_id.id,
@@ -389,24 +363,7 @@ class StockMove(models.Model):
         moves_to_explode = self.filtered(lambda m: m.product_id.is_kits and m.state not in ('draft', 'cancel'))
         exploded_moves = moves_to_explode.action_explode()
         moves = (self - moves_to_explode) | exploded_moves
-
-        # unpick destination moves to make sure their quuantity gets updates once these moves are done
-        raw_moves = moves.move_dest_ids.filtered(lambda m:
-            m.raw_material_production_id.state in ('confirmed', 'progress', 'to_close')
-            and m.state not in ('done', 'cancel')
-        )
-        if not raw_moves:
-            return super(StockMove, moves)._action_done(cancel_backorder)
-
-        picked_raw_moves = raw_moves.filtered('picked')
-        # make sure to unpick move lines that were not picked before
-        unpicked_lines = picked_raw_moves.move_line_ids.filtered(lambda ml: not ml.picked)
-        picked_raw_moves.picked = False
-        done_moves = super(StockMove, moves.with_context(skip_mo_check=True))._action_done(cancel_backorder)
-        # pick them back
-        picked_raw_moves.picked = True
-        unpicked_lines.picked = False
-        return done_moves.with_env(self.env)
+        return super(StockMove, moves)._action_done(cancel_backorder)
 
     def _action_scrap(self):
         self.ensure_one()
@@ -487,10 +444,6 @@ class StockMove(models.Model):
             if mo_to_cancel:
                 mo_to_cancel.action_cancel()
         return res
-
-    def _action_reset_to_progress(self):
-        super()._action_reset_to_progress()
-        self.filtered(lambda m: m.raw_material_production_id).picked = True
 
     def _log_cancel_activity(self):
         super()._log_cancel_activity()
