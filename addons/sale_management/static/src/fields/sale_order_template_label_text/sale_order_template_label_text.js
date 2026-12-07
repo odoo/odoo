@@ -9,10 +9,20 @@ import { patch } from "@web/core/utils/patch";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { textField, ListTextField } from "@web/views/fields/text/text_field";
 import { serializeDateTime, today } from "@web/core/l10n/dates";
+import { ProductSearchMany2XAutocomplete } from "@sale/js/sale_product_field/sale_product_field";
 import { saleProductMixin } from "@sale/js/sale_product_mixin";
 
 export class SaleOrderTemplateLabelTextField extends AccountLabelTextField {
     static template = "sale.SaleLabelTextField";
+    static components = {
+        ...AccountLabelTextField.components,
+        Many2XAutocomplete: ProductSearchMany2XAutocomplete,
+    };
+
+    setup() {
+        super.setup();
+        this.lastProductSearch = "";
+    }
 
     get m2XAutoCompleteModel() {
         return "product.template";
@@ -21,6 +31,18 @@ export class SaleOrderTemplateLabelTextField extends AccountLabelTextField {
     get productDomain() {
         // Combo products aren't supported on quotation template lines.
         return [["sale_ok", "=", true], ["type", "!=", "combo"]];
+    }
+
+    /**
+     * @override
+     */
+    get m2xAutocompleteProps() {
+        return {
+            ...super.m2xAutocompleteProps,
+            onProductSearch: (searchTerm) => {
+                this.lastProductSearch = searchTerm;
+            },
+        };
     }
 
     get canEditProduct() {
