@@ -2,7 +2,8 @@ import { Plugin } from "@html_editor/plugin";
 import { closestElement, selectElements } from "@html_editor/utils/dom_traversal";
 import { leftPos, rightPos } from "@html_editor/utils/position";
 import { QWebPicker } from "./qweb_picker";
-import { isElement, PROTECTED_QWEB_SELECTOR } from "@html_editor/utils/dom_info";
+import { isElement, isTextNode, PROTECTED_QWEB_SELECTOR } from "@html_editor/utils/dom_info";
+import { withSequence } from "@html_editor/utils/resource";
 import { normalizeCursorPosition } from "@html_editor/utils/selection";
 
 const isUnsplittableQWebElement = (node) =>
@@ -26,6 +27,12 @@ export class QWebPlugin extends Plugin {
     resources = {
         /** Handlers */
         selectionchange_handlers: this.onSelectionChange.bind(this),
+        beforeinput_handlers: withSequence(1, (ev) => {
+            if (ev.inputType?.startsWith("insert")) {
+                this.normalizeQWebBranchSelection();
+            }
+        }),
+        before_paste_handlers: withSequence(1, this.normalizeQWebBranchSelection.bind(this)),
         clean_handlers: this.clearDataAttributes.bind(this),
         clean_for_save_handlers: ({ root }) => {
             this.clearDataAttributes(root);
@@ -115,6 +122,41 @@ export class QWebPlugin extends Plugin {
         if (this.picker.isOpen) {
             this.picker.close();
         }
+    }
+
+    normalizeQWebBranchSelection() {
+        const { anchorNode, anchorOffset, isCollapsed } =
+            this.dependencies.selection.getEditableSelection();
+        if (!isCollapsed || (isTextNode(anchorNode) && anchorNode.textContent.trim())) {
+            return;
+        }
+        const skipWs = (node, prop) => {
+            while (node && isTextNode(node) && !node.textContent.trim()) {
+                node = node[prop];
+            }
+            return node;
+        };
+        const isText = isTextNode(anchorNode);
+        const prev = skipWs(
+            isText ? anchorNode.previousSibling : anchorNode.childNodes[anchorOffset - 1],
+            "previousSibling"
+        );
+        const next = skipWs(
+            isText ? anchorNode.nextSibling : anchorNode.childNodes[anchorOffset],
+            "nextSibling"
+        );
+        if (!prev?.matches?.("[t-if], [t-elif]") || !next?.matches?.("[t-elif], [t-else]")) {
+            return;
+        }
+        const branches = this.expandQWebBranchGroups([prev]);
+        const isAfterActive =
+            branches.findIndex((el) => el.dataset.oeTGroupActive === "true") <=
+            branches.indexOf(prev);
+        const [node, offset] = isAfterActive ? rightPos(branches.at(-1)) : leftPos(branches[0]);
+        this.dependencies.selection.setSelection(
+            { anchorNode: node, anchorOffset: offset },
+            { normalize: false }
+        );
     }
 
     normalize(root) {
