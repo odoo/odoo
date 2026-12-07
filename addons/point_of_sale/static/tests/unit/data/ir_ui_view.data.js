@@ -1,8 +1,6 @@
 import { models } from "@web/../tests/web_test_helpers";
 import { loadQwebTemplates } from "@point_of_sale/../tests/unit/utils";
 
-let receiptTemplatesPromise;
-
 export class IrUiView extends models.ServerModel {
     _name = "ir.ui.view";
 
@@ -33,7 +31,6 @@ export class IrUiView extends models.ServerModel {
     }
 
     async _load_pos_data_read(records) {
-        receiptTemplatesPromise ||= loadQwebTemplates(this._get_xml_ids_to_load());
-        return [...records, ...(await receiptTemplatesPromise)];
+        return [...records, ...(await loadQwebTemplates(this._get_xml_ids_to_load()))];
     }
 }
