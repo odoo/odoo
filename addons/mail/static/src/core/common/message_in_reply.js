@@ -3,7 +3,6 @@ import { propComputed } from "@mail/utils/common/hooks";
 import { Component, t, useProps } from "@odoo/owl";
 
 import { useService } from "@web/core/utils/hooks";
-import { url } from "@web/core/utils/urls";
 
 /** @param {import("models").Store} store */
 export const onParentMessageClickType = (store) =>
@@ -24,19 +23,6 @@ export class MessageInReply extends Component {
     }
 
     get authorAvatarUrl() {
-        if (
-            this.message().message_type &&
-            this.message().message_type.includes("email") &&
-            !this.message().author_id &&
-            !this.message().author_guest_id
-        ) {
-            return url("/mail/static/src/img/email_icon.png");
-        }
-
-        if (this.message().parent_id.author) {
-            return this.message().parent_id.author.avatarUrl;
-        }
-
-        return this.store.DEFAULT_AVATAR;
+        return this.message().parent_id.authorAvatarUrl;
     }
 }
