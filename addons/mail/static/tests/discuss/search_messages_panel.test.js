@@ -466,9 +466,15 @@ test("Empty search should not trigger rpc", async () => {
         ],
     ]);
     await contains(".o-mail-SearchMessageInput .o-mail-SearchInput input");
-    await editInput(document.body, ".o-mail-SearchMessageInput .o-mail-SearchInput input", "          ");
+    await editInput(
+        document.body,
+        ".o-mail-SearchMessageInput .o-mail-SearchInput input",
+        "          "
+    );
     await animationFrame();
-    await insertText(".o-mail-SearchMessageInput .o-mail-SearchInput input", "m", { replace: true });
+    await insertText(".o-mail-SearchMessageInput .o-mail-SearchInput input", "m", {
+        replace: true,
+    });
     await contains(".o-mail-SearchMessagesPanel .o-mail-Message");
     await waitStoreFetch([
         [
