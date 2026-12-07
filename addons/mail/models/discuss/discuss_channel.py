@@ -1628,7 +1628,7 @@ class DiscussChannel(models.Model):
             post_joined_message=False,
         )
         if message:
-            Store(bus_channel=self).add(
+            Store(bus_channel=self).add(message, "_store_message_fields").add(
                 message,
                 lambda res: res.one(
                     "linkedSubChannel",
