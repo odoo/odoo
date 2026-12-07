@@ -86,7 +86,7 @@
             <t t-set="subtask_ids_per_task_id" t-value="timesheet_report_data['subtask_ids_per_task_id']"/>
         </t>
         <t t-call="web.html_container">
-            <t t-call="web.internal_layout">
+            <t t-call="web.external_layout">
                 <div class="page">
                     <t t-if="docs and any(doc.timesheet_ids for doc in docs)">
                         <h1>Timesheets</h1>
@@ -135,7 +135,7 @@
         <t t-call="web.html_container" docs="docs">
             <t t-set="show_task" t-value="bool(docs.task_id)"/>
             <t t-set="show_project" t-value="len(docs.project_id) > 1"/>
-            <t t-call="web.internal_layout"
+            <t t-call="web.external_layout"
                 company="docs.project_id.sudo().company_id if len(docs.project_id) == 1 else docs.env.company">
                 <div class="page">
                     <div class="oe_structure"/>
@@ -163,7 +163,7 @@
         <t t-call="web.html_container" docs="docs">
             <t t-set="show_task" t-value="len(docs.task_id) > 1"/>
             <t t-set="show_project" t-value="False"/>
-            <t t-call="web.internal_layout"
+            <t t-call="web.external_layout"
                 company="docs.project_id.company_id if len(docs.project_id) == 1 else docs.env.company">
                 <div class="page">
                     <div class="oe_structure"/>
