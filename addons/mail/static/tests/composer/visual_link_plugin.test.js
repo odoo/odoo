@@ -140,8 +140,8 @@ test("visually linkified URL is an actual link once the message is posted", asyn
     await contains(".o-mail-Message-body", { text: "see https://www.odoo.com please" });
 });
 
-test.tags("html composer");
-test("html composer does not linkify URLs of inline code on post", async () => {
+test.tags("advanced composer");
+test("advanced composer does not linkify URLs of inline code on post", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();

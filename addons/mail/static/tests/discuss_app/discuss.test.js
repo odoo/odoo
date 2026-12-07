@@ -243,7 +243,7 @@ test("Posting message should transform links.", async () => {
     await waitFor(".o-mail-Message a[href='https://www.odoo.com/']:count(1)");
 });
 
-test("[text composer] Posting message should transform relevant data to emoji.", async () => {
+test("Posting message should transform relevant data to emoji.", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
         name: "general",
@@ -254,22 +254,6 @@ test("[text composer] Posting message should transform relevant data to emoji.",
     await focus(".o-mail-Composer-html");
     // Type a trailing space to close the emoji suggestion, which Enter would pick.
     await insertTextInComposer(".o-mail-Composer", "test :P :laughing: ");
-    await press("Enter");
-    await waitFor(".o-mail-Message-body:text('test 😛 😆'):count(1)");
-});
-
-test.tags("html composer");
-test("Posting message should transform relevant data to emoji.", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "general",
-        channel_type: "channel",
-    });
-    await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "test :P :laughing:");
     await press("Enter");
     await waitFor(".o-mail-Message-body:text('test 😛 😆'):count(1)");
 });
@@ -1996,31 +1980,11 @@ test("warning on send with shortcut when attempting to post message with still-u
     await waitFor(".o_notification:text('Please wait while the file is uploading.'):count(1)");
 });
 
-test("[text composer] Can post message with only attachment", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "test" });
-    onRpcBefore("/mail/message/post", () => new Promise(() => {}));
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-Composer input[type=file]:count(1)");
-    const file = new File(["hello, world"], "text.txt", { type: "text/plain" });
-    await editInput(document.body, ".o-mail-Composer input[type=file]", [file]);
-    await waitFor(
-        ".o-mail-AttachmentContainer:not(.o-isUploading):contains('text.txt'):not(:has([data-icon='autorenew'])):count(1)"
-    );
-    await press("Enter");
-    await waitFor(".o-mail-Message:count(1)");
-    await waitFor(".o-mail-Message .o-mail-AttachmentContainer:contains('text.txt'):count(1)");
-    await waitForNone(".o-mail-Message .o-mail-Message-bubble");
-});
-
-test.tags("html composer");
 test("Can post message with only attachment", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     onRpcBefore("/mail/message/post", () => new Promise(() => {}));
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await waitFor(".o-mail-Composer input[type=file]:count(1)");
     const file = new File(["hello, world"], "text.txt", { type: "text/plain" });
