@@ -644,6 +644,82 @@ class _RelationalMulti(_Relational[tuple['IdType', ...]]):
             self.domain = Domain.TRUE
         if 'active_test' in self.context:
             setup_warning(self, "active_test is now ignored in relational fields context, remove it")
+        self._read_source = SENTINEL
+
+    def _same_relation(self, other: _RelationalMulti) -> bool:
+        """ Return whether ``other`` stores the same relation as ``self``,
+        regardless of their domains. """
+        raise NotImplementedError
+
+    def _get_read_source(self, model: BaseModel) -> _RelationalMulti | None:
+        """ Return a field of the same model that stores the same relation as
+        ``self`` without domain (e.g. ``all_abc_ids`` for ``abc_ids``), if any.
+        The value of ``self`` can then be derived from that field's value by
+        filtering it in memory.
+        """
+        source = self._read_source
+        if source is SENTINEL:
+            source = None
+            registry = model.pool
+            if (
+                self.store and not self.compute
+                and self.domain != Domain.TRUE and not callable(self.domain)
+                and self not in registry.field_depends_context
+            ):
+                source = next((
+                    field
+                    for field in model._fields.values()
+                    if field is not self
+                    and type(field) is type(self)
+                    and field.store and not field.compute
+                    and field.domain == Domain.TRUE
+                    and field.context == self.context
+                    and field not in registry.field_depends_context
+                    and self._same_relation(field)
+                ), None)
+            self._read_source = source
+        return source
+
+    def _get_read_source_domain(self, records: BaseModel, comodel: BaseModel) -> Domain | None:
+        """ Return the comodel domain of ``self`` if it can be evaluated in
+        memory with the same result as in SQL, otherwise ``None``. """
+        domain = self.get_comodel_domain(records).optimize(comodel)
+        for condition in domain.iter_conditions():
+            field = comodel._fields.get(condition.field_expr)
+            if (
+                field is None
+                or not field.store or field.translate or field.company_dependent
+                or field.type in ('one2many', 'many2many', 'properties', 'json')
+                or condition.operator not in ('=', '!=', 'in', 'not in')
+            ):
+                return None
+        return domain
+
+    def _read_from_source(self, records: BaseModel) -> bool:
+        """ Read ``self`` by filtering the value of its source field in memory
+        (see :meth:`_get_read_source`).  Return whether it succeeded. """
+        # TODO remove from m2m, because it adds a query
+        source = self._get_read_source(records)
+        if source is None:
+            return False
+        comodel = records.env[self.comodel_name].with_context(**self.context)
+        comodel = comodel.sudo().with_context(active_test=False)
+        domain = self._get_read_source_domain(records, comodel)
+        if domain is None:
+            return False
+
+        # make sure the source field is in cache
+        if missing_ids := tuple(source._cache_missing_ids(records)):
+            source.read(records.browse(missing_ids), extra_fnames=domain.iter_conditions())
+
+        # filter the lines in memory
+        source_cache = source._get_cache(records.env)
+        source_values = [source_cache[id_] for id_ in records._ids]
+        lines = comodel.browse(unique(itertools.chain.from_iterable(source_values)))
+        valid_ids = set(lines.filtered_domain(domain)._ids)
+        values = [tuple(id_ for id_ in ids if id_ in valid_ids) for ids in source_values]
+        self._insert_cache(records, values)
+        return True
 
     def _update_inverse(self, records, value):
         new_id = value.id
@@ -1051,7 +1127,16 @@ class One2many(_RelationalMulti):
                 records.env[self.comodel_name]._recompute_model([self.inverse_name])
         return super().__get__(records, owner)
 
-    def read(self, records):
+    def _same_relation(self, other):
+        return (
+            self.comodel_name == other.comodel_name
+            and self.inverse_name == other.inverse_name
+        )
+
+    def read(self, records, extra_fnames=()):
+        if self._read_from_source(records):
+            return
+
         # retrieve the lines in the comodel
         comodel = records.env[self.comodel_name].with_context(**self.context)
         inverse = self.inverse_name
@@ -1063,6 +1148,8 @@ class One2many(_RelationalMulti):
         if comodel._active_name:
             # add the active field
             field_names.add(comodel._active_name)
+        # fields needed to filter lines in memory (see _read_from_source)
+        field_names.update(condition.field_expr for condition in extra_fnames)
         if not comodel.env.su:
             # add fields for security rules
             sec_domain = comodel._access_domain('read')
@@ -1491,7 +1578,20 @@ class Many2many(_RelationalMulti):
                 model, self._module,
             )
 
-    def read(self, records):
+    def _same_relation(self, other):
+        return (
+            self.comodel_name == other.comodel_name
+            and self.relation == other.relation
+            and self.column1 == other.column1
+            and self.column2 == other.column2
+        )
+
+    def read(self, records, extra_fnames=()):
+        # extra_fnames is ignored: the lines are filtered in memory with an
+        # extra query (see _read_from_source)
+        if self._read_from_source(records):
+            return
+
         comodel = records.env[self.comodel_name].with_context(**self.context)
 
         # make the query for the lines
