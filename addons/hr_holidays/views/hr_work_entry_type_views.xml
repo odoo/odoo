@@ -90,10 +90,15 @@
         <field name="model">hr.work.entry.type</field>
         <field name="arch" type="xml">
             <kanban class="o_kanban_mobile">
+                <field name="unit_of_measure"/>
                 <templates>
                     <t t-name="card">
                         <field class="fw-bold" name="name"/>
-                        <div>
+                        <div t-if="record.unit_of_measure.raw_value == 'hour'">
+                            Max Time Off: <field name="max_leaves" widget="float_time"/>
+                            <span class="float-end">Time Off Taken: <field name="leaves_taken" widget="float_time"/></span>
+                        </div>
+                        <div t-else="">
                             Max Time Off: <field name="max_leaves"/>
                             <span class="float-end">Time Off Taken: <field name="leaves_taken"/></span>
                         </div>

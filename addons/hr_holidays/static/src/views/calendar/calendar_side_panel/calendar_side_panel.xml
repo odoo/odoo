@@ -15,11 +15,10 @@
                     <ul class="ps-0">
                         <li t-foreach="this.holidays()" t-as="holiday" t-key="holiday[3]" class="mt-2 list-unstyled">
                             <strong t-out="holiday[0]"/>
-                            : <span class="o_timeoff_green text-success" t-out="holiday[2] ? holiday[1].virtual_remaining_leaves : holiday[1].virtual_leaves_taken"/>
+                            : <span class="o_timeoff_green text-success" t-out="this.formatDuration(holiday[2] ? holiday[1].virtual_remaining_leaves : holiday[1].virtual_leaves_taken, holiday[1].unit_of_measure)"/>
                                 <t t-if="holiday[2]"> /
-                                    <span t-out="holiday[1].max_leaves"/>
-                                    <t t-if="holiday[1].unit_of_measure == 'hour'"> Hours</t>
-                                    <t t-else=""> Days</t>
+                                    <span t-out="this.formatDuration(holiday[1].max_leaves, holiday[1].unit_of_measure)"/>
+                                    <t t-if="holiday[1].unit_of_measure != 'hour'"> Days</t>
                             </t>
                             <span class="o_timeoff_green text-success"> Available</span>
                         </li>

@@ -172,11 +172,11 @@
                                 <field name="number_of_days_display" nolabel="1" style="width: 6ch;"
                                     invisible="type_request_unit == 'hour'"
                                     readonly="type_request_unit == 'hour' or (state not in ['confirm', 'refuse'] and not is_officer)"/>
-                                <field name="number_of_hours" nolabel="1" style="width: 6ch;"
+                                <field name="number_of_hours" nolabel="1" style="width: 9ch;" widget="float_time"
                                     invisible="type_request_unit != 'hour'"
                                     readonly="type_request_unit != 'hour' or (state not in ['confirm', 'refuse'] and not is_officer)"/>
                                 <span class="ml8" invisible="type_request_unit == 'hour'">Days</span>
-                                <span id="hour_display_field" class="ml8" invisible="type_request_unit != 'hour'">Hours</span>
+                                <span id="hour_display_field" invisible="1"/> <!-- Kept as an anchor for inheriting views -->
                             </div>
                         </group>
                         <group name="alloc_right_col">

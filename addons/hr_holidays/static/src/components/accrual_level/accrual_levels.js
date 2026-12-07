@@ -4,6 +4,7 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { formatDuration } from "@web/views/fields/formatters";
 
 import { useRecordObserver } from "@web/model/relational_model/utils";
 
@@ -56,6 +57,13 @@ export class AccrualLevels extends Component {
             year: _t("year(s)"),
             hour: _t("hour(s)"),
         };
+    }
+
+    formatAmount(amount, unit) {
+        if (unit === "hour") {
+            return formatDuration({ hours: amount || 0 });
+        }
+        return `${amount} ${this.durationTypes[unit] || unit}`;
     }
 
     getFullDay(day) {

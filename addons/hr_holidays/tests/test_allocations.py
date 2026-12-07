@@ -625,7 +625,49 @@ class TestAllocations(TestHrHolidaysCommon):
         })
         self.assertEqual(leave.work_entry_type_request_unit, 'day')  # leave request is for 2 days -> 16 hours > 8.5 hours
         self.assertEqual(leave.number_of_hours, 16)
-        self.assertEqual(leave.allocation_display_warning, "Only 8.5 hour(s) available")
+        self.assertEqual(leave.allocation_display_warning, "Only 8h 30m available")
+
+    def test_different_granularity_duration_display(self):
+        """The amounts of a type counted in hours (unit_of_measure) are displayed in hours and
+        minutes, even when its time off is requested by full days (request_unit)."""
+        allocation = self.env['hr.leave.allocation'].create({
+            'name': 'allocation in hours',
+            'employee_id': self.employee.id,
+            'work_entry_type_id': self.work_entry_type_diff_gran.id,
+            'date_from': date(2026, 10, 1),
+            'number_of_days': (17 + 22 / 60) / 8.0,  # 17h 22m, i.e. 17.37 hours
+        })
+        allocation.action_approve()
+        self.assertEqual(allocation.duration_display, "17h 22m")
+        self.assertEqual(
+            allocation.display_name,
+            f"Allocation of {self.work_entry_type_diff_gran.name}: 17h 22m to {self.employee.name}",
+        )
+
+        leave = self.env['hr.leave'].create({
+            'employee_id': self.employee.id,
+            'work_entry_type_id': self.work_entry_type_diff_gran.id,
+            'request_date_from': date(2026, 10, 29),
+            'request_date_to': date(2026, 10, 29),
+        })
+        self.assertEqual(leave.work_entry_type_request_unit, 'day')
+        self.assertEqual(leave.duration_display, "8h")
+
+        work_entry_type = self.work_entry_type_diff_gran.with_company(self.employee.company_id).with_context(
+            employee_id=self.employee.id, leave_date_from='2026-10-30')
+        self.assertEqual(work_entry_type.remaining_leaves_label, "9h 22m left")
+
+    def test_format_hours(self):
+        format_hours = self.env['hr.work.entry.type']._format_hours
+        self.assertEqual(format_hours(17 + 22 / 60), "17h 22m")
+        self.assertEqual(format_hours(17.37), "17h 22m")
+        self.assertEqual(format_hours(1.5), "1h 30m")
+        self.assertEqual(format_hours(8), "8h")
+        self.assertEqual(format_hours(0), "0h")
+        self.assertEqual(format_hours(False), "0h")
+        self.assertEqual(format_hours(0.999), "1h")  # 59.94 minutes are rounded to the hour
+        self.assertEqual(format_hours(-2.25), "-2h 15m")
+        self.assertEqual(format_hours(-0.001), "0h")  # no sign once rounded to zero
 
     def test_leave_allocation_by_removing_employee(self):
         """

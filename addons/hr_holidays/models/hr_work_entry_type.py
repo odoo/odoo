@@ -429,6 +429,20 @@ been taken for this time type. Changing it now would affect existing employee ba
         )
         return {work_entry_type.id: count for work_entry_type, count in allocations_count}
 
+    @api.model
+    def _format_hours(self, hours):
+        """Format an amount of hours as hours and minutes (e.g. 17.37 as "17h 22m").
+
+        :param float hours: amount of hours
+        :rtype: str
+        """
+        total_minutes = round((hours or 0) * 60)
+        sign = '-' if total_minutes < 0 else ''
+        hours, minutes = divmod(abs(total_minutes), 60)
+        if minutes:
+            return sign + self.env._("%(hours)sh %(minutes)sm", hours=hours, minutes=minutes)
+        return sign + self.env._("%(hours)sh", hours=hours)
+
     def requested_display_name(self):
         return self.env.context.get('work_entry_type_display_name', True) and self.env.context.get('employee_id')
 
@@ -439,10 +453,11 @@ been taken for this time type. Changing it now would affect existing employee ba
             record.remaining_leaves_label = False
             if not record.requested_display_name() or not (record.time_off_selectable and record.requires_allocation):
                 continue
-            remaining_time = float_round(record.display_virtual_remaining_leaves, precision_digits=2) or 0.0
             if record.unit_of_measure == "hour":
-                record.remaining_leaves_label = self.env._("%(time)g hours left", time=remaining_time)
+                record.remaining_leaves_label = self.env._(
+                    "%(time)s left", time=self._format_hours(record.display_virtual_remaining_leaves))
             else:
+                remaining_time = float_round(record.display_virtual_remaining_leaves, precision_digits=2) or 0.0
                 record.remaining_leaves_label = self.env._("%(time)g days left", time=remaining_time)
 
     @api.depends('country_id')

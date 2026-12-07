@@ -1,5 +1,6 @@
 import { usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { formatDuration } from "@web/views/fields/formatters";
 import { useOwnedDialogs, useService } from "@web/core/utils/hooks";
 import { TimeOffPlugin } from "./time_off_plugin";
 import { AllocationFormViewDialog } from "./view_dialog/allocation_form_view_dialog";
@@ -7,6 +8,23 @@ import { AllocationFormViewDialog } from "./view_dialog/allocation_form_view_dia
 export function formatNumber(lang, number, maxDecimals = 2) {
     const numberFormat = new Intl.NumberFormat(lang, { maximumFractionDigits: maxDecimals });
     return numberFormat.format(number);
+}
+
+/**
+ * Format a time off duration expressed in the unit of its type (`unit_of_measure`).
+ * Hours are formatted as hours and minutes (e.g. 17.37 as "17h 22m"), as a decimal
+ * amount of hours is read as hours and minutes by users; days as a number (e.g. "1.5").
+ *
+ * @param {string} lang
+ * @param {number} duration
+ * @param {"hour"|"day"} unitOfMeasure
+ * @returns {string}
+ */
+export function formatTimeOffDuration(lang, duration, unitOfMeasure) {
+    if (unitOfMeasure === "hour") {
+        return formatDuration({ hours: duration || 0 });
+    }
+    return formatNumber(lang, duration || 0);
 }
 
 export function useMandatoryDays(props) {
