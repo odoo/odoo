@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 from datetime import date
 from dateutil.relativedelta import relativedelta
 import odoo.tests
@@ -36,6 +37,38 @@ class TestWebsiteProfile(HttpCaseGamification):
 
                 mock_request.httprequest.headers = {'Referer': f'{base_url_other}{referer}' if referer else None}
                 self.assertEqual(controller._prepare_url_from_info(), {'url_from': None, 'url_from_label': None})
+
+    def test_profile_access_denied(self):
+        published_user = odoo.tests.new_test_user(
+            self.env, 'published_user', karma=10, website_published=True,
+        )
+        private_user = odoo.tests.new_test_user(
+            self.env, 'private_user', karma=10, website_published=False,
+        )
+        odoo.tests.new_test_user(
+            self.env, 'karma_user', karma=self.env['website'].get_current_website().karma_profile_min,
+        )
+
+        # Public visitors have no karma: they are asked to log in
+        res = self.url_open(f'/profile/user/{published_user.id}?forum_id=1', allow_redirects=False)
+        self.assertEqual(res.status_code, 303)
+        location = urlsplit(res.headers['Location'])
+        self.assertEqual(location.path, '/web/login')
+        self.assertEqual(parse_qs(location.query)['redirect'], [f'/profile/user/{published_user.id}?forum_id=1'])
+
+        self.authenticate('published_user', 'published_user')
+        res = self.url_open(f'/profile/user/{private_user.id}')
+        self.assertEqual(res.status_code, 404)
+        self.assertIn("This profile is private!", res.text)
+
+        self.authenticate('private_user', 'private_user')
+        res = self.url_open(f'/profile/user/{published_user.id}')
+        self.assertEqual(res.status_code, 404)
+        self.assertIn("Not have enough karma to view other users&#39; profile.", res.text)
+
+        self.authenticate('karma_user', 'karma_user')
+        res = self.url_open(f'/profile/user/{published_user.id}')
+        self.assertEqual(res.status_code, 200)
 
     def test_save_change_description(self):
         odoo.tests.new_test_user(
