@@ -107,6 +107,12 @@
                 backdrop-filter: invert(.025);
             }
         }
+        &.active[name="advanced-composer"] {
+            color: var(--o-action);
+            &::before {
+                background-color: color-mix(in srgb, var(--o-action) 15%, transparent);
+            }
+        }
         &.o-mail-Composer-send.btn-link:not(:disabled) {
             background-color: color-mix(in srgb, var(--o-action) 75%, transparent);
             opacity: 100% !important;

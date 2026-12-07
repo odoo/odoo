@@ -1029,7 +1029,7 @@ test("Opening thread with needaction messages should mark all messages of thread
         ignoreParamKeys: ["is_prefetch"],
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await expect.waitForSteps([
         `store fetch: /discuss/channel/messages - {"channel_id":${channelId},"fetch_params":{"limit":60,"around":0}}`,

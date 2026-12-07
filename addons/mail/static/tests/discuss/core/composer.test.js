@@ -101,7 +101,7 @@ test("html composer: send a message in a channel", async () => {
         channel_type: "channel",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await containsTextInComposer(".o-mail-Composer", "");
     await focus(".o-mail-Composer-html");
@@ -125,7 +125,7 @@ test("html composer: trim boundary empty formatting on send", async () => {
         body = args.post_data.body;
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     triggerHotkey("Enter");

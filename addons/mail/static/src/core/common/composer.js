@@ -215,7 +215,6 @@ export class Composer extends Component {
         );
         this.ui = usePlugin(UIPlugin);
         this.recordLink = usePlugin(RecordLinkPlugin);
-        this.composerService = useService("mail.composer");
         this.inputContainerRef = signal.ref(HTMLSpanElement);
         this.pickerContainerRef = signal.ref(HTMLDivElement);
         this.state = proxy({
@@ -502,12 +501,14 @@ export class Composer extends Component {
     get composerActionsParams() {
         return {
             addEmoji: (emoji) => this.addEmoji(emoji),
+            allowAdvancedComposer: () => this.allowAdvancedComposer(),
             allowUpload: () => this.allowUpload,
             areAllActionsDisabled: () => this.areAllActionsDisabled,
             composer: this.props.composer,
             composerType: () => this.props.type,
             fileUploaderRef: this.fileUploaderRef,
             insertCannedResponse: (ev) => this.onClickInsertCannedResponse(ev),
+            isExtended: () => this.extended,
             isFullComposerOpen: () => this.state.isFullComposerOpen,
             isSendButtonDisabled: () => this.isSendButtonDisabled,
             openFullComposer: () => this.onClickFullComposer(),
@@ -569,7 +570,7 @@ export class Composer extends Component {
             content: untrack(() => this.props.composer().composerHtml),
             allowChecklist: false,
             baseContainers: ["DIV", "P"],
-            Plugins: !this.composerService.htmlEnabled
+            Plugins: !this.advancedComposerActive()
                 ? MAIL_TEXT_PLUGINS
                 : this.ui.isSmall()
                 ? MAIL_HTML_PLUGINS_SMALL_UI
@@ -735,6 +736,15 @@ export class Composer extends Component {
     get allowUpload() {
         return this.props.allowUpload;
     }
+
+    /** The stored choice is shared by everyone using the browser: only internal users get it. */
+    allowAdvancedComposer() {
+        return this.store.self_user?.share === false;
+    }
+
+    advancedComposerActive = computed(
+        () => this.store.settings.useAdvancedComposer && this.allowAdvancedComposer()
+    );
 
     get message() {
         return this.props.composer().message ?? null;
@@ -1037,7 +1047,7 @@ export class Composer extends Component {
             // The type may have just been switched, before the layout effect.
             this.syncMentionsWithComposerType();
             let body = trimEmptyBlocksAround(this.props.composer().composerHtml);
-            if (!this.composerService.htmlEnabled) {
+            if (!this.advancedComposerActive()) {
                 // Links are only styled while typing (VisualLinkPlugin): linkify them on post.
                 body = parseAndTransform(body, addLink);
             }

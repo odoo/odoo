@@ -92,7 +92,7 @@ for (const htmlEnabled of [false, true]) {
         setupChatHub({ opened: [channelId] });
         await start();
         if (htmlEnabled) {
-            getService("mail.composer").setHtmlComposer();
+            getService("mail.store").settings.useAdvancedComposer = true;
         }
         await insertTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "Hello");
         await press(["control", "z"]);
@@ -108,7 +108,7 @@ test("chat window: format the composer text with a hotkey", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     setupChatHub({ opened: [channelId] });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await insertTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "Hello");
     await setSelectionInComposer(".o-mail-ChatWindow .o-mail-Composer", { start: 0, end: 5 });
     await press(["control", "5"]);

@@ -14,10 +14,6 @@ registry.category("web_tour.tours").add("mail/static/tests/tours/mail_html_compo
         {
             content: "Wait for the chatter to be fully loaded",
             trigger: ".o-mail-Chatter",
-            async run() {
-                const composerService = odoo.__WOWL_DEBUG__.root.env.services["mail.composer"];
-                composerService.setHtmlComposer();
-            },
         },
         {
             trigger: ".o-mail-Message:count(1)",
@@ -26,6 +22,15 @@ registry.category("web_tour.tours").add("mail/static/tests/tours/mail_html_compo
             content: "Click on Send Message",
             trigger: "button:contains(Send message)",
             run: "click",
+        },
+        {
+            content: "Switch to the advanced composer",
+            trigger: ".o-mail-Composer button[name='advanced-composer']",
+            run: "click",
+        },
+        {
+            content: "Wait for the advanced composer",
+            trigger: ".o-mail-Composer button[name='advanced-composer'].active",
         },
         {
             content: "Write something in composer",

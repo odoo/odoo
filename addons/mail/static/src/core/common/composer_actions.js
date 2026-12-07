@@ -27,11 +27,13 @@ export const composerActionsRegistry = registry.category("mail.composer/actions"
  *
  * @typedef {Object} ComposerActionComponentParams
  * @property {(emoji: string) => void} addEmoji
+ * @property {() => boolean} allowAdvancedComposer
  * @property {() => boolean} allowUpload
  * @property {() => boolean} areAllActionsDisabled
  * @property {() => "message"|"note"|false|undefined} composerType
  * @property {import("@odoo/owl").Signal<HTMLButtonElement>} fileUploaderRef
  * @property {(ev: MouseEvent) => void} insertCannedResponse
+ * @property {() => boolean} isExtended
  * @property {() => boolean} isFullComposerOpen
  * @property {() => boolean} isSendButtonDisabled
  * @property {() => void} openFullComposer
@@ -160,9 +162,25 @@ registerComposerAction("create-poll", {
             { rootRef: action.actionRef }
         );
     },
+    sequence: 35,
     setup: ({ action }) => {
         action.dialog = usePlugin(DialogPlugin);
     },
+});
+registerComposerAction("advanced-composer", {
+    condition: ({ allowAdvancedComposer, composer }) =>
+        allowAdvancedComposer() && !composer.message,
+    disabledCondition: ({ areAllActionsDisabled }) => areAllActionsDisabled(),
+    icon: "text_fields",
+    isActive: ({ store }) => store.settings.useAdvancedComposer,
+    name: _t("Advanced Composer"),
+    onSelected: ({ composer, store }) => {
+        store.settings.useAdvancedComposer = !store.settings.useAdvancedComposer;
+        composer.autofocus++;
+    },
+    sequence: 40,
+    // an extended composer has no "+" menu
+    sequenceQuick: ({ isExtended }) => (isExtended() ? 12 : undefined),
 });
 
 export class ComposerAction extends Action {
