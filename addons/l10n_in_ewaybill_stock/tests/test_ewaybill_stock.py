@@ -1,8 +1,11 @@
+from datetime import date
+
 from freezegun import freeze_time
 
 from odoo import _
+from odoo.exceptions import UserError
 from odoo.fields import Command
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from odoo.addons.l10n_in.tests.common import L10nInTestInvoicingCommon
 
@@ -238,3 +241,47 @@ class TestStockEwaybill(L10nInTestInvoicingCommon):
             'totInvValue': 1500.0,
         }
         self.assertDictEqual(ewaybill._ewaybill_generate_direct_json(), expected_json)
+
+    def test_ewaybill_applicability(self):
+        """ The challans (issued by us or received from the other party) are not generated on the e-Waybill portal.
+        Whatever the applicability, the document is pending while its details are encoded, then the challans are
+        confirmed. Only the number and date of the documents received from the other party are encoded.
+        """
+        ewaybill = self.env['l10n.in.ewaybill'].create({
+            'picking_id': self._create_stock_picking().id,
+            'type_id': self.env.ref('l10n_in_ewaybill_stock.type_delivery_challan_sub_line_sales').id,
+        })
+        self.assertRecordValues(ewaybill, [{'ewaybill_applicability': 'ewaybill', 'state': 'pending'}])
+
+        ewaybill.ewaybill_applicability = 'challan'
+        self.assertRecordValues(ewaybill, [{'state': 'pending'}])
+        ewaybill.action_set_to_challan()
+        self.assertRecordValues(ewaybill, [{'state': 'challan', 'display_name': _('Challan')}])
+
+        # The challan is reset to pending to edit its details, its applicability is kept
+        ewaybill.action_reset_to_pending()
+        self.assertRecordValues(ewaybill, [{'ewaybill_applicability': 'challan', 'state': 'pending'}])
+
+        ewaybill.write({'ewaybill_applicability': 'received', 'name': 'JW-001', 'ewaybill_date': date(2024, 4, 20)})
+        self.assertRecordValues(ewaybill, [{'state': 'pending', 'name': 'JW-001'}])
+        ewaybill.action_set_to_challan()
+        self.assertRecordValues(ewaybill, [{'state': 'challan', 'display_name': 'JW-001'}])
+        self.assertEqual(ewaybill.picking_id.l10n_in_ewaybill_name, 'JW-001')
+
+        # The number and date received from the other party are kept to be edited
+        ewaybill.action_reset_to_pending()
+        self.assertRecordValues(ewaybill, [{'state': 'pending', 'name': 'JW-001', 'ewaybill_date': date(2024, 4, 20)}])
+
+        # They are cleared with another applicability, already in the form before saving
+        ewaybill_form = Form(ewaybill)
+        ewaybill_form.ewaybill_applicability = 'challan'
+        self.assertEqual(ewaybill_form.state, 'pending')
+        self.assertFalse(ewaybill_form.name)
+        self.assertFalse(ewaybill_form.ewaybill_date)
+
+        ewaybill.ewaybill_applicability = 'ewaybill'
+        self.assertRecordValues(ewaybill, [{'state': 'pending', 'name': False, 'ewaybill_date': False}])
+
+        ewaybill.write({'state': 'generated', 'name': '123456789012'})
+        with self.assertRaises(UserError):
+            ewaybill.ewaybill_applicability = 'received'

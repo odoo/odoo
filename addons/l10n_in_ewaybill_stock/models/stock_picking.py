@@ -17,6 +17,14 @@ class StockPicking(models.Model):
     def _get_l10n_in_ewaybill_form_action(self):
         return self.env.ref('l10n_in_ewaybill.l10n_in_ewaybill_form_action')._get_action_dict()
 
+    def _get_default_l10n_in_ewaybill_type(self):
+        type_xml_trailing_id = (
+            'type_delivery_challan_sub_sales_return'
+            if self.picking_type_code == 'incoming'
+            else 'type_delivery_challan_sub_others'
+        )
+        return self.env.ref(f'l10n_in_ewaybill_stock.{type_xml_trailing_id}').id
+
     def action_l10n_in_ewaybill_create(self):
         self.ensure_one()
         if product_with_no_hsn := self.move_ids.mapped('product_id').filtered(lambda p: not p.l10n_in_hsn_code):
@@ -25,14 +33,9 @@ class StockPicking(models.Model):
         if self.l10n_in_ewaybill_ids:
             raise UserError(_("Ewaybill already created for this picking."))
         action = self._get_l10n_in_ewaybill_form_action()
-        type_xml_trailing_id = (
-            'type_delivery_challan_sub_sales_return'
-            if self.picking_type_code == 'incoming'
-            else 'type_delivery_challan_sub_others'
-        )
         ewaybill = self.env['l10n.in.ewaybill'].create({
             'picking_id': self.id,
-            'type_id': self.env.ref(f'l10n_in_ewaybill_stock.{type_xml_trailing_id}').id,
+            'type_id': self._get_default_l10n_in_ewaybill_type(),
         })
         action['res_id'] = ewaybill.id
         return action
@@ -43,7 +46,7 @@ class StockPicking(models.Model):
         action['res_id'] = self.l10n_in_ewaybill_ids and self.l10n_in_ewaybill_ids[0].id
         return action
 
-    @api.depends('l10n_in_ewaybill_ids.state')
+    @api.depends('l10n_in_ewaybill_ids.state', 'l10n_in_ewaybill_ids.name')
     def _compute_l10n_in_ewaybill_details(self):
         for picking in self:
             ewaybill = picking.l10n_in_ewaybill_ids and picking.l10n_in_ewaybill_ids[0]
