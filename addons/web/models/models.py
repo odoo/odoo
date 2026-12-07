@@ -314,7 +314,7 @@ class Base(models.AbstractModel):
             raise error from None
 
     @api.readonly
-    def web_get_hub(self, view_id):
+    def web_get_hub(self, view_id=None):
         """ Return the hub of this record: the buttons of the hub view
         ``view_id`` visible for this record.
 
@@ -322,14 +322,21 @@ class Base(models.AbstractModel):
         ``invisible`` expression, and their ``context`` is evaluated, on the
         record.
 
-        :param int view_id: id of a hub view of the model
+        :param int view_id: id of a hub view of the model, by default the one
+            given by ``hub_view_ref`` in the context
         :return: a dict with the ``view_id`` of the hub, the ``display_name``
             of the record, and the ``items`` of the hub: dicts with the ``key``
             (identifying the button in the user settings), ``type``, ``name``,
-            ``string`` and ``context`` of the buttons, in the order of the view
+            ``string`` and ``context`` of the buttons, in the order of the view;
+            False without hub view
         """
         self.ensure_one()
         self.check_access('read')
+        if not view_id:
+            hub_view = self.env['ir.ui.view']._get_hub_view(self.env.context.get('hub_view_ref'))
+            if not hub_view or hub_view.model != self._name:
+                return False
+            view_id = hub_view.id
         arch = etree.fromstring(self.get_view(view_id, 'hub')['arch'])
         # the fields used by the expressions of the buttons are added to the
         # view (see _add_missing_fields); sudo: they only drive the display of

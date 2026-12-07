@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 import babel.messages.pofile
 import werkzeug
 import werkzeug.exceptions
+from lxml import etree
 from werkzeug.urls import iri_to_uri
 
 from odoo.http import request, router
@@ -45,6 +46,7 @@ def clean_action(action, env):
     # When returning an action, keep only relevant fields/properties
     readable_fields = env[action['type']]._get_readable_fields()
     action_type_fields = env[action['type']]._fields.keys()
+    hub_fields = {'hub'}
 
     cleaned_action = {
         field: value
@@ -55,13 +57,50 @@ def clean_action(action, env):
 
     # Warn about custom properties fields, because use is discouraged
     action_name = action.get('name') or action
-    custom_properties = action.keys() - readable_fields - action_type_fields
+    custom_properties = action.keys() - readable_fields - action_type_fields - hub_fields
     if custom_properties:
         _logger.warning("Action %r contains custom properties %s. Passing them "
             "via the `params` or `context` properties is recommended instead",
             action_name, ', '.join(map(repr, custom_properties)))
 
     return cleaned_action
+
+
+def add_hub_info(action, env, res_id, hub_view_ref, *, model=None, action_id=None, method=None):
+    """ If ``action`` is opened by a button of the hub view ``hub_view_ref``
+    (its id or xmlid, given in the context) for its record ``res_id``, add the
+    hub to it, and name it after that record and button.
+
+    The button is the one calling ``method`` on ``model`` if any, otherwise the
+    one opening ``action_id``. When given, ``model`` must be the model of the
+    hub view; otherwise (e.g. an action restored from the url), ``res_id`` is
+    taken as a record of that model.
+    """
+    # e.g. portal users, who have no hub
+    if not res_id or not hub_view_ref or not env.user._is_internal():
+        return
+    hub_view = env['ir.ui.view']._get_hub_view(hub_view_ref)
+    if not hub_view or (model and model != hub_view.model):
+        return
+    record = env[hub_view.model].browse(res_id).exists()
+    if not record or not record.has_access('read'):
+        return
+    # a button the user can't see is ignored: the action opens without its hub
+    arch = etree.fromstring(record.get_view(hub_view.id, 'hub')['arch'])
+    buttons = {f"{button.get('type')}:{button.get('name')}": button for button in arch.iterchildren('button')}
+    keys = [method and f'object:{method}', action_id and f'action:{action_id}']
+    item_key = next((key for key in keys if key and key in buttons), None)
+    if not item_key:
+        return
+    action['hub'] = {
+        'view_id': hub_view.id,
+        'active_model': hub_view.model,
+        'active_id': record.id,
+        'item_key': item_key,
+    }
+    action['display_name'] = env._(
+        "%(record)s - %(item)s", record=record.display_name, item=buttons[item_key].get('string'),
+    )
 
 
 def ensure_db(redirect='/web/database/selector', db=None):

@@ -24,7 +24,6 @@ import { HubTabs } from "./hub_tabs";
  * @property {string} activeModel
  * @property {number} activeId
  * @property {number} hubViewId
- * @property {string} parentJsId the controller whose action chose the hub view
  * @property {string|null} activeItemKey
  * @property {() => HubItem|undefined} activeItem undefined if the current controller isn't an item
  * @property {import("@odoo/owl").Signal<HubItem[]>} items
@@ -52,29 +51,15 @@ function getHubSetting(activeModel, activeId) {
     };
 }
 
-function getHubViewId(action) {
-    const hubView = action?.hub_view_id;
-    return (Array.isArray(hubView) ? hubView[0] : hubView) || false;
-}
-
-/**
- * @returns {{ resModel: string|undefined, hubViewId: number|false }}
- */
-function getControllerInfo(controller) {
-    const { action, props, extraState } = controller;
-    return {
-        resModel: props.resModel || action.res_model || extraState?.hub?.res_model,
-        hubViewId: getHubViewId(action) || extraState?.hub?.view_id || false,
-    };
+function getHubKey(activeModel, activeId, hubViewId) {
+    return JSON.stringify([activeModel, activeId, hubViewId]);
 }
 
 /**
  * Shows the buttons of a hub view as tabs above the actions they open (its
- * items), on ``config.hub``. A controller shows the hub when:
- *  - its parent (the previous controller) belongs to an action with a
- *    ``hub_view_id``, e.g. the projects;
- *  - it is opened for a record (``active_id``) of the model of its parent;
- *  - it is one of the items of the hub, e.g. the tasks of a project.
+ * items), on ``config.hub``. The server adds the hub to an action opened by
+ * one of them for a record (``action.hub``), when the context gives the hub
+ * view (``hub_view_ref``), e.g. from the projects.
  */
 export class HubPlugin extends Plugin {
     #action = usePlugin(ActionPlugin);
@@ -85,24 +70,17 @@ export class HubPlugin extends Plugin {
 
     setup() {
         this.#action.controllerSetups.use((controller, stack) => {
-            if (controller.action.target === "new") {
+            const { action } = controller;
+            if (action.target === "new") {
                 return;
             }
-            // the action isn't loaded again when restored as a breadcrumb
-            const hubViewId = getHubViewId(controller.action);
-            if (hubViewId) {
-                controller.extraState.hub = {
-                    ...controller.extraState.hub,
-                    res_model: controller.action.res_model,
-                    view_id: hubViewId,
-                };
-            }
-            const activeRecord = this.#getActiveRecord(controller, stack);
-            if (activeRecord) {
-                this.#setupHub(controller, activeRecord);
-            } else if (!stack.some(({ jsId }) => jsId === this.#hub?.parentJsId)) {
-                // the hub is left; kept otherwise, e.g. on a task opened from
-                // the tasks of a project
+            // drop hub if on the same action as previous (eg. tasks list > task form)
+            if(stack.at(-2)?.action.jsId === action.jsId) return;
+            
+            if (action.hub) {
+                this.#setupHub(controller, action.hub);
+            } else if (!stack.some((ct) => this.#isCurrentHub(ct.action.hub))) {
+                // we left the hub 
                 this.#hub = null;
             }
         });
@@ -118,58 +96,28 @@ export class HubPlugin extends Plugin {
         });
     }
 
-    /**
-     * @returns {{ activeModel: string, activeId: number, hubViewId: number, parent: Object }|null}
-     */
-    #getActiveRecord(controller, stack) {
-        const { active_model, active_id: activeId } = controller.action.context || {};
-        const parent = stack.at(-2);
-        if (!activeId || !parent) {
-            return null;
-        }
-        const { resModel: parentModel, hubViewId } = getControllerInfo(parent);
-        let activeModel = active_model || controller.extraState.hub?.active_model;
-        if (!activeModel && parent.props.resId === activeId) {
-            activeModel = parentModel;
-        }
-        if (!hubViewId || !activeModel || activeModel !== parentModel) {
-            return null;
-        }
-        return { activeModel, activeId, hubViewId, parent };
+    #isCurrentHub(hubInfo) {
+        const { active_model, active_id, view_id } = hubInfo || {};
+        return !!hubInfo && this.#hub?.key === getHubKey(active_model, active_id, view_id);
     }
 
-    #setupHub(controller, activeRecord) {
-        const { activeModel, activeId, hubViewId, parent } = activeRecord;
-        const hub = this.#getHub(activeModel, activeId, hubViewId);
-        hub.parentJsId = parent.jsId;
-        const { button } = controller;
-        const activeItemKey =
-            controller.extraState.hub?.item_key ||
-            (button && `${button.type}:${button.name}`) ||
-            (controller.action.id && `action:${controller.action.id}`) ||
-            null;
-        controller.extraState.hub = {
-            ...controller.extraState.hub,
-            active_model: activeModel,
-            item_key: activeItemKey,
-        };
-        hub.activeItemKey = activeItemKey;
+    /**
+     * @param {Object} controller
+     * @param {{ view_id: number, active_model: string, active_id: number, item_key: string }} hubInfo
+     *  the hub of its action (``action.hub``)
+     */
+    #setupHub(controller, hubInfo) {
+        const hub = this.#getHub(hubInfo.active_model, hubInfo.active_id, hubInfo.view_id);
+        hub.activeItemKey = hubInfo.item_key;
         controller.config.hub = hub;
         controller.config.HubTabs = HubTabs;
-        // e.g. "Project X - Tasks"
-        hub.loaded.then(() => {
-            const activeItem = hub.activeItem();
-            if (activeItem) {
-                controller.config.setDisplayName(`${hub.displayName()} - ${activeItem.string}`);
-            }
-        });
     }
 
     /**
      * @returns {Hub} the current hub if it is the same, otherwise a new one
      */
-    #getHub(activeModel, activeId, hubViewId) {
-        const key = JSON.stringify([activeModel, activeId, hubViewId]);
+    #getHub(activeModel, activeId, hubViewId, hubData = null) {
+        const key = getHubKey(activeModel, activeId, hubViewId);
         if (this.#hub?.key !== key) {
             const setting = getHubSetting(activeModel, activeId);
             const hub = {
@@ -181,7 +129,6 @@ export class HubPlugin extends Plugin {
                 pinnedItemKeys: signal(setting.pinned_item_keys),
                 showTabs: signal(setting.show_tabs),
                 displayName: signal(""),
-                parentJsId: null,
                 activeItemKey: null,
                 activeItem: () => hub.items().find((item) => item.key === hub.activeItemKey),
                 toggleTabs: () => this.#toggleTabs(hub),
@@ -189,7 +136,7 @@ export class HubPlugin extends Plugin {
                 openItem: (item, options = {}) =>
                     this.openItem(item, hub, { stackPosition: "replaceCurrentAction", ...options }),
             };
-            hub.loaded = this.#loadHub(hub);
+            hub.loaded = hubData ? Promise.resolve(this.#setHubData(hub, hubData)) : this.#loadHub(hub);
             this.#hub = hub;
         }
         return this.#hub;
@@ -200,6 +147,10 @@ export class HubPlugin extends Plugin {
         const hubData = await this.#orm.call(activeModel, "web_get_hub", [[activeId]], {
             view_id: hubViewId,
         });
+        this.#setHubData(hub, hubData);
+    }
+
+    #setHubData(hub, hubData) {
         hub.items.set(hubData.items);
         hub.displayName.set(hubData.display_name);
     }
@@ -260,20 +211,35 @@ export class HubPlugin extends Plugin {
     }
 
     /**
-     * @returns {Promise<HubItem|null>} the first pinned item, or the first item
+     * @param {string} activeModel
+     * @param {number} activeId
+     * @param {number|string} hubViewRef the id or xmlid of the hub view
+     * @returns {Promise<{ hub: Hub, item: HubItem }|null>} the hub, and its
+     *  first pinned item or its first item
      */
-    async getDefaultItem(activeModel, activeId, hubViewId) {
-        const hub = this.#getHub(activeModel, activeId, hubViewId);
-        await hub.loaded;
+    async getDefaultItem(activeModel, activeId, hubViewRef) {
+        const hubData = await this.#orm.call(activeModel, "web_get_hub", [[activeId]], {
+            context: { hub_view_ref: hubViewRef },
+        });
+        if (!hubData) {
+            return null;
+        }
+        const hub = this.#getHub(activeModel, activeId, hubData.view_id, hubData);
         const items = hub.items();
         const pinnedItems = hub
             .pinnedItemKeys()
             .map((key) => items.find((item) => item.key === key))
             .filter(Boolean);
-        return pinnedItems[0] || items[0] || null;
+        const item = pinnedItems[0] || items[0];
+        return item ? { hub, item } : null;
     }
 
-    async openItem(item, { activeModel, activeId }, options = {}) {
+    /**
+     * @param {HubItem} item
+     * @param {Hub} hub
+     * @param {Object} [options] options of the action
+     */
+    async openItem(item, { activeModel, activeId, hubViewId }, options = {}) {
         const { newWindow, ...actionOptions } = options;
         return this.#action.doActionButton(
             {
@@ -281,6 +247,9 @@ export class HubPlugin extends Plugin {
                 name: item.name,
                 resModel: activeModel,
                 resId: activeId,
+                // for the server to add the hub to the action (not passed on
+                // to the context of the action, as any *_view_ref)
+                context: { hub_view_ref: hubViewId },
                 buttonContext: item.context,
                 ...actionOptions,
             },
@@ -298,24 +267,21 @@ services.add(HubPlugin);
 async function hubDefaultAction(actionDescr, options) {
     const hubPlugin = usePlugin(HubPlugin);
     const actionPlugin = usePlugin(ActionPlugin);
-
     const { active_model: activeModel, active_id: activeId } = actionDescr.context || {};
-    const parentController = actionPlugin.currentController;
-    if(!parentController){
-        throw new Error(`hub_default: missing parent controller`);
+    // the hub view is given by the context of the action displaying the record
+    // (not passed on to the context of the actions it opens)
+    const hubViewRef = actionPlugin.currentController?.action.context?.hub_view_ref;
+    if(!activeModel || !activeId){
+        throw new Error('hub_default: requires an active model');
     }
-    const { resModel: parentModel, hubViewId } = getControllerInfo(parentController);
-    if(parentModel !== activeModel){
-        throw new Error(`hub_default: the active_model (${activeModel}) must be of the model displayed (${parentModel})`);
+    if (!hubViewRef) {
+        throw new Error("hub_default: requires a hub_view_ref in the context");
     }
-    if(!hubViewId){
-        throw new Error(`hub_default: hub_default action requires a hub_view_id`);
+    const defaultItem = await hubPlugin.getDefaultItem(activeModel, activeId, hubViewRef);
+    if (!defaultItem) {
+        throw new Error(`hub_default: no item to open for ${activeModel} record ${activeId}`);
     }
-    const item = await hubPlugin.getDefaultItem(activeModel, activeId, hubViewId);
-    if(!item){
-        throw new Error('hub_default: no item to open');
-    }
-    return hubPlugin.openItem(item, { activeModel, activeId }, options);
+    return hubPlugin.openItem(defaultItem.item, defaultItem.hub, options);
 }
 
 registry.category("actions").add("hub_default", hubDefaultAction);

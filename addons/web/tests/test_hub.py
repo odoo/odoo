@@ -64,17 +64,16 @@ class TestHub(TransactionCase):
         self.assertEqual(self._get_item_strings(self.hub_view.id), ['Method', 'Inherited', 'Action'])
         self.assertEqual(self._get_item_strings(other_view.id), ['Other'])
 
-    # the hub view of an action is a hub view of its model
-    def test_hub_view_id(self):
-        self.action.hub_view_id = self.hub_view
-        form_view = self.env['ir.ui.view'].create({'model': 'res.partner', 'arch': '<form/>'})
+    # without view, the hub view is the one given by the context, if any
+    def test_hub_view_ref(self):
+        partner = self.partner.with_user(self.user)
+        self.assertEqual(partner.with_context(hub_view_ref=self.hub_view.id).web_get_hub()['view_id'], self.hub_view.id)
+        self.assertFalse(partner.web_get_hub())
         company_hub_view = self.env['ir.ui.view'].create({
             'model': 'res.company',
             'arch': '<hub><button name="action_archive" type="object" string="Method"/></hub>',
         })
-        for view in [form_view, company_hub_view]:
-            with self.subTest(view=view.type), self.assertRaises(ValidationError):
-                self.action.hub_view_id = view
+        self.assertFalse(partner.with_context(hub_view_ref=company_hub_view.id).web_get_hub())
 
     # a hub view only contains buttons opening an action or calling a method
     def test_validation(self):

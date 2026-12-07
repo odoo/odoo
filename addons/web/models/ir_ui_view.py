@@ -10,9 +10,21 @@ class IrUiView(models.Model):
     _inherit = 'ir.ui.view'
 
     # The hub of a record: the buttons shown as tabs above the views of the
-    # actions opened for it, when the action displaying the record chooses a
-    # hub view (see ``hub_view_id`` and ``web_get_hub``)
+    # actions they open for it, when the context gives a hub view
+    # (``hub_view_ref``, see ``add_hub_info`` and ``web_get_hub``)
     type = fields.Selection(selection_add=[('hub', "Hub")])
+
+    def _get_hub_view(self, ref):
+        """ Return the hub view given by ``ref``, its id or xmlid, if any. """
+        if isinstance(ref, int):
+            view = self.sudo().browse(ref).exists()
+        elif isinstance(ref, str):
+            view = self.sudo().env.ref(ref, raise_if_not_found=False)
+        else:
+            view = None
+        if view and view._name == 'ir.ui.view' and view.type == 'hub':
+            return view
+        return self.sudo().browse()
 
     def _postprocess_tag_hub(self, node, name_manager, node_info):
         # the context of the buttons is evaluated on the record (see

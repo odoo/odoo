@@ -10,10 +10,10 @@ import {
     models,
     mountWebClient,
     onRpc,
+    patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
 
 import { browser } from "@web/core/browser/browser";
-import { router } from "@web/core/browser/router";
 import { user } from "@web/core/user";
 import { redirect } from "@web/core/utils/urls";
 
@@ -26,6 +26,7 @@ class Partner extends models.Model {
     ];
     _views = {
         form: `<form><field name="name"/></form>`,
+        kanban: `<kanban><templates><t t-name="card"><field name="name"/></t></templates></kanban>`,
         list: `<list><field name="name"/></list>`,
         search: `<search/>`,
     };
@@ -53,12 +54,25 @@ const ITEMS = [
 
 /** the context of an action opened for the partner 1 */
 const ACTIVE_CONTEXT = { active_model: "partner", active_id: 1 };
+/** the same, with the hub view of the partners */
+const HUB_CONTEXT = { ...ACTIVE_CONTEXT, hub_view_ref: 3 };
+
+/**
+ * @returns {Object|undefined} the hub that the server adds to an action
+ *  opening the item ``itemKey`` of the hub view given by ``context``
+ */
+function getHubInfo(context, itemKey) {
+    const { hub_view_ref, active_id } = context || {};
+    if (hub_view_ref === 3 && active_id && ITEMS.some((item) => item.key === itemKey)) {
+        return { view_id: 3, active_model: "partner", active_id, item_key: itemKey };
+    }
+}
 
 function setHubSetting(setting) {
     user.updateUserSettings("hub_config_ids", { "partner,1": setting });
 }
 
-/** open the partners with their hub view, as the parent action of their hub */
+/** open the partners, whose context gives their hub view */
 async function openParent() {
     await getService("action").doAction(20);
 }
@@ -66,42 +80,67 @@ async function openParent() {
 /** open the item "Partners" for the partner 1, as a button would */
 async function openPartners() {
     await openParent();
-    await getService("action").doAction(10, { additionalContext: ACTIVE_CONTEXT });
+    await getService("action").doAction(10, { additionalContext: HUB_CONTEXT });
     await animationFrame(); // the hub is loaded
 }
 
+/** call the method of the item "Form" for the partner 1, as a stat button would */
+async function callOpenForm() {
+    await getService("action").doActionButton({
+        type: "object",
+        name: "action_open_form",
+        resModel: "partner",
+        resId: 1,
+        context: { hub_view_ref: 3 },
+    });
+    await animationFrame(); // the hub is loaded
+}
+
+const ACTIONS = {
+    10: {
+        id: 10,
+        name: "Partners",
+        res_model: "partner",
+        views: [
+            [false, "list"],
+            [false, "form"],
+        ],
+    },
+    20: {
+        id: 20,
+        name: "All partners",
+        res_model: "partner",
+        views: [
+            [false, "list"],
+            [false, "form"],
+        ],
+        context: { hub_view_ref: 3 },
+    },
+};
+
 beforeEach(() => {
-    defineActions([
-        {
-            id: 10,
-            name: "Partners",
-            res_model: "partner",
-            views: [
-                [false, "list"],
-                [false, "form"],
-            ],
-        },
-        {
-            id: 20,
-            name: "All partners",
-            res_model: "partner",
-            views: [
-                [false, "list"],
-                [false, "form"],
-            ],
-            hub_view_id: [3, "Partner hub"],
-        },
-    ]);
+    defineActions(Object.values(ACTIONS));
     onRpc("has_group", () => true);
     onRpc("web_get_hub", ({ args, kwargs }) => {
-        expect.step(["web_get_hub", args[0], kwargs.view_id]);
-        return { view_id: 1, display_name: "First partner", items: ITEMS };
+        const viewId = kwargs.view_id || kwargs.context.hub_view_ref;
+        expect.step(["web_get_hub", args[0], viewId]);
+        return { view_id: viewId, display_name: "First partner", items: ITEMS };
     });
-    onRpc("action_open_form", () => ({
+    // the server adds the hub to the actions opened by its items (add_hub_info)
+    onRpc("/web/action/load", async (request) => {
+        const { action_id, context } = (await request.json()).params;
+        const hub = getHubInfo(context, `action:${action_id}`);
+        if (hub) {
+            const action = { ...ACTIONS[action_id], type: "ir.actions.act_window", context };
+            return { ...action, hub, display_name: `First partner - ${action.name}` };
+        }
+    });
+    onRpc("action_open_form", ({ kwargs }) => ({
         type: "ir.actions.act_window",
         res_model: "partner",
         res_id: 1,
         views: [[false, "form"]],
+        hub: getHubInfo({ ...kwargs.context, active_id: 1 }, "object:action_open_form"),
     }));
     onRpc("set_hub_setting", ({ args }) => {
         expect.step(["set_hub_setting", args[3]]);
@@ -158,16 +197,34 @@ test("item opened by a button of the record is active", async () => {
     setHubSetting({ pinned_item_keys: ["action:10", "object:action_open_form"], show_tabs: true });
     await mountWebClient();
     await openParent();
-    await getService("action").doActionButton({
-        type: "object",
-        name: "action_open_form",
-        resModel: "partner",
-        resId: 1,
-    });
-    await animationFrame();
+    await callOpenForm();
     expect.verifySteps([["web_get_hub", [1], 3]]);
     expect(".o_form_view").toHaveCount(1);
     expect(".o_hub_tab .nav-link.active").toHaveText("Form");
+});
+
+test.tags("desktop");
+// switching the view of an item keeps it active
+test("switching the view of an item keeps the tabs", async () => {
+    setHubSetting({ pinned_item_keys: ["object:action_open_form"], show_tabs: true });
+    onRpc("action_open_form", ({ kwargs }) => ({
+        type: "ir.actions.act_window",
+        res_model: "partner",
+        views: [
+            [false, "list"],
+            [false, "kanban"],
+        ],
+        hub: getHubInfo({ ...kwargs.context, active_id: 1 }, "object:action_open_form"),
+    }));
+    await mountWebClient();
+    await openParent();
+    await callOpenForm();
+    expect.verifySteps([["web_get_hub", [1], 3]]);
+    expect(".o_hub_tab .nav-link.active").toHaveText("Form");
+    await contains(".o_switch_view.o_kanban").click();
+    expect(".o_kanban_view").toHaveCount(1);
+    expect(".o_hub_tab .nav-link.active").toHaveText("Form");
+    expect.verifySteps([]);
 });
 
 test.tags("desktop");
@@ -185,7 +242,7 @@ test("items are reloaded when the record is saved", async () => {
 });
 
 test.tags("desktop");
-// a record has no hub when the action displaying it has no hub view
+// an action opened for a record has no hub without hub view in its context
 test("no hub without hub view", async () => {
     await mountWebClient();
     await getService("action").doAction(10, { additionalContext: ACTIVE_CONTEXT });
@@ -202,9 +259,9 @@ test("no hub on an action that isn't an item", async () => {
     defineActions([{ id: 40, name: "Other", res_model: "partner", views: [[false, "list"]] }]);
     await mountWebClient();
     await openParent();
-    await getService("action").doAction(40, { additionalContext: ACTIVE_CONTEXT });
+    await getService("action").doAction(40, { additionalContext: HUB_CONTEXT });
     await animationFrame();
-    expect.verifySteps([["web_get_hub", [1], 3]]);
+    expect.verifySteps([]);
     expect(".o_list_view").toHaveCount(1);
     expect(".o_hub_tabs").toHaveCount(0);
     expect("button[name=hub_tabs]").toHaveCount(0);
@@ -228,57 +285,9 @@ test("no tabs on a record opened from the action", async () => {
 });
 
 test.tags("desktop");
-// restored from the url, the model of the active record is the one of the
-// action displaying it, and its hub view is the one of that action
-test("hub of a record restored from the url", async () => {
-    setHubSetting({ pinned_item_keys: ["action:10"], show_tabs: true });
-    onRpc("/web/action/load_breadcrumbs", async (request) => {
-        const { actions } = (await request.json()).params;
-        return actions.map(({ resId }) => ({
-            display_name: resId ? "First partner" : "All partners",
-            res_model: "partner",
-            hub_view_id: 3,
-        }));
-    });
-    redirect("/odoo/action-20/1/action-10");
-    await mountWebClient();
-    await animationFrame();
-    expect.verifySteps([["web_get_hub", [1], 3]]);
-    expect(".o_hub_tab .nav-link.active").toHaveText("Partners");
-});
-
-test.tags("desktop");
-// on a reload, the state is restored from the session storage, without loading
-// the breadcrumbs: the hub view of the action displaying the record and the
-// opened item are kept in it
+// on a reload, the action is restored from the session storage, with its hub
 test("hub of a record after a reload", async () => {
     setHubSetting({ pinned_item_keys: ["action:10", "object:action_open_form"], show_tabs: true });
-    onRpc("/web/action/load_breadcrumbs", () => {
-        expect.step("load_breadcrumbs");
-    });
-    browser.sessionStorage.setItem(
-        "current_state",
-        JSON.stringify({
-            actionStack: [
-                {
-                    action: 20,
-                    displayName: "All partners",
-                    view_type: "list",
-                    extra: { hub: { res_model: "partner", view_id: 3 } },
-                },
-                {
-                    action: 10,
-                    active_id: 1,
-                    displayName: "Partners",
-                    view_type: "list",
-                    // e.g. opened by a method returning the action 10
-                    extra: { hub: { item_key: "object:action_open_form" } },
-                },
-            ],
-            action: 10,
-            active_id: 1,
-        })
-    );
     browser.sessionStorage.setItem(
         "current_action",
         JSON.stringify({
@@ -287,6 +296,8 @@ test("hub of a record after a reload", async () => {
             res_model: "partner",
             views: [[false, "list"]],
             context: ACTIVE_CONTEXT,
+            // e.g. opened by a method returning the action 10
+            hub: getHubInfo(HUB_CONTEXT, "object:action_open_form"),
         })
     );
     redirect("/odoo/action-20/1/action-10");
@@ -297,69 +308,25 @@ test("hub of a record after a reload", async () => {
 });
 
 test.tags("desktop");
-// after a reload, an action restored as a breadcrumb has no active_model in its
-// context: the model of its active record is kept with its state
-test("hub of a breadcrumb restored after a reload", async () => {
-    setHubSetting({ pinned_item_keys: ["action:10"], show_tabs: true });
-    const state = {
-        actionStack: [
-            {
-                action: 20,
-                displayName: "All partners",
-                view_type: "list",
-                extra: { hub: { res_model: "partner", view_id: 3 } },
-            },
-            {
-                action: 10,
-                active_id: 1,
-                displayName: "First partner - Partners",
-                view_type: "list",
-                extra: { hub: { active_model: "partner", item_key: "action:10" } },
-            },
-            { model: "partner", resId: 2, displayName: "Second partner" },
-        ],
-        model: "partner",
-        resId: 2,
-    };
-    browser.sessionStorage.setItem("current_state", JSON.stringify(state));
-    browser.sessionStorage.setItem(
-        "current_action",
-        JSON.stringify({
-            type: "ir.actions.act_window",
-            res_model: "partner",
-            views: [[false, "form"]],
-        })
-    );
-    redirect(router.stateToUrl(state));
+// an item opened in a new window keeps its hub: its action, stored for the new
+// window, has it
+test("item opened in a new window", async () => {
+    setHubSetting({ pinned_item_keys: ["action:10", "object:action_open_form"], show_tabs: true });
+    patchWithCleanup(browser, {
+        open: () => {
+            const action = JSON.parse(browser.sessionStorage.getItem("current_action"));
+            expect.step(["open", action.hub]);
+            return { closed: false };
+        },
+    });
     await mountWebClient();
-    await contains(".o_breadcrumb .breadcrumb-item:contains(Partners) a").click();
-    await animationFrame();
-    expect.verifySteps([["web_get_hub", [1], 3]]);
+    await openPartners();
+    await contains(".o_hub_tab .nav-link:contains(Form)").click({ ctrlKey: true });
+    expect.verifySteps([
+        ["web_get_hub", [1], 3],
+        ["open", getHubInfo(HUB_CONTEXT, "object:action_open_form")],
+    ]);
     expect(".o_hub_tab .nav-link.active").toHaveText("Partners");
-});
-
-test.tags("desktop");
-// the hub view of an action is kept in the state of the router, with its model
-test("hub view of an action in the state", async () => {
-    defineActions([
-        {
-            id: 30,
-            name: "Partners with a hub",
-            res_model: "partner",
-            views: [[false, "list"]],
-            hub_view_id: [3, "Demo hub"],
-        },
-    ]);
-    await mountWebClient();
-    await getService("action").doAction(30);
-    expect(JSON.parse(browser.sessionStorage.getItem("current_state")).actionStack).toEqual([
-        {
-            action: 30,
-            displayName: "Partners with a hub",
-            view_type: "list",
-            extra: { hub: { res_model: "partner", view_id: 3 } },
-        },
-    ]);
 });
 
 test.tags("desktop");
