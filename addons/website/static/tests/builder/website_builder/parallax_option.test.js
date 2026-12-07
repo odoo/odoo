@@ -47,6 +47,24 @@ test("add parallax removes classes on the original editing element", async () =>
     expect(":iframe section").not.toHaveClass("o_modified_image_to_save");
     expect(":iframe section .s_parallax_bg").toHaveClass("o_modified_image_to_save");
 });
+test("changing the scroll effect moves the image filter data and the modified class", async () => {
+    await setupWebsiteAndOpenParallaxOptions({
+        editingElClasses: "o_modified_image_to_save",
+        editingElAttributes: `data-gl-filter="blur"`,
+    });
+    await contains("[data-action-value='fixed']").click();
+    expect(":iframe section").not.toHaveClass("o_modified_image_to_save");
+    expect(":iframe section").not.toHaveAttribute("data-gl-filter");
+    expect(":iframe section .s_parallax_bg").toHaveClass("o_modified_image_to_save");
+    expect(":iframe section .s_parallax_bg").toHaveAttribute("data-gl-filter", "blur");
+
+    await contains("[data-label='Scroll Effect'] button.o-dropdown").click();
+    await contains("[data-action-value='none']").click();
+    expect(":iframe section .s_parallax_bg").toHaveCount(0);
+    expect(":iframe section").toHaveClass("o_modified_image_to_save");
+    expect(":iframe section").toHaveAttribute("data-gl-filter", "blur");
+});
+
 test("remove parallax changes editing element", async () => {
     const backgroundImageUrl = "url('/web/image/123/transparent.png')";
     await setupWebsiteBuilder(`
@@ -126,14 +144,14 @@ test("parallax scroll effect 'none' doesn't remove the color filter", async () =
 });
 
 async function setupWebsiteAndOpenParallaxOptions(
-    { editingElClasses = "" } = {},
+    { editingElClasses = "", editingElAttributes = "" } = {},
     builderOptions = {}
 ) {
     const backgroundImageUrl = "url('/web/image/123/transparent.png')";
     const editingElClass = editingElClasses ? `class=${editingElClasses}` : "";
     const websiteBuilder = await setupWebsiteBuilder(
         `
-        <section ${editingElClass} style="background-image: ${backgroundImageUrl}; width: 500px; height:500px">
+        <section ${editingElClass} ${editingElAttributes} style="background-image: ${backgroundImageUrl}; width: 500px; height:500px">
         </section>`,
         builderOptions
     );

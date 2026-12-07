@@ -11,9 +11,10 @@ describe.current.tags("interaction_dev");
 const getTemplate = function (options = {}) {
     const speed = options.speed || 0;
     const height = options.height || 1000;
+    const parallaxType = options.parallaxType ? `data-parallax-type="${options.parallaxType}"` : "";
     return `
         <section style="height: ${height}px; background-color: #CCCCFF;"></section>
-        <section class="parallax" data-scroll-background-ratio="${speed}" style="min-height: 100px; z-index: -1000;">
+        <section class="parallax" data-scroll-background-ratio="${speed}" ${parallaxType} style="min-height: 100px; z-index: -1000;">
             <span class="s_parallax_bg_wrap">
                 <div class="s_parallax_bg" style="background-color: #CCFFCC; height: 500px; overflow: hidden;"></div>
             </span>
@@ -48,6 +49,11 @@ test("s_parallax_bg style is correctly applied on start (on rebuild)", async () 
     expect(bg.style.top).not.toBe("");
     expect(bg.style.bottom).not.toBe("");
     expect(bg.style.transform).not.toBe("");
+});
+
+test("s_parallax_bg is scaled on start with the zoom in effect", async () => {
+    await startInteractions(getTemplate({ speed: 0.5, height: 500, parallaxType: "zoomIn" }));
+    expect(queryOne(".s_parallax_bg").style.transform).toMatch(/^scale\(/);
 });
 
 test("[scroll down] s_parallax_bg move up when the speed is positive", async () => {
