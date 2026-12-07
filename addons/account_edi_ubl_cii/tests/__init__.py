@@ -15,6 +15,7 @@ from . import test_cii_import_facturx_fr_retrieve_analytic_distribution
 from . import test_cii_import_facturx_fr_retrieve_partner
 from . import test_cii_import_facturx_fr_retrieve_product
 from . import test_cii_import_facturx_fr_retrieve_tax
+from . import test_ubl_export_base
 from . import test_ubl_export_bis3_be
 from . import test_ubl_export_bis3_no
 from . import test_ubl_export_bis3_party_nodes

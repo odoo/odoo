@@ -720,6 +720,12 @@ class AccountEdiUBL(models.AbstractModel):
     def _ubl_add_line_allowance_charge_nodes(self, vals):
         vals['line_node']['cac:AllowanceCharge'] = []
 
+        # The line extension amount is the gross amount plus/minus these allowances/charges, and the recycling
+        # contribution and excise taxes are left out of the tax categories: they all have to be reported here.
+        self._ubl_add_line_allowance_charge_nodes_for_discount(vals)
+        self._ubl_add_line_allowance_charge_nodes_for_recycling_contribution_taxes(vals)
+        self._ubl_add_line_allowance_charge_nodes_for_excise_taxes(vals)
+
     def _ubl_add_line_extension_amount_node(self, vals, in_foreign_currency=True):
         line_node = vals['line_node']
         base_line = vals['line_vals']['base_line']
@@ -2126,9 +2132,46 @@ class AccountEdiUBL(models.AbstractModel):
         self._ubl_add_values_customer(vals, customer)
         self._ubl_add_values_delivery(vals, delivery)
 
+        # The amounts nodes also read the currencies under these keys.
+        vals['currency_id'] = vals['currency']
+        vals['company_currency'] = vals['company'].currency_id
+
         base_lines, vals['tax_lines'] = invoice._get_rounded_base_and_tax_lines()
         vals['base_lines'] = self._preprocess_base_lines(invoice, base_lines)
+        self._ubl_prepare_base_lines(vals)
         return vals
+
+    def _ubl_prepare_base_lines(self, vals):
+        """ Prepare vals['base_lines'] for the export: split the emptying taxes into their own base lines,
+        set up the sub-dictionaries collecting the UBL values along the process and round the tax details.
+
+        :param vals: Some custom data.
+        """
+        AccountTax = self.env['account.tax']
+        company = vals['company']
+
+        # Manage taxes for emptying.
+        vals['base_lines'] = self._ubl_turn_emptying_taxes_as_new_base_lines(
+            base_lines=vals['base_lines'],
+            company=company,
+            vals=vals,
+        )
+
+        # Sub-dictionaries to store UBL-related values along the whole process.
+        vals['_ubl_values'] = {}
+        for base_line in vals['base_lines']:
+            base_line['_ubl_values'] = {}
+
+        # Global rounding of tax_details using 6 digits.
+        AccountTax._round_raw_total_excluded(vals['base_lines'], company)
+        AccountTax._round_raw_total_excluded(vals['base_lines'], company, in_foreign_currency=False)
+        AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
+        AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
+        AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
+        AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
+
+    def _export_invoice_filename(self, invoice):
+        return f"{invoice.name.replace('/', '_')}_ubl.xml"
 
     def _export_invoice(self, invoice):
         """ Generates an UBL 2.1 xml for a given invoice, using the new dict_to_xml helpers. """

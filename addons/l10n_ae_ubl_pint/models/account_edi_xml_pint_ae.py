@@ -35,11 +35,8 @@ class AccountEdiXmlPintAe(models.AbstractModel):
     # -------------------------------------------------------------------------
 
     def _init_invoice_export_values(self, invoice):
-        """ The transaction type flags (BTAE-02), exported as cbc:ProfileExecutionID. Also the
-        currency as 'currency_id', which the tax and monetary totals nodes read.
-        """
+        """ The transaction type flags (BTAE-02), exported as cbc:ProfileExecutionID. """
         vals = super()._init_invoice_export_values(invoice)
-        vals['currency_id'] = vals['currency']
         vals['l10n_ae_transaction_type_code'] = vals['invoice'].l10n_ae_transaction_type_ids._get_flags_code()
         return vals
 
@@ -574,12 +571,6 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         item_node = vals['item_node']
         if not item_node['cbc:Description']:
             item_node['cbc:Description'] = item_node['cbc:Name']
-
-    def _ubl_add_line_allowance_charge_nodes(self, vals):
-        """ Add the discount of the line as its allowance: cac:InvoiceLine/cac:AllowanceCharge (IBG-27). """
-        # EXTENDS account.edi.ubl
-        super()._ubl_add_line_allowance_charge_nodes(vals)
-        self._ubl_add_line_allowance_charge_nodes_for_discount(vals)
 
     def _ubl_add_line_price_node(self, vals, in_foreign_currency=True):
         """ ibr-126-ae: Item price base quantity (IBT-149) and gross price (IBT-148) are mandatory.
