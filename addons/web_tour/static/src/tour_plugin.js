@@ -128,6 +128,7 @@ export class TourPlugin extends Plugin {
      * @param {string} name The name of the tour
      */
     async getTour(name, options) {
+        await this.loadFrontendTours(name);
         // Onboarding tour (come from database (.xml files))
         if (options.fromDB) {
             const tour = await this.getDBTour(name);
@@ -214,9 +215,21 @@ export class TourPlugin extends Plugin {
         if (tourRegistry.contains(name)) {
             return true;
         }
-        return this.getDBTour(name).then(
-            (tour) => Boolean(tour && tour.steps.length) || tourRegistry.contains(name)
+        return Promise.all([this.getDBTour(name), this.loadFrontendTours(name)]).then(
+            ([tour]) => Boolean(tour && tour.steps.length) || tourRegistry.contains(name)
         );
+    }
+
+    /**
+     * The onboarding tours that can run on the website are not in the frontend
+     * bundle, as only internal users follow them: load them when a tour that
+     * is not registered is requested.
+     * @param {string} name The name of the tour
+     */
+    async loadFrontendTours(name) {
+        if (session.is_frontend && !tourRegistry.contains(name)) {
+            await loadBundle("web_tour.frontend_tours", { css: false });
+        }
     }
 
     async resumeTour() {
