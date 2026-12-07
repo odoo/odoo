@@ -50,7 +50,7 @@ export class MailComposerPlugin extends Plugin {
     /** @type {HTMLLIElement|null} */
     listItemFromShorthand = null;
     resources = {
-        on_will_paste_handlers: this.config.composerPluginDependencies.onBeforePaste.bind(this),
+        on_will_paste_handlers: this.config.composerPluginDependencies.onBeforePaste,
         paste_odoo_editor_html_overrides: (selection, sanitizedFragment) =>
             this.handlePasteHtmlOverride(sanitizedFragment),
         paste_html_overrides: (selection, clipboardElem, sanitizedFragment) =>
@@ -78,7 +78,7 @@ export class MailComposerPlugin extends Plugin {
             }
         },
         on_input_handlers: [
-            this.config.composerPluginDependencies.onInput.bind(this),
+            this.config.composerPluginDependencies.onInput,
             // Runs after the shorthands.
             withSequence(20, this.rememberListItemFromShorthand.bind(this)),
         ],
