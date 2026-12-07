@@ -19,7 +19,7 @@
     </t>
     <t t-name="mail.SubChannelPreview.message">
         <div class="o-mail-SubChannelPreview-lastMessage text-muted fw-normal smaller overflow-hidden d-flex align-items-center bg-inherit">
-            <img class="rounded object-fit-cover" t-att-src="message.author.avatarUrl" t-att-title="message.authorName" alt="Avatar" style="width: 20px; height: 20px;"/>
+            <img class="rounded object-fit-cover" t-att-src="message.avatarUrl" t-att-title="message.authorName" alt="Avatar" style="width: 20px; height: 20px;"/>
             <span class="ms-1 fw-bold flex-shrink-0">
                 <t t-if="message.isSelfAuthored">You</t>
                 <t t-else="" t-esc="message.authorName"/>:
