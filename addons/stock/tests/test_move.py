@@ -7129,3 +7129,40 @@ class TestStockMove(TestStockCommon):
             receipt.action_cancel()
             lead_days_description = loads(repl_info.with_company(company).json_lead_days)['lead_days_description']
             self.assertIn(f"{orderpoint.company_id.horizon_days:g}", lead_days_description[0][1])
+
+    def test_reset_to_ready_validated_picking(self):
+        """ A done picking set back to ready gets its quantities back at the source location,
+        with the lots and packages they were taken from.
+        """
+        Quant = self.env['stock.quant']
+        lot = self.env['stock.lot'].create({'name': 'LOT1', 'product_id': self.product_lot.id})
+        Quant._update_available_quantity(self.productA, self.stock_location, 10.0)
+        Quant._update_available_quantity(self.product_lot, self.stock_location, 5.0, lot_id=lot)
+        picking = self.env['stock.picking'].create({
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'picking_type_id': self.picking_type_out.id,
+        })
+        move_a = self._create_move(self.productA, self.stock_location, self.customer_location, product_uom_qty=10.0, picking_id=picking.id)
+        move_lot = self._create_move(self.product_lot, self.stock_location, self.customer_location, product_uom_qty=5.0, picking_id=picking.id)
+        picking.action_assign()
+        package = move_a.move_line_ids.action_put_in_pack()
+        picking.button_validate()
+        self.assertFalse(self.gather_relevant(self.productA, self.stock_location))
+        self.assertFalse(self.gather_relevant(self.product_lot, self.stock_location))
+
+        picking.action_reset_to_ready()
+        self.assertRecordValues(picking, [{'state': 'assigned', 'date_done': False}])
+        self.assertRecordValues(move_a + move_lot, [
+            {'state': 'assigned', 'quantity': 10.0},
+            {'state': 'assigned', 'quantity': 5.0},
+        ])
+        self.assertEqual(move_a.move_line_ids.result_package_id, package)
+        self.assertEqual(move_lot.move_line_ids.lot_id, lot)
+        self.assertRecordValues(self.gather_relevant(self.productA, self.stock_location), [{'quantity': 10.0, 'package_id': False}])
+        self.assertRecordValues(self.gather_relevant(self.product_lot, self.stock_location), [{'quantity': 5.0, 'lot_id': lot.id}])
+
+        picking.button_validate()
+        self.assertEqual(picking.state, 'done')
+        self.assertFalse(self.gather_relevant(self.productA, self.stock_location))
+        self.assertFalse(self.gather_relevant(self.product_lot, self.stock_location))

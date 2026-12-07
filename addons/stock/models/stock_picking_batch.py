@@ -271,6 +271,11 @@ class StockPickingBatch(models.Model):
         self.picking_ids = False
         return True
 
+    def action_reset_to_ready(self):
+        self.picking_ids.with_context(reset_batch=True).action_reset_to_ready()
+        self.state = 'in_progress'
+        return True
+
     def action_print(self):
         self.ensure_one()
         return self.env.ref('stock.action_report_picking_batch').report_action(self)

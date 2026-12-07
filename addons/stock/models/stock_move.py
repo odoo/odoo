@@ -2325,10 +2325,10 @@ Please change the quantity done or the rounding precision in your settings.""",
             'procure_method': 'make_to_stock',
         })
 
-        for picking in self.picking_id:
-            # Remove the picking from the batch if the whole batch isn't cancelled.
-            if picking.state == 'cancel' and picking.batch_id and any(p.state != 'cancel' for p in picking.batch_id.picking_ids):
-                picking.batch_id = None
+        # If the batch is left without pickings in that case it's cancelled
+        cancelled_pickings = self.picking_id.filtered(lambda p: p.state == 'cancel')
+        cancelled_pickings.batch_id.filtered(lambda b: not (b.picking_ids - cancelled_pickings)).state = 'cancel'
+        cancelled_pickings.batch_id = False
         return True
 
     def _action_reset_to_progress(self):

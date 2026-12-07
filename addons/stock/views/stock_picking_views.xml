@@ -234,6 +234,8 @@
                     <button name="do_print_picking" string="Print" groups="stock.group_stock_user" type="object" invisible="state != 'assigned'" data-hotkey="o"/>
                     <button name="%(action_report_delivery)d" string="Print" invisible="state != 'done'" type="action" groups="base.group_user" data-hotkey="o"/>
                     <button name="action_return" string="Return" invisible="not show_return or state != 'done'" type="object" groups="base.group_user" data-hotkey="k"/>
+                    <button name="action_reset_to_ready" type="object" string="Set to Ready" invisible="state != 'done'" groups="stock.group_stock_manager"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft" invisible="state != 'cancel'" groups="stock.group_stock_manager"/>
                     <button name="action_exchange" string="Exchange" invisible="show_return or state not in ('assigned', 'done')" type="object" groups="base.group_user"/>
                     <field name="state" widget="stock_picking_locked_statusbar" invisible="picking_type_code != 'incoming'" statusbar_visible="draft,assigned,done"/>
                     <field name="state" widget="stock_picking_locked_statusbar" invisible="picking_type_code == 'incoming'" statusbar_visible="draft,confirmed,assigned,done"/>
