@@ -29,6 +29,7 @@ import {
     getEvaluatedCell,
     getFormattedValueGrid,
     getEvaluatedGrid,
+    getComputedStyle,
 } from "@spreadsheet/../tests/helpers/getters";
 import { createModelWithDataSource } from "@spreadsheet/../tests/helpers/model";
 import { createSpreadsheetWithPivot } from "@spreadsheet/../tests/helpers/pivot";
@@ -1348,7 +1349,8 @@ test("PIVOT day are correctly formatted at evaluation", async function () {
                     <field name="probability" type="measure"/>
                 </pivot>`,
     });
-    expect(getEvaluatedCell(model, "B1").format).toBe("dd mmm yyyy* ");
+    expect(getEvaluatedCell(model, "B1").format).toBe("dd mmm yyyy");
+    expect(getComputedStyle(model, "B1")).toMatchObject({ align: "left" });
     expect(getEvaluatedCell(model, "B1").value).toBe(42474);
     expect(getEvaluatedCell(model, "B1").formattedValue).toBe("14 Apr 2016");
     expect(getEvaluatedCell(model, "B3").format).toBe("#,##0.00");
@@ -1506,7 +1508,8 @@ test("PIVOT week are correctly formatted at evaluation", async function () {
                     <field name="probability" type="measure"/>
                 </pivot>`,
     });
-    expect(getEvaluatedCell(model, "B1").format).toBe("@* ");
+    expect(getEvaluatedCell(model, "B1").format).toBe(undefined);
+    expect(getComputedStyle(model, "B1")).toMatchObject({ align: "left" });
     expect(getEvaluatedCell(model, "B1").value).toBe("W15 2016");
     expect(getEvaluatedCell(model, "B1").formattedValue).toBe("W15 2016");
     expect(getEvaluatedCell(model, "B3").format).toBe("#,##0.00");
@@ -1563,7 +1566,8 @@ test("PIVOT month are correctly formatted at evaluation", async function () {
                     <field name="probability" type="measure"/>
                 </pivot>`,
     });
-    expect(getEvaluatedCell(model, "B1").format).toBe("mmmm yyyy* ");
+    expect(getEvaluatedCell(model, "B1").format).toBe("mmmm yyyy");
+    expect(getComputedStyle(model, "B1")).toMatchObject({ align: "left" });
     expect(getEvaluatedCell(model, "B1").value).toBe(42461);
     expect(getEvaluatedCell(model, "B1").formattedValue).toBe("April 2016");
     expect(getEvaluatedCell(model, "B3").format).toBe("#,##0.00");
@@ -1601,7 +1605,8 @@ test("PIVOT quarter are correctly formatted at evaluation", async function () {
                     <field name="probability" type="measure"/>
                 </pivot>`,
     });
-    expect(getEvaluatedCell(model, "B1").format).toBe("@* ");
+    expect(getEvaluatedCell(model, "B1").format).toBe(undefined);
+    expect(getComputedStyle(model, "B1")).toMatchObject({ align: "left" });
     expect(getEvaluatedCell(model, "B1").value).toBe("Q2 2016");
     expect(getEvaluatedCell(model, "B1").formattedValue).toBe("Q2 2016");
     expect(getEvaluatedCell(model, "B3").format).toBe("#,##0.00");
@@ -1617,7 +1622,7 @@ test("PIVOT year are correctly formatted at evaluation", async function () {
                     <field name="probability" type="measure"/>
                 </pivot>`,
     });
-    expect(getEvaluatedCell(model, "B1").format).toBe("0* ");
+    expect(getEvaluatedCell(model, "B1").format).toBe("0");
     expect(getEvaluatedCell(model, "B1").value).toBe(2016);
     expect(getEvaluatedCell(model, "B1").formattedValue).toBe("2016");
     expect(getEvaluatedCell(model, "B3").format).toBe("#,##0.00");
@@ -1634,8 +1639,10 @@ test("PIVOT.HEADER formulas are correctly formatted at evaluation", async functi
                     <field name="foo" type="measure"/>
                 </pivot>`,
     });
-    expect(getEvaluatedCell(model, "A3").format).toBe("#,##0.00* ");
-    expect(getEvaluatedCell(model, "B1").format).toBe("dd mmm yyyy* ");
+    expect(getEvaluatedCell(model, "A3").format).toBe("#,##0.00");
+    expect(getComputedStyle(model, "A3")).toMatchObject({ align: "left" });
+    expect(getEvaluatedCell(model, "B1").format).toBe("dd mmm yyyy");
+    expect(getComputedStyle(model, "B1")).toMatchObject({ align: "left" });
     expect(getEvaluatedCell(model, "B2").format).toBe(undefined);
 });
 

@@ -9,7 +9,6 @@ import {
     setGlobalFilterValue,
     createCarousel,
     addChartFigureToCarousel,
-    updatePivot,
 } from "@spreadsheet/../tests/helpers/commands";
 import { defineSpreadsheetModels } from "@spreadsheet/../tests/helpers/data";
 import {
@@ -341,39 +340,34 @@ test("spilled pivot table", async function () {
     expect(cells.B12).toBe("131");
     expect(data.formats[sheet.formats.B12]).toBe("#,##0.00");
     expect(data.pivots).toEqual({});
-    expect(data.styles[sheet.styles["A12:B12"]]).toEqual(
-        { bold: true, hideGridLines: true },
+    expect(data.styles[sheet.styles["A12"]]).toEqual(
+        { bold: true, hideGridLines: true, align: "left" },
+        { message: "style is preserved" }
+    );
+    expect(data.styles[sheet.styles["B12"]]).toEqual(
+        { bold: true, hideGridLines: true, align: "right" },
         { message: "style is preserved" }
     );
 });
 
 test("Dynamic table of an array odoo formula is frozen", async function () {
-    const { model } = await createSpreadsheetWithPivot({
-        arch: /* xml */ `
-          <pivot>
-              <field name="probability" type="measure"/>
-          </pivot>
-        `,
-    });
-    const pivotId = model.getters.getPivotIds()[0];
-    updatePivot(model, pivotId, { style: { tableStyleId: "None" } });
+    const { model } = await createSpreadsheetWithList({});
     const sheetId = model.getters.getActiveSheetId();
-    setCellContent(model, "A10", "=PIVOT(1)");
-    expect(getComputedStyle(model, "A10")).toEqual({}); // No pivot table style
+    setCellContent(model, "A20", "=ODOO.LIST(1)");
     model.dispatch("CREATE_TABLE", {
         tableType: "dynamic",
         sheetId,
-        ranges: [model.getters.getRangeDataFromXc(sheetId, "A10:B12")],
+        ranges: [model.getters.getRangeDataFromXc(sheetId, "A20")],
         config: { ...PIVOT_STATIC_TABLE_CONFIG },
     });
-    expect(getComputedStyle(model, "A10")).toMatchObject({ fillColor: "#6C4E65" }); // Table style
-    setCellStyle(model, "B12", { bold: true });
-    const data = await freezeOdooData(model);
+    expect(getComputedStyle(model, "A20")).toMatchObject({ fillColor: "#6C4E65" }); // Table style
+    setCellStyle(model, "B22", { bold: true });
 
+    const data = await freezeOdooData(model);
     const importedModel = new Model(data);
     expect(importedModel.getters.getTables(sheetId)).toHaveLength(0);
 
-    for (let row = 9; row <= 11; row++) {
+    for (let row = 19; row <= 21; row++) {
         for (let col = 0; col <= 1; col++) {
             const xc = toXC(col, row);
             expect(getComputedStyle(importedModel, xc)).toEqual(getComputedStyle(model, xc));
