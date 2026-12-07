@@ -371,7 +371,7 @@ class TestBaseAPIPerformance(BaseMailPerformance):
 
         self.env.flush_all()
         self.env.invalidate_all()
-        with RecordCapturer(self.env['mail.message']) as capture, self.assertQueryCount(112):
+        with RecordCapturer(self.env['mail.message'].sudo()) as capture, self.assertQueryCount(112):
             activities.action_notify()
 
         notifications = self.env['mail.message'].search([

@@ -38,7 +38,7 @@ class TestPortalControllers(TestPortal):
         post_url = f"{self.record_portal.get_base_url()}/mail/message/post"
 
         # test as not logged
-        with RecordCapturer(self.env['mail.message']) as capture:
+        with RecordCapturer(self.env['mail.message'].sudo()) as capture:
             self.url_open(
                 url=post_url,
                 json={
@@ -79,7 +79,7 @@ class TestPortalControllers(TestPortal):
         # should not crash
         for empty in (False, ''):
             empty_token_hash = self.env['mail.thread']._build_sign_token((self.env.cr.dbname, empty, self.partner_2.id))
-            with RecordCapturer(self.env['mail.message']) as capture:
+            with RecordCapturer(self.env['mail.message'].sudo()) as capture:
                 res = self.url_open(
                     url=post_url,
                     json={

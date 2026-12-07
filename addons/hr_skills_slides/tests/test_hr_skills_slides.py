@@ -62,7 +62,7 @@ class TestHrSkillsSlides(TransactionCase):
         does not repost any message on the employee's chatter.
         """
 
-        with RecordCapturer(self.env['mail.message'], []) as capture:
+        with RecordCapturer(self.env['mail.message'].sudo(), []) as capture:
             channel = self.env['slide.channel'].create({
                 'name': 'Test Channel 1',
                 'enroll': 'public',
@@ -83,7 +83,7 @@ class TestHrSkillsSlides(TransactionCase):
         }])
         enroll_group.all_user_ids |= new_user
         already_enrolled = channel.partner_ids
-        with RecordCapturer(self.env['mail.message'], []) as capture:
+        with RecordCapturer(self.env['mail.message'].sudo(), []) as capture:
             # self.user.partner_id is already an active 'joined' member: no enroll message.
             # The new employee is not enrolled yet: an enroll message should be posted for them.
             channel.enroll_group_ids = enroll_group
