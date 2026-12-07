@@ -107,9 +107,9 @@
             <div t-if="not is_session_closed" class="d-flex justify-content-between align-items-center position-absolute top-0 end-0 w-100  rounded-top-start px-3 py-2 fs-5 bg-black-50 text-white">
                 <span class="o_survey_session_copy o_survey_session_copy_url cursor-pointer" t-out="survey.session_link"/>
                 <input class="d-none" type="text" t-att-value="survey.session_link"/>
-                <h1 t-if="question.is_time_limited" class="o_survey_timer_container">
+                <div t-if="question.is_time_limited" class="o_survey_timer_container h1">
                     <span class="o_survey_timer d-inline-block"/>
-                </h1>
+                </div>
                 <div class="d-flex align-items-center gap-2">
                     Answered:
                     <div class="progress" title="Attendees are answering the question...">
