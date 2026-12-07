@@ -32,7 +32,7 @@ import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { useChildRef, useService } from "@web/core/utils/hooks";
 import { createElementWithContent } from "@web/core/utils/html";
-import { getOrigin, url } from "@web/core/utils/urls";
+import { getOrigin } from "@web/core/utils/urls";
 import { useMessageActions } from "./message_actions";
 import { discussComponentRegistry } from "./discuss_component_registry";
 import { NotificationMessage } from "./notification_message";
@@ -308,18 +308,7 @@ export class Message extends Component {
     }
 
     get authorAvatarUrl() {
-        if (
-            this.message.message_type &&
-            this.message.message_type.includes("email") &&
-            !this.message.author_id &&
-            !this.message.author_guest_id
-        ) {
-            return url("/mail/static/src/img/email_icon.png");
-        }
-        if (this.message.author) {
-            return this.message.author.avatarUrl;
-        }
-        return this.store.DEFAULT_AVATAR;
+        return this.message.avatarUrl;
     }
 
     get expandText() {

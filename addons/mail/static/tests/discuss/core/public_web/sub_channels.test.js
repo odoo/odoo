@@ -167,6 +167,58 @@ test("preview of sub thread of a message when not a member of the sub thread", a
     await contains(".o-mail-DiscussContent-header span:text('General')");
 });
 
+test("preview of sub thread whose message has no author", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        author_id: false,
+        body: "<p>Hello world</p>",
+        email_from: "bob@example.com",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    pyEnv["discuss.channel"].create({
+        from_message_id: messageId,
+        name: "Bob's thread",
+        parent_channel_id: channelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await click("button[title='Threads']");
+    await contains(".o-mail-SubChannelPreview:has(span:text('Bob\\'s thread'))");
+    await contains(
+        ".o-mail-SubChannelPreview-lastMessage img[data-src='/mail/static/src/img/smiley/avatar.jpg']"
+    );
+    await contains(
+        ".o-mail-SubChannelPreview-lastMessage span:text('bob@example.com:') + span:text('Hello world')"
+    );
+});
+
+test("preview of sub thread whose email message has no author", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        author_id: false,
+        body: "<p>Hello world</p>",
+        email_from: "bob@example.com",
+        message_type: "email",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    pyEnv["discuss.channel"].create({
+        from_message_id: messageId,
+        name: "Bob's thread",
+        parent_channel_id: channelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await click("button[title='Threads']");
+    await contains(".o-mail-SubChannelPreview:has(span:text('Bob\\'s thread'))");
+    await contains(
+        ".o-mail-SubChannelPreview-lastMessage img[data-src*='mail/static/src/img/email_icon.png']"
+    );
+});
+
 test("view sub thread of a group message when not a member of the sub thread", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Bob" });

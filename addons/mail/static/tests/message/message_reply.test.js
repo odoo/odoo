@@ -103,6 +103,29 @@ test("reply shows correct author avatar", async () => {
     );
 });
 
+test("reply to an email without author shows the email icon", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    const messageId = pyEnv["mail.message"].create({
+        author_id: false,
+        body: "Hey there",
+        email_from: "bob@example.com",
+        message_type: "email",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    pyEnv["mail.message"].create({
+        body: "Howdy",
+        message_type: "comment",
+        model: "discuss.channel",
+        parent_id: messageId,
+        res_id: channelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-MessageInReply-avatar[data-src*='mail/static/src/img/email_icon.png']");
+});
+
 test("click on message in reply highlights original message", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });

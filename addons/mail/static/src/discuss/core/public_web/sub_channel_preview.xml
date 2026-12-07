@@ -10,7 +10,7 @@
                     <span t-if="message" class="flex-shrink-0 fw-normal text-muted smaller ms-1" t-att-class="{'o-me-0_5 o-xsmaller': env.inMessage}" t-esc="message.dateSimple"/>
                 </div>
                 <div t-if="message" class="o-mail-SubChannelPreview-lastMessage text-muted fw-normal smaller overflow-hidden d-flex align-items-center bg-inherit">
-                    <img class="rounded object-fit-cover" t-att-src="message.author.avatarUrl" t-att-title="message.authorName" alt="Avatar" style="width: 20px; height: 20px;"/>
+                    <img class="rounded object-fit-cover" t-att-src="message.avatarUrl" t-att-title="message.authorName" alt="Avatar" style="width: 20px; height: 20px;"/>
                     <span class="ms-1 fw-bold flex-shrink-0">
                         <t t-if="message.isSelfAuthored">You</t>
                         <t t-else="" t-esc="message.authorName"/>:
