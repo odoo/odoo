@@ -36,7 +36,7 @@ class PrinterInterface(Interface):
     def get_devices(self):
         # get printers already configured in Cups
         discovered_devices = {
-            name: {"identifier": name, "already-configured": True, **printer}
+            name: {"identifier": name, "already-configured": True, "disconnect_counter": 0, **printer}
             for name, printer in self.conn.getPrinters().items()
         }
 
