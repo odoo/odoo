@@ -58,6 +58,9 @@ Odoo Web tours.
             'web_tour/static/src/views/**/*',
             'web_tour/static/src/widgets/**/*',
         ],
+        # Onboarding tours that can run on the website, loaded by the tour plugin
+        # on frontend pages when such a tour starts.
+        'web_tour.frontend_tours': [],
         'web_tour.assets': [
             'web_tour/static/src/tour_pointer/tour_pointer.js',
             'web_tour/static/src/tour_pointer/tour_pointer.xml',

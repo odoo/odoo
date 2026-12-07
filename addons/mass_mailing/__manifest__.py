@@ -192,7 +192,7 @@
         'mass_mailing.assets_mail_themes': [
             'mass_mailing/static/src/scss/themes/**/*',
         ],
-        'web.assets_frontend': [
+        'web_tour.frontend_tours': [
             'mass_mailing/static/src/js/tours/**/*',
         ],
         'web.assets_tests': [

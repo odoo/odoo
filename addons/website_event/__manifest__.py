@@ -63,8 +63,10 @@
         'web.assets_unit_tests_setup': [
             'website_event/static/src/snippets/**/*.js',
         ],
-        'web.assets_frontend': [
+        'web_tour.frontend_tours': [
             'website_event/static/src/js/tours/**/*',
+        ],
+        'web.assets_frontend': [
             'website_event/static/src/scss/event_templates_common.scss',
             'website_event/static/src/scss/event_templates_list.scss',
             'website_event/static/src/scss/event_templates_page.scss',
