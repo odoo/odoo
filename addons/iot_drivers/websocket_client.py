@@ -5,13 +5,23 @@ import time
 import urllib.parse
 import websocket
 
-from threading import Thread
+from http.cookiejar import DefaultCookiePolicy
+from threading import Thread, local
 
 from odoo.addons.iot_drivers.tools import communication, helpers, system
 from odoo.addons.iot_drivers.tools.system import IOT_IDENTIFIER
 
 _logger = logging.getLogger(__name__)
-websocket.enableTrace(True, level=logging.getLevelName(_logger.getEffectiveLevel()))
+websocket.enableTrace(_logger.isEnabledFor(logging.DEBUG), level=logging.getLevelName(_logger.getEffectiveLevel()))
+
+
+class _ThreadSession(local):
+    def __init__(self):
+        self.session = requests.Session()
+        self.session.cookies.set_policy(DefaultCookiePolicy(allowed_domains=[]))
+
+
+_thread_session = _ThreadSession()
 
 
 @helpers.require_db
@@ -24,7 +34,7 @@ def send_to_controller(params, method="send_websocket", server_url=None):
     """
     request_path = f"{server_url}/iot/box/{method}"
     try:
-        response = requests.post(request_path, json={'params': params}, timeout=5)
+        response = _thread_session.session.post(request_path, json={'params': params}, timeout=5)
         response.raise_for_status()
     except requests.exceptions.RequestException:
         _logger.exception('Could not reach database URL: %s', request_path)
