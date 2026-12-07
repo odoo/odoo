@@ -210,7 +210,7 @@ export class Composer extends Component {
             ),
         });
         this.attachmentUploader = useAttachmentUploader(
-            computed(() => this.thread ?? this.props.composer().message.thread),
+            computed(() => this.thread),
             { composer: this.props.composer }
         );
         this.ui = usePlugin(UIPlugin);
@@ -728,10 +728,6 @@ export class Composer extends Component {
         return !this.compact && this.props.sidebar;
     }
 
-    get showComposerAvatarImage() {
-        return true;
-    }
-
     get thread() {
         return this.props.composer().targetThread;
     }
@@ -796,11 +792,7 @@ export class Composer extends Component {
         }
     }
 
-    onInput(ev) {
-        if (!this.props.composer().isDirty) {
-            this.props.composer().isDirty = true;
-        }
-    }
+    onInput() {}
 
     /**
      * This doesn't work on firefox https://bugzilla.mozilla.org/show_bug.cgi?id=1699743

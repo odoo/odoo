@@ -32,4 +32,3 @@ patch(MessagingMenuCallParticipants.prototype, {
         }
     },
 });
-Object.assign(MessagingMenuCallParticipants.components, { AvatarCard });

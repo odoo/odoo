@@ -2,10 +2,6 @@ import { Composer } from "@mail/core/common/composer";
 import { patch } from "@web/core/utils/patch";
 import { useVoiceRecorder, VoiceRecorderAction } from "./voice_recorder";
 
-patch(Composer, {
-    components: { ...Composer.components },
-});
-
 patch(Composer.prototype, {
     setup() {
         super.setup();

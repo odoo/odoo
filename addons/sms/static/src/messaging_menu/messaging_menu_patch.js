@@ -25,7 +25,6 @@ const messagingMenuPatch = {
             },
             { newWindow: options?.isMiddleClick }
         );
-        this.props.close?.();
     },
     getFailureNotificationName(failure) {
         if (failure.type === "sms") {
