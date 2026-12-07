@@ -307,6 +307,26 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
             '2026-04-07': False,
         })
 
+    @freeze_time('2026-03-19')
+    def test_company_creation_generates_its_public_holidays_only(self):
+        self.company.country_id = self.env.ref('base.be')
+        public_holidays_domain = [('resource_id', '=', False), ('company_id', 'in', self.company.ids)]
+        existing_public_holidays = self.env['resource.calendar.leaves'].search(public_holidays_domain)
+        with patch.dict(config._runtime_options, {'test_enable': False}), \
+                patch.object(modules.module, 'current_test', False):
+            new_company = self.env['res.company'].with_context(install_mode=True).create({
+                'name': 'New Company',
+                'country_id': self.env.ref('base.fr').id,
+            })
+        self.assertEqual(
+            self.env['resource.calendar.leaves'].search(public_holidays_domain), existing_public_holidays,
+        )
+        new_company_holidays = self.env['resource.calendar.leaves'].search([
+            ('resource_id', '=', False),
+            ('company_id', '=', new_company.id),
+        ])
+        self.assertIn("New Year's Day", new_company_holidays.mapped('name'))
+
     @freeze_time('2024-12-01')
     def test_global_leave_keeps_employee_resource_leave(self):
         """

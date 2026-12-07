@@ -27,5 +27,7 @@ class ResCompany(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         companies = super().create(vals_list)
-        self.env['resource.calendar.leaves']._cron_generate_public_holidays()
+        self.env['resource.calendar.leaves'].with_context(
+            allowed_company_ids=companies.ids,
+        )._cron_generate_public_holidays()
         return companies
