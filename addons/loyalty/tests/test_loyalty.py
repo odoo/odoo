@@ -362,3 +362,29 @@ class TestLoyalty(TransactionCase):
         product.invalidate_recordset(['name'])
         self.assertEqual(product.with_context(lang='en_US').name, 'Test Discount EN')
         self.assertEqual(product.with_context(lang='fr_FR').name, 'Test Discount FR')
+
+    def test_default_reward_description_translated(self):
+        self.env['res.lang']._activate_lang('de_DE')
+        self.env['ir.module.module']._load_module_terms(['loyalty'], ['de_DE'])
+        program = self.env['loyalty.program'].with_context(lang='de_DE').create({
+            'name': 'Test Program',
+            'reward_ids': [Command.create({
+                'reward_type': 'discount',
+                'discount_mode': 'percent',
+                'discount': 10,
+                'discount_applicability': 'order',
+            })],
+        })
+        reward = program.reward_ids
+        self.assertEqual(reward.with_context(lang='en_US').description, '10% on your order')
+        self.assertEqual(reward.with_context(lang='de_DE').description, '10% auf Ihre Bestellung')
+        product = reward.discount_line_product_id
+        self.assertEqual(product.with_context(lang='en_US').name, '10% on your order')
+
+        reward.with_context(lang='de_DE').discount = 20
+        self.assertEqual(reward.with_context(lang='en_US').description, '20% on your order')
+        self.assertEqual(reward.with_context(lang='de_DE').description, '20% auf Ihre Bestellung')
+
+        reward.with_context(lang='de_DE').description = 'Eigener Text'
+        self.assertEqual(reward.with_context(lang='de_DE').description, 'Eigener Text')
+        self.assertEqual(reward.with_context(lang='en_US').description, '20% on your order')
