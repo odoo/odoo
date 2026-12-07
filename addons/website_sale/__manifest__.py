@@ -96,6 +96,7 @@
         "web.assets_frontend": [
             "website_sale/static/src/interactions/**/*",
             "website_sale/static/src/snippets/**/*.js",
+            ("remove", "website_sale/static/src/snippets/**/*.edit.js"),
             "website_sale/static/src/scss/product_tile.scss",
             "website_sale/static/src/scss/website_sale.scss",
             "website_sale/static/src/scss/website_sale_frontend.css",
@@ -176,6 +177,7 @@
         "website.assets_inside_builder_iframe": [
             "web/static/lib/bootstrap/scss/_variables.scss",
             "website_sale/static/src/website_builder/**/*.edit.*",
+            "website_sale/static/src/snippets/**/*.edit.js",
         ],
         'website.assets_inside_builder_iframe_tests': [
             'website_sale/static/src/website_builder/**/*.edit.xml',

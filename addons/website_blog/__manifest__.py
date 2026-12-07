@@ -39,6 +39,9 @@
         'web.assets_tests': [
             'website_blog/static/tests/tours/**/*',
         ],
+        'website.assets_inside_builder_iframe': [
+            'website_blog/static/src/interactions/**/*.edit.js',
+        ],
         'web.assets_unit_tests': [
             'website_blog/static/tests/interactions/**/*',
             'website_blog/static/tests/website_builder/**/*',
@@ -49,6 +52,7 @@
         ],
         'web.assets_frontend': [
             'website_blog/static/src/interactions/**/*',
+            ('remove', 'website_blog/static/src/interactions/**/*.edit.js'),
             'website_blog/static/src/scss/website_blog.scss',
             'website_blog/static/src/snippets/**/*.js',
         ],

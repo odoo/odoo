@@ -297,11 +297,14 @@
             'website/static/src/services/google_maps_service.js',
             'website/static/src/utils/**/*',
             ('remove', 'website/static/src/interactions/**/*.edit.js'),
+            ('remove', 'website/static/src/interactions/**/*.edit.xml'),
+            ('remove', 'website/static/src/interactions/**/*.preview.js'),
             # Multi-range is an opt-in feature.
             ('remove', 'website/static/src/interactions/multirange_input.js'),
             # Activated on-demand by website.ripple_effect_js.
             ('remove', 'website/static/src/interactions/ripple_effect.js'),
             ('remove', 'website/static/src/core/website_edit_service.js'),
+            ('remove', 'website/static/src/core/component_interaction_edit.js'),
             ('replace', 'web/static/src/public/public_root_instance.js', 'website/static/src/js/content/website_root_instance.js'),
             'website/static/src/services/frontend/offline_plugin.js',
             'website/static/src/snippets/**/*.js',
@@ -351,6 +354,8 @@
             'portal/static/src/scss/portal.edit.*',
             'google_recaptcha/static/src/xml/recaptcha.xml',
             'website/static/src/**/*.edit.*',
+            'website/static/src/interactions/**/*.preview.js',
+            'website/static/src/core/component_interaction_edit.js',
             'website/static/src/core/website_edit_service.js',
         ],
         'website.assets_inside_builder_iframe_tests': [
