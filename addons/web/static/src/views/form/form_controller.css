@@ -519,32 +519,6 @@
                     /* to define the distance between panel and content */
                     margin-top: 0;
 
-                    /* These elements will appear attached to the tabs */
-                    &.o_field_html {
-                        .note-editor.panel {
-                            border: none;
-                        }
-
-                        .note-editing-area, .o_readonly {
-                            padding: var(--o-bs-card-spacer-y) var(--o-bs-card-spacer-x);
-                            padding-inline: var(--o-horizontal-padding);
-
-                            @media screen and (min-width: 992px), print and (min-width: 190mm) {
-                                padding-inline: calc(var(--o-horizontal-padding) * 2);
-                            }
-                        }
-
-                        .note-editable.panel-body {
-                            padding: 0;
-                        }
-
-                        /* If immediatly followed by an .clearfix element, the note-editor it's the 'only' */
-                        /* tab's element. Reset margins to push the bar at the bottom. */
-                        + .clearfix:last-child {
-                            margin-bottom: calc(var(--o-horizontal-padding) * -1 - var(--o-sheet-vpadding) - var(--o-form-spacing-unit));
-                        }
-                    }
-
                     /* Full width on first x2many or on second x2many if first is invisible */
                     &:not(.o_group), &.o_invisible_modifier {
                         .o_field_x2many.o_field_x2many_list .o_list_renderer {
