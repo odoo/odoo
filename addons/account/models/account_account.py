@@ -782,6 +782,8 @@ class AccountAccount(models.Model):
             ('date', '>=', fields.Date.add(fields.Date.today(), days=-365 * 2)),
         ]
         company = self.env['res.company'].browse(company_id)
+        if company.account_cash_basis_base_account_id:
+            domain.append(('account_id', '!=', company.account_cash_basis_base_account_id.id))
 
         query = self.env['account.move.line']._search(domain, bypass_access=True)
         query.groupby = query.table.account_id.id
