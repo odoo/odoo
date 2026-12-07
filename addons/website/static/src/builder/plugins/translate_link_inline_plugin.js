@@ -6,7 +6,7 @@ export class TranslateLinkInlinePlugin extends Plugin {
     static id = "translateLinkInline";
     /** @type {import("plugins").WebsiteResources} */
     resources = {
-        create_link_handlers: (linkEl) => linkEl.classList.add("o_translate_inline"),
+        create_link_handlers: (linkEl) => this.markLinkTranslateInline(linkEl),
         before_insert_processors: (container) => {
             this.markTranslateInline(container);
             return container;
@@ -23,7 +23,7 @@ export class TranslateLinkInlinePlugin extends Plugin {
                 // whose navbar links are inside `.o_not_editable`.
                 const closestNotEditableEl = linkEl.closest(".o_not_editable");
                 if (!closestNotEditableEl) {
-                    linkEl.classList.add("o_translate_inline");
+                    this.markLinkTranslateInline(linkEl);
                 }
             }
         },
@@ -31,6 +31,12 @@ export class TranslateLinkInlinePlugin extends Plugin {
 
     markTranslateInline(containerEl) {
         for (const linkEl of containerEl.querySelectorAll("a")) {
+            this.markLinkTranslateInline(linkEl);
+        }
+    }
+
+    markLinkTranslateInline(linkEl) {
+        if (!linkEl.hasAttribute("type") && !linkEl.hasAttribute("role")) {
             linkEl.classList.add("o_translate_inline");
         }
     }
