@@ -915,7 +915,7 @@ patch(PosOrder.prototype, {
             }
             const points = this._getRealCouponPoints(couponProgram.coupon_id);
             for (const reward of program.reward_ids) {
-                if (points < reward.required_points) {
+                if (this._hasNotEnoughPoints(reward, points)) {
                     continue;
                 }
                 // Skip already applied rewards: 'coupons' programs, and non-payment
@@ -984,7 +984,8 @@ patch(PosOrder.prototype, {
      * @returns True if everything went right or an error message
      */
     _applyReward(reward, coupon_id, args) {
-        if (this._getRealCouponPoints(coupon_id) < reward.required_points) {
+        const realPoints = this._getRealCouponPoints(coupon_id);
+        if (this._hasNotEnoughPoints(reward, realPoints)) {
             return _t("There are not enough points on the coupon to claim this reward.");
         }
         if (reward.is_global_discount) {
@@ -1615,5 +1616,10 @@ patch(PosOrder.prototype, {
     isSaleDisallowed(values, options) {
         // Allow gift cards to be added to a refund
         return super.isSaleDisallowed(values, options) && !options.eWalletGiftCardProgram;
+    },
+    _hasNotEnoughPoints(reward, points) {
+        return ["ewallet", "gift_card"].includes(reward.program_id.program_type)
+            ? points <= 0
+            : points < reward.required_points;
     },
 });
