@@ -548,16 +548,21 @@ export class DiscussChannel extends models.ServerModel {
             BusBus._sendone(
                 self,
                 "mail.record/insert",
-                new mailDataHelpers.Store(MailMessage.browse(message.id), {
-                    linkedSubChannel: mailDataHelpers.Store.one(subChannels, [
-                        "last_interest_dt",
-                        "name",
-                        mailDataHelpers.Store.one(
-                            "parent_channel_id",
-                            makeKwArgs({ only_id: true })
-                        ),
-                    ]),
-                }).get_result()
+                new mailDataHelpers.Store(
+                    MailMessage.browse(message.id),
+                    makeKwArgs({
+                        extra_fields: {
+                            linkedSubChannel: mailDataHelpers.Store.one(subChannels, [
+                                "last_interest_dt",
+                                "name",
+                                mailDataHelpers.Store.one(
+                                    "parent_channel_id",
+                                    makeKwArgs({ only_id: true })
+                                ),
+                            ]),
+                        },
+                    })
+                ).get_result()
             );
         }
         this.message_post(
