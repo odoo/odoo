@@ -178,7 +178,8 @@ export class MessagingMenu extends Component {
         );
         // On search term change: update the search state.
         useEffect(() => {
-            this.messageSearch.searchTerm.set(this.state().searchTerm);
+            const isMessageTab = this.state().activeTab.recordType === "mail.message";
+            this.messageSearch.searchTerm.set(isMessageTab ? this.state().searchTerm : "");
         });
         this.hasTouch = hasTouch;
         onClickIntent(this.navRef, (ev) => {

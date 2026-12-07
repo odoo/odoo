@@ -1217,6 +1217,69 @@ test("Can quick search when more than 20 items", async () => {
     expect(".o-mail-MessagingMenu-tabContent").toHaveText('No results for "no threads".'); // tab should contain only this text
 });
 
+test("searching in the channels fetches the matching channels once", async () => {
+    const pyEnv = await startServer();
+    for (let id = 1; id <= 20; id++) {
+        pyEnv["discuss.channel"].create({ name: `channel${id}` });
+    }
+    pyEnv["discuss.channel"].create({ name: "Nice channel" });
+    await start();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
+    await waitFor(".o-mail-NotificationItem:count(20)");
+    listenStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
+    await insertText(".o-mail-MessagingMenu input", "nice");
+    await waitFor(".o-mail-NotificationItem-name:text('Nice channel'):count(1)");
+    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
+    await animationFrame();
+    expect.verifySteps([]);
+});
+
+test("switching tabs does not search the new tab with the previous term", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write(serverState.userId, { notification_type: "inbox" });
+    for (let id = 1; id <= 21; id++) {
+        pyEnv["discuss.channel"].create({ name: `channel${id}` });
+        const partnerId = pyEnv["res.partner"].create({ name: `partner${id}` });
+        const messageId = pyEnv["mail.message"].create({
+            author_id: partnerId,
+            body: `message${id}`,
+            model: "res.partner",
+            needaction: true,
+            res_id: partnerId,
+        });
+        pyEnv["mail.notification"].create({
+            mail_message_id: messageId,
+            notification_status: "sent",
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        });
+    }
+    await start();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
+    await waitFor(".o-mail-NotificationItem:count(20)");
+    listenStoreFetch([
+        "/mail/messaging_menu/discuss.channel/load_more",
+        "/mail/messaging_menu/mail.message/load_more",
+    ]);
+    await contains(".o-mail-MessagingMenu-tab[data-id='notification']").click();
+    await waitStoreFetch("/mail/messaging_menu/mail.message/load_more");
+    await waitFor(".o-mail-NotificationItem:count(20)");
+    await insertText(".o-mail-MessagingMenu input", "hello");
+    await waitStoreFetch("/mail/messaging_menu/mail.message/load_more");
+    await contains(".o-mail-MessagingMenu-tab[data-id='channel']").click();
+    await waitFor(".o-mail-NotificationItem:count(20)");
+    await animationFrame();
+    await animationFrame();
+    expect.verifySteps([]);
+    await insertText(".o-mail-MessagingMenu input", "nice");
+    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
+    await contains(".o-mail-MessagingMenu-tab[data-id='notification']").click();
+    await waitFor(".o-mail-NotificationItem:count(20)");
+    await animationFrame();
+    await animationFrame();
+    expect.verifySteps([]);
+});
+
 test("failure is removed from messaging menu when message is deleted", async () => {
     const pyEnv = await startServer();
     const recipientId = pyEnv["res.partner"].create({ name: "James" });
@@ -1318,10 +1381,7 @@ test("preserve message link formatting in messaging menu", async () => {
 
 test("allow tab navigation in messaging menu", async () => {
     const pyEnv = await startServer();
-    pyEnv["discuss.channel"].create([
-        { name: "R&D" },
-        { name: "General" },
-    ]);
+    pyEnv["discuss.channel"].create([{ name: "R&D" }, { name: "General" }]);
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
     await waitFor(".o-mail-NotificationItem:has(:text('General'))");
