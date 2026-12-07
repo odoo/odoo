@@ -572,12 +572,7 @@ class PosConfig(models.Model):
     @api.depends('payment_method_ids.account_bank_statement_id.balance_end')
     def _compute_current_cash_register_balance(self):
         for pos_config in self:
-            cash_method = pos_config.payment_method_ids.filtered(lambda pm: pm.type == 'cash')
-            if cash_method:
-                balance = cash_method.journal_id.current_statement_balance
-                pos_config.current_cash_register_balance = balance
-            else:
-                pos_config.current_cash_register_balance = 0
+            pos_config.current_cash_register_balance = pos_config._get_opening_balance()
 
     @api.depends('session_ids')
     def _compute_current_session_user(self):
@@ -1473,7 +1468,8 @@ class PosConfig(models.Model):
         cash_pm = self.sudo()._get_cash_payment_method()
         if not cash_pm:
             return 0
-        amount = cash_pm.journal_id.current_statement_balance
+        journal = cash_pm.journal_id
+        amount = journal.with_company(journal.company_id).current_statement_balance
         return amount or 0
 
     def _get_cash_payment_method(self):
