@@ -16,6 +16,7 @@ import {
     resize,
     rightClick as hootRightClick,
     test,
+    waitFor,
 } from "@odoo/hoot";
 import {
     assignTestEnv,
@@ -961,6 +962,30 @@ export async function openMessagingMenu(tabId) {
             `.o-mail-MessagingMenuInDropdown .o-mail-MessagingMenu-tab[data-id='${id}'].active`
         );
     }
+}
+
+/**
+ * Checks that the `filter` chip of the open messaging menu tab only shows the items named
+ * `filteredNames`, and that "All" shows the items named `allNames` again.
+ *
+ * @param {string} filter
+ * @param {string[]} filteredNames
+ * @param {string[]} allNames
+ */
+export async function assertMessagingMenuFilter(filter, filteredNames, allNames) {
+    const assertItems = async (names) => {
+        await waitFor(`.o-mail-NotificationItem:count(${names.length})`);
+        for (const name of names) {
+            await waitFor(`.o-mail-NotificationItem:has(:text('${name}')):count(1)`);
+        }
+    };
+    await assertItems(allNames);
+    await click(`button:text('${filter}')`);
+    await waitFor(`button.o-active:text('${filter}'):count(1)`);
+    await assertItems(filteredNames);
+    await click("button:text('All')");
+    await waitFor("button.o-active:text('All'):count(1)");
+    await assertItems(allNames);
 }
 
 export async function hover(selector) {
