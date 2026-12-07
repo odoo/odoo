@@ -638,9 +638,13 @@ class AccountEdiCii(models.AbstractModel):
 
     def _cii_get_ship_to_trade_party_node(self, vals):
         partner_shipping = vals['partner_shipping']
+        if partner_shipping.name:
+            name = partner_shipping.display_name
+        else:
+            name = partner_shipping.commercial_partner_id.display_name
         return self._cii_get_partner_trade_party_node(vals, {
             'gln': partner_shipping.global_location_number or None,
-            'name': partner_shipping.name,
+            'name': name,
             'partner_specified_legal_organization': False,
             'partner_specified_legal_organization_scheme': None,
             'contact_values': {
