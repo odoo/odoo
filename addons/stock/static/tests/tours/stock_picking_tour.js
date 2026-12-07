@@ -260,12 +260,13 @@ registry.category('web_tour.tours').add('test_inventory_adjustment_apply_all', {
         trigger: '.o_list_button_add',
         run: "click",
     },
-    // Wait for the new row to be rendered
+    // Wait for the first line to be saved (back in readonly): until then, it is
+    // still the line in edition, the new one is only added afterwards
     {
-        trigger : ".o_data_row:eq(1)",
+        trigger: '.o_data_row:not(.o_selected_row) td[name=product_id]:contains("Product 1")',
     },
     {
-        trigger: 'div[name=product_id] input',
+        trigger: '.o_selected_row div[name=product_id] input',
         run: "edit Product 2",
     },
     {
