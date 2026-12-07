@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.addons.mail.tests.common import MailCommon
+from odoo.addons.mail.tools.parser import parse_res_ids
 from odoo.tests import tagged, users
 
 
@@ -249,3 +250,12 @@ class TestMailUtils(MailCommon):
 
         existing = self.env["mail.alias.domain"].search([('name', '=', 'test.migration.com')])
         self.assertEqual(len(existing), 1, 'Should not migrate twice')
+
+    def test_parse_res_ids(self):
+        long_ids = list(range(1, 20001))  # once written out, over the 100KiB literal_eval limit
+        for res_ids, expected in [
+            (repr(long_ids), long_ids),
+            ('(1, 2)', (1, 2)),
+        ]:
+            with self.subTest(res_ids=res_ids[:20]):
+                self.assertEqual(parse_res_ids(res_ids, self.env), expected)
