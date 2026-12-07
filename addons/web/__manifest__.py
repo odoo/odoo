@@ -491,6 +491,7 @@ This module provides the core of the Odoo Web Client.
             'web/static/src/core/errors/error_utils.js',
             'web/static/src/core/network/rpc.js',
             'web/static/src/core/utils/ui.js',
+            'web/static/src/core/utils/scrolling.js',
             'web/static/src/core/utils/functions.js',
             'web/static/src/core/utils/patch.js',
             'web/static/src/core/utils/arrays.js',
