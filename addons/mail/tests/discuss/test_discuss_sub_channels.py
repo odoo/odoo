@@ -5,7 +5,7 @@ from odoo import Command, fields
 import json
 from datetime import datetime, timedelta
 from freezegun import freeze_time
-from unittest.mock import ANY, patch
+from unittest.mock import patch
 
 from odoo.tests.common import HttpCase, new_test_user
 from odoo.exceptions import UserError, ValidationError
@@ -297,31 +297,24 @@ class TestDiscussSubChannels(HttpCase):
             (json.loads(notif.channel), json.loads(notif.message))
             for notif in self.env["bus.bus"].sudo().search([])
         ]
+        payload = next(
+            notif["payload"]
+            for channel, notif in notifications
+            if channel == [self.env.cr.dbname, "discuss.channel", self.general.id]
+            and notif["type"] == "mail.record/insert"
+            and "mail.message" in notif["payload"]
+        )
+        message_vals = payload["mail.message"][0]
+        self.assertEqual(message_vals["id"], self.general_message.id)
+        self.assertEqual(message_vals["author_id"], self.general_message.author_id.id)
+        self.assertEqual(message_vals["body"], ["markup", "<p>Hello there!</p>"])
+        self.assertEqual(message_vals["linkedSubChannel"], sub_channel.id)
         self.assertIn(
-            (
-                [self.env.cr.dbname, "discuss.channel", self.general.id],
-                {
-                    "type": "mail.record/insert",
-                    "payload": {
-                        "mail.message": [
-                            {
-                                "id": self.general_message.id,
-                                "linkedSubChannel": sub_channel.id,
-                            },
-                        ],
-                        "discuss.channel": [
-                            {
-                                "id": sub_channel.id,
-                                "last_interest_dt": fields.Datetime.to_string(
-                                    sub_channel.last_interest_dt,
-                                ),
-                                "name": sub_channel.name,
-                                "parent_channel_id": self.general.id,
-                            },
-                        ],
-                        "__store_version__": ANY,
-                    },
-                },
-            ),
-            notifications,
+            {
+                "id": sub_channel.id,
+                "last_interest_dt": fields.Datetime.to_string(sub_channel.last_interest_dt),
+                "name": sub_channel.name,
+                "parent_channel_id": self.general.id,
+            },
+            payload["discuss.channel"],
         )
