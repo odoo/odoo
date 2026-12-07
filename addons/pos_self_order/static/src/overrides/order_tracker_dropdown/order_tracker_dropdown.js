@@ -40,9 +40,6 @@ patch(OrderTrackerDropdown.prototype, {
                     ongoing: this.pos.models["pos.order"].filter(
                         (o) => o.source == "mobile" && o.state == "draft"
                     ).length,
-                    done: this.pos.models["pos.order"].filter(
-                        (o) => o.source == "mobile" && ["paid", "done"].includes(o.state)
-                    ).length,
                     onToggle: () => this.snoozeSelfOrdering(),
                     isChecked: !activeSnooze?.id,
                     counter: this.selfSnoozeCountdown(),
