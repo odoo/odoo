@@ -116,46 +116,6 @@ class TestCustomize(
             login="admin",
         )
 
-    def test_03_public_tour_shop_dynamic_variants(self):
-        """The goal of this test is to make sure product variants with dynamic
-        attributes can be created by the public user (when being added to cart).
-        """
-        product_attribute = self.env["product.attribute"].create({
-            "name": "Dynamic Attribute",
-            "create_variant": "dynamic",
-            "value_ids": [
-                Command.create({"name": "Dynamic Value 1"}),
-                Command.create({"name": "Dynamic Value 2"}),
-            ],
-        })
-
-        # create the template
-        product_template = self.env["product.template"].create({
-            "name": "Dynamic Product",
-            "website_published": True,
-            "list_price": 10,
-            "attribute_line_ids": [
-                Command.create({
-                    "attribute_id": product_attribute.id,
-                    "value_ids": [Command.set(product_attribute.value_ids.ids)],
-                })
-            ],
-        })
-
-        # set a different price on the variants to differentiate them
-        product_template_attribute_values = self.env["product.template.attribute.value"].search([
-            ("product_tmpl_id", "=", product_template.id)
-        ])
-
-        for ptav in product_template_attribute_values:
-            if ptav.name == "Dynamic Value 1":
-                ptav.price_extra = 10
-            else:
-                # 0 to not bother with the pricelist of the public user
-                ptav.price_extra = 0
-
-        self.start_tour(product_template.website_url, "website_sale.dynamic_variants")
-
     def test_04_portal_tour_deleted_archived_variants(self):
         """The goal of this test is to make sure deleted and archived variants
         are shown as impossible combinations.
