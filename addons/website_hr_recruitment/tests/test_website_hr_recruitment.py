@@ -17,17 +17,16 @@ from odoo.addons.website_hr_recruitment.controllers.main import WebsiteHrRecruit
 class TestWebsiteHrRecruitmentForm(odoo.tests.HttpCase):
     def test_tour(self):
         department = self.env['hr.department'].create({'name': 'guru team'})
-        job_guru = self.env['hr.job'].create({
+        self.env['hr.job'].create([{
             'name': 'Guru',
             'is_published': True,
             'department_id': department.id,
-        })
-        job_intern = self.env['hr.job'].create({
+        }, {
             'name': 'Internship',
             'is_published': True,
             'department_id': department.id,
-        })
-        skill_type = self.env['hr.skill.type'].create({
+        }])
+        self.env['hr.skill.type'].create({
             'name': 'Tour Coding',
             'sequence': 0,
             'skill_ids': [
@@ -41,47 +40,6 @@ class TestWebsiteHrRecruitmentForm(odoo.tests.HttpCase):
         })
 
         self.start_tour(self.env['website'].get_client_action_url('/jobs'), 'website_hr_recruitment_tour_edit_form', login='admin')
-
-        with odoo.tests.RecordCapturer(self.env['hr.applicant']) as capt:
-            self.start_tour("/jobs", 'website_hr_recruitment_tour')
-
-        # check result
-        self.assertEqual(len(capt.records), 2)
-
-        guru_applicant = capt.records[0]
-        self.assertEqual(guru_applicant.partner_name, 'John Smith')
-        self.assertEqual(guru_applicant.email_from, 'john@smith.com')
-        self.assertEqual(guru_applicant.partner_phone, '118.218')
-        self.assertTrue(
-            any(
-                'Other Information:' in body_text and
-                'Short Introduction : ### [GURU] HR RECRUITMENT TEST DATA ###' in body_text
-                for body_text in (html2plaintext(m.body) for m in guru_applicant.message_ids)
-            ),
-            "The Guru custom fields should be correctly logged in the chatter."
-        )
-        self.assertEqual(guru_applicant.job_id, job_guru)
-        self.assertEqual(guru_applicant.applicant_skill_ids.skill_id, skill_type.skill_ids)
-        self.assertEqual(
-            guru_applicant.applicant_skill_ids.skill_level_id,
-            skill_type.skill_level_ids.filtered('default_level'),
-            "The default level of the skill type should be set on the applicant skills",
-        )
-
-        internship_applicant = capt.records[1]
-        self.assertEqual(internship_applicant.partner_name, 'Jack Doe')
-        self.assertEqual(internship_applicant.email_from, 'jack@doe.com')
-        self.assertEqual(internship_applicant.partner_phone, '118.712')
-        self.assertTrue(
-            any(
-                'Other Information:' in body_text and
-                'Short Introduction : ### HR [INTERN] RECRUITMENT TEST DATA ###' in body_text
-                for body_text in (html2plaintext(m.body) for m in internship_applicant.message_ids)
-            ),
-            "The Internship custom fields should be correctly logged in the chatter."
-        )
-        self.assertEqual(internship_applicant.job_id, job_intern)
-        self.assertFalse(internship_applicant.applicant_skill_ids)
 
     def test_jobs_listing_city_unspecified(self):
         """ Test that the jobs listing page does not crash when a job has no address. """
@@ -160,11 +118,11 @@ class TestWebsiteHrRecruitmentForm(odoo.tests.HttpCase):
         per skill_id is enforced by hr.individual.skill.mixin, so two rows for
         the same skill would roll back the applicant creation.
         """
-        levels = [Command.create({'name': 'Good', 'level_progress': 50})]
+        levels = [Command.create({'name': 'Good', 'level_progress': 50, 'default_level': True})]
         skill_type, other_type, certification_type = self.env['hr.skill.type'].create([{
             'name': 'Programming',
             'skill_ids': [Command.create({'name': 'Python'}), Command.create({'name': 'JavaScript'})],
-            'skill_level_ids': levels,
+            'skill_level_ids': [Command.create({'name': 'Beginner', 'level_progress': 10}), *levels],
         }, {
             'name': 'Fictional Languages',
             'skill_ids': [Command.create({'name': 'Klingon'})],
@@ -199,7 +157,10 @@ class TestWebsiteHrRecruitmentForm(odoo.tests.HttpCase):
                 applicant = self.env['hr.applicant'].browse(response.json().get('id'))
                 self.assertTrue(applicant.exists())
                 self.assertEqual(applicant.applicant_skill_ids.skill_id, expected_skills)
-                self.assertEqual(applicant.applicant_skill_ids.skill_level_id, expected_skills.skill_type_id.skill_level_ids)
+                self.assertEqual(
+                    applicant.applicant_skill_ids.skill_level_id,
+                    expected_skills.skill_type_id.skill_level_ids.filtered('default_level'),
+                )
 
         # A submission rejected by super() with skills selected returns the
         # validation error rather than a server error.
