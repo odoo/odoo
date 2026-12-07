@@ -20,6 +20,7 @@ export class Settings extends Record {
     }
 
     messageSound = this.localStorage(true);
+    useAdvancedComposer = this.localStorage(false);
     useCallAutoFocus = this.localStorage(true);
 
     // Voice settings

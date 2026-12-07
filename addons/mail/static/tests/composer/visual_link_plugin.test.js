@@ -145,7 +145,7 @@ test("html composer does not linkify URLs of inline code on post", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await insertTextInComposer(".o-mail-Composer", "see `https://www.odoo.com` please");
     await contains(".o-mail-Composer-html code.o_inline_code");

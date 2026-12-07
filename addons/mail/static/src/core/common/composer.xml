@@ -64,7 +64,7 @@
                         <t t-if="this.moreAction()" t-call="mail.Composer.moreActions"/>
                     </div>
                     <div class="position-relative flex-grow-1 min-w-0" t-att-class="{ 'text-muted': this.props.composer().restoredFromFullComposer }" t-on-click="(ev) => this.markEventHandled(ev, 'composer.onClickInput')">
-                        <Wysiwyg t-key="this.composerService.htmlEnabled" class="'w-100 min-w-0 text-break overflow-auto'" config="this.wysiwygConfig" onLoad.bind="this.onLoadWysiwyg"/>
+                        <Wysiwyg t-key="this.advancedComposerActive()" class="'w-100 min-w-0 text-break overflow-auto'" config="this.wysiwygConfig" onLoad.bind="this.onLoadWysiwyg"/>
                     </div>
                     <t t-call="mail.Composer.quickActions"/>
                 </div>
