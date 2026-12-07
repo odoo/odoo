@@ -75,6 +75,28 @@ describe("header blur option", () => {
         await waitSidebarUpdated();
         expect("[data-label='Blur']").toBeVisible();
     });
+
+    test("the blur option is hidden for an opaque header background when the header is over the content", async () => {
+        const { waitSidebarUpdated } = await setupWebsiteBuilder("", {
+            openEditor: true,
+            headerContent,
+            styleContent: `
+                #wrapwrap > header nav { --menu-custom: rgb(255, 0, 0); }
+                /* Copied from website.scss (#wrapwrap.o_header_overlay block):
+                   in "Over the content" mode the nav is forced to render
+                   transparent. Hoot does not load website.scss, so keep this in
+                   sync with it. */
+                #wrapwrap.o_header_overlay > header:not(.o_header_affixed):not(.o_header_sidebar) > .navbar {
+                    background-color: transparent !important;
+                    background-image: none !important;
+                }`,
+            onIframeLoaded: (iframe) =>
+                iframe.contentDocument.querySelector("#wrapwrap").classList.add("o_header_overlay"),
+        });
+        await contains(":iframe #wrapwrap > header").click();
+        await waitSidebarUpdated();
+        expect("[data-label='Blur']").not.toHaveCount();
+    });
 });
 
 describe("header width option", () => {

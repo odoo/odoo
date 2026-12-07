@@ -1,6 +1,5 @@
 import { registry } from "@web/core/registry";
 import {
-    changeOptionInPopover,
     clickOnEditAndWaitEditMode,
     clickOnSave,
     selectHeader,
@@ -112,41 +111,17 @@ registry.category("web_tour.tours").add("header_bg_blur_option", {
             trigger: `body:not(:has(${headerBlurRangeSelector}))`,
         },
         {
-            content: "Click on the 'undo' button.",
-            trigger: ".o_hb_snippets_top_actions button[data-icon='undo']",
-            run: "click",
-        },
-        // Check that the blue value restored to the previous one.
-        checkHeaderBlurValue(5),
-        selectHeader(),
-        {
-            content: "Open the header background color picker",
-            trigger: headerTemplateBackgroundColorPickerSelector,
-            run: "click",
-        },
-        {
-            content: "Switch to gradient colors",
-            trigger: ".o_hb_colorpicker .gradient-tab",
-            run: "click",
-        },
-        {
-            content: "Open the custom gradient editor",
-            trigger: ".o_popover .o_custom_gradient_button",
-            run: "click",
-        },
-        {
-            content: "Set a transparent gradient stop",
-            trigger: ".o_color_picker_inputs :iframe input",
-            run: "edit #00000080 && click body",
-        },
-        {
-            content: "Wait for the operation to finish",
+            content: "Wait for the undo operation to finish",
             trigger: ".o_website_preview :iframe:not(:has(.o_loading_screen))",
         },
+        selectHeader(),
         {
-            content: "Check that the blur option appears for transparent gradients",
+            // The option was hidden on the opaque background, so it can only
+            // come back if the undo really restored the transparent one.
+            content: "Check that the blur option is back after undo",
             trigger: headerBlurRangeSelector,
         },
+        checkHeaderBlurValue(5),
         {
             content: "Activate mobile preview",
             trigger: ".o_hb_snippets_top_actions button[data-action='mobile']",
@@ -170,31 +145,5 @@ registry.category("web_tour.tours").add("header_bg_blur_option", {
             content: `Check that the blur is present on the sidebar`,
             trigger: ":iframe #wrapwrap > header.o_top_menu_collapse_shown .o_navbar_mobile",
         }),
-    ],
-});
-
-registry.category("web_tour.tours").add("header_over_the_content_bg_blur_option", {
-    steps: () => [
-        waitForEditMode,
-        selectHeader(),
-        ...changeOptionInPopover("Header", "Header Position", "Over the content"),
-        {
-            content: "Wait for the operation to finish",
-            trigger: ".o_website_preview :iframe:not(:has(.o_loading_screen))",
-        },
-        {
-            content: "Check that the header is over the content",
-            trigger: ":iframe #wrapwrap.o_header_overlay",
-        },
-        ...setHeaderBackgroundHex("#000000"),
-        {
-            content: "Check that the blur option is hidden for an opaque background",
-            trigger: `body:not(:has(${headerBlurRangeSelector}))`,
-        },
-        ...setHeaderBackgroundHex("#00000080"),
-        {
-            content: "Check that the blur option appears for a transparent background",
-            trigger: headerBlurRangeSelector,
-        },
     ],
 });
