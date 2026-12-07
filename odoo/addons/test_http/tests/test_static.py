@@ -483,6 +483,7 @@ class TestHttpStatic(TestHttpStaticCommon):
             assert_content=b'non base64 value',
         )
 
+<<<<<<< 4bb160b70ef103e2d651c4c3b481b1601f7a5896
     def test_static26_content_from_db_datas_with_url(self):
         self.env['ir.config_parameter'].set_str('ir_attachment.location', 'db')
         attachment = self.env.ref('test_http.gizeh_png')
@@ -523,6 +524,12 @@ class TestHttpStatic(TestHttpStaticCommon):
             assert_content=attachment.raw,
         )
 
+||||||| 73d6ad70c02d598faad07be14978f2cb2471ab4e
+=======
+    def test_static25_users_cant_force_mimetype(self):
+        self.assertDownloadGizeh('/web/image/test_http.gizeh_png?mimetype=image/jpeg')
+
+>>>>>>> 10cf7e164672e2010bd7770d17847aa7e37f6191
 
 @tagged('post_install', '-at_install')
 class TestHttpStaticLogo(TestHttpStaticCommon):
