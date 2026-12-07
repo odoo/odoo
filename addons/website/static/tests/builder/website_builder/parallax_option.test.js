@@ -1,10 +1,10 @@
 import { expect, test } from "@odoo/hoot";
-import { contains } from "@web/../tests/web_test_helpers";
+import { contains, onRpc } from "@web/../tests/web_test_helpers";
 import {
     defineWebsiteModels,
     setupWebsiteBuilder,
 } from "@website/../tests/builder/website_helpers";
-import { waitFor } from "@odoo/hoot-dom";
+import { animationFrame, queryOne, waitFor } from "@odoo/hoot-dom";
 
 defineWebsiteModels();
 
@@ -63,6 +63,58 @@ test("changing the scroll effect moves the image filter data and the modified cl
     expect(":iframe section .s_parallax_bg").toHaveCount(0);
     expect(":iframe section").toHaveClass("o_modified_image_to_save");
     expect(":iframe section").toHaveAttribute("data-gl-filter", "blur");
+});
+
+test("choosing a moving scroll effect runs the parallax script in edit mode", async () => {
+    await setupWebsiteAndOpenParallaxOptions({}, { interactions: ["website.parallax"] });
+    await contains("[data-action-value='top']").click();
+    await animationFrame();
+    const bgEl = ":iframe section .s_parallax_bg";
+    expect(bgEl).toHaveStyle("top", { inline: true });
+    expect(bgEl).toHaveStyle("bottom", { inline: true });
+    expect(bgEl).toHaveStyle("transform", { inline: true });
+});
+
+test("parallax script styles neither mark the page as changed nor get saved", async () => {
+    const savedViews = [];
+    onRpc("ir.ui.view", "save", ({ args }) => {
+        savedViews.push(args[1]);
+        return true;
+    });
+    const backgroundImageUrl = "url('/web/image/123/transparent.png')";
+    await setupWebsiteBuilder(
+        `
+        <section class="parallax" data-scroll-background-ratio="1.5" style="height: 500px;">
+            <span class="s_parallax_bg_wrap">
+                <span class="s_parallax_bg oe_img_bg o_bg_img_center" style="background-image: ${backgroundImageUrl};"></span>
+            </span>
+        </section>
+        <div style="height: 2000px;"></div>`,
+        { interactions: ["website.parallax"] }
+    );
+    const bgEl = queryOne(":iframe section .s_parallax_bg");
+    const initialTransform = bgEl.style.transform;
+    expect(initialTransform).not.toBe("");
+
+    const iframeWindow = bgEl.ownerDocument.defaultView;
+    iframeWindow.scrollTo(0, 200);
+    bgEl.ownerDocument.dispatchEvent(new Event("scroll"));
+    await animationFrame();
+    expect(bgEl.style.transform).not.toBe(initialTransform);
+    expect(":iframe #wrap").not.toHaveClass("o_dirty");
+
+    await contains(":iframe section").click();
+    await contains("[data-label='Scroll Effect'] button.o-dropdown").click();
+    await contains("[data-action-value='bottom']").click();
+    await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+    expect(savedViews).toHaveLength(1);
+    const savedEl = document.createElement("div");
+    savedEl.innerHTML = savedViews[0];
+    const savedBgEl = savedEl.querySelector(".s_parallax_bg");
+    expect(savedBgEl.style.backgroundImage).not.toBe("");
+    expect(savedBgEl.style.top).toBe("");
+    expect(savedBgEl.style.bottom).toBe("");
+    expect(savedBgEl.style.transform).toBe("");
 });
 
 test("remove parallax changes editing element", async () => {
