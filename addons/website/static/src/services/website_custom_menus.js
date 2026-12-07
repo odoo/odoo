@@ -61,7 +61,7 @@ export const websiteCustomMenus = {
                                 ...website.currentWebsite.metadata.contentMenus.map(
                                     (menu, index) => ({
                                         ...section,
-                                        name: _t("Edit %s", menu[0]),
+                                        name: _t("Edit %s...", menu[0]),
                                         dynamicProps: { rootID: parseInt(menu[1], 10) },
                                         // Prevent a 't-foreach' duplicate key on menus template.
                                         id: `${section.id}-${index}`,
