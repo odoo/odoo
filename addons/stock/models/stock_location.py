@@ -329,7 +329,7 @@ class StockLocation(models.Model):
 
         putaway_location = None
         locations = self.env.context.get("locations")
-        if not locations:
+        if not locations and (putaway_rules or self.usage == 'view'):
             locations = self.child_internal_location_ids
         if putaway_rules:
             # get current product qty (qty in current quants and future qty on assigned ml) of all child locations
