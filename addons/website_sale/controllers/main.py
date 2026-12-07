@@ -265,9 +265,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
         in_stock=None,
         **post,
     ):
-        not_reload_request = request.httprequest.path != "/shop/reload"
+        not_reload_request = not post.get("reload")
         website = self.env.website
-        if not_reload_request and not website.has_ecommerce_access():
+        if not website.has_ecommerce_access():
             return request.redirect(f"/web/login?redirect={request.httprequest.path}")
 
         post = {k: v for k, v in post.items() if not k.startswith("_")}
@@ -275,13 +275,21 @@ class WebsiteSale(payment_portal.PaymentPortal):
         category = category or ProductCategory
         if category.website_id.id not in (website.id, False):
             category = ProductCategory
-        if category:
-            path = category.website_url + (f"/page/{page}" if page else "")
+        slug = self.env["ir.http"]._slug
+        # 308 rewrites can change the order of the path's parameters and add characters before, after
+        # & inbetween them. This means we can't check the order of the categories or if they are
+        # in excess, because it would lead to infinite redirection if the new 308 url does not match.
+        # We instead check that all categories are present, because that cannot be changed by 308 rewrites.
+        if (
+            not_reload_request and
+            category and
+            any(slug(cat) not in request.httprequest.path for cat in category.parents_and_self[-5:])
+        ):
             # Redirect to the canonical category URL if the category's parents weren't
             # correctly included in the path.
-            if not_reload_request and path != request.httprequest.path:
-                url = urlparse(request.httprequest.url)
-                return request.redirect(url._replace(path=path).geturl(), code=301)
+            path = self.env["ir.http"]._url_for(category.website_url + (f"/page/{page}" if page else ""))
+            url = urlsplit(request.httprequest.url)
+            return request.redirect(url._replace(path=path).geturl(), code=301)
 
         try:
             min_price = float(min_price)
@@ -662,8 +670,10 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
     @route(["/shop/reload"], type="jsonrpc", auth="public", website=True)
     def shop_reload(self, *args, category=None, **kwargs):
+        if not self.env.website.has_ecommerce_access():
+            raise NotFound
         category = self.env["product.public.category"].browse(category and int(category)).exists()
-        response = self.shop(*args, category=category, **kwargs)
+        response = self.shop(*args, category=category, reload=True, **kwargs)
         html_content = response.render()
         product_count = response.qcontext.get("search_count", 0)
 
