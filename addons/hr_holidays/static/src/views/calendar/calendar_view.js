@@ -6,14 +6,12 @@ import { TimeOffCalendarRenderer, TimeOffDashboardCalendarRenderer } from "./cal
 
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
-import { useService } from "@web/core/utils/hooks";
 import { onWillStart } from "@odoo/owl";
 import { HrHolidaysSearchModel } from "@hr_holidays/search/hr_holidays_search_model";
 
 class TimeOffCalendarControllerHrLeave extends TimeOffCalendarController {
     setup() {
         super.setup();
-        this.actionService = useService("action");
         onWillStart(async () => {
             this.canCreateGroupTimeOff = await user.hasGroup(
                 "hr_holidays.group_hr_holidays_responsible"
@@ -22,7 +20,7 @@ class TimeOffCalendarControllerHrLeave extends TimeOffCalendarController {
     }
 
     async onNewGroupTimeOff() {
-        await this.actionService.doAction("hr_holidays.action_hr_leave_generate_multi_wizard");
+        await this.action.doAction("hr_holidays.action_hr_leave_generate_multi_wizard");
     }
 }
 

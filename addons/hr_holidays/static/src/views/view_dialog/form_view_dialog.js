@@ -1,8 +1,7 @@
-import { onWillStart, useProps, t } from "@odoo/owl";
+import { onWillStart, t, useProps } from "@odoo/owl";
 import { FormViewDialog, formViewDialogProps } from "@web/views/view_dialogs/form_view_dialog";
 
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
 import { user } from "@web/core/user";
 
 import { formView } from "@web/views/form/form_view";
@@ -21,8 +20,6 @@ export class TimeOffDialogFormController extends FormController {
     setup() {
         super.setup();
         this.leaveCancelWizard = useLeaveCancelWizard();
-        this.orm = useService("orm");
-        this.action = useService("action");
         onWillStart(async () => {
             this.isHrHolidaysUser = await user.hasGroup("hr_holidays.group_hr_holidays_user");
         });
@@ -78,7 +75,7 @@ export class TimeOffDialogFormController extends FormController {
 
     async onClick(action) {
         await this.save(this.record._changes);
-        await this.action.doActionButton({
+        await this.actionService.doActionButton({
             resModel: "hr.leave",
             name: action,
             context: this.context,
@@ -86,7 +83,7 @@ export class TimeOffDialogFormController extends FormController {
             resId: this.record.resId,
         });
 
-        this.action.doAction({
+        this.actionService.doAction({
             type: "ir.actions.client",
             tag: "soft_reload",
         });
