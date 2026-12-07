@@ -948,10 +948,10 @@ class Website(models.Model):
                 request.session["website_sale_cart_quantity"] = sale_order_sudo.cart_quantity
         return sale_order_sudo
 
-    def sale_reset(self):  # noqa: PLR6301
+    def sale_reset(self):
         request.session.pop(CART_SESSION_CACHE_KEY, None)
         request.session.pop("website_sale_cart_quantity", None)
-        self.env.website._set_current_pricelist(False)
+        self._set_current_pricelist(False)
         request.session.pop(FISCAL_POSITION_SESSION_CACHE_KEY, None)
         request.session.pop(PRICELIST_SELECTED_SESSION_CACHE_KEY, None)
 
