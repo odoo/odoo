@@ -910,17 +910,9 @@ class DiscussChannel(models.Model):
     def _cron_sync_last_interest_dt(self, batch_size=1000):
         """Drain pending appended ``last_interest_dt`` updates (durable fallback for the post-commit
         sync; also recovers updates whose worker died before the post-commit hook ran).
-
-        Sustained backlog and parallel conflicting posters would otherwise pile up ``ir.cron.trigger``
-        rows (each retry queues its own), so this run first collapses every trigger for this cron and
-        recreates at most one: none if the queue is now empty, immediately if it made progress and a
-        drainable row remains, otherwise in a minute (nothing moved, or only locked channels are left)
-        to let the lock holders release.
         """
         LastInterestUpdate = self.env["discuss.channel.last.interest.update"]
         cron = self.env.ref("mail.ir_cron_discuss_channel_sync_last_interest_dt")
-        with tools.mute_logger('odoo.models.unlink'):
-            self.env["ir.cron.trigger"].search([("cron_id", "=", cron.id)]).unlink()
         channel_ids = LastInterestUpdate.search_fetch([], limit=batch_size).channel_id.ids
         if not channel_ids:
             return
