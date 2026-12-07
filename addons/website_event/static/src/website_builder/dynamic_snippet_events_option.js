@@ -23,6 +23,9 @@ export class DynamicSnippetEventsOption extends BaseOptionComponent {
             "website_event.dynamic_filter_template_event_event_single_aside"
         );
     }
+    coverImageActiveParam() {
+        return { mainParam: "events_event_cover_active", defaultValue: true };
+    }
 }
 
 registry.category("website-options").add(DynamicSnippetEventsOption.id, DynamicSnippetEventsOption);
