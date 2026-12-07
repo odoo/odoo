@@ -210,27 +210,13 @@ class AccountEdiXmlPintAe(models.AbstractModel):
     def _ubl_add_billing_reference_nodes(self, vals):
         """ ibr-055-ae: credit notes reference the invoice they credit, except Volume Discount ones.
 
-        Base only finds it through reconciliation, fall back to the reversed invoice.
         A Volume Discount credit note must not have a reference, even when it reverses an invoice.
         https://docs.peppol.eu/poac/ae/pint-ae/trn-invoice/rule/ibr-055-ae/
         """
         # EXTENDS account.edi.ubl_pint
         super()._ubl_add_billing_reference_nodes(vals)
-        if not self._is_document(vals, 'credit_note', 'self_credit_note'):
-            return
-        credit_note = vals['invoice']
-        if credit_note.l10n_ae_credit_note_reason == 'VD':
+        if self._is_document(vals, 'credit_note', 'self_credit_note') and vals['invoice'].l10n_ae_credit_note_reason == 'VD':
             vals['document_node']['cac:BillingReference'] = []
-            return
-        nodes = vals['document_node']['cac:BillingReference']
-        if nodes:
-            return
-        if credit_note.reversed_entry_id and credit_note.reversed_entry_id.name and credit_note.reversed_entry_id.name != '/':
-            nodes.append({
-                'cac:InvoiceDocumentReference': {
-                    'cbc:ID': {'_text': credit_note.reversed_entry_id.name},
-                },
-            })
 
     def _ubl_get_tax_category_node(self, vals, tax_category):
         """ ibr-121-ae: no VAT rate on category 'E' in the breakdown.

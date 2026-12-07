@@ -6,6 +6,11 @@ from odoo.addons.base.tests.files import DOCX_RAW, XLSX_RAW
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
+UBL_NS = {
+    'cac': "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
+    'cbc': "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
+}
+
 
 @tagged('post_install_l10n', 'post_install', '-at_install', *TestUblBis3Common.extra_tags)
 class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
@@ -1226,6 +1231,37 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         )
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_export_sections_with_price_included_taxes')
+
+    def _get_billing_reference_ids(self, credit_note):
+        xml_content = self.env['account.edi.xml.ubl_bis3']._export_invoice(credit_note)[0]
+        xml_tree = etree.fromstring(xml_content)
+        return [
+            node.text
+            for node in xml_tree.findall('./cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID', UBL_NS)
+        ]
+
+    def test_credit_note_billing_reference_reversed_invoice(self):
+        """ [BT-25] A credit note references the invoice it reverses, reconciled with it or not. """
+        invoice = self._create_invoice_one_line(product_id=self.product_a, partner_id=self.partner_be, post=True)
+        credit_note = invoice._reverse_moves(cancel=True)
+        self.assertEqual(self._get_billing_reference_ids(credit_note), [invoice.name])
+
+        credit_note.line_ids.remove_move_reconcile()
+        self.assertEqual(self._get_billing_reference_ids(credit_note), [invoice.name])
+
+    def test_credit_note_billing_reference_reconciled_invoices(self):
+        """ [BT-25] A credit note references the invoices it is reconciled with, one BillingReference each. """
+        invoice_1 = self._create_invoice_one_line(product_id=self.product_a, partner_id=self.partner_be, post=True)
+        invoice_2 = self._create_invoice_one_line(product_id=self.product_a, partner_id=self.partner_be, post=True)
+        credit_note = self._create_invoice_one_line(
+            move_type='out_refund',
+            product_id=self.product_a,
+            price_unit=self.product_a.lst_price * 2,
+            partner_id=self.partner_be,
+            post=True,
+        )
+        (invoice_1 + invoice_2 + credit_note).line_ids.filtered(lambda line: line.display_type == 'payment_term').reconcile()
+        self.assertEqual(sorted(self._get_billing_reference_ids(credit_note)), sorted([invoice_1.name, invoice_2.name]))
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
