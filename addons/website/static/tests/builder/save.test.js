@@ -1,7 +1,7 @@
 import { setSelection } from "@html_editor/../tests/_helpers/selection";
 import { insertText } from "@html_editor/../tests/_helpers/user_actions";
 import { describe, expect, test } from "@odoo/hoot";
-import { animationFrame, click, queryOne, waitFor } from "@odoo/hoot-dom";
+import { animationFrame, click, queryFirst, queryOne, waitFor } from "@odoo/hoot-dom";
 import {
     contains,
     defineActions,
@@ -15,15 +15,18 @@ import {
 import { WebsiteBuilderClientAction } from "@website/client_actions/website_preview/website_builder_action";
 import {
     addActionOption,
+    addDropZoneSelector,
     addPlugin,
     defineWebsiteModels,
     setupWebsiteBuilder,
+    waitForSnippetDialog,
 } from "@website/../tests/builder/website_helpers";
 import {
     addBuilderOption,
     exampleContent,
     getDragHelper,
     getDragMoveHelper,
+    getSnippetStructure,
     modifyText,
     unfoldAllOptionsGroups,
     waitForEndOfOperation,
@@ -466,6 +469,37 @@ test("empty links with o_translate_inline are removed on save", async () => {
     await contains(".o-snippets-top-actions button:contains(Save)").click();
     await animationFrame();
     expect(":iframe a").toHaveCount(0);
+});
+
+test("dropped links with a role or a type are not translated inline", async () => {
+    addDropZoneSelector({ selector: "*", dropNear: "section" });
+    await setupWebsiteBuilder(`<section><p>Text</p></section>`, {
+        snippets: {
+            snippet_groups: [
+                '<div name="A" data-oe-snippet-id="123" data-o-snippet-group="a"><section data-snippet="s_snippet_group"></section></div>',
+            ],
+            snippet_structure: [
+                getSnippetStructure({
+                    name: "Test",
+                    groupName: "a",
+                    content: `<section class="s_test" data-snippet="s_test" data-name="Test"><a class="nav-link" href="#tab" role="tab">Tab</a><a class="btn" href="#" type="button">Button</a><a href="/contactus">Link</a></section>`,
+                }),
+            ],
+        },
+    });
+    await click(
+        queryFirst(
+            ".o-snippets-menu #snippet_groups .o_snippet_thumbnail .o_snippet_thumbnail_area"
+        )
+    );
+    await waitForSnippetDialog();
+    await contains(
+        ".o_add_snippet_dialog .o_add_snippet_iframe:iframe .o_snippet_preview_wrap"
+    ).click();
+    await waitForEndOfOperation();
+    expect(":iframe .s_test a[role=tab]").not.toHaveClass("o_translate_inline");
+    expect(":iframe .s_test a[type=button]").not.toHaveClass("o_translate_inline");
+    expect(":iframe .s_test a[href='/contactus']").toHaveClass("o_translate_inline");
 });
 
 test("Embed Code comments are kept in its template", async () => {
