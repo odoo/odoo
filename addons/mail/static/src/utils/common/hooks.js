@@ -2,6 +2,7 @@ import {
     computed,
     onMounted,
     onPatched,
+    onWillDestroy,
     onWillUnmount,
     proxy,
     shallowEqual,
@@ -23,6 +24,7 @@ import { useEnv } from "@web/owl2/utils";
 import { makeDraggableHook } from "@web/core/utils/draggable_hook_builder_owl";
 import { useService } from "@web/core/utils/hooks";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
+import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 
 /**
@@ -958,4 +960,42 @@ export function useDialogCloseOnClickAway(modalRef, closeFn) {
         },
         true
     );
+}
+
+/** Areas of useEscapeFocus, the last one interacted with on top. */
+const escapeFocusAreas = [];
+
+/**
+ * Calls `onEscape` on an Escape no element handler stopped, when this area is the last one
+ * interacted with (the innermost one wins).
+ *
+ * @param {() => HTMLElement} rootRef
+ * @param {() => void} [onEscape] none to only claim interactions
+ */
+export function useEscapeFocus(rootRef, onEscape) {
+    const area = {};
+    const removeArea = () => {
+        const index = escapeFocusAreas.indexOf(area);
+        if (index !== -1) {
+            escapeFocusAreas.splice(index, 1);
+        }
+    };
+    // capture, from the outer areas to the inner ones: inner elements may stop the propagation
+    const onInteraction = () => {
+        removeArea();
+        escapeFocusAreas.push(area);
+    };
+    useListener(rootRef, "focusin", onInteraction, { capture: true });
+    useListener(rootRef, "pointerdown", onInteraction, { capture: true });
+    // document: after the element handlers, before the window hotkeys that close overlays
+    useListener(
+        () => rootRef()?.ownerDocument,
+        "keydown",
+        (ev) => {
+            if (getActiveHotkey(ev) === "escape" && escapeFocusAreas.at(-1) === area) {
+                onEscape?.();
+            }
+        }
+    );
+    onWillDestroy(removeArea);
 }

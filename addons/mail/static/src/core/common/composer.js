@@ -291,7 +291,7 @@ export class Composer extends Component {
                 },
                 () =>
                     this.props.allowUpload &&
-                    (!this.store.rtc.isFullscreen || this.ancestors.inMeetingView) &&
+                    this.leadsFocus() &&
                     (this.props.composer().message
                         ? this.props.composer().isEditComposerVisible
                         : !this.thread?.messageInEdition?.composer?.isEditComposerVisible)
@@ -322,7 +322,7 @@ export class Composer extends Component {
                 return;
             }
             focusedFor = current;
-            if (focus && this.editor?.editable) {
+            if (focus && this.leadsFocus() && this.editor?.editable) {
                 this.editor.shared.selection.focusEditable();
             }
         };
@@ -650,6 +650,11 @@ export class Composer extends Component {
     /** Incremented to (re)focus the composer. */
     get focusRequest() {
         return this.props.autofocus + this.props.composer().autofocus;
+    }
+
+    /** Multiple Composer components share the same Composer record, only one should take focus. */
+    leadsFocus() {
+        return !this.store.rtc.isFullscreen || Boolean(this.ancestors.inMeetingView);
     }
 
     /** @type {import("@mail/core/common/action_list").GetActionComponent} */
