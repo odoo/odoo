@@ -988,6 +988,26 @@ export async function assertMessagingMenuFilter(filter, filteredNames, allNames)
     await assertItems(allNames);
 }
 
+/**
+ * Creates a `mail.message` with a `mail.notification` of `notificationType` per status.
+ *
+ * @param {Object} pyEnv
+ * @param {Object} messageValues
+ * @param {string} notificationType
+ * @param {string[]} statuses
+ */
+export function createNotifiedMessage(pyEnv, messageValues, notificationType, statuses) {
+    const messageId = pyEnv["mail.message"].create(messageValues);
+    pyEnv["mail.notification"].create(
+        statuses.map((notification_status) => ({
+            mail_message_id: messageId,
+            notification_status,
+            notification_type: notificationType,
+        }))
+    );
+    return messageId;
+}
+
 export async function hover(selector) {
     await mailContains(selector);
     await hootHover(selector);
