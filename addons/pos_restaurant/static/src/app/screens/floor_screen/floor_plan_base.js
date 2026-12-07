@@ -51,13 +51,17 @@ export class FloorPlanBase extends Component {
         return "100%";
     }
 
+    toViewRect(bounds) {
+        return bounds;
+    }
+
     scrollToElement(uuid, behavior) {
         const element = this.floorPlanStore.getElementByUuid(uuid);
         if (!element) {
             return;
         }
 
-        const bounds = element.getBounds();
+        const bounds = this.toViewRect(element.getBounds());
         const containerRect = this.containerRef().getBoundingClientRect();
         const scrollLeft = this.containerRef().scrollLeft;
         const scrollTop = this.containerRef().scrollTop;
