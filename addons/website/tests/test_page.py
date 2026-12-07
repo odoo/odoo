@@ -316,6 +316,18 @@ class TestPage(common.TransactionCase):
         self.assertEqual(len(pages), 2)
         self.assertEqual(pages.website_id, websites)
 
+    def test_is_accessible_signed_in_page(self):
+        """ A page restricted to signed-in users is linked for them only. """
+        website = self.env['website'].browse(1)
+        page = self.env['website.page'].create({
+            'name': 'Members', 'type': 'qweb', 'arch': '<div/>', 'url': '/members',
+            'is_published': True, 'website_id': website.id, 'visibility': 'connected',
+        })
+        portal_user = common.new_test_user(self.env, login='portal_members', groups='base.group_portal')
+        for user, accessible in ((self.env.ref('base.public_user'), False), (portal_user, True)):
+            with self.subTest(user=user.login), MockRequest(self.env(user=user), website=website):
+                self.assertEqual(page.with_user(user)._is_accessible(), accessible)
+
 
 @tagged('-at_install', 'post_install')
 class WithContext(HttpCase):
@@ -351,6 +363,28 @@ class WithContext(HttpCase):
         r = self.url_open(specific_page.url)
         self.assertEqual(r.status_code, 200, "Admin should see the specific unpublished page")
         self.assertEqual('I am a specific page' in r.text, True, "Admin should see the specific unpublished page")
+
+    def test_breadcrumb_inaccessible_ancestor(self):
+        """ The breadcrumb only links the parent pages the user can open, as the
+        menu does: the unpublished Child 1 is plain text for visitors. """
+        Page = self.env['website.page']
+        arch = '<t t-call="website.layout"/>'
+        home = Page.create({'name': 'Home', 'type': 'qweb', 'arch': arch, 'url': '/home', 'is_published': True})
+        child_1 = Page.create({'name': 'Child 1', 'type': 'qweb', 'arch': arch, 'url': '/child-1', 'parent_id': home.id})
+        child_2 = Page.create({'name': 'Child 2', 'type': 'qweb', 'arch': arch, 'url': '/child-2', 'parent_id': child_1.id, 'is_published': True})
+        child_3 = Page.create({'name': 'Child 3', 'type': 'qweb', 'arch': arch, 'url': '/child-3', 'parent_id': child_2.id, 'is_published': True})
+        common.new_test_user(self.env, login='employee_breadcrumb', groups='base.group_user')
+
+        def get_links(page):
+            breadcrumb = html.fromstring(self.url_open(page.url).content).xpath('//nav[@aria-label="breadcrumb"]')[0]
+            self.assertIn('Child 1', breadcrumb.text_content())
+            return breadcrumb.xpath('.//a/@href')
+
+        # Child 1 is the direct parent of Child 2, and in the "..." dropdown of Child 3
+        self.assertEqual(get_links(child_2), ['/home'])
+        self.assertEqual(get_links(child_3), ['/home', '/child-2'])
+        self.authenticate('employee_breadcrumb', 'employee_breadcrumb')
+        self.assertEqual(get_links(child_2), ['/home', '/child-1'], "Internal users get every link, as in the menu")
 
     def test_unpublished_page_deactivated_user(self):
         designer = common.new_test_user(
