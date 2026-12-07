@@ -3,7 +3,6 @@ import { ConnectionLostError, RPCError, rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { formatCurrency as webFormatCurrency } from "@web/core/currency";
 import { markup, proxy, usePlugin } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
 import { registry } from "@web/core/registry";
 import { cookie } from "@web/core/browser/cookie";
 import { serializeDateTime } from "@web/core/l10n/dates";
@@ -1312,10 +1311,3 @@ export const selfOrderService = {
 };
 
 registry.category("services").add("self_order", selfOrderService);
-
-/**
- * @returns {SelfOrder}
- */
-export function useSelfOrder() {
-    return useService("self_order");
-}

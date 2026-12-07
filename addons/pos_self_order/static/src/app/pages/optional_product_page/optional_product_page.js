@@ -1,5 +1,5 @@
 import { Component, proxy, types, useProps } from "@odoo/owl";
-import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
+import { useSelfOrder } from "@pos_self_order/app/hooks/use_self_order";
 import { useService } from "@web/core/utils/hooks";
 import { ProductCard } from "@pos_self_order/app/components/product_card/product_card";
 import { ProductInterface } from "@pos_self_order/app/components/product_interface/product_interface";

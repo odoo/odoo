@@ -1,6 +1,6 @@
 import { useSubEnv } from "@web/owl2/utils";
 import { Component, proxy, useProps, t } from "@odoo/owl";
-import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
+import { useSelfOrder } from "@pos_self_order/app/hooks/use_self_order";
 import { useService } from "@web/core/utils/hooks";
 import { AttributeSelectionHelper } from "@pos_self_order/app/components/attribute_selection/attribute_selection_helper";
 import { AttributeSelection } from "@pos_self_order/app/components/attribute_selection/attribute_selection";
