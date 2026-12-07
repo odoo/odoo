@@ -19,19 +19,9 @@ class TestCommonTimesheet(TransactionCase):
         super(TestCommonTimesheet, cls).setUpClass()
         cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CONTEXT))
 
-        cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({
-            'attendance_ids': [
-                (0, 0,
-                    {
-                        'dayofweek': weekday,
-                        'hour_from': hour,
-                        'hour_to': hour + 4,
-                    })
-                for weekday in ['0', '1', '2', '3', '4']
-                for hour in [8, 13]
-            ],
-            'name': 'Standard 40h/week',
-        })
+        # the company, users and employees are test data shared by every class
+        cls.company = cls.add_class_company('hr_timesheet.test_company')
+        cls.env.user.company_id = cls.company
 
         # Crappy hack to disable the rule from timesheet grid, if it exists
         # The registry doesn't contain the field timesheet_manager_id.
@@ -77,44 +67,13 @@ class TestCommonTimesheet(TransactionCase):
             'state': '1_done',
             'project_id': cls.project_customer.id,
         })
-        # users
-        cls.user_employee = cls.env['res.users'].create({
-            'name': 'User Employee',
-            'login': 'user_employee',
-            'email': 'useremployee@test.com',
-            'group_ids': [(6, 0, [cls.env.ref('hr_timesheet.group_hr_timesheet_user').id])],
-        })
-        cls.user_employee2 = cls.env['res.users'].create({
-            'name': 'User Employee 2',
-            'login': 'user_employee2',
-            'email': 'useremployee2@test.com',
-            'group_ids': [(6, 0, [cls.env.ref('hr_timesheet.group_hr_timesheet_user').id])],
-        })
-        cls.user_approver = cls.env['res.users'].create({
-            'name': 'User Approver',
-            'login': 'user_timesheet_approver',
-            'email': 'userapprover@test.com',
-            'group_ids': [(6, 0, [cls.env.ref('hr_timesheet.group_hr_timesheet_approver').id])],
-        })
-        cls.user_manager = cls.env['res.users'].create({
-            'name': 'User Officer',
-            'login': 'user_manager',
-            'email': 'usermanager@test.com',
-            'group_ids': [(6, 0, [cls.env.ref('hr_timesheet.group_timesheet_manager').id])],
-        })
-        # employees
-        cls.empl_employee = cls.env['hr.employee'].create({
-            'name': 'User Empl Employee',
-            'user_id': cls.user_employee.id,
-        })
-        cls.empl_employee2 = cls.env['hr.employee'].create({
-            'name': 'User Empl Employee 2',
-            'user_id': cls.user_employee2.id,
-        })
-        cls.empl_manager = cls.env['hr.employee'].create({
-            'name': 'User Empl Officer',
-            'user_id': cls.user_manager.id,
-        })
+        cls.user_employee = cls.env.ref('hr_timesheet.test_user_employee')
+        cls.user_employee2 = cls.env.ref('hr_timesheet.test_user_employee2')
+        cls.user_approver = cls.env.ref('hr_timesheet.test_user_approver')
+        cls.user_manager = cls.env.ref('hr_timesheet.test_user_manager')
+        cls.empl_employee = cls.env.ref('hr_timesheet.test_employee_employee')
+        cls.empl_employee2 = cls.env.ref('hr_timesheet.test_employee_employee2')
+        cls.empl_manager = cls.env.ref('hr_timesheet.test_employee_manager')
         cls.project = cls.env['project.project'].create({
             'name': 'Test Project',
             'privacy_visibility': 'followers',
@@ -128,11 +87,7 @@ class TestCommonTimesheet(TransactionCase):
             'task_id': cls.project.task_ids[0].id,
             'employee_id':   cls.empl_employee.id,
         })
-        cls.timesheet_manager_no_project_user = new_test_user(
-            cls.env,
-            login='no_project_user',
-            groups='hr_timesheet.group_timesheet_manager'
-        )
+        cls.timesheet_manager_no_project_user = cls.env.ref('hr_timesheet.test_user_no_project')
 
 
 class TestTimesheet(TestCommonTimesheet):
@@ -1368,8 +1323,8 @@ class TestTimesheet(TestCommonTimesheet):
     def test_create_task_with_valid_expressions(self):
         # tuple format = (display name, [expected name, expected tags count, expected users count, expected priority, expected planned hours])
         valid_expressions = {
-            'task A 30H 2.5h #tag1 @user_employee2 2H #tag2 @user_employee 5h !': ('task A', 2, 2, "1", 39.5),
-            'task A 30.H 2.h 1H #tag2 ! @user_employee ! @user_employee2 2.13h !': ('task A 30.H 2.h', 1, 2, "1", 3.13),
+            'task A 30H 2.5h #tag1 @user_employee2.timesheet 2H #tag2 @user_employee.timesheet 5h !': ('task A', 2, 2, "1", 39.5),
+            'task A 30.H 2.h 1H #tag2 ! @user_employee.timesheet ! @user_employee2.timesheet 2.13h !': ('task A 30.H 2.h', 1, 2, "1", 3.13),
         }
 
         for expression, values in valid_expressions.items():
