@@ -21,6 +21,13 @@ class NavTabsOptionPlugin extends Plugin {
         },
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
         on_cloned_handlers: this.onCloned.bind(this),
+        clean_for_save_handlers: ({ root }) => {
+            for (const linkEl of root.querySelectorAll(
+                ".s_tabs_nav .nav-link.o_translate_inline"
+            )) {
+                linkEl.classList.remove("o_translate_inline");
+            }
+        },
     };
 
     getNavLinkEls(editingElement) {

@@ -405,6 +405,16 @@ test("empty links with o_translate_inline are removed on save", async () => {
     expect(":iframe a").toHaveCount(0);
 });
 
+test("tab links lose o_translate_inline on save", async () => {
+    const resultSave = setupSaveAndReloadIframe();
+    await setupWebsiteBuilder(
+        `<section class="s_tabs"><div class="s_tabs_nav"><ul class="nav"><li class="nav-item"><a class="nav-link active o_translate_inline" data-bs-toggle="tab" href="#tab" role="tab">Tab</a></li></ul></div><div class="tab-content"><div class="tab-pane active" id="tab"><p>x</p></div></div></section>`
+    );
+    queryOne(":iframe .tab-pane p").replaceChildren("y");
+    await contains(".o-snippets-top-actions button:contains(Save)").click();
+    expect(resultSave[0]).not.toInclude("o_translate_inline");
+});
+
 test("Embed Code comments are kept in its template", async () => {
     const resultSave = setupSaveAndReloadIframe();
     await setupWebsiteBuilder(`
