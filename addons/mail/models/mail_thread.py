@@ -178,6 +178,7 @@ class MailThread(models.AbstractModel):
     message_attachment_count = fields.Integer('Attachment Count', compute='_compute_message_attachment_count', groups="base.group_user")
 
     @api.depends('message_follower_ids')
+    @api.depends_context("uid")
     def _compute_message_partner_ids(self):
         is_internal = self.env.su or self.env.user.has_group('base.group_user')
         if is_internal:
@@ -235,6 +236,7 @@ class MailThread(models.AbstractModel):
         return [('id', 'in', followers.subselect('res_id'))]
 
     @api.depends('message_follower_ids')
+    @api.depends_context("uid")
     def _compute_message_is_follower(self):
         followers = self.env['mail.followers'].sudo().search_fetch(
             [('res_model', '=', self._name), ('res_id', 'in', self.ids), ('partner_id', '=', self.env.user.partner_id.id)],
@@ -272,6 +274,7 @@ class MailThread(models.AbstractModel):
             return NotImplemented
         return [('id', 'in', SQL("(SELECT res_id FROM mail_message WHERE model = %s)", self._name))]
 
+    @api.depends_context("uid")
     def _compute_message_needaction(self):
         res = dict.fromkeys(self.ids, 0)
         if self.ids:
@@ -292,6 +295,7 @@ class MailThread(models.AbstractModel):
     def _search_message_needaction(self, operator, operand):
         return [('message_ids.needaction', operator, operand)]
 
+    @api.depends_context("uid")
     def _compute_message_has_error(self):
         res = {}
         if self.ids:
