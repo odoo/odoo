@@ -70,6 +70,7 @@ class Binary(http.Controller):
     def content_common(self, xmlid=None, model='ir.attachment', id=None, field='raw',
                        filename=None, filename_field='name', mimetype=None, unique=False,
                        download=False, access_token=None, nocache=False):
+        mimetype = None  # TODO: remove me in master
         with replace_exceptions(UserError, by=request.not_found()):
             record = request.env['ir.binary']._find_record(xmlid, model, id and int(id), access_token)
             stream = request.env['ir.binary']._get_stream_from(record, field, filename, filename_field, mimetype)
@@ -141,6 +142,7 @@ class Binary(http.Controller):
                       filename_field='name', filename=None, mimetype=None, unique=False,
                       download=False, width=0, height=0, crop=False, access_token=None,
                       nocache=False):
+        mimetype = None  # TODO: remove me in master
         try:
             record = request.env['ir.binary']._find_record(xmlid, model, id and int(id), access_token)
             stream = request.env['ir.binary']._get_image_stream_from(
