@@ -65,7 +65,15 @@ class AccountMove(models.Model):
         origin = self.reversed_entry_id
         if not origin and 'debit_origin_id' in self._fields:
             origin = self.debit_origin_id
-        return origin.l10n_th_tax_invoice_ids.filtered(lambda tax_invoice: tax_invoice.state == 'posted')
+        tax_invoices = origin.l10n_th_tax_invoice_ids.filtered(lambda tax_invoice: tax_invoice.state == 'posted')
+        if self.reversed_entry_id:
+            settled_amount = sum(self.line_ids.matched_debit_ids.filtered(
+                lambda partial: partial.debit_move_id.move_id == origin,
+            ).mapped('credit_amount_currency'))
+            if self.currency_id.compare_amounts(settled_amount, self.amount_total) >= 0:
+                # Only the unpaid part is credited, which no receipt covers.
+                tax_invoices = tax_invoices.filtered(lambda tax_invoice: not tax_invoice.payment_move_id)
+        return tax_invoices
 
     @api.model
     def _get_th_moves_domain(self, additional_domain=None):
