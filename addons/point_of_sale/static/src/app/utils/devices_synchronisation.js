@@ -132,8 +132,8 @@ export default class DevicesSynchronisation {
                 const session = this.models["pos.session"].get(odoo.pos_session_id);
 
                 for (const order of res["pos.order"]) {
-                    // Clear commands but keep dirty state (unsynced local changes)
-                    order.serializeForORM({ keepDirty: true });
+                    // Clear commands, keeping dirty state only for still-draft orders
+                    order.serializeForORM({ keepDirty: !order.finalized });
                     order.config_id = config;
                     order.session_id = session;
                 }

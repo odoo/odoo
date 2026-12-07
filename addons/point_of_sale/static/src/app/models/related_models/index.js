@@ -323,6 +323,13 @@ export function createRelatedModels(modelDefs, modelClasses = {}, opts = {}) {
             };
             const fields = getFields(this.name);
             const fieldKeys = Object.keys(fields);
+            // Never merge unsynced local children into an incoming finalized order replacing a draft
+            const isFinalizingLocalDraft =
+                this.name === "pos.order" &&
+                vals.state &&
+                vals.state !== "draft" &&
+                existingRecord &&
+                !existingRecord.finalized;
             for (let i = 0; i < fieldKeys.length; i++) {
                 const fieldName = fieldKeys[i];
                 const field = fields[fieldName];
@@ -340,7 +347,12 @@ export function createRelatedModels(modelDefs, modelClasses = {}, opts = {}) {
                     const rawValue = isX2Many ? new Set(value) : value;
                     const data = existingRecord?.[field.name];
                     let localIds = [];
-                    if (isX2Many && existingRecord && opts.databaseTable[field.relation]?.key) {
+                    if (
+                        isX2Many &&
+                        existingRecord &&
+                        !isFinalizingLocalDraft &&
+                        opts.databaseTable[field.relation]?.key
+                    ) {
                         localIds = data.filter((r) => r.isSynced === false)?.map((r) => r.id) || [];
                     }
 
