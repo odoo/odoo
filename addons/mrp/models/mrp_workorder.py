@@ -671,14 +671,14 @@ class MrpWorkorder(models.Model):
                 'date_finished': best_date_finished,
                 'workcenter_id': best_workcenter.id,
                 'duration_expected': best_duration,
-                'leave_id': [Command.create({
+                'leave_id': self.env['resource.calendar.leaves'].create({
                     'name': wo.display_name,
                     'calendar_id': best_workcenter.resource_calendar_id.id,
                     'date_from': best_date_start,
                     'date_to': best_date_finished,
                     'resource_id': best_workcenter.resource_id.id,
                     'count_as': 'working_time',
-                })],
+                }).id,
             })
 
     def _get_actual_duration(self, date=False):
