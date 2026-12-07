@@ -1,14 +1,8 @@
-import {
-    click,
-    contains,
-    defineMailModels,
-    openDiscuss,
-    start,
-    startServer,
-} from "@mail/../tests/mail_test_helpers";
+import { click, contains, defineMailModels } from "@mail/../tests/mail_test_helpers";
 import {
     containsTextInComposer,
     insertTextInComposer,
+    openComposer,
 } from "@mail/../tests/mail_test_helpers_composer";
 
 import { describe, test } from "@odoo/hoot";
@@ -16,14 +10,6 @@ import { press } from "@odoo/hoot-dom";
 
 describe.current.tags("desktop");
 defineMailModels();
-
-async function openComposer() {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    await start();
-    await openDiscuss(channelId);
-    await contains(".o-mail-Composer-html:focus");
-}
 
 // Emojis are inserted through the editor: native undo cannot revert them.
 test("undo and redo an emoji inserted from the picker", async () => {
