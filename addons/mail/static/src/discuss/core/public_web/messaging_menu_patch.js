@@ -42,9 +42,8 @@ const messagingMenuPatch = {
         });
         this.channelSearch = usePlugin(SearchStatePlugin);
         useEffect(() => {
-            if (this.state().activeTab.recordType === "discuss.channel") {
-                this.channelSearch.searchTerm.set(this.state().searchTerm);
-            }
+            const isChannelTab = this.state().activeTab.recordType === "discuss.channel";
+            this.channelSearch.searchTerm.set(isChannelTab ? this.state().searchTerm : "");
         });
         // Bound once so `onClickChannel` is a stable (static prop) handler.
         this.onClickChannel = this.onClickChannel.bind(this);
