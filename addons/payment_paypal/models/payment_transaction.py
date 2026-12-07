@@ -434,6 +434,14 @@ class PaymentTransaction(models.Model):
         if payment_data.get("event_type") in const.VAULT_WEBHOOK_EVENTS:
             return  # Vault notifications carry no payment state; only the token is created
 
+        payment_status = payment_data.get("status")
+        if (
+            payment_status == "CANCELED"
+            and self.payment_method_code in {"paypal", "card"}
+            and self.state != "draft"
+        ):
+            return  # An approval or capture may have been processed before the cancel return.
+
         # Update the provider reference.
         txn_id = payment_data.get("id")
         txn_type = payment_data.get("txn_type")
@@ -447,8 +455,6 @@ class PaymentTransaction(models.Model):
         self.payment_method_id = payment_method or self.payment_method_id
 
         # Update the payment state.
-        payment_status = payment_data.get("status")
-
         if payment_status == "PAYER_ACTION_REQUIRED":
             self._set_pending()
             self.landing_route = payment_data.get("landing_route")

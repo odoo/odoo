@@ -78,6 +78,69 @@ class PaypalTest(PaypalCommon, PaymentHttpCommon):
         self.assertEqual(tx.state, "done")
         self.assertEqual(tx.provider_reference, normalized_data["id"])
 
+    @mute_logger("odoo.addons.payment_paypal.controllers.main")
+    def test_checkout_cancellation_cancels_transaction(self):
+        """A canceled PayPal order must be processed without attempting capture."""
+        self._disable_process_patcher()
+        tx = self._create_transaction(
+            "redirect",
+            payment_method_id=self.env.ref("payment_paypal.payment_method_paypal").id,
+            provider_reference=self.order_id,
+        )
+
+        def send_api_request(method, _endpoint, **_kwargs):
+            if method == "POST":
+                message = "The order has not been approved."
+                raise ValidationError(message)
+            # The buyer can leave before choosing a funding source.
+            return {
+                "id": self.order_id,
+                "status": "PAYER_ACTION_REQUIRED",
+                "purchase_units": self.payment_data["resource"]["purchase_units"],
+            }
+
+        with patch.object(
+            self.env.registry["payment.transaction"],
+            "_send_api_request",
+            side_effect=send_api_request,
+        ) as api_request:
+            response = self.url_open(
+                const.PAYMENT_CANCEL_ROUTE,
+                params={
+                    "reference": tx.reference,
+                    "access_token": self._generate_test_access_token(tx.reference),
+                },
+                allow_redirects=False,
+            )
+
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(response.headers["Location"], "/payment/status")
+        self._run_processing()
+        self.assertEqual(tx.state, "cancel")
+        self.assertEqual(tx.provider_reference, self.order_id)
+        api_request.assert_called_once_with("GET", f"/v2/checkout/orders/{self.order_id}")
+
+    def test_late_checkout_cancellation_after_approval(self):
+        """A late cancel return must not prevent an approved payment from completing."""
+        self._disable_process_patcher()
+        tx = self._create_transaction(
+            "redirect",
+            payment_method_id=self.env.ref("payment_paypal.payment_method_paypal").id,
+        )
+        order = paypal_utils.normalize_payment_data(self.payment_data["resource"])
+        tx._record({**order, "status": "APPROVED"})
+        tx._record({**order, "status": "CANCELED"})
+        self._run_processing()
+        self.assertEqual(tx.state, "pending")
+
+        capture = paypal_utils.normalize_payment_data(self.completed_order, has_capture_data=True)
+        tx._record({**capture, "id": "CAPTURE123"})
+        tx._record({**order, "status": "CANCELED"})
+        self._run_processing()
+        self.assertEqual(tx.state, "done")
+        self.assertEqual(tx.provider_reference, "CAPTURE123")
+        self.assertFalse(tx.payment_data_ids)
+
     def test_feedback_processing(self):
         self._disable_process_patcher()
         normalized_data = paypal_utils.normalize_payment_data(self.payment_data.get("resource"))
