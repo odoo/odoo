@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="benchmark_dashboard_orders" model="populate.blueprint">
+        <field name="name">Benchmark: POS Dashboard Orders</field>
+        <field name="definition_xml" type="xml">
+            <model name="pos.order" count="500000" id="bench_pos_orders">
+                <field name="session_id"/>
+                <field name="date_order" start="now -2y" end="now"/>
+                <field name="state" values="{'done': 85, 'paid': 5, 'draft': 5, 'cancel': 5}"/>
+                <field name="total" virtual="True" generator="scalar.float" start="1" end="500" distribution="exponential(rate=0.02)"/>
+                <field name="amount_total" eval="total"/>
+                <field name="amount_tax" eval="0.0"/>
+                <field name="amount_paid" eval="total"/>
+                <field name="amount_return" eval="0.0"/>
+                <field name="sequence_number" generator="misc.counter" start="1"/>
+                <field name="pos_reference" length="12"/>
+                <field name="tracking_number" length="3"/>
+            </model>
+        </field>
+    </record>
+</odoo>
