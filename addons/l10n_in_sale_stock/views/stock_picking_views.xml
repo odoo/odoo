@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_inherit_l10n_in_sale_stock" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.l10n_in_sale_stock</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="l10n_in_stock.view_picking_form_inherit_l10n_in_stock"/>
+        <field name="arch" type="xml">
+            <field name="related_invoice_id" position="before">
+                <field name="l10n_in_sale_invoice_ids" invisible="1"/>
+            </field>
+            <field name="related_invoice_id" position="attributes">
+                <attribute name="domain">[('id', 'in', l10n_in_sale_invoice_ids)] if l10n_in_sale_invoice_ids else [('move_type', 'in', ('out_invoice', 'out_refund'))]</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -43,7 +43,7 @@ class StockPicking(models.Model):
         action['res_id'] = self.l10n_in_ewaybill_ids and self.l10n_in_ewaybill_ids[0].id
         return action
 
-    @api.depends('l10n_in_ewaybill_ids.state')
+    @api.depends('l10n_in_ewaybill_ids.state', 'l10n_in_ewaybill_ids.name')
     def _compute_l10n_in_ewaybill_details(self):
         for picking in self:
             ewaybill = picking.l10n_in_ewaybill_ids and picking.l10n_in_ewaybill_ids[0]
