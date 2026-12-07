@@ -3747,6 +3747,39 @@ class TestX2many(TransactionExpressionCase):
         parent.relatives_ids = child_a  # should leave the ids unchanged
         self.assertEqual(parent.all_relatives_ids, child_a + child_b)
 
+    def test_13_read_from_field_without_domain(self):
+        """ A field with a domain is read by filtering in memory the value of a
+        field of the same relation without domain. """
+        Model = self.env['test_orm.model_active_field']
+        parent = Model.create({
+            'all_children_ids': [
+                Command.create({'name': 'A', 'active': True}),
+                Command.create({'name': 'B', 'active': False}),
+            ],
+            'all_relatives_ids': [
+                Command.create({'name': 'A', 'active': True}),
+                Command.create({'name': 'B', 'active': False}),
+            ],
+        })
+        all_children = parent.all_children_ids
+        all_relatives = parent.all_relatives_ids
+        self.env.invalidate_all()
+
+        # one2many: a single query fetches the lines with their active field
+        with self.assertQueryCount(1):
+            self.assertEqual(parent.children_ids, all_children[0])
+            self.assertEqual(parent.all_children_ids, all_children)
+            self.assertEqual(parent.active_children_ids, all_children[0])
+
+        # many2many: one query for the relation, one for the active field
+        with self.assertQueryCount(2):
+            self.assertEqual(parent.relatives_ids, all_relatives[0])
+            self.assertEqual(parent.all_relatives_ids, all_relatives)
+
+        # domains that cannot be evaluated in memory are still read in SQL
+        with self.assertQueryCount(1):
+            self.assertEqual(parent.a_relatives_ids, all_relatives[0])
+
     def test_14_cache_update_many2many_write(self):
         Model = self.env['test_orm.model_active_field']
         parent = Model.create({
