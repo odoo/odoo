@@ -15,4 +15,11 @@ patch(CustomerAddress.prototype, {
             this.registerCleanup(() => submitButton.removeEventListener('click', boundSaveAddress));
         });
     },
+
+    start() {
+        super.start();
+        if (document.getElementsByName('website_sale_main_button').length) {
+            this.addListener(window, 'pageshow', (ev) => ev.persisted && window.location.reload());
+        }
+    },
 });
