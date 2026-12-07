@@ -28,7 +28,7 @@ class TestRecruitmentProcess(TestHrCommon):
         employee_niv = employee_niv.with_user(self.res_users_hr_officer.id)
 
         # Create a new HR Recruitment Officer
-        res_users_hr_recruitment_officer = self.env['res.users'].create({
+        res_users_hr_recruitment_officer = self.env['res.users'].with_context(no_reset_password=True).create({
             'company_id': self.env.ref('base.main_company').id,
             'name': 'HR Recruitment Officer',
             'login': "hrro",

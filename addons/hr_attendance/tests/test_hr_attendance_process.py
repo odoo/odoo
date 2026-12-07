@@ -19,8 +19,8 @@ class TestHrAttendance(HttpCase, TransactionCase):
         super(TestHrAttendance, cls).setUpClass()
         # the chatter of the attendances is only checked by the tests enabling it back
         cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
-        cls.user = new_test_user(cls.env, login='fru', groups='base.group_user')
-        cls.user_no_pin = new_test_user(cls.env, login='gru', groups='base.group_user')
+        cls.user = new_test_user(cls.env, login='fru', groups='base.group_user', context={'no_reset_password': True})
+        cls.user_no_pin = new_test_user(cls.env, login='gru', groups='base.group_user', context={'no_reset_password': True})
         cls.test_employee = cls.env['hr.employee'].create({
             'name': "François Russie",
             'user_id': cls.user.id,
@@ -150,8 +150,8 @@ class TestHrAttendance(HttpCase, TransactionCase):
 
     def test_last_month_attendances_rights(self):
         """The Monthly Hours of an employee can only be changed with the rights to change them."""
-        officer = new_test_user(self.env, login='att_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
-        own_editor = new_test_user(self.env, login='att_own', groups='base.group_user,hr_attendance.group_hr_attendance_own')
+        officer = new_test_user(self.env, login='att_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer', context={'no_reset_password': True})
+        own_editor = new_test_user(self.env, login='att_own', groups='base.group_user,hr_attendance.group_hr_attendance_own', context={'no_reset_password': True})
         officer_employee = self.env['hr.employee'].create({'name': 'Officer Employee', 'user_id': officer.id})
         own_employee = self.env['hr.employee'].create({'name': 'Own Employee', 'user_id': own_editor.id})
         self.employee.attendance_manager_id = officer
