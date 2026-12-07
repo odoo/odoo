@@ -656,6 +656,37 @@ class TestSyncOdoo2Google(TestSyncGoogle):
         self.assertFalse(recurrence.active)
 
     @patch_api
+    def test_split_recurrence_single_event_edit_patches_google_instance_id(self):
+        """ Google names the instances of a split recurrence '<base id>_<timestamp>', without
+        the '_R<range>' part of the recurrence id: editing one occurrence must patch that id. """
+        events = self.env['calendar.event'].create([{
+            'name': "Event",
+            'start': datetime(2023, 6, day, 10, 0),
+            'stop': datetime(2023, 6, day, 11, 0),
+            'need_sync': False,
+        } for day in (15, 22, 29)])
+        self.env['calendar.recurrence'].create({
+            'google_id': 'aaaaaaaaa_R20230615T100000',
+            'rrule': 'FREQ=WEEKLY;COUNT=3;BYDAY=TH',
+            'base_event_id': events[0].id,
+            'calendar_event_ids': [(6, 0, events.ids)],
+            'need_sync': False,
+        })
+        events[1].write({'name': "Exception", 'recurrence_update': 'self_only'})
+        self.assertGoogleEventPatched('aaaaaaaaa_20230622T100000Z', {'summary': "Exception"}, timeout=3)
+
+        # Occurrences synced before the fix kept the range in their google id,
+        # an id unknown to Google. Both are corrected by the same write.
+        events[0].write({'google_id': 'aaaaaaaaa_R20230615T100000_20230615T100000Z', 'need_sync': False})
+        events[2].write({'google_id': 'aaaaaaaaa_R20230615T100000_20230629T100000Z', 'need_sync': False})
+        (events[0] | events[2]).write({'name': "Exception"})
+        self.assertEqual(events.mapped('google_id'), [
+            'aaaaaaaaa_20230615T100000Z', 'aaaaaaaaa_20230622T100000Z', 'aaaaaaaaa_20230629T100000Z',
+        ])
+        self.assertGoogleEventPatched('aaaaaaaaa_20230615T100000Z', {'id': 'aaaaaaaaa_20230615T100000Z', 'summary': "Exception"}, timeout=3)
+        self.assertGoogleEventPatched('aaaaaaaaa_20230629T100000Z', {'id': 'aaaaaaaaa_20230629T100000Z', 'summary': "Exception"}, timeout=3)
+
+    @patch_api
     def test_create_event_with_sync_config_paused(self):
         """
         Creates an event with the synchronization paused, its field 'need_sync'
