@@ -20,6 +20,13 @@ patch(CustomerAddress.prototype, {
         this.errorCleanups = [];
     },
 
+    start() {
+        super.start();
+        if (document.getElementsByName('website_sale_main_button').length) {
+            this.addListener(window, 'pageshow', (ev) => ev.persisted && window.location.reload());
+        }
+    },
+
     _replaceErrorMessages(messages) {
         this._cleanupErrorComponents();
         super._replaceErrorMessages(messages);
