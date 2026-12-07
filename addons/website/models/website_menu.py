@@ -379,15 +379,27 @@ class WebsiteMenu(models.Model):
                     menu['id'] = new_id
                 if menu['parent_id'] == old_id:
                     menu['parent_id'] = new_id
+
+        # Detach moved menus before deleting parents otherwise cascading effect throws an error.
+        new_parent_id_by_menu_id = {
+            menu['id']: menu['parent_id'] for menu in data['data'] if isinstance(menu['id'], int)
+        }
+        moved_menus = WebsiteMenu.browse(list(new_parent_id_by_menu_id)).filtered(
+            lambda menu: menu.parent_id.id != new_parent_id_by_menu_id[menu.id],
+        )
+        moved_menus.parent_id = False
+
         to_delete = data.get('to_delete')
         if to_delete:
             WebsiteMenu.browse(to_delete).unlink()
+
         for menu in data['data']:
             mid = menu['id']
             # new menu are prefixed by new-
             if isinstance(mid, str):
                 new_menu = WebsiteMenu.create({'name': menu['name'], 'website_id': website_id})
                 replace_id(mid, new_menu.id)
+
         for menu in data['data']:
             menu_id = WebsiteMenu.browse(menu['id'])
             menu_id.write(menu)
