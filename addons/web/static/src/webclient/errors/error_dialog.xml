@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web.RedirectWarningDialogWebClient" t-inherit="web.RedirectWarningDialog" t-inherit-mode="primary">
+        <xpath expr="//t[@t-set-slot='footer']/button" position="before">
+            <button class="btn btn-primary" t-on-click="onClick" t-esc="buttonText"/>
+        </xpath>
+    </t>
+
+</templates>
