@@ -211,7 +211,7 @@ class TestPdf(TransactionCase):
             })
         ])
         pdf_writer = pdf.PdfFileWriter()
-        pdf_writer.add_page(page)
+        pdf_writer.addPage(page)
 
         with io.BytesIO() as out:
             pdf_writer.write(out)
