@@ -480,7 +480,9 @@ class Websocket:
         else:
             output.extend(struct.pack('!BBQ', first_byte, 127, payload_length))
         output.extend(frame.payload)
-        self.__socket.sendall(output)
+        sent = self.__socket.send(output)
+        if sent < len(output):
+            self.__socket.sendall(memoryview(output)[sent:])
         self._timeout_manager.acknowledge_frame_sent(frame)
         if not isinstance(frame, CloseFrame):
             return
