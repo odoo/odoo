@@ -430,3 +430,35 @@ class TestEdiJson(AccountTestInvoicingCommon):
             expected_with_overseas,
             "Indian EDI with Overseas sent json value is not matched"
         )
+
+    def test_edi_json_state_cess_rate(self):
+        state_cess_tag = self.env.ref('l10n_in.tax_tag_state_cess')
+        repartition_lines = [
+            Command.create({'repartition_type': 'base'}),
+            Command.create({'repartition_type': 'tax', 'tag_ids': [Command.set(state_cess_tag.ids)]}),
+        ]
+        state_cess_1 = self.env['account.tax'].create({
+            'name': 'State Cess 1%',
+            'amount': 1.0,
+            'amount_type': 'percent',
+            'type_tax_use': 'sale',
+            'is_base_affected': False,
+            'invoice_repartition_line_ids': repartition_lines,
+            'refund_repartition_line_ids': repartition_lines,
+        })
+        sgst_sale_5 = self.env['account.chart.template'].ref('sgst_sale_5')
+        invoice = self.init_invoice(
+            "out_invoice", post=True, products=self.product_a, taxes=sgst_sale_5 + state_cess_1,
+        )
+        json_value = self.env["account.edi.format"]._l10n_in_edi_generate_invoice_json(invoice)
+        self.assertDictEqual(json_value['ItemList'][0], {
+            "SlNo": "1", "PrdDesc": "product_a", "IsServc": "N", "HsnCd": "01111", "Qty": 1.0,
+            "Unit": "UNT", "UnitPrice": 1000.0, "TotAmt": 1000.0, "Discount": 0.0, "AssAmt": 1000.0,
+            "GstRt": 5.0, "IgstAmt": 0.0, "CgstAmt": 25.0, "SgstAmt": 25.0, "CesRt": 0.0, "CesAmt": 0.0,
+            "CesNonAdvlAmt": 0.0, "StateCesRt": 1.0, "StateCesAmt": 10.0, "StateCesNonAdvlAmt": 0.0,
+            "OthChrg": 0.0, "TotItemVal": 1060.0,
+        })
+        self.assertDictEqual(json_value['ValDtls'], {
+            "AssVal": 1000.0, "CgstVal": 25.0, "SgstVal": 25.0, "IgstVal": 0.0, "CesVal": 0.0,
+            "StCesVal": 10.0, "Discount": 0.0, "RndOffAmt": 0.0, "TotInvVal": 1060.0,
+        })
