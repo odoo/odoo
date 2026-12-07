@@ -64,7 +64,8 @@
         </BuilderSelect>
     </BuilderRow>
     <BuilderRow label.translate="Cover Image" t-if="isSingleMode and !!this.showCoverImageOption?.()">
-        <BuilderButtonGroup>
+        <BuilderCheckbox t-if="!!this.coverImageActiveParam?.()" id="'cover_image_active_opt'" action="'customizeTemplate'" actionParam="this.coverImageActiveParam()"/>
+        <BuilderButtonGroup t-if="!this.coverImageActiveParam?.() or this.isActiveItem('cover_image_active_opt')">
             <BuilderButton ltrRtlMapping="'left-right'" title.translate="Left" classAction="'s_dynamic_snippet_cover_left'" icon="'horizontal_align_left'"/>
             <BuilderButton ltrRtlMapping="'left-right'" title.translate="Right" classAction="''" icon="'horizontal_align_right'"/>
         </BuilderButtonGroup>
