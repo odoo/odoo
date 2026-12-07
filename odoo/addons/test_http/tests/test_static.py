@@ -481,6 +481,9 @@ class TestHttpStatic(TestHttpStaticCommon):
             assert_content=b'non base64 value',
         )
 
+    def test_static25_users_cant_force_mimetype(self):
+        self.assertDownloadGizeh('/web/image/test_http.gizeh_png?mimetype=image/jpeg')
+
 
 @tagged('post_install', '-at_install')
 class TestHttpStaticLogo(TestHttpStaticCommon):
