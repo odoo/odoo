@@ -44,10 +44,23 @@
             </t>
         </BuilderSelect>
     </BuilderRow>
+<<<<<<< 640a3415401cd56a1bb0884dea07134d1ef79485
     <BuilderRow label.translate="Cover Image" t-if="isSingleMode and !!this.showCoverImageOption?.()">
         <BuilderButtonGroup>
             <BuilderButton ltrRtlMapping="'left-right'" title.translate="Left" classAction="'s_dynamic_snippet_cover_left'" iconImg="'/website/static/src/img/snippets_options/pos_left.svg'"/>
             <BuilderButton ltrRtlMapping="'left-right'" title.translate="Right" classAction="''" iconImg="'/website/static/src/img/snippets_options/pos_right.svg'"/>
+||||||| 0044c2a3efc24ada5eeb1a04e07abbe715793741
+    <BuilderRow label.translate="Cover Image" t-if="isSingleMode and !!showCoverImageOption?.()">
+        <BuilderButtonGroup>
+            <BuilderButton title.translate="Left" classAction="'s_dynamic_snippet_cover_left'" iconImg="'/website/static/src/img/snippets_options/pos_left.svg'"/>
+            <BuilderButton title.translate="Right" classAction="''" iconImg="'/website/static/src/img/snippets_options/pos_right.svg'"/>
+=======
+    <BuilderRow label.translate="Cover Image" t-if="isSingleMode and !!showCoverImageOption?.()">
+        <BuilderCheckbox t-if="!!coverImageActiveParam?.()" id="'cover_image_active_opt'" action="'customizeTemplate'" actionParam="coverImageActiveParam()"/>
+        <BuilderButtonGroup t-if="!coverImageActiveParam?.() or isActiveItem('cover_image_active_opt')">
+            <BuilderButton title.translate="Left" classAction="'s_dynamic_snippet_cover_left'" iconImg="'/website/static/src/img/snippets_options/pos_left.svg'"/>
+            <BuilderButton title.translate="Right" classAction="''" iconImg="'/website/static/src/img/snippets_options/pos_right.svg'"/>
+>>>>>>> bc2d9e7fbb4f95135e36fdaa1d0e813134f42f89
         </BuilderButtonGroup>
     </BuilderRow>
     <BuilderRow id="this.number_of_records_opt_row" label.translate="Fetched Elements" t-if="!!this.dynamicOptionParams.domState.filterId or isSingleMode">
