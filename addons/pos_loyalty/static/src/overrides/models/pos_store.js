@@ -286,18 +286,25 @@ patch(PosStore.prototype, {
     },
     async activateCode(code) {
         const order = this.get_order();
+        code = code.trim();
+        const lowerCode = code.toLowerCase();
         const rule = this.models["loyalty.rule"].find((rule) => {
-            return rule.mode === "with_code" && (rule.promo_barcode === code || rule.code === code);
+            return (
+                rule.mode === "with_code" &&
+                (rule.promo_barcode === code || rule.code?.toLowerCase() === lowerCode)
+            );
         });
         let loyaltyCard = this.models["loyalty.card"].find(
-            (card) => card.code === code && card.program_id?.program_type === "loyalty"
+            (card) =>
+                card.code?.toLowerCase() === lowerCode &&
+                card.program_id?.program_type === "loyalty"
         );
         let partner = loyaltyCard?.partner_id;
         if (!loyaltyCard) {
             loyaltyCard = await this.data.searchRead(
                 "loyalty.card",
                 [
-                    ["code", "=", code],
+                    ["code", "=ilike", code.replace(/[\\%_]/g, "\\$&")],
                     ["program_type", "=", "loyalty"],
                 ],
                 this.data.fields["loyalty.card"],
@@ -344,7 +351,11 @@ patch(PosStore.prototype, {
             await this.orderUpdateLoyaltyPrograms();
             claimableRewards = order.getClaimableRewards(false, rule.program_id.id);
         } else {
-            if (order._code_activated_coupon_ids.find((coupon) => coupon.code === code)) {
+            if (
+                order._code_activated_coupon_ids.find(
+                    (coupon) => coupon.code?.toLowerCase() === lowerCode
+                )
+            ) {
                 return _t("That coupon code has already been scanned and activated.");
             }
             const customerId = order.get_partner() ? order.get_partner().id : false;

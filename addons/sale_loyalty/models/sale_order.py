@@ -10,7 +10,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 from odoo.osv import expression
-from odoo.tools import float_round, lazy, str2bool
+from odoo.tools import escape_psql, float_round, lazy, str2bool
 
 
 def _generate_random_reward_code():
@@ -1404,9 +1404,10 @@ class SaleOrder(models.Model):
         """
         self.ensure_one()
 
+        code = (code or '').strip()
         base_domain = self._get_trigger_domain()
-        domain = expression.AND([base_domain, [('mode', '=', 'with_code'), ('code', '=', code)]])
-        rule = self.env['loyalty.rule'].search(domain)
+        domain = expression.AND([base_domain, [('mode', '=', 'with_code'), ('code', '=ilike', escape_psql(code))]])
+        rule = self.env['loyalty.rule'].search(domain, limit=1)
         program = rule.program_id
         coupon = False
         check_date = self._get_confirmed_tx_create_date()
@@ -1419,7 +1420,7 @@ class SaleOrder(models.Model):
 
         # No trigger was found from the code, try to find a coupon
         if not program:
-            coupon = self.env['loyalty.card'].search([('code', '=', code)])
+            coupon = self.env['loyalty.card'].search([('code', '=ilike', escape_psql(code))], limit=1)
             if not coupon or\
                 not coupon.program_id.active or\
                 not coupon.program_id.reward_ids or\

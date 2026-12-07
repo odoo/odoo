@@ -6,6 +6,7 @@ import ast
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.osv import expression
+from odoo.tools import escape_psql
 
 class LoyaltyRule(models.Model):
     _name = 'loyalty.rule'
@@ -86,22 +87,27 @@ class LoyaltyRule(models.Model):
             if rule.reward_point_split and (rule.program_id.applies_on == 'both' or rule.program_id.program_type == 'ewallet'):
                 raise ValidationError(_('Split per unit is not allowed for Loyalty and eWallet programs.'))
 
+    @api.model
+    def _get_code_domain(self, codes):
+        """Case-insensitive domain matching any of the given codes."""
+        return expression.OR([[('code', '=ilike', escape_psql(code))] for code in codes])
+
     @api.constrains('code', 'active')
     def _constrains_code(self):
         mapped_codes = self.filtered(lambda r: r.code and r.active).mapped('code')
+        if not mapped_codes:
+            return
+        code_domain = self._get_code_domain(mapped_codes)
         # Program code must be unique
-        if len(mapped_codes) != len(set(mapped_codes)) or\
-            self.env['loyalty.rule'].search_count([
+        if len({code.lower() for code in mapped_codes}) != len(mapped_codes) or\
+            self.env['loyalty.rule'].search_count(expression.AND([code_domain, [
                 ('mode', '=', 'with_code'),
-                ('code', 'in', mapped_codes),
                 ('id', 'not in', self.ids),
                 ('active', '=', True),
-            ]):
+            ]])):
             raise ValidationError(_('The promo code must be unique.'))
         # Prevent coupons and programs from sharing a code
-        if self.env['loyalty.card'].search_count([
-            ('code', 'in', mapped_codes), ('active', '=', True)
-        ]):
+        if self.env['loyalty.card'].search_count(expression.AND([code_domain, [('active', '=', True)]])):
             raise ValidationError(_('A coupon with the same code was found.'))
 
     @api.depends('mode')

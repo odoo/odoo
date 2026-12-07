@@ -648,3 +648,63 @@ class TestProgramWithCodeOperations(TestSaleCouponCommon):
         self.assertIn(
             promo_code_program.reward_ids.id, reward_wizard_action["context"]["default_reward_ids"]
         )
+
+    def test_promo_code_case_insensitive(self):
+        self.immediate_promotion_program.active = False
+        program = self.env['loyalty.program'].create({
+            'name': 'Case insensitive promo',
+            'trigger': 'with_code',
+            'program_type': 'promotion',
+            'rule_ids': [Command.create({'mode': 'with_code', 'code': 'Summer_10%'})],
+            'reward_ids': [Command.create({
+                'reward_type': 'discount',
+                'discount': 10,
+                'discount_mode': 'percent',
+                'discount_applicability': 'order',
+            })],
+        })
+        order = self.empty_order
+        order.write({'order_line': [Command.create({
+            'product_id': self.product_A.id,
+            'product_uom_qty': 1.0,
+        })]})
+
+        self.assertTrue(order._try_apply_code('summerX10%').get('not_found'))
+        self._apply_promo_code(order, ' SUMMER_10% ')
+        self.assertEqual(order.order_line.reward_id.program_id, program)
+
+    def test_coupon_code_case_insensitive(self):
+        self.immediate_promotion_program.active = False
+        self.code_promotion_program.reward_ids.reward_type = 'discount'
+        self.code_promotion_program.reward_ids.discount = 10
+        coupon = self.env['loyalty.card'].create({
+            'program_id': self.code_promotion_program.id,
+            'code': 'MyCoupon',
+            'points': 1,
+        })
+        order = self.empty_order
+        order.write({'order_line': [Command.create({
+            'product_id': self.product_A.id,
+            'product_uom_qty': 1.0,
+        })]})
+
+        self._apply_promo_code(order, 'mycoupon')
+        self.assertIn(coupon, order.applied_coupon_ids)
+
+    def test_promo_code_unique_case_insensitive(self):
+        self.env['loyalty.rule'].create({
+            'program_id': self.code_promotion_program.id,
+            'mode': 'with_code',
+            'code': 'UniqueCode',
+        })
+        with self.assertRaises(ValidationError):
+            self.env['loyalty.rule'].create({
+                'program_id': self.code_promotion_program.id,
+                'mode': 'with_code',
+                'code': 'uniquecode',
+            })
+        with self.assertRaises(ValidationError):
+            self.env['loyalty.card'].create({
+                'program_id': self.code_promotion_program.id,
+                'code': 'UNIQUECODE',
+            })

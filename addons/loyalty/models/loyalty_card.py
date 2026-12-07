@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.osv import expression
 from odoo.tools import format_amount
 
 
@@ -54,7 +55,10 @@ class LoyaltyCard(models.Model):
     @api.constrains('code')
     def _contrains_code(self):
         # Prevent a coupon from having the same code a program
-        if self.env['loyalty.rule'].search_count([('mode', '=', 'with_code'), ('code', 'in', self.mapped('code'))]):
+        codes = [code for code in self.mapped('code') if code]
+        if codes and self.env['loyalty.rule'].search_count(
+            expression.AND([self.env['loyalty.rule']._get_code_domain(codes), [('mode', '=', 'with_code')]])
+        ):
             raise ValidationError(_('A trigger with the same code as one of your coupon already exists.'))
 
     @api.depends('points', 'point_name')
