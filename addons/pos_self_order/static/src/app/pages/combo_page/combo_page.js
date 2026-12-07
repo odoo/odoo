@@ -175,7 +175,7 @@ export class ComboPage extends Component {
 
     selectItem(item) {
         const product = item.product_id;
-        if (this.selfOrder.isProductSnoozed(product.product_tmpl_id)) {
+        if (product.getActiveSnooze()) {
             return;
         }
 

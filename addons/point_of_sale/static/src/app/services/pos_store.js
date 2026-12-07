@@ -43,7 +43,6 @@ import { DebugWidget } from "../utils/debug/debug_widget";
 import OrderPaymentValidation from "../utils/order_payment_validation";
 import { logPosMessage } from "../utils/pretty_console_log";
 import { initLNA } from "../utils/init_lna";
-import { SnoozeTracker } from "@point_of_sale/app/models/utils/snooze_tracker";
 import { ScaleScreen } from "@point_of_sale/app/screens/scale_screen/scale_screen";
 import { Domain } from "@web/core/domain";
 import { PosOrderAccounting } from "@point_of_sale/app/models/accounting/pos_order_accounting";
@@ -53,7 +52,6 @@ import { ComboSuggestion } from "../models/utils/combo_suggestion";
 import { PosRouterPlugin } from "@point_of_sale/app/plugins/pos_router_plugin";
 import { CustomerDisplayTerminalPlugin } from "@point_of_sale/app/plugins/customer_display_terminal_plugin";
 import { PosAccessRightPlugin } from "@point_of_sale/app/plugins/access_right_plugin";
-import { SnoozeDialog } from "@point_of_sale/app/components/popups/product_info_popup/snooze_dialog/snooze_dialog";
 import { formatCurrency } from "@web/core/currency";
 import { parseFloat } from "@web/views/fields/parsers";
 import { localization } from "@web/core/l10n/localization";
@@ -68,6 +66,7 @@ import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
 import { clearLocalStorage } from "../utils/devices_identifier_sequence";
+import { IntervalPlugin } from "@point_of_sale/app/plugins/interval_plugin";
 
 const { DateTime } = luxon;
 export const CONSOLE_COLOR = "#F5B427";
@@ -80,6 +79,7 @@ export class PosStore extends WithLazyGetterTrap {
     accessRight = usePlugin(PosAccessRightPlugin);
     ui = usePlugin(PosUiPlugin);
     dialog = usePlugin(DialogPlugin);
+    interval = usePlugin(IntervalPlugin);
 
     static excludedLazyGetters = [
         "defaultPage",
@@ -662,7 +662,9 @@ export class PosStore extends WithLazyGetterTrap {
             this.company,
             this.config
         );
-        await this.initSnoozedProducts();
+        if (this.data.dataLoadedFromCache()) {
+            await this.removeSnoozesDeletedOnServer();
+        }
     }
 
     async cashMove() {
@@ -3139,65 +3141,42 @@ export class PosStore extends WithLazyGetterTrap {
         }
     }
 
-    async initSnoozedProducts() {
-        this.snoozeTracker = new SnoozeTracker(this.config.pos_snooze_ids);
-        this.models["pos.config"].addEventListener("update", (data) => {
-            if (data.fields?.includes("pos_snooze_ids")) {
-                this.snoozeTracker.setSnoozes(this.config.pos_snooze_ids);
-            }
-        });
-        if (this.data.dataLoadedFromCache()) {
-            try {
-                const snoozes = await this.data.searchRead("pos.snooze", [
-                    ["pos_config_id", "=", this.config.id],
-                ]);
-                const snoozedIds = new Set(snoozes.map((s) => s.id));
-                const snoozeModel = this.models["pos.snooze"];
-                const snoozetoDelete = snoozeModel
-                    .getAll()
-                    .filter((snooze) => !snoozedIds.has(snooze.id));
-                snoozeModel.deleteMany(snoozetoDelete);
-            } catch (error) {
-                logPosMessage(
-                    "Store",
-                    "initSnoozedProducts",
-                    `Error reading snoozes from server: ${error.message}`,
-                    CONSOLE_COLOR,
-                    [error]
-                );
-            }
+    async removeSnoozesDeletedOnServer() {
+        try {
+            const snoozes = await this.data.searchRead("pos.snooze", [
+                ["pos_config_id", "=", this.config.id],
+            ]);
+            const snoozedIds = new Set(snoozes.map((s) => s.id));
+            const snoozeModel = this.models["pos.snooze"];
+            const snoozesToDelete = snoozeModel
+                .getAll()
+                .filter((snooze) => !snoozedIds.has(snooze.id));
+            snoozeModel.deleteMany(snoozesToDelete);
+        } catch (error) {
+            logPosMessage(
+                "Store",
+                "removeSnoozesDeletedOnServer",
+                `Error reading snoozes from server: ${error.message}`,
+                CONSOLE_COLOR,
+                [error]
+            );
         }
-    }
-
-    getActiveSnooze(type, data) {
-        return this.snoozeTracker.getActiveSnooze(type, data);
-    }
-
-    isProductSnoozed(product) {
-        return this.snoozeTracker.isProductSnoozed(product);
     }
 
     async canAddProductToCurrentOrder(product) {
-        if (!this.isProductSnoozed(product)) {
+        if (!this.getOrder().isSnoozedForOrder(product)) {
             return true;
         }
-        const alreadyAdded = this.getOrder().lines.some(
-            (line) => line.product_id.product_tmpl_id.id === product.id
-        );
-
-        if (alreadyAdded) {
-            return true;
-        }
-
-        return new Promise((resolve) => {
-            this.dialog.add(AlertDialog, {
+        return ask(
+            this.dialog,
+            {
                 title: _t("Warning"),
                 body: _t("You are trying to add a snoozed product. Would you like to continue?"),
                 confirmLabel: _t("Continue"),
-                confirm: () => resolve(true),
-                cancel: () => resolve(false),
-            });
-        });
+            },
+            {},
+            AlertDialog
+        );
     }
 
     async initCustomerDisplay() {
@@ -3266,56 +3245,6 @@ export class PosStore extends WithLazyGetterTrap {
         return payment?.isProcessing() && payment.qr_code
             ? { title: _t("Scan the QR for payment"), ...payment.getQrPopupProps() }
             : null;
-    }
-
-    getSnoozeCountdown(activeSnooze) {
-        // This function will calculate and return [countdown, activeSoozeRecord]
-        const now = DateTime.now();
-        const endTime = activeSnooze.end_time;
-        if (!endTime) {
-            return [_t("Next session"), activeSnooze];
-        }
-        const diff = endTime.diff(now, ["hours", "minutes", "seconds"]);
-        if (diff.as("seconds") <= 0) {
-            return ["", undefined];
-        }
-        return [diff.toFormat("hh:mm:ss"), activeSnooze];
-    }
-    snoozeItem(serviceType, onCreation, extraPayload = {}) {
-        this.dialog.add(SnoozeDialog, {
-            name: serviceType,
-            onSave: async (hours) => {
-                const start_time = DateTime.now();
-                const end_time = hours
-                    ? serializeDateTime(start_time.plus({ hours: hours }))
-                    : null;
-                const payload = {
-                    start_time: serializeDateTime(start_time),
-                    end_time: end_time,
-                    pos_config_id: this.config.id,
-                    type: serviceType,
-                    ...extraPayload,
-                };
-                const snoozedRecord = (await this.data.create("pos.snooze", [payload]))[0];
-                await onCreation?.(snoozedRecord);
-            },
-        });
-    }
-    unSnoozeItem(snoozedItem, onUnsnooze) {
-        this.dialog.add(ConfirmationDialog, {
-            title: _t("Stop Snooze"),
-            body: _t(
-                "Do you want to stop the snooze early and make the %s available again immediately?",
-                snoozedItem.type
-            ),
-            confirmLabel: _t("Yes"),
-            confirm: async () => {
-                this.data.delete("pos.snooze", [snoozedItem.id]);
-                await onUnsnooze?.();
-            },
-            cancelLabel: _t("Cancel"),
-            cancel: () => {},
-        });
     }
 
     toggleScanning() {

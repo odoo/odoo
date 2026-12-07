@@ -40,6 +40,11 @@ export class ProductProduct extends Base {
         this._searchString = normalize(raw);
         return this._searchString;
     }
+
+    // Snoozes are set on the template; the delegated template method would compare the variant id.
+    getActiveSnooze(now) {
+        return this.product_tmpl_id.getActiveSnooze(now);
+    }
 }
 
 export function enhanceProductTemplate() {

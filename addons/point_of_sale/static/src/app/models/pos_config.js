@@ -4,6 +4,8 @@ import { PosOrderlineAccounting } from "./accounting/pos_order_line_accounting";
 import { PosOrderAccounting } from "./accounting/pos_order_accounting";
 import { imageDataUri } from "@point_of_sale/utils";
 
+const { DateTime } = luxon;
+
 export class PosConfig extends Base {
     static pythonModel = "pos.config";
     static excludedLazyGetters = [
@@ -120,6 +122,20 @@ export class PosConfig extends Base {
 
     get autoPrint() {
         return this.iface_print_auto;
+    }
+
+    // Active snooze of the given type, for one product when a template is given.
+    getActiveSnooze(type = "product", { productTemplate, now = DateTime.now() } = {}) {
+        return (
+            this.pos_snooze_ids.find(
+                (snooze) =>
+                    snooze.type === type &&
+                    (productTemplate
+                        ? snooze.product_template_id?.id === productTemplate.id
+                        : !snooze.product_template_id) &&
+                    snooze.isActiveAt(now)
+            ) || null
+        );
     }
 }
 

@@ -1,6 +1,7 @@
-import { Component, useProps, t } from "@odoo/owl";
+import { Component, useProps, usePlugin, t } from "@odoo/owl";
 import { ProductTemplate } from "@point_of_sale/app/models/product_template";
 import { ProductProduct } from "@point_of_sale/app/models/product_product";
+import { IntervalPlugin } from "@point_of_sale/app/plugins/interval_plugin";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { flyToCart } from "@pos_self_order/app/utils/ui_animations";
 import { formatProductName } from "@pos_self_order/app/utils";
@@ -20,14 +21,15 @@ export class ProductCard extends Component {
 
     setup() {
         this.selfOrder = useSelfOrder();
+        this.interval = usePlugin(IntervalPlugin);
+        this.isSnoozed = this.interval.watch(
+            (now) => Boolean(this.props.product.getActiveSnooze(now)),
+            1000
+        );
     }
 
     get isProductAvailable() {
         return this.selfOrder.isProductAvailable(this.props.product);
-    }
-
-    get isProductSnoozed() {
-        return this.selfOrder.isProductSnoozed(this.props.product);
     }
 
     get productTmpl() {
@@ -54,7 +56,7 @@ export class ProductCard extends Component {
             return this.props.selectProduct(product);
         }
 
-        if (!product.self_order_available || !this.isProductAvailable || this.isProductSnoozed) {
+        if (!product.self_order_available || !this.isProductAvailable || this.isSnoozed()) {
             return;
         }
 

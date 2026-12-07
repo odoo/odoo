@@ -1224,14 +1224,13 @@ test("test_self_order_product_availability: mobile unavailable product handling"
     mockDate("2025-07-29 12:00:00");
     const officeComboTemplate = store.models["product.template"].get(230);
     officeComboTemplate.combo_ids = [store.models["product.combo"].get(201)];
-    const snooze = store.models["pos.snooze"].create({
+    store.models["pos.snooze"].create({
         product_template_id: 221,
         pos_config_id: 1,
+        type: "product",
         start_time: "2025-07-29 00:00:00",
         end_time: "2025-07-30 00:00:00",
     });
-    store.config.pos_snooze_ids = [snooze, ...(store.config.pos_snooze_ids || [])];
-    store.snoozeTracker.setSnoozes(store.config.pos_snooze_ids);
     await Utils.checkIsNoBtn("My Order");
     await Utils.clickOrderNow();
     await Utils.selectLocation("In");

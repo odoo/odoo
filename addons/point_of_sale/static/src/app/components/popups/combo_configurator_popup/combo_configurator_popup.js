@@ -272,7 +272,6 @@ export class ComboConfiguratorPopup extends Component {
         const combo = combo_item.combo_id;
         if (
             !this.state.qty[combo.id][combo_item.id] &&
-            this.pos.isProductSnoozed(productTmpl) &&
             !(await this.pos.canAddProductToCurrentOrder(productTmpl))
         ) {
             return;

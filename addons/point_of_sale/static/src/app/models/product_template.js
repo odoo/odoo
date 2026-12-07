@@ -170,5 +170,9 @@ export class ProductTemplate extends ProductTemplateAccounting {
     onUpdate() {
         this.cachedValues = {};
     }
+
+    getActiveSnooze(now) {
+        return this.config.getActiveSnooze("product", { productTemplate: this, now });
+    }
 }
 registry.category("pos_available_models").add(ProductTemplate.pythonModel, ProductTemplate);

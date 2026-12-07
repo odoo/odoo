@@ -238,6 +238,17 @@ export class PosOrder extends PosOrderAccounting {
         return this.getOrderlines().length === 0 && this.payment_ids.length === 0;
     }
 
+    // A snoozed product needs a confirmation, unless it is already in the order.
+    isSnoozedForOrder(product) {
+        const snooze = product.getActiveSnooze();
+        if (!snooze) {
+            return false;
+        }
+        return !this.lines.some(
+            (line) => line.product_id.product_tmpl_id.id === snooze.product_template_id.id
+        );
+    }
+
     updateSavedQuantity() {
         this.lines.forEach((line) => line.updateSavedQuantity());
     }

@@ -1056,7 +1056,8 @@ class PosConfig(models.Model):
         """
         Unlink all snoozes that don't have an end_time when the session is closed
         """
-        snoozes = self.pos_snooze_ids.search([
+        snoozes = self.env['pos.snooze'].search([
+            ('pos_config_id', 'in', self.ids),
             '|',
             ('end_time', '=', False),
             ('end_time', '<', datetime.now()),
