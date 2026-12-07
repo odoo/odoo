@@ -1154,6 +1154,14 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         with self.assertRaises(ValueError):
             records.write({'monetary': amount})
 
+    def test_20_monetary_computed_currency(self):
+        """ A monetary value is rounded on create when its currency is computed from other values. """
+        partner = self.env['res.partner'].create({
+            'name': 'Foo', 'company_id': self.env.company.id, 'monetary': 1.005,
+        })
+        partner.invalidate_recordset(['monetary'])
+        self.assertEqual(partner.monetary, 1.01)
+
     def test_20_monetary_related(self):
         """ test value rounding and aggregator with related currency """
         currency = self.env.ref('base.USD')

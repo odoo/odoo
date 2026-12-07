@@ -260,6 +260,9 @@ class Monetary(Field[float, float]):
         elif values and currency_field.related and (related_field_name := currency_field.related.split('.')[0]) in values:
             dummy = record.new({related_field_name: values[related_field_name]})
             currency = dummy[currency_field_name]
+        elif values and currency_field.compute:
+            # on create, a computed currency depends on the other values
+            currency = record.sudo().new(values)[currency_field_name].with_env(record.env)
         else:
             # Note: this is wrong if 'record' is several records with different
             # currencies, which is functional nonsense and should not happen.
