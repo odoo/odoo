@@ -37,7 +37,6 @@
         $-own-font: o-website-value(map-get($o-font-aliases-to-keys, $alias));
         $-font-alias: if($-own-font, $alias, 'base');
         $-attachment: o-get-font-info($-font-alias, 'attachment');
-        $-url: o-get-font-info($-font-alias, 'url');
         @if $-attachment {
             --o-font-preload-#{$-i}: "#{$-attachment}:#{$-weight}";
             $-i: $-i + 1;
