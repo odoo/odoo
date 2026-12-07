@@ -4,6 +4,7 @@ import { _t } from "@web/core/l10n/translation";
 export class CoverPropertiesOption extends BaseOptionComponent {
     static template = "website.CoverPropertiesOption";
     static selector = ".o_record_cover_container";
+    static exclude = ".s_dynamic_snippet_content .o_record_cover_container";
     static editableOnly = false;
 
     setup() {

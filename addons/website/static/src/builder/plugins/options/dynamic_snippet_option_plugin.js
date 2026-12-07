@@ -341,9 +341,11 @@ export class DynamicSnippetTemplateAction extends BuilderAction {
 }
 export class CustomizeTemplateAction extends BuilderAction {
     static id = "customizeTemplate";
-    isApplied({ editingElement: el, params: { mainParam: customDataKey } }) {
+    isApplied({ editingElement: el, params: { mainParam: customDataKey, defaultValue } }) {
         const customData = JSON.parse(el.dataset.customTemplateData);
-        return customData[customDataKey];
+        // Fall back to `defaultValue` when the key is absent, so snippets saved
+        // before the key existed (e.g. older cover option) keep the right state.
+        return customData[customDataKey] ?? defaultValue;
     }
     apply({ editingElement: el, params: { mainParam: customDataKey }, value }) {
         const customData = JSON.parse(el.dataset.customTemplateData);
