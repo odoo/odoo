@@ -312,3 +312,109 @@ test("Social Media snippets have title attribute", async () => {
         "http://unsecuresite.com"
     );
 });
+
+const newLinkInput = "tr:nth-child(9) input[type=text]";
+
+test("editing a link URL sets its icon, class and label", async () => {
+    onRpc("/website/get_suggested_links", () => ({ matching_pages: [], others: [] }));
+    await setupSocialMediaSnippet();
+    await click(":iframe h4");
+    await animationFrame();
+    await contains("button[data-action-id='addSocialMediaLink']").click();
+    await waitFor(newLinkInput);
+
+    const lastLink = ":iframe .s_social_media > a:last-of-type";
+    const editLastLink = async (url, { name, label, icon }) => {
+        await contains(newLinkInput).edit(url, { confirm: "blur" });
+        await waitFor(`${lastLink}[href='${url}']`, {
+            message: `The link URL should be set to ${url}.`,
+        });
+        expect(lastLink).toHaveAttribute("aria-label", label);
+        expect(`${lastLink} i`).toHaveAttribute("data-icon", icon);
+        if (name) {
+            expect(lastLink).toHaveClass(`s_social_media_${name}`);
+        }
+        expect(`${lastLink}[class*='s_social_media_']`).toHaveCount(name ? 1 : 0);
+    };
+
+    await editLastLink("https://youtu.be/y7TlnAv6cto", {
+        name: "youtube",
+        label: "YouTube",
+        icon: "oi_youtube-play",
+    });
+    await editLastLink("https://instagr.am/odoo.official/", {
+        name: "instagram",
+        label: "Instagram",
+        icon: "oi_instagram",
+    });
+    await editLastLink("https://www.paypal.com/abc", {
+        name: "paypal",
+        label: "PayPal",
+        icon: "oi_paypal",
+    });
+    await editLastLink("https://whatever.it/1EdSw9X", { label: "whatever", icon: "edit" });
+});
+
+function mockMediaDialogImages() {
+    onRpc("ir.attachment", "search_read", () => [
+        {
+            id: 10,
+            name: "img1.jpeg",
+            mimetype: "image/jpeg",
+            description: false,
+            checksum: "fed1943c3afc3fc06513cb0bd47efe33ee093fb5",
+            url: false,
+            type: "binary",
+            res_id: 0,
+            res_model: "ir.ui.view",
+            public: true,
+            access_token: false,
+            image_src: "/web/image/10-fed1943c/img1.jpeg",
+            image_width: 1920,
+            image_height: 1280,
+            original_id: false,
+        },
+    ]);
+    onRpc("/html_editor/get_image_info", () => ({}));
+    onRpc("/website/get_suggested_links", () => ({ matching_pages: [], others: [] }));
+}
+
+const firstLink = ":iframe .s_social_media > a:first-of-type";
+const mediaDialogTab = (name) =>
+    `.o_select_media_dialog .o_notebook_headers .nav-item button:contains('${name}')`;
+
+test("replacing a link icon by an image", async () => {
+    mockMediaDialogImages();
+    await setupSocialMediaSnippet({}, { loadIframeBundles: true });
+
+    await contains(`${firstLink} i`).dblclick();
+    await contains(mediaDialogTab("Images")).click();
+    await contains(".o_select_media_dialog .o_existing_attachment_cell .o_button_area").click();
+    await waitFor(`${firstLink} img`);
+    expect(`${firstLink} i`).toHaveCount(0);
+
+    await click(":iframe #wrap");
+    await animationFrame();
+    await click(`${firstLink} img`);
+    await contains(
+        "[data-container-title='Social Media'] button[data-action-id='addSocialMediaLink']"
+    ).click();
+    await waitFor(newLinkInput);
+    const lastLink = ":iframe .s_social_media > a:last-of-type";
+    expect(`${lastLink}[href='https://www.example.com'] img`).toHaveCount(1);
+
+    await contains(newLinkInput).edit("https://google.com", { confirm: "blur" });
+    await waitFor(`${lastLink}.s_social_media_google[href='https://google.com']`);
+    expect(`${lastLink} img`).toHaveCount(1);
+    expect(`${lastLink} i`).toHaveCount(0);
+});
+
+test("the media dialog of a link icon only proposes images and icons", async () => {
+    mockMediaDialogImages();
+    await setupSocialMediaSnippet({}, { loadIframeBundles: true });
+
+    await contains(`${firstLink} i`).dblclick();
+    expect(".o_select_media_dialog .o_notebook_headers .nav-item").toHaveCount(2);
+    expect(mediaDialogTab("Images")).toHaveCount(1);
+    expect(mediaDialogTab("Icons")).toHaveCount(1);
+});

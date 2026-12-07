@@ -76,7 +76,6 @@ class TestSnippets(HttpCase):
             'social_tiktok': 'https://www.tiktok.com/@odoo',
             'social_discord': 'https://discord.com/servers/discord-town-hall-169256939211980800',
         })
-        create_image_attachment(self.env, '/web/image/website.landscape_md_1', 'landscape_md_1.jpg')
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'snippet_social_media', login="admin")
 
     def test_06_snippet_popup_add_remove(self):
