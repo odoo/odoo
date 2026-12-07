@@ -59,12 +59,10 @@ registry.category("web_tour.tours").add('main_flow_tour', {
     tooltipPosition: 'left',
     run: "edit the_flow.product",
 }, {
-    trigger: ".o_field_widget[name=tracking] input",
-    content: _t("Un-set product tracking"),
+    // `tracking` is only shown with lots & serial numbers enabled, `is_storable` otherwise
+    trigger: ".o_field_widget[name=tracking] input, .o_field_widget[name=is_storable] input",
+    content: _t("Leave the product untracked"),
     tooltipPosition: 'right',
-    run: function({ anchor }) {
-        anchor.value = "";
-    },
 }, {
     trigger: '.o_notebook .nav-link:contains("Inventory")',
     content: _t('Go to inventory tab'),
