@@ -814,6 +814,8 @@ class AccountAccount(models.Model):
         account_domain = Domain('active', '=', True)
         if allowed_account_types := self._get_name_search_account_types(move_type):
             account_domain &= Domain('account_type', 'in', allowed_account_types)
+        if base_account := self.env['res.company'].browse(company_id).account_cash_basis_base_account_id:
+            account_domain &= Domain('id', '!=', base_account.id)
 
         query = self.env['account.move.line'].with_company(company_id)._search([
             *self.env['account.move.line']._check_company_domain(company_id),
