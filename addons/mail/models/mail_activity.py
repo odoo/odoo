@@ -171,6 +171,7 @@ class MailActivity(models.Model):
             return 'planned'
 
     @api.depends('res_model', 'res_id', 'user_id')
+    @api.depends_context("uid")
     def _compute_can_write(self):
         valid_records = self._filtered_access('write')
         for record in self:

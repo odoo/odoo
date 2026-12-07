@@ -180,6 +180,7 @@ class MailThread(models.AbstractModel):
         return [('id', neg + 'in', followers.subselect('res_id'))]
 
     @api.depends('message_follower_ids')
+    @api.depends_context("uid")
     def _compute_message_is_follower(self):
         followers = self.env['mail.followers'].sudo().search_fetch(
             [('res_model', '=', self._name), ('res_id', 'in', self.ids), ('partner_id', '=', self.env.user.partner_id.id)],
@@ -220,6 +221,7 @@ class MailThread(models.AbstractModel):
             operator_new = 'not in'
         return [('id', operator_new, SQL("(SELECT res_id FROM mail_message WHERE model = %s)", self._name))]
 
+    @api.depends_context("uid")
     def _compute_message_needaction(self):
         res = dict.fromkeys(self.ids, 0)
         if self.ids:
@@ -240,6 +242,7 @@ class MailThread(models.AbstractModel):
     def _search_message_needaction(self, operator, operand):
         return [('message_ids.needaction', operator, operand)]
 
+    @api.depends_context("uid")
     def _compute_message_has_error(self):
         res = {}
         if self.ids:

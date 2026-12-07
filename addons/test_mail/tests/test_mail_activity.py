@@ -75,6 +75,13 @@ class TestActivityRights(TestActivityCommon):
         self.assertTrue(activity.can_write)
         activity.write({'user_id': self.user_admin.id})
 
+    def test_activity_can_write_of_current_user(self):
+        user_portal = mail_new_test_user(self.env, login="portal_test", groups="base.group_portal")
+        self.assertTrue(user_portal.share)
+        activity = self.test_record.activity_schedule("test_mail.mail_act_test_todo", user_id=self.user_admin.id)
+        self.assertTrue(activity.with_user(self.user_admin).can_write)
+        self.assertFalse(activity.with_user(user_portal).can_write)
+
     def test_activity_security_user_access_customized(self):
         """ Test '_get_mail_message_access' support when scheduling activities. """
         access_open, access_ro, access_locked = self.env['mail.test.access.custo'].with_user(self.user_admin).create([

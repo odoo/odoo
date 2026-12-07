@@ -443,6 +443,32 @@ class TestDiscuss(MailCommon, TestRecipients):
         res = self.env['mail.message'].with_user(user2)._message_fetch(domain=[['needaction', '=', True]])
         self.assertEqual(len(res["messages"]), 2)
 
+    def test_fields_of_current_user(self):
+        message = self.test_record.message_post(body="Test", partner_ids=self.partner_employee.ids)
+        self.test_record.message_subscribe(self.partner_employee.ids)
+        self.env["mail.notification"].create({
+            "author_id": self.partner_employee.id,
+            "is_read": True,
+            "mail_message_id": message.id,
+            "notification_status": "exception",
+            "notification_type": "email",
+            "res_partner_id": self.partner_admin.id,
+        })
+        record_admin = self.test_record.with_user(self.user_admin)
+        self.assertFalse(record_admin.message_has_error)
+        self.assertEqual(record_admin.message_has_error_counter, 0)
+        self.assertFalse(record_admin.message_is_follower)
+        self.assertFalse(record_admin.message_needaction)
+        self.assertEqual(record_admin.message_needaction_counter, 0)
+        self.assertFalse(message.with_user(self.user_admin).needaction)
+        record_employee = self.test_record.with_user(self.user_employee)
+        self.assertTrue(record_employee.message_has_error)
+        self.assertEqual(record_employee.message_has_error_counter, 1)
+        self.assertTrue(record_employee.message_is_follower)
+        self.assertTrue(record_employee.message_needaction)
+        self.assertEqual(record_employee.message_needaction_counter, 1)
+        self.assertTrue(message.with_user(self.user_employee).needaction)
+
     def test_notification_has_error_filter(self):
         """Ensure message_has_error filter is only returning threads for which
         the current user is author of a failed message."""
