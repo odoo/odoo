@@ -233,6 +233,21 @@ class TestPdf(TransactionCase):
         pdf_writer.convert_to_pdfa()
         self.assertTrue(pdf_writer.is_pdfa)
 
+    def test_convert_to_pdfa_without_fonts(self):
+        """
+        Test converting a PDF whose page has no text, as a blank page or a scan, to PDF/A.
+        """
+        blank_writer = pdf.OdooPdfFileWriter()
+        blank_writer.add_blank_page(width=595, height=842)
+        blank_buffer = io.BytesIO()
+        blank_writer.write(blank_buffer)
+        pdf_writer = pdf.OdooPdfFileWriter()
+        pdf_writer.clone_reader_document_root(pdf.OdooPdfFileReader(blank_buffer))
+
+        with self.assertNoLogs('odoo.tools.pdf', 'WARNING'):
+            pdf_writer.convert_to_pdfa()
+        self.assertTrue(pdf_writer.is_pdfa)
+
 
 @tagged('at_install', '-post_install')
 class TestSignature(TransactionCase):

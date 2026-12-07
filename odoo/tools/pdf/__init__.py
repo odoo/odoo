@@ -531,18 +531,20 @@ class OdooPdfFileWriter(PdfFileWriter):
 
         # PDF/A needs the glyphs width array embedded in the pdf to be consistent with the ones from the font file.
         # But it seems like it is not the case when exporting from wkhtmltopdf.
+        fonts = {}
+        # First browse through all the pages of the pdf file, to get a reference to all the fonts used in the PDF.
+        # A page without text (blank or scanned) has none, and only composite fonts have descendants to fix.
+        for page in pages:
+            resources = page.get_object().get('/Resources', DictionaryObject()).get_object()
+            for font in resources.get('/Font', DictionaryObject()).get_object().values():
+                for descendant in font.get_object().get('/DescendantFonts', ArrayObject()).get_object():
+                    fonts[descendant.idnum] = descendant.get_object()
         try:
             import fontTools.ttLib  # noqa: PLC0415
         except ImportError:
-            _logger.warning('The fonttools package is not installed. Generated PDF may not be PDF/A compliant.')
+            if fonts:
+                _logger.warning('The fonttools package is not installed. Generated PDF may not be PDF/A compliant.')
         else:
-            fonts = {}
-            # First browse through all the pages of the pdf file, to get a reference to all the fonts used in the PDF.
-            for page in pages:
-                for font in page.get_object()['/Resources']['/Font'].values():
-                    for descendant in font.get_object()['/DescendantFonts']:
-                        fonts[descendant.idnum] = descendant.get_object()
-
             # Then for each font, rewrite the width array with the information taken directly from the font file.
             # The new width are calculated such as width = round(1000 * font_glyph_width / font_units_per_em)
             # See: http://martin.hoppenheit.info/blog/2018/pdfa-validation-and-inconsistent-glyph-width-information/
