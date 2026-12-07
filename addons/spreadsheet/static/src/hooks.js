@@ -3,10 +3,10 @@ import { useService } from "@web/core/utils/hooks";
 
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
-import { owlPlugins } from "@odoo/o-spreadsheet";
-import { providePlugins } from "@odoo/owl";
+import { owlPlugins, registries } from "@odoo/o-spreadsheet";
 
 const { NotificationPlugin } = owlPlugins;
+const { spreadsheetProvidersRegistry } = registries;
 
 export function useSpreadsheetNotificationPlugin() {
     const dialog = useService("dialog");
@@ -64,5 +64,5 @@ export function useSpreadsheetNotificationPlugin() {
         };
     }
 
-    providePlugins([OdooNotificationPlugin]);
+    spreadsheetProvidersRegistry.replace(OdooNotificationPlugin.id, OdooNotificationPlugin);
 }
