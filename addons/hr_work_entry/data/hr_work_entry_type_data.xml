@@ -4296,6 +4296,135 @@
         <field name="country_id" ref="base.nl"/>
     </record>
 
+<!-- NP : Nepal -->
+    <record id="np_work_entry_type_attendance" model="hr.work.entry.type">
+        <field name="name">Work</field>
+        <field name="color">10</field>
+        <field name="display_code">A</field>
+        <field name="code">002.00</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="name">Overtime Hours - 150%</field>
+        <field name="color">2</field>
+        <field name="display_code">OT</field>
+        <field name="code">040.00</field>
+        <field name="amount_rate">1.5</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_hr_work_entry_type_out_of_contract" model="hr.work.entry.type">
+        <field name="name">Out Of Contract</field>
+        <field name="color">0</field>
+        <field name="display_code">OoC</field>
+        <field name="code">000.00</field>
+        <field name="amount_rate">0.0</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_work_entry_type_leave" model="hr.work.entry.type">
+        <field name="name">Generic Time Off</field>
+        <field name="display_code">GTO</field>
+        <field name="code">LEAVE100</field>
+        <field name="color">8</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="name">Compensatory Time Off</field>
+        <field name="display_code">CTO</field>
+        <field name="code">LEAVE105</field>
+        <field name="color">4</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_work_entry_type_home_working" model="hr.work.entry.type">
+        <field name="name">Work from home</field>
+        <field name="display_code">HW</field>
+        <field name="code">002.08</field>
+        <field name="color">10</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_work_entry_type_unpaid_leave" model="hr.work.entry.type">
+        <field name="name">Unpaid Leave</field>
+        <field name="color">1</field>
+        <field name="display_code">UN</field>
+        <field name="code">158.00</field>
+        <field name="count_as">absence</field>
+        <field name="amount_rate">0.0</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="name">Sick Leave</field>
+        <field name="display_code">STO</field>
+        <field name="code">013.00</field>
+        <field name="color">9</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_work_entry_type_home_leave" model="hr.work.entry.type">
+        <field name="name">Home Leave</field>
+        <field name="display_code">PTO</field>
+        <field name="code">016.00</field>
+        <field name="color">8</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_work_entry_type_public_holiday" model="hr.work.entry.type">
+        <field name="name">Public Holiday</field>
+        <field name="code">006.00</field>
+        <field name="display_code">PH</field>
+        <field name="color">3</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_work_entry_type_maternity" model="hr.work.entry.type">
+        <field name="name">Maternity Leave (Paid)</field>
+        <field name="display_code">MAT</field>
+        <field name="code">MATERNITY</field>
+        <field name="color">5</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_work_entry_type_maternity_unpaid" model="hr.work.entry.type">
+        <field name="name">Maternity Leave (Unpaid)</field>
+        <field name="display_code">MATU</field>
+        <field name="code">NPMATERNITYUNPAID</field>
+        <field name="color">5</field>
+        <field name="count_as">absence</field>
+        <field name="amount_rate">0.0</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_work_entry_type_paternity" model="hr.work.entry.type">
+        <field name="name">Paternity Leave</field>
+        <field name="display_code">PAT</field>
+        <field name="code">PATERNITY</field>
+        <field name="color">5</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
+    <record id="np_work_entry_type_mourning" model="hr.work.entry.type">
+        <field name="name">Mourning Leave</field>
+        <field name="display_code">MOU</field>
+        <field name="code">NPMOURNING</field>
+        <field name="color">6</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.np"/>
+    </record>
+
 <!-- PK : Pakistan -->
 
     <record id="pk_work_entry_type_attendance" model="hr.work.entry.type">
