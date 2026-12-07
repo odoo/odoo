@@ -4,8 +4,10 @@ from freezegun import freeze_time
 import time
 
 from odoo.exceptions import ValidationError
-from odoo.tests.common import TransactionCase, new_test_user, tagged, users, warmup
+from odoo.tests.common import TransactionCase, tagged, users, warmup
 from odoo.tools import format_datetime
+
+from odoo.addons.mail.tests.common import mail_new_test_user
 
 
 @tagged('jesaispas')
@@ -207,7 +209,7 @@ class TestHrAttendancePerformance(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        new_test_user(cls.env, login='hr_attendance_officer', groups='hr_attendance.group_hr_attendance_user')
+        mail_new_test_user(cls.env, login='hr_attendance_officer', groups='hr_attendance.group_hr_attendance_user')
         employees = cls.env['hr.employee'].create([{'name': f"Employee {i}"} for i in range(10)])
         cls.attendances = cls.env['hr.attendance'].create([{
             'employee_id': employee.id,

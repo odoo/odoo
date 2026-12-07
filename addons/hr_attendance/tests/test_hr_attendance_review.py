@@ -4,7 +4,9 @@ from datetime import datetime
 
 from lxml import etree
 
-from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mail.tests.common import mail_new_test_user
 
 
 @tagged('post_install', '-at_install')
@@ -70,7 +72,7 @@ class TestHrAttendanceReview(TransactionCase):
 
     def test_dashboard_counters(self):
         """The counters above the attendance list, as an attendance manager sees them."""
-        manager = new_test_user(self.env, login='att_manager', groups='base.group_user,hr_attendance.group_hr_attendance_user')
+        manager = mail_new_test_user(self.env, login='att_manager', groups='base.group_user,hr_attendance.group_hr_attendance_user')
         counts = self.env['hr.attendance'].with_user(manager).get_attendance_dashboard_data(self.test_domain)
         self.assertEqual(counts, {
             'to_review': 5, 'at_work': 1, 'late_check_in': 1, 'early_check_out': 1, 'no_check_out': 1,
@@ -80,7 +82,7 @@ class TestHrAttendanceReview(TransactionCase):
     def test_manager_review(self):
         """A manager validates, refuses and resets attendances. A refused attendance is not worked time, so it moves
         the issues of its day to the other attendances."""
-        manager = new_test_user(self.env, login='att_manager', groups='base.group_user,hr_attendance.group_hr_attendance_user')
+        manager = mail_new_test_user(self.env, login='att_manager', groups='base.group_user,hr_attendance.group_hr_attendance_user')
         self.late[0].with_user(manager).action_validate()
         self.assertEqual(self.late[0].state, 'validated')
 
