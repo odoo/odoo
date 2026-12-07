@@ -271,7 +271,7 @@ test("mention typed after a canned response search without result is searched on
     await expect.waitForSteps(['search ""']);
 });
 
-test("show other channel member in @ mention", async () => {
+test("select other channel member in @ mention inserts the mention and closes suggestions", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({
         email: "testpartner@odoo.com",
@@ -288,7 +288,9 @@ test("show other channel member in @ mention", async () => {
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "@");
-    await waitFor(".o-mail-Composer-suggestion strong:text('TestPartner'):count(1)");
+    await contains(".o-mail-Composer-suggestion strong:text('TestPartner'):count(1)").click();
+    await containsTextInComposer(".o-mail-Composer", "\uFEFF@TestPartner\uFEFF\u00a0");
+    await waitForNone(".o-mail-Composer-suggestion strong");
 });
 
 test("show other channel member in @ mention before the member list is loaded", async () => {
@@ -310,27 +312,6 @@ test("show other channel member in @ mention before the member list is loaded", 
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "@Test");
     await waitFor(".o-mail-Composer-suggestion strong:text('TestPartner'):count(1)");
-});
-
-test("select @ mention insert mention text in composer", async () => {
-    const pyEnv = await startServer();
-    const partnerId = pyEnv["res.partner"].create({
-        email: "testpartner@odoo.com",
-        name: "TestPartner",
-    });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "general",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ partner_id: partnerId }),
-        ],
-    });
-    await start();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "@");
-    await contains(".o-mail-Composer-suggestion strong:text('TestPartner'):count(1)").click();
-    await containsTextInComposer(".o-mail-Composer", "\uFEFF@TestPartner\uFEFF\u00a0");
 });
 
 test("partner without a name is mentioned by its email", async () => {
@@ -392,27 +373,6 @@ test("select @ mention from the suggestion list being filtered", async () => {
     await waitFor(".o-mail-Composer-suggestion:count(3)");
     await click(".o-mail-Composer-suggestion strong", { text: "TestPartner" });
     await containsTextInComposer(".o-mail-Composer", "\uFEFF@TestPartner\uFEFF\u00a0");
-});
-
-test("select @ mention closes suggestions", async () => {
-    const pyEnv = await startServer();
-    const partnerId = pyEnv["res.partner"].create({
-        email: "testpartner@odoo.com",
-        name: "TestPartner",
-    });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "general",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ partner_id: partnerId }),
-        ],
-    });
-    await start();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "@");
-    await contains(".o-mail-Composer-suggestion strong:text('TestPartner'):count(1)").click();
-    await waitForNone(".o-mail-Composer-suggestion strong");
 });
 
 test("Suggestions are shown after delimiter was used in text (@)", async () => {
@@ -553,48 +513,6 @@ test("Suggestions that begin with the search term should have priority", async (
     await mailContains(".o-mail-Composer-suggestion:has(:text('Party Partner'))", {
         before: [".o-mail-Composer-suggestion:has(:text('Best Partner'))"],
     });
-});
-
-test("Mention with @-role", async () => {
-    const pyEnv = await startServer();
-    const [roleId1, roleId2] = pyEnv["res.role"].create([
-        { name: "rd-Discuss" },
-        { name: "rd-JS" },
-    ]);
-    const [userId1, userId2, userId3] = pyEnv["res.users"].create([
-        {
-            role_ids: [roleId1],
-        },
-        {
-            role_ids: [roleId2],
-        },
-        {
-            role_ids: [roleId1, roleId2],
-        },
-    ]);
-    const [partnerId1, partnerId2, partnerId3] = pyEnv["res.partner"].create([
-        { name: "Person A", user_ids: [userId1] },
-        { name: "Person B", user_ids: [userId2] },
-        { name: "Person C", user_ids: [userId3] },
-    ]);
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "General",
-        channel_type: "channel",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ partner_id: partnerId1 }),
-            Command.create({ partner_id: partnerId2 }),
-            Command.create({ partner_id: partnerId3 }),
-        ],
-    });
-    await start();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "@discuss");
-    await contains(".o-mail-Composer-suggestion:count(1)").click();
-    await containsTextInComposer(".o-mail-Composer", "\uFEFF@rd-Discuss\uFEFF\u00a0");
-    await contains(".o-mail-Composer button[title='Send']:enabled:count(1)").click();
-    await waitFor(".o-mail-Message a.o-discuss-mention:text('@rd-Discuss'):count(1)");
 });
 
 test("Mention with @-role send correct role id", async () => {

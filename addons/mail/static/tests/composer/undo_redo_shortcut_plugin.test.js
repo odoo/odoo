@@ -26,23 +26,13 @@ async function openComposer() {
 }
 
 // Emojis are inserted through the editor: native undo cannot revert them.
-test("undo an emoji inserted from the picker", async () => {
+test("undo and redo an emoji inserted from the picker", async () => {
     await openComposer();
     await insertTextInComposer(".o-mail-Composer", "Blabla");
     await click("button[title='Add Emojis']");
     await click(".o-Emoji:text('🤠')");
     await containsTextInComposer(".o-mail-Composer", "Blabla🤠");
     // the emoji picker holds the focus while open: the shortcut needs it back
-    await contains(".o-mail-Composer-html:focus");
-    await press(["control", "z"]);
-    await containsTextInComposer(".o-mail-Composer", "Blabla");
-});
-
-test("redo an emoji insertion undone with control+z", async () => {
-    await openComposer();
-    await insertTextInComposer(".o-mail-Composer", "Blabla");
-    await click("button[title='Add Emojis']");
-    await click(".o-Emoji:text('🤠')");
     await contains(".o-mail-Composer-html:focus");
     await press(["control", "z"]);
     await containsTextInComposer(".o-mail-Composer", "Blabla");
