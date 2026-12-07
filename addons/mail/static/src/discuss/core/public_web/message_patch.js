@@ -13,6 +13,6 @@ patch(Message.prototype, {
         const subChannel = await channelAtRender.store["discuss.channel"].getOrFetch(
             channelAtRender.id
         );
-        subChannel?.open({ focus: true });
+        subChannel?.open({ asSideChannel: true, focus: true });
     },
 });

@@ -3,6 +3,8 @@ import {
     click,
     contains as mailContains,
     defineMailModels,
+    dragenterFiles,
+    dropFiles,
     hover,
     insertText,
     listenStoreFetch,
@@ -14,7 +16,7 @@ import {
     waitStoreFetch,
 } from "@mail/../tests/mail_test_helpers";
 import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
-import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
+import { describe, expect, queryAll, queryRect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { animationFrame, mockDate } from "@odoo/hoot-mock";
 import { Command, contains, serverState, withUser } from "@web/../tests/web_test_helpers";
 import { deserializeDateTime } from "@web/core/l10n/dates";
@@ -24,26 +26,25 @@ import { user } from "@web/core/user";
 describe.current.tags("desktop");
 defineMailModels();
 
+/** @param {string} name */
+const sideChannel = (name) =>
+    `.o-mail-DiscussSideChannel:has(.o-mail-ActionPanel-header p:text('${name}')):count(1)`;
+
 test("navigate to sub channel", async () => {
     mockDate("2025-01-01 12:00:00", +1);
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    // Should access sub-thread after its creation.
+    // Should open sub-thread in split view after its creation.
     await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
     await click("button[title='Threads']");
     await click("button[aria-label='Create Thread']");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "New Thread" });
-    // Should access sub-thread when clicking on the menu.
-    await click(".o-mail-NotificationItem-name:text(General)");
+    await waitFor(sideChannel("New Thread"));
     await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
-    await click("button[title='Threads']");
-    await click(".o-mail-SubChannelPreview .o-mail-SubChannelPreview-name:text('New Thread')");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "New Thread" });
-    // Should access sub-thread when clicking on the notification.
-    await click(".o-mail-NotificationItem-name:text(General)");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "New Thread" });
+    // Should open sub-thread in split view when clicking on the notification.
+    await click(".o-mail-DiscussSideChannel button[title='Close panel']");
+    await waitForNone(".o-mail-DiscussSideChannel");
     const messages = pyEnv["mail.message"].search_read([["message_type", "=", "notification"]]);
     const time = deserializeDateTime(messages.at(-1).date).toLocaleString(
         luxon.DateTime.TIME_SIMPLE,
@@ -53,7 +54,11 @@ test("navigate to sub channel", async () => {
         `.o-mail-NotificationMessage:text('${serverState.partnerName} started a thread: New Thread. ${time}'):count(1)`
     );
     await click(".o-mail-NotificationMessage a:text('New Thread')");
+    await waitFor(sideChannel("New Thread"));
+    // Should access sub-thread in full view from the split view.
+    await click(".o-mail-DiscussSideChannel button[title='Open in Full View']");
     await mailContains(".o-mail-DiscussContent-threadName", { value: "New Thread" });
+    await waitForNone(".o-mail-DiscussSideChannel");
 });
 
 test("thread list loads the threads of the opened channel", async () => {
@@ -116,10 +121,60 @@ test("picking a thread from the thread list keeps the members panel opening by d
     await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
     await click("button[title='Threads']");
     await click(".o-mail-SubChannelPreview-name:text('General Thread')");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "General Thread" });
+    await waitFor(sideChannel("General Thread"));
     await click(".o-mail-NotificationItem-name:text(Sales)");
     await mailContains(".o-mail-DiscussContent-threadName", { value: "Sales" });
     await waitFor(`${actionPanel("Members")}:count(1)`);
+});
+
+test("sub channel picked from the sidebar opens in full view", async () => {
+    const pyEnv = await startServer();
+    const generalId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["discuss.channel"].create({
+        name: "General Thread",
+        parent_channel_id: generalId,
+        channel_member_ids: [Command.create({ partner_id: serverState.partnerId })],
+    });
+    await start();
+    await openDiscuss(generalId);
+    await click("button[title='Threads']");
+    await click(".o-mail-SubChannelPreview-name:text('General Thread')");
+    await waitFor(sideChannel("General Thread"));
+    await click(".o-mail-NotificationItem:has(:text('General Thread'))");
+    await mailContains(".o-mail-DiscussContent-threadName", { value: "General Thread" });
+    await waitForNone(".o-mail-DiscussSideChannel");
+    // the side channel doesn't come back with its parent
+    await click(".o-mail-NotificationItem:has(:text('General')):not(:has(:text('Thread')))");
+    await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
+    await animationFrame();
+    await waitForNone(".o-mail-DiscussSideChannel");
+});
+
+test("side channel covered by another panel is closed", async () => {
+    const pyEnv = await startServer();
+    const generalId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "Message to pin",
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: generalId,
+    });
+    pyEnv["discuss.channel"].set_message_pin(generalId, messageId, true);
+    pyEnv["discuss.channel"]._create_sub_channel([generalId]);
+    await start();
+    await openDiscuss(generalId);
+    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await click(".o-mail-DiscussContent-main .o-mail-NotificationMessage a:text('New Thread')");
+    await waitFor(sideChannel("New Thread"));
+    await click(
+        ".o-mail-DiscussContent-main .o-mail-NotificationMessage a[data-oe-type='pin-menu']"
+    );
+    await waitFor(`${actionPanel("Pinned Messages")}:count(1)`);
+    await waitForNone(".o-mail-DiscussSideChannel");
+    // closing it goes back to the panel before the side channel
+    await click("button[title='Hide Pinned Messages']");
+    await waitFor(`${actionPanel("Members")}:count(1)`);
+    await waitForNone(".o-mail-DiscussSideChannel");
 });
 
 test("can manually unpin a sub-thread", async () => {
@@ -131,7 +186,7 @@ test("can manually unpin a sub-thread", async () => {
     await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
     await click("button[title='Threads']");
     await click("button[aria-label='Create Thread']");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "New Thread" });
+    await waitFor(sideChannel("New Thread"));
     await click(
         ".o-mail-MessagingMenuItem:has(:text('Gene… New Thread')) [title='Channel Actions']"
     );
@@ -152,23 +207,19 @@ test("create sub thread from existing message", async () => {
     await hover(".o-mail-Message");
     await click(".o-mail-Message-actions [title='Expand']");
     await click(".o-dropdown-item:contains('Create Thread')");
-    await mailContains(".o-mail-DiscussContent-threadName", {
-        value: "Selling a training session and",
-    });
+    await waitFor(sideChannel("Selling a training session and"));
     await waitFor(
-        ".o-mail-Message:has(:text('Selling a training session and selling the products after the training session is more efficient.')):count(1)"
+        ".o-mail-DiscussSideChannel .o-mail-Message:has(:text('Selling a training session and selling the products after the training session is more efficient.')):count(1)"
     );
-    await click(".o-mail-NotificationItem:has(.o-mail-NotificationItem-name:text('General'))");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
+    await click(".o-mail-DiscussSideChannel button[title='Close panel']");
+    await waitForNone(".o-mail-DiscussSideChannel");
     await hover(".o-mail-Message");
     await click(".o-mail-Message-actions [title='Expand']");
+    await waitFor(".o-dropdown-item:contains('View Thread')");
     await waitForNone(".o-dropdown-item:contains('Create Thread')");
     await waitFor(".o-mail-SubChannelPreview:contains('Selling a training session and'):count(1)");
     await click(".o-mail-SubChannelPreview:contains('Selling a training session and')");
-    await mailContains(".o-mail-DiscussContent-threadName", {
-        value: "Selling a training session and",
-    });
-    await waitForNone(".o-mail-SubChannelPreview:contains('Selling a training session and')");
+    await waitFor(sideChannel("Selling a training session and"));
 });
 
 test("should allow creating a thread from an existing thread", async () => {
@@ -218,7 +269,7 @@ test("view sub thread of a message when not a member of the sub thread", async (
     await hover(".o-mail-Message");
     await click(".o-mail-Message-actions [title='Expand']");
     await click(".o-dropdown-item:contains('View Thread')");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "Bob's thread" });
+    await waitFor(sideChannel("Bob's thread"));
 });
 
 test("preview of sub thread of a message when not a member of the sub thread", async () => {
@@ -247,8 +298,7 @@ test("preview of sub thread of a message when not a member of the sub thread", a
     await mailContains(".o-mail-SubChannelPreview:has(span:text('Bob\\'s thread'))");
     await mailContains(".o-mail-SubChannelPreview-lastMessage:text('Bob: Hello Bob')");
     await click(".o-mail-SubChannelPreview");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "Bob's thread" });
-    await mailContains(".o-mail-DiscussContent-header span:text('General')");
+    await waitFor(sideChannel("Bob's thread"));
 });
 
 test("view sub thread of a group message when not a member of the sub thread", async () => {
@@ -279,7 +329,7 @@ test("view sub thread of a group message when not a member of the sub thread", a
     await hover(".o-mail-Message");
     await click(".o-mail-Message-actions [title='Expand']");
     await click(".o-dropdown-item:text('View Thread')");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "Bob's thread" });
+    await waitFor(sideChannel("Bob's thread"));
 });
 
 test("view sub thread created by another user from an open channel", async () => {
@@ -314,7 +364,7 @@ test("view sub thread created by another user from an open channel", async () =>
         ".o-mail-Message:has(.o-mail-Message-body:text('Hello world')) .o-mail-Message-actions [title='Expand']"
     );
     await click(".o-dropdown-item:contains('View Thread')");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "Hello world" });
+    await waitFor(sideChannel("Hello world"));
 });
 
 test("threads panel lists sub thread created by another user", async () => {
@@ -426,11 +476,9 @@ test("create sub thread from existing message (slow network)", async () => {
     await click(".o-dropdown-item:contains('Create Thread')");
     await animationFrame();
     resolve();
-    await mailContains(".o-mail-DiscussContent-threadName", {
-        value: "Selling a training session and",
-    });
+    await waitFor(sideChannel("Selling a training session and"));
     await waitFor(
-        ".o-mail-Message:has(:text('Selling a training session and selling the products after the training session is more efficient.')):count(1)"
+        ".o-mail-DiscussSideChannel .o-mail-Message:has(:text('Selling a training session and selling the products after the training session is more efficient.')):count(1)"
     );
 });
 
@@ -440,20 +488,26 @@ test("create sub thread from sub-thread list", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
-    await click("button[title='Threads']");
+    await click(".o-mail-DiscussContent-panelActions button[title='Threads']");
     await waitFor(".o-mail-SubChannelList:text('This conversation has no threads yet.'):count(1)");
     await click("button[aria-label='Create Thread']");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "New Thread" });
-    await click(".o-mail-NotificationItem:has(.o-mail-NotificationItem-name:text('General'))");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
-    await click(".o-mail-DiscussContent-header button[title='Threads']");
+    await waitFor(sideChannel("New Thread"));
+    await waitForNone(".o-mail-SubChannelList");
+    // panel actions are compacted in a dropdown among the header actions while side channel is open
+    await waitForNone(".o-mail-DiscussContent-panelActions");
+    await click(".o-mail-DiscussContent-headerActions button[title='More Actions']");
+    await click(".o-dropdown-item:text('Threads')");
     await insertText(
         ".o-mail-ActionPanel:has(.o-mail-SubChannelList) .o-mail-SearchInput input",
         "MyEpicThread"
     );
     await waitFor(".o-mail-SubChannelList:text('No threads found.'):count(1)");
     await click("button[aria-label='Create Thread']");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "MyEpicThread" });
+    await waitFor(sideChannel("MyEpicThread"));
+    await waitForNone(".o-mail-SubChannelList");
+    // the hotkeys of the compacted actions still work
+    await triggerHotkey("alt+f");
+    await waitFor(`${actionPanel("Search Messages")}:count(1)`);
 });
 
 test("'Thread' menu available in threads", async () => {
@@ -520,7 +574,8 @@ test("sub thread is available for channel and group, not for chat", async () => 
     );
     await contains(".o-mail-ActionPanel button:text('Create'):count(1)").click();
     await contains(".o-mail-NotificationItem:has(:text('Sub thread for group')):count(1)").click();
-    await contains(".o-mail-MessagingMenu-tab[data-id='chat']:count(1)").click();
+    await waitFor(sideChannel("Sub thread for group"));
+    await waitFor(".o-mail-MessagingMenu-tab[data-id='chat'].active:count(1)");
     await contains(".o-mail-NotificationItem:has(:text('Demo')):count(1)").click();
     await waitForNone("button[title='Threads']");
 });
@@ -607,6 +662,7 @@ test("Renaming a thread should update the message notification in parent channel
     await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
     await contains("button[title='Threads']:count(1)").click();
     await contains("button[aria-label='Create Thread']:count(1)").click();
+    await contains(".o-mail-DiscussSideChannel button[title='Open in Full View']:count(1)").click();
     await waitFor("input.o-mail-DiscussContent-threadName:value(New Thread):count(1)");
     await insertText(".o-mail-DiscussContent-threadName:enabled", "Renamed Thread", {
         replace: true,
@@ -701,4 +757,131 @@ test("should temporarily repin unpinned thread while it is being viewed", async 
     await click(".o-mail-NotificationItem:has(:text('Sub Channel 2'))");
     await waitFor(".o-mail-NotificationItem:has(:text('Sub Channel 1')):count(1)");
     await waitFor(".o-mail-NotificationItem.o-active:has(:text('Sub Channel 2')):count(1)");
+});
+
+test("pin notification in side channel opens its pinned messages in full view", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const subChannelId = pyEnv["discuss.channel"].create({
+        name: "ThreadOne",
+        parent_channel_id: channelId,
+    });
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello world!",
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: subChannelId,
+    });
+    pyEnv["discuss.channel"].set_message_pin(subChannelId, messageId, true);
+    await start();
+    await openDiscuss(channelId);
+    await click("button[title='Threads']");
+    await click(".o-mail-SubChannelPreview-name:text('ThreadOne')");
+    await click(".o-mail-DiscussSideChannel a[data-oe-type='pin-menu']");
+    await mailContains(".o-mail-DiscussContent-threadName", { value: "ThreadOne" });
+    await waitForNone(".o-mail-DiscussSideChannel");
+    await waitFor(
+        `${actionPanel("Pinned Messages")} .o-mail-Message:has(:text('Hello world!')):count(1)`
+    );
+});
+
+test.tags("focus required");
+test("ESC in side channel discards what is open and focuses its composer, then closes it", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const subChannelId = pyEnv["discuss.channel"].create({
+        name: "ThreadOne",
+        parent_channel_id: channelId,
+    });
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: "Hello world!",
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: subChannelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await click("button[title='Threads']");
+    await click(".o-mail-SubChannelPreview-name:text('ThreadOne')");
+    await waitFor(sideChannel("ThreadOne"));
+    const message = ".o-mail-DiscussSideChannel .o-mail-Message";
+    const reply = ".o-mail-DiscussSideChannel .o-mail-Composer-replyingToJumpClickable";
+    const composerFocused = ".o-mail-DiscussSideChannel .o-mail-Composer-html:focus";
+    // reply
+    await hover(message);
+    await contains(`${message} [title='Expand']`).click();
+    await click(".o-dropdown-item:text('Reply')");
+    await waitFor(reply);
+    await waitFor(composerFocused);
+    await triggerHotkey("Escape");
+    await waitForNone(reply);
+    await waitFor(composerFocused);
+    // edit
+    await hover(message);
+    await contains(`${message} [title='Expand']`).click();
+    await click(".o-dropdown-item:text('Edit')");
+    await waitFor(`${message} .o-mail-Composer-html:focus`);
+    await triggerHotkey("Escape");
+    await waitForNone(`${message} .o-mail-Composer`);
+    await waitFor(composerFocused);
+    // overlay, with the focus moved into it
+    await hover(message);
+    await contains(`${message} [title='Expand']`).click();
+    await triggerHotkey("ArrowDown");
+    await waitFor(".o-dropdown--menu .o-dropdown-item:focus");
+    await triggerHotkey("Escape");
+    await waitForNone(".o-dropdown--menu");
+    await waitFor(composerFocused);
+    // nothing left to discard: back to the thread list
+    await waitFor(sideChannel("ThreadOne"));
+    await triggerHotkey("Escape");
+    await waitForNone(".o-mail-DiscussSideChannel");
+    await waitFor(".o-mail-SubChannelList");
+});
+
+test("files dropped on the side channel are attached to its composer", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["discuss.channel"].create({ name: "ThreadOne", parent_channel_id: channelId });
+    await start();
+    await openDiscuss(channelId);
+    await click("button[title='Threads']");
+    await click(".o-mail-SubChannelPreview-name:text('ThreadOne')");
+    await waitFor(sideChannel("ThreadOne"));
+    const text = new File(["hello, world"], "text.txt", { type: "text/plain" });
+    await dragenterFiles(".o-mail-DiscussSideChannel .o-mail-ActionPanel-header", [text]);
+    await waitFor(".o-Dropzone:count(2)");
+    const [parentZone, sideZone] = queryAll(".o-Dropzone").sort(
+        (a, b) => queryRect(a).x - queryRect(b).x
+    );
+    expect(parentZone).toHaveRect(".o-mail-DiscussContent-column");
+    expect(sideZone).toHaveRect(".o-mail-DiscussSideChannel");
+    await dropFiles(sideZone, [text]);
+    await waitFor(".o-mail-DiscussSideChannel .o-mail-AttachmentContainer:contains(text.txt)");
+    await waitFor(".o-mail-AttachmentContainer:count(1)");
+});
+
+test("read-only side channel shows a notice instead of the composer", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    pyEnv["res.users"].create({ login: "demo", partner_id: partnerId, password: "demo" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [Command.create({ partner_id: partnerId })],
+        name: "General",
+    });
+    pyEnv["discuss.channel"].create({
+        is_readonly: true,
+        name: "ReadOnlyThread",
+        parent_channel_id: channelId,
+    });
+    // not as admin, who can post in read-only channels
+    await start({ authenticateAs: { login: "demo", password: "demo" } });
+    await openDiscuss(channelId);
+    await click("button[title='Threads']");
+    await click(".o-mail-SubChannelPreview-name:text('ReadOnlyThread')");
+    await waitFor(sideChannel("ReadOnlyThread"));
+    await waitFor(".o-mail-DiscussSideChannel :text('This channel is read-only.'):count(1)");
+    expect(".o-mail-DiscussContent-column .o-mail-Composer").toHaveCount(1);
+    expect(".o-mail-DiscussSideChannel .o-mail-Composer").toHaveCount(0);
 });
