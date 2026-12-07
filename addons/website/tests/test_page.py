@@ -1017,3 +1017,34 @@ class TestUrlDependencies(TransactionCaseWithUserDemo):
             dependencies['Website'][0]['record_name'],
             website.display_name,
         )
+
+
+
+@tagged('-at_install', 'post_install')
+class TestPageBreadcrumbRendering(HttpCase):
+    def test_hidden_breadcrumb_rendering(self):
+        view = self.env['ir.ui.view'].create({
+            'name': 'Breadcrumb child',
+            'type': 'qweb',
+            'arch': """<t t-name="test.breadcrumb_child">
+                        <t t-call="website.layout"><div id="wrap"/></t>
+                    </t>""",
+            'key': 'test.breadcrumb_child',
+        })
+        page = self.env['website.page'].create({
+            'view_id': view.id,
+            'url': '/breadcrumb_child',
+            'is_published': True,
+            'parent_id': self.env.ref('website.homepage_page').id,
+            'breadcrumb_visible': False,
+        })
+
+        self.authenticate('admin', 'admin')
+        response = self.url_open(page.url)
+        response.raise_for_status()
+        root = html.fromstring(response.content)
+
+        self.assertTrue(root.xpath("//input[hasclass('o_page_option_data')][@name='breadcrumb_visible']"))
+        [breadcrumb] = root.xpath("//div[hasclass('o_page_breadcrumb')]")
+        self.assertTrue({'d-none', 'o_snippet_invisible'} <= set(breadcrumb.classes))
+        self.assertEqual(breadcrumb.get('data-invisible'), '1')

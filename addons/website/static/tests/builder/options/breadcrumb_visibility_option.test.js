@@ -111,6 +111,18 @@ describe("save breadcrumb visibility", () => {
         expect.verifySteps(["save breadcrumbs visibility"]);
     });
 
+    test("hidden breadcrumb is saved", async () => {
+        onRpc("fake.test-model", "write", ({ args: [id, params] }) => {
+            expect(params).toInclude(["breadcrumb_visible", false]);
+            expect(params).toInclude(["breadcrumb_overlay", false]);
+            expect.step("save breadcrumbs visibility");
+            return true;
+        });
+        await contains(".o-overlay-container [data-action-value='hidden']").click();
+        await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+        expect.verifySteps(["save breadcrumbs visibility"]);
+    });
+
     test("preview Breadcrumb visibility options should not mark dirty", async () => {
         onRpc("fake.test-model", "write", () => {
             throw "we only preview, it should not be saved";
