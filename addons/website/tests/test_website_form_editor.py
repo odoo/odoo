@@ -6,8 +6,8 @@ from odoo.http import request
 from odoo.tests.common import TransactionCase, tagged
 
 from odoo.addons.base.tests.common import HttpCaseWithUserPortal
-from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.addons.website.controllers.form import WebsiteForm
+from odoo.addons.website.tests.common import mock_website_request
 
 
 @tagged('post_install', '-at_install')
@@ -88,7 +88,7 @@ class TestWebsiteForm(TransactionCase):
     def test_website_form_html_escaping(self):
         website = self.env.ref('base.default_website')
         WebsiteFormController = WebsiteForm()
-        with MockRequest(self.env, website=website):
+        with mock_website_request(self.env, website=website):
             WebsiteFormController.insert_record(
                 request,
                 self.env['ir.model'].search([('model', '=', 'mail.mail')]),
@@ -108,7 +108,7 @@ class TestWebsiteForm(TransactionCase):
         with (
             self.enter_registry_test_mode(),
             self.env.registry.cursor() as test_cr,
-            MockRequest(self.env(cr=test_cr)),
+            mock_website_request(self.env(cr=test_cr)),
         ):
             def dummy_insert_record(*args, **kwargs):
                 res = original_insert_record(*args, **kwargs)

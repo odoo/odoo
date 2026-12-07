@@ -1,7 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import base64
-import json
 
 from markupsafe import Markup
 from psycopg2 import IntegrityError
@@ -47,14 +46,14 @@ class WebsiteForm(http.Controller):
             return res
         except (ValidationError, UserError) as e:
             self.env.cr.rollback()
-            return json.dumps({
+            return request.make_json_response({
                 'error': e.args[0],
             })
 
     def _handle_website_form(self, model_name, **kwargs):
         model_record = request.env['ir.model'].sudo().search([('model', '=', model_name), ('website_form_access', '=', True)])
         if not model_record:
-            return json.dumps({
+            return request.make_json_response({
                 'error': _("This form cannot be submitted. Please contact the website administrator."),
             })
 
@@ -67,7 +66,7 @@ class WebsiteForm(http.Controller):
         # If we encounter an issue while extracting data
         except ValidationError as e:
             # I couldn't find a cleaner way to pass data to an exception
-            return json.dumps({'error_fields': e.args[0]})
+            return request.make_json_response({'error_fields': e.args[0]})
 
         try:
             id_record = self.insert_record(request, model_record, data['record'], data['custom'], data.get('meta'))
@@ -83,13 +82,13 @@ class WebsiteForm(http.Controller):
         # Ex: crm.lead.probability which is a float between 0 and 1
         # TODO: How to get the name of the erroneous field ?
         except IntegrityError:
-            return json.dumps(False)
+            return request.make_json_response(False)
 
         request.session['form_builder_model_model'] = model_record.model
         request.session['form_builder_model'] = model_record.name
         request.session['form_builder_id'] = id_record
 
-        return json.dumps({'id': id_record})
+        return request.make_json_response({'id': id_record})
 
     # Constants string to make metadata readable on a text field
 
