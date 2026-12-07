@@ -153,6 +153,14 @@ class TestMailMail(MailCommon):
             self.assertEqual(mail.sudo().restricted_attachment_count, 2)
             self.assertEqual(len(mail.sudo().unrestricted_attachment_ids), 0)
 
+    def test_mail_mail_attachment_access_of_current_user(self):
+        mail = self.env["mail.mail"].create({
+            "attachment_ids": [Command.create({"datas": "c2VjcmV0", "name": "file"})],
+            "body_html": "Test",
+        })
+        self.assertEqual(mail.with_user(self.user_admin).restricted_attachment_count, 0)
+        self.assertEqual(mail.with_user(self.user_employee).sudo().restricted_attachment_count, 1)
+
     @mute_logger('odoo.addons.mail.models.mail_mail')
     def test_mail_mail_headers(self):
         """ Test headers management when set on outgoing mail. """

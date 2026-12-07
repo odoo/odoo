@@ -1433,6 +1433,50 @@ class TestNotification(MailCommon):
             'email_from': 'ignasse@example.com'
         })
 
+    def test_fields_of_current_user(self):
+        message = self.test_record.message_post(body="Test", partner_ids=self.partner_employee.ids)
+        self.test_record.message_subscribe(self.partner_employee.ids)
+        self.env["mail.notification"].create({
+            "author_id": self.partner_employee.id,
+            "is_read": True,
+            "mail_message_id": message.id,
+            "notification_status": "exception",
+            "notification_type": "email",
+            "res_partner_id": self.partner_admin.id,
+        })
+        record_admin = self.test_record.with_user(self.user_admin)
+        self.assertFalse(record_admin.message_has_error)
+        self.assertEqual(record_admin.message_has_error_counter, 0)
+        self.assertFalse(record_admin.message_is_follower)
+        self.assertFalse(record_admin.message_needaction)
+        self.assertEqual(record_admin.message_needaction_counter, 0)
+        self.assertFalse(message.with_user(self.user_admin).needaction)
+        record_employee = self.test_record.with_user(self.user_employee)
+        self.assertTrue(record_employee.message_has_error)
+        self.assertEqual(record_employee.message_has_error_counter, 1)
+        self.assertTrue(record_employee.message_is_follower)
+        self.assertTrue(record_employee.message_needaction)
+        self.assertEqual(record_employee.message_needaction_counter, 1)
+        self.assertTrue(message.with_user(self.user_employee).needaction)
+
+    def test_record_name_of_current_user_and_lang(self):
+        def _compute_display_name(records):
+            for record in records:
+                record.display_name = f"{record.env.user.name} {record.env.context.get('lang')}"
+
+        message = self.test_record.message_post(body="Test")
+        message.invalidate_recordset(["record_name"])
+        display_name_field = self.test_record._fields["display_name"]
+        with (
+            patch.object(MailTestSimple, "_compute_display_name", _compute_display_name),
+            patch.dict(self.registry.field_depends_context, {display_name_field: ("lang", "uid")}),
+        ):
+            message_admin = message.with_user(self.user_admin).with_context(lang="en_US")
+            self.assertEqual(message_admin.record_name, "Mitchell Admin en_US")
+            message_employee = message.with_user(self.user_employee).with_context(lang="en_US")
+            self.assertEqual(message_employee.record_name, "Ernest Employee en_US")
+            self.assertEqual(message_employee.with_context(lang="fr_FR").record_name, "Ernest Employee fr_FR")
+
     def test_notification_has_error_filter(self):
         """Ensure message_has_error filter is only returning threads for which
         the current user is author of a failed message."""
