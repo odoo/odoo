@@ -546,7 +546,7 @@ class AccountMove(models.Model):
             'CesNonAdvlAmt': in_round(
                 tax_details_by_code.get('cess_non_advol_amount', 0.00)
             ),
-            'StateCesRt': in_round(tax_details_by_code.get('state_cess_rate_amount', 0.00), 3),
+            'StateCesRt': in_round(tax_details_by_code.get('state_cess_rate', 0.00), 3),
             'StateCesAmt': in_round(tax_details_by_code.get('state_cess_amount', 0.00)),
             'StateCesNonAdvlAmt': in_round(
                 tax_details_by_code.get('state_cess_non_advol_amount', 0.00)
