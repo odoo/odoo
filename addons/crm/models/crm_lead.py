@@ -765,8 +765,8 @@ class CrmLead(models.Model):
         self.ensure_one()
         if self.partner_id and (force_void or self.email_from) and self.email_from != self.partner_id.email:
             lead_email_normalized = tools.email_normalize(self.email_from) or self.email_from or False
-            partner_email_normalized = tools.email_normalize(self.partner_id.email) or self.partner_id.email or False
-            return lead_email_normalized != partner_email_normalized
+            partner_emails_normalized = tools.email_normalize_all(self.partner_id.email) or [self.partner_id.email or False]
+            return lead_email_normalized not in partner_emails_normalized
         return False
 
     def _get_partner_phone_update(self, force_void=True):
