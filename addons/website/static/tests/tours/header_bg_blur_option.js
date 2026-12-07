@@ -111,6 +111,11 @@ registry.category("web_tour.tours").add("header_bg_blur_option", {
             trigger: `body:not(:has(${headerBlurRangeSelector}))`,
         },
         {
+            content: "Click on the 'undo' button.",
+            trigger: ".o_hb_snippets_top_actions button[data-icon='undo']",
+            run: "click",
+        },
+        {
             content: "Wait for the undo operation to finish",
             trigger: ".o_website_preview :iframe:not(:has(.o_loading_screen))",
         },

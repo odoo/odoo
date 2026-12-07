@@ -239,7 +239,7 @@ registry.category("web_tour.tours").add("website_page_breadcrumb", {
         {
             content: "Verify that the saved breadcrumb is over the content, black-600 and red",
             trigger:
-                ':iframe main.o_breadcrumb_overlay > .o_page_breadcrumb.bg-600[style*="color: #ff0000;"]',
+                ":iframe body:has(input.o_page_option_data[name='breadcrumb_overlay'][value='True']) main.o_breadcrumb_overlay > .o_page_breadcrumb.bg-600[style*='color: rgb(255, 0, 0)']",
         },
     ],
 });
