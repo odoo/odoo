@@ -421,6 +421,19 @@ class PaymentTransaction(models.Model):
             return super()._extract_reference(provider_code, payment_data)
         return payment_data.get("reference_id")
 
+    def _process(self, payment_data):
+        """Override of `payment` to process local checkout cancellations."""
+        if self.provider_code == "paypal" and payment_data.get("checkout_canceled"):
+            # Recheck the state under the processing lock in case a notification arrived first.
+            if self.state not in {"draft", "pending"}:
+                return
+            payment_data = {
+                "id": self.provider_reference,
+                "txn_type": self.paypal_type,
+                "status": "CANCELED",
+            }
+        super()._process(payment_data)
+
     def _apply_updates(self, payment_data):
         """Override of `payment` to update the transaction based on the payment data."""
         if self.provider_code != "paypal":

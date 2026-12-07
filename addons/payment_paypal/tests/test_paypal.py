@@ -78,6 +78,42 @@ class PaypalTest(PaypalCommon, PaymentHttpCommon):
         self.assertEqual(tx.state, "done")
         self.assertEqual(tx.provider_reference, normalized_data["id"])
 
+    @mute_logger("odoo.addons.payment_paypal.controllers.main")
+    def test_checkout_cancellation_cancels_transaction(self):
+        self._disable_process_patcher()
+        paypal_pm_id = self.env.ref("payment_paypal.payment_method_paypal").id
+        for initial_state, expected_state in (("draft", "cancel"), ("done", "done")):
+            with self.subTest(initial_state=initial_state):
+                tx = self._create_transaction(
+                    "redirect",
+                    reference=f"{self.reference} {initial_state}",
+                    payment_method_id=paypal_pm_id,
+                    provider_reference=self.order_id,
+                    state=initial_state,
+                    is_post_processed=initial_state == "done",
+                )
+                with patch.object(
+                    self.env.registry["payment.provider"],
+                    "_send_api_request",
+                    side_effect=ValidationError("The order has not been approved."),
+                ) as api_request_mock:
+                    response = self.url_open(
+                        const.PAYMENT_CANCEL_ROUTE,
+                        params={
+                            "reference": tx.reference,
+                            "access_token": self._generate_test_access_token(tx.reference),
+                        },
+                        allow_redirects=False,
+                    )
+
+                self.assertEqual(response.status_code, 303)
+                self.assertEqual(response.headers["Location"], "/payment/status")
+                self._run_processing()
+                self.assertEqual(tx.state, expected_state)
+                self.assertEqual(tx.provider_reference, self.order_id)
+                self.assertFalse(tx.payment_data_ids)
+                api_request_mock.assert_not_called()
+
     def test_feedback_processing(self):
         self._disable_process_patcher()
         normalized_data = paypal_utils.normalize_payment_data(self.payment_data.get("resource"))

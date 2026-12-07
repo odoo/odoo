@@ -97,7 +97,10 @@ class PaypalController(http.Controller):
                     normalized_data = self._paypal_exchange_setup_token(tx_sudo)
                 tx_sudo._record(normalized_data)
             elif tx_sudo.payment_method_code in {"paypal", "card"}:
-                self._paypal_capture_order(tx_sudo)
+                if is_canceled:
+                    tx_sudo._record({"checkout_canceled": True})
+                else:
+                    self._paypal_capture_order(tx_sudo)
             else:
                 order_id = tx_sudo.provider_reference
                 order_details = tx_sudo._send_api_request("GET", f"/v2/checkout/orders/{order_id}")
