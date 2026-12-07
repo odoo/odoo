@@ -9,7 +9,6 @@ import {
     clickOnSave,
     registerWebsitePreviewTour,
     goBackToBlocks,
-    unfoldOptionsGroup,
 } from "@website/js/tours/tour_utils";
 
 const carouselInnerSelector = ":iframe .carousel-inner";
@@ -87,14 +86,11 @@ registerWebsitePreviewTour(
     () => [
         ...insertSnippet({ id: "s_carousel", name: "Carousel", groupName: "Intro" }),
         ...clickOnSnippet(".carousel .carousel-item.active"),
+        // Adding slides from the Carousel option, removing slides and quickly
+        // adding/removing them are covered by Hoot tests in
+        // carousel_item.test.js.
         // Slide to the right.
         changeOption("Slide (1/3)", "[aria-label='Move Forward']"),
-        checkSlides(3, 2),
-        // Add a slide (with the "CarouselItem" option).
-        changeOption("Slide (2/3)", "button[aria-label='Add Slide']"),
-        checkSlides(4, 3),
-        // Remove a slide.
-        changeOption("Slide (3/4)", "button[aria-label='Remove Slide']"),
         checkSlides(3, 2),
         {
             trigger: ":iframe .carousel .carousel-control-prev",
@@ -102,50 +98,16 @@ registerWebsitePreviewTour(
             run: "click",
         },
         checkSlides(3, 1),
-        // Add a slide (with the "Carousel" option).
-        ...unfoldOptionsGroup("Carousel"),
-        changeOption("Carousel", "[data-action-id='addSlide']"),
-        checkSlides(4, 2),
-        {
-            content: "Check if the slide indicator was correctly updated",
-            trigger: ".o_hb_options_container span:contains(' (2/4)')",
-        },
-        // Check if we can still remove a slide.
-        changeOption("Slide (2/4)", "button[aria-label='Remove Slide']"),
-        checkSlides(3, 1),
         // Slide to the left.
         changeOption("Slide (1/3)", "[aria-label='Move Backward']"),
         checkSlides(3, 3),
         // Reorder the slides and make it the second one.
         changeOption("Slide (3/3)", "[data-action-value='prev']"),
         checkSlides(3, 2),
-        // Ensure quickly adding/removing slides doesn’t give a traceback
-        // (Includes delays to better simulate real user interactions and
-        // expose potential race conditions.)
-        {
-            content: "Add a slide",
-            trigger: "button.btn.btn-success[aria-label='Add Slide']",
-            async run(helpers) {
-                await helpers.click();
-                await delay(360);
-            },
-        },
-        {
-            content: "Remove a slide",
-            trigger: "button[aria-label='Remove Slide']",
-            async run(helpers) {
-                await helpers.click();
-                await delay(360);
-            },
-        },
-        {
-            content: "Add a slide",
-            trigger: "button.btn.btn-success[aria-label='Add Slide']",
-            async run(helpers) {
-                await helpers.click();
-                await delay(360);
-            },
-        },
+        // Add a slide right before saving, so that an added slide is saved and
+        // then slid through in view and edit mode below.
+        changeOption("Slide (2/3)", "button[aria-label='Add Slide']"),
+        checkSlides(4, 3),
         ...clickOnSave(),
         // Check that saving always sets the first slide as active.
         checkSlides(4, 1),
