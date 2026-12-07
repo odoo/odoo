@@ -172,3 +172,20 @@ class TestAccountMoveDuplicate(AccountTestInvoicingCommon):
         move_form.invoice_date = invoice_1.invoice_date
         invoice_2 = move_form.save()
         self.assertRecordValues(invoice_2, [{'duplicated_ref_ids': invoice_1.ids}])
+
+    def test_in_invoice_delete_duplicates(self):
+        """ Ensure only the draft duplicates are deleted, the posted ones are kept"""
+        invoice_1 = self.invoice
+        invoice_1.ref = 'a unique supplier reference that will be copied'
+        invoice_2 = invoice_1.copy(default={'invoice_date': invoice_1.invoice_date, 'ref': invoice_1.ref})
+        invoice_3 = invoice_1.copy(default={'invoice_date': invoice_1.invoice_date, 'ref': invoice_1.ref})
+        invoice_2.action_post()
+        self.assertEqual(invoice_1.duplicated_ref_ids, invoice_2 + invoice_3)
+
+        invoice_1.action_delete_duplicates()
+        # original invoice should still exist
+        self.assertTrue(invoice_1.exists())
+        # posted duplicate should still exist
+        self.assertTrue(invoice_2.exists())
+        # draft duplicate should be deleted
+        self.assertFalse(invoice_3.exists())

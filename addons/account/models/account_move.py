@@ -6473,8 +6473,23 @@ class AccountMove(models.Model):
         self.currency_id.filtered(lambda currency: not currency.active).write({'active': True})
 
     def action_delete_duplicates(self):
+        posted_moves = self.env['account.move']
         for move in self:
-            move.duplicated_ref_ids.unlink()
+            posted_duplicates = move.duplicated_ref_ids.filtered(lambda duplicate: duplicate.state == 'posted')
+            posted_moves |= posted_duplicates
+            (move.duplicated_ref_ids - posted_duplicates).unlink()
+        if posted_moves:
+            self.env.user.partner_id._bus_send('account_notification', {
+                'type': 'warning',
+                'title': self.env._("Posted duplicates not deleted"),
+                'message': self.env._("Posted duplicates can't be deleted. Reset them to draft or cancel them instead."),
+                'action_button': {
+                    'name': self.env._("Open"),
+                    'action_name': self.env._("Posted duplicates"),
+                    'model': 'account.move',
+                    'res_ids': posted_moves.ids,
+                },
+            })
 
     def _get_mail_template(self):
         """
