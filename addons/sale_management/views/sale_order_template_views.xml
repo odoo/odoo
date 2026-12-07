@@ -307,6 +307,69 @@
         </field>
     </record>
 
+    <record id="sale_order_template_line_view_form" model="ir.ui.view">
+        <field name="name">sale.order.template.line.form</field>
+        <field name="model">sale.order.template.line</field>
+        <field name="arch" type="xml">
+            <form string="Quotation Template Line">
+                <sheet>
+                    <h1>
+                        <field
+                            name="product_id"
+                            invisible="display_type or (not product_id and not mandatory_product)"
+                            required="mandatory_product and not display_type"
+                        />
+                        <field
+                            name="name"
+                            class="text-break"
+                            options="{'line_breaks': False}"
+                            placeholder="Enter a Description"
+                            invisible="product_id or (mandatory_product and not display_type)"
+                        />
+                    </h1>
+                    <group>
+                        <group name="line_info">
+                            <field name="sale_order_template_id" readonly="1"/>
+                            <field
+                                name="name"
+                                invisible="display_type or (not product_id and not mandatory_product)"
+                            />
+                            <field name="product_uom_qty" invisible="display_type"/>
+                            <field
+                                name="section_qty"
+                                string="Quantity"
+                                readonly="1"
+                                invisible="display_type not in ('line_section', 'line_subsection')"
+                            />
+                            <field
+                                name="product_uom_id"
+                                invisible="display_type"
+                                required="not display_type"
+                                groups="uom.group_uom"
+                            />
+                            <field
+                                name="section_uom_id"
+                                string="Unit"
+                                readonly="1"
+                                invisible="display_type not in ('line_section', 'line_subsection')"
+                                groups="uom.group_uom"
+                            />
+                            <field name="price_unit" invisible="display_type or product_id"/>
+                            <field name="discount" invisible="display_type or product_id"/>
+                            <field
+                                name="tax_ids"
+                                widget="many2many_tags"
+                                options="{'no_create': True}"
+                                invisible="display_type or product_id"
+                            />
+                            <field name="purchase_price" invisible="display_type or product_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="sale_order_template_action" model="ir.actions.act_window">
         <field name="name">Templates</field>
         <field name="res_model">sale.order.template</field>
