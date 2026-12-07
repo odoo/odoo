@@ -242,8 +242,30 @@ export class PosOrder extends PosOrderAccounting {
         this.lines.forEach((line) => line.updateSavedQuantity());
     }
 
+    get canEditPayment() {
+        const payments = this.payment_ids.filter((payment) => !payment.is_change);
+        const lockedPayments = payments.filter((payment) => payment.isEditLocked);
+        return (
+            this.state === "paid" &&
+            this.invoice_status !== "invoiced" &&
+            !this.refund_orders_count &&
+            !this.config._payment_edit_locked &&
+            // A provider payment can't be refunded and copied as the edit of a printed order would,
+            // and if every payment is a provider one, there is nothing left to edit.
+            !(
+                lockedPayments.length &&
+                (this.isPaidAndPrinted || lockedPayments.length === payments.length)
+            )
+        );
+    }
+
+    get isPaidAndPrinted() {
+        // Editing it refunds it and applies the edit on a copy, see `_replace_printed_order`.
+        return this.state === "paid" && this.nb_print > 0;
+    }
+
     assertEditable() {
-        if (this.finalized && (this.nb_print || this.state == "done")) {
+        if (this.finalized && !this.canEditPayment) {
             throw new Error("Finalized Order cannot be modified");
         }
         return true;

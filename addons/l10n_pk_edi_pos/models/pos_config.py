@@ -60,3 +60,7 @@ class PosConfig(models.Model):
             products |= default_fee_product
         configs = self.env['pos.config'].search([])
         return products | configs.l10n_pk_edi_pos_service_fee_product_id
+
+    def _is_payment_edit_locked(self):
+        # The paid order is sent to the FBR, the edit would send a refund and a copy
+        return self.l10n_pk_edi_pos_enabled or super()._is_payment_edit_locked()

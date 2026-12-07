@@ -107,3 +107,7 @@ class PosConfig(models.Model):
         if not self_sudo.l10n_eg_edi_pos_serial_number:
             errors.append(_("POS Serial Number is missing."))
         return errors
+
+    def _is_payment_edit_locked(self):
+        # The paid order is sent to the ETA, the edit would send a refund and a copy
+        return (self.l10n_eg_edi_pos_enable and self.company_id.country_code == 'EG') or super()._is_payment_edit_locked()
