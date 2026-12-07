@@ -47,6 +47,9 @@ RECV_SIZE = 16384
 # case it never grows bigger than MAX_INCOMPLETE_EVENT_SIZE + RECV_SIZE.
 MAX_INCOMPLETE_EVENT_SIZE = 16384
 
+DRAIN_MAX_SIZE = 1024 * 1024
+DRAIN_TIMEOUT = 1
+
 # No need to conceal the server agent as Odoo MUST run behind a web
 # server (apache/nginx/...), which is gonna replace it with its own.
 SERVER_SOFTWARE = ' '.join((
@@ -297,6 +300,26 @@ class HTTPSocket:
                 'http_headers': (),  # already printed at [RES]
             },
         )
+
+        if self.conn.our_state in (h11.DONE, h11.MUST_CLOSE):
+            self._drain_request_body()
+
+    def _drain_request_body(self):
+        # Closing the socket with unread request data sends a RST instead
+        # of a FIN, the client can then lose the response (RFC9112 #9.6).
+        deadline = time.monotonic() + DRAIN_TIMEOUT
+        drained = 0
+        with suppress(OSError, h11.RemoteProtocolError):
+            while self.conn.their_state is h11.SEND_BODY:
+                if self.conn.next_event() is not h11.NEED_DATA:
+                    continue
+                timeout = deadline - time.monotonic()
+                if drained >= DRAIN_MAX_SIZE or timeout <= 0:
+                    return
+                self.sock.settimeout(timeout)
+                data = self.sock.recv(RECV_SIZE)
+                drained += len(data)
+                self.conn.receive_data(data)
 
     def start_response(
         self,
