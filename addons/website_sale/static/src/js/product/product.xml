@@ -29,11 +29,26 @@
         <t name="sale_product_configurator_optional_price" position="after">
             <t t-call="website_sale.product_prices"/>
         </t>
+        <!-- The attributes chosen on the product page are summarized under the name -->
+        <div name="o_sale_product_configurator_name" position="attributes">
+            <attribute name="class" remove="mb-lg-3" separator=" "/>
+            <attribute name="t-att-class">
+                {'mb-lg-3': this.env.isMainProductConfigurable || !this.isMainProduct}
+            </attribute>
+        </div>
         <xpath
             expr="//div[@name='o_sale_product_configurator_name']//span[hasclass('h5')]"
             position="attributes"
         >
             <attribute name="class" remove="h5" add="h6" separator=" "/>
+        </xpath>
+    </t>
+
+    <t t-inherit="sale.uom_selector" t-inherit-mode="extension">
+        <xpath expr="./div" position="attributes">
+            <attribute name="t-att-class">
+                {'mt-lg-3': !this.env.isMainProductConfigurable &amp;&amp; this.isMainProduct}
+            </attribute>
         </xpath>
     </t>
 
