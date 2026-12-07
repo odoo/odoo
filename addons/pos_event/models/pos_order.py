@@ -37,6 +37,10 @@ class PosOrder(models.Model):
         paid_orders = self.filtered_domain([('state', 'in', ['paid', 'done', 'invoiced'])])
         lines_with_event = paid_orders.mapped('lines').filtered(lambda line: line.event_ticket_id)
         self.send_paid_order_mail(lines_with_event)
+        # A paid refund cancels the registrations, also when made from the backend ("Return Products")
+        for line in self.lines.filtered('refunded_orderline_id'):
+            registrations = line.refunded_orderline_id.event_registration_ids.filtered(lambda r: r.state != 'cancel')
+            registrations[:int(abs(line.qty))].write({'state': 'cancel'})
         return res
 
     def send_paid_order_mail(self, lines_with_event):
