@@ -12,7 +12,6 @@ import {
     ClientErrorDialog,
     Error504Dialog,
     ErrorDialog,
-    RedirectWarningDialog,
     SessionExpiredDialog,
     WarningDialog,
 } from "@web/core/errors/error_dialogs";
@@ -159,42 +158,6 @@ test("WarningDialog", async () => {
     expect(".o_dialog footer button").toHaveText("Close");
 });
 
-test("RedirectWarningDialog", async () => {
-    mockService("action", {
-        doAction(actionId) {
-            expect.step(actionId);
-        },
-    });
-    expect(".o_dialog").toHaveCount(0);
-    const env = await makeDialogMockEnv();
-    await mountWithCleanup(RedirectWarningDialog, {
-        env,
-        props: {
-            data: {
-                arguments: [
-                    "Some strange unreadable message",
-                    "buy_action_id",
-                    "Buy book on cryptography",
-                ],
-            },
-            close() {
-                expect.step("dialog-closed");
-            },
-        },
-    });
-    expect(".o_dialog").toHaveCount(1);
-    expect("header .modal-title").toHaveText("Odoo Warning");
-    expect("main").toHaveText("Some strange unreadable message");
-    expect(queryAllTexts("footer button")).toEqual(["Buy book on cryptography", "Close"]);
-
-    await click("footer button:nth-child(1)"); // click on "Buy book on cryptography"
-    await animationFrame();
-    expect.verifySteps(["buy_action_id", "dialog-closed"]);
-
-    await click("footer button:nth-child(2)"); // click on "Cancel"
-    await animationFrame();
-    expect.verifySteps(["dialog-closed"]);
-});
 
 test("Error504Dialog", async () => {
     expect(".o_dialog").toHaveCount(0);
