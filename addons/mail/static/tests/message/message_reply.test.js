@@ -176,8 +176,36 @@ test("can reply to logged note in chatter", async () => {
     await waitForNone(".o-dropdown-item:contains('Reply')");
 });
 
-test.tags("html composer");
-test("reply to logged note in chatter keeps prefilled mention in html composer", async () => {
+test("reply to logged note in chatter keeps prefilled mention", async () => {
+    const pyEnv = await startServer();
+    const partnerBId = pyEnv["res.partner"].create({ name: "Partner B" });
+    pyEnv["mail.message"].create({
+        author_id: partnerBId,
+        body: "Test message from B",
+        model: "res.partner",
+        res_id: serverState.partnerId,
+        subtype_id: pyEnv["mail.message.subtype"].search([
+            ["subtype_xmlid", "=", "mail.mt_note"],
+        ])[0],
+    });
+    await start();
+    await openFormView("res.partner", serverState.partnerId);
+    await hover(".o-mail-Message:contains('Test message from B')");
+    await click(".o-mail-Message:contains('Test message from B') [title='Expand']");
+    await click(".o-dropdown-item:text('Reply')");
+    await waitFor("button.active:text('Log note'):count(1)");
+    await waitFor(".o-mail-Composer.o-focused .o-mail-Composer-html:count(1)");
+    await waitFor(".o-mail-Composer-html a.o_mail_redirect:text('@Partner B'):count(1)");
+    await insertTextInComposer(".o-mail-Composer", "Hello");
+    await waitFor(".o-mail-Composer-send:enabled:count(1)");
+    await click(".o-mail-Composer-send:enabled");
+    await waitFor(
+        ".o-mail-Message:contains('Hello') a.o_mail_redirect:text('@Partner B'):count(1)"
+    );
+});
+
+test.tags("advanced composer");
+test("advanced composer: reply to logged note in chatter keeps prefilled mention", async () => {
     const pyEnv = await startServer();
     const partnerBId = pyEnv["res.partner"].create({ name: "Partner B" });
     pyEnv["mail.message"].create({
@@ -307,8 +335,48 @@ test("replying to a note restores focus on an already open composer", async () =
     await waitFor(".o-mail-Composer.o-focused:count(1)");
 });
 
-test.tags("focus required", "html composer");
+test.tags("focus required");
 test("Click reply to note again preserves composer content", async () => {
+    const pyEnv = await startServer();
+    pyEnv["mail.message"].create([
+        {
+            author_id: pyEnv["res.partner"].create({ name: "Batman" }),
+            body: "I am Justice",
+            model: "res.partner",
+            res_id: serverState.partnerId,
+            subtype_id: pyEnv["mail.message.subtype"].search([
+                ["subtype_xmlid", "=", "mail.mt_note"],
+            ])[0],
+        },
+    ]);
+    await start();
+    await openFormView("res.partner", serverState.partnerId);
+    await hover(".o-mail-Message:contains(I am Justice)");
+    await click(".o-mail-Message:contains(I am Justice) [title='Expand']");
+    await click(".o-dropdown-item:text('Reply')");
+    await waitFor(".o-mail-Composer.o-focused:count(1)");
+    const editor = await waitForComposerEditor(".o-mail-Composer");
+    pasteHtml(editor, "Some Text");
+    await waitFor(
+        ".o-mail-Composer-html.odoo-editor-editable:text('@Batman Some Text'):has(a.o_mail_redirect:text('@Batman')):count(1)"
+    );
+    // check the exact textContent because :text() validates the rendered text, not the NBSP separator.
+    expect(editor.editable.textContent).toBe("\uFEFF@Batman\uFEFF\u00A0Some Text");
+    await click("button.active:text('Log note')");
+    await waitForNone(".o-mail-Composer");
+    await hover(".o-mail-Message:contains(I am Justice)");
+    await click(".o-mail-Message:contains(I am Justice) [title='Expand']");
+    await click(".o-dropdown-item:text('Reply')");
+    await waitFor(".o-mail-Composer.o-focused:count(1)");
+    await waitFor(
+        ".o-mail-Composer-html.odoo-editor-editable:text('@Batman Some Text'):has(a.o_mail_redirect:text('@Batman')):count(1)"
+    );
+    const reopenedEditor = await waitForComposerEditor(".o-mail-Composer");
+    expect(reopenedEditor.editable.textContent).toBe("\uFEFF@Batman\uFEFF\u00A0Some Text");
+});
+
+test.tags("focus required", "advanced composer");
+test("advanced composer: Click reply to note again preserves composer content and formatting", async () => {
     const pyEnv = await startServer();
     pyEnv["mail.message"].create([
         {
