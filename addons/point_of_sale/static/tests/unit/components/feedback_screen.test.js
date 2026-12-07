@@ -2,7 +2,7 @@ import { expect, test } from "@odoo/hoot";
 import { FeedbackScreen } from "@point_of_sale/app/screens/feedback_screen/feedback_screen";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { definePosModels } from "../data/generate_model_definitions";
-import { getFilledOrder, setupPosEnv } from "../utils";
+import { addTestTerminals, getFilledOrder, setupPosEnv } from "../utils";
 
 definePosModels();
 
@@ -53,9 +53,16 @@ test("canEditPayment", async () => {
     // edit
     order.state = "paid";
     store.config.iface_print_auto = true;
-    expect(store.canEditPayment(order)).toBe(false);
+    expect(store.canEditPayment(order)).toBe(true);
     store.config.iface_print_auto = false;
     expect(store.canEditPayment(order)).toBe(true);
     order.nb_print = 1;
+    expect(store.canEditPayment(order)).toBe(true);
+    // A terminal payment added while editing the printed order isn't processed yet: it isn't locked
+    const [terminal] = addTestTerminals(store, 1);
+    const terminalPayment = order.addPaymentline(terminal).data;
+    expect(terminalPayment.isLockedInPaidOrder).toBe(false);
+    expect(store.canEditPayment(order)).toBe(true);
+    order.invoice_status = "invoiced";
     expect(store.canEditPayment(order)).toBe(false);
 });

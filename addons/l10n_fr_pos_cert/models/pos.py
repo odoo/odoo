@@ -23,6 +23,9 @@ class PosConfig(models.Model):
                     config.current_session_id._check_session_timing()
         return super().open_ui()
 
+    def _has_fiscal_registration(self):
+        return self.company_id._is_accounting_unalterable() or super()._has_fiscal_registration()
+
 
 class PosSession(models.Model):
     _inherit = 'pos.session'

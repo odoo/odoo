@@ -1493,12 +1493,21 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.assertEqual(self.main_pos_config.current_session_id.bank_statement_line_ids[0].amount, -5, "The cash in/out amount should be -5")
 
     def test_edit_paid_order(self):
+        self.main_pos_config.write({'iface_print_auto': True})
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_tour(f"/pos/ui/{self.main_pos_config.id}", 'test_edit_paid_order', login="pos_user")
-        edited_orders = self.env['pos.order'].search([], limit=1)
-        # check invoice created
-        self.assertTrue(edited_orders[0].account_move)
-        self.assertEqual(edited_orders[0].partner_id.name, 'Partner Test 1')
+        invoiced_order, printed_order, refund_order, replacement_order = self.main_pos_config.current_session_id.order_ids.sorted('id')
+
+        # Customer and invoice of a printed order: edited in place
+        self.assertTrue(invoiced_order.account_move)
+        self.assertEqual(invoiced_order.partner_id.name, 'Partner Test 1')
+
+        # Payments of a printed order: it is refunded and the edit is applied on a copy
+        def payments(order):
+            return sorted((p.payment_method_id.name, round(p.amount, 2)) for p in order.payment_ids)
+        self.assertEqual(payments(printed_order), [('Bank', 5.2), ('Cash', 5.0)])
+        self.assertEqual(payments(refund_order), [('Bank', -5.2), ('Cash', -5.0)])
+        self.assertEqual(payments(replacement_order), [('Cash', 3.0), ('Cash', 7.2)])
 
     def test_reuse_empty_floating_order(self):
         """ Verify that after a payment, POS should reuse an existing empty floating order if available, instead of always creating new ones """

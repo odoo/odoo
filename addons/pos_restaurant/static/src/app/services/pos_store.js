@@ -416,7 +416,8 @@ patch(PosStore.prototype, {
         }
     },
     canEditPayment(order) {
-        return order.isTippedAfterPayment ? false : super.canEditPayment(order);
+        // Not in the order's canEditPayment, as `assertEditable` would then block a normal tip change
+        return !order.isTippedAfterPayment && super.canEditPayment(order);
     },
     get selectedTable() {
         return this.getOrder()?.table_id;

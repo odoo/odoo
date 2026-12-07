@@ -1,3 +1,5 @@
+/* global posmodel */
+
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
 import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
@@ -208,11 +210,20 @@ registry.category("web_tour.tours").add("test_edit_paid_order", {
         [
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
+            {
+                content: "Stub the browser print dialog (receipt printed or saved as PDF)",
+                trigger: "body",
+                run: () => {
+                    posmodel.ticketPrinter._print = () => {};
+                },
+            },
+            // Customer and invoice of a printed order: no payment change, edited in place
             ProductScreen.addOrderline("Desk Organizer"),
             ProductScreen.clickPayButton(),
             PaymentScreen.clickPaymentMethod("Cash"),
             PaymentScreen.clickValidate(),
             FeedbackScreen.isShown(),
+            FeedbackScreen.isEditBtnShown(),
             FeedbackScreen.clickEditPayment(),
             // Add customer
             PaymentScreen.clickPartnerButton(),
@@ -225,6 +236,28 @@ registry.category("web_tour.tours").add("test_edit_paid_order", {
                     await new Promise((resolve) => setTimeout(resolve, 200));
                 },
             },
+            PaymentScreen.clickValidate(),
+            FeedbackScreen.isShown(),
+            negateStep(FeedbackScreen.isEditBtnShown()),
+            FeedbackScreen.clickNextOrder(),
+
+            // Payments of a printed order: it is refunded and the edit is applied on a copy
+            ProductScreen.addOrderline("Desk Organizer", "2"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.enterPaymentLineAmount("Cash", "5", true, { remaining: "5.20" }),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.clickValidate(),
+            FeedbackScreen.isShown(),
+            FeedbackScreen.clickEditPayment(),
+            // delete the Bank payment, change the Cash one to 3 and pay the rest in Cash
+            PaymentScreen.clickPaymentlineDelButton("Bank", "5.20"),
+            { ...PaymentScreen.clickPaymentline("Cash", "5.00")[0], isActive: ["desktop"] },
+            PaymentScreen.enterPaymentLineAmount("Cash", "3.00", true, {
+                nth: "1",
+                remaining: "7.20",
+            }),
+            PaymentScreen.clickPaymentMethod("Cash"),
             PaymentScreen.clickValidate(),
             FeedbackScreen.isShown(),
         ].flat(),

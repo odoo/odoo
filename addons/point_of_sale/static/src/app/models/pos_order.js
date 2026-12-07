@@ -253,8 +253,33 @@ export class PosOrder extends PosOrderAccounting {
         this.lines.forEach((line) => line.updateSavedQuantity());
     }
 
+    get canEditPayment() {
+        const payments = this.payment_ids.filter((payment) => !payment.is_change);
+        // A payment added during the edit isn't processed yet
+        const lockedPayments = payments.filter(
+            (payment) => payment.isEditLocked && payment.isSynced
+        );
+        // Same as `_can_edit_payment` on the server
+        return (
+            this.state === "paid" &&
+            this.invoice_status !== "invoiced" &&
+            !this.refund_orders_count &&
+            !this.isRefund &&
+            !this.config._has_fiscal_registration &&
+            !(
+                lockedPayments.length &&
+                (this.isPaidAndPrinted || lockedPayments.length === payments.length)
+            )
+        );
+    }
+
+    get isPaidAndPrinted() {
+        // Editing it refunds it and applies the edit on a copy
+        return this.state === "paid" && this.nb_print > 0;
+    }
+
     assertEditable() {
-        if (this.finalized && (this.nb_print || this.state == "done")) {
+        if (this.finalized && !this.canEditPayment) {
             throw new Error("Finalized Order cannot be modified");
         }
         return true;

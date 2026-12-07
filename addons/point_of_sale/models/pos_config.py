@@ -341,6 +341,7 @@ class PosConfig(models.Model):
         record['_has_cash_delete_perm'] = self.env.user._has_cash_delete_permission()
         record["_unit_uom_id"] = self.env.ref('uom.product_uom_unit').id
         record['_limited_partner_count'] = config._get_limited_partner_count()
+        record['_has_fiscal_registration'] = config._has_fiscal_registration()
 
         session = config.current_session_id
         last_opening = config._get_opening_balance() if session else 0.0
@@ -1023,6 +1024,11 @@ class PosConfig(models.Model):
             # This prevents multiple concurrent processes from creating duplicate POS sessions
             self.lock_for_update()
             self.open_ui()
+
+    def _has_fiscal_registration(self):
+        """Overridden by localizations whose tax authority or fiscal device registers paid orders, so they can't be edited."""
+        self.ensure_one()
+        return False
 
     def open_ui(self):
         """Open the pos interface with config_id as an extra argument.

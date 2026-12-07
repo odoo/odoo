@@ -10,6 +10,9 @@ patch(PosPayment.prototype, {
             return super.canBeAdjusted();
         }
     },
+    get isEditLocked() {
+        return this.payment_method_id.type === "online" || super.isEditLocked;
+    },
     get currency() {
         if (this.payment_method_id.type === "online") {
             return this.config.currency_id;
