@@ -83,19 +83,20 @@ class SaleOrder(models.Model):
     @api.depends('picking_ids', 'picking_ids.state')
     def _compute_delivery_status(self):
         for order in self:
+            stock_move_order_lines = order.order_line.filtered(lambda ol: ol.qty_delivered_method == 'stock_move')
             if not order.picking_ids:
                 order.delivery_status = False
             elif all(p.state == 'cancel' for p in order.picking_ids) and all(
-                    ol.qty_delivered == 0 for ol in order.order_line):
+                    ol.product_uom_id.is_zero(ol.qty_delivered) for ol in stock_move_order_lines):
                 order.delivery_status = 'cancel'
             elif all(p.state in ['done', 'cancel'] for p in order.picking_ids) and all(
-                    ol.qty_delivered >= ol.product_uom_qty for ol in order.order_line):
+                    ol.qty_delivered >= ol.product_uom_qty for ol in stock_move_order_lines):
                 order.delivery_status = 'full'
             elif any(p.state == 'done' for p in order.picking_ids) and all(
-                    ol.qty_delivered == 0 for ol in order.order_line):
+                    ol.product_uom_id.is_zero(ol.qty_delivered) for ol in stock_move_order_lines):
                 order.delivery_status = 'started'
             elif any(p.state == 'done' for p in order.picking_ids) and any(
-                    ol.qty_delivered for ol in order.order_line):
+                    ol.qty_delivered for ol in stock_move_order_lines):
                 order.delivery_status = 'partial'
             else:
                 order.delivery_status = 'pending'
