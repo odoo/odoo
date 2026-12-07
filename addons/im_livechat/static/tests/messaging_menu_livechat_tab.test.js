@@ -3,6 +3,7 @@ import { waitForChannels } from "@bus/../tests/bus_test_helpers";
 import { defineLivechatModels } from "@im_livechat/../tests/livechat_test_helpers";
 
 import {
+    assertMessagingMenuFilter,
     click,
     contains,
     openMessagingMenu,
@@ -142,18 +143,7 @@ test("live chat tab has an unread filter", async () => {
     });
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.LIVECHAT);
-    await waitFor(".o-mail-NotificationItem:count(2)");
-    await waitFor(".o-mail-NotificationItem:has(:text('Visitor #1')):count(1)");
-    await waitFor(".o-mail-NotificationItem:has(:text('Visitor #2')):count(1)");
-    await click("button:text('Unread')");
-    await waitFor("button.o-active:text('Unread'):count(1)");
-    await waitFor(".o-mail-NotificationItem:count(1)");
-    await waitFor(".o-mail-NotificationItem:has(:text('Visitor #1')):count(1)");
-    await click("button:text('All')");
-    await waitFor("button.o-active:text('All'):count(1)");
-    await waitFor(".o-mail-NotificationItem:count(2)");
-    await waitFor(".o-mail-NotificationItem:has(:text('Visitor #1')):count(1)");
-    await waitFor(".o-mail-NotificationItem:has(:text('Visitor #2')):count(1)");
+    await assertMessagingMenuFilter("Unread", ["Visitor #1"], ["Visitor #1", "Visitor #2"]);
 });
 
 test("light user's messaging menu only has the discuss tabs", async () => {

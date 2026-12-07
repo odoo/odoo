@@ -1,6 +1,7 @@
 import { waitNotifications } from "@bus/../tests/bus_test_helpers";
 
 import {
+    assertMessagingMenuFilter,
     click,
     contains as mailContains,
     defineMailModels,
@@ -56,101 +57,51 @@ test("chat tab displays message when empty", async () => {
     );
 });
 
-test("unread filter shows only unread chats", async () => {
-    const pyEnv = await startServer();
-    const [aliceId, bobId] = pyEnv["res.partner"].create([{ name: "Alice" }, { name: "Bob" }]);
-    const [aliceChatId, bobChatId] = pyEnv["discuss.channel"].create([
-        {
-            channel_type: "chat",
-            channel_member_ids: [
-                Command.create({ partner_id: serverState.partnerId, message_unread_counter: 0 }),
-                Command.create({ partner_id: aliceId }),
-            ],
-        },
-        {
-            channel_type: "chat",
-            channel_member_ids: [
-                Command.create({ partner_id: serverState.partnerId, message_unread_counter: 1 }),
-                Command.create({ partner_id: bobId }),
-            ],
-        },
-    ]);
-    const [, bobChatMessageId] = pyEnv["mail.message"].create([
-        { author_id: aliceId, body: "hello", model: "discuss.channel", res_id: aliceChatId },
-        { author_id: bobId, body: "hi", model: "discuss.channel", res_id: bobChatId },
-    ]);
-    const [memberId] = pyEnv["discuss.channel.member"].search([
-        ["channel_id", "=", bobChatId],
-        ["partner_id", "=", serverState.partnerId],
-    ]);
-    //
-    pyEnv["discuss.channel.member"].write([memberId], {
-        new_message_separator: bobChatMessageId + 1,
+for (const [tabName, tabId, channelValues, [unreadName, readName]] of [
+    ["chats", MENU_ACTIVE_IDS.CHAT, { channel_type: "chat" }, ["Alice", "Bob"]],
+    ["channels", MENU_ACTIVE_IDS.CHANNEL, { channel_type: "channel" }, ["Alpha", "Beta"]],
+    [
+        "meetings",
+        MENU_ACTIVE_IDS.MEETING,
+        { channel_type: "group", default_display_mode: "video_full_screen" },
+        ["Standup", "Retro"],
+    ],
+]) {
+    test(`unread filter shows only unread ${tabName}`, async () => {
+        const names = [unreadName, readName];
+        const pyEnv = await startServer();
+        const partnerIds = pyEnv["res.partner"].create(names.map((name) => ({ name })));
+        const channelIds = pyEnv["discuss.channel"].create(
+            names.map((name, i) => ({
+                ...channelValues,
+                name,
+                channel_member_ids: [
+                    Command.create({ partner_id: serverState.partnerId, is_pinned: true }),
+                    Command.create({ partner_id: partnerIds[i] }),
+                ],
+            }))
+        );
+        const [, readMessageId] = pyEnv["mail.message"].create(
+            channelIds.map((channelId, i) => ({
+                author_id: partnerIds[i],
+                body: "hello",
+                model: "discuss.channel",
+                res_id: channelId,
+            }))
+        );
+        const [readMemberId] = pyEnv["discuss.channel.member"].search([
+            ["channel_id", "=", channelIds[1]],
+            ["partner_id", "=", serverState.partnerId],
+        ]);
+        // The second conversation is marked read: its separator is past its last message.
+        pyEnv["discuss.channel.member"].write([readMemberId], {
+            new_message_separator: readMessageId + 1,
+        });
+        await start();
+        await openMessagingMenu(tabId);
+        await assertMessagingMenuFilter("Unread", [unreadName], names);
     });
-    await start();
-    await openMessagingMenu();
-    await waitFor(".o-mail-MessagingMenuItem:count(2)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Alice')):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Bob')):count(1)");
-    await contains("button:text(Unread):count(1)").click();
-    await waitFor("button.o-active:text(Unread):count(1)");
-    await waitFor(".o-mail-NotificationItem:count(1)");
-    await waitFor(".o-mail-NotificationItem-name:text(Alice):count(1)");
-    await contains("button:text(All):count(1)").click();
-    await waitFor("button.o-active:text(All):count(1)");
-    await waitFor(".o-mail-NotificationItem:count(2)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Alice')):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Bob')):count(1)");
-});
-
-test("unread filter shows only unread channels", async () => {
-    const pyEnv = await startServer();
-    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
-    const [alphaChannelId, betaChannelId] = pyEnv["discuss.channel"].create([
-        {
-            name: "Alpha",
-            channel_type: "channel",
-            channel_member_ids: [
-                Command.create({ partner_id: serverState.partnerId, is_pinned: true }),
-                Command.create({ partner_id: partnerId }),
-            ],
-        },
-        {
-            name: "Beta",
-            channel_type: "channel",
-            channel_member_ids: [
-                Command.create({ partner_id: serverState.partnerId, is_pinned: true }),
-                Command.create({ partner_id: partnerId }),
-            ],
-        },
-    ]);
-    const [, betaMessageId] = pyEnv["mail.message"].create([
-        { author_id: partnerId, body: "hello", model: "discuss.channel", res_id: alphaChannelId },
-        { author_id: partnerId, body: "hi", model: "discuss.channel", res_id: betaChannelId },
-    ]);
-    const [betaMemberId] = pyEnv["discuss.channel.member"].search([
-        ["channel_id", "=", betaChannelId],
-        ["partner_id", "=", serverState.partnerId],
-    ]);
-    // Beta is marked read: its separator is past its last message.
-    pyEnv["discuss.channel.member"].write([betaMemberId], {
-        new_message_separator: betaMessageId + 1,
-    });
-    await start();
-    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
-    await waitFor(".o-mail-MessagingMenuItem:count(2)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Alpha')):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Beta')):count(1)");
-    await contains("button:text(Unread):count(1)").click();
-    await waitFor("button.o-active:text(Unread):count(1)");
-    await waitFor(".o-mail-NotificationItem:count(1)");
-    await waitFor(".o-mail-NotificationItem-name:text(Alpha):count(1)");
-    await contains("button:text(All):count(1)").click();
-    await waitFor("button.o-active:text(All):count(1)");
-    await waitFor(".o-mail-NotificationItem:count(2)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Alpha')):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Beta')):count(1)");
-});
+}
 
 test("group filter shows only group chats", async () => {
     const pyEnv = await startServer();
@@ -175,18 +126,7 @@ test("group filter shows only group chats", async () => {
     ]);
     await start();
     await openMessagingMenu();
-    await waitFor(".o-mail-MessagingMenuItem:count(2)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Alice')):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Team')):count(1)");
-    await contains("button:text(Group):count(1)").click();
-    await waitFor("button.o-active:text(Group):count(1)");
-    await waitFor(".o-mail-NotificationItem:count(1)");
-    await waitFor(".o-mail-NotificationItem-name:text(Team):count(1)");
-    await contains("button:text(All):count(1)").click();
-    await waitFor("button.o-active:text(All):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:count(2)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Alice')):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Team')):count(1)");
+    await assertMessagingMenuFilter("Group", ["Team"], ["Alice", "Team"]);
 });
 
 test("thread filter shows only channel threads", async () => {
@@ -207,18 +147,7 @@ test("thread filter shows only channel threads", async () => {
     });
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
-    await waitFor(".o-mail-MessagingMenuItem:count(2)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('General')):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Bug thread')):count(1)");
-    await contains("button:text(Thread):count(1)").click();
-    await waitFor("button.o-active:text(Thread):count(1)");
-    await waitFor(".o-mail-NotificationItem:count(1)");
-    await waitFor(".o-mail-NotificationItem:has(:text('Bug thread')):count(1)");
-    await contains("button:text(All):count(1)").click();
-    await waitFor("button.o-active:text(All):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:count(2)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('General')):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Bug thread')):count(1)");
+    await assertMessagingMenuFilter("Thread", ["Bug thread"], ["General", "Bug thread"]);
 });
 
 test("active filter with no match shows a neutral empty state, not the tab onboarding", async () => {
@@ -358,57 +287,6 @@ test("create new meeting from meeting tab", async () => {
     await contains("button:text(Meeting):count(1)").click();
     await contains(".o-dropdown-item:text('Start Now'):count(1)").click();
     await waitFor(".o-mail-Meeting:count(1)");
-});
-
-test("unread filter shows only unread meetings", async () => {
-    const pyEnv = await startServer();
-    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
-    const [standupId, retroId] = pyEnv["discuss.channel"].create([
-        {
-            name: "Standup",
-            channel_type: "group",
-            default_display_mode: "video_full_screen",
-            channel_member_ids: [
-                Command.create({ partner_id: serverState.partnerId, is_pinned: true }),
-                Command.create({ partner_id: partnerId }),
-            ],
-        },
-        {
-            name: "Retro",
-            channel_type: "group",
-            default_display_mode: "video_full_screen",
-            channel_member_ids: [
-                Command.create({ partner_id: serverState.partnerId, is_pinned: true }),
-                Command.create({ partner_id: partnerId }),
-            ],
-        },
-    ]);
-    const [, retroMessageId] = pyEnv["mail.message"].create([
-        { author_id: partnerId, body: "hello", model: "discuss.channel", res_id: standupId },
-        { author_id: partnerId, body: "hi", model: "discuss.channel", res_id: retroId },
-    ]);
-    const [retroMemberId] = pyEnv["discuss.channel.member"].search([
-        ["channel_id", "=", retroId],
-        ["partner_id", "=", serverState.partnerId],
-    ]);
-    // Retro is marked read: its separator is past its last message.
-    pyEnv["discuss.channel.member"].write([retroMemberId], {
-        new_message_separator: retroMessageId + 1,
-    });
-    await start();
-    await openMessagingMenu(MENU_ACTIVE_IDS.MEETING);
-    await waitFor(".o-mail-MessagingMenuItem:count(2)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Standup')):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Retro')):count(1)");
-    await contains("button:text(Unread):count(1)").click();
-    await waitFor("button.o-active:text(Unread):count(1)");
-    await waitFor(".o-mail-NotificationItem:count(1)");
-    await waitFor(".o-mail-NotificationItem:has(:text('Standup')):count(1)");
-    await contains("button:text(All):count(1)").click();
-    await waitFor("button.o-active:text(All):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:count(2)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Standup')):count(1)");
-    await waitFor(".o-mail-MessagingMenuItem:has(:text('Retro')):count(1)");
 });
 
 test("join most popular channel from empty channel tab", async () => {
