@@ -16,7 +16,7 @@ registry.category("web_tour.tours").add("discuss_configuration_tour", {
             trigger: ".dropdown-menu .dropdown-header:text('User Settings')",
         },
         {
-            trigger: ".dropdown-menu .dropdown-item:text('Notifications')",
+            trigger: ".dropdown-menu .dropdown-item:text('Notifications...')",
             run: "click",
         },
         {
@@ -43,7 +43,7 @@ registry.category("web_tour.tours").add("discuss_configuration_tour", {
             trigger: ".dropdown-menu .dropdown-header:text('User Settings')",
         },
         {
-            trigger: ".dropdown-menu .dropdown-item:text('Voice & Video')",
+            trigger: ".dropdown-menu .dropdown-item:text('Voice & Video...')",
             run: "click",
         },
         {
