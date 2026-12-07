@@ -57,7 +57,7 @@ class TestHrAttendanceReview(TransactionCase):
         cls.test_domain = [('employee_id', 'in', (attendances | cls.no_check_out | cls.at_work).employee_id.ids)]
 
     def test_review(self):
-        manager = new_test_user(self.env, login='att_manager', groups='base.group_user,hr_attendance.group_hr_attendance_user')
+        manager = new_test_user(self.env, login='att_manager', groups='base.group_user,hr_attendance.group_hr_attendance_user', context={'no_reset_password': True})
 
         self.assertRecordValues(self.regular | self.late[0] | self.early[1] | self.overtime[1] | self.undertime[1] | self.no_check_out, [
             {'state': 'validated', 'has_issue': False},

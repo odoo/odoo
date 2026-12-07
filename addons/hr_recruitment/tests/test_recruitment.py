@@ -437,7 +437,7 @@ class TestRecruitment(MailCase, TransactionCase):
         self.assertFalse(duplicate.active)
 
     def test_applicant_refuse_single_editable_body(self):
-        officer = self.env['res.users'].create({
+        officer = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Refuse Officer',
             'login': 'refuse_officer',
             'email': 'refuse.officer@example.com',

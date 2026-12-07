@@ -28,8 +28,8 @@ class TestHrAttendance(HttpCase, TransactionCase):
         # the chatter of the attendances is only checked by the tests enabling it back
         cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.env.company.country_id = cls.env.ref('base.us')
-        cls.user = new_test_user(cls.env, login='fru', groups='base.group_user')
-        cls.user_no_pin = new_test_user(cls.env, login='gru', groups='base.group_user')
+        cls.user = new_test_user(cls.env, login='fru', groups='base.group_user', context={'no_reset_password': True})
+        cls.user_no_pin = new_test_user(cls.env, login='gru', groups='base.group_user', context={'no_reset_password': True})
         cls.test_employee = cls.env['hr.employee'].create({
             'name': "François Russie",
             'user_id': cls.user.id,
@@ -159,8 +159,8 @@ class TestHrAttendance(HttpCase, TransactionCase):
 
     def test_last_month_attendances_rights(self):
         """The Monthly Hours of an employee can only be changed with the rights to change them."""
-        officer = new_test_user(self.env, login='att_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
-        own_editor = new_test_user(self.env, login='att_own', groups='base.group_user,hr_attendance.group_hr_attendance_own')
+        officer = new_test_user(self.env, login='att_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer', context={'no_reset_password': True})
+        own_editor = new_test_user(self.env, login='att_own', groups='base.group_user,hr_attendance.group_hr_attendance_own', context={'no_reset_password': True})
         officer_employee = self.env['hr.employee'].create({'name': 'Officer Employee', 'user_id': officer.id})
         own_employee = self.env['hr.employee'].create({'name': 'Own Employee', 'user_id': own_editor.id})
         self.employee.attendance_manager_id = officer
@@ -192,7 +192,7 @@ class TestHrAttendance(HttpCase, TransactionCase):
     def test_archive_attendance_approver(self):
         """The attendance approver is emptied when their employee is archived, also by an HR officer without
         attendance rights, like the other approvers."""
-        approver_user = new_test_user(self.env, login='archived_approver', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
+        approver_user = new_test_user(self.env, login='archived_approver', groups='base.group_user,hr_attendance.group_hr_attendance_officer', context={'no_reset_password': True})
         approver = self.env['hr.employee'].create({'name': 'Approver', 'user_id': approver_user.id})
         self.test_employee.attendance_manager_id = approver_user
 
@@ -852,6 +852,7 @@ class TestAttendanceValidation(TransactionCase):
         })
         cls.light_user = new_test_user(
             cls.env, login='light_att', groups='base.group_user,hr_attendance.group_hr_attendance_own',
+            context={'no_reset_password': True},
         )
         cls.employee.user_id = cls.light_user
 
@@ -1064,6 +1065,7 @@ class TestAttendanceValidation(TransactionCase):
         self.env.company.attendance_validation = 'exception_validation'
         officer = new_test_user(
             self.env, login='att_officer_edit', groups='base.group_user,hr_attendance.group_hr_attendance_officer',
+            context={'no_reset_password': True},
         )
         self.employee.attendance_manager_id = officer
         morning, afternoon = self._create_kiosk_attendances(((8, 0), (12, 0)), ((13, 0), (17, 0)))
@@ -1081,6 +1083,7 @@ class TestAttendanceValidation(TransactionCase):
         self.env.company.attendance_validation = 'exception_validation'
         officer = new_test_user(
             self.env, login='att_officer_review', groups='base.group_user,hr_attendance.group_hr_attendance_officer',
+            context={'no_reset_password': True},
         )
         self.employee.attendance_manager_id = officer
         officer_employee = self.env['hr.employee'].create({'name': 'Officer', 'user_id': officer.id, 'tz': 'UTC'})
@@ -1113,6 +1116,7 @@ class TestAttendanceValidation(TransactionCase):
         officer = new_test_user(
             self.env, login='att_officer_move',
             groups='base.group_user,hr_attendance.group_hr_attendance_own,hr_attendance.group_hr_attendance_officer',
+            context={'no_reset_password': True},
         )
         self.employee.attendance_manager_id = officer
         officer_employee = self.env['hr.employee'].create({'name': 'Officer', 'user_id': officer.id, 'tz': 'UTC'})
@@ -1344,8 +1348,8 @@ class TestAttendanceValidation(TransactionCase):
     @freeze_time('2023-12-31 10:00:00')  # Sunday
     def test_home_action_and_dashboard(self):
         self.env.company.attendance_validation = 'exception_validation'
-        officer = new_test_user(self.env, login='att_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
-        light = new_test_user(self.env, login='att_light', groups='base.group_user,hr_attendance.group_hr_attendance_own')
+        officer = new_test_user(self.env, login='att_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer', context={'no_reset_password': True})
+        light = new_test_user(self.env, login='att_light', groups='base.group_user,hr_attendance.group_hr_attendance_own', context={'no_reset_password': True})
         my_action_id = self.env.ref('hr_attendance.hr_attendance_my_action').id
         self.assertEqual(self.env['hr.attendance'].with_user(officer)._get_home_action()['id'], self.env.ref('hr_attendance.hr_attendance_action').id)
         self.assertEqual(self.env['hr.attendance'].with_user(light)._get_home_action()['id'], my_action_id, "No employee: no check in panel")
