@@ -63,9 +63,14 @@ class AccountPaymentMethodLine(models.Model):
         """Ensure we don't remove an account.payment.method.line that is linked to an installed
         provider.
         """
-        if active_providers := self.payment_provider_id.filtered(
+        active_providers = self.payment_provider_id.filtered(
             lambda p: p.module_state != "to remove"
-        ):
+        )
+        if active_providers and self.env.context.get('force_delete'):
+            active_providers = self.env['payment.transaction'].sudo().search(
+                [('provider_id', 'in', active_providers.ids)]
+            ).mapped('provider_id')
+        if active_providers:
             raise UserError(_(
                 "You can't delete a payment method that is linked to an installed provider."
                 "\nLinked providers(s): %s",
