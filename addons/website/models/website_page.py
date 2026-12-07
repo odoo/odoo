@@ -90,6 +90,24 @@ class WebsitePage(models.Model):
         for page in self:
             page.is_visible = page.website_published
 
+    @api.depends('is_published', 'visibility')
+    @api.depends_context('display_visibility')
+    def _compute_display_name(self):
+        super()._compute_display_name()
+        if not self.env.context.get('display_visibility'):
+            return
+        restricted = ('connected', 'restricted_group')
+        for page in self:
+            parents = page.parent_ids
+            if not page.is_published:
+                page.display_name = self.env._("%s (unpublished)", page.display_name)
+            elif page.visibility in restricted:
+                page.display_name = self.env._("%s (restricted)", page.display_name)
+            elif any(not parent.is_published for parent in parents):
+                page.display_name = self.env._("%s (unpublished parent)", page.display_name)
+            elif any(parent.visibility in restricted for parent in parents):
+                page.display_name = self.env._("%s (restricted parent)", page.display_name)
+
     @api.depends('menu_ids')
     def _compute_website_menu(self):
         website_menus = self.env['website'].search([]).menu_id
