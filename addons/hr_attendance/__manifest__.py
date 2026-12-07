@@ -70,9 +70,6 @@ actions(Check in/Check out) performed by them.
             "barcodes/static/src/barcode_plugin.js",
         ],
         'hr_attendance.assets_public_attendance': [
-            # Define attendance variables (takes priority)
-            'hr_attendance/static/src/scss/kiosk/primary_variables.scss',
-
             # Front-end libraries
             ('include', 'web._assets_helpers'),
             ('include', 'web._assets_primary_variables'),
@@ -99,8 +96,6 @@ actions(Check in/Check out) performed by them.
             "web/static/src/session.js",
             "web/static/src/views/widgets/standard_widget_props.js",
             "web/static/src/views/widgets/documentation_link/*",
-
-            ('after', 'hr_attendance/static/src/scss/kiosk/primary_variables.scss', 'hr_attendance/static/src/scss/css_variables.scss'),
 
         ],
     },
