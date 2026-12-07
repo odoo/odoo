@@ -76,11 +76,14 @@ test("remove attachment should ask for confirmation", async () => {
     await waitFor(".o-mail-AttachmentCard:count(1)");
     await waitFor("button[title='Remove']:count(1)");
     await click("button[title='Remove']");
+    await waitFor(".modal-title:text('Bye-bye, attachment!'):count(1)");
     await waitFor(
-        ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.'):count(1)"
+        ".modal-body:text('Ready to say goodbye to \"Blah.txt\"? It will be gone forever!'):count(1)"
     );
+    await waitFor(".modal-footer button.btn-danger:text('Delete'):count(1)");
+    await waitFor(".modal-footer button:text('No, keep it'):count(1)");
     // Confirm the deletion
-    await click(".modal-footer .btn-primary");
+    await click(".modal-footer .btn-danger");
     await waitForNone(".o-mail-AttachmentImage");
 });
 
@@ -306,9 +309,9 @@ test("removing a copy from the dropdown keeps the other copies", async () => {
     await click(".o-mail-Attachment-duplicateCounter", { text: "3" });
     await contains(".o-mail-Attachment-duplicate:eq(0) [title='Remove']:count(1)").click();
     await waitFor(
-        ".modal-body:text('Are you sure you want to delete \"signature.png\"? This action cannot be undone.'):count(1)"
+        ".modal-body:text('Ready to say goodbye to \"signature.png\"? It will be gone forever!'):count(1)"
     );
-    await contains(".modal-footer .btn-primary:count(1)").click();
+    await contains(".modal-footer .btn-danger:count(1)").click();
     await waitFor(".o-mail-AttachmentContainer[aria-label='signature.png']:count(1)");
     await waitFor(".o-mail-Attachment-duplicateCounter:text('2'):count(1)");
     await waitFor(".o-mail-Chatter [aria-label='Attach files']:text('2'):count(1)");
@@ -560,10 +563,10 @@ test("removing the last attachment should close the attachment box", async () =>
     await waitFor(".o-mail-AttachmentBox:count(1)");
     await click("button[title='Remove']");
     await waitFor(
-        ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.'):count(1)"
+        ".modal-body:text('Ready to say goodbye to \"Blah.txt\"? It will be gone forever!'):count(1)"
     );
     // Confirm the deletion
-    await click(".modal-footer .btn-primary");
+    await click(".modal-footer .btn-danger");
     await waitForNone(".o-mail-AttachmentBox");
 });
 
