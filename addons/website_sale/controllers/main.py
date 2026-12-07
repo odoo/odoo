@@ -1107,7 +1107,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
         '/shop/address', type='http', methods=['GET'], auth='public', website=True, sitemap=False
     )
     def shop_address(
-        self, partner_id=None, address_type='billing', use_delivery_as_billing=None, **query_params
+        self, partner_id=None, address_type=None, use_delivery_as_billing=None, **query_params
     ):
         """ Display the address form.
 
@@ -1128,6 +1128,12 @@ class WebsiteSale(payment_portal.PaymentPortal):
         order_sudo = request.cart
         if redirection := self._check_cart(order_sudo):
             return redirection
+
+        if not address_type:
+            if not partner_id and not order_sudo._is_anonymous_cart():
+                partner_id = order_sudo.partner_id.id
+            else:
+                address_type = 'billing'
 
         # Retrieve the partner whose address to update, if any, and its address type.
         partner_sudo, address_type = self._prepare_address_update(

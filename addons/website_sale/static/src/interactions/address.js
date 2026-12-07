@@ -17,6 +17,13 @@ patch(CustomerAddress.prototype, {
         }
     },
 
+    start() {
+        super.start();
+        if (this.submitButtons.length) {
+            this.addListener(window, 'pageshow', (ev) => ev.persisted && window.location.reload());
+        }
+    },
+
     destroy() {
         if (this.submitButtons) {
             this.submitButtons.forEach(
