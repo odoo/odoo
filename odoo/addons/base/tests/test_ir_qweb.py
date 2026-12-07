@@ -2255,7 +2255,7 @@ class TestQWebBasic(TransactionCase):
             'name': "dummy",
             'type': 'qweb',
             'arch': """
-                <t t-name="base.dummy"><root><span t-field="partner.self" t-options='{"widget": "contact", "fields": ["email"]}' /></root></t>
+                <t t-name="base.dummy"><root><span t-field="partner.self" t-options='{"widget": "contact", "fields": ["email", "phone"]}' /></root></t>
             """
         })
 
@@ -2266,6 +2266,10 @@ class TestQWebBasic(TransactionCase):
         rendered = self.env['ir.qweb'].with_context(inherit_branding=True)._render(view.id, {'partner': partner})
         self.assertIn('css_non_editable_mode_hidden', rendered)
         self.assertIn('Hidden Venue', rendered)
+
+        partner.phone = '+32 2 290 34 90'
+        rendered = self.env['ir.qweb'].with_context(inherit_branding=True)._render(view.id, {'partner': partner})
+        self.assertNotIn('css_non_editable_mode_hidden', rendered)
 
     def test_render_widget_duration_fallback(self):
         self.env['res.lang'].with_context(active_test=False).search([('code', '=', 'pt_BR')]).active = True
