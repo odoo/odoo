@@ -134,10 +134,22 @@ test("clicking on the delete attachment button multiple times should do the rpc 
     await start();
     await openDiscuss(channelId);
     await click(".o-mail-Attachment-unlink");
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await click(".modal-footer .btn-primary");
     await click(".modal-footer .btn-primary");
     await click(".modal-footer .btn-primary");
     await waitForNone(".o-mail-Attachment-unlink");
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await click(".modal-footer .btn-primary");
+    await click(".modal-footer .btn-primary");
+    await click(".modal-footer .btn-primary");
+    await contains(".o-mail-Attachment-unlink", { count: 0 });
+=======
+    await click(".modal-footer .btn-danger");
+    await click(".modal-footer .btn-danger");
+    await click(".modal-footer .btn-danger");
+    await contains(".o-mail-Attachment-unlink", { count: 0 });
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
     await expect.waitForSteps(["attachment_unlink"]); // The unlink method must be called once
 });
 
@@ -196,9 +208,19 @@ test("deleting an attachment keeps it on access error and drops it when not foun
     });
     await start();
     await openDiscuss(channelId);
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await waitFor(".o-mail-AttachmentCard:text('test.txt'):count(1)");
     await contains(".o-mail-Attachment-unlink:count(1)").click();
     await contains(".o_dialog button:text('Delete Attachment'):count(1)").click();
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await contains(".o-mail-AttachmentCard:text('test.txt')");
+    await click(".o-mail-Attachment-unlink");
+    await click(".o_dialog button:text('Delete Attachment')");
+=======
+    await contains(".o-mail-AttachmentCard:text('test.txt')");
+    await click(".o-mail-Attachment-unlink");
+    await click(".o_dialog button:text('Delete')");
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
     await expect.waitForErrors(["RPC_ERROR: You are not allowed to delete this attachment."]);
     await waitFor(
         ".o_error_dialog p:text('You are not allowed to delete this attachment.'):count(1)"
@@ -208,10 +230,22 @@ test("deleting an attachment keeps it on access error and drops it when not foun
     await waitForNone(".o_error_dialog");
 
     throwAccessError = false;
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await contains(".o-mail-Attachment-unlink:count(1)").click();
     await contains(".o_dialog button:text('Delete Attachment'):count(1)").click();
     await waitFor(
         ".o_notification:has(.o_notification_bar.bg-danger):text('Attachment not found'):count(1)"
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await click(".o-mail-Attachment-unlink");
+    await click(".o_dialog button:text('Delete Attachment')");
+    await contains(
+        ".o_notification:has(.o_notification_bar.bg-danger):has(.o_notification_content:text('Attachment not found'))"
+=======
+    await click(".o-mail-Attachment-unlink");
+    await click(".o_dialog button:text('Delete')");
+    await contains(
+        ".o_notification:has(.o_notification_bar.bg-danger):has(.o_notification_content:text('Attachment not found'))"
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
     );
     await waitForNone(".o-mail-AttachmentCard:text('test.txt')");
 });

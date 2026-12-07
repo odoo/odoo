@@ -614,7 +614,7 @@ export class MailThread extends models.ServerModel {
         res.attr("display_name");
     }
 
-    _store_thread_fields(res, { request_list = [] } = {}) {
+    _store_thread_fields(res, { chatter_fields = false, request_list = [] } = {}) {
         /** @type {import("mock_models").IrAttachment} */
         const IrAttachment = this.env["ir.attachment"];
         /** @type {import("mock_models").MailActivity} */
@@ -642,6 +642,7 @@ export class MailThread extends models.ServerModel {
             });
         }
         if (request_list.includes("attachments")) {
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
             res.many(
                 "attachments",
                 (r) => {
@@ -660,6 +661,32 @@ export class MailThread extends models.ServerModel {
                         ),
                 }
             );
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+            res.many("attachments", "_store_attachment_fields", {
+                value: (t) =>
+                    IrAttachment.browse(
+                        IrAttachment._filter([
+                            ["res_id", "=", t.id],
+                            ["res_model", "=", this._name],
+                        ])
+                            .sort((a1, a2) => a1.id - a2.id)
+                            .map((attachment) => attachment.id)
+                    ),
+            });
+=======
+            res.many("attachments", "_store_attachment_fields", {
+                fields_params: { chatter_fields },
+                value: (t) =>
+                    IrAttachment.browse(
+                        IrAttachment._filter([
+                            ["res_id", "=", t.id],
+                            ["res_model", "=", this._name],
+                        ])
+                            .sort((a1, a2) => a1.id - a2.id)
+                            .map((attachment) => attachment.id)
+                    ),
+            });
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
             res.attr("areAttachmentsLoaded", true);
             res.attr("isLoadingAttachments", false);
             // Specific implementation of mail.thread.main.attachment

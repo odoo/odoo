@@ -76,12 +76,31 @@ test("remove attachment should ask for confirmation", async () => {
     await waitFor(".o-mail-AttachmentCard:count(1)");
     await waitFor("button[title='Remove']:count(1)");
     await click("button[title='Remove']");
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await waitFor(
         ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.'):count(1)"
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await contains(
+        ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.')"
+=======
+    await contains(".modal-title:text('Bye-bye, attachment!')");
+    await contains(
+        ".modal-body:text('Ready to say goodbye to \"Blah.txt\"? It will be gone forever!')"
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
     );
+    await contains(".modal-footer button.btn-danger:text('Delete')");
+    await contains(".modal-footer button:text('No, keep it')");
     // Confirm the deletion
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await click(".modal-footer .btn-primary");
     await waitForNone(".o-mail-AttachmentImage");
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await click(".modal-footer .btn-primary");
+    await contains(".o-mail-AttachmentImage", { count: 0 });
+=======
+    await click(".modal-footer .btn-danger");
+    await contains(".o-mail-AttachmentImage", { count: 0 });
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
 });
 
 test("view attachments", async () => {
@@ -273,14 +292,36 @@ test("removing a copy from the dropdown keeps the other copies", async () => {
             </form>`,
     });
     await click(".o-mail-Attachment-duplicateCounter", { text: "3" });
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await contains(".o-mail-Attachment-duplicate:eq(0) [title='Remove']:count(1)").click();
     await waitFor(
         ".modal-body:text('Are you sure you want to delete \"signature.png\"? This action cannot be undone.'):count(1)"
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await click(".o-mail-Attachment-duplicate:eq(0) [title='Remove']");
+    await contains(
+        ".modal-body:text('Are you sure you want to delete \"signature.png\"? This action cannot be undone.')"
+=======
+    await click(".o-mail-Attachment-duplicate:eq(0) [title='Remove']");
+    await contains(
+        ".modal-body:text('Ready to say goodbye to \"signature.png\"? It will be gone forever!')"
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
     );
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await contains(".modal-footer .btn-primary:count(1)").click();
     await waitFor(".o-mail-AttachmentContainer[aria-label='signature.png']:count(1)");
     await waitFor(".o-mail-Attachment-duplicateCounter:text('2'):count(1)");
     await waitFor(".o-mail-Chatter [aria-label='Attach files']:text('2'):count(1)");
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await click(".modal-footer .btn-primary");
+    await contains(".o-mail-AttachmentContainer[aria-label='signature.png']");
+    await contains(".o-mail-Attachment-duplicateCounter:text('2')");
+    await contains(".o-mail-Chatter [aria-label='Attach files']:text('2')");
+=======
+    await click(".modal-footer .btn-danger");
+    await contains(".o-mail-AttachmentContainer[aria-label='signature.png']");
+    await contains(".o-mail-Attachment-duplicateCounter:text('2')");
+    await contains(".o-mail-Chatter [aria-label='Attach files']:text('2')");
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
 });
 
 test("removing a group of copies asks confirmation and removes all of them at once", async () => {
@@ -528,12 +569,28 @@ test("removing the last attachment should close the attachment box", async () =>
     });
     await waitFor(".o-mail-AttachmentBox:count(1)");
     await click("button[title='Remove']");
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await waitFor(
         ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.'):count(1)"
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await contains(
+        ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.')"
+=======
+    await contains(
+        ".modal-body:text('Ready to say goodbye to \"Blah.txt\"? It will be gone forever!')"
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
     );
     // Confirm the deletion
+<<<<<<< 89d7c674ade2860c17f05496d4e31b1e55ec2b6f
     await click(".modal-footer .btn-primary");
     await waitForNone(".o-mail-AttachmentBox");
+||||||| cc66c106151cd9570c054f4403a2dc6ab66bd357
+    await click(".modal-footer .btn-primary");
+    await contains(".o-mail-AttachmentBox", { count: 0 });
+=======
+    await click(".modal-footer .btn-danger");
+    await contains(".o-mail-AttachmentBox", { count: 0 });
+>>>>>>> 43eb787620e50b55c7a5b686e0ae8a49a80bfd89
 });
 
 test("attachment should be uploaded on the correct record when using the pager navigation", async () => {
