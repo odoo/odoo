@@ -16,6 +16,10 @@
         <t t-if="this.state.mode === 'leave'">
             <p>Do you really want to leave the course?</p>
             <p>All progress will be lost until you rejoin this course.</p>
+            <p t-if="this.props.leaveMessage" class="d-flex align-items-center gap-3 alert alert-warning mb-0">
+                <i class="oi oi-3x" data-icon="warning" role="img" aria-label="Warning"/>
+                <span t-out="this.props.leaveMessage"/>
+            </p>
         </t>
       </div>
 

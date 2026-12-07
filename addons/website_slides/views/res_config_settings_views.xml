@@ -17,6 +17,9 @@
                         <setting id="website_slides_install_mass_mailing_slides" colspan="4" help="Update all your Attendees at once through mass mailings.">
                             <field name="module_mass_mailing_slides"/>
                         </setting>
+                        <setting id="website_slides_install_sale_subscription_slides" colspan="4" string="Course Subscriptions" help="Manage course access through subscriptions.">
+                            <field name="module_website_sale_subscription_slides" widget="upgrade_boolean" readonly="not module_website_sale_slides"/>
+                        </setting>
                         <setting id="website_slide_install_website_slides_forum" colspan="4" help="Create a community and let Attendees answer each others' questions.">
                             <field name="module_website_slides_forum"/>
                         </setting>
