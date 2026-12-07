@@ -13,10 +13,12 @@ class ResUsers(models.Model):
         interviewer_group = self.env.ref('hr_recruitment.group_hr_recruitment_interviewer')
         recruitment_group = self.env.ref('hr_recruitment.group_hr_recruitment_user')
 
-        interviewers = self - recruitment_group.all_user_ids
-        interviewers.sudo().write({
-            'group_ids': [(4, interviewer_group.id)]
-        })
+        # a group write clears the caches of every worker, so skip the users already in the group
+        interviewers = self - recruitment_group.all_user_ids - interviewer_group.user_ids
+        if interviewers:
+            interviewers.sudo().write({
+                'group_ids': [(4, interviewer_group.id)]
+            })
 
     def _remove_recruitment_interviewers(self):
         if not self:
@@ -31,7 +33,8 @@ class ResUsers(models.Model):
         user_ids |= {interviewer.id for [interviewer] in application_interviewers}
 
         # Remove users that are no longer interviewers on at least a job or an application
-        users_to_remove = set(self.ids) - (user_ids | set(recruitment_group.all_user_ids.ids))
-        self.env['res.users'].browse(users_to_remove).sudo().write({
-            'group_ids': [(3, interviewer_group.id)]
-        })
+        users_to_remove = (self & interviewer_group.user_ids) - recruitment_group.all_user_ids - self.browse(user_ids)
+        if users_to_remove:
+            users_to_remove.sudo().write({
+                'group_ids': [(3, interviewer_group.id)]
+            })
