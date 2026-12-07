@@ -1581,7 +1581,7 @@ class DiscussChannel(models.Model):
         if message:
             Store(bus_channel=self).add(
                 message,
-                {
+                extra_fields={
                     "linkedSubChannel": Store.One(
                         sub_channel,
                         [
