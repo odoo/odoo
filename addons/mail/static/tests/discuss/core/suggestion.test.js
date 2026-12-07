@@ -141,50 +141,31 @@ test("Sort partner suggestions by recent chats", async () => {
     await waitFor(".o-mail-Composer-suggestion:eq(2) strong:text('User 1'):count(1)");
 });
 
-test("mention suggestion are shown after deleting a character", async () => {
-    const pyEnv = await startServer();
-    const partnerId = pyEnv["res.partner"].create({ name: "John Doe" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "General",
-        channel_type: "channel",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ partner_id: partnerId }),
-        ],
+for (const [search, suggestion] of [
+    ["@John D", "John Doe"],
+    ["/he", "help"],
+]) {
+    test(`suggestions of "${search}" are shown again after deleting a character`, async () => {
+        const pyEnv = await startServer();
+        const partnerId = pyEnv["res.partner"].create({ name: "John Doe" });
+        const channelId = pyEnv["discuss.channel"].create({
+            name: "General",
+            channel_type: "channel",
+            channel_member_ids: [
+                Command.create({ partner_id: serverState.partnerId }),
+                Command.create({ partner_id: partnerId }),
+            ],
+        });
+        await start();
+        await openDiscuss(channelId);
+        await insertTextInComposer(".o-mail-Composer", search);
+        await waitFor(`.o-mail-Composer-suggestion strong:text('${suggestion}'):count(1)`);
+        await insertTextInComposer(".o-mail-Composer", "x");
+        await waitForNone(`.o-mail-Composer-suggestion strong:text('${suggestion}')`);
+        deleteBackward(getEditorFromComposerEl(".o-mail-Composer"));
+        await waitFor(`.o-mail-Composer-suggestion strong:text('${suggestion}'):count(1)`);
     });
-    await start();
-    await openDiscuss(channelId);
-    await insertTextInComposer(".o-mail-Composer", "@John D");
-    await waitFor(".o-mail-Composer-suggestion strong:text('John Doe'):count(1)");
-    await insertTextInComposer(".o-mail-Composer", "a");
-    await waitForNone(".o-mail-Composer-suggestion strong:text('John D')");
-    const editor = getEditorFromComposerEl(".o-mail-Composer");
-    deleteBackward(editor);
-    await waitFor(".o-mail-Composer-suggestion strong:text('John Doe'):count(1)");
-});
-
-test("command suggestion are shown after deleting a character", async () => {
-    const pyEnv = await startServer();
-    const partnerId = pyEnv["res.partner"].create({ name: "John Doe" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "General",
-        channel_type: "channel",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ partner_id: partnerId }),
-        ],
-    });
-    await start();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "/he");
-    await waitFor(".o-mail-Composer-suggestion strong:text('help'):count(1)");
-    await insertTextInComposer(".o-mail-Composer", "e");
-    await waitForNone(".o-mail-Composer-suggestion strong:text('help')");
-    const editor = getEditorFromComposerEl(".o-mail-Composer-html");
-    deleteBackward(editor);
-    await waitFor(".o-mail-Composer-suggestion strong:text('help'):count(1)");
-});
+}
 
 test("mention suggestion displays OdooBot before archived partners", async () => {
     const pyEnv = await startServer();
