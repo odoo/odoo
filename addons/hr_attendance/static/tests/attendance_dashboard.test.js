@@ -1,9 +1,10 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, queryAll, test } from "@odoo/hoot";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import {
     contains,
     defineModels,
     fields,
+    getFacetTexts,
     models,
     mountView,
     onRpc,
@@ -32,6 +33,12 @@ class HrAttendance extends models.Model {
             <search>
                 <filter name="state_draft" string="To Review" domain="[('state', '=', 'draft')]"/>
                 <filter name="state_validated" string="Reviewed" domain="[('state', '=', 'validated')]"/>
+                <filter name="nocheckout" string="At Work" domain="[]"/>
+                <filter name="late_check_in" string="Late Clock In" domain="[]"/>
+                <filter name="early_check_out" string="Early Clock Out" domain="[]"/>
+                <filter name="auto_check" string="No Check-Out" domain="[]"/>
+                <filter name="overtime" string="Overtime" domain="[]"/>
+                <filter name="undertime" string="Undertime" domain="[]"/>
             </search>`,
         list: `
             <list js_class="attendance_list_view">
@@ -53,6 +60,30 @@ onRpc("hr.attendance", "get_attendance_dashboard_data", function ({ args }) {
 onRpc("hr.attendance", "action_validate", function ({ args }) {
     this.env["hr.attendance"].write(args[0], { state: "validated" });
     return true;
+});
+
+test.tags("desktop");
+test("each counter toggles its filter of the attendance search view", async () => {
+    await mountView({ type: "list", resModel: "hr.attendance" });
+    // the filters of the real search view, hr_attendance_view_filter
+    const filterOfCounter = {
+        to_review: "To Review",
+        at_work: "At Work",
+        late_check_in: "Late Clock In",
+        early_check_out: "Early Clock Out",
+        no_check_out: "No Check-Out",
+        overtime: "Overtime",
+        undertime: "Undertime",
+    };
+    expect(queryAll(".o_attendance_kpi").map((card) => card.getAttribute("name"))).toEqual(
+        Object.keys(filterOfCounter)
+    );
+    expect.verifySteps(["counters of []"]);
+    for (const [counter, filter] of Object.entries(filterOfCounter)) {
+        await contains(`.o_attendance_kpi[name='${counter}']`).click();
+        expect(getFacetTexts()).toEqual([filter]);
+        expect.verifySteps(["counters of []"]);
+    }
 });
 
 test("the counters are those of the action's records, whatever the search", async () => {

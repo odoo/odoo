@@ -48,9 +48,6 @@ actions(Check in/Check out) performed by them.
         'web.assets_unit_tests': [
             'hr_attendance/static/tests/*.test.js',
         ],
-        'web.assets_tests': [
-            'hr_attendance/static/tests/tours/**/*',
-        ],
         'hr_attendance._base_public_kiosk_assets': [
             "hr_attendance/static/src/public_kiosk/**/*",
             "hr_attendance/static/src/components/attendance_video_stream/**/*",
