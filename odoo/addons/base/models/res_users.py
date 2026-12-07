@@ -790,6 +790,8 @@ class ResUsers(models.Model):
                 vals['name'] = _("%s (copy)", user.name)
             if 'login' not in default:
                 vals['login'] = _("%s (copy)", user.login)
+            # explicitly empty, so that it is not computed from the name
+            vals.setdefault('signature', False)
         return vals_list
 
     @api.model
