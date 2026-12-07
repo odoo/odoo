@@ -1,4 +1,5 @@
 import * as hoot from "@odoo/hoot-dom";
+import { _t } from "@web/core/l10n/translation";
 import { TourStep } from "@web_tour/tour_step";
 import { pointerState } from "@web_tour/tour_pointer/tour_pointer";
 
@@ -62,15 +63,15 @@ export class TourStepInteractive extends TourStep {
 
     getStepContent(action, anchor) {
         if (action === "click") {
-            return `Click on element`;
+            return _t("Click on element");
         } else if (action === "edit") {
-            return `Edit element`;
+            return _t("Edit element");
         } else if (action === "drag_and_drop") {
-            return `Drag element`;
+            return _t("Drag element");
         } else if (action === "press") {
-            return `Press ${anchor}`;
+            return _t("Press %s", anchor);
         } else if (action === "hover") {
-            return `Hover element`;
+            return _t("Hover element");
         }
         return ``;
     }
