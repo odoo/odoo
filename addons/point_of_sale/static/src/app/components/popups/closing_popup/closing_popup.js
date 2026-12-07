@@ -215,6 +215,7 @@ export class ClosePosPopup extends Component {
         try {
             const context = {
                 device_identifier: this.pos.device.identifier,
+                closing_notes: this.state.notes,
             };
             const amountByPaymentMethod = Object.entries(this.state.payments).reduce(
                 (acc, [id, { counted }]) => {

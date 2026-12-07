@@ -728,3 +728,15 @@ class TestReportSession(TestPoSCommon):
             payment_method_closing={self.bank_pm1.id: 40, self.bank_split_pm1.id: 30})
         self.assertEqual(set(session.correction_move_ids.line_ids.mapped('name')), {'Banque', 'Banque fractionnée'})
         self.assertEqual(get_differences(session), {self.bank_pm1.id: -20, self.bank_split_pm1.id: -10})
+
+    def test_closing_note_in_chatter_and_report(self):
+        self.config.open_ui()
+        session = self.config.current_session_id
+        session.with_context(closing_notes="Closing early today").close_session_from_ui()
+
+        self.assertTrue(
+            session.message_ids.filtered(lambda m: "Closing early today" in m.body),
+            "The closing note should be posted in the session chatter",
+        )
+        report = self.env['report.point_of_sale.report_saledetails'].get_sale_details(session_ids=[session.id])
+        self.assertEqual(report['closing_note'], "Closing early today")

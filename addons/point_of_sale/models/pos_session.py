@@ -534,6 +534,10 @@ class PosSession(models.Model):
             )
             self.message_post(body=body)
 
+        if closing_notes := self.env.context.get('closing_notes'):
+            self.closing_notes = closing_notes
+            self.message_post(body=plaintext2html(_('Closing control message: %s', closing_notes)))
+
         if self.env.user.email:
             self.post_close_register_message()
 
