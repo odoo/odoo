@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import Command, fields
+from odoo import Command
 
 from datetime import datetime, timedelta
 from freezegun import freeze_time
@@ -325,24 +325,18 @@ class TestDiscussSubChannels(BusCase, HttpCase):
                 BusResult(
                     self.general,
                     "mail.record/insert",
-                    {
-                        "mail.message": [
-                            {
-                                "id": self.general_message.id,
-                                "linkedSubChannel": sub_channel.id,
-                            },
-                        ],
-                        "discuss.channel": [
-                            {
-                                "id": sub_channel.id,
-                                "last_interest_dt": fields.Datetime.to_string(
-                                    sub_channel.last_interest_dt,
-                                ),
-                                "name": sub_channel.name,
-                                "parent_channel_id": self.general.id,
-                            },
-                        ],
-                    },
+                    Store(bus_channel=self.general)
+                    .add(self.general_message, "_store_message_fields")
+                    .add(
+                        self.general_message,
+                        lambda res: res.one(
+                            "linkedSubChannel",
+                            ["last_interest_dt", "name", "parent_channel_id"],
+                            value=sub_channel,
+                            version=sub_channel.create_date,
+                        ),
+                    )
+                    ._build_result(),
                 ),
                 BusResult(self.general, "discuss.channel/new_message"),
             ]
