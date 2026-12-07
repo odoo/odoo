@@ -261,12 +261,13 @@ class WebsiteSale(payment_portal.PaymentPortal):
         in_stock=None,
         **post,
     ):
-        not_reload_request = request.httprequest.path != "/shop/reload"
+        not_reload_request = not post.get("reload")
         website = self.env.website
-        if not_reload_request and not website.has_ecommerce_access():
+        if not website.has_ecommerce_access():
             return request.redirect(f"/web/login?redirect={request.httprequest.path}")
 
         post = {k: v for k, v in post.items() if not k.startswith("_")}
+<<<<<<< 5c4ffda08e59547830f0428f955ca4dbc139fe2e
         ProductCategory = self.env["product.public.category"]
         category = category or ProductCategory
         if category.website_id.id not in (website.id, False):
@@ -278,6 +279,40 @@ class WebsiteSale(payment_portal.PaymentPortal):
             if not_reload_request and path != request.httprequest.path:
                 url = urlparse(request.httprequest.url)
                 return request.redirect(url._replace(path=path).geturl(), code=301)
+||||||| a01869aaa7a28d94880ef16e344a08c03d3bfdbc
+        # TODO: remove support for `category` query param in version 20 (or later).
+        category = self._validate_and_get_category(category)
+        if category:
+            path = category.website_url + (f"/page/{page}" if page else "")
+            # Redirect to the correct category URL if needed. There are 2 potential reasons for
+            # redirecting:
+            # - The category was given as a query parameter instead of in the path,
+            # - The category's parents (if any) weren't included in the path.
+            if not_reload_request and path != request.httprequest.path:
+                url = urlparse(request.httprequest.url)
+                path = self.env["ir.http"]._url_for(path)
+                return request.redirect(url._replace(path=path).geturl(), code=301)
+=======
+        # TODO: remove support for `category` query param in version 20 (or later).
+        category = self._validate_and_get_category(category)
+        slug = self.env["ir.http"]._slug
+        # 308 rewrites can change the order of the path's parameters and add characters before, after
+        # & inbetween them. This means we can't check the order of the categories or if they are
+        # in excess, because it would lead to infinite redirection if the new 308 url does not match.
+        # We instead check that all categories are present, because that cannot be changed by 308 rewrites.
+        if (
+            not_reload_request and
+            category and
+            any(slug(cat) not in request.httprequest.path for cat in category.parents_and_self[-5:])
+        ):
+            # Redirect to the correct category URL if needed. There are 2 potential reasons for
+            # redirecting:
+            # - The category was given as a query parameter instead of in the path,
+            # - The category's parents (if any) weren't included in the path.
+            path = self.env["ir.http"]._url_for(category.website_url + (f"/page/{page}" if page else ""))
+            url = urlsplit(request.httprequest.url)
+            return request.redirect(url._replace(path=path).geturl(), code=301)
+>>>>>>> 0e3d0fee10d42267f5023a97e25db177e7937614
 
         try:
             min_price = float(min_price)
@@ -657,9 +692,19 @@ class WebsiteSale(payment_portal.PaymentPortal):
         return request.render("website_sale.products", values)
 
     @route(["/shop/reload"], type="jsonrpc", auth="public", website=True)
+<<<<<<< 5c4ffda08e59547830f0428f955ca4dbc139fe2e
     def shop_reload(self, *args, category=None, **kwargs):
         category = self.env["product.public.category"].browse(category and int(category)).exists()
         response = self.shop(*args, category=category, **kwargs)
+||||||| a01869aaa7a28d94880ef16e344a08c03d3bfdbc
+    def shop_reload(self, *args, **kwargs):
+        response = self.shop(*args, **kwargs)
+=======
+    def shop_reload(self, *args, **kwargs):
+        if not self.env.website.has_ecommerce_access():
+            raise NotFound
+        response = self.shop(*args, reload=True, **kwargs)
+>>>>>>> 0e3d0fee10d42267f5023a97e25db177e7937614
         html_content = response.render()
         product_count = response.qcontext.get("search_count", 0)
 
@@ -689,6 +734,31 @@ class WebsiteSale(payment_portal.PaymentPortal):
                 return request.redirect(SHOP_PATH)
 
         request.update_context(website_sale_product_page=True)
+<<<<<<< 5c4ffda08e59547830f0428f955ca4dbc139fe2e
+||||||| a01869aaa7a28d94880ef16e344a08c03d3bfdbc
+        # TODO: remove support for deprecated paths in version 20 (or later).
+        path = product.website_url
+        # Redirect to the correct product URL if needed. There are 2 potential reasons for
+        # redirecting:
+        # - A `/product` prefix was included in the path,
+        # - A category slug was included in the path.
+        if path != request.httprequest.path:
+            query = request.httprequest.args.to_dict(flat=False)
+            return request.redirect(product._get_product_url(query), code=301)
+=======
+        # TODO: remove support for deprecated paths in version 20 (or later).
+        # Redirect to the correct product URL if needed. There are 2 potential reasons for
+        # redirecting:
+        # - A `/product` prefix was included in the path,
+        # - A category slug was included in the path.
+        if (
+            request.httprequest.path.startswith(f"{SHOP_PATH}/product/") or
+            kwargs.get("category")
+        ):
+            query = request.httprequest.args.to_dict(flat=False)
+            query.pop("category", None)
+            return request.redirect(product._get_product_url(query), code=301)
+>>>>>>> 0e3d0fee10d42267f5023a97e25db177e7937614
 
         search_term = kwargs.get("search")
 
