@@ -183,12 +183,8 @@ class TestSaleProcess(HttpCaseWithUserDemo, WebsiteSaleCommon, HttpCaseWithWebsi
         )
 
     def test_update_same_address_billing_shipping_edit(self):
-        """Phone field should be required when updating an adress for billing and shipping."""
-        self.env["product.product"].create({
-            "name": "Office Chair Black TEST",
-            "list_price": 12.50,
-            "is_published": True,
-        })
+        """Phone field should be required when updating an address for billing and shipping."""
+        self._create_so(partner_id=self.partner_website_user.id)
         self.start_tour(
-            "/shop", "website_sale.update_billing_shipping_address", login="website_user"
+            "/shop/checkout", "website_sale.update_billing_shipping_address", login="website_user"
         )
