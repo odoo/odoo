@@ -60,6 +60,13 @@ class AccountMove(models.Model):
             },
         ]
 
+    def _l10n_th_get_credit_debit_note_tax_invoices(self):
+        self.ensure_one()
+        origin = self.reversed_entry_id
+        if not origin and 'debit_origin_id' in self._fields:
+            origin = self.debit_origin_id
+        return origin.l10n_th_tax_invoice_ids.filtered(lambda tax_invoice: tax_invoice.state == 'posted')
+
     @api.model
     def _get_th_moves_domain(self, additional_domain=None):
         domain = Domain([

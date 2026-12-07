@@ -68,6 +68,33 @@ class TestL10nTHCreditDebitNotePDFReport(AccountTestInvoicingCommon):
             "900.00",
         )
 
+    def test_th_credit_note_pdf_report_tax_invoices(self):
+        """Ensure credit note reports display the tax invoices of the invoice they correct."""
+
+        self.env.company.l10n_th_is_vat_registered = True
+        ChartTemplate = self.env['account.chart.template']
+        invoice = self._create_invoice(
+            invoice_date='2026-08-01',
+            post=True,
+            invoice_line_ids=[
+                self._prepare_invoice_line(1000, tax_ids=ChartTemplate.ref('tax_output_vat')),
+                self._prepare_invoice_line(1000, tax_ids=ChartTemplate.ref('tax_output_vat_service')),
+            ],
+        )
+        self._register_payment(invoice, payment_date='2026-08-02')
+        credit_note = self._create_invoice(
+            move_type='out_refund',
+            invoice_date='2026-08-04',
+            post=True,
+            reversed_entry_id=invoice.id,
+            invoice_line_ids=[self._prepare_invoice_line(100, tax_ids=ChartTemplate.ref('tax_output_vat_service'))],
+        )
+
+        tax_invoices = invoice.l10n_th_tax_invoice_ids
+        self.assertEqual(len(tax_invoices), 2, "Expected a tax invoice for the goods and a receipt for the service.")
+        self.assertEqual(credit_note._l10n_th_get_credit_debit_note_tax_invoices(), tax_invoices)
+        self._assert_report_contains(credit_note, "Original Tax Invoice", *tax_invoices.mapped('tax_invoice_number'))
+
     def test_th_debit_note_pdf_report_amounts(self):
         """Ensure debit note reports display the correct original and corrected amounts."""
 

@@ -12,6 +12,16 @@
             <span t-out="o.partner_id.l10n_th_branch_name"/>
         </xpath>
 
+        <xpath expr="//div[@name='reference']" position="after">
+            <t t-set="l10n_th_tax_invoices" t-value="o._l10n_th_get_credit_debit_note_tax_invoices()"/>
+            <div class="col" t-if="l10n_th_tax_invoices" name="l10n_th_tax_invoices">
+                <strong>Original Tax Invoice</strong>
+                <div t-foreach="l10n_th_tax_invoices" t-as="tax_invoice">
+                    <span t-field="tax_invoice.tax_invoice_number"/> (<span t-field="tax_invoice.date"/>)
+                </div>
+            </div>
+        </xpath>
+
         <xpath expr="//t[@t-call='account.document_tax_totals']" position="before">
             <t t-foreach="o._l10n_th_get_credit_debit_note_amounts()" t-as="amount_info">
                 <tr>
