@@ -282,6 +282,23 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
             }
         }
 
+    def _ubl_add_line_extension_amount_node(self, vals, in_foreign_currency=True):
+        # EXTENDS account.edi.ubl
+        super()._ubl_add_line_extension_amount_node(vals, in_foreign_currency=in_foreign_currency)
+
+        # [BR-FR-CO-09] A paid document can't have a PayableRoundingAmount: keep the tax rounding delta on its lines.
+        if self._l10n_fr_pdp_get_profile_id(vals) not in ('B2', 'S2', 'M2'):
+            return
+
+        base_line = vals['line_vals']['base_line']
+        suffix = '_currency' if in_foreign_currency else ''
+        currency = base_line['currency_id'] if in_foreign_currency else vals['company_currency']
+        node = vals['line_node']['cbc:LineExtensionAmount']
+        node['_text'] = FloatFmt(
+            node['_text'] + base_line['tax_details'][f'delta_total_excluded{suffix}'],
+            min_dp=currency.decimal_places,
+        )
+
     def _import_ubl_invoice_add_customer_values(self, collected_values):
         invoice = collected_values['invoice']
         super()._import_ubl_invoice_add_customer_values(collected_values)
