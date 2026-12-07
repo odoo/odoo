@@ -3,7 +3,7 @@
 import itertools
 from collections import defaultdict
 from datetime import datetime
-from urllib.parse import parse_qs, urlencode, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse, urlsplit
 
 from werkzeug.exceptions import Forbidden, NotFound
 from werkzeug.urls import url_decode, url_encode, url_parse
@@ -311,23 +311,27 @@ class WebsiteSale(payment_portal.PaymentPortal):
         in_stock=None,
         **post,
     ):
-        not_reload_request = request.httprequest.path != "/shop/reload"
+        not_reload_request = not post.get('reload')
         website = self.env.website
-        if not_reload_request and not website.has_ecommerce_access():
+        if not website.has_ecommerce_access():
             return request.redirect(f"/web/login?redirect={request.httprequest.path}")
 
         post = {k: v for k, v in post.items() if not k.startswith("_")}
         # TODO: remove support for `category` query param in version 20 (or later).
         category = self._validate_and_get_category(category)
-        if category:
-            path = category.website_url + (f"/page/{page}" if page else "")
+        slug = self.env["ir.http"]._slug
+        if (
+            not_reload_request and
+            category and
+            any(slug(cat) not in request.httprequest.path for cat in category.parents_and_self[-5:])
+        ):
             # Redirect to the correct category URL if needed. There are 2 potential reasons for
             # redirecting:
             # - The category was given as a query parameter instead of in the path,
             # - The category's parents (if any) weren't included in the path.
-            if not_reload_request and path != request.httprequest.path:
-                url = urlparse(request.httprequest.url)
-                return request.redirect(url._replace(path=path).geturl(), code=301)
+            path = category.website_url + (f"/page/{page}" if page else "")
+            url = urlsplit(request.httprequest.url)
+            return request.redirect(url._replace(path=path).geturl(), code=301)
 
         try:
             min_price = float(min_price)
@@ -720,7 +724,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
     @route(["/shop/reload"], type="jsonrpc", auth="public", website=True)
     def shop_reload(self, *args, **kwargs):
-        response = self.shop(*args, **kwargs)
+        response = self.shop(*args, **{**kwargs, "reload": True})
         html_content = response.render()
         product_count = response.qcontext.get("search_count", 0)
 
@@ -755,12 +759,14 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
         request.update_context(website_sale_product_page=True)
         # TODO: remove support for deprecated paths in version 20 (or later).
-        path = product.website_url
         # Redirect to the correct product URL if needed. There are 2 potential reasons for
         # redirecting:
         # - A `/product` prefix was included in the path,
         # - A category slug was included in the path.
-        if path != request.httprequest.path:
+        if (
+            request.httprequest.path.startswith(f"{SHOP_PATH}/product/") or
+            kwargs.get('category')
+        ):
             query = request.httprequest.args.to_dict(flat=False)
             return request.redirect(product._get_product_url(query), code=301)
 
