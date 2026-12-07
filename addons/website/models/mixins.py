@@ -330,6 +330,24 @@ class WebsiteSearchableMixin(models.AbstractModel):
     _description = 'Website Searchable Mixin'
 
     @api.model
+    def _search_get_hyphenless_fields(self):
+        """Returns a mapping of {field_name: unhyphenated_field_name} for models
+        that maintain a pre-computed hyphen-stripped column for fast indexed search.
+        """
+        return {}
+
+    @api.model
+    def _search_get_hyphen_fields(self, fields):
+        """Stored direct char fields on the model table eligible for hyphen-variant expansion."""
+        return [
+            f for f in fields
+            if (field := self._fields.get(f))
+            and field.store
+            and not field.related
+            and field.type == 'char'
+        ]
+
+    @api.model
     def _search_build_domain(self, domain_list, search, fields, extra=None):
         """
         Builds a search domain AND-combining a base domain with partial matches of each term in
@@ -344,10 +362,46 @@ class WebsiteSearchableMixin(models.AbstractModel):
         """
         domain = Domain.AND(domain_list)
         if search:
+            hyphenless_map = self._search_get_hyphenless_fields()
+            mapped_targets = set(hyphenless_map.values())
+            unmapped_hyphen_fields = [
+                f for f in self._search_get_hyphen_fields(fields)
+                if f not in hyphenless_map and f not in mapped_targets
+            ]
             for search_term in search.split():
-                subdomains = [Domain(field, 'ilike', escape_psql(search_term)) for field in fields]
+                clean_term = search_term.replace('-', '')
+                subdomains = []
+                for field_name in fields:
+                    if clean_term and (mapped_field := hyphenless_map.get(field_name)):
+                        # Hit the pre-computed, trigram-indexed unhyphenated column directly
+                        subdomains.append(Domain(mapped_field, 'ilike', escape_psql(clean_term)))
+                    else:
+                        subdomains.append(Domain(field_name, 'ilike', escape_psql(search_term)))
+
+                if clean_term and unmapped_hyphen_fields:
+                    if clean_term != search_term:
+                        # Hyphenated query (e.g. 't-shirt') -> also match unhyphenated ('tshirt')
+                        subdomains.extend(
+                            Domain(field, 'ilike', escape_psql(clean_term))
+                            for field in unmapped_hyphen_fields
+                        )
+                    elif 3 <= len(clean_term) <= 12:
+                        # Unhyphenated query (e.g. 'tshirt') -> expand single-hyphen splits
+                        # ('t-shirt', 'ts-hirt', ...) so every leaf hits the GIN trigram index
+                        variants = [
+                            f"{clean_term[:i]}-{clean_term[i:]}"
+                            for i in range(1, len(clean_term))
+                        ]
+                        subdomains.extend(
+                            Domain(field, 'ilike', escape_psql(variant))
+                            for field in unmapped_hyphen_fields
+                            for variant in variants
+                        )
+
                 if extra:
                     subdomains.append(extra(self.env, search_term))
+                    if clean_term and clean_term != search_term:
+                        subdomains.append(extra(self.env, clean_term))
                 domain &= Domain.OR(subdomains)
         return domain
 

@@ -172,6 +172,12 @@ class ProductTemplate(models.Model):
     )
     description = fields.Html(index='trigram')
     description_sale = fields.Text(index='trigram')
+    name_unhyphenated = fields.Char(
+        compute='_compute_name_unhyphenated',
+        store=True,
+        index='trigram',
+        help="Technical field to enhance performance when looking up product names without hyphens.",
+    )
 
     # === INDEXES === #
 
@@ -203,6 +209,17 @@ class ProductTemplate(models.Model):
                         GROUP BY pt.id
                     ) AS variants
                     WHERE product_template.id = variants.template_id
+                """, RARE_DELIMITER))
+        if not column_exists(self.env.cr, 'product_template', 'name_unhyphenated'):
+            create_column(self.env.cr, 'product_template', 'name_unhyphenated', 'varchar')
+            self.env.cr.execute(SQL(
+                """
+                    UPDATE product_template
+                    SET name_unhyphenated = (
+                        SELECT STRING_AGG(REPLACE(value, '-', ''), %s)
+                        FROM JSONB_EACH_TEXT(name)
+                    )
+                    WHERE name IS NOT NULL
                 """, RARE_DELIMITER))
         return super()._auto_init()
 
@@ -261,6 +278,21 @@ class ProductTemplate(models.Model):
             template.variants_default_code = RARE_DELIMITER.join(
                 template.product_variant_ids.filtered('default_code').mapped('default_code')
             )
+
+    @api.depends('name')
+    def _compute_name_unhyphenated(self):
+        for template in self:
+            names = (template._fields['name']._get_stored_translations(template) or {}).values()
+            template.name_unhyphenated = RARE_DELIMITER.join(
+                n.replace('-', '') for n in names if n
+            )
+
+    @api.model
+    def _search_get_hyphenless_fields(self):
+        return {
+            **super()._search_get_hyphenless_fields(),
+            'name': 'name_unhyphenated',
+        }
 
     #=== CRUD METHODS ===#
 

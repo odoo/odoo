@@ -13,7 +13,7 @@ class TestFuzzy(ProductVariantsCommon):
         website = self.env.ref('website.default_website')
         product_tmpl = self.env['product.template']
         expected_fields = [
-            'name', 'variants_default_code', 'description_sale', 'description_ecommerce',
+            'name', 'name_unhyphenated', 'variants_default_code', 'description_sale', 'description_ecommerce',
         ]
         options = {
             'displayImage': False, 'displayDescription': True, 'displayExtraLink': False,
