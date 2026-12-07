@@ -5,7 +5,6 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from lxml import etree
-from markupsafe import Markup
 
 from odoo.api import SUPERUSER_ID
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -375,7 +374,7 @@ class TestUsers(UsersCommonCase):
         self.assertEqual(user_foo.employee, user_bar.employee)
         self.assertNotEqual(user_foo.id, user_bar.id)
         self.assertNotEqual(user_foo.partner_id.id, user_bar.partner_id.id)
-        self.assertEqual(user_bar.signature, Markup('<div>Foo (copy)</div>'), "signature should not be copied but computed from the name")
+        self.assertFalse(user_bar.signature, "signature should not be copied")
 
     @mute_logger('odoo.models')
     def test_copy_with_ancestor(self):
@@ -403,7 +402,7 @@ class TestUsers(UsersCommonCase):
         self.assertEqual(user_bar.login, 'bar', "login is given from copy parameters")
         self.assertFalse(user_bar.password, "password should not be copied from original record")
         self.assertEqual(user_bar.name, 'Bar', "name is given from specific partner")
-        self.assertEqual(user_bar.signature, Markup('<div>Bar</div>'), "signature should not be copied but computed from the name")
+        self.assertFalse(user_bar.signature, "signature should not be copied")
 
 
 @tagged('post_install', '-at_install', 'groups')
