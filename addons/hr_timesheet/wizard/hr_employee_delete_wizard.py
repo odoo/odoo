@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import _, api, fields, models
+from odoo.fields import Domain
 
 
 class HrEmployeeDeleteWizard(models.TransientModel):
@@ -11,10 +12,13 @@ class HrEmployeeDeleteWizard(models.TransientModel):
     has_active_employee = fields.Boolean(string='Has Active Employee', compute='_compute_has_active_employee', export_string_translation=False)
     has_timesheet = fields.Boolean(string='Has Timesheet', compute='_compute_has_timesheet', compute_sudo=True, export_string_translation=False)
 
+    def _get_timesheet_domain(self, employees):
+        return Domain('employee_id', 'in', employees.ids) & Domain('project_id', '!=', False)
+
     @api.depends('employee_ids')
     def _compute_has_timesheet(self):
-        timesheet_read_group = self.env['account.analytic.line']._read_group([
-            ('employee_id', 'in', self.employee_ids.ids)],
+        timesheet_read_group = self.env['account.analytic.line']._read_group(
+            self._get_timesheet_domain(self.employee_ids),
             ['employee_id'],
         )
         timesheet_employee_map = {employee.id for [employee] in timesheet_read_group}
@@ -44,7 +48,7 @@ class HrEmployeeDeleteWizard(models.TransientModel):
            'res_model': 'account.analytic.line',
            'view_mode': 'list,form',
            'views': [(False, 'list'), (False, 'form')],
-           'domain': [('employee_id', 'in', employees.ids), ('project_id', '!=', False)],
+           'domain': list(self._get_timesheet_domain(employees)),
         }
         if len(employees) == 1:
             action['name'] = _('Timesheets of %(name)s', name=employees.name)

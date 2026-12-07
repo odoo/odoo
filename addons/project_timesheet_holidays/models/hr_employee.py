@@ -43,6 +43,21 @@ class HrEmployee(models.Model):
             self_company._create_future_public_holidays_timesheets(self_company)
         return result
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_time_off_timesheets(self):
+        """
+        Delete the timesheets generated for the public holidays of the deleted employees.
+
+        Those timesheets are not encoded by the users
+        so they must not prevent the deletion of the employees.
+        """
+        timesheets = self.env['account.analytic.line'].sudo().search([
+            ('employee_id', 'in', self.ids),
+            ('global_leave_id', '!=', False),
+        ])
+        timesheets.write({'global_leave_id': False})
+        timesheets.unlink()
+
     def _delete_future_public_holidays_timesheets(self):
         future_timesheets = self.env['account.analytic.line'].sudo().search([('global_leave_id', '!=', False), ('date', '>=', 'today'), ('employee_id', 'in', self.ids)])
         future_timesheets.write({'global_leave_id': False})
