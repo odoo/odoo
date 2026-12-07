@@ -13,7 +13,7 @@
                     <sheet>
                         <group>
                             <field name="company_id" invisible="1"/>  <!-- Otherwise not present in the vals in the create -->
-                            <field name="company_vat_disabled" widget="boolean_toggle"/>
+                            <field name="company_vat_disabled" widget="boolean_toggle" invisible="not company_vat_disabled_available"/>
                             <field name="opening_date"/>
 
                             <label for="fiscalyear_last_month" string="Fiscal Year End"/>
