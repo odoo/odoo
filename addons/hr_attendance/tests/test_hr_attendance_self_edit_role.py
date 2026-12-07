@@ -1,7 +1,7 @@
 from odoo.tests.common import TransactionCase, tagged
 from odoo.exceptions import AccessError
 from datetime import date, datetime
-from odoo.tests import new_test_user
+from odoo.tests import Form, new_test_user
 
 
 @tagged('hr_attendance_self_edit_role')
@@ -117,3 +117,11 @@ class TestHrAttendanceSelfEditViews(TransactionCase):
             data = employee.with_user(user).get_attendance_data_by_employee(
                 datetime(2023, 1, 1), datetime(2023, 1, 8))
             self.assertEqual(data[employee.id]['entries'][0]['worked_hours'], 8)
+
+    def test_self_edit_sends_back_to_review(self):
+        """An employee who edits their own reviewed attendance sends it back to To Review."""
+        attendance = self.attendances.filtered(lambda attendance: attendance.employee_id.user_id == self.user_self_edit)
+        attendance.state = 'validated'
+        with Form(attendance.with_user(self.user_self_edit), view='hr_attendance.hr_attendance_my_form_view') as form:
+            form.break_duration = 0.5
+        self.assertEqual(attendance.state, 'draft')
