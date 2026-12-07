@@ -327,7 +327,7 @@ class HrAttendance(models.Model):
         self.env['hr.time.rule']._reverse_allocation_credits('hr.attendance', to_reverse)
         self.env.context['time_rule_collected_ids'].update(sources.ids)
 
-    def _apply_record_output(self, rules, excess, deficit, active_iv=None):
+    def _apply_record_output(self, rules, excess, deficit, active_intervals=None):
         """Replace the time rule outputs of the evaluated attendances for ``rules``, see
         ``hr.time.rule._apply_attendance_output``. Only those of the evaluated days are replaced:
         an attendance may also overlap other days. Then the outputs of the daily rules are cut
@@ -348,7 +348,7 @@ class HrAttendance(models.Model):
             & evaluated_days
         )
         outputs.unlink()
-        rules._apply_attendance_output(excess, deficit, active_iv=active_iv)
+        rules._apply_attendance_output(excess, deficit, active_intervals=active_intervals)
         self._cut_daily_time_rule_outputs(collected_ids)
 
     def _cut_daily_time_rule_outputs(self, attendance_ids):
@@ -404,12 +404,12 @@ class HrAttendance(models.Model):
             for a in existing
         ], keep_distinct=True)
 
-    def _get_time_rule_output_vals(self, rule, df, dt, pp):
+    def _get_time_rule_output_vals(self, rule, date_from, date_to, premium_pay_ids):
         """Return the values of an output time off: the rule's type, linked to the attendance.
 
         :rtype: dict
         """
-        vals_list = self._get_working_time_leave_vals(df, dt, rule.work_entry_type_id)
+        vals_list = self._get_working_time_leave_vals(date_from, date_to, rule.work_entry_type_id)
         return vals_list and {**vals_list[0], 'time_rule_id': rule.id}
 
     @api.model

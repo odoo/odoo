@@ -57,7 +57,7 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
     _time_rule_span_end_field = ''         # span end field name
     _time_rule_write_ctx = {'skip_time_rules': True, 'tracking_disable': True}
 
-    def _apply_record_output(self, rules, excess, deficit, active_iv=None):
+    def _apply_record_output(self, rules, excess, deficit, active_intervals=None):
         """Write the pipeline result on the records; must be implemented.
 
         Implementations delegate to a ``hr.time.rule`` method (``_apply_leave_output``, built on
@@ -65,9 +65,9 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         effects such as allocations.
 
         :param rules: the ``hr.time.rule`` records that were evaluated
-        :param dict excess: ``{employee: {source: [_Iv]}}``
+        :param dict excess: ``{employee: {source: [_PipelineInterval]}}``
         :param dict deficit: ``{employee: {source: [(start, stop, rule)]}}``
-        :param dict active_iv: ``{employee: {source: Intervals}}``
+        :param dict active_intervals: ``{employee: {source: Intervals}}``
         """
         raise NotImplementedError
 
@@ -176,33 +176,33 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         if not existing:
             return 0.0
         window = Intervals([(start_utc, end_utc, dummy)])
-        existing_iv = Intervals([
-            (r[self._time_rule_span_start_field], r[self._time_rule_span_end_field], dummy)
-            for r in existing
+        existing_intervals = Intervals([
+            (record[self._time_rule_span_start_field], record[self._time_rule_span_end_field], dummy)
+            for record in existing
         ])
-        return sum_intervals(existing_iv & window)
+        return sum_intervals(existing_intervals & window)
 
-    def _get_time_rule_output_vals(self, rule, df, dt, pp):
+    def _get_time_rule_output_vals(self, rule, date_from, date_to, premium_pay_ids):
         """Return the creation values of an output record of ``rule``; must be implemented.
 
         :param rule: the ``hr.time.rule`` producing the output
-        :param datetime df: start, naive UTC
-        :param datetime dt: end, naive UTC
-        :param frozenset pp: premium pay ids
+        :param datetime date_from: start, naive UTC
+        :param datetime date_to: end, naive UTC
+        :param frozenset premium_pay_ids: premium pay ids
         :return: values with at least the employee, the span, the rule's type, ``time_rule_id``
             and the link to the source
         :rtype: dict
         """
         raise NotImplementedError
 
-    def _get_time_rule_remainder_vals(self, df, dt):
+    def _get_time_rule_remainder_vals(self, date_from, date_to):
         """Return the creation values of a remainder record; must be implemented.
 
         A remainder is a part of the source not covered by any output, when the source is cut.
         ``work_entry_type_id`` must be left out: the caller sets the source's original type.
 
-        :param datetime df: start, naive UTC
-        :param datetime dt: end, naive UTC
+        :param datetime date_from: start, naive UTC
+        :param datetime date_to: end, naive UTC
         :rtype: dict
         """
         raise NotImplementedError
@@ -232,20 +232,20 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             domain.append(('employee_id', 'in', employees.ids))
         return self.sudo().search(domain)
 
-    def _merge_rule_outputs(self, a, b):
+    def _merge_rule_outputs(self, first_outputs, second_outputs):
         merged = defaultdict(lambda: defaultdict(list))
-        for outputs in (a, b):
-            for emp, by_record in outputs.items():
+        for outputs in (first_outputs, second_outputs):
+            for employee, by_record in outputs.items():
                 for record, items in by_record.items():
-                    merged[emp][record].extend(items)
+                    merged[employee][record].extend(items)
         return merged
 
-    def _merge_active_iv(self, a, b):
+    def _merge_active_intervals(self, first_active_intervals, second_active_intervals):
         merged = defaultdict(lambda: defaultdict(Intervals))
-        for active_iv in (a, b):
-            for emp, by_src in active_iv.items():
-                for src, iv in by_src.items():
-                    merged[emp][src] |= iv
+        for active_intervals in (first_active_intervals, second_active_intervals):
+            for employee, intervals_by_source in active_intervals.items():
+                for source, intervals in intervals_by_source.items():
+                    merged[employee][source] |= intervals
         return merged
 
     def _collect_time_rule_outputs(self, rules, ranges_by_employee):
@@ -257,14 +257,14 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         :param rules: ``hr.time.rule`` records
         :param dict ranges_by_employee: ``{employee: (date_from, date_to)}``, dates in the
             employee's timezone
-        :return: merged ``(excess, deficit, active_iv)``, see ``hr.time.rule._evaluate_rules``
+        :return: merged ``(excess, deficit, active_intervals)``, see ``hr.time.rule._evaluate_rules``
         :rtype: tuple
         """
         all_excess = defaultdict(lambda: defaultdict(list))
         all_deficit = defaultdict(lambda: defaultdict(list))
-        all_active_iv = defaultdict(lambda: defaultdict(Intervals))
+        all_active_intervals = defaultdict(lambda: defaultdict(Intervals))
         if not rules:
-            return all_excess, all_deficit, all_active_iv
+            return all_excess, all_deficit, all_active_intervals
 
         by_range = defaultdict(list)
         for employee, (date_from, date_to) in ranges_by_employee.items():
@@ -274,9 +274,9 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             # naive local bounds of the evaluated days, the end excluded
             start_dt = datetime.combine(date_from, time.min)
             end_dt = datetime.combine(date_to + timedelta(days=1), time.min)
-            employee_rs = self.env['hr.employee'].browse([e.id for e in employees])
+            employee_records = self.env['hr.employee'].browse([employee.id for employee in employees])
             sources = self.sudo().browse()
-            for tz, tz_employees in employee_rs.grouped(lambda e: e.sudo()._get_tz()).items():
+            for tz, tz_employees in employee_records.grouped(lambda employee: employee.sudo()._get_tz()).items():
                 tzinfo = ZoneInfo(tz)
                 sources |= self._get_source_records_for_time_rules(
                     start_dt.replace(tzinfo=tzinfo).astimezone(UTC),
@@ -287,19 +287,19 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
                 continue
 
             self._on_sources_collected(sources)
-            excess, deficit, active_iv = rules._evaluate_rules(sources, start_dt, datetime.combine(date_to, time.min))
+            excess, deficit, active_intervals = rules._evaluate_rules(sources, start_dt, datetime.combine(date_to, time.min))
 
-            for emp, by_src in excess.items():
-                for src, items in by_src.items():
-                    all_excess[emp][src].extend(items)
-            for emp, by_src in deficit.items():
-                for src, items in by_src.items():
-                    all_deficit[emp][src].extend(items)
-            for emp, by_src in active_iv.items():
-                for src, iv in by_src.items():
-                    all_active_iv[emp][src] |= iv
+            for employee, items_by_source in excess.items():
+                for source, items in items_by_source.items():
+                    all_excess[employee][source].extend(items)
+            for employee, items_by_source in deficit.items():
+                for source, items in items_by_source.items():
+                    all_deficit[employee][source].extend(items)
+            for employee, intervals_by_source in active_intervals.items():
+                for source, intervals in intervals_by_source.items():
+                    all_active_intervals[employee][source] |= intervals
 
-        return all_excess, all_deficit, all_active_iv
+        return all_excess, all_deficit, all_active_intervals
 
     @api.model
     def _cron_process_day_undertime_rules(self):
@@ -315,7 +315,10 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         sources = self._get_source_records_for_time_rules(start, end, check_end=True)
         if not sources:
             return
-        affected = [(s.employee_id, s[s._time_rule_span_start_field], s[s._time_rule_span_end_field]) for s in sources]
+        affected = [
+            (source.employee_id, source[source._time_rule_span_start_field], source[source._time_rule_span_end_field])
+            for source in sources
+        ]
         self._process_time_rules_for(affected, rule_period='day', rule_operator='less_than')
 
     @api.model
@@ -337,7 +340,10 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         sources = self._get_source_records_for_time_rules(start, end, check_end=True)
         if not sources:
             return
-        affected = [(s.employee_id, s[s._time_rule_span_start_field], s[s._time_rule_span_end_field]) for s in sources]
+        affected = [
+            (source.employee_id, source[source._time_rule_span_start_field], source[source._time_rule_span_end_field])
+            for source in sources
+        ]
         self._process_time_rules_for(affected, rule_period='week', rule_week_start=week_start_key)
 
     def _process_time_rules_for(self, affected, rule_period=None, rule_operator=None, rule_week_start=None):
@@ -369,49 +375,51 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             return
 
         if rule_operator:
-            rules = rules.filtered(lambda r: r.threshold_operator == rule_operator)
+            rules = rules.filtered(lambda rule: rule.threshold_operator == rule_operator)
 
         if rule_period == 'day':
-            day_rules = rules.filtered(lambda r: r.quantity_period != 'week')
+            day_rules = rules.filtered(lambda rule: rule.quantity_period != 'week')
             week_rules = rules.browse()
         elif rule_period == 'week':
             day_rules = rules.browse()
-            week_rules = rules.filtered(lambda r: r.quantity_period == 'week')
+            week_rules = rules.filtered(lambda rule: rule.quantity_period == 'week')
         else:
-            day_rules = rules.filtered(lambda r: r.quantity_period != 'week')
-            week_rules = rules.filtered(lambda r: r.quantity_period == 'week')
+            day_rules = rules.filtered(lambda rule: rule.quantity_period != 'week')
+            week_rules = rules.filtered(lambda rule: rule.quantity_period == 'week')
 
         if rule_week_start is not None:
-            week_rules = week_rules.filtered(lambda r: (r.week_start or '0') == rule_week_start)
+            week_rules = week_rules.filtered(lambda rule: (rule.week_start or '0') == rule_week_start)
 
         if not day_rules and not week_rules:
             return
 
         day_rules_ranges = defaultdict(lambda: [None, None])
         for employee, date_from, date_to in affected:
-            df = _to_local_date(employee, date_from)
-            dt = _to_local_date(employee, date_to)
-            r = day_rules_ranges[employee]
-            r[0] = df if r[0] is None else min(r[0], df)
-            r[1] = dt if r[1] is None else max(r[1], dt)
+            local_date_from = _to_local_date(employee, date_from)
+            local_date_to = _to_local_date(employee, date_to)
+            date_range = day_rules_ranges[employee]
+            date_range[0] = local_date_from if date_range[0] is None else min(date_range[0], local_date_from)
+            date_range[1] = local_date_to if date_range[1] is None else max(date_range[1], local_date_to)
 
-        weekly_starts = {int(r.week_start or '0') for r in week_rules}
+        weekly_starts = {int(rule.week_start or '0') for rule in week_rules}
         week_rules_ranges = {}
         if weekly_starts:
-            for employee, (df, dt) in day_rules_ranges.items():
-                wdf, wdt = df, dt
-                for ws in weekly_starts:
-                    wdf = min(wdf, wdf - relativedelta(days=(wdf.weekday() - ws) % 7))
-                    wdt = max(wdt, wdt + relativedelta(days=(ws - 1 - wdt.weekday()) % 7))
-                week_rules_ranges[employee] = (wdf, wdt)
+            for employee, (date_from, date_to) in day_rules_ranges.items():
+                week_date_from, week_date_to = date_from, date_to
+                for week_start in weekly_starts:
+                    days_since_week_start = (week_date_from.weekday() - week_start) % 7
+                    days_to_week_end = (week_start - 1 - week_date_to.weekday()) % 7
+                    week_date_from = min(week_date_from, week_date_from - relativedelta(days=days_since_week_start))
+                    week_date_to = max(week_date_to, week_date_to + relativedelta(days=days_to_week_end))
+                week_rules_ranges[employee] = (week_date_from, week_date_to)
 
-        day_excess, day_deficit, day_active_iv = self._collect_time_rule_outputs(day_rules, day_rules_ranges)
-        week_excess, week_deficit, week_active_iv = self._collect_time_rule_outputs(week_rules, week_rules_ranges)
+        day_excess, day_deficit, day_active_intervals = self._collect_time_rule_outputs(day_rules, day_rules_ranges)
+        week_excess, week_deficit, week_active_intervals = self._collect_time_rule_outputs(week_rules, week_rules_ranges)
 
         merged_excess = self._merge_rule_outputs(day_excess, week_excess)
         merged_deficit = self._merge_rule_outputs(day_deficit, week_deficit)
-        merged_active_iv = self._merge_active_iv(day_active_iv, week_active_iv)
-        self._apply_record_output(day_rules | week_rules, merged_excess, merged_deficit, merged_active_iv)
+        merged_active_intervals = self._merge_active_intervals(day_active_intervals, week_active_intervals)
+        self._apply_record_output(day_rules | week_rules, merged_excess, merged_deficit, merged_active_intervals)
 
     def _trigger_time_rules(self):
         """Run the rules for the records of ``self`` that are valid sources.
@@ -429,15 +437,16 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         if not validated:
             return
         assert 'employee_id' in self._fields
-        names = [r.sudo().display_name for r in validated[:3]]
+        names = [record.sudo().display_name for record in validated[:3]]
         if len(validated) > 3:
             names.append(self.env._('… and %d more', len(validated) - 3))
         self.with_context(
             time_rule_trigger_model=self._name,
             time_rule_trigger_desc=', '.join(names),
-        )._trigger_time_rules_for_affected(
-            [(r.employee_id, r[r._time_rule_span_start_field], r[r._time_rule_span_end_field]) for r in validated]
-        )
+        )._trigger_time_rules_for_affected([
+            (record.employee_id, record[record._time_rule_span_start_field], record[record._time_rule_span_end_field])
+            for record in validated
+        ])
 
     def _trigger_time_rules_for_affected(self, affected):
         """Run the rules that can already be decided for the given periods.
@@ -465,25 +474,25 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             '|', ('company_id', '=', False), ('company_id', 'in', self.env.companies.ids),
         ])
         if week_rules:
-            week_starts = {int(r.week_start or '0') for r in week_rules}
+            week_starts = {int(rule.week_start or '0') for rule in week_rules}
             latest_week_start = min(
-                today - timedelta(days=(today.weekday() - ws) % 7)
-                for ws in week_starts
+                today - timedelta(days=(today.weekday() - week_start) % 7)
+                for week_start in week_starts
             )
         else:
             latest_week_start = today - timedelta(days=today.weekday())
 
-        end_dates = [_to_local_date(e, dt) for e, _df, dt in affected]
-        past_day = [a for a, end in zip(affected, end_dates) if end < today]
-        today_list = [a for a, end in zip(affected, end_dates) if end >= today]
-        past_week = [a for a, end in zip(affected, end_dates) if end < latest_week_start]
+        end_dates = [_to_local_date(employee, date_to) for employee, _date_from, date_to in affected]
+        past_day = [period for period, end in zip(affected, end_dates) if end < today]
+        today_list = [period for period, end in zip(affected, end_dates) if end >= today]
+        past_week = [period for period, end in zip(affected, end_dates) if end < latest_week_start]
         # shared set so _on_sources_collected reverses each source at most once
-        ctx = self.with_context(time_rule_reversed_ids=set())
-        ctx._process_time_rules_for(past_day, rule_period='day')
-        ctx._process_time_rules_for(today_list, rule_period='day', rule_operator='exceed')
+        records = self.with_context(time_rule_reversed_ids=set())
+        records._process_time_rules_for(past_day, rule_period='day')
+        records._process_time_rules_for(today_list, rule_period='day', rule_operator='exceed')
         # weekly undertime is cron-only: triggering it on every record write would create
         # spurious outputs while the user is still entering a past week's data.
-        ctx._process_time_rules_for(past_week, rule_period='week', rule_operator='exceed')
+        records._process_time_rules_for(past_week, rule_period='week', rule_operator='exceed')
 
     def write(self, vals):
         assert 'employee_id' in self._fields
