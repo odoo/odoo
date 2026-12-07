@@ -164,6 +164,22 @@ class TestWebsiteFontUrls(odoo.tests.HttpCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(urls_1, urls_2)
 
+    @unittest.skipIf('xml' in config['dev_mode'], "The assets cache is disabled in dev mode")
+    def test_local_font_urls_are_cached(self):
+        # `_get_font_urls` is called on every page render: once the cache is
+        # warm, it must not query the database, even for local fonts.
+        attachment = self._create_font_attachment('Roboto')
+        self._set_fonts({
+            'font': "'Roboto'",
+            'headings-font': "'SYSTEM_FONTS'",
+            'google-local-fonts': f"('Roboto': {attachment.id})",
+        })
+        urls = self._get_font_urls()
+        # Each request starts with an empty record cache.
+        self.env.invalidate_all()
+        with self.assertQueryCount(0):
+            self.assertEqual(self._get_font_urls(), urls)
+
     def test_font_urls_cache_invalidated_on_change(self):
         urls = self._get_font_urls()
         self.assertTrue(any('family=Inter:' in url for url in urls), urls)

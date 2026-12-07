@@ -1475,6 +1475,14 @@ class Website(models.CachedModel):
             logger.warning("Scss export bundle compilation failed: %s", e)
             raise
 
+    @tools.conditional(
+        'xml' not in tools.config['dev_mode'],
+        api.ormcache(
+            'self.id',
+            "tuple(sorted(self.env['ir.asset']._get_asset_params().items()))",
+            cache='assets',
+        ),
+    )
     def _get_font_urls(self):
         """Return the list of font URLs to emit as <link> tags in <head>.
 
