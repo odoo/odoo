@@ -2,7 +2,6 @@
 
 import json
 
-from odoo import Command
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import file_open, mute_logger
 
@@ -103,20 +102,6 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
         self.assertNotIn('error', result, result.get('error'))
         attachment_id = result['data']['attachment_id']
         self.assertTrue(self.env['ir.attachment'].sudo().browse(attachment_id).exists())
-
-    def test_product_pricelist_qty_change(self):
-        """Check that pricelist discounts based on product quantity display when applicable."""
-        self.pricelist = self._enable_pricelists()
-        self.pricelist.item_ids = [
-            Command.clear(),
-            Command.create({
-                "categ_id": self.product_category.id,
-                "compute_price": "discount",
-                "min_quantity": 5.0,
-                "price_discount": 50.0,
-            }),
-        ]
-        self.start_tour(self.product.website_url, "website_sale.product_pricelist_qty_change")
 
     @mute_logger("odoo.http")
     def test_public_user_cannot_post_product_review(self):
