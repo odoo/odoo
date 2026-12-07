@@ -84,11 +84,9 @@ class PrinterDriver(PrinterDriverBase):
         raster_send = b'\x62'
         raster_close = b'\x1b\x2a\x72\x42'
 
-        raster_data = b''
+        row_header = raster_send + width.to_bytes(2, 'little')
         dots = im.tobytes()
-        while len(dots):
-            raster_data += raster_send + width.to_bytes(2, 'little') + dots[:width]
-            dots = dots[width:]
+        raster_data = b''.join(row_header + dots[i:i + width] for i in range(0, len(dots), width))
 
         return raster_init + raster_page_length + raster_data + raster_close
 
