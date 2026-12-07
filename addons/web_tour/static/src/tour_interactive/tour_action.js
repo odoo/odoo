@@ -1,3 +1,4 @@
+import { _t } from "@web/core/l10n/translation";
 import { utils } from "@web/core/ui/ui_utils";
 
 /**
@@ -27,15 +28,15 @@ export class TourAction {
 
     get defaultContent() {
         if (this.event === "click") {
-            return `Click on element`;
+            return _t("Click on element");
         } else if (this.event === "edit") {
-            return `Edit element`;
+            return _t("Edit element");
         } else if (["drag", "drop"].includes(this.event)) {
-            return `Drag element`;
+            return _t("Drag element");
         } else if (this.event === "press") {
-            return `Press ${this.anchor}`;
+            return _t("Press %s", this.anchor);
         } else if (this.event === "hover") {
-            return `Hover element`;
+            return _t("Hover element");
         }
         return ``;
     }
