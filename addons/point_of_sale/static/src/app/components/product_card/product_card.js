@@ -1,6 +1,7 @@
-import { Component, useProps, t } from "@odoo/owl";
+import { Component, useProps, t, usePlugin } from "@odoo/owl";
 import { ProductProduct } from "@point_of_sale/app/models/product_product";
 import { ProductTemplate } from "@point_of_sale/app/models/product_template";
+import { IntervalPlugin } from "@point_of_sale/app/plugins/interval_plugin";
 import { formatFloat } from "@web/core/utils/numbers";
 
 export class ProductCard extends Component {
@@ -8,7 +9,6 @@ export class ProductCard extends Component {
     props = useProps({
         class: t.string().optional(""),
         name: t.string(),
-        available: t.boolean().optional(true),
         product: t.or([t.instanceOf(ProductTemplate), t.instanceOf(ProductProduct)]),
         productId: t.or([t.number(), t.string()]),
         comboExtraPrice: t.string().optional(),
@@ -19,6 +19,14 @@ export class ProductCard extends Component {
         productCartQty: t.or([t.number(), t.literal(undefined)]).optional(),
         isComboPopup: t.boolean().optional(false),
     });
+
+    setup() {
+        this.interval = usePlugin(IntervalPlugin);
+        this.snoozeLabel = this.interval.watch(
+            (now) => this.props.product.getActiveSnooze(now)?.getLabel(now) || "",
+            1000
+        );
+    }
 
     get productQty() {
         const productUnit = this.props.product.models["decimal.precision"].find(

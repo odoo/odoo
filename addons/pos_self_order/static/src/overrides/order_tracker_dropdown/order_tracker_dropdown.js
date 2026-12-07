@@ -1,24 +1,24 @@
-import { useEffect, signal, t } from "@odoo/owl";
+import { usePlugin } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 import { OrderTrackerDropdown } from "@point_of_sale/app/components/order_tracker_dropdown/order_tracker_dropdown";
+import { IntervalPlugin } from "@point_of_sale/app/plugins/interval_plugin";
+import {
+    SnoozeDialog,
+    stopSnooze,
+} from "@point_of_sale/app/components/popups/product_info_popup/snooze_dialog/snooze_dialog";
 
 patch(OrderTrackerDropdown.prototype, {
     setup() {
         super.setup();
-        this.selfSnoozeCountdown = signal("", { type: t.string().optional("") });
-
-        useEffect(() => {
-            const activeSnooze = this.pos.getActiveSnooze("self-ordering");
-            if (activeSnooze) {
-                this.updateSelfCountdown();
-                const interval = setInterval(() => this.updateSelfCountdown(), 60000);
-                return () => {
-                    clearInterval(interval);
-                };
-            } else {
-                this.selfSnoozeCountdown.set("");
-            }
-        });
+        this.interval = usePlugin(IntervalPlugin);
+        this.selfSnooze = this.interval.watch(
+            (now) => this.pos.config.getActiveSnooze("self-ordering", { now }),
+            1000
+        );
+        this.selfSnoozeCountdown = this.interval.watch(
+            (now) => this.selfSnooze()?.getCountdown(now, "hh:mm") || "",
+            1000
+        );
     },
     getClass(type) {
         let classes = super.getClass(type);
@@ -30,7 +30,6 @@ patch(OrderTrackerDropdown.prototype, {
     get externalOrderSummary() {
         const externalOrderSummary = super.externalOrderSummary;
         if (this.pos.config.self_ordering_mode === "mobile") {
-            const activeSnooze = this.pos.getActiveSnooze("self-ordering");
             return [
                 {
                     type: "SOURCE",
@@ -44,7 +43,7 @@ patch(OrderTrackerDropdown.prototype, {
                         (o) => o.source == "mobile" && ["paid", "done"].includes(o.state)
                     ).length,
                     onToggle: () => this.snoozeSelfOrdering(),
-                    isChecked: !activeSnooze?.id,
+                    isChecked: !this.selfSnooze()?.id,
                     counter: this.selfSnoozeCountdown(),
                 },
                 ...externalOrderSummary,
@@ -52,29 +51,13 @@ patch(OrderTrackerDropdown.prototype, {
         }
         return externalOrderSummary;
     },
-    updateSelfCountdown() {
-        const activeSnooze = this.pos.getActiveSnooze("self-ordering");
-        if (activeSnooze) {
-            const [countdown] = this.pos.getSnoozeCountdown(activeSnooze);
-            this.selfSnoozeCountdown.set(countdown.split(":").slice(0, 2).join(":"));
-        }
-    },
-    async snoozeSelfOrdering() {
-        const activeSnooze = this.pos.getActiveSnooze("self-ordering");
-        if (activeSnooze) {
-            this.pos.unSnoozeItem(activeSnooze, async () => {
-                this.selfSnoozeCountdown.set("");
-                await this.pos.data.call("pos.config", "notify_session_state_changed", [
-                    this.pos.config.id,
-                ]);
-            });
+
+    snoozeSelfOrdering() {
+        const snooze = this.selfSnooze();
+        if (snooze) {
+            stopSnooze(this.pos, snooze);
             return;
         }
-        this.pos.snoozeItem("self-ordering", async () => {
-            await this.pos.data.call("pos.config", "notify_session_state_changed", [
-                this.pos.config.id,
-            ]);
-        });
-        return;
+        this.pos.dialog.add(SnoozeDialog, { values: { type: "self-ordering" } });
     },
 });

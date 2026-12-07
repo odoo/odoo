@@ -4,7 +4,7 @@
         <div t-if="!this.selfOrder.ordering and !this.selfOrder.session" class="o-self-closed w-100 m-0 text-center bg-black text-white py-2">
             We're currently closed.
         </div>
-        <div t-elif="this.selfOrder.isSelfSnoozed" class="o-self-closed w-100 m-0 text-center bg-black text-white py-2">
+        <div t-elif="this.selfSnooze()" class="o-self-closed w-100 m-0 text-center bg-black text-white py-2">
             Self-ordering is temporarily paused.
         </div>
         <div t-elif="this.selfOrder.isDynamicQrBlocked" class="o-self-closed w-100 m-0 text-center bg-black text-white py-2">

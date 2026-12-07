@@ -1814,3 +1814,17 @@ class TestPointOfSaleFlow(CommonPosTest):
         # Collect {notification name: message} of every notifications
         messages = {call.args[0]: call.args[1] for call in mock_notify.call_args_list}
         self.assertEqual(messages['SYNCHRONISATION'].get('deleted_record_ids'), {'pos.snooze': [snooze.id]})
+
+    def test_close_session_snoozes_keeps_other_configs(self):
+        """ Closing a session only removes the session snoozes of its own config """
+        self.pos_config_usd.open_ui()
+        self.pos_config_eur.open_ui()
+        snoozes = self.env['pos.snooze'].create([{
+            'product_template_id': self.ten_dollars_no_tax.id,
+            'pos_config_id': config.id,
+            'start_time': fields.Datetime.now(),
+        } for config in (self.pos_config_usd, self.pos_config_eur)])
+
+        self.pos_config_usd.close_session_snoozes()
+
+        self.assertEqual(snoozes.exists().pos_config_id, self.pos_config_eur)
