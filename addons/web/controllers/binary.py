@@ -63,12 +63,12 @@ class Binary(Controller):
     ], type='http', auth='public', replica=True)
     # pylint: disable=redefined-builtin,invalid-name
     def content_common(self, xmlid=None, model='ir.attachment', id=None, field='raw',
-                       filename=None, filename_field='name', mimetype=None, unique=False,
+                       filename=None, filename_field='name', unique=False,
                        download=False, access_token=None, nocache=False):
         download = str2bool(download)
         with replace_exceptions(UserError, by=request.not_found()):
             record = request.env['ir.binary']._find_record(xmlid, model, id and int(id), access_token, field=field)
-            stream = request.env['ir.binary']._get_stream_from(record.with_context(download_attachments=download), field, filename, filename_field, mimetype)
+            stream = request.env['ir.binary']._get_stream_from(record.with_context(download_attachments=download), field, filename, filename_field)
             if request.httprequest.args.get('access_token'):
                 stream.public = True
 
@@ -184,7 +184,7 @@ class Binary(Controller):
     ], type='http', auth='public', replica=True, save_session=False)
     # pylint: disable=redefined-builtin,invalid-name
     def content_image(self, xmlid=None, model='ir.attachment', id=None, field='raw',
-                      filename_field='name', filename=None, mimetype=None, unique=False,
+                      filename_field='name', filename=None, unique=False,
                       download=False, width=0, height=0, crop=False, access_token=None,
                       nocache=False):
         download = str2bool(download)
@@ -192,7 +192,7 @@ class Binary(Controller):
             record = request.env['ir.binary']._find_record(xmlid, model, id and int(id), access_token, field=field)
             stream = request.env['ir.binary']._get_image_stream_from(
                 record.with_context(download_attachments=download), field, filename=filename, filename_field=filename_field,
-                mimetype=mimetype, width=int(width), height=int(height), crop=crop,
+                width=int(width), height=int(height), crop=crop,
             )
             if request.httprequest.args.get('access_token'):
                 stream.public = True
