@@ -1,7 +1,10 @@
 import { redo, undo } from "@html_editor/../tests/_helpers/user_actions";
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { queryOne, waitFor } from "@odoo/hoot-dom";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
+import { Builder } from "@html_builder/builder";
+import { useService } from "@web/core/utils/hooks";
+import { patch } from "@web/core/utils/patch";
 import {
     defineWebsiteModels,
     setupWebsiteBuilder,
@@ -168,4 +171,76 @@ test("'Show Disclaimer' option should toggle dislaimer template", async () => {
     expect("[data-label='Show Disclaimer']").toBeVisible();
     await contains("[data-label='Show Disclaimer'] input").click();
     expect.verifySteps(["theme_customize_data"]);
+});
+
+describe("save header page options", () => {
+    const headerPageOptions = `
+        <input type="hidden" class="o_page_option_data" autocomplete="off" name="header_visible">
+        <input type="hidden" class="o_page_option_data" autocomplete="off" name="header_overlay">
+        <input type="hidden" class="o_page_option_data" autocomplete="off" name="header_color">
+        <input type="hidden" class="o_page_option_data" autocomplete="off" name="header_text_color">`;
+
+    function setupSavedHeader({ headerAttributes = "", expectedValues }) {
+        patch(Builder.prototype, {
+            setup() {
+                super.setup();
+                const metadata = useService("website").currentWebsite.metadata;
+                metadata.mainObject = { model: "fake.test-model", id: 4 };
+            },
+        });
+        onRpc("fake.test-model", "write", ({ args: [, values] }) => {
+            for (const value of expectedValues) {
+                expect(values).toInclude(value);
+            }
+            expect.step("write");
+            return true;
+        });
+        return setupWebsiteBuilder("", {
+            openEditor: true,
+            beforeWrapwrapContent: headerPageOptions,
+            headerContent: `
+                <header id="top" data-anchor="true" data-name="Header" ${headerAttributes}>
+                    Menu Content
+                </header>`,
+        });
+    }
+
+    async function save() {
+        await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+        expect.verifySteps(["write"]);
+    }
+
+    test("background color of a header over the content is saved", async () => {
+        await setupSavedHeader({ expectedValues: [["header_color", "bg-600"]] });
+        await contains(":iframe #wrapwrap > header").click();
+        await contains("[data-label='Header Position'] .dropdown").click();
+        await contains(".o-overlay-container [data-action-value='overTheContent']").click();
+        await contains(
+            "[data-label='Header Position'] ~ [data-label='Background'].o_hb_row_sublevel_1 .o_we_color_preview"
+        ).click();
+        await contains(".popover [data-color='600']").click();
+        await save();
+    });
+
+    test("hidden header is saved", async () => {
+        await setupSavedHeader({
+            expectedValues: [
+                ["header_visible", false],
+                ["header_overlay", false],
+            ],
+        });
+        await contains(":iframe #wrapwrap > header").click();
+        await contains("[data-label='Header Position'] .dropdown").click();
+        await contains(".o-overlay-container [data-action-value='hidden']").click();
+        await save();
+    });
+
+    test("header shown from the invisible elements panel is saved as visible", async () => {
+        await setupSavedHeader({
+            headerAttributes: `class="d-none o_snippet_invisible" data-invisible="1"`,
+            expectedValues: [["header_visible", true]],
+        });
+        await contains(".o_we_invisible_el_panel .o_we_invisible_entry").click();
+        await save();
+    });
 });

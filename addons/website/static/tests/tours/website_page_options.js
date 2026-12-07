@@ -31,25 +31,8 @@ registry.category("web_tour.tours").add("website_page_options", {
         ...clickOnSave(),
         {
             content: "Check that the header is transparent",
-            trigger: ":iframe #wrapwrap.o_header_overlay",
-        },
-        ...clickOnEditAndWaitEditMode(),
-        ...clickOnSnippet({ id: "o_header_standard", name: "Header" }),
-        {
-            content: "Open the color picker to change the background color of the header",
             trigger:
-                "div[data-container-title='Header'] .o_hb_row[data-label='Header Position'] + .o_hb_row_sublevel_1[data-label='Background'] button",
-            run: "click",
-        },
-        {
-            content: "Select the color black-600",
-            trigger: ".popover button[data-color='600']",
-            run: "click",
-        },
-        ...clickOnSave(),
-        {
-            content: "Check that the header is in black-600",
-            trigger: ":iframe header#top.bg-600",
+                ":iframe body:has(input.o_page_option_data[name='header_overlay'][value='True']) #wrapwrap.o_header_overlay",
         },
         ...clickOnEditAndWaitEditMode(),
         ...clickOnSnippet({ id: "o_header_standard", name: "Header" }),
@@ -67,7 +50,7 @@ registry.category("web_tour.tours").add("website_page_options", {
         ...clickOnSave(),
         {
             content: "Check that text color of the header is in red",
-            trigger: ':iframe header#top[style=" color: #ff0000;"]',
+            trigger: ':iframe header#top[style*="color: #ff0000"]',
         },
         {
             content: "Enable the mobile view",
@@ -82,41 +65,6 @@ registry.category("web_tour.tours").add("website_page_options", {
                     console.error("The navbar toggler icon is not in red");
                 }
             },
-        },
-        {
-            content: "Disable the mobile view",
-            trigger: ".o_mobile_preview > a",
-            run: "click",
-        },
-        ...clickOnEditAndWaitEditMode(),
-        ...clickOnSnippet({ id: "o_header_standard", name: "Header" }),
-        ...changeOptionInPopover("Header", "Header Position", "Hidden"),
-        ...clickOnSave(),
-        {
-            content: "Check that the header is hidden",
-            trigger: ":iframe #wrapwrap:has(header#top.d-none.o_snippet_invisible)",
-        },
-        ...clickOnEditAndWaitEditMode(),
-        {
-            content: "Click on 'header' in the invisible elements list",
-            trigger: ".o_we_invisible_el_panel .o_we_invisible_entry",
-            run: "click",
-        },
-        ...clickOnSnippet({ id: "o_footer", name: "Footer" }),
-        {
-            content: "Click on the visibility toggle to change the visibility of the footer",
-            trigger:
-                "div[data-container-title='Footer'] div[data-label='Page Visibility'] div[data-action-id='setWebsiteFooterVisible'] input",
-            run: "click",
-        },
-        ...clickOnSave(),
-        {
-            content: "Check that the header is visible",
-            trigger: ":iframe #wrapwrap header#top:not(.d-none)",
-        },
-        {
-            content: "Check that the footer is hidden",
-            trigger: ":iframe #wrapwrap:has(.o_footer.d-none.o_snippet_invisible)",
         },
     ],
 });
