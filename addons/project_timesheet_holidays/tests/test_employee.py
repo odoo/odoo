@@ -183,3 +183,38 @@ class TestEmployee(TransactionCase):
         timesheets = self.env['account.analytic.line'].search([
             ('employee_id', '=', employee.id)])
         self.assertEqual(len(timesheets), old_timesheet_count, "New timesheets should not have been generated due to employee being inactive/archived")
+
+    @freeze_time('2020-01-01')
+    def test_delete_employee_with_time_off_timesheets(self):
+        """
+        The timesheets generated for the time off do not prevent the deletion of the
+        employee and are deleted with them, unlike the timesheets encoded by the users.
+        """
+        employee = self.env['hr.employee'].create({
+            'name': 'Test Employee',
+            'company_id': self.company.id,
+            'resource_calendar_id': self.company.resource_calendar_id.id,
+        })
+        time_off_timesheets = self.env['account.analytic.line'].search([('employee_id', '=', employee.id)])
+        self.assertTrue(time_off_timesheets.global_leave_id, "A timesheet should be generated for the public holiday")
+
+        wizard = self.env['hr.employee.delete.wizard'].create({'employee_ids': employee.ids})
+        self.assertFalse(wizard.has_timesheet, "The time off timesheets should not prevent the deletion")
+
+        timesheet = self.env['account.analytic.line'].create({
+            'name': 'Encoded timesheet',
+            'project_id': self.company.internal_project_id.id,
+            'employee_id': employee.id,
+            'unit_amount': 1,
+        })
+        wizard = self.env['hr.employee.delete.wizard'].create({'employee_ids': employee.ids})
+        self.assertTrue(wizard.has_timesheet, "The encoded timesheets should prevent the deletion")
+        self.assertEqual(
+            self.env['account.analytic.line'].search(wizard.action_open_timesheets()['domain']), timesheet,
+            "Only the encoded timesheets should be listed")
+
+        timesheet.unlink()
+        wizard = self.env['hr.employee.delete.wizard'].create({'employee_ids': employee.ids})
+        wizard.action_confirm_delete()
+        self.assertFalse(employee.exists(), "The employee should have been deleted")
+        self.assertFalse(time_off_timesheets.exists(), "The time off timesheets should be deleted with the employee")
