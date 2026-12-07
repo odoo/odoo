@@ -236,3 +236,27 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         left_records = leave_balance.filtered(lambda l: l.holiday_status == 'left')
         self.assertEqual(sum(left_records.filtered(lambda l: l.date_from.year == 2025).mapped('number_of_days')), 19)
         self.assertEqual(sum(left_records.filtered(lambda l: l.date_from.year == 2026).mapped('number_of_days')), 20)
+
+    def test_half_day_leave_on_allocation_end_date(self):
+        """Test that a half-day leave taken on the allocation's last valid day
+        is deducted from the allocation balance"""
+        self.leave_type.request_unit = 'half_day'
+        self.alloc_b.action_validate()
+        self.env['hr.leave'].create({
+            'employee_id': self.employee_emp.id,
+            'holiday_status_id': self.leave_type.id,
+            'request_date_from': self.alloc_b.date_to,
+            'request_date_to': self.alloc_b.date_to,
+            'request_unit_half': True,
+            'request_date_from_period': 'am',
+        })
+        self.env.flush_all()
+        leave_balance = self.env['hr.leave.employee.type.report'].search([
+            ('employee_id', '=', self.employee_emp.id),
+            ('leave_type', '=', self.leave_type.id),
+        ])
+        left_allocation = leave_balance.filtered(lambda l: l.holiday_status == 'left')
+        taken_allocation = leave_balance.filtered(lambda l: l.holiday_status == 'taken')
+
+        self.assertRecordValues(left_allocation, [{'number_of_days': 9.5, 'number_of_hours': 76}])
+        self.assertRecordValues(taken_allocation, [{'number_of_days': 0.5, 'number_of_hours': 4}])
