@@ -1,8 +1,11 @@
+from datetime import date
+
 from freezegun import freeze_time
 
 from odoo import _
+from odoo.exceptions import UserError
 from odoo.fields import Command
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from odoo.addons.l10n_in.tests.common import L10nInTestInvoicingCommon
 
@@ -238,3 +241,39 @@ class TestStockEwaybill(L10nInTestInvoicingCommon):
             'totInvValue': 1500.0,
         }
         self.assertDictEqual(ewaybill._ewaybill_generate_direct_json(), expected_json)
+
+    def test_ewaybill_applicability(self):
+        """ The state only applies to the e-Waybills: a challan has none, and its number and date are encoded manually.
+        The applicability can be changed until the e-Waybill is generated.
+        """
+        ewaybill = self.env['l10n.in.ewaybill'].create({
+            'picking_id': self._create_stock_picking().id,
+            'type_id': self.env.ref('l10n_in_ewaybill_stock.type_delivery_challan_sub_line_sales').id,
+        })
+        self.assertRecordValues(ewaybill, [{'applicability': 'ewaybill', 'state': 'pending'}])
+
+        ewaybill.applicability = 'challan'
+        self.assertRecordValues(ewaybill, [{'state': False, 'display_name': _('Challan')}])
+
+        # The number and date encoded along with the applicability are kept, and cleared when it is changed again
+        challan_vals = {'name': 'JW-001', 'ewaybill_date': date(2024, 4, 20)}
+        ewaybill.applicability = 'ewaybill'
+        ewaybill.write({'applicability': 'challan', **challan_vals})
+        self.assertRecordValues(ewaybill, [{'state': False, 'display_name': 'JW-001', **challan_vals}])
+        self.assertEqual(ewaybill.picking_id.l10n_in_ewaybill_name, 'JW-001')
+        ewaybill.applicability = 'ewaybill'
+        self.assertRecordValues(ewaybill, [{'state': 'pending', 'name': False, 'ewaybill_date': False}])
+
+        # A generated e-Waybill keeps its applicability and its number, until it is cancelled
+        ewaybill.write({'state': 'generated', 'name': '123456789012'})
+        with self.assertRaises(UserError):
+            ewaybill.applicability = 'challan'
+        self.assertRecordValues(ewaybill, [{'applicability': 'ewaybill', 'state': 'generated', 'name': '123456789012'}])
+        ewaybill.state = 'cancel'
+        with Form(ewaybill) as ewaybill_form:
+            ewaybill_form.applicability = 'challan'
+        self.assertRecordValues(ewaybill, [{'state': False, 'name': False}])
+
+        # A challan can be deleted at any time
+        ewaybill.unlink()
+        self.assertFalse(ewaybill.exists())

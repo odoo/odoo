@@ -23,8 +23,8 @@ class L10nInEwaybill(models.Model):
     _check_company_auto = True
 
     # Ewaybill details generated from the API
-    name = fields.Char("e-Waybill Number", copy=False, readonly=True, tracking=True)
-    ewaybill_date = fields.Date("e-Waybill Date", copy=False, readonly=True, tracking=True)
+    name = fields.Char("e-Waybill Number", copy=False, tracking=True)
+    ewaybill_date = fields.Date("e-Waybill Date", copy=False, tracking=True)
     ewaybill_expiry_date = fields.Date("e-Waybill Valid Upto", copy=False, readonly=True, tracking=True)
 
     state = fields.Selection(string='Status', selection=[
@@ -32,7 +32,7 @@ class L10nInEwaybill(models.Model):
         ('generated', 'Generated'),
         ('extended', 'Extended'),
         ('cancel', 'Cancelled'),
-    ], required=True, readonly=True, copy=False, tracking=True, default='pending')
+    ], readonly=True, copy=False, tracking=True, default='pending')
 
     # Account Move details
     account_move_id = fields.Many2one('account.move', copy=False, readonly=True)
@@ -234,7 +234,7 @@ class L10nInEwaybill(models.Model):
 
     @api.depends(lambda self: self._get_ewaybill_dependencies())
     def _compute_document_partners_details(self):
-        for ewaybill in self.filtered(lambda ewb: ewb.state == 'pending'):
+        for ewaybill in self.filtered(lambda ewb: ewb.state in ('pending', False)):
             seller_buyer_details = ewaybill._get_seller_buyer_details()
             ewaybill.partner_bill_to_id = seller_buyer_details['buyer_details']
             ewaybill.partner_bill_from_id = seller_buyer_details['seller_details']
@@ -295,7 +295,7 @@ class L10nInEwaybill(models.Model):
     @api.depends('mode')
     def _compute_vehicle_type(self):
         """when transportation mode is ship then vehicle type should be Over Dimensional Cargo (ODC)"""
-        for ewaybill in self.filtered(lambda ewb: ewb.state == 'pending' and ewb.mode == "4"):
+        for ewaybill in self.filtered(lambda ewb: ewb.state in ('pending', False) and ewb.mode == "4"):
             ewaybill.vehicle_type = 'O'
 
     def action_export_content_json(self):
@@ -842,5 +842,5 @@ class L10nInEwaybill(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_l10n_in_ewaybill_prevent(self):
-        if self.filtered(lambda ewaybill: ewaybill.state != 'pending'):
+        if self.filtered(lambda ewaybill: ewaybill.state not in ('pending', False)):
             raise UserError(_("You cannot delete a generated E-waybill. Instead, you should cancel it."))
