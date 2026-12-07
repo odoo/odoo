@@ -43,6 +43,12 @@ export class Message extends Record {
     get author() {
         return this.author_id || this.author_guest_id;
     }
+    get avatarUrl() {
+        if (this.message_type && this.message_type.includes("email") && !this.author) {
+            return url("/mail/static/src/img/email_icon.png");
+        }
+        return this.author?.avatarUrl ?? this.store.DEFAULT_AVATAR;
+    }
     body = fields.Html("");
     call_history_ids = fields.Many("discuss.call.history");
     richBody = fields.Html("", {
@@ -506,9 +512,9 @@ export class Message extends Record {
     get canToggleBookmark() {
         return Boolean(
             !this.is_transient &&
-            !this.isPending &&
-            this.store.self_user?.share === false &&
-            this.persistent
+                !this.isPending &&
+                this.store.self_user?.share === false &&
+                this.persistent
         );
     }
 
@@ -591,10 +597,10 @@ export class Message extends Record {
     canAddReaction(thread) {
         return Boolean(
             !this.is_transient &&
-            !this.isPending &&
-            this.thread?.can_react &&
-            !this.thread.isTransient &&
-            this.thread.has_mail_thread
+                !this.isPending &&
+                this.thread?.can_react &&
+                !this.thread.isTransient &&
+                this.thread.has_mail_thread
         );
     }
 
