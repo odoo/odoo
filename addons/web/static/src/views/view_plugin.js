@@ -30,7 +30,8 @@ import { computed, Plugin, Registry, t, useConfig, usePlugin } from "@odoo/owl";
  *         Renderer = HierarchyRenderer;
  *
  *         parseArch() {
- *             return new HierarchyArchParser().parse(this.props.arch);
+ *             const xmlDoc = this.props.arch;
+ *             return { parentFieldName: xmlDoc.getAttribute("parent_field") || "parent_id" };
  *         }
  *     }
  *     viewRegistry.add("hierarchy", HierarchyViewPlugin);
