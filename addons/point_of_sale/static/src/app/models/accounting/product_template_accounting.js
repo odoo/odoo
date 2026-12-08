@@ -4,6 +4,7 @@ import { accountTaxHelpers } from "@account/helpers/account_tax";
 import { _t } from "@web/core/l10n/translation";
 import { formatCurrency } from "@web/core/currency";
 import { computeComboItems } from "../utils/compute_combo_items";
+import { roundBaseLinesTaxDetailsPerLine } from "../utils/tax_rounding";
 
 export class ProductTemplateAccounting extends Base {
     static pythonModel = "product.template";
@@ -210,6 +211,7 @@ export class ProductTemplateAccounting extends Base {
         const baseLine = this.getBaseLine(opts);
         accountTaxHelpers.add_tax_details_in_base_line(baseLine, config.company_id);
         accountTaxHelpers.round_base_lines_tax_details([baseLine], config.company_id);
+        roundBaseLinesTaxDetailsPerLine([baseLine], config.company_id);
         return baseLine.tax_details;
     }
 
@@ -280,6 +282,7 @@ export class ProductTemplateAccounting extends Base {
         );
         accountTaxHelpers.add_tax_details_in_base_lines(baseLines, this.config.company_id);
         accountTaxHelpers.round_base_lines_tax_details(baseLines, this.config.company_id);
+        roundBaseLinesTaxDetailsPerLine(baseLines, this.config.company_id);
 
         let taxDetails = baseLines.length > 0 ? baseLines[0].tax_details : null;
         for (let i = 1; i < baseLines.length; i++) {
