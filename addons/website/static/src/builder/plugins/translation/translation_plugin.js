@@ -92,6 +92,11 @@ export class TranslationPlugin extends Plugin {
             }),
         ],
         system_classes: ["o_savable_attribute"],
+        dirty_trackers: {
+            selector: ".o_savable_attribute",
+            dirtyClass: "oe_translated",
+            match: "self",
+        },
         fragment_to_insert_processors: withSequence(20, (fragment) => {
             makeContentsInline(fragment);
             for (const el of fragment.querySelectorAll(this.nonTranslatedSelector)) {
