@@ -34,6 +34,40 @@ const HEARTBEAT_RETRY_INTERVAL = 3000;
 const HEARTBEAT_TIMEOUT = 10000;
 const HEARTBEAT_MAX_FAILED_ATTEMPTS = 3;
 
+// Dialog plugins currently showing the connection lost warning
+const dialogsShowingConnectionLost = new WeakSet();
+
+/**
+ * Warn the cashier once that the PoS works offline, until the server is reachable again.
+ */
+export function showConnectionLostDialog(dialog, network) {
+    if (network.warningTriggered) {
+        return;
+    }
+    network.warningTriggered = true;
+    // At start, a request can fail before the pos service exists, e.g. the translations: its
+    // warning is not tracked by the network state, so it may already be shown.
+    if (dialogsShowingConnectionLost.has(dialog)) {
+        return;
+    }
+    dialogsShowingConnectionLost.add(dialog);
+    dialog.add(
+        AlertDialog,
+        {
+            title: _t("Connection Lost"),
+            body: _t(
+                "Until the connection is reestablished, Odoo Point of Sale will operate with limited functionality."
+            ),
+            confirmLabel: _t("Continue with limited functionality"),
+        },
+        {
+            onClose: () => {
+                dialogsShowingConnectionLost.delete(dialog);
+            },
+        }
+    );
+}
+
 export class PosDataPlugin extends Plugin {
     // Must stay above LocalizationPlugin (10) since loading records needs translations.
     static sequence = 20;
@@ -706,8 +740,10 @@ export class PosDataPlugin extends Plugin {
         }
 
         if (error instanceof ConnectionLostError) {
-            // Server unreachable, start silently on the cached data
+            // Server unreachable, start on the cached data. Warn now rather than on the first
+            // request failing later, e.g. the translations refreshed in the background.
             this.network.offline = true;
+            showConnectionLostDialog(this.dialog, this.network);
             return localData;
         }
 

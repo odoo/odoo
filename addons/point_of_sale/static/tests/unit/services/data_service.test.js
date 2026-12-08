@@ -6,6 +6,7 @@ import { definePosModels } from "../data/generate_model_definitions";
 import { getTemplate } from "@web/core/templates";
 import { ConnectionLostError, RPCError } from "@web/core/network/rpc";
 import { deserializeDateTime } from "@web/core/l10n/dates";
+import { showConnectionLostDialog } from "@point_of_sale/app/plugins/pos_data_plugin";
 
 definePosModels();
 
@@ -265,6 +266,50 @@ describe("initial loading", () => {
 
         const writeDate = deserializeDateTime("2026-01-01 10:00:00").ts / 1000;
         expect.verifySteps(["read cache", `load_data {"res.partner":{"7":${writeDate}}}`]);
+    });
+});
+
+describe("offline start", () => {
+    test("starting without connection warns the cashier once", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        patch(data.dialog, {
+            add(component, props) {
+                expect.step(props.title.toString());
+            },
+        });
+        const localData = { "pos.session": [{ id: parseInt(odoo.pos_session_id) }] };
+
+        expect(data.handleLoadingDataError(new ConnectionLostError(), localData)).toBe(localData);
+        // e.g. the translations refreshed in the background fail as well
+        data.handleLoadingDataError(new ConnectionLostError(), localData);
+
+        expect(data.network.offline).toBe(true);
+        expect.verifySteps(["Connection Lost"]);
+    });
+
+    test("a warning shown before the pos service exists is not shown again", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        let closeDialog;
+        patch(data.dialog, {
+            add(component, props, options) {
+                expect.step(props.title.toString());
+                closeDialog = options.onClose;
+            },
+        });
+        const localData = { "pos.session": [{ id: parseInt(odoo.pos_session_id) }] };
+
+        // e.g. the translations failing at start: the network state is not available yet
+        showConnectionLostDialog(data.dialog, {});
+        data.handleLoadingDataError(new ConnectionLostError(), localData);
+        expect.verifySteps(["Connection Lost"]);
+
+        // Once closed, the warning shows again on a next connection loss
+        closeDialog();
+        data.network.warningTriggered = false;
+        data.handleLoadingDataError(new ConnectionLostError(), localData);
+        expect.verifySteps(["Connection Lost"]);
     });
 });
 
