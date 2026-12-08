@@ -710,21 +710,35 @@ class DiscussChannel(models.Model):
         ) % json.dumps({"fileData": attachment_data})
 
     def _get_channel_history(self):
+        return self._channel_history_to_html(self._get_channel_history_messages())
+
+    def _get_channel_history_messages(self, min_date=None):
         """
-        Converting message body back to plaintext for correct data formatting in HTML field.
+        Return the messages making up the channel history.
+
+        :param datetime min_date: if set, only messages posted from that date are included
         """
         self.ensure_one()
-        previous_message_author = None
-        message_domain = Domain("message_type", "!=", "notification")
+        message_domain = (
+            Domain("model", "=", "discuss.channel")
+            & Domain("res_id", "=", self.id)
+            & Domain("message_type", "not in", ["notification", "user_notification"])
+        )
         # sudo - chatbot.message: visitors can access messages on chats they have access to
         if first_chatbot_message := self.sudo().chatbot_message_ids.sorted("id")[:1]:
             message_domain &= Domain("id", ">=", first_chatbot_message.mail_message_id.id)
-        # sudo - mail.message: getting empty/notification messages to exclude them is allowed.
-        filtered_messages = (
-            self.message_ids.sudo() - self.message_ids.sudo()._filter_empty()
-        ).filtered_domain(message_domain)
+        if min_date:
+            message_domain &= Domain("date", ">=", min_date)
+        # sudo - mail.message: users with access to the chat can read its history.
+        messages = self.env["mail.message"].sudo().search(message_domain, order="id")
+        return messages - messages._filter_empty()
+
+    def _channel_history_to_html(self, messages):
+        """ Converting message body back to plaintext for correct data formatting in HTML field. """
+        self.ensure_one()
+        previous_message_author = None
         parts = []
-        for message in filtered_messages.sorted("id"):
+        for message in messages:
             message_author = message.author_id.sudo() or message.author_guest_id
             if previous_message_author != message_author and parts:
                 parts.append(Markup(""))
