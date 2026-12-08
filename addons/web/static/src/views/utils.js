@@ -133,6 +133,29 @@ export const computeReportMeasures = (
 };
 
 /**
+ * Returns the views and options to use when drilling down from a reporting
+ * view (e.g. a pivot cell): list and form, preceded by kanban on small screens
+ * if the action defines a kanban view, which opens without its default grouping.
+ *
+ * @param {[number|false, string][]} actionViews
+ * @param {boolean} isSmall
+ * @returns {{ views: [number|false, string][], options: Object }}
+ */
+export function computeDrillDownParams(actionViews, isSmall) {
+    const viewTypes = ["list", "form"];
+    const options = {};
+    if (isSmall && actionViews.some(([, viewType]) => viewType === "kanban")) {
+        viewTypes.unshift("kanban");
+        options.props = { defaultGroupBy: [] };
+    }
+    const views = viewTypes.map((viewType) => {
+        const view = actionViews.find(([, type]) => type === viewType);
+        return [view ? view[0] : false, viewType];
+    });
+    return { views, options };
+}
+
+/**
  * @param {Record} record
  * @param {String} fieldName
  * @param {Object} [fieldInfo]
