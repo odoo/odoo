@@ -986,15 +986,12 @@ class MrpProduction(models.Model):
                 quantity = production.uom_id._compute_quantity(production.product_qty, bom.uom_id)
                 production.remaining_time = bom.duration * quantity / bom.product_qty
 
-    @api.depends('workorder_ids.time_ids')
+    @api.depends('workorder_ids.state', 'workorder_ids.workcenter_id')
     def _compute_active_workcenter_ids(self):
-        active_workcenters_by_mo = self.env["mrp.workcenter.productivity"]._read_group(
-            [("workorder_id", "in", self.workorder_ids.ids), ("date_end", "=", False)],
-            ["production_id"], ["workcenter_id:recordset"],
-        )
-        self.active_workcenter_ids = False
-        for production, workcenters in active_workcenters_by_mo:
-            production.active_workcenter_ids = workcenters
+        for production in self:
+            active_workorders = production.workorder_ids.filtered(lambda wo: wo.state == 'progress') or \
+                                production.workorder_ids.filtered(lambda wo: wo.state == 'ready')
+            production.active_workcenter_ids = active_workorders.workcenter_id
 
     @api.depends('move_finished_ids.move_line_ids.result_package_id')
     def _compute_packages_count(self):
