@@ -16,7 +16,7 @@ from odoo import api, Command, fields, models, tools
 from odoo.exceptions import AccessError, RedirectWarning, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.models import Query, parse_read_group_spec
-from odoo.tools import SQL, convert, format_date, format_time
+from odoo.tools import SQL, convert, format_date
 from odoo.tools.float_utils import float_is_zero
 from odoo.tools.intervals import Intervals
 from odoo.tools.misc import SENTINEL
@@ -101,9 +101,6 @@ class HrEmployee(models.Model):
         groups="hr.group_hr_user",
     )
 
-    def _get_hr_responsible_domain(self):
-        return "[('share', '=', False), ('company_ids', 'in', company_id), ('all_group_ids', 'in', %s)]" % self.env.ref('hr.group_hr_user').id
-
     hr_responsible_id = fields.Many2one(related='version_id.hr_responsible_id', readonly=False, inherited=True, ui_domain=lambda self: self.env['hr.version']._get_hr_responsible_domain(), groups="hr.group_hr_user")
 
     @api.model
@@ -147,8 +144,6 @@ class HrEmployee(models.Model):
         ('present', 'Present'),
         ('absent', 'Absent'),
         ('out_of_working_hour', 'Off-Hours')], compute='_compute_presence_state', compute_sql='_compute_sql_presence_state', compute_sudo=False, default='out_of_working_hour')
-    last_activity = fields.Date(compute="_compute_last_activity")
-    last_activity_time = fields.Char(compute="_compute_last_activity")
     hr_icon_display = fields.Selection([
         ('presence_present', 'Present'),
         ('presence_out_of_working_hour', 'Off-Hours'),
@@ -499,10 +494,7 @@ class HrEmployee(models.Model):
     @api.depends('bank_account_ids')
     def _compute_has_multiple_bank_accounts(self):
         for employee in self:
-            if employee.bank_account_ids and len(employee.bank_account_ids) > 1:
-                employee.has_multiple_bank_accounts = True
-            else:
-                employee.has_multiple_bank_accounts = False
+            employee.has_multiple_bank_accounts = len(employee.bank_account_ids) > 1
 
     @api.depends('bank_account_ids.active')
     def _sync_salary_distribution(self):
@@ -1102,8 +1094,7 @@ class HrEmployee(models.Model):
 
     def _get_version_to_copy(self, date_version):
         self.ensure_one()
-        return self._get_version(date_version) or self.env['hr.version'].search(
-            [('employee_id', '=', self.id), ('active', '=', True)], limit=1)
+        return self._get_version(date_version)
 
     def create_version(self, values):
         """Create a new version of the employee, effective from ``values['date_version']``.
@@ -1559,23 +1550,6 @@ class HrEmployee(models.Model):
             ],
         )
         return SQL("CASE %s END", when_cases)
-
-    @api.depends('user_id')
-    def _compute_last_activity(self):
-        today = fields.Date.context_today(self)
-        for employee in self:
-            tz = employee.tz
-            # sudo: res.users - can access presence of accessible user
-            if last_presence := employee.user_id.sudo().presence_ids.last_presence:
-                last_activity_datetime = last_presence.replace(tzinfo=UTC).astimezone(ZoneInfo(tz)).replace(tzinfo=None)
-                employee.last_activity = last_activity_datetime.date()
-                if employee.last_activity == today:
-                    employee.last_activity_time = format_time(self.env, last_presence, time_format='short')
-                else:
-                    employee.last_activity_time = False
-            else:
-                employee.last_activity = False
-                employee.last_activity_time = False
 
     @api.depends('name', 'user_id.avatar_1920', 'image_1920')
     def _compute_avatar_1920(self):
@@ -2334,7 +2308,7 @@ class HrEmployee(models.Model):
 
         for record in records:
             record_id = record.id
-            if record in visited:
+            if record_id in visited:
                 continue
 
             # Floyd's Tortoise and Hare cycle detection
@@ -2990,16 +2964,6 @@ class HrEmployee(models.Model):
             tz = self.sudo()._get_version(date).tz
         return tz or self.user_partner_id.tz or self.company_id.tz or 'UTC'
 
-    def _get_tz_batch(self, date=None):
-        """Return the timezone name of each employee, see :meth:`_get_tz`.
-
-        :return: ``{employee_id: tz_name}``
-        :rtype: dict[int, str]
-        """
-        # Finds the first valid timezone in his tz, his partner tz or UTC
-        # Returns a dict {employee_id: tz}
-        return {emp.id: emp._get_tz(date=date) for emp in self}
-
     def _get_first_contract_version_at(self, date):
         """Return, per employee in contract on ``date``, the version of that contract in effect on ``date``.
 
@@ -3364,25 +3328,6 @@ class HrEmployee(models.Model):
         if date_to_date and next_date_to_generate <= date_to_date:
             unusual_days.update(_generate_unusual_days(next_date_to_generate, date_to_date + timedelta(days=1)))
         return unusual_days
-
-    def formatted_employee_attendance_intervals(self, start, stop):
-        """Return the expected attendances between two days, serialized for the web client.
-
-        Whole days from ``start`` to ``stop`` are considered, in the employee's
-        timezone. See :meth:`_get_expected_attendances`. Single employee only.
-
-        :param start: first day (string or datetime, only the date part is used)
-        :param stop: last day (string or datetime, only the date part is used)
-        :return: ``[{'start': datetime, 'stop': datetime, 'attendance': [dict]}, ...]``
-            where ``attendance`` is the ``read()`` of the ``resource.calendar.attendance``
-        :rtype: list[dict]
-        """
-        self.ensure_one()
-        employee_tz = ZoneInfo(self.tz) if self.tz else UTC
-        date_start = datetime.combine(fields.Datetime.to_datetime(start), time.min, employee_tz)
-        date_stop = datetime.combine(fields.Datetime.to_datetime(stop), time.max, employee_tz)
-        employee_attendance_intervals = self._get_expected_attendances(date_start, date_stop)
-        return [{'start': i[0], 'stop': i[1], 'attendance': i[2].read()} for i in employee_attendance_intervals]
 
     def _get_expected_attendances(self, date_from, date_to):
         """Return the work intervals the employee is expected to attend between two datetimes.
