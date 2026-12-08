@@ -92,7 +92,7 @@ class ResUsers(models.Model):
     def _employee_ids_domain(self):
         # employee_ids is considered a safe field and as such will be fetched as sudo.
         # So try to enforce the security rules on the field to make sure we do not load employees outside of active companies
-        return [('company_id', 'in', self.env.companies.ids)]
+        return [('company_id', 'in', self.env.companies.ids), ('active', '=', True)]
 
     def _post_model_setup__(self):  # noqa: PLW3201
         for field in self._fields.values():
@@ -199,7 +199,7 @@ class ResUsers(models.Model):
 
     @api.depends('employee_ids')
     def _compute_employee_count(self):
-        for user in self.with_context(active_test=False):
+        for user in self:
             user.employee_count = len(user.employee_ids)
 
     @api.onchange("private_state_id")
