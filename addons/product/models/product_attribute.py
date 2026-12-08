@@ -60,7 +60,8 @@ class ProductAttribute(models.Model):
     attribute_line_ids = fields.One2many(
         comodel_name='product.template.attribute.line',
         inverse_name='attribute_id',
-        string="Lines")
+        string="Lines",
+        domain=[('active', '=', True)])
     product_tmpl_ids = fields.Many2many(
         comodel_name='product.template',
         string="Related Products",
