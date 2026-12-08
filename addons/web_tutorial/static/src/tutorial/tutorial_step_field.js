@@ -1,4 +1,4 @@
-import { queryFirst } from "@odoo/hoot-dom";
+import { queryFirst, waitUntil } from "@odoo/hoot-dom";
 import { TutorialStep } from "@web_tutorial/tutorial/tutorial_step";
 import { INPUT } from "@web_tutorial/tutorial/utils";
 
@@ -6,9 +6,18 @@ import { INPUT } from "@web_tutorial/tutorial/utils";
 const ADD_LINE_BUTTON = ".o_field_x2many_list_row_add button:first-of-type";
 
 /**
- * A field of the form (also of the quick create of a kanban view), done once
- * focused by the user. On a x2many field showing its lines, it's done by
- * adding a line.
+ * The views showing the fields of the steps: the forms (also the quick create
+ * of a kanban view) and the row being edited of an editable list (but the
+ * lines of a x2many field, reached through it)
+ */
+const FIELD_VIEWS = ":is(.o_form_view, .o_list_view .o_data_row.o_selected_row)";
+
+/**
+ * A field of the form (also of the quick create of a kanban view, or of the
+ * row being edited of an editable list), done once focused by the user. On a
+ * x2many field showing its lines, it's done by adding a line. The pointer
+ * shows the tab of the page of the notebook showing the field until it's
+ * open.
  */
 export class TutorialStepField extends TutorialStep {
     /**
@@ -23,16 +32,52 @@ export class TutorialStepField extends TutorialStep {
             : [null, definition.name];
         this.selector = x2many
             ? `.o_form_view .o_field_widget[name='${x2many}'] .o_data_row [name='${name}']`
-            : `.o_form_view .o_field_widget[name='${name}']:not(.o_field_x2many *)`;
+            : `${FIELD_VIEWS} .o_field_widget[name='${name}']:not(.o_field_x2many *)`;
+        /**
+         * The selector of the tab of the page of the notebook showing the
+         * field while not open, if any
+         */
+        this.tabSelector = definition.notebook_page
+            ? `.o_form_view .o_notebook_headers .nav-link[name='${definition.notebook_page}']:not(.active)`
+            : "";
     }
 
     /**
      * @param {ParentNode} root
      * @returns {HTMLElement | null} its input, or the button adding a line to
-     *   a x2many field
+     *   a x2many field; the tab of its page while not open
      * @override
      */
     findAnchor(root) {
+        return (
+            this.#findFieldAnchor(root) ||
+            (this.tabSelector && queryFirst(this.tabSelector, { root, visible: true })) ||
+            null
+        );
+    }
+
+    /**
+     * Opens its page for the user (Next) if needed, then focuses its input
+     * @param {ParentNode} root
+     * @override
+     */
+    async perform(root) {
+        const anchor = this.findAnchor(root);
+        const isTab = Boolean(this.tabSelector && anchor?.matches(this.tabSelector));
+        if (this.skippable || !isTab) {
+            return super.perform(root, anchor);
+        }
+        anchor.click();
+        const fieldAnchor = await waitUntil(() => this.#findFieldAnchor(root));
+        return super.perform(root, fieldAnchor);
+    }
+
+    /**
+     * @param {ParentNode} root
+     * @returns {HTMLElement | null} its input, or the button adding a line to
+     *   a x2many field, if displayed
+     */
+    #findFieldAnchor(root) {
         const el = super.findAnchor(root);
         if (!el) {
             return null;

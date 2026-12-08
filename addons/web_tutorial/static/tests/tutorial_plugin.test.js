@@ -68,6 +68,14 @@ class Partner extends models.Model {
                     <field name="email"/>
                 </sheet>
             </form>`,
+        "form,15": `
+            <form>
+                <field name="name"/>
+                <notebook>
+                    <page name="main" string="Main"><group><field name="name"/></group></page>
+                    <page name="contact" string="Contact"><group><field name="email"/></group></page>
+                </notebook>
+            </form>`,
         "form,13": `
             <form>
                 <field name="name"/>
@@ -204,6 +212,15 @@ const ACTIONS = [
         views: [
             [false, "list"],
             [13, "form"],
+        ],
+    },
+    {
+        id: 11,
+        name: "Partners With Pages",
+        res_model: "partner",
+        views: [
+            [false, "list"],
+            [15, "form"],
         ],
     },
     {
@@ -1410,4 +1427,21 @@ test("Next doesn't do the step of a view left during the pending RPCs", async ()
     await animationFrame();
     expect(router.current.resId).toBe(1);
     expect.verifySteps([]);
+});
+
+test("a field in a page of a notebook points the tab of the page until open, Next opening it", async () => {
+    setChapters([
+        getChapter(11, [
+            { ...getFieldStep(1, "email", "Fill in the email"), notebook_page: "contact" },
+            getFieldStep(2, "name", "Give it a name"),
+        ]),
+    ]);
+    await mountWebClient();
+    await getService("action").doAction(11);
+    await contains(".o_data_row .o_data_cell").click();
+    await waitForPointer("Fill in the email");
+    expect(pointerState.trigger).toBe(queryOne(".o_notebook_headers .nav-link[name=contact]"));
+    await contains(".o_tutorial_next").click();
+    await waitFor(".o_field_widget[name=email] input:focus");
+    expect.verifySteps(["mark_done 1"]);
 });

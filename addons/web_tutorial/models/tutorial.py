@@ -205,12 +205,13 @@ class Tutorial(models.Model):
         the current user, with its steps and their progress in it (if any)
         """
         self.ensure_one()
+        archs = {}
         return {
             'done_steps': progress.done_step_ids.ids,
             'end_message': self.end_message,
             'expand_messages': self.expand_messages,
             'id': self.id,
-            'steps': [step._get_step_data() for step in self.step_ids],
+            'steps': [step._get_step_data(archs) for step in self.step_ids],
             'title': self.title,
             'user_expand_messages': progress.expand_messages,
         }
