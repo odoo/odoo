@@ -172,7 +172,9 @@ class StockLandedCost(models.Model):
                         })
                         linked_layer[:1].remaining_value += cost_to_add
                     valuation_layer = self.env['stock.valuation.layer'].create(vals_list)
-                    valuation_layer_ids += valuation_layer.ids
+                    # Only layers of automatically valued products have lines in the journal entry
+                    if product.valuation == 'real_time':
+                        valuation_layer_ids += valuation_layer.ids
                 # Update the AVCO/FIFO
                 if product.cost_method in ['average', 'fifo']:
                     cost_to_add_byproduct[product] += cost_to_add
