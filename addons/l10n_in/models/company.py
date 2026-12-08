@@ -190,7 +190,9 @@ class ResCompany(models.Model):
     def _update_l10n_in_fiscal_position(self):
         companies_need_update_fp = self.filtered(lambda c: (c.parent_ids[0].chart_template or '').startswith('in'))
         for company in companies_need_update_fp:
-            ChartTemplate = self.env['account.chart.template'].with_company(company)
+            # The company can be created by a data file: its fiscal positions use `account.`
+            # xmlids, which must not be reported as created by that file's module.
+            ChartTemplate = self.env['account.chart.template'].with_company(company).with_context(install_module=None)
             fiscal_position_data = ChartTemplate._get_in_account_fiscal_position()
             for values in fiscal_position_data.values():
                 values['tax_ids'] = [Command.set([
