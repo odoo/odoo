@@ -132,7 +132,7 @@ class ChannelController(http.Controller):
         if not channel:
             raise NotFound()
         domain = [
-            ["res_id", "=", channel_id],
+            ["res_id", "=", channel.id],
             ["res_model", "=", "discuss.channel"],
         ]
         if before:

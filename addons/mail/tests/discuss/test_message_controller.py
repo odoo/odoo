@@ -166,6 +166,23 @@ class TestMessageController(HttpCaseWithUserDemo):
             "guest should be allowed to add own attachment without token when updating message",
         )
 
+    @mute_logger("odoo.osv.expression")
+    def test_load_attachments_of_member_channel(self):
+        channel = self.env["discuss.channel"].create_group(partners_to=self.partner_demo.ids)
+        other_channel = self.env["discuss.channel"].create_group(partners_to=self.partner_admin.ids)
+        attachments = self.env["ir.attachment"].create(
+            [
+                {"name": "own.txt", "res_id": channel.id, "res_model": "discuss.channel"},
+                {"name": "other.txt", "res_id": other_channel.id, "res_model": "discuss.channel"},
+            ],
+        )
+        self.authenticate("demo", "demo")
+        data = self.make_jsonrpc_request(
+            "/discuss/channel/attachments",
+            {"channel_id": (channel | other_channel).ids},
+        )
+        self.assertEqual([attachment["id"] for attachment in data], attachments[0].ids)
+
     @mute_logger("odoo.addons.http_routing.models.ir_http", "odoo.http")
     def test_attachment_hijack(self):
         att = self.env["ir.attachment"].create(
