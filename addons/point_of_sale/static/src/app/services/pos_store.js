@@ -53,7 +53,7 @@ import { ComboSuggestion } from "../models/utils/combo_suggestion";
 import { compareCategories } from "../models/pos_category";
 import { PosRouterPlugin } from "@point_of_sale/app/plugins/pos_router_plugin";
 import { CustomerDisplayTerminalPlugin } from "@point_of_sale/app/plugins/customer_display_terminal_plugin";
-import { WebRtcPlugin } from "@point_of_sale/app/webrtc/webrtc_plugin";
+import { useWebRtc } from "@point_of_sale/app/webrtc/webrtc_plugin";
 import { WebRtcDebugWidget } from "@point_of_sale/app/webrtc/debug/webrtc_debug_widget";
 import { PosAccessRightPlugin } from "@point_of_sale/app/plugins/access_right_plugin";
 import { SnoozeDialog } from "@point_of_sale/app/components/popups/product_info_popup/snooze_dialog/snooze_dialog";
@@ -83,7 +83,7 @@ export class PosStore extends WithLazyGetterTrap {
     accessRight = usePlugin(PosAccessRightPlugin);
     ui = usePlugin(PosUiPlugin);
     dialog = usePlugin(DialogPlugin);
-    webrtc = usePlugin(WebRtcPlugin);
+    configNetwork = useWebRtc("config");
 
     static excludedLazyGetters = [
         "defaultPage",
@@ -982,7 +982,7 @@ export class PosStore extends WithLazyGetterTrap {
         }
 
         await this.deviceSync.readDataFromServer();
-        this.webrtc.start({ configId: odoo.pos_config_id });
+        this.configNetwork.start({ configId: odoo.pos_config_id });
     }
 
     get productViewMode() {

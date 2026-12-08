@@ -45,7 +45,7 @@ describe("failure and reconnection", () => {
     test("asks the other device for an offer when the connection fails before it was ever connected (bigger id)", async () => {
         // Never sends an offer itself: else both devices could send each other one.
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await receiveSignal(webrtc, offerMessage(webrtc, T1));
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         const { pc: oldPc } = webrtc.peers.get(T1);
@@ -74,7 +74,7 @@ describe("failure and reconnection", () => {
     test("waits longer before each reconnection, and gives up after 5 attempts", async () => {
         // E.g. the other device is off: the new connections fail too.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const firstPc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         firstPc.channel.closeFromOtherSide();
@@ -106,7 +106,7 @@ describe("failure and reconnection", () => {
     test("reconnects when the data channel closes, waiting the shortest delay again once reconnected", async () => {
         // The failures before a successful reconnection don't count anymore.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const firstPc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         // The channel breaks (e.g. an unacknowledged message, or closed without a bye): the
@@ -136,7 +136,7 @@ describe("failure and reconnection", () => {
     test("doesn't reconnect to a device that leaves, and stops pinging it", async () => {
         // A leaving device says bye first, else it looks like a broken channel.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         await advanceTime(PING_INTERVAL);
@@ -160,7 +160,7 @@ describe("failure and reconnection", () => {
 
     test("says goodbye to the other devices when it leaves, and stops pinging them", async () => {
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const peer = webrtc.peers.get(T2);
@@ -181,7 +181,7 @@ describe("giving up for good", () => {
 
     test("keeps counting the failures when the other device asks for an offer during the retry delay", async () => {
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         // T2 announces itself: offer 1, never answered.
         await receiveSignal(webrtc, { type: "announce", from: T2 });
@@ -202,7 +202,7 @@ describe("giving up for good", () => {
     test("keeps counting the failures when its websocket reconnects before it gave up", async () => {
         // Only the given up attempts start over, else a flaky websocket never gives up.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         // T2 announces itself: offers 1 to 3, never answered.
         await receiveSignal(webrtc, { type: "announce", from: T2 });
@@ -223,7 +223,7 @@ describe("giving up for good", () => {
 
     test("doesn't start over when the other device asks for an offer after it gave up", async () => {
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         // T2 announces itself: 5 offers, never answered, then T1 gives up.
         await receiveSignal(webrtc, { type: "announce", from: T2 });
@@ -246,7 +246,7 @@ describe("giving up for good", () => {
 
     test("doesn't start over when the other device sends an offer after it gave up", async () => {
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         // T1 announces itself: T2 asks 5 times for an offer, then gives up.
         await receiveSignal(webrtc, { type: "announce", from: T1 });
@@ -269,7 +269,7 @@ describe("giving up for good", () => {
 
     test("keeps counting the failures when the other device sends an offer during the retry delay", async () => {
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         // Offer 1 answered, the connection never gets connected.
         await receiveSignal(webrtc, offerMessage(webrtc, T1));
@@ -292,7 +292,7 @@ describe("giving up for good", () => {
     test("announces itself again when its page is shown after both devices gave up", async () => {
         // E.g. a frozen background tab: no bus reconnection, nobody would announce.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         // T2 announces itself: 5 offers, never answered, then T1 gives up.
         await receiveSignal(webrtc, { type: "announce", from: T2 });
@@ -316,7 +316,7 @@ describe("giving up for good", () => {
 
     test("doesn't announce itself when its page is shown after it left", async () => {
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         webrtc.stop("pagehide");
         await setPageVisibility("visible");
@@ -327,7 +327,7 @@ describe("giving up for good", () => {
     test("starts over when its own websocket reconnects after it gave up (smaller id)", async () => {
         // Its network may have changed: it announces itself, T2 asks for an offer.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         await receiveSignal(webrtc, { type: "announce", from: T2 });
         await expect.waitForSteps([`offer to ${T2}`]);
@@ -351,7 +351,7 @@ describe("giving up for good", () => {
 
     test("starts over when its own websocket reconnects after it gave up (bigger id)", async () => {
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         await receiveSignal(webrtc, { type: "announce", from: T1 });
         await expect.waitForSteps([`announce to ${T1}`]);
@@ -376,7 +376,7 @@ describe("giving up for good", () => {
     test("keeps the timeout of an offer sent after it gave up when its websocket reconnects", async () => {
         // Else a lost answer would block the connection, and the announces be ignored.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         await receiveSignal(webrtc, { type: "announce", from: T2 });
         await expect.waitForSteps([`offer to ${T2}`]);
@@ -397,7 +397,7 @@ describe("giving up for good", () => {
 
     test("keeps the timeout of an answer sent after it gave up when its websocket reconnects", async () => {
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         await receiveSignal(webrtc, { type: "announce", from: T1 });
         await expect.waitForSteps([`announce to ${T1}`]);
@@ -429,7 +429,7 @@ describe("heartbeat", () => {
 
     test("pings the other devices every 10 s, and keeps a connection whose pings are answered, without logging them", async () => {
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const logCount = webrtc.logger.logs().length;
@@ -453,7 +453,7 @@ describe("heartbeat", () => {
 
     test("answers the pings of the other devices at once, without logging them", async () => {
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await connectFrom(webrtc, T1);
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         const { channel } = webrtc.peers.get(T1);
@@ -469,7 +469,7 @@ describe("heartbeat", () => {
         const peerId = id === T1 ? T2 : T1;
         test(`reconnects to a connected device that stops answering the pings (${side})`, async () => {
             setupWebrtc({ id });
-            const { webrtc } = await startDevice();
+            const { configNetwork: webrtc } = await startDevice();
             const oldPc =
                 id === T1 ? await connectTo(webrtc, peerId) : await connectFrom(webrtc, peerId);
             await expect.waitForSteps([
@@ -517,7 +517,7 @@ describe("heartbeat", () => {
     test("reconnects to a device disconnected for longer than the heartbeat timeout", async () => {
         // Longer than a hiccup: "failed" may come much later, or never.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const oldPc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         // No pong, disconnected 3 s after opening: restarts don't hit the heartbeat timeout.
@@ -557,7 +557,7 @@ describe("heartbeat", () => {
     test("counts any data received as a sign of life, even invalid", async () => {
         // E.g. another PoS version: it is still there.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         pc.channel.answerPings = false;
@@ -584,7 +584,7 @@ describe("degraded environments", () => {
         const { promise, resolve } = Promise.withResolvers();
         server.held = promise;
         server.reachable = false;
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await waitUntil(() => busConnected && server.waiting === 1);
         server.held = null;
         resolve();
@@ -597,7 +597,7 @@ describe("degraded environments", () => {
         // E.g. an old or kiosk browser: the PoS works without the connections.
         setupWebrtc();
         patch(window, { RTCPeerConnection: undefined });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         // An announce reaching this tab (e.g. shared bus): nothing happens.
         webrtc.bus.addChannel(webrtcChannel(odoo.pos_config_id));
         await waitForChannels([webrtcChannel(odoo.pos_config_id)]);
@@ -667,7 +667,7 @@ describe("degraded environments", () => {
     test("ignores the signals received after it leaves, until it comes back", async () => {
         // E.g. an announce received before the page is frozen: no new connection.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         webrtc.stop("pagehide");
         await receiveSignal(webrtc, { type: "announce", from: T2 });
@@ -686,7 +686,7 @@ describe("degraded environments", () => {
         // The request was sent before leaving: its failure must not announce the device again.
         const { server } = setupWebrtc();
         const release = holdServer(server);
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await waitUntil(() => server.waiting === 1);
         webrtc.stop("pagehide");
         server.reachable = false;
@@ -703,7 +703,7 @@ describe("degraded environments", () => {
         setupWebrtc();
         let reconnected = false;
         addBusServiceListeners(["BUS:RECONNECT", () => (reconnected = true)]);
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         webrtc.stop("pagehide");
         await dropWebsocketBriefly();
@@ -716,7 +716,7 @@ describe("degraded environments", () => {
     test("gives up sending offers that the server rejects", async () => {
         // E.g. the session expired: offers fail at once, don't send them forever.
         const { server } = setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         server.error = makeServerError({
             errorName: "odoo.http.SessionExpiredException",
@@ -741,7 +741,7 @@ describe("degraded environments", () => {
     test("gives up asking for an offer when the server rejects it", async () => {
         // Same thing for the bigger id, asking the other device for an offer.
         const { server } = setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         server.error = makeServerError({
             errorName: "odoo.http.SessionExpiredException",

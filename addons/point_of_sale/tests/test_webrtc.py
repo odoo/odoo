@@ -483,7 +483,7 @@ class TestWebrtcUi(TestPointOfSaleHttpCommon):
                 },
                 # Open the next device once this one announced (or found no WebRTC), to keep the
                 # announces in order.
-                'ready': f"""odoo.isTourReady({tour_name!r}) && window.posmodel?.webrtc.logger.logs().some(
+                'ready': f"""odoo.isTourReady({tour_name!r}) && window.posmodel?.configNetwork.logger.logs().some(
                     (log) => log.type === "signal" && log.text === "sent announce to all"
                         || log.type === "lifecycle" && log.text === "WebRTC not supported by this browser"
                 )""",

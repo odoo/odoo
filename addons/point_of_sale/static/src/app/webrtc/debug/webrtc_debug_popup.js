@@ -1,8 +1,8 @@
-import { Component, proxy, t, useProps } from "@odoo/owl";
+import { Component, proxy, t, usePlugin, useProps } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { LOG_TYPES } from "@point_of_sale/app/webrtc/logs/webrtc_logger";
-import { useWebRtc } from "@point_of_sale/app/webrtc/webrtc_plugin";
+import { WebRtcPlugin } from "@point_of_sale/app/webrtc/webrtc_plugin";
 
 // Badge of each peer state
 const STATE_BADGES = {
@@ -23,14 +23,25 @@ export class WebRtcDebugPopup extends Component {
 
     setup() {
         this.pos = usePos();
-        this.webrtc = useWebRtc();
-        this.logger = this.webrtc.logger;
+        this.webrtc = usePlugin(WebRtcPlugin);
         this.logTypes = Object.keys(LOG_TYPES);
-        this.state = proxy({ tab: "actions", enabled: this.webrtc.isEnabled() });
+        this.state = proxy({ tab: "actions", networkName: this.networkNames[0] });
+    }
+
+    get networkNames() {
+        return [...this.webrtc.networks.keys()];
+    }
+
+    get network() {
+        return this.webrtc.networks.get(this.state.networkName);
+    }
+
+    get logger() {
+        return this.network.logger;
     }
 
     get peers() {
-        return [...this.webrtc.peerStates().entries()].map(([id, state]) => ({
+        return [...this.network.peerStates().entries()].map(([id, state]) => ({
             id,
             state,
             badgeClass: STATE_BADGES[state] || "text-bg-secondary",
@@ -46,16 +57,11 @@ export class WebRtcDebugPopup extends Component {
     }
 
     broadcastHi() {
-        this.webrtc.broadcast({ type: "text", text: "Hi" }, { relay: false });
+        this.network.broadcast({ type: "text", text: "Hi" }, { relay: false });
     }
 
     announce() {
-        this.webrtc.announcer.tryAnnounce();
-    }
-
-    setEnabled(enabled) {
-        this.webrtc.setEnabled(enabled);
-        this.state.enabled = enabled;
+        this.network.announcer.tryAnnounce();
     }
 
     refreshPage() {

@@ -5,7 +5,7 @@ import { MockServer, makeServerError, onRpc } from "@web/../tests/web_test_helpe
 import { patch } from "@web/core/utils/patch";
 import { waitForChannels } from "@bus/../tests/bus_test_helpers";
 import { WEBSOCKET_CLOSE_CODES } from "@bus/workers/websocket_worker";
-import { WebRtcPlugin } from "@point_of_sale/app/webrtc/webrtc_plugin";
+import { WebRtcConfigNetwork } from "@point_of_sale/app/webrtc/webrtc_config/webrtc_config_network";
 import {
     webrtcChannel,
     webrtcRelayType,
@@ -86,12 +86,11 @@ export function setupWebrtc({ id = T1 } = {}) {
     sentMessages = [];
     // `id: null`: the device builds its ids as in real life.
     if (id) {
-        patch(WebRtcPlugin.prototype, {
+        patch(WebRtcConfigNetwork.prototype, {
             generateId: () => id,
         });
     }
-    patch(WebRtcPlugin.prototype, {
-        isEnabled: () => true,
+    patch(WebRtcConfigNetwork.prototype, {
         onPeerOpen(peer) {
             super.onPeerOpen(...arguments);
             peer.send({ type: "text", text: HELLO });
