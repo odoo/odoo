@@ -30,7 +30,7 @@ export class StockReportSearchModel extends SearchModel {
      * warehouses
      */
     clearWarehouseContext() {
-        delete this.globalContext.warehouse_id;
+        delete this.globalContext().warehouse_id;
         this._notify();
     }
 
@@ -40,7 +40,7 @@ export class StockReportSearchModel extends SearchModel {
      * will recalculate based on this without filtering out any records
      */
     applyWarehouseContext(warehouse_id) {
-        this.globalContext['warehouse_id'] = warehouse_id;
+        this.globalContext().warehouse_id = warehouse_id;
         this._notify();
     }
 
@@ -50,9 +50,9 @@ export class StockReportSearchModel extends SearchModel {
      */
     applyDateContext(date) {
         if (date) {
-            this.globalContext['to_date'] = date;
+            this.globalContext().to_date = date;
         } else {
-            delete this.globalContext['to_date'];
+            delete this.globalContext().to_date;
         }
         this._notify();
     }

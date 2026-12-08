@@ -30,14 +30,14 @@
             </header>
             <ul class="list-group d-block o_search_panel_field">
                 <li class="o_search_panel_filter_value list-group-item p-0 mb-1 border-0 o_cursor_pointer">
-                    <span t-on-click="ev => this.clearWarehouseContext(ev)" t-att-class="{'fw-bolder': !this.selectedWarehouse, 'o_search_panel_label_title':true}">All Warehouses</span>
+                    <span t-on-click="ev => this.clearWarehouseContext(ev)" t-att-class="{'fw-bolder': !this.state.selectedWarehouse, 'o_search_panel_label_title':true}">All Warehouses</span>
                 </li>
                 <li class="o_search_panel_filter_value list-group-item p-0 mb-1 border-0 o_cursor_pointer"
                     t-foreach="this.warehouses" t-as="warehouse" t-key="warehouse.id">
                     <div t-out="warehouse.name"
                         t-on-click="ev => this.applyWarehouseContext(warehouse.id, ev)"
-                        t-att-class="{'fw-bolder': this.selectedWarehouse === warehouse.id, 'o_search_panel_label_title':true,
-                        'bg-info-subtle': this.selectedWarehouse === warehouse.id}"/>
+                        t-att-class="{'fw-bolder': this.state.selectedWarehouse === warehouse.id, 'o_search_panel_label_title':true,
+                        'bg-info-subtle': this.state.selectedWarehouse === warehouse.id}"/>
                 </li>
             </ul>
         </section>

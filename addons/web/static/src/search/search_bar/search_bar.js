@@ -13,7 +13,6 @@ import { KeepLast } from "@web/core/utils/concurrency";
 import { useAutofocus, useBus, useService } from "@web/core/utils/hooks";
 import { useDebounced } from "@web/core/utils/timing";
 import { fuzzyTest } from "@web/core/utils/search";
-import { render } from "@web/owl2/utils";
 import { SearchBarDropdown } from "@web/search/search_bar_dropdown";
 import { SearchBarMenu } from "@web/search/search_bar_menu/search_bar_menu";
 
@@ -133,8 +132,6 @@ export class SearchBar extends Component {
         useBus(this.env.searchModel, "focus-search", () => {
             this.inputRef().focus();
         });
-
-        useBus(this.env.searchModel, "update", () => render(this));
     }
 
     /**
@@ -375,7 +372,7 @@ export class SearchBar extends Component {
             const limitToFetch = this.state.subItemsLimits[searchItem.id] + 1;
             options = await this.orm.call(relation, "name_search", [], {
                 domain: domain,
-                context: { ...this.env.searchModel.globalContext, ...field.context },
+                context: { ...this.env.searchModel.globalContext(), ...field.context },
                 limit: limitToFetch,
                 name: query.trim(),
             });

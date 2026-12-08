@@ -144,10 +144,7 @@ export class LunchDashboard extends Component {
         });
 
         useBus(this.env.bus, 'lunch_update_dashboard', () => this._fetchLunchInfos());
-        onWillStart(async () => {
-            await this._fetchLunchInfos()
-            this.env.searchModel.updateLocationId(this.state.infos.user_location[0]);
-        });
+        onWillStart(() => this._fetchLunchInfos());
     }
 
     async lunchRpc(route, args = {}) {

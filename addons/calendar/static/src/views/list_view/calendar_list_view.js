@@ -16,7 +16,7 @@ export class CalendarListModel extends listView.Model {
     async load(params = {}) {
         const filters = this.calendarFilters;
         // Apply selected calendar attendees only when the action has no domain.
-        if (filters && params.domain && !this.env.searchModel.globalDomain.length) {
+        if (filters && params.domain && !this.env.searchModel.globalDomain().length) {
             this.selectedPartnerIds ??= this.orm.call(
                 "res.users",
                 "get_selected_calendars_partner_ids",
