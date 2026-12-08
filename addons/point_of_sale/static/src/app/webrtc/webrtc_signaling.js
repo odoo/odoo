@@ -1,13 +1,8 @@
-import { rpc } from "@web/core/network/rpc";
-import { webrtcChannel, webrtcSignalType } from "@point_of_sale/app/webrtc/webrtc_utils";
-
 /**
- * The signaling messages between the devices of a config, relayed by the
- * server: sent with a route, received on the bus.
+ * The signaling messages between the devices of a network, relayed by the
+ * server: sent with `post` (defined by a subclass), received on the bus.
  */
 export class WebRtcSignaling {
-    configId = null;
-
     /**
      * @param {Object} params
      * @param {import("@bus/services/bus_plugin").BusPlugin} params.bus
@@ -21,14 +16,33 @@ export class WebRtcSignaling {
     }
 
     /**
-     * Listens to the signaling messages of `configId`.
+     * Listens to the signaling messages of the network.
      *
-     * @param {number} configId
+     * @param {Object} params - given to `getChannel` and `getNotificationType`
      */
-    start(configId) {
-        this.configId = configId;
-        this.bus.addChannel(webrtcChannel(configId));
-        this.bus.subscribe(webrtcSignalType(configId), (message) => this.receive(message));
+    start(params) {
+        this.bus.addChannel(this.getChannel(params));
+        this.bus.subscribe(this.getNotificationType(params), (message) => this.receive(message));
+    }
+
+    /**
+     * Bus channel of the signaling messages.
+     *
+     * @param {Object} params - given to `start`
+     * @returns {string}
+     */
+    getChannel(params) {
+        throw new Error("WebRTC: a signaling must define its channel");
+    }
+
+    /**
+     * Notification type of the signaling messages, specific to the network.
+     *
+     * @param {Object} params - given to `start`
+     * @returns {string}
+     */
+    getNotificationType(params) {
+        throw new Error("WebRTC: a signaling must define its notification type");
     }
 
     /**
@@ -39,13 +53,20 @@ export class WebRtcSignaling {
      * @returns {Promise<void>}
      */
     async send(message) {
-        await rpc("/pos/webrtc/signal", {
-            config_id: this.configId,
-            message: { ...message, from: this.getId() },
-        });
+        await this.post({ ...message, from: this.getId() });
         const to = message.to ? this.logger.shortId(message.to) : "all";
         const description = this.logger.describeSignal(message);
         this.logger.log("signal", `sent ${description} to ${to}`, message.to);
+    }
+
+    /**
+     * Sends a signaling message to the server, which relays it on the bus.
+     *
+     * @param {Object} message - { type, from, to?, ... }
+     * @returns {Promise<void>}
+     */
+    post(message) {
+        throw new Error("WebRTC: a signaling must define its post");
     }
 
     /**

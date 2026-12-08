@@ -94,16 +94,16 @@ describe("pos_store.js", () => {
         expect(store.getOrder()).toBe(order);
         expect(navigated).toEqual(["TicketScreen"]);
         expect(notifications[0].closed).toBe(true);
-        store.webrtc.broadcast(DONE);
+        store.configNetwork.broadcast(DONE);
         await waitUntil(() => relayed.length === 2);
         // WebRTC is off: relayed to every device, once.
         expect(relayed).toEqual([
             {
-                sender: store.webrtc.id,
+                sender: store.configNetwork.id,
                 message: { type: "snooze", orderId: order.id },
                 exclude: [],
             },
-            { sender: store.webrtc.id, message: DONE, exclude: [] },
+            { sender: store.configNetwork.id, message: DONE, exclude: [] },
         ]);
     });
 });

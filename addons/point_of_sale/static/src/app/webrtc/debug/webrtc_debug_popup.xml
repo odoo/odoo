@@ -2,6 +2,15 @@
 <templates id="template" xml:space="preserve">
     <t t-name="point_of_sale.WebRtcDebugPopup">
         <Dialog bodyClass="'d-flex flex-column gap-3 pt-0'" footer="false" title.translate="WebRTC" backdrop="true" size="'md'">
+            <!-- ===== Network ===== -->
+            <select t-if="this.networkNames.length > 1" class="o_webrtc_network form-select mt-3"
+                t-on-change="(ev) => this.state.networkName = ev.target.value">
+                <option t-foreach="this.networkNames" t-as="name" t-key="name"
+                    t-att-value="name"
+                    t-att-selected="name === this.state.networkName"
+                    t-out="name"/>
+            </select>
+
             <!-- ===== Tabs ===== -->
             <ul class="nav nav-tabs">
                 <li class="nav-item">
@@ -26,13 +35,6 @@
 
             <!-- ===== Actions tab ===== -->
             <div t-if="this.state.tab === 'actions'" class="d-flex flex-column gap-2">
-                <!-- Switch: WebRTC on this device, applied after a refresh -->
-                <div class="form-check form-switch mb-0">
-                    <input id="o_webrtc_enabled" class="form-check-input" type="checkbox"
-                        t-att-checked="this.state.enabled"
-                        t-on-change="(ev) => this.setEnabled(ev.target.checked)"/>
-                    <label class="form-check-label" for="o_webrtc_enabled">Enabled on this device</label>
-                </div>
                 <div class="control-buttons control-buttons-modal d-grid gap-2"
                     style="--grid-columns: 3; --oi-font-size: 1.5rem;">
                     <t t-call="point_of_sale.controlButton"
@@ -45,7 +47,7 @@
                         icon="'wifi'"
                         btnText.translate="Announce"
                         btnClasses="'btn-secondary '"
-                        disabled="!this.webrtc.isStarted"
+                        disabled="!this.network.isStarted"
                         onClick="() => this.announce()"/>
                     <t t-call="point_of_sale.controlButton"
                         icon="'refresh'"
@@ -61,7 +63,7 @@
                 <div class="d-flex align-items-center gap-2 p-2 rounded bg-100">
                     <i class="oi text-info" data-icon="account_tree" aria-hidden="true"/>
                     <span class="fw-bold">This device</span>
-                    <code class="ms-auto" t-out="this.webrtc.id"/>
+                    <code class="ms-auto" t-out="this.network.id"/>
                 </div>
                 <!-- Other devices -->
                 <div t-if="!this.peers.length" class="text-muted text-center py-3">No peer yet.</div>

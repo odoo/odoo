@@ -73,7 +73,7 @@ function snoozesSent(pc) {
 describe("order notifications", () => {
     test("snoozes a notification closed by the user on the other devices", async () => {
         const { relay } = setupWebrtc();
-        const { deviceSync, webrtc } = await startDevice();
+        const { deviceSync, configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const state = fakeNotifications(deviceSync);
@@ -95,7 +95,7 @@ describe("order notifications", () => {
         // Over WebRTC or through the server, the same handler. Closed here without being sent
         // again: the other devices got it from the sender.
         const { relay } = setupWebrtc();
-        const { deviceSync, webrtc } = await startDevice();
+        const { deviceSync, configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const state = fakeNotifications(deviceSync);
@@ -113,7 +113,7 @@ describe("order notifications", () => {
     test("ignores the snooze of an order without notification on this device", async () => {
         // E.g. already closed here, or never shown.
         setupWebrtc();
-        const { deviceSync, webrtc } = await startDevice();
+        const { deviceSync, configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         const state = fakeNotifications(deviceSync);
         notify(deviceSync, ORDER);
@@ -129,7 +129,7 @@ describe("order notifications", () => {
 
     test("ignores a snooze without a valid order id", async () => {
         setupWebrtc();
-        const { deviceSync, webrtc } = await startDevice();
+        const { deviceSync, configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         const snoozed = [];
         patch(deviceSync, { snoozeNotification: (orderId) => snoozed.push(orderId) });
@@ -144,7 +144,7 @@ describe("order notifications", () => {
     test("doesn't notify an order snoozed on another device before it arrived here", async () => {
         // The snooze came before this device synced the order.
         setupWebrtc();
-        const { deviceSync, webrtc } = await startDevice();
+        const { deviceSync, configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         const state = fakeNotifications(deviceSync);
         await receiveRelay(webrtc, { from: T2, message: { type: "snooze", orderId: ORDER.id } });
@@ -159,7 +159,7 @@ describe("order notifications", () => {
 
     test("notifies a snoozed order again 5 minutes after the snooze", async () => {
         setupWebrtc();
-        const { deviceSync, webrtc } = await startDevice();
+        const { deviceSync, configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         const state = fakeNotifications(deviceSync);
         await receiveRelay(webrtc, { from: T2, message: { type: "snooze", orderId: ORDER.id } });
@@ -173,7 +173,7 @@ describe("order notifications", () => {
 
     test("counts the 5 minutes from the last snooze of an order", async () => {
         setupWebrtc();
-        const { deviceSync, webrtc } = await startDevice();
+        const { deviceSync, configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         const state = fakeNotifications(deviceSync);
         const snooze = { type: "snooze", orderId: ORDER.id };
@@ -188,7 +188,7 @@ describe("order notifications", () => {
     test("notifies again an order whose notification the user closed here", async () => {
         // Only a snooze from another device is remembered.
         setupWebrtc();
-        const { deviceSync, webrtc } = await startDevice();
+        const { deviceSync, configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         const state = fakeNotifications(deviceSync);
         notify(deviceSync, ORDER);

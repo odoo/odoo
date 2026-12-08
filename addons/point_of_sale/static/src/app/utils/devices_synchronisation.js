@@ -37,7 +37,7 @@ export default class DevicesSynchronisation {
 
         // Connect websocket to receive synchronisation notification
         this.pos.data.connectWebSocket("SYNCHRONISATION", this.collect.bind(this));
-        this.pos.webrtc.addMessageHandler("snooze", ({ orderId }) => {
+        this.pos.configNetwork.addMessageHandler("snooze", ({ orderId }) => {
             if (Number.isInteger(orderId)) {
                 this.rememberSnoozedOrder(orderId);
                 this.snoozeNotification(orderId);
@@ -95,7 +95,7 @@ export default class DevicesSynchronisation {
         this.orderNotifications.delete(orderId);
         closeNotification();
         if (notify) {
-            this.pos.webrtc.broadcast({ type: "snooze", orderId });
+            this.pos.configNetwork.broadcast({ type: "snooze", orderId });
         }
     }
 

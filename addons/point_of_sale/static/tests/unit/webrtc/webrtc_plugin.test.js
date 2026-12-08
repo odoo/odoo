@@ -35,7 +35,7 @@ describe("messages", () => {
     test("sends a message only to the devices whose channel is open, and logs the others", async () => {
         // Not kept for later: a late message could be outdated.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc2 = await connectTo(webrtc, T2);
         // T3 announces itself: its connection is in progress.
         await receiveSignal(webrtc, { type: "announce", from: T3 });
@@ -56,7 +56,7 @@ describe("messages", () => {
     test("keeps sending a message to the other devices when sending it to one fails", async () => {
         // E.g. the send buffer of the channel is full.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc2 = await connectTo(webrtc, T2);
         const pc3 = await connectTo(webrtc, T3);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`, `offer to ${T3}`]);
@@ -79,7 +79,7 @@ describe("messages", () => {
     test("cuts a long text in the logs, but sends it whole", async () => {
         // E.g. a whole order note.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const text = "a".repeat(30) + "b".repeat(20);
@@ -97,7 +97,7 @@ describe("messages", () => {
     test("ignores an invalid message, and keeps the connection", async () => {
         // E.g. a device running another version of the PoS.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         pc.channel.receiveRaw("not json");
@@ -121,7 +121,7 @@ describe("messages", () => {
 
     test("passes a message to the handler of its type, with the device it comes from", async () => {
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const received = [];
         webrtc.addMessageHandler("foo", (message, peerId) => received.push([message, peerId]));
         const pc = await connectTo(webrtc, T2);
@@ -141,7 +141,7 @@ describe("messages", () => {
     test("refuses a second handler for the same type, and keeps the first one", async () => {
         // E.g. two features using the same type by mistake.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const received = [];
         webrtc.addMessageHandler("foo", (message) => received.push(message));
         expect(() => webrtc.addMessageHandler("foo", () => {})).toThrow(
@@ -163,7 +163,7 @@ describe("messages", () => {
     test("logs the error of a failing handler, and keeps the connection", async () => {
         // One feature's bug must not break the channel for the others.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const received = [];
         webrtc.addMessageHandler("foo", (message) => {
             received.push(message);
@@ -189,7 +189,7 @@ describe("messages", () => {
     test("ignores the messages of a replaced connection", async () => {
         // A message still on its way must not affect the replacing connection.
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const oldPc = await connectFrom(webrtc, T1);
         const oldChannel = webrtc.peers.get(T1).channel;
         // T1 rebuilds the connection: a new offer replaces the old one.
@@ -217,7 +217,7 @@ describe("device id", () => {
     test("ends with the tag of its session, which the logs leave out", async () => {
         patch(session, { pos_webrtc_session_tag: TAG });
         setupWebrtc({ id: null });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         expect(webrtc.id).toMatch(ID);
         expect(lastSent("announce").from).toBe(webrtc.id);
         expect.verifySteps(["announce to all"]);
@@ -227,7 +227,7 @@ describe("device id", () => {
     test("keeps the tag of its session when it takes a new id, back from the back/forward cache", async () => {
         patch(session, { pos_webrtc_session_tag: TAG });
         setupWebrtc({ id: null });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const firstId = webrtc.id;
         window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
         window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));

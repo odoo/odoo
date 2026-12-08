@@ -41,38 +41,33 @@ export function patchWebrtcForTests() {
         // Like an old browser: the device only gets the relayed messages.
         window.RTCPeerConnection = undefined;
     }
-    whenModuleLoaded("@point_of_sale/app/webrtc/webrtc_plugin", ({ WebRtcPlugin }) =>
-        patch(WebRtcPlugin.prototype, {
-            setup() {
-                super.setup(...arguments);
-                this.pendingSignals = new Set();
-            },
-            // WebRTC enabled on every device.
-            isEnabled() {
-                return true;
-            },
-            // Device id from the cookie, so the tests know who sends the offer.
-            generateId() {
-                const name = cookie.get(TEST_ID_KEY);
-                // The tag of the session, which the server checks.
-                return name
-                    ? `${name}.${session.pos_webrtc_session_tag}`
-                    : super.generateId(...arguments);
-            },
-            // Keeps the signaling messages being sent (see `waitSignalingSent`).
-            signal() {
-                const promise = super.signal(...arguments);
-                const remove = () => this.pendingSignals.delete(promise);
-                this.pendingSignals.add(promise);
-                promise.then(remove, remove);
-                return promise;
-            },
-            // "Hello" on open, to know the data channel works both ways.
-            onPeerOpen(peer) {
-                super.onPeerOpen(...arguments);
-                peer.send({ type: "text", text: HELLO });
-            },
-        })
+    whenModuleLoaded(
+        "@point_of_sale/app/webrtc/webrtc_config/webrtc_config_network",
+        ({ WebRtcConfigNetwork }) =>
+            patch(WebRtcConfigNetwork.prototype, {
+                // Device id from the cookie, so the tests know who sends the offer.
+                generateId() {
+                    const name = cookie.get(TEST_ID_KEY);
+                    // The tag of the session, which the server checks.
+                    return name
+                        ? `${name}.${session.pos_webrtc_session_tag}`
+                        : super.generateId(...arguments);
+                },
+                // Keeps the signaling messages being sent (see `waitSignalingSent`).
+                signal() {
+                    const promise = super.signal(...arguments);
+                    this.pendingSignals ??= new Set();
+                    const remove = () => this.pendingSignals.delete(promise);
+                    this.pendingSignals.add(promise);
+                    promise.then(remove, remove);
+                    return promise;
+                },
+                // "Hello" on open, to know the data channel works both ways.
+                onPeerOpen(peer) {
+                    super.onPeerOpen(...arguments);
+                    peer.send({ type: "text", text: HELLO });
+                },
+            })
     );
     whenModuleLoaded("@point_of_sale/app/webrtc/logs/webrtc_logger", ({ WebRtcLogger }) =>
         patch(WebRtcLogger.prototype, {
@@ -140,7 +135,7 @@ function logSelector({ type, peer, text, textStart, textPart }) {
  * Logs of the given type, from the logger: the popup shows new logs only once rendered.
  */
 function getLogs(type) {
-    return posmodel.webrtc.logger.logs().filter((log) => log.type === type);
+    return posmodel.configNetwork.logger.logs().filter((log) => log.type === type);
 }
 
 // ----- Actions ----- //
@@ -164,7 +159,7 @@ export function broadcast(text) {
     return {
         content: `Broadcast "${text}"`,
         trigger: ".modal",
-        run: () => posmodel.webrtc.broadcast({ type: "text", text }, { relay: false }),
+        run: () => posmodel.configNetwork.broadcast({ type: "text", text }, { relay: false }),
     };
 }
 
@@ -175,7 +170,7 @@ export function sayToAll(text) {
     return {
         content: `Say "${text}" to all the devices`,
         trigger: ".modal",
-        run: () => posmodel.webrtc.broadcast({ type: "text", text }),
+        run: () => posmodel.configNetwork.broadcast({ type: "text", text }),
     };
 }
 
@@ -188,7 +183,7 @@ export function relayOnly(text) {
         content: `Relay "${text}" through the server only`,
         trigger: ".modal",
         run: () => {
-            const { relay } = posmodel.webrtc;
+            const { relay } = posmodel.configNetwork;
             relay.send({ type: "text", text }, []);
             return waitFor(() => !relay.pending.length, `"${text}" not relayed`);
         },
@@ -205,7 +200,9 @@ export function cutServer() {
         trigger: ".modal",
         run: () =>
             new Promise((resolve) => {
-                posmodel.webrtc.bus.addEventListener("BUS:DISCONNECT", resolve, { once: true });
+                posmodel.configNetwork.bus.addEventListener("BUS:DISCONNECT", resolve, {
+                    once: true,
+                });
                 window.dispatchEvent(new Event("offline"));
             }),
     };
@@ -263,7 +260,9 @@ export function clearLogs() {
  * The connection to the device `name`, from the plugin.
  */
 function getPeer(name) {
-    const peer = [...posmodel.webrtc.peers.values()].find((peer) => deviceName(peer.id) === name);
+    const peer = [...posmodel.configNetwork.peers.values()].find(
+        (peer) => deviceName(peer.id) === name
+    );
     if (!peer) {
         throw new Error(`No connection to ${name}`);
     }
@@ -280,7 +279,7 @@ export function restartIce(peer) {
         trigger: ".modal",
         run: async () => {
             const { id, attempt } = getPeer(peer);
-            await posmodel.webrtc.restart(id);
+            await posmodel.configNetwork.restart(id);
             if (getPeer(peer).attempt === attempt) {
                 throw new Error(`The restart of the connection to ${peer} didn't start`);
             }
@@ -408,7 +407,7 @@ function waitSignalingSent() {
     return {
         content: "Wait for the signaling messages being sent",
         trigger: ".modal",
-        run: () => Promise.allSettled(posmodel.webrtc.pendingSignals),
+        run: () => Promise.allSettled(posmodel.configNetwork.pendingSignals ?? []),
     };
 }
 
@@ -466,7 +465,7 @@ export function recordSnoozes() {
         content: "Record the snoozes received",
         trigger: ".modal",
         run: () => {
-            const { webrtc } = posmodel;
+            const { configNetwork: webrtc } = posmodel;
             const handler = webrtc.messageHandlers.get("snooze");
             webrtc.messageHandlers.set("snooze", (message, peerId) => {
                 handledSnoozes.push(message.orderId);
@@ -562,7 +561,7 @@ function checkPeers(peers) {
         trigger: ".modal",
         run: () => {
             // Read from the plugin rather than from the popup, like `getLogs`.
-            const ids = [...posmodel.webrtc.peerStates().keys()].map(deviceName);
+            const ids = [...posmodel.configNetwork.peerStates().keys()].map(deviceName);
             assertSameItems(ids, peers, "Peers");
         },
     };

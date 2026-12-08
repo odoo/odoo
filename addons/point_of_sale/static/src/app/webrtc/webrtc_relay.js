@@ -1,16 +1,15 @@
-import { ConnectionLostError, rpc } from "@web/core/network/rpc";
+import { ConnectionLostError } from "@web/core/network/rpc";
 import { WebRtcRetry } from "@point_of_sale/app/webrtc/webrtc_retry";
-import { webrtcChannel, webrtcRelayType } from "@point_of_sale/app/webrtc/webrtc_utils";
 
 // Delay between the retries once the growing ones are used
 const MAX_RETRY_DELAY = 8000;
 
 /**
- * Messages relayed by the server to the devices of a config not reached over
- * WebRTC: sent with a route, received on the bus by every device.
+ * Messages relayed by the server to the devices not reached over WebRTC:
+ * sent with `post` (defined by a subclass), received on the bus by every device.
  */
 export class WebRtcRelay {
-    configId = null;
+    started = false;
 
     /** @type {{ message: Object, exclude: string[], logged: boolean }[]} */
     pending = [];
@@ -33,20 +32,40 @@ export class WebRtcRelay {
     }
 
     /**
-     * Listens to the relayed messages of `configId`, and sends the ones sent
+     * Listens to the relayed messages of the network, and sends the ones sent
      * before.
      *
-     * @param {number} configId
+     * @param {Object} params - given to `getChannel` and `getNotificationType`
      */
-    start(configId) {
-        this.configId = configId;
-        this.bus.addChannel(webrtcChannel(configId));
-        this.bus.subscribe(webrtcRelayType(configId), (payload) => this.receive(payload));
+    start(params) {
+        this.started = true;
+        this.bus.addChannel(this.getChannel(params));
+        this.bus.subscribe(this.getNotificationType(params), (payload) => this.receive(payload));
         this.flush();
     }
 
     /**
-     * Sends `message` to the devices of the config except `exclude`, after the
+     * Bus channel of the relayed messages.
+     *
+     * @param {Object} params - given to `start`
+     * @returns {string}
+     */
+    getChannel(params) {
+        throw new Error("WebRTC: a relay must define its channel");
+    }
+
+    /**
+     * Notification type of the relayed messages, specific to the network.
+     *
+     * @param {Object} params - given to `start`
+     * @returns {string}
+     */
+    getNotificationType(params) {
+        throw new Error("WebRTC: a relay must define its notification type");
+    }
+
+    /**
+     * Sends `message` to the devices of the network except `exclude`, after the
      * pending messages. Kept until `start` if not started yet.
      *
      * @param {Object} message - { type, ... }
@@ -62,7 +81,7 @@ export class WebRtcRelay {
      * the server are kept for a later flush, retried with growing delays.
      */
     async flush() {
-        if (!this.configId) {
+        if (!this.started) {
             return;
         }
         if (this.sending) {
@@ -121,12 +140,7 @@ export class WebRtcRelay {
     async sendOne(message, exclude) {
         const description = this.logger.describeMessage(message);
         try {
-            await rpc("/pos/webrtc/relay", {
-                config_id: this.configId,
-                sender: this.getId(),
-                message,
-                exclude,
-            });
+            await this.post({ sender: this.getId(), message, exclude });
         } catch (error) {
             if (error instanceof ConnectionLostError) {
                 return false;
@@ -136,6 +150,19 @@ export class WebRtcRelay {
         }
         this.logger.log("message", `relayed ${description}, except to ${exclude.length} devices`);
         return true;
+    }
+
+    /**
+     * Asks the server to relay a message on the bus.
+     *
+     * @param {Object} payload
+     * @param {string} payload.sender - id of this device
+     * @param {Object} payload.message
+     * @param {string[]} payload.exclude
+     * @returns {Promise<void>}
+     */
+    post(payload) {
+        throw new Error("WebRTC: a relay must define its post");
     }
 
     /**

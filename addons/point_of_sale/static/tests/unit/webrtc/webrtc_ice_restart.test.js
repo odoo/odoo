@@ -49,7 +49,7 @@ describe("network hiccup", () => {
     test("keeps the connection and its channel through a short network hiccup", async () => {
         // Only the smaller id restarts: the bigger one waits for the restart offer.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         // Network cut: pings unanswered, the connection is kept, shown as disconnected.
@@ -85,7 +85,7 @@ describe("ICE restart", () => {
 
     test("restarts the connection after 5 s disconnected", async () => {
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const { channel } = webrtc.peers.get(T2);
@@ -126,7 +126,7 @@ describe("ICE restart", () => {
         test(`restarts the connection at once when it fails${how}`, async () => {
             // Failed: restart at once. Some browsers report "connecting" during the restart.
             setupWebrtc();
-            const { webrtc } = await startDevice();
+            const { configNetwork: webrtc } = await startDevice();
             const pc = await connectTo(webrtc, T2);
             await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
             const { channel } = webrtc.peers.get(T2);
@@ -151,7 +151,7 @@ describe("ICE restart", () => {
     test("doesn't restart a connection disconnected again after it came back", async () => {
         // Two short hiccups in a row: the 5 s count from the last one.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         pc.setConnectionState("disconnected");
@@ -168,7 +168,7 @@ describe("ICE restart", () => {
     test("rebuilds a connection that fails before it was ever connected", async () => {
         // Nothing to keep: the restart is only for a connection that worked.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await receiveSignal(webrtc, { type: "announce", from: T2 });
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const { pc: oldPc } = webrtc.peers.get(T2);
@@ -193,7 +193,7 @@ describe("ICE restart", () => {
     test("restarts a disconnected connection at once when the websocket reconnects", async () => {
         // Websocket back: the network too, restart without waiting the 5 s.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const { channel } = webrtc.peers.get(T2);
@@ -220,7 +220,7 @@ describe("ICE restart", () => {
     test("restarts only once when the connection fails while it is restarting", async () => {
         // Failed while the restart waits for its answer: the restart is kept.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         pc.setConnectionState("disconnected");
@@ -240,7 +240,7 @@ describe("ICE restart", () => {
     test("keeps a connection that came back on its own before the restart answer", async () => {
         // The old path works again before the answer: no state change after it.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         pc.setConnectionState("disconnected");
@@ -261,7 +261,7 @@ describe("ICE restart", () => {
     test("restarts again a connection whose restart was answered while it stayed connected", async () => {
         // E.g. a restart of a working connection: it ends with its answer, no state change.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         await webrtc.restart(T2);
@@ -282,7 +282,7 @@ describe("ICE restart: bigger id", () => {
     for (const state of ["disconnected", "failed"]) {
         test(`answers a restart offer on the same connection (${state})`, async () => {
             setupWebrtc({ id: T2 });
-            const { webrtc } = await startDevice();
+            const { configNetwork: webrtc } = await startDevice();
             const pc = await connectFrom(webrtc, T1);
             await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
             const { channel } = webrtc.peers.get(T1);
@@ -319,7 +319,7 @@ describe("ICE restart: bigger id", () => {
         test(`waits for the restart offer when the connection is ${state}`, async () => {
             // No restart (other device gone): the heartbeat closes it, then an announce.
             setupWebrtc({ id: T2 });
-            const { webrtc } = await startDevice();
+            const { configNetwork: webrtc } = await startDevice();
             const pc = await connectFrom(webrtc, T1);
             await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
             // Cut right after the channel opened: no pong ever.
@@ -344,7 +344,7 @@ describe("ICE restart: bigger id", () => {
     test("asks for a new connection when it gets a restart offer without a connection", async () => {
         // E.g. its heartbeat closed first: a new connection can't answer a restart.
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         await receiveRestartOffer(webrtc, T1, 2);
         await expect.waitForSteps([`announce to ${T1}`]);
@@ -364,7 +364,7 @@ describe("ICE restart: bigger id", () => {
     test("closes the connection and asks for a new one when a restart offer can't be applied", async () => {
         // The restart can't connect: don't wait for the heartbeat.
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         pc.setConnectionState("disconnected");
@@ -387,7 +387,7 @@ describe("ICE restart: bigger id", () => {
     test("keeps the connection when the restart answer can't be sent", async () => {
         // The smaller id restarts again without an answer: no new connection.
         const { server } = setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         const { channel } = webrtc.peers.get(T1);
@@ -435,7 +435,7 @@ describe("ICE restart: candidates", () => {
 
     test("sends the candidates of a restart after its offer", async () => {
         const { server } = setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         // The connection fails: T1's restart offer request is slow.
@@ -467,7 +467,7 @@ describe("ICE restart: candidates", () => {
     test("doesn't send the candidates found for the offer before its restart offer", async () => {
         // Late candidates of the old offer: refused, their ufrag being the old one.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         // Failed: T1 prepares the restart, and a candidate comes for the first offer.
@@ -497,7 +497,7 @@ describe("ICE restart: candidates", () => {
 
     test("sends the candidates of a restart after its answer", async () => {
         const { server } = setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         pc.setConnectionState("disconnected");
@@ -532,7 +532,7 @@ describe("ICE restart: candidates", () => {
         test(`ignores the candidates of the connection before its restart (${side})`, async () => {
             // E.g. late candidates of the first connection.
             setupWebrtc({ id });
-            const { webrtc } = await startDevice();
+            const { configNetwork: webrtc } = await startDevice();
             let pc;
             if (id === T1) {
                 // T1 restarts the connection, and T2 answers.
@@ -573,7 +573,7 @@ describe("ICE restart: overlapping restart offers", () => {
     test("answers only the newer of two restart offers delivered together", async () => {
         // Answering both would set an answer with no offer, and lose the connection.
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         const { channel } = webrtc.peers.get(T1);
@@ -599,7 +599,7 @@ describe("ICE restart: overlapping restart offers", () => {
 
     test("doesn't send the answer to a restart offer replaced while it is prepared", async () => {
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         pc.setConnectionState("disconnected");
@@ -629,7 +629,7 @@ describe("ICE restart: overlapping restart offers", () => {
 
     test("doesn't answer a restart offer replaced while its answer is created", async () => {
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         pc.setConnectionState("disconnected");
@@ -658,7 +658,7 @@ describe("ICE restart: overlapping restart offers", () => {
     test("adds the candidates delivered together with the newer restart offer", async () => {
         // Must reach the connection after their offer: else refused and never sent again.
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1, { ufrag: "first" });
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         pc.setConnectionState("disconnected");
@@ -679,7 +679,7 @@ describe("ICE restart: overlapping restart offers", () => {
     test("sends the candidates of the newer restart offer after its own answer", async () => {
         // Not with the older answer: the other device would refuse them.
         const { server } = setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         pc.setConnectionState("disconnected");
@@ -718,7 +718,7 @@ describe("ICE restart: overlapping restart offers", () => {
     test("doesn't send the candidates found for the answer to the older restart offer", async () => {
         // Late candidates of the older answer: refused, their ufrag being the old one.
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         pc.setConnectionState("disconnected");
@@ -751,7 +751,7 @@ describe("ICE restart: overlapping restart offers", () => {
     test("ignores a restart offer older than the one it answers", async () => {
         // Out of order: answering the older would replace the newer.
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         pc.setConnectionState("disconnected");
@@ -775,7 +775,7 @@ describe("ICE restart: overlapping restart offers", () => {
     test("answers again a restart offer received twice, on the same connection", async () => {
         // The other device ignores the second answer.
         setupWebrtc({ id: T2 });
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
         await expect.waitForSteps(["announce to all", `answer to ${T1}`]);
         const { channel } = webrtc.peers.get(T1);
@@ -806,7 +806,7 @@ describe("ICE restart: retries and deadline", () => {
     test("delivers the messages sent while restarting once", async () => {
         // The channel stays open during a restart: messages delivered once connected.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const { channel } = webrtc.peers.get(T2);
@@ -826,7 +826,7 @@ describe("ICE restart: retries and deadline", () => {
     test("restarts again when the restart offer can't be sent", async () => {
         // Retried after 1, 2, 4... s, on the same connection.
         const { server } = setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const { channel } = webrtc.peers.get(T2);
@@ -862,7 +862,7 @@ describe("ICE restart: retries and deadline", () => {
     test("waits the shortest delay again once a restart connected", async () => {
         // The failures before a restart that worked don't count anymore.
         const { server } = setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         // Two restart offers fail, the third one is sent and connects.
@@ -888,7 +888,7 @@ describe("ICE restart: retries and deadline", () => {
     test("restarts again when the restart offer gets no answer, and ignores the late answer", async () => {
         // E.g. the offer was lost: the other device's websocket was reconnecting.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         pc.setConnectionState("failed");
@@ -922,7 +922,7 @@ describe("ICE restart: retries and deadline", () => {
     test("waits for a restart that was answered until the heartbeat timeout", async () => {
         // Checking the new path: no new restart, only the heartbeat deadline.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const oldPc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         // Cut right after the channel opened: no pong ever.
@@ -952,7 +952,7 @@ describe("ICE restart: retries and deadline", () => {
     test("stops restarting after 5 offers that can't be sent, and rebuilds the connection after the heartbeat timeout", async () => {
         // The failed restarts don't count: shortest delay for the new connection.
         const { server } = setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const oldPc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         // Cut right after the channel opened: no pong ever.
@@ -982,7 +982,7 @@ describe("ICE restart: retries and deadline", () => {
     test("restarts with all its attempts again when the websocket reconnects after a restart gave up", async () => {
         // A new restart is retried like the first one, and keeps the connection if it gets through.
         const { server } = setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const { channel } = webrtc.peers.get(T2);
@@ -1021,7 +1021,7 @@ describe("ICE restart: retries and deadline", () => {
         test(`ignores the request of a replaced restart offer that ${outcome} late`, async () => {
             // Slow server: a new restart replaces this one, the old request must not touch it.
             const { server } = setupWebrtc();
-            const { webrtc } = await startDevice();
+            const { configNetwork: webrtc } = await startDevice();
             const pc = await connectTo(webrtc, T2);
             await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
             // Restart 2: its request is held.
@@ -1073,7 +1073,7 @@ describe("ICE restart: retries and deadline", () => {
     test("rebuilds the connection when the answer to its restart can't be applied", async () => {
         // The restart can't connect: don't wait for the heartbeat.
         setupWebrtc();
-        const { webrtc } = await startDevice();
+        const { configNetwork: webrtc } = await startDevice();
         const oldPc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         oldPc.setConnectionState("failed");
@@ -1103,7 +1103,7 @@ describe("ICE restart: retries and deadline", () => {
             if (pending === "hang") {
                 hangWhenClosed();
             }
-            const { webrtc } = await startDevice();
+            const { configNetwork: webrtc } = await startDevice();
             const pc = await connectTo(webrtc, T2);
             await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
             holdLocalDescription();
@@ -1128,7 +1128,7 @@ describe("ICE restart: other device without the connection", () => {
     for (const state of ["connected", "failed"]) {
         test(`opens a new connection at once when the other device asks for one (${state})`, async () => {
             setupWebrtc();
-            const { webrtc } = await startDevice();
+            const { configNetwork: webrtc } = await startDevice();
             const oldPc = await connectTo(webrtc, T2);
             await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
             if (state === "failed") {
