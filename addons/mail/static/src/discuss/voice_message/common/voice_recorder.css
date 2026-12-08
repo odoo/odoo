@@ -1,4 +1,12 @@
 .o-mail-VoiceRecorder {
+    /* As tall as a one-line input, less its my-1 margins: it keeps its size and
+       stays on the first line when the dictated text takes more lines. */
+    height: calc(
+        1em * var(--o-mail-Composer-lineHeight) +
+        2 * var(--o-mail-Composer-vPadding) -
+        2 * var(--o-bs-spacer-1)
+    );
+
     /* The pill is 4px shorter than the text input on each side: 26px in a chat
        window, too short for the vertical margins of its buttons. */
     .o_btn_circle {
@@ -43,6 +51,16 @@
             animation: o-mail-VoiceRecorder-scroll 80ms linear;
         }
     }
+}
+
+/* Up to 3 lines, like the text input, so the latest words stay in view. */
+.o-mail-VoiceRecorder-transcript {
+    max-height: calc(
+        3em * var(--o-mail-Composer-lineHeight) +
+        2 * var(--o-mail-Composer-vPadding)
+    );
+    padding: var(--o-mail-Composer-vPadding) var(--o-bs-spacer-1);
+    line-height: var(--o-mail-Composer-lineHeight);
 }
 
 /* Faded like the disabled buttons, cut to its first line out of its padding,

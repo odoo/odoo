@@ -6,6 +6,7 @@ registerComposerAction("voice-start", {
         composer.targetThread?.channel &&
         voiceRecorder() &&
         !voiceRecorder().recording &&
+        !voiceRecorder().transcribing &&
         !composer.voiceAttachment,
     icon: "mic",
     name: _t("Voice Message"),

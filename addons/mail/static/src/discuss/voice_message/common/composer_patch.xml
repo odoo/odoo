@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
     <t t-inherit="mail.Composer" t-inherit-mode="extension">
         <xpath expr="//*[hasclass('o-mail-Composer-inputContainer')]/t[@t-call='mail.Composer.quickActions']" position="before">
-            <VoiceRecorder t-if="this.voiceRecorder?.recording" composer="this.props.composer()" state="this.voiceRecorder"/>
+            <VoiceRecorder t-if="this.isVoiceRecorderBusy()" composer="this.props.composer()" state="this.voiceRecorder"/>
         </xpath>
     </t>
 </templates>

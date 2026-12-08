@@ -1271,7 +1271,8 @@ export function patchVoiceMessageAudio() {
 
 /**
  * Mocks the microphone, the audio nodes and the MP3 encoder, so that a voice message can be
- * recorded and sent as a fixed 25 kB MP3 file.
+ * recorded and sent as a fixed 25 kB MP3 file. Speech recognition is turned off, as it would
+ * listen to the real microphone.
  *
  * @param {{ holdUserMedia?: boolean }} [options] @see mockGetMedia
  * @returns {{ audio: ReturnType<typeof patchVoiceMessageAudio>, media: ReturnType<typeof mockGetMedia> }}
@@ -1279,6 +1280,7 @@ export function patchVoiceMessageAudio() {
 export function mockVoiceRecording({ holdUserMedia = false } = {}) {
     const media = mockGetMedia({ holdUserMedia });
     const audio = patchVoiceMessageAudio();
+    patch(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined });
     patch(Mp3Encoder.prototype, {
         encode() {},
         finish() {
