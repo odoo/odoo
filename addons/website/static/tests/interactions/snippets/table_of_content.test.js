@@ -141,6 +141,21 @@ test("table_of_content highlights reached header (mobile)", async () => {
     expect(checkVisibility(aEls, h2Els, wrapEl)).toEqual([true, true, false, true]);
 });
 
+test("table_of_content hidden on the current device starts and scrolls without error", async () => {
+    const { core } = await startInteractionsWithSnippet("s_table_of_content", {
+        processHTML: (html) => {
+            html.querySelector(".s_table_of_content").style.display = "none";
+            // Visible content below, so that the page can still be scrolled.
+            html.insertAdjacentHTML("beforeend", `<div style="height: 1000px;"></div>`);
+            wrapTableOfContent(html);
+        },
+    });
+    expect(core.interactions).toHaveLength(1);
+    await scroll(queryOne("#wrapwrap"), { top: 250 });
+    await animationFrame();
+    expect("a[href].active").toHaveCount(1);
+});
+
 test.tags("desktop");
 test("table_of_content updates titles position with a o_header_standard", async () => {
     const { core } = await startInteractionsWithSnippet("s_table_of_content", {

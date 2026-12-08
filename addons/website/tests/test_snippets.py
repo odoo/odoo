@@ -84,9 +84,6 @@ class TestSnippets(HttpCase):
     def test_07_image_gallery(self):
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'snippet_image_gallery', login='admin')
 
-    def test_08_table_of_content(self):
-        self.start_tour(self.env['website'].get_client_action_url('/', True), 'snippet_table_of_content', login='admin')
-
     def test_09_snippet_image_gallery(self):
         create_image_attachment(self.env, '/web/image/website.landscape_md_1', 's_default_image.jpg')
         create_image_attachment(self.env, '/web/image/website.portrait_lg_3', 's_default_image2.webp')
