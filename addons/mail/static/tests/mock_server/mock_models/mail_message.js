@@ -82,9 +82,14 @@ export class MailMessage extends models.ServerModel {
         return messageIds;
     }
 
-    _store_message_fields(res, { format_reply = true, inbox_fields = false } = {}) {
+    _store_message_fields(
+        res,
+        { format_reply = true, inbox_fields = false, own_notification_only = false } = {}
+    ) {
         /** @type {import("mock_models").MailFollowers} */
         const MailFollowers = this.env["mail.followers"];
+        /** @type {import("mock_models").MailNotification} */
+        const MailNotification = this.env["mail.notification"];
         /** @type {import("mock_models").MailThread} */
         const MailThread = this.env["mail.thread"];
         /** @type {import("mock_models").ResFake} */
@@ -144,9 +149,24 @@ export class MailMessage extends models.ServerModel {
         res.attr("write_date");
         this._store_linked_messages_fields(res);
         this._store_message_link_previews_fields(res);
-        res.for_internal_users((res) =>
-            res.many("notification_ids", "_store_notification_fields", { sudo: true })
-        );
+        if (own_notification_only) {
+            res.for_current_user((res) =>
+                res.many("notification_ids", "_store_notification_fields", {
+                    mode: "ADD",
+                    value: (m) =>
+                        MailNotification.browse(
+                            MailNotification.search([
+                                ["mail_message_id", "=", m.id],
+                                ["res_partner_id", "=", this.env.user?.partner_id],
+                            ])
+                        ),
+                })
+            );
+        } else {
+            res.for_internal_users((res) =>
+                res.many("notification_ids", "_store_notification_fields", { sudo: true })
+            );
+        }
 
         const followerByRecordAndPartner = {};
         const followerKey = (model, resId) => `${model}\x00${resId}`;

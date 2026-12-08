@@ -3493,7 +3493,7 @@ class MailThread(models.AbstractModel):
                 for pid_uid in inbox_pids_uids
             ]
             # sudo: mail.notification - creating notifications is the purpose of notify methods
-            self.env["mail.notification"].sudo().create(notif_create_values)
+            notifications = self.env["mail.notification"].sudo().create(notif_create_values)
             users = self.env["res.users"].browse(uid for _pid, uids in inbox_pids_uids for uid in uids)
             followers = Store.LazyValue(
                 lambda: (
@@ -3508,7 +3508,16 @@ class MailThread(models.AbstractModel):
                     )
                 ),
             )
-            batch_vals = {"inbox_fields": True, "followers": followers}
+            batch_vals = {
+                "followers": followers,
+                "inbox_fields": True,
+                "notifications": Store.LazyValue(lambda: notifications),
+                "own_notification_only": True,
+                "schedules": Store.LazyValue(
+                    # sudo: mail.message.schedule - reading the schedule of the notified message is allowed
+                    lambda: self.env["mail.message.schedule"].sudo().search([("mail_message_id", "=", message.id)]),
+                ),
+            }
             for user in users:
                 store = Store(
                     user,

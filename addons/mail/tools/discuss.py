@@ -753,11 +753,19 @@ class Store:
             """
             self._fn = fn
             self._value = None
+            self._grouped = {}
 
         def get(self, env) -> T:
             if self._value is None:
                 self._value = self._fn()
             return self._value.with_env(env)
+
+        def get_group(self, env, key, group):
+            """Return the records of the value whose `key` is `group`, the grouping being done
+            once for all the consumers."""
+            if key not in self._grouped:
+                self._grouped[key] = self.get(env).grouped(key)
+            return self._grouped[key].get(group, env[self._value._name]).with_env(env)
 
     class Stores(dict[object | tuple, "Store"]):
         """Lazy mapping to manage a list of Store indexed by bus target.

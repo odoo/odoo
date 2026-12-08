@@ -505,7 +505,10 @@ export class MailThread extends models.ServerModel {
                                 message_id: message.id,
                                 store_data: new Store()
                                     .add(MailMessage.browse(message.id), "_store_message_fields", {
-                                        fields_params: { inbox_fields: true },
+                                        fields_params: {
+                                            inbox_fields: true,
+                                            own_notification_only: true,
+                                        },
                                     })
                                     .as_dict(),
                             },

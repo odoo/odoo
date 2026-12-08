@@ -23,6 +23,8 @@ from odoo.addons.mail.tools.discuss import Store
 
 if typing.TYPE_CHECKING:
     from odoo.addons.mail.models.mail_followers import MailFollowers
+    from odoo.addons.mail.models.mail_message_schedule import MailMessageSchedule
+    from odoo.addons.mail.models.mail_notification import MailNotification
 
 
 _logger = logging.getLogger(__name__)
@@ -1236,6 +1238,9 @@ class MailMessage(models.Model):
         chatter_fields=False,
         inbox_fields=False,
         followers: Store.LazyValue[MailFollowers] = None,
+        notifications: Store.LazyValue[MailNotification] = None,
+        schedules: Store.LazyValue[MailMessageSchedule] = None,
+        own_notification_only=False,
     ):
         """
         :param format_reply: if True, also get data about the parent message if it exists.
@@ -1250,6 +1255,16 @@ class MailMessage(models.Model):
         :param followers: if given, use this pre-computed list of followers instead of fetching
             them. It lessen query count in some optimized use cases.
             Only applicable if ``inbox_fields`` is True.
+
+        :param notifications: if given, look for the notification of the target user in these
+            notifications instead of the notifications of each message.
+
+        :param schedules: if given, use these pre-computed schedules of the messages instead of
+            fetching them.
+
+        :param own_notification_only: if True, send only the notification of the target user,
+            added to the notifications the client already has, instead of all the notifications
+            of each message.
         """
         # sudo: mail.message - reading attachments on accessible message is allowed
         res.many(
@@ -1316,14 +1331,50 @@ class MailMessage(models.Model):
         self._store_linked_messages_fields(res)
         self._store_message_link_previews_fields(res)
 
-        res.for_internal_users(
-            # sudo - mail.notification: internal users can access notifications.
-            lambda res: res.many("notification_ids", "_store_notification_fields", sudo=True),
-        )
+        notification_by_message_and_partner = {}
+
+        def self_notification(message):
+            if message.env.user._is_public():
+                return self.env["mail.notification"]
+            if notifications is not None:
+                partner = message.env.user.partner_id
+                return notifications.get_group(message.env, "res_partner_id", partner).filtered(
+                    lambda notification: notification.mail_message_id == message,
+                )
+            if not notification_by_message_and_partner:
+                # sudo: mail.message - checking whether there is a notification for the current user is acceptable
+                for notification in self.sudo().notification_ids:
+                    notification_by_message_and_partner[
+                        notification.mail_message_id.id,
+                        notification.res_partner_id.id,
+                    ] = notification
+            return notification_by_message_and_partner.get(
+                (message.id, message.env.user.partner_id.id),
+                self.env["mail.notification"],
+            )
+
+        if own_notification_only:
+            res.for_current_user(
+                lambda res: res.many(
+                    "notification_ids",
+                    "_store_notification_fields",
+                    mode="ADD",
+                    value=self_notification,
+                ),
+            )
+        else:
+            res.for_internal_users(
+                # sudo - mail.notification: internal users can access notifications.
+                lambda res: res.many("notification_ids", "_store_notification_fields", sudo=True),
+            )
 
         scheduled_dt_by_msg = defaultdict(bool)
         if self:
-            schedulers = self.env["mail.message.schedule"].sudo().search([("mail_message_id", "in", self.ids)])
+            if schedules is not None:
+                # sudo: mail.message.schedule - reading the schedule of accessible messages is allowed
+                schedulers = schedules.get(self.env).sudo()
+            else:
+                schedulers = self.env["mail.message.schedule"].sudo().search([("mail_message_id", "in", self.ids)])
             for scheduler in schedulers:
                 scheduled_dt_by_msg[scheduler.mail_message_id.id] = scheduler.scheduled_datetime
         record_by_message = self._record_by_message()
@@ -1347,7 +1398,7 @@ class MailMessage(models.Model):
                     # sudo: mail.followers - reading followers of current partner
                     target_followers = self.env["mail.followers"].sudo().search(domain)
                 else:
-                    target_followers = followers.get(self.env)
+                    target_followers = followers.get_group(self.env, "partner_id", partner)
                 for follower in target_followers:
                     follower_by_record_and_partner[
                         self.env[follower.res_model].browse(follower.res_id),
@@ -1422,26 +1473,12 @@ class MailMessage(models.Model):
         )
 
         def needaction_fields(res):
-            def needaction(message):
-                # sudo: mail.message - checking whether there is a notification for the current user is acceptable
-                return not message.env.user._is_public() and bool(
-                    message.sudo().notification_ids.filtered(
-                        lambda n: not n.read_date
-                        and n.res_partner_id == message.env.user.partner_id,
-                    ),
-                )
-
-            def needaction_done(message):
-                # sudo: mail.message - checking whether there is a notification for the current user is acceptable
-                return not message.env.user._is_public() and bool(
-                    message.sudo().notification_ids.filtered(
-                        lambda n: n.read_date
-                        and n.res_partner_id == message.env.user.partner_id,
-                    ),
-                )
-
-            res.attr("needaction", needaction, version=False)
-            res.attr("needaction_done", needaction_done, version=False)
+            res.attr(
+                "needaction",
+                lambda m: bool(self_notification(m).filtered(lambda n: not n.read_date)),
+                version=False,
+            )
+            res.attr("needaction_done", lambda m: bool(self_notification(m).read_date), version=False)
 
         res.for_current_user(needaction_fields)
 
