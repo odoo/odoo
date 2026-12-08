@@ -9,10 +9,10 @@ from unittest.mock import patch
 
 from odoo.tests.common import HttpCase, new_test_user
 from odoo.exceptions import UserError, ValidationError
-from odoo.addons.mail.tests.common import mail_new_test_user
+from odoo.addons.mail.tests.common import MailCommon, mail_new_test_user
 
 
-class TestDiscussSubChannels(HttpCase):
+class TestDiscussSubChannels(HttpCase, MailCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -297,27 +297,81 @@ class TestDiscussSubChannels(HttpCase):
             (json.loads(notif.channel), json.loads(notif.message))
             for notif in self.env["bus.bus"].sudo().search([])
         ]
+        message = self.general_message
+        author = message.author_id
+        note = self.env.ref("mail.mt_note")
         self.assertIn(
             (
                 [self.env.cr.dbname, "discuss.channel", self.general.id],
                 {
                     "type": "mail.record/insert",
                     "payload": {
-                        "mail.message": [
-                            {
-                                "id": self.general_message.id,
-                                "linkedSubChannel": sub_channel.id,
-                            },
-                        ],
                         "discuss.channel": [
                             {
                                 "id": sub_channel.id,
                                 "last_interest_dt": fields.Datetime.to_string(
                                     sub_channel.last_interest_dt,
                                 ),
-                                "name": sub_channel.name,
+                                "name": "Hello there!",
                                 "parent_channel_id": self.general.id,
                             },
+                        ],
+                        "mail.message": self._filter_messages_fields(
+                            {
+                                "attachment_ids": [],
+                                "author_guest_id": False,
+                                "author_id": author.id,
+                                "body": ["markup", "<p>Hello there!</p>"],
+                                "create_date": fields.Datetime.to_string(message.create_date),
+                                "date": fields.Datetime.to_string(message.date),
+                                "default_subject": "General",
+                                "email_from": message.email_from,
+                                "id": message.id,
+                                "incoming_email_cc": False,
+                                "incoming_email_to": False,
+                                "linkedSubChannel": sub_channel.id,
+                                "message_link_preview_ids": [],
+                                "message_type": "notification",
+                                "model": "discuss.channel",
+                                "notification_ids": [],
+                                "parent_id": False,
+                                "partner_ids": [],
+                                "pinned_at": False,
+                                "rating_id": False,
+                                "reactions": [],
+                                "record_name": "General",
+                                "reply_to": message.reply_to,
+                                "res_id": self.general.id,
+                                "scheduledDatetime": False,
+                                "subject": False,
+                                "subtype_id": note.id,
+                                "thread": {"id": self.general.id, "model": "discuss.channel"},
+                                "write_date": fields.Datetime.to_string(message.write_date),
+                            },
+                        ),
+                        "mail.message.subtype": [{"description": False, "id": note.id}],
+                        "mail.thread": self._filter_threads_fields(
+                            {
+                                "display_name": "General",
+                                "has_mail_thread": True,
+                                "id": self.general.id,
+                                "model": "discuss.channel",
+                                "rating_avg": 0.0,
+                                "rating_count": 0,
+                            },
+                        ),
+                        "res.partner": [
+                            {
+                                "avatar_128_access_token": author._get_avatar_128_access_token(),
+                                "id": author.id,
+                                "is_company": False,
+                                "main_user_id": author.main_user_id.id,
+                                "name": "OdooBot",
+                                "write_date": fields.Datetime.to_string(author.write_date),
+                            },
+                        ],
+                        "res.users": [
+                            {"id": author.main_user_id.id, "partner_id": author.id, "share": False},
                         ],
                     },
                 },
