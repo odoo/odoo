@@ -1,3 +1,4 @@
+import { signal } from "@odoo/owl";
 import { CrmSearchModel } from "@crm/views/crm_search_model";
 import { Domain } from "@web/core/domain";
 import { makeContext } from "@web/core/context";
@@ -13,12 +14,19 @@ import {
 
 export class ForecastSearchModel extends CrmSearchModel {
     /**
+     * The forecast start imported from another view, kept until the search
+     * changes so that switching view keeps the same start.
+     */
+    importedForecastStart = signal(null);
+
+    /**
      * @override
      */
     exportState() {
         const state = super.exportState();
+        const forecastField = this.globalContext().forecast_field;
         state.forecast = {
-            forecastStart: this.forecastStart,
+            forecastStart: forecastField ? this._getForecastStart(forecastField) : null,
         };
         return state;
     }
@@ -32,7 +40,7 @@ export class ForecastSearchModel extends CrmSearchModel {
         const searchItem = this.searchItems[searchItemId];
         const context = makeContext([searchItem.context || {}]);
         if (context.forecast_filter) {
-            const forecastField = this.globalContext.forecast_field;
+            const forecastField = this.globalContext().forecast_field;
             const forecastStart = this._getForecastStart(forecastField);
             const forecastDomain = [
                 "|",
@@ -50,20 +58,21 @@ export class ForecastSearchModel extends CrmSearchModel {
      * @returns {string}
      */
     _getForecastStart(forecastField) {
-        if (!this.forecastStart) {
-            const { type } = this.searchViewFields[forecastField];
-            const groupBy = this.groupBy;
-            const firstForecastGroupBy = groupBy.find((gb) => gb.includes(forecastField));
-            let granularity = "month";
-            if (firstForecastGroupBy) {
-                granularity = firstForecastGroupBy.split(":")[1] || "month";
-            } else if (groupBy.length) {
-                granularity = "day";
-            }
-            const startDateTime = luxon.DateTime.now().startOf(granularity);
-            this.forecastStart = type === "datetime" ? serializeDateTime(startDateTime) : serializeDate(startDateTime);
+        const importedForecastStart = this.importedForecastStart();
+        if (importedForecastStart) {
+            return importedForecastStart;
         }
-        return this.forecastStart;
+        const { type } = this.searchViewFields[forecastField];
+        const groupBy = this.groupBy;
+        const firstForecastGroupBy = groupBy.find((gb) => gb.includes(forecastField));
+        let granularity = "month";
+        if (firstForecastGroupBy) {
+            granularity = firstForecastGroupBy.split(":")[1] || "month";
+        } else if (groupBy.length) {
+            granularity = "day";
+        }
+        const startDateTime = luxon.DateTime.now().startOf(granularity);
+        return type === "datetime" ? serializeDateTime(startDateTime) : serializeDate(startDateTime);
     }
 
     /**
@@ -72,15 +81,25 @@ export class ForecastSearchModel extends CrmSearchModel {
     _importState(state) {
         super._importState(...arguments);
         if (state.forecast) {
-            this.forecastStart = state.forecast.forecastStart;
+            this.importedForecastStart.set(state.forecast.forecastStart);
         }
     }
 
     /**
      * @override
      */
-    _reset() {
-        super._reset();
-        this.forecastStart = null;
+    reload() {
+        this.importedForecastStart.set(null);
+        return super.reload(...arguments);
+    }
+
+    /**
+     * @override
+     */
+    _notify() {
+        if (!this.blockNotification) {
+            this.importedForecastStart.set(null);
+        }
+        return super._notify(...arguments);
     }
 }

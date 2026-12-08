@@ -26,8 +26,8 @@ const BUTTON_CONFIG = {
 };
 
 function getButtonConfig(searchModel) {
-    const { globalContext, context } = searchModel;
-    const defaultMoveType = context.default_move_type || "";
+    const globalContext = searchModel.globalContext();
+    const defaultMoveType = searchModel.context.default_move_type || "";
     for (const buttonConfig of Object.values(BUTTON_CONFIG)) {
         if (globalContext[buttonConfig.field] || defaultMoveType.startsWith(buttonConfig.moveTypePrefix)) {
             return buttonConfig;
@@ -52,9 +52,9 @@ async function getRelevantJournalIds(searchModel, buttonConfig = getButtonConfig
         return [];
     }
 
-    const journalId = searchModel.globalContext.default_journal_id;
+    const journalId = searchModel.globalContext().default_journal_id;
     if (journalId) {
-        if (searchModel.globalContext[buttonConfig.field]) {
+        if (searchModel.globalContext()[buttonConfig.field]) {
             return [journalId];
         }
 

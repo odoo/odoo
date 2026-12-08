@@ -29,6 +29,12 @@ async function mountLunchView() {
     return mountView({
         type: "kanban",
         resModel: "lunch.product",
+        searchViewArch: `
+            <search>
+                <searchpanel>
+                    <field name="location_id" select="multi" enable_counters="1"/>
+                </searchpanel>
+            </search>`,
         arch: `
             <kanban js_class="lunch_kanban">
                 <templates>
@@ -46,12 +52,13 @@ class Product extends models.Model {
 
     name = fields.Char();
     is_available_at = fields.Integer({ string: "Available" });
+    location_id = fields.Many2one({ relation: "lunch.location" });
     price = fields.Float();
 
     _records = [
-        { id: 1, name: "Big Plate", is_available_at: 1, price: 4.95 },
-        { id: 2, name: "Small Plate", is_available_at: 2, price: 6.99 },
-        { id: 3, name: "Just One Plate", is_available_at: 2, price: 5.87 },
+        { id: 1, name: "Big Plate", is_available_at: 1, location_id: 1, price: 4.95 },
+        { id: 2, name: "Small Plate", is_available_at: 2, location_id: 2, price: 6.99 },
+        { id: 3, name: "Just One Plate", is_available_at: 2, location_id: 2, price: 5.87 },
     ];
 }
 
@@ -97,12 +104,14 @@ onRpc("/lunch/user_location_get", function () {
 });
 onRpc("/lunch/infos", () => lunchInfos);
 
-test("Basic rendering", async () => {
+test("a user opens the lunch app and sees the products of their location", async () => {
     await mountLunchView();
 
     expect(".o_lunch_banner").toHaveCount(1);
     expect(".o_lunch_content .alert").toHaveCount(0);
-    expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(1);
+    expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveText("Big Plate\n4.95", {
+        message: "only the product available at the location of the user is shown",
+    });
     expect(".o_lunch_banner .lunch_user span").toHaveText("Johnny Hache");
 });
 

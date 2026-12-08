@@ -39,7 +39,7 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
             "purchase.order",
             "action_purchase_order_suggest",
             [this.props.context.product_catalog_order_id],
-            { context: searchModel.globalContext }
+            { context: searchModel.globalContext() }
         );
         searchModel.toggleFilters(["suggested", "products_in_purchase_order"], true);
         searchModel.trigger("section-subtotal-change", {
