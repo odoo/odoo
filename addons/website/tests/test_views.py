@@ -641,6 +641,35 @@ class TestViewSaving(TestViewSavingCommon):
             h.DIV(h.P('Hello World'), h.SPAN({'t-field': 'partner.phone'})),
         )
 
+    def test_save_t_field_options(self):
+        """ The options of a t-field (`t-options` and `t-options-*`) must be
+        kept after a render / save round trip of the view section containing
+        the field. """
+        partner = self.env['res.partner'].create({'name': 'Test Partner', 'phone': '+32 000 00 00'})
+        for field_attrs in (
+            {},
+            {'t-options': "{'widget': 'char'}"},
+            {'t-options-widget': "'char'"},
+            {'t-options': "{'widget': 'char'}", 't-options-null_text': "'N/A'"},
+        ):
+            with self.subTest(field_attrs=field_attrs):
+                field_arch = h.SPAN({'t-field': 'partner.phone', **field_attrs})
+                field_arch_string = ET.tostring(field_arch, encoding='unicode')
+                view = self.env['ir.ui.view'].create({
+                    'name': 'Test t-field options',
+                    'type': 'qweb',
+                    'arch': f'<div><p>Hello World</p>{field_arch_string}</div>',
+                })
+
+                rendered = self.env['ir.qweb'].with_context(inherit_branding=True)._render(view.id, {'partner': partner})
+                [div] = html.fromstring(str(rendered)).xpath('//div')
+
+                view.save(value=html.tostring(div, encoding='unicode'), xpath='/div')
+                self.eq(
+                    ET.fromstring(view.arch),
+                    h.DIV(h.P('Hello World'), h.SPAN({'t-field': 'partner.phone', **field_attrs})),
+                )
+
     def test_save_view_delay_translations(self):
         self.env['res.lang']._activate_lang('fr_FR')
         view = self.env['ir.ui.view'].create({
