@@ -5,7 +5,7 @@ export const ProjectTaskModelMixin = (T) =>
     class ProjectTaskModelMixin extends T {
         _processSearchDomain(domain) {
             const { my_tasks, subtask_action, activity_action } =
-                this.env.searchModel.globalContext;
+                this.env.searchModel.globalContext();
             const showSubtasks =
                 my_tasks ||
                 subtask_action ||

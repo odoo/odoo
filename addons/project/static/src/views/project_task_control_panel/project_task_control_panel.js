@@ -14,7 +14,7 @@ export class ProjectTaskControlPanel extends ControlPanel {
     }
 
     get showTaskOptions() {
-        const context = this.env.searchModel.globalContext;
+        const context = this.env.searchModel.globalContext();
         return (
             !context.my_tasks &&
             !context.activity_action &&

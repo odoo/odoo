@@ -39,11 +39,11 @@ export class AddToBoard extends Component {
     //---------------------------------------------------------------------
 
     async addToBoard() {
-        const { domain, globalContext } = this.env.searchModel;
+        const { domain } = this.env.searchModel;
         const { context, groupBys, orderBy } = this.env.searchModel.getPreFavoriteValues();
         const contextToSave = {
             ...Object.fromEntries(
-                Object.entries(globalContext).filter(
+                Object.entries(this.env.searchModel.globalContext()).filter(
                     (entry) => !entry[0].startsWith("search_default_")
                 )
             ),

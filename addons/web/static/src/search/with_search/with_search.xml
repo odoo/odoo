@@ -2,13 +2,12 @@
 <templates xml:space="preserve">
 
   <t t-name="web.WithSearch">
-    <t t-set="searchParams" t-value="this.getSearchParams()"/>
     <t t-call-slot="default"
-      context="searchParams.context"
-      domain="searchParams.domain"
-      groupBy="searchParams.groupBy"
-      orderBy="searchParams.orderBy"
-      display="searchParams.display"/>
+      context="this.searchModel.searchParams().context"
+      domain="this.searchModel.searchParams().domain"
+      groupBy="this.searchModel.searchParams().groupBy"
+      orderBy="this.searchModel.searchParams().orderBy"
+      display="this.searchModel.searchParams().display"/>
   </t>
 
 </templates>
