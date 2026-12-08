@@ -1,6 +1,6 @@
 from odoo.tests import common
 
-from odoo.addons.website.tools import add_seo_rels_to_links
+from odoo.addons.website.tools import add_seo_rels_to_links, text_from_html
 
 
 class TestWebsiteSeoRels(common.TransactionCase):
@@ -113,3 +113,24 @@ class TestWebsiteSeoRels(common.TransactionCase):
             '<p><a href="//my-website.com.evil.com" rel="nofollow noopener noreferrer ugc">B</a></p>'
             '<p><a href="/shop">C</a></p>',
         )
+
+
+class TestTextFromHtml(common.TransactionCase):
+    def test_text_from_html(self):
+        cases = [
+            # HTML entities
+            ('Fish &amp; chips&nbsp; for two people&nbsp; with &lt;sauce&gt;', 'Fish & chips for two people with <sauce>'),
+            ('Price&nbsp;100&nbsp;€ &amp; more', 'Price 100 € & more'),
+            # Inline elements are part of the same words
+            ('Ultra<b>comfy</b> chair', 'Ultracomfy chair'),
+            ('see <a href="/shop">our shop</a>.', 'see our shop.'),
+            ('2 m<sup>2</sup>', '2 m2'),
+            # Blocks and line breaks are separated
+            ('<h2>Title</h2><p>First line<br>Second line</p><ul><li>One</li><li>Two</li></ul>', 'Title First line Second line One Two'),
+            # Removed elements keep the text that follows them
+            ('<p>Hello<style>p { color: red; }</style> world</p>', 'Hello world'),
+            ('<a href="/map"><svg xmlns="http://www.w3.org/2000/svg"><text>Icon</text></svg>Get directions</a>', 'Get directions'),
+        ]
+        for html_fragment, expected in cases:
+            with self.subTest(html_fragment=html_fragment):
+                self.assertEqual(text_from_html(html_fragment, collapse_whitespace=True), expected)
