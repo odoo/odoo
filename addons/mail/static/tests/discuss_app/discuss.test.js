@@ -466,7 +466,7 @@ test("receive new needaction messages", async () => {
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
     await contains(".o-mail-MessagingMenu-tab:has(:text('Notifications')):not(:has(.badge))");
-    await contains(".o-mail-MessagingMenuItem", { count: 0 });
+    await contains(".o-mail-MessageInCard", { count: 0 });
     // simulate receiving a new needaction message
     const messageId_1 = pyEnv["mail.message"].create({
         author_id: partnerId,
@@ -491,8 +491,8 @@ test("receive new needaction messages", async () => {
             .as_dict(),
     });
     await contains(".o-mail-MessagingMenu-tab:has(:text('Notifications')):has(.badge:text(1))");
-    await contains(".o-mail-MessagingMenuItem");
-    await contains(".o-mail-MessagingMenuItem:has(:text('Frodo Baggins: not empty 1'))");
+    await contains(".o-mail-MessageInCard");
+    await contains(".o-mail-MessageInCard:has(:text('not empty 1'))");
     // simulate receiving a new needaction message
     const messageId_2 = pyEnv["mail.message"].create({
         author_id: partnerId,
@@ -516,9 +516,9 @@ test("receive new needaction messages", async () => {
             .as_dict(),
     });
     await contains(".o-mail-MessagingMenu-tab:has(:text('Notifications')):has(.badge:text(2))");
-    await contains(".o-mail-MessagingMenuItem", { count: 2 });
-    await contains(".o-mail-MessagingMenuItem:has(:text('Frodo Baggins: not empty 1'))");
-    await contains(".o-mail-MessagingMenuItem:has(:text('Frodo Baggins: not empty 2'))");
+    await contains(".o-mail-MessageInCard", { count: 2 });
+    await contains(".o-mail-MessageInCard:has(:text('not empty 1'))");
+    await contains(".o-mail-MessageInCard:has(:text('not empty 2'))");
 });
 
 test("receive a message that is not linked to thread", async () => {
@@ -527,7 +527,7 @@ test("receive a message that is not linked to thread", async () => {
     const partnerId = pyEnv["res.partner"].create({ name: "Frodo Baggins" });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
-    await contains(".o-mail-MessagingMenuItem", { count: 0 });
+    await contains(".o-mail-MessageInCard", { count: 0 });
     // simulate receiving a new needaction message that is not linked to thread
     const messageId_1 = pyEnv["mail.message"].create({
         author_id: partnerId,
@@ -550,8 +550,8 @@ test("receive a message that is not linked to thread", async () => {
             .as_dict(),
     });
     await contains("button:has(:text('Notifications'))", { contains: [".badge:text('1')"] });
-    await contains(".o-mail-MessagingMenuItem");
-    await contains(".o-mail-MessagingMenuItem:has(:text('needaction message'))");
+    await contains(".o-mail-MessageInCard");
+    await contains(".o-mail-MessageInCard:has(:text('needaction message'))");
 });
 
 test("basic rendering: sidebar", async () => {
@@ -858,28 +858,28 @@ test("Unfollow message", async function () {
     );
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
-    await contains(".o-mail-MessagingMenuItem", { count: 3 });
-    await click(
-        ".o-mail-MessagingMenuItem:has(:text('Thread followed')):eq(0) [title='Message Actions']"
-    );
+    await contains(".o-mail-MessageInCard", { count: 3 });
+    await click("[title='Message Actions']", {
+        parent: [".o-mail-MessageInCard:has(:text('Thread followed')):eq(0)"],
+    });
     await contains(".o-dropdown-item:contains('Unfollow')");
-    await click(
-        ".o-mail-MessagingMenuItem:has(:text('Thread followed')):eq(1) [title='Message Actions']"
-    );
+    await click("[title='Message Actions']", {
+        parent: [".o-mail-MessageInCard:has(:text('Thread followed')):eq(1)"],
+    });
     await contains(".o-dropdown-item:contains('Unfollow')");
-    await click(
-        ".o-mail-MessagingMenuItem:has(:text('Thread not followed')) [title='Message Actions']"
-    );
+    await click("[title='Message Actions']", {
+        parent: [".o-mail-MessageInCard:has(:text('Thread not followed'))"],
+    });
     await contains(".o-dropdown-item:contains('Unfollow')", { count: 0 });
-    await click(
-        ".o-mail-MessagingMenuItem:has(:text('Thread followed')):eq(0) [title='Message Actions']"
-    );
+    await click("[title='Message Actions']", {
+        parent: [".o-mail-MessageInCard:has(:text('Thread followed')):eq(0)"],
+    });
     await click(".o-dropdown-item:contains('Unfollow')");
     // Unfollowing message 0 marks all messages of the thread as read -> All messages on 'Thread followed' removed
-    await contains(".o-mail-MessagingMenuItem");
-    await click(
-        ".o-mail-MessagingMenuItem:has(:text('Thread not followed')) [title='Message Actions']"
-    );
+    await contains(".o-mail-MessageInCard");
+    await click("[title='Message Actions']", {
+        parent: [".o-mail-MessageInCard:has(:text('Thread not followed'))"],
+    });
     await contains(".o-dropdown-item:contains('Unfollow')", { count: 0 });
 });
 
@@ -916,12 +916,12 @@ test("messages marked as read leave the unread filter but remain in the full inb
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
     await contains("button.active:has(:text('Notifications'))");
     await contains("button.o-active:text('Unread')");
-    await contains(".o-mail-MessagingMenuItem", { count: 2 });
+    await contains(".o-mail-MessageInCard", { count: 2 });
     await click("button:text('Mark all read')");
     await contains("button.active:has(:text('Notifications'))");
     await contains(".o-mail-MessagingMenuEmpty:has(:text('You\\'re all caught up!'))");
     await click("button:text('All')");
-    await contains(".o-mail-MessagingMenuItem", { count: 2 });
+    await contains(".o-mail-MessageInCard", { count: 2 });
 });
 
 test("mark a single message as read removes it from the unread filter but keeps it in the full inbox", async () => {
@@ -952,17 +952,14 @@ test("mark a single message as read removes it from the unread filter but keeps 
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
     await contains("button.active:has(:text('Notifications'))");
-    await contains(".o-mail-MessagingMenuItem", { count: 2 });
-    await click(
-        ".o-mail-MessagingMenuItem:has(:text('You: not empty 1')) [title='Message Actions']"
-    );
-    await click("button:text('Mark as Read')");
-    await contains(".o-mail-MessagingMenuItem", { count: 1 });
-    await contains(".o-mail-MessagingMenuItem:has(:text('You: not empty 2'))");
+    await contains(".o-mail-MessageInCard", { count: 2 });
+    await click(".o-mail-MessageInCard:has(:text('not empty 1')) button:text('Mark as read')");
+    await contains(".o-mail-MessageInCard", { count: 1 });
+    await contains(".o-mail-MessageInCard:has(:text('not empty 2'))");
     await click("button:text('All')");
-    await contains(".o-mail-MessagingMenuItem", { count: 2 });
-    await contains(".o-mail-MessagingMenuItem:has(:text('You: not empty 1'))");
-    await contains(".o-mail-MessagingMenuItem:has(:text('You: not empty 2'))");
+    await contains(".o-mail-MessageInCard", { count: 2 });
+    await contains(".o-mail-MessageInCard:has(:text('not empty 1'))");
+    await contains(".o-mail-MessageInCard:has(:text('not empty 2'))");
 });
 
 test("full inbox shows all messages after marking all as read and clearing the unread filter", async () => {
@@ -981,12 +978,104 @@ test("full inbox shows all messages after marking all as read and clearing the u
     }
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
-    await contains(".o-mail-MessagingMenuItem", { count: 20 });
+    await contains(".o-mail-MessageInCard", { count: 20 });
     await click("button:text('Mark all read')");
     await contains(".o-mail-MessagingMenuEmpty:has(:text('You\\'re all caught up!'))");
     await click("button:text('All')");
     await scroll(".o-mail-MessagingMenu-tabContent", "bottom");
-    await contains(".o-mail-MessagingMenuItem", { count: 40 });
+    await contains(".o-mail-MessageInCard", { count: 40 });
+});
+
+test("notification cards:messages are grouped by day from newest to oldest", async () => {
+    mockDate("2023-01-03 12:00:00");
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write(serverState.userId, { notification_type: "inbox" });
+    const messageIds = pyEnv["mail.message"].create([
+        { body: "today message 1", needaction: true },
+        { body: "today message 2", needaction: true },
+        { body: "old message", date: "2019-04-20 10:00:00", needaction: true },
+    ]);
+    pyEnv["mail.notification"].create(
+        messageIds.map((messageId) => ({
+            mail_message_id: messageId,
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        }))
+    );
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
+    await contains(".o-mail-MessageInCard", { count: 3 });
+    await contains(".o-mail-DateSection", { count: 2 });
+    await contains(".o-mail-DateSection:text('Today')");
+    await contains(".o-mail-DateSection:text('Apr 20, 2019')", {
+        after: [".o-mail-DateSection:text('Today')"],
+    });
+});
+
+test("notification cards:open document from a card opens the related record", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write(serverState.userId, { notification_type: "inbox" });
+    const partnerId = pyEnv["res.partner"].create({ name: "Card Partner" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "Open this document",
+        model: "res.partner",
+        needaction: true,
+        res_id: partnerId,
+    });
+    pyEnv["mail.notification"].create({
+        mail_message_id: messageId,
+        notification_type: "inbox",
+        res_partner_id: serverState.partnerId,
+    });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
+    await click("button:text('Open document')", {
+        parent: [".o-mail-MessageInCard:has(:text('Open this document'))"],
+    });
+    await contains(".o_form_view .o_last_breadcrumb_item:text('Card Partner')");
+});
+
+test("notification cards:mark a message as read from its card", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write(serverState.userId, { notification_type: "inbox" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "unread message",
+        needaction: true,
+    });
+    pyEnv["mail.notification"].create({
+        mail_message_id: messageId,
+        notification_type: "inbox",
+        res_partner_id: serverState.partnerId,
+    });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
+    await contains(".o-mail-MessageInCard:has(:text('unread message'))");
+    await click("button:text('Mark as read')", {
+        parent: [".o-mail-MessageInCard:has(:text('unread message'))"],
+    });
+    await contains(".o-mail-MessageInCard", { count: 0 });
+    await click("button:text('All')");
+    await contains(".o-mail-MessageInCard:has(:text('unread message'))");
+});
+
+test("notification cards:message without thread cannot open a document", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write(serverState.userId, { notification_type: "inbox" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "message without thread",
+        needaction: true,
+    });
+    pyEnv["mail.notification"].create({
+        mail_message_id: messageId,
+        notification_type: "inbox",
+        res_partner_id: serverState.partnerId,
+    });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
+    await contains(".o-mail-MessageInCard:has(:text('message without thread'))");
+    await contains(".o-mail-MessageInCard button:text('Mark as read')");
+    await contains(".o-mail-MessageInCard button:text('Open document')", { count: 0 });
+    await contains(".o-mail-MessageInCard a", { count: 0 });
 });
 
 test("post a simple message", async () => {

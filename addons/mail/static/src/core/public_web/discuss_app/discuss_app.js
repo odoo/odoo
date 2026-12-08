@@ -43,6 +43,13 @@ export class Discuss extends Component {
         this.orm = useService("orm");
         this.effect = usePlugin(EffectPlugin);
         this.ui = useService("ui");
+        this.isNotificationCards = computed(
+            () =>
+                !this.ui.isSmall &&
+                this.props.hasSidebar &&
+                this.store.discuss.hasRestoredThread &&
+                Boolean(this.store.messagingMenu.notificationTab?.eq(this.menuState().activeTab))
+        );
         useSubEnv({
             inDiscussApp: true,
             messageHighlight: this.messageHighlight,

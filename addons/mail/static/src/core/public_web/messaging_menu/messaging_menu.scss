@@ -1,6 +1,21 @@
 .o-mail-MessagingMenu {
     background-color: var(--mail-MessagingMenu-bg, $o-view-background-color);
     border-color: var(--mail-MessagingMenu-borderColor, $border-color) !important;
+
+    &.o-cards {
+        --mail-MessagingMenu-bg: #{$o-webclient-background-color};
+
+        .o-mail-MessagingMenu-searchContainer,
+        .o-mail-MessagingMenu-tabContent > * {
+            align-self: center;
+            width: 100%;
+            max-width: map-get($grid-breakpoints, md);
+        }
+
+        .o-mail-MessagingMenu-tabContent {
+            padding-bottom: map-get($spacers, 3);
+        }
+    }
 }
 
 .o-mail-NotificationItem-counterArea:not(:empty) {
