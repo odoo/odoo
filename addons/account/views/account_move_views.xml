@@ -169,7 +169,7 @@
                     <field name="partner_id" optional="show" readonly="move_type != 'entry'"/>
                     <field name="ref" optional="hide" readonly="False"/>
                     <field name="product_id" readonly="1" optional="hide"/>
-                    <field name="label" optional="show" readonly="1"/>
+                    <field name="label" optional="show" readonly="1" class="text-nowrap"/>
                     <field name="name" optional="hide"/>
                     <field name="analytic_distribution"
                            widget="analytic_distribution"
@@ -419,7 +419,7 @@
                     <field name="move_name" string="Journal Entry" widget="open_move_widget"/>
                     <field name="partner_id" optional="show" readonly="move_type != 'entry'"/>
                     <field name="ref" readonly="False"/>
-                    <field name="label" optional="show" readonly="1"/>
+                    <field name="label" optional="show" readonly="1" class="text-nowrap"/>
                     <field name="name" optional="hide"/>
                     <field name="discount_amount_currency" string="Discount Amount" optional="show" invisible="not discount_amount_currency"/>
                     <field name="residual_at_date" sum="Total Residual at date" string="Residual" readonly="1" invisible="not is_account_reconcile"/>
