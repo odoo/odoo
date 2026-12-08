@@ -28,7 +28,7 @@
                         </div>
                         <div class="o_so_order_body pt-3 border-top">
                             <div
-                                t-foreach="order.lines"
+                                t-foreach="this.getLinesToDisplay(order)"
                                 t-as="line"
                                 t-key="line.uuid"
                                 class="o_self_order_item_card position-relative d-flex align-items-start w-100 mb-2"
@@ -64,6 +64,11 @@
                                 <div class="ms-auto border-top">
                                     <table class="table table-sm table-borderless mb-0 py-3">
                                         <tbody>
+                                            <t t-set="service_fee" t-value="this.getServiceFeePrice(order)"/>
+                                            <tr t-if="service_fee" class="o_self_service_fee text-end text-muted">
+                                                <th class="pt-2 pb-0 pe-0 fw-normal">Service fee:</th>
+                                                <th class="pt-2 pb-0 pe-0 fw-normal o-so-tabular-nums" t-if="!this.selfOrder.priceLoading" t-out="this.selfOrder.formatMonetary(service_fee)"/>
+                                            </tr>
                                             <tr class="text-end">
                                                 <th class="pt-2 pb-0 pe-0">Total:</th>
                                                 <th class="pt-2 pb-0 pe-0 o-so-tabular-nums" t-if="!this.selfOrder.priceLoading" t-out="this.selfOrder.formatMonetary(order.amount_total)"/>

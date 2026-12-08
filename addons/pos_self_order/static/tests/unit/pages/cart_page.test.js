@@ -3,7 +3,7 @@ import { animationFrame } from "@odoo/hoot-dom";
 import { contains, mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { CartPage } from "@pos_self_order/app/pages/cart_page/cart_page";
 import { EatingLocationPage } from "@pos_self_order/app/pages/eating_location_page/eating_location_page";
-import { setupSelfPosEnv, getFilledSelfOrder, addComboProduct } from "../utils";
+import { setupSelfPosEnv, getFilledSelfOrder, addComboProduct, setServiceFee } from "../utils";
 import { definePosSelfModels } from "../data/generate_model_definitions";
 import { ChooseComboPopup } from "@pos_self_order/app/components/choose_combo_popup/choose_combo_popup";
 import { NumberPopup } from "@pos_self_order/app/components/number_popup/number_popup";
@@ -526,4 +526,35 @@ test("sendDraftOrderToServer syncs tip even when order.changes is empty (extra s
     expect(tipLine.id).toBeOfType("number"); // synced to server
     expect(order.lines.some((l) => l.isTipLine())).toBe(true);
     expect(store.models["pos.order"].length).toBe(1);
+});
+
+test("service fee split over several tax rates shows once above the total", async () => {
+    const store = await setupSelfPosEnv();
+    // TEST (15%) and TEST 2 (25%): the fee is stored as one line per tax rate
+    const order = await getFilledSelfOrder(store);
+    setServiceFee(store);
+    await mountWithCleanup(CartPage, {});
+
+    expect(order.serviceFeeLines).toHaveLength(2);
+    expect(".product-cart-item").toHaveCount(2);
+    expect(".o_self_service_fee").toHaveText("Service fee: $ 0.70");
+});
+
+test("service fee on a single tax rate shows above the total", async () => {
+    const store = await setupSelfPosEnv();
+    await store.addToCart(store.models["product.template"].get(5), 1);
+    setServiceFee(store);
+    await mountWithCleanup(CartPage, {});
+
+    expect(store.currentOrder.serviceFeeLines).toHaveLength(1);
+    expect(".product-cart-item").toHaveCount(1);
+    expect(".o_self_service_fee").toHaveText("Service fee: $ 0.70");
+});
+
+test("no service fee row without a service fee", async () => {
+    const store = await setupSelfPosEnv();
+    await getFilledSelfOrder(store);
+    await mountWithCleanup(CartPage, {});
+
+    expect(".o_self_service_fee").toHaveCount(0);
 });
