@@ -343,7 +343,6 @@ class SaleOrder(models.Model):
         return {
             **super()._get_action_add_from_catalog_extra_context(),
             "warehouse_id": self.warehouse_id.id,
-            "display_stock": True,
         }
 
     def _get_product_catalog_product_data(self, product, **kwargs) -> dict:
