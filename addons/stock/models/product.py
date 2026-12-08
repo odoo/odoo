@@ -48,7 +48,7 @@ class ProductProduct(models.Model):
     stock_move_ids = fields.One2many('stock.move', 'product_id') # used to compute quantities
     qty_available = fields.Float(
         'Quantity On Hand', compute='_compute_quantities', search='_search_qty_available',
-        inverse='_inverse_qty_available', digits='Product Unit', compute_sudo=False, store=False,
+        inverse='_inverse_qty_available', decimal_places='Product Unit', compute_sudo=False, store=False,
         company_dependent=False,
         help="Current quantity of products.\n"
              "In a context with a single Stock Location, this includes "
@@ -72,7 +72,7 @@ class ProductProduct(models.Model):
              "with 'internal' type.")
     free_qty = fields.Float(
         'Free To Use Quantity ', compute='_compute_quantities', search='_search_free_qty',
-        digits='Product Unit', compute_sudo=False,
+        decimal_places='Product Unit', compute_sudo=False,
         help="Available quantity (computed as Quantity On Hand "
              "- reserved quantity)\n"
              "In a context with a single Stock Location, this includes "
@@ -855,7 +855,7 @@ class ProductTemplate(models.Model):
     description_pickingin = fields.Text('Description on Receptions', translate=True)
     qty_available = fields.Float(
         'Quantity On Hand', compute='_compute_quantities', search='_search_qty_available',
-        inverse='_inverse_qty_available', compute_sudo=False, digits='Product Unit')
+        inverse='_inverse_qty_available', compute_sudo=False, decimal_places='Product Unit')
     # The goal of these fields is to be able to put some keys in context from search view in order
     # to influence computed field.
     location_id = fields.Many2one('stock.location', 'Location', store=False)

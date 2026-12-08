@@ -53,15 +53,15 @@ class MrpWorkorder(models.Model):
     priority = fields.Selection(related='production_id.priority')
     qty_producing = fields.Float(
         compute='_compute_qty_producing', inverse='_set_qty_producing',
-        string='Currently Produced Quantity', digits='Product Unit')
-    qty_remaining = fields.Float('Quantity To Be Produced', compute='_compute_qty_remaining', digits='Product Unit')
+        string='Currently Produced Quantity', decimal_places='Product Unit')
+    qty_remaining = fields.Float('Quantity To Be Produced', compute='_compute_qty_remaining', decimal_places='Product Unit')
     qty_produced = fields.Float(
         'Quantity Done', default=0.0,
-        digits='Product Unit',
+        decimal_places='Product Unit',
         copy=False,
         tracking=True,
         help="Quantity already processed in this work order. If continuous production is active on the bill of materials, recording quantities will unblock the next operation.")
-    qty_ready = fields.Float('Quantity Ready', compute='_compute_qty_ready', digits='Product Unit')
+    qty_ready = fields.Float('Quantity Ready', compute='_compute_qty_ready', decimal_places='Product Unit')
     is_produced = fields.Boolean(string="Has Been Produced",
         compute='_compute_is_produced')
     state = fields.Selection([
@@ -87,7 +87,7 @@ class MrpWorkorder(models.Model):
         inverse='_set_dates',
         store=True, copy=False)
     duration_expected = fields.Float(
-        'Expected Duration', digits=(16, 2), compute='_compute_duration_expected',
+        'Expected Duration', decimal_places=2, compute='_compute_duration_expected',
         readonly=False, store=True, tracking=True)  # in minutes
     duration = fields.Float(
         'Real Duration', compute='_compute_duration', inverse='_set_duration',
@@ -98,7 +98,7 @@ class MrpWorkorder(models.Model):
     duration_percent = fields.Integer(
         'Duration Deviation (%)', compute='_compute_duration',
         aggregator="avg", readonly=True, store=True)
-    progress = fields.Float('Progress Done (%)', digits=(16, 2), compute='_compute_progress')
+    progress = fields.Float('Progress Done (%)', decimal_places=2, compute='_compute_progress')
 
     operation_id = fields.Many2one(
         'mrp.routing.workcenter', 'Operation', check_company=True, index='btree_not_null')
@@ -130,7 +130,7 @@ class MrpWorkorder(models.Model):
         string='Cost', compute='_compute_cost', store=True, aggregator="sum",
         help="Total real cost of the work order based on duration and hourly cost.")
     production_date = fields.Datetime('Production Date', compute='_compute_production_date', store=True)
-    qty_reported_from_previous_wo = fields.Float('Carried Quantity', digits='Product Unit', copy=False,
+    qty_reported_from_previous_wo = fields.Float('Carried Quantity', decimal_places='Product Unit', copy=False,
         help="The quantity already produced awaiting allocation in the backorders chain.")
     is_planned = fields.Boolean(compute='_compute_is_planned')
     allow_workorder_dependencies = fields.Boolean(related='production_id.allow_workorder_dependencies')
@@ -151,7 +151,7 @@ class MrpWorkorder(models.Model):
     decoration_dates = fields.Char(compute='_compute_decoration_dates')  # technical: used in views only
     picking_type_id = fields.Many2one(related='production_id.picking_type_id')
     properties = fields.Properties('Properties', definition='picking_type_id.wo_properties_definition', copy=True)
-    qty_to_produce = fields.Float('Quantity To Produce', digits='Product Unit', compute='_compute_qty_to_produce',
+    qty_to_produce = fields.Float('Quantity To Produce', decimal_places='Product Unit', compute='_compute_qty_to_produce',
         help="The quantity to produce in this workorder in the backorders chain.")
     backorder_count = fields.Integer("Count of linked backorders", compute='_compute_backorder')
 

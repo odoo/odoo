@@ -437,7 +437,7 @@ class AccountMoveLine(models.Model):
     quantity = fields.Float(
         string='Quantity',
         compute='_compute_quantity', store=True, readonly=False, precompute=True,
-        digits='Product Unit',
+        decimal_places='Product Unit',
         help="The optional quantity expressed by this line, eg: number of product sold. "
              "The quantity is not a legal requirement but is very useful for some reports.",
     )
@@ -1182,8 +1182,8 @@ class AccountMoveLine(models.Model):
                 SELECT
                     part.debit_move_id AS line_id,
                     'debit' AS flag,
-                    COALESCE(SUM(part.amount), 0.0) AS amount,
-                    ROUND(SUM(part.debit_amount_currency), curr.decimal_places) AS amount_currency
+                    COALESCE(SUM(part.amount), 0.0)::float AS amount,
+                    ROUND(SUM(part.debit_amount_currency), curr.decimal_places)::float AS amount_currency
                 FROM account_partial_reconcile part
                 JOIN res_currency curr ON curr.id = part.debit_currency_id
                 WHERE part.debit_move_id IN %s
@@ -1192,8 +1192,8 @@ class AccountMoveLine(models.Model):
                 SELECT
                     part.credit_move_id AS line_id,
                     'credit' AS flag,
-                    COALESCE(SUM(part.amount), 0.0) AS amount,
-                    ROUND(SUM(part.credit_amount_currency), curr.decimal_places) AS amount_currency
+                    COALESCE(SUM(part.amount), 0.0)::float AS amount,
+                    ROUND(SUM(part.credit_amount_currency), curr.decimal_places)::float AS amount_currency
                 FROM account_partial_reconcile part
                 JOIN res_currency curr ON curr.id = part.credit_currency_id
                 WHERE part.credit_move_id IN %s

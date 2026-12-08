@@ -4,6 +4,7 @@ import logging
 import math
 from collections.abc import Iterable
 from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
 
 from odoo import api, fields, models, tools
 from odoo.exceptions import UserError, ValidationError
@@ -66,14 +67,14 @@ class ResCurrency(models.CachedModel):
     iso_numeric = fields.Integer(string="Currency numeric code.", help="Currency Numeric Code (ISO 4217).")
     full_name = fields.Char(string='Name')
     symbol = fields.Char(help="Currency sign, to be used when printing amounts.", required=True)
-    rate = fields.Float(compute='_compute_current_rate', string='Current Rate', digits=0,
+    rate = fields.Float(compute='_compute_current_rate', string='Current Rate', decimal_places=fields.EXACT,
                         help='The rate of the currency to the currency of rate 1.')
-    inverse_rate = fields.Float(compute='_compute_current_rate', digits=0, readonly=True,
+    inverse_rate = fields.Float(compute='_compute_current_rate', decimal_places=fields.EXACT, readonly=True,
                                 help='The currency of rate 1 to the rate of the currency.')
     rate_string = fields.Char(compute='_compute_current_rate')
     rate_date = fields.Date("Last Rate Update", compute='_compute_current_rate')
     rate_ids = fields.One2many('res.currency.rate', 'currency_id', string='Rates')
-    rounding = fields.Float(string='Rounding Factor', digits=(12, 6), default=0.01,
+    rounding = fields.Float(string='Rounding Factor', decimal_places=6, default=0.01,
         help='Amounts in this currency are rounded off to the nearest multiple of the rounding factor.')
     decimal_places = fields.Integer(compute='_compute_decimal_places', store=True,
         help='Decimal places taken into account for operations on amounts in this currency. It is determined by the rounding factor.')
@@ -205,7 +206,7 @@ class ResCurrency(models.CachedModel):
             currency_id: (rate or 1.0, rate_date)
             for currency_id, rate, rate_date in self.env.execute_query(currency_query.select(
                 SQL.identifier('res_currency', 'id'),
-                SQL('COALESCE("before_rate"."rate", "after_rate"."rate", 1.0) AS "rate"'),
+                SQL('COALESCE("before_rate"."rate", "after_rate"."rate", 1.0)::float AS "rate"'),
                 SQL('COALESCE("before_rate"."name", "after_rate"."name") AS "name"'),
             ))
         }
@@ -288,10 +289,22 @@ class ResCurrency(models.CachedModel):
     def round(self, amount):
         """Return ``amount`` rounded  according to ``self``'s rounding rules.
 
-           :param float amount: the amount to round
-           :return: rounded float
+           :param float or Decimal amount: the amount to round
+           :return: rounded float or Decimal amount
         """
         self.ensure_one()
+
+        if isinstance(amount, Decimal):
+            # quantize() can't express rounding steps; it only rounds to a number of decimal places.
+            step = Decimal(repr(self.rounding))
+            decimal_step = Decimal(1).scaleb(-self.decimal_places)
+
+            # Most currencies round to a power of ten (e.g. 0.01): one quantize is enough, and this path is hot.
+            if step == decimal_step:
+                return amount.quantize(decimal_step, rounding=ROUND_HALF_UP)
+
+            return (amount / step).quantize(Decimal(1), rounding=ROUND_HALF_UP) * step
+
         return tools.float_round(amount, precision_rounding=self.rounding)
 
     def compare_amounts(self, amount1, amount2):
@@ -325,11 +338,15 @@ class ResCurrency(models.CachedModel):
            computing the difference, while the latter will round before, giving
            different results for e.g. 0.006 and 0.002 at 2 digits precision.
 
-           :param float amount: amount to compare with currency's zero
+           :param float or Decimal amount: amount to compare with currency's zero
 
            With the new API, call it like: ``currency.is_zero(amount)``.
         """
         self.ensure_one()
+
+        if isinstance(amount, Decimal):
+            return self.round(amount).is_zero()
+
         return tools.float_is_zero(amount, precision_rounding=self.rounding)
 
     @api.model
@@ -405,20 +422,20 @@ class ResCurrencyRate(models.Model):
     name = fields.Date(string='Date', required=True, index=True,
                            default=fields.Date.context_today)
     rate = fields.Float(
-        digits=0,
+        decimal_places=fields.EXACT,
         aggregator="avg",
         help="Exchange rate expressed as reference-currency units per 1 unit of this currency",
         string='Technical Rate'
     )
     company_rate = fields.Float(
-        digits=0,
+        decimal_places=fields.EXACT,
         compute="_compute_company_rate",
         inverse="_inverse_company_rate",
         aggregator="avg",
         help="Value of 1 unit of this currency in the company currency",
     )
     inverse_company_rate = fields.Float(
-        digits=0,
+        decimal_places=fields.EXACT,
         compute="_compute_inverse_company_rate",
         inverse="_inverse_inverse_company_rate",
         aggregator="avg",

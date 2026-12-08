@@ -117,7 +117,7 @@ class HrExpense(models.Model):
         copy=True,
     )
     product_has_cost = fields.Boolean(compute='_compute_from_product')  # Whether the product has a cost (standard_price) or not
-    quantity = fields.Float(required=True, digits='Product Unit', default=1)
+    quantity = fields.Float(required=True, decimal_places='Product Unit', default=1)
     description = fields.Text(string="Internal Notes")
     message_main_attachment_checksum = fields.Char(related='message_main_attachment_id.checksum')
     nb_attachment = fields.Integer(string="Number of Attachments", compute='_compute_nb_attachment')
@@ -189,7 +189,7 @@ class HrExpense(models.Model):
         string="Is currency_id different from the company_currency_id",
         compute='_compute_is_multiple_currency',
     )
-    currency_rate = fields.Float(compute='_compute_currency_rate', digits=(16, 9), readonly=True, tracking=True)
+    currency_rate = fields.Float(compute='_compute_currency_rate', decimal_places=9, readonly=True, tracking=True)
     label_currency_rate = fields.Char(compute='_compute_currency_rate', readonly=True)
 
     payment_mode = fields.Selection(

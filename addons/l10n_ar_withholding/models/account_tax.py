@@ -20,7 +20,7 @@ class AccountTax(models.Model):
     l10n_ar_code = fields.Char('ARCA Code', tracking=True)
     l10n_ar_non_taxable_amount = fields.Float(
         string='Non Taxable Amount',
-        digits='Account',
+        decimal_places='Account',
         tracking=True,
         help="Until this base amount, the tax is not applied.",
     )

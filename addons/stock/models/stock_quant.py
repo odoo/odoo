@@ -84,16 +84,16 @@ class StockQuant(models.Model):
     quantity = fields.Float(
         'Quantity',
         help='Quantity of products in this quant, in the default unit of measure of the product',
-        readonly=True, digits='Product Unit')
+        readonly=True, decimal_places='Product Unit')
     reserved_quantity = fields.Float(
         'Reserved Quantity',
         default=0.0,
         help='Quantity of reserved products in this quant, in the default unit of measure of the product',
-        readonly=True, required=True, digits='Product Unit')
+        readonly=True, required=True, decimal_places='Product Unit')
     available_quantity = fields.Float(
         'Available Quantity',
         help="On hand quantity which hasn't been reserved on a transfer, in the default unit of measure of the product",
-        compute='_compute_available_quantity', digits='Product Unit')
+        compute='_compute_available_quantity', decimal_places='Product Unit')
     in_date = fields.Datetime('Incoming Date', readonly=True, required=True, default=fields.Datetime.now)
     tracking = fields.Selection(related='product_id.tracking', readonly=True)
     on_hand = fields.Boolean('On Hand', store=False, search='_search_on_hand')
@@ -101,17 +101,17 @@ class StockQuant(models.Model):
 
     # Inventory Fields
     inventory_quantity = fields.Float(
-        'Counted', digits='Product Unit',
+        'Counted', decimal_places='Product Unit',
         help="The product's counted quantity.")
     inventory_quantity_auto_apply = fields.Float(
-        'Inventoried Quantity', digits='Product Unit',
+        'Inventoried Quantity', decimal_places='Product Unit',
         compute='_compute_inventory_quantity_auto_apply',
         inverse='_set_inventory_quantity', groups='stock.group_stock_user'
     )
     inventory_diff_quantity = fields.Float(
         'Difference', compute='_compute_inventory_diff_quantity', store=True,
         help="Indicates the gap between the product's theoretical quantity and its counted quantity.",
-        readonly=True, digits='Product Unit')
+        readonly=True, decimal_places='Product Unit')
     inventory_date = fields.Date(
         'Scheduled', compute='_compute_inventory_date', store=True, readonly=False,
         help="Next date the On Hand Quantity should be counted.")
@@ -766,7 +766,7 @@ class StockQuant(models.Model):
         query.having = SQL("SUM(quantity - reserved_quantity) > 0")
         query.order = SQL("available_qty DESC")
         qty_by_package = self.env.execute_query(
-            query.select(SQL('package_id'), SQL('SUM(quantity - reserved_quantity) AS available_qty')))
+            query.select(SQL('package_id'), SQL('SUM(quantity - reserved_quantity)::float AS available_qty')))
 
         # Items that do not belong to a package are added individually to the list, any empty packages get removed.
         pkg_found = False

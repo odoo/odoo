@@ -8,7 +8,7 @@ class AccountMove(models.Model):
     l10n_fr_pdp_late_payment_penalties_rate = fields.Float(
         string="Late Payment Penalties Rate",
         default=10.0,
-        digits=(16, 2),
+        decimal_places=2,
         copy=False,
         readonly=True,
         help="Late payment penalties rate that applied when the invoice was posted.",

@@ -264,9 +264,9 @@ class TestWebsiteSaleProductTemplate(WebsiteSaleCommon):
         )
         product_template = product.product_tmpl_id
 
-        self.assertEqual(product.fields_get(["base_unit_count"])["base_unit_count"]["digits"], 0)
-        self.assertEqual(
-            product_template.fields_get(["base_unit_count"])["base_unit_count"]["digits"], 0
+        self.assertIs(product.fields_get(["base_unit_count"])["base_unit_count"]["digits"], False)
+        self.assertIs(
+            product_template.fields_get(["base_unit_count"])["base_unit_count"]["digits"], False,
         )
         self.assertEqual(product.base_unit_count, 0.0001)
         self.assertEqual(product_template.base_unit_count, 0.0001)

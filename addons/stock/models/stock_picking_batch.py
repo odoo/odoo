@@ -66,9 +66,9 @@ class StockPickingBatch(models.Model):
     is_wave = fields.Boolean('This batch is a wave')
     show_lots_text = fields.Boolean(compute='_compute_show_lots_text')
     estimated_shipping_weight = fields.Float(
-        "shipping_weight", compute='_compute_shipping_weight', digits='Product Unit')
+        "shipping_weight", compute='_compute_shipping_weight', decimal_places='Product Unit')
     estimated_shipping_volume = fields.Float(
-        "shipping_volume", compute='_compute_shipping_volume', digits='Product Unit')
+        "shipping_volume", compute='_compute_shipping_volume', decimal_places='Product Unit')
     properties = fields.Properties('Properties', definition='picking_type_id.batch_properties_definition', copy=True)
 
     @api.depends('description')
