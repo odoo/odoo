@@ -2,7 +2,7 @@
 <templates>
     <t t-name="web_hierarchy.HierarchyButtons">
         <div class="d-flex o_grid_buttons">
-            <div class="me-2" t-if="this.props.archInfo.activeActions.create and (!this.props.archInfo.createInline or this.displayNoContent)">
+            <div class="me-2" t-if="this.view.archInfo.activeActions.create and (!this.view.archInfo.createInline or this.displayNoContent)">
                 <button class="btn btn-primary o_hierarchy_button_add"
                         type="button"
                         t-on-click="this.props.createRecord">
@@ -18,7 +18,7 @@
                     <CogMenu/>
                 </t>
                 <t t-set-slot="control-panel-buttons">
-                    <t t-call="{{ this.props.buttonTemplate }}"/>
+                    <t t-call="{{ this.view.buttonTemplate }}"/>
                 </t>
                 <t t-set-slot="control-panel-actions">
                     <SearchBar toggler="this.searchBarToggler"/>
@@ -30,10 +30,10 @@
                 <t t-if="this.displayNoContent">
 					<ActionHelper noContentHelp="this.props.info.noContentHelp"/>
                 </t>
-                    <t t-component="this.props.Renderer"
+                    <t t-component="this.view.Renderer"
                         model="this.model"
                         openRecord.bind="this.openRecord"
-                        archInfo="this.props.archInfo"
+                        archInfo="this.view.archInfo"
                     />
                 </t>
             </Layout>

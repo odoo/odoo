@@ -1,13 +1,12 @@
-import { registry } from "@web/core/registry";
+import { views } from "@web/views/view_plugin";
 
-import { hierarchyView } from "@web_hierarchy/hierarchy_view";
+import { HierarchyViewPlugin } from "@web_hierarchy/hierarchy_view";
 import { HrEmployeeHierarchyRenderer } from "./hr_employee_hierarchy_renderer";
 import { HrEmployeeHierarchyModel } from "./hr_employee_hierarchy_model";
 
-export const hrEmployeeHierarchyView = {
-    ...hierarchyView,
-    Renderer: HrEmployeeHierarchyRenderer,
-    Model: HrEmployeeHierarchyModel,
-};
+export class HrEmployeeHierarchyViewPlugin extends HierarchyViewPlugin {
+    Model = HrEmployeeHierarchyModel;
+    Renderer = HrEmployeeHierarchyRenderer;
+}
 
-registry.category("views").add("hr_employee_hierarchy", hrEmployeeHierarchyView);
+views.add("hr_employee_hierarchy", HrEmployeeHierarchyViewPlugin);

@@ -1,29 +1,31 @@
-import { registry } from "@web/core/registry";
+import { ViewPlugin, views } from "@web/views/view_plugin";
 import { HierarchyArchParser } from "./hierarchy_arch_parser";
 import { HierarchyController } from "./hierarchy_controller";
 import { HierarchyModel } from "./hierarchy_model";
 import { HierarchyRenderer } from "./hierarchy_renderer";
 
-export const hierarchyView = {
-    type: "hierarchy",
-    ArchParser: HierarchyArchParser,
-    Controller: HierarchyController,
-    Model: HierarchyModel,
-    Renderer: HierarchyRenderer,
-    buttonTemplate: "web_hierarchy.HierarchyButtons",
-    searchMenuTypes: ["filter"],
+/**
+ * The hierarchy view. Its controller and the components below it get it with
+ * `useView()`. A view that extends it, given as js_class, overrides the class
+ * fields: `ArchParser`, `Model`, `Renderer` and `buttonTemplate`.
+ */
+export class HierarchyViewPlugin extends ViewPlugin {
+    static type = "hierarchy";
+    static Controller = HierarchyController;
+    static searchMenuTypes = ["filter"];
 
-    props: (genericProps, view) => {
-        const { ArchParser, Model, Renderer, buttonTemplate: viewButtonTemplate } = view;
-        const { arch, relatedModels, resModel, buttonTemplate } = genericProps;
-        return {
-            ...genericProps,
-            archInfo: new ArchParser().parse(arch, relatedModels, resModel),
-            buttonTemplate: buttonTemplate || viewButtonTemplate,
-            Model,
-            Renderer,
-        };
+    ArchParser = HierarchyArchParser;
+    Model = HierarchyModel;
+    Renderer = HierarchyRenderer;
+    buttonTemplate = "web_hierarchy.HierarchyButtons";
+
+    setup() {
+        const { arch, relatedModels, resModel, buttonTemplate } = this.props;
+        this.archInfo = new this.ArchParser().parse(arch, relatedModels, resModel);
+        if (buttonTemplate) {
+            this.buttonTemplate = buttonTemplate;
+        }
     }
 }
 
-registry.category("views").add("hierarchy", hierarchyView);
+views.add("hierarchy", HierarchyViewPlugin);
