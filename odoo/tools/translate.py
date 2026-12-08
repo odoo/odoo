@@ -441,7 +441,7 @@ def html_term_converter(value):
 
 def get_text_content(term):
     """ Return the textual content of the given term. """
-    content = html.fromstring(term).text_content()
+    content = html.fromstring(f"<root>{term}</root>").text_content()
     return " ".join(content.split())
 
 def is_text(term):
