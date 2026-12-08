@@ -1,5 +1,7 @@
+import { DateSection } from "@mail/core/common/date_section";
 import { DiscussSearch } from "@mail/core/public_web/discuss_search";
 import { IsolatedDropdown } from "@mail/core/public_web/messaging_menu/isolated_dropdown";
+import { MessageInCard } from "@mail/core/public_web/messaging_menu/message_in_card";
 import { MessageInDialog } from "@mail/core/public_web/messaging_menu/message_in_dialog";
 import { MessagingMenuEmpty } from "@mail/core/public_web/messaging_menu/messaging_menu_empty";
 import { MessagingMenuItem } from "@mail/core/public_web/messaging_menu/messaging_menu_item";
@@ -95,8 +97,10 @@ function useReorderSlide(listRef, keys) {
 
 export class MessagingMenu extends Component {
     static components = {
+        DateSection,
         DiscussSearch,
         IsolatedDropdown,
+        MessageInCard,
         MessagingMenuItem,
         MessagingMenuEmpty,
         NotificationItem,
@@ -104,7 +108,9 @@ export class MessagingMenu extends Component {
     static template = "mail.MessagingMenu";
 
     isIosPwa = isIOS() && isDisplayStandalone();
-    isCollapsible = computed(() => this.ancestors.inDiscussApp && !this.ui.isSmall());
+    isCollapsible = computed(
+        () => this.ancestors.inDiscussApp && !this.ui.isSmall() && !this.props.cards
+    );
     filteredMessages = computedShallowEqual(() => {
         const filters = [...this.state().activePluginFilters];
         if (this.state().selectedFilter) {
@@ -121,6 +127,12 @@ export class MessagingMenu extends Component {
         }
         return this.filteredMessages();
     });
+    messagesByDay = computed(() => {
+        const messages = [...this.messages()].sort(
+            (m1, m2) => m2.datetime.toMillis() - m1.datetime.toMillis() || m2.id - m1.id
+        );
+        return Map.groupBy(messages, (message) => message.dateDay);
+    });
     tabContentRef = signal.ref();
     navRef = signal.ref();
     loadMoreRef = signal.ref();
@@ -133,6 +145,7 @@ export class MessagingMenu extends Component {
         this.store = useService("mail.store");
         this.ui = usePlugin(UIPlugin);
         this.props = usePropsPlus({
+            cards: propStatic(types.boolean().optional(false)),
             close: propStatic(types.function().optional()),
             /** In the folded discuss sidebar: only the tabs show. */
             folded: propComputed(types.boolean().optional(false)),
