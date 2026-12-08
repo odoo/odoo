@@ -159,7 +159,7 @@ class WebsiteCustomer(GoogleMap):
             'google_maps_api_key': google_maps_api_key,
             'fallback_all_countries': fallback_all_countries,
         }
-        return request.render("website_customer.index", values)
+        return request.render("website_customer.index", values, status=200 if partners else 404)
 
     # Do not use semantic controller due to SUPERUSER_ID
     @http.route(['/customers/<partner_id>'], type='http', auth="public", website=True, readonly=True)
