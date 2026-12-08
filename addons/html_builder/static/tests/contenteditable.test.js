@@ -108,6 +108,41 @@ test("clone of editable media inside not editable area should be editable", asyn
     expect(".o_hb_options_container[data-container-title='Image']").toBeDisplayed();
 });
 
+test("media inside not editable area can be removed when allowed by removable_in_not_editable_selectors", async () => {
+    onRpc("/html_editor/get_image_info", () => ({}));
+    class TestPlugin extends Plugin {
+        static id = "test";
+        resources = {
+            removable_in_not_editable_selectors: [
+                "img.o_editable_media",
+                ".o_not_editable > a:empty",
+            ],
+        };
+    }
+    addBuilderPlugin(TestPlugin);
+    addBuilderOption({
+        selector: "img",
+        template: xml`<BuilderButton classAction="'test'">Test Image</BuilderButton>`,
+    });
+    const { waitSidebarUpdated } = await setupHTMLBuilder(`
+        <section>
+            <p>Text</p>
+            <div class="o_not_editable">
+                <a href="#"><img class="o_editable_media" src="${dummyBase64Img}"/></a>
+            </div>
+        </section>
+    `);
+    await contains(":iframe img").click();
+    await waitSidebarUpdated();
+    const imageContainer = ".o_hb_options_container[data-container-title='Image']";
+    expect(`${imageContainer} .oe_snippet_remove`).toHaveCount(1);
+    expect(`${imageContainer} .oe_snippet_clone`).toHaveCount(0);
+    await contains(`${imageContainer} .oe_snippet_remove`).click();
+    expect(":iframe img").toHaveCount(0);
+    expect(":iframe .o_not_editable").toHaveCount(0);
+    expect(":iframe section p").toHaveCount(1);
+});
+
 const setupEditable = async (contentEl) => {
     class TestPlugin extends Plugin {
         static id = "test";

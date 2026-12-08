@@ -861,6 +861,26 @@ test("it should be possible to translate the attribute of an image that has the 
     ).toHaveCount(1);
 });
 
+test("elements cannot be removed in translate mode", async () => {
+    await setupSidebarBuilderForTranslation({
+        websiteContent: `
+            <img
+                src="/web/image/website.landscape_md_9"
+                class="img img-fluid mx-auto rounded"
+                data-oe-translate-src="<span data-oe-model=&quot;ir.ui.view&quot; data-oe-id=&quot;544&quot; data-oe-field=&quot;arch_db&quot; data-oe-translation-state=&quot;to_translate&quot; data-oe-translation-source-sha=&quot;sourceSha&quot;>/web/image/website.landscape_md_9</span>"
+                title="<span data-oe-model=&quot;ir.ui.view&quot; data-oe-id=&quot;544&quot; data-oe-field=&quot;arch_db&quot; data-oe-translation-state=&quot;to_translate&quot; data-oe-translation-source-sha=&quot;sourceSha&quot;>title</span>"
+                loading="lazy"
+                style="">
+        `,
+    });
+    await contains(".modal .btn:contains(Ok, never show me this again)").click();
+    await contains(":iframe img").click();
+    expect(
+        ".o_hb_options_container [data-action-id='translateAttribute'][data-action-param='title'] input"
+    ).toHaveCount(1);
+    expect(".o_hb_options_container .oe_snippet_remove").toHaveCount(0);
+});
+
 test("placeholders aren't translated on elements that aren't input or textarea", async () => {
     await setupSidebarBuilderForTranslation({
         websiteContent: `
