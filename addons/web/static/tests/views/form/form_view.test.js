@@ -12557,6 +12557,54 @@ test("onchange returns values w.r.t. extended record specs, for not extended one
     expect.verifySteps(["web_save"]);
 });
 
+test("onchange: open a new x2m record after an update of an x2m of its form view", async () => {
+    Partner._onChanges = {
+        foo(record) {
+            record.child_ids = [[0, 0, { name: "new line" }]];
+        },
+        int_field(record) {
+            const virtualId = record.child_ids[0][1];
+            record.child_ids = [[1, virtualId, { type_ids: [[4, 12]] }]];
+        },
+    };
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        const [command] = args[1].child_ids;
+        expect(command[0]).toBe(0);
+        expect(command[2].name).toBe("new line");
+        expect(command[2].type_ids).toEqual([[4, 12]]);
+    });
+    await mountView({
+        resModel: "partner",
+        type: "form",
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="child_ids">
+                    <list>
+                        <field name="name"/>
+                    </list>
+                    <form>
+                        <field name="name"/>
+                        <field name="type_ids" widget="many2many_tags"/>
+                    </form>
+                </field>
+            </form>
+        `,
+        resId: 1,
+    });
+
+    await contains(`.o_field_widget[name=foo] input`).edit("trigger");
+    expect(queryAllTexts(`.o_data_cell`)).toEqual(["new line"]);
+    await contains(`.o_field_widget[name=int_field] input`).edit("3");
+    await contains(`.o_data_cell`).click();
+    expect(queryAllTexts(`.o_dialog .o_field_widget[name=type_ids] .o_tag`)).toEqual(["gold"]);
+    await contains(`.o_dialog .o_form_button_save`).click();
+    await contains(`.o_form_button_save`).click();
+    expect.verifySteps(["web_save"]);
+});
+
 test(`do not perform button action for records with invalid datas`, async () => {
     mockService("action", {
         doActionButton(params) {

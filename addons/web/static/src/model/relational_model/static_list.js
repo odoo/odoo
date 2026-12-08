@@ -250,8 +250,9 @@ export class StaticList extends DataPoint {
                     }
                 }
                 record._applyValues(data);
-                const commands = this._unknownRecordCommands[record.resId];
-                delete this._unknownRecordCommands[record.resId];
+                const recordId = record.resId || record._virtualId;
+                const commands = this._unknownRecordCommands[recordId];
+                delete this._unknownRecordCommands[recordId];
                 if (commands) {
                     this._applyCommands(commands);
                 }
