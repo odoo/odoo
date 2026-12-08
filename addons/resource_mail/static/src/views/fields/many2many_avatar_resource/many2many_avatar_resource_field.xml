@@ -3,7 +3,7 @@
     <t t-name="resource_mail.Many2ManyAvatarResourceField.option" t-inherit="web.Many2ManyTagsAvatarField.option">
         <xpath expr="//span[hasclass('o_avatar_many2x_autocomplete')]/img" position="before">
             <i t-if="autoCompleteItemScope.record.resource_type === 'material'" class="o_material_resource fa fa-wrench rounded text-center me-1
-            d-flex align-items-center justify-content-center" t-attf-class="o_colorlist_item_color_{{ autoCompleteItemScope.record.color }}"/>
+            d-flex align-items-center justify-content-center flex-shrink-0" t-attf-class="o_colorlist_item_color_{{ autoCompleteItemScope.record.color }}"/>
         </xpath>
         <xpath expr="//span[hasclass('o_avatar_many2x_autocomplete')]/img" position="attributes">
             <attribute name="t-if" add="&amp;&amp; autoCompleteItemScope.record.resource_type !== 'material'" separator=" "/>
@@ -19,7 +19,7 @@
                 <t t-if="this.props.onDelete">
                     <span class="o_avatar_backdrop position-absolute top-0 end-0 bottom-0 start-0 ms-n2 mt-n1 mb-n1 bg-view rounded border shadow opacity-0 opacity-100-hover"/>
                 </t>
-                <i class="o_material_resource fa fa-wrench o_m2m_avatar position-relative rounded" t-attf-class="o_colorlist_item_color_{{ this.props.color }}"/>
+                <i class="o_material_resource fa fa-wrench o_m2m_avatar position-relative rounded flex-shrink-0" t-attf-class="o_colorlist_item_color_{{ this.props.color }}"/>
                 <t t-if="this.props.text">
                     <div class="o_tag_badge_text position-relative ms-1" t-out="this.props.text"/>
                 </t>
