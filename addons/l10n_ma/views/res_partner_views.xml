@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.l10n_ma</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form"/>
+        <field name="arch" type="xml">
+            <group name="fiscal_information" position="after">
+                <group string="Withholding" name="l10n_ma_withholding" invisible="'MA' not in fiscal_country_codes">
+                    <field name="l10n_ma_is_individual"/>
+                    <field name="l10n_ma_tax_certificate_date"/>
+                    <field name="l10n_ma_vat_withholding_exempt"/>
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>

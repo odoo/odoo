@@ -2,6 +2,7 @@
 
 {
     'name': 'Morocco - Accounting',
+    'version': '1.1',
     'icon': '/account/static/description/l10n.png',
     'countries': ['ma'],
     'author': 'Odoo S.A.',
@@ -14,11 +15,16 @@ This module has been built with the help of Caudigef.
     'depends': [
         'base',
         'account',
+        'l10n_account_withholding_tax',
     ],
     'auto_install': ['account'],
     'data': [
         'data/account_tax_report_data.xml',
+        'data/account_tax_report_withholding_data.xml',
         'views/portal_address_templates.xml',
+        'views/product_template_views.xml',
+        'views/res_config_settings_views.xml',
+        'views/res_partner_views.xml',
     ],
     'demo': [
         'demo/demo_company.xml',
