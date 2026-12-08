@@ -1,6 +1,5 @@
 from .test_project_base import TestProjectCommon
 from odoo import Command
-from odoo.tests import tagged
 
 
 class TestProjectConfig(TestProjectCommon):
