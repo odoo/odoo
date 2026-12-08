@@ -46,10 +46,21 @@ class MailActivityMixin(models.AbstractModel):
         """
         return self.env['mail.activity']._default_activity_type_for_model(self._name)
 
+    # defined before activity_ids, so that the JS mock server links activities to activity_ids
+    all_activity_ids = fields.One2many(
+        'mail.activity', 'res_id',
+        string='Activities (incl. archived)',
+        domain=[],
+        bypass_search_access=True,
+        groups="base.group_user",
+        copy=False,
+    )
     activity_ids = fields.One2many(
         'mail.activity', 'res_id', 'Activities',
         bypass_search_access=True,
-        groups="base.group_user",)
+        groups="base.group_user",
+        domain=[('active', '=', True)],
+    )
     activity_state = fields.Selection([
         ('overdue', 'Overdue'),
         ('today', 'Today'),
@@ -239,7 +250,7 @@ class MailActivityMixin(models.AbstractModel):
                     return domain
                 operand = values
         # basic case
-        return domain | Domain('activity_ids', 'any', [('active', 'in', [True, False]), ('user_id', operator, operand)])
+        return domain | Domain('all_activity_ids', 'any', [('user_id', operator, operand)])
 
     @api.depends('activity_ids.date_deadline', 'activity_ids.user_id')
     @api.depends_context('uid')
@@ -275,7 +286,7 @@ class MailActivityMixin(models.AbstractModel):
             self._fields['display_name'] in self.pool.get_field_trigger_tree(self._fields[fname]).root
             for fname in vals
         ):
-            activities = self.sudo().with_context(active_test=False).activity_ids
+            activities = self.sudo().all_activity_ids
             res_name_field = activities._fields['res_name']
             self.env.add_to_compute(res_name_field, activities - self.env.protected(res_name_field))
         return result
