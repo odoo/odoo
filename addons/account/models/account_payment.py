@@ -1198,7 +1198,7 @@ class AccountPayment(models.Model):
 
     def action_draft(self):
         self.state = 'draft'
-        self.move_id.button_draft()
+        self.move_id.filtered(lambda m: m.state != 'draft').button_draft()
 
     def button_open_invoices(self):
         ''' Redirect the user to the invoice(s) paid by this payment.
