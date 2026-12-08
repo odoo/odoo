@@ -15,7 +15,7 @@ class ExportAggregator(models.Model):
     bool_and = fields.Boolean(aggregator='bool_and')
     bool_or = fields.Boolean(aggregator='bool_or')
     many2one = fields.Many2one('export.integer')
-    one2many = fields.One2many('export.aggregator.one2many', 'parent_id')
+    one2many = fields.One2many('export.aggregator.one2many', 'parent_id', domain=[('active', '=', True)])
     many2many = fields.Many2many(comodel_name='res.partner')
     active = fields.Boolean(default=True)
     parent_id = fields.Many2one('export.aggregator', string='Parent')
