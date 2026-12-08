@@ -513,13 +513,12 @@ class HrEmployee(models.Model):
             else:
                 version = employee.current_version_id
             employee.version_id = version
-            contract_type_field = self._fields.get('contract_type_id')
-            structure_type_field = self._fields.get('structure_type_id')
-            # Ensure the fields are fully initialized as computed and stored to prevent crashes during database setup.
-            if contract_type_field and contract_type_field.compute and contract_type_field.store:
-                self.env.add_to_compute(contract_type_field, employee)
-            if structure_type_field and structure_type_field.compute and structure_type_field.store:
-                self.env.add_to_compute(structure_type_field, employee)
+            for field in (self._fields.get('contract_type_id'), self._fields.get('structure_type_id')):
+                # check if the fields are not being recomputed or waiting to be recomputed
+                if (field and field.compute and field.store
+                        and not self.env.is_protected(field, employee)
+                        and not self.env.is_to_compute(field, employee)):
+                    field._update_cache(employee, version[field.name].id)
 
     @api.depends("version_id.work_location_id.name")
     def _compute_work_location_name(self):
