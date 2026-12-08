@@ -7511,6 +7511,81 @@ test("editable list: value reset by an onchange", async () => {
     expect(".o_data_row .o_data_cell").toHaveText("new");
 });
 
+test("editable list: abandoning a new line triggers an onchange on the parent", async () => {
+    Partner._onChanges = {
+        p: function (obj) {
+            obj.int_field = obj.p.length;
+        },
+    };
+    onRpc("onchange", ({ args }) => {
+        expect.step(`onchange ${args[2].length ? args[2] : "default"}`);
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="int_field"/>
+                <field name="p">
+                    <list editable="bottom">
+                        <field name="name"/>
+                    </list>
+                </field>
+            </form>`,
+    });
+    expect.verifySteps(["onchange default"]);
+    expect(".o_field_widget[name=int_field] input").toHaveValue("0");
+
+    await contains(".o_field_x2many_list_row_add button").click();
+    // default onchange of the new line, then onchange of the parent
+    expect.verifySteps(["onchange default", "onchange p"]);
+    expect(".o_data_row").toHaveCount(1);
+    expect(".o_field_widget[name=int_field] input").toHaveValue("1");
+
+    // click outside: the untouched new line is abandoned
+    await contains(".o_form_view").click();
+    expect.verifySteps(["onchange p"]);
+    expect(".o_data_row").toHaveCount(0);
+    expect(".o_field_widget[name=int_field] input").toHaveValue("0");
+});
+
+test("editable list: abandoning an invalid new line doesn't trigger an onchange", async () => {
+    Partner._onChanges = {
+        p: function (obj) {
+            obj.int_field = obj.p.length;
+        },
+    };
+    onRpc("onchange", ({ args }) => {
+        expect.step(`onchange ${args[2].length ? args[2] : "default"}`);
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="int_field"/>
+                <field name="p">
+                    <list editable="bottom">
+                        <field name="name" required="1"/>
+                    </list>
+                </field>
+            </form>`,
+    });
+    expect.verifySteps(["onchange default"]);
+
+    await contains(".o_field_x2many_list_row_add button").click();
+    // the new line is invalid, so the parent isn't notified
+    expect.verifySteps(["onchange default"]);
+    expect(".o_data_row").toHaveCount(1);
+    expect(".o_field_widget[name=int_field] input").toHaveValue("0");
+
+    // click outside: the invalid new line is abandoned, without any onchange
+    await contains(".o_form_view").click();
+    expect.verifySteps([]);
+    expect(".o_data_row").toHaveCount(0);
+    expect(".o_field_widget[name=int_field] input").toHaveValue("0");
+});
+
 test("editable list: onchange that returns a warning", async () => {
     Turtle._onChanges = {
         name: function () {},
