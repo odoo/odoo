@@ -2,6 +2,7 @@ import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
 import { proxy, usePlugin } from "@odoo/owl";
 import { Mutex } from "@web/core/utils/concurrency";
 import { registry } from "@web/core/registry";
+import { session } from "@web/session";
 import { AlertDialog, ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import {
     random5Chars,
@@ -42,6 +43,7 @@ import { PresetSlotsPopup } from "@point_of_sale/app/components/popups/preset_sl
 import { DebugWidget } from "../utils/debug/debug_widget";
 import OrderPaymentValidation from "../utils/order_payment_validation";
 import { logPosMessage } from "../utils/pretty_console_log";
+import { showConnectionLostDialog } from "../utils/error_handlers";
 import { initLNA } from "../utils/init_lna";
 import { SnoozeTracker } from "@point_of_sale/app/models/utils/snooze_tracker";
 import { ScaleScreen } from "@point_of_sale/app/screens/scale_screen/scale_screen";
@@ -162,6 +164,10 @@ export class PosStore extends WithLazyGetterTrap {
         this.syncingOrders = new Set();
         this.deletingOrders = new Set();
         await this.initServerData();
+        if (this.data.network.offline) {
+            // Started from the local data as the server is unreachable
+            showConnectionLostDialog(this.dialog, this.data.network);
+        }
 
         this.closeOtherTabs();
         this.syncAllOrdersDebounced = debounce(this.syncAllOrders, 100);
@@ -656,14 +662,15 @@ export class PosStore extends WithLazyGetterTrap {
             order.setPricelist(this.models["product.pricelist"].get(currentPricelistId));
         });
 
-        await this.processProductAttributes();
+        this.productAttributesExclusion = this.computeProductAttributesExclusion();
         this.comboSuggestion = new ComboSuggestion(
             this.models,
             this.currency,
             this.company,
             this.config
         );
-        await this.initSnoozedProducts();
+        this.initSnoozedListener();
+        this.initBarcodeParsers();
     }
 
     async cashMove() {
@@ -693,39 +700,6 @@ export class PosStore extends WithLazyGetterTrap {
             this.dialog.add(ClosePosPopup, info);
         }
     }
-    async processProductAttributes() {
-        const productIds = new Set();
-        const productTmplIds = new Set();
-        const productModel = this.models["product.product"].toRaw();
-
-        productModel.forEach((product) => {
-            if (product.product_template_variant_value_ids.length > 0) {
-                const product_tmpl_id = product.raw.product_tmpl_id;
-                productTmplIds.add(product_tmpl_id);
-                productIds.add(product.id);
-            }
-        });
-
-        if (productIds.size > 0) {
-            try {
-                await this.data.searchRead("product.product", [
-                    "&",
-                    ["id", "not in", [...productIds]],
-                    ["product_tmpl_id", "in", [...productTmplIds]],
-                ]);
-            } catch (error) {
-                logPosMessage(
-                    "Store",
-                    "processProductAttributes",
-                    "Error while fetching product variants",
-                    CONSOLE_COLOR,
-                    [error]
-                );
-            }
-        }
-        this.productAttributesExclusion = this.computeProductAttributesExclusion();
-    }
-
     computeProductAttributesExclusion(ptav_ids = false) {
         const exclusions = this.productAttributesExclusion || new Map();
 
@@ -971,8 +945,6 @@ export class PosStore extends WithLazyGetterTrap {
                     : null;
             }
         }
-
-        await this.deviceSync.readDataFromServer();
     }
 
     get productViewMode() {
@@ -3130,34 +3102,25 @@ export class PosStore extends WithLazyGetterTrap {
         }
     }
 
-    async initSnoozedProducts() {
+    initBarcodeParsers() {
+        const nomenclatures = this.models["barcode.nomenclature"];
+        const nomenclature = nomenclatures.get(session.nomenclature_id);
+        if (!this.barcodeReader || !nomenclature) {
+            return;
+        }
+        this.barcodeReader.setNomenclatures(
+            nomenclature,
+            nomenclatures.get(session.fallback_nomenclature_id)
+        );
+    }
+
+    initSnoozedListener() {
         this.snoozeTracker = new SnoozeTracker(this.config.pos_snooze_ids);
         this.models["pos.config"].addEventListener("update", (data) => {
             if (data.fields?.includes("pos_snooze_ids")) {
                 this.snoozeTracker.setSnoozes(this.config.pos_snooze_ids);
             }
         });
-        if (this.data.dataLoadedFromCache()) {
-            try {
-                const snoozes = await this.data.searchRead("pos.snooze", [
-                    ["pos_config_id", "=", this.config.id],
-                ]);
-                const snoozedIds = new Set(snoozes.map((s) => s.id));
-                const snoozeModel = this.models["pos.snooze"];
-                const snoozetoDelete = snoozeModel
-                    .getAll()
-                    .filter((snooze) => !snoozedIds.has(snooze.id));
-                snoozeModel.deleteMany(snoozetoDelete);
-            } catch (error) {
-                logPosMessage(
-                    "Store",
-                    "initSnoozedProducts",
-                    `Error reading snoozes from server: ${error.message}`,
-                    CONSOLE_COLOR,
-                    [error]
-                );
-            }
-        }
     }
 
     getActiveSnooze(type, data) {

@@ -175,6 +175,25 @@ class TestPosDataLoading(CommonPosTest):
         self.assertTrue(result.get('pos.config'),
             "Outdated record (ts=0) should be returned in incremental load")
 
+    def test_load_data_new_barcode_rule_with_cached_nomenclature(self):
+        """Creating a barcode rule does not update the write_date of its nomenclature: the
+        cached nomenclature must be sent again, otherwise the PoS ignores the new rule"""
+        session = self._get_session()
+        nomenclature = session.company_id.nomenclature_id
+        self.assertTrue(nomenclature)
+        rule = self.env['barcode.rule'].create({
+            'name': 'New rule',
+            'barcode_nomenclature_id': nomenclature.id,
+            'pattern': '043',
+        })
+
+        result = session.load_data({
+            'models': ['barcode.nomenclature'],
+            'records': {'barcode.nomenclature': {str(nomenclature.id): 9999999999}},  # up to date in the cache
+        })
+        rule_ids_by_nomenclature = {r['id']: r['rule_ids'] for r in result['barcode.nomenclature']['records']}
+        self.assertIn(rule.id, rule_ids_by_nomenclature.get(nomenclature.id, []))
+
     # -------------------------------------------------------------------------
     # to_remove mechanic
     # -------------------------------------------------------------------------

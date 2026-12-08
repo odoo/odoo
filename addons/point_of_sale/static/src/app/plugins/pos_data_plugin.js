@@ -40,7 +40,6 @@ export class PosDataPlugin extends Plugin {
     bus = usePlugin(BusPlugin);
     orm = usePlugin(ORM);
     syncInProgress = signal(false);
-    dataLoadedFromCache = signal(false);
     localUnsyncedPaidOrderUuids = signal.Set(new Set()); // UUIDs of paid orders written to IndexedDB but not yet confirmed synced to the server.
     network = proxy({
         warningTriggered: false,
@@ -528,7 +527,6 @@ export class PosDataPlugin extends Plugin {
             await this.initIndexedDB(params);
             localData = await this.getCachedServerDataFromIndexedDB();
         }
-        this.dataLoadedFromCache.set(true);
 
         try {
             if (!this.network.offline) {
@@ -548,7 +546,6 @@ export class PosDataPlugin extends Plugin {
                 params = this.getFieldsAndRelations(data);
                 localStorage.setItem(key, JSON.stringify(params));
                 await this.initIndexedDB(params);
-                this.dataLoadedFromCache.set(true);
             }
         } catch (error) {
             return this.handleLoadingDataError(error, localData);
@@ -1015,8 +1012,15 @@ export class PosDataPlugin extends Plugin {
             const domain = [["id", "in", Array.from(ids)]];
             if (["product.product", "product.template"].includes(model)) {
                 if (model === "product.product") {
+                    // Also load the active sibling variants of their templates
                     data.search_params[model] = {
-                        domain: domain,
+                        domain: [
+                            "|",
+                            ["id", "in", Array.from(ids)],
+                            "&",
+                            ["active", "=", true],
+                            ["product_tmpl_id.product_variant_ids", "in", Array.from(ids)],
+                        ],
                         context: { active_test: false },
                     };
                     data.search_params["product.template"] = {

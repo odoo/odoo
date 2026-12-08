@@ -439,7 +439,7 @@ export class ProductScreen extends Component {
             qty &&
             product.uom_id &&
             qty.rule?.associated_uom_id &&
-            product.uom_id.id == qty.rule.associated_uom_id[0]
+            product.uom_id.id === qty.rule.associated_uom_id
         ) {
             vals.qty = qty.value;
         } else {

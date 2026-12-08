@@ -5,7 +5,6 @@ import { session } from "@web/session";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { BarcodeParser } from "@barcodes/js/barcode_parser";
 import { GS1BarcodeError } from "@barcodes_gs1_nomenclature/js/barcode_parser";
-import { logPosMessage } from "../utils/pretty_console_log";
 
 export class BarcodeReader {
     constructor(parser, services) {
@@ -24,6 +23,23 @@ export class BarcodeReader {
         this.exclusiveCbMap = null;
         this.remoteScanning = false;
         this.remoteActive = 0;
+    }
+
+    /**
+     * @param {Object} nomenclature `barcode.nomenclature` record loaded in the PoS
+     * @param {Object} [fallbackNomenclature] `barcode.nomenclature` record loaded in the PoS
+     */
+    setNomenclatures(nomenclature, fallbackNomenclature) {
+        const toParserNomenclature = (record) => ({
+            ...record.raw,
+            rules: record.rule_ids
+                .map((rule) => ({ ...rule.raw }))
+                .sort((a, b) => a.sequence - b.sequence || a.id - b.id),
+        });
+        this.parser = new BarcodeParser({ nomenclature: toParserNomenclature(nomenclature) });
+        this.fallbackParser = fallbackNomenclature
+            ? new BarcodeParser({ nomenclature: toParserNomenclature(fallbackNomenclature) })
+            : null;
     }
 
     register(cbMap, exclusive) {
@@ -45,7 +61,8 @@ export class BarcodeReader {
         return this.mutex.exec(() => this._scan(code));
     }
     async _scan(code) {
-        if (!code) {
+        // The parser is only set once the PoS data (nomenclatures) is loaded
+        if (!code || !this.parser) {
             return;
         }
 
@@ -119,41 +136,13 @@ export class BarcodeReader {
 
 export const barcodeReaderService = {
     dependencies: ["dialog", "barcode", "notification", "action", "orm"],
-    async start(env, deps) {
-        const { dialog, barcode, orm } = deps;
-        let barcodeReader = null;
-
-        try {
-            if (session.nomenclature_id) {
-                const nomenclature = await BarcodeParser.fetchNomenclature(
-                    orm,
-                    session.nomenclature_id
-                );
-                const parser = new BarcodeParser({ nomenclature });
-                barcodeReader = new BarcodeReader(parser, deps);
-            }
-
-            if (session.fallback_nomenclature_id && barcodeReader) {
-                const fallbackNomenclature = await BarcodeParser.fetchNomenclature(
-                    orm,
-                    session.fallback_nomenclature_id
-                );
-                barcodeReader.fallbackParser = new BarcodeParser({
-                    nomenclature: fallbackNomenclature,
-                });
-            }
-        } catch (error) {
-            logPosMessage(
-                "BarcodeReaderService",
-                "start",
-                "Failed to start barcode reader",
-                false,
-                [error]
-            );
-        }
+    start(env, deps) {
+        const { dialog, barcode } = deps;
+        // The nomenclatures are loaded with the PoS data, see `PosStore.initBarcodeParsers`
+        const barcodeReader = session.nomenclature_id ? new BarcodeReader(null, deps) : null;
 
         barcode.bus.addEventListener("barcode_scanned", (ev) => {
-            if (barcodeReader) {
+            if (barcodeReader?.parser) {
                 barcodeReader.scan(ev.detail.barcode);
             } else {
                 dialog.add(AlertDialog, {
