@@ -2,6 +2,7 @@ import { shallowEqual } from "@web/core/utils/arrays";
 import { evaluate, formatAST, parseExpr } from "./py_js/py";
 import { toPyValue } from "./py_js/py_utils";
 import { escapeRegExp } from "@web/core/utils/strings";
+import { user } from "@web/core/user";
 
 /**
  * @typedef {import("./py_js/py_parser").AST} AST
@@ -150,6 +151,8 @@ export class Domain {
      * Check if the set of records represented by a domain contains a record
      * Warning: smart dates (see parseSmartDateInput) are not handled here.
      * Similarly, some operators like any, child_of are not handled correctly.
+     * Dynamic values (`in.expr`) are evaluated with the information available
+     * in the client, the condition is considered true when they cannot be.
      *
      * @param {Object} record
      * @returns {boolean}
@@ -384,8 +387,113 @@ function matchCondition(record, condition) {
         case "child_of":
         case "parent_of":
             return true;
+        case "in.expr": {
+            const exprValue = evaluateDynamicValue(value);
+            if (exprValue === UNKNOWN_VALUE) {
+                return true;
+            }
+            if (exprValue === ACTIVE_DOMAIN) {
+                if (field !== "id") {
+                    throw new InvalidDomainError("invalid operator for a domain dynamic value");
+                }
+                const activeName = ["active", "x_active"].find((name) => name in record);
+                return activeName ? Boolean(record[activeName]) : true;
+            }
+            return matchCondition(record, [field, "in", exprValue]);
+        }
+        case "child_of.expr":
+        case "parent_of.expr":
+            return true;
     }
     throw new InvalidDomainError("could not match domain");
+}
+
+// -----------------------------------------------------------------------------
+// Dynamic values (`in.expr`, `child_of.expr`, `parent_of.expr`)
+// -----------------------------------------------------------------------------
+
+const ACTIVE_DOMAIN = Symbol("active");
+const UNKNOWN_VALUE = Symbol("unknown");
+
+/**
+ * Client-side representation of a recordset in dynamic value expressions.
+ * Only the fields known by the client are available.
+ */
+class ExprRecords {
+    /**
+     * @param {number[]} ids
+     * @param {Object} [fields]
+     */
+    constructor(ids, fields = {}) {
+        this.ids = ids;
+        if (ids.length === 1) {
+            this.id = ids[0];
+        }
+        Object.assign(this, fields);
+    }
+}
+
+/**
+ * Evaluation context of dynamic values, see `ExprContext` in
+ * `odoo/orm/domains.py`. Names which are not known by the client (groups,
+ * website) are left out, so that their evaluation fails.
+ *
+ * @returns {Object}
+ */
+function makeExprContext() {
+    const partner = new ExprRecords(user.partnerId ? [user.partnerId] : []);
+    const companies = new ExprRecords(user.activeCompanies.map((c) => c.id));
+    const company = new ExprRecords(user.activeCompany ? [user.activeCompany.id] : []);
+    return {
+        user: new ExprRecords(user.userId ? [user.userId] : [], {
+            partner_id: partner,
+            company_ids: new ExprRecords(user.allowedCompanies.map((c) => c.id)),
+        }),
+        partner_id: partner,
+        company,
+        companies,
+        context: user.context,
+        active: ACTIVE_DOMAIN,
+    };
+}
+
+/**
+ * Evaluate the expression of a dynamic value.
+ *
+ * @param {string} expr
+ * @returns {any[] | typeof ACTIVE_DOMAIN | typeof UNKNOWN_VALUE} a list of
+ *  values, the active domain or UNKNOWN_VALUE when it cannot be evaluated
+ */
+function evaluateDynamicValue(expr) {
+    if (!expr || typeof expr !== "string") {
+        throw new InvalidDomainError(`Invalid expression: ${expr}`);
+    }
+    let value;
+    try {
+        value = evaluate(parseExpr(expr), makeExprContext());
+    } catch {
+        return UNKNOWN_VALUE;
+    }
+    if (value === ACTIVE_DOMAIN) {
+        return value;
+    }
+    if (value instanceof ExprRecords) {
+        return value.ids;
+    }
+    if (value === undefined) {
+        // unknown field or key
+        return UNKNOWN_VALUE;
+    }
+    if (!value) {
+        return [];
+    }
+    if (value instanceof Set) {
+        value = [...value];
+    }
+    if (!Array.isArray(value)) {
+        throw new InvalidDomainError("dynamic value is not a collection");
+    }
+    return value.includes(undefined) ? UNKNOWN_VALUE : value;
 }
 
 /**

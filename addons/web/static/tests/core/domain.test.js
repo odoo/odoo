@@ -3,6 +3,7 @@ import { describe, expect, test } from "@odoo/hoot";
 import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { Domain } from "@web/core/domain";
 import { PyDate } from "@web/core/py_js/py_date";
+import { user } from "@web/core/user";
 
 describe.current.tags("headless");
 
@@ -408,6 +409,90 @@ describe("Basic Properties", () => {
         expect(domain.contains({ a: [], b: [4] })).toBe(true);
         expect(domain.contains({ a: [1] })).toBe(false);
         expect(domain.contains({ b: [] })).toBe(false);
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Dynamic values
+// ---------------------------------------------------------------------------
+
+describe("Dynamic values", () => {
+    test("in.expr with records", () => {
+        const { userId, partnerId } = user;
+        const companyId = user.activeCompany.id;
+        const otherId = Math.max(userId, partnerId, companyId) + 1;
+
+        const userDomain = new Domain([["user_id", "in.expr", "user"]]);
+        expect(userDomain.contains({ user_id: userId })).toBe(true);
+        expect(userDomain.contains({ user_id: otherId })).toBe(false);
+        expect(userDomain.contains({ user_id: false })).toBe(false);
+        expect(new Domain(["!", ["user_id", "in.expr", "user"]]).contains({ user_id: false })).toBe(
+            true
+        );
+
+        const partnerDomain = new Domain([["partner_id", "in.expr", "user.partner_id"]]);
+        expect(partnerDomain.contains({ partner_id: partnerId })).toBe(true);
+        expect(partnerDomain.contains({ partner_id: otherId })).toBe(false);
+        expect(
+            new Domain([["partner_id", "in.expr", "partner_id"]]).contains({ partner_id: partnerId })
+        ).toBe(true);
+
+        const companyDomain = new Domain([["company_id", "in.expr", "companies"]]);
+        expect(companyDomain.contains({ company_id: companyId })).toBe(true);
+        expect(companyDomain.contains({ company_id: otherId })).toBe(false);
+        expect(
+            new Domain([["company_id", "in.expr", "company"]]).contains({ company_id: companyId })
+        ).toBe(true);
+    });
+
+    test("in.expr with lists", () => {
+        const domain = new Domain([["company_id", "in.expr", "companies.ids + [False]"]]);
+        expect(domain.contains({ company_id: user.activeCompany.id })).toBe(true);
+        expect(domain.contains({ company_id: false })).toBe(true);
+        expect(domain.contains({ company_id: -1 })).toBe(false);
+
+        // x2many values
+        const x2many = new Domain([["user_ids", "in.expr", "user.ids"]]);
+        expect(x2many.contains({ user_ids: [-1, user.userId] })).toBe(true);
+        expect(x2many.contains({ user_ids: [-1] })).toBe(false);
+
+        // empty values match nothing
+        expect(new Domain([["a", "in.expr", "[]"]]).contains({ a: false })).toBe(false);
+        expect(new Domain([["a", "in.expr", "False"]]).contains({ a: false })).toBe(false);
+    });
+
+    test("in.expr with context", () => {
+        patchWithCleanup(user, { context: { ...user.context, some_ids: [3, 4] } });
+        const domain = new Domain([["a", "in.expr", "context['some_ids']"]]);
+        expect(domain.contains({ a: 3 })).toBe(true);
+        expect(domain.contains({ a: 5 })).toBe(false);
+    });
+
+    test("in.expr active", () => {
+        const domain = new Domain([["id", "in.expr", "active"]]);
+        expect(domain.contains({ id: 1, active: true })).toBe(true);
+        expect(domain.contains({ id: 1, active: false })).toBe(false);
+        expect(domain.contains({ id: 1, x_active: false })).toBe(false);
+        expect(domain.contains({ id: 1 })).toBe(true);
+        expect(() => new Domain([["a", "in.expr", "active"]]).contains({ a: 1 })).toThrow();
+    });
+
+    test("unknown dynamic values are considered true", () => {
+        // not available in the client
+        expect(new Domain([["a", "in.expr", "groups"]]).contains({ a: 1 })).toBe(true);
+        expect(new Domain([["a", "in.expr", "website"]]).contains({ a: 1 })).toBe(true);
+        expect(new Domain([["a", "in.expr", "[user.login]"]]).contains({ a: 1 })).toBe(true);
+        expect(new Domain([["a", "in.expr", "context['missing']"]]).contains({ a: 1 })).toBe(
+            true
+        );
+        // hierarchies are not handled
+        expect(new Domain([["a", "child_of.expr", "user"]]).contains({ a: 1 })).toBe(true);
+        expect(new Domain([["a", "parent_of.expr", "user"]]).contains({ a: 1 })).toBe(true);
+    });
+
+    test("in.expr invalid values", () => {
+        expect(() => new Domain([["a", "in.expr", ""]]).contains({ a: 1 })).toThrow();
+        expect(() => new Domain([["a", "in.expr", "1"]]).contains({ a: 1 })).toThrow();
     });
 });
 
