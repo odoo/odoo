@@ -112,7 +112,8 @@ class LoyaltyHistory(models.Model):
         # Consumptions that drew from a deleted award are now debts, try to draw those points from
         # the awards that are left.
         if affected_cards := self.card_id:
-            return lambda: self._settle_outstanding_debt(affected_cards)
+            # the cards themselves may be deleted along with their history
+            return lambda: self._settle_outstanding_debt(affected_cards.exists())
         return None
 
     # === BUSINESS METHODS === #
