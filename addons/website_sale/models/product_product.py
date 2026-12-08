@@ -192,6 +192,14 @@ class ProductProduct(models.Model):
         else:
             self.website_published = False
 
+    def _get_jsonld_availability(self):
+        """Return the https://schema.org/ItemAvailability of the variant."""
+        self.ensure_one()
+        if self._is_sold_out():
+            return "https://schema.org/OutOfStock"
+
+        return "https://schema.org/InStock"
+
     def _prepare_jsonld_vals(self, **kwargs):
         """JSON-LD payload describing the variant as a https://schema.org/Product."""
         self.ensure_one()
@@ -212,11 +220,7 @@ class ProductProduct(models.Model):
         if not hide_price:
             offer = {"@type": "Offer", "price": price, "priceCurrency": website.currency_id.name}
             if self.is_product_variant and self.is_storable:
-                offer["availability"] = (
-                    "https://schema.org/OutOfStock"
-                    if self._is_sold_out()
-                    else "https://schema.org/InStock"
-                )
+                offer["availability"] = self._get_jsonld_availability()
 
         product_url = url_join(base_url, self.env["ir.http"]._url_for(self.website_url))
         vals = {
@@ -455,6 +459,24 @@ class ProductProduct(models.Model):
             return False
         free_qty = self.env.website._get_product_available_qty(self.sudo())
         return free_qty <= 0
+
+    def _filter_sold_out(self):
+        """
+        Return the sold-out subset of `self`.
+
+        Kept as a separate recordset-level method so quantity computation can
+        stay batched (a single grouped query over quants/moves for the whole
+        recordset with the base implementation of `website._get_product_available_qty`),
+        and so extending modules can pre-warm quantities in their own context
+        before filtering.
+
+        :return: the products of `self` that are sold out.
+        :rtype: recordset of `product.product`
+        """
+        if not self.env.website:
+            return self.browse()
+
+        return self.filtered(lambda product: product._is_sold_out())
 
     def _has_stock_notification(self, partner, website):
         self.ensure_one()
