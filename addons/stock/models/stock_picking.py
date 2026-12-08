@@ -749,6 +749,7 @@ class StockPicking(models.Model):
                 if not picking.batch_id.picking_type_id:
                     picking.batch_id.picking_type_id = picking.picking_type_id[0]
                 picking.batch_id._sanity_check()
+                picking.assign_batch_user(picking.batch_id.user_id.id)
 
         return pickings
 
