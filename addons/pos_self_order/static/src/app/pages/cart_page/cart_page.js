@@ -123,6 +123,11 @@ export class CartPage extends Component {
     }
 
     get lines() {
+        // Do not display service fee lines in the cart lines (see `serviceFeePrice`)
+        return this.cartLines.filter((line) => !line.isServiceFeeLine());
+    }
+
+    get cartLines() {
         const order = this.selfOrder.currentOrder;
         const payAfter = this.selfOrder.config.self_ordering_pay_after;
         let lines = [];
@@ -134,14 +139,13 @@ export class CartPage extends Component {
                 (l) => order.uiState.lineChanges[l.uuid] && !l.combo_parent_id && !l.isTipLine()
             );
         }
+        return lines;
+    }
 
-        const regularLines = [];
-        const serviceFeeLines = [];
-        for (const line of lines) {
-            (line.isServiceFeeLine() ? serviceFeeLines : regularLines).push(line);
-        }
-
-        return [...regularLines, ...serviceFeeLines];
+    get serviceFeePrice() {
+        return this.cartLines
+            .filter((line) => line.isServiceFeeLine())
+            .reduce((sum, line) => sum + this.getPrice(line), 0);
     }
 
     getLineDisplayQty(line) {

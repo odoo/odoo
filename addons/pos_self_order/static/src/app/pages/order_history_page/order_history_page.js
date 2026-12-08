@@ -25,6 +25,15 @@ export class OrdersHistoryPage extends Component {
         return line.displayPrice;
     }
 
+    // Do not display service fee lines in the cart lines (see `getServiceFeePrice`)
+    getLinesToDisplay(order) {
+        return order.lines.filter((line) => !line.isServiceFeeLine());
+    }
+
+    getServiceFeePrice(order) {
+        return order.serviceFeeLines.reduce((sum, line) => sum + this.getPrice(line), 0);
+    }
+
     getOrderState(state) {
         return state === "draft" ? _t("Current") : state;
     }
