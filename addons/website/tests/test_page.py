@@ -983,9 +983,10 @@ class TestNewPage(common.TransactionCase):
         website = self.env.ref('base.default_website')
         controller = Website()
         with MockRequest(self.env, website=website):
-            controller.pagenew(path="snippets")
+            result = controller.pagenew(name="snippets")
         pages = self.env['website.page'].search([('url', '=', '/snippets')])
         self.assertEqual(len(pages), 1, "Exactly one page should be at /snippets.")
+        self.assertEqual(result, {'url': pages.url})
         self.assertNotEqual(pages.key, "website.snippets", "Page's key cannot be website.snippets.")
 
     def test_pagenew_links_menu_without_leading_slash(self):
@@ -1007,7 +1008,7 @@ class TestNewPage(common.TransactionCase):
 
         with MockRequest(self.env, website=website):
             for menu in menus:
-                controller.pagenew(path=menu.url)
+                controller.pagenew(name=menu.url)
 
                 self.assertTrue(
                     menu.page_id,

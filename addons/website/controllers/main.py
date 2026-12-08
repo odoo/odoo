@@ -1484,10 +1484,10 @@ class Website(Home):
     # Edit
     # ------------------------------------------------------
 
-    @http.route(['/website/add', '/website/add/<path:path>'], type='http', auth="user", website=True, methods=['POST'])
-    def pagenew(self, path="", website_id=False, add_menu=False, template=False, redirect=False, **kwargs):
+    @http.route(['/website/add', '/website/add/<path:name>'], type='jsonrpc', auth="user", website=True, methods=['POST'])
+    def pagenew(self, name="", website_id=False, add_menu=False, template=False, **kwargs):
         # for supported mimetype, get correct default template
-        _, ext = os.path.splitext(path)
+        _, ext = os.path.splitext(name)
         ext_special_case = ext != '.html' and ext in EXTENSION_TO_WEB_MIMETYPES
 
         if not template and ext_special_case:
@@ -1504,7 +1504,7 @@ class Website(Home):
             website = self.env.website
 
         page = website.new_page(
-            path,
+            name=name,
             add_menu=add_menu,
             sections_arch=kwargs.get('sections_arch'),
             page_title=kwargs.get('page_title'),
@@ -1519,18 +1519,13 @@ class Website(Home):
         # When searching for a menu, we also match URLs with or without a
         # leading slash to prevent mismatches when records were created without
         # a leading slash.
-        menu = request.env['website.menu'].search([('url', 'in', ['/' + path, path]), ('page_id', '=', False)])
+        menu = request.env['website.menu'].search([('url', 'in', ['/' + name, name]), ('page_id', '=', False)])
         if menu:
             menu.page_id = page['page_id']
 
-        if redirect:
-            if ext_special_case:  # redirect non html pages to backend to edit
-                return request.redirect(f"/odoo/ir.ui.view/{page.get('view_id')}")
-            return request.redirect(request.env['website'].get_client_action_url(url, True))
-
         if ext_special_case:
-            return json.dumps({'view_id': page.get('view_id')})
-        return json.dumps({'url': url})
+            return {'view_id': page.get('view_id')}
+        return {'url': url}
 
     @http.route('/website/get_new_page_templates', type='jsonrpc', auth='user', website=True, replica=True)
     def get_new_page_templates(self, **kw):
