@@ -469,14 +469,26 @@ class WebsiteSale(payment_portal.PaymentPortal):
         )
 
         if on_sale_active:
-            sales_prices = search_product._get_sales_prices(
-                request.pricelist.with_context(self.env.context),
-                request.fiscal_position.with_context(self.env.context),
-                website.with_context(self.env.context),
-            )
-            search_product = search_product.filtered(lambda p: "base_price" in sales_prices[p.id])
+            if search_product._may_be_on_sale(request.pricelist.sudo()):
+                sales_prices = search_product._get_sales_prices(
+                    request.pricelist.with_context(self.env.context),
+                    request.fiscal_position.with_context(self.env.context),
+                    website.with_context(self.env.context),
+                )
+                search_product = search_product.filtered(
+                    lambda p: "base_price" in sales_prices[p.id]
+                )
+            else:
+                search_product = search_product.browse()
         if in_stock_active:
-            search_product = search_product.filtered(lambda p: not p._is_sold_out())
+            # Only storable products that can't be sold out of stock may be sold out
+            sold_out_candidates = search_product.search(
+                Domain("id", "in", search_product.ids)
+                & Domain("is_storable", "=", True)
+                & Domain("allow_out_of_stock_order", "=", False)
+            )
+            sold_out_ids = {p.id for p in sold_out_candidates if p._is_sold_out()}
+            search_product = search_product.filtered(lambda p: p.id not in sold_out_ids)
         if on_sale_active or in_stock_active:
             product_count = len(search_product)
 
