@@ -69,6 +69,7 @@ export class PosDataPlugin extends Plugin {
         this.mutex = markRaw(new Mutex());
         this.indexedDBMutex = markRaw(new Mutex());
         this.opts = new DataServiceOptions();
+        this.restoreUnsyncData();
         this.debouncedSynchronizeLocalDataInIndexedDB = debounce(
             this.synchronizeLocalDataInIndexedDB.bind(this),
             300
@@ -226,6 +227,51 @@ export class PosDataPlugin extends Plugin {
 
     get databaseName() {
         return `point-of-sale-${odoo.pos_config_id}-${odoo.info?.db}`;
+    }
+
+    getUnsyncDataKey() {
+        // Same scope as the IndexedDB holding the records: config and database
+        return `pos.unsync_data.${this.databaseName}`;
+    }
+
+    saveUnsyncData() {
+        // DateTime does not survive JSON: stored as ISO
+        const queue = this.network.unsyncData.map((op) => ({ ...op, date: op.date.toISO() }));
+        try {
+            localStorage.setItem(this.getUnsyncDataKey(), JSON.stringify(queue));
+        } catch (error) {
+            // e.g. over quota: the queue only lives in memory until the next successful save
+            logPosMessage(
+                "DataService",
+                "saveUnsyncData",
+                "Could not persist the offline operations queue",
+                CONSOLE_COLOR,
+                [error],
+                true
+            );
+        }
+    }
+
+    restoreUnsyncData() {
+        try {
+            const queue = JSON.parse(localStorage.getItem(this.getUnsyncDataKey())) || [];
+            if (!Array.isArray(queue)) {
+                throw new Error("The stored offline operations queue is not an array");
+            }
+            this.network.unsyncData.push(
+                ...queue.map((op) => ({ ...op, date: DateTime.fromISO(op.date) }))
+            );
+        } catch (error) {
+            // A corrupted queue must never prevent the PoS from starting
+            logPosMessage(
+                "DataService",
+                "restoreUnsyncData",
+                "Ignored a corrupted offline operations queue",
+                CONSOLE_COLOR,
+                [error],
+                true
+            );
+        }
     }
 
     async resetIndexedDB() {
@@ -953,6 +999,7 @@ export class PosDataPlugin extends Plugin {
                     try: 1,
                     uuid: uuidv4(),
                 });
+                this.saveUnsyncData();
 
                 throwErr = false;
             }
@@ -1132,15 +1179,28 @@ export class PosDataPlugin extends Plugin {
         try {
             await this.mutex.exec(async () => {
                 while (this.network.unsyncData.length > 0) {
-                    const data = this.network.unsyncData[0];
-                    const result = await this.execute({ ...data.args[0], uuid: data.uuid });
-
-                    if (result) {
-                        this.network.unsyncData.shift();
-                    } else {
-                        this.network.unsyncData[0].try += 1;
-                        break;
+                    const operation = this.network.unsyncData[0];
+                    try {
+                        await this.execute({ ...operation.args[0], uuid: operation.uuid });
+                    } catch (error) {
+                        if (error instanceof ConnectionLostError) {
+                            // Still unreachable: keep the queue as is, the next heartbeat retries it
+                            operation.try += 1;
+                            this.saveUnsyncData();
+                            break;
+                        }
+                        // Rejected by the server (deleted record, access rights...): retrying won't help
+                        logPosMessage(
+                            "DataService",
+                            "syncData",
+                            `Dropped the offline ${operation.args[0].type} on ${operation.args[0].model}`,
+                            CONSOLE_COLOR,
+                            [error],
+                            true
+                        );
                     }
+                    this.network.unsyncData.shift();
+                    this.saveUnsyncData();
                 }
             });
         } finally {

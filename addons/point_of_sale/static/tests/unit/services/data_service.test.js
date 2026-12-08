@@ -4,7 +4,7 @@ import { patch } from "@web/core/utils/patch";
 import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { getTemplate } from "@web/core/templates";
-import { ConnectionLostError } from "@web/core/network/rpc";
+import { ConnectionLostError, RPCError } from "@web/core/network/rpc";
 
 definePosModels();
 
@@ -208,5 +208,101 @@ describe("local persistence", () => {
         await store.data.checkAndDeleteMissingOrders({ "pos.order": [order] });
 
         expect(store.models["pos.order"].get(order.id)).toBe(order);
+    });
+});
+
+describe("offline operations queue", () => {
+    // ORM operations made offline wait in network.unsyncData until syncData replays them
+    const queueOfflineWrite = async (store, values) => {
+        // ormWrite notifies the other devices without awaiting it: offline, that call fails apart
+        patch(store.data.deviceSync, { dispatch: async () => {} });
+        store.data.network.offline = true;
+        await store.data.ormWrite("pos.config", [store.config.id], values);
+        store.data.network.offline = false;
+    };
+
+    test("the queued operations are restored and replayed after a reload", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        await queueOfflineWrite(store, { name: "Renamed offline" });
+        expect(data.network.unsyncData).toHaveLength(1);
+
+        // Reload: the in-memory queue is gone and must be restored from the browser storage
+        data.network.unsyncData.splice(0);
+        data.restoreUnsyncData();
+
+        expect(data.network.unsyncData).toHaveLength(1);
+        expect(data.network.unsyncData[0].args[0]).toMatchObject({
+            type: "write",
+            model: "pos.config",
+            ids: [store.config.id],
+            values: { name: "Renamed offline" },
+        });
+
+        patch(data.orm, {
+            async write(model, ids, values) {
+                expect.step(`write ${values.name}`);
+                return true;
+            },
+        });
+        await data.syncData();
+
+        expect.verifySteps(["write Renamed offline"]);
+        expect(data.network.unsyncData).toHaveLength(0);
+    });
+
+    test("a corrupted stored queue is ignored instead of breaking the startup", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        for (const stored of ["{}", "42", '"text"', "not json"]) {
+            localStorage.setItem(data.getUnsyncDataKey(), stored);
+            data.restoreUnsyncData();
+            expect(data.network.unsyncData).toHaveLength(0);
+        }
+    });
+
+    test("an operation rejected by the server does not block the next ones", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        await queueOfflineWrite(store, { name: "Rejected" });
+        await queueOfflineWrite(store, { name: "Accepted" });
+
+        patch(data.orm, {
+            async write(model, ids, values) {
+                expect.step(`write ${values.name}`);
+                if (values.name === "Rejected") {
+                    // e.g. the record was deleted meanwhile: retrying will never succeed
+                    throw new RPCError("Record does not exist or has been deleted.");
+                }
+                return true;
+            },
+        });
+        await data.syncData();
+
+        expect.verifySteps(["write Rejected", "write Accepted"]);
+        // Policy to confirm with the team: rejected operations are logged and dropped
+        expect(data.network.unsyncData).toHaveLength(0);
+    });
+
+    test("a connection loss during the replay keeps the remaining operations in order", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        await queueOfflineWrite(store, { name: "First" });
+        await queueOfflineWrite(store, { name: "Second" });
+
+        patch(data.orm, {
+            async write(model, ids, values) {
+                expect.step(`write ${values.name}`);
+                throw new ConnectionLostError("/web/dataset/call_kw");
+            },
+        });
+        await data.syncData().catch(() => {});
+
+        // Still offline: stop at the first operation, retry everything at the next heartbeat
+        expect.verifySteps(["write First"]);
+        expect(data.network.unsyncData.map((op) => op.args[0].values.name)).toEqual([
+            "First",
+            "Second",
+        ]);
     });
 });
