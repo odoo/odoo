@@ -1,6 +1,9 @@
 name: MG-MMS SP05 operational reports and cumulative regression
 
 'on':
+  push:
+    branches:
+      - 'feature/mg-mms19-sp05-voyage-operations'
   pull_request:
     paths:
       - 'custom_addons/mg_voyage/**'
