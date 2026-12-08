@@ -236,6 +236,26 @@ class TestProject(TestCommonSaleTimesheet):
 
         self.assertEqual(new_project.company_id, self.partner_b.company_id)
 
+    def test_analytic_account_company_from_partner(self):
+        """ With the analytic accounting option enabled, creating a project with
+        timesheets disabled and a customer belonging to another company gives
+        both the project and its analytic account the customer's company.
+        """
+        self.env.user.group_ids = [Command.link(self.env.ref('analytic.group_analytic_accounting').id)]
+        company_b = self.company_data_2['company']
+        partner_company_b = self.env['res.partner'].create({
+            'name': 'Customer of company B',
+            'company_id': company_b.id,
+        })
+        project = self.env['project.project'].create({
+            'name': 'Project without timesheets',
+            'partner_id': partner_company_b.id,
+            'allow_timesheets': False,
+        })
+        self.assertTrue(project.account_id, "An analytic account should be created with the analytic accounting option.")
+        self.assertEqual(project.account_id.company_id, company_b, "The analytic account should have the company of the customer.")
+        self.assertEqual(project.company_id, company_b, "The project should have the company of the customer.")
+
     def test_sale_lines_returned_for_parent_and_child_partner(self):
         """
         Test that sale order lines are correctly retrieved when the parent or child partner is set on the project.

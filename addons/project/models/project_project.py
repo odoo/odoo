@@ -703,6 +703,13 @@ class ProjectProject(models.Model):
         for vals in vals_list:
             if vals.pop('is_favorite', False):
                 vals['favorite_user_ids'] = [self.env.uid]
+        # Create an analytic account for the projects needing one
+        analytic_accounts_vals = self._get_processed_analytic_account_vals(vals_list)
+        if analytic_accounts_vals:
+            analytic_accounts_values = self._get_values_analytic_account_batch(analytic_accounts_vals)
+            analytic_accounts = self.env['account.analytic.account'].create(analytic_accounts_values)
+            for vals, analytic_account in zip(analytic_accounts_vals, analytic_accounts):
+                vals['account_id'] = analytic_account.id
         projects = super().create(vals_list)
         collaborators_to_create = []
         for project in projects:
@@ -1137,6 +1144,42 @@ class ProjectProject(models.Model):
 
     def _get_hide_partner(self):
         return False
+
+    @api.model
+    def _get_processed_analytic_account_vals(self, vals_list):
+        """ Filter the projects values list to return the ones needing an analytic
+        account to be created: no account provided, not a template, and
+        ``_should_create_analytic_account`` returns True.
+        The returned dicts are the ones of ``vals_list``, so they can be modified
+        through overrides.
+        """
+        defaults = self.default_get(['is_template'] + self._get_plan_fnames())
+        analytic_accounts_vals = []
+        for vals in vals_list:
+            if (
+                not vals.get('account_id', defaults.get('account_id'))
+                and not vals.get('is_template', defaults.get('is_template'))
+                and self._should_create_analytic_account(vals, defaults)
+            ):
+                analytic_accounts_vals.append(vals)
+        return analytic_accounts_vals
+
+    @api.model
+    def _should_create_analytic_account(self, vals, defaults):
+        """ Return whether a project created with ``vals`` needs an analytic
+        account.
+        (no account provided, not a template).
+        If an analytic account is already provided in any plan (the project plan or another one), no analytic account is needed
+        (can break reinvoicing workflow)
+        Can be/to be extended by overrides.
+        """
+        if not self.env.user.has_group('analytic.group_analytic_accounting'):
+            return False
+        for plan_field_name in self._get_plan_fnames():
+            account = vals.get(plan_field_name, defaults.get(plan_field_name))
+            if account:
+                return False
+        return True
 
     @api.model
     def _get_values_analytic_account_batch(self, project_vals_list):
