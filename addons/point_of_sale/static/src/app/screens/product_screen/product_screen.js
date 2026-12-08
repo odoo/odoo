@@ -31,6 +31,7 @@ import { debounce } from "@web/core/utils/timing";
 import { capitalize } from "@web/core/utils/strings";
 
 const { DateTime } = luxon;
+const SEARCH_MORE_LIMIT = 30;
 
 export class ProductScreen extends Component {
     static template = "point_of_sale.ProductScreen";
@@ -386,11 +387,12 @@ export class ProductScreen extends Component {
         if (result.length === 0) {
             this.notification.add(_t('No other products found for "%s".', searchProductWord), 3000);
         }
+        // The server pages templates while the result holds their variants
         if (this.state.previousSearchWord === searchProductWord) {
-            this.state.currentOffset += result.length;
+            this.state.currentOffset += SEARCH_MORE_LIMIT;
         } else {
             this.state.previousSearchWord = searchProductWord;
-            this.state.currentOffset = result.length;
+            this.state.currentOffset = SEARCH_MORE_LIMIT;
         }
     }
 
@@ -427,7 +429,11 @@ export class ProductScreen extends Component {
             domain.push(["pos_categ_ids", "in", categIds]);
         }
 
-        const results = await this.pos.loadNewProducts(domain, this.state.currentOffset, 30);
+        const results = await this.pos.loadNewProducts(
+            domain,
+            this.state.currentOffset,
+            SEARCH_MORE_LIMIT
+        );
         return results["product.product"];
     }
 
