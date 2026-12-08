@@ -5219,6 +5219,65 @@ class TestFieldParametersValidation(TransactionCase):
             _compute_name=lambda self: self.update({'name': False}),
         )
 
+    def test_related_required(self):
+        """ A related field is required when all the fields of its path are. """
+        from odoo.orm.model_classes import add_to_registry  # noqa: PLC0415
+
+        class Foo(models.Model):
+            _module = None
+            _name = _description = 'test_orm.related_required'
+            currency_id = fields.Many2one('res.currency', required=True)
+            optional_currency_id = fields.Many2one('res.currency')
+            currency_name = fields.Char(related='currency_id.name')
+            currency_full_name = fields.Char(related='currency_id.full_name')
+            optional_currency_name = fields.Char(related='optional_currency_id.name')
+            explicit_currency_name = fields.Char(related='currency_id.name', required=False)
+
+        self.env.transaction.will_change_registry()
+        add_to_registry(self.registry, Foo)
+        self.addCleanup(self.registry.__delitem__, Foo._name)
+        self.registry._setup_models__(self.env.cr, [])  # incremental setup
+
+        model_fields = self.registry[Foo._name]._fields
+        self.assertTrue(model_fields['currency_name'].required)
+        self.assertFalse(model_fields['currency_full_name'].required)
+        self.assertFalse(model_fields['optional_currency_name'].required)
+        self.assertFalse(model_fields['explicit_currency_name'].required)
+
+    def test_inherited_not_required(self):
+        """ An inherited field is forced required when its parent field is. """
+        from odoo.orm.model_classes import add_to_registry  # noqa: PLC0415
+
+        class Parent(models.Model):
+            _module = None
+            _name = _description = 'test_orm.inherited_required_parent'
+            name = fields.Char(required=True)
+            code = fields.Char(required=True)
+
+        class Child(models.Model):
+            _module = None
+            _name = _description = 'test_orm.inherited_required_child'
+            _inherits = {'test_orm.inherited_required_parent': 'parent_id'}
+            parent_id = fields.Many2one(Parent._name, required=True, ondelete='cascade')
+            name = fields.Char(related='parent_id.name', inherited=True, required=False)
+
+        self.env.transaction.will_change_registry()
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always')
+            add_to_registry(self.registry, Parent)
+            self.addCleanup(self.registry.__delitem__, Parent._name)
+            add_to_registry(self.registry, Child)
+            self.addCleanup(self.registry.__delitem__, Child._name)
+            self.registry._setup_models__(self.env.cr, [])  # incremental setup
+
+        self.assertEqual(
+            [str(w.message) for w in caught if Child._name in str(w.message)],
+            [f"{Child._name}.name: should be required because inherited field is required, forcing"],
+        )
+        model_fields = self.registry[Child._name]._fields
+        self.assertTrue(model_fields['name'].required)
+        self.assertTrue(model_fields['code'].required)
+
 
 def select(model, *fnames):
     """ Return the expected query string to SELECT the given columns. """

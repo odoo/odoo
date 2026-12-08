@@ -590,6 +590,8 @@ class Field[T, C]:
                 setup_warning(self, f'property required should be a boolean ({self.required})')
             if not (self.ui_required is None or isinstance(self.ui_required, bool)):
                 setup_warning(self, f'property ui_required should be a boolean or None ({self.ui_required})')
+            if self.required and self.store and self.compute and not self.precompute and self.column_type:
+                setup_warning(self, "required stored computed field should be precomputed, as its column is NOT NULL")
 
             if not isinstance(self.readonly, bool):
                 setup_warning(self, f'property readonly should be a boolean ({self.readonly})')
@@ -678,6 +680,7 @@ class Field[T, C]:
         # determine the chain of fields, and make sure they are all set up
         field_seq = []
         model_name = self.model_name
+        all_required = True
         for name in self.related.split('.'):
             if not model_name:
                 raise RegistrySetupError(
@@ -691,6 +694,7 @@ class Field[T, C]:
             if not field._setup_done:
                 field.setup(model.env[model_name])
             field_seq.append(field)
+            all_required = all_required and field.required
             model_name = field.comodel_name if field.relational else None
 
         # check type consistency
@@ -723,6 +727,12 @@ class Field[T, C]:
             # allow searching on self only if the related field is searchable
             self.search = self._search_related
 
+        if 'required' not in self.__dict__:
+            self.required = all_required
+            if self.required and self.store and self.column_type and 'precompute' not in self.__dict__:
+                # compute the value before insertion, as the column is NOT NULL
+                self.precompute = True
+
         # A readonly related field without an inverse method should not have a
         # default value, as it does not make sense.
         if self.default and self.readonly and not self.inverse:
@@ -742,7 +752,8 @@ class Field[T, C]:
         # special cases of inherited fields
         if self.inherited:
             self.inherited_field = field
-            if field.required:
+            if field.required and not self.required:
+                setup_warning(self, "should be required because inherited field is required, forcing")
                 self.required = True
             # add modules from delegate and target fields; the first one ensures
             # that inherited fields introduced via an abstract model (_inherits

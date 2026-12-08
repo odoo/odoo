@@ -291,7 +291,11 @@ class Many2one(_Relational['IdType']):
             # 2) The ondelete attribute is defined and its definition makes sense
             # 3) The ondelete attribute is explicitly defined as 'set null' for a required m2o,
             #    this is considered a programming error.
-            if not self.ondelete:
+            if not self.ondelete and self.related and self.required:
+                # the whole path is required: its own ondelete policies either
+                # prevent the deletion of the target or delete the record
+                self.ondelete = 'cascade'
+            elif not self.ondelete:
                 comodel = model.env[self.comodel_name]
                 # Safe to update shared fields' attributes
                 # because _check_model_extension guarantees model_cls._transient is not overridable.

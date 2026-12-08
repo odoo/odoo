@@ -11,7 +11,7 @@ class SlideSlidePartner(models.Model):
     slide_category = fields.Selection(related='slide_id.slide_category')
     channel_id = fields.Many2one(
         'slide.channel', string="Channel",
-        related="slide_id.channel_id", store=True, index=True, ondelete='cascade')
+        related="slide_id.channel_id", store=True, index=True, required=False, ondelete='cascade')
     partner_id = fields.Many2one('res.partner', index=True, required=True, ondelete='cascade')
     vote = fields.Integer('Vote', default=0)
     completed = fields.Boolean('Completed')
