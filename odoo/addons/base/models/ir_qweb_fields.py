@@ -132,6 +132,7 @@ class IrQwebField(models.AbstractModel):
             ('default_content', 'data-oe-default'),
             ('expression', 'data-oe-expression'),
             ('render_type', 'data-oe-render-type'),
+            ('options_source', 'data-oe-options-source'),
         ):
             if value := options.get(option):
                 data[attribute] = value
@@ -354,6 +355,8 @@ class IrQwebFieldText(models.AbstractModel):
     @api.model
     def attributes(self, record, field_name, options, values=None):
         attrs = super().attributes(record, field_name, options, values)
+        # This is the kind of stuff that will be annoying: someone adds
+        # something for a t-field -> bam ca se retrouve ds le template
         attrs['dir'] = 'auto'
         return attrs
 
