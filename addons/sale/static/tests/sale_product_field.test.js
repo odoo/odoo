@@ -239,3 +239,26 @@ test("No description should be shown if there does not exist one apart from the 
 
     expect(".o_field_product_label_section_and_note_cell textarea").not.toHaveCount();
 });
+
+test("Product name should not be hidden when the description doesn't start with it", async () => {
+    const product = ProductProduct._records[0];
+    const pyEnv = await startServer();
+    const name = `Free Product - [${product.name}, Other Product]: ${product.name}`;
+    const soId = pyEnv["sale.order"].create({
+        partner_id: serverState.partnerId,
+        order_line: [
+            Command.create({
+                product_id: product.id,
+                name,
+            }),
+        ],
+    });
+    await mountView({
+        type: "form",
+        resModel: "sale.order",
+        resId: soId,
+        arch: WithoutTranslatedNameForm,
+    });
+
+    expect(".o_field_product_label_section_and_note_cell textarea").toHaveValue(name);
+});
