@@ -27,6 +27,20 @@ async function getSnippetsRenderingContext(orm, context) {
     return renderingContext;
 }
 
+/**
+ * The attribute `title` is translated in owl, but not the attribute `name` or
+ * `string`, which are the expected attribute for the snippet document. To have
+ * translated names for snippets and categories, the attribute `title` is used
+ * in the template, but it is replaced when computing the snippet document.
+ * 
+ * @param {HTMLElement} el 
+ * @param {string} attrName 
+ */
+function replaceTitleAttribute(el, attrName) {
+    el.setAttribute(attrName, el.getAttribute("title"));
+    el.removeAttribute("title");
+}
+
 registry
     .category("html_builder.snippetsPreprocessor")
     .add("email_designer_snippets", async (snippetsName, snippetsDoc, options) => {
@@ -44,6 +58,7 @@ registry
             if (el.hasAttribute("thumbnail")) {
                 el.dataset.oeThumbnail = el.getAttribute("thumbnail");
             }
+            replaceTitleAttribute(el, "name");
             el.append(renderToElement("mass_mailing.s_snippet_group"));
         });
         snippets.querySelectorAll("snippet[snippet]").forEach((el) => {
@@ -63,8 +78,15 @@ registry
             if (el.hasAttribute("label")) {
                 el.dataset.oLabel = el.getAttribute("label");
             }
+            replaceTitleAttribute(el, "name");
             el.append(renderToElement(snippetTemplateId, renderingContext));
             el.firstElementChild.dataset.snippet = el.dataset.oeSnippetKey;
+        });
+        snippets.querySelectorAll("snippets").forEach((el) => {
+            replaceTitleAttribute(el, "string");
+        });
+        snippets.querySelectorAll("names > div").forEach((el) => {
+            replaceTitleAttribute(el, "string");
         });
 
         // Insert MM categories into snippets document
