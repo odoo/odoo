@@ -48,6 +48,11 @@ test("Can change an image size", async () => {
 
     await click(".o-we-toolbar [name='image_actions'] .dropdown-toggle");
     await animationFrame();
+    await click(".image_size_selector .dropdown-item:contains('75%')");
+    expect(queryOne("img").style.width).toBe("75%");
+
+    await click(".o-we-toolbar [name='image_actions'] .dropdown-toggle");
+    await animationFrame();
     await click(".image_size_selector .dropdown-item:contains('50%')");
     expect(queryOne("img").style.width).toBe("50%");
 
@@ -618,6 +623,10 @@ describe("Image size preview with keyboard", () => {
         await press("ArrowDown");
         expect(getDropdownItem("100%")).toBeFocused();
         expect(queryOne("img").style.width).toBe("100%");
+
+        await press("ArrowDown");
+        expect(getDropdownItem("75%")).toBeFocused();
+        expect(queryOne("img").style.width).toBe("75%");
 
         await press("ArrowDown");
         expect(getDropdownItem("50%")).toBeFocused();
