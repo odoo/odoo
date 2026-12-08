@@ -610,6 +610,7 @@ class TestFrontend(TestFrontendCommon):
            normal line"""
         setup_product_combo_items(self)
         self.pos_config.use_order_printer = False
+        self.pos_config.iface_group_by_categ = False
         self.pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_combo_synchronisation')
 
