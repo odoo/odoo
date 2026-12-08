@@ -30,7 +30,7 @@ import { useActionLinks } from "@web/views/view_hook";
 import { extractHelpArchInfo, HelpArchParser } from "@web/views/help/help_arch_parser";
 import { computeViewClassName } from "./utils";
 import { ViewLoaderPlugin } from "./view_loader_plugin";
-import { views as viewPlugins } from "./view_plugin";
+import { viewRegistry } from "./view_plugin";
 
 /**
  * @typedef Config
@@ -100,9 +100,9 @@ import { views as viewPlugins } from "./view_plugin";
  * } ViewType
  */
 
-const viewRegistry = registry.category("views");
+const legacyViewRegistry = registry.category("views");
 
-viewRegistry.addValidation(
+legacyViewRegistry.addValidation(
     t.object({
         type: t.customValidator(t.string(), (v) => v in session.view_info),
         Controller: t.component(),
@@ -407,7 +407,7 @@ export class View extends Component {
         const jsClass = archXmlDoc.hasAttribute("js_class")
             ? archXmlDoc.getAttribute("js_class")
             : props.jsClass || type;
-        if (!viewPlugins.has(jsClass) && !viewRegistry.contains(jsClass)) {
+        if (!viewRegistry.has(jsClass) && !legacyViewRegistry.contains(jsClass)) {
             await loadBundle(
                 cookie.get("color_scheme") === "dark"
                     ? "web.assets_backend_lazy_dark"
@@ -415,8 +415,8 @@ export class View extends Component {
             );
         }
         // a view plugin, or else a legacy view descriptor
-        const ViewPluginClass = viewPlugins.has(jsClass) ? viewPlugins.get(jsClass) : null;
-        const descr = ViewPluginClass || viewRegistry.get(jsClass);
+        const ViewPluginClass = viewRegistry.has(jsClass) ? viewRegistry.get(jsClass) : null;
+        const descr = ViewPluginClass || legacyViewRegistry.get(jsClass);
 
         const sample = archXmlDoc.getAttribute("sample");
         const className = computeViewClassName(type, archXmlDoc, [

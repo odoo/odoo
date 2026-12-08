@@ -1,4 +1,4 @@
-import { ViewPlugin, views } from "@web/views/view_plugin";
+import { ViewPlugin, viewRegistry } from "@web/views/view_plugin";
 import { HierarchyArchParser } from "./hierarchy_arch_parser";
 import { HierarchyController } from "./hierarchy_controller";
 import { HierarchyModel } from "./hierarchy_model";
@@ -31,4 +31,4 @@ export class HierarchyViewPlugin extends ViewPlugin {
     }
 }
 
-views.add("hierarchy", HierarchyViewPlugin);
+viewRegistry.add("hierarchy", HierarchyViewPlugin);

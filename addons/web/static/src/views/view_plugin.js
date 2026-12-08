@@ -5,7 +5,7 @@ import { computed, Plugin, Registry, t, useConfig, usePlugin } from "@odoo/owl";
  * shared by the controller of the view and every component below it.
  *
  * This class is abstract: each view type extends it, and registers its class in
- * `views` under the view type, or under a js_class. The `View` component looks
+ * `viewRegistry` under the view type, or under a js_class. The `View` component looks
  * there first, then in the legacy registry of view descriptors. For a view
  * plugin, it provides the plugin to the controller of the view and to the
  * components below it, which get it with `useView()`.
@@ -33,7 +33,7 @@ import { computed, Plugin, Registry, t, useConfig, usePlugin } from "@odoo/owl";
  *             return new HierarchyArchParser().parse(this.props.arch);
  *         }
  *     }
- *     views.add("hierarchy", HierarchyViewPlugin);
+ *     viewRegistry.add("hierarchy", HierarchyViewPlugin);
  */
 export class ViewPlugin extends Plugin {
     static id = "ViewPlugin";
@@ -71,14 +71,7 @@ export class ViewPlugin extends Plugin {
 /**
  * The view plugins, by view type or js_class.
  */
-export const views = new Registry({
-    name: "views",
-    validation: t.customValidator(
-        t.function(),
-        (ViewPluginClass) => ViewPluginClass.prototype instanceof ViewPlugin,
-        "a view must be a class that extends ViewPlugin"
-    ),
-});
+export const viewRegistry = new Registry({ name: "views", validation: t.constructor(ViewPlugin) });
 
 /**
  * The plugin of the current view.

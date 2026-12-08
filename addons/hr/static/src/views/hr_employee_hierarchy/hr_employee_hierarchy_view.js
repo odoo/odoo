@@ -1,4 +1,4 @@
-import { views } from "@web/views/view_plugin";
+import { viewRegistry } from "@web/views/view_plugin";
 
 import { HierarchyViewPlugin } from "@web_hierarchy/hierarchy_view";
 import { HrEmployeeHierarchyRenderer } from "./hr_employee_hierarchy_renderer";
@@ -9,4 +9,4 @@ export class HrEmployeeHierarchyViewPlugin extends HierarchyViewPlugin {
     Renderer = HrEmployeeHierarchyRenderer;
 }
 
-views.add("hr_employee_hierarchy", HrEmployeeHierarchyViewPlugin);
+viewRegistry.add("hr_employee_hierarchy", HrEmployeeHierarchyViewPlugin);
