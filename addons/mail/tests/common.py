@@ -43,6 +43,16 @@ mail_new_test_user = partial(new_test_user, context={'mail_create_nolog': True,
                                                      'mail_notrack': True,
                                                      'no_reset_password': True})
 
+# Mail (tracking, creation log, followers) is often not what a test checks, while it makes up a good
+# part of its cost: test commons can disable it, and the tests checking it enable it back.
+DISABLED_MAIL_CONTEXT = {
+    'tracking_disable': True,
+    'mail_notrack': True,
+    'mail_create_nolog': True,
+    'mail_create_nosubscribe': True,
+}
+ENABLED_MAIL_CONTEXT = dict.fromkeys(DISABLED_MAIL_CONTEXT, False)
+
 
 class MockEmail(common.BaseCase, MockSmtplibCase):
     """ Tools, helpers and asserts for mailgateway-related tests
