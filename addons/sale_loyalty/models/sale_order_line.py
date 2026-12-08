@@ -87,6 +87,7 @@ class SaleOrderLine(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         res = super().create(vals_list)
+<<<<<<< 19078e25406455037ee184e49da4f5d8b958321d
         # Rebuild the consumption history if the order is in a confirmed state
         pairs = {
             (line.order_id, line.coupon_id)
@@ -95,6 +96,20 @@ class SaleOrderLine(models.Model):
         }
         if pairs:
             self.env["sale.order"]._recompute_loyalty_history(pairs)
+||||||| 258948bce089758e8b5ed7237a4d632a3e217c1a
+        # Update our coupon points if the order is in a confirmed state
+        for line in res:
+            if line.coupon_id and line.points_cost and line.state == "sale":
+                line.coupon_id.points -= line.points_cost
+                line.order_id._update_loyalty_history(line.coupon_id, line.points_cost)
+=======
+        # Update our coupon points if the order is in a confirmed state
+        for line in res:
+            if line.coupon_id and line.points_cost and line.state == "sale":
+                line.coupon_id.points -= line.points_cost
+                line.order_id._update_loyalty_history(line.coupon_id, line.points_cost)
+        res.order_id._update_gift_cards_and_ewallets()
+>>>>>>> da73727956121f78c496e443d41fb345905c8e8f
         return res
 
     def write(self, vals):
@@ -109,12 +124,42 @@ class SaleOrderLine(models.Model):
                 if line.state != "sale":
                     continue
                 if line.points_cost != previous_cost or line.coupon_id != previous_coupon:
+<<<<<<< 19078e25406455037ee184e49da4f5d8b958321d
                     if previous_coupon:
                         pairs.add((line.order_id, previous_coupon))
                     if line.coupon_id and line.coupon_id != previous_coupon:
                         pairs.add((line.order_id, line.coupon_id))
             if pairs:
                 self.env["sale.order"]._recompute_loyalty_history(pairs)
+||||||| 258948bce089758e8b5ed7237a4d632a3e217c1a
+                    previous_coupon.points += previous_cost
+                    line.coupon_id.points -= line.points_cost
+                    # Same coupon: apply the delta in a single call to avoid a redundant search.
+                    if line.coupon_id == previous_coupon:
+                        line.order_id._update_loyalty_history(
+                            line.coupon_id, line.points_cost - previous_cost
+                        )
+                    else:
+                        if previous_coupon:
+                            line.order_id._update_loyalty_history(previous_coupon, -previous_cost)
+                        if line.coupon_id:
+                            line.order_id._update_loyalty_history(line.coupon_id, line.points_cost)
+=======
+                    previous_coupon.points += previous_cost
+                    line.coupon_id.points -= line.points_cost
+                    # Same coupon: apply the delta in a single call to avoid a redundant search.
+                    if line.coupon_id == previous_coupon:
+                        line.order_id._update_loyalty_history(
+                            line.coupon_id, line.points_cost - previous_cost
+                        )
+                    else:
+                        if previous_coupon:
+                            line.order_id._update_loyalty_history(previous_coupon, -previous_cost)
+                        if line.coupon_id:
+                            line.order_id._update_loyalty_history(line.coupon_id, line.points_cost)
+        if "product_id" in vals or "product_uom_qty" in vals:
+            self.order_id._update_gift_cards_and_ewallets()
+>>>>>>> da73727956121f78c496e443d41fb345905c8e8f
         return res
 
     def unlink(self):
