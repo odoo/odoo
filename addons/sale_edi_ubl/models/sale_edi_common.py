@@ -69,7 +69,9 @@ class SaleEdiCommon(models.AbstractModel):
                 order, line_values, 'sale',
             )
             logs += tax_logs
-            lines_values += self._retrieve_line_charges(order, line_values, line_values['tax_id'])
+            charge_lines, charge_logs = self._retrieve_line_charges(order, line_values, line_values['tax_id'])
+            lines_values += charge_lines
+            logs += charge_logs
             if not line_values['product_uom']:
                 line_values.pop('product_uom')  # if no uom, pop it so it's inferred from the product_id
             if line_values.get('discount'):  # Exclude discounts
@@ -106,11 +108,8 @@ class SaleEdiCommon(models.AbstractModel):
         found and log details related to partner."""
         partner, logs = super()._import_partner(company_id, name, phone, email, vat, **kwargs)
         if not partner:
-            partner_detaits_str = self._get_partner_detail_str(name, phone, email, vat)
-            if not vat:
-                logs.append(_("Insufficient details to extract Customer: { %s }", partner_detaits_str))
-            else:
-                logs.append(_("Could not retrive Customer with Details: { %s }", partner_detaits_str))
+            partner_details_str = self._get_partner_detail_str(name, phone, email, vat)
+            logs.append(_("Insufficient details to extract Customer: { %s }", partner_details_str))
 
         return partner, logs
 

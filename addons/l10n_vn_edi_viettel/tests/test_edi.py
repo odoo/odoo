@@ -229,6 +229,13 @@ class TestVNEDI(AccountTestInvoicingCommon):
         )
 
     @freeze_time('2024-01-01')
+    def test_json_data_company_without_email(self):
+        """ SInvoice rejects False as seller email, even though the email is optional. """
+        self.env.company.email = False
+        invoice = self.init_invoice('out_invoice', products=self.product_a, taxes=self.tax_sale_a, post=True)
+        self.assertEqual(invoice._l10n_vn_edi_generate_invoice_json()['sellerInfo']['sellerEmail'], '')
+
+    @freeze_time('2024-01-01')
     def test_adjustment_invoice(self):
         """
         Create an invoice, then create an adjustment invoice from it. Ensure that when generating the data dict,
@@ -342,6 +349,20 @@ class TestVNEDI(AccountTestInvoicingCommon):
         )
         json_data = invoice._l10n_vn_edi_generate_invoice_json()
         self.assertEqual(json_data['generalInvoiceInfo']['exchangeRate'], "0.50")
+
+    @freeze_time('2024-01-01')
+    def test_invoice_foreign_currency_manual_rate(self):
+        """ The rate sent to SInvoice must be the one of the invoice, even if it differs from the currency rates """
+        invoice = self.init_invoice(
+            move_type='out_invoice',
+            products=self.product_a,
+            taxes=self.tax_sale_a,
+            currency=self.other_currency,
+        )
+        invoice.invoice_currency_rate = 0.4  # 1 EUR = 2.50 VND, instead of 0.50 VND from the currency rates
+        invoice.action_post()
+        json_data = invoice._l10n_vn_edi_generate_invoice_json()
+        self.assertEqual(json_data['generalInvoiceInfo']['exchangeRate'], "2.50")
 
     @freeze_time('2024-01-01')
     def test_send_and_print(self):
@@ -690,6 +711,19 @@ class TestVNEDI(AccountTestInvoicingCommon):
         json_values = invoice._l10n_vn_edi_generate_invoice_json()
         itemInfo = json_values['itemInfo'][0]
         self.assertEqual(itemInfo['taxAmount'], 100.03, "Tax amount should be correctly rounded to 2 decimals.")
+
+    @freeze_time('2024-01-01')
+    def test_zero_percent_tax_is_not_sent_as_exemption(self):
+        """ A 0% tax is sent as 0, a VAT exemption tax as -2 (not subject to VAT). """
+        ChartTemplate = self.env['account.chart.template']
+        taxes = ChartTemplate.ref('tax_sale_vat0') + ChartTemplate.ref('tax_sale_vat_exemption')
+        invoice = self.init_invoice('out_invoice', amounts=[100.0, 200.0], post=False)
+        for line, tax in zip(invoice.invoice_line_ids, taxes):
+            line.tax_ids = tax
+        invoice.action_post()
+        json_values = invoice._l10n_vn_edi_generate_invoice_json()
+        self.assertEqual([item['taxPercentage'] for item in json_values['itemInfo']], [0.0, -2])
+        self.assertEqual(sorted(breakdown['taxPercentage'] for breakdown in json_values['taxBreakdowns']), [-2, 0.0])
 
     def test_unzip_single_zip_response(self):
         invoice = self.init_invoice(

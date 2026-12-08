@@ -123,7 +123,7 @@ class PeppolRegistration(models.TransientModel):
     # COMPUTE METHODS
     # -------------------------------------------------------------------------
 
-    @api.depends('company_id')
+    @api.depends('company_id', 'company_id.peppol_parent_company_id')
     def _compute_parent_company_id(self):
         for wizard in self:
             wizard.parent_company_id = wizard.company_id.peppol_parent_company_id or wizard.company_id
@@ -171,6 +171,15 @@ class PeppolRegistration(models.TransientModel):
                         'action_text': pdp_info['action_name'],
                         'action': pdp_info['action'],
                     }
+            if wizard.company_id.country_code == 'SK':
+                sk_module_info = self.env['res.config.settings']._get_sk_peppol_module_info()
+                if not sk_module_info['is_installed']:
+                    peppol_warnings['company_sk_module_warning'] = {
+                        'level': 'warning',
+                        'message': sk_module_info['warning_message'],
+                        'action_text': sk_module_info['action_name'],
+                        'action': sk_module_info['action'],
+                    }
             if (
                 wizard.peppol_eas
                 and wizard.peppol_endpoint
@@ -192,11 +201,25 @@ class PeppolRegistration(models.TransientModel):
                     'message': _("Your company is already registered on another Access Point for receiving invoices."
                                  "We will register you as a sender only.")
                 }
+            if wizard.use_parent_connection_selection == 'use_parent':
+                peppol_warnings['use_parent_company'] = {
+                    'level': 'info',
+                    'message': _(
+                        "You are about to register with the main company. Use another %s to register with your company.",
+                        dict(self.env['res.company']._fields['peppol_eas']._description_selection(self.env))[wizard.peppol_eas],
+                    )
+                }
             if wizard.peppol_eas == '9925':
                 peppol_warnings['be_9925_warning'] = {
                     'level': 'warning',
                     'message': _("You are about to register with your VAT number. Make sure you register with your "
                                 "Company Registry (BCE/KBO) first to be compliant with the new regulation."),
+                }
+            if wizard.peppol_eas == '9950':
+                peppol_warnings['sk_9950_warning'] = {
+                    'level': 'warning',
+                    'message': _("You are about to register with your Slovak VAT (IČ DPH). Make sure you register with "
+                                 "your Slovak DIČ (Tax identification number) first to be compliant with the new regulation."),
                 }
             wizard.peppol_warnings = peppol_warnings or False
 
@@ -251,12 +274,16 @@ class PeppolRegistration(models.TransientModel):
             if eas not in DEPRECATED_PEPPOL_EAS or eas == self.env.company.peppol_eas
         ]
 
+    # Contact details may already be provided by an external registration flow (e.g. national KYC)
+    def _is_email_required(self):
+        return True
+
     def _ensure_mandatory_fields(self):
         if self.use_parent_connection:
             return
-        if not self.contact_email or not self.phone_number:
-            raise ValidationError(_("Contact email and phone number are required."))
-        if not single_email_re.match(self.contact_email):
+        if self._is_email_required() and not self.contact_email:
+            raise ValidationError(_("Contact email is required."))
+        if self.contact_email and not single_email_re.match(self.contact_email):
             raise ValidationError(_("Please make sure the Contact email is a valid email address."))
         if not self.peppol_eas or not self.peppol_endpoint:
             raise ValidationError(_("Peppol Address should be provided."))
@@ -277,6 +304,20 @@ class PeppolRegistration(models.TransientModel):
             message=pdp_info['warning_message'],
             action=pdp_info['action'],
             button_text=pdp_info['action_name'],
+        )
+
+    def _ensure_sk_peppol_module_is_installed(self):
+        if self.company_id.country_code != 'SK':
+            return
+        sk_module_info = self.env['res.config.settings']._get_sk_peppol_module_info()
+        if sk_module_info['is_installed']:
+            return
+        if not sk_module_info['action']:
+            raise UserError(sk_module_info['warning_message'])
+        raise RedirectWarning(
+            message=sk_module_info['warning_message'],
+            action=sk_module_info['action'],
+            button_text=sk_module_info['action_name'],
         )
 
     def _action_open_peppol_form(self, reopen=True):
@@ -328,6 +369,7 @@ class PeppolRegistration(models.TransientModel):
             self.peppol_eas = self.company_id.peppol_eas
         self._ensure_mandatory_fields()
         self._ensure_pdp_not_sent_through_peppol()
+        self._ensure_sk_peppol_module_is_installed()
         company = self.company_id
 
         if self.use_parent_connection:
@@ -443,6 +485,14 @@ class PeppolRegistration(models.TransientModel):
         """
         pass
 
+    def _get_peppol_registration_data(self):
+        return {
+            'peppol_eas': self.peppol_eas,
+            'peppol_endpoint': self.peppol_endpoint,
+            'account_peppol_contact_email': self.contact_email,
+            'account_peppol_phone_number': self.phone_number,
+        }
+
     @handle_demo
     def button_register_peppol_participant(self):
         self.ensure_one()
@@ -453,12 +503,7 @@ class PeppolRegistration(models.TransientModel):
         self._ensure_pdp_not_sent_through_peppol()
 
         if self.use_parent_connection:
-            self.company_id.write({
-                'peppol_eas': self.peppol_eas,
-                'peppol_endpoint': self.peppol_endpoint,
-                'account_peppol_contact_email': self.contact_email,
-                'account_peppol_phone_number': self.phone_number,
-            })
+            self.company_id.write({**self._get_peppol_registration_data()})
         elif self.account_peppol_proxy_state in ('smp_registration', 'receiver', 'rejected'):
             raise UserError(
                 _('Cannot register a user with a %s application', self.account_peppol_proxy_state))

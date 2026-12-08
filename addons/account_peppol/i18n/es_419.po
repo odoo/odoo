@@ -13,9 +13,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 17:39+0000\n"
-"PO-Revision-Date: 2026-11-03 16:39+0000\n"
-"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"POT-Creation-Date: 2026-11-27 18:35+0000\n"
+"PO-Revision-Date: 2026-11-19 05:57+0000\n"
+"Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-18/account_peppol/es_419/>\n"
 "Language: es_419\n"
@@ -24,7 +24,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_peppol
 #. odoo-python
@@ -71,8 +71,10 @@ msgstr "%(peppol_label)s%(disable_reason)s%(peppol_proxy_mode)s"
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/models/account_edi_proxy_user.py:0
-msgid "%(proxy_type)s document (UUID: %(uuid)s) has been received successfully"
-msgstr "El documento %(proxy_type)s (UUID: %(uuid)s) se recibió con éxito"
+msgid ""
+"%(proxy_type)s document (UUID: %(uuid)s) has been received successfully from "
+"%(partner_endpoint)s"
+msgstr ""
 
 #. module: account_peppol
 #. odoo-python
@@ -1342,12 +1344,14 @@ msgid ""
 "The partner has indicated it does not accept this document type, so you "
 "cannot send this invoice via %(network_name)s."
 msgstr ""
+"El contacto indicó que no acepta este tipo de documento, por lo que no "
+"puedes enviar esta factura a través de %(network_name)s."
 
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/models/account_move_send.py:0
 msgid "The partner is missing their %(identifier_name)s."
-msgstr ""
+msgstr "Falta el %(identifier_name)s del contacto."
 
 #. module: account_peppol
 #. odoo-python
@@ -1659,11 +1663,23 @@ msgstr ""
 "tipo de este diario."
 
 #. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/models/account_move.py:0
+msgid ""
+"You cannot delete an entry that has already been sent via Electronic "
+"Invoicing."
+msgstr ""
+"No puedes eliminar un asiento que ya se envió mediante Facturación "
+"electrónica."
+
+#. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.peppol_registration_form
 msgid ""
 "You confirm that you are authorized to register this company on the Peppol "
 "network as a legal representative."
 msgstr ""
+"Confirmas que tienes autorización para registrar esta empresa en la red "
+"Peppol como representante legal."
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
@@ -1734,13 +1750,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_peppol/models/res_company.py:0
 msgid "Your identifier does not have a valid format."
-msgstr ""
+msgstr "Tu identificador no tiene un formato válido."
 
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/models/res_company.py:0
 msgid "Your identifier does not have a valid format. Expected format: %s."
-msgstr ""
+msgstr "Tu identificador no tiene un formato válido. Formato esperado: %s."
 
 #. module: account_peppol
 #. odoo-python
@@ -1838,6 +1854,10 @@ msgstr "para enviar facturas, pero esta"
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
 msgid "uses"
 msgstr "usa"
+
+#~ msgid ""
+#~ "%(proxy_type)s document (UUID: %(uuid)s) has been received successfully"
+#~ msgstr "El documento %(proxy_type)s (UUID: %(uuid)s) se recibió con éxito"
 
 #~ msgid " (Customer not on Peppol)"
 #~ msgstr " (el cliente no está en Peppol)"

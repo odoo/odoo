@@ -108,7 +108,7 @@ class HolidaysType(models.Model):
     accrual_count = fields.Float(compute="_compute_accrual_count", string="Accruals count")
     # negative time off
     allows_negative = fields.Boolean(string='Allow Negative Cap',
-        help="If checked, users request can exceed the allocated days and balance can go in negative.")
+        help="Maximum negative balance allowed, in the unit of this time-off type.")
     max_allowed_negative = fields.Integer(string="Maximum Excess Amount",
         help="Define the maximum level of negative days this kind of time off can reach. Value must be at least 1.")
 
@@ -476,6 +476,7 @@ class HolidaysType(models.Model):
             ignored_leave_ids=self.env.context.get('ignored_leave_ids')
         )._get_consumed_leaves(self, target_date)
         leave_type_requires_allocation = self.filtered(lambda lt: lt.requires_allocation == 'yes')
+        is_holiday_user = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
 
         for employee in employees:
             for leave_type in leave_type_requires_allocation:
@@ -500,6 +501,7 @@ class HolidaysType(models.Model):
                         'icon': leave_type.sudo().icon_id.url,
                         'allows_negative': leave_type.allows_negative,
                         'max_allowed_negative': leave_type.max_allowed_negative,
+                        'can_request_allocation': leave_type.employee_requests == 'yes' or is_holiday_user,
                     },
                     leave_type.requires_allocation,
                     leave_type.id)

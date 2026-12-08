@@ -185,6 +185,37 @@ class TestSalePurchaseStockFlow(TransactionCase):
         receipt._action_done()
         self.assertEqual(sale.purchase_order_count, 1)
 
+    def test_link_sale_purchase_mto_receipt_in_sublocation(self):
+        """ Check that the SO and the PO stay linked when the receipt of a MTO
+        product is validated to a sublocation of the delivery's source location.
+        """
+        shelf_1 = self.env['stock.location'].create({
+            'name': 'Shelf 1',
+            'location_id': self.warehouse.lot_stock_id.id,
+        })
+        sale = self.env['sale.order'].create({
+            'partner_id': self.customer.id,
+            'order_line': [
+                Command.create({
+                    'product_id': self.mto_product.id,
+                    'product_uom_qty': 1,
+                }),
+            ],
+            'warehouse_id': self.warehouse.id,
+        })
+        sale.action_confirm()
+        purchase = sale._get_purchase_orders()
+        purchase.button_confirm()
+        self.assertEqual(sale._get_purchase_orders(), purchase)
+        self.assertEqual(purchase._get_sale_orders(), sale)
+
+        receipt = purchase.picking_ids
+        receipt.location_dest_id = shelf_1
+        receipt.move_ids.write({'quantity': 1, 'picked': True})
+        receipt.button_validate()
+        self.assertEqual(sale._get_purchase_orders(), purchase)
+        self.assertEqual(purchase._get_sale_orders(), sale)
+
     def test_mto_and_partial_cancel(self):
         """
         First, confirm a SO with two lines with the MTO + Buy routes (the products

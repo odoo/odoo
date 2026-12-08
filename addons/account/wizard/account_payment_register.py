@@ -1261,7 +1261,8 @@ class AccountPaymentRegister(models.TransientModel):
                             **batch_result,
                             'payment_values': {
                                 **batch_result['payment_values'],
-                                'payment_type': 'inbound' if line.balance > 0 else 'outbound'
+                                'payment_type': 'inbound' if line.balance > 0 else 'outbound',
+                                'partner_bank_id': self._get_line_batch_key(line)['partner_bank_id'],
                             },
                             'lines': line,
                         })

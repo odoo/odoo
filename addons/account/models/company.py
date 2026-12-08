@@ -35,7 +35,7 @@ MONTH_SELECTION = [
 PEPPOL_DEFAULT_COUNTRIES = [
     'AT', 'BE', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI',
     'FR', 'IE', 'IS', 'LT', 'LU', 'LV', 'MT', 'NL', 'NO', 'SE',
-    'SI',
+    'SI', 'SK',
 ]
 
 # List of countries where Peppol footnote will be added when sending by mail.
@@ -46,8 +46,8 @@ PEPPOL_MAILING_COUNTRIES = [
 # List of countries where Peppol is accessible.
 PEPPOL_LIST = PEPPOL_DEFAULT_COUNTRIES + [
     'AD', 'AL', 'BA', 'BG', 'BL', 'GB', 'GF', 'GP', 'GR', 'HR', 'HU', 'IT', 'LI', 'MC',
-    'ME', 'MF', 'MK', 'MQ', 'NC', 'PF', 'PL', 'PM', 'PT', 'RE', 'RO', 'RS', 'SK', 'SM',
-    'TF', 'TR', 'VA', 'WF', 'YT',
+    'ME', 'MF', 'MK', 'MQ', 'NC', 'PF', 'PL', 'PM', 'PT', 'RE', 'RO', 'RS', 'SM', 'TF',
+    'TR', 'VA', 'WF', 'YT',
 ]
 
 INTEGRITY_HASH_BATCH_SIZE = 1000
@@ -903,10 +903,10 @@ class ResCompany(models.Model):
                 if template_code != 'generic_coa':
                     @self.env.cr.precommit.add
                     def try_loading(template_code=template_code, company=company):
-                        env['account.chart.template'].try_loading(
-                            template_code,
-                            env['res.company'].browse(company.id),
-                        )
+                        company = env['res.company'].browse(company.id)
+                        # A chart template may have been loaded since, e.g. when the country was set by `_load`
+                        if not company.chart_template:
+                            env['account.chart.template'].try_loading(template_code, company)
         return res
 
     def _existing_accounting(self) -> bool:

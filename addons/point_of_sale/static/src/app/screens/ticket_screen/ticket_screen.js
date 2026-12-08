@@ -186,7 +186,7 @@ export class TicketScreen extends Component {
             .map((line) => this.getToRefundDetail(line));
         for (const toRefundDetail of toRefundDetails) {
             // When already linked to an order, do not modify the to refund quantity.
-            if (toRefundDetail.destionation_order_id) {
+            if (toRefundDetail.destination_order_uuid) {
                 return this.numberBuffer.reset();
             }
 

@@ -201,19 +201,18 @@ def fill_form_fields_pdf(writer, form_fields):
     for page_id in range(0, nbr_pages):
         page = writer.getPage(page_id)
 
-        if pypdf_version >= parse_version('2.11.0'):
+        # Crashes on PyPDF2 < 2.11 and logs a useless warning on later versions
+        if not page.get('/Annots'):
+            _logger.info("No fields to update in this page")
+        elif pypdf_version >= parse_version('2.11.0'):
             writer.update_page_form_field_values(page, form_fields)
         else:
-            # Known bug on previous versions of PyPDF2, fixed in 2.11
-            if not page.get('/Annots'):
-                _logger.info("No fields to update in this page")
-            else:
-                try:
-                    writer.updatePageFormFieldValues(page, form_fields)
-                except ValueError:
-                    # Known bug on previous versions of PyPDF2 for some PDFs, fixed in 2.4.2
-                    _logger.info("Fields couldn't be filled in this page.")
-                    continue
+            try:
+                writer.updatePageFormFieldValues(page, form_fields)
+            except ValueError:
+                # Known bug on previous versions of PyPDF2 for some PDFs, fixed in 2.4.2
+                _logger.info("Fields couldn't be filled in this page.")
+                continue
 
 
 def rotate_pdf(pdf):
@@ -579,7 +578,7 @@ class OdooPdfFileWriter(PdfFileWriter):
             # First browse through all the pages of the pdf file, to get a reference to all the fonts used in the PDF.
             for page in pages:
                 for font in page.getObject()['/Resources']['/Font'].values():
-                    for descendant in font.getObject()['/DescendantFonts']:
+                    for descendant in font.getObject().get('/DescendantFonts', []):
                         fonts[descendant.idnum] = descendant.getObject()
 
             # Then for each font, rewrite the width array with the information taken directly from the font file.
@@ -640,8 +639,9 @@ class OdooPdfFileWriter(PdfFileWriter):
 
                 annot[NameObject('/F')] = NumberObject(flags)
 
-        outlines = self._root_object['/Outlines'].getObject()
-        outlines[NameObject('/Count')] = NumberObject(1)
+        if '/Outlines' in self._root_object:
+            outlines = self._root_object['/Outlines'].getObject()
+            outlines[NameObject('/Count')] = NumberObject(1)
 
         # [6.7.2.2-1] include a MarkInfo dictionary containing "Marked" with true value
         mark_info = DictionaryObject({NameObject("/Marked"): BooleanObject(True)})

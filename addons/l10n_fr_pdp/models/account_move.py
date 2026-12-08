@@ -133,7 +133,7 @@ class AccountMove(models.Model):
     # TODO: remove in master
     @api.model
     def fields_get(self, allfields=None, attributes=None):
-        self.env['res.config.settings']._pdp_ensure_selection_value('account.move', 'peppol_move_state', 'completed')
+        self.env['res.config.settings']._pdp_ensure_selection_value('account.move', 'peppol_move_state', 'endorsed')
         return super().fields_get(allfields, attributes)
 
     @api.depends(
@@ -156,6 +156,8 @@ class AccountMove(models.Model):
             amount = 0
             if is_relevant:
                 amount = move._pdp_get_paid_amount() - already_sent
+                if move.currency_id.is_zero(amount):
+                    amount = 0
             move.pdp_lifecycle_residual = amount
 
     @api.depends('peppol_response_ids', 'peppol_response_ids.peppol_state')
@@ -220,14 +222,22 @@ class AccountMove(models.Model):
 
     def _pdp_get_paid_lifecycle_total_amount(self):
         self.ensure_one()
+        collected_amounts = self._pdp_get_paid_lifecycle_amounts()
+        return -self.direction_sign * sum(amount for _percent, amount in collected_amounts.items())
+
+    def _pdp_get_paid_lifecycle_amounts(self):
+        self.ensure_one()
         paid_responses = self.peppol_response_ids.filtered(
             lambda r: r.response_code == 'PD' and r.pdp_flow_number == '2' and r.pdp_ppf_state != 'error'
         )
-        payment_infos = [
-            payment_info for response in paid_responses for payment_info in (response.pdp_payment_info or [])
-            if payment_info.get('type_code') in PAID_CODES and payment_info.get('currency', '').upper() == 'EUR'
-        ]
-        return sum(float(info.get('amount', '0')) for info in payment_infos)
+        collected_amounts = {}
+        for response in paid_responses:
+            for payment_info in (response.pdp_payment_info or []):
+                percent_string = payment_info.get('tax_percent')
+                if percent_string and payment_info.get('type_code') in PAID_CODES and payment_info.get('currency', '').upper() == 'EUR':
+                    percent = float(percent_string)
+                    collected_amounts[percent] = float(collected_amounts.get(percent, 0)) + float(payment_info.get('amount', 0))
+        return collected_amounts
 
     def _pdp_get_response_status(self):
         """Return the PDP response status of the message"""
@@ -280,11 +290,15 @@ class AccountMove(models.Model):
         if not self.company_id._peppol_is_french_company():
             return {}
         payment_term = self.invoice_payment_term_id
-        return {
+        notes = {
             'PMT': self.env._("In the event of late payment, a flat-rate fee of €40 for collection costs will be charged (Articles L.441-10 and D.441-5 of the Code de commerce)."),
             'PMD': self.env._("Late payment penalties at an annual rate of 10% are applied if the payment is made after the due date."),
             'AAB': html2plaintext(payment_term.note) if payment_term.early_discount else self.env._("No discount for early payment."),
         }
+        # [BR-FR-CO-14] Add MEMBRE_ASSUJETTI_UNIQUE note for Single Taxpayer Groups
+        if self.env['account.edi.common']._l10n_fr_pdp_get_company_tax_unit(self.company_id):
+            notes['TXD'] = 'MEMBRE_ASSUJETTI_UNIQUE'
+        return notes
 
     @api.model
     def _get_ubl_cii_builder_from_xml_tree(self, tree):
@@ -527,6 +541,7 @@ class AccountMove(models.Model):
                 or not move.company_id._pdp_get_flow_10_start_date()
                 or move.date < move.company_id._pdp_get_flow_10_start_date()
                 or not move._l10n_fr_pdp_get_transaction_type()  # is b2bi or b2c
+                or move._l10n_fr_pdp_is_exempt_from_reporting()
             ):
                 move.l10n_fr_pdp_flow_10_report_type = None
                 continue
@@ -579,6 +594,22 @@ class AccountMove(models.Model):
         self.ensure_one()
         return self.is_purchase_document(include_receipts=False)  # Purchase receipts are not in Flow10 scope as they do not have VAT to report.
 
+    def _l10n_fr_pdp_is_exempt_from_reporting(self):
+        # CGI art. 290 I: operations exempt under art. 261 to 261 E are not reported.
+        self.ensure_one()
+        lines = self.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+        return bool(lines) and all(
+            line.tax_ids and all(
+                tax.country_code == 'FR'
+                and tax.ubl_cii_tax_category_code == 'E'
+                and (tax.ubl_cii_tax_exemption_reason_code or '').startswith(
+                    ('VATEX-FR-CGI261', 'VATEX-EU-132', 'VATEX-EU-135')
+                )
+                for tax in line.tax_ids.flatten_taxes_hierarchy()
+            )
+            for line in lines
+        )
+
     def _get_l10n_fr_pdp_errors(self, lazy=False):
         """Return the list of validation errors for this move in the context of PDP reporting."""
         self.ensure_one()
@@ -602,7 +633,7 @@ class AccountMove(models.Model):
                     yield self.env._("Invalid partner VAT (%(vat)s).", vat=self.commercial_partner_id.vat)
                 # G2.19 limits Flow 10 VAT identifiers to 18 characters.
                 for partner in (self.company_id.partner_id, self.commercial_partner_id):
-                    if len(partner.vat or '') > 18:
+                    if len(partner._l10n_fr_pdp_get_flow_10_vat()) > 18:
                         yield self.env._(
                             "VAT number for %s must not exceed 18 characters.",
                             partner.display_name,

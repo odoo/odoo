@@ -27,7 +27,7 @@ registerWebsitePreviewTour(
         {
             content: "Drag the Form snippet group into the forum cover.",
             trigger: `#oe_snippets .oe_snippet[name="Contact & Forms"].o_we_draggable .oe_snippet_thumbnail:not(.o_we_ongoing_insertion)`,
-            run: "drag_and_drop :iframe #wrapwrap .s_cover",
+            run: "drag_and_drop :iframe #wrapwrap .s_cover .s_title",
         },
         {
             content: "Select the 'Title - Form' snippet in the dialog",

@@ -8,10 +8,25 @@ from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.http import request
 from odoo.osv import expression
+from odoo.tools.misc import hmac
 
 
 class website_form_config(models.Model):
     _inherit = 'website'
+
+    @api.model
+    def _get_website_form_signature(self, model_name, values):
+        signed_fields = self._get_website_form_signature_fields(model_name)
+        field_values = tuple((name, str(values[name])) for name in sorted(signed_fields) if values.get(name))
+        if not field_values:
+            return None
+        return hmac(self.sudo().env, 'website_form_signature', str((model_name, field_values)))
+
+    @api.model
+    def _get_website_form_signature_fields(self, model_name):
+        if model_name == 'mail.mail':
+            return ('email_to', 'email_cc', 'email_bcc')
+        return ()
 
     def _website_form_last_record(self):
         if request and request.session.form_builder_model_model:
@@ -223,7 +238,7 @@ class website_form_model_fields(models.Model):
         self.env.cr.execute(
             "UPDATE ir_model_fields"
             " SET website_form_blacklisted=false"
-            " WHERE model=%s AND name in %s", (model, tuple(fields)))
+            " WHERE model=%s AND name in %s AND website_form_blacklisted", (model, tuple(fields)))
         return True
 
     website_form_blacklisted = fields.Boolean(

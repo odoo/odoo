@@ -3,6 +3,7 @@
 
 
 from odoo import _, api, models
+from odoo.osv import expression
 
 
 class StockMoveLine(models.Model):
@@ -27,3 +28,7 @@ class StockMoveLine(models.Model):
                 if subcontracted_production:
                     subcontracted_production.lot_producing_id = vals['lot_id']
         return super().write(vals)
+
+    def _get_outdated_move_lines_domain(self, product_id, location_id, lot_id, package_id, owner_id, ml_ids_to_ignore):
+        domain = super()._get_outdated_move_lines_domain(product_id, location_id, lot_id, package_id, owner_id, ml_ids_to_ignore)
+        return expression.AND([domain, [('move_id', 'not any', [('is_subcontract', '=', True)])]])

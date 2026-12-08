@@ -65,10 +65,18 @@ class IrAttachment(models.Model):
         """Helper to extract all additional documents defined in the xml tree
         """
         att_data = []
-        additional_docs = xml_tree.findall('./{*}AdditionalDocumentReference')
-        for document in additional_docs:
-            attachment_name = document.find('{*}ID')
-            attachment_data = document.find('{*}Attachment/{*}EmbeddedDocumentBinaryObject')
+        additional_docs = [
+            # UBL
+            (document.find('{*}ID'), document.find('{*}Attachment/{*}EmbeddedDocumentBinaryObject'))
+            for document in xml_tree.findall('./{*}AdditionalDocumentReference')
+        ] + [
+            # CII
+            (document.find('{*}IssuerAssignedID'), document.find('{*}AttachmentBinaryObject'))
+            for document in xml_tree.findall(
+                './{*}SupplyChainTradeTransaction/{*}ApplicableHeaderTradeAgreement/{*}AdditionalReferencedDocument'
+            )
+        ]
+        for attachment_name, attachment_data in additional_docs:
             if attachment_name is not None and attachment_data is not None:
                 mimetype = attachment_data.attrib.get('mimeCode')
                 if not (extension := SUPPORTED_FILE_TYPES.get(mimetype)) or not (text := ((attachment_data.text or '').strip())):

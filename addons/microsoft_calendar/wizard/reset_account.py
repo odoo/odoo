@@ -31,6 +31,7 @@ class ResetMicrosoftAccount(models.TransientModel):
         non_recurring_events = self.env['calendar.event'].search([
             ('user_id', '=', self.user_id.id),
             ('recurrence_id', '=', False),
+            ('microsoft_id', '!=', False),
             ('ms_universal_event_id', '!=', False)])
 
         if self.delete_policy in ('delete_microsoft', 'delete_both'):
@@ -40,11 +41,15 @@ class ResetMicrosoftAccount(models.TransientModel):
         if self.sync_policy == 'all':
             events.with_context(dont_notify=True).update({
                 'microsoft_id': False,
+                'ms_universal_event_id': False,
                 'need_sync_m': True,
             })
 
         if self.delete_policy in ('delete_odoo', 'delete_both'):
-            events.with_context(dont_notify=True).microsoft_id = False
+            events.with_context(dont_notify=True).write({
+                'microsoft_id': False,
+                'ms_universal_event_id': False,
+            })
             events.unlink()
 
         # We commit to make sure the _microsoft_delete are called when we still have a token on the user.

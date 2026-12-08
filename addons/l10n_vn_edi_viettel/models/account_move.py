@@ -667,12 +667,15 @@ class AccountMove(models.Model):
         # When invoicing in a foreign currency, we need to provide the rate, or it will default to 1.
         if self.currency_id.name != 'VND':
             # Sinvoice only allow upto 2 decimal place for exchange rate
-            exchange_rate = self.env['res.currency']._get_conversion_rate(
-                from_currency=self.currency_id,
-                to_currency=self.env.ref('base.VND'),
-                company=self.company_id,
-                date=self.invoice_date or self.date,
-            )
+            if self.company_currency_id.name == 'VND':
+                exchange_rate = 1 / self.invoice_currency_rate
+            else:
+                exchange_rate = self.env['res.currency']._get_conversion_rate(
+                    from_currency=self.currency_id,
+                    to_currency=self.env.ref('base.VND'),
+                    company=self.company_id,
+                    date=self.invoice_date or self.date,
+                )
             invoice_data['exchangeRate'] = float_repr(float_round(exchange_rate, 2), 2)
 
         adjustment_origin_invoice = None
@@ -732,7 +735,7 @@ class AccountMove(models.Model):
             'sellerTaxCode': self.company_id.vat,
             'sellerAddressLine': formatted_address,
             'sellerPhoneNumber': company_phone or '',
-            'sellerEmail': self.company_id.email,
+            'sellerEmail': self.company_id.email or '',
             'sellerDistrictName': self.company_id.state_id.name,
             'sellerCountryCode': self.company_id.country_id.code,
             'sellerWebsite': self.company_id.website,
@@ -763,6 +766,15 @@ class AccountMove(models.Model):
             'paymentMethodName': 'TM/CK',
         }]
 
+    def _l10n_vn_edi_get_tax_percentage(self, tax):
+        """ Return the taxPercentage sent to SInvoice for the given tax: -2 (not subject to VAT) for VAT exemption
+        taxes and lines without tax, else the tax rate (a 0% tax is sent as 0). """
+        self.ensure_one()
+        exemption_tax_group = self.env['account.chart.template'].with_company(self.company_id).ref('tax_group_exemption', raise_if_not_found=False)
+        if not tax or tax.tax_group_id == exemption_tax_group:
+            return -2
+        return tax.amount
+
     def _l10n_vn_edi_add_item_information(self, json_values):
         """ Create and return the items information for the current invoice. """
         self.ensure_one()
@@ -789,7 +801,7 @@ class AccountMove(models.Model):
                 # In Vietnam a line will always have only one tax.
                 # Values are either: -2 (no tax), -1 (not declaring/paying taxes), 0,5,8,10 (the tax %)
                 # Most use cases will be -2 or a tax percentage, so we limit the support to these.
-                'taxPercentage': line.tax_ids and line.tax_ids[0].amount or -2,
+                'taxPercentage': self._l10n_vn_edi_get_tax_percentage(line.tax_ids[:1]),
                 'taxAmount': line.currency_id.round(line.price_total - line.price_subtotal),
                 'discount': line.discount,
                 'itemTotalAmountAfterDiscount': line.price_subtotal,
@@ -826,7 +838,7 @@ class AccountMove(models.Model):
 
         def grouping_key_generator(base_line, tax_data):
             # Requirement is to generate a tax breakdown per taxPercentage
-            return {'tax_percentage': tax_data['tax'].amount or -2}
+            return {'tax_percentage': self._l10n_vn_edi_get_tax_percentage(tax_data['tax'])}
 
         tax_breakdowns = []
 

@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-10 18:38+0000\n"
+"POT-Creation-Date: 2026-12-04 17:52+0000\n"
 "PO-Revision-Date: 2026-10-20 12:37+0000\n"
 "Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Czech <https://translate.odoo.com/projects/odoo-18/snailmail/"
@@ -137,6 +137,7 @@ msgstr "Zrušit oznámení v případě selhání"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__canceled
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Cancelled"
 msgstr "Zrušeno"
 
@@ -203,6 +204,7 @@ msgstr "Vytvořeno uživatelem"
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__create_date
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter_format_error__create_date
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter_missing_required_fields__create_date
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Created on"
 msgstr "Vytvořeno dne"
 
@@ -234,6 +236,7 @@ msgstr "Emailové vlákno"
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__error_code
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__error
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Error"
 msgstr "Chyba"
 
@@ -273,6 +276,7 @@ msgstr "ID"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__pending
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "In Queue"
 msgstr "Ve frontě"
 
@@ -316,6 +320,7 @@ msgstr "Dopis zaslaný klasickou poštou"
 
 #. module: snailmail
 #: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_list
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Letters"
 msgstr "Dopisy"
 
@@ -441,6 +446,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__sent
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Sent"
 msgstr "Odesláno"
 
@@ -555,6 +561,7 @@ msgstr "Stav"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__state
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Status"
 msgstr "Stav"
 
@@ -641,7 +648,8 @@ msgstr "Dokument byl správně odeslán poštou. <br>Trasovací ID je %s"
 #: code:addons/snailmail/static/src/core_ui/snailmail_error.xml:0
 msgid ""
 "The letter could not be sent due to insufficient credits on your IAP account."
-msgstr "Dopis nemohl být odeslán z důvodu nedostatku kreditů na vašem účtu IAP."
+msgstr ""
+"Dopis nemohl být odeslán z důvodu nedostatku kreditů na vašem účtu IAP."
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_mail_mail__message_type
@@ -702,8 +710,8 @@ msgid ""
 msgstr ""
 "Po vytvoření dopisu je stav „Čekající“.\n"
 "Pokud je dopis správně odeslán, stav se změní na „Odesláno“,\n"
-"Pokud ne, dostane se do stavu „Chyba“ a chybová zpráva se zobrazí v poli „"
-"Chybová zpráva“."
+"Pokud ne, dostane se do stavu „Chyba“ a chybová zpráva se zobrazí v poli "
+"„Chybová zpráva“."
 
 #. module: snailmail
 #. odoo-python

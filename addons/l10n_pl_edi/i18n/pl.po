@@ -7,10 +7,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-17 18:07+0000\n"
-"PO-Revision-Date: 2026-07-07 09:10+0000\n"
+"POT-Creation-Date: 2026-12-04 18:22+0000\n"
+"PO-Revision-Date: 2026-11-12 13:38+0000\n"
 "Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
-"Language-Team: Polish <https://translate.odoo.com/projects/odoo-18-l10n/"
+"Language-Team: Polish <https://translate.odoo.com/projects/odoo-18/"
 "l10n_pl_edi/pl/>\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
@@ -18,7 +18,15 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
 "|| n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.8.1\n"
+
+#. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move.py:0
+msgid ""
+"%(attachment_name)s (detached by %(user)s on %(date)s)%"
+"(attachment_extension)s"
+msgstr ""
 
 #. module: l10n_pl_edi
 #. odoo-python
@@ -126,6 +134,12 @@ msgid "Error when sending invoices to the KSeF"
 msgstr "Podczas wysyłania faktur do KSeF wystąpił błąd"
 
 #. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move_send.py:0
+msgid "Errors occurred while creating the e-invoice file:"
+msgstr ""
+
+#. module: l10n_pl_edi
 #: model_terms:ir.ui.view,arch_db:l10n_pl_edi.fa3_xml_template
 msgid "FA"
 msgstr "FA"
@@ -226,7 +240,7 @@ msgstr "Pobieranie gotowe"
 #. odoo-javascript
 #: code:addons/l10n_pl_edi/static/src/components/import_from_ksef/import_from_ksef.xml:0
 msgid "Fetch e-Invoices"
-msgstr ""
+msgstr "Pobierz e-faktury"
 
 #. module: l10n_pl_edi
 #: model:ir.model.fields.selection,name:l10n_pl_edi.selection__account_move__l10n_pl_edi_status__fetched
@@ -399,6 +413,12 @@ msgid ""
 msgstr ""
 "Status KSeF: Odrzucono (kod: 450). Błąd weryfikacji semantyki dokumentu "
 "faktury."
+
+#. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move.py:0
+msgid "KSeF Status: Rejected (Code: 550). Processing was canceled by KSeF."
+msgstr ""
 
 #. module: l10n_pl_edi
 #. odoo-python
@@ -594,6 +614,21 @@ msgid "The KSeF XML has been attached."
 msgstr "Plik XML KSeF został załączony."
 
 #. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move.py:0
+msgid ""
+"The KSeF XML was imported, but its PDF visualization could not be generated."
+msgstr ""
+
+#. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move.py:0
+msgid ""
+"The KSeF invoice was accepted, but its PDF visualization could not be "
+"generated."
+msgstr ""
+
+#. module: l10n_pl_edi
 #: model:ir.model.constraint,message:l10n_pl_edi.constraint_account_move_unique_l10n_pl_edi_number_company_id_move_type
 msgid "The KSeF number must be unique per company per move_type"
 msgstr ""
@@ -605,6 +640,12 @@ msgstr ""
 #: code:addons/l10n_pl_edi/models/account_move.py:0
 msgid "The KSeF service returned empty UPO content."
 msgstr "Usługa KSeF zwróciła pustą treść UPO."
+
+#. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move.py:0
+msgid "The fetched KSeF XML has been attached."
+msgstr ""
 
 #. module: l10n_pl_edi
 #. odoo-python
@@ -628,6 +669,14 @@ msgstr "Ten zapis został pominięty ponieważ ma przyszłą datę"
 #: code:addons/l10n_pl_edi/models/res_config_settings.py:0
 msgid "The selected certificate record (%(name)s) is missing a private key."
 msgstr "W wybranym rekordzie certyfikatu (%(name)s) brakuje klucza prywatnego."
+
+#. module: l10n_pl_edi
+#. odoo-python
+#: code:addons/l10n_pl_edi/models/account_move.py:0
+msgid ""
+"These lines have no tax mapped to a KSeF tax rate: %(lines)s\n"
+"If no VAT applies, use the 0%% or the exempt tax.\n"
+msgstr ""
 
 #. module: l10n_pl_edi
 #. odoo-python

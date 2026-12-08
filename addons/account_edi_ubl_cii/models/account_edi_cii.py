@@ -486,11 +486,7 @@ class AccountEdiCii(models.AbstractModel):
         invoice = vals['invoice']
         supplier = vals['supplier']
         commercial_partner = supplier.commercial_partner_id
-        scheme_id = None
-        siret = commercial_partner.company_registry
-        if 'siret' in commercial_partner._fields and commercial_partner.siret:
-            siret = commercial_partner.siret[:9]
-            scheme_id = "0002"
+        legal_organization_values = self._cii_get_partner_legal_organization_values(vals, commercial_partner)
         supplier_vat = invoice.fiscal_position_id.foreign_vat or commercial_partner.vat
         if self._cii_is_vat_void(supplier_vat):
             supplier_vat = None
@@ -501,8 +497,7 @@ class AccountEdiCii(models.AbstractModel):
         return self._cii_get_partner_trade_party_node(vals, {
             'gln': supplier.peppol_endpoint if supplier.peppol_eas == '0088' else None,
             'name': supplier.name,
-            'partner_specified_legal_organization': siret,
-            'partner_specified_legal_organization_scheme': scheme_id,
+            **legal_organization_values,
             'contact_values': {
                 'name': supplier.name,
                 'phone': supplier.phone or supplier.mobile,
@@ -521,15 +516,42 @@ class AccountEdiCii(models.AbstractModel):
             'extra_partner_tax_registrations': seller_extra_tax_registrations,
         })
 
+    def _cii_get_partner_legal_organization_values(self, vals, commercial_partner):
+        """ French partners are identified by their SIREN (scheme 0002), as required by BR-FR-10.
+        Chorus Pro (manual Factur-X upload) only accepts a SIRET there, so we use it (scheme 0009)
+        when the customer is behind Chorus Pro.
+        """
+        if (
+            hasattr(commercial_partner, '_l10n_fr_get_siret_or_siren')
+            and (commercial_partner.siret or commercial_partner.country_code in {'FR', 'GP', 'MQ', 'RE'})
+            and (siret_or_siren := commercial_partner._l10n_fr_get_siret_or_siren())
+        ):
+            if len(siret_or_siren) == 14 and self._cii_is_customer_behind_chorus_pro(vals):
+                return {
+                    'partner_specified_legal_organization': siret_or_siren,
+                    'partner_specified_legal_organization_scheme': '0009',
+                }
+            return {
+                'partner_specified_legal_organization': siret_or_siren[:9],
+                'partner_specified_legal_organization_scheme': '0002',
+            }
+        return {
+            'partner_specified_legal_organization': commercial_partner.company_registry,
+            'partner_specified_legal_organization_scheme': None,
+        }
+
+    def _cii_is_customer_behind_chorus_pro(self, vals):
+        return self.env['account.edi.xml.ubl_bis3']._is_customer_behind_chorus_pro(vals['customer'].commercial_partner_id)
+
     def _cii_get_partner_trade_party_node(self, vals, partner_values):
         tax_registrations = partner_values.get('extra_partner_tax_registrations', [])
         if (vat := partner_values.get('partner_tax_registration', '')) and not self._cii_is_vat_void(vat):
             tax_registrations.insert(0, {'scheme': 'VA', 'value': vat})
         return {
-            'ram:GlobalID': {
+            'ram:GlobalID': [{
                 'schemeID': '0088',
                 '_text': partner_values['gln'],
-            } if partner_values['gln'] else None,
+            }] if partner_values['gln'] else [],
             'ram:Name': {'_text': partner_values['name']},
             'ram:SpecifiedLegalOrganization': {
                 'ram:ID': {
@@ -580,20 +602,14 @@ class AccountEdiCii(models.AbstractModel):
     def _cii_get_buyer_trade_party_node(self, vals):
         customer = vals['customer']
         commercial_partner = customer.commercial_partner_id
-        name = customer.display_name if customer.name else commercial_partner.display_name
-        scheme_id = None
-        siret = commercial_partner.company_registry
-        if 'siret' in commercial_partner._fields and commercial_partner.siret:
-            siret = commercial_partner.siret[:9]
-            scheme_id = "0002"
+        legal_organization_values = self._cii_get_partner_legal_organization_values(vals, commercial_partner)
         buyer_vat = customer.vat if not self._cii_is_vat_void(customer.vat) else None
         return self._cii_get_partner_trade_party_node(vals, {
-            'gln': customer.peppol_endpoint if customer.peppol_eas == '0088' else None,
-            'name': name,
-            'partner_specified_legal_organization': siret,
-            'partner_specified_legal_organization_scheme': scheme_id,
+            'gln': commercial_partner.peppol_endpoint if commercial_partner.peppol_eas == '0088' else None,
+            'name': commercial_partner.name,
+            **legal_organization_values,
             'contact_values': {
-                'name': name,
+                'name': customer.name or commercial_partner.name,
                 'phone': customer.phone or customer.mobile,
                 'email': customer.email,
             },
@@ -604,8 +620,8 @@ class AccountEdiCii(models.AbstractModel):
                 'city': customer.city,
                 'country_code': customer.country_id.code,
             },
-            'peppol_eas': customer.peppol_eas,
-            'peppol_endpoint': customer.peppol_endpoint,
+            'peppol_eas': commercial_partner.peppol_eas,
+            'peppol_endpoint': commercial_partner.peppol_endpoint,
             'partner_tax_registration': buyer_vat,
         })
 

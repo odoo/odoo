@@ -35,6 +35,7 @@ export class SanitizePlugin extends Plugin {
             IN_PLACE: true,
             ADD_TAGS: ["#document-fragment", "fake-el"],
             ADD_ATTR: ["contenteditable"],
+            FORBID_ATTR: ["data-tooltip-template", "data-tooltip-info"],
         });
         for (const cb of this.getResource("after_sanitize_processors")) {
             elem = cb(elem);

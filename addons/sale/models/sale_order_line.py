@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import uuid
 from collections import defaultdict
 from datetime import timedelta
 
@@ -1297,6 +1298,22 @@ class SaleOrderLine(models.Model):
         for vals in vals_list:
             if 'price_unit' in vals and 'technical_price_unit' not in vals:
                 vals['technical_price_unit'] = vals['price_unit']
+
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default=default)
+        # `linked_line_id` isn't copied: relink combo item lines to their
+        # copied combo line through virtual ids instead.
+        vals_by_line = dict(zip(self, vals_list))
+        for line, vals in vals_by_line.items():
+            if not line.combo_item_id or line.linked_virtual_id:
+                continue
+            combo_line_vals = vals_by_line.get(line.linked_line_id)
+            if combo_line_vals:
+                # Keep an existing virtual id, other item lines may use it.
+                if not combo_line_vals.get('virtual_id'):
+                    combo_line_vals['virtual_id'] = str(uuid.uuid4())
+                vals['linked_virtual_id'] = combo_line_vals['virtual_id']
+        return vals_list
 
     def write(self, values):
         if 'display_type' in values and self.filtered(lambda line: line.display_type != values.get('display_type')):

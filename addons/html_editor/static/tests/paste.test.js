@@ -474,6 +474,16 @@ describe("Simple html span", () => {
             });
         });
 
+        test("should paste a text with whitespace textNode in a p", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]cd</p>",
+                stepFunction: async (editor) => {
+                    pasteHtml(editor, `<span>x</span> <span>y</span>`);
+                },
+                contentAfter: "<p>abx y[]cd</p>",
+            });
+        });
+
         test("should paste a text in a span", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[]c</span>d</p>',
@@ -1135,6 +1145,17 @@ describe("Unwrapping html element", () => {
                 '<h1>abc</h1><h1>def</h1><h1><font style="background-color: rgb(255, 0, 0);">ghi[]mn</font></h1>',
         });
     });
+
+    test("should unwrap a node when pasting at start of same node (4)", async () => {
+        await testEditor({
+            contentBefore: "<p>[]<br>mn</p>",
+            stepFunction: async (editor) => {
+                pasteHtml(editor, "<p>abc</p><p>def</p><p>ghi</p>");
+            },
+            contentAfter: "<p>abc</p><p>def</p><p>ghi[]<br>mn</p>",
+        });
+    });
+
     test("should not unwrap a node when pasting at end of different node (1)", async () => {
         await testEditor({
             contentBefore: "<p>mn[]</p>",

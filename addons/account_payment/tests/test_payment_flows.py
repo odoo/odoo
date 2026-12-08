@@ -3,6 +3,8 @@
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
+from lxml import html
+
 from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests import tagged, JsonRpcException
@@ -306,3 +308,57 @@ class TestFlows(AccountPaymentCommon, PaymentHttpCommon):
 
         self.assertEqual(resp['state'], 'done')
         self.assertTrue(invoice.payment_state == invoice._get_invoice_in_payment_state())
+
+    def _get_invoice_with_pending_transaction(self):
+        self.provider.pending_msg = '<p>Transfer the amount to our bank account</p>'
+        invoice = self._create_invoice_one_line(
+            price_unit=100.0, partner_id=self.partner, currency_id=self.currency, post=True,
+        )
+        self._create_transaction(
+            flow='redirect',
+            state='pending',
+            amount=invoice.amount_total,
+            invoice_ids=[Command.set(invoice.ids)],
+        )
+        return invoice
+
+    def _get_portal_payment_status_blocks(self, invoice):
+        """ Return the payment status blocks of the portal page of the invoice. """
+        invoice._portal_ensure_token()
+        url = self._build_url(f'/my/invoices/{invoice.id}')
+        response = self._make_http_get_request(url, {'access_token': invoice.access_token})
+        self.assertEqual(response.status_code, 200)
+        return html.fromstring(response.content).xpath(
+            "//div[contains(concat(' ', normalize-space(@class), ' '), ' o_account_payment_tx_status ')]"
+        )
+
+    def test_portal_invoice_shows_pending_transaction_message(self):
+        """ While a transaction of an unpaid invoice is pending, the customer sees the instructions
+        of the provider to finalize the payment. """
+        invoice = self._get_invoice_with_pending_transaction()
+        self.assertEqual(invoice.payment_state, 'not_paid')
+
+        blocks = self._get_portal_payment_status_blocks(invoice)
+
+        self.assertEqual(len(blocks), 1)
+        self.assertIn('Transfer the amount to our bank account', blocks[0].text_content())
+
+    def test_portal_invoice_hides_pending_transaction_message_once_paid(self):
+        """ An invoice paid by another payment no longer invites the customer to finalize a pending
+        transaction. """
+        invoice = self._get_invoice_with_pending_transaction()
+        self.env['account.payment.register'].with_context(
+            active_model='account.move', active_ids=invoice.ids,
+        ).create({})._create_payments()
+        self.assertTrue(invoice.currency_id.is_zero(invoice.amount_residual))
+
+        self.assertFalse(self._get_portal_payment_status_blocks(invoice))
+
+    def test_portal_invoice_hides_pending_transaction_message_when_not_posted(self):
+        """ An invoice that is no longer posted does not invite the customer to finalize a payment. """
+        invoice = self._get_invoice_with_pending_transaction()
+        invoice.button_draft()
+        invoice.button_cancel()
+        self.assertEqual(invoice.state, 'cancel')
+
+        self.assertFalse(self._get_portal_payment_status_blocks(invoice))

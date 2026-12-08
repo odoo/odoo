@@ -4,6 +4,7 @@ import { _setDefaultWaitTimeout } from "@web/../lib/hoot-dom/helpers/time";
 import { browser } from "@web/core/browser/browser";
 import { Macro } from "@web/core/macro";
 import { config as transitionConfig } from "@web/core/transition";
+import { config as scrollingConfig } from "@web/core/utils/scrolling";
 import { tourState } from "./tour_state";
 import { TourStepAutomatic } from "./tour_step_automatic";
 
@@ -101,6 +102,7 @@ export class TourAutomatic {
         const end = () => {
             delete window[hootNameSpace];
             transitionConfig.disabled = false;
+            scrollingConfig.disabled = false;
             tourState.clear();
             //No need to catch error yet.
             window.addEventListener(
@@ -149,6 +151,7 @@ export class TourAutomatic {
             debugger;
         }
         transitionConfig.disabled = true;
+        scrollingConfig.disabled = true;
         const hootNameSpace = hootDom.exposeHelpers(hootDom);
         console.debug(`Hoot DOM helpers available from \`window.${hootNameSpace}\``);
         this.macro.start();

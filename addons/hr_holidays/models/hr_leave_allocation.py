@@ -444,9 +444,12 @@ class HolidaysAllocation(models.Model):
             level_ids = allocation.accrual_plan_id.level_ids
             if not level_ids:
                 continue
-            if not date_to:
+            if date_to:
+                alloc_date_to = date_to
+            else:
                 employee_tz = timezone(allocation.employee_id.tz or 'UTC')
-                date_to = datetime.now(employee_tz).date()
+                alloc_date_to = datetime.now(employee_tz).date()
+
             # "cache" leaves taken, as it gets recomputed every time allocation.number_of_days is assigned to. Without this,
             # every loop will take 1+ second. It can be removed if computes don't chain in a way to always reassign accrual plan
             # even if the value doesn't change. This is the best performance atm.
@@ -456,7 +459,7 @@ class HolidaysAllocation(models.Model):
             # first time the plan is run, initialize nextcall and take carryover / level transition into account
             if not allocation.nextcall:
                 # Accrual plan is not configured properly or has not started
-                if date_to < first_level_start_date:
+                if alloc_date_to < first_level_start_date:
                     continue
                 allocation.lastcall = max(allocation.lastcall, first_level_start_date) if allocation.lastcall else first_level_start_date
                 allocation.actual_lastcall = allocation.lastcall
@@ -475,7 +478,7 @@ class HolidaysAllocation(models.Model):
             # all subsequent runs, at every loop:
             # get current level and normal period boundaries, then set nextcall, adjusted for level transition and carryover
             # add days, trimmed if there is a maximum_leave
-            while allocation.nextcall <= date_to:
+            while allocation.nextcall <= alloc_date_to:
                 if allocation.holiday_status_id.request_unit in ["day", "half_day"]:
                     leaves_taken = _get_leaves_taken(allocation)
                 else:
@@ -611,8 +614,8 @@ class HolidaysAllocation(models.Model):
                 allocation.actual_lastcall = allocation.nextcall
                 allocation.nextcall = nextcall
                 allocation.already_accrued = False
-                if force_period and allocation.nextcall > date_to:
-                    allocation.nextcall = date_to
+                if force_period and allocation.nextcall > alloc_date_to:
+                    allocation.nextcall = alloc_date_to
                     force_period = False
 
             # if plan.accrued_gain_time == 'start', process next period and set flag 'already_accrued', this will skip adding days
@@ -774,11 +777,20 @@ class HolidaysAllocation(models.Model):
 
         self.add_follower(employee_id)
 
-        if 'number_of_days_display' not in values and 'number_of_hours_display' not in values and 'state' not in values:
+        tracked_fields = {'number_of_days_display', 'number_of_hours_display', 'state', 'date_to'}
+        tracked_updates = tracked_fields.intersection(values)
+        if not tracked_updates:
             res = super().write(values)
             if 'allocation_type' in values:
                 self._add_lastcalls()
             return res
+
+        def get_total_uncovered_duration(extra_data):
+            """ Return the time off duration not covered by any allocation, pending requests and future shortfall included."""
+            excess_days = extra_data.get('excess_days', {})
+            total = sum(leave_date['amount'] for leave_date in excess_days.values())
+            exceeding_duration = extra_data.get('exceeding_duration', 0)
+            return total - min(exceeding_duration, 0)
 
         previous_consumed_leaves = self.employee_id._get_consumed_leaves(leave_types=self.holiday_status_id)
         result = super().write(values)
@@ -787,12 +799,12 @@ class HolidaysAllocation(models.Model):
         if 'allocation_type' in values:
             self._add_lastcalls()
         for allocation in self:
-            current_excess = dict(consumed_leaves[1]).get(allocation.employee_id, {}) \
-                .get(allocation.holiday_status_id, {}).get('excess_days', {})
-            previous_excess = dict(previous_consumed_leaves[1]).get(allocation.employee_id, {}) \
-                .get(allocation.holiday_status_id, {}).get('excess_days', {})
-            total_current_excess = sum(leave_date['amount'] for leave_date in current_excess.values() if not leave_date['is_virtual'])
-            total_previous_excess = sum(leave_date['amount'] for leave_date in previous_excess.values() if not leave_date['is_virtual'])
+            current_extra_data = dict(consumed_leaves[1]).get(allocation.employee_id, {}) \
+                .get(allocation.holiday_status_id, {})
+            previous_extra_data = dict(previous_consumed_leaves[1]).get(allocation.employee_id, {}) \
+                .get(allocation.holiday_status_id, {})
+            total_current_excess = get_total_uncovered_duration(current_extra_data)
+            total_previous_excess = get_total_uncovered_duration(previous_extra_data)
 
             if total_current_excess <= total_previous_excess:
                 continue
@@ -913,6 +925,7 @@ class HolidaysAllocation(models.Model):
             'number_of_days_display': 0.0,
             'number_of_hours_display': 0.0,
             'already_accrued': False,
+            'yearly_accrued_amount': 0,
             'carried_over_days_expiration_date': False,
             'expiring_carryover_days': 0
         }

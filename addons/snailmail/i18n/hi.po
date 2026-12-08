@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-10 18:38+0000\n"
+"POT-Creation-Date: 2026-12-04 17:52+0000\n"
 "PO-Revision-Date: 2026-10-20 12:40+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Hindi <https://translate.odoo.com/projects/odoo-18/snailmail/"
@@ -137,6 +137,7 @@ msgstr "फेल होने पर नोटिफ़िकेशन रद�
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__canceled
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Cancelled"
 msgstr "निरस्त"
 
@@ -203,6 +204,7 @@ msgstr "द्वारा निर्मित"
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__create_date
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter_format_error__create_date
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter_missing_required_fields__create_date
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Created on"
 msgstr "इस तारीख को बनाया गया"
 
@@ -234,6 +236,7 @@ msgstr "ईमेल थ्रेड"
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__error_code
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__error
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Error"
 msgstr "त्रुटि!"
 
@@ -273,6 +276,7 @@ msgstr "आईडी"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__pending
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "In Queue"
 msgstr "लाइन में है"
 
@@ -316,6 +320,7 @@ msgstr "लेटर स्नेलमेल के ज़रिए पोस�
 
 #. module: snailmail
 #: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_list
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Letters"
 msgstr "लेटर"
 
@@ -435,13 +440,13 @@ msgstr "अभी भेजें"
 #. module: snailmail
 #: model:iap.service,description:snailmail.iap_service_snailmail
 msgid "Send your customer invoices and follow-up reports by post, worldwide."
-msgstr ""
-"अपने ग्राहक इनवॉइस और फ़ॉलो-अप रिपोर्ट डाक के ज़रिए, दुनिया भर में भेजें।"
+msgstr "अपने ग्राहक इनवॉइस और फ़ॉलो-अप रिपोर्ट डाक के ज़रिए, दुनिया भर में भेजें।"
 
 #. module: snailmail
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__sent
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Sent"
 msgstr "भेजा गया"
 
@@ -556,6 +561,7 @@ msgstr "स्थिति"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__state
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Status"
 msgstr "स्थिति"
 
@@ -640,8 +646,7 @@ msgstr "दस्तावेज़ पोस्ट से भेज दिय�
 #: code:addons/snailmail/static/src/core_ui/snailmail_error.xml:0
 msgid ""
 "The letter could not be sent due to insufficient credits on your IAP account."
-msgstr ""
-"आपके IAP खाते में पर्याप्त क्रेडिट न होने के कारण लेटर भेजा नहीं जा सका।"
+msgstr "आपके IAP खाते में पर्याप्त क्रेडिट न होने के कारण लेटर भेजा नहीं जा सका।"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_mail_mail__message_type

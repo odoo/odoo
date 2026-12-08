@@ -2064,7 +2064,10 @@ Please change the quantity done or the rounding precision of your unit of measur
 
     def _skip_push(self):
         return self.is_inventory or (
-            self.move_dest_ids and any(m.location_id._child_of(self.location_dest_id) for m in self.move_dest_ids)
+            self.move_dest_ids and any(
+                m.location_id._child_of(self.location_dest_id) or self.location_dest_id._child_of(m.location_id)
+                for m in self.move_dest_ids
+            )
         )
 
     def _check_quantity(self):
@@ -2492,7 +2495,7 @@ Please change the quantity done or the rounding precision of your unit of measur
     def _rollup_move_dests(self, seen=False):
         if not seen:
             seen = OrderedSet()
-        unseen = OrderedSet(self.ids) - seen
+        unseen = OrderedSet(move_id for move_id in self.ids if move_id not in seen)
         if not unseen:
             return seen
         seen.update(unseen)
@@ -2502,7 +2505,7 @@ Please change the quantity done or the rounding precision of your unit of measur
     def _rollup_move_origs(self, seen=False):
         if not seen:
             seen = OrderedSet()
-        unseen = OrderedSet(self.ids) - seen
+        unseen = OrderedSet(move_id for move_id in self.ids if move_id not in seen)
         if not unseen:
             return seen
         seen.update(unseen)

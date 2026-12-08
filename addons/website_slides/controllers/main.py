@@ -166,7 +166,7 @@ class WebsiteSlides(WebsiteProfile):
                 'display_name' : resource.display_name,
                 'download_url': resource.download_url,
                 'id': resource.id,
-                'link': resource.link,
+                'link': resource._get_absolute_link(),
                 'resource_type': resource.resource_type,
             } for resource in slides_resources]
         }
@@ -1446,7 +1446,8 @@ class WebsiteSlides(WebsiteProfile):
         # create slide itself
         try:
             values['user_id'] = request.env.uid
-            slide = request.env['slide.slide'].sudo().create(values)
+            with request.env.cr.savepoint():
+                slide = request.env['slide.slide'].sudo().create(values)
         except UserError as e:
             _logger.error(e)
             return {'error': e.args[0]}

@@ -457,6 +457,8 @@ class HolidaysRequest(models.Model):
                         hours = (leave.date_to - leave.date_from).total_seconds() / 3600
                     if not leave.request_unit_hours and not public_holidays:
                         days = 1 if not leave.request_unit_half else 0.5
+                    elif leave.request_unit_hours and not leave.employee_id.is_fully_flexible and calendar.hours_per_day:
+                        days = hours / calendar.hours_per_day
                     else:
                         days = hours / 24
                 elif leave.leave_type_request_unit == 'day' and check_leave_type:
@@ -816,15 +818,15 @@ Attempting to double-book your time off won't magically make your vacation 2x be
             validated_leaves._remove_resource_leave()
 
         employee_id = values.get('employee_id', False)
+        if values.get('state'):
+            self._check_approval_update(values['state'])
+            if any(holiday.validation_type == 'both' for holiday in self):
+                if values.get('employee_id'):
+                    employees = self.env['hr.employee'].browse(values.get('employee_id'))
+                else:
+                    employees = self.mapped('employee_id')
+                self._check_double_validation_rules(employees, values['state'])
         if not self.env.context.get('leave_fast_create'):
-            if values.get('state'):
-                self._check_approval_update(values['state'])
-                if any(holiday.validation_type == 'both' for holiday in self):
-                    if values.get('employee_id'):
-                        employees = self.env['hr.employee'].browse(values.get('employee_id'))
-                    else:
-                        employees = self.mapped('employee_id')
-                    self._check_double_validation_rules(employees, values['state'])
             employee = self.env['hr.employee'].browse(employee_id) or self.employee_id
             if 'date_from' in values:
                 values['request_date_from'] = datetime.date(values['date_from'].astimezone(pytz.timezone(employee.tz)))

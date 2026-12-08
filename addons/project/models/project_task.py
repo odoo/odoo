@@ -329,7 +329,7 @@ class Task(models.Model):
 
     @property
     def SELF_WRITABLE_FIELDS(self):
-        return PROJECT_TASK_WRITABLE_FIELDS
+        return set(PROJECT_TASK_WRITABLE_FIELDS)
 
     @api.depends('parent_id.project_id')
     def _compute_project_id(self):
@@ -715,9 +715,10 @@ class Task(models.Model):
         for task in self:
             task.current_user_same_company_partner = task.partner_id and commercial_partner_id == task.partner_id.commercial_partner_id
 
+    @api.depends_context('uid')
     def _compute_display_follow_button(self):
         if not self.env.user.share:
-            self.display_follow_button = False
+            self.display_follow_button = self.env.user.has_group('project.group_project_user')
             return
         project_collaborator_read_group = self.env['project.collaborator']._read_group(
             [('project_id', 'in', self.project_id.ids), ('partner_id', '=', self.env.user.partner_id.id)],

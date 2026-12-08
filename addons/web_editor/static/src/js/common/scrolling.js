@@ -3,7 +3,7 @@
 // header at the top of the page, the wrapwrap,...) which are not considered in
 // the `@web/core/utils/scrolling` utils.
 
-import { getScrollingElement } from "@web/core/utils/scrolling";
+import { config as scrollingConfig, getScrollingElement } from "@web/core/utils/scrolling";
 
 /**
  * Determines if an element is scrollable.
@@ -122,9 +122,13 @@ export function scrollTo(el, options = {}) {
         return Math.max(0, elPosition - offset);
     }
 
+    const duration = options.duration ?? 600;
+    if (scrollingConfig.disabled || !duration) {
+        scrollable.scrollTop = _computeScrollTop();
+        return Promise.resolve();
+    }
     return new Promise(resolve => {
         const start = scrollable.scrollTop;
-        const duration = options.duration || 600;
         const startTime = performance.now();
 
         function animateScroll(currentTime) {

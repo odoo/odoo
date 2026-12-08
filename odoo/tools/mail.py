@@ -70,6 +70,8 @@ safe_attrs = defs.safe_attrs | frozenset(
      'data-bs-toggle',  # support nav-tabs
      ])
 
+unsafe_attrs = ('data-tooltip-template', 'data-tooltip-info')
+
 defs.link_attrs |= {'xlink:href'}
 
 SANITIZE_TAGS = {
@@ -112,6 +114,9 @@ class _Cleaner(clean.Cleaner):
 
     def __call__(self, doc):
         super(_Cleaner, self).__call__(doc)
+
+        if self.javascript:
+            etree.strip_attributes(doc, *unsafe_attrs)
 
         # if we keep attributes but still remove classes
         if not getattr(self, 'safe_attrs_only', False) and self.strip_classes:
@@ -286,15 +291,16 @@ def html_normalize(src, filter_callback=None, output_method="html"):
         return src
 
     # html: remove encoding attribute inside tags
-    src = re.sub(r'(<[^>]*\s)(encoding=(["\'][^"\']*?["\']|[^\s\n\r>]+)(\s[^>]*|/)?>)', "", src, flags=re.IGNORECASE | re.DOTALL)
+    src = re.sub(r'(<(?=[^<>]*>)[^<>]*\s)(encoding=(["\'][^"\'<>]*?["\']|[^\s\n\r<>]+)(\s[^<>]*|/)?>)', "", src, flags=re.IGNORECASE | re.DOTALL)
     # html: remove charset declarations from meta tags, the source is already decoded
-    src = re.sub(r'(<meta\b[^>]*?)\bcharset\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'>;]+)', r'\1', src, flags=re.IGNORECASE)
+    src = re.sub(r'(<meta\b[^<>]*?)\bcharset\s*=\s*(?:"[^"<>]*"|\'[^\'<>]*\'|[^\s"\'<>;]+)', r'\1', src, flags=re.IGNORECASE)
+
+    # On the specific case of Outlook desktop it adds unnecessary '<o:.*></o:.*>' tags which are parsed
+    # in '<p></p>' which may alter the appearance (eg. spacing) of the mail body
+    src = re.sub(r'</?o:[^<>\n]*?>', '', src)
 
     src = src.replace('--!>', '-->')
     src = re.sub(r'(<!-->|<!--->)', '<!-- -->', src)
-    # On the specific case of Outlook desktop it adds unnecessary '<o:.*></o:.*>' tags which are parsed
-    # in '<p></p>' which may alter the appearance (eg. spacing) of the mail body
-    src = re.sub(r'</?o:.*?>', '', src)
 
     try:
         doc = html.fromstring(src)
@@ -309,7 +315,10 @@ def html_normalize(src, filter_callback=None, output_method="html"):
         for el in doc.iter(tag=etree.Element):
             tag_quote(el)
 
-    doc = html.fromstring(html.tostring(doc, method=output_method))
+    serialized = html.tostring(doc, encoding='unicode', method=output_method)
+    serialized = serialized.replace('--!>', '-->')
+    serialized = re.sub(r'(<!-->|<!--->)', '<!-- -->', serialized)
+    doc = html.fromstring(serialized)
 
     if filter_callback:
         doc = filter_callback(doc)

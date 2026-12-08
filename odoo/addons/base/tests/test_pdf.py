@@ -3,7 +3,7 @@
 
 from odoo.tests.common import TransactionCase
 from odoo.tools import pdf
-from odoo.tools.misc import file_open
+from odoo.tools.misc import file_open, mute_logger
 from odoo.tools.pdf import reshape_text
 import io
 
@@ -127,6 +127,14 @@ class TestPdf(TransactionCase):
         self.assertEqual(pdf_info['/Creator'], 'Odoo')
         reader_buffer.close()
 
+    def test_fill_form_fields_page_without_fields(self):
+        pdf_writer = pdf.PdfFileWriter()
+        pdf_writer.appendPagesFromReader(self.minimal_pdf_reader)
+        self.assertFalse(pdf_writer.getPage(0).get('/Annots'))
+
+        with self.assertNoLogs(level='WARNING'):
+            pdf.fill_form_fields_pdf(pdf_writer, {'field': 'value'})
+
     def tearDown(self):
         super().tearDown()
         self.minimal_reader_buffer.close()
@@ -176,3 +184,36 @@ class TestPdf(TransactionCase):
         """
         processed_text = reshape_text("الأتعاب (1000) درهم (نقدا)")
         self.assertEqual(processed_text, "(ﺍﺪﻘﻧ) ﻢﻫﺭﺩ (1000) ﺏﺎﻌﺗﻵﺍ")
+
+    @mute_logger('odoo.tools.pdf')
+    def test_convert_to_pdfa_without_outlines(self):
+        """
+        Test converting a PDF without outlines dictionary to PDF/A.
+        """
+        pdf_writer = pdf.OdooPdfFileWriter()
+        pdf_writer.cloneReaderDocumentRoot(self.minimal_pdf_reader)
+        self.assertNotIn('/Outlines', pdf_writer._root_object)
+
+        pdf_writer.convert_to_pdfa()
+        self.assertTrue(pdf_writer.is_pdfa)
+
+    def test_unhashable_link_destination(self):
+        """ Test writing a PDF containing link annotations with unhashable
+        dictionary destinations. """
+        page = self.minimal_pdf_reader.pages[0]
+        page[pdf.NameObject('/Annots')] = pdf.ArrayObject([
+            pdf.DictionaryObject({
+                pdf.NameObject('/Subtype'): pdf.NameObject('/Link'),
+                pdf.NameObject('/Dest'): pdf.ArrayObject([
+                    pdf.DictionaryObject({pdf.NameObject('/Type'): pdf.NameObject('/Page')}),
+                    pdf.NameObject('/Fit'),
+                ]),
+            })
+        ])
+        pdf_writer = pdf.PdfFileWriter()
+        pdf_writer.addPage(page)
+
+        with io.BytesIO() as out:
+            pdf_writer.write(out)
+            result_reader = pdf.PdfFileReader(io.BytesIO(out.getvalue()))
+            self.assertEqual(len(result_reader.pages), 1)

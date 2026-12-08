@@ -533,7 +533,7 @@ class AccountMoveLine(models.Model):
                     name = f'{line.move_id.ref} - {line.move_id.payment_reference}'
                 elif line.move_id.payment_reference:
                     name = line.move_id.payment_reference
-                elif line.move_id.move_type in ['in_invoice', 'in_refund'] and line.move_id.ref:
+                elif line.move_id.is_purchase_document(include_receipts=True) and line.move_id.ref:
                     name = line.move_id.ref
                 else:
                     name = False
@@ -1759,7 +1759,7 @@ class AccountMoveLine(models.Model):
                         continue # We don't want to track related field.
                     if hasattr(field, 'tracking') and field.tracking:
                         tracking_fields.append(value)
-                ref_fields = self.env['account.move.line'].fields_get(tracking_fields)
+                ref_fields = self.env['account.move.line'].fields_get(tracking_fields) if tracking_fields else {}
 
                 # Get initial values for each line
                 move_initial_values = {}

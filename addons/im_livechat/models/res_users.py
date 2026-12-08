@@ -20,7 +20,7 @@ class Users(models.Model):
 
     @property
     def SELF_WRITEABLE_FIELDS(self):
-        return super().SELF_WRITEABLE_FIELDS + ['livechat_username', 'livechat_lang_ids']
+        return super().SELF_WRITEABLE_FIELDS + ['livechat_username']
 
     @api.depends('res_users_settings_id.livechat_username')
     def _compute_livechat_username(self):
@@ -45,6 +45,17 @@ class Users(models.Model):
     def _compute_has_access_livechat(self):
         for user in self.sudo():
             user.has_access_livechat = user.has_group('im_livechat.im_livechat_group_user')
+
+    def write(self, vals):
+        if self == self.env.user and (
+            livechat_settings_vals := {
+                fname: vals.pop(fname)
+                for fname in ("livechat_lang_ids",)
+                if fname in vals
+            }
+        ):
+            self.env["res.users.settings"]._find_or_create_for_user(self).sudo(False).write(livechat_settings_vals)
+        return super().write(vals)
 
     def _init_store_data(self, store):
         super()._init_store_data(store)
