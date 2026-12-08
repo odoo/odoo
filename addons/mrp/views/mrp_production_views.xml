@@ -883,6 +883,16 @@
             </field>
         </record>
 
+        <record id="mrp_production_action_kanban" model="ir.actions.act_window">
+            <field name="name">Manufacturing Orders</field>
+            <field name="res_model">mrp.production</field>
+            <field name="view_mode">kanban,list,form,calendar,pivot,graph,activity</field>
+            <field name="view_id" ref="mrp_production_kanban_view"/>
+            <field name="search_view_id" ref="view_mrp_production_filter"/>
+            <field name="context">{'search_default_todo': True, 'default_company_id': allowed_company_ids[0]}</field>
+            <field name="domain">[('picking_type_id.active', '=', True)]</field>
+        </record>
+
         <record id="mrp_production_action_picking_deshboard" model="ir.actions.act_window">
             <field name="name">Manufacturing Orders</field>
             <field name="res_model">mrp.production</field>
@@ -917,6 +927,12 @@
             </field>
         </record>
 
+        <menuitem id="menu_mrp_dashboard"
+            name="Overview"
+            action="mrp.mrp_production_action"
+            parent="mrp.menu_mrp_root"
+            sequence="5"/>
+
         <menuitem action="mrp_production_action"
             id="menu_mrp_production_action"
             parent="menu_mrp_manufacturing"
@@ -934,6 +950,16 @@
             action="mrp_workorder_report"
             groups="group_mrp_routings"
             sequence="10"/>
+
+        <menuitem id="mrp_production_menu_planning"
+                  name="Manufacturing Orders"
+                  sequence="1"
+                  parent="mrp.mrp_planning_menu_root"/>
+        <menuitem id="menu_mrp_production_kanban"
+                  name="MO Kanban"
+                  sequence="1"
+                  action="mrp.mrp_production_action_kanban"
+                  parent="mrp_production_menu_planning"/>
 
         <record id="action_mrp_production_form" model="ir.actions.act_window">
             <field name="name">Manufacturing Orders</field>
