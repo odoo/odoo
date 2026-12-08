@@ -157,6 +157,7 @@ class ProjectProject(models.Model):
         comodel_name='res.users',
         relation='project_allowed_internal_users_rel',
         string='Team Members',
+        domain=[('active', '=', True)],
         compute='_compute_allowed_internal_user_ids',
         store=True,
         readonly=False,
@@ -342,8 +343,12 @@ class ProjectProject(models.Model):
                 project.allowed_internal_user_ids = project.allowed_internal_user_ids.filtered(
                     lambda u: project.company_id in u.company_ids._origin
                 )
-            if project.user_id and project.privacy_visibility in ['followers', 'invited_users']:
-                project.allowed_internal_user_ids |= project.user_id
+            if (
+                (user := project.user_id)
+                and project.privacy_visibility in ['followers', 'invited_users']
+                and user.filtered_domain(self._fields['allowed_internal_user_ids'].get_comodel_domain(self))
+            ):
+                project.allowed_internal_user_ids |= user
 
     @api.depends_context('company')
     @api.depends('company_id', 'company_id.resource_calendar_id')
@@ -596,7 +601,7 @@ class ProjectProject(models.Model):
             if 'tasks' not in default:
                 old_project.map_tasks(new_project.id)
             if not old_project.active:
-                new_project.with_context(active_test=False).tasks.active = True
+                new_project.tasks.active = True
         # Copy the shared embedded actions and config in the new projects
         shared_embedded_actions_mapping = self._copy_shared_embedded_actions(new_projects)
         self._copy_embedded_actions_config(new_projects, shared_embedded_actions_mapping)
@@ -787,7 +792,7 @@ class ProjectProject(models.Model):
 
         if 'active' in vals:
             # archiving/unarchiving a project does it on its tasks, too
-            self.with_context(active_test=False).mapped('tasks').write({'active': vals['active']})
+            self.tasks.write({'active': vals['active']})
         if 'name' in vals and self.account_id:
             projects_read_group = self.env['project.project']._read_group(
                 [('account_id', 'in', self.account_id.ids)],
@@ -836,7 +841,7 @@ class ProjectProject(models.Model):
         analytic_accounts_to_delete = self.env['account.analytic.account']
         for project in self:
             account = project.account_id
-            if account and not account.line_ids and not (account.with_context(active_test=False).project_ids - self):
+            if account and not account.line_ids and not (account.project_ids - self):
                 analytic_accounts_to_delete |= account
         return analytic_accounts_to_delete.unlink
 
@@ -1204,7 +1209,7 @@ class ProjectProject(models.Model):
             elif project.privacy_visibility in ['invited_users', 'portal']:
                 # revoke access_token since the project and its tasks are no longer accessible for portal/public users
                 project.collaborator_ids.unlink()
-                project.with_context(active_test=False).tasks.access_token = ''
+                project.tasks.access_token = ''
                 project.access_token = ''
 
     # ---------------------------------------------------

@@ -35,10 +35,10 @@ class ProductTemplate(models.Model):
     )
     project_template_id = fields.Many2one(
         'project.project', 'Project Template', company_dependent=True, copy=True,
-        domain=[("is_template", "=", True)],
+        domain=[('active', '=', True), ("is_template", "=", True)],
     )
     task_template_id = fields.Many2one('project.task', 'Task Template',
-        domain=[("is_template", "=", True)],
+        domain=[('active', '=', True), ("is_template", "=", True)],
         ui_domain="[('is_template', '=', True), '|', ('project_id', '=', project_id), ('project_id', '=', False)]",
         company_dependent=True, copy=True,
     )
