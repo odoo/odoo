@@ -1649,12 +1649,15 @@ class HrLeave(models.Model):
     )
     @api.depends_context('uid', 'short_name', 'hide_employee_name', 'group_by', 'scale')
     def _compute_display_name(self):
+        is_officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
         for leave in self:
+            # Same users as _compute_description, checked on the user because the name is also computed under sudo.
+            show_type = is_officer or self.env.user in (leave.user_id, leave.employee_id.leave_manager_id)
             leave.display_name = self._build_leave_display_name(
                 tz=leave.tz,
                 leave=leave,
                 employee_name=leave.employee_id.name or "",
-                work_entry_type_display=(
+                work_entry_type_display=show_type and (
                     leave.work_entry_type_id.display_code
                     or leave.work_entry_type_id.name
                 ),
