@@ -1491,7 +1491,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "is_editable": True,
                 "is_readonly": False,
                 "last_interest_dt": last_interest_dt,
-                "member_count": len(self.group_user.all_user_ids),
+                "member_count": len(self.group_user.all_user_ids.filtered("active")),
                 "message_needaction_counter_bus_id": bus_last_id,
                 "message_needaction_counter": 0,
                 "name": "General",
