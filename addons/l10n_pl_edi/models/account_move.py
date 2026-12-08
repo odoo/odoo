@@ -588,6 +588,18 @@ class AccountMove(models.Model):
         ), False))
         return res
 
+    @api.depends('l10n_pl_edi_number')
+    def _compute_payment_reference(self):
+        ksef_moves = self.filtered(lambda move: (
+            move.l10n_pl_edi_number
+            and move.country_code == 'PL'
+            and move.commercial_partner_id.country_code == 'PL'
+        ))
+        for move in ksef_moves:
+            move.payment_reference = move.l10n_pl_edi_number
+        ksef_moves._inverse_payment_reference()
+        super(AccountMove, self - ksef_moves)._compute_payment_reference()
+
     @api.depends('l10n_pl_edi_status')
     def _compute_show_reset_to_draft_button(self):
         """
