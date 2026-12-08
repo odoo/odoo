@@ -128,6 +128,7 @@ export class Call extends Component {
         this.store = useService("mail.store");
         this.props = useProps({
             channel: t.instanceOf(this.store["discuss.channel"]).optional(),
+            className: t.string().optional(""),
             compact: t.boolean().optional(),
             hasOverlay: t.boolean().optional(true),
             isPip: t.boolean().optional(),
