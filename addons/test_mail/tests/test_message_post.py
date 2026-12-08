@@ -6,9 +6,10 @@ from itertools import product
 from markupsafe import escape, Markup
 from unittest.mock import patch
 
-from odoo import tools
+from odoo import fields, tools
 from odoo.addons.base.tests.test_ir_cron import CronMixinCase
 from odoo.addons.mail.tests.common import mail_new_test_user, MailCommon
+from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.test_mail.data.test_mail_data import MAIL_TEMPLATE_PLAINTEXT
 from odoo.addons.test_mail.models.test_mail_models import MailTestSimple
 from odoo.addons.test_mail.tests.common import TestRecipients
@@ -1397,6 +1398,11 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
         schedules = self.env['mail.message.schedule'].sudo().search([('mail_message_id', 'in', messages.ids)])
         self.assertEqual(len(schedules), 3, msg='Should have one scheduled record / message to post')
         self.assertEqual(schedules.mapped('scheduled_datetime'), [scheduled_datetime] * 3)
+        messages_data = Store().add(messages, "_store_message_fields").get_result()["mail.message"]
+        self.assertEqual(
+            [message_data["scheduledDatetime"] for message_data in messages_data],
+            [fields.Datetime.to_string(scheduled_datetime)] * 3,
+        )
 
         # trigger cron now -> should not sent as in future
         with self.mock_datetime_and_now(now):
