@@ -72,7 +72,7 @@ class PaymentTransaction(models.Model):
             "PaymentType": "aio",
             "TotalAmount": int(self.amount),
             "TradeDesc": "ECPay from Odoo",
-            "ItemName": self.reference,
+            "ItemName": self._ecpay_prepare_item_name(),
             "ReturnURL": urljoin(base_url, const.WEBHOOK_ROUTE),
             "ChoosePayment": "ALL",
             "EncryptType": "1",
@@ -88,6 +88,37 @@ class PaymentTransaction(models.Model):
             url_params["Language"] = language_code
         url_params["CheckMacValue"] = self.provider_id._ecpay_calculate_signature(url_params)
         return {"api_url": self.provider_id._ecpay_get_api_url(), "url_params": url_params}
+
+    def _ecpay_prepare_item_name(self):
+        """Prepare the item name of the payment request, listing the names of the items.
+
+        :return: The item names separated by `#`, or the transaction reference if they cannot be
+                 sent.
+        :rtype: str
+        """
+        line_items = self._get_line_items().values()
+        if (
+            not line_items
+            or any(line_item["total"] < 0 for line_item in line_items)
+            or any(not line_item["name"] for line_item in line_items)
+            or self.currency_id.compare_amounts(
+                sum(line_item["total"] for line_item in line_items), self.amount
+            )
+        ):
+            return self.reference
+
+        item_names = []
+        for line_item in line_items:
+            # `#` separates the items, which are displayed on a separate line each.
+            name = " ".join(line_item["name"].replace("#", "").split())
+            if (quantity := line_item["quantity"]) != 1:
+                name = f"{quantity:g} x {name}"
+            item_names.append(name)
+        item_name = "#".join(item_names)
+        # Longer item names are truncated by ECPay, which can make the signature check fail.
+        if len(item_name) > const.MAX_ITEM_NAME_LENGTH:
+            return self.reference
+        return item_name
 
     @api.model
     def _extract_reference(self, provider_code, payment_data):

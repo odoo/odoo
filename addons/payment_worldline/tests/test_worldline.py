@@ -6,6 +6,7 @@ from odoo.tests import tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
+from odoo.addons.payment_worldline import const
 from odoo.addons.payment_worldline.controllers.main import WorldlineController
 from odoo.addons.payment_worldline.tests.common import WorldlineCommon
 
@@ -81,3 +82,88 @@ class WorldlineTest(WorldlineCommon, PaymentHttpCommon):
         self._webhook_notification_flow(test)
         self.assertEqual(tx.state, "cancel")
         self.assertEqual(tx.state_message, "Transaction cancelled with error code 30171001.")
+
+    def test_shopping_cart_payload_with_taxes_included_unit_prices(self):
+        """Test that the items are sent with their taxes included unit prices in minor units."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=23.0)
+        line_items = {
+            "line": {
+                "name": "Chair",
+                "description": "",
+                "sku": "CHAIR",
+                "quantity": 2,
+                "total": 23.0,
+            }
+        }
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            payload = tx._worldline_prepare_shopping_cart_payload()
+        self.assertDictEqual(
+            payload,
+            {
+                "shoppingCart": {
+                    "items": [
+                        {
+                            "amountOfMoney": {"amount": 2300, "currencyCode": tx.currency_id.name},
+                            "invoiceData": {"description": "Chair"},
+                            "orderLineDetails": {
+                                "productName": "Chair",
+                                "productPrice": 1150,
+                                "quantity": 2,
+                                "productCode": "CHAIR",
+                            },
+                        }
+                    ]
+                }
+            },
+        )
+
+    def test_shopping_cart_payload_falls_back_to_single_quantity(self):
+        """Test that an item with an unsupported quantity is sent with a quantity of 1."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=20.0)
+        line_items = {
+            "decimal": {"name": "Fabric", "description": "", "quantity": 1.5, "total": 10.0},
+            "too_many": {
+                "name": "Screw",
+                "description": "",
+                "quantity": const.MAX_ITEM_QUANTITY + 1,
+                "total": 10.0,
+            },
+        }
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            items = tx._worldline_prepare_shopping_cart_payload()["shoppingCart"]["items"]
+        self.assertListEqual(
+            [
+                (item["orderLineDetails"]["quantity"], item["orderLineDetails"]["productPrice"])
+                for item in items
+            ],
+            [(1, 1000), (1, 1000)],
+        )
+
+    def test_no_shopping_cart_with_negative_line(self):
+        """Test that no items are sent when a line item is negative."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=15.0)
+        line_items = {
+            "line": {"name": "Desk", "description": "", "quantity": 1, "total": 20.0},
+            "discount": {"name": "Promo", "description": "", "quantity": 1, "total": -5.0},
+        }
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            self.assertDictEqual(tx._worldline_prepare_shopping_cart_payload(), {})
+
+    def test_no_shopping_cart_with_nameless_line(self):
+        """Test that no items are sent when a line item has no name."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=15.0)
+        line_items = {"line": {"name": "", "description": "", "quantity": 1, "total": 15.0}}
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            self.assertDictEqual(tx._worldline_prepare_shopping_cart_payload(), {})
+
+    def test_no_shopping_cart_for_partial_payment(self):
+        """Test that no items are sent when they do not add up to the transaction amount."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=15.0)
+        line_items = {"line": {"name": "Desk", "description": "", "quantity": 1, "total": 20.0}}
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            self.assertDictEqual(tx._worldline_prepare_shopping_cart_payload(), {})

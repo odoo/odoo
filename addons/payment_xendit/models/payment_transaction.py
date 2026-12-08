@@ -182,9 +182,11 @@ class PaymentTransaction(models.Model):
         if self.operation == "validation":
             session_type = "SAVE"
             amount = 0
+            items = []
         else:
             session_type = "PAY"
             amount = self._get_rounded_amount()
+            items = self._xendit_prepare_items_payload()
 
         payload = {
             "reference_id": self.reference,
@@ -209,6 +211,8 @@ class PaymentTransaction(models.Model):
             ],
             "currency": self.currency_id.name,
         }
+        if items:
+            payload["items"] = items
         if partner_first_name and partner_last_name:
             payload["customer"]["individual_detail"]["surname"] = partner_last_name
         # The channels available depend on the merchant's country, not the customer's.
@@ -228,6 +232,58 @@ class PaymentTransaction(models.Model):
                 }
             }
         return payload
+
+    def _xendit_prepare_items_payload(self):
+        """Prepare the items of the session request payload.
+
+        :return: The Xendit-formatted items payload.
+        :rtype: list
+        """
+        line_items = self._get_line_items().values()
+        if any(line_item["total"] < 0 for line_item in line_items) or any(
+            not line_item["name"] for line_item in line_items
+        ):
+            return []
+
+        decimal_places = const.CURRENCY_DECIMALS.get(
+            self.currency_id.name, self.currency_id.decimal_places
+        )
+        items = []
+        total_amount = 0
+        for index, line_item in enumerate(line_items, start=1):
+            line_amount = payment_utils.to_minor_currency_units(
+                line_item["total"], self.currency_id, arbitrary_decimal_number=decimal_places
+            )
+            quantity = line_item["quantity"]
+            unit_amount = round(line_amount / quantity) if quantity else 0
+            if quantity < 1 or quantity != int(quantity) or unit_amount * quantity != line_amount:
+                # Force the quantity to 1, priced at the line total, for non-whole quantities
+                # or when the rounded unit amount does not add up to the total.
+                quantity, unit_amount = 1, line_amount
+            total_amount += line_amount
+            item = {
+                "reference_id": str(index),
+                # Required by Xendit.
+                "type": "PHYSICAL_PRODUCT",
+                "category": "General",
+                "name": line_item["name"][:255],
+                "net_unit_amount": unit_amount / 10**decimal_places,
+                "quantity": int(quantity),
+            }
+            if description := line_item["description"]:
+                item["description"] = description[:255]
+            if url := line_item.get("url"):
+                item["url"] = url
+            if image_url := line_item.get("image_url"):
+                item["image_url"] = image_url
+            items.append(item)
+
+        amount = payment_utils.to_minor_currency_units(
+            self._get_rounded_amount(), self.currency_id, arbitrary_decimal_number=decimal_places
+        )
+        if total_amount != amount:  # Partial payment or rounding mismatch.
+            return []
+        return items
 
     def _send_payment_request(self):
         """Override of `payment` to send a payment request to Xendit.
