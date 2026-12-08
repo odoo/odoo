@@ -26,7 +26,7 @@ async function searchIcons(needle = "") {
 export class IconSelector extends Component {
     static mediaSpecificClasses = ["oi"];
     static mediaSpecificStyles = ["color", "background-color"];
-    static mediaExtraClasses = [/^text-\S+$/, /^bg-\S+$/, /^fa-\S+$/];
+    static mediaExtraClasses = [/^text-\S+$/, /^bg-\S+$/, /^(oi|fa)-\S+$/];
     static tagNames = ["SPAN", "I"];
     static template = "html_editor.IconSelector";
     static components = {

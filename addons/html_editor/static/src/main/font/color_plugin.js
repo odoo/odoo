@@ -17,6 +17,7 @@ import {
 import {
     isElement,
     isEmptyBlock,
+    isIconElement,
     isPhrasingContent,
     isTextNode,
     isVisibleTextNode,
@@ -417,7 +418,7 @@ export class ColorPlugin extends Plugin {
                 }
                 // We apply color on icon element so the background color
                 // adapts when we resize color.
-                if (isElement(node) && node?.matches(".fa")) {
+                if (isIconElement(node)) {
                     return node;
                 }
                 // Background gradient cannot be applied within text gradient.
