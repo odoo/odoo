@@ -649,7 +649,7 @@ class _RelationalMulti(_Relational[tuple['IdType', ...]]):
     def _same_relation(self, other: _RelationalMulti) -> bool:
         """ Return whether ``other`` stores the same relation as ``self``,
         regardless of their domains. """
-        raise NotImplementedError
+        return False
 
     def _get_read_source(self, model: BaseModel) -> _RelationalMulti | None:
         """ Return a field of the same model that stores the same relation as
@@ -698,7 +698,6 @@ class _RelationalMulti(_Relational[tuple['IdType', ...]]):
     def _read_from_source(self, records: BaseModel) -> bool:
         """ Read ``self`` by filtering the value of its source field in memory
         (see :meth:`_get_read_source`).  Return whether it succeeded. """
-        # TODO remove from m2m, because it adds a query
         source = self._get_read_source(records)
         if source is None:
             return False
@@ -1578,20 +1577,9 @@ class Many2many(_RelationalMulti):
                 model, self._module,
             )
 
-    def _same_relation(self, other):
-        return (
-            self.comodel_name == other.comodel_name
-            and self.relation == other.relation
-            and self.column1 == other.column1
-            and self.column2 == other.column2
-        )
-
-    def read(self, records, extra_fnames=()):
-        # extra_fnames is ignored: the lines are filtered in memory with an
-        # extra query (see _read_from_source)
-        if self._read_from_source(records):
-            return
-
+    def read(self, records):
+        # not read from source (see _read_from_source): filtering the lines in
+        # memory would need an extra query to fetch the fields of the domain
         comodel = records.env[self.comodel_name].with_context(**self.context)
 
         # make the query for the lines

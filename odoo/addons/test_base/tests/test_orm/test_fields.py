@@ -3771,7 +3771,7 @@ class TestX2many(TransactionExpressionCase):
             self.assertEqual(parent.all_children_ids, all_children)
             self.assertEqual(parent.active_children_ids, all_children[0])
 
-        # many2many: one query for the relation, one for the active field
+        # many2many: read in SQL, one query per field
         with self.assertQueryCount(2):
             self.assertEqual(parent.relatives_ids, all_relatives[0])
             self.assertEqual(parent.all_relatives_ids, all_relatives)
