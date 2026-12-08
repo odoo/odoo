@@ -173,6 +173,26 @@ class ResConfigSettings(models.TransientModel):
 
         return result
 
+    def _get_modules_to_install(self, classified):
+        """ Return the modules that must be installed because their `module_`
+        field was checked.
+
+        :param classified: the dict returned by `_get_classified_fields`
+        :return: a recordset of ir.module.module records
+        """
+        return classified['module'].filtered(
+            lambda m: self[f'module_{m.name}'] and m.state != 'installed')
+
+    def _get_modules_to_uninstall(self, classified):
+        """ Return the modules that must be uninstalled because their `module_`
+        field was unchecked.
+
+        :param classified: the dict returned by `_get_classified_fields`
+        :return: a recordset of ir.module.module records
+        """
+        return classified['module'].filtered(
+            lambda m: not self[f'module_{m.name}'] and m.state in ('installed', 'to upgrade'))
+
     @api.model
     def _get_classified_fields(self, fnames=None):
         """ return a dictionary with the fields classified by category:
@@ -367,15 +387,13 @@ class ResConfigSettings(models.TransientModel):
         classified = self._get_classified_fields()
         # set_values() may install modules as a side effect (e.g. loading a chart template),
         # the unchecked boxes of such modules must not be read as a request to uninstall them
-        installed_modules = classified['module'].filtered(lambda m: m.state in ('installed', 'to upgrade'))
+        to_uninstall = self._get_modules_to_uninstall(classified)
 
         self.set_values()
 
         # module fields: install/uninstall the selected modules
-        to_install = classified['module'].filtered(
-            lambda m: self[f'module_{m.name}'] and m.state != 'installed')
-        to_uninstall = installed_modules.filtered(
-            lambda m: not self[f'module_{m.name}'] and m.state in ('installed', 'to upgrade'))
+        to_install = self._get_modules_to_install(classified)
+        to_uninstall = to_uninstall.filtered(lambda m: m.state in ('installed', 'to upgrade'))
 
         if to_install or to_uninstall:
             self.env.flush_all()
