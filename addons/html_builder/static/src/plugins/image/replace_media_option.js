@@ -1,6 +1,7 @@
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
 import { useDomState } from "@html_builder/core/utils";
 import { allowedToCreateLink } from "@html_editor/main/link/link_plugin";
+import { isContentEditable } from "@html_editor/utils/dom_info";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 
@@ -19,6 +20,8 @@ export class ReplaceMediaOption extends BaseOptionComponent {
         return (
             isImageSupportedForStyle(editingElement) &&
             !searchSupportedParentLinkEl(editingElement).matches("a[data-oe-xpath]") &&
+            isContentEditable(editingElement.parentElement) &&
+            !editingElement.classList.contains("o_file_box") &&
             !editingElement.classList.contains("media_iframe_video") &&
             !editingElement.closest(".s_social_media") &&
             allowedToCreateLink(editingElement)
