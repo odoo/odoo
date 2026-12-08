@@ -365,7 +365,11 @@ class StockQuant(models.Model):
                     vals['inventory_quantity_set'] = vals.get('inventory_quantity_set', False)
                 quants_to_create.append(vals)
         if quants_to_create:
-            for quant in super().create(quants_to_create):
+            created_quants = super().create(quants_to_create)
+            # quants created by this transaction are invisible to the others: no need to lock them
+            if lock_state := self.env.cr.prerollback.data.get('stock.quant.lock'):
+                lock_state['locked'].update(created_quants.ids)
+            for quant in created_quants:
                 _add_to_cache(quant)
                 quants |= quant
                 if self._is_inventory_mode() and quant.company_id:
@@ -1049,12 +1053,12 @@ class StockQuant(models.Model):
                 break
         return reserved_quants
 
-    def _get_quants_by_products_locations(self, product_ids, location_ids, extra_domain=False):
+    def _get_quants_by_products_locations(self, product_ids, location_ids, extra_domain=False, strict=False):
         res = defaultdict(lambda: self.env['stock.quant'])
         if product_ids and location_ids:
             domain = Domain([
                 ('product_id', 'in', product_ids.ids),
-                ('location_id', 'child_of', location_ids.ids)
+                ('location_id', 'in' if strict else 'child_of', location_ids.ids),
             ])
             if extra_domain:
                 domain &= Domain(extra_domain)
@@ -1211,11 +1215,8 @@ class StockQuant(models.Model):
         else:
             in_date = fields.Datetime.now()
 
-        quant = None
-        if quants:
-            # quants are already ordered in _gather
-            # lock the first available
-            quant = quants.try_lock_for_update(allow_referencing=True, limit=1)
+        # quants are already ordered in _gather: update the first one that can be locked
+        quant = quants._lock_quants(limit=1)
 
         if quant:
             vals = {'in_date': in_date}
@@ -1239,6 +1240,29 @@ class StockQuant(models.Model):
                 vals['reserved_quantity'] = reserved_quantity
             self.create(vals)
         return self._get_available_quantity(product_id, location_id, lot_id=lot_id, package_id=package_id, owner_id=owner_id, strict=True, allow_negative=True), in_date
+
+    def _lock_quants(self, limit=None):
+        """ Lock `self` (or the first lockable quant if `limit=1`) and track
+        locked/unlockable ids for the transaction to avoid redundant locks.
+        """
+        state = self.env.cr.prerollback.data.setdefault('stock.quant.lock', {
+            'locked': set(),
+            'unlockable': set(),
+        })
+        quants = self.filtered(lambda q: q.id not in state['unlockable'])
+        if limit:
+            if quants[:1].id in state['locked']:
+                return quants[:1]
+            # the quants already locked by this transaction can be locked again
+            locked = quants.try_lock_for_update(allow_referencing=True, limit=limit)
+            skipped = quants[:quants.ids.index(locked.id)] if locked else quants
+        else:
+            to_lock = quants.filtered(lambda q: q.id not in state['locked'])
+            locked = to_lock.try_lock_for_update(allow_referencing=True)
+            skipped = to_lock - locked
+        state['locked'].update(locked.ids)
+        state['unlockable'].update(skipped.ids)
+        return locked
 
     @api.model
     def _update_reserved_quantity(self, product_id, location_id, quantity, lot_id=None, package_id=None, owner_id=None, strict=True):
