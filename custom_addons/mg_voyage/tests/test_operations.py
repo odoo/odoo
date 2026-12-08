@@ -97,3 +97,51 @@ class TestSP05Operations(TransactionCase):
             self.env['mg.voyage.operation.record'].create({'voyage_id': self.voyage.id,
                 'record_type': 'forecast', 'note': 'Invalid timing',
                 'forecast_start': '2026-12-14 00:00:00', 'forecast_end': '2026-12-12 00:00:00'})
+
+
+    def test_budget_snapshot_retains_analytic_dimension(self):
+        account = self.env['account.analytic.account'].create({
+            'name': 'SP05 voyage budget', 'plan_id': self.env['account.analytic.plan'].create({
+                'name': 'SP05 voyage budget plan'}).id, 'company_id': self.env.company.id})
+        self.voyage.write({'analytic_account_id': account.id})
+        record = self.env['mg.voyage.operation.record'].create({
+            'voyage_id': self.voyage.id, 'record_type': 'budget', 'note': 'Planning version',
+            'budget_revenue': 1200, 'budget_cost': 800})
+        self.assertEqual(record.analytic_account_id, account)
+        self.assertEqual(record.currency_id, self.voyage.currency_id)
+        self.assertEqual(record.budget_revenue, 1200)
+        self.assertEqual(record.budget_cost, 800)
+
+    def test_close_and_reopen_keep_history(self):
+        self._start()
+        self.leg.action_start_leg()
+        self.leg.action_complete_leg()
+        self.voyage.action_complete()
+        self.voyage.action_financial_review()
+        self.voyage.write({'financial_review_note': 'Administrative review', 'close_note': 'Operational file complete'})
+        self.voyage.action_close()
+        self.assertEqual(self.voyage.state, 'closed')
+        closed = self.voyage.operation_record_ids.filtered(lambda r: r.record_type == 'close')
+        self.assertEqual(len(closed), 1)
+        self.assertEqual(closed.actor_id, self.env.user)
+        self.voyage.write({'reopen_reason': 'Follow-up review'})
+        self.voyage.action_reopen()
+        self.assertEqual(self.voyage.state, 'financial_review')
+        self.assertIn(closed, self.voyage.operation_record_ids)
+        self.assertEqual(self.voyage.operation_record_ids[0].record_type, 'reopen')
+
+    def test_port_clock_evidence_and_completion_gate(self):
+        call = self.env['mg.voyage.port.call'].create({
+            'voyage_id': self.voyage.id, 'port_id': self.voyage.destination_id.id,
+            'planned_arrival': '2026-12-14 00:00:00', 'planned_departure': '2026-12-15 00:00:00'})
+        self._start()
+        self.leg.action_start_leg()
+        self.leg.action_complete_leg()
+        with self.assertRaises(UserError), self.cr.savepoint():
+            self.voyage.action_complete()
+        call.action_arrive()
+        call.action_depart()
+        records = self.voyage.operation_record_ids.filtered(lambda r: r.port_call_id == call)
+        self.assertEqual(set(records.mapped('record_type')), {'port_arrive', 'port_depart'})
+        self.voyage.action_complete()
+        self.assertEqual(self.voyage.state, 'completed')

@@ -7,3 +7,7 @@ This increment adds opt-in enhanced voyage control, independent leg clocks from 
 Company and vessel isolation extend to the new records. The revision update serializes operations on the same voyage; dedicated simultaneous-connection clock tests are still required. Five new test methods cover lifecycle, evidence immutability, forged evidence, readiness rejection and forecast chronology. New code remains unverified until actual CI succeeds.
 
 Remaining acceptance: explicit budget approval, fuller report corrections/versioning and consequences, dedicated concurrency and cross-user tests, complete bilingual UI and upgrade from the actual prior source, Enterprise/Odoo.sh and owner UAT. Operational closure is not financial closing; SP15/16 remain responsible for accounting and budget control. No production deployment.
+
+## Acceptance increment
+
+Added four further regression methods (budget analytic links, close/reopen evidence, port clock history and completion gate, restricted-vessel access), Arabic translations for primary new screens, a real PostgreSQL two-connection reservation and leg-start race harness, and shared parent revision locking for report/event mutations. All new acceptance evidence is pending actual execution. Prior baseline ran 269 clean and 269 upgrade methods, zero failures/errors. Do not treat the candidate version as verified until the new logs are reviewed. Full translation review, report corrections and target deployment acceptance remain outstanding.

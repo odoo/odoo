@@ -764,7 +764,7 @@
       "phase": "MG-SP05",
       "module": "mg_voyage",
       "model": "mg.voyage",
-      "business_rule": "Preserve stable voyage ID, half-open vessel intervals, server actions and explicit cancel/suspend/reopen. Existing reservation logic retained; enhanced voyage lifecycle evidence added. Dedicated simultaneous reservation regression is still required.",
+      "business_rule": "Preserve stable voyage ID, half-open vessel intervals, server actions and explicit cancel/suspend/reopen. Existing reservation logic retained; enhanced voyage lifecycle evidence added. Dedicated simultaneous reservation regression is still required. Independent PostgreSQL connection race harness now added; execution evidence pending.",
       "acceptance": "Overlapping reservations fail under simultaneous DB connections; adjacent voyages succeed.",
       "test_ids": [
         "TestVoyage.test_overlap_rejected_on_reservation",
@@ -773,7 +773,8 @@
       ],
       "status": "In Progress",
       "evidence": [
-        "docs/sp05_increment03.md"
+        "docs/sp05_increment03.md",
+        "scripts/sp05_concurrency.py"
       ]
     },
     {
@@ -793,7 +794,8 @@
         "TestSP05PortCall.test_approved_plan_freezes_and_actual_clocks_are_independent",
         "TestVesselScope.test_sp05_port_calls_obey_vessel_scope",
         "TestSP05Operations.test_ballast_lifecycle_leg_and_completion",
-        "TestSP05Operations.test_forecast_is_immutable_and_does_not_change_plan"
+        "TestSP05Operations.test_forecast_is_immutable_and_does_not_change_plan",
+        "TestSP05Operations.test_port_clock_evidence_and_completion_gate"
       ],
       "status": "In Progress",
       "evidence": [
@@ -816,7 +818,10 @@
         "TestSP05Operations.test_forecast_is_immutable_and_does_not_change_plan",
         "TestSP05Operations.test_forged_server_evidence_and_clock_rejected",
         "TestSP05Operations.test_readiness_failure_can_be_recorded_without_approval_bypass",
-        "TestSP05Operations.test_invalid_forecast_is_rejected"
+        "TestSP05Operations.test_invalid_forecast_is_rejected",
+        "TestSP05Operations.test_budget_snapshot_retains_analytic_dimension",
+        "TestSP05Operations.test_close_and_reopen_keep_history",
+        "TestVesselScope.test_sp05_operation_evidence_obeys_vessel_scope"
       ],
       "status": "In Progress",
       "evidence": [
@@ -830,7 +835,7 @@
       "phase": "MG-SP05",
       "module": "mg_voyage",
       "model": "mg.voyage.noon.report / planned report extension",
-      "business_rule": "Noon/departure/arrival/in-port/load/discharge/bunker/delay/sea-passage/technical reports capture vessel/voyage/time/position/distance/speed/hours/fuel/ROB/weather/equipment/ETA/remarks. Increment 01 adds typed operational reports and explicit event links; complete versioning and assurance remain pending.",
+      "business_rule": "Noon/departure/arrival/in-port/load/discharge/bunker/delay/sea-passage/technical reports capture vessel/voyage/time/position/distance/speed/hours/fuel/ROB/weather/equipment/ETA/remarks. Increment 01 adds typed operational reports and explicit event links; complete versioning and assurance remain pending. Report/event mutations share the voyage revision lock; explicit correction/version history remains pending.",
       "acceptance": "Each report type validates required operational fields and links operational consequences explicitly.",
       "test_ids": [
         "TestSP05Reports.test_departure_requires_matching_event",

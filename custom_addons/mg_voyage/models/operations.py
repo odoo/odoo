@@ -7,7 +7,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 PLAN_STATES = ('draft', 'planned', 'rejected')
 ACTIVE_STATES = ('ready', 'in_progress', 'suspended')
 MANUAL_TYPES = ('budget', 'forecast', 'exception')
-SERVER_TYPES = ('readiness', 'start', 'leg_start', 'leg_end', 'complete', 'financial_review', 'close', 'reopen')
+SERVER_TYPES = ('readiness', 'start', 'leg_start', 'leg_end', 'port_arrive', 'port_depart', 'complete', 'financial_review', 'close', 'reopen')
 
 
 class Voyage(models.Model):
@@ -207,7 +207,11 @@ class VoyagePortCall(models.Model):
     def _record_clock(self, departure=False):
         self.ensure_one()
         self.voyage_id._sp05_lock_operation()
-        return super()._record_clock(departure=departure)
+        result = super()._record_clock(departure=departure)
+        if self.voyage_id.operation_control_enabled:
+            self.voyage_id._sp05_capture('port_depart' if departure else 'port_arrive',
+                _('Port departure recorded.') if departure else _('Port arrival recorded.'), port_call_id=self.id)
+        return result
 
 
 class VoyageOperationRecord(models.Model):
@@ -222,7 +226,8 @@ class VoyageOperationRecord(models.Model):
     record_type = fields.Selection([
         ('budget', 'Budget snapshot'), ('forecast', 'Operational forecast'), ('exception', 'Operational exception'),
         ('readiness', 'Readiness assessment'), ('start', 'Voyage start'),
-        ('leg_start', 'Leg departure'), ('leg_end', 'Leg arrival'), ('complete', 'Operational completion'),
+        ('leg_start', 'Leg departure'), ('leg_end', 'Leg arrival'),
+        ('port_arrive', 'Port arrival'), ('port_depart', 'Port departure'), ('complete', 'Operational completion'),
         ('financial_review', 'Financial review'), ('close', 'Administrative closure'), ('reopen', 'Reopening'),
     ], required=True, index=True)
     revision = fields.Integer(required=True, readonly=True, copy=False)
@@ -305,6 +310,8 @@ class VoyageOperationRecord(models.Model):
                 raise ValidationError(_('Choose a leg or a port call, not both.'))
             if rec.record_type in ('leg_start', 'leg_end') and not rec.leg_id:
                 raise ValidationError(_('A leg clock requires a leg.'))
+            if rec.record_type in ('port_arrive', 'port_depart') and not rec.port_call_id:
+                raise ValidationError(_('A port clock requires a port call.'))
             if rec.record_type == 'forecast':
                 if not rec.forecast_start or not rec.forecast_end or rec.forecast_start > rec.forecast_end:
                     raise ValidationError(_('Forecast start and end must be supplied in chronological order.'))
@@ -321,3 +328,40 @@ class VoyageOperationRecord(models.Model):
     @api.ondelete(at_uninstall=False)
     def _prevent_evidence_deletion(self):
         raise AccessError(_('Operational evidence cannot be deleted.'))
+
+
+class VoyageOperationalReport(models.Model):
+    _inherit = 'mg.voyage.noon.report'
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        defaults = self.default_get(['voyage_id'])
+        parents = self.env['mg.voyage'].browse([
+            vals.get('voyage_id', defaults.get('voyage_id')) for vals in vals_list
+            if vals.get('voyage_id', defaults.get('voyage_id'))])
+        parents._sp05_lock_operation()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self.check_access('write')
+        self.mapped('voyage_id')._sp05_lock_operation()
+        return super().write(vals)
+
+    def unlink(self):
+        self.check_access('unlink')
+        self.mapped('voyage_id')._sp05_lock_operation()
+        return super().unlink()
+
+
+class VoyageEvent(models.Model):
+    _inherit = 'mg.voyage.event'
+
+    def write(self, vals):
+        self.check_access('write')
+        self.mapped('voyage_id')._sp05_lock_operation()
+        return super().write(vals)
+
+    def unlink(self):
+        self.check_access('unlink')
+        self.mapped('voyage_id')._sp05_lock_operation()
+        return super().unlink()

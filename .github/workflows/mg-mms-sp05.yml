@@ -85,6 +85,8 @@ jobs:
           done
       - name: Concurrent estimate scenario allocation
         run: .venv/bin/python scripts/sp04_concurrency.py
+      - name: Independent voyage reservation and leg clock concurrency
+        run: .venv/bin/python scripts/sp05_concurrency.py
       - name: State target-platform acceptance boundary
         run: |
           echo 'This job executes the cumulative Community19 tests including SP05 reports; inspect the actual outcome.' >> "$GITHUB_STEP_SUMMARY"
@@ -102,4 +104,5 @@ jobs:
             .runtime/sp04-install.log
             .runtime/sp04-upgrade.log
             .runtime/sp04-concurrency.json
+            .runtime/sp05-concurrency.json
           retention-days: 14
