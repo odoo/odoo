@@ -149,3 +149,14 @@ class TestPineLabsPaymentStatus(TestPointOfSaleHttpCommon):
             self.assertNotEqual(result.get("result", {}).get("status"), "TXN APPROVED")
         self.assertEqual(order.state, "draft")
         self.assertFalse(order.payment_ids)
+
+    def test_matching_transaction_succeeds_creates_picking(self):
+        self.ensure_installed('pos_stock')
+        order = self._create_order(100)
+        payment = self._start_kiosk_payment(order)
+        result = self._fetch_payment_status(order, payment)
+        self.assertEqual(result["result"]["status"], "TXN APPROVED")
+        self.assertEqual(order.state, "paid")
+        self.assertEqual(order.payment_ids.amount, 100)
+        if "picking_ids" in order._fields:
+            self.assertTrue(order.picking_ids)  # noqa: OLS03028 Because it would be read, only if pos_stock is installed
