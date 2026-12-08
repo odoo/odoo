@@ -1840,8 +1840,31 @@ export class ListRenderer extends Component {
         }
 
         const closestCell = ev.target.closest("td, th");
-        if (closestCell.querySelector(".o_select_menu [aria-expanded=true]")) {
+        if (
+            closestCell.querySelector(
+                ".o_select_menu [aria-expanded=true], .o_optional_columns [aria-expanded=true]"
+            )
+        ) {
             return;
+        }
+
+        if (
+            ["enter", "space"].includes(hotkey) &&
+            closestCell.closest("thead") &&
+            !this.columnWidths.resizing
+        ) {
+            // Same behavior as a click: sort the column or open the optional columns dropdown
+            const target =
+                closestCell.querySelector(".o_optional_columns button") ||
+                (closestCell.dataset.name && closestCell);
+            if (target) {
+                if (!ev.repeat) {
+                    target.click();
+                }
+                ev.preventDefault();
+                ev.stopPropagation();
+                return;
+            }
         }
 
         if (this.toggleFocusInsideCell(hotkey, closestCell)) {

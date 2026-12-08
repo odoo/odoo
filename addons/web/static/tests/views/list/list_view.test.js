@@ -16167,6 +16167,84 @@ test(`keyboard navigation: tab from the optional fields cell of the edited row`,
 });
 
 test.tags("desktop");
+test(`keyboard interactions with list header: sort and optional columns`, async () => {
+    onRpc("web_search_read", ({ kwargs }) => expect.step(kwargs.order));
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `<list><field name="foo"/><field name="bar" optional="hide"/></list>`,
+    });
+    expect.verifySteps([""]);
+
+    await press("ArrowDown");
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`thead th[data-name=foo]`).toBeFocused();
+
+    await press("Enter");
+    await animationFrame();
+    expect.verifySteps(["foo ASC"]);
+
+    await press(" ");
+    await animationFrame();
+    expect.verifySteps(["foo DESC"]);
+
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`thead th.o_list_actions_header`).toBeFocused();
+
+    await press("Enter");
+    await animationFrame();
+    expect(`.o_optional_columns_dropdown`).toHaveCount(1);
+
+    await press("ArrowDown");
+    await animationFrame();
+    expect(`.o_optional_columns_dropdown input[name=bar]`).toBeFocused();
+
+    await press(" ");
+    await animationFrame();
+    expect(`thead th[data-name=bar]`).toHaveCount(1);
+    expect(`.o_optional_columns_dropdown input[name=bar]`).toBeChecked();
+
+    await press(" ");
+    await animationFrame();
+    expect(`thead th[data-name=bar]`).toHaveCount(0);
+
+    await press("Escape");
+    await animationFrame();
+    expect(`.o_optional_columns_dropdown`).toHaveCount(0);
+    expect(`thead th.o_list_actions_header`).toBeFocused();
+
+    await press(" ");
+    await animationFrame();
+    expect(`.o_optional_columns_dropdown`).toHaveCount(1);
+});
+
+test.tags("desktop");
+test(`keyboard interactions with list header: holding a key sorts only once`, async () => {
+    onRpc("web_search_read", ({ kwargs }) => expect.step(kwargs.order));
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `<list><field name="foo"/></list>`,
+    });
+    expect.verifySteps([""]);
+
+    await press("ArrowDown");
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`thead th[data-name=foo]`).toBeFocused();
+
+    // Consecutive keydowns without keyup are auto-repeats (ev.repeat = true)
+    await keyDown("Enter");
+    await keyDown("Enter");
+    await keyDown("Enter");
+    await keyUp("Enter");
+    await animationFrame();
+    expect.verifySteps(["foo ASC"]);
+});
+
+test.tags("desktop");
 test(`keyboard navigation from last cell in editable list`, async () => {
     await mountView({
         resModel: "foo",
