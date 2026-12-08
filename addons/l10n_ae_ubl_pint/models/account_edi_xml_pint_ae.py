@@ -69,17 +69,23 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         if vals['invoice'].l10n_ae_invoice_type == 'commercial':
             vals['document_node']['cbc:InvoiceTypeCode']['_text'] = 480
 
-    def _get_document_type_code_node(self, invoice, invoice_data):
-        """ Type code of the embedded PDF, the same as the document's own. """
+    def _l10n_ae_get_type_code(self, vals):
+        """ The type code of the document: 380/381, 480/81 if commercial, 389/261 if self-billed. """
+        is_commercial = vals['invoice'].l10n_ae_invoice_type == 'commercial'
+        return {
+            'invoice': 480 if is_commercial else 380,
+            'credit_note': 81 if is_commercial else 381,
+            'self_invoice': 389,
+            'self_credit_note': 261,
+        }.get(self._get_document_type(vals))
+
+    def _ubl_get_attachment_additional_document_reference_node(self, vals, attachment_values):
+        """ Type code of the embedded attachments, the same as the document's own. """
         # EXTENDS account.edi.ubl
-        is_commercial = invoice.l10n_ae_invoice_type == 'commercial'
-        code = {
-            'out_invoice': 480 if is_commercial else 380,
-            'out_refund': 81 if is_commercial else 381,
-            'in_invoice': 389,
-            'in_refund': 261,
-        }.get(invoice.move_type)
-        return {'_text': code} if code else None
+        node = super()._ubl_get_attachment_additional_document_reference_node(vals, attachment_values)
+        if type_code := self._l10n_ae_get_type_code(vals):
+            node['cbc:DocumentTypeCode'] = {'_text': type_code}
+        return node
 
     def _ubl_add_credit_note_type_code_node(self, vals):
         """ 81 for a commercial credit note, 261 for a self-billed one (ibr-cl-01 of self-billing).

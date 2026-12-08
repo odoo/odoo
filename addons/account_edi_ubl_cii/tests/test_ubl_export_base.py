@@ -1,5 +1,12 @@
+from lxml import etree
+
 from odoo.addons.account_edi_ubl_cii.tests.common import TestUblCiiBECommon
 from odoo.tests import tagged
+
+UBL_NS = {
+    'cac': "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
+    'cbc': "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
+}
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
@@ -48,3 +55,27 @@ class TestUblExportBase(TestUblCiiBECommon):
         )
         credit_note = invoice._reverse_moves([{'invoice_date': '2017-01-01', 'date': '2017-01-01'}], cancel=True)
         self._assert_base_ubl_export(credit_note, 'test_credit_note')
+
+        # The attachments are embedded where the CreditNote schema expects them.
+        builder = self.env['account.edi.ubl']
+        vals = builder._export_invoice_vals(credit_note)
+        builder._embed_attachments(vals, [
+            {'filename': 'credit_note.pdf', 'raw': b'%PDF', 'mimetype': 'application/pdf'},
+            {'filename': 'annex.txt', 'raw': b'annex', 'mimetype': 'text/plain'},
+        ])
+        xml_tree = etree.fromstring(builder._render_invoice(vals))
+        tags = [etree.QName(node).localname for node in xml_tree]
+        self.assertEqual(
+            tags[tags.index('OrderReference'):tags.index('AccountingSupplierParty') + 1],
+            ['OrderReference', 'AdditionalDocumentReference', 'AdditionalDocumentReference', 'AccountingSupplierParty'],
+        )
+        nsmap = UBL_NS
+        attachment_nodes = {
+            node.findtext('cbc:ID', namespaces=nsmap): node
+            for node in xml_tree.findall('cac:AdditionalDocumentReference', nsmap)
+        }
+        self.assertEqual(set(attachment_nodes), {'credit_note.pdf', 'annex.txt'})
+        binary_node = attachment_nodes['annex.txt'].find('cac:Attachment/cbc:EmbeddedDocumentBinaryObject', nsmap)
+        self.assertEqual(binary_node.text, 'YW5uZXg=')
+        self.assertEqual(binary_node.get('mimeCode'), 'text/plain')
+        self.assertEqual(binary_node.get('filename'), 'annex.txt')

@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from odoo import Command, fields
 from lxml import etree
 from odoo.addons.account_edi_ubl_cii.tests.common import TestUblBis3Common, TestUblCiiBECommon
@@ -801,6 +803,31 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_sent_to_partner_with_gln')
+
+    def test_invoice_send_generates_xml_once(self):
+        """ Embedding the PDF in the UBL must neither compute its export values nor render it a second time. """
+        invoice = self._create_invoice_one_line(product_id=self.product_a, partner_id=self.partner_be, post=True)
+        builder_class = self.env.registry['account.edi.xml.ubl_bis3']
+        init_invoice_export_values = builder_class._init_invoice_export_values
+        render_invoice = builder_class._render_invoice
+        with (
+            patch.object(
+                builder_class,
+                '_init_invoice_export_values',
+                autospec=True,
+                side_effect=init_invoice_export_values,
+            ) as mock_init_invoice_export_values,
+            patch.object(builder_class, '_render_invoice', autospec=True, side_effect=render_invoice) as mock_render_invoice,
+        ):
+            self._generate_invoice_ubl_file(invoice)
+
+        self.assertEqual(mock_init_invoice_export_values.call_count, 1)
+        self.assertEqual(mock_render_invoice.call_count, 1)
+        xml_tree = etree.fromstring(invoice.ubl_cii_xml_file.content)
+        self.assertEqual(
+            xml_tree.findtext('./cac:AdditionalDocumentReference/cbc:ID', namespaces=UBL_NS),
+            invoice.invoice_pdf_report_file.filename,
+        )
 
     def test_invoice_send_and_print_additional_documents(self):
         """ Ensure an additional document is added to the UBL under AdditionalDocumentReference. """

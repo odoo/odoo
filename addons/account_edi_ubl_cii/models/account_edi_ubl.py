@@ -1,3 +1,4 @@
+import base64
 import logging
 import re
 from collections import defaultdict
@@ -1976,33 +1977,51 @@ class AccountEdiUBL(models.AbstractModel):
     def _export_document_node_constraints(self, vals):
         return {}
 
-    def _add_invoice_config_vals(self, vals):
-        # Bridges account_move_send.py's _postprocess_invoice_ubl_xml, which builds its own
-        # minimal {'invoice': invoice} vals and expects this method (only ever defined on the
-        # sibling account.edi.xml.ubl_20 branch, and bridged onto the modern vals shape by
-        # account.edi.xml.ubl_bis3's own override) to populate it - reuse the same
-        # _init_invoice_export_values this hierarchy already uses for its own normal export, so
-        # _get_document_nsmap below (and _get_document_type_code_node) have what they need.
-        vals.update(self._init_invoice_export_values(vals['invoice']))
+    # -------------------------------------------------------------------------
+    # EXPORT: EMBEDDED ATTACHMENTS
+    # -------------------------------------------------------------------------
 
-    def _get_document_nsmap(self, vals):
-        # Needed by account_move_send.py's _postprocess_invoice_ubl_xml.
+    def _ubl_get_attachment_additional_document_reference_node(self, vals, attachment_values):
+        """ Generate the node 'cac:AdditionalDocumentReference' embedding an attachment.
+
+        :param vals:                Some custom data, with at least the 'invoice' and its document type.
+        :param attachment_values:   A dict with the 'filename', 'raw' and 'mimetype' of the attachment.
+        :return:                    A new 'cac:AdditionalDocumentReference' node.
+        """
         return {
-            None: {
-                'invoice': "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2",
-                'self_invoice': "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2",
-                'credit_note': "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2",
-                'self_credit_note': "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2",
-            }[self._get_document_type(vals)],
-            'cac': "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
-            'cbc': "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
-            'ext': "urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2",
+            'cbc:ID': {'_text': attachment_values['filename']},
+            'cbc:DocumentTypeCode': None,
+            'cac:Attachment': {
+                'cbc:EmbeddedDocumentBinaryObject': {
+                    '_text': base64.b64encode(attachment_values['raw']).decode(),
+                    'mimeCode': attachment_values['mimetype'],
+                    'filename': attachment_values['filename'],
+                },
+            },
         }
 
-    def _get_document_type_code_node(self, invoice, invoice_data):
-        """Returns the `DocumentTypeCode` node tag"""
-        # To be overriden by custom format if required
-        pass
+    def _embed_attachments(self, vals, attachments_values):
+        """ Add attachments, such as the PDF of the invoice, to a UBL document computed by '_export_invoice_vals',
+        before it is rendered: as 'cac:AdditionalDocumentReference' nodes, after the ones of the document.
+
+        :param vals:                The values of the document.
+        :param attachments_values:  A list of dicts with the 'filename', 'raw' and 'mimetype' of each attachment.
+        """
+        # The legacy account.edi.xml.ubl_20 export doesn't set the document type.
+        if not self._get_document_type(vals):
+            self._ubl_add_values_document_type(vals)
+
+        document_node = vals['document_node']
+        nodes = document_node.get('cac:AdditionalDocumentReference') or []
+        if isinstance(nodes, dict):
+            nodes = [nodes]
+        document_node['cac:AdditionalDocumentReference'] = [
+            *nodes,
+            *(
+                self._ubl_get_attachment_additional_document_reference_node(vals, attachment_values)
+                for attachment_values in attachments_values
+            ),
+        ]
 
     def _export_document(self, vals):
         vals['document_node'] = {
@@ -2173,28 +2192,33 @@ class AccountEdiUBL(models.AbstractModel):
     def _export_invoice_filename(self, invoice):
         return f"{invoice.name.replace('/', '_')}_ubl.xml"
 
-    def _export_invoice(self, invoice):
-        """ Generates an UBL 2.1 xml for a given invoice, using the new dict_to_xml helpers. """
+    def _export_invoice_vals(self, invoice):
+        """ Compute the UBL 2.1 document of an invoice, using the new dict_to_xml helpers, without rendering it yet
+        (see '_render_invoice').
 
-        # 1. Validate the structure of the taxes
+        :param invoice: An account.move record.
+        :return:        The values of the document, with under 'errors' a set of error messages preventing it from
+                        being sent (empty when the document is valid).
+        """
         self._validate_taxes(invoice.invoice_line_ids.tax_ids)
-
-        # 2. Instantiate the XML builder
         vals = self._init_invoice_export_values(invoice)
         self._export_document(vals)
+        vals['errors'] = {constraint for constraint in vals['constraints'].values() if constraint}
+        return vals
 
-        # 3. Run constraints
-        errors = [constraint for constraint in vals['constraints'].values() if constraint]
+    def _render_invoice(self, vals):
+        """ Render a document computed by '_export_invoice_vals'.
 
-        # 4. Render the XML
-        xml_content = dict_to_xml(
-            vals['document_node'],
-            nsmap=vals['document_node']['_nsmap'],
-            template=vals['document_node']['_template']
-        )
+        :param vals:    The values of the document.
+        :return:        The document, as bytes.
+        """
+        document_node = vals['document_node']
+        xml_content = dict_to_xml(document_node, nsmap=document_node['_nsmap'], template=document_node['_template'])
+        return etree.tostring(xml_content, xml_declaration=True, encoding='UTF-8')
 
-        # 5. Format the XML
-        return etree.tostring(xml_content, xml_declaration=True, encoding='UTF-8'), set(errors)
+    def _export_invoice(self, invoice):
+        vals = self._export_invoice_vals(invoice)
+        return self._render_invoice(vals), vals['errors']
 
     # -------------------------------------------------------------------------
     # IMPORT: INVOICE

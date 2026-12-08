@@ -65,20 +65,28 @@ class AccountEdiXmlCii(models.AbstractModel):
 
         return document_node
 
-    def _export_invoice(self, invoice):
-        # Validate the structure of the taxes
+    def _export_invoice_vals(self, invoice):
         self._validate_taxes(invoice.invoice_line_ids.tax_ids)
-
         vals = {'invoice': invoice.with_context(lang=invoice.partner_id.lang)}
-        document_node = self._get_invoice_node(vals)
+        self._get_invoice_node(vals)
+        vals['errors'] = {
+            constraint
+            for constraint in self._export_invoice_constraints(invoice, vals).values()
+            if constraint
+        }
+        return vals
 
-        errors = [constraint for constraint in self._export_invoice_constraints(invoice, vals).values() if constraint]
+    def _render_invoice(self, vals):
+        xml_content = dict_to_xml(vals['document_node'], nsmap=self._get_document_nsmap(), template=CrossIndustryInvoice)
+        return etree.tostring(xml_content, xml_declaration=True, encoding='UTF-8')
 
-        nsmap = self._get_document_nsmap()
+    def _export_invoice(self, invoice):
+        vals = self._export_invoice_vals(invoice)
+        return self._render_invoice(vals), vals['errors']
 
-        xml_content = dict_to_xml(document_node, nsmap=nsmap, template=CrossIndustryInvoice)
-
-        return etree.tostring(xml_content, xml_declaration=True, encoding='UTF-8'), set(errors)
+    def _embed_attachments(self, vals, attachments_values):
+        # The CII is embedded in the PDF instead (see account.move.send's _embed_cii_in_pdf).
+        return
 
     # -------------------------------------------------------------------------
     # IMPORT
