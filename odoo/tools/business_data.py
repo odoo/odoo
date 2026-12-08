@@ -30,6 +30,9 @@ _ADDRESS_REGEXES = [
 ]
 _REGIONAL_INDICATOR_OFFSET = ord('\N{Regional Indicator Symbol Letter A}') - ord('A')
 
+# the user-entered placeholders that mean "no value" for an identifier, like a Tax ID
+VOID_IDENTIFIERS = ('/', 'na', 'NA', 'N/A', 'not applicable')
+
 NO_FLAG_COUNTRIES = [
     "AQ",  # Antarctica
     "SJ",  # Svalbard + Jan Mayen : separate jurisdictions : no dedicated flag
@@ -55,7 +58,7 @@ def split_vat(vat: str, default_country_code: str = '') -> tuple[str, str]:
     country_code = default_country_code or (vat[:2] if vat and vat[:2].isalpha() else '')
     country_code = country_code.upper()
 
-    if not vat or vat in {'/', 'na', 'NA'}:
+    if not vat or vat in VOID_IDENTIFIERS:
         return country_code, ''
 
     excluded_country_codes = ['CH', 'RO', 'RS', 'SM', 'US']
