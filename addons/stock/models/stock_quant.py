@@ -978,6 +978,8 @@ class StockQuant(models.Model):
         self = self.sudo()
 
         quants = self._gather(product_id, location_id, lot_id=lot_id, package_id=package_id, owner_id=owner_id, strict=strict, qty=quantity)
+        if not quants and product_id.uom_id.compare(quantity, 0) >= 0:
+            return []
 
         # avoid quants with negative qty to not lower available_qty
         available_quantity = quants._get_available_quantity(product_id, location_id, lot_id, package_id, owner_id, strict)
