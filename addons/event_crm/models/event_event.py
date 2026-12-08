@@ -32,7 +32,7 @@ class EventEvent(models.Model):
 
         # If only one lead, open form view directly, otherwise open the list view
         if self.lead_count == 1:
-            lead = self.with_context(active_test=False).lead_ids[:1]
+            lead = self.lead_ids[:1]
             action['views'] = [(False, 'form')]
             action['res_id'] = lead.id
         else:
