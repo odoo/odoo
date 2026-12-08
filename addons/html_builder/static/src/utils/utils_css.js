@@ -429,7 +429,10 @@ export function getAllUsedColors(el, noTransparency = false) {
     };
 
     for (const bgEl of selectElements(el, '[style*="background-image"]')) {
-        const parts = backgroundImageCssToParts(bgEl.style.backgroundImage);
+        // The computed value resolves CSS variables (e.g. palette colors), so
+        // it matches the gradient of the color picker and renders outside the
+        // edited document.
+        const parts = backgroundImageCssToParts(getComputedStyle(bgEl).backgroundImage);
         if (!parts.url && parts.gradient) {
             collectGradientColors(parts.gradient);
         }
