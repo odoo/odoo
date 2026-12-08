@@ -224,7 +224,8 @@ export class PaymentStripe extends PaymentInterface {
                 (orderLine) => orderLine.product_id.id === tipProduct.id
             );
             await this.pos.setTip(
-                (existingTip?.price_unit ?? 0) + currency.round(tip * currency.rounding)
+                (existingTip?.price_unit ?? 0) + currency.round(tip * currency.rounding),
+                line.pos_order_id
             );
             line.setAmount(paymentIntent.amount * currency.rounding);
         }
