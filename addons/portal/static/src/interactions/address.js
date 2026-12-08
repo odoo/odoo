@@ -277,7 +277,7 @@ export class CustomerAddress extends Interaction {
     }
 
     _renderErrorMessage(message) {
-        const errorHeader = document.createElement("h5");
+        const errorHeader = document.createElement("p");
         errorHeader.classList.add("text-danger");
         errorHeader.appendChild(document.createTextNode(message));
         this.errorsDiv.appendChild(errorHeader);
