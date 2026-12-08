@@ -1062,6 +1062,8 @@ class WebsiteSale(payment_portal.PaymentPortal):
             "categories": self.env["product.public.category"].search([("parent_id", "=", False)]),
             "category": category,
             "combination_info": combination_info,
+            # TODO: remove in master, along with the `data-has-available-uoms` attribute of the
+            # product page: a product always has at least one available uom.
             "has_available_uoms": len(product._get_available_uoms()) > 0,
             "keep": keep,
             "main_object": product,
