@@ -95,7 +95,7 @@ class WebClient(http.Controller):
             modules += mods.split(',')
         return self.translations(hash, mods=','.join(modules), lang=lang)
 
-    @http.route('/web/webclient/version_info', type='jsonrpc', auth="none")
+    @http.route('/web/webclient/version_info', type='jsonrpc', auth="none", replica=True)
     def version_info(self):
         return {
             'server_version': release.version,
