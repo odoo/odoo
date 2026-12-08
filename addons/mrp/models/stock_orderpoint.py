@@ -95,7 +95,7 @@ class StockWarehouseOrderpoint(models.Model):
     def _compute_show_supply_warning(self):
         for orderpoint in self:
             if 'manufacture' in orderpoint.rule_ids.mapped('action') and not orderpoint.show_supply_warning:
-                orderpoint.show_supply_warning = not orderpoint.product_id.bom_ids
+                orderpoint.show_supply_warning = not orderpoint.product_id.bom_ids.filtered('active')
                 continue
             super(StockWarehouseOrderpoint, orderpoint)._compute_show_supply_warning()
 

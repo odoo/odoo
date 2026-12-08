@@ -692,7 +692,7 @@ class ProductProduct(models.Model):
 
     def write(self, vals):
         if 'active' in vals:
-            self.filtered(lambda p: p.active != vals['active']).with_context(active_test=False).orderpoint_ids.write({
+            self.filtered(lambda p: p.active != vals['active']).orderpoint_ids.write({
                 'active': vals['active']
             })
         return super().write(vals)
@@ -704,7 +704,7 @@ class ProductProduct(models.Model):
         if not seen_rules:
             seen_rules = self.env['stock.rule']
         warehouse = location.warehouse_id
-        rule = self.env['stock.rule'].with_context(active_test=True)._get_rule(self, location, {
+        rule = self.env['stock.rule']._get_rule(self, location, {
             'route_ids': route_ids,
             'warehouse_id': warehouse,
         })
