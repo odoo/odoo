@@ -18,7 +18,10 @@ export const many2OneAvatarField = {
     component: Many2OneAvatarField,
     extractProps(fieldInfo) {
         const props = many2OneField.extractProps(...arguments);
-        props.canOpen = fieldInfo.viewType === "form";
+        props.canOpen =
+            "no_open" in fieldInfo.options
+                ? !fieldInfo.options.no_open
+                : fieldInfo.viewType === "form";
         return props;
     },
 };
