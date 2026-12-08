@@ -381,8 +381,7 @@ class DiscussChannel(models.Model):
     @api.depends('channel_member_ids.partner_id')
     def _compute_channel_partner_ids(self):
         for channel in self:
-            # XXX is this ok to filter active partners only?
-            channel.channel_partner_ids = channel.channel_member_ids.partner_id.filtered('active')
+            channel.channel_partner_ids = channel.channel_member_ids.partner_id
 
     def _inverse_channel_partner_ids(self):
         new_members = []
