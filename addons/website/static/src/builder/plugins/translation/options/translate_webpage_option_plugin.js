@@ -84,7 +84,9 @@ export class TranslateToAction extends BuilderAction {
     generateTranslationChunks(containerEl, limit = 2000) {
         const seenShas = new Set();
         const elements = Array.from(
-            containerEl.querySelectorAll("[data-oe-translation-state='to_translate']:not(.o_dirty)")
+            containerEl.querySelectorAll(
+                "[data-oe-translation-state='to_translate']:not(.o_dirty, .oe_translated)"
+            )
         ).filter((el) => {
             if (el.closest(".o_not_editable")) {
                 return false;
@@ -269,7 +271,6 @@ export class TranslateToAction extends BuilderAction {
                         this.dependencies.translation.hasTranslatedAttribute(el, attribute) &&
                         text != translateAction.getValue(translateSpec)
                     ) {
-                        el.dataset.oeTranslationState = "translated";
                         translateAction.apply({ ...translateSpec, value: text });
                     }
                 }

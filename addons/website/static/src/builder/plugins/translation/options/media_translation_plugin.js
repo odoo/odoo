@@ -72,7 +72,6 @@ export class MediaTranslationPlugin extends Plugin {
                     ? null
                     : (newMediaEl) => {
                           this.savingMap[mediaType](mediaEl, newMediaEl);
-                          mediaEl.classList.add("oe_translated");
                           this.trigger("on_media_replaced_handlers", { newMediaEl: mediaEl });
                           this.dependencies.history.commit(); // Needed for the dblclick
                       },

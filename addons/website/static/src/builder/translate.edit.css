@@ -2,11 +2,11 @@ html[lang] > body.editor_enable [data-oe-translation-state]:is(.o_savable, .o_sa
     --text-translate-highlight-color: rgb(from var(--o-we-content-to-translate-color) r g b / 0.5);
 
     &[data-oe-translation-state="translated"],
-    &.o_dirty, &.oe_translated, .oe_translated {
+    &.o_dirty, &.oe_translated {
         --text-translate-highlight-color: rgb(from var(--o-we-translated-content-color) r g b / 0.5);
     }
 
-    &, .oe_translated, .o_translation_state_inner_span {
+    &, .o_translation_state_inner_span {
         background-color: var(--text-translate-highlight-color) !important;
 
         &:where(img, .media_iframe_video) {
