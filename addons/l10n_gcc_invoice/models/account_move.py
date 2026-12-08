@@ -24,8 +24,10 @@ class AccountMove(models.Model):
 
     def _get_name_invoice_report(self):
         self.ensure_one()
+        # Oman uses the standard layout, adapted by l10n_om
         if (self.company_id.vat or self.company_id.country_id.code not in EXCLUDE_IF_NOT_REGISTERED) \
-         and self.company_id.country_id in self.env.ref('base.gulf_cooperation_council').country_ids:
+         and self.company_id.country_id in self.env.ref('base.gulf_cooperation_council').country_ids \
+         and self.company_id.country_id.code != 'OM':
             return 'l10n_gcc_invoice.arabic_english_invoice'
         return super()._get_name_invoice_report()
 
