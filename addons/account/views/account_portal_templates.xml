@@ -190,6 +190,8 @@
 
                 <!-- Page Content -->
                 <div id="invoice_content" class="o_portal_content col-12 col-lg-8 col-xxl-9">
+                    <!-- The document is shown in an iframe, out of the outline of the page -->
+                    <h1 class="visually-hidden" t-out="invoice.display_name"/>
                     <t t-if="error or warning" t-call="account.portal_invoice_error"/>
                     <t t-if="success and (not error and not warning)" t-call="account.portal_invoice_success"/>
 

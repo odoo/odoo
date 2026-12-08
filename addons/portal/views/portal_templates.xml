@@ -283,7 +283,7 @@
                     <t t-out="count"/>
                         <span t-if="entry.placeholder_count and not force_show and not show_counter_as_badge" t-att-class="'fw-bold' if show_count else 'd-none'"
                             t-att-data-placeholder_count="entry.placeholder_count" t-att-data-category="entry.category"/>
-                        <h5 class="mb-0" t-field="entry.name"/>
+                        <h2 class="h5 mb-0" t-field="entry.name"/>
                     </div>
                     <div class="opacity-75">
                         <p class="mt-1 mb-0" t-field="entry.description"/>
@@ -442,9 +442,9 @@
 
     <template id="portal_contact" name="Contact">
         <div class="o_portal_contact_details mb-5">
-            <h5>Your contact</h5>
+            <h2 class="h5">Your contact</h2>
             <hr class="mt-1"/>
-            <h6 t-out="sales_user.name"/>
+            <h3 class="h6" t-out="sales_user.name"/>
             <div t-if="sales_user.email_normalized" class="d-flex align-items-baseline mb-1">
                 <i class="oi oi-fw oi-filled me-1 text-600" data-icon="mail"/>
                 <a class="text-break w-100" t-att-href="'mailto:'+sales_user.email" t-out="sales_user.email"/>
@@ -720,7 +720,7 @@
         NOTE: for standard portal flows, _get_page_view_values should be used to properly setup the template parameters
     -->
     <template id="message_thread">
-        <h3 t-if="not hide_header">Communication History</h3>
+        <h2 class="h3" t-if="not hide_header">Communication History</h2>
         <div id="discussion" data-anchor="true"
             t-attf-class="d-print-none o_portal_chatter o_not_editable p-0 #{'' if display_rating else 'mx-n3'}"
             t-att-data-token="token"
@@ -782,7 +782,7 @@
             <div class="d-flex justify-content-start align-items-start gap-3 mb-4">
                 <img class="rounded object-fit-cover" t-att-src="image_data_uri(user_id.partner_id.avatar_128)" alt="Contact" width="50" height="50"/>
                 <div class="d-flex flex-column justify-content-center">
-                    <h5 class="mb-0" t-out="user_id.name"/>
+                    <h2 class="h5 mb-0" t-out="user_id.name"/>
                     <p class="mb-0 text-muted" t-out="user_id.parent_name"/>
                 </div>
             </div>

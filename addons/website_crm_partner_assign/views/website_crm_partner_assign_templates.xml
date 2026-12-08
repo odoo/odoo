@@ -372,14 +372,14 @@
     <template id="portal_my_lead" name="My Lead">
         <t t-call="portal.portal_layout">
             <div class="d-flex align-items-center gap-2 mb-4">
-                <h4 class="mb-0">Lead -
+                <h1 class="h4 mb-0">Lead -
                     <span t-field="lead.name"/>
-                    <span title="Rating" role="img" t-attf-aria-label="Rating: #{lead.priority} on 3" class="fs-6">
-                        <t t-foreach="range(1, 4)" t-as="i">
-                            <span t-attf-class="oi oi-lg oi-filled#{' text-warning' if i &lt;= int(lead.priority) else '-o'}" data-icon="star" role="presentation" aria-hidden="true"/>
-                        </t>
-                    </span>
-                </h4>
+                </h1>
+                <span title="Rating" role="img" t-attf-aria-label="Rating: #{lead.priority} on 3" class="fs-6">
+                    <t t-foreach="range(1, 4)" t-as="i">
+                        <span t-attf-class="oi oi-lg oi-filled#{' text-warning' if i &lt;= int(lead.priority) else '-o'}" data-icon="star" role="presentation" aria-hidden="true"/>
+                    </t>
+                </span>
             </div>
             <table class="table table-borderless">
                 <tbody class="text-nowrap">
@@ -538,10 +538,10 @@
     <template id="portal_my_opportunity" name="My Opportunity">
         <t t-call="portal.portal_layout">
             <div class="d-flex justify-content-between flex-wrap mb-3">
-                <h4 class="mb-2 mb-md-0">
+                <h1 class="h4 mb-2 mb-md-0">
                     Opportunity -
                     <span t-field="opportunity.name"/>
-                </h4>
+                </h1>
                 <!-- todo: replace by design system wizard -->
                 <div class="d-flex justify-content-between align-items-center gap-2">
                     <p class="mb-0 fw-bold">Stage:</p>
@@ -556,13 +556,13 @@
             <div class="row">
                 <div class="col-lg-5 mb-4 mb-lg-0">
                     <div class="border-bottom d-flex justify-content-between py-2 mb-3 align-items-center">
-                        <h5 class="d-flex align-items-center justify-content-between gap-2 mb-0 ">
+                        <div class="h5 d-flex align-items-center justify-content-between gap-2 mb-0">
                             <span>
                                 <t t-if="opportunity.company_currency" t-out="opportunity.expected_revenue"
                                     t-options="{'widget': 'monetary', 'display_currency': opportunity.company_currency}"/>
                                 <t t-else="" t-out="opportunity.expected_revenue"/> at  </span>
                             <span class="badge text-bg-info"><span t-field="opportunity.probability"/>%</span>
-                        </h5>
+                        </div>
                         <button type="button" data-bs-toggle="modal" data-bs-target=".modal_edit_opp" class="btn btn-link btn-sm"><i class="oi oi-filled me-1" data-icon="edit" role="img" aria-hidden="true"/>Edit</button>
                     </div>
                     <div class="row mb-2">
@@ -598,7 +598,7 @@
 
                 <div class="col-lg-6 offset-lg-1 col-xl-5 offset-xl-2">
                     <div class="d-flex justify-content-between py-2 mb-3 border-bottom align-items-center">
-                        <h5 class="card-title mb-0">Contact</h5>
+                        <h2 class="h5 card-title mb-0">Contact</h2>
                         <button type="button" data-bs-toggle="modal" data-bs-target=".modal_edit_contact" class="btn btn-link btn-sm"><i class="oi oi-filled me-1" data-icon="edit" role="img" aria-hidden="true"/>Edit</button>
                     </div>
                     <div class="row mb-3" t-if="opportunity.partner_name or opportunity.email_from or opportunity.contact_name">
@@ -609,7 +609,7 @@
                                         t-att-src="image_data_uri(opportunity.partner_id.sudo().avatar_512)"
                                 alt="Contact" width="50"/>
                                 <div class="d-flex flex-column justify-content-center">
-                                    <h5 class="mb-0" t-if="opportunity.partner_name" t-out="opportunity.partner_name"/>
+                                    <h3 class="h5 mb-0" t-if="opportunity.partner_name" t-out="opportunity.partner_name"/>
                                     <p class="mb-0 text-muted" t-else="" t-out="opportunity.contact_name"/>
                                 </div>
                             </div>
