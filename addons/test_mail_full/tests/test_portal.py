@@ -3,6 +3,7 @@
 
 from werkzeug.urls import url_parse, url_decode, url_encode
 
+from odoo import Command
 from odoo.addons.auth_signup.models.res_partner import ResPartner
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.addons.test_mail_full.tests.common import TestMailFullCommon
@@ -125,10 +126,11 @@ class TestPortalControllers(TestPortal):
         self.assertIn('Test', messages[0].body)
 
     def test_portal_message_fetch(self):
-        """Test that portal message fetch result includes share-only messages."""
         msg_custom, msg_comment, msg_note = self.env["mail.message"].create(
             [
                 {
+                    "attachment_ids": [Command.create({"name": "file.txt"})],
+                    "author_id": self.record_portal.partner_id.id,
                     "body": "Test",
                     "message_type": "comment",
                     "model": self.record_portal._name,
@@ -142,30 +144,37 @@ class TestPortalControllers(TestPortal):
                 )
             ]
         )
-        self.authenticate(None, None)
-        res = self.opener.post(
-            url=f"{self.record_portal.get_base_url()}/mail/chatter_fetch",
-            json={
-                "params": {
-                    "thread_id": self.record_portal.id,
-                    "thread_model": self.record_portal._name,
-                    "token": self.record_portal.access_token,
-                },
-            },
-        )
-        res.raise_for_status()
-        fetched_ids = res.json()["result"]["messages"]
-        self.assertIn(
-            msg_custom.id,
-            fetched_ids,
-            "Non-internal non-comment subtype should be included.",
-        )
-        self.assertIn(
-            msg_comment.id,
-            fetched_ids,
-            "Non-internal comment subtype should be included.",
-        )
-        self.assertNotIn(msg_note.id, fetched_ids, "Internal subtype should be excluded.")
+        for login in (None, self._create_portal_user().login, self.user_employee.login):
+            with self.subTest(login=login):
+                self.authenticate(login, login)
+                result = self.make_jsonrpc_request(
+                    "/mail/chatter_fetch",
+                    {
+                        "thread_id": self.record_portal.id,
+                        "thread_model": self.record_portal._name,
+                        "token": self.record_portal.access_token,
+                    },
+                )
+                fetched_ids = result["messages"]
+                self.assertIn(
+                    msg_custom.id,
+                    fetched_ids,
+                    "Non-internal non-comment subtype should be included.",
+                )
+                self.assertIn(
+                    msg_comment.id,
+                    fetched_ids,
+                    "Non-internal comment subtype should be included.",
+                )
+                self.assertNotIn(msg_note.id, fetched_ids, "Internal subtype should be excluded.")
+                message_data = next(data for data in result["data"]["mail.message"] if data["id"] == msg_comment.id)
+                if login:
+                    self.assertNotIn("ownership_token", message_data["attachment_ids"][0])
+                else:
+                    self.assertEqual(
+                        message_data["attachment_ids"][0]["ownership_token"],
+                        msg_comment.attachment_ids._get_ownership_token(),
+                    )
 
 
 @tagged('-at_install', 'post_install', 'portal', 'mail_controller')
