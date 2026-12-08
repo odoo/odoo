@@ -647,7 +647,7 @@ class ResUsers(models.Model):
     def _check_at_least_one_administrator(self):
         if not self.env.registry._init_modules:
             return  # ignore the constraint when updating the module 'base'
-        if not self.env.ref('base.group_system').user_ids:
+        if not self.env.ref('base.group_system').user_ids.filtered('active'):
             raise ValidationError(_("You must have at least an administrator user."))
 
     @api.model

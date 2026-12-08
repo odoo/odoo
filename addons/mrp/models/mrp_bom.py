@@ -303,7 +303,7 @@ class MrpBom(models.Model):
                     if operation.blocked_by_operation_ids:
                         copied_operation = operations_mapping[operation]
                         dependencies = []
-                        for dependency in operation.blocked_by_operation_ids:
+                        for dependency in operation.blocked_by_operation_ids.filtered('active'):
                             dependencies.append(Command.link(operations_mapping[dependency].id))
                         copied_operation.blocked_by_operation_ids = dependencies
         return new_boms
