@@ -108,10 +108,33 @@ export class SaleOrderLineListRenderer extends ProductLabelSectionAndNoteListRen
 
     getRowClass(record) {
         let classNames = super.getRowClass(record);
-        if (this.isCombo(record) || this.isComboItem(record)) {
-            classNames = classNames.replace('o_row_draggable', '');
-        }
         return `${classNames} ${this.isCombo(record) ? 'o_is_line_section o_is_line_section_no_indent' : ''}`;
+    }
+
+    getCellClass(column, record) {
+        let classNames = super.getCellClass(column, record);
+        if (column.widget === 'handle' && (this.isCombo(record) || this.isComboItem(record))) {
+            classNames = classNames.replace('o_handle_cell', '');
+        }
+        return classNames;
+    }
+
+    sortDrop(dataRowId, dataGroupId, params) {
+        const { records } = this.props.list;
+        const { element } = params;
+        let { previous } = params;
+        let index = previous ? records.findIndex((r) => r.id === previous.dataset.id) : -1;
+        let record = records[index];
+        if (record && (this.isCombo(record) || this.isComboItem(record))) {
+            let next;
+            while ((next = records[index + 1])?.data.combo_item_id?.id) {
+                record = next;
+                index++;
+            }
+            previous = this.tableRef.el.querySelector(`tr[data-id="${record.id}"]`);
+            previous.after(element);
+        }
+        return super.sortDrop(dataRowId, dataGroupId, { ...params, previous });
     }
 
     isCellReadonly(column, record) {

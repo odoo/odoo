@@ -1,6 +1,6 @@
 import { defineMailModels } from '@mail/../tests/mail_test_helpers';
-import { expect, test } from '@odoo/hoot';
-import { queryAllTexts } from '@odoo/hoot-dom';
+import { expect, getFixture, test } from '@odoo/hoot';
+import { edit, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
 import {
     clickCancel,
     contains,
@@ -175,6 +175,48 @@ test("test combo move up/down", async () => {
         "Non Combo Line3",
     ], {
         message: 'Test combo1 and Test combo2 should be swapped when moving Test combo2 up'
+    });
+
+    await contains('.o_field_x2many_list_row_add a:eq(1)').click();
+    await edit("Test Section");
+    await contains(getFixture()).click();
+
+    await contains('.o_data_row:contains(Test Section) .o_handle_cell').dragAndDrop(
+        queryFirst('.o_data_row:contains(Combo1 Item 1)')
+    );
+
+    expect(queryAllTexts('.o_data_row')).toEqual([
+        "Non Combo Line1",
+        "Non Combo Line2",
+        "Test Combo2",
+            "Combo2 Item 1",
+            "Combo2 Item 2",
+        "Test Combo1",
+            "Combo1 Item 1",
+            "Combo1 Item 2",
+        "Test Section",
+        "Non Combo Line3",
+    ], {
+        message: 'Test Section must land right after the whole Test Combo1 block, never between its lines'
+    });
+
+    await contains('.o_data_row:contains(Test Section) .o_handle_cell').dragAndDrop(
+        queryFirst('.o_data_row:contains(Combo2 Item 1)')
+    );
+
+    expect(queryAllTexts('.o_data_row')).toEqual([
+        "Non Combo Line1",
+        "Non Combo Line2",
+        "Test Combo2",
+            "Combo2 Item 1",
+            "Combo2 Item 2",
+        "Test Section",
+        "Test Combo1",
+            "Combo1 Item 1",
+            "Combo1 Item 2",
+        "Non Combo Line3",
+    ], {
+        message: 'Test Section must land between Test Combo2 and Test Combo1, not inside either one'
     });
 })
 
