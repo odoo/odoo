@@ -105,7 +105,7 @@ class WebsiteHrRecruitment(WebsiteForm):
             return int(query_arg) if query_arg and query_arg.isdigit() else False
 
         env = request.env(context=dict(request.env.context, show_address=True, no_tag_br=True))
-        department = env['hr.department'].browse(to_int(department_id)).exists().sudo()
+        department = env['hr.job'].search([('department_id', '=', to_int(department_id))], limit=1).department_id.sudo()
         country = env['res.country'].browse(to_int(country_id)).exists()
         office = env['res.partner'].browse(to_int(office_id)).exists()
         contract_type = env['hr.employee.type'].browse(to_int(employee_type_id)).exists().sudo()
