@@ -30,6 +30,8 @@ class AccountChartTemplate(models.AbstractModel):
                 'account_default_pos_receivable_account_id': 'a1910',
                 'income_currency_exchange_account_id': 'a3960',
                 'expense_currency_exchange_account_id': 'a3960',
+                'default_cash_difference_income_account_id': 'a9991',
+                'default_cash_difference_expense_account_id': 'a9992',
                 'account_journal_early_pay_discount_loss_account_id': 'a9993',
                 'account_journal_early_pay_discount_gain_account_id': 'a9994',
                 'account_sale_tax_id': 'sale_tax_25_goods',
