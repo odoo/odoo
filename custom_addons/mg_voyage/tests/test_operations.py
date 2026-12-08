@@ -142,8 +142,17 @@ class TestSP05Operations(TransactionCase):
         self.voyage.write({'reopen_reason': 'Follow-up review'})
         self.voyage.action_reopen()
         self.assertEqual(self.voyage.state, 'financial_review')
-        self.assertIn(closed, self.voyage.operation_record_ids)
-        self.assertEqual(self.voyage.operation_record_ids[0].record_type, 'reopen')
+        # A previously-read One2many need not be re-sorted after the append.
+        records = self.env['mg.voyage.operation.record'].search([
+            ('voyage_id', '=', self.voyage.id),
+        ])
+        reopened = records.filtered(lambda record: record.record_type == 'reopen')
+        self.assertEqual(len(reopened), 1)
+        self.assertEqual(records[:1], reopened)
+        self.assertGreater(reopened.revision, closed.revision)
+        self.assertEqual(reopened.actor_id, self.env.user)
+        self.assertEqual(reopened.note, 'Follow-up review')
+        self.assertEqual(records.filtered(lambda record: record.record_type == 'close'), closed)
 
     def test_port_clock_evidence_and_completion_gate(self):
         call = self.env['mg.voyage.port.call'].create({

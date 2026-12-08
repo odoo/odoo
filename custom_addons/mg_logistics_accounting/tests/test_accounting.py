@@ -183,5 +183,14 @@ class TestLogisticsAccounting(AccountTestInvoicingCommon):
         voyage.write({'reopen_reason': 'Synthetic follow-up review'})
         voyage.action_reopen()
         self.assertEqual(voyage.state, 'financial_review')
-        self.assertIn(closed, voyage.operation_record_ids)
-        self.assertEqual(voyage.operation_record_ids[0].record_type, 'reopen')
+        # A previously-read One2many need not be re-sorted after the append.
+        records = self.env['mg.voyage.operation.record'].search([
+            ('voyage_id', '=', voyage.id),
+        ])
+        reopened = records.filtered(lambda record: record.record_type == 'reopen')
+        self.assertEqual(len(reopened), 1)
+        self.assertEqual(records[:1], reopened)
+        self.assertGreater(reopened.revision, closed.revision)
+        self.assertEqual(reopened.actor_id, self.env.user)
+        self.assertEqual(reopened.note, 'Synthetic follow-up review')
+        self.assertEqual(records.filtered(lambda record: record.record_type == 'close'), closed)
