@@ -532,6 +532,13 @@ test("clicking on a cell triggers a doAction", async () => {
 
     mockService("action", {
         doAction(action) {
+            const expectedViews = [
+                [false, "list"],
+                [2, "form"],
+            ];
+            if (isSmall()) {
+                expectedViews.unshift([5, "kanban"]);
+            }
             expect(action).toEqual({
                 context: {
                     lang: "en",
@@ -546,11 +553,7 @@ test("clicking on a cell triggers a doAction", async () => {
                 search_view_id: [67, "search"],
                 target: "current",
                 type: "ir.actions.act_window",
-                view_mode: "list",
-                views: [
-                    [false, "list"],
-                    [2, "form"],
-                ],
+                views: expectedViews,
             });
             return Promise.resolve(true);
         },
@@ -3867,6 +3870,13 @@ test("middle clicking on a cell triggers a doAction", async () => {
 
     mockService("action", {
         doAction(action, options) {
+            const expectedViews = [
+                [false, "list"],
+                [2, "form"],
+            ];
+            if (isSmall()) {
+                expectedViews.unshift([5, "kanban"]);
+            }
             expect(action).toEqual({
                 context: {
                     lang: "en",
@@ -3881,11 +3891,7 @@ test("middle clicking on a cell triggers a doAction", async () => {
                 search_view_id: [67, "search"],
                 target: "current",
                 type: "ir.actions.act_window",
-                view_mode: "list",
-                views: [
-                    [false, "list"],
-                    [2, "form"],
-                ],
+                views: expectedViews,
             });
             expect(options).toEqual({
                 newWindow: true,

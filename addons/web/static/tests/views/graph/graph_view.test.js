@@ -5,6 +5,7 @@ import {
     editFavoriteName,
     fields,
     getService,
+    isSmall,
     makeMockServer,
     mockService,
     models,
@@ -2203,7 +2204,7 @@ test("clicking on bar charts triggers a do_action", async () => {
                     [false, "form"],
                 ],
             });
-            expect(options).toEqual({ newWindow: false, viewType: "list" });
+            expect(options).toEqual({ newWindow: false });
         },
     });
 
@@ -2244,7 +2245,7 @@ test("middle click on bar charts triggers a do_action", async () => {
                     [false, "form"],
                 ],
             });
-            expect(options).toEqual({ newWindow: true, viewType: "list" });
+            expect(options).toEqual({ newWindow: true });
         },
     });
 
@@ -2285,7 +2286,7 @@ test("Clicking on bar charts removes group_by and search_default_* context keys"
                     [false, "form"],
                 ],
             });
-            expect(options).toEqual({ newWindow: false, viewType: "list" });
+            expect(options).toEqual({ newWindow: false });
         },
     });
 
@@ -2312,9 +2313,17 @@ test("clicking on a pie chart trigger a do_action with correct views", async () 
 
     Foo._views[["list", 364]] = /* xml */ `<list />`;
     Foo._views[["form", 29]] = /* xml */ `<form />`;
+    Foo._views[["kanban", 12]] = /* xml */ `<kanban />`;
 
     mockService("action", {
         doAction(actionRequest, options) {
+            const expectedViews = [
+                [364, "list"],
+                [29, "form"],
+            ];
+            if (isSmall()) {
+                expectedViews.unshift([12, "kanban"]);
+            }
             expect(actionRequest).toEqual({
                 context: { allowed_company_ids: [1], lang: "en", tz: "taht", uid: 7 },
                 domain: [["bar", "=", false]],
@@ -2323,12 +2332,9 @@ test("clicking on a pie chart trigger a do_action with correct views", async () 
                 search_view_id: [67, "search"],
                 target: "current",
                 type: "ir.actions.act_window",
-                views: [
-                    [364, "list"],
-                    [29, "form"],
-                ],
+                views: expectedViews,
             });
-            expect(options).toEqual({ newWindow: false, viewType: "list" });
+            expect(options).toEqual({ newWindow: false });
         },
     });
 
@@ -2345,6 +2351,7 @@ test("clicking on a pie chart trigger a do_action with correct views", async () 
             views: [
                 [364, "list"],
                 [29, "form"],
+                [12, "kanban"],
             ],
         },
     });
@@ -2378,7 +2385,7 @@ test("middle click on a pie chart trigger a do_action with correct views", async
                     [29, "form"],
                 ],
             });
-            expect(options).toEqual({ newWindow: true, viewType: "list" });
+            expect(options).toEqual({ newWindow: true });
         },
     });
 
