@@ -668,9 +668,9 @@
                             </span>
                             <b t-out="sale_order.partner_id.name" />
                         </small>
-                        <h2 class="mb-0">
+                        <h1 class="h2 mb-0">
                             <t t-out="sale_order.name" />
-                        </h2>
+                        </h1>
                         <div class="d-flex align-items-center gap-1 text-muted small flex-wrap">
                             <span t-field="sale_order.date_order" t-options='{"widget": "date"}' />
                             <t t-if="sale_order.validity_date and sale_order.state in ['draft', 'sent']">
