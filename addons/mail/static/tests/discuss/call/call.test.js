@@ -38,8 +38,11 @@ import {
     Rtc,
 } from "@mail/discuss/call/common/rtc_service";
 import { ChannelMember } from "@mail/discuss/core/common/channel_member_model";
+import { DiscussChannel } from "@mail/discuss/core/common/discuss_channel_model";
 import { Meeting } from "@mail/discuss/call/common/meeting";
 import { POLL_CLOSE_WINDOW_TIMEOUT } from "@mail/core/common/mail_popout_plugin";
+import { makeRecordFieldLocalId } from "@mail/model/misc";
+import { toRawValue } from "@mail/utils/common/local_storage";
 
 import {
     advanceTime,
@@ -3375,4 +3378,27 @@ test("camera turns on without blur when the blur model fails", async () => {
     await waitFor(".o_notification:has(:text('Background blur could not be loaded'))");
     await waitFor("button[title='Turn camera off']");
     await expect.waitForSteps(["warn: Blur model unavailable", "blur model closed"]);
+});
+
+test("can hide an ongoing call before joining, kept in local storage", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    createCallParticipant(pyEnv, channelId, "Alice");
+    const isCallCollapsedKey = makeRecordFieldLocalId(
+        DiscussChannel.localId(channelId),
+        "isCallCollapsed"
+    );
+    localStorage.setItem(isCallCollapsedKey, toRawValue(true));
+    await start();
+    await openDiscuss(channelId);
+    await contains("button[title='Show call']:text('Call in progress · 1'):count(1)").click();
+    await waitFor(".o-discuss-Call .o-discuss-CallParticipantCard[aria-label='Alice']:count(1)");
+    expect(localStorage.getItem(isCallCollapsedKey)).toBe(null);
+    await contains("button[title='Hide call']:count(1)").click();
+    await waitFor(".o-discuss-CollapsibleCall button[title='Show call']:count(1)");
+    await waitForNone(".o-discuss-Call");
+    expect(localStorage.getItem(isCallCollapsedKey)).toBe(toRawValue(true));
+    await contains("[title='Join the Call']:count(1)").click();
+    await waitFor(".o-discuss-Call .o-discuss-CallParticipantCard:count(2)");
+    await waitForNone(".o-discuss-CollapsibleCall");
 });

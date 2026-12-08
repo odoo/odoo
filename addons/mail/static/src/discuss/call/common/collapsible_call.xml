@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="discuss.CollapsibleCall">
+        <Call t-if="this.props.channel.isSelfInCall or !this.props.channel.isCallCollapsed" channel="this.props.channel" compact="this.props.compact"/>
+        <div t-if="!this.props.channel.isSelfInCall" class="o-discuss-CollapsibleCall d-flex align-items-center gap-2">
+            <hr class="flex-grow-1 border-top border-dark border-opacity-75"/>
+            <button class="btn btn-sm d-flex align-items-center gap-1 border rounded-pill text-nowrap" t-att-title="this.title()" t-att-aria-label="!this.props.channel.isCallCollapsed ? this.title() : undefined" t-on-click="() => this.props.channel.isCallCollapsed = !this.props.channel.isCallCollapsed">
+                <t t-if="this.props.channel.isCallCollapsed">
+                    <span class="rounded-circle bg-success p-1 me-1"/>
+                    <span t-out="this.label()"/>
+                    <i class="oi" data-icon="expand_more" role="img" aria-hidden="true"/>
+                </t>
+                <i t-else="" class="oi" data-icon="expand_less" role="img" aria-hidden="true"/>
+            </button>
+            <hr class="flex-grow-1 border-top border-dark border-opacity-75"/>
+        </div>
+    </t>
+
+</templates>
