@@ -3,6 +3,7 @@
 
 <template id="event_leaderboard" name="Leaderboard">
     <t t-call="website_event.layout">
+        <h1 class="visually-hidden">Leaderboard</h1>
         <div t-if="visitors" class="pt32 pb32 o_wevent_quiz_leaderboard">
             <t t-call="website_event_track_quiz.leaderboard_search_bar"/>
             <div class="container mt32">
@@ -61,8 +62,8 @@
                     t-att-src="image_data_uri(visitor['visitor'].partner_image) if visitor['visitor'].partner_image else '/web/static/img/user_placeholder.jpg'"/>
                 <img class="position-absolute" t-attf-src="/website_profile/static/src/img/rank_#{visitor['position']}.svg" alt="User rank" style="bottom: 0; right: -10px"/>
             </div>
-            <h3 t-if="visitor['visitor'] == current_visitor and not visitor['visitor'].partner_id" class="mt-2 mb-0">You</h3>
-            <h3 t-else="" class="mt-2 mb-0" t-out="visitor['visitor'].display_name"/>
+            <h2 t-if="visitor['visitor'] == current_visitor and not visitor['visitor'].partner_id" class="h3 mt-2 mb-0">You</h2>
+            <h2 t-else="" class="h3 mt-2 mb-0" t-out="visitor['visitor'].display_name"/>
         </div>
         <div class="row mx-0 o_wprofile_top3_card_footer text-nowrap">
             <div class="col py-3"><b t-out="visitor['points']"/> <span class="text-muted">Points</span></div>

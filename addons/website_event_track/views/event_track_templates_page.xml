@@ -85,7 +85,7 @@
         <div class="o_wesession_track_main_description overflow-auto">
             <div class="pb-3 border-bottom">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                    <span class="h4 mb-0" t-out="track.name"/>
+                    <h1 class="h4 mb-0" t-out="track.name"/>
                     <div class="d-flex flex-wrap gap-1">
                         <t t-foreach="track.tag_ids" t-as="tag">
                             <span t-if="tag.color"
