@@ -1,0 +1,87 @@
+[data-o-tutorial-highlight] {
+    box-shadow: inset 0 0 0 2px #00b8ff, inset 0 0 0 100vmax rgba(0, 184, 255, 0.15) !important;
+}
+
+[data-o-tutorial-highlight]:not([data-o-tutorial-highlight="eligible"]) {
+    position: relative;
+    box-shadow: inset 0 0 0 2px #22c55e, inset 0 0 0 100vmax rgba(34, 197, 94, 0.12) !important;
+}
+
+[data-o-tutorial-highlight]:not([data-o-tutorial-highlight="eligible"])::after {
+    content: attr(data-o-tutorial-highlight);
+    position: absolute;
+    inset: 3px auto auto 3px;
+    padding: 0 0.4em;
+    border-radius: 0.35em;
+    z-index: 1;
+    background: #22c55e;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: bold;
+    line-height: 1.5;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+[data-o-tutorial-previewed] {
+    outline: 3px solid #00b8ff !important;
+    outline-offset: 2px;
+}
+
+.o_tutorial_editor_picking,
+.o_tutorial_editor_picking * {
+    cursor: alias !important;
+}
+
+.o_tutorial_pointer_content.o_tutorial_editing {
+    min-width: 22rem;
+    max-width: 26rem;
+}
+
+.o_tutorial_editing .o_tutorial_step_editor_editable {
+    min-height: 4rem;
+    max-height: 12rem;
+}
+
+.o_tutorial_step_editor_elements {
+    min-width: 22rem;
+    max-width: 30rem;
+}
+
+.o_tutorial_editor {
+    width: 24rem;
+    max-height: 80vh;
+    z-index: 1110;
+}
+
+.o_tutorial_editor_steps {
+    max-height: 40vh;
+}
+
+.o_tutorial_editor_step_handle {
+    cursor: grab;
+}
+
+.o_tutorial_editor_anchor {
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(calc(-100% - 3px), -50%);
+    padding: 0.15em 0.3em;
+    border: 0;
+    border-radius: 0.35em;
+    background: #00b8ff;
+    color: #fff;
+    font-size: 0.75rem;
+    line-height: 1;
+}
+
+.o_tutorial_editor_anchor .oi {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.o_tutorial_editor_anchor:hover {
+    background: #0096d1;
+}

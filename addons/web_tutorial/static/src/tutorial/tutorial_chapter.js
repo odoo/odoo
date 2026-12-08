@@ -92,12 +92,12 @@ export class TutorialChapter {
     /**
      * @param {DisplayedView} [view]
      * @returns {boolean} whether the view can show the chapter: a view of its
-     *   action (or, without one, of its model) of one of its view types
+     *   model (and of its action, if any) of one of its view types, not the
+     *   form of a line of a x2many field of the action
      */
     isOfView(view) {
-        const isOfViews = this.actionId
-            ? view?.actionId === this.actionId
-            : view?.resModel === this.resModel;
+        const isOfViews =
+            view?.resModel === this.resModel && (!this.actionId || view.actionId === this.actionId);
         return Boolean(isOfViews && (!this.viewTypes.length || this.viewTypes.includes(view.type)));
     }
 
