@@ -174,11 +174,7 @@ class ResourceResource(models.Model):
         start_datetime = localized(start)
         end_datetime = localized(end)
         resource_mapping = {}
-        calendar_mapping = defaultdict(lambda: self.env['resource.resource'])
-        for resource in self:
-            calendar_mapping[resource.calendar_id] |= resource
-
-        for calendar, resources in calendar_mapping.items():
+        for calendar, resources in self.grouped('calendar_id').items():
             resources_per_tz = resources._get_resources_per_tz()
             resources_unavailable_intervals = calendar._unavailable_intervals_batch(start_datetime, end_datetime, resources_per_tz)
             # _unavailable_intervals_batch also includes a `False`-keyed entry for the calendar's

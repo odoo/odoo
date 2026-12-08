@@ -921,14 +921,10 @@ Please change the quantity done or the rounding precision in your settings.""",
                     move_to_check_location.move_orig_ids = [Command.clear()]
                     ml.unlink()
         if 'location_id' in vals or 'location_dest_id' in vals:
-            wh_by_moves = defaultdict(self.env['stock.move'].browse)
-            for move in self:
-                move_warehouse = move.location_id.warehouse_id or move.location_dest_id.warehouse_id
-                if move_warehouse == move.warehouse_id:
-                    continue
-                wh_by_moves[move_warehouse] |= move
-            for warehouse, moves in wh_by_moves.items():
-                moves.warehouse_id = warehouse.id
+            warehouse2moves = self.grouped(lambda move: move.location_id.warehouse_id or move.location_dest_id.warehouse_id)
+            for warehouse, moves in warehouse2moves.items():
+                if moves_to_update := moves.filtered(lambda move: move.warehouse_id != warehouse):
+                    moves_to_update.warehouse_id = warehouse
         if receipt_moves_to_reassign:
             receipt_moves_to_reassign._action_assign()
         if ('product_id' in vals or 'state' in vals or 'date' in vals or 'product_uom_qty' in vals or

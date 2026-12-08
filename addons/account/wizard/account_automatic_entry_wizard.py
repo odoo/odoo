@@ -467,10 +467,8 @@ class AccountAutomaticEntryWizard(models.TransientModel):
         new_move._post()
 
         # Group lines
-        grouped_lines = defaultdict(lambda: self.env['account.move.line'])
         destination_lines = self.move_line_ids.filtered(lambda x: x.account_id == self.destination_account_id)
-        for line in self.move_line_ids - destination_lines:
-            grouped_lines[(line.partner_id, line.currency_id, line.account_id)] += line
+        grouped_lines = (self.move_line_ids - destination_lines).grouped(lambda line: (line.partner_id, line.currency_id, line.account_id))
 
         # Reconcile
         for (partner, currency, account), lines in grouped_lines.items():
