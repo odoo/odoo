@@ -72,6 +72,8 @@ patch(PosStore.prototype, {
             if (!this.getOrder() || this.getOrder().lines.length) {
                 this.addNewOrder();
             }
+            // the floor screen (pos_restaurant) unselects an empty order on load, so leave it first
+            this.navigate("ProductScreen", { orderUuid: this.selectedOrderUuid });
             // not blocked: settleSO may ask the cashier (pos_sale_stock's SN/Lots dialog)
             await this._processSaleOrder(saleOrder, { settle: true });
         }

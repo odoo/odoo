@@ -43,6 +43,7 @@ class SaleOrder(models.Model):
                 {
                     'id': session.id,
                     'name': f"{session.config_id.name} ({session.name})",
+                    'config_name': session.config_id.name,
                     'config_id': session.config_id.id,
                 }
                 for session, payable_orders in payable_orders_by_session.items()
