@@ -20,6 +20,10 @@
         <t t-snippet="website_event.s_events_single_aside" string="Event" group="events" label="Event"/>
         <t t-snippet="website_event.s_events_carousel" string="Events" group="events" label="Dynamic Carousel"/>
     </xpath>
+    <xpath expr="//t[@id='event_speaker_bio_hook']" position="after">
+        <t t-snippet="website_event.s_event_badge_dynamic" string="Event Badge"
+            t-thumbnail="/website/static/src/img/snippets_thumbs/s_cta_badge.svg" t-grid-column-span="5"/>
+    </xpath>
 </template>
 
 
