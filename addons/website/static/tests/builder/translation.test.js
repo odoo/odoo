@@ -18,7 +18,6 @@ import {
     websiteServiceInTranslateMode,
 } from "./website_helpers";
 import { expectElementCount } from "@html_editor/../tests/_helpers/ui_expectations";
-import { uniqueId } from "@web/core/utils/functions";
 import { TranslationPlugin } from "@website/builder/plugins/translation/translation_plugin";
 import { dummyBase64Img } from "@html_builder/../tests/helpers";
 import { firstLeaf } from "@html_editor/utils/dom_traversal";
@@ -40,6 +39,17 @@ function getTranslateEditable({
                 </p>
             </div>
         </main>`;
+}
+
+function onTranslateWithGenerateText(translate) {
+    onRpc("/html_editor/generate_text", async (args) =>
+        JSON.stringify(
+            JSON.parse((await args.json()).params.prompt).map(({ id, text }) => ({
+                id,
+                text: translate(text),
+            }))
+        )
+    );
 }
 
 test("systray in translate mode", async () => {
@@ -595,14 +605,7 @@ test("'Translate to' button should be visible in translate mode", async () => {
     await setupSidebarBuilderForTranslation({
         websiteContent: getTranslateEditable({ inWrap: "Hello" }),
     });
-    onRpc("/html_editor/generate_text", () =>
-        JSON.stringify([
-            {
-                id: "t_" + parseInt(uniqueId() - 1),
-                text: "Bonjour",
-            },
-        ])
-    );
+    onTranslateWithGenerateText(() => "Bonjour");
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
     expectElementCount("button[data-action-id='translateWebpageAI']", 1);
     await contains("button[data-action-id='translateWebpageAI']").click();
@@ -664,18 +667,7 @@ test("text with bold or italic tags should preserve spacing after translate with
     });
     // Note that space in this response is intentional just to replicate how the
     // AI will response.
-    onRpc("/html_editor/generate_text", () =>
-        JSON.stringify([
-            {
-                id: "t_" + parseInt(uniqueId() - 2),
-                text: "Bonjour ",
-            },
-            {
-                id: "t_" + parseInt(uniqueId() - 2),
-                text: "le monde",
-            },
-        ])
-    );
+    onTranslateWithGenerateText((text) => ({ "Hello ": "Bonjour ", world: "le monde" }[text]));
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
     expectElementCount("button[data-action-id='translateWebpageAI']", 1);
     expect(":iframe .o_savable").toHaveInnerHTML("Hello <b>world</b>");
@@ -693,18 +685,7 @@ test("image's title and alt attribute with 'Translate to' button", async () => {
             </main>
         `,
     });
-    onRpc("/html_editor/generate_text", () =>
-        JSON.stringify([
-            {
-                id: "ta_" + parseInt(uniqueId() - 2),
-                text: "texte alt",
-            },
-            {
-                id: "ta_" + parseInt(uniqueId() - 2),
-                text: "titre",
-            },
-        ])
-    );
+    onTranslateWithGenerateText((text) => ({ title: "titre", "alt text": "texte alt" }[text]));
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
     expectElementCount("button[data-action-id='translateWebpageAI']", 1);
     expect(":iframe img").toHaveAttribute("title", "title");
@@ -724,14 +705,7 @@ test("input's placeholder attribute with 'Translate to' button", async () => {
             </main>
         `,
     });
-    onRpc("/html_editor/generate_text", () =>
-        JSON.stringify([
-            {
-                id: "ta_" + parseInt(uniqueId() - 1),
-                text: "Entrez votre nom",
-            },
-        ])
-    );
+    onTranslateWithGenerateText(() => "Entrez votre nom");
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
     expectElementCount("button[data-action-id='translateWebpageAI']", 1);
     expect(":iframe input").toHaveAttribute("placeholder", "Enter your name");
@@ -749,17 +723,12 @@ test("textArea's placeholder attribute and textContent with 'Translate to' butto
             </main>
         `,
     });
-    onRpc("/html_editor/generate_text", () =>
-        JSON.stringify([
-            {
-                id: "ta_" + (parseInt(uniqueId()) - 2),
-                text: "Votre message ici",
-            },
-            {
-                id: "ta_" + (parseInt(uniqueId()) - 2),
-                text: "Entrez votre message",
-            },
-        ])
+    onTranslateWithGenerateText(
+        (text) =>
+            ({
+                "Your message here": "Votre message ici",
+                "Enter your message": "Entrez votre message",
+            }[text])
     );
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
     expectElementCount("button[data-action-id='translateWebpageAI']", 1);
@@ -784,16 +753,12 @@ test("avoid translating elements with same hash with 'Translate to' button", asy
         const { params } = await data.json();
         const prompt = JSON.parse(params.prompt);
         expect(prompt).toHaveLength(2);
-        return JSON.stringify([
-            {
-                id: "t_" + parseInt(uniqueId() - 2),
-                text: "Bonjour",
-            },
-            {
-                id: "t_" + parseInt(uniqueId() - 2),
-                text: "Au revoir",
-            },
-        ]);
+        return JSON.stringify(
+            prompt.map(({ id, text }) => ({
+                id,
+                text: { Hello: "Bonjour", Goodbye: "Au revoir" }[text],
+            }))
+        );
     });
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
     expectElementCount("button[data-action-id='translateWebpageAI']", 1);
@@ -827,12 +792,8 @@ test("elements marked as o_dirty should not be translated with 'Translate to' bu
         const { params } = await data.json();
         const prompt = JSON.parse(params.prompt);
         expect(prompt).toHaveLength(1);
-        return JSON.stringify([
-            {
-                id: "t_" + parseInt(uniqueId() - 1),
-                text: "Au revoir",
-            },
-        ]);
+        const [{ id }] = prompt;
+        return JSON.stringify([{ id, text: "Au revoir" }]);
     });
     await contains("button[data-action-id='translateWebpageAI']").click();
     await animationFrame();
