@@ -11,10 +11,10 @@
                     </t>
                 </t>
                 <t t-set-slot="control-panel-actions">
-                    <t t-if="!this.ui.isSmall" t-call="web.next.FormController.ButtonBox"/>
+                    <t t-if="!this.ui.isSmall()" t-call="web.next.FormController.ButtonBox"/>
                 </t>
                 <t t-set-slot="control-panel-additional-actions">
-                    <t t-if="this.ui.isSmall" t-call="web.next.FormController.ButtonBox"/>
+                    <t t-if="this.ui.isSmall()" t-call="web.next.FormController.ButtonBox"/>
                 </t>
                 <t t-component="this.props.Renderer"
                    record="this.model.record()"
