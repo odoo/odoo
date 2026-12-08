@@ -1539,3 +1539,24 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         # Monthly demand of the raw material(component) should be 20.0 with and without warehouse.
         self.assertEqual(component.with_context(warehouse_id=self.warehouse.id).monthly_demand, 20.0)
         self.assertEqual(component.monthly_demand, 20.0)
+
+    def test_warehouse_routes_ignore_other_company_bom_and_vendor(self):
+        """ A BoM or a vendor of another company must not make the Manufacture
+        or Buy route of a warehouse apply to the product. """
+        company_2 = self.env['res.company'].create({'name': 'Company 2'})
+        warehouse_2 = self.env['stock.warehouse'].search([('company_id', '=', company_2.id)])
+        product = self._create_storable_product('Product', self.uom_unit)
+        product.seller_ids = [Command.create({'partner_id': self.partner_a.id, 'company_id': company_2.id})]
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': product.product_tmpl_id.id,
+            'company_id': self.env.company.id,
+            'bom_line_ids': [Command.create({'product_id': self.component_a.id, 'product_qty': 1.0})],
+        })
+
+        self.env['stock.rule'].run([self.env['stock.rule'].Procurement(
+            product, 1.0, self.uom_unit, warehouse_2.lot_stock_id, product.name, '/', company_2, {},
+        )])
+        self.assertEqual(self.env['purchase.order.line'].search([('product_id', '=', product.id)]).company_id, company_2)
+
+        product.seller_ids.company_id = self.env.company
+        self.assertFalse(self.env['stock.rule']._get_rule(product, warehouse_2.lot_stock_id, {}))
