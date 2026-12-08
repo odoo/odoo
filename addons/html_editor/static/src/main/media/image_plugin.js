@@ -25,6 +25,7 @@ const IMAGE_PADDING_CLASS_REGEX = /^p-[0-9]$/;
 const IMAGE_SIZE = [
     { name: _t("Default"), value: "" },
     { name: _t("100%"), value: "100%" },
+    { name: _t("75%"), value: "75%" },
     { name: _t("50%"), value: "50%" },
     { name: _t("25%"), value: "25%" },
 ];
@@ -88,7 +89,9 @@ export class ImagePlugin extends Plugin {
                     items: IMAGE_ALIGNMENT,
                     getDisplay: () => this.imageAlignment,
                     focusEditable: () => this.dependencies.selection.focusEditable(),
-                    previewableOperation: this.dependencies.history.makePreviewableOperation((item) => this.setImageAlignment(item)),
+                    previewableOperation: this.dependencies.history.makePreviewableOperation(
+                        (item) => this.setImageAlignment(item)
+                    ),
                 },
             }),
             withSequence(30, {
@@ -102,8 +105,8 @@ export class ImagePlugin extends Plugin {
                     getDisplay: () => this.imagePadding,
                     items: IMAGE_PADDING,
                     focusEditable: () => this.dependencies.selection.focusEditable(),
-                    previewableOperation: this.dependencies.history.makePreviewableOperation((item) =>
-                        this.setImagePadding({ size: item.value })
+                    previewableOperation: this.dependencies.history.makePreviewableOperation(
+                        (item) => this.setImagePadding({ size: item.value })
                     ),
                 },
             }),
@@ -118,10 +121,12 @@ export class ImagePlugin extends Plugin {
                     items: IMAGE_SIZE,
                     focusEditable: () => this.dependencies.selection.focusEditable(),
                     icon: "resize",
-                    previewableOperation: this.dependencies.history.makePreviewableOperation((item) => {
-                        this.resizeImage({ size: item.value });
-                        this.updateImageParams();
-                    }),
+                    previewableOperation: this.dependencies.history.makePreviewableOperation(
+                        (item) => {
+                            this.resizeImage({ size: item.value });
+                            this.updateImageParams();
+                        }
+                    ),
                 },
                 isAvailable: () => this.config.allowImageResize ?? true,
             },
