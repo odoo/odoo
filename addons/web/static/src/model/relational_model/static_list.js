@@ -93,7 +93,9 @@ export class StaticList extends DataPoint {
         this._commands = [];
         this._initialCommands = [];
         this._savePoint = undefined;
-        this._unknownRecordCommands = {}; // tracks update commands on records we haven't fetched yet
+        // update commands we can't apply yet: all commands of records we haven't fetched yet, and
+        // changes of x2many fields we haven't fetched (invisible, or record not extended yet)
+        this._unknownRecordCommands = {};
         this._currentIds = [...this.resIds];
         this._initialCurrentIds = [...this.currentIds];
         this._needsReordering = false;
@@ -312,12 +314,7 @@ export class StaticList extends DataPoint {
                     //    activeFields restored (e.g. on x2many fields only in the form view)
                     // -> store a savepoint
                     this.model._updateConfig(record.config, config, { reload: false });
-                    const recordId = record.resId || record._virtualId;
-                    const commands = this._unknownRecordCommands[recordId];
-                    delete this._unknownRecordCommands[recordId];
-                    if (commands) {
-                        this._applyCommands(commands);
-                    }
+                    this._applyUnknownCommands(record);
                     record._addSavePoint();
                     return record;
                 }
@@ -355,12 +352,7 @@ export class StaticList extends DataPoint {
                     }
                 }
                 record._applyValues(data);
-                const recordId = record.resId || record._virtualId;
-                const commands = this._unknownRecordCommands[recordId];
-                delete this._unknownRecordCommands[recordId];
-                if (commands) {
-                    this._applyCommands(commands);
-                }
+                this._applyUnknownCommands(record);
                 record._addSavePoint();
             } else {
                 // case 2: the record is a new record
@@ -650,22 +642,20 @@ export class StaticList extends DataPoint {
                         addOwnCommand([UPDATE, command[1]]);
                     }
                     const record = this._cache[command[1]];
-                    if (!record) {
+                    if (!record || record._isBeingLoaded) {
                         // the record isn't in the cache, it means it is on a page we haven't loaded
                         // so we say the record is "unknown", and store all update commands we
                         // receive about it in a separated structure, s.t. we can easily apply them
-                        // later on after loading the record, if we ever load it.
+                        // later on after loading the record, if we ever load it. We do the same if
+                        // the record is in the cache, but we are currently loading it (see below,
+                        // where we load missing records for the current page).
                         if (!(command[1] in this._unknownRecordCommands)) {
                             this._unknownRecordCommands[command[1]] = [];
                         }
                         this._unknownRecordCommands[command[1]].push(command);
-                    } else if (command[1] in this._unknownRecordCommands) {
-                        // this case is more tricky: the record is in the cache, but it isn't loaded
-                        // yet, as we are currently loading it (see below, where we load missing
-                        // records for the current page)
-                        this._unknownRecordCommands[command[1]].push(command);
                     } else {
                         const changes = {};
+                        const unknownChanges = {};
                         for (const fieldName in command[2]) {
                             if (["one2many", "many2many"].includes(this.fields[fieldName].type)) {
                                 const invisible = record.activeFields[fieldName]?.invisible;
@@ -674,14 +664,24 @@ export class StaticList extends DataPoint {
                                     invisible === "1" ||
                                     !(fieldName in record.activeFields) // this record hasn't been extended
                                 ) {
-                                    if (!(command[1] in this._unknownRecordCommands)) {
-                                        this._unknownRecordCommands[command[1]] = [];
-                                    }
-                                    this._unknownRecordCommands[command[1]].push(command);
+                                    // we haven't fetched the records of this x2many, so keep this
+                                    // change aside, s.t. we can apply it when the record is
+                                    // extended, or send it when saving
+                                    unknownChanges[fieldName] = command[2][fieldName];
                                     continue;
                                 }
                             }
                             changes[fieldName] = command[2][fieldName];
+                        }
+                        if (Object.keys(unknownChanges).length) {
+                            if (!(command[1] in this._unknownRecordCommands)) {
+                                this._unknownRecordCommands[command[1]] = [];
+                            }
+                            this._unknownRecordCommands[command[1]].push([
+                                UPDATE,
+                                command[1],
+                                unknownChanges,
+                            ]);
                         }
                         record._applyChanges(
                             record._parseServerValues(changes, { currentValues: record.data })
@@ -812,6 +812,7 @@ export class StaticList extends DataPoint {
             const nextRecordIds = nextCurrentIds.slice(firstRecordIndex, lastRecordIndex);
             for (const id of this._getResIdsToLoad(nextRecordIds)) {
                 const record = this._createRecordDatapoint({ id }, { dontApplyCommands: true });
+                record._isBeingLoaded = true;
                 recordsToLoad.push(record);
             }
             for (const id of nextRecordIds) {
@@ -839,11 +840,8 @@ export class StaticList extends DataPoint {
             for (let i = 0; i < recordsToLoad.length; i++) {
                 const record = recordsToLoad[i];
                 record._applyValues(recordValues[i]);
-                const commands = this._unknownRecordCommands[record.resId];
-                if (commands) {
-                    delete this._unknownRecordCommands[record.resId];
-                    proms.push(this._applyCommands(commands));
-                }
+                delete record._isBeingLoaded;
+                proms.push(this._applyUnknownCommands(record));
             }
             await Promise.all(proms);
         }
@@ -864,6 +862,21 @@ export class StaticList extends DataPoint {
             { limit: this.limit + this._tmpIncreaseLimit - initialTmpIncreaseLimit },
             { reload: false }
         );
+    }
+
+    /**
+     * Applies the commands we couldn't apply on the given record because it wasn't loaded (or its
+     * fields weren't known) at that time.
+     *
+     * @param {Record} record
+     */
+    _applyUnknownCommands(record) {
+        const id = record.resId || record._virtualId;
+        const commands = this._unknownRecordCommands[id];
+        if (commands) {
+            delete this._unknownRecordCommands[id];
+            return this._applyCommands(commands);
+        }
     }
 
     _applyInitialCommands(commands) {
@@ -977,11 +990,7 @@ export class StaticList extends DataPoint {
         const record = this._buildRecord(config, data, options);
         this._cache[id] = record;
         if (!params.dontApplyCommands) {
-            const commands = this._unknownRecordCommands[id];
-            if (commands) {
-                delete this._unknownRecordCommands[id];
-                this._applyCommands(commands);
-            }
+            this._applyUnknownCommands(record);
         }
         return record;
     }
@@ -1108,10 +1117,11 @@ export class StaticList extends DataPoint {
         const { CREATE, UPDATE, LINK } = x2ManyCommands;
         const commands = [];
         for (const command of this._commands) {
-            if (command[0] === UPDATE && command[1] in this._unknownRecordCommands) {
+            const record = this._cache[command[1]];
+            const uCommands = this._unknownRecordCommands[command[1]] || [];
+            if (command[0] === UPDATE && !record) {
                 // the record has never been loaded, but we received update commands from the
                 // server for it, so we need to sanitize them (as they contained unity values)
-                const uCommands = this._unknownRecordCommands[command[1]];
                 for (const uCommand of uCommands) {
                     const values = fromUnityToServerValues(
                         uCommand[2],
@@ -1122,7 +1132,6 @@ export class StaticList extends DataPoint {
                     commands.push([uCommand[0], uCommand[1], values]);
                 }
             } else if (command[0] === CREATE || command[0] === UPDATE) {
-                const record = this._cache[command[1]];
                 if (command[0] === CREATE && record.resId) {
                     // we created a new record, but it has already been saved (e.g. because we clicked
                     // on a view button in the x2many dialog), so replace the CREATE command by a
@@ -1130,6 +1139,25 @@ export class StaticList extends DataPoint {
                     commands.push([LINK, record.resId]);
                 } else {
                     const values = record._getChanges(record._changes, { withReadonly });
+                    // add the changes we couldn't apply to the record (see _applyCommands)
+                    for (const uCommand of uCommands) {
+                        const uValues = fromUnityToServerValues(
+                            uCommand[2],
+                            this.fields,
+                            this.activeFields,
+                            { withReadonly, context: this.context }
+                        );
+                        for (const fieldName in uValues) {
+                            if (["one2many", "many2many"].includes(this.fields[fieldName].type)) {
+                                values[fieldName] = [
+                                    ...(values[fieldName] || []),
+                                    ...uValues[fieldName],
+                                ];
+                            } else {
+                                values[fieldName] = uValues[fieldName];
+                            }
+                        }
+                    }
                     if (command[0] === CREATE || Object.keys(values).length) {
                         commands.push([command[0], command[1], values]);
                     }
