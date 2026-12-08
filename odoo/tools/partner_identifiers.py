@@ -19,6 +19,7 @@ from stdnum.no import orgnr as no_en
 from stdnum.ro import cui as ro_cui
 from stdnum.se import orgnr as se_en
 
+from odoo.tools.business_data import VOID_VAT_STRINGS
 from odoo.tools.translate import LazyGettext, LazyTranslate
 from odoo.tools.partner_identifier_validation import (
     NON_DIGIT_RE,
@@ -1096,7 +1097,7 @@ def is_identifier_void(identifier):
     """ True for the user-entered placeholders that mean "no value" (e.g. "/", "N/A");"""
     if not identifier:
         return True
-    return identifier in ('/', 'na', 'NA', 'N/A', 'not applicable')
+    return identifier.lower() in VOID_VAT_STRINGS
 
 
 def normalize_identifier(value):
