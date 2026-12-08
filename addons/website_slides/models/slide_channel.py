@@ -750,16 +750,14 @@ class SlideChannel(models.Model):
             if member_status == 'joined':
                 to_unarchived._recompute_completion()
 
-        existing_channel_partners_map = defaultdict(lambda: self.env['slide.channel.partner'])
-        for channel_partner in existing_channel_partners:
-            existing_channel_partners_map[channel_partner.channel_id] += channel_partner
+        existing_channel_partners_map = existing_channel_partners.grouped('channel_id')
 
         # Invited partners confirming their invitation by enrolling, or upgraded to 'joined'.
         to_update_as_joined = SlideChannelPartnerSudo
         to_create_channel_partners_values = []
 
         for channel in allowed_channels:
-            channel_partners = existing_channel_partners_map[channel]
+            channel_partners = existing_channel_partners_map.get(channel, SlideChannelPartnerSudo)
             if member_status == 'joined':
                 to_update_as_joined += channel_partners.filtered(lambda cp: cp.member_status == 'invited')
             for partner in target_partners - channel_partners.partner_id:

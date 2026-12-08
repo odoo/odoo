@@ -7899,10 +7899,9 @@ class AccountMove(models.Model):
             return
 
         unaffected_earnings_account = self.company_id.get_unaffected_earnings_account().id
-        lines_by_journal = defaultdict(lambda: self.env['account.move.line'])
-        for line in self.line_ids:
-            if journal := journal_by_account_id.get(line.account_id.id):
-                lines_by_journal[journal] += line
+        lines_by_journal = self.line_ids.filtered(
+            lambda line: line.account_id.id in journal_by_account_id
+        ).grouped(lambda line: journal_by_account_id[line.account_id.id])
 
         opening_balance_payment_ref = self.env._("Opening balance")
 

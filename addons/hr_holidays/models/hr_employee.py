@@ -53,17 +53,15 @@ class HrEmployee(models.Model):
     leave_ids = fields.One2many('hr.leave', 'employee_id', groups="hr.group_hr_user")
 
     def _compute_current_work_entry_type_id(self):
-        self.current_work_entry_type_id = False
-
         holidays = self.env['hr.leave'].sudo().search([
             ('employee_id', 'in', self.ids),
             ('date_from', '<=', fields.Datetime.now()),
             ('date_to', '>=', fields.Datetime.now()),
             ('state', '=', 'validate'),
         ])
-        for holiday in holidays:
-            employee = self.filtered(lambda e: e.id == holiday.employee_id.id)
-            employee.current_work_entry_type_id = holiday.work_entry_type_id.id
+        employee2work_entry_type = {holiday.employee_id: holiday.work_entry_type_id for holiday in holidays}
+        for employee in self:
+            employee.current_work_entry_type_id = employee2work_entry_type.get(employee, False)
 
     def _compute_presence_state(self):
         super()._compute_presence_state()
