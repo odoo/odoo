@@ -2,16 +2,8 @@
 // against the form view of `next/`: the "form" view is replaced by it, so that
 // the tests are kept as they are.
 
-import {
-    animationFrame,
-    beforeEach,
-    click,
-    expect,
-    queryFirst,
-    resize,
-    test,
-} from "@odoo/hoot";
-import { EventBus } from "@odoo/owl";
+import { animationFrame, beforeEach, click, expect, queryFirst, resize, test } from "@odoo/hoot";
+import { EventBus, signal } from "@odoo/owl";
 import {
     contains,
     defineModels,
@@ -323,7 +315,7 @@ test(`button box rendering invisible`, async () => {
 });
 
 test(`form view gets size class on small and big screens`, async () => {
-    let uiSize = SIZES.MD;
+    const uiSize = signal(SIZES.MD);
     const bus = new EventBus();
     mockService("ui", (env) => {
         Object.defineProperty(env, "isSmall", {
@@ -332,10 +324,10 @@ test(`form view gets size class on small and big screens`, async () => {
         return {
             bus,
             get size() {
-                return uiSize;
+                return uiSize();
             },
             get isSmall() {
-                return uiSize <= SIZES.SM;
+                return uiSize() <= SIZES.SM;
             },
         };
     });
@@ -348,13 +340,13 @@ test(`form view gets size class on small and big screens`, async () => {
     });
     expect(`.o_xxl_form_view, .o_xxs_form_view`).toHaveCount(0);
 
-    uiSize = SIZES.XXL;
+    uiSize.set(SIZES.XXL);
     bus.trigger("resize");
     await animationFrame();
     expect(`.o_xxs_form_view`).toHaveCount(0);
     expect(`.o_xxl_form_view`).toHaveCount(1);
 
-    uiSize = SIZES.XS;
+    uiSize.set(SIZES.XS);
     bus.trigger("resize");
     await animationFrame();
     expect(`.o_xxl_form_view`).toHaveCount(0);
