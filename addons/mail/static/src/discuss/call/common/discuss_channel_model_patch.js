@@ -134,6 +134,7 @@ const DiscussChannelPatch = {
             },
             { immediate: true }
         );
+        this.isCallCollapsed = this.localStorage(false);
     },
     /** @param {import("models").RtcSession[]} rtcSessions */
     async _playRtcSessionsSoundEffects(rtcSessions) {
