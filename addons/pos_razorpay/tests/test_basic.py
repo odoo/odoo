@@ -14,7 +14,13 @@ class TestRazorpayPosRequest(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env.company.currency_id = cls.env.ref('base.INR')
+        # Use a dedicated company: the currency of a company with journal items can't be changed
+        cls.company = cls.env['res.company'].create({
+            'name': 'Razorpay Test Company',
+            'currency_id': cls.env.ref('base.INR').id,
+        })
+        cls.env.user.sudo().company_ids |= cls.company
+        cls.env = cls.env(context=dict(cls.env.context, allowed_company_ids=[cls.company.id]))
         cls.payment_method = cls.env['pos.payment.method'].create({
             'name': 'RazorPay',
             'type': 'bank',
