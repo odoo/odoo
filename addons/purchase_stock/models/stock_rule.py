@@ -164,7 +164,8 @@ class StockRule(models.Model):
 
     def _filter_warehouse_routes(self, product, warehouses, route):
         if any(rule.action == 'buy' for rule in route.rule_ids):
-            if product.seller_ids or product._has_confirmed_purchase():
+            if product.seller_ids.filtered(lambda seller: not seller.company_id or seller.company_id in warehouses.company_id) \
+                    or any(product._has_confirmed_purchase(company) for company in warehouses.company_id):
                 return super()._filter_warehouse_routes(product, warehouses, route)
             return False
         return super()._filter_warehouse_routes(product, warehouses, route)
