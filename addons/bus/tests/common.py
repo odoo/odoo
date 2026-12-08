@@ -27,7 +27,7 @@ from odoo.tests.common import (
     _registry_test_lock,
 )
 
-from odoo.addons.bus.bus_dispatcher import BusDispatcher, dispatch
+from odoo.addons.bus.bus_dispatcher import BusDispatcher, DispatchState, dispatch
 from odoo.addons.bus.models.bus import channel_with_db, json_dump
 from odoo.addons.bus.websocket import (
     PING_PONG_MESSAGE,
@@ -359,6 +359,7 @@ class WebsocketCase(HttpCase, BusCase):
 
     def tearDown(self):
         self._close_websockets()
+        self.wait_remaining_dispatches()
         super().tearDown()
 
     def _close_websockets(self):
@@ -461,6 +462,7 @@ class WebsocketCase(HttpCase, BusCase):
                     self.wait_for_event(dispatch_bus_notification_done),
                     "No dispatch after the subscription: use wait_for_dispatch=False",
                 )
+                self.wait_remaining_dispatches()
         return subscribing_websocket
 
     def get_subscribed_channels(self, server_websocket):
@@ -494,6 +496,22 @@ class WebsocketCase(HttpCase, BusCase):
         with _released_registry_lock():
             for event in self._websocket_events:
                 event.wait(5)
+
+    def wait_remaining_dispatches(self):
+        """Wait for the dispatches in progress to end: their cursor is only allowed
+        during this test, and the dispatcher sleeps after a failure.
+        """
+        dbname = self.env.cr.dbname
+        with _released_registry_lock():
+            for _ in range(500):
+                with dispatch._lock_for_db(dbname):
+                    if all(
+                        topic._state is DispatchState.IDLE
+                        for topic in dispatch._topic_by_channel.values()
+                        if topic._dbname == dbname
+                    ):
+                        return
+                time.sleep(0.01)
 
     def assert_close_with_code(self, websocket, expected_code, expected_reason=None):
         """
