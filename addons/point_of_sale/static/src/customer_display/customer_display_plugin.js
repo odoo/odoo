@@ -1,98 +1,68 @@
 import { Plugin, signal } from "@odoo/owl";
 import { services } from "@web/core/services";
 import { session } from "@web/session";
-import { rpc } from "@web/core/network/rpc";
-import { getOnNotified, uuidv4 } from "@point_of_sale/utils";
-import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
-
-export const CONSOLE_COLOR = "#F5B427";
+import { useWebRtc } from "@point_of_sale/app/webrtc/webrtc_plugin";
 
 /**
- * Display half of the customer display: receives the payloads a terminal sends
- * and exposes them to the UI.
+ * Display half of the customer display: receives the payloads its terminal
+ * sends (over WebRTC or through the server) and exposes them to the UI.
  */
 export class CustomerDisplayPlugin extends Plugin {
     data = signal({});
+    network = useWebRtc("customer_display");
 
     setup() {
-        this.deviceId = uuidv4();
         this.currentTheme = new URLSearchParams(location.search).get("theme") || "light";
-
-        // Fallback communication channel used when the system connection is unavailable (e.g., network loss).
-        // NOTE: Works only between contexts within the same browser (tabs/windows sharing the same origin).
-        this.channel = new BroadcastChannel("UPDATE_CUSTOMER_DISPLAY");
+        this.lastUpdate = { from: null, sequence: 0 };
     }
 
     /**
-     * @param {Object} options
-     * @param {Object} options.bus - bus service, to receive payloads and pings.
+     * Joins the network of the terminal of this display.
      */
-    init({ bus } = {}) {
-        const onNotified = getOnNotified(bus, session.access_token);
-        onNotified(
-            `REGISTER_CUSTOMER_DISPLAY_DEVICE-${session.identifier}`,
-            ({ action }) => action === "PING" && this._announce("ADD")
+    init() {
+        if (this.initialized) {
+            return;
+        }
+        this.initialized = true;
+        this.network.addMessageHandler("customer_display_update", (message, from) =>
+            this._onUpdateMessage(message, from)
         );
-
-        onNotified(
-            `UPDATE_CUSTOMER_DISPLAY-${session.identifier}`,
-            this._onDataReceived.bind(this)
-        );
-        this.channel.onmessage = this._onDataReceived.bind(this);
-
-        this._announce("ADD");
-
-        // `pagehide` also covers the tab being frozen or closed on mobile.
-        window.addEventListener("pagehide", () => this._announce("REMOVE", true));
-    }
-
-    _announce(action, unloading = false) {
-        const params = {
-            config_id: session.config_id,
+        this.network.start({
+            configId: session.config_id,
             identifier: session.identifier,
-            access_token: session.access_token,
-            payload: { device_id: this.deviceId, action },
-        };
-        const registerRoute = "/pos_customer_display/register-device";
-        if (unloading) {
-            const data = JSON.stringify({ jsonrpc: "2.0", method: "call", id: 1, params });
-            navigator.sendBeacon(registerRoute, new Blob([data], { type: "application/json" }));
-            return;
-        }
-        rpc(registerRoute, params).catch((error) =>
-            logPosMessage(
-                "CustomerDisplay",
-                "announce",
-                `Failed to ${action} this customer display`,
-                CONSOLE_COLOR,
-                [error]
-            )
-        );
+            accessToken: session.access_token,
+        });
     }
 
-    _onDataReceived(rawData) {
-        if (typeof rawData !== "string") {
+    /**
+     * Applies an update from the terminal `from`, unless not newer than the
+     * last one applied from it (e.g. a relayed copy after the WebRTC one).
+     *
+     * @param {Object} message
+     * @param {Object} message.payload
+     * @param {number} message.sequence - number of the update, per sender
+     * @param {string} from
+     */
+    _onUpdateMessage({ payload, sequence }, from) {
+        if (!Number.isInteger(sequence) || typeof payload !== "object" || payload === null) {
+            const sender = this.network.logger.shortId(from);
+            this.network.logger.log("message", `ignored invalid update from ${sender}`, from);
             return;
         }
-        let parsedData;
-        try {
-            parsedData = JSON.parse(rawData);
-        } catch (error) {
-            logPosMessage(
-                "CustomerDisplayPlugin",
-                "_onDataReceived",
-                "Failed to parse payload message",
-                CONSOLE_COLOR,
-                [error]
-            );
+        if (from === this.lastUpdate.from && sequence <= this.lastUpdate.sequence) {
             return;
         }
-        if (parsedData.clearData) {
+        this.lastUpdate = { from, sequence };
+        this._onDataReceived(payload);
+    }
+
+    _onDataReceived(payload) {
+        if (payload.clearData) {
             this.data.set({});
             return;
         }
-        this._applyTheme(parsedData.displayTheme);
-        this.data.set({ ...this.data(), ...parsedData });
+        this._applyTheme(payload.displayTheme);
+        this.data.set({ ...this.data(), ...payload });
     }
 
     _applyTheme(theme) {

@@ -12,13 +12,10 @@ import { WebRtcConfigSignaling } from "@point_of_sale/app/webrtc/networks/config
 export class WebRtcConfigNetwork extends WebRtcNetwork {
     static Signaling = WebRtcConfigSignaling;
     static Relay = WebRtcConfigRelay;
+    // A message sent before the other devices replied (e.g. a snooze while the
+    // PoS loads) must still reach them.
+    static waitForDevices = true;
 
-    /**
-     * A new id for this device. It ends with the tag of the session, so that
-     * the server rejects messages sent with this id from another session.
-     *
-     * @returns {string}
-     */
     generateId() {
         return `${uuidv4()}.${session.pos_webrtc_session_tag}`;
     }

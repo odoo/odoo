@@ -17,7 +17,8 @@ from odoo.tools import SQL, convert
 from odoo.tools.misc import get_lang
 
 # WebRTC signaling
-WEBRTC_MAX_MESSAGE_SIZE = 64 * 1024
+WEBRTC_MAX_SIGNAL_SIZE = 64 * 1024
+WEBRTC_MAX_MESSAGE_SIZE = 1024 * 1024
 WEBRTC_MAX_CANDIDATES = 20
 WEBRTC_CANDIDATE_KEYS = {"candidate", "sdpMid", "sdpMLineIndex", "usernameFragment"}
 WEBRTC_MAX_EXCLUDED = 100
@@ -1151,10 +1152,6 @@ class PosConfig(models.Model):
         fee_products = self.env['pos.preset'].search([('service_fee', '=', True)]).mapped('service_fee_product_id')
         return default_tip | default_fee | fee_products
 
-    def update_customer_display(self, order, identifier):
-        self.ensure_one()
-        self._notify(f"UPDATE_CUSTOMER_DISPLAY-{identifier}", order)
-
     def _get_customer_display_data(self):
         self.ensure_one()
         return {
@@ -1529,6 +1526,35 @@ class PosConfig(models.Model):
 
         self._webrtc_sendone("WEBRTC_RELAY", {"from": sender, "message": message, "exclude": exclude})
 
+    def _webrtc_customer_display_signal(self, identifier, message, role, sender_tag=None):
+        """ Relay a WebRTC signaling message between the terminal `identifier` and its customer
+        displays, on the bus channel of the access token.
+
+        :param role: "terminal" or "customer_display", given by the route of the sender
+        :param sender_tag: tag of a terminal's session (see `_get_webrtc_session_tag`)
+        """
+        self.ensure_one()
+        if not self._is_webrtc_device_id(identifier) or not self._is_valid_webrtc_signal(message):
+            raise ValidationError(self.env._("Invalid WebRTC signaling message."))
+        if sender_tag and not message["from"].endswith(f".{sender_tag}"):
+            raise AccessError(self.env._("This WebRTC device id belongs to another session."))
+
+        self._notify(f"CUSTOMER_DISPLAY_WEBRTC_SIGNAL-{identifier}", {**message, "role": role})
+
+    def _webrtc_customer_display_relay(self, identifier, sender, message, exclude, sender_tag):
+        """ Relay a message from the terminal `identifier` to its customer displays not in
+        `exclude`, on the bus channel of the access token.
+
+        :param sender_tag: tag of the terminal's session (see `_get_webrtc_session_tag`)
+        """
+        self.ensure_one()
+        if not self._is_webrtc_device_id(identifier) or not self._is_valid_webrtc_relay(sender, message, exclude):
+            raise ValidationError(self.env._("Invalid WebRTC relay message."))
+        if not sender.endswith(f".{sender_tag}"):
+            raise AccessError(self.env._("This WebRTC device id belongs to another session."))
+
+        self._notify(f"CUSTOMER_DISPLAY_WEBRTC_RELAY-{identifier}", {"from": sender, "message": message, "exclude": exclude})
+
     def _webrtc_sendone(self, notification_type, payload):
         """ Send `payload` to the devices of the config on its WebRTC bus channel. """
         self.ensure_one()
@@ -1606,5 +1632,5 @@ class PosConfig(models.Model):
         return (
             set(message) == keys  # no missing or extra key
             and ("to" not in message or (self._is_webrtc_device_id(message["to"]) and message["to"] != message["from"]))  # valid recipient, not the sender
-            and len(json.dumps(message).encode()) <= WEBRTC_MAX_MESSAGE_SIZE  # not too big
+            and len(json.dumps(message).encode()) <= WEBRTC_MAX_SIGNAL_SIZE  # not too big
         )

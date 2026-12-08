@@ -1,5 +1,6 @@
-import { expect, runAllTimers, waitFor } from "@odoo/hoot";
-import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { after, expect, runAllTimers, waitFor } from "@odoo/hoot";
+import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 import { CustomerDisplay } from "@point_of_sale/customer_display/customer_display";
 import { CustomerDisplayTerminalPlugin } from "@point_of_sale/app/plugins/customer_display_terminal_plugin";
 import { setupPosEnv } from "../utils";
@@ -64,19 +65,14 @@ export const CustomerDisplayAssertions = {
 };
 
 const mockCustomerDisplayConnection = (display) => {
-    // Deliver the payload without relying on a real connection. The terminal and
-    // the display hold two distinct BroadcastChannel objects, so a message posted
-    // by one does reach the other within the same context.
-    patchWithCleanup(CustomerDisplayTerminalPlugin.prototype, {
-        send(payload) {
-            display._onDataReceived(JSON.stringify(payload));
-        },
-        // Nothing announces itself over a mocked connection, so consider the
-        // mounted display connected.
-        get hasConnectedDisplay() {
-            return true;
-        },
-    });
+    // Deliver the payload to the mounted display, without a connection.
+    after(
+        patch(CustomerDisplayTerminalPlugin.prototype, {
+            send(payload) {
+                display._onDataReceived(payload);
+            },
+        })
+    );
 };
 
 export const setupCustomerDisplay = async () => {

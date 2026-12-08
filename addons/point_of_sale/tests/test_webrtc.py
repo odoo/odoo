@@ -18,9 +18,11 @@ from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCom
 @tagged('post_install', '-at_install')
 class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
     """ The server relays the WebRTC signaling messages, and the messages between devices that WebRTC
-    didn't reach, on the bus channel of the config. """
+    didn't reach, on the bus channel of the config (of its access token for the customer displays). """
 
-    ROUTES = ('signal', 'relay')
+    ROUTES = ('signal', 'relay', 'terminal_signal', 'terminal_relay')
+    # Terminal of the customer displays
+    IDENTIFIER = 'terminal1'
 
     @classmethod
     def setUpClass(cls):
@@ -60,17 +62,62 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
         payload = {'from': sender, 'message': message, 'exclude': list(exclude)}
         return BusResult((config, "webrtc"), f"WEBRTC_RELAY-{config.id}", payload)
 
+    def terminal_signal(self, message, config=None):
+        config = config or self.main_pos_config
+        return self.make_jsonrpc_request('/pos/webrtc/customer_display/signal', {
+            'config_id': config.id,
+            'identifier': self.IDENTIFIER,
+            'message': message,
+        })
+
+    def terminal_relay(self, sender, message, config=None):
+        config = config or self.main_pos_config
+        return self.make_jsonrpc_request('/pos/webrtc/customer_display/relay', {
+            'config_id': config.id,
+            'identifier': self.IDENTIFIER,
+            'sender': sender,
+            'message': message,
+            'exclude': [],
+        })
+
+    def display_signal(self, message, identifier=None, access_token=None):
+        config = self.main_pos_config
+        return self.make_jsonrpc_request('/pos_customer_display/webrtc/signal', {
+            'config_id': config.id,
+            'identifier': identifier or self.IDENTIFIER,
+            'access_token': access_token or config.access_token,
+            'message': message,
+        })
+
+    def expected_customer_display(self, kind, payload, identifier=None, config=None):
+        """ The notification of a customer display message, `kind` being 'SIGNAL' or 'RELAY'. """
+        config = config or self.main_pos_config
+        token = config.access_token
+        type_ = f"{token}-CUSTOMER_DISPLAY_WEBRTC_{kind}-{identifier or self.IDENTIFIER}"
+        return BusResult(token, type_, payload)
+
     def send(self, route, sender, config=None):
-        """ Sends a valid message from `sender` through `route` ('signal' or 'relay'). """
+        """ Sends a valid message from `sender` through `route` (one of `ROUTES`). """
+        announce = {'type': 'announce', 'from': sender}
         if route == 'signal':
-            return self.signal({'type': 'announce', 'from': sender}, config)
-        return self.relay(sender, {'type': 'foo'}, config=config)
+            return self.signal(announce, config)
+        if route == 'relay':
+            return self.relay(sender, {'type': 'foo'}, config=config)
+        if route == 'terminal_signal':
+            return self.terminal_signal(announce, config)
+        return self.terminal_relay(sender, {'type': 'foo'}, config)
 
     def expected(self, route, sender, config=None):
         """ The notification of the message of `send`. """
+        announce = {'type': 'announce', 'from': sender}
         if route == 'signal':
-            return self.expected_signal({'type': 'announce', 'from': sender}, config)
-        return self.expected_relay(sender, {'type': 'foo'}, config=config)
+            return self.expected_signal(announce, config)
+        if route == 'relay':
+            return self.expected_relay(sender, {'type': 'foo'}, config=config)
+        if route == 'terminal_signal':
+            return self.expected_customer_display('SIGNAL', {**announce, 'role': 'terminal'}, config=config)
+        payload = {'from': sender, 'message': {'type': 'foo'}, 'exclude': []}
+        return self.expected_customer_display('RELAY', payload, config=config)
 
     def device_id(self, name, session=None):
         """ The id of a device `name` running in `session` (default: the current one). """
@@ -279,7 +326,7 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
 
     @mute_logger('odoo.http')
     def test_relay_limits(self):
-        """ A message of up to 64 KB, 100 devices to exclude and ids of up to 64 characters are
+        """ A message of up to 1 MB, 100 devices to exclude and ids of up to 64 characters are
         relayed, more raises and nothing is sent on the bus: the size limit only covers the message. """
         self.authenticate('pos_user', 'pos_user')
         tag_length = len(self.device_id(''))
@@ -294,11 +341,11 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
             message['data'] = 'x' * (size - len(json.dumps(message).encode()))
             return message
 
-        with self.assertBus([self.expected_relay(sender, message(64 * 1024), exclude)]):
-            self.relay(sender, message(64 * 1024), exclude)
+        with self.assertBus([self.expected_relay(sender, message(1024 * 1024), exclude)]):
+            self.relay(sender, message(1024 * 1024), exclude)
 
         too_big = {
-            'message over 64 KB': (sender, message(64 * 1024 + 1), []),
+            'message over 1 MB': (sender, message(1024 * 1024 + 1), []),
             'more than 100 excluded devices': (sender, {'type': 'foo'}, [*exclude, 'device100.x']),
             'sender over 64 characters': (long_sender, {'type': 'foo'}, []),
             'excluded id over 64 characters': (sender, {'type': 'foo'}, ['b' * 65]),
@@ -360,6 +407,27 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
                 with self.subTest(route=route, config=config.name):
                     with self.assertBus([self.expected(route, a, config)]):
                         self.send(route, a, config)
+
+    @mute_logger('odoo.http')
+    def test_customer_display_signal_roles(self):
+        """ A customer display signals only with the access token, to the terminal it names, and the
+        server marks its messages as coming from a customer display. """
+        self.authenticate(None, None)
+        announce = {'type': 'announce', 'from': 'display'}
+        for identifier in (self.IDENTIFIER, 'terminal2'):
+            with self.subTest(identifier=identifier):
+                expected = {**announce, 'role': 'customer_display'}
+                with self.assertBus([self.expected_customer_display('SIGNAL', expected, identifier)]):
+                    self.display_signal(announce, identifier)
+
+        refused = {
+            'wrong access token': ('werkzeug.exceptions.Unauthorized', announce, 'wrong'),
+            # Only the server sets the role.
+            'role in the message': ('odoo.exceptions.ValidationError', {**announce, 'role': 'terminal'}, None),
+        }
+        for case, (exception_name, message, access_token) in refused.items():
+            with self.subTest(case=case):
+                self.assertRefused(exception_name, self.display_signal, message, access_token=access_token)
 
 
 @tagged('post_install', '-at_install')

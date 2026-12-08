@@ -26,9 +26,11 @@ export class WebRtcRelay {
      *  of this device, current or previous
      * @param {(from: string, message: Object) => void} params.onMessage -
      *  receives the messages for this device
+     * @param {boolean} [params.held=false] - true to keep the messages until
+     *  `release`
      */
-    constructor({ bus, logger, getId, isOwnId, onMessage }) {
-        Object.assign(this, { bus, logger, getId, isOwnId, onMessage });
+    constructor({ bus, logger, getId, isOwnId, onMessage, held = false }) {
+        Object.assign(this, { bus, logger, getId, isOwnId, onMessage, held });
     }
 
     /**
@@ -42,6 +44,16 @@ export class WebRtcRelay {
         this.bus.addChannel(this.getChannel(params));
         this.bus.subscribe(this.getNotificationType(params), (payload) => this.receive(payload));
         this.flush();
+    }
+
+    /**
+     * Sends the messages held since the relay was created.
+     */
+    release() {
+        if (this.held) {
+            this.held = false;
+            this.flush();
+        }
     }
 
     /**
@@ -66,14 +78,35 @@ export class WebRtcRelay {
 
     /**
      * Sends `message` to the devices of the network except `exclude`, after the
-     * pending messages. Kept until `start` if not started yet.
+     * pending messages. Kept until `start`, and until `release` if held.
      *
      * @param {Object} message - { type, ... }
      * @param {string[]} exclude - ids of the devices that already received it
+     * @param {Object} [options]
+     * @param {boolean} [options.replacePending=false] - true to drop the
+     *  messages of the same type still waiting, when only the last one matters
      */
-    send(message, exclude) {
+    send(message, exclude, { replacePending = false } = {}) {
+        if (replacePending) {
+            this.dropPending(message.type);
+        }
         this.pending.push({ message, exclude, logged: false });
         this.flush();
+    }
+
+    /**
+     * Drops the pending messages of type `type`. One being sent still reaches
+     * the server, but isn't sent again if it can't.
+     *
+     * @param {string} type
+     */
+    dropPending(type) {
+        const kept = this.pending.filter(({ message }) => message.type !== type);
+        const dropped = this.pending.length - kept.length;
+        if (dropped) {
+            this.logger.log("message", `dropped ${dropped} outdated "${type}" pending relay`);
+        }
+        this.pending = kept;
     }
 
     /**
@@ -81,7 +114,7 @@ export class WebRtcRelay {
      * the server are kept for a later flush, retried with growing delays.
      */
     async flush() {
-        if (!this.started) {
+        if (!this.started || this.held) {
             return;
         }
         if (this.sending) {
@@ -112,19 +145,19 @@ export class WebRtcRelay {
      */
     async sendPending() {
         while (this.pending.length) {
-            const { message, exclude } = this.pending[0];
-            if (!(await this.sendOne(message, exclude))) {
-                for (const entry of this.pending.filter((entry) => !entry.logged)) {
-                    const description = this.logger.describeMessage(entry.message);
+            const entry = this.pending[0];
+            if (!(await this.sendOne(entry.message, entry.exclude))) {
+                for (const waiting of this.pending.filter((other) => !other.logged)) {
+                    const description = this.logger.describeMessage(waiting.message);
                     this.logger.log(
                         "message",
                         `relay of ${description} pending: server unreachable`
                     );
-                    entry.logged = true;
+                    waiting.logged = true;
                 }
                 return false;
             }
-            this.pending.shift();
+            this.pending = this.pending.filter((other) => other !== entry);
         }
         return true;
     }

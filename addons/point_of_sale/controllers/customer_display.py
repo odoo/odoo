@@ -31,9 +31,10 @@ class PosCustomerDisplay(http.Controller):
             },
         )
 
-    @http.route("/pos_customer_display/register-device", auth="public", type="jsonrpc", website=True)
-    def register_device(self, config_id, identifier, access_token, payload):
+    @http.route("/pos_customer_display/webrtc/signal", auth="public", type="jsonrpc", website=True)
+    def webrtc_signal(self, config_id, identifier, access_token, message):
+        """ Relay a WebRTC signaling message from a customer display to its terminal `identifier`. """
         pos_config_sudo = request.env["pos.config"].sudo().browse(int(config_id))
         if not consteq(access_token, pos_config_sudo.access_token):
             raise Unauthorized
-        pos_config_sudo._notify(f"REGISTER_CUSTOMER_DISPLAY_DEVICE-{identifier}", payload)
+        pos_config_sudo._webrtc_customer_display_signal(identifier, message, "customer_display")
