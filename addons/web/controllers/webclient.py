@@ -88,7 +88,7 @@ class WebClient(http.Controller):
             ('Cache-Control', f'public, max-age={STATIC_CACHE_LONG}'),
         ])
 
-    @http.route('/web/webclient/version_info', type='jsonrpc', auth="none")
+    @http.route('/web/webclient/version_info', type='jsonrpc', auth="none", readonly=True)
     def version_info(self):
         return {
             'server_version': release.version,
