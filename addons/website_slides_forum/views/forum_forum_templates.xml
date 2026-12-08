@@ -26,6 +26,12 @@
             </ol>
         </xpath>
         <xpath expr="//div[hasclass('o_wforum_breadcrumb_root_list_or_edit')]" position="inside">
+            <!-- The breadcrumb replaces the visible title, which stays the h1 of the page -->
+            <h1 t-if="breadcrumb_kind == 'slides'" class="visually-hidden">
+                <t t-if="not is_edit" t-out="_forum_name"/>
+                <t t-elif="not is_answer">Edit Question</t>
+                <t t-else="">Edit Answer</t>
+            </h1>
             <ol t-if="breadcrumb_kind == 'slides'" class="breadcrumb order-first col-10 col-lg flex-grow-1 flex-nowrap my-0 p-0 fs-5">
                 <li class="breadcrumb-item text-nowrap">
                     <a t-attf-href="/slides/#{slug(forum.slide_channel_id)}#{'/' + slug(category) if category else ''}" t-out="forum.name"/>
