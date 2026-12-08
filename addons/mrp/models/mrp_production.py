@@ -2895,6 +2895,7 @@ class MrpProduction(models.Model):
         workorders_values = []
         for operation in operations_by_id.values():
             workorder_vals = {
+                'cost_mode': operation.cost_mode,
                 'name': operation.name,
                 'operation_id': operation.id,
                 'uom_id': self.uom_id.id,
