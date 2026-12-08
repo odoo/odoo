@@ -31,6 +31,28 @@ class StripeCommon(PaymentCommon):
             },
             'type': 'payment_intent.succeeded'
         }
+        cls.notification_data_failed = {
+            "data": {
+                "object": {
+                    "id": "pi_3KTk9zAlCFm536g81Wy7FAIL",
+                    "charges": {"data": [{"amount": 36800, "amount_captured": 0}]},
+                    "last_payment_error": {
+                        "code": "card_declined",
+                        "decline_code": "card_not_supported",
+                        "doc_url": "https://stripe.com/docs/error-codes/card-declined",
+                        "message": "Your card is not supported. Please use a Visa, MasterCard, or ...",
+                    },
+                    "customer": "cus_LBxMCDggAFOiNR",
+                    "payment_method": None,
+                    "payment_method_types": ["card"],
+                    "description": cls.reference,
+                    "status": "requires_payment_method",
+                    "amount": cls.amount,
+                    "currency": "usd",
+                }
+            },
+            "type": "payment_intent.payment_failed",
+        }
 
         cls.refund_object = {
             'amount': cls.amount,

@@ -124,6 +124,28 @@ class StripeTest(StripeCommon, PaymentHttpCommon):
             self.assertEqual(signature_check_mock.call_count, 1)
 
     @mute_logger('odoo.addons.payment_stripe.controllers.main')
+    def test_webhook_notification_for_failed_payment(self):
+        """ Test that receiving a webhook notification triggers a signature check. """
+        self._create_transaction('direct')
+        url = self._build_url(StripeController._webhook_url)
+        with patch(
+            'odoo.addons.payment_stripe.controllers.main.StripeController'
+            '._verify_notification_signature'
+        ) as signature_check_mock, patch(
+            'odoo.addons.payment.models.payment_transaction.PaymentTransaction'
+            '._handle_notification_data'
+        ), patch(
+            'odoo.addons.payment_stripe.models.payment_provider.PaymentProvider'
+            '._stripe_make_request',
+        ) as stripe_make_request_mock:
+            self._make_json_request(url, data=self.notification_data_failed)
+            self.assertEqual(signature_check_mock.call_count, 1)
+            self.assertEqual(
+                stripe_make_request_mock.call_count, 0,
+                "We should not attempt to fetch unidentified payment method",
+            )
+
+    @mute_logger('odoo.addons.payment_stripe.controllers.main')
     def test_reject_notification_when_missing_secret(self):
         self.stripe.stripe_webhook_secret = False
         tx = self._create_transaction('redirect')

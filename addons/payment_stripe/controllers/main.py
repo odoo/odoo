@@ -99,7 +99,7 @@ class StripeController(http.Controller):
 
                 # Handle the notification data.
                 if event['type'].startswith('payment_intent'):  # Payment operation.
-                    if tx_sudo.tokenize:
+                    if tx_sudo.tokenize and stripe_object["payment_method"]:
                         payment_method = tx_sudo.provider_id._stripe_make_request(
                             f'payment_methods/{stripe_object["payment_method"]}', method='GET'
                         )
