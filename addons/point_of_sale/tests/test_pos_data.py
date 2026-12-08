@@ -225,6 +225,69 @@ class TestPosData(CommonPosTest):
         self.assertFalse(data['pos.category']['records'])
         self.assertTrue(data['pos.config']['records'])
 
+    def test_load_data_new_barcode_rule_with_cached_nomenclature(self):
+        """Creating a barcode rule does not update the write_date of its nomenclature: the
+        cached nomenclature must be sent again, otherwise the PoS ignores the new rule"""
+        session = self.open_new_session(config=self.pos_config_usd)
+        nomenclature = session.company_id.nomenclature_id
+        self.assertTrue(nomenclature)
+        rule = self.env['barcode.rule'].create({
+            'name': 'New rule',
+            'barcode_nomenclature_id': nomenclature.id,
+            'pattern': '043',
+        })
+
+        result = session.load_data({
+            'models': ['barcode.nomenclature'],
+            'records': {'barcode.nomenclature': {str(nomenclature.id): 9999999999}},  # up to date in the cache
+        })
+        rule_ids_by_nomenclature = {r['id']: r['rule_ids'] for r in result['barcode.nomenclature']['records']}
+        self.assertIn(rule.id, rule_ids_by_nomenclature.get(nomenclature.id, []))
+
+    def test_load_data_new_variant_of_cached_product_outside_limit(self):
+        """A product found by a search stays in the client cache even if it is not part of the
+        products loaded at startup: its new variants must be sent at the next startup"""
+        size_attribute = self.env['product.attribute'].create({
+            'name': 'T-shirt size',
+            'value_ids': [Command.create({'name': name}) for name in ('S', 'M', 'L')],
+        })
+        size_s, size_m, size_l = size_attribute.value_ids
+        tshirt = self.env['product.template'].create({
+            'name': 'T-shirt',
+            'available_in_pos': True,
+            'attribute_line_ids': [Command.create({
+                'attribute_id': size_attribute.id,
+                'value_ids': [Command.set((size_s | size_m).ids)],
+            })],
+        })
+        cached_variants = tshirt.product_variant_ids
+        self.assertEqual(len(cached_variants), 2)
+
+        # Only one product is loaded at startup, and it is not the T-shirt
+        self.env['ir.config_parameter'].sudo().set_int('point_of_sale.limited_product_count', 1)
+        self.ten_dollars_no_tax.is_favorite = True
+        session = self.open_new_session(config=self.pos_config_usd)
+        startup_data = session.load_data()
+        self.assertNotIn(tshirt.id, [p['id'] for p in startup_data['product.template']['records']])
+
+        tshirt.attribute_line_ids.value_ids = [Command.link(size_l.id)]
+        new_variant = tshirt.product_variant_ids - cached_variants
+        self.assertEqual(len(new_variant), 1)
+
+        up_to_date = 9999999999
+        data = session.load_data({'records': {
+            'product.template': {str(tshirt.id): up_to_date},
+            'product.product': {str(variant.id): up_to_date for variant in cached_variants},
+        }})
+
+        loaded_variant_ids = [p['id'] for p in data['product.product']['records']]
+        self.assertIn(new_variant.id, loaded_variant_ids)
+        self.assertFalse(set(cached_variants.ids) & set(loaded_variant_ids), "Unchanged variants must not be sent again")
+        self.assertIn(
+            new_variant.product_template_attribute_value_ids.id,
+            [value['id'] for value in data['product.template.attribute.value']['records']],
+        )
+
     # -------------------------------------------------------------------------
     # to_remove mechanic
     # -------------------------------------------------------------------------

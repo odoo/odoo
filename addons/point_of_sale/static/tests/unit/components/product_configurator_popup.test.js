@@ -163,7 +163,7 @@ const setupAndAssertExcludedValuesConfigurator = async (displayType, selector) =
 
     choco.update({ excluded_value_ids: [m] });
     vanilla.update({ excluded_value_ids: [s] });
-    store.processProductAttributes();
+    store.productAttributesExclusion = store.computeProductAttributesExclusion();
 
     await mountWithCleanup(ProductConfiguratorPopup, {
         props: {

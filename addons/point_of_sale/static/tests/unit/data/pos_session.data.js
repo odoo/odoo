@@ -48,6 +48,8 @@ export class PosSession extends models.ServerModel {
             "pos.prep.order",
             "pos.prep.line",
             "pos.snooze",
+            "barcode.nomenclature",
+            "barcode.rule",
         ];
     }
 
