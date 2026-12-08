@@ -1730,12 +1730,7 @@ class PosOrder(models.Model):
         )
 
         reversal_moves = []
-        grouped_by_move = {}
-        for order in globally_invoiced:
-            grouped_by_move.setdefault(order.account_move, self.env['pos.order'])
-            grouped_by_move[order.account_move] |= order
-
-        for move, orders in grouped_by_move.items():
+        for orders in globally_invoiced.grouped('account_move').values():
             reversal_move = orders.session_id._create_partial_reversal_move_from_session_closing(orders)
             reversal_move._post()
             reversal_moves.append((orders, reversal_move))
@@ -1791,7 +1786,7 @@ class PosOrder(models.Model):
         if self.env.context.get('generate_pdf', True):
             invoice.with_context(skip_invoice_sync=True)._generate_and_send()
         else:
-            order.defer_invoice_pdf = True
+            self.defer_invoice_pdf = True
 
         statement = self.session_id.bank_statement_id
         if statement:

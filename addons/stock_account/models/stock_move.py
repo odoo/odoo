@@ -261,10 +261,9 @@ class StockMove(models.Model):
         One account move is created per company and accounting partner, as moves
         validated together may belong to pickings of different partners or companies.
         """
-        moves_by_company_partner = defaultdict(lambda: self.env['stock.move'])
-        for move in self:
-            if move._should_create_account_move():
-                moves_by_company_partner[move.company_id, move._get_partner_id_for_valuation_lines()] |= move
+        moves_by_company_partner = self.filtered(lambda move: move._should_create_account_move()).grouped(
+            lambda move: (move.company_id, move._get_partner_id_for_valuation_lines())
+        )
 
         account_moves = self.env['account.move']
         for (company, partner_id), moves in moves_by_company_partner.items():

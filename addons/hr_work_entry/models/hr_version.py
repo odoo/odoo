@@ -316,9 +316,8 @@ class HrVersion(models.Model):
 
         resource_calendar_leaves = self._get_resource_calendar_leaves(start_dt, end_dt)
         # {resource: resource_calendar_leaves}
-        all_leaves_by_resource = defaultdict(lambda: self.env['resource.calendar.leaves'])
-        for leave in resource_calendar_leaves:
-            all_leaves_by_resource[leave.resource_id.id] |= leave
+        all_leaves_by_resource = resource_calendar_leaves.grouped(lambda leave: leave.resource_id.id)
+        no_leaves = self.env['resource.calendar.leaves']
 
         tz_dates = {}
         for version in self:
@@ -333,7 +332,7 @@ class HrVersion(models.Model):
             resources_list = [self.env['resource.resource'], resource]
             leave_result = defaultdict(list)
             work_result = defaultdict(list)
-            for leave in itertools.chain(all_leaves_by_resource[False], all_leaves_by_resource[resource.id]):
+            for leave in itertools.chain(all_leaves_by_resource.get(False, no_leaves), all_leaves_by_resource.get(resource.id, no_leaves)):
                 for resource in resources_list:
                     # Global time off is not for this calendar, can happen with multiple calendars in self
                     if resource and leave.calendar_id and leave.calendar_id != calendar and not leave.resource_id:
@@ -519,10 +518,7 @@ class HrVersion(models.Model):
             version_vals = self._get_version_work_entries_values(date_start, date_stop)
         else:
             version_vals = []
-            versions_by_tz = defaultdict(lambda: self.env['hr.version'])
-            for version in self:
-                versions_by_tz[version._get_tz()] += version
-            for version_tz, versions in versions_by_tz.items():
+            for version_tz, versions in self.grouped(lambda v: v._get_tz()).items():
                 tz = ZoneInfo(version_tz) if version_tz else UTC
                 version_vals += versions._get_version_work_entries_values(
                     datetime.combine(date_start, time.min, tzinfo=tz),
@@ -575,12 +571,7 @@ class HrVersion(models.Model):
         date_start = datetime.combine(fields.Datetime.to_datetime(date_start), datetime.min.time())
         date_stop = datetime.combine(fields.Datetime.to_datetime(date_stop), datetime.max.time())
 
-        versions_by_company_tz = defaultdict(lambda: self.env['hr.version'])
-        for version in self:
-            versions_by_company_tz[
-                version.company_id,
-                version.tz or version.employee_id.user_id.tz,
-            ] += version
+        versions_by_company_tz = self.grouped(lambda v: (v.company_id, v.tz or v.employee_id.user_id.tz))
         new_work_entries = []
         for (company, version_tz), versions in versions_by_company_tz.items():
             tz = ZoneInfo(version_tz) if version_tz else UTC
@@ -610,21 +601,24 @@ class HrVersion(models.Model):
         self = self.with_context(tracking_disable=True)  # noqa: PLW0642
         vals_list = []
 
-        intervals_to_generate = defaultdict(lambda: self.env['hr.version'])
+        def get_interval_to_generate(version, tz):
+            version_start = fields.Datetime.to_datetime(version.date_start).replace(tzinfo=tz).astimezone(UTC).replace(tzinfo=None)
+            version_stop = datetime.combine(
+                fields.Datetime.to_datetime(version.date_end or date_stop),
+                datetime.max.time(),
+            ).replace(tzinfo=tz).astimezone(UTC).replace(tzinfo=None)
+            if version_stop < date_start:
+                return None
+            if date_start > version_stop or date_stop < version_start:
+                return None
+            return max(date_start, version_start), min(date_stop, version_stop)
 
+        intervals_to_generate = defaultdict(lambda: self.env['hr.version'])
         for version_tz, versions in self.grouped(lambda v: v._get_tz()).items():
             tz = ZoneInfo(version_tz) if version_tz else UTC
-            for version in versions:
-                version_start = fields.Datetime.to_datetime(version.date_start).replace(tzinfo=tz).astimezone(UTC).replace(tzinfo=None)
-                version_stop = datetime.combine(fields.Datetime.to_datetime(version.date_end or date_stop),
-                                                 datetime.max.time()).replace(tzinfo=tz).astimezone(UTC).replace(tzinfo=None)
-                if version_stop < date_start:
-                    continue
-                if date_start > version_stop or date_stop < version_start:
-                    continue
-                date_start_work_entries = max(date_start, version_start)
-                date_stop_work_entries = min(date_stop, version_stop)
-                intervals_to_generate[date_start_work_entries, date_stop_work_entries] |= version
+            for interval, interval_versions in versions.grouped(lambda v: get_interval_to_generate(v, tz)).items():
+                if interval:
+                    intervals_to_generate[interval] |= interval_versions
 
         for interval, versions in intervals_to_generate.items():
             date_from, date_to = interval

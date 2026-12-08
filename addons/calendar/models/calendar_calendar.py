@@ -119,9 +119,9 @@ class CalendarCalendar(models.Model):
         owner_records = self.env['calendar.user'].search([
             ('access_role', '=', 'owner'),
             ('calendar_id', 'in', self.ids),
-        ])
+        ]).grouped('calendar_id')
         for calendar in self:
-            calendar.owner_id = owner_records.filtered(lambda l: l.calendar_id.id == calendar.id).user_id.id
+            calendar.owner_id = owner_records.get(calendar, self.env['calendar.user']).user_id.id
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_primary(self):

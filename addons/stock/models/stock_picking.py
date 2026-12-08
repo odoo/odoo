@@ -1436,12 +1436,13 @@ class StockPicking(models.Model):
         backorders = self.env['stock.picking']
         bo_to_assign = self.env['stock.picking']
         pickings_to_detach = self.env['stock.picking'].browse(self.env.context.get('pickings_to_detach'))
+        picking2backorder_moves = backorder_moves.grouped('picking_id') if backorder_moves else {}
         for picking in self:
             # Avoid inconsistencies in states of the same batch when validating a single picking in a batch.
             if picking.batch_id and picking.state != 'done' and any(p not in self for p in picking.batch_id.picking_ids - pickings_to_detach):
                 picking.batch_id = None
             if backorder_moves:
-                moves_to_backorder = backorder_moves.filtered(lambda m: m.picking_id == picking)
+                moves_to_backorder = picking2backorder_moves.get(picking, self.env['stock.move'])
             else:
                 moves_to_backorder = picking._get_moves_to_backorder()
             moves_to_backorder._recompute_state()

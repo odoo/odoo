@@ -74,10 +74,10 @@ class SaleOrder(models.Model):
     @api.depends("order_line")
     def _compute_website_order_line(self):
         # group saler.order.line to prefetch all in one query
-        order_lines = self.env["sale.order.line"].search_fetch([("order_id", "in", self.ids)])
+        order2lines = self.env["sale.order.line"].search_fetch([("order_id", "in", self.ids)]).grouped('order_id')
         for order in self:
-            order.website_order_line = order_lines.filtered(
-                lambda sol: sol.order_id == order and sol._show_line_in_cart()
+            order.website_order_line = order2lines.get(order, self.env["sale.order.line"]).filtered(
+                lambda sol: sol._show_line_in_cart()
             )
 
     @api.depends("order_line.price_total", "order_line.price_subtotal")

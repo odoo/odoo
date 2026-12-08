@@ -23,16 +23,12 @@ class AccountMove(models.Model):
         )
 
     def _l10n_fr_pdp_set_late_payment_penalties_rate(self):
-        moves_by_company_and_period = {}
+        moves_by_company_and_period = self.filtered(lambda move: move._l10n_fr_pdp_is_late_payment_penalties_applicable()).grouped(
+            lambda move: (move.company_id, move.company_id._l10n_fr_pdp_get_semester_start(move.invoice_date))
+        )
         periods_by_company = {}
-        for move in self:
-            if not move._l10n_fr_pdp_is_late_payment_penalties_applicable():
-                continue
-            period_start = move.company_id._l10n_fr_pdp_get_semester_start(move.invoice_date)
-            key = (move.company_id, period_start)
-            moves_by_company_and_period.setdefault(key, self.env['account.move'])
-            moves_by_company_and_period[key] |= move
-            periods_by_company.setdefault(move.company_id, set()).add(period_start)
+        for company, period_start in moves_by_company_and_period:
+            periods_by_company.setdefault(company, set()).add(period_start)
 
         rates_by_company = {
             company: company._l10n_fr_pdp_get_late_payment_penalties_rates(period_starts)

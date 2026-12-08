@@ -74,13 +74,13 @@ class HrVersion(models.Model):
             ('state', '=', 'validate'),
         ])
 
-        attendances = self.env['hr.attendance'].sudo().search([
+        employee2attendance = self.env['hr.attendance'].sudo().search([
             ('employee_id', 'in', self.employee_id.ids),
             ('check_in', '<=', end_dt.replace(tzinfo=None)),
             ('check_out', '>=', start_dt.replace(tzinfo=None)),
             ('check_out', '!=', False),
             ('state', '=', 'validated'),
-        ])
+        ]).grouped('employee_id')
 
         knocked_raw = defaultdict(list)
         time_on_raw = defaultdict(list)
@@ -101,7 +101,7 @@ class HrVersion(models.Model):
             tz = ZoneInfo(version._get_tz())
             rid = version.employee_id.resource_id.id
             default_wet_id = version._get_default_work_entry_type_id()
-            emp_atts = attendances.filtered(lambda a: a.employee_id == version.employee_id)
+            emp_atts = employee2attendance.get(version.employee_id, self.env['hr.attendance'])
 
             raw_att = []
             att_by_range = {}
