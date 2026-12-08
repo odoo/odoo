@@ -69,8 +69,16 @@ class AuthPasskeyKey(models.Model):
     @api.model
     def _get_allowed_origins(self):
         base_url = url_parse(self.get_base_url()).replace(path='').to_url()
+<<<<<<< 3851ec14d5b5cd9e1c1755ffac81bf76848d416b
         additional_origins_str = self.env['ir.config_parameter'].sudo().get_str('auth_passkey.additional_origins', '')
         additional_origins = [origin for origin in additional_origins_str.split(';') if origin]
+||||||| 552a6a3febf3d036b14196725fde9366c8686076
+        additional_origins_str = self.env['ir.config_parameter'].sudo().get_param('auth_passkey.additional_origins', '')
+        additional_origins = [origin for origin in additional_origins_str.split(';') if origin]
+=======
+        additional_origins_str = self.env['ir.config_parameter'].sudo().get_param('auth_passkey.additional_origins', '')
+        additional_origins = [origin.strip() for origin in additional_origins_str.split(',') if origin]
+>>>>>>> 0fbebda228e6a33321e9a7a46c41c374d5376ddd
         return [base_url, *_VALID_APK_KEY_HASHES, *additional_origins]
 
     @api.model
