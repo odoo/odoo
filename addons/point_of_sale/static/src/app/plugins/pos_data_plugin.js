@@ -633,7 +633,13 @@ export class PosDataPlugin extends Plugin {
 
     async syncInitialData(data, localData) {
         await this.cleanLocalData(data, localData);
-        this.synchronizeServerDataInIndexedDB(localData);
+        // The server only sends the records missing or outdated in the cache: the other ones
+        // are already stored, and the removed ones were deleted by cleanLocalData.
+        const updatedData = {};
+        for (const [model, values] of Object.entries(data)) {
+            updatedData[model] = values.records;
+        }
+        this.synchronizeServerDataInIndexedDB(updatedData);
     }
 
     async cleanOldModels(localData, data) {

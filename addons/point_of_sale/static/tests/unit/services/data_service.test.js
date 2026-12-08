@@ -211,6 +211,34 @@ describe("local persistence", () => {
     });
 });
 
+describe("initial loading", () => {
+    test("only the records sent by the server are written in the cache", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        const written = [];
+        patch(data, {
+            async synchronizeServerDataInIndexedDB(serverData) {
+                written.push(serverData);
+            },
+        });
+        const localData = {
+            "res.partner": [
+                { id: 1, name: "Up to date" },
+                { id: 2, name: "Outdated" },
+                { id: 3, name: "Removed" },
+            ],
+        };
+        const serverData = {
+            "res.partner": { records: [{ id: 2, name: "Updated" }], to_remove: [3] },
+        };
+
+        await data.syncInitialData(serverData, localData);
+
+        expect(written).toEqual([{ "res.partner": [{ id: 2, name: "Updated" }] }]);
+        expect(localData["res.partner"].map((r) => r.id)).not.toInclude(3);
+    });
+});
+
 describe("offline operations queue", () => {
     // ORM operations made offline wait in network.unsyncData until syncData replays them
     const queueOfflineWrite = async (store, values) => {
