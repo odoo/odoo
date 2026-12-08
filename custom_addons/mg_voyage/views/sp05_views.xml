@@ -1,0 +1,50 @@
+<odoo>
+    <record id="voyage_form_sp05" model="ir.ui.view">
+        <field name="name">mg.voyage.form.sp05</field>
+        <field name="model">mg.voyage</field>
+        <field name="inherit_id" ref="mg_voyage.voyage_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group/group/field[@name='vessel_id']" position="after">
+                <field name="voyage_type" readonly="state not in ['draft', 'planned', 'rejected']"/>
+            </xpath>
+            <xpath expr="//field[@name='noon_report_ids']/list" position="replace">
+                <list>
+                    <field name="company_id" column_invisible="True"/>
+                    <field name="reported_at"/>
+                    <field name="report_type"/>
+                    <field name="event_id"/>
+                    <field name="port_id"/>
+                    <field name="distance_nm"/>
+                    <field name="forecast_eta"/>
+                </list>
+            </xpath>
+            <xpath expr="//field[@name='noon_report_ids']" position="inside">
+                <form string="Operational Report">
+                    <sheet>
+                        <group>
+                            <group><field name="company_id" groups="base.group_multi_company"/>
+                                <field name="voyage_id" readonly="1"/>
+                                <field name="reported_at"/><field name="report_type"/>
+                                <field name="event_id" domain="[('voyage_id', '=', voyage_id)]"/>
+                                <field name="port_id"/><field name="forecast_eta"/></group>
+                            <group><field name="position_recorded"/>
+                                <field name="latitude"/><field name="longitude"/>
+                                <field name="sailing_hours"/><field name="distance_nm"/>
+                                <field name="speed_knots"/><field name="fuel_consumed_tonnes"/>
+                                <field name="rob_tonnes"/><field name="fuel_received_tonnes"/></group>
+                        </group>
+                        <group><field name="weather_note"/><field name="equipment_note"/><field name="remarks"/></group>
+                    </sheet>
+                </form>
+            </xpath>
+        </field>
+    </record>
+    <record id="voyage_list_sp05" model="ir.ui.view">
+        <field name="name">mg.voyage.list.sp05</field>
+        <field name="model">mg.voyage</field>
+        <field name="inherit_id" ref="mg_voyage.voyage_list"/>
+        <field name="arch" type="xml">
+            <field name="vessel_id" position="after"><field name="voyage_type" optional="show"/></field>
+        </field>
+    </record>
+</odoo>

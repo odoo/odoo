@@ -777,11 +777,15 @@
       "phase": "MG-SP05",
       "module": "mg_voyage",
       "model": "mg.voyage / leg / planned port call",
-      "business_rule": "Laden/ballast/multiport/positioning/commercial/technical/internal voyage types do not collapse leg/port states into one general state.",
+      "business_rule": "Laden/ballast/multiport/positioning/commercial/technical/internal voyage types do not collapse leg/port states into one general state. Increment 01 adds classification to the existing voyage; leg and port state history remain pending.",
       "acceptance": "Itinerary ETA/ETD/ATA/ATD and status history remain independently traceable.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestSP05Reports.test_legacy_noon_and_voyage_identity"
+      ],
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp05_increment01.md"
+      ]
     },
     {
       "id": "MG-REQ-12-003",
@@ -803,11 +807,20 @@
       "phase": "MG-SP05",
       "module": "mg_voyage",
       "model": "mg.voyage.noon.report / planned report extension",
-      "business_rule": "Noon/departure/arrival/in-port/load/discharge/bunker/delay/sea-passage/technical reports capture vessel/voyage/time/position/distance/speed/hours/fuel/ROB/weather/equipment/ETA/remarks.",
+      "business_rule": "Noon/departure/arrival/in-port/load/discharge/bunker/delay/sea-passage/technical reports capture vessel/voyage/time/position/distance/speed/hours/fuel/ROB/weather/equipment/ETA/remarks. Increment 01 adds typed operational reports and explicit event links; complete versioning and assurance remain pending.",
       "acceptance": "Each report type validates required operational fields and links operational consequences explicitly.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestSP05Reports.test_departure_requires_matching_event",
+        "TestSP05Reports.test_event_cross_voyage_and_chronology",
+        "TestSP05Reports.test_event_clock_guard",
+        "TestSP05Reports.test_typed_report_payloads",
+        "TestSP05Reports.test_invalid_quantities_and_eta",
+        "TestSP05Reports.test_context_default_cannot_skip_validation"
+      ],
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp05_increment01.md"
+      ]
     },
     {
       "id": "MG-REQ-13-002",

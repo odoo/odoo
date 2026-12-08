@@ -77,3 +77,8 @@ land addons are preserved for data compatibility but are outside the new suite.
 - Post-fix downpayments and in-place financial reapproval are not delivered; fail closed.
 
 - Native standard-model overrides must preserve JSON-2 keyword signatures (`write(self, vals)` for CRM/Sales/attachments). Custom approval sources retain their documented typed interface.
+
+
+## SP05 increment 01
+
+Development has started; see `docs/sp05_increment01.md`. Preserve existing voyage and noon report IDs, approval authority, company/vessel restrictions and the SP04 common-code baseline. The new increment is unverified until actual CI results exist. Do not claim SP05 complete; implement independent port/leg clocks and versioned readiness/forecast/closure evidence in follow-up increments. No production deployment.
