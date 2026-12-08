@@ -217,8 +217,9 @@ const viewPropsType = t.object(viewProps);
 
 /**
  * Provides the plugin of a view (see `ViewPlugin`) to the controller of the
- * view and the components below it, then renders the controller, with the props
- * it gets from `View`. `View` renders a subclass that sets `Plugin`.
+ * view and the components below it, with the description of the view and the
+ * search, then renders the controller. `View` renders a subclass that sets
+ * `Plugin`.
  */
 class ViewPluginProvider extends Component {
     static template = "web.ViewPluginProvider";
@@ -229,7 +230,7 @@ class ViewPluginProvider extends Component {
 
     setup() {
         const { Plugin } = /** @type {typeof ViewPluginProvider} */ (this.constructor);
-        providePlugins([Plugin], { props: this.props });
+        providePlugins([Plugin], { descr: this.props.descr, search: this.props });
         this.Controller = Plugin.Controller;
     }
 }
@@ -496,7 +497,7 @@ export class View extends Component {
                     static Plugin = ViewPluginClass;
                 }
             );
-            this.componentProps.set(viewProps);
+            this.componentProps.set({ descr: viewProps });
         } else {
             this.Controller.set(descr.Controller);
             this.componentProps.set(descr.props?.(viewProps, descr, this.env.config) ?? viewProps);

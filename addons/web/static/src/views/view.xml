@@ -15,7 +15,13 @@
   </t>
 
   <t t-name="web.ViewPluginProvider">
-      <t t-component="this.Controller" t-props="this.props"/>
+      <t t-component="this.Controller"
+        t-props="this.props.descr"
+        context="this.props.context"
+        domain="this.props.domain"
+        groupBy="this.props.groupBy"
+        orderBy="this.props.orderBy"
+        display="this.props.display"/>
   </t>
 
 </templates>

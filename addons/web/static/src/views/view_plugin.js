@@ -1,42 +1,61 @@
-import { Component, computed, Plugin, Registry, t, useConfig, usePlugin } from "@odoo/owl";
+import {
+    Component,
+    computed,
+    onWillStart,
+    Plugin,
+    Registry,
+    t,
+    useConfig,
+    useOnChange,
+    usePlugin,
+} from "@odoo/owl";
 import { Model } from "@web/model/model";
+import { useEnv } from "@web/owl2/utils";
+import { SEARCH_KEYS } from "@web/search/with_search/with_search";
 
 /**
- * A view, as a plugin: the definition of a view type such as "hierarchy",
- * shared by the controller of the view and every component below it.
+ * The description of a view, as `View` computes it from the action and the
+ * server. It doesn't change: a view loaded again gets a new plugin.
+ */
+export const viewDescrType = t.object({
+    resModel: t.string(),
+    arch: t.instanceOf(Element),
+    fields: t.object(),
+    relatedModels: t.object().optional(),
+    info: t.object(),
+    className: t.string(),
+    searchMenuTypes: t.array(t.string()),
+    useSampleModel: t.boolean(),
+    buttonTemplate: t.string().optional(),
+    state: t.object().optional(),
+    globalState: t.object().optional(),
+    createRecord: t.function().optional(),
+    selectRecord: t.function().optional(),
+    updateActionState: t.function().optional(),
+    limit: t.number().optional(),
+    resId: t.or([t.number(), t.boolean()]).optional(),
+    resIds: t.array().optional(),
+    noBreadcrumbs: t.boolean().optional(),
+});
+
+/**
+ * The search of a view. It is reactive: it follows the search.
+ */
+export const viewSearchType = t.object({
+    context: t.object(),
+    domain: t.array(),
+    groupBy: t.array(t.string()),
+    orderBy: t.array(t.object()),
+});
+
+/**
+ * Abstract view. Each view type extends it, implements `parseArch` and
+ * registers itself in `viewRegistry`. `View` provides it above the controller,
+ * and components get it with `useView()`. Subclasses keep the `ViewPlugin` id,
+ * so `useView()` finds the current view whatever its class.
  *
- * This class is abstract: each view type extends it, and registers its class in
- * `viewRegistry` under the view type, or under a js_class. The `View` component looks
- * there first, then in the legacy registry of view descriptors. For a view
- * plugin, it provides the plugin to the controller of the view and to the
- * components below it, which get it with `useView()`.
- *
- * Every view plugin keeps the id of `ViewPlugin`, so that `useView()`, that is
- * `usePlugin(ViewPlugin)`, gets the plugin of the current view, whatever its
- * class.
- *
- * The static properties are the classes of the view, and what `View` reads
- * before the plugin is created, as it does from a legacy view descriptor:
- * `Controller` is the component `View` renders, `Renderer` and `Model` are the
- * ones the controller uses, and `searchMenuTypes`, `display`, `SearchModel`,
- * `canOrderByCount`, `hideCustomGroupBy`, `hideDateSearchItems`, `ControlPanel`
- * and `SearchPanel` are optional. The instance takes the place of the `props`
- * function of a descriptor: it computes what the components of the view need
- * from the props of the view, in `this.props`. Each view plugin implements
- * `parseArch`, which gives `archInfo`.
- *
- *     class HierarchyViewPlugin extends ViewPlugin {
- *         static type = "hierarchy";
- *         static Controller = HierarchyController;
- *         static Renderer = HierarchyRenderer;
- *         static Model = HierarchyModel;
- *
- *         parseArch() {
- *             const xmlDoc = this.props.arch;
- *             return { parentFieldName: xmlDoc.getAttribute("parent_field") || "parent_id" };
- *         }
- *     }
- *     viewRegistry.add("hierarchy", HierarchyViewPlugin);
+ * It creates the model of the view and loads it before the controller is
+ * created, then again when the search changes.
  */
 export class ViewPlugin extends Plugin {
     static id = "ViewPlugin";
@@ -46,29 +65,59 @@ export class ViewPlugin extends Plugin {
     static Renderer = Component;
     static Model = Model;
 
-    /**
-     * The props of the view: the ones `View` computes for the view (`arch`,
-     * `fields`, `resModel`, ...), and the ones of the search (`context`,
-     * `domain`, `groupBy`, `orderBy`, `display`), which follow the search.
-     *
-     * @type {Record<string, any>}
-     */
-    props = useConfig("props");
+    descr = useConfig("descr", viewDescrType);
+    search = useConfig("search", viewSearchType);
+
+    /** The template of the buttons of the control panel. */
+    buttonTemplate = "";
 
     /**
-     * The arch of the view, as `parseArch` parses it. It is parsed again when a
-     * prop that `parseArch` reads changes.
+     * The arch of the view, as `parseArch` parses it.
      */
     archInfo = computed(() => this.parseArch());
 
     /**
-     * Parses the arch of the view, `this.props.arch`, into what the components
+     * Parses the arch of the view, `this.descr.arch`, into what the components
      * of the view need. Each view plugin implements it.
      *
      * @returns {any} the value of `archInfo`
      */
+    setup() {
+        if (this.descr.buttonTemplate) {
+            this.buttonTemplate = this.descr.buttonTemplate;
+        }
+
+        const { Model } = /** @type {typeof ViewPlugin} */ (this.constructor);
+        this.model = new Model(useEnv(), this.modelParams());
+
+        const getSearchParams = () =>
+            Object.fromEntries(SEARCH_KEYS.map((key) => [key, this.search[key]]));
+        onWillStart(async () => {
+            await this.model.load(getSearchParams());
+            this.model.whenReady.resolve();
+        });
+        useOnChange(
+            () => SEARCH_KEYS.map((key) => this.search[key]),
+            async () => {
+                await this.model.load(getSearchParams());
+                // render the view with the new data
+                this.model.bus.trigger("update");
+            },
+            { initialRun: false }
+        );
+    }
+
     parseArch() {
         throw new Error(`${this.constructor.name} does not implement parseArch`);
+    }
+
+    /**
+     * The params of the model of the view.
+     *
+     * @returns {Record<string, any>}
+     */
+    modelParams() {
+        return {};
     }
 }
 

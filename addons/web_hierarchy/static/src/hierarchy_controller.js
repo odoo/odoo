@@ -26,7 +26,8 @@ export class HierarchyController extends Component {
     rootRef = signal.ref();
 
     setup() {
-        this.model = this.view.model;
+        /** @type {import("./hierarchy_model").HierarchyModel} */
+        this.model = /** @type {any} */ (this.view.model);
         const scope = useScope();
         useListener(this.model.bus, "update", () => scope.render(true));
         useViewButtons(this.rootRef, {
