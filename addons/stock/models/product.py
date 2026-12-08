@@ -840,7 +840,7 @@ class ProductTemplate(models.Model):
         ('quantity', 'By Quantity'),
         ('lot', 'By Lots'),
         ('serial', 'By Unique Serial Number')],
-        string="Tracking", required=True,
+        string="Tracking", ui_required=True,
         compute='_compute_store_by', inverse='_set_store_by', search='_search_store_by',
         help="Ensure the traceability of a storable product in your warehouse.")
     lot_sequence_id = fields.Many2one(

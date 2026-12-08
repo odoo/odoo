@@ -47,7 +47,7 @@ class FleetVehicleModel(models.Model):
     doors = fields.Integer(string='Number of Doors', tracking=True,
         help="Specifies the total number of doors, including the truck and hatch doors, if applicable.")
     default_co2 = fields.Float('CO₂ Emissions', tracking=True)
-    co2_emission_unit = fields.Selection([('g/km', 'g/km'), ('g/mi', 'g/mi')], compute='_compute_co2_emission_unit', required=True)
+    co2_emission_unit = fields.Selection([('g/km', 'g/km'), ('g/mi', 'g/mi')], compute='_compute_co2_emission_unit', ui_required=True)
     co2_standard = fields.Char(string="Emission Standard", tracking=True,
         help='''Emission Standard specifies the regulatory test procedure or \
             guideline under which a vehicle's emissions are measured.''')

@@ -8,7 +8,7 @@ class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     internal_project_id = fields.Many2one(
-        related='company_id.internal_project_id', required=True, string="Internal Project",
+        related='company_id.internal_project_id', ui_required=True, string="Internal Project",
         ui_domain="[('company_id', '=', company_id), ('is_template', '=', False)]", readonly=False,
         help="The default project used when automatically generating timesheets via time off requests."
              " You can specify another project on each time type individually.")

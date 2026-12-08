@@ -20,7 +20,7 @@ class ResConfigSettings(models.TransientModel):
     timesheet_encode_method = fields.Selection([
         ('hours', 'Hours / Minutes'),
         ('days', 'Days / Half-Days'),
-    ], string='Encoding Method', compute="_compute_timesheet_encode_method", inverse="_inverse_timesheet_encode_method", required=True)
+    ], string='Encoding Method', compute="_compute_timesheet_encode_method", inverse="_inverse_timesheet_encode_method", ui_required=True)
 
     @api.depends('company_id')
     def _compute_timesheet_encode_method(self):

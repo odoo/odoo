@@ -15,7 +15,7 @@ class HrHeadcountLine(models.Model):
     currency_id = fields.Many2one(related='version_id.currency_id', string='Currency')
     wage_on_payroll = fields.Monetary(string='Wage On Payroll', currency_field='currency_id', compute='_compute_wage_on_payroll',
         groups='hr.group_hr_manager')
-    employee_id = fields.Many2one(related="version_id.employee_id", required=True, readonly=True)
+    employee_id = fields.Many2one(related="version_id.employee_id", ui_required=True, readonly=True)
     employee_type = fields.Many2one(related='version_id.employee_type_id', string='Employee Type')
 
     @api.depends('version_id')

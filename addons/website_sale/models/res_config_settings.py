@@ -75,7 +75,7 @@ class ResConfigSettings(models.TransientModel):
         compute="_compute_account_on_checkout",
         inverse="_inverse_account_on_checkout",
         readonly=False,
-        required=True,
+        ui_required=True,
     )
     ecommerce_access = fields.Selection(related="website_id.ecommerce_access", readonly=False)
     default_allow_out_of_stock_order = fields.Boolean(

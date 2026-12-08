@@ -132,7 +132,7 @@ class TestUnstoredInheritsParent(models.Model):
         compute='_compute_child_id',
         search='_search_child_id',
         ondelete='cascade',
-        required=True,
+        ui_required=True,
         store=False,
         compute_sudo=True,
         groups="base.group_system",

@@ -78,7 +78,7 @@ class ResUsers(models.Model):
         [('default', 'Default')],
         "Outgoing Mail Server Type",
         compute='_compute_outgoing_mail_server_id',
-        required=True,
+        ui_required=True,
         default='default',
     )
     has_external_mail_server = fields.Boolean(compute='_compute_has_external_mail_server', compute_sudo=True)

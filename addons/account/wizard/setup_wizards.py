@@ -14,10 +14,10 @@ class AccountFinancialYearOp(models.TransientModel):
     company_id = fields.Many2one(comodel_name='res.company', required=True)
     opening_move_posted = fields.Boolean(string='Opening Move Posted', compute='_compute_opening_move_posted')
     opening_date = fields.Date(string='Opening Date', ui_required=True, related='company_id.account_opening_date', help="Date from which the accounting is managed in Odoo. It is the date of the opening entry.", readonly=False)
-    fiscalyear_last_day = fields.Integer(related="company_id.fiscalyear_last_day", required=True, readonly=False,
+    fiscalyear_last_day = fields.Integer(related="company_id.fiscalyear_last_day", ui_required=True, readonly=False,
                                          help="The last day of the month will be used if the chosen day doesn't exist.")
     fiscalyear_last_month = fields.Selection(related="company_id.fiscalyear_last_month", readonly=False,
-                                             required=True,
+                                             ui_required=True,
                                              help="The last day of the month will be used if the chosen day doesn't exist.")
     company_vat_disabled = fields.Boolean(related="company_id.vat_disabled", readonly=False)
 
@@ -111,7 +111,7 @@ class AccountSetupBankManualConfig(models.TransientModel):
     )
     num_journals_without_account_bank = fields.Integer(default=lambda self: self._number_unlinked_journal('bank'))
     num_journals_without_account_credit = fields.Integer(default=lambda self: self._number_unlinked_journal('credit'))
-    company_id = fields.Many2one('res.company', required=True, compute='_compute_company_id')
+    company_id = fields.Many2one('res.company', ui_required=True, compute='_compute_company_id')
 
     def _number_unlinked_journal(self, journal_type):
         return self.env['account.journal'].search_count([

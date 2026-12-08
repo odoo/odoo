@@ -26,7 +26,7 @@ class AccountAutomaticEntryWizard(models.TransientModel):
     company_currency_id = fields.Many2one('res.currency', related='company_id.currency_id')
     percentage = fields.Float("Percentage", compute='_compute_percentage', readonly=False, store=True, help="Percentage of each line to execute the action on.")
     total_amount = fields.Monetary(compute='_compute_total_amount', store=True, readonly=False, currency_field='company_currency_id', help="Total amount impacted by the automatic entry.")
-    journal_id = fields.Many2one('account.journal', required=True, readonly=False, string="Journal",
+    journal_id = fields.Many2one('account.journal', ui_required=True, readonly=False, string="Journal",
         check_company=True,
         ui_domain="[('type', '=', 'general')]",
         compute="_compute_journal_id",
