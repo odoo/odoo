@@ -1,4 +1,5 @@
 import { Component, onMounted, onWillDestroy, proxy, signal, useProps, t } from "@odoo/owl";
+import { useGridNavigation } from "@web/core/navigation/grid_navigation";
 import { useService } from "@web/core/utils/hooks";
 import { Tooltip } from "@web/core/tooltip/tooltip";
 import { closestScrollableY, getScrollingElement, isScrollableY } from "@web/core/utils/scrolling";
@@ -7,7 +8,6 @@ import { closest } from "@web/core/utils/ui";
 import { useDragAndDrop } from "@html_editor/utils/drag_and_drop";
 import { getCSSVariableValue } from "@html_editor/utils/formatting";
 import { useSnippets } from "@html_builder/snippets/snippet_service";
-import { useMatrixKeyNavigation } from "@html_builder/utils/keyboard_navigation";
 import { Snippet } from "./snippet";
 import { CustomInnerSnippet } from "./custom_inner_snippet";
 
@@ -43,11 +43,16 @@ export class BlockTab extends Component {
         // Needed to avoid race condition in tours.
         this.state = proxy({ ongoingInsertion: false });
 
-        this.onSnippetKeydown = useMatrixKeyNavigation(
-            () => [this.groupSnippetsContainer(), this.innerSnippetsContainer()],
-            ".o_snippet",
-            ".o_snippet_thumbnail_area, .o_install_btn"
-        );
+        useGridNavigation({
+            target: this.groupSnippetsContainer,
+            cells: ".o_snippet",
+            focusTarget: ".o_snippet_thumbnail_area, .o_install_btn",
+        });
+        useGridNavigation({
+            target: this.innerSnippetsContainer,
+            cells: ".o_snippet",
+            focusTarget: ".o_snippet_thumbnail_area, .o_install_btn",
+        });
 
         onMounted(() => {
             this.makeSnippetDraggable();

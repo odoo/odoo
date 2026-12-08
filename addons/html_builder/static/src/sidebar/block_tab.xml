@@ -15,7 +15,6 @@
                     <Snippet snippet="snippet"
                              snippetModel="this.snippetModel"
                              onClickHandler="() => this.onSnippetGroupClick(snippet)"
-                             onSnippetKeydown="this.onSnippetKeydown"
                              disabledTooltip="disabledGroupTooltip"/>
                 </t>
             </div>
@@ -43,7 +42,6 @@
                     <Snippet snippet="snippet"
                              snippetModel="this.snippetModel"
                              onClickHandler.bind="this.showSnippetTooltip"
-                             onSnippetKeydown="this.onSnippetKeydown"
                              disabledTooltip="disabledBlockTooltip"/>
                 </t>
             </div>
