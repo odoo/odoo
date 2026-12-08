@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo import api, models
+from odoo import api, fields, models
+
+from odoo.addons.l10n_in.models.account_payment import L10N_IN_TDS_DEDUCTION_SELECTION
 
 
 class AccountPaymentRegister(models.TransientModel):
@@ -23,9 +25,24 @@ class AccountPaymentRegister(models.TransientModel):
                 res['withhold'] = 'withhold'
         return res
 
+    l10n_in_tds_deduction = fields.Selection(
+        selection=L10N_IN_TDS_DEDUCTION_SELECTION,
+        string="TDS Deduction",
+        compute='_compute_l10n_in_tds_deduction',
+    )
+
     @api.depends('withhold')
     def _compute_journal_id(self):
         super()._compute_journal_id()
         for wizard in self:
             if wizard.company_id.account_fiscal_country_id.code == 'IN' and wizard.withhold == 'withhold' and wizard.company_id.l10n_in_withholding_journal_id:
                 wizard.journal_id = wizard.company_id.l10n_in_withholding_journal_id
+
+    @api.depends('withhold')
+    def _compute_l10n_in_tds_deduction(self):
+        for wizard in self:
+            # Show TDS deduction intimation while registering vendor payments with withhold
+            if wizard.partner_type == 'supplier' and wizard.withhold in ('withhold', 'withhold_pay'):
+                wizard.l10n_in_tds_deduction = wizard.partner_id._l10n_in_get_tds_deduction(wizard.company_id.l10n_in_tds_feature)
+            else:
+                wizard.l10n_in_tds_deduction = False

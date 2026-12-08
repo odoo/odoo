@@ -8,6 +8,15 @@
             <field name="withhold" position="attributes">
                 <attribute name="invisible" separator="or" add="can_group_payments and country_code == 'IN'"/>
             </field>
+            <group name="group1" position="inside">
+                <field name="l10n_in_tds_deduction"
+                       invisible="l10n_in_tds_deduction in (False, 'normal')"
+                       nolabel="1"
+                       colspan="2"
+                       decoration-success="l10n_in_tds_deduction == 'lower'"
+                       decoration-danger="l10n_in_tds_deduction == 'higher'"
+                       decoration-warning="l10n_in_tds_deduction == 'no'"/>
+            </group>
         </field>
     </record>
 </odoo>
