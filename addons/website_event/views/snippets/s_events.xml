@@ -57,6 +57,35 @@
         <t t-call="website_event.s_dynamic_snippet_events_single_badge_preview_data"/>
     </t>
 </template>
+<!-- Inner content version of the "Single Event Badge": unlike the snippets
+above, it is not a <section> (which can only be dropped between building
+blocks) and has its own data-snippet so it is recognized as inner content
+without affecting the other events snippets. It keeps the
+`s_event_upcoming_snippet` class to reuse the events interaction and options,
+and the `s_event_event_single_badge` template class so it gets the badge
+template when dropped. -->
+<template id="s_event_badge_dynamic" name="Event Badge">
+    <div data-snippet="s_event_badge_dynamic"
+        class="s_event_badge_dynamic s_event_upcoming_snippet s_event_event_single_badge s_dynamic o_dynamic_snippet_loading"
+        data-custom-template-data='{"events_event_time_active":true, "events_event_location_active":true}'
+        data-number-of-records="1">
+        <div class="s_dynamic_snippet_container">
+            <!-- Kept (hidden) as the dynamic snippet options expect it. -->
+            <div class="d-none s_dynamic_snippet_title oe_unremovable oe_unmovable s_col_no_resize"/>
+            <div class="s_dynamic_snippet_content oe_unremovable oe_unmovable o_not_editable s_col_no_resize">
+                <div class="css_non_editable_mode_hidden">
+                    <div class="missing_option_warning alert alert-info fade show d-none d-print-none rounded-0">
+                        Your Dynamic Snippet will be displayed here... This message is displayed because you did not provide enough options to retrieve its content.<br/>
+                    </div>
+                </div>
+                <!-- No preview data here: inner content is dropped from the
+                sidebar, not from the snippet dialog, so the `.s_dialog_preview`
+                would never be removed and would prevent the actual rendering. -->
+                <div class="dynamic_snippet_template"/>
+            </div>
+        </div>
+    </div>
+</template>
 <template id="s_events_single_aside" name="Single Event Aside">
     <t t-set="is_single_record" t-value="True"/>
     <t t-set="snippet_extra_classes" t-value="'s_event_event_single_aside'"/>
@@ -268,10 +297,10 @@
                     </t>
                     <strong class="text-nowrap" t-field="record.name"/>
                     <span class="text-muted text-nowrap">
-                        <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/>
-                        <span t-if="events_event_time_active" class="s_events_event_time">
+                        <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'medium', 'tz_name': record.date_tz}"/>
+                        <!-- <span t-if="events_event_time_active" class="s_events_event_time">
                             - <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'hide_seconds': 'true', 'tz_name': record.date_tz}"/>
-                        </span>
+                        </span> -->
                     </span>
                     <span class="text-primary text-nowrap">Register Now <i class="oi" data-icon="east" role="img" aria-hidden="true"/></span>
                 </span>
