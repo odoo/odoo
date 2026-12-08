@@ -185,8 +185,8 @@ function getInactiveIcons(editingElement) {
 function buildGroupIconEl(editingElement, group) {
     const { dataset } = editingElement;
     const storedFill = dataset[`${group}CustomIconFilled`];
-    // A group with no picked fill keeps its default: filled if active, else hollow.
-    const isFilled = storedFill ? storedFill === "true" : group === "active";
+    // A group with no picked fill renders filled.
+    const isFilled = storedFill !== "false";
     const groupIconEl = document.createElement("i");
     groupIconEl.className = isFilled ? "oi oi-filled" : "oi";
     groupIconEl.dataset.icon = dataset[`${group}CustomIcon`] || getIconType(editingElement);

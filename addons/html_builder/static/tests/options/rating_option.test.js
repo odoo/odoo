@@ -15,8 +15,8 @@ const websiteContent = `
                 <i class="oi oi-filled" data-icon="star" role="presentation" aria-hidden="true"></i>
             </span>
             <span class="s_rating_inactive_icons">
-                <i class="oi" data-icon="star" role="presentation" aria-hidden="true"></i>
-                <i class="oi" data-icon="star" role="presentation" aria-hidden="true"></i>
+                <i class="oi oi-filled" data-icon="star" role="presentation" aria-hidden="true"></i>
+                <i class="oi oi-filled" data-icon="star" role="presentation" aria-hidden="true"></i>
             </span>
         </div>
     </div>`;
@@ -45,13 +45,13 @@ test("change rating score", async () => {
                 </i>
             </span>
             <span class="s_rating_inactive_icons">
-                <i role="presentation" aria-hidden="true" class="oi" data-icon="star" contenteditable="false">
+                <i role="presentation" aria-hidden="true" class="oi oi-filled" data-icon="star" contenteditable="false">
                     &ZeroWidthSpace;
                 </i>
-                <i role="presentation" aria-hidden="true" class="oi" data-icon="star" contenteditable="false">
+                <i role="presentation" aria-hidden="true" class="oi oi-filled" data-icon="star" contenteditable="false">
                     &ZeroWidthSpace;
                 </i>
-                <i role="presentation" aria-hidden="true" class="oi" data-icon="star" contenteditable="false">
+                <i role="presentation" aria-hidden="true" class="oi oi-filled" data-icon="star" contenteditable="false">
                     &ZeroWidthSpace;
                 </i>
             </span>

@@ -49,14 +49,14 @@ test("changing score should update the aria-label", async () => {
     expect(":iframe .s_rating_icons").toHaveAttribute("aria-label", "1 out of 10 stars");
 });
 
-test("standard icons are preserved after score change", async () => {
+test("icons keep their icon and fill after a score change", async () => {
     await setupWebsiteBuilderWithSnippet("s_rating", { loadIframeBundles: true });
     await contains(":iframe .s_rating").click();
 
     await contains("[data-action-id='activeIconsNumber'] input").edit("2");
     expectRating({
         active: { count: 2, isFilled: true },
-        inactive: { count: 3, isFilled: false },
+        inactive: { count: 3, isFilled: true },
     });
 });
 
@@ -98,14 +98,14 @@ test("clicking on a rating icon updates the score and aria-label", async () => {
     await contains(":iframe .s_rating_inactive_icons i:nth-child(1)").click();
     expectRating({
         active: { count: 4, isFilled: true },
-        inactive: { count: 1, isFilled: false },
+        inactive: { count: 1, isFilled: true },
     });
     expect("[data-action-id='activeIconsNumber'] input").toHaveValue(4);
 
     await contains(":iframe .s_rating_active_icons i:nth-child(1)").click();
     expectRating({
         active: { count: 1, isFilled: true },
-        inactive: { count: 4, isFilled: false },
+        inactive: { count: 4, isFilled: true },
     });
     expect("[data-action-id='activeIconsNumber'] input").toHaveValue(1);
 
@@ -113,7 +113,7 @@ test("clicking on a rating icon updates the score and aria-label", async () => {
     await animationFrame();
     expectRating({
         active: { count: 4, isFilled: true },
-        inactive: { count: 1, isFilled: false },
+        inactive: { count: 1, isFilled: true },
     });
     expect("[data-action-id='activeIconsNumber'] input").toHaveValue(4);
 
@@ -121,7 +121,7 @@ test("clicking on a rating icon updates the score and aria-label", async () => {
     await animationFrame();
     expectRating({
         active: { count: 1, isFilled: true },
-        inactive: { count: 4, isFilled: false },
+        inactive: { count: 4, isFilled: true },
     });
     expect("[data-action-id='activeIconsNumber'] input").toHaveValue(1);
 });
@@ -136,7 +136,7 @@ test("clicking the icon of the current score sets the score to 0", async () => {
     await contains(":iframe .s_rating_active_icons i:nth-child(3)").click();
     expectRating({
         active: { count: 0 },
-        inactive: { count: 5, isFilled: false },
+        inactive: { count: 5, isFilled: true },
     });
     expect("[data-action-id='activeIconsNumber'] input").toHaveValue(0);
 
