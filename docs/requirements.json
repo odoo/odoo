@@ -777,14 +777,20 @@
       "phase": "MG-SP05",
       "module": "mg_voyage",
       "model": "mg.voyage / leg / planned port call",
-      "business_rule": "Laden/ballast/multiport/positioning/commercial/technical/internal voyage types do not collapse leg/port states into one general state. Increment 01 adds classification to the existing voyage; leg and port state history remain pending.",
+      "business_rule": "Laden/ballast/multiport/positioning/commercial/technical/internal voyage types do not collapse leg/port states into one general state. Increment 01 adds classification to the existing voyage; leg and port state history remain pending. Increment 02 adds approved port-call plan clocks and actor-stamped actual arrival/departure actions; independent leg clocks and forecast revision history remain pending.",
       "acceptance": "Itinerary ETA/ETD/ATA/ATD and status history remain independently traceable.",
       "test_ids": [
-        "TestSP05Reports.test_legacy_noon_and_voyage_identity"
+        "TestSP05Reports.test_legacy_noon_and_voyage_identity",
+        "TestSP05PortCall.test_plan_snapshot_and_legacy_payload",
+        "TestSP05PortCall.test_schedule_bounds_and_overlap",
+        "TestSP05PortCall.test_direct_clock_and_context_forgery",
+        "TestSP05PortCall.test_approved_plan_freezes_and_actual_clocks_are_independent",
+        "TestVesselScope.test_sp05_port_calls_obey_vessel_scope"
       ],
       "status": "In Progress",
       "evidence": [
-        "docs/sp05_increment01.md"
+        "docs/sp05_increment01.md",
+        "docs/sp05_increment02.md"
       ]
     },
     {

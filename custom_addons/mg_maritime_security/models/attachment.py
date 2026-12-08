@@ -7,7 +7,7 @@ MARITIME_MODELS = frozenset({
     'mg.vessel', 'mg.vessel.history', 'mg.vessel.certificate',
     'mg.vessel.crew.assignment', 'mg.vessel.hold', 'mg.vessel.hatch', 'mg.vessel.crane',
     'mg.voyage', 'mg.voyage.leg', 'mg.voyage.event', 'mg.voyage.cargo',
-    'mg.voyage.noon.report', 'mg.approval.request', 'mg.approval.decision',
+    'mg.voyage.noon.report', 'mg.voyage.port.call', 'mg.approval.request', 'mg.approval.decision',
     'mg.approval.policy', 'mg.approval.policy.version',
     'maintenance.equipment', 'maintenance.request',
 })
