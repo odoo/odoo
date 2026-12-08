@@ -86,4 +86,5 @@
   <field name="model_id" ref="mg_voyage.model_mg_voyage_port_call"/>
   <field name="domain_force">[('voyage_id.vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
 </record>
+<record id="scope_mg_voyage_operation_record" model="ir.rule"><field name="name">Maritime assigned-vessel scope: operational evidence</field><field name="model_id" ref="mg_voyage.model_mg_voyage_operation_record"/><field name="domain_force">[('voyage_id.vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field></record>
 </odoo>

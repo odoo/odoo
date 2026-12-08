@@ -764,11 +764,17 @@
       "phase": "MG-SP05",
       "module": "mg_voyage",
       "model": "mg.voyage",
-      "business_rule": "Preserve stable voyage ID, half-open vessel intervals, server actions and explicit cancel/suspend/reopen.",
+      "business_rule": "Preserve stable voyage ID, half-open vessel intervals, server actions and explicit cancel/suspend/reopen. Existing reservation logic retained; enhanced voyage lifecycle evidence added. Dedicated simultaneous reservation regression is still required.",
       "acceptance": "Overlapping reservations fail under simultaneous DB connections; adjacent voyages succeed.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestVoyage.test_overlap_rejected_on_reservation",
+        "TestVoyage.test_direct_workflow_write_blocked",
+        "TestSP05Operations.test_ballast_lifecycle_leg_and_completion"
+      ],
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp05_increment03.md"
+      ]
     },
     {
       "id": "MG-REQ-12-002",
@@ -777,7 +783,7 @@
       "phase": "MG-SP05",
       "module": "mg_voyage",
       "model": "mg.voyage / leg / planned port call",
-      "business_rule": "Laden/ballast/multiport/positioning/commercial/technical/internal voyage types do not collapse leg/port states into one general state. Increment 01 adds classification to the existing voyage; leg and port state history remain pending. Increment 02 adds approved port-call plan clocks and actor-stamped actual arrival/departure actions; independent leg clocks and forecast revision history remain pending.",
+      "business_rule": "Laden/ballast/multiport/positioning/commercial/technical/internal voyage types do not collapse leg/port states into one general state. Increment 01 adds classification to the existing voyage; leg and port state history remain pending. Increment 02 adds approved port-call plan clocks and actor-stamped actual arrival/departure actions; independent leg clocks and forecast revision history remain pending. Increment 03 adds independent leg clocks and append-only forecast records.",
       "acceptance": "Itinerary ETA/ETD/ATA/ATD and status history remain independently traceable.",
       "test_ids": [
         "TestSP05Reports.test_legacy_noon_and_voyage_identity",
@@ -785,12 +791,15 @@
         "TestSP05PortCall.test_schedule_bounds_and_overlap",
         "TestSP05PortCall.test_direct_clock_and_context_forgery",
         "TestSP05PortCall.test_approved_plan_freezes_and_actual_clocks_are_independent",
-        "TestVesselScope.test_sp05_port_calls_obey_vessel_scope"
+        "TestVesselScope.test_sp05_port_calls_obey_vessel_scope",
+        "TestSP05Operations.test_ballast_lifecycle_leg_and_completion",
+        "TestSP05Operations.test_forecast_is_immutable_and_does_not_change_plan"
       ],
       "status": "In Progress",
       "evidence": [
         "docs/sp05_increment01.md",
-        "docs/sp05_increment02.md"
+        "docs/sp05_increment02.md",
+        "docs/sp05_increment03.md"
       ]
     },
     {
@@ -800,11 +809,19 @@
       "phase": "MG-SP05",
       "module": "mg_voyage",
       "model": "planned voyage budget/forecast/readiness/close",
-      "business_rule": "Distinct budget/forecast/readiness/close evidence links to voyage and analytics.",
+      "business_rule": "Distinct budget/forecast/readiness/close evidence links to voyage and analytics. Increment 03 adds typed immutable, actor-stamped budget/forecast/readiness/exception/close evidence with analytic and currency links; budget approval/balance control and accounting closing are not claimed.",
       "acceptance": "Operational completion differs from financial review; separate records retain revisions and reviewer evidence.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestSP05Operations.test_ballast_lifecycle_leg_and_completion",
+        "TestSP05Operations.test_forecast_is_immutable_and_does_not_change_plan",
+        "TestSP05Operations.test_forged_server_evidence_and_clock_rejected",
+        "TestSP05Operations.test_readiness_failure_can_be_recorded_without_approval_bypass",
+        "TestSP05Operations.test_invalid_forecast_is_rejected"
+      ],
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp05_increment03.md"
+      ]
     },
     {
       "id": "MG-REQ-13-001",
