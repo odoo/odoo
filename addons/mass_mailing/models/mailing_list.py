@@ -381,12 +381,12 @@ class MailingList(models.Model):
                 ])
         contacts_to_subscribe = self.env['mailing.contact']
         contacts_to_unsubscribe = self.env['mailing.contact']
+        updated_subscriptions = (current_opt_in if opt_out else current_opt_out).grouped('contact_id')
         for contact in contacts:
             # do not log if no opt-out / opt-in was actually done
-            if opt_out:
-                updated = current_opt_in.filtered(lambda sub: sub.contact_id == contact).list_id
-            else:
-                updated = current_opt_out.filtered(lambda sub: sub.contact_id == contact).list_id + missing_lists
+            updated = updated_subscriptions.get(contact, self.env['mailing.subscription']).list_id
+            if not opt_out:
+                updated += missing_lists
             if not updated:
                 continue
             if opt_out:
