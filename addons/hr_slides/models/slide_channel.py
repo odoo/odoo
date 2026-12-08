@@ -3,7 +3,6 @@
 from markupsafe import Markup
 
 from odoo import fields, models, _
-from odoo.tools import html2plaintext
 
 
 class SlideChannelPartner(models.Model):
@@ -43,7 +42,7 @@ class SlideChannelPartner(models.Model):
                         'employee_id': employee.id,
                         'name': channel.name,
                         'date_start': fields.Date.today(),
-                        'description': html2plaintext(channel.description),
+                        'description': channel.description,
                         'line_type_id': line_type_id,
                         'course_type': 'elearning',
                         'channel_id': channel.id,
