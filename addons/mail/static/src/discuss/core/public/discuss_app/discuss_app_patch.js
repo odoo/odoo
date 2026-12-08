@@ -1,12 +1,12 @@
 import { Discuss } from "@mail/core/public_web/discuss_app/discuss_app";
-import { useOnChange } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
+import { useOnChange, usePlugin } from "@odoo/owl";
+import { TitlePlugin } from "@web/core/browser/title_plugin";
 import { patch } from "@web/core/utils/patch";
 
 patch(Discuss.prototype, {
     setup() {
         super.setup();
-        this.title = useService("title");
+        this.title = usePlugin(TitlePlugin);
         useOnChange(
             () => [this.thread?.channel?.displayName || this.thread?.displayName],
             (threadName) => {

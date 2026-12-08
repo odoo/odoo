@@ -4,6 +4,7 @@ import { MailPopoutPlugin } from "@mail/core/common/mail_popout_plugin";
 
 import { signal, types, usePlugin } from "@odoo/owl";
 
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { SIZES } from "@web/core/ui/ui_utils";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
@@ -22,7 +23,7 @@ patch(FormRenderer.prototype, {
                 type: types.instanceOf(this.mailStore["mail.thread"]),
             });
         }
-        this.uiService = useService("ui");
+        this.ui = usePlugin(UIPlugin);
         this.mailPopout = usePlugin(MailPopoutPlugin);
     },
     /**
@@ -41,7 +42,7 @@ patch(FormRenderer.prototype, {
         return this.thread().attachmentsInWebClientView.length > 0;
     },
     mailLayout(hasAttachmentContainer) {
-        const xxl = this.uiService.size >= SIZES.XXL;
+        const xxl = this.ui.size() >= SIZES.XXL;
         const hasFile = this.hasFile();
         const hasChatter = !!this.mailStore;
         const hasExternalWindow = !!this.mailPopout.externalWindow;

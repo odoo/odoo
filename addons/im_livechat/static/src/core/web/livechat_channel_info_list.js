@@ -5,10 +5,11 @@ import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { prettifyMessageContent } from "@mail/utils/common/format";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, t, useEffect, useProps } from "@odoo/owl";
+import { Component, t, useEffect, usePlugin, useProps } from "@odoo/owl";
 
 import { startUrl } from "@web/core/browser/router";
 import { rpc } from "@web/core/network/rpc";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
 import { url } from "@web/core/utils/urls";
 
@@ -25,7 +26,7 @@ export class LivechatChannelInfoList extends Component {
         this.ancestors = useAncestors();
         this.actionService = useService("action");
         this.store = useService("mail.store");
-        this.ui = useService("ui");
+        this.ui = usePlugin(UIPlugin);
         useEffect(() => {
             if (this.props.thread.hasFetchedLivechatSessionData) {
                 return;
@@ -54,7 +55,7 @@ export class LivechatChannelInfoList extends Component {
 
     async openVisitorProfile() {
         await this.store.chatHub.initPromise;
-        if (this.ui.isSmall) {
+        if (this.ui.isSmall()) {
             this.props.thread.channel.chatWindow?.fold();
         } else {
             this.props.thread.channel.openChatWindow({ focus: true });

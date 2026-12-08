@@ -72,8 +72,6 @@ export class NavigableList extends Component {
             open: false,
             showLoading: false,
         });
-        this.hotkey = useService("hotkey");
-        this.hotkeysToRemove = [];
         useListener(this.env.pipWindow || window, "keydown", (ev) => this.onKeydown(ev), true);
         onExternalClick(this.rootRef, async (ev) => {
             // Let event be handled by bubbling handlers first.
