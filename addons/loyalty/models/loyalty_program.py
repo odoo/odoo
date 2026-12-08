@@ -588,13 +588,11 @@ class LoyaltyProgram(models.Model):
 
         # Propagate active state to children
         if "active" in vals:
-            for program in self.with_context(active_test=False):
+            for program in self:
                 program.rule_ids.active = program.active
                 program.reward_ids.active = program.active
                 program.communication_plan_ids.active = program.active
-                program.reward_ids.with_context(
-                    active_test=True
-                ).discount_line_product_id.active = program.active
+                program.reward_ids.filtered('active').discount_line_product_id.active = program.active
 
         return res
 
