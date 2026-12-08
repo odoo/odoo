@@ -15,8 +15,7 @@ class IrModelData(models.Model):
         if record.env.context['module'].startswith('theme_'):
             theme_records = self.env['ir.module.module']._theme_model_names.values()
             if record._name in theme_records:
-                # use active_test to also unlink archived models
-                copy_ids = record.with_context(active_test=False).copy_ids
+                copy_ids = record.copy_ids
                 if website_restriction := int(self.env['ir.config_parameter'].sudo().get_int('website.apply_new_theme', 0)):
                     # we are in a website context, see `write()` override of
                     # ir.module.module in website

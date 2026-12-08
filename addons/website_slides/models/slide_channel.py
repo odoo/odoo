@@ -154,10 +154,10 @@ class SlideChannel(models.Model):
     # membership
     channel_partner_ids = fields.One2many(
         'slide.channel.partner', 'channel_id', string='Enrolled Attendees Information',
-        groups='website_slides.group_website_slides_officer', domain=[('member_status', '!=', 'invited')])
+        groups='website_slides.group_website_slides_officer', domain=[('member_status', '!=', 'invited'), ('active', '=', True)])
     channel_partner_all_ids = fields.One2many(
         'slide.channel.partner', 'channel_id', string='All Attendees Information',
-        groups='website_slides.group_website_slides_officer')
+        groups='website_slides.group_website_slides_officer', domain=[('active', '=', True)])
     members_count = fields.Integer('# Enrolled Attendees', compute='_compute_members_counts')
     members_all_count = fields.Integer('# Enrolled or Invited Attendees', compute='_compute_members_counts')
     members_engaged_count = fields.Integer(
@@ -588,7 +588,7 @@ class SlideChannel(models.Model):
         counts the slides_total by counting slides that are already un-archived.
         """
         to_activate = self.filtered(lambda channel: not channel.active)
-        to_activate.with_context(active_test=False).slide_ids.action_unarchive()
+        to_activate.slide_ids.action_unarchive()
         return super(SlideChannel, to_activate).action_unarchive()
 
     # ---------------------------------------------------------
@@ -796,7 +796,7 @@ class SlideChannel(models.Model):
 
     def _add_groups_members(self):
         for channel in self:
-            channel._action_add_members(channel.mapped('enroll_group_ids.all_user_ids.partner_id'))
+            channel._action_add_members(channel.enroll_group_ids.all_user_ids.filtered('active').partner_id)
 
     def _get_earned_karma(self, partner_ids):
         """ Compute the number of karma earned by partners on a channel
