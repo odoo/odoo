@@ -212,25 +212,60 @@ class StockMove(models.Model):
         return res
 
     def _reassign_sale_lines(self, sale_order):
+        """ Link the moves to the lines of `sale_order`, matching them by
+        product and packaging (see `_match_order_lines`). Moves that do not
+        match any line get a new (0 ordered) line, whose delivered quantity is
+        computed from the move.
+        """
         current_order = self.sale_line_id.order_id
-        if len(current_order) <= 1 and current_order != sale_order:
-            ids_to_reset = set()
-            if not sale_order:
-                ids_to_reset.update(self.ids)
-            else:
-                line_ids_by_product = dict(self.env['sale.order.line']._read_group(
-                    domain=[('order_id', '=', sale_order.id), ('product_id', 'in', self.product_id.ids)],
-                    aggregates=['id:array_agg'],
-                    groupby=['product_id']
-                ))
-                for move in self:
-                    if line_id := line_ids_by_product.get(move.product_id, [])[:1]:
-                        move.sale_line_id = line_id[0]
-                    else:
-                        ids_to_reset.add(move.id)
+        if len(current_order) > 1 or current_order == sale_order:
+            return
+        if not sale_order:
+            self.sale_line_id = False
+            return
+        lines = sale_order.order_line.filtered(lambda l: not l.display_type and l.product_id in self.product_id)
+        picking_types = self.picking_type_id
 
-            if ids_to_reset:
-                self.env['stock.move'].browse(ids_to_reset).sale_line_id = False
+        def get_remaining_qty(line):
+            # Quantity already covered by other moves of the same step (multi-steps
+            # moves of a chain all share the same sale line).
+            other_moves = line.move_ids.filtered(
+                lambda m: m not in self and m.state != 'cancel' and m.picking_type_id in picking_types)
+            return line.product_uom_id._compute_quantity(line.product_uom_qty, line.product_id.uom_id) \
+                - sum(other_moves.mapped('product_qty'))
+
+        matching = self._match_order_lines(lines, lambda l: l.product_uom_id, get_remaining_qty)
+        for move in self:
+            move.sale_line_id = matching.get(move, False)
+        (self - self.env["stock.move"].concat(matching))._create_sale_lines(sale_order)
+
+    def _create_sale_lines(self, sale_order):
+        """ Create a sale line (0 ordered) for each move of `self`. """
+        vals_list = []
+        sequence = max(sale_order.order_line.mapped('sequence'), default=0)
+        for move in self.filtered(lambda m: m.product_id.type == 'consu' and m.state != 'cancel'):
+            product = move.product_id
+            vals = {
+                'move_ids': [Command.link(move.id)],
+                'name': product.display_name,
+                'order_id': sale_order.id,
+                'product_id': product.id,
+                'product_uom_qty': 0,
+                'product_uom_id': move._get_matching_packaging().id,
+            }
+            same_product_lines = sale_order.order_line.filtered(lambda sol: sol.product_id == product)
+            if product.invoice_policy == 'delivery':
+                if same_product_lines:
+                    vals['price_unit'] = same_product_lines[0].price_unit
+            elif product.invoice_policy == 'order':
+                vals['price_unit'] = 0
+            sequence += 1
+            vals['sequence'] = sequence
+            vals_list.append(vals)
+        lines = self.env['sale.order.line'].with_context(skip_procurement=True).create(vals_list)
+        # qty_delivered is computed at creation, before the moves are linked
+        self.env.add_to_compute(lines._fields['qty_delivered'], lines)
+        return lines
 
     def _prepare_return_data(self):
         """Get return line data for the portal return label flow.
@@ -290,6 +325,27 @@ class StockPicking(models.Model):
                     picking.move_type = "direct"
                 else:
                     picking.move_type = "one"
+
+    @api.model
+    def _get_order_reference_models(self):
+        return super()._get_order_reference_models() + ['sale.order']
+
+    @api.model
+    def _get_order_reference_domain(self, model, picking_type_code=False, partner_id=False, company_id=False):
+        domain = super()._get_order_reference_domain(model, picking_type_code, partner_id, company_id)
+        if model == 'sale.order':
+            domain &= Domain('state', '=', 'sale')
+        return domain
+
+    def _get_order_reference(self):
+        return self.sale_id or super()._get_order_reference()
+
+    def _link_order_reference(self, order):
+        super()._link_order_reference(order)
+        if order and order._name == 'sale.order':
+            self.sale_id = order
+        elif self.sale_id:
+            self.sale_id = False
 
     def _set_sale_id(self):
         for picking in self:

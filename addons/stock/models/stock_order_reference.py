@@ -1,0 +1,182 @@
+from collections import defaultdict
+
+from odoo import api, fields, models
+from odoo.fields import Domain
+
+
+class StockPicking(models.Model):
+    _inherit = 'stock.picking'
+
+    order_reference = fields.Reference(
+        selection='_selection_order_reference', string="Order Reference",
+        compute='_compute_order_reference', inverse='_inverse_order_reference',
+        readonly=False,
+        help="Sales, purchase or manufacturing order this transfer is linked to. "
+             "Changing it re-links the operations to the lines of the selected order.")
+
+    # ------------------------------------------------------------------
+    # Hooks to be extended by the order modules (sale_stock, purchase_stock, mrp)
+    # ------------------------------------------------------------------
+
+    @api.model
+    def _get_order_reference_models(self):
+        """ Return the order models that can be used as reference, in the
+        default display order.
+
+        :return: list of model names
+        """
+        return []
+
+    @api.model
+    def _get_order_reference_domain(self, model, picking_type_code=False, partner_id=False, company_id=False):
+        """ Domain used to search the records of `model` proposed in the reference widget. """
+        domain = Domain.TRUE
+        if company_id and 'company_id' in self.env[model]._fields:
+            domain &= Domain('company_id', 'in', [company_id, False])
+        return domain
+
+    @api.model
+    def _get_order_reference_model_order(self, picking_type_code):
+        """ Most relevant model first: deliveries -> SO, receipts -> PO, others -> MO. """
+        preferred = {'outgoing': 'sale.order', 'incoming': 'purchase.order'}.get(picking_type_code, 'mrp.production')
+        return sorted(self._get_order_reference_models(), key=lambda model: model != preferred)
+
+    @api.model
+    def _selection_order_reference(self):
+        return [
+            (model, self.env['ir.model']._get(model).name)
+            for model in self._get_order_reference_models()
+        ]
+
+    def _get_order_reference(self):
+        """ Return the order (SO/PO/MO) currently linked to the picking. """
+        self.ensure_one()
+        return False
+
+    def _link_order_reference(self, order):
+        """ Link the picking (and its moves) to `order`, or unlink it from its
+        current order(s) of the other types when `order` has another model.
+
+        Each order module unlinks its own model when `order` is not of that
+        model, and links + matches the moves when it is.
+        """
+        self.ensure_one()
+
+    # ------------------------------------------------------------------
+    # Compute / inverse
+    # ------------------------------------------------------------------
+
+    def _compute_order_reference(self):
+        for picking in self:
+            order = picking._get_order_reference()
+            picking.order_reference = f'{order._name},{order.id}' if order else False
+
+    def _inverse_order_reference(self):
+        for picking in self:
+            order = picking.order_reference
+            if order and order == picking._get_order_reference():
+                continue
+            picking._link_order_reference(order or False)
+
+    # ------------------------------------------------------------------
+    # Widget
+    # ------------------------------------------------------------------
+
+    @api.model
+    def search_order_references(self, name='', picking_type_code=False, partner_id=False, company_id=False, limit=7):
+        """ Called by the `order_reference` widget: search the orders of every
+        reference model at once.
+
+        :return: list of {'model', 'label', 'records': [{'id', 'display_name', 'partner'}]}
+        """
+        res = []
+        labels = dict(self._selection_order_reference())
+        for model in self._get_order_reference_model_order(picking_type_code):
+            Model = self.env[model]
+            if not Model.has_access('read'):
+                continue
+            domain = self._get_order_reference_domain(model, picking_type_code, partner_id, company_id)
+            if name:
+                domain &= Domain('display_name', 'ilike', name)
+            records = Model.browse()
+            if partner_id and 'partner_id' in Model._fields:
+                # Orders of the picking partner first
+                partner = self.env['res.partner'].browse(partner_id).commercial_partner_id
+                records = Model.search(domain & Domain('partner_id', 'child_of', partner.id), limit=limit)
+            if len(records) < limit:
+                records |= Model.search(domain & Domain('id', 'not in', records.ids), limit=limit - len(records))
+            res.append({
+                'model': model,
+                'label': labels.get(model, model),
+                'records': [{
+                    'id': record.id,
+                    'display_name': record.display_name,
+                    'partner': 'partner_id' in record._fields and record.partner_id.display_name or '',
+                } for record in records],
+            })
+        return res
+
+
+class StockMove(models.Model):
+    _inherit = 'stock.move'
+
+    def _get_matching_packaging(self):
+        """ Packaging (uom) the move is handled in: used to prioritize the matching. """
+        self.ensure_one()
+        return self.packaging_uom_id or self.uom_id
+
+    def _match_order_lines(self, lines, get_packaging, get_remaining_qty):
+        """ Match the moves in `self` with the order `lines` (SO lines, PO lines,
+        MO component moves...).
+
+        The matching is done by product, then gives priority to:
+          1. same packaging and same quantity,
+          2. other packaging but same quantity (e.g. 12 Units <-> 2 Packs of 6),
+          3. same packaging, line not fully covered yet,
+          4. other packaging, line not fully covered yet,
+          5. same packaging,
+          6. any line of the same product.
+        Within a step, the line whose remaining quantity is the closest to the
+        move quantity wins. A line can be matched with several moves.
+
+        :param lines: recordset of order lines
+        :param get_packaging: function(line) -> uom.uom (packaging of the line)
+        :param get_remaining_qty: function(line) -> remaining qty to cover, in product uom
+        :return: dict {move: line} (unmatched moves are not in the dict)
+        """
+        lines_by_product = defaultdict(list)
+        for line in lines:
+            lines_by_product[line.product_id].append(line)
+        remaining = {line: get_remaining_qty(line) for line in lines}
+
+        def same_packaging(move, line):
+            return move._get_matching_packaging() == get_packaging(line)
+
+        def is_close(move, line):
+            return move.product_id.uom_id.compare(remaining[line], move.product_qty) == 0
+
+        def not_covered(move, line):
+            return move.product_id.uom_id.compare(remaining[line], 0) > 0
+
+        steps = [
+            lambda m, l: same_packaging(m, l) and is_close(m, l),
+            is_close,
+            lambda m, l: same_packaging(m, l) and not_covered(m, l),
+            not_covered,
+            same_packaging,
+            lambda m, l: True,
+        ]
+        res = {}
+        # Biggest moves first: they are the most constraining ones.
+        moves = self.sorted(lambda m: (-m.product_qty, m.id))
+        for step in steps:
+            for move in moves:
+                if move in res:
+                    continue
+                candidates = [line for line in lines_by_product[move.product_id] if step(move, line)]
+                if not candidates:
+                    continue
+                line = min(candidates, key=lambda l: abs(remaining[l] - move.product_qty))
+                res[move] = line
+                remaining[line] -= move.product_qty
+        return res

@@ -2,7 +2,7 @@
 
 from ast import literal_eval
 
-from odoo import _, api, fields, models
+from odoo import _, api, fields, models, Command
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 
@@ -223,3 +223,69 @@ class StockPicking(models.Model):
             return action
 
         return super().get_action_click_graph()
+
+
+class StockPickingOrderReference(models.Model):
+    _inherit = 'stock.picking'
+
+    @api.model
+    def _get_order_reference_models(self):
+        return super()._get_order_reference_models() + ['mrp.production']
+
+    @api.model
+    def _get_order_reference_domain(self, model, picking_type_code=False, partner_id=False, company_id=False):
+        domain = super()._get_order_reference_domain(model, picking_type_code, partner_id, company_id)
+        if model == 'mrp.production':
+            domain &= Domain('state', '!=', 'cancel')
+        return domain
+
+    def _get_order_reference(self):
+        return super()._get_order_reference() or self.sudo().move_ids.production_group_id.production_ids[:1].sudo(False)
+
+    def _link_order_reference(self, order):
+        super()._link_order_reference(order)
+        if order and order._name == 'mrp.production':
+            self._set_production(order)
+        elif self.move_ids.production_group_id:
+            self._set_production(False)
+
+    def _set_production(self, production):
+        """ Link the picking to `production`:
+            - moves bringing components to the MO are chained to its raw moves,
+            - moves taking finished products from the MO are chained to its finished moves,
+        matching them by product and packaging (see `stock.move._match_order_lines`).
+        """
+        self.ensure_one()
+        production = production or self.env['mrp.production']
+        moves = self.move_ids.filtered(lambda m: m.state != 'cancel')
+        # Unlink the previous production(s)
+        old_raw_moves = moves.move_dest_ids.filtered('raw_material_production_id')
+        old_finished_moves = moves.move_orig_ids.filtered('production_id')
+        if old_raw_moves:
+            moves.move_dest_ids = [Command.unlink(m.id) for m in old_raw_moves]
+        if old_finished_moves:
+            moves.move_orig_ids = [Command.unlink(m.id) for m in old_finished_moves]
+        self._remove_reference(self.reference_ids.filtered('production_ids') - production.reference_ids)
+        self.move_ids.production_group_id = production.production_group_id
+        if not production:
+            return
+        self._add_reference(production.reference_ids)
+
+        raw_moves = production.move_raw_ids.filtered(lambda m: m.state != 'cancel')
+        finished_moves = production.move_finished_ids.filtered(lambda m: m.state != 'cancel')
+        component_moves = moves.filtered(lambda m: m.product_id in raw_moves.product_id and (
+            m.product_id not in finished_moves.product_id or m.location_dest_id._child_of(production.location_src_id)))
+        product_moves = (moves - component_moves).filtered(lambda m: m.product_id in finished_moves.product_id)
+
+        def remaining_qty_getter(links_field):
+            def get_remaining_qty(production_move):
+                other_moves = production_move[links_field].filtered(lambda m: m not in moves and m.state != 'cancel')
+                return production_move.product_qty - sum(other_moves.mapped('product_qty'))
+            return get_remaining_qty
+
+        matching = component_moves._match_order_lines(raw_moves, lambda m: m.uom_id, remaining_qty_getter('move_orig_ids'))
+        for move, raw_move in matching.items():
+            move.move_dest_ids = [Command.link(raw_move.id)]
+        matching = product_moves._match_order_lines(finished_moves, lambda m: m.uom_id, remaining_qty_getter('move_dest_ids'))
+        for move, finished_move in matching.items():
+            move.move_orig_ids = [Command.link(finished_move.id)]

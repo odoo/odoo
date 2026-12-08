@@ -367,6 +367,7 @@
                                 decoration-warning="state != 'assigned' and products_availability_state in ('expected', 'available')"
                                 decoration-danger="state != 'assigned' and products_availability_state == 'late'"/>
                             <field name="date_done" string="Effective Date" invisible="state != 'done'" readonly="not is_date_editable"/>
+                            <field name="order_reference" string="Reference" widget="order_reference" placeholder="Sales, purchase or manufacturing order..." readonly="state == 'cancel'"/>
                             <field name="origin" placeholder="e.g. PO0032" readonly="state in ['cancel', 'done']"/>
                             <field name="owner_id" groups="stock.group_tracking_owner"
                                    invisible="picking_type_code != 'incoming'"

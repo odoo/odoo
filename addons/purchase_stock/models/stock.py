@@ -39,6 +39,42 @@ class StockPicking(models.Model):
             return NotImplemented
         return [('purchase_id.date_order', operator, value)]
 
+    @api.model
+    def _get_order_reference_models(self):
+        return super()._get_order_reference_models() + ['purchase.order']
+
+    @api.model
+    def _get_order_reference_domain(self, model, picking_type_code=False, partner_id=False, company_id=False):
+        domain = super()._get_order_reference_domain(model, picking_type_code, partner_id, company_id)
+        if model == 'purchase.order':
+            domain &= Domain('state', '=', 'purchase')
+        return domain
+
+    def _get_order_reference(self):
+        return self.purchase_id[:1] or super()._get_order_reference()
+
+    def _link_order_reference(self, order):
+        super()._link_order_reference(order)
+        if order and order._name == 'purchase.order':
+            self._set_purchase_order(order)
+        elif self.purchase_id:
+            self._set_purchase_order(False)
+
+    def _set_purchase_order(self, purchase_order):
+        """ Link the picking to `purchase_order`: references and matching of the
+        moves with the purchase lines (see `stock.move._reassign_purchase_lines`).
+        """
+        self.ensure_one()
+        references = purchase_order.reference_ids if purchase_order else self.env['stock.reference']
+        if purchase_order and not references:
+            references = purchase_order.reference_ids = self.env['stock.reference'].sudo().create(
+                purchase_order._prepare_reference_vals())
+        chain_references = self.move_ids.move_dest_ids.reference_ids
+        self._remove_reference(self.reference_ids.filtered('purchase_ids') - references - chain_references)
+        if purchase_order:
+            self._add_reference(references)
+        self.move_ids._reassign_purchase_lines(purchase_order)
+
     def _get_related_account_moves(self):
         return self.move_ids.purchase_line_id.invoice_lines.move_id or super()._get_related_account_moves()
 
