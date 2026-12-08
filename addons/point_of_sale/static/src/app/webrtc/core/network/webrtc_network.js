@@ -22,6 +22,8 @@ export class WebRtcNetwork {
     static Signaling = null;
     /** @type {typeof import("./webrtc_relay").WebRtcRelay | null} */
     static Relay = null;
+    // Whether the broadcasts sent before any device is heard from wait for one.
+    static waitForDevices = false;
 
     peerStates = signal.Map(new Map());
 
@@ -39,6 +41,9 @@ export class WebRtcNetwork {
         this.stopped = false;
         /** @type {Map<string, WebRtcPeer>} */
         this.peers = new Map();
+        // Ids of the devices heard from whose channel isn't open: the relay
+        // sends to them.
+        this.unreachable = new Set();
         this.lastAttempt = 0;
         this.retries = new WebRtcRetries();
         /** @type {Map<string, (message: Object, peerId: string) => void>} */
@@ -64,6 +69,7 @@ export class WebRtcNetwork {
                   getId: () => this.id,
                   isOwnId: (id) => this.isOwnId(id),
                   onMessage: (from, message) => this.onRelayMessage(from, message),
+                  held: this.constructor.waitForDevices,
               })
             : null;
         this.announcer = new WebRtcAnnouncer({
@@ -82,15 +88,15 @@ export class WebRtcNetwork {
     }
 
     /**
-     * Joins the network: starts the relay (if any), then listens to the
-     * signaling and announces this device, if it can use WebRTC.
+     * Joins the network: starts the relay (if any), listens to the signaling
+     * and announces this device, even without WebRTC.
      *
      * @param {Object} params - passed to the relay and the signaling
      */
     start(params) {
         this.relay?.start(params);
-        if (!this.canStart()) {
-            return;
+        if (!this.canConnect()) {
+            this.logger.log("lifecycle", "WebRTC not supported by this browser");
         }
         this.started = true;
         this.signaling.start(params);
@@ -98,16 +104,12 @@ export class WebRtcNetwork {
     }
 
     /**
-     * Whether this device can join over WebRTC (the browser supports it).
+     * Whether this device can connect over WebRTC (the browser supports it).
      *
      * @returns {boolean}
      */
-    canStart() {
-        if (!window.RTCPeerConnection) {
-            this.logger.log("lifecycle", "WebRTC not supported by this browser");
-            return false;
-        }
-        return true;
+    canConnect() {
+        return Boolean(window.RTCPeerConnection);
     }
 
     /**
@@ -233,8 +235,10 @@ export class WebRtcNetwork {
      * @param {Object} message
      * @param {Object} [options]
      * @param {boolean} [options.relay=true] - false to only send over WebRTC
+     * @param {boolean} [options.replacePending=false] - true to drop the
+     *  messages of the same type still waiting to be relayed
      */
-    broadcast(message, { relay = true } = {}) {
+    broadcast(message, { relay = true, replacePending = false } = {}) {
         message = { ...message, messageId: uuidv4() };
         const description = this.logger.describeMessage(message);
         const reached = [];
@@ -250,10 +254,23 @@ export class WebRtcNetwork {
                 reached.push(peerId);
             }
         }
-        // Always relayed: the devices not using WebRTC aren't known here.
-        if (relay && this.relay) {
-            this.relay.send(message, reached);
+        if (relay && this.relay && (this.relay.held || this.shouldRelay(reached))) {
+            this.relay.send(message, reached, { replacePending });
         }
+    }
+
+    /**
+     * Whether a broadcast must also go through the relay: when a connected,
+     * connecting or unreachable device wasn't `reached` over WebRTC.
+     *
+     * @param {string[]} reached
+     * @returns {boolean}
+     */
+    shouldRelay(reached) {
+        return (
+            reached.length < this.peers.size ||
+            [...this.unreachable].some((id) => !reached.includes(id))
+        );
     }
 
     // ----- Signaling ----- //
@@ -281,13 +298,17 @@ export class WebRtcNetwork {
     }
 
     /**
-     * Handles a signaling message for this device.
+     * Handles a signaling message for this device. Its sender gets the
+     * broadcasts through the relay until its channel opens.
      *
      * @param {Object} message - { type, from, to?, ... }
      */
     onSignal(message) {
         if (this.stopped) {
             return;
+        }
+        if (!this.peers.get(message.from)?.isOpen) {
+            this.addUnreachable(message.from);
         }
         switch (message.type) {
             case "announce":
@@ -345,7 +366,9 @@ export class WebRtcNetwork {
      * @param {string} peerId
      */
     announceTo(peerId) {
-        this.setAttemptTimeout(peerId, "no offer");
+        if (this.canConnect()) {
+            this.setAttemptTimeout(peerId, "no offer");
+        }
         this.signal({ type: "announce", to: peerId }).catch((error) =>
             this.logger.logError("Failed to announce", error, peerId)
         );
@@ -359,6 +382,11 @@ export class WebRtcNetwork {
      * @returns {Promise<void>}
      */
     async connect(peerId) {
+        if (!this.canConnect()) {
+            // Can't offer: ask for one, so that the other device relays to this one.
+            this.announceTo(peerId);
+            return;
+        }
         this.closePeer(peerId, "replaced");
         this.logger.log("peer", "creating offer", peerId);
         this.setAttemptTimeout(peerId, "no answer");
@@ -393,6 +421,10 @@ export class WebRtcNetwork {
      * @returns {Promise<void>}
      */
     async onOffer({ from, attempt, restart, sdp }) {
+        if (!this.canConnect()) {
+            this.logIgnored("offer", from, "WebRTC not supported");
+            return;
+        }
         if (restart) {
             return this.onRestartOffer({ from, attempt, sdp });
         }
@@ -648,14 +680,15 @@ export class WebRtcNetwork {
     // ----- Retries ----- //
 
     /**
-     * Gives up the attempt to connect to `peerId`, and tries again later,
-     * unless it was the last attempt.
+     * Gives up the attempt to connect to `peerId` and tries again later,
+     * unless it was the last attempt; relayed to meanwhile.
      *
      * @param {string} peerId
      * @param {string} reason - logged
      */
     closeAndRetry(peerId, reason) {
         this.closePeer(peerId, reason);
+        this.addUnreachable(peerId);
         const retry = this.retries.getOrCreate(peerId);
         const delay = retry.fail();
         if (delay === null) {
@@ -669,6 +702,28 @@ export class WebRtcNetwork {
         this.peerStates().set(peerId, "reconnecting");
         retry.timer.set(delay, () => this.retry(peerId));
     }
+
+    /**
+     * Relays the next broadcasts to `peerId` until its channel opens or it
+     * leaves, and releases the held ones.
+     *
+     * @param {string} peerId
+     */
+    addUnreachable(peerId) {
+        if (this.unreachable.has(peerId)) {
+            return;
+        }
+        this.unreachable.add(peerId);
+        this.relay?.release();
+        this.onUnreachable(peerId);
+    }
+
+    /**
+     * Called when `peerId` is heard from without an open channel.
+     *
+     * @param {string} peerId
+     */
+    onUnreachable(peerId) {}
 
     /**
      * Fails the attempt to connect to `peerId` (closed and retried) if the
@@ -781,6 +836,7 @@ export class WebRtcNetwork {
      */
     onPeerOpen(peer) {
         this.resetRetries(peer.id);
+        this.unreachable.delete(peer.id);
     }
 
     /**

@@ -25,7 +25,8 @@ export class WebRtcDebugPopup extends Component {
         this.pos = usePos();
         this.webrtc = usePlugin(WebRtcPlugin);
         this.logTypes = Object.keys(LOG_TYPES);
-        this.state = proxy({ tab: "actions", networkName: this.networkNames[0] });
+        const networkName = this.networkNames.includes("config") ? "config" : this.networkNames[0];
+        this.state = proxy({ tab: "actions", networkName });
     }
 
     get networkNames() {

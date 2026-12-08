@@ -109,6 +109,8 @@ export const definePosModels = () => {
     );
     onRpc("/pos/ping", () => {});
     onRpc("/pos/webrtc/signal", () => {});
+    onRpc("/pos/webrtc/customer_display/signal", () => {});
+    onRpc("/pos_customer_display/webrtc/signal", () => {});
     defineModels([...modelsFromMail, ...hootPosModels]);
 };
 

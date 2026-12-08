@@ -7,6 +7,7 @@ import {
     MARGIN,
     T2,
     connectTo,
+    hearFrom,
     loggedErrors,
     receiveRelay,
     setupWebrtc,
@@ -76,6 +77,7 @@ describe("order notifications", () => {
         const { deviceSync, configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
+        await hearFrom(webrtc);
         const state = fakeNotifications(deviceSync);
         notify(deviceSync, ORDER);
         expect(state.playing).toBe("order-receive-tone");
@@ -98,6 +100,7 @@ describe("order notifications", () => {
         const { deviceSync, configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
+        await hearFrom(webrtc);
         const state = fakeNotifications(deviceSync);
         notify(deviceSync, ORDER);
         pc.channel.receive({ type: "snooze", orderId: ORDER.id });

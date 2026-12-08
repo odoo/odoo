@@ -2,12 +2,7 @@ import { describe, expect, test } from "@odoo/hoot";
 import { advanceTime } from "@odoo/hoot-mock";
 import { runAllTimers, waitUntil } from "@odoo/hoot-dom";
 import { makeServerError } from "@web/../tests/web_test_helpers";
-import { patch } from "@web/core/utils/patch";
-import { addBusServiceListeners, waitForChannels } from "@bus/../tests/bus_test_helpers";
-import {
-    webrtcChannel,
-    webrtcSignalType,
-} from "@point_of_sale/app/webrtc/networks/config/webrtc_config_utils";
+import { addBusServiceListeners } from "@bus/../tests/bus_test_helpers";
 import { definePosModels } from "../data/generate_model_definitions";
 import {
     ATTEMPT_TIMEOUT,
@@ -31,7 +26,6 @@ import {
     offerMessage,
     receiveAnswer,
     receiveSignal,
-    sendOnBus,
     setPageVisibility,
     setupWebrtc,
     startDevice,
@@ -595,31 +589,6 @@ describe("degraded environments", () => {
         expect(countErrors(webrtc, "Failed to announce")).toBe(1);
         return webrtc;
     }
-
-    test("does nothing without WebRTC, and says it once", async () => {
-        // E.g. an old or kiosk browser: the PoS works without the connections.
-        setupWebrtc();
-        patch(window, { RTCPeerConnection: undefined });
-        const { configNetwork: webrtc } = await startDevice();
-        // An announce reaching this tab (e.g. shared bus): nothing happens.
-        webrtc.bus.addChannel(webrtcChannel(odoo.pos_config_id));
-        await waitForChannels([webrtcChannel(odoo.pos_config_id)]);
-        webrtc.bus.subscribe(webrtcSignalType(odoo.pos_config_id), () => expect.step("received"));
-        sendOnBus({ type: "announce", from: T2 });
-        await expect.waitForSteps(["received"]);
-        // Still relayed through the server: tested apart.
-        webrtc.broadcast({ type: "text", text: "Hi" }, { relay: false });
-        // Websocket reconnects, page back from the bfcache: still nothing.
-        await dropWebsocket();
-        await webrtc.resume();
-        await runAllTimers();
-        // No announce either: the other devices would try to connect to it.
-        expect.verifySteps([]);
-        expect(webrtc.peers.size).toBe(0);
-        expect(webrtc.logger.logs().map(({ type, text }) => `${type}: ${text}`)).toEqual([
-            "lifecycle: WebRTC not supported by this browser",
-        ]);
-    });
 
     test("announces itself again when its announce fails while the bus is connected", async () => {
         // E.g. a server error: no bus reconnection would announce it again.

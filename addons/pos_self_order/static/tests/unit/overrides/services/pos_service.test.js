@@ -2,6 +2,9 @@ import { test, expect, describe } from "@odoo/hoot";
 import { waitUntil } from "@odoo/hoot-dom";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import { getFilledOrder } from "@point_of_sale/../tests/unit/utils";
+import { hearFrom } from "@point_of_sale/../tests/unit/webrtc/webrtc_test_utils";
+import { webrtcChannel } from "@point_of_sale/app/webrtc/networks/config/webrtc_config_utils";
+import { waitForChannels } from "@bus/../tests/bus_test_helpers";
 import { setupPoSEnvForSelfOrder } from "../../utils";
 import { onRpc } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
@@ -60,6 +63,10 @@ describe("pos_store.js", () => {
             return true;
         });
         const store = await setupPoSEnvForSelfOrder();
+        // Another device is heard from: the messages are relayed to it. "0" is smaller than
+        // any id, so this device doesn't try to connect to it.
+        await waitForChannels([webrtcChannel(odoo.pos_config_id)]);
+        await hearFrom(store.configNetwork, "0");
         const order = await getFilledOrder(store, { source: "mobile" }, true);
         // The server sends `order`; closing a notification calls its `onClose`, like the real service.
         const notifications = [];
@@ -96,7 +103,7 @@ describe("pos_store.js", () => {
         expect(notifications[0].closed).toBe(true);
         store.configNetwork.broadcast(DONE);
         await waitUntil(() => relayed.length === 2);
-        // WebRTC is off: relayed to every device, once.
+        // Not connected over WebRTC: relayed to every device, once.
         expect(relayed).toEqual([
             {
                 sender: store.configNetwork.id,

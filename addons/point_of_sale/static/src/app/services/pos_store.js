@@ -1620,7 +1620,6 @@ export class PosStore extends WithLazyGetterTrap {
         if (this.config.use_presets && !data["preset_id"] && !order.isRefund) {
             this.selectPreset(this.config.default_preset_id, order, this.shouldSelectPreset(order));
         }
-        this.customerDisplay.rediscoverDisplays();
 
         return order;
     }
@@ -3184,8 +3183,8 @@ export class PosStore extends WithLazyGetterTrap {
             GeneratePrinterData,
             models: this.models,
             scale: this.scale,
-            bus: this.bus,
             getQrData: () => this.customerDisplayQrData,
+            requestUpdate: () => this.debounceUpdateCustomerDisplay(),
         });
         // model-event map that should trigger a customer display update.
         const customerDisplayEventListeners = {

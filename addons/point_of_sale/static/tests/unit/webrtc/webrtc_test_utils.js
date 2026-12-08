@@ -1,11 +1,17 @@
-import { expect } from "@odoo/hoot";
+import { after, expect } from "@odoo/hoot";
 import { advanceTime } from "@odoo/hoot-mock";
 import { manuallyDispatchProgrammaticEvent, runAllTimers, waitUntil } from "@odoo/hoot-dom";
 import { MockServer, makeServerError, onRpc } from "@web/../tests/web_test_helpers";
+import { omit } from "@web/core/utils/objects";
 import { patch } from "@web/core/utils/patch";
 import { waitForChannels } from "@bus/../tests/bus_test_helpers";
 import { WEBSOCKET_CLOSE_CODES } from "@bus/workers/websocket_worker";
 import { WebRtcConfigNetwork } from "@point_of_sale/app/webrtc/networks/config/webrtc_config_network";
+import { WebRtcCustomerDisplayTerminalNetwork } from "@point_of_sale/app/webrtc/networks/customer_display/webrtc_customer_display_network";
+import {
+    customerDisplayChannel,
+    customerDisplaySignalType,
+} from "@point_of_sale/app/webrtc/networks/customer_display/webrtc_customer_display_utils";
 import {
     webrtcChannel,
     webrtcRelayType,
@@ -18,6 +24,7 @@ import { FakeRTCPeerConnection, fakeSdp, sentCandidate } from "./webrtc_fakes";
 // Real plugin and bus, fake RTCPeerConnection; the other devices are simulated on the bus.
 
 // Device ids
+export const T0 = "device0"; // smaller than the others
 export const T1 = "device1";
 export const T2 = "device2";
 export const T3 = "device3";
@@ -44,12 +51,24 @@ export const MAX_HANDLED_IDS = 500;
 // Relay limits, as on the server
 const MAX_ID_LENGTH = 64;
 const MAX_EXCLUDED = 100;
-const MAX_MESSAGE_SIZE = 64 * 1024;
+const MAX_MESSAGE_SIZE = 1024 * 1024;
 
 // ----- Setup ----- //
 
 // Signaling messages sent by the device under test, in order
 let sentMessages = [];
+
+// Where the other devices' signals go: the config's network by default
+let signalTarget = configSignalTarget;
+
+/**
+ * @returns {{ channel: string, type: string, role?: string }} bus channel and
+ *  notification type of the config's signals
+ */
+function configSignalTarget() {
+    const configId = odoo.pos_config_id;
+    return { channel: webrtcChannel(configId), type: webrtcSignalType(configId) };
+}
 
 /**
  * Prepares the device under test before `setupPosEnv`, with the signaling and
@@ -84,6 +103,7 @@ export function setupWebrtc({ id = T1 } = {}) {
         lost: 0,
     };
     sentMessages = [];
+    signalTarget = configSignalTarget;
     // `id: null`: the device builds its ids as in real life.
     if (id) {
         patch(WebRtcConfigNetwork.prototype, {
@@ -154,6 +174,49 @@ export function setupWebrtc({ id = T1 } = {}) {
         return true;
     });
     return { server, relay };
+}
+
+/**
+ * Prepares a terminal (id `T1`) before `setupPosEnv`, its displays simulated
+ * on the bus (role `customer_display` unless a message sets one).
+ *
+ * @returns {{ sent: { identifier: number, sender: string, message: Object, exclude: string[] }[] }}
+ *  `relay`: the messages relayed through the server, without their id
+ */
+export function setupCustomerDisplayWebrtc() {
+    const relay = { sent: [] };
+    sentMessages = [];
+    patch(WebRtcCustomerDisplayTerminalNetwork.prototype, {
+        generateId: () => T1,
+    });
+    patch(window, { RTCPeerConnection: FakeRTCPeerConnection });
+    onRpc("/pos/webrtc/customer_display/signal", async (request) => {
+        const { params } = await request.json();
+        sentMessages.push(params.message);
+        return true;
+    });
+    onRpc("/pos/webrtc/customer_display/relay", async (request) => {
+        const { params } = await request.json();
+        relay.sent.push({ ...params, message: omit(params.message, "messageId") });
+        return true;
+    });
+    return relay;
+}
+
+/** Starts the PoS, and waits for its terminal to listen to its displays. */
+export async function startTerminal() {
+    const store = await setupPosEnv();
+    const { accessToken, identifier } = store.customerDisplay.network.signaling;
+    const channel = customerDisplayChannel(accessToken);
+    signalTarget = () => ({
+        channel,
+        type: customerDisplaySignalType(accessToken, identifier),
+        role: "customer_display",
+    });
+    // Back to the config's network for the next tests, which may not call `setupWebrtc`.
+    after(() => (signalTarget = configSignalTarget));
+    await waitForChannels([channel]);
+    return store;
 }
 
 /**
@@ -247,10 +310,10 @@ export function sendOnBus(message) {
  */
 function sendManyOnBus(messages) {
     // Channel access is tested on the real server.
-    const configId = odoo.pos_config_id;
-    const channel = webrtcChannel(configId);
-    const type = webrtcSignalType(configId);
-    MockServer.env["bus.bus"]._sendmany(messages.map((message) => [channel, type, message]));
+    const { channel, type, role } = signalTarget();
+    MockServer.env["bus.bus"]._sendmany(
+        messages.map((message) => [channel, type, role ? { role, ...message } : message])
+    );
 }
 
 /**
@@ -361,6 +424,17 @@ export function loggedErrors(webrtc) {
 /** Number of the errors logged starting with `text`. */
 export function countErrors(webrtc, text) {
     return loggedErrors(webrtc).filter((error) => error.startsWith(text)).length;
+}
+
+/**
+ * `from` (smaller id) asks for an offer, as a device without WebRTC does:
+ * the device under test relays to it, nothing else.
+ *
+ * @param {Object} webrtc
+ * @param {string} [from]
+ */
+export async function hearFrom(webrtc, from = T0) {
+    await receiveSignal(webrtc, { type: "announce", from, to: webrtc.id });
 }
 
 /**
