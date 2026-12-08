@@ -206,6 +206,21 @@ class TestVatNumbers(TransactionCase):
             with self.assertRaisesRegex(ValidationError, msg):
                 test_partner.write({'vat': bn})
 
+    def test_vat_mg(self):
+        test_partner = self.env['res.partner'].create({
+            "name": "MG Company",
+            "country_id": self.env.ref('base.mg').id,
+        })
+        # The NIF has 10 digits; separators are removed on save
+        test_partner.vat = '4001234567'
+        test_partner.vat = '400 123 4567'
+        self.assertEqual(test_partner.vat, '4001234567')
+
+        msg = "The VAT number.*does not seem to be valid"
+        for nif in ['400123456', '40012345678', '400123456A']:
+            with self.assertRaisesRegex(ValidationError, msg):
+                test_partner.write({'vat': nif})
+
     def test_vat_do(self):
         test_partner = self.env["res.partner"].create({"name": "DO Company", "country_id": self.env.ref("base.do").id})
         # Valid do vat
