@@ -3,7 +3,6 @@
 from werkzeug.exceptions import BadRequest
 
 from odoo.fields import Domain
-from odoo.http import request
 
 from odoo.addons.mail.controllers.webclient import WebclientController
 from odoo.addons.mail.tools.discuss import Store
@@ -106,7 +105,21 @@ class MessagingMenuController(WebclientController):
             fetch_params={"limit": limit, "search_term": search_term},
         )
         if messages:
-            request.update_context(add_inbox_fields=True)
+            store.add(messages, "_store_message_inbox_fields")
+            # sudo: bus.bus: reading non-sensitive last id
+            bus_last_id = self.env["bus.bus"].sudo()._bus_last_id()
+            for records in messages._records_by_model_name().values():
+                if not isinstance(records, self.env.registry["mail.thread"]):
+                    continue
+                store.add(
+                    records,
+                    lambda res: (
+                        # sudo: mail.thread: users can read their own message_needaction_counter on the thread
+                        res.attr("message_needaction_counter", sudo=True, version=False),
+                        res.attr("message_needaction_counter_bus_id", bus_last_id, version=False),
+                    ),
+                    as_thread=True,
+                )
 
     def _get_menu_load_more_domain(self, tab_id, filter_ids, exclude_ids):
         """`tab_id`'s (and `filter_ids`'s) domain, excluding `exclude_ids`."""
