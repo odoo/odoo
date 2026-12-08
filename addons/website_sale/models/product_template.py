@@ -1939,14 +1939,15 @@ class ProductTemplate(models.Model):
         """Return a recordset of uoms configured for the product that are available for the current
         website.
 
-        :returns: uoms available on the product for the current website.
+        :returns: uoms available on the product for the current website. Falls back to the default
+        uom if all uoms are restricted on the current website.
         :rtype: recordset of `uom.uom`
         """
         all_uoms = super()._get_available_uoms()
         if self.env["res.groups"]._is_feature_enabled("uom.group_uom") and self.env.context.get(
             "website_id"
         ):
-            return all_uoms - self.env.website.restricted_uom_ids
+            return (all_uoms - self.env.website.restricted_uom_ids) or self.uom_id
         return all_uoms
 
     def _get_main_uom(self):
