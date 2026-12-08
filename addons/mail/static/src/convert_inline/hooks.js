@@ -1,10 +1,10 @@
-import { onWillDestroy, onWillUnmount, useEffect, useScope } from "@odoo/owl";
+import { onWillDestroy, onWillUnmount, useEffect, usePlugin, useScope } from "@odoo/owl";
 import { isBrowserSafari } from "@web/core/browser/feature_detection";
 import { registry } from "@web/core/registry";
 import { renderToElement, renderToFragment } from "@web/core/utils/render";
 import { EmailHtmlConverter } from "@mail/convert_inline/email_html_converter";
 import { loadIframeBundles, loadIframe } from "@mail/convert_inline/iframe_utils";
-import { useService } from "@web/core/utils/hooks";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { Mutex } from "@web/core/utils/concurrency";
 import { DIMENSIONS } from "@mail/convert_inline/core/utils";
 import { _t } from "@web/core/l10n/translation";
@@ -209,7 +209,7 @@ export function useEmailPendingImageTools({
     getLastChangeId = () => 0,
     setLastChangeId = () => {},
 } = {}) {
-    const ui = useService("ui");
+    const ui = usePlugin(UIPlugin);
     return {
         prepareSaveWithPendingImages: ({ editor }) => {
             editor.shared.emailImageFormat.setImageIdentity();
