@@ -8,6 +8,7 @@ from odoo import Command, _, api, fields, models
 from odoo.exceptions import LockError, RedirectWarning, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import SQL, date_utils, format_list
+from odoo.tools.business_data import split_vat
 from odoo.tools.mail import is_html_empty
 from odoo.tools.misc import format_date
 
@@ -1147,6 +1148,35 @@ class ResCompany(models.Model):
         self.ensure_one()
         child_company_ids = self.sudo().with_context(active_test=False).search([('id', 'child_of', self.id)]).ids
         return bool(self.env['account.move.line'].sudo().search_count([('company_id', 'in', child_company_ids)], limit=1))
+
+    def _get_legal_entity_company(self):
+        """ Return the legal company of self.
+
+        A branch without a Tax ID, or with the same one as its parent, is a logical branch: it has no legal existence
+        of its own and operates under the legal entity of its parent. A branch with a Tax ID of its own is a legal
+        branch, its own legal entity. Without any Tax ID in the hierarchy, the legal entity is the root company.
+
+        Example::
+
+            - main company ; vat = 123          -> main company
+                - branch 1                      -> main company
+                    - branch 1_1 ; vat = 123    -> main company
+                - branch 2 ; vat = 456          -> branch 2
+                    - branch 2_1                -> branch 2
+        """
+        self.ensure_one()
+        main_company, main_tax_id = self.env['res.company'], None
+        for company in self.sudo().parent_ids[::-1]:  # self first, up to the root
+            if not company.has_vat:
+                continue
+            # the country and the compact number, whatever the formatting or the country prefix of the Tax ID
+            tax_id = split_vat(company.vat, company.country_code)
+            if main_company and tax_id != main_tax_id:
+                break
+            main_company, main_tax_id = company, tax_id
+        if not main_company:
+            return self.root_id
+        return self.browse(main_company.id)  # clears the sudo
 
     def _chart_template_selection(self):
         return self.env['account.chart.template']._select_chart_template(self.country_id)

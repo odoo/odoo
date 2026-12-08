@@ -44,6 +44,49 @@ class TestCompanyBranch(AccountTestInvoicingCommon):
         self.assertTrue(root_journals)
         self.assertEqual(root_journals, branch_a_journals)
 
+    def test_legal_entity_company(self):
+        roots = self.env['res.company'].create([
+            {
+                'name': 'Main',
+                'vat': 'BE0477472701',
+                'child_ids': [
+                    Command.create({
+                        'name': 'Branch 1',
+                        'vat': '/',
+                        'child_ids': [Command.create({'name': 'Branch 1_1', 'vat': 'BE 0477.472.701'})],
+                    }),
+                    Command.create({
+                        'name': 'Branch 2',
+                        'vat': 'BE0404616494',
+                        'child_ids': [
+                            Command.create({'name': 'Branch 2_1', 'vat': 'BE0202239951'}),
+                            Command.create({'name': 'Branch 2_2'}),
+                        ],
+                    }),
+                ],
+            },
+            {
+                'name': 'Main without VAT',
+                'child_ids': [
+                    Command.create({'name': 'Branch without VAT'}),
+                    Command.create({'name': 'Branch with VAT', 'vat': 'BE0897223670'}),
+                ],
+            },
+        ])
+        companies = self.env['res.company'].search([('id', 'child_of', roots.ids)])
+
+        self.assertEqual({company.name: company._get_legal_entity_company().name for company in companies}, {
+            'Main': 'Main',
+            'Branch 1': 'Main',
+            'Branch 1_1': 'Main',
+            'Branch 2': 'Branch 2',
+            'Branch 2_1': 'Branch 2_1',
+            'Branch 2_2': 'Branch 2',
+            'Main without VAT': 'Main without VAT',
+            'Branch without VAT': 'Main without VAT',
+            'Branch with VAT': 'Branch with VAT',
+        })
+
     def test_reconciliation(self):
         invoice = self.env['account.move'].create({
             'move_type': 'out_invoice',
