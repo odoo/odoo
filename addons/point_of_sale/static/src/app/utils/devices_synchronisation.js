@@ -1,6 +1,7 @@
 import { Domain } from "@web/core/domain";
 import { logPosMessage } from "./pretty_console_log";
 import { debounce } from "@web/core/utils/timing";
+import { location } from "@web/core/browser/browser";
 
 const CONSOLE_COLOR = "#b56be3";
 /**
@@ -67,6 +68,14 @@ export default class DevicesSynchronisation {
      */
     async collect(data) {
         const { static_records, deleted_record_ids, session_id, device_identifier } = data;
+        // Another device already opened the next session, it is safe to reload on it.
+        if (
+            this.pos.session.state === "closed" &&
+            session_id &&
+            session_id != odoo.pos_session_id
+        ) {
+            return location.reload();
+        }
         const isSameDevice = isSamePosDevice(session_id, device_identifier, this.pos);
 
         logPosMessage(

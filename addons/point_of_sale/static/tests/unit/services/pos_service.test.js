@@ -1,5 +1,5 @@
 import { test, expect, describe } from "@odoo/hoot";
-import { advanceTime } from "@odoo/hoot-mock";
+import { advanceTime, animationFrame } from "@odoo/hoot-mock";
 import { getFilledOrder, setupPosEnv, createPaymentLine } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { ConnectionLostError, rpcBus } from "@web/core/network/rpc";
@@ -11,6 +11,7 @@ import { downloadFile } from "@web/core/network/download";
 import { prepareRoundingVals } from "../accounting/utils";
 import { getService, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { localization } from "@web/core/l10n/localization";
+import { location } from "@web/core/browser/browser";
 import { patch } from "@web/core/utils/patch";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 
@@ -1440,5 +1441,32 @@ describe("pos_store.js", () => {
             await expect(store.reloadData()).rejects.toThrow("stop before leaving the page");
             expect.verifySteps(["resetIndexedDB, synced: true"]);
         });
+    });
+
+    test("closingSessionNotification does not reload every device at once", async () => {
+        const store = await setupPosEnv();
+        patch(location, { reload: () => expect.step("reload") });
+
+        await store.closingSessionNotification({
+            device_identifier: "other-device",
+            session_id: store.session.id,
+        });
+        await advanceTime(5000);
+        expect.verifySteps([]);
+        expect(store.session.state).toBe("closed");
+
+        // No next session opened yet, reloading would race to create it
+        const sync = { static_records: {}, device_identifier: "other-device", session_id: false };
+        await store.deviceSync.collect(sync);
+        expect.verifySteps([]);
+
+        // Another device already works on the next session
+        await store.deviceSync.collect({ ...sync, session_id: store.session.id + 1 });
+        expect.verifySteps(["reload"]);
+
+        // Closing the dialog by any means, even from code like the screen saver, reloads
+        store.dialog.closeAll();
+        await animationFrame();
+        expect.verifySteps(["reload"]);
     });
 });
