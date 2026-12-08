@@ -75,7 +75,7 @@ class ThemeIrUiView(models.Model):
         self.ensure_one()
         inherit = self.inherit_id
         if self.inherit_id and self.inherit_id._name == 'theme.ir.ui.view':
-            inherit = self.inherit_id.with_context(active_test=False).copy_ids.filtered(lambda x: x.website_id == website)
+            inherit = self.inherit_id.copy_ids.filtered(lambda x: x.website_id == website)
             if not inherit:
                 # inherit_id not yet created, add to the queue
                 return False
@@ -349,7 +349,6 @@ class ThemeUtils(models.AbstractModel):
     def _toggle_view(self, xml_id, active):
         obj = self.env.ref(xml_id)
         if obj._name == 'theme.ir.ui.view':
-            obj = obj.with_context(active_test=False)
             obj = obj.copy_ids.filtered(lambda x: x.website_id == self.env.website)
         else:
             # If a theme post copy wants to enable/disable a view, this is to
