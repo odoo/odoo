@@ -5,7 +5,6 @@ from odoo.http import request
 from odoo import _
 from odoo.addons.base.models.ir_qweb_fields import nl2br, nl2br_enclose
 from odoo.addons.website.controllers import form
-from odoo.tools import html2plaintext
 
 
 class WebsiteForm(form.WebsiteForm):
@@ -27,8 +26,8 @@ class WebsiteForm(form.WebsiteForm):
         custom = custom.replace('email_from', _('Email'))
         custom_label = nl2br_enclose(_("Other Information"), 'h4')  # Title for custom fields
         default_field = model_sudo.website_form_default_field_id
-        default_field_data = values.get(default_field.name, '')
-        default_field_content = nl2br_enclose(html2plaintext(default_field_data), 'p')
+        default_field_data = values.get(default_field.name, '')  # HTML, from the typed text (see `WebsiteForm.html`)
+        default_field_content = default_field_data
         if default_field.name and default_field.name != 'description':
             default_field_content = nl2br_enclose(default_field.name.capitalize(), 'h4') + default_field_content
         custom_content = (default_field_content if default_field_data else '') \
