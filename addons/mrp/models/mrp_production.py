@@ -78,6 +78,7 @@ class MrpProduction(models.Model):
     origin = fields.Char(
         'Source', copy=False,
         help="Reference of the document that generated this production order request.")
+    sequence = fields.Integer('Sequence', default=1, required=True)
 
     product_id = fields.Many2one(
         'product.product', 'Product',
@@ -1077,6 +1078,18 @@ class MrpProduction(models.Model):
                 fields.Date.context_today(production, timestamp=production.date_finished) > today
             ):
                 raise ValidationError(_("The end date cannot be set in the future."))
+
+    def web_resequence(self, specification, field_name='sequence', offset=0):
+        """ Dragged MOs that are now out of date order with a neighbour take its date_start: the one
+        after them when dragged up, the one before them when dragged down. This also unplans them. """
+        if moved := self.browse(self.env.context.get('resequence_moved_ids')):
+            first, last = self.ids.index(moved[0].id), self.ids.index(moved[-1].id)
+            next_mo, previous_mo = self[last + 1:last + 2], self[first - 1:first]
+            if next_mo and moved[-1].date_start > next_mo.date_start:
+                moved.date_start = next_mo.date_start
+            elif previous_mo and moved[0].date_start < previous_mo.date_start:
+                moved.date_start = previous_mo.date_start
+        return super().web_resequence(specification, field_name, offset)
 
     def write(self, vals):
         if 'product_id' in vals and self.state != 'draft':

@@ -41,7 +41,7 @@
             <field name="name">mrp.production.list</field>
             <field name="model">mrp.production</field>
             <field name="arch" type="xml">
-                <list string="Manufacturing Orders" multi_edit="1" sample="1" js_class="mrp_load_samples_list" decoration-info="state == 'draft'">
+                <list string="Manufacturing Orders" multi_edit="1" sample="1" js_class="mrp_production_list" decoration-info="state == 'draft'" default_order="date_start,sequence,id">
                     <header>
                         <button name="button_plan" type="object" string="Plan" groups="mrp.group_mrp_routings" invisible="context.get('hide_list_header')"/>
                         <button name="action_assign" type="object" string="Reserve" invisible="context.get('hide_list_header')"/>
@@ -50,10 +50,11 @@
                             confirm-title="Cancel Manufacturing Orders" confirm-label="Cancel these Orders" invisible="context.get('hide_list_header')"/>
                     </header>
                     <field name="company_id" column_invisible="True"/> <!-- needed by the company-dependent domain of the check_company fields of this multi-edit list -->
+                    <field name="sequence" widget="handle"/>
                     <field name="priority" optional="show" widget="priority" nolabel="1" width="20px"/>
                     <field name="name" decoration-bf="1"/>
-                    <field name="date_start" optional="show" widget="relative_date"/>
-                    <field name="date_finished" optional="hide" widget="relative_date" readonly="1"/>
+                    <field name="date_start" optional="show"/>
+                    <field name="date_finished" optional="hide" readonly="1"/>
                     <field name="date_deadline" widget="mrp_relative_date_unformatted" invisible="state in ['done', 'cancel']" optional="hide"
                         decoration-danger="is_delayed"
                         decoration-bf="is_delayed"/>
