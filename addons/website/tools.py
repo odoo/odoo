@@ -75,7 +75,7 @@ def text_from_html(html_fragment, collapse_whitespace=False):
     :return: text extracted from the html
     """
     # lxml requires one single root element
-    tree = etree.fromstring('<p>%s</p>' % html_fragment, etree.XMLParser(recover=True))
+    tree = html.fragment_fromstring(html_fragment or '', create_parent='p')
 
     # Remove scripts or other technical elements that should not be converted
     # into text.
@@ -86,9 +86,15 @@ def text_from_html(html_fragment, collapse_whitespace=False):
         '//*[@class="css_non_editable_mode_hidden"]',
     ]
     for xpath_filter in xpath_filters:
-        for element in tree.xpath(xpath_filter): element.getparent().remove(element)
+        for element in tree.xpath(xpath_filter):
+            element.drop_tree()
 
-    content = ' '.join(tree.itertext())
+    # Separate the text of blocks, but not the text of inline elements, which
+    # belongs to the same words.
+    for element in tree.iter(*html.defs.block_tags, 'br'):
+        element.text = '\n' + (element.text or '')
+        element.tail = '\n' + (element.tail or '')
+    content = re.sub(r'\s*\n\s*', ' ', tree.text_content()).strip()
     if collapse_whitespace:
         content = re.sub(r'\s+', ' ', content).strip()
     return content
