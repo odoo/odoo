@@ -100,6 +100,13 @@ class L10nMyEDITestFileGeneration(L10nMyEDITestFileGenerationCommon):
             self.partner_a.street,
         )
 
+        # 4. Line level - the item description (DescriptionOfProductOrService) is mandatory, even without a product description.
+        self._assert_node_values(
+            root,
+            'cac:InvoiceLine/cac:Item/cbc:Description',
+            'product_a',
+        )
+
         with file_open('l10n_my_edi/tests/expected_xmls/invoice.xml', 'rb') as f:
             expected_xml = etree.fromstring(f.read())
         self.assertXmlTreeEqual(root, expected_xml)
