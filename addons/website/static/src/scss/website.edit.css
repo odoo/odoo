@@ -36,3 +36,11 @@ header#top:not(.o_header_no_transition) .o_header_content_width {
         transition: max-width 200ms;
     }
 }
+
+/* Same for the footer content width. */
+#wrapwrap > footer :is(#footer > section, .o_footer_copyright) > :is(.container, .container-fluid, .o_container_small) {
+    transition: max-width 200ms;
+    &.container-fluid {
+        max-width: 100%;
+    }
+}
