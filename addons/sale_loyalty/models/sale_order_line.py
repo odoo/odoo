@@ -87,6 +87,7 @@ class SaleOrderLine(models.Model):
             if line.coupon_id and line.points_cost and line.state == 'sale':
                 line.coupon_id.points -= line.points_cost
                 line.order_id._update_loyalty_history(line.coupon_id, line.points_cost)
+        res.order_id._issue_gift_cards()
         return res
 
     def write(self, vals):
@@ -110,6 +111,8 @@ class SaleOrderLine(models.Model):
                             line.order_id._update_loyalty_history(previous_coupon, -previous_cost)
                         if line.coupon_id:
                             line.order_id._update_loyalty_history(line.coupon_id, line.points_cost)
+        if "product_id" in vals or "product_uom_qty" in vals:
+            self.order_id._issue_gift_cards()
         return res
 
     def unlink(self):

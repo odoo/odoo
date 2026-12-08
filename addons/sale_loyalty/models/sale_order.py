@@ -127,6 +127,42 @@ class SaleOrder(models.Model):
 
         self.env['loyalty.history'].create(create_values)
 
+    def _issue_gift_cards(self):
+        """Issue the gift cards added after an order is confirmed."""
+        for order in self:
+            if order.state != "sale":
+                continue
+            products = order._get_not_rewarded_order_lines().product_id
+            programs = self.env["loyalty.program"].search([
+                *order._get_program_domain(),
+                ("program_type", "=", "gift_card"),
+            ])
+            for program in programs:
+                if not any(program._get_valid_products(products).values()):
+                    continue
+                earned_points = [
+                    points
+                    for points in order._program_check_compute_points(program)[program].get(
+                        "points", []
+                    )
+                    if points
+                ]
+                issued_points = order.coupon_point_ids.filtered(
+                    lambda pe: pe.coupon_id.program_id == program
+                ).mapped("points")
+                new_points = earned_points[len(issued_points) :]
+                gift_cards = (
+                    self
+                    .env["loyalty.card"]
+                    .sudo()
+                    .with_context(loyalty_no_mail=True, tracking_disable=True)
+                    .create([{"program_id": program.id, "order_id": order.id} for _ in new_points])
+                )
+                order._add_points_for_coupon(dict(zip(gift_cards, new_points)))
+                for gift_card in gift_cards:
+                    order._update_loyalty_history(gift_card, 0)
+                gift_cards.with_env(order.env)._send_creation_communication(force_send=True)
+
     def _get_no_effect_on_threshold_lines(self):
         """Return the lines that have no effect on the minimum amount to reach."""
         self.ensure_one()
