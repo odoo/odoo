@@ -555,6 +555,12 @@ class IrFieldsConverter(models.AbstractModel):
             if value == '':
                 return False, warnings
             flush(model=field.comodel_name)
+            name_cache = self.env.context.get('import_name_cache')
+            cache_key = (field.comodel_name, value)
+            if name_cache is not None and cache_key in name_cache:
+                id, cached_warnings = name_cache[cache_key]
+                warnings.extend(cached_warnings)
+                return id, warnings
             ids = RelatedModel.name_search(name=value, operator='=')
             if ids:
                 if len(ids) > 1:
@@ -564,6 +570,8 @@ class IrFieldsConverter(models.AbstractModel):
                         match_count=len(ids),
                     )))
                 id, _name = ids[0]
+                if name_cache is not None:
+                    name_cache[cache_key] = (id, tuple(warnings))
             else:
                 name_create_enabled_fields = self.env.context.get('name_create_enabled_fields') or {}
                 if name_create_enabled_fields.get(field.name):
@@ -573,6 +581,9 @@ class IrFieldsConverter(models.AbstractModel):
                     except Exception:  # noqa: BLE001
                         savepoint.rollback()
                         error_msg = self.env._("Cannot create new '%s' records from their name alone. Please create those records manually and try importing again.", RelatedModel._description)
+                    if name_cache is not None:
+                        # a new record, or a rollback that dropped some
+                        name_cache.clear()
         else:
             raise self._format_import_error(
                 Exception,
