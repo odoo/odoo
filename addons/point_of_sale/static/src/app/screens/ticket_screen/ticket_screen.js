@@ -523,8 +523,11 @@ export class TicketScreen extends Component {
     }
 
     async onDeleteOrder(order) {
+        const selectedOrderUuid = this.state.selectedOrderUuid;
         await this.pos.onDeleteOrder(order);
-        this.setSelectedOrder(this.pos.getOrder());
+        if (this.state.selectedOrderUuid === selectedOrderUuid) {
+            this.setSelectedOrder(this.pos.getOrder());
+        }
     }
 
     postRefund(destinationOrder) {}
