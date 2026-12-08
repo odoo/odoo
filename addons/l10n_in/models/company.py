@@ -124,6 +124,8 @@ class ResCompany(models.Model):
             if not (company.chart_template or '').startswith('in'):
                 continue
             self._update_l10n_in_gst_taxes(company)
+            # link the taxes activated for the registration type
+            company._update_l10n_in_fiscal_position()
             if company.l10n_in_gst_registration_type:
                 # Set sale and purchase tax accounts when user registered under GST.
                 ChartTemplate = self.env['account.chart.template'].with_company(company)
@@ -192,11 +194,12 @@ class ResCompany(models.Model):
         for company in companies_need_update_fp:
             ChartTemplate = self.env['account.chart.template'].with_company(company)
             fiscal_position_data = ChartTemplate._get_in_account_fiscal_position()
-            for values in fiscal_position_data.values():
+            for fiscal_position_xml_id, values in fiscal_position_data.items():
+                # only active taxes can be linked, the others are linked once activated
                 values['tax_ids'] = [Command.set([
                     xml_id
-                    for xml_id in values['tax_ids'][0][2]
-                    if ChartTemplate.ref(xml_id, raise_if_not_found=False)
+                    for xml_id in ChartTemplate._get_l10n_in_fiscal_tax_vals(fiscal_position_xml_id)[0][2]
+                    if (tax := ChartTemplate.ref(xml_id, raise_if_not_found=False)) and tax.active
                 ])]
             ChartTemplate._load_data({'account.fiscal.position': fiscal_position_data})
 
