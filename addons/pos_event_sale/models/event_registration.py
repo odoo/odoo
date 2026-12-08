@@ -14,7 +14,7 @@ class EventRegistration(models.Model):
     @api.depends('pos_order_id.state')
     def _compute_registration_status(self):
         super()._compute_registration_status()
-        for record in self.filtered("pos_order_id.id"):
+        for record in self.filtered(lambda r: r.pos_order_id.id and r.state != 'cancel'):
             if record.pos_order_id.state in ['paid', 'done', 'invoiced']:
                 record.sale_status = 'sold'
                 record.state = 'open'

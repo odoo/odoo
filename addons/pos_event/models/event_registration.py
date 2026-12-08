@@ -19,6 +19,10 @@ class EventRegistration(models.Model):
     def _compute_registration_status(self):
         if self.pos_order_id:
             for registration in self:
+                if registration.state == 'cancel':
+                    # A cancelled registration (e.g. refunded in PoS) must stay cancelled
+                    # when the order state changes (e.g. paid -> done on session closing).
+                    continue
                 if registration.pos_order_id.state == 'cancel':
                     registration.state = 'cancel'
                 elif float_is_zero(registration.pos_order_id.amount_total, precision_rounding=registration.pos_order_id.currency_id.rounding):
