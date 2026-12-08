@@ -1594,7 +1594,7 @@ test("can bookmark a persistent message without thread", async () => {
     });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
-    await click(".o-mail-MessagingMenuItem:has(:text('You: Test')) [title='Message Actions']");
+    await click(".o-mail-MessageInCard:has(:text('Test')) [title='Message Actions']");
     await click(".o-dropdown-item:text('Bookmark')");
     await click(".o-mail-MessagingMenu-tab:has(:text('Bookmarks'))");
     await waitFor(".o-mail-MessagingMenuItem:has(:text('You: Test')):count(1)");

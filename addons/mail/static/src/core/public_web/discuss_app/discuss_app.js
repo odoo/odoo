@@ -62,8 +62,29 @@ export class Discuss extends Component {
         this.menuState = computed(() => this.store.discuss.sidebarState);
         providePlugins([MessageHighlightPlugin], { thread: () => this.thread });
         this.effect = usePlugin(EffectPlugin);
+<<<<<<< daffd481f8206298c60c9f7fa352e53b982f6dc8
         this.ui = usePlugin(UIPlugin);
         useAncestors({ inDiscussApp: true });
+||||||| 52348e18105bc9db7eb511fcdd4b4bf0aafc10e0
+        this.ui = useService("ui");
+        useSubEnv({
+            inDiscussApp: true,
+            messageHighlight: this.messageHighlight,
+        });
+=======
+        this.ui = useService("ui");
+        this.isNotificationCards = computed(
+            () =>
+                !this.ui.isSmall &&
+                this.props.hasSidebar &&
+                this.store.discuss.hasRestoredThread &&
+                Boolean(this.store.messagingMenu.notificationTab?.eq(this.menuState().activeTab))
+        );
+        useSubEnv({
+            inDiscussApp: true,
+            messageHighlight: this.messageHighlight,
+        });
+>>>>>>> 6c850d9780420dd2cac817f54db2d4713416b711
         useListener(
             window,
             "keydown",

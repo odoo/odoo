@@ -2,12 +2,31 @@
 <templates xml:space="preserve">
 
 <t t-name="mail.Discuss">
+<<<<<<< daffd481f8206298c60c9f7fa352e53b982f6dc8
     <div class="o-mail-Discuss d-flex h-100 flex-grow-1" t-att-class="{ 'flex-column align-items-center': this.ui.isSmall(), 'gap-2 p-2': !this.ui.isSmall() and !this.props.hasSidebar, 'pt-2 pe-3 pb-3': !this.ui.isSmall() and this.props.hasSidebar }" t-att-data-active="this.store.discuss.isActive" t-attf-style="--mail-DiscussApp-sidebarWidth: {{ this.store.discuss.sidebarWidth }}px" t-on-transitionend="(ev) => this.onTransitionend(ev)" t-ref="this.root">
         <ResizablePanel t-if="!this.ui.isSmall() and this.props.hasSidebar" class="this.sidebarClass()" handleSide="'end'" outerHandle="true" initialWidth="this.store.discuss.sidebarWidth" minWidth="300" onResize="(width) => this.store.discuss.sidebarWidth = width">
             <MessagingMenu t-if="this.store.discuss.hasRestoredThread" selectedState="this.menuState" onToggleSidebar="() => this.toggleSidebar()"/>
+||||||| 52348e18105bc9db7eb511fcdd4b4bf0aafc10e0
+    <div class="o-mail-Discuss d-flex h-100 flex-grow-1" t-att-class="{ 'flex-column align-items-center': this.ui.isSmall, 'gap-2 p-2': !this.ui.isSmall }" t-att-data-active="this.store.discuss.isActive" t-ref="this.root">
+        <ResizablePanel t-if="!this.ui.isSmall and this.props.hasSidebar" class="'o-mail-DiscussApp-sidebar d-flex flex-column h-100 z-1 d-print-none'" handleSide="'end'" initialWidth="this.store.discuss.sidebarWidth" minWidth="300" onResize="(width) => this.store.discuss.sidebarWidth = width">
+            <MessagingMenu t-if="this.store.discuss.hasRestoredThread" state="this.menuState"/>
+=======
+    <div class="o-mail-Discuss d-flex h-100 flex-grow-1" t-att-class="{ 'flex-column align-items-center': this.ui.isSmall, 'gap-2 p-2': !this.ui.isSmall }" t-att-data-active="this.store.discuss.isActive" t-ref="this.root">
+        <ResizablePanel t-if="!this.ui.isSmall and this.props.hasSidebar and !this.isNotificationCards()" class="'o-mail-DiscussApp-sidebar d-flex flex-column h-100 z-1 d-print-none'" handleSide="'end'" initialWidth="this.store.discuss.sidebarWidth" minWidth="300" onResize="(width) => this.store.discuss.sidebarWidth = width">
+            <MessagingMenu t-if="this.store.discuss.hasRestoredThread" state="this.menuState"/>
+>>>>>>> 6c850d9780420dd2cac817f54db2d4713416b711
         </ResizablePanel>
+<<<<<<< daffd481f8206298c60c9f7fa352e53b982f6dc8
         <MessagingMenu t-if="this.ui.isSmall()" selectedState="this.menuState"/>
         <DiscussContent t-else="" channel="this.props.channel"/>
+||||||| 52348e18105bc9db7eb511fcdd4b4bf0aafc10e0
+        <MessagingMenu t-if="this.ui.isSmall" state="this.menuState"/>
+        <DiscussContent t-else="" thread="this.props.thread"/>
+=======
+        <MessagingMenu t-if="this.ui.isSmall" state="this.menuState"/>
+        <MessagingMenu t-elif="this.isNotificationCards()" state="this.menuState" cards="true"/>
+        <DiscussContent t-else="" thread="this.props.thread"/>
+>>>>>>> 6c850d9780420dd2cac817f54db2d4713416b711
     </div>
 </t>
 

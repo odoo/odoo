@@ -1,5 +1,7 @@
+import { DateSection } from "@mail/core/common/date_section";
 import { DiscussSearch } from "@mail/core/public_web/discuss_search";
 import { IsolatedDropdown } from "@mail/core/public_web/messaging_menu/isolated_dropdown";
+import { MessageInCard } from "@mail/core/public_web/messaging_menu/message_in_card";
 import { MessageInDialog } from "@mail/core/public_web/messaging_menu/message_in_dialog";
 import { MessagingMenuEmpty } from "@mail/core/public_web/messaging_menu/messaging_menu_empty";
 import { MessagingMenuItem } from "@mail/core/public_web/messaging_menu/messaging_menu_item";
@@ -97,8 +99,10 @@ function useReorderSlide(listRef, keys) {
 
 export class MessagingMenu extends Component {
     static components = {
+        DateSection,
         DiscussSearch,
         IsolatedDropdown,
+        MessageInCard,
         MessagingMenuItem,
         MessagingMenuEmpty,
         NotificationItem,
@@ -129,6 +133,12 @@ export class MessagingMenu extends Component {
             return this.messageSearch.results();
         }
         return this.filteredMessages();
+    });
+    messagesByDay = computed(() => {
+        const messages = [...this.messages()].sort(
+            (m1, m2) => m2.datetime.toMillis() - m1.datetime.toMillis() || m2.id - m1.id
+        );
+        return Map.groupBy(messages, (message) => message.dateDay);
     });
     tabContentRef = signal.ref();
     navRef = signal.ref();
@@ -177,9 +187,42 @@ export class MessagingMenu extends Component {
             },
             deps: () => [this.filteredMessages()],
         });
+<<<<<<< daffd481f8206298c60c9f7fa352e53b982f6dc8
         this.messageSearch = usePlugin(SearchStatePlugin);
         this.focusSearchInput = incrementFn(this.props.searchInputAutofocus);
         // Bound once so `onClickMessage` is a stable (static prop) handler.
+||||||| 52348e18105bc9db7eb511fcdd4b4bf0aafc10e0
+        this.store = useService("mail.store");
+        this.state = useProps.static(
+            "state",
+            types.signal(types.instanceOf(this.store.MessagingMenuUIState))
+        );
+        this.activeTab = computed(() => this.state().activeTab);
+        this.close = useProps.static("close", types.function().optional());
+        this.searchInputAutofocus = useProps.static(
+            "searchInputAutofocus",
+            types.signal(types.number()).optional(() => signal(0))
+        );
+        this.focusSearchInput = incrementFn(this.searchInputAutofocus);
+        this.ui = useService("ui");
+        // Bound once so `onClickMessage` is a stable (useProps.static) handler.
+=======
+        this.store = useService("mail.store");
+        this.state = useProps.static(
+            "state",
+            types.signal(types.instanceOf(this.store.MessagingMenuUIState))
+        );
+        this.activeTab = computed(() => this.state().activeTab);
+        this.close = useProps.static("close", types.function().optional());
+        this.searchInputAutofocus = useProps.static(
+            "searchInputAutofocus",
+            types.signal(types.number()).optional(() => signal(0))
+        );
+        this.focusSearchInput = incrementFn(this.searchInputAutofocus);
+        this.cards = useProps.static("cards", types.boolean().optional(false));
+        this.ui = useService("ui");
+        // Bound once so `onClickMessage` is a stable (useProps.static) handler.
+>>>>>>> 6c850d9780420dd2cac817f54db2d4713416b711
         this.onClickMessage = this.onClickMessage.bind(this);
         useVisible(this.loadMoreRef, (isVisible) => {
             if (isVisible) {
