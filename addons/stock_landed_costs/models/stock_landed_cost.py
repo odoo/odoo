@@ -350,12 +350,12 @@ class StockValuationAdjustmentLines(models.Model):
     product_id = fields.Many2one('product.product', 'Product', required=True, index=True)
     quantity = fields.Float(
         'Quantity', default=1.0,
-        digits=0, required=True)
+        decimal_places=fields.EXACT, required=True)
     weight = fields.Float(
         'Weight', default=1.0,
-        digits='Stock Weight')
+        decimal_places='Stock Weight')
     volume = fields.Float(
-        'Volume', default=1.0, digits='Volume')
+        'Volume', default=1.0, decimal_places='Volume')
     former_cost = fields.Monetary(
         'Original Value')
     additional_landed_cost = fields.Monetary(

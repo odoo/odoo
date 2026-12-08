@@ -497,7 +497,7 @@ class TestOrmRelated_Foo(models.Model):
     bar_names = fields.Char(related='bar_ids.name', related_sudo=False, string="Bar Names")
     bar_names_sudo = fields.Char(related='bar_ids.name', related_sudo=True, string="Bar Names Sudo")
 
-    test_float = fields.Float(digits='ORM Precision')
+    test_float = fields.Float(decimal_places='ORM Precision')
 
 
 class TestOrmRelated_Bar(models.Model):
@@ -716,7 +716,7 @@ class TestOrmCompany(models.Model):
     tag_id = fields.Many2one('test_orm.multi.tag', company_dependent=True)
     truth = fields.Boolean(company_dependent=True)
     count = fields.Integer(company_dependent=True)
-    phi = fields.Float(company_dependent=True, digits=(2, 5))
+    phi = fields.Float(company_dependent=True, decimal_places=5)
     html1 = fields.Html(company_dependent=True, sanitize=False)
     html2 = fields.Html(company_dependent=True, sanitize_attributes=True, strip_classes=True, strip_style=True)
     company_id = fields.Many2one('res.company', company_dependent=True)  # child_of and parent_of is optimized
@@ -1144,7 +1144,7 @@ class TestOrmMonetary_Order_Line(models.Model):
     _description = 'Sales Order Line'
 
     order_id = fields.Many2one('test_orm.monetary_order', required=True, ondelete='cascade')
-    subtotal = fields.Float(digits=(10, 2))
+    subtotal = fields.Float(decimal_places=2)
 
 
 class TestOrmField_With_Caps(models.Model):
@@ -1812,7 +1812,7 @@ class TestOrmCompute_Editable(models.Model):
     _name = 'test_orm.compute_editable'
     _description = 'test_orm.compute_editable'
 
-    precision_rounding = fields.Float(default=0.01, digits=(1, 10))
+    precision_rounding = fields.Float(default=0.01, decimal_places=10)
     line_ids = fields.One2many('test_orm.compute_editable.line', 'parent_id')
 
 

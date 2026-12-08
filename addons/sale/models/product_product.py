@@ -10,7 +10,7 @@ from odoo.fields import Domain
 class ProductProduct(models.Model):
     _inherit = "product.product"
 
-    sales_count = fields.Float(compute="_compute_sales_count", string="Sold", digits="Product Unit")
+    sales_count = fields.Float(compute="_compute_sales_count", string="Sold", decimal_places="Product Unit")
 
     previously_bought_by_customer = fields.Boolean(
         search="_search_previously_bought_by_customer", store=False

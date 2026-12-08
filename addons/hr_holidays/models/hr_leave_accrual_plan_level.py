@@ -38,7 +38,7 @@ class HrLeaveAccrualLevel(models.Model):
         default='creation', required=True
     )
     # Accrue of
-    added_value = fields.Float(digits=(16, 5), required=True, default=1, export_string_translation=False)
+    added_value = fields.Float(decimal_places=5, required=True, default=1, export_string_translation=False)
     added_value_type = fields.Selection([
         ('day', 'Day(s)'),
         ('hour', 'Hour(s)')
@@ -119,13 +119,13 @@ class HrLeaveAccrualLevel(models.Model):
         help="When the field is checked the balance of an allocation using this accrual plan will never exceed the specified amount.")
     # Unit defined by `added_value_type`
     maximum_leave = fields.Float(
-        digits=(16, 2), compute="_compute_maximum_leave", default=0, readonly=False, store=True,
+        decimal_places=2, compute="_compute_maximum_leave", default=0, readonly=False, store=True,
         help="Choose a cap for this accrual.", export_string_translation=False)
     cap_accrued_time_yearly = fields.Boolean(export_string_translation=False,
         store=True, readonly=False,
         help="When the field is checked the total amount accrued each year will be capped at the specified amount")
     # Unit defined by `added_value_type`
-    maximum_leave_yearly = fields.Float(digits=(16, 2), export_string_translation=False)
+    maximum_leave_yearly = fields.Float(decimal_places=2, export_string_translation=False)
     can_be_carryover = fields.Boolean(related='accrual_plan_id.can_be_carryover', readonly=True,
         export_string_translation=False)
     action_with_unused_accruals = fields.Selection(

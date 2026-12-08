@@ -279,7 +279,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
         # TODO: ADD TMA1 Margin scheme when applicable, add field on tax ??
         has_oss_tax = any(tax._l10n_fr_pdp_is_oss() for tax in line.tax_ids)
         has_only_zero_rate_taxes = all(
-            float_is_zero(tax.amount, tax.fields_get('amount')['amount']['digits'][1])
+            float_is_zero(tax.amount, tax._fields['amount'].get_decimal_places(tax.env))
             for tax in line.tax_ids.flatten_taxes_hierarchy() if tax.amount_type != 'fixed'
         )
         if has_oss_tax or has_only_zero_rate_taxes:

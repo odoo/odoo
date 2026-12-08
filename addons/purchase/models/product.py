@@ -10,7 +10,7 @@ from dateutil.relativedelta import relativedelta
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
 
-    purchased_product_qty = fields.Float(compute='_compute_purchased_product_qty', string='Purchased', digits='Product Unit')
+    purchased_product_qty = fields.Float(compute='_compute_purchased_product_qty', string='Purchased', decimal_places='Product Unit')
     purchase_method = fields.Selection([
         ('purchase', 'On ordered quantities'),
         ('receive', 'On received quantities'),
@@ -74,7 +74,7 @@ class ProductProduct(models.Model):
     _inherit = 'product.product'
 
     purchased_product_qty = fields.Float(compute='_compute_purchased_product_qty', string='Purchased',
-        digits='Product Unit')
+        decimal_places='Product Unit')
 
     sold_by_vendor_id = fields.Many2one(
         'res.partner', string='Vendor', store=False,

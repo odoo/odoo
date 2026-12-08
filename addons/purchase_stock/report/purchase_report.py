@@ -10,7 +10,7 @@ class PurchaseReport(models.Model):
 
     picking_type_id = fields.Many2one('stock.warehouse', 'Warehouse', readonly=True)
     effective_date = fields.Datetime(string="Effective Date")
-    days_to_arrival = fields.Float('Effective Days To Arrival', digits=(16, 2), readonly=True, aggregator='avg')
+    days_to_arrival = fields.Float('Effective Days To Arrival', decimal_places=2, readonly=True, aggregator='avg')
 
     def _select_list(self, table):
         table._query.add_join('LEFT JOIN', 'order_effective_date', SQL("""(

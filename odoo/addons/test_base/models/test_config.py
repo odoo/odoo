@@ -18,7 +18,7 @@ class ResConfigSettings(models.TransientModel):
 
     test_float_field = fields.Float(
         string='Test Float Field',
-        digits=(10, 2),
+        decimal_places=2,
         config_parameter='test_orm.test_float_field',
         help='A test float field for configuration settings',
     )

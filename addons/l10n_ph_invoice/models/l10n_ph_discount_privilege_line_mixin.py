@@ -31,7 +31,7 @@ class L10nPhDiscountPrivilegeLineMixin(models.AbstractModel):
     )
     l10n_ph_original_price_unit = fields.Float(
         string="Original Price Unit (pre-privilege)",
-        digits="Product Price",
+        decimal_places="Product Price",
         store=True,
     )
     l10n_ph_original_discount = fields.Float(
