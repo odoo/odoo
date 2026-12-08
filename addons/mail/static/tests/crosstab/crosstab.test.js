@@ -184,7 +184,7 @@ test("Message (hard) delete notification", async () => {
     });
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
-    await click(".o-mail-MessagingMenuItem [title='Message Actions']");
+    await click(".o-mail-MessageInCard [title='Message Actions']");
     await click(".o-dropdown-item:contains('Bookmark')");
     await mailContains("button:has(:text('Notifications'))", { contains: [".badge:text('1')"] });
     await mailContains("button:has(:text('Bookmarks'))", { contains: [".badge:text('1')"] });
