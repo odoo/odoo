@@ -1,3 +1,5 @@
+from lxml import etree
+
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.models import get_public_method
@@ -16,7 +18,8 @@ class TutorialStep(models.Model):
     - ``field``: a field of the form (e.g. ``partner_id``, or
       ``order_line.product_id`` for a field of the lines of a x2many field),
       done once focused; in a kanban view, a field of its quick create (or of
-      the form, if opened without it);
+      the form, if opened without it); in an editable list, a field of the row
+      being edited;
     - ``method``: the method of the model called by a button of the view (e.g.
       ``action_post``), done once clicked;
     - ``server_action``: the xmlid of a server action bound to the model, done
@@ -280,10 +283,44 @@ class TutorialStep(models.Model):
         record = self.env.ref(self.name, raise_if_not_found=False) if '.' in self.name else None
         return record if record and record._name == model else None
 
-    def _get_step_data(self):
+    def _get_arch(self, view_type, archs):
+        """ Return the arch of the view of the type of the action of the step
+        (the default one of its model, without action), parsed once in
+        ``archs`` for the steps sharing it """
+        self.ensure_one()
+        view_id = dict((mode, view_id) for view_id, mode in self.action_id.sudo().views or []).get(view_type)
+        key = (self.res_model, view_type, view_id)
+        if key not in archs:
+            archs[key] = etree.fromstring(self.env[self.res_model].get_view(view_id or None, view_type)['arch'])
+        return archs[key]
+
+    def _get_notebook_page(self, archs):
+        """ Return the name of the page of the notebook of the form of the
+        step showing its field (or its x2many field), for the pointer to point
+        at its tab while not open; none if the field isn't in a page, or the
+        page has no name
+
+        :param dict archs: the archs parsed (see ``_get_arch``)
+        """
+        self.ensure_one()
+        view_types = self._get_view_types()
+        if self.type != 'field' or (view_types and 'form' not in view_types):
+            return ""
+        arch = self._get_arch('form', archs)
+        field_name = self.name.partition('.')[0]
+        fields = arch.xpath('//field[@name=$name][not(ancestor::field)]', name=field_name)
+        pages = fields[0].xpath('ancestor::page[1]') if fields else []
+        return pages[0].get('name', "") if pages else ""
+
+    def _get_step_data(self, archs):
         """ Return the step for the client, with the action, the model and the
         view types of its views, the name a server action has in its actions
-        menu and the section of the navbar opening a menu """
+        menu, the section of the navbar opening a menu and the page of the
+        notebook showing a field
+
+        :param dict archs: the archs parsed, shared by the steps (see
+            ``_get_arch``)
+        """
         self.ensure_one()
         action = self.type == 'server_action' and self._get_record('ir.actions.server')
         return {
@@ -293,6 +330,7 @@ class TutorialStep(models.Model):
             'menu_section': self._get_menu_section() if self.type == 'menu_item' else "",
             'message': str(self.message or ""),
             'name': self.name or "",
+            'notebook_page': self._get_notebook_page(archs),
             'res_model': self.res_model,
             'skippable': self.skippable,
             'type': self.type,

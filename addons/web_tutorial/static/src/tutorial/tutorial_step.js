@@ -12,6 +12,8 @@ import { INPUT } from "@web_tutorial/tutorial/utils";
  * @property {import("@odoo/owl").Markup} message the help shown by the
  *   pointer, marked up where read from the server (in the lazy session or
  *   the action starting the tutorial)
+ * @property {string} [notebook_page] the name of the page of the notebook of
+ *   the form showing its field, if any
  * @property {string} name its field, method, server action (xmlid) or generic
  *   button (e.g. "New"), depending on its type; empty for a dialog
  * @property {string} res_model the model of its views, the one of its action

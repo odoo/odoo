@@ -253,7 +253,7 @@ class TestWebTutorial(TransactionCase):
             {**self.form_values, 'type': 'menu_item', 'name': 'base.menu_action_res_users', 'message': "Open it"},
         ])
         step_data = {
-            'action_id': self.partner_action.id, 'action_name': "", 'menu_section': "",
+            'action_id': self.partner_action.id, 'action_name': "", 'menu_section': "", 'notebook_page': "",
             'res_model': 'res.partner', 'skippable': False, 'view_types': [],
         }
         self.assertEqual(self.get_running_tutorials()[0]['steps'], [
@@ -373,6 +373,34 @@ class TestWebTutorial(TransactionCase):
         self.assertNotIn('base.menu_administration', get_values('menu_item'))
         self.assertEqual(get_values('field'), [])
         self.assertEqual(get_values('method'), [])
+
+    def test_notebook_page(self):
+        """ A field step names the page of the notebook of its form showing its
+        field (or its x2many field), for the pointer to point at its tab """
+        Step = self.env['web_tutorial.step']
+        partner_form = self.env['ir.ui.view'].create({
+            'name': 'tuto.partner.form',
+            'model': 'res.partner',
+            'type': 'form',
+            'arch': """
+                <form>
+                    <field name="name"/>
+                    <notebook>
+                        <page name="contacts" string="Contacts"><field name="child_ids"/></page>
+                        <page string="Unnamed"><field name="comment"/></page>
+                    </notebook>
+                </form>""",
+        })
+        form_action = self.env['ir.actions.act_window'].create({
+            'name': 'Tuto Partner Form', 'res_model': 'res.partner', 'view_mode': 'form', 'view_id': partner_form.id,
+        })
+        values = {'tutorial_id': self.tutorial.id, 'action_id': form_action.id, 'type': 'field', 'message': "Do it"}
+        steps = Step.create([
+            {**values, 'name': name} for name in ('child_ids', 'child_ids.email', 'name', 'comment')
+        ])
+        self.assertEqual(
+            [step._get_step_data({})['notebook_page'] for step in steps], ['contacts', 'contacts', "", ""],
+        )
 
     def test_view_type_selection_options(self):
         Step = self.env['web_tutorial.step']
