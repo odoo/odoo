@@ -10,6 +10,7 @@ from odoo.tests import Form, freeze_time, tagged
 from odoo.tools import file_open, hash_sign
 
 from odoo.addons.account.tests.common import AccountTestInvoicingHttpCommon
+from odoo.addons.l10n_th_edi_inet.utils import INET_PARTNER_IDS
 
 SIGNED = {'status': 'OK', 'transactionCode': 'TX1', 'xmlURL': 'https://inet/xml', 'pdfURL': 'https://inet/pdf'}
 
@@ -104,8 +105,8 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
         [(endpoint, fields)] = calls
         self.assertEqual(endpoint, '/service/etaxsigndocument')
         self.assertEqual(
-            (fields['SellerTaxId'], fields['SellerBranchId'], fields['ServiceCode'], fields['SourceSystem']),
-            ('0105561072420', '00000', 'S04', 'Odoo'),
+            (fields['SellerTaxId'], fields['SellerBranchId'], fields['ServiceCode'], fields['SourceSystem'], fields['PartnerID']),
+            ('0105561072420', '00000', 'S04', 'Odoo', INET_PARTNER_IDS['production']),
         )
         self.assertEqual(self._get_xml_values(
             fields['XMLContent'],
@@ -386,7 +387,8 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
             tax_invoice.action_l10n_th_edi_send()
         self.assertRecordValues(tax_invoice, [{'l10n_th_edi_state': 'signed', 'l10n_th_edi_inet_transaction_code': 'TX1'}])
         self.assertEqual(calls, [('/getdocument/getdocumentstatus', {
-            'SellerTaxId': '0105561072420', 'SellerBranchId': '00000', 'SourceSystem': 'Odoo', 'TransactionCode': 'TX1',
+            'SellerTaxId': '0105561072420', 'SellerBranchId': '00000', 'SourceSystem': 'Odoo', 'PartnerID': INET_PARTNER_IDS['production'],
+            'TransactionCode': 'TX1',
         })])
 
         with self._mock_inet() as calls, self.assertRaisesRegex(UserError, "already signed"):
@@ -467,7 +469,8 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
             cron.method_direct_trigger()
         self.assertRecordValues(tax_invoice, [{'l10n_th_edi_rd_state': 'in_review', 'l10n_th_edi_error': False}])
         self.assertEqual(calls, [('/getdocument/getdocumentstatus', {
-            'SellerTaxId': '0105561072420', 'SellerBranchId': '00000', 'SourceSystem': 'Odoo', 'TransactionCode': 'TX1',
+            'SellerTaxId': '0105561072420', 'SellerBranchId': '00000', 'SourceSystem': 'Odoo', 'PartnerID': INET_PARTNER_IDS['production'],
+            'TransactionCode': 'TX1',
         })])
 
         # A webhook can be delivered twice.

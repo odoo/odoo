@@ -10,10 +10,6 @@ class ResCompany(models.Model):
         string="INET Staging Mode",
         groups='base.group_system',
     )
-    l10n_th_edi_inet_api_key = fields.Char(
-        string="INET API Key",
-        groups='base.group_system',
-    )
     l10n_th_edi_inet_authorization_code = fields.Char(
         string="INET Authorization Code",
         groups='base.group_system',
@@ -28,7 +24,6 @@ class ResCompany(models.Model):
         # EXTENDS 'base': INET registers a tax ID, the branches of a company send with its account.
         return super()._get_company_root_delegated_field_names() + [
             'l10n_th_edi_inet_staging_mode',
-            'l10n_th_edi_inet_api_key',
             'l10n_th_edi_inet_authorization_code',
         ]
 

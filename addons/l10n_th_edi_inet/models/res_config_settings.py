@@ -10,10 +10,6 @@ class ResConfigSettings(models.TransientModel):
         related='company_id.l10n_th_edi_inet_staging_mode',
         readonly=False,
     )
-    l10n_th_edi_inet_api_key = fields.Char(
-        related='company_id.l10n_th_edi_inet_api_key',
-        readonly=False,
-    )
     l10n_th_edi_inet_authorization_code = fields.Char(
         related='company_id.l10n_th_edi_inet_authorization_code',
         readonly=False,

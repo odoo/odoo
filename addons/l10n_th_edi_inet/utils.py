@@ -9,6 +9,11 @@ INET_URLS = {
     'staging': 'https://uatservice-etax.one.th',
     'production': 'https://service-etax.one.th',
 }
+# Identifies Odoo to INET, the same for every database: not a secret.
+INET_PARTNER_IDS = {
+    'staging': None,
+    'production': 'qgMNedxPQYqxG1k0BYSbZVtlaY9kt6gYwA3C6TZJ8Ht1GyC9hEXZstmACBSMMuWizSGg87otWRnuDhkxGgXFr93otChcm8pMETvBu90EerFVcZsr6rb8qZ87GC0HIgOYtqsNaObF5R1HuwQazYx7kZdJGaL8oCCknSae5eS05guUF4LzsMuPAFKVRY7kKz2D7EPtwlFyATFlXJCqmIuow1WfbMoGeDAxPTMKBr5dV3x3IzNfY7zK2Mg6btvzi0YhqWGc1Gwn2urda9mzwNtPcq8ciYUXljhk8NeE1jYKukGTU0KdBG6vTotAa6zKwq6lMJZ1CyPjrNXM3Sek9u4TBxvDUv5uDiwqu104ypkNcz4j4ZaB1MUGbEpVI6SQDa2EJ1FTmW5lZx4TpfHwLwF2DfT3XpkrnLu2GOFCIvnBkddAKmnD2pPJ4894r5h7uwb8dmGedsBvWPmnTsPFi7LmkAuqiEe9i5jvNeIaB72XuWp4m9SURtQTMpWZy5LxOIXBxHIGLX1fcDc2rapanY',
+}
 INET_TIMEOUT = 60
 
 
@@ -18,12 +23,13 @@ def call_inet_api(company, endpoint, data, files=None):
     :return: (response_dict, error_message)
     """
     company = company.sudo()
-    url = urljoin(INET_URLS['staging' if company.l10n_th_edi_inet_staging_mode else 'production'], endpoint)
+    environment = 'staging' if company.l10n_th_edi_inet_staging_mode else 'production'
+    url = urljoin(INET_URLS[environment], endpoint)
     form_data = {
         'SellerTaxId': tin.compact(company.vat or ''),
         'SellerBranchId': company._l10n_th_edi_get_branch_code(),
         'SourceSystem': 'Odoo',
-        **({'APIKey': company.l10n_th_edi_inet_api_key} if company.l10n_th_edi_inet_api_key else {}),
+        **({'PartnerID': partner_id} if (partner_id := INET_PARTNER_IDS[environment]) else {}),
         **data,
     }
     try:
