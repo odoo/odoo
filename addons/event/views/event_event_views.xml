@@ -11,7 +11,7 @@
         <field name="name">event.event.form</field>
         <field name="model">event.event</field>
         <field name="arch" type="xml">
-            <form string="Events" class="o_event_form_view">
+            <form string="Events" class="o_event_form_view" js_class="event_template_form">
                 <header>
                     <button name="%(event_barcode_action_main_view)d"
                         type="action"
@@ -171,6 +171,7 @@
         <field name="model">event.event</field>
         <field name="arch" type="xml">
             <list string="Events"
+                js_class="event_template_list"
                 multi_edit="1"
                 sample="1">
                 <field name="name"/>
@@ -228,7 +229,7 @@
         <field name="name">event.event.kanban</field>
         <field name="model">event.event</field>
         <field name="arch" type="xml">
-            <kanban class="o_event_kanban_view" default_group_by="stage_id" quick_create_view="event.event_event_view_form_quick_create" sample="1">
+            <kanban class="o_event_kanban_view" js_class="event_template_kanban" default_group_by="stage_id" quick_create_view="event.event_event_view_form_quick_create" sample="1">
                 <field name="stage_id" options='{"group_by_tooltip": {"description": "Description"}}'/>
                 <field name="date_begin"/>
                 <field name="date_end"/>
