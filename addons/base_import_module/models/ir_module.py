@@ -532,7 +532,7 @@ class IrModuleModule(models.Model):
         try:
             resp = requests.get(
                 f"{APPS_URL}/loempia/download/data_app/{module_name}/{major_version}",
-                timeout=5.0,
+                timeout=10.0,
             )
             resp.raise_for_status()
             missing_dependencies_description, unavailable_modules = self._get_missing_dependencies(resp.content)
