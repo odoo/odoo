@@ -149,6 +149,7 @@ class StockWarehouse(models.Model):
             # create routes and push/stock rules
             route_vals = warehouse._create_or_update_route()
             warehouse.write(route_vals)
+            warehouse._create_putaway_rule()
 
             # Update global route with specific warehouse rule.
             warehouse._create_or_update_global_routes_rules()
@@ -742,6 +743,14 @@ class StockWarehouse(models.Model):
                     rule.partner_address_id = partner_id
                 elif rule.action == 'push' and f'("partner_id", "in", [{warehouse.partner_id.id}])' in rule.push_domain:
                     rule.push_domain = rule.push_domain.replace(f'("partner_id", "in", [{warehouse.partner_id.id}])', f'("partner_id", "in", [{partner_id}])')
+
+    def _create_putaway_rule(self):
+        self.env['stock.putaway.rule'].create([{
+            'company_id': warehouse.company_id.id,
+            'location_in_id': warehouse.lot_stock_id.id,
+            'location_out_id': warehouse.lot_stock_id.id,
+            'sublocation': 'last_used',
+        } for warehouse in self])
 
     # Routing tools
     # ------------------------------------------------------------

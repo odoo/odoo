@@ -3701,20 +3701,20 @@ class TestStockValuation(TestStockValuationCommon):
 
     def test_archived_location_valuation(self):
         # Ensure that an archive location is still considered as valued when computing the total_value and avg_cost
-        location = self.env['stock.location'].create({
-            'name': 'Sub Loc 1',
+        locations = self.env['stock.location'].create([{
+            'name': name,
             'usage': 'internal',
             'location_id': self.stock_location.id,
-        })
+        } for name in ['Sub Loc 0', 'Sub Loc 1']])
         # Receipt
-        m1 = self._make_in_move(self.product_avco, 2, 10, location_dest_id=location.id)
+        m1 = self._make_in_move(self.product_avco, 2, 10, location_dest_id=locations[0].id)
         # Internal
-        m2 = self._make_out_move(self.product_avco, 1, location_id=location.id, location_dest_id=self.stock_location.id)
+        m2 = self._make_out_move(self.product_avco, 1, location_id=locations[0].id, location_dest_id=locations[1].id)
         # Delivery
         m3 = self._make_out_move(self.product_avco, 1)
 
         # Archive receipt dest location
-        location.active = False
+        locations[0].active = False
 
         self.assertTrue(m1.is_in)
         self.assertFalse(m2.is_in or m2.is_out)
