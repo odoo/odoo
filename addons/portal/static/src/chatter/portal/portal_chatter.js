@@ -2,6 +2,7 @@ import { OverlayPlugin } from "@web/core/overlay/overlay_plugin";
 import { PortalChatterPlugin } from "@portal/chatter/portal/portal_chatter_plugin";
 import { Chatter } from "@mail/chatter/web_portal_project/chatter";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { MessageFetchRouteParamsPlugin } from "@mail/core/common/message_fetch_route_params_plugin";
 
 import { OverlayContainer } from "@web/core/overlay/overlay_container";
 import { Component, providePlugins, t, useListener, usePlugin, useProps, xml } from "@odoo/owl";
@@ -25,6 +26,9 @@ export class PortalChatter extends Component {
         providePlugins([PortalChatterPlugin]);
         const portalChatterPlugin = usePlugin(PortalChatterPlugin);
         portalChatterPlugin.displayRating.set(this.props.displayRating);
+        providePlugins([MessageFetchRouteParamsPlugin], {
+            messageFetchRouteParams: { share_only: true },
+        });
         useAncestors({ inFrontendPortalChatter: true });
         this.overlayService = usePlugin(OverlayPlugin);
         useListener(this.env.bus, "reload_chatter_content", () =>

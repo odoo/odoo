@@ -1,9 +1,10 @@
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { MessageFetchRouteParamsPlugin } from "@mail/core/common/message_fetch_route_params_plugin";
 
 import { _t } from "@web/core/l10n/translation";
 import { FormController } from "@web/views/form/form_controller";
 import { useService } from "@web/core/utils/hooks";
-import { useListener } from "@odoo/owl";
+import { providePlugins, useListener } from "@odoo/owl";
 
 export class ProjectSharingFormController extends FormController {
     static components = {
@@ -13,6 +14,9 @@ export class ProjectSharingFormController extends FormController {
     setup() {
         super.setup();
         useAncestors({ projectSharingId: this.props.context.active_id_chatter });
+        providePlugins([MessageFetchRouteParamsPlugin], {
+            messageFetchRouteParams: { share_only: true },
+        });
         this.notification = useService("notification");
         useListener(window, "paste", this.onGlobalPaste.bind(this), { capture: true });
         useListener(window, "drop", this.onGlobalDrop.bind(this), { capture: true });

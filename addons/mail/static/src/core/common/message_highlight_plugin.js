@@ -1,5 +1,6 @@
+import { MessageFetchRouteParamsPlugin } from "@mail/core/common/message_fetch_route_params_plugin";
 import { Thread } from "@mail/core/common/thread_model";
-import { onWillDestroy, Plugin, signal, t, useConfig } from "@odoo/owl";
+import { onWillDestroy, Plugin, signal, t, useConfig, usePlugin } from "@odoo/owl";
 
 /** Duration in ms during which a message stays highlighted. */
 export const HIGHLIGHT_DURATION = 1500;
@@ -14,6 +15,7 @@ export const HIGHLIGHT_DURATION = 1500;
  */
 export class MessageHighlightPlugin extends Plugin {
     duration = HIGHLIGHT_DURATION;
+    messageFetchRouteParamsPlugin = usePlugin(MessageFetchRouteParamsPlugin);
     thread = useConfig("thread", t.function([], t.instanceOf(Thread).optional()));
     highlightedMessageId = signal(null, { type: t.or([t.number(), t.literal(null)]) });
     /**
@@ -48,7 +50,10 @@ export class MessageHighlightPlugin extends Plugin {
         let isOlderThanLoaded = false;
         if (message.notIn(thread.messages)) {
             isOlderThanLoaded = message.id < thread.messages[0]?.id;
-            await thread.loadAround({ messageId: message.id });
+            await thread.loadAround({
+                messageId: message.id,
+                routeParams: this.messageFetchRouteParamsPlugin.messageFetchRouteParams,
+            });
         }
         const lastHighlightedMessageId = this.highlightedMessageId();
         this.clear();

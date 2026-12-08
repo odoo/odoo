@@ -27,20 +27,10 @@ patch(Thread.prototype, {
         return super.canFetchNewMessagesIncrementally;
     },
 
-    async fetchNewMessages() {
-        await super.fetchNewMessages(...arguments);
-        if (this.ratingChatter) {
-            this.rating_stats = this.messages.at(-1)?.rating_stats ?? this.rating_stats;
-        }
-    },
-
     getFetchParams() {
         const params = super.getFetchParams(...arguments);
-        if (this.ratingChatter) {
-            params["rating_include"] = true;
-            if (this.selectedRating) {
-                params["rating_value"] = this.selectedRating;
-            }
+        if (this.ratingChatter && this.selectedRating) {
+            params["rating_value"] = this.selectedRating;
         }
         return params;
     },

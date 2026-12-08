@@ -1,7 +1,8 @@
 import { Composer } from "@mail/core/common/composer";
 import { Thread } from "@mail/core/common/thread";
+import { MessageFetchRouteParamsPlugin } from "@mail/core/common/message_fetch_route_params_plugin";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
-import { propComputed, usePropsPlus } from "@mail/utils/common/hooks";
+import { propComputed, useMaybePlugin, usePropsPlus } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
 import { Component, onMounted, providePlugins, proxy, signal, t, useOnChange } from "@odoo/owl";
@@ -35,6 +36,7 @@ export class Chatter extends Component {
             thread: undefined,
         });
         this.ancestors = useAncestors({ inChatter: this.chatterAncestor });
+        this.messageFetchRouteParamsPlugin = useMaybePlugin(MessageFetchRouteParamsPlugin);
         providePlugins([MessageHighlightPlugin], { thread: () => this.state.thread });
         this.highlightMessage = router.current.highlight_message_id;
         this.rootRef = signal.ref(HTMLDivElement);
@@ -132,7 +134,9 @@ export class Chatter extends Component {
             return;
         }
         if (requestList.includes("messages")) {
-            thread.fetchNewMessages();
+            thread.fetchNewMessages({
+                routeParams: this.messageFetchRouteParamsPlugin?.messageFetchRouteParams ?? {},
+            });
         }
     }
 
