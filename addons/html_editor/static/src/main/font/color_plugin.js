@@ -334,7 +334,12 @@ export class ColorPlugin extends Plugin {
                     return false;
                 }
                 const li = closestElement(node, "li");
-                if (li && color && this.dependencies.selection.areNodeContentsFullySelected(li)) {
+                if (
+                    li &&
+                    color &&
+                    !closestElement(node, "a") &&
+                    this.dependencies.selection.areNodeContentsFullySelected(li)
+                ) {
                     const existingColor = li.style.color
                         ? li.style.color
                         : [...li.classList].find((cls) => TEXT_CLASSES_REGEX.test(cls));
