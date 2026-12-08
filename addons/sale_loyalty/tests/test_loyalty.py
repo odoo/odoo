@@ -1379,3 +1379,20 @@ class TestLoyalty(TestSaleCouponCommon):
         sale_order._update_programs_and_rewards()
         claimable_rewards = sale_order._get_claimable_rewards()
         self.assertFalse(claimable_rewards.get(self.ewallet))
+
+    def test_ewallet_top_up_after_confirmation(self):
+        """Adding an eWallet top-up to a confirmed order credits the customer's eWallet on save."""
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [Command.create({"product_id": self.product_a.id})],
+        })
+        order.action_confirm()
+        order.order_line = [
+            Command.create({
+                "product_id": self.env.ref("loyalty.ewallet_product_50").id,
+                "tax_ids": False,
+            })
+        ]
+        self.assertEqual(self.ewallet.points, 60)
+        history = self.ewallet.history_ids.filtered(lambda h: h.order_id == order.id)
+        self.assertEqual(history.issued, 50)
