@@ -516,6 +516,11 @@ class PasskeyTestTours(PasskeyTest):
         self.env['ir.config_parameter'].sudo().set_param('web.base.url', self.passkeys['test-yubikey']['host'])
         self.admin_user.tz = 'UTC'  # workaround to fix timezone not being set so you are unable to click any buttons on the profile page
         self.admin_user.auth_passkey_key_ids.unlink()
+        if 'odoobot_state' in self.admin_user._fields:
+            # Avoid the OdooBot welcome message: each tour opens a new browser, whose bus
+            # replays it and fetches mail data, possibly concurrently with the session token
+            # update of the passkey creation/deletion, logging the user out.
+            self.admin_user.odoobot_state = 'disabled'
         with self.patch_start_registration(self.passkeys['test-yubikey']['registration']['challenge']):
             self.start_tour("/odoo?debug=tests", 'passkeys_tour_registration', login="admin")
         with self.patch_start_auth(self.passkeys['test-yubikey']['auth']['challenge']):
