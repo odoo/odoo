@@ -580,7 +580,7 @@ class ResCompany(models.Model):
         for company in self:
             company.user_hard_lock_date = max(
                 c.hard_lock_date or date.min
-                for c in company.with_context(active_test=False).sudo().parent_ids
+                for c in company.sudo().parent_ids
             )
 
     @api.depends('account_fiscal_country_id')

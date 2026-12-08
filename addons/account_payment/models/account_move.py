@@ -103,7 +103,7 @@ class AccountMove(models.Model):
     @api.private
     def get_portal_last_transaction(self):
         self.ensure_one()
-        return self.with_context(active_test=False).sudo().transaction_ids._get_last()
+        return self.sudo().transaction_ids._get_last()
 
     def payment_action_capture(self):
         """ Capture all transactions linked to this invoice. """

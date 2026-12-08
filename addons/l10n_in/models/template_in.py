@@ -111,9 +111,7 @@ class AccountChartTemplate(models.AbstractModel):
                     'note': _('SUPPLY MEANT FOR EXPORT/SUPPLY TO SEZ UNIT OR SEZ DEVELOPER FOR AUTHORISED OPERATIONS UNDER BOND OR LETTER OF UNDERTAKING WITHOUT PAYMENT OF INTEGRATED TAX.'),
                 },
             })
-        # Assign tax_ids based on fiscal position
-        for xml_id, data in fiscals_data.items():
-            data['tax_ids'] = self._get_l10n_in_fiscal_tax_vals(xml_id)
+        # tax_ids are linked in _post_load_data, once the taxes matching the GST registration are active
         return fiscals_data
 
     def _get_l10n_in_fiscal_tax_vals(self, fiscal_position_xml_id):
@@ -141,6 +139,7 @@ class AccountChartTemplate(models.AbstractModel):
                 company._inverse_l10n_in_gst_registration_type()
             else:
                 company._update_l10n_in_gst_registration_type()
+            company._update_l10n_in_fiscal_position()
 
             # The COA (Chart of Accounts) data is loaded after the initial compute methods are called.
             # During initial journal setup, the payment methods and accounts may not exist yet,
