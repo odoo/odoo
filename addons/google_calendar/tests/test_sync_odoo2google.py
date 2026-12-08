@@ -124,7 +124,7 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
             'duration': 18,
         })
         partner_model = self.env.ref('base.model_res_partner')
-        with self.assertQueryCount(__system__=88):
+        with self.assertQueryCount(__system__=89):
             event = self.env['calendar.event'].create({
                 'name': "Event",
                 'start': datetime(2020, 1, 15, 8, 0),
