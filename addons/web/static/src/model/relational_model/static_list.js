@@ -211,8 +211,16 @@ export class StaticList extends DataPoint {
                 // case 1: the record already exists
                 if (this._extendedRecords.has(record.id)) {
                     // case 1.1: the record has already been extended
-                    // -> simply store a savepoint
+                    // -> apply the commands we couldn't apply since the dialog was closed and its
+                    //    activeFields restored (e.g. on x2many fields only in the form view)
+                    // -> store a savepoint
                     this.model._updateConfig(record.config, config, { reload: false });
+                    const recordId = record.resId || record._virtualId;
+                    const commands = this._unknownRecordCommands[recordId];
+                    delete this._unknownRecordCommands[recordId];
+                    if (commands) {
+                        this._applyCommands(commands);
+                    }
                     record._addSavePoint();
                     return record;
                 }
