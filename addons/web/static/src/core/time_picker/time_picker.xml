@@ -27,7 +27,7 @@
                     t-on-change="this.onChange"
                     t-on-keydown.capture="this.onKeydown"
                     t-att-placeholder="this.getPlaceholder()"
-                    tabindex="-1"
+                    t-att-tabindex="this.props.inputTabIndex()"
                 />
                 <t t-set-slot="content">
                     <t t-foreach="this.suggestions" t-as="value" t-key="value_index">
