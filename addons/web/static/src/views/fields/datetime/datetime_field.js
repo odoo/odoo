@@ -9,13 +9,16 @@ import {
     untrack,
     useProps,
     useEffect,
+    useListener,
 } from "@odoo/owl";
 import { useDateTimePicker } from "@web/core/datetime/datetime_picker_hook";
 import { areDatesEqual, deserializeDate, deserializeDateTime, today } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
+import { Time } from "@web/core/l10n/time";
 import { evaluateBooleanExpr } from "@web/core/py_js/py";
 import { registry } from "@web/core/registry";
+import { TimePicker } from "@web/core/time_picker/time_picker";
 import { ensureArray } from "@web/core/utils/arrays";
 import { FIELD_WIDTHS } from "@web/views/list/column_width_hook";
 import {
@@ -42,7 +45,7 @@ const { DateTime } = luxon;
  *  rounding?: number;
  *  startDateField?: string;
  *  showSeconds?: boolean;
- *  showTime?: boolean;
+ *  showTime?: false | "in-picker" | "inline";
  *  numeric?: boolean;
  *  minPrecision?: string;
  *  maxPrecision?: string;
@@ -64,27 +67,84 @@ export const dateTimeFieldProps = {
     startDateField: t.string().optional(),
     numeric: t.boolean().optional(false),
     showSeconds: t.boolean().optional(false),
-    showTime: t.boolean().optional(true),
+    showTime: t.selection([false, "in-picker", "inline"]).optional("in-picker"),
     minPrecision: t.selection(["days", "months", "years", "decades"]).optional(),
     maxPrecision: t.selection(["days", "months", "years", "decades"]).optional(),
     warning: t.selection(["none", "future", "past"]).optional(),
 };
+
+function decoUntrack(fn) {
+    return (...args) => untrack(() => fn(...args));
+}
 
 /** @extends {Component<DateTimeFieldProps>} */
 export class DateTimeField extends Component {
     props = useProps(dateTimeFieldProps);
 
     static template = "web.DateTimeField";
+    static components = { TimePicker };
 
     rootRef = signal.ref();
     startDateRef = signal.ref();
     endDateRef = signal.ref();
+    timePickerRefs = [signal.ref(), signal.ref()];
 
     warnings = computed(() =>
         this.values.map((val) => hasDateWarning(val, this.field.type, this.props.warning))
     );
-
     warningMessage = computed(() => getDateWarningMessage(this.props.warning));
+
+    showTime = computed(() => this.props.showTime);
+    showSeconds = computed(() => this.showTime() && this.props.showSeconds);
+
+    isTimeInline = computed(() => this.field.type === "datetime" && this.showTime() === "inline");
+    timeRounding = computed(() => {
+        if (!isNaN(this.props.rounding)) {
+            return this.props.rounding;
+        }
+        return this.showSeconds() ? 0 : 5;
+    });
+
+    fieldNames = computed(() => [this.startDateField, this.endDateField]);
+    timeFields = (() => {
+        const timesEqual = (t1, t2) => t1 && t2 && t1.equals(t2, this.showSeconds());
+        const timeValues = computed(() =>
+            ensureArray(this.getRecordValue()).map((v) => Time.from(v))
+        );
+        const timeFields = proxy([]);
+        timeFields.set = decoUntrack((vals) => {
+            const data = {};
+            const fieldNames = this.fieldNames();
+            const currentVals = this.values;
+            for (let index = 0; index < fieldNames.length; index++) {
+                const time = vals[index];
+                if (!time) {
+                    continue;
+                }
+                const date = currentVals[index] || DateTime.local().startOf("day");
+                data[fieldNames[index]] = date.set(time.toObject());
+            }
+            this.props.record.update(data);
+        });
+        useEffect(() => {
+            this.fieldNames().forEach((fname, index) => {
+                if (!fname) {
+                    timeFields[index] = undefined;
+                    return;
+                }
+                const field = computed(() => timeValues()[index], {
+                    set: (val) => {
+                        const vals = [];
+                        vals[index] = val;
+                        timeFields.set(vals);
+                    },
+                    equals: timesEqual,
+                });
+                timeFields[index] = field;
+            });
+        });
+        return timeFields;
+    })();
 
     //-------------------------------------------------------------------------
     // Getters
@@ -119,7 +179,7 @@ export class DateTimeField extends Component {
         const dateTimePicker = useDateTimePicker({
             target: this.rootRef,
             inputRefs: [this.startDateRef, this.endDateRef],
-            showSeconds: this.props.showSeconds,
+            showSeconds: this.showSeconds(),
             get pickerProps() {
                 return getPickerProps();
             },
@@ -146,13 +206,16 @@ export class DateTimeField extends Component {
             },
             onApply: async () => {
                 const toUpdate = {};
-                if (Array.isArray(this.state.value)) {
-                    // Value is already a range
-                    [toUpdate[this.startDateField], toUpdate[this.endDateField]] = this.state.value;
-                } else {
-                    toUpdate[this.props.name] = this.state.value;
+                let values = ensureArray(this.state.value);
+                if (this.isTimeInline()) {
+                    values = this.withRecordTime(values);
                 }
 
+                if (values.length > 1) {
+                    [toUpdate[this.startDateField], toUpdate[this.endDateField]] = values;
+                } else {
+                    toUpdate[this.props.name] = values[0];
+                }
                 // If startDateField or endDateField are not set, delete unchanged fields
                 for (const fieldName in toUpdate) {
                     if (areDatesEqual(toUpdate[fieldName], this.props.record.data[fieldName])) {
@@ -201,6 +264,11 @@ export class DateTimeField extends Component {
         );
 
         useEffect(() => this.triggerIsDirty());
+
+        const onFocus = () => dateTimePicker.close();
+        this.timePickerRefs.forEach((sig) => {
+            useListener(sig, "focusin", onFocus);
+        });
     }
 
     //-------------------------------------------------------------------------
@@ -212,7 +280,7 @@ export class DateTimeField extends Component {
         /** @type {DateTimePickerProps} */
         const pickerProps = {
             value,
-            type: this.field.type,
+            type: this.isTimeInline() ? "date" : this.field.type,
             range: this.isRange(value),
             showRangeToggler:
                 this.relatedField && !this.isRequired(this.relatedField) && !this.props.alwaysRange,
@@ -224,11 +292,7 @@ export class DateTimeField extends Component {
         if (this.props.minDate) {
             pickerProps.minDate = this.parseLimitDate(this.props.minDate);
         }
-        if (!isNaN(this.props.rounding)) {
-            pickerProps.rounding = this.props.rounding;
-        } else if (this.props.showSeconds) {
-            pickerProps.rounding = 0;
-        }
+        pickerProps.rounding = this.timeRounding();
         if (this.props.maxPrecision) {
             pickerProps.maxPrecision = this.props.maxPrecision;
         }
@@ -256,7 +320,11 @@ export class DateTimeField extends Component {
             let placeholder = localization.dateFormat.toLowerCase();
             // we purposely avoid using the dateTimeFormat because we don't want to see the `a`
             // token (which stands for AM/PM)
-            if (this.field.type === "datetime") {
+            const fieldIndex = this.fieldNames().indexOf(fieldName);
+            if (
+                this.field.type === "datetime" &&
+                (!this.isTimeInline() || !this.timeFields[fieldIndex]())
+            ) {
                 placeholder += " hh:mm";
             }
             return placeholder;
@@ -299,10 +367,12 @@ export class DateTimeField extends Component {
         if (!value) {
             return "";
         }
-        const { showSeconds, showTime } = this.props;
         if (this.field.type === "date") {
             return formatDate(value, { numeric });
         } else {
+            const showSeconds = this.showSeconds();
+            // Inline time is displayed in its own input when editable
+            const showTime = this.showTime() && !(this.isTimeInline() && !this.props.readonly);
             const showDate =
                 !showTime || valueIndex !== 1 || !values[0] || !values[0].hasSame(value, "day");
             return formatDateTime(value, {
@@ -421,6 +491,25 @@ export class DateTimeField extends Component {
             "FIELD_IS_DIRTY",
             isDirty ?? !areDatesEqual(this.getRecordValue(), this.state.value)
         );
+    }
+
+    /**
+     * Restores the time of the current record value(s) on the given value(s),
+     * as the picker only handles the date part when the time is inline.
+     *
+     * @param {DateTimePickerProps["value"]} value
+     * @returns {DateTimePickerProps["value"]}
+     */
+    withRecordTime(value) {
+        const recordValues = ensureArray(this.getRecordValue());
+        return ensureArray(value).map((val, index) => {
+            const recordValue = recordValues[index];
+            if (!val || !recordValue) {
+                return val;
+            }
+            const { hour, minute, second } = recordValue;
+            return val.set({ hour, minute, second });
+        });
     }
 
     //-------------------------------------------------------------------------
@@ -576,9 +665,14 @@ export const dateTimeField = {
         {
             label: _t("Show time"),
             name: "show_time",
-            type: "boolean",
-            default: true,
-            help: _t(`Displays or hides the time in the datetime value.`),
+            type: "selection",
+            choices: [
+                { label: _t("In picker"), value: "in-picker" },
+                { label: _t("Inline"), value: "inline" },
+                { label: _t("Hidden"), value: false },
+            ],
+            default: "in-picker",
+            help: _t(`How the time value is displayed`),
         },
         {
             label: _t("Show seconds"),
@@ -599,7 +693,7 @@ export const dateTimeField = {
     extractProps: (fieldInfo, dynamicInfo) => ({
         ...dateField.extractProps(fieldInfo, dynamicInfo),
         showSeconds: fieldInfo.options.show_seconds ?? false,
-        showTime: fieldInfo.options.show_time ?? true,
+        showTime: fieldInfo.options.show_time ?? "in-picker",
     }),
     supportedTypes: ["datetime"],
     listViewWidth: ({ options }) => {

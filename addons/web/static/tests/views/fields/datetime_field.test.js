@@ -842,3 +842,107 @@ test("numeric datetime field shouldn't show seconds by default", async () => {
 
     expect(queryFirst("button.o_daterange_start").textContent).toBe("Feb 8, 2017, 12:00 PM");
 });
+
+test("DatetimeField with inline time: empty value shows a single input", async () => {
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 2,
+        arch: `<form><field name="datetime" options="{'show_time': 'inline'}" placeholder="my placeholder"/></form>`,
+    });
+
+    expect(".o_field_datetime input").toHaveCount(1);
+    expect(".o_field_datetime .o_time_picker_input").toHaveCount(0);
+    expect(".o_field_datetime input").toHaveAttribute("placeholder", "my placeholder");
+});
+
+test("DatetimeField with inline time: change time", async () => {
+    mockTimeZone(0);
+    onRpc("web_save", ({ args }) => expect.step(args[1]));
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `<form><field name="datetime" options="{'show_time': 'inline'}"/></form>`,
+    });
+
+    expect(".o_field_datetime button").toHaveValue("02/08/2017");
+    expect(".o_field_datetime .o_time_picker_input").toHaveValue("10:00", { raw: true });
+
+    await editTime("14:35");
+    expect(".o_field_datetime button").toHaveValue("02/08/2017");
+    expect(".o_field_datetime .o_time_picker_input").toHaveValue("14:35", { raw: true });
+
+    await clickSave();
+    expect.verifySteps([{ datetime: "2017-02-08 14:35:00" }]);
+});
+
+test("DatetimeField with inline time: change date", async () => {
+    mockTimeZone(0);
+    onRpc("web_save", ({ args }) => expect.step(args[1]));
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `<form><field name="datetime" options="{'show_time': 'inline'}"/></form>`,
+    });
+
+    await click(".o_field_datetime button");
+    await animationFrame();
+    expect(".o_datetime_picker").toHaveCount(1);
+    // the time is not editable in the picker
+    expect(".o_datetime_picker .o_time_picker").toHaveCount(0);
+
+    await click(getPickerCell("22"));
+    await animationFrame();
+    expect(".o_datetime_picker").toHaveCount(0);
+    expect(".o_field_datetime button").toHaveValue("02/22/2017");
+    expect(".o_field_datetime .o_time_picker_input").toHaveValue("10:00", { raw: true });
+
+    await clickSave();
+    expect.verifySteps([{ datetime: "2017-02-22 10:00:00" }]);
+});
+
+test("DatetimeField with inline time: parse a date keeps the time", async () => {
+    mockTimeZone(0);
+    onRpc("web_save", ({ args }) => expect.step(args[1]));
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `<form><field name="datetime" options="{'show_time': 'inline'}"/></form>`,
+    });
+
+    await contains(".o_field_datetime button").click();
+    await edit("03/15/2017", { confirm: "Enter" });
+    await animationFrame();
+    expect(".o_field_datetime button").toHaveValue("03/15/2017");
+    expect(".o_field_datetime .o_time_picker_input").toHaveValue("10:00", { raw: true });
+
+    await clickSave();
+    expect.verifySteps([{ datetime: "2017-03-15 10:00:00" }]);
+});
+
+test("DatetimeField with inline time: parse a date-time changes nothing", async () => {
+    mockTimeZone(0);
+    onRpc("web_save", ({ args }) => expect.step(args[1]));
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `<form><field name="datetime" options="{'show_time': 'inline'}"/></form>`,
+    });
+
+    await contains(".o_field_datetime button").click();
+    await edit("03/15/2017 14:35", { confirm: "Enter" });
+    await animationFrame();
+    expect(".o_field_datetime button").toHaveValue("02/08/2017");
+    expect(".o_field_datetime .o_time_picker_input").toHaveValue("10:00", { raw: true });
+
+    await clickSave();
+    expect.verifySteps([]);
+});
