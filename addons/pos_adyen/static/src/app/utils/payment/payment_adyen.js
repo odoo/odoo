@@ -388,9 +388,9 @@ export class PaymentAdyen extends PaymentInterface {
 
         const tip_amount = payment_result.AmountsResp.TipAmount;
         if (config.adyen_ask_customer_for_tip && tip_amount > 0) {
-            this.pos.setTip(tip_amount);
-            line.setAmount(payment_result.AmountsResp.AuthorizedAmount);
+            this.pos.setTip(tip_amount, line.pos_order_id);
         }
+        line.setAmount(payment_result.AmountsResp.AuthorizedAmount);
 
         line.transaction_id = additional_response.get("pspReference");
         line.card_type = additional_response.get("cardType");
