@@ -530,3 +530,28 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         so.order_line.product_uom_qty = 2
         po_2 = so._get_purchase_orders() - po_1
         self.assertEqual(po_2.order_line.product_qty, 12, "The quantity on the SO line should be converted to the purchase UoM.")
+
+    def test_purchase_service_qty_second_increase_on_draft_po(self):
+        """ Increasing the SO line qty twice after the first PO is confirmed
+        should only add the increase to the draft PO line, not the full SO qty.
+        """
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({
+                'product_id': self.service_purchase_1.id,
+                'product_uom_qty': 5,
+            })],
+        })
+        so.action_confirm()
+        po_1 = so._get_purchase_orders()
+        self.assertEqual(po_1.order_line.product_qty, 5)
+        po_1.button_confirm()
+
+        so.order_line.product_uom_qty = 8
+        po_2 = so._get_purchase_orders() - po_1
+        self.assertEqual(po_2.order_line.product_qty, 3)
+
+        so.order_line.product_uom_qty = 10
+        self.assertEqual(so._get_purchase_orders(), po_1 | po_2, "No new PO should be created while the last one is still a draft")
+        self.assertEqual(po_2.order_line.product_qty, 5, "Only the increase should be added on the draft PO line")
+        self.assertEqual(sum(so.order_line.purchase_line_ids.mapped('product_qty')), 10, "The purchased qty should match the sold qty")
