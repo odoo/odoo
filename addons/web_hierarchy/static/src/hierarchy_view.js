@@ -20,11 +20,14 @@ export class HierarchyViewPlugin extends ViewPlugin {
     buttonTemplate = "web_hierarchy.HierarchyButtons";
 
     setup() {
-        const { arch, relatedModels, resModel, buttonTemplate } = this.props;
-        this.archInfo = new this.ArchParser().parse(arch, relatedModels, resModel);
-        if (buttonTemplate) {
-            this.buttonTemplate = buttonTemplate;
+        if (this.props.buttonTemplate) {
+            this.buttonTemplate = this.props.buttonTemplate;
         }
+    }
+
+    parseArch() {
+        const { arch, relatedModels, resModel } = this.props;
+        return new this.ArchParser().parse(arch, relatedModels, resModel);
     }
 }
 

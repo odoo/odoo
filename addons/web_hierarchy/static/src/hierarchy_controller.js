@@ -28,11 +28,9 @@ export class HierarchyController extends Component {
     rootRef = signal.ref();
 
     setup() {
-        const { parentFieldName, childFieldName } = this.view.archInfo;
-        const { activeFields, fields } = extractFieldsFromArchInfo(
-            this.view.archInfo,
-            this.props.fields
-        );
+        const archInfo = this.view.archInfo();
+        const { parentFieldName, childFieldName } = archInfo;
+        const { activeFields, fields } = extractFieldsFromArchInfo(archInfo, this.props.fields);
         const additionalFields = [{ name: parentFieldName }];
         if (childFieldName) {
             additionalFields.push({ name: childFieldName });
@@ -43,7 +41,7 @@ export class HierarchyController extends Component {
             config: modelConfig,
             resModel: this.props.resModel,
             activeFields,
-            defaultOrderBy: this.view.archInfo.defaultOrder,
+            defaultOrderBy: archInfo.defaultOrder,
             fields,
             parentFieldName,
             childFieldName,

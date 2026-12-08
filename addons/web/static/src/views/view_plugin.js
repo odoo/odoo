@@ -1,4 +1,4 @@
-import { Plugin, Registry, t, useConfig, usePlugin } from "@odoo/owl";
+import { computed, Plugin, Registry, t, useConfig, usePlugin } from "@odoo/owl";
 
 /**
  * A view, as a plugin: the definition of a view type such as "hierarchy",
@@ -19,8 +19,9 @@ import { Plugin, Registry, t, useConfig, usePlugin } from "@odoo/owl";
  * renders, and `searchMenuTypes`, `display`, `SearchModel`, `canOrderByCount`,
  * `hideCustomGroupBy`, `hideDateSearchItems`, `ControlPanel` and `SearchPanel`
  * are optional. The instance takes the place of the `props` function of a
- * descriptor: `setup` computes what the components of the view need from the
- * props of the view, in `this.props`.
+ * descriptor: it computes what the components of the view need from the props
+ * of the view, in `this.props`. Each view plugin implements `parseArch`, which
+ * gives `archInfo`.
  *
  *     class HierarchyViewPlugin extends ViewPlugin {
  *         static type = "hierarchy";
@@ -28,8 +29,8 @@ import { Plugin, Registry, t, useConfig, usePlugin } from "@odoo/owl";
  *
  *         Renderer = HierarchyRenderer;
  *
- *         setup() {
- *             this.archInfo = new HierarchyArchParser().parse(this.props.arch);
+ *         parseArch() {
+ *             return new HierarchyArchParser().parse(this.props.arch);
  *         }
  *     }
  *     views.add("hierarchy", HierarchyViewPlugin);
@@ -49,6 +50,22 @@ export class ViewPlugin extends Plugin {
      * @type {Record<string, any>}
      */
     props = useConfig("props");
+
+    /**
+     * The arch of the view, as `parseArch` parses it. It is parsed again when a
+     * prop that `parseArch` reads changes.
+     */
+    archInfo = computed(() => this.parseArch());
+
+    /**
+     * Parses the arch of the view, `this.props.arch`, into what the components
+     * of the view need. Each view plugin implements it.
+     *
+     * @returns {any} the value of `archInfo`
+     */
+    parseArch() {
+        throw new Error(`${this.constructor.name} does not implement parseArch`);
+    }
 }
 
 /**

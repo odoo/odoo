@@ -2,7 +2,7 @@
 <templates>
     <t t-name="web_hierarchy.HierarchyButtons">
         <div class="d-flex o_grid_buttons">
-            <div class="me-2" t-if="this.view.archInfo.activeActions.create and (!this.view.archInfo.createInline or this.displayNoContent)">
+            <div class="me-2" t-if="this.view.archInfo().activeActions.create and (!this.view.archInfo().createInline or this.displayNoContent)">
                 <button class="btn btn-primary o_hierarchy_button_add"
                         type="button"
                         t-on-click="this.props.createRecord">
@@ -33,7 +33,7 @@
                     <t t-component="this.view.Renderer"
                         model="this.model"
                         openRecord.bind="this.openRecord"
-                        archInfo="this.view.archInfo"
+                        archInfo="this.view.archInfo()"
                     />
                 </t>
             </Layout>
