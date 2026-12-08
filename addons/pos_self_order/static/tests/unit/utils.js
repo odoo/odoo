@@ -11,7 +11,7 @@ import {
 import { session } from "@web/session";
 import { registry } from "@web/core/registry";
 import { selfOrderIndex } from "@pos_self_order/app/self_order_index";
-import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
+import { createTestProduct, setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { unpatchSelf } from "@pos_self_order/app/plugins/pos_data_plugin";
 import { SelfOrderRouter } from "@pos_self_order/app/services/self_order_router_service";
 import { PosSession } from "@point_of_sale/../tests/unit/data/pos_session.data";
@@ -240,6 +240,24 @@ export const getFilledSelfOrder = async (store) => {
 
     store.currentOrder.access_token = uuidv4();
     return store.currentOrder;
+};
+
+// Sets a 0.70 fixed service fee preset on the current order and recomputes fee lines
+export const setServiceFee = (store) => {
+    const order = store.currentOrder;
+    const { variant: feeProduct } = createTestProduct(store, { name: "Service Fee", price: 0 });
+    order.preset_id = store.models["pos.preset"].create({
+        name: "Service fee preset",
+        identification: "none",
+        use_timing: false,
+        attendance_ids: [],
+        service_fee: true,
+        service_fee_product_id: feeProduct,
+        service_fee_type: "fixed",
+        service_fee_amount: 0.7,
+        service_fee_based_on: "pre_discount",
+    });
+    order.recomputeServiceFees();
 };
 
 export const addComboProduct = async (store) => {
