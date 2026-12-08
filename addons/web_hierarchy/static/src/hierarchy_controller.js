@@ -37,7 +37,7 @@ export class HierarchyController extends Component {
         }
         addFieldDependencies(activeFields, fields, additionalFields);
         const modelConfig = this.props.state?.modelState?.config || {};
-        this.model = useModel(this.view.Model, {
+        this.model = useModel(this.view.constructor.Model, {
             config: modelConfig,
             resModel: this.props.resModel,
             activeFields,

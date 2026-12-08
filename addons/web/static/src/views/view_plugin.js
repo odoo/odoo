@@ -1,4 +1,5 @@
-import { computed, Plugin, Registry, t, useConfig, usePlugin } from "@odoo/owl";
+import { Component, computed, Plugin, Registry, t, useConfig, usePlugin } from "@odoo/owl";
+import { Model } from "@web/model/model";
 
 /**
  * A view, as a plugin: the definition of a view type such as "hierarchy",
@@ -14,20 +15,21 @@ import { computed, Plugin, Registry, t, useConfig, usePlugin } from "@odoo/owl";
  * `usePlugin(ViewPlugin)`, gets the plugin of the current view, whatever its
  * class.
  *
- * The static properties are what `View` reads before the plugin is created, as
- * it does from a legacy view descriptor: `Controller` is the component it
- * renders, and `searchMenuTypes`, `display`, `SearchModel`, `canOrderByCount`,
- * `hideCustomGroupBy`, `hideDateSearchItems`, `ControlPanel` and `SearchPanel`
- * are optional. The instance takes the place of the `props` function of a
- * descriptor: it computes what the components of the view need from the props
- * of the view, in `this.props`. Each view plugin implements `parseArch`, which
- * gives `archInfo`.
+ * The static properties are the classes of the view, and what `View` reads
+ * before the plugin is created, as it does from a legacy view descriptor:
+ * `Controller` is the component `View` renders, `Renderer` and `Model` are the
+ * ones the controller uses, and `searchMenuTypes`, `display`, `SearchModel`,
+ * `canOrderByCount`, `hideCustomGroupBy`, `hideDateSearchItems`, `ControlPanel`
+ * and `SearchPanel` are optional. The instance takes the place of the `props`
+ * function of a descriptor: it computes what the components of the view need
+ * from the props of the view, in `this.props`. Each view plugin implements
+ * `parseArch`, which gives `archInfo`.
  *
  *     class HierarchyViewPlugin extends ViewPlugin {
  *         static type = "hierarchy";
  *         static Controller = HierarchyController;
- *
- *         Renderer = HierarchyRenderer;
+ *         static Renderer = HierarchyRenderer;
+ *         static Model = HierarchyModel;
  *
  *         parseArch() {
  *             const xmlDoc = this.props.arch;
@@ -40,8 +42,9 @@ export class ViewPlugin extends Plugin {
     static id = "ViewPlugin";
     /** @type {string} */
     static type = "";
-    /** @type {import("@odoo/owl").ComponentConstructor | null} */
-    static Controller = null;
+    static Controller = Component;
+    static Renderer = Component;
+    static Model = Model;
 
     /**
      * The props of the view: the ones `View` computes for the view (`arch`,

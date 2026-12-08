@@ -10,16 +10,16 @@ import { HierarchyRenderer } from "./hierarchy_renderer";
 
 /**
  * The hierarchy view. Its controller and the components below it get it with
- * `useView()`. A view that extends it, given as js_class, overrides the class
- * fields (`Model`, `Renderer` and `buttonTemplate`) and `parseArch`.
+ * `useView()`. A view that extends it, given as js_class, overrides the static
+ * `Model` and `Renderer`, the `buttonTemplate` field and `parseArch`.
  */
 export class HierarchyViewPlugin extends ViewPlugin {
     static type = "hierarchy";
     static Controller = HierarchyController;
+    static Renderer = HierarchyRenderer;
+    static Model = HierarchyModel;
     static searchMenuTypes = ["filter"];
 
-    Model = HierarchyModel;
-    Renderer = HierarchyRenderer;
     buttonTemplate = "web_hierarchy.HierarchyButtons";
 
     setup() {

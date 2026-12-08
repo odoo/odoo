@@ -30,7 +30,7 @@
                 <t t-if="this.displayNoContent">
 					<ActionHelper noContentHelp="this.props.info.noContentHelp"/>
                 </t>
-                    <t t-component="this.view.Renderer"
+                    <t t-component="this.view.constructor.Renderer"
                         model="this.model"
                         openRecord.bind="this.openRecord"
                         archInfo="this.view.archInfo()"

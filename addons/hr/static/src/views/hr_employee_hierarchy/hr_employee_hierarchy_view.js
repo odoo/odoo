@@ -5,8 +5,8 @@ import { HrEmployeeHierarchyRenderer } from "./hr_employee_hierarchy_renderer";
 import { HrEmployeeHierarchyModel } from "./hr_employee_hierarchy_model";
 
 export class HrEmployeeHierarchyViewPlugin extends HierarchyViewPlugin {
-    Model = HrEmployeeHierarchyModel;
-    Renderer = HrEmployeeHierarchyRenderer;
+    static Renderer = HrEmployeeHierarchyRenderer;
+    static Model = HrEmployeeHierarchyModel;
 }
 
 viewRegistry.add("hr_employee_hierarchy", HrEmployeeHierarchyViewPlugin);
