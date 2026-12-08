@@ -57,7 +57,7 @@
                                     <t t-out="this.nbsp"/><a t-if="this.message.thread.displayName" t-att-href="this.message.resUrl" t-out="this.message.thread.displayName"/><em class="pe-1 text-decoration-line-through" t-else="">Deleted document</em>
                                 </t>
                             </small>
-                            <div t-if="this.props.message.scheduledDatetime" t-att-class="{ 'ms-2': (this.env.inChatWindow and this.isAlignedRight) or (this.isPersistentMessageFromAnotherThread) }" t-att-title="this.props.message.scheduledDateSimple">
+                            <div t-if="this.props.message.scheduledDatetime" t-att-class="(this.env.inChatWindow and this.isAlignedRight) or (this.isPersistentMessageFromAnotherThread) ? 'ms-2' : 'ms-1'" t-att-title="this.props.message.scheduledDateSimple">
                                 <span class="text-600 cursor-pointer">
                                     <i class="fa fa-calendar-o"/>
                                 </span>
