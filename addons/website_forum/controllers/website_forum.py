@@ -291,8 +291,7 @@ class WebsiteForum(WebsiteProfile):
                 type='http', auth="public", website=True, sitemap=False)
     def old_question(self, forum, question, **post):
         # Compatibility pre-v14
-        slug = request.env['ir.http']._slug
-        return request.redirect("/forum/%s/%s" % (slug(forum), slug(question)), code=301)
+        return request.redirect(request.env['ir.http']._url_for(question.website_url), code=301)
 
     def sitemap_forum_post(env, rule, qs):
         ForumPost = env['forum.post']
@@ -337,9 +336,7 @@ class WebsiteForum(WebsiteProfile):
             raise werkzeug.exceptions.NotFound()
 
         if question.parent_id:
-            slug = request.env['ir.http']._slug
-            redirect_url = f"/forum/{slug(forum)}/{slug(question.parent_id)}#answer-{question.id}"
-            return request.redirect(redirect_url, 301)
+            return request.redirect(request.env['ir.http']._url_for(question.website_url), 301)
         values = self._prepare_question_template_vals(forum, post, question)
 
         return request.render("website_forum.post_description_full", values)
@@ -657,12 +654,7 @@ class WebsiteForum(WebsiteProfile):
         type='http', auth="user", methods=["POST"], website=True)
     def post_mark_as_offensive(self, forum, post, **kwargs):
         post._mark_as_offensive(reason_id=int(kwargs.get('reason_id', False)))
-        slug = request.env['ir.http']._slug
-        if post.parent_id:
-            url = f'/forum/{slug(forum)}/{post.parent_id.id}/#answer-{post.id}'
-        else:
-            url = f'/forum/{slug(forum)}/{slug(post)}'
-        return request.redirect(url)
+        return request.redirect(request.env['ir.http']._url_for(post.website_url))
 
     # User
     # --------------------------------------------------
