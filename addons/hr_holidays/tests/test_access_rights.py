@@ -260,6 +260,13 @@ class TestAccessRightsRead(TestHrHolidaysAccessRightsCommon):
         res = self.employee_leave.read(['name', 'number_of_days', 'state'])
         self.assertEqual(res[0]['name'], 'Test')
 
+    def test_leave_name_hides_type_from_colleagues(self):
+        """ The time off name shows its type to the employee, an officer and the approver, not to a colleague without Time Off rights. """
+        self.assertIn('Unlimited', self.employee_leave.with_user(self.user_employee).display_name)
+        self.assertIn('Unlimited', self.employee_leave.with_user(self.user_hruser).display_name)
+        self.assertIn('Unlimited', self.employee_leave.with_user(self.user_responsible).display_name)
+        self.assertNotIn('Unlimited', self.employee_leave.with_user(self.external_user_employee).sudo().display_name)
+
 
 @tests.tagged('access_rights', 'access_rights_write')
 class TestAccessRightsWrite(TestHrHolidaysAccessRightsCommon):
