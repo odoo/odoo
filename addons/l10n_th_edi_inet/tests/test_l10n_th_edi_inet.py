@@ -432,7 +432,7 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
         self.assertRecordValues(tax_invoice, [{'l10n_th_edi_state': 'signed', 'l10n_th_edi_inet_transaction_code': False}])
 
     def test_rd_status_from_webhook_and_daily_check(self):
-        _invoice, tax_invoice = self._create_tax_invoice()
+        invoice, tax_invoice = self._create_tax_invoice()
         # The webhook and the daily check flush the signed PDF, which Documents reads if installed.
         with file_open('base/tests/files/file.pdf', 'rb') as pdf_file:
             pdf = pdf_file.read()
@@ -445,28 +445,34 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
             response = self.url_open(f'{rd_status_url}/{wrong_token}', json={'rdStatus': 'Submitted'})
             self.assertEqual(response.status_code, 404)
 
-        response = self.url_open(callback_url.path, json={'rdStatus': 'Under RD review'})
-        self.assertEqual(response.status_code, 204)
-        self.env.invalidate_all()
-        self.assertEqual(tax_invoice.l10n_th_edi_rd_state, 'in_review')
-
-        # The webhook of the final status did not reach Odoo.
+        # The webhook of a status change did not reach Odoo.
         cron = self.env.ref('l10n_th_edi_inet.ir_cron_l10n_th_edi_inet_update_rd_states_tax_invoice')
         with freeze_time('2026-12-10 02:00:00'), self._mock_inet({'status': 'ER', 'errorCode': 'ER500', 'errorMessage': "Service unavailable"}):
             cron.method_direct_trigger()
-        self.assertRecordValues(tax_invoice, [{'l10n_th_edi_rd_state': 'in_review', 'l10n_th_edi_error': "[ER500] Service unavailable"}])
+        self.assertRecordValues(tax_invoice, [{'l10n_th_edi_rd_state': 'waiting', 'l10n_th_edi_error': "[ER500] Service unavailable"}])
 
         # Out of time, the cron runs again at once: it goes on with the documents it has not checked yet.
         with freeze_time('2026-12-10 02:01:00'), self._mock_inet() as calls:
             cron.method_direct_trigger()
         self.assertFalse(calls)
 
-        with freeze_time('2026-12-11 02:00:00'), self._mock_inet({'status': 'OK', 'rdStatus': 'Failed', 'rdMessage': "Invalid buyer tax ID"}) as calls:
+        with freeze_time('2026-12-11 02:00:00'), self._mock_inet({'status': 'OK', 'rdStatus': 'Under RD review'}) as calls:
             cron.method_direct_trigger()
-        self.assertRecordValues(tax_invoice, [{'l10n_th_edi_rd_state': 'failed', 'l10n_th_edi_error': "Invalid buyer tax ID"}])
+        self.assertRecordValues(tax_invoice, [{'l10n_th_edi_rd_state': 'in_review', 'l10n_th_edi_error': False}])
         self.assertEqual(calls, [('/getdocument/getdocumentstatus', {
             'SellerTaxId': '0105561072420', 'SellerBranchId': '00000', 'SourceSystem': 'Odoo', 'TransactionCode': 'TX1',
         })])
+
+        # A webhook can be delivered twice.
+        for _delivery in range(2):
+            response = self.url_open(callback_url.path, json={'rdStatus': 'Failed', 'rdMessage': "Invalid buyer tax ID"})
+            self.assertEqual(response.status_code, 204)
+        self.env.invalidate_all()
+        self.assertRecordValues(tax_invoice, [{'l10n_th_edi_rd_state': 'failed', 'l10n_th_edi_error': "Invalid buyer tax ID"}])
+        self.assertRecordValues(invoice.message_ids.filtered(lambda message: "The RD rejected" in message.preview), [{
+            'preview': f"The RD rejected e-Tax document {tax_invoice.tax_invoice_number}: Invalid buyer tax ID",
+            'author_id': self.env.ref('base.partner_root').id,
+        }])
 
         with freeze_time('2026-12-12 02:00:00'), self._mock_inet() as calls:
             cron.method_direct_trigger()

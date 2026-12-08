@@ -152,10 +152,22 @@ class L10nThEdiInetDocument(models.AbstractModel):
     def _l10n_th_edi_inet_update_rd_state(self, response):
         """ Update the RD status from INET's webhook or status answer, which carry the same values. """
         if rd_state := INET_RD_STATES.get(response.get('rdStatus')):
+            log_rejection = rd_state == 'failed' and self.l10n_th_edi_rd_state != 'failed'
             self.write({
                 'l10n_th_edi_rd_state': rd_state,
                 'l10n_th_edi_error': rd_state == 'failed' and response.get('rdMessage'),
             })
+            if log_rejection:
+                document_values = self._l10n_th_edi_get_document_values()
+                document_values['move']._message_log(
+                    body=self.env._(
+                        "The RD rejected e-Tax document %(number)s: %(message)s",
+                        number=document_values['number'],
+                        message=response.get('rdMessage'),
+                    ),
+                    # The webhook runs as the public user.
+                    author_id=self.env.ref('base.partner_root').id if self.env.user.share else None,
+                )
 
     def _l10n_th_edi_inet_fetch_rd_state(self):
         self.ensure_one()
