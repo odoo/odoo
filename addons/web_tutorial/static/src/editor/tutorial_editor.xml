@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="web_tutorial.TutorialEditor">
+        <div class="o_tutorial_editor card position-fixed bottom-0 end-0 m-2 shadow">
+            <div class="card-header d-flex align-items-center gap-2 py-2">
+                <span class="o_tutorial_editor_title fw-bold text-truncate flex-grow-1" t-out="this.title"/>
+                <button
+                    class="o_tutorial_editor_collapse btn btn-link p-0 text-muted"
+                    aria-label="Collapse or expand"
+                    title="Collapse or expand"
+                    t-on-click="() => this.isCollapsed.set(!this.isCollapsed())"
+                >
+                    <i class="oi" t-att-data-icon="this.isCollapsed() ? 'expand_less' : 'expand_more'"/>
+                </button>
+            </div>
+            <div t-if="!this.isCollapsed()" class="card-body p-2">
+                <div t-if="this.steps().length" t-ref="this.stepsRef" class="o_tutorial_editor_steps overflow-auto mb-2">
+                    <div t-foreach="this.chapters()" t-as="chapter" t-key="chapter_index" class="o_tutorial_editor_chapter mb-1">
+                        <div class="small text-muted text-uppercase fw-bold px-1 pt-1">
+                            Chapter <t t-out="chapter_index + 1"/>
+                            <span class="text-lowercase fw-normal"> · <t t-out="chapter.resModel"/> (<t t-if="chapter.viewTypes.length" t-out="chapter.viewTypes.join()"/><t t-else="">all views</t>)</span>
+                        </div>
+                        <ol class="list-unstyled mb-0">
+                            <li
+                                t-foreach="chapter.indexes"
+                                t-as="step_index"
+                                t-key="step_index"
+                                t-attf-class="o_tutorial_editor_step d-flex align-items-start gap-2 px-1 py-1 border-bottom {{ step_index === this.activeIndex() ? 'o_active bg-primary-subtle' : 'cursor-pointer' }}"
+                                t-att-data-index="step_index"
+                                title="Click to go to this step: the tutorial is replayed up to it. The replay stops earlier at a step it can't do on its own, e.g. a required field left empty."
+                                t-on-click="() => this.selectStep(step_index)"
+                            >
+                                <t t-set="step" t-value="this.steps()[step_index]"/>
+                                <span
+                                    class="o_tutorial_editor_step_handle oi text-muted align-self-center"
+                                    data-icon="swap_vert"
+                                    title="Drag to move the step in its chapter"
+                                    t-on-click.stop=""
+                                />
+                                <span class="text-muted"><t t-out="step_index + 1"/>.</span>
+                                <div class="flex-grow-1 text-truncate">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i t-if="!this.isComplete(step)" class="oi oi-filled text-danger fs-5" data-icon="error" title="Incomplete: its element or its message is missing, it isn't saved"/>
+                                        <span class="fw-bold text-truncate" t-out="this.getStepLabel(step)"/>
+                                        <span t-if="this.getStepTypeLabel(step)" class="badge text-bg-secondary fw-normal flex-shrink-0 ms-auto" t-out="this.getStepTypeLabel(step)"/>
+                                    </div>
+                                    <div class="text-truncate fst-italic text-muted" t-out="this.getStepText(step)"/>
+                                </div>
+                                <button class="o_tutorial_editor_remove btn btn-link btn-sm p-0 text-danger align-self-center" aria-label="Remove" title="Delete this step" t-on-click.stop="() => this.confirmRemoveStep(step_index)">
+                                    <i class="oi" data-icon="delete"/>
+                                </button>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+                <small t-if="this.activeStep() and !this.isActiveStepShown()" class="o_tutorial_editor_not_shown d-block text-warning mb-2">
+                    The active step is in another view of <t t-out="this.activeStep().res_model"/>: click it to replay the tutorial up to it.
+                </small>
+                <div class="d-flex justify-content-between gap-2 mt-2">
+                    <button class="o_tutorial_editor_close btn btn-secondary btn-sm" title="Save this tutorial and close the editor" t-on-click="() => this.close()">Save and Close</button>
+                    <button class="o_tutorial_editor_create btn btn-primary btn-sm" title="Add a new step after the selected one" t-att-disabled="!this.canCreateStep()" t-on-click="() => this.createStep()">Add step</button>
+                </div>
+            </div>
+        </div>
+        <button
+            t-if="this.anchorProposal()"
+            class="o_tutorial_editor_anchor position-fixed"
+            title="Anchor the step here"
+            t-attf-style="top: {{ this.anchorProposal().top }}px; left: {{ this.anchorProposal().left }}px;"
+            t-on-click.stop.prevent="() => this.anchorProposedStep()"
+        >
+            <i class="oi" data-icon="link"/>
+        </button>
+        <t t-if="this.isPicking()"/>
+        <TutorialPointer t-elif="this.stepEditor()" state="this.pointerState">
+            <t t-set-slot="actions">
+                <t t-call="web_tutorial.TutorialEditor.bubbleActions"/>
+            </t>
+            <TutorialStepEditor
+                content="this.activeStep().message"
+                anchorKey="this.stepEditor().anchorKey"
+                anchorOptions="this.stepEditor().anchorOptions"
+                kind="this.stepEditor().kind"
+                kinds="this.kinds"
+                messageKey="this.editorKey()"
+                onAnchorChange.bind="this.anchorStepTo"
+                onAnchorHover.bind="this.previewAnchor"
+                onKindChange.bind="this.setKind"
+                onMessageChange="(message) => this.updateStep({ message })"
+                skippable="this.activeStep().skippable"
+                onSkippableChange="(skippable) => this.updateStep({ skippable })"
+            />
+        </TutorialPointer>
+        <TutorialPointer t-else="" state="this.pointerState">
+            <t t-set-slot="actions">
+                <t t-call="web_tutorial.TutorialEditor.bubbleActions"/>
+            </t>
+        </TutorialPointer>
+    </t>
+
+    <t t-name="web_tutorial.TutorialEditor.bubbleActions">
+        <button
+            t-if="!this.stepEditor() or this.stepEditor().kind === 'anchor'"
+            class="o_tutorial_editor_pick btn btn-link p-0 text-muted lh-1"
+            aria-label="Click the element to anchor the step to"
+            title="Click the element to anchor the step to"
+            t-on-click.stop="() => this.startPicking()"
+        >
+            <i class="oi" data-icon="link"/>
+        </button>
+    </t>
+</templates>

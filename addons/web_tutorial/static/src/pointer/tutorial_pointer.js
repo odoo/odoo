@@ -1,4 +1,4 @@
-import { Component, computed, onPatched, signal, useOnChange } from "@odoo/owl";
+import { Component, computed, onPatched, signal, t, useOnChange, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { usePosition } from "@web/core/position/position_hook";
 import { closestScrollableY, getPositionInContainer } from "@web/core/utils/scrolling";
@@ -45,6 +45,13 @@ export class TutorialPointer extends Component {
     static margin = 10;
     static template = "web_tutorial.TutorialPointer";
 
+    props = useProps({
+        /** What the pointer shows, the one of the running tutorials by default */
+        state: t.object().optional(),
+        /** Edits the step in the bubble instead of showing its content, e.g. in the tutorial editor */
+        slots: t.object().optional(),
+    });
+
     bubbleRef = signal.ref();
     /** The height of the bubble last shown, to put it where it fits */
     #bubbleHeight = 0;
@@ -54,7 +61,7 @@ export class TutorialPointer extends Component {
     hoveredContent = signal(null);
     hoveredTrigger = signal(null);
     pointerRef = signal.ref();
-    pointerState = pointerState;
+    pointerState = this.props.state || pointerState;
     /** The side of its trigger (or of the edge) the ball is on */
     side = signal("bottom");
     /**

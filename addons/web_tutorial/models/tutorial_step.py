@@ -4,9 +4,21 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.models import get_public_method
 from odoo.tools import html2plaintext
-from odoo.tools.translate import html_translate
+from odoo.tools.translate import LazyTranslate, html_translate
 
-GENERIC_BUTTONS = ('New', 'Edit', 'Delete', 'Duplicate', 'Archive', 'Unarchive')
+_lt = LazyTranslate(__name__)
+
+GENERIC_BUTTONS = {
+    'New': _lt("New"),
+    'Edit': _lt("Edit"),
+    'Delete': _lt("Delete"),
+    'Duplicate': _lt("Duplicate"),
+    'Archive': _lt("Archive"),
+    'Unarchive': _lt("Unarchive"),
+    'Save': _lt("Save"),
+    'Save & New': _lt("Save & New"),
+    'Discard': _lt("Discard"),
+}
 
 
 class TutorialStep(models.Model):
@@ -28,7 +40,8 @@ class TutorialStep(models.Model):
       clicked in the navbar;
     - ``generic_button``: a button of the web client (``New`` of a list or
       kanban view, ``Edit`` opening the form of a kanban quick create,
-      ``Delete``, ``Duplicate``, ``Archive`` or ``Unarchive``), done once
+      ``Delete``, ``Duplicate``, ``Archive`` or ``Unarchive``, ``Save``,
+      ``Save & New`` or ``Discard`` of a form or of a dialog), done once
       clicked;
     - ``dialog``: no element, its message being shown in a dialog in the
       middle of the screen (e.g. a welcome message), done with Next.
@@ -57,8 +70,8 @@ class TutorialStep(models.Model):
         copy=True,
         help="Depending on its type: the field (e.g. partner_id, or order_line.product_id for a field of the lines "
              "of a x2many field), the method of the model (e.g. action_post), the xmlid of a server action bound to "
-             "the model, the xmlid of a menu, or the generic button (New, Edit, Delete, Duplicate, Archive or "
-             "Unarchive); none for a dialog",
+             "the model, the xmlid of a menu, or the generic button (New, Edit, Delete, Duplicate, Archive, "
+             "Unarchive, Save, Save & New or Discard); none for a dialog",
     )
     name_selection_options = fields.Json(
         compute='_compute_name_selection_options',
@@ -67,7 +80,10 @@ class TutorialStep(models.Model):
     )
     res_model = fields.Char(related='model_id.model', string="Model Name")
     sequence = fields.Integer(default=10)
-    skippable = fields.Boolean()
+    skippable = fields.Boolean(
+        string="Informative",
+        help="Only shows its message, the user going on with Next without doing the step",
+    )
     type = fields.Selection(
         [
             ('dialog', "Dialog"),
@@ -118,10 +134,9 @@ class TutorialStep(models.Model):
     def _compute_name_selection_options(self):
         for step in self:
             if step.type == 'generic_button':
-                step.name_selection_options = [(button, button) for button in GENERIC_BUTTONS]
+                step.name_selection_options = self._get_generic_button_options()
             elif step.type == 'server_action' and step.model_id:
-                actions = self.env['ir.actions.server'].sudo().search([('binding_model_id', '=', step.model_id.id)])
-                step.name_selection_options = self._get_xmlid_options(actions, 'name')
+                step.name_selection_options = self._get_server_action_options(step.model_id.model)
             elif step.type == 'menu_item':
                 menus = self.env['ir.ui.menu'].sudo().search([('parent_id', '!=', False), ('action', '!=', False)])
                 step.name_selection_options = self._get_xmlid_options(menus, 'complete_name')
@@ -146,10 +161,6 @@ class TutorialStep(models.Model):
                     "The step “%(message)s” is in the views of %(model)s, not of the model of its action %(action)s.",
                     message=step._get_label(), model=step.model_id.model, action=step.action_id.name,
                 ))
-
-    @api.constrains('action_id', 'sequence', 'tutorial_id')
-    def _check_starting_action(self):
-        self.tutorial_id._check_starting_action()
 
     @api.constrains('view_types', 'action_id')
     def _check_view_types(self):
@@ -233,6 +244,13 @@ class TutorialStep(models.Model):
                 message=self._get_label(), action=self.name, model=model._name,
             ))
 
+    @api.model
+    def get_server_action_options(self, res_model):
+        """ Return the server actions bound to the model for the tutorial
+        editor, as (xmlid, name) pairs sorted by name """
+        self.check_access('create')
+        return self._get_server_action_options(res_model)
+
     @api.onchange('action_id')
     def _onchange_action_id(self):
         """ Keep the view types of the new action only """
@@ -283,22 +301,69 @@ class TutorialStep(models.Model):
         record = self.env.ref(self.name, raise_if_not_found=False) if '.' in self.name else None
         return record if record and record._name == model else None
 
+    @api.model
+    def _get_server_action_options(self, res_model):
+        """ Return the server actions bound to the model having an xmlid, as
+        (xmlid, name) pairs sorted by name """
+        actions = self.env['ir.actions.server'].sudo().search([('binding_model_id.model', '=', res_model)])
+        return self._get_xmlid_options(actions, 'name')
+
+    @api.model
+    def _get_generic_button_options(self):
+        """ Return the generic buttons as (name, label) pairs """
+        return [(button, str(label)) for button, label in GENERIC_BUTTONS.items()]
+
     def _get_arch(self, view_type, archs):
         """ Return the arch of the view of the type of the action of the step
         (the default one of its model, without action), parsed once in
         ``archs`` for the steps sharing it """
         self.ensure_one()
-        view_id = dict((mode, view_id) for view_id, mode in self.action_id.sudo().views or []).get(view_type)
+        view_id = {mode: view_id for view_id, mode in self.action_id.sudo().views or []}.get(view_type)
         key = (self.res_model, view_type, view_id)
         if key not in archs:
             archs[key] = etree.fromstring(self.env[self.res_model].get_view(view_id or None, view_type)['arch'])
         return archs[key]
 
-    def _get_notebook_page(self, archs):
-        """ Return the name of the page of the notebook of the form of the
-        step showing its field (or its x2many field), for the pointer to point
-        at its tab while not open; none if the field isn't in a page, or the
-        page has no name
+    def _get_editor_label(self, archs):
+        """ Return how the tutorial editor names the element of the step (e.g.
+        "Email (email)"), as in its list of the elements of a view
+
+        :param dict archs: the archs parsed (see ``_get_arch``)
+        """
+        self.ensure_one()
+        if self.type == 'field':
+            field_name, _dot, column = self.name.partition('.')
+            field = self.env[self.res_model]._fields.get(field_name)
+            if not field:
+                return self.name
+            label = f"{field._description_string(self.env)} ({field_name})"
+            sub_field = column and field.relational and self.env[field.comodel_name]._fields.get(column)
+            return f"{label} › {sub_field._description_string(self.env) if sub_field else column}" if column else label
+        if self.type == 'method':
+            for view_type in ('form', 'list'):
+                buttons = self._get_arch(view_type, archs).xpath('//button[@type="object"][@name=$name]', name=self.name)
+                text = buttons and (buttons[0].get('string') or "".join(buttons[0].itertext()).strip())
+                if text:
+                    return f"{text} ({self.name})"
+            return self.name
+        if self.type == 'generic_button':
+            return str(GENERIC_BUTTONS.get(self.name, self.name))
+        if self.type == 'server_action':
+            action = self._get_record('ir.actions.server')
+            return action.sudo().name if action else self.name
+        if self.type == 'menu_item':
+            menu = self._get_record('ir.ui.menu')
+            if not menu:
+                return self.name
+            path = menu.sudo().browse([int(menu_id) for menu_id in menu.sudo().parent_path.split('/')[1:-1]])
+            return " / ".join(path.mapped('name'))
+        return ""
+
+    def _get_field_container(self, tag, archs):
+        """ Return the name of the closest element of the tag (``page`` of a
+        notebook, ``app`` of the settings) of the form of the step showing its
+        field (or its x2many field), for the pointer to point at its tab while
+        not open; none if the field isn't in one, or it has no name
 
         :param dict archs: the archs parsed (see ``_get_arch``)
         """
@@ -309,14 +374,14 @@ class TutorialStep(models.Model):
         arch = self._get_arch('form', archs)
         field_name = self.name.partition('.')[0]
         fields = arch.xpath('//field[@name=$name][not(ancestor::field)]', name=field_name)
-        pages = fields[0].xpath('ancestor::page[1]') if fields else []
-        return pages[0].get('name', "") if pages else ""
+        containers = fields[0].xpath(f'ancestor::{tag}[1]') if fields else []
+        return containers[0].get('name', "") if containers else ""
 
     def _get_step_data(self, archs):
         """ Return the step for the client, with the action, the model and the
         view types of its views, the name a server action has in its actions
-        menu, the section of the navbar opening a menu and the page of the
-        notebook showing a field
+        menu, the section of the navbar opening a menu, and the page of the
+        notebook or the app of the settings showing a field
 
         :param dict archs: the archs parsed, shared by the steps (see
             ``_get_arch``)
@@ -330,8 +395,9 @@ class TutorialStep(models.Model):
             'menu_section': self._get_menu_section() if self.type == 'menu_item' else "",
             'message': str(self.message or ""),
             'name': self.name or "",
-            'notebook_page': self._get_notebook_page(archs),
+            'notebook_page': self._get_field_container('page', archs),
             'res_model': self.res_model,
+            'settings_app': self._get_field_container('app', archs),
             'skippable': self.skippable,
             'type': self.type,
             'view_types': self._get_view_types(),

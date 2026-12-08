@@ -16,8 +16,8 @@ const FIELD_VIEWS = ":is(.o_form_view, .o_list_view .o_data_row.o_selected_row)"
  * A field of the form (also of the quick create of a kanban view, or of the
  * row being edited of an editable list), done once focused by the user. On a
  * x2many field showing its lines, it's done by adding a line. The pointer
- * shows the tab of the page of the notebook showing the field until it's
- * open.
+ * shows the tab of the page of the notebook (or of the app of the settings)
+ * showing the field until it's open.
  */
 export class TutorialStepField extends TutorialStep {
     /**
@@ -34,12 +34,17 @@ export class TutorialStepField extends TutorialStep {
             ? `.o_form_view .o_field_widget[name='${x2many}'] .o_data_row [name='${name}']`
             : `${FIELD_VIEWS} .o_field_widget[name='${name}']:not(.o_field_x2many *)`;
         /**
-         * The selector of the tab of the page of the notebook showing the
-         * field while not open, if any
+         * The selector of the tab of the app of the settings or of the page of
+         * the notebook showing the field while not open, if any
          */
-        this.tabSelector = definition.notebook_page
-            ? `.o_form_view .o_notebook_headers .nav-link[name='${definition.notebook_page}']:not(.active)`
-            : "";
+        this.tabSelector = [
+            definition.settings_app &&
+                `.o-settings-form-view .settings_tab .tab[data-key='${definition.settings_app}']:not(.selected)`,
+            definition.notebook_page &&
+                `.o_form_view .o_notebook_headers .nav-link[name='${definition.notebook_page}']:not(.active)`,
+        ]
+            .filter(Boolean)
+            .join(", ");
     }
 
     /**
@@ -57,14 +62,22 @@ export class TutorialStepField extends TutorialStep {
     }
 
     /**
-     * Opens its page for the user (Next) if needed, then focuses its input
+     * @param {HTMLElement | null} anchor
+     * @returns {boolean} whether it's the tab of its page (or app) not open
+     * @override
+     */
+    leadsToStep(anchor) {
+        return Boolean(this.tabSelector && anchor?.matches(this.tabSelector));
+    }
+
+    /**
+     * Opens its page if needed (when replayed), then focuses its input
      * @param {ParentNode} root
      * @override
      */
     async perform(root) {
         const anchor = this.findAnchor(root);
-        const isTab = Boolean(this.tabSelector && anchor?.matches(this.tabSelector));
-        if (this.skippable || !isTab) {
+        if (this.skippable || !this.leadsToStep(anchor)) {
             return super.perform(root, anchor);
         }
         anchor.click();
