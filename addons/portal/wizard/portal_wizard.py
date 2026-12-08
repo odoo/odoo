@@ -111,7 +111,7 @@ class PortalWizardUser(models.TransientModel):
     @api.depends('partner_id')
     def _compute_user_id(self):
         for portal_wizard_user in self:
-            user = portal_wizard_user.partner_id.with_context(active_test=False).user_ids
+            user = portal_wizard_user.partner_id.user_ids
             portal_wizard_user.user_id = user[0] if user else False
 
     @api.depends('user_id', 'user_id.active', 'user_id.group_ids')

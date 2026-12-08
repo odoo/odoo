@@ -88,8 +88,8 @@ class ResCompany(models.CachedModel):
     active = fields.Boolean(default=True)
     sequence = fields.Integer(help='Used to order Companies in the company switcher', default=10)
     parent_id = fields.Many2one('res.company', string='Parent Company', index=True, ondelete='restrict')
-    child_ids = fields.One2many('res.company', 'parent_id', string='Branches')
-    all_child_ids = fields.One2many('res.company', 'parent_id', context={'active_test': False})
+    child_ids = fields.One2many('res.company', 'parent_id', string='Branches', domain=[('active', '=', True)])
+    all_child_ids = fields.One2many('res.company', 'parent_id', domain=[])
     parent_path = fields.Char(index=True)
     parent_ids = fields.Many2many('res.company', compute='_compute_parent_ids', compute_sudo=True)
     root_id = fields.Many2one('res.company', compute='_compute_parent_ids', compute_sudo=True)
@@ -185,7 +185,7 @@ class ResCompany(models.CachedModel):
 
     @api.depends('parent_path')
     def _compute_parent_ids(self):
-        for company in self.with_context(active_test=False):
+        for company in self:
             company.parent_ids = self.browse(int(id) for id in company.parent_path.split('/') if id) if company.parent_path else company
             company.root_id = company.parent_ids[0]
 
@@ -565,8 +565,11 @@ class ResCompany(models.CachedModel):
     def _get_public_user(self):
         self.ensure_one()
         # We need sudo to be able to see public users from others companies too
-        public_users = self.env.ref('base.group_public').sudo().with_context(active_test=False).all_user_ids
-        public_users_for_company = public_users.filtered(lambda user: user.company_id == self)
+        public_groups = self.env.ref('base.group_public').sudo().all_implied_by_ids
+        public_users_for_company = public_groups.env['res.users'].with_context(active_test=False).search([
+            ('company_id', 'in', self.ids),
+            ('group_ids', 'in', public_groups.ids),
+        ])
 
         if public_users_for_company:
             return public_users_for_company[0]

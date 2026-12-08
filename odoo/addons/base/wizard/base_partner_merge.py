@@ -65,7 +65,7 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
     number_group = fields.Integer('Group of Contacts', readonly=True)
     current_line_id = fields.Many2one('base.partner.merge.line', string='Current Line')
     line_ids = fields.One2many('base.partner.merge.line', 'wizard_id', string='Lines')
-    partner_ids = fields.Many2many('res.partner', string='Contacts', context={'active_test': False})
+    partner_ids = fields.Many2many('res.partner', string='Contacts')
     dst_partner_id = fields.Many2one('res.partner', string='Destination Contact')
 
     exclude_contact = fields.Boolean('A user associated to the contact')
@@ -477,7 +477,7 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
             raise UserError(self.env._("You cannot merge a contact with one of his parent."))
 
         # check if the list of partners to merge are linked to more than one user
-        if len(partner_ids.sudo().with_context(active_test=False).user_ids) > 1:
+        if len(partner_ids.sudo().user_ids) > 1:
             raise UserError(self.env._("You cannot merge contacts linked to more than one user even if only one is active."))
 
         if extra_checks and len(set(partner.email for partner in partner_ids)) > 1:
