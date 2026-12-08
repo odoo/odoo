@@ -1801,8 +1801,8 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
             '!=': (tag1.id, tag2.id, False),
             'in': ([tag1.id, tag2.id], [tag2.id, False], [False], []),
             'not in': ([tag1.id, tag2.id], [tag2.id, False], [False], []),
-            'any': ([('name', '=', tag1.name)], [('name', '=', False)], []),
-            'not any': ([('name', '=', tag1.name)], [('name', '=', False)], []),
+            'any': ([('name', '=', tag1.name)], [('name', '=', False)], [('name', '!=', tag1.name)], []),
+            'not any': ([('name', '=', tag1.name)], [('name', '=', False)], [('name', '!=', tag1.name)], []),
         })
 
         company0 = self.env.ref('base.main_company')
