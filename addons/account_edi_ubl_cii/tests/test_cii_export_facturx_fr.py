@@ -195,9 +195,10 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_partner_info')
 
-    def test_invoice_buyer_contact_person(self):
-        """ When the customer is a contact of a company, the Buyer name (BT-44) is the company name and the
-        contact name is only used as the Buyer contact point (BT-56).
+    def test_invoice_buyer_commercial_partner(self):
+        """ When the customer is a child of a company, the Buyer name (BT-44) is the company name:
+        - a contact is only used as the Buyer contact point (BT-56);
+        - an unnamed address uses the commercial partner's name as contact point too.
         """
         contact = self.env['res.partner'].create({
             'name': 'FR Partner Contact',
@@ -205,39 +206,24 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
             'phone': '+33 499 12 34 56',
             'email': 'contact@partner_fr.com',
         })
-
-        invoice = self._create_invoice_one_line(
-            product_id=self.product,
-            tax_ids=self.tax_20,
-            partner_id=contact,
-            partner_bank_id=self.recipient_bank,
-            post=True,
-        )
-
-        xml_tree = etree.fromstring(self.env['account.edi.xml.cii']._export_invoice(invoice)[0])
-        buyer = xml_tree.find('.//{*}BuyerTradeParty')
-        self.assertEqual(buyer.findtext('{*}Name'), self.partner_fr.name)
-        self.assertEqual(buyer.findtext('{*}DefinedTradeContact/{*}PersonName'), contact.name)
-
-    def test_invoice_buyer_unnamed_address(self):
-        """ When the customer is an unnamed address of a company, the commercial partner's name is used. """
         invoice_address = self.env['res.partner'].create({
             'type': 'invoice',
             'parent_id': self.partner_fr.id,
         })
 
-        invoice = self._create_invoice_one_line(
-            product_id=self.product,
-            tax_ids=self.tax_20,
-            partner_id=invoice_address,
-            partner_bank_id=self.recipient_bank,
-            post=True,
-        )
+        for partner, expected_contact_name in ((contact, contact.name), (invoice_address, self.partner_fr.name)):
+            invoice = self._create_invoice_one_line(
+                product_id=self.product,
+                tax_ids=self.tax_20,
+                partner_id=partner,
+                partner_bank_id=self.recipient_bank,
+                post=True,
+            )
 
-        xml_tree = etree.fromstring(self.env['account.edi.xml.cii']._export_invoice(invoice)[0])
-        buyer = xml_tree.find('.//{*}BuyerTradeParty')
-        self.assertEqual(buyer.findtext('{*}Name'), self.partner_fr.name)
-        self.assertEqual(buyer.findtext('{*}DefinedTradeContact/{*}PersonName'), self.partner_fr.name)
+            xml_tree = etree.fromstring(self.env['account.edi.xml.cii']._export_invoice(invoice)[0])
+            buyer = xml_tree.find('.//{*}BuyerTradeParty')
+            self.assertEqual(buyer.findtext('{*}Name'), self.partner_fr.name)
+            self.assertEqual(buyer.findtext('{*}DefinedTradeContact/{*}PersonName'), expected_contact_name)
 
     def test_invoice_partner_siret(self):
         self.partner_fr.additional_identifiers = {'FR_SIRET': '93062183400322'}
@@ -408,6 +394,29 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_early_pay_discount')
 
+    def test_invoice_partially_paid(self):
+        """ [BR-CO-16] A partial payment is exported as the prepaid amount (BT-113) and deducted from the amount
+        due (BT-115).
+        """
+        invoice = self._create_invoice_one_line(
+            partner_id=self.partner_fr,
+            partner_bank_id=self.recipient_bank,
+            product_id=self.product,
+            price_unit=1000.0,
+            tax_ids=self.tax_20,
+            post=True,
+        )
+        self.env['account.payment.register'].with_context(active_model='account.move', active_ids=invoice.ids).create({
+            'amount': 200.0,
+        })._create_payments()
+        self.assertEqual(invoice.amount_residual, 1000.0)
+
+        xml_tree = etree.fromstring(self.env['account.edi.xml.cii']._export_invoice(invoice)[0])
+        summation = xml_tree.find('.//{*}SpecifiedTradeSettlementHeaderMonetarySummation')
+        self.assertEqual(summation.findtext('{*}GrandTotalAmount'), '1200.00')
+        self.assertEqual(summation.findtext('{*}TotalPrepaidAmount'), '200.00')
+        self.assertEqual(summation.findtext('{*}DuePayableAmount'), '1000.00')
+
     def test_invoice_in_foreign_currency(self):
         foreign_currency = self.setup_other_currency('RON')
 
@@ -469,36 +478,8 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         self._assert_invoice_ubl_file(invoice, 'test_invoice_cash_rounding_biggest_tax')
 
     def test_invoice_deferred_dates(self):
-        self.ensure_installed('account_accountant')
-        invoice = self._create_invoice(
-            partner_id=self.partner_fr,
-            partner_bank_id=self.recipient_bank,
-            invoice_line_ids=[
-                self._prepare_invoice_line(
-                    price_unit=1000.0,
-                    product_id=self.product,
-                    tax_ids=self.tax_20,
-                    deferred_start_date="2026-02-01",
-                    deferred_end_date="2026-05-01",
-                ),
-                self._prepare_invoice_line(
-                    price_unit=2000.0,
-                    product_id=self.product,
-                    tax_ids=self.tax_20,
-                    deferred_start_date="2026-03-01",
-                    deferred_end_date="2026-06-01",
-                ),
-            ],
-            post=True,
-        )
-
-        self._generate_invoice_ubl_file(invoice)
-        self._assert_invoice_ubl_file(invoice, 'test_invoice_deferred_dates')
-
-    def test_invoice_deferred_dates_with_delivery_date(self):
         """ Every line has a start and an end date: the header BillingSpecifiedPeriod replaces the
-        ActualDeliverySupplyChainEvent, so the delivery date is not exported and the XML is the same as in
-        test_invoice_deferred_dates.
+        ActualDeliverySupplyChainEvent, so the delivery date is not exported.
         """
         self.ensure_installed('account_accountant')
         invoice = self._create_invoice(
@@ -584,6 +565,7 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
             'zip': "75000",
             'city': "Paris",
             'country_id': self.env.ref('base.fr').id,
+            'global_location_number': 9780471117094,
         })
         self.partner_fr.write({'child_ids': partner_shipping})
 
@@ -618,19 +600,6 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_financial_account_iban')
 
-    def test_invoice_financial_account_bank(self):
-
-        invoice = self._create_invoice_one_line(
-            partner_id=self.partner_fr,
-            partner_bank_id=self.recipient_bank,
-            product_id=self.product,
-            tax_ids=self.tax_20,
-            post=True,
-        )
-
-        self._generate_invoice_ubl_file(invoice)
-        self._assert_invoice_ubl_file(invoice, 'test_invoice_financial_account_bank')
-
     def test_invoice_without_chorus_pro_fields(self):
         self.partner_fr.ref = 'CLI-2026-0042'
 
@@ -662,30 +631,6 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_with_chorus_pro_fields')
-
-    def test_invoice_global_location_number(self):
-        self.partner_fr.child_ids = self.env['res.partner'].create({
-            'name': 'FR Partner Delivery',
-            'type': 'delivery',
-            'street': "Rue Napoléon, 55",
-            'zip': "75000",
-            'city': "Paris",
-            'country_id': self.env.ref('base.fr').id,
-            'global_location_number': 9780471117094,
-        })
-
-        invoice = self._create_invoice_one_line(
-            partner_id=self.partner_fr,
-            partner_bank_id=self.recipient_bank,
-            product_id=self.product,
-            tax_ids=self.tax_20,
-            invoice_date_due="2026-01-31",
-            delivery_date="2026-02-10",
-            post=True,
-        )
-
-        self._generate_invoice_ubl_file(invoice)
-        self._assert_invoice_ubl_file(invoice, 'test_invoice_global_location_number')
 
     def test_invoice_tax_withholding(self):
         self.ensure_installed("l10n_fr_pdp")

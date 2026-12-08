@@ -44,6 +44,10 @@ class TestUblExportBis3PartyNodes(TestUblBis3Common, TestUblCiiBECommon):
             return [(el.get('schemeID'), (el.text or '').strip()) for el in party.findall(xpath)]
 
         return {
+            'payment_means': [
+                ((node.text or '').strip(), node.get('name'))
+                for node in root.findall('./{*}PaymentMeans/{*}PaymentMeansCode')
+            ],
             'endpoint': pairs('{*}EndpointID'),
             'identification': pairs('{*}PartyIdentification/{*}ID'),
             'legal_entity': pairs('{*}PartyLegalEntity/{*}CompanyID'),
@@ -84,148 +88,174 @@ class TestUblExportBis3PartyNodes(TestUblBis3Common, TestUblCiiBECommon):
         })
 
     # -------------------------------------------------------------------------
-    # CUSTOMER PARTY NODES — one assertion per special-cased country
+    # CUSTOMER PARTY NODES
     # -------------------------------------------------------------------------
 
-    def test_party_nodes_be(self):
-        # BE: BE_EN drives EndpointID + PartyIdentification + PartyLegalEntity (schemeID 0208); VAT in PartyTaxScheme.
-        partner = self._make_customer(
-            'base.be', vat='BE0477472701', additional_identifiers={'BE_EN': '0477472701'},
-        )
-        self._assert_schematron_party(
-            self._generate_party_nodes(partner),
-            endpoint=('0208', '0477472701'),
-            identification=[('0208', '0477472701')],
-            legal_entity=('0208', '0477472701'),
-            tax_scheme=[('BE0477472701', 'VAT')],
-        )
-
-    def test_party_nodes_nl_kvk(self):
-        # NL: KvK number drives PartyLegalEntity with schemeID 0106; VAT in PartyTaxScheme.
-        partner = self._make_customer(
-            'base.nl', vat='NL123456782B90', additional_identifiers={'NL_KVK': '12345678'},
-        )
-        self._assert_schematron_party(
-            self._generate_party_nodes(partner),
-            endpoint=('0106', '12345678'),
-            legal_entity=('0106', '12345678'),
-            tax_scheme=[('NL123456782B90', 'VAT')],
-        )
-
-    def test_party_nodes_nl_oin(self):
-        # NL: OIN is preferred over KvK/VAT in PartyLegalEntity with schemeID 0190.
-        partner = self._make_customer(
-            'base.nl', vat='NL123456782B90',
-            additional_identifiers={'NL_OIN': '00000003123456780000'},
-        )
-        self._assert_schematron_party(
-            self._generate_party_nodes(partner),
-            endpoint=('0190', '00000003123456780000'),
-            legal_entity=('0190', '00000003123456780000'),
-            tax_scheme=[('NL123456782B90', 'VAT')],
-        )
-
-    def test_party_nodes_se(self):
-        # SE: organisationsnummer (digits only, no schemeID) in PartyLegalEntity; VAT in PartyTaxScheme.
-        partner = self._make_customer(
-            'base.se', vat='SE123456789701', additional_identifiers={'SE_EN': '1234567897'},
-        )
-        self._assert_schematron_party(
-            self._generate_party_nodes(partner),
-            endpoint=('0007', '1234567897'),
-            legal_entity=('0007', '1234567897'),
-            tax_scheme=[('SE123456789701', 'VAT')],
-        )
-
-    def test_party_nodes_dk(self):
-        # DK: CVR drives PartyLegalEntity with schemeID 0184; VAT in PartyTaxScheme; no ref fallback (DK-R-013).
-        partner = self._make_customer(
-            'base.dk', vat='DK58403288', additional_identifiers={'DK_CVR': '58403288'},
-        )
-        self._assert_schematron_party(
-            self._generate_party_nodes(partner),
-            endpoint=('0184', '58403288'),
-            legal_entity=('0184', '58403288'),
-            tax_scheme=[('DK58403288', 'VAT')],
-        )
-
-    def test_party_nodes_lu(self):
-        # LU: VAT preferred (carries the country prefix) in PartyLegalEntity with no schemeID.
-        partner = self._make_customer(
-            'base.lu', vat='LU12345613', routing_identifier='9938:LU12345613',
-        )
-        self._assert_schematron_party(
-            self._generate_party_nodes(partner),
-            endpoint=('9938', 'LU12345613'),
-            legal_entity=(None, 'LU12345613'),
-            tax_scheme=[('LU12345613', 'VAT')],
-        )
-
-    def test_party_nodes_hu(self):
-        # HU: PartyTaxScheme/CompanyID is forced to carry the HU country prefix.
-        partner = self._make_customer(
-            'base.hu', vat='HU12345676', routing_identifier='9910:12345676',
-        )
-        self._assert_schematron_party(
-            self._generate_party_nodes(partner),
-            endpoint=('9910', '12345676'),
-            legal_entity=(None, 'HU12345676'),
-            tax_scheme=[('HU12345676', 'VAT')],
-        )
-
-    def test_party_nodes_generic_vat_de(self):
-        # Generic VAT country (DE): VAT in both PartyLegalEntity (no schemeID) and PartyTaxScheme.
-        partner = self._make_customer(
-            'base.de', vat='DE123456788', routing_identifier='9930:DE123456788',
-        )
-        self._assert_schematron_party(
-            self._generate_party_nodes(partner),
-            endpoint=('9930', 'DE123456788'),
-            legal_entity=(None, 'DE123456788'),
-            tax_scheme=[('DE123456788', 'VAT')],
-        )
-
-    def test_party_nodes_generic_vat_it(self):
-        # Generic VAT country (IT): VAT in both PartyLegalEntity (no schemeID) and PartyTaxScheme.
-        partner = self._make_customer(
-            'base.it', vat='IT12345670017', routing_identifier='0211:IT12345670017',
-        )
-        self._assert_schematron_party(
-            self._generate_party_nodes(partner),
-            endpoint=('0211', 'IT12345670017'),
-            legal_entity=('0211', 'IT12345670017'),
-            tax_scheme=[('IT12345670017', 'VAT')],
-        )
-
-    def test_party_nodes_gst_au(self):
-        # AU: GST country — PartyTaxScheme/TaxScheme/ID must be GST (not VAT).
-        partner = self._make_customer(
-            'base.au', vat='53 930 548 027', routing_identifier='0151:53930548027',
-        )
-        nodes = self._generate_party_nodes(partner)
-        self.assertEqual(nodes['endpoint'], [('0151', '53930548027')])
-        # GST country: TaxScheme/ID must be GST (not VAT); the ABN is stored space-stripped.
-        self.assertEqual(nodes['tax_scheme'], [('53930548027', 'GST')])
-
-    def test_party_nodes_ref_fallback(self):
-        # No typed identifier: PartyIdentification falls back to the partner reference (non-DK).
-        partner = self._make_customer(
-            'base.de', vat='DE123456788', ref='CUST-REF-42',
-            routing_identifier='9930:DE123456788',
-        )
-        self._assert_schematron_party(
-            self._generate_party_nodes(partner),
-            endpoint=('9930', 'DE123456788'),
-            identification=[(None, 'CUST-REF-42')],
-            legal_entity=(None, 'DE123456788'),
-            tax_scheme=[('DE123456788', 'VAT')],
-        )
+    def test_customer_party_nodes(self):
+        """ One case per special-cased country: each case only differs by the customer's identifiers. """
+        for case, country_xmlid, partner_values, expected in (
+            # BE: BE_EN drives EndpointID + PartyIdentification + PartyLegalEntity (schemeID 0208); VAT in PartyTaxScheme.
+            (
+                'be', 'base.be',
+                {'vat': 'BE0477472701', 'additional_identifiers': {'BE_EN': '0477472701'}},
+                {
+                    'endpoint': ('0208', '0477472701'),
+                    'identification': [('0208', '0477472701')],
+                    'legal_entity': ('0208', '0477472701'),
+                    'tax_scheme': [('BE0477472701', 'VAT')],
+                },
+            ),
+            # NL: KvK number drives PartyLegalEntity with schemeID 0106; VAT in PartyTaxScheme.
+            (
+                'nl_kvk', 'base.nl',
+                {'vat': 'NL123456782B90', 'additional_identifiers': {'NL_KVK': '12345678'}},
+                {
+                    'endpoint': ('0106', '12345678'),
+                    'legal_entity': ('0106', '12345678'),
+                    'tax_scheme': [('NL123456782B90', 'VAT')],
+                },
+            ),
+            # NL: OIN is preferred over KvK/VAT in PartyLegalEntity with schemeID 0190.
+            (
+                'nl_oin', 'base.nl',
+                {'vat': 'NL123456782B90', 'additional_identifiers': {'NL_OIN': '00000003123456780000'}},
+                {
+                    'endpoint': ('0190', '00000003123456780000'),
+                    'legal_entity': ('0190', '00000003123456780000'),
+                    'tax_scheme': [('NL123456782B90', 'VAT')],
+                },
+            ),
+            # SE: organisationsnummer (digits only, no schemeID) in PartyLegalEntity; VAT in PartyTaxScheme.
+            (
+                'se', 'base.se',
+                {'vat': 'SE123456789701', 'additional_identifiers': {'SE_EN': '1234567897'}},
+                {
+                    'endpoint': ('0007', '1234567897'),
+                    'legal_entity': ('0007', '1234567897'),
+                    'tax_scheme': [('SE123456789701', 'VAT')],
+                },
+            ),
+            # DK: CVR drives PartyLegalEntity with schemeID 0184; VAT in PartyTaxScheme; no ref fallback (DK-R-013).
+            # DK also forbids the payment means code 30: it is exported as 1 ("unknown").
+            (
+                'dk', 'base.dk',
+                {'vat': 'DK58403288', 'additional_identifiers': {'DK_CVR': '58403288'}},
+                {
+                    'endpoint': ('0184', '58403288'),
+                    'legal_entity': ('0184', '58403288'),
+                    'tax_scheme': [('DK58403288', 'VAT')],
+                    'payment_means': [('1', 'unknown')],
+                },
+            ),
+            # LU: VAT preferred (carries the country prefix) in PartyLegalEntity with no schemeID.
+            (
+                'lu', 'base.lu',
+                {'vat': 'LU12345613', 'routing_identifier': '9938:LU12345613'},
+                {
+                    'endpoint': ('9938', 'LU12345613'),
+                    'legal_entity': (None, 'LU12345613'),
+                    'tax_scheme': [('LU12345613', 'VAT')],
+                },
+            ),
+            # HU: PartyTaxScheme/CompanyID is forced to carry the HU country prefix.
+            (
+                'hu', 'base.hu',
+                {'vat': 'HU12345676', 'routing_identifier': '9910:12345676'},
+                {
+                    'endpoint': ('9910', '12345676'),
+                    'legal_entity': (None, 'HU12345676'),
+                    'tax_scheme': [('HU12345676', 'VAT')],
+                },
+            ),
+            # Generic VAT country (DE): VAT in both PartyLegalEntity (no schemeID) and PartyTaxScheme.
+            (
+                'generic_vat_de', 'base.de',
+                {'vat': 'DE123456788', 'routing_identifier': '9930:DE123456788'},
+                {
+                    'endpoint': ('9930', 'DE123456788'),
+                    'legal_entity': (None, 'DE123456788'),
+                    'tax_scheme': [('DE123456788', 'VAT')],
+                },
+            ),
+            # Generic VAT country (IT): VAT in both PartyLegalEntity (no schemeID) and PartyTaxScheme.
+            (
+                'generic_vat_it', 'base.it',
+                {'vat': 'IT12345670017', 'routing_identifier': '0211:IT12345670017'},
+                {
+                    'endpoint': ('0211', 'IT12345670017'),
+                    'legal_entity': ('0211', 'IT12345670017'),
+                    'tax_scheme': [('IT12345670017', 'VAT')],
+                },
+            ),
+            # AU: GST country, PartyTaxScheme/TaxScheme/ID must be GST (not VAT); the ABN is stored space-stripped.
+            (
+                'gst_au', 'base.au',
+                {'vat': '53 930 548 027', 'routing_identifier': '0151:53930548027'},
+                {
+                    'endpoint': ('0151', '53930548027'),
+                    'legal_entity': ('0151', '53930548027'),
+                    'tax_scheme': [('53930548027', 'GST')],
+                },
+            ),
+            # No typed identifier: PartyIdentification falls back to the partner reference (non-DK).
+            (
+                'ref_fallback', 'base.de',
+                {'vat': 'DE123456788', 'ref': 'CUST-REF-42', 'routing_identifier': '9930:DE123456788'},
+                {
+                    'endpoint': ('9930', 'DE123456788'),
+                    'identification': [(None, 'CUST-REF-42')],
+                    'legal_entity': (None, 'DE123456788'),
+                    'tax_scheme': [('DE123456788', 'VAT')],
+                },
+            ),
+        ):
+            with self.subTest(case=case):
+                partner = self._make_customer(country_xmlid, **partner_values)
+                nodes = self._generate_party_nodes(partner)
+                self._assert_schematron_party(
+                    nodes,
+                    endpoint=expected['endpoint'],
+                    identification=expected.get('identification'),
+                    legal_entity=expected['legal_entity'],
+                    tax_scheme=expected['tax_scheme'],
+                )
+                self.assertEqual(nodes['payment_means'], expected.get('payment_means', [('30', 'credit transfer')]))
 
     # -------------------------------------------------------------------------
     # SUPPLIER PARTY NODES — Norway / Sweden
     # -------------------------------------------------------------------------
 
-    # (Norway supplier nodes are already covered by test_ubl_export_bis3_no.)
+    def test_supplier_party_nodes_no(self):
+        # NO supplier: PartyTaxScheme/CompanyID must be the full NO...MVA VAT next to the "Foretaksregisteret" marker,
+        # and the NO-R-001 constraint must not raise an error, whether the VAT is entered in full NO...MVA format or
+        # as a bare 9-digit number (the export auto-completes it).
+        # Note: NO-R-001 only affects PartyTaxScheme/CompanyID, not PartyLegalEntity/CompanyID.
+        self.env.company.partner_id.write({
+            'street': "Drammensveien 1",
+            'zip': "0271",
+            'city': "Oslo",
+            'additional_identifiers': False,
+            'country_id': self.env.ref('base.no').id,
+        })
+        for vat, expected_vat in (
+            ('NO179728982MVA', 'NO179728982MVA'),
+            ('995525828', 'NO995525828MVA'),
+        ):
+            with self.subTest(vat=vat):
+                self.env.company.partner_id.write({
+                    'vat': vat,
+                    'routing_scheme': '0192',
+                    'routing_endpoint': expected_vat[2:-3],
+                })
+                nodes = self._generate_party_nodes(self.partner_be, role='Supplier')
+                self.assertEqual(
+                    [node for node in nodes['tax_scheme'] if node[1] == 'VAT'],
+                    [(expected_vat, 'VAT')],
+                )
+                self.assertEqual(
+                    [node for node in nodes['tax_scheme'] if node[1] == 'TAX'],
+                    [('Foretaksregisteret', 'TAX')],
+                )
 
     def test_supplier_party_nodes_se(self):
         # SE supplier: "GODKÄND FÖR F-SKATT" marker + digits-only org.nr in PartyLegalEntity.

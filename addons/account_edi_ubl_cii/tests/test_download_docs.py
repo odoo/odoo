@@ -67,6 +67,17 @@ class TestDownloadDocs(TestUblBis3Common, TestUblCiiBECommon, AccountTestInvoici
             xml_files = sum(file.endswith('.xml') for file in files)
             self.assertEqual(xml_files, 2)
 
+    def test_download_move_attachments(self):
+        """ The attachments ZIP export includes the PDF and the UBL XML of each posted invoice. """
+        self.authenticate(self.env.user.login, self.env.user.login)
+        res = self.url_open(f'/account/download_move_attachments/{",".join(map(str, self.invoices.ids))}')
+        self.assertEqual(res.status_code, 200)
+        with ZipFile(BytesIO(res.content)) as zip_file:
+            files = zip_file.namelist()
+            # the draft invoice has no attachment
+            self.assertEqual(sum(file.endswith('.xml') for file in files), 2)
+            self.assertEqual(sum(file.endswith('.pdf') for file in files), 2)
+
     def test_download_ubl_customer_without_endpoint(self):
         """ The UBL download must not be blocked by the export errors (e.g. IBR-080 when the customer
         has no electronic address): the downloaded XML is only an export, never stored on the invoice,

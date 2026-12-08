@@ -12,6 +12,13 @@
     <ram:IssueDateTime>
       <udt:DateTimeString format="102">20260101</udt:DateTimeString>
     </ram:IssueDateTime>
+    <ram:IncludedNote>
+      <ram:Content>Thank you for your business.</ram:Content>
+    </ram:IncludedNote>
+    <ram:IncludedNote>
+      <ram:Content>No discount for early payment.</ram:Content>
+      <ram:SubjectCode>AAB</ram:SubjectCode>
+    </ram:IncludedNote>
   </rsm:ExchangedDocument>
 
   <rsm:SupplyChainTradeTransaction>
@@ -92,6 +99,17 @@
     </ram:IncludedSupplyChainTradeLineItem>
 
     <ram:ApplicableHeaderTradeAgreement>
+      <ram:BuyerOrderReferencedDocument>
+        <ram:IssuerAssignedID>PO-2026-42</ram:IssuerAssignedID>
+      </ram:BuyerOrderReferencedDocument>
+      <ram:AdditionalReferencedDocument>
+        <ram:IssuerAssignedID>INV/2026/00001</ram:IssuerAssignedID>
+        <ram:TypeCode>916</ram:TypeCode>
+        <ram:AttachmentBinaryObject mimeCode="application/pdf" filename="C:\Users\supplier\supplier_invoice.xml">
+            JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+Pm
+            VuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL01lZGlhQm94WzAgMCAzIDNdL1BhcmVudCAyIDAgUj4+ZW5kb2JqCnRyYWlsZXI8PC9Sb290IDEgMCBSPj4KJSVFT0YK
+        </ram:AttachmentBinaryObject>
+      </ram:AdditionalReferencedDocument>
     </ram:ApplicableHeaderTradeAgreement>
       <ram:ApplicableHeaderTradeDelivery>
           <ram:ActualDeliverySupplyChainEvent>
@@ -102,7 +120,7 @@
       </ram:ApplicableHeaderTradeDelivery>
 
     <ram:ApplicableHeaderTradeSettlement>
-      <ram:PaymentReference>___ignore___</ram:PaymentReference>
+      <ram:PaymentReference>RF18539007547034</ram:PaymentReference>
       <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>
       <ram:ApplicableTradeTax>
         <ram:CalculatedAmount>1400.00</ram:CalculatedAmount>
@@ -130,8 +148,8 @@
         <ram:TaxBasisTotalAmount>7000.00</ram:TaxBasisTotalAmount>
         <ram:TaxTotalAmount currencyID="EUR">1400.00</ram:TaxTotalAmount>
         <ram:GrandTotalAmount>8400.00</ram:GrandTotalAmount>
-        <ram:TotalPrepaidAmount>0.00</ram:TotalPrepaidAmount>
-        <ram:DuePayableAmount>8400.00</ram:DuePayableAmount>
+        <ram:TotalPrepaidAmount>1000.00</ram:TotalPrepaidAmount>
+        <ram:DuePayableAmount>7400.00</ram:DuePayableAmount>
       </ram:SpecifiedTradeSettlementHeaderMonetarySummation>
     </ram:ApplicableHeaderTradeSettlement>
   </rsm:SupplyChainTradeTransaction>

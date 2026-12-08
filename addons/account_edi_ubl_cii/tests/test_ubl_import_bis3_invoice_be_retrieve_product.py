@@ -84,36 +84,10 @@ class TestUblImportBis3InvoiceBERetrieveProduct(TestUblImportBis3InvoiceBE):
             'product_id': product.id,
         }])
 
-    def test_partial_import_product_by_supplier_info(self):
-        """Product has no barcode/default_code but is matched via product.supplierinfo Vendor Product Code."""
-
-        product = self.env['product.product'].create({
-            'name': 'Test Product',
-        })
-        partner = self.env['res.partner'].create({
-            'name': 'Test Vendor',
-            'vat': 'BE0688967046',
-        })
-        self.env['product.supplierinfo'].create({
-            'partner_id': partner.id,
-            'product_tmpl_id': product.product_tmpl_id.id,
-            'product_code': 'VENDOR-PRODUCT-001',
-        })
-
-        _fn, xml_content = self._import_file_content('test_partial_import_product_by_supplier_info', 'xml')
-        xml_attachment = self.env['ir.attachment'].create({
-            'raw': xml_content,
-            'name': 'test_partial_import_product_by_supplier_info.xml',
-        })
-        imported_invoice = self._import_invoice_as_attachment_on(
-            attachment=xml_attachment,
-            journal=self.company_data['default_journal_purchase'],
-        )
-        self.assertEqual(imported_invoice.invoice_line_ids.product_id, product)
-
     def test_partial_import_product_by_supplier_info_as_first_preference(self):
         """
-        Product A matches by supplier info, Product B matches by barcode.
+        Product A has no barcode/default_code but matches by supplier info (Vendor Product Code),
+        Product B matches by barcode.
         Product A should win because supplier info has higher priority in the search plan.
         """
         partner = self.env['res.partner'].create({

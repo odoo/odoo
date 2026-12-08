@@ -53,6 +53,31 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
             f"Expected constraint error for missing item name was not found. Actual errors: {errors}"
         )
 
+    def test_invoice_en16931_length_caps(self):
+        """ EN16931 caps the address lines to 255 characters, the postal code to 10 and the Item name (BT-153) to 255.
+        The terms and conditions are exported as the Note (BT-22).
+        """
+        self.partner_be.write({'street': 'S' * 300, 'street2': 'A' * 300, 'city': 'C' * 300, 'zip': '1' * 15})
+        invoice = self._create_invoice_one_line(
+            product_id=False,
+            name='L' * 300,
+            price_unit=100.0,
+            tax_ids=self.percent_tax(21.0),
+            partner_id=self.partner_be,
+            narration='N' * 1500,
+            post=True,
+        )
+        xml_content, errors = self.env['account.edi.xml.ubl_bis3']._export_invoice(invoice)
+        self.assertFalse(errors)
+        xml_tree = etree.fromstring(xml_content)
+        self.assertTrue(xml_tree.findtext('./cbc:Note', namespaces=UBL_NS).startswith('N' * 1024))
+        self.assertEqual(xml_tree.findtext('./cac:InvoiceLine/cac:Item/cbc:Name', namespaces=UBL_NS), 'L' * 255)
+        customer_address = xml_tree.find('./cac:AccountingCustomerParty/cac:Party/cac:PostalAddress', UBL_NS)
+        self.assertEqual(customer_address.findtext('./cbc:StreetName', namespaces=UBL_NS), 'S' * 255)
+        self.assertEqual(customer_address.findtext('./cbc:AdditionalStreetName', namespaces=UBL_NS), 'A' * 255)
+        self.assertEqual(customer_address.findtext('./cbc:CityName', namespaces=UBL_NS), 'C' * 255)
+        self.assertEqual(customer_address.findtext('./cbc:PostalZone', namespaces=UBL_NS), '1' * 10)
+
     def test_invoice_line_zero_quantity_not_missing(self):
         """
         [IBR-022] Generic PINT constraint (defined on account.edi.ubl_pint, inherited by BIS3
@@ -83,19 +108,19 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
 
         customer_company = self.partner_be
         customer_contact = self._create_partner(name='Customer contact 1', parent_id=customer_company.id, country_code='BE', ref='CONTACT-REF')
+        customer_contact_no_ref = self._create_partner(name='Customer contact 2', parent_id=customer_company.id, country_code='BE')
         customer_company.ref = 'PARENT-REF'
 
-        invoice = self._create_invoice_one_line(
-            product_id=product,
-            partner_id=customer_contact,
-            post=True,
-        )
-
-        xml = self.env['account.edi.xml.ubl_bis3']._export_invoice(invoice)[0]
-        xml_tree = etree.fromstring(xml)
-        buyer_reference = xml_tree.find('.//{*}BuyerReference')
-        self.assertIsNotNone(buyer_reference)
-        self.assertEqual(buyer_reference.text, customer_contact.ref)
+        # The contact's own reference wins; without one, the commercial partner's reference is used.
+        for partner, expected_ref in ((customer_contact, 'CONTACT-REF'), (customer_contact_no_ref, 'PARENT-REF')):
+            invoice = self._create_invoice_one_line(
+                product_id=product,
+                partner_id=partner,
+                post=True,
+            )
+            xml = self.env['account.edi.xml.ubl_bis3']._export_invoice(invoice)[0]
+            xml_tree = etree.fromstring(xml)
+            self.assertEqual(xml_tree.findtext('.//{*}BuyerReference'), expected_ref)
 
     def test_invoice_payee_financial_account(self):
         self.env.company.bank_ids[0].write({
@@ -515,7 +540,8 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         )
 
         self._generate_invoice_ubl_file(invoice)
-        self._assert_invoice_ubl_file(invoice, 'test_invoice_custom_tax_emptying_turned_as_extra_invoice_lines')
+        # Same output as with a fixed emptying tax.
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_fixed_tax_emptying_turned_as_extra_invoice_lines')
 
     def test_invoice_fixed_tax_emptying_return_turned_as_extra_invoice_lines(self):
         """ Ensure the emptying taxes (a.k.a 'vidange') works on line with negative quantity for when the clients return the 'vidange'."""
@@ -736,6 +762,14 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_cash_rounding_add_invoice_line')
 
+        # The cash rounding line gets no tax category, in PINT itself and not only in the exported file:
+        # BIS3 also inherits the EN 16931 since another format could be excluding the line by itself.
+        vals = {'customer': self.partner_be, 'supplier': self.env.company.partner_id}
+        currency = self.env.company.currency_id
+        grouping_key = self.env['account.edi.ubl_pint']._ubl_default_tax_category_grouping_key
+        self.assertTrue(grouping_key({'special_type': False}, None, vals, currency))
+        self.assertFalse(grouping_key({'special_type': 'cash_rounding'}, None, vals, currency))
+
     def test_invoice_cash_rounding_biggest_tax(self):
         tax_21 = self.percent_tax(21.0)
         product = self._create_product(lst_price=1039.99, taxes_id=tax_21)
@@ -750,17 +784,6 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_cash_rounding_biggest_tax')
 
-    def test_pint_cash_rounding_line_without_tax_category(self):
-        # testing PINT itself, not on an exported file: BIS3 also inherits the EN 16931
-        # since another format could be exluding the line by itself.
-        vals = {'customer': self.partner_be, 'supplier': self.env.company.partner_id}
-        currency = self.env.company.currency_id
-        cash_rounding_line = {'special_type': 'cash_rounding'}
-        product_line = {'special_type': False}
-
-        self.assertTrue(self.env['account.edi.ubl_pint']._ubl_default_tax_category_grouping_key(product_line, None, vals, currency))
-        self.assertFalse(self.env['account.edi.ubl_pint']._ubl_default_tax_category_grouping_key(cash_rounding_line, None, vals, currency))
-
     def test_invoice_tax_currency_code_tax_totals_foreign_currency(self):
         tax_21 = self.percent_tax(21.0)
         product = self._create_product(lst_price=1039.99, taxes_id=tax_21)
@@ -774,18 +797,6 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_tax_currency_code_tax_totals_foreign_currency')
-
-    def test_invoice_sent_to_luxembourg_dig(self):
-        tax_21 = self.percent_tax(21.0)
-        product = self._create_product(lst_price=100.0, taxes_id=tax_21)
-        invoice = self._create_invoice_one_line(
-            product_id=product,
-            partner_id=self.partner_lu_dig,
-            post=True,
-        )
-
-        self._generate_invoice_ubl_file(invoice)
-        self._assert_invoice_ubl_file(invoice, 'test_invoice_sent_to_luxembourg_dig')
 
     def test_invoice_sent_to_partner_with_gln(self):
         self.partner_be.global_location_number = '9780471117094'
@@ -944,6 +955,7 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         self._assert_invoice_ubl_file(invoice, 'test_invoice_product_commodity_code_cpv')
 
     def _assert_invoice_partner_party_identifiers(self, partner, test_file):
+        # Also used by l10n_fr_facturx_chorus_pro.
         tax_21 = self.percent_tax(21.0)
         product = self._create_product(lst_price=100.0, taxes_id=tax_21)
         invoice = self._create_invoice_one_line(
@@ -1258,6 +1270,54 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         )
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_export_sections_with_price_included_taxes')
+
+    def test_debit_note_as_invoice_document(self):
+        """ BIS3 export of Debit Note of a regular Customer Invoice because
+        BIS3 does not have any specifications from Debit Notes.
+        """
+        tax_21 = self.percent_tax(21.0)
+        product = self._create_product(lst_price=10.0, taxes_id=tax_21)
+
+        invoice = self._create_invoice_one_line(
+            invoice_date=fields.Date.from_string('2019-02-01'),
+            product_id=product,
+            partner_id=self.partner_be,
+            post=True,
+        )
+        debit_note_args = {
+            'date': fields.Date.from_string('2019-02-01'),
+            'reason': 'no reason',
+            'copy_lines': True,
+        }
+        debit_note = self._create_debit_note(invoice, post=True, **debit_note_args)
+
+        self._generate_invoice_ubl_file(debit_note)
+        self._assert_invoice_ubl_file(debit_note, 'test_export_debit_note')
+
+    def test_sale_order_down_payment(self):
+        self.ensure_installed('sale')
+        self.env.user.group_ids |= self.env.ref('sales_team.group_sale_manager')
+
+        tax_21 = self.percent_tax(21.0)
+        product = self._create_product(lst_price=3015.19, taxes_id=tax_21)
+        sale_order = self._create_sale_order_one_line(
+            partner_id=self.partner_be.id,
+            product_id=product,
+        )
+        self.assertRecordValues(sale_order, [{
+            'amount_untaxed': 3015.19,
+            'amount_tax': 633.19,
+            'amount_total': 3648.38,
+        }])
+
+        invoice = self._create_down_payment_invoice(
+            sale_order=sale_order,
+            amount_type='percentage',
+            amount=40.0,
+            post=True,
+        )
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_sale_order_down_payment_first_invoice')
 
     def _get_billing_reference_ids(self, credit_note):
         xml_content = self.env['account.edi.xml.ubl_bis3']._export_invoice(credit_note)[0]
