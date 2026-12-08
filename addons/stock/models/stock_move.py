@@ -2744,14 +2744,24 @@ Please change the quantity done or the rounding precision in your settings.""",
 
         orderpoints_by_company = defaultdict(lambda: self.env['stock.warehouse.orderpoint'])
         orderpoints_context_by_company = defaultdict(dict)
-        for move in self:
-            orderpoint = self.env['stock.warehouse.orderpoint'].search([
-                ('product_id', '=', move.product_id.id),
+        orderpoint_by_move = {}
+        for (company, location, location_dest), moves in self.grouped(
+            lambda m: (m.company_id, m.location_id, m.location_dest_id),
+        ).items():
+            # search + grouped and not _read_group: we need the orderpoint records themselves,
+            # in their _order, to keep the first matching one of each product
+            orderpoints_by_product = self.env['stock.warehouse.orderpoint'].search([
+                ('product_id', 'in', moves.product_id.ids),
                 ('trigger', '=', 'auto'),
-                ('location_id', 'parent_of', move.location_id.id),
-                ('company_id', '=', move.company_id.id),
-                '!', ('location_id', 'parent_of', move.location_dest_id.id),
-            ], limit=1)
+                ('location_id', 'parent_of', location.id),
+                ('company_id', '=', company.id),
+                '!', ('location_id', 'parent_of', location_dest.id),
+            ]).grouped('product_id')
+            for move in moves:
+                orderpoint_by_move[move] = orderpoints_by_product.get(move.product_id, self.env['stock.warehouse.orderpoint'])[:1]
+        # walk the moves in their own order: the grouping above must not change the replenishment priority
+        for move in self:
+            orderpoint = orderpoint_by_move[move]
             if orderpoint:
                 orderpoints_by_company[orderpoint.company_id] |= orderpoint
             if orderpoint and move.product_qty > orderpoint.product_min_qty and move.reference_ids:
