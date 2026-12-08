@@ -229,7 +229,7 @@ class ProductTemplateAttributeValue(models.Model):
         other_values = self.attribute_line_id.product_template_value_ids - self
         return not (
             other_values._only_active()
-            or other_values.with_context(active_test=False).ptav_product_variant_ids
+            or other_values.ptav_product_variant_ids
         )
 
     def _is_from_single_value_line(self, only_active=True):

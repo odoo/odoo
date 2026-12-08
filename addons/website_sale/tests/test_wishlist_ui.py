@@ -82,9 +82,10 @@ class TestWishlistProcess(HttpCase):
         bottle.product_variant_ids.action_archive()
         # Republish the template after archiving all variants so the product
         # page stays reachable.
-        # The with_context(active_test=False) write flips the template back to
-        # active=True and website_published=True, countering the new
-        # WebsitePublishedMixin behavior that unpublishes records when they're
-        # archived.
-        bottle.with_context(active_test=False).write({"active": True, "website_published": True})
+        # The write flips the template back to active=True and
+        # website_published=True, countering the new WebsitePublishedMixin
+        # behavior that unpublishes records when they're archived.
+        # Unarchiving the template reactivates its variants: archive them again.
+        bottle.write({"active": True, "website_published": True})
+        bottle.product_variant_ids.write({"active": False})
         self.start_tour(bottle.website_url, "website_sale.no_valid_combination")

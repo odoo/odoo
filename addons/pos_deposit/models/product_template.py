@@ -41,7 +41,7 @@ class ProductTemplate(models.Model):
     @api.constrains('is_deposit')
     def _check_is_deposit(self):
         deposit_tmpls = self.filtered('is_deposit')
-        if deposit_tmpls.with_context(active_test=False).product_variant_ids.deposit_product_id:
+        if deposit_tmpls.all_product_variant_ids.deposit_product_id:
             raise ValidationError(self.env._("A deposit product cannot have another deposit product."))
         if self.env['product.product'].with_context(active_test=False).search_count(
             [('deposit_product_id.product_tmpl_id', 'in', (self - deposit_tmpls).ids)], limit=1,

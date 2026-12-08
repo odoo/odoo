@@ -94,7 +94,7 @@ class ProductAttribute(models.Model):
             )
         }
         for pa in self:
-            pa.with_context(active_test=False).product_tmpl_ids = templates_by_attribute.get(pa.id, False)
+            pa.product_tmpl_ids = templates_by_attribute.get(pa.id, False)
 
     # === ONCHANGE METHODS === #
 
