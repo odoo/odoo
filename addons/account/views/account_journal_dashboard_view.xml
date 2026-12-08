@@ -54,7 +54,13 @@
                                 <span class="small fw-bold ms-1"> - <field name="company_id"/></span>
                             </t>
                         </span>
+<<<<<<< 85ef34548491aa3537d529d808a52ed63b281f0f
                         <div t-att-title="dashboard.title" t-if="['bank', 'cash', 'credit', 'purchase'].includes(journal_type) &amp;&amp; record.alias_domain_id.raw_value &amp;&amp; !journal_is_empty">
+||||||| 5246d0ebbd7095dc8f8023352ce7e7c070bd3192
+                        <div t-att-title="dashboard.title" t-if="journal_type == 'purchase' &amp;&amp; record.alias_domain_id.raw_value &amp;&amp; !journal_is_empty">
+=======
+                        <div t-att-title="dashboard.title" t-if="journal_type == 'purchase' &amp;&amp; record.alias_email.raw_value &amp;&amp; !journal_is_empty">
+>>>>>>> 810b7c73b905ac2ca60ab494338c59175b892a2b
                             <field name="alias_id"/>
                         </div>
                         <t t-if="journal_is_empty" name="empty_journal_helper">
