@@ -70,7 +70,7 @@ class AuthPasskeyKey(models.Model):
     def _get_allowed_origins(self):
         base_url = url_parse(self.get_base_url()).replace(path='').to_url()
         additional_origins_str = self.env['ir.config_parameter'].sudo().get_param('auth_passkey.additional_origins', '')
-        additional_origins = [origin for origin in additional_origins_str.split(';') if origin]
+        additional_origins = [origin.strip() for origin in additional_origins_str.split(',') if origin]
         return [base_url, *_VALID_APK_KEY_HASHES, *additional_origins]
 
     @api.model
