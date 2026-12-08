@@ -1,6 +1,7 @@
 from unittest.mock import patch, call
 from datetime import timedelta, datetime
 from freezegun import freeze_time
+from psycopg2.errors import SerializationFailure
 
 from odoo import Command, fields
 
@@ -10,6 +11,7 @@ from odoo.addons.microsoft_calendar.utils.microsoft_event import MicrosoftEvent
 from odoo.addons.microsoft_calendar.models.res_users import User
 from odoo.addons.microsoft_calendar.tests.common import TestCommon, mock_get_token, _modified_date_in_the_future
 from odoo.exceptions import ValidationError, UserError
+from odoo.sql_db import TestCursor
 from odoo.tests.common import tagged
 
 
@@ -850,6 +852,37 @@ class TestCreateEvents(TestCommon):
             all(events.mapped('microsoft_id')),
             "This event should be synced. It was written to after the user's microsoft_last_sync_date."
         )
+
+    @patch.object(MicrosoftCalendarService, 'insert')
+    def test_insert_retries_sync_result_write_on_concurrency_error(self, mock_insert):
+        mock_insert.return_value = ('123', '456')
+        record = self.env["calendar.event"].with_user(self.organizer_user).create(self.simple_event_values)
+        commit = TestCursor.commit
+        commit_calls = []
+
+        def commit_failing_once(cr):
+            commit_calls.append(cr)
+            if len(commit_calls) == 1:
+                raise SerializationFailure
+            return commit(cr)
+
+        with patch.object(TestCursor, 'commit', commit_failing_once), \
+             patch('odoo.addons.microsoft_calendar.models.microsoft_sync.time.sleep'):
+            self.call_post_commit_hooks()
+        record.invalidate_recordset()
+        mock_insert.assert_called_once()
+        self.assertEqual(record.microsoft_id, '123')
+        self.assertEqual(record.ms_universal_event_id, '456')
+        self.assertFalse(record.need_sync_m)
+
+        self.env.cr.postcommit.clear()
+        record._microsoft_insert({'subject': "renamed"})
+        with patch.object(TestCursor, 'commit', side_effect=SerializationFailure), \
+             patch('odoo.addons.microsoft_calendar.models.microsoft_sync.time.sleep'), \
+             self.assertRaises(SerializationFailure):
+            self.call_post_commit_hooks()
+        self.assertEqual(mock_insert.call_count, 2)
+
 
 class TestSyncOdoo2MicrosoftMail(TestCommon, MailCommon):
     @classmethod
