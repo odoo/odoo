@@ -1192,7 +1192,7 @@ class MailMessage(models.Model):
         elif self:
             schedulers = self.env["mail.message.schedule"].sudo().search([("mail_message_id", "in", self.ids)])
             for scheduler in schedulers:
-                scheduled_dt_by_msg[scheduler.mail_message_id.id] = scheduler.scheduled_datetime
+                scheduled_dt_by_msg[scheduler.mail_message_id] = scheduler.scheduled_datetime
         record_by_message = self._record_by_message()
         records = record_by_message.values()
         non_channel_records = filter(lambda record: record._name != "discuss.channel", records)

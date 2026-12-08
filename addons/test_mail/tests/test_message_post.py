@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from itertools import product
 from unittest.mock import patch
 
+<<<<<<< 8c1ae5dc2b2f79997de00aea96ee862d44bf77c0
 from freezegun import freeze_time
 from markupsafe import Markup, escape
 
@@ -15,9 +16,21 @@ from odoo.tests import tagged
 from odoo.tests.common import users
 from odoo.tools import email_normalize, formataddr, mute_logger
 
+||||||| 6ce7b309b36b457e315ee2a847ff2f43f5c3eb7c
+from odoo import tools
+=======
+from odoo import fields, tools
+>>>>>>> dac49c202ef62af2acec986145062f8c0b819df2
 from odoo.addons.base.tests.test_ir_cron import CronMixinCase
+<<<<<<< 8c1ae5dc2b2f79997de00aea96ee862d44bf77c0
 from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.mail.tests.common import MailCommon, mail_new_test_user
+||||||| 6ce7b309b36b457e315ee2a847ff2f43f5c3eb7c
+from odoo.addons.mail.tests.common import mail_new_test_user, MailCommon
+=======
+from odoo.addons.mail.tests.common import mail_new_test_user, MailCommon
+from odoo.addons.mail.tools.discuss import Store
+>>>>>>> dac49c202ef62af2acec986145062f8c0b819df2
 from odoo.addons.test_mail.data.test_mail_data import MAIL_TEMPLATE_PLAINTEXT
 from odoo.addons.test_mail.models.test_mail_models import MailTestSimple
 from odoo.addons.test_mail.tests.common import TestRecipients
@@ -1428,6 +1441,11 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
         schedules = self.env['mail.message.schedule'].sudo().search([('mail_message_id', 'in', messages.ids)])
         self.assertEqual(len(schedules), 3, msg='Should have one scheduled record / message to post')
         self.assertEqual(schedules.mapped('scheduled_datetime'), [scheduled_datetime] * 3)
+        messages_data = Store().add(messages, "_store_message_fields").get_result()["mail.message"]
+        self.assertEqual(
+            [message_data["scheduledDatetime"] for message_data in messages_data],
+            [fields.Datetime.to_string(scheduled_datetime)] * 3,
+        )
 
         # trigger cron now -> should not sent as in future
         with self.mock_datetime_and_now(now):
