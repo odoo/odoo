@@ -193,7 +193,7 @@ class ProductProduct(models.Model):
 
     def get_routes_actions(self):
         actions = super().get_routes_actions()
-        if self.bom_ids:
+        if self.bom_ids.filtered('active'):
             actions += ['manufacture']
         return actions
 

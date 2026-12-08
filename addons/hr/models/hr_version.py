@@ -487,7 +487,7 @@ class HrVersion(models.Model):
         for employee_id, versions in self.grouped('employee_id').items():
             if employee_id.id in deleted_employee_ids:
                 continue
-            if employee_id.version_ids == versions:
+            if employee_id.version_ids.filtered('active') == versions:
                 raise ValidationError(
                     self.env._('Employee %s must always have at least one active version.') % employee_id.name
                 )
@@ -577,10 +577,10 @@ class HrVersion(models.Model):
 
         # Employee Versions Validation
         if 'employee_id' in vals:
-            if self.filtered(lambda v: v.employee_id and v.employee_id.version_ids <= self and vals['employee_id'] != v.employee_id.id):
+            if self.filtered(lambda v: v.employee_id and v.employee_id.version_ids.filtered('active') <= self and vals['employee_id'] != v.employee_id.id):
                 raise ValidationError(self.env._("Cannot unassign all the active versions of an employee."))
         if 'active' in vals and not vals['active']:
-            if self.filtered(lambda v: v.employee_id and v.employee_id.version_ids <= self):
+            if self.filtered(lambda v: v.employee_id and v.employee_id.version_ids.filtered('active') <= self):
                 raise ValidationError(self.env._("Cannot archive all the active versions of an employee."))
 
         if not self._track_log_context_disabled():

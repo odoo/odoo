@@ -160,7 +160,7 @@ class DigestDigest(models.Model):
         to_slowdown = self._check_daily_logs() if update_periodicity else self.env['digest.digest']
 
         for digest in self:
-            for user in digest.user_ids:
+            for user in digest.user_ids.filtered('active'):
                 digest.with_context(
                     digest_slowdown=digest in to_slowdown,
                     lang=user.lang

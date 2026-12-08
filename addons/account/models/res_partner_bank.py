@@ -44,7 +44,7 @@ class ResPartnerBank(models.Model):
     @api.constrains('journal_id')
     def _check_journal_id(self):
         for bank in self:
-            if len(bank.journal_id) > 1:
+            if len(bank.journal_id.filtered('active')) > 1:
                 raise ValidationError(_('A bank account can belong to only one journal.'))
 
     def _check_allow_out_payment(self):
