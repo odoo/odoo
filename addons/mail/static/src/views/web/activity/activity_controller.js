@@ -1,33 +1,32 @@
 import { _t } from "@web/core/l10n/translation";
 
-import { Component, proxy, t, usePlugin, useProps } from "@odoo/owl";
+import { Component, proxy, useListener, usePlugin, useProps, useScope } from "@odoo/owl";
 
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
-import { useModel } from "@web/model/model";
-import { extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { CogMenu } from "@web/search/cog_menu/cog_menu";
 import { Layout } from "@web/search/layout";
 import { SearchBar } from "@web/search/search_bar/search_bar";
 import { usePager } from "@web/search/pager_hook";
 import { standardViewProps } from "@web/views/standard_view_props";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
+import { useView } from "@web/views/view_plugin";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class ActivityController extends Component {
     static components = { Layout, SearchBar, CogMenu };
-    props = useProps({
-        ...standardViewProps,
-        Model: t.function(),
-        Renderer: t.function(),
-        archInfo: t.object(),
-    });
+    props = useProps(standardViewProps);
     static template = "mail.ActivityController";
+    /** @type {import("./activity_view").ActivityViewPlugin} */
+    view = /** @type {any} */ (useView());
 
     setup() {
-        this.archInfo = this.props.archInfo;
-        this.model = proxy(useModel(this.props.Model, this.modelParams));
+        this.archInfo = this.view.archInfo();
+        /** @type {import("./activity_model").ActivityModel} */
+        this.model = proxy(/** @type {any} */ (this.view.model));
+        const scope = useScope();
+        useListener(this.view.model.bus, "update", () => scope.render(true));
 
         this.dialog = usePlugin(DialogPlugin);
         this.action = usePlugin(ActionPlugin);
@@ -56,19 +55,6 @@ export class ActivityController extends Component {
         });
     }
 
-    get modelParams() {
-        const { archInfo, resModel } = this.props;
-        const { activeFields, fields } = extractFieldsFromArchInfo(archInfo, this.props.fields);
-        return {
-            config: {
-                activeFields,
-                resModel,
-                fields,
-            },
-            limit: this.archInfo.limit || this.props.limit,
-        };
-    }
-
     getSearchProps() {
         const { comparision, context, domain, groupBy, orderBy } = this.env.searchModel;
         return { comparision, context, domain, groupBy, orderBy };
@@ -79,7 +65,7 @@ export class ActivityController extends Component {
             resModel: this.props.resModel,
             searchViewId: this.env.searchModel.searchViewId,
             domain: this.model.originalDomain,
-            title: _t("Search: %s", this.props.archInfo.title),
+            title: _t("Search: %s", this.archInfo.title),
             multiSelect: false,
             context: this.props.context,
             noCreate: this.props.context?.create === false,
@@ -143,7 +129,7 @@ export class ActivityController extends Component {
             fields: this.model.root.fields,
             records: this.model.root.records,
             resModel: this.props.resModel,
-            archInfo: this.props.archInfo,
+            archInfo: this.archInfo,
             groupedActivities: this.model.activityData.grouped_activities,
             scheduleActivity: this.scheduleActivity.bind(this),
             onReloadData: () => this.model.load(this.getSearchProps()),

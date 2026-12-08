@@ -1,13 +1,12 @@
-import { activityView } from "@mail/views/web/activity/activity_view";
+import { ActivityViewPlugin } from "@mail/views/web/activity/activity_view";
 
 import { ProjectTaskControlPanel } from "../project_task_control_panel/project_task_control_panel";
 import { ProjectTaskActivityModel } from "./project_task_activity_model";
-import { registry } from "@web/core/registry";
+import { viewRegistry } from "@web/views/view_plugin";
 
-export const projectTaskActivityView = {
-    ...activityView,
-    ControlPanel: ProjectTaskControlPanel,
-    Model: ProjectTaskActivityModel,
+export class ProjectTaskActivityViewPlugin extends ActivityViewPlugin {
+    static ControlPanel = ProjectTaskControlPanel;
+    static Model = ProjectTaskActivityModel;
 }
 
-registry.category("views").add("project_task_activity", projectTaskActivityView);
+viewRegistry.add("project_task_activity", ProjectTaskActivityViewPlugin);
