@@ -132,7 +132,7 @@
         <field name="model">resource.calendar</field>
         <field name="inherit_id" ref="resource.resource_calendar_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='days_per_week']" position="after">
+            <xpath expr="//field[@name='calendar_type']" position="after">
                 <field name="leave_accrual_plan_id" invisible="work_time_rate &lt;= 1.0"/>
             </xpath>
         </field>

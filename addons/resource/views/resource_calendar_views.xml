@@ -44,29 +44,23 @@
                                 </div>
                         </button>
                     </div>
-                    <group name="resource_header" col="2" class="align-items-end">
-                        <group>
-                            <field nolabel="True" class="h1" name="name"/>
-                        </group>
-                        <group>
-                            <field name="company_id" options="{'no_create': 1, 'no_quick_create': 1}"
-                                   placeholder="Visible to all" domain="[('id', 'in', allowed_company_ids)]"/>
-                            <field name="country_id" options="{'no_create': 1, 'no_quick_create': 1}"
-                                   readonly="company_id" placeholder="All countries"/>
-                        </group>
+                    <group name="resource_header">
+                        <field name="name" nolabel="1" colspan="2" class="h1" placeholder="e.g. Standard 40 hours/week"/>
+                    </group>
+                    <group name="resource_details">
                         <group name="resource_working_hours">
                             <field name="reference_calendar_id" placeholder="from company"/>
                             <label for="work_time_rate" string="Work Time Rate" groups="base.group_no_one"/>
                             <div groups="base.group_no_one">
                                 <field name="work_time_rate" nolabel="1" style="width: 6ch; " widget="percentage"/>
                             </div>
-                        </group>
-                    </group>
-                    <group name="resource_details">
-                        <group style="grid-template-columns: fit-content(50%) minmax(0, 1fr);" col="2">
                             <field name="calendar_type" widget="calendar_type_confirm_radio" options="{'horizontal': true}"/>
                         </group>
-                        <group col="2">
+                        <group name="resource_company">
+                            <field name="company_id" options="{'no_create': 1, 'no_quick_create': 1}"
+                                   placeholder="Visible to all" domain="[('id', 'in', allowed_company_ids)]"/>
+                            <field name="country_id" options="{'no_create': 1, 'no_quick_create': 1}"
+                                   readonly="company_id" placeholder="All countries"/>
                             <label for="hours_per_week"/>
                             <span class="d-flex align-items-baseline">
                                 <field name="hours_per_week" nolabel="1" style="width: 10ch; flex: none;" widget="float_time" readonly="calendar_type == 'fixed'"/>
@@ -77,8 +71,11 @@
                             <field name="days_per_week" style="width: 10ch;" widget="float" digits="[16, 2]" options="{'hide_trailing_zeros': true}" readonly="calendar_type == 'fixed'"/>
                         </group>
                     </group>
-                    <field name="attendance_ids" widget="resource_calendar_attendance_filtered_one2many" domain_filter="[('date', '=', False)]"
-                           invisible="calendar_type != 'fixed'"/>
+                    <notebook name="resource_notebook">
+                        <page string="Schedule" name="schedule" invisible="calendar_type != 'fixed'">
+                            <field name="attendance_ids" widget="resource_calendar_attendance_filtered_one2many" domain_filter="[('date', '=', False)]"/>
+                        </page>
+                    </notebook>
                     <field nolabel="1"  name="attendance_ids" widget="resource_calendar_attendance_calendar_one2many"
                            class="flex-grow-1" invisible="calendar_type != 'variable'"/>
                 </sheet>
