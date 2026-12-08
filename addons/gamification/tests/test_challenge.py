@@ -18,7 +18,7 @@ class TestGamificationCommon(TransactionCaseGamification):
     def setUpClass(cls):
         super().setUpClass()
         employees_group = cls.env.ref('base.group_user')
-        cls.user_ids = employees_group.all_user_ids
+        cls.user_ids = employees_group.all_user_ids.filtered('active')
 
         # Push demo user into the challenge before creating a new one
         cls.env.ref('gamification.challenge_base_discover')._update_all()
