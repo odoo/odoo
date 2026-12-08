@@ -189,7 +189,7 @@ const canEditButCannotChange = () => [
     ...clickOnEditAndWaitEditMode(),
     {
         content: "Cannot change name",
-        trigger: ':iframe main:not(:has([data-oe-expression])):contains("Test Model")',
+        trigger: ':iframe main:not(:has([data-oe-model])):contains("Test Model")',
     },
 ];
 

@@ -140,6 +140,7 @@ class Website(models.CachedModel):
         help="Page used as the Cookie Policy link in the cookies bar.",
         ondelete='restrict',
     )
+    # loco = fields.Char()
     configurator_done = fields.Boolean(help='True if configurator has been completed or ignored')
     brief = fields.Text(string="Brief", help="A short description of what this website is about: industry, aim of the website, vibe. AI features read it to tailor their output.")
     block_third_party_domains = fields.Boolean(

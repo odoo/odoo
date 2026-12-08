@@ -241,6 +241,30 @@ describe("replicate changes", () => {
         expect(":iframe .data_2 .btn").not.toHaveClass("text-danger");
     });
 
+    test("embedded fields should keep their own record when their view part is replicated", async () => {
+        const { getEditor } = await setupHTMLBuilder("", {
+            headerContent: `
+            <ul>
+                <li class="test-1">
+                    <a href="/blog/1" data-oe-model="ir.ui.view" data-oe-id="600" data-oe-field="arch" data-oe-xpath="/t[1]/ul[1]/li[2]/a[1]"><span data-oe-model="blog.blog" data-oe-id="1" data-oe-field="name" data-oe-type="char" data-oe-expression="nav_blog.name" data-oe-render-type="field">Blog 1</span></a>
+                </li>
+                <li class="test-2">
+                    <a href="/blog/2" data-oe-model="ir.ui.view" data-oe-id="600" data-oe-field="arch" data-oe-xpath="/t[1]/ul[1]/li[2]/a[1]"><span data-oe-model="blog.blog" data-oe-id="2" data-oe-field="name" data-oe-type="char" data-oe-expression="nav_blog.name" data-oe-render-type="field">Blog 2</span></a>
+                </li>
+            </ul>
+        `,
+        });
+        queryOne(":iframe .test-1 a").prepend("New ");
+        getEditor().shared.history.commit();
+        expect(":iframe .test-1 a").toHaveText("New Blog 1");
+        expect(":iframe .test-2 a").toHaveText("New Blog 2");
+
+        // removing the field from the source removes it from the targets
+        queryOne(":iframe .test-1 span").remove();
+        getEditor().shared.history.commit();
+        expect(":iframe .test-2 a").toHaveText("New");
+    });
+
     test("mutations made by normalization should not be replicated", async () => {
         addBuilderPlugin(
             class extends Plugin {
