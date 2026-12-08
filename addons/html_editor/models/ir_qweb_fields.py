@@ -69,6 +69,7 @@ class IrQwebField(models.AbstractModel):
 
         placeholder = options.get('placeholder') or getattr(field, 'placeholder', None)
         if placeholder:
+            # to check
             attrs['placeholder'] = placeholder
 
         if options['translate'] and field.type in ('char', 'text'):
