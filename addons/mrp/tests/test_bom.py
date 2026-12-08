@@ -1935,7 +1935,7 @@ class TestBoM(TestMrpCommon):
             'product_qty': 1.0,
             'bom_line_ids': [Command.create({'product_id': p.id, 'product_qty': 1}) for p in [component_1, component_2]],
             'operation_ids': [
-                Command.create({'name': 'OP1', 'workcenter_id': self.workcenter_1.id, 'time_cycle': 10, 'sequence': 1}),
+                Command.create({'name': 'OP1', 'workcenter_id': self.workcenter_1.id, 'time_cycle': 10, 'sequence': 1, 'cost_mode': 'estimated'}),
                 Command.create({'name': 'OP2', 'workcenter_id': self.workcenter_1.id, 'time_cycle': 15, 'sequence': 2}),
             ],
         })
@@ -1969,6 +1969,8 @@ class TestBoM(TestMrpCommon):
             {'operation_id': bom.operation_ids[2].id, 'workorder_id': mo_1.workorder_ids[2].id},
             {'operation_id': bom.operation_ids[0].id, 'workorder_id': mo_1.workorder_ids[0].id},
         ])
+        self.assertEqual(mo_1.workorder_ids[0].cost_mode, 'estimated',
+            "The recreated workorder should keep the cost mode of its operation.")
 
         # Modifies the BoM's operations again.
         bom_form = Form(bom)
