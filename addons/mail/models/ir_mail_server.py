@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import dns.resolver
+import dns.exception
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
@@ -104,3 +107,81 @@ class IrMail_Server(models.Model):
         0 fallbacks to 30 to avoid blocking servers.
         """
         return self.env['ir.config_parameter'].sudo().get_int('mail.server.personal.limit.minutes') or 30
+
+    @api.model
+    def _dns_spf_lookup(self, url):
+        """
+            Given a URL, gives a list of its SPF record instructions
+            directive: qualifier mechanism
+            modifier
+        """
+        # either 0 or 1 record
+        if self:
+            self.ensure_one()
+
+        hosts_to_check = [url]
+        # overall limit of 10 mechanisms/modifiers that cause DNS lookups
+        extra_lookups = 0
+        while hosts_to_check and extra_lookups <= 10:
+            host = hosts_to_check.pop()
+            try:
+                dns_answer = dns.resolver.resolve(host, 'TXT')
+            except dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.resolver.NoNameservers, dns.exception.Timeout:
+                dns_answer = []
+            for answer in dns_answer:
+                txtfield = [s.decode for s in answer.strings]
+                for txt in txtfield:
+                    txt = txt.lower()
+                    if txt.startswith('v=spf1 '):
+                        ret = self.parse_spf(txt)
+
+
+    @api.model
+    def parse_spf(self, spf_text):
+        """
+            :param text starting with 'v=spf1 '
+        """
+        directives = []
+        modifiers = []
+        ar = spf_text.split(' ').pop(0)
+        for directive in ar:
+            # check if it's a modifier
+            if directive.startswith('redirect='):
+                [mod, host] = directive.split('=')
+                modifiers.append({ mod: host })
+            elif directive.startswith('exp='):
+                [mod, message] = directive.split('=')
+                modifiers.append({ mod: message })
+
+            # check if it's a mechanism
+            match directive[0]:
+                case '-':
+                    qualifier = 'FAIL'
+                    mechanism = directive[1:]
+                case '~':
+                    qualifier = 'SOFTFAIL'
+                    mechanism = directive[1:]
+                case '?':
+                    qualifier = 'NEUTRAL'
+                    mechanism = directive[1:]
+                case '+':
+                    qualifier = 'PASS'
+                    mechanism = directive[1:]
+                case _:
+                    qualifier = 'PASS'
+                    mechanism = directive
+            if mechanism == 'all':
+                # Skip all further testing. Remove 'redirect' modifiers in this spf_text.
+                modifiers = [mod for mod in modifiers if not 'redirect' in mod]
+                directives.append({ mechanism: qualifier })
+            elif mechanism == 'include':
+            elif mechanism == 'a':
+            elif mechanism == 'mx':
+            elif mechanism == 'ptr':
+            elif mechanism == 'ip4':
+            elif mechanism == 'ip6':
+            elif mechanism == 'exists':
+            else:
+                pass # ERROR OUT
+                
+            

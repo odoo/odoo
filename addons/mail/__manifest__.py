@@ -60,6 +60,9 @@ For more specific needs, you may also assign custom-defined actions
     """,
     'website': 'https://www.odoo.com/app/discuss',
     'depends': ['base', 'base_setup', 'bus', 'web_tour', 'html_editor'],
+    'external_dependencies': {
+        'python': ['dnspython', 'lark'],
+    },
     'data': [
         'data/mail_groups.xml',
         'wizard/mail_activity_schedule_views.xml',
