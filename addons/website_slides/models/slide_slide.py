@@ -822,6 +822,13 @@ class SlideSlide(models.Model):
             mail_ids.append(template.send_mail(record.id, email_layout_xmlid='mail.mail_notification_light', email_values=email_values))
         return mail_ids
 
+    def action_edit_slide(self):
+        self.ensure_one()
+        return self.env['website'].get_client_action(
+            self.website_url,
+            mode_edit=True,
+        )
+
     def action_like(self):
         self.check_access('read')
         return self._action_vote(upvote=True)
