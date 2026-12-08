@@ -1892,7 +1892,7 @@ export function matches(target, selector) {
  *      * The match is **partial** and **case-insensitive**;
  *      * Given *text* also supports regular expressions (e.g. `:contains(/^foo.+/)`).
  * - `:count`: return nodes if their count match the given *count*.
- *      If not matching, an error is thrown;
+ *      If not matching, no nodes are returned;
  * - `:displayed`: matches nodes that are "displayed" (see {@link isDisplayed});
  * - `:empty`: matches nodes that have an empty *content* (**value** or **inner text**);
  * - `:eq(n)`: matches the *nth* node (0-based index);
@@ -1911,7 +1911,7 @@ export function matches(target, selector) {
  * - `:text(text)`: matches nodes whose *content* is strictly equal to the given *text*;
  *      * The match is **exact**, and **case-insensitive**;
  *      * Given *text* also supports regular expressions (e.g. `:text(/^foo.+/)`).
- * - `:value(value)`: matches nodes whose *value* is strictly equal to the given *value*;
+ * - `:value(value)`: matches nodes whose *value* includes the given *value*;
  *      * The match is **partial**, and **case-insensitive**;
  *      * Given *value* also supports regular expressions (e.g. `:value(/^foo.+/)`).
  * - `:viewPort`: matches nodes that are contained in the current view port (see
@@ -1919,6 +1919,7 @@ export function matches(target, selector) {
  * - `:visible`: matches nodes that are "visible" (see {@link isVisible});
  *
  * An `options` object can be specified to filter[1] the results:
+ * - `count`: the exact number of nodes expected; if not matching, an error is thrown;
  * - `root`: the root node to query the selector in (defaults to the current fixture);
  * - any of the *custom pseudo-classes* can be given as an option, with the value
  *  being a boolean for standalone pseudo-classes (e.g. `{ empty: true }`), or a
