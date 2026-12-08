@@ -32,10 +32,9 @@ class WebsiteHrRecruitment(WebsiteForm):
 
         Country = env['res.country']
         Jobs = env['hr.job']
-        Department = env['hr.department']
 
         country = Country.browse(int(country_id)) if country_id else None
-        department = Department.browse(int(department_id)) if department_id else None
+        department = Jobs.search([('department_id', '=', int(department_id))], limit=1).department_id.sudo() if department_id else None
         office_id = int(office_id) if office_id else None
         contract_type_id = int(contract_type_id) if contract_type_id else None
 
