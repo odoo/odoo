@@ -11,3 +11,7 @@ Remaining acceptance: explicit budget approval, fuller report corrections/versio
 ## Acceptance increment
 
 Added four further regression methods (budget analytic links, close/reopen evidence, port clock history and completion gate, restricted-vessel access), Arabic translations for primary new screens, a real PostgreSQL two-connection reservation and leg-start race harness, and shared parent revision locking for report/event mutations. All new acceptance evidence is pending actual execution. Prior baseline ran 269 clean and 269 upgrade methods, zero failures/errors. Do not treat the candidate version as verified until the new logs are reviewed. Full translation review, report corrections and target deployment acceptance remain outstanding.
+
+## Release candidate corrective action — 2026-12-08
+
+CI runs 48085742942 and 48085743362 failed. The cumulative Odoo log showed two AccessErrors in the budget snapshot and close/reopen test fixtures: the test actor lacked the logistics manager role and the legacy accounting read role. Preserve all production controls. Test budget denial with a restricted operator, then authorized creation. Verify pure maritime close/reopen and legacy denial without posted P&L evidence separately; add a legacy accounting test with native draft then posted journal entries, proving closure and reopening history without bypassing the accounting gate. New CI and dedicated concurrency remain pending.

@@ -125,3 +125,63 @@ class TestLogisticsAccounting(AccountTestInvoicingCommon):
                 'partner_id': self.partner_a.id, 'company_id': self.env.company.id,
                 'mg_shipment_id': foreign_shipment.id,
             })
+
+    def test_sp05_controlled_voyage_closure_requires_real_posted_gl(self):
+        company = self.env.company
+        typ = self.env['mg.vessel.type'].create({
+            'name': 'Accounting closure vessel type', 'company_id': company.id,
+            'minimum_crew': 0, 'block_critical_maintenance': False})
+        vessel = self.env['mg.vessel'].create({
+            'name': 'SP05 accounting closure vessel', 'code': 'SP05-GL-CLOSE',
+            'company_id': company.id, 'vessel_type_id': typ.id, 'operational_state': 'available'})
+        voyage = self.env['mg.voyage'].create({
+            'company_id': company.id, 'currency_id': company.currency_id.id,
+            'vessel_id': vessel.id, 'origin_id': self.origin.id,
+            'destination_id': self.destination.id, 'planned_start': '2026-12-10 00:00:00',
+            'planned_end': '2026-12-15 00:00:00', 'operation_control_enabled': True,
+            'voyage_type': 'ballast'})
+        leg = self.env['mg.voyage.leg'].create({
+            'voyage_id': voyage.id, 'origin_id': self.origin.id, 'destination_id': self.destination.id,
+            'planned_start': voyage.planned_start, 'planned_end': voyage.planned_end})
+        approver = new_test_user(self.env, login='sp05_gl_approver',
+            groups='mg_logistics_core.group_logistics_user',
+            company_id=company.id, company_ids=[Command.set(company.ids)])
+        self.env['mg.approval.policy'].create({
+            'name': 'SP05 accounting closure approval', 'company_id': company.id,
+            'model_id': self.env['ir.model']._get_id('mg.voyage'), 'minimum_amount': 0,
+            'approver_ids': [Command.set(approver.ids)]})
+        voyage.action_submit()
+        voyage.with_user(approver).action_approve()
+        voyage.action_ready()
+        voyage.action_start()
+        leg.action_start_leg()
+        leg.action_complete_leg()
+        voyage.action_complete()
+        voyage.action_financial_review()
+        voyage.write({'financial_review_note': 'Native GL reviewed', 'close_note': 'Controlled file complete'})
+        self.env.user.group_ids += self.env.ref('account.group_account_readonly')
+        with self.assertRaisesRegex(UserError, 'posted income or expense'), self.cr.savepoint():
+            voyage.action_close()
+        move = self.env['account.move'].create({
+            'date': fields.Date.today(), 'journal_id': self.company_data['default_journal_misc'].id,
+            'mg_voyage_id': voyage.id,
+            'line_ids': [
+                Command.create({'name': 'Synthetic voyage revenue',
+                    'account_id': self.company_data['default_account_revenue'].id, 'credit': 200}),
+                Command.create({'name': 'Synthetic voyage cost',
+                    'account_id': self.company_data['default_account_expense'].id, 'debit': 200}),
+            ]})
+        with self.assertRaisesRegex(UserError, 'draft journal entries'), self.cr.savepoint():
+            voyage.action_close()
+        move.action_post()
+        self.assertEqual(move.state, 'posted')
+        voyage.action_close()
+        self.assertEqual(voyage.state, 'closed')
+        closed = voyage.operation_record_ids.filtered(lambda r: r.record_type == 'close')
+        self.assertEqual(len(closed), 1)
+        self.assertEqual(closed.actor_id, self.env.user)
+        voyage.write({'reopen_reason': 'Synthetic follow-up review'})
+        voyage.action_reopen()
+        self.assertEqual(voyage.state, 'financial_review')
+        self.assertIn(closed, voyage.operation_record_ids)
+        self.assertEqual(voyage.operation_record_ids[0].record_type, 'reopen')

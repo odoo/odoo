@@ -1,6 +1,6 @@
 from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -104,9 +104,14 @@ class TestSP05Operations(TransactionCase):
             'name': 'SP05 voyage budget', 'plan_id': self.env['account.analytic.plan'].create({
                 'name': 'SP05 voyage budget plan'}).id, 'company_id': self.env.company.id})
         self.voyage.write({'analytic_account_id': account.id})
-        record = self.env['mg.voyage.operation.record'].create({
-            'voyage_id': self.voyage.id, 'record_type': 'budget', 'note': 'Planning version',
-            'budget_revenue': 1200, 'budget_cost': 800})
+        values = {'voyage_id': self.voyage.id, 'record_type': 'budget', 'note': 'Planning version',
+                  'budget_revenue': 1200, 'budget_cost': 800}
+        operator = new_test_user(self.env, login='sp05_budget_operator',
+            groups='mg_logistics_core.group_logistics_user')
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            self.env['mg.voyage.operation.record'].with_user(operator).create(dict(values))
+        self.env.user.group_ids += self.env.ref('mg_logistics_core.group_logistics_manager')
+        record = self.env['mg.voyage.operation.record'].create(dict(values))
         self.assertEqual(record.analytic_account_id, account)
         self.assertEqual(record.currency_id, self.voyage.currency_id)
         self.assertEqual(record.budget_revenue, 1200)
@@ -119,6 +124,16 @@ class TestSP05Operations(TransactionCase):
         self.voyage.action_complete()
         self.voyage.action_financial_review()
         self.voyage.write({'financial_review_note': 'Administrative review', 'close_note': 'Operational file complete'})
+        self.env.user.group_ids += self.env.ref('mg_logistics_core.group_logistics_manager')
+        if 'mg_voyage_id' in self.env['account.move']._fields:
+            # Legacy mixed installation imposes native posted P&L evidence.
+            # The accounting addon exercises successful close/reopen with real GL.
+            self.env.user.group_ids += self.env.ref('account.group_account_readonly')
+            with self.assertRaisesRegex(UserError, 'posted income or expense'), self.cr.savepoint():
+                self.voyage.action_close()
+            self.assertEqual(self.voyage.state, 'financial_review')
+            self.assertNotIn('close', self.voyage.operation_record_ids.mapped('record_type'))
+            return
         self.voyage.action_close()
         self.assertEqual(self.voyage.state, 'closed')
         closed = self.voyage.operation_record_ids.filtered(lambda r: r.record_type == 'close')
