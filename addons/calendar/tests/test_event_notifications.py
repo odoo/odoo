@@ -412,6 +412,11 @@ class TestEventNotifications(CalendarMailCommon):
 
     def test_email_alarm(self):
         now = fields.Datetime.now()
+        event = self.event.with_user(self.user_employee_2).create({
+            'name': "Doom's day 2",
+            'start': datetime(2019, 10, 25, 8, 0),
+            'stop': datetime(2019, 10, 27, 18, 0),
+        })
         with self.capture_triggers('calendar.ir_cron_scheduler_alarm') as capt:
             alarm = self.env['calendar.alarm'].with_user(self.user).create({
                 'name': 'Alarm',
@@ -419,7 +424,7 @@ class TestEventNotifications(CalendarMailCommon):
                 'interval': 'minutes',
                 'duration': 20,
             })
-            self.event.with_user(self.user).write({
+            event.with_user(self.user).write({
                 'name': 'test event',
                 'start': now + relativedelta(minutes=15),
                 'stop': now + relativedelta(minutes=18),
@@ -433,8 +438,8 @@ class TestEventNotifications(CalendarMailCommon):
         with self.mock_datetime_and_now(now):
             self.env['calendar.alarm_manager'].with_context(lastcall=now - relativedelta(minutes=25))._send_reminder()
             self.env.flush_all()
-            new_messages = self.env['mail.message'].search([('model', '=', 'calendar.event'), ('res_id', '=', self.event.id), ('subject', '=', 'test event - Reminder')])
-            user_message = new_messages.filtered(lambda x: self.event.user_id.partner_id in x.partner_ids)
+            new_messages = self.env['mail.message'].search([('model', '=', 'calendar.event'), ('res_id', '=', event.id), ('subject', '=', 'test event - Reminder')])
+            user_message = new_messages.filtered(lambda x: event.user_id.partner_id in x.partner_ids)
             self.assertTrue(user_message, "Organizer must receive a reminder")
 
     def test_email_alarm_recurrence(self):
@@ -651,10 +656,12 @@ class TestEventNotifications(CalendarMailCommon):
             Check the domain that decides when calendar events should be notified to the user.
         """
         def search_event():
-            return self.env['calendar.event'].search(self.env['res.users']._systray_get_calendar_event_domain())
+            return env['calendar.event'].search(env['res.users']._systray_get_calendar_event_domain())
 
-        self.env.user.tz = 'Europe/Brussels' # UTC +1 15th November 2023
-        events = self.env['calendar.event'].create([{
+        # the current user (root) is archived and is not an attendee, use an active user
+        env = self.env(user=self.user)
+        env.user.tz = 'Europe/Brussels'  # UTC +1 15th November 2023
+        events = env['calendar.event'].create([{
             'name': "Meeting",
             'start': datetime(2023, 11, 15, 18, 0), # 19:00
             'stop': datetime(2023, 11, 15, 19, 0),  # 20:00
@@ -677,8 +684,8 @@ class TestEventNotifications(CalendarMailCommon):
             self.assertEqual(len(search_event()), 0)
         events.unlink()
 
-        self.env.user.tz = 'America/Lima' # UTC -5 15th November 2023
-        event = self.env['calendar.event'].create({
+        env.user.tz = 'America/Lima'  # UTC -5 15th November 2023
+        event = env['calendar.event'].create({
             'name': "Meeting",
             'start': datetime(2023, 11, 16, 0, 0), # 19:00 15th November
             'stop': datetime(2023, 11, 16, 1, 0),  # 20:00 15th November
@@ -695,7 +702,7 @@ class TestEventNotifications(CalendarMailCommon):
             self.assertEqual(len(search_event()), 0)
         event.unlink()
 
-        event = self.env['calendar.event'].create({
+        event = env['calendar.event'].create({
             'name': "Meeting",
             'start': datetime(2023, 11, 16, 21, 0), # 16:00 16th November
             'stop': datetime(2023, 11, 16, 22, 0),  # 27:00 16th November
@@ -704,8 +711,8 @@ class TestEventNotifications(CalendarMailCommon):
             self.assertEqual(len(search_event()), 0)
         event.unlink()
 
-        self.env.user.tz = 'Asia/Manila'  # UTC +8 15th November 2023
-        events = self.env['calendar.event'].create([{
+        env.user.tz = 'Asia/Manila'  # UTC +8 15th November 2023
+        events = env['calendar.event'].create([{
             'name': "Very early meeting",
             'start': datetime(2023, 11, 14, 16, 30),  # 0:30
             'stop': datetime(2023, 11, 14, 17, 0),  # 1:00

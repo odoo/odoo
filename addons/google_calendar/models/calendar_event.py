@@ -289,6 +289,8 @@ class CalendarEvent(models.Model):
                     partner = partners_by_email[attendee_email]
                 else:
                     continue
+                if not partner.active:
+                    continue
                 attendee_commands += [(0, 0, {'state': google_attendee.get('responseStatus'), 'partner_id': partner.id})]
                 partner_commands += [(4, partner.id)]
                 if google_attendee.get('displayName') and not partner.name:
