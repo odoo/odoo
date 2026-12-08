@@ -146,7 +146,7 @@
 
                     <t t-set="current_section" t-value="None"/>
                     <t t-set="current_subsection" t-value="None"/>
-                    <t t-set="price_field" t-value="'price_total' if (hide_taxes_details or doc.company_price_include == 'tax_included') else 'price_subtotal'"/>
+                    <t t-set="price_field" t-value="'price_total' if (hide_taxes_details or doc.document_tax_mode == 'tax_included') else 'price_subtotal'"/>
                     <t t-set="default_section_uom" t-value="doc.env.ref('uom.product_uom_unit')"/>
 
                     <t t-foreach="lines_to_report" t-as="line">
