@@ -1,7 +1,6 @@
-import { BuilderAction } from "@html_builder/core/builder_action";
 import { getMimetypeBeforeShape } from "@html_builder/utils/image";
 import { isImageSupportedForProcessing } from "@html_editor/main/media/image_post_process_plugin";
-import { Plugin, shared } from "@html_editor/plugin";
+import { Plugin } from "@html_editor/plugin";
 import { withSequence } from "@html_editor/utils/resource";
 import { registry } from "@web/core/registry";
 
@@ -10,21 +9,10 @@ export const translateDocumentOptionSelector = ".o_file_box";
 
 export class MediaTranslationPlugin extends Plugin {
     static id = "mediaTranslation";
-    static dependencies = [
-        "domObserver",
-        "history",
-        "imagePostProcess",
-        "media",
-        "media_website",
-        "translation",
-    ];
-    static shared = shared(["translateMedia"]);
+    static dependencies = ["history"];
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
-        builder_actions: {
-            TranslateMediaSrcAction,
-        },
         builder_options_render_context: {
             translateImageOptionSelector,
             translateDocumentOptionSelector,
@@ -100,23 +88,6 @@ export class MediaTranslationPlugin extends Plugin {
         }
     }
 
-    /**
-     * Opens the media dialog to translate the source of the media.
-     * @param {HTMLElement} element - element that should be "translated"
-     */
-    async translateMedia(element) {
-        await new Promise((resolve) => {
-            const onClose = this.dependencies.media.openMediaDialog(
-                this.getMediaDialogProps({ mediaEl: element }),
-                // Pass the editable to save media on the `ir.ui.view` model,
-                // not on `website`, in order to upload as a public image and
-                // reuse existing public images.
-                this.editable
-            );
-            onClose.then(resolve);
-        });
-    }
-
     saveImage(editingElement, newImgEl) {
         // Replicate all attributes from the new image to the current element,
         // so that the translations are linked to the original element on save.
@@ -135,13 +106,3 @@ export class MediaTranslationPlugin extends Plugin {
 }
 
 registry.category("translation-plugins").add(MediaTranslationPlugin.id, MediaTranslationPlugin);
-
-export class TranslateMediaSrcAction extends BuilderAction {
-    static id = "translateMediaSrc";
-    static dependencies = ["mediaTranslation"];
-    canTimeout = false;
-
-    async apply({ editingElement }) {
-        await this.dependencies.mediaTranslation.translateMedia(editingElement);
-    }
-}
