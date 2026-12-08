@@ -60,16 +60,16 @@
                     <field name="product_id" readonly="1" optional="show"/>
                     <field name="lot_producing_ids" optional="hide" widget="many2many_tags"/>
                     <field name="bom_id" readonly="1" optional="hide"/>
-                    <field name="activity_ids" string="Next Activity" widget="list_activity" optional="show"/>
-                    <field name="origin" optional="show" readonly="state in ['cancel', 'done']"/>
-                    <field name="user_id" optional="hide" widget="many2one_avatar_user" readonly="state in ['cancel', 'done']"/>
                     <field name="components_availability_state" column_invisible="True" options='{"lazy": true}'/> <!-- drives decoration-success/warning/danger of components_availability -->
-                    <field name="components_availability" options='{"lazy": true}'
+                    <field name="components_availability" options='{"lazy": true}' string="Components"
                         invisible="state not in ['confirmed', 'progress']"
                         optional="show"
                         decoration-success="reservation_state == 'assigned' or components_availability_state == 'available'"
                         decoration-warning="reservation_state != 'assigned' and components_availability_state in ('expected', 'available')"
                         decoration-danger="reservation_state != 'assigned' and components_availability_state in ('late', 'unavailable')"/>
+                    <field name="activity_ids" string="Next Activity" widget="list_activity" optional="show"/>
+                    <field name="origin" optional="show" readonly="state in ['cancel', 'done']"/>
+                    <field name="user_id" optional="hide" widget="many2one_avatar_user" readonly="state in ['cancel', 'done']"/>
                     <field name="reservation_state" optional="hide" decoration-danger="reservation_state == 'confirmed'" decoration-success="reservation_state == 'assigned'"/>
                     <field name="product_qty" sum="Total Qty" string="Quantity" readonly="1" optional="show"/>
                     <field name="uom_id" readonly="1" options="{'no_open':True,'no_create':True}" groups="uom.group_uom" widget="many2one_uom" optional="show"/>
@@ -687,20 +687,19 @@
                             <footer class="text-muted">
                                 <div class="d-flex w-100 align-items-center gap-1" style="height:26px;" >
                                     <field name="priority" widget="priority"/>
-                                    <field name="activity_ids" widget="kanban_activity"/>
                                     <field name="json_popover" widget="stock_rescheduling_popover" invisible="not json_popover"/>
                                     <div t-if="record.date_deadline.raw_value &amp;&amp; !['done', 'cancel'].includes(record.state.raw_value)" class="d-flex">
                                         <i class="oi mx-1 mt-1" data-icon="calendar_today" role="img" title="Deadline"/>
                                         <field name="date_deadline" widget="datetime" options="{'show_time': false}" decoration-danger="is_delayed" decoration-warning="is_due_today"/>
                                     </div>
-                                    <div t-if="record.workorder_ids.raw_value.length &amp;&amp; !['done', 'cancel'].includes(record.state.raw_value)" class="d-flex text-nowrap overflow-hidden text-overflow-ellipsis">
-                                        <i class="oi mx-1 mt-1" data-icon="hourglass_bottom" role="img" title="Remaining Time"/>
-                                        <field name="remaining_time" widget="float_time" options="{'unit': 'minutes'}"/>
-                                    </div>
                                     <div t-if="['confirmed', 'progress'].includes(record.state.raw_value)" class="d-flex text-nowrap overflow-hidden text-overflow-ellipsis"
                                         t-att-class="{'text-success': record.reservation_state.raw_value == 'assigned' || record.components_availability_state.raw_value == 'available', 'text-warning': record.reservation_state.raw_value != 'assigned' &amp;&amp; ['expected', 'available'].includes(record.components_availability_state.raw_value), 'text-danger': record.reservation_state.raw_value != 'assigned' &amp;&amp; ['late', 'unavailable'].includes(record.components_availability_state.raw_value)}">
                                         <i class="oi mx-1 mt-1" data-icon="package_2" role="img" title="Components Availability"/>
                                         <field name="components_availability"/>
+                                    </div>
+                                    <div t-if="record.remaining_time.raw_value &amp;&amp; !['done', 'cancel'].includes(record.state.raw_value)" class="d-flex text-nowrap overflow-hidden text-overflow-ellipsis">
+                                        <i class="oi mx-1 mt-1" data-icon="hourglass_bottom" role="img" title="Remaining Time"/>
+                                        <field name="remaining_time" widget="float_time" options="{'unit': 'minutes'}"/>
                                     </div>
                                     <div t-if="record.mrp_production_all_child_count.raw_value &gt; 0" class="d-flex text-nowrap overflow-hidden text-overflow-ellipsis">
                                         <i class="oi mx-1 mt-1" data-icon="build" role="img" title="Child MO's"/>
@@ -711,6 +710,7 @@
                                         </a>
                                     </div>
                                     <field name="user_id" widget="many2one_avatar_user" readonly="state in ['cancel', 'done']" class="ms-auto"/>
+                                    <field name="activity_ids" widget="kanban_activity"/>
                                 </div>
                             </footer>
                         </t>
