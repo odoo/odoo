@@ -386,6 +386,11 @@ export class StaticList extends DataPoint {
                 }
                 if (canAbandon !== false && !validate) {
                     this._abandonRecords([editedRecord], { force: true });
+                    if (!this.editedRecord) {
+                        // the row was abandoned: the parent may still hold values from the
+                        // onchange done when it was added
+                        await this._onUpdate({ withoutOnchange: !isValid });
+                    }
                 }
                 // if we still have an editedRecord, it means it hasn't been abandonned
                 editedRecord = this.editedRecord;
