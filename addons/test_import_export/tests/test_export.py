@@ -252,12 +252,13 @@ class TestGroupedExport(XlsxCreatorCase):
         )
 
     def test_archived_grouped_by_ids_one2many(self):
-        sub_rec_active = self.env['export.aggregator.one2many'].create({ 'name': 'active', 'active': True })
-        sub_rec_non_active = self.env['export.aggregator.one2many'].create({ 'name': 'non active', 'active': False })
-        values = [
-            { 'int_sum': 1, 'active': False, 'one2many': [sub_rec_active.id, sub_rec_non_active.id]},
-        ]
-        ids = [rec.id for rec in self.make(values)]
+        record = self.make([{'int_sum': 1, 'active': False}])
+        # link the lines through parent_id: the one2many field only accepts active lines
+        self.env['export.aggregator.one2many'].create([
+            {'name': 'active', 'active': True, 'parent_id': record.id},
+            {'name': 'non active', 'active': False, 'parent_id': record.id},
+        ])
+        ids = record.ids
         export = self.export(fields=['int_sum', 'active', 'one2many'], params={'groupby': ['int_sum'], 'ids': ids})
         self.assertExportEqual(
             export,
