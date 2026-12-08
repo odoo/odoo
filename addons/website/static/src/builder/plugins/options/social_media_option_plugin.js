@@ -430,12 +430,16 @@ export class AddSocialMediaLinkAction extends BuilderAction {
         );
     }
 }
+function getLinkLabel(mediaEl) {
+    return mediaEl.querySelector(":scope > span")?.textContent || mediaEl.ariaLabel;
+}
+
 export class ShareMediaLinksAction extends BuilderAction {
     static id = "shareMediaLinks";
     getValue({ editingElement }) {
         return JSON.stringify(
             Array.from(editingElement.querySelectorAll(":scope > a"), (mediaEl) => ({
-                name: mediaEl.ariaLabel,
+                name: getLinkLabel(mediaEl),
                 status: !mediaEl.classList.contains("d-none"),
             }))
         );
@@ -444,7 +448,7 @@ export class ShareMediaLinksAction extends BuilderAction {
         const mediaNameElMap = new Map();
         const fragment = document.createDocumentFragment();
         editingElement.querySelectorAll(":scope > a").forEach((mediaEl) => {
-            mediaNameElMap.set(mediaEl.ariaLabel, mediaEl);
+            mediaNameElMap.set(getLinkLabel(mediaEl), mediaEl);
         });
         JSON.parse(value).forEach((mediaInfo) => {
             const shareMediaEl = mediaNameElMap.get(mediaInfo.name);
