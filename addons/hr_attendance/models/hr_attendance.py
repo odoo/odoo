@@ -77,8 +77,8 @@ class HrAttendance(models.Model):
     overtime_hours = fields.Float(string="Overtime", compute='_compute_overtime_hours', store=True, readonly=True,
         help="Worked hours minus expected hours. Negative when the employee worked less than expected.")
     color = fields.Integer(compute='_compute_color', export_string_translation=False)
-    in_latitude = fields.Float(string="Latitude", digits=(10, 7), readonly=True, aggregator=None)
-    in_longitude = fields.Float(string="Longitude", digits=(10, 7), readonly=True, aggregator=None)
+    in_latitude = fields.Float(string="Latitude", decimal_places=7, readonly=True, aggregator=None)
+    in_longitude = fields.Float(string="Longitude", decimal_places=7, readonly=True, aggregator=None)
     in_location = fields.Char(help="Based on GPS-Coordinates if available or on IP Address")
     in_ip_address = fields.Char(string="IP Address", readonly=True)
     in_browser = fields.Char(string="Browser", readonly=True)
@@ -91,8 +91,8 @@ class HrAttendance(models.Model):
                                tracking=True,
                                default='manual')
     in_image = fields.Binary(string="Check-In Image")
-    out_latitude = fields.Float(digits=(10, 7), readonly=True, aggregator=None)
-    out_longitude = fields.Float(digits=(10, 7), readonly=True, aggregator=None)
+    out_latitude = fields.Float(decimal_places=7, readonly=True, aggregator=None)
+    out_longitude = fields.Float(decimal_places=7, readonly=True, aggregator=None)
     out_location = fields.Char(help="Based on GPS-Coordinates if available or on IP Address")
     out_ip_address = fields.Char(string="Out IP Address", readonly=True)
     out_browser = fields.Char(readonly=True)

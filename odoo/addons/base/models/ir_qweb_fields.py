@@ -249,8 +249,7 @@ class IrQwebFieldFloat(models.AbstractModel):
     def record_to_html(self, record, field_name, options):
         field = record._fields[field_name]
         if 'precision' not in options and 'decimal_precision' not in options:
-            _, precision = field.get_digits(record.env) or (None, None)
-            options = dict(options, precision=precision)
+            options = dict(options, precision=field.get_decimal_places(record.env))
         if 'min_precision' not in options and hasattr(field, 'get_min_display_digits'):
             min_precision = field.get_min_display_digits(record.env)
             options = dict(options, min_precision=min_precision)

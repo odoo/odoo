@@ -9,7 +9,7 @@ class ResCompany(models.Model):
     l10n_fr_pdp_manual_late_payment_penalties_rate = fields.Float(
         string="Late Payment Penalties Rate",
         default=10.0,
-        digits=(16, 2),
+        decimal_places=2,
     )
     l10n_fr_pdp_late_payment_penalties_automatic = fields.Boolean(
         string="Update Late Payment Penalties Automatically",

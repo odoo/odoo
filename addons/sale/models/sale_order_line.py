@@ -155,7 +155,7 @@ class SaleOrderLine(models.Model):
     product_uom_qty = fields.Float(
         string="Quantity",
         compute="_compute_product_uom_qty",
-        digits="Product Unit",
+        decimal_places="Product Unit",
         default=1.0,
         store=True,
         readonly=False,
@@ -174,7 +174,7 @@ class SaleOrderLine(models.Model):
     )
     allowed_uom_ids = fields.Many2many("uom.uom", compute="_compute_allowed_uom_ids")
     qty_available_today = fields.Float(compute="_compute_qty_at_date")
-    virtual_available_at_date = fields.Float(compute="_compute_qty_at_date", digits="Product Unit")
+    virtual_available_at_date = fields.Float(compute="_compute_qty_at_date", decimal_places="Product Unit")
     display_qty_widget = fields.Boolean(compute="_compute_display_qty_widget")
     is_storable = fields.Boolean(related="product_id.is_storable")
     scheduled_date = fields.Datetime(string="Delivery Date", compute="_compute_qty_at_date")
@@ -318,7 +318,7 @@ class SaleOrderLine(models.Model):
         string="Delivery Quantity",
         compute="_compute_qty_delivered",
         default=0.0,
-        digits="Product Unit",
+        decimal_places="Product Unit",
         store=True,
         readonly=False,
         copy=False,
@@ -326,7 +326,7 @@ class SaleOrderLine(models.Model):
     qty_delivered_percent = fields.Float(
         string="Delivered (%)", compute="_compute_qty_delivered_percent", readonly=False
     )
-    qty_overage = fields.Float(compute="_compute_qty_overage", digits="Product Unit")
+    qty_overage = fields.Float(compute="_compute_qty_overage", decimal_places="Product Unit")
 
     # Analytic & Invoicing fields
     invoice_policy = fields.Selection(
@@ -338,18 +338,18 @@ class SaleOrderLine(models.Model):
     qty_invoiced = fields.Float(
         string="Invoiced Quantity",
         compute="_compute_qty_invoiced",
-        digits="Product Unit",
+        decimal_places="Product Unit",
         store=True,
     )
     qty_invoiced_posted = fields.Float(
         string="Invoiced Quantity (posted)",
         compute="_compute_qty_invoiced_posted",
-        digits="Product Unit",
+        decimal_places="Product Unit",
     )
     qty_to_invoice = fields.Float(
         string="Quantity To Invoice",
         compute="_compute_qty_to_invoice",
-        digits="Product Unit",
+        decimal_places="Product Unit",
         store=True,
     )
 
@@ -413,10 +413,10 @@ class SaleOrderLine(models.Model):
 
     # Same than `qty_delivered` and `qty_invoiced` but non-stored and depending of the context.
     qty_delivered_at_date = fields.Float(
-        string="Delivered", compute="_compute_qty_delivered_at_date", digits="Product Unit"
+        string="Delivered", compute="_compute_qty_delivered_at_date", decimal_places="Product Unit",
     )
     qty_invoiced_at_date = fields.Float(
-        string="Invoiced", compute="_compute_qty_invoiced_at_date", digits="Product Unit"
+        string="Invoiced", compute="_compute_qty_invoiced_at_date", decimal_places="Product Unit",
     )
     deferred_revenue = fields.Boolean(
         string="Deferred Revenue", search="_search_deferred_revenue", store=False
@@ -462,7 +462,7 @@ class SaleOrderLine(models.Model):
     )
     section_qty = fields.Float(
         string="Section Quantity",
-        digits="Product Unit",
+        decimal_places="Product Unit",
         compute="_compute_section_qty",
         precompute=True,
         store=True,

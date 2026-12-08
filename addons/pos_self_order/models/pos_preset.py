@@ -33,8 +33,8 @@ class PosPreset(models.Model):
         comodel_name="res.country.state",
         string="State",
     )
-    delivery_from_latitude = fields.Float(string="Latitude", digits=(10, 7))
-    delivery_from_longitude = fields.Float(string="Longitude", digits=(10, 7))
+    delivery_from_latitude = fields.Float(string="Latitude", decimal_places=7)
+    delivery_from_longitude = fields.Float(string="Longitude", decimal_places=7)
     delivery_max_distance_km = fields.Float(
         string="Max radius",
         default=10.0,

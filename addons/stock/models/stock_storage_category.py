@@ -10,7 +10,7 @@ class StockStorageCategory(models.Model):
     _order = "name"
 
     name = fields.Char('Storage Category', required=True)
-    max_weight = fields.Float('Max Weight', digits='Stock Weight')
+    max_weight = fields.Float('Max Weight', decimal_places='Stock Weight')
     capacity_ids = fields.One2many('stock.storage.category.capacity', 'storage_category_id', copy=True)
     product_capacity_ids = fields.One2many('stock.storage.category.capacity', compute="_compute_storage_capacity_ids", inverse="_set_storage_capacity_ids")
     package_capacity_ids = fields.One2many('stock.storage.category.capacity', compute="_compute_storage_capacity_ids", inverse="_set_storage_capacity_ids")

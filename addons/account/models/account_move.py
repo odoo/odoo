@@ -535,14 +535,14 @@ class AccountMove(models.Model):
     )
     expected_currency_rate = fields.Float(
         compute="_compute_expected_currency_rate",
-        digits=0,
+        decimal_places=fields.EXACT,
     )
     invoice_currency_rate = fields.Float(
         string='Currency Rate',
         compute='_compute_invoice_currency_rate', store=True, precompute=True,
         readonly=False,
         copy=False,
-        digits=0,
+        decimal_places=fields.EXACT,
         help="Currency rate from company currency to document currency.",
     )
 

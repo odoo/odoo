@@ -44,7 +44,7 @@ class ProductPricelistItem(models.Model):
     min_quantity = fields.Float(
         string="Min. Quantity",
         default=0,
-        digits='Product Unit',
+        decimal_places='Product Unit',
         help="For the rule to apply, bought/sold quantity must be greater "
              "than or equal to the minimum quantity specified in this field.\n"
              "Expressed in the default unit of measure of the product.")
@@ -125,7 +125,7 @@ class ProductPricelistItem(models.Model):
     price_discount = fields.Float(
         string="Price Discount",
         default=0,
-        digits=(16, 2),
+        decimal_places=2,
     )
     price_round = fields.Float(
         string="Price Rounding",
@@ -140,7 +140,7 @@ class ProductPricelistItem(models.Model):
 
     price_markup = fields.Float(
         string="Surcharge",
-        digits=(16, 2),
+        decimal_places=2,
         compute='_compute_price_markup',
         inverse='_inverse_price_markup',
     )

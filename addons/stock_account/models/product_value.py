@@ -19,7 +19,7 @@ class ProductValue(models.Model):
     lot_id = fields.Many2one('stock.lot', string='Lot')
     move_id = fields.Many2one('stock.move', string='Move', index='btree_not_null')
 
-    quantity = fields.Float('Quantity', digits='Product Unit')
+    quantity = fields.Float('Quantity', decimal_places='Product Unit')
     old_cost = fields.Float('Old Unit Cost', min_display_digits='Product Price')
     new_cost = fields.Float('New Unit Cost', min_display_digits='Product Price')
     old_value = fields.Monetary(string='Old Value', currency_field='currency_id', default=0.0)

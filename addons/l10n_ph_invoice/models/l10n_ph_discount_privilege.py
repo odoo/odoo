@@ -24,7 +24,7 @@ class L10nPhDiscountPrivilege(models.Model):
     discount_amount = fields.Float(
         string="Discount Amount",
         required=True,
-        digits="Discount",
+        decimal_places="Discount",
     )
     fiscal_position_id = fields.Many2one(
         comodel_name="account.fiscal.position",

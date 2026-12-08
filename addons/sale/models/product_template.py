@@ -39,7 +39,7 @@ class ProductTemplate(models.Model):
     visible_reinvoice_policy = fields.Boolean(
         string="Re-Invoice Policy visible", compute="_compute_visible_reinvoice_policy"
     )
-    sales_count = fields.Float(string="Sold", compute="_compute_sales_count", digits="Product Unit")
+    sales_count = fields.Float(string="Sold", compute="_compute_sales_count", decimal_places="Product Unit")
     invoice_policy = fields.Selection(
         selection=SALE_INVOICE_POLICY,
         string="Invoicing Policy",

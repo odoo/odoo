@@ -26,8 +26,8 @@ class PosOrderLine(models.Model):
         comodel_name='product.attribute.custom.value', inverse_name='pos_order_line_id',
         string="Custom Values",
         store=True, readonly=False)
-    price_unit = fields.Float(string='Unit Price', digits=0)
-    qty = fields.Float('Quantity', digits='Product Unit', default=1)
+    price_unit = fields.Float(string='Unit Price', decimal_places=fields.EXACT)
+    qty = fields.Float('Quantity', decimal_places='Product Unit', default=1)
     price_subtotal = fields.Monetary(string='Tax Excl.',
         readonly=True, required=True)
     price_subtotal_incl = fields.Monetary(string='Tax Incl.',
@@ -39,10 +39,10 @@ class PosOrderLine(models.Model):
         ('automatic', 'Automatic'),
     ], string='Price Type', default='original')
     margin = fields.Monetary(string="Margin", compute='_compute_margin')
-    margin_percent = fields.Float(string="Margin (%)", compute='_compute_margin', digits=(12, 4))
+    margin_percent = fields.Float(string="Margin (%)", compute='_compute_margin', decimal_places=4)
     total_cost = fields.Float(string='Total cost', min_display_digits='Product Price', readonly=True)
     is_total_cost_computed = fields.Boolean(help="Allows to know if the total cost has already been computed or not")
-    discount = fields.Float(string='Discount (%)', digits=0)
+    discount = fields.Float(string='Discount (%)', decimal_places=fields.EXACT)
     order_id = fields.Many2one('pos.order', string='Order Ref', ondelete='cascade', required=True, index=True)
     tax_ids = fields.Many2many(
         comodel_name='account.tax',

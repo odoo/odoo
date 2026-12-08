@@ -13,7 +13,7 @@ class Html_EditorConverterTest(models.Model):
     char = fields.Char()
     integer = fields.Integer()
     float = fields.Float()
-    numeric = fields.Float(digits=(16, 2))
+    numeric = fields.Float(decimal_places=2)
     many2one = fields.Many2one('html_editor.converter.test.sub')
     binary = fields.Binary(attachment=False)
     date = fields.Date()
