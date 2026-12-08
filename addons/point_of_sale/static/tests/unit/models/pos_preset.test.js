@@ -1,10 +1,12 @@
-import { test, expect, mockDate } from "@odoo/hoot";
+import { test, expect, describe, mockDate } from "@odoo/hoot";
 import { defineParams, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { deserializeDateTime, serializeDate } from "@web/core/l10n/dates";
 import { setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 
 const { DateTime } = luxon;
+
+describe.current.tags("desktop");
 
 definePosModels();
 

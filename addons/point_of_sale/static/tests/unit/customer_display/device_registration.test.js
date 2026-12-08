@@ -1,8 +1,10 @@
-import { beforeEach, expect, runAllTimers, test } from "@odoo/hoot";
+import { beforeEach, expect, runAllTimers, test, describe } from "@odoo/hoot";
 import { mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { CustomerDisplay } from "@point_of_sale/customer_display/customer_display";
 import { definePosModels } from "../data/generate_model_definitions";
 import { setupPosEnv } from "../utils";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

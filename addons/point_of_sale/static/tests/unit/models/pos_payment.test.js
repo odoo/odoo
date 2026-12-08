@@ -8,6 +8,8 @@ import {
     setupPosEnv,
 } from "../utils";
 
+describe.current.tags("desktop");
+
 const { DateTime } = luxon;
 
 definePosModels();

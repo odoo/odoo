@@ -1,8 +1,10 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, test, describe } from "@odoo/hoot";
 import { definePosModels } from "../data/generate_model_definitions";
 import { setupPosEnv } from "../utils";
 
 const { DateTime } = luxon;
+
+describe.current.tags("desktop");
 
 definePosModels();
 

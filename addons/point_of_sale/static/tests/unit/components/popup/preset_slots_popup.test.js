@@ -1,8 +1,10 @@
-import { test, expect, mockDate } from "@odoo/hoot";
+import { test, expect, mockDate, describe } from "@odoo/hoot";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { PresetSlotsPopup } from "@point_of_sale/app/components/popups/preset_slots_popup/preset_slots_popup";
 import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

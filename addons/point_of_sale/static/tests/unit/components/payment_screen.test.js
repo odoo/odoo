@@ -1,4 +1,4 @@
-import { test, expect, animationFrame, queryAll } from "@odoo/hoot";
+import { test, expect, animationFrame, queryAll, describe } from "@odoo/hoot";
 import { advanceTime } from "@odoo/hoot-mock";
 import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { session } from "@web/session";
@@ -9,6 +9,8 @@ import { queryOne } from "@odoo/hoot-dom";
 import { PaymentScreen } from "@point_of_sale/app/screens/payment_screen/payment_screen";
 import { localization } from "@web/core/l10n/localization";
 import { currencies } from "@web/core/currency";
+
+describe.current.tags("desktop");
 
 definePosModels();
 
@@ -263,7 +265,6 @@ test("addTip default amount of a currency without decimals", async () => {
     expect(tip).toBe(2405);
 });
 
-test.tags("desktop");
 test("payment methods: select a payment currency", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);

@@ -1,10 +1,12 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, test, describe } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { ResPartner } from "@point_of_sale/app/models/res_partner";
 import { PartnerList } from "@point_of_sale/app/screens/partner_list/partner_list";
+
+describe.current.tags("desktop");
 
 definePosModels();
 
