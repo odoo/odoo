@@ -4,7 +4,7 @@
     <record id="view_tax_form" model="ir.ui.view">
         <field name="name">account.tax.form.zatca</field>
         <field name="model">account.tax</field>
-        <field name="inherit_id" ref="account.view_tax_form"/>
+        <field name="inherit_id" ref="account_edi_ubl_cii.view_account_invoice_form_inherit"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='ubl_cii_tax_exemption_reason']" position="attributes">
                 <attribute name="invisible" separator=" or " add="not l10n_sa_show_exemption_reason"></attribute>
