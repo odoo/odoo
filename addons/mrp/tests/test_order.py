@@ -5714,6 +5714,22 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         mo.button_plan()
         self.assertEqual(mo.date_deadline, deadline)
 
+    def test_bom_duration(self):
+        """ Without work orders, the BoM duration scaled to the MO quantity determines the end date. """
+        product = self.env['product.product'].create({'name': 'Product'})
+        bom = self.env['mrp.bom'].create({'product_tmpl_id': product.product_tmpl_id.id, 'duration': 120})
+        mo = self.env['mrp.production'].create({'product_id': product.id, 'bom_id': bom.id, 'product_qty': 10})
+        self.assertEqual(mo.duration_expected, 1200)
+        self.assertEqual(mo.date_finished - mo.date_start, timedelta(minutes=1200))
+        mo.product_qty = 5
+        self.assertEqual(mo.date_finished - mo.date_start, timedelta(minutes=600))
+        # Editing the BoM does not impact existing MOs
+        bom.duration = 60
+        self.assertEqual(mo.duration_expected, 600)
+        # Only normal BoMs have a duration
+        bom.type = 'phantom'
+        self.assertEqual(bom.duration, 0)
+
 
 class TestMrpOrderPostInstall(TestMrpCommon):
     _test_user_groups = (

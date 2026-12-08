@@ -498,10 +498,16 @@ class MrpProduction(models.Model):
             if not production.date_deadline:
                 production.date_deadline = min(production.move_finished_ids.filtered('date_deadline').mapped('date_deadline'), default=False)
 
-    @api.depends('workorder_ids.duration_expected')
+    @api.depends('workorder_ids.duration_expected', 'bom_id', 'product_qty', 'uom_id')
     def _compute_duration_expected(self):
         for production in self:
-            production.duration_expected = sum(production.workorder_ids.mapped('duration_expected'))
+            bom = production.bom_id
+            if production.workorder_ids or not bom:
+                production.duration_expected = sum(production.workorder_ids.mapped('duration_expected'))
+            else:
+                # Scale the BoM duration to the MO quantity
+                quantity = production.uom_id._compute_quantity(production.product_qty, bom.uom_id)
+                production.duration_expected = bom.duration * quantity / bom.product_qty
 
     @api.depends('workorder_ids.duration')
     def _compute_duration(self):
@@ -808,7 +814,7 @@ class MrpProduction(models.Model):
         late_stock_moves = self.env['stock.move'].search([('delay_alert_date', operator, value)])
         return ['|', ('move_raw_ids', 'in', late_stock_moves.ids), ('move_finished_ids', 'in', late_stock_moves.ids)]
 
-    @api.depends('company_id', 'date_start', 'is_planned', 'product_id', 'workorder_ids.duration_expected')
+    @api.depends('company_id', 'date_start', 'is_planned', 'product_id', 'duration_expected')
     def _compute_date_finished(self):
         for production in self:
             if not production.date_start or production.is_planned or production.state == 'done':
@@ -817,7 +823,7 @@ class MrpProduction(models.Model):
             date_finished = production.date_start + relativedelta(days=days_delay)
             if production._should_postpone_date_finished(date_finished):
                 date_finished = production._calculate_expected_finished_date(date_finished) or \
-                    (date_finished + relativedelta(minutes=sum(production.workorder_ids.mapped('duration_expected')) or 60))
+                    (date_finished + relativedelta(minutes=production.duration_expected or 60))
             production.date_finished = date_finished
 
     def _calculate_expected_finished_date(self, date_start):
