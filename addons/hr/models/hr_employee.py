@@ -227,6 +227,7 @@ class HrEmployee(models.Model):
         relation='employee_bank_account_rel',
         column1='employee_id',
         column2='bank_account_id',
+        domain=[('active', '=', True)],
         ui_domain="[('partner_id', '=', work_contact_id), '|', ('company_id', '=', False), ('company_id', '=', company_id)]",
         groups="hr.group_hr_user",
         copy=False,
@@ -360,6 +361,7 @@ class HrEmployee(models.Model):
 
     # mail.activity.mixin
     activity_ids = fields.One2many(groups="hr.group_hr_user")
+    all_activity_ids = fields.One2many(groups="hr.group_hr_user")
     activity_state = fields.Selection(groups="hr.group_hr_user")
     activity_user_id = fields.Many2one(groups="hr.group_hr_user")
     activity_type_id = fields.Many2one(groups="hr.group_hr_user")
@@ -725,7 +727,7 @@ class HrEmployee(models.Model):
         :rtype: hr.version
         """
         self.ensure_one()
-        return self.version_ids.filtered(lambda c: c.date_start <= date_limit)
+        return self.version_ids.filtered(lambda c: c.active and c.date_start <= date_limit)
 
     def _get_last_consecutive_versions(self, date_limit=date.max):
         """Return the last uninterrupted block of versions starting on or before ``date_limit``.
@@ -1094,7 +1096,7 @@ class HrEmployee(models.Model):
         self.ensure_one()
         if date is None:
             date = fields.Date.context_today(self)
-        versions = self.version_ids.filtered(lambda v: v.active) or self.with_context(active_test=False).version_ids
+        versions = self.version_ids.filtered(lambda v: v.active) or self.version_ids
         if not versions:
             return self.env['hr.version']
         filtered_versions = versions.filtered_domain([('date_version', '<=', date)])
