@@ -64,3 +64,14 @@ class TestHrAttendanceKiosk(HttpCase):
         )
         result = json.loads(response.content).get('result')
         self.assertTrue(result['records'])
+
+    def test_manual_selection_employee_without_pin(self):
+        self.company_B.attendance_kiosk_use_pin = True
+        for pin_code in (False, None, ''):
+            result = self.make_jsonrpc_request('/hr_attendance/manual_selection', {
+                'token': self.company_B.attendance_kiosk_key,
+                'employee_id': self.employee_A.id,
+                'pin_code': pin_code,
+            })
+            self.assertEqual(result, {})
+        self.assertFalse(self.employee_A.attendance_ids)
