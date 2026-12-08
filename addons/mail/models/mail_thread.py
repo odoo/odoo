@@ -181,13 +181,13 @@ class MailThread(models.AbstractModel):
         is_internal = self.env.su or self.env.user.has_group('base.group_user')
         if is_internal:
             for thread in self:
-                thread.message_partner_ids = thread.message_follower_ids.partner_id
+                thread.message_partner_ids = thread.message_follower_ids.partner_id.filtered('active')
         else:
             # see only partners that can be searched
             user_partner = self.env.user.partner_id
             allow_partner_ids = set((user_partner | user_partner.commercial_partner_id).ids)
             for thread in self:
-                partners = thread.sudo().message_follower_ids.partner_id.filtered(lambda p: p.id in allow_partner_ids)
+                partners = thread.sudo().message_follower_ids.partner_id.filtered(lambda p: p.id in allow_partner_ids and p.active)
                 thread.message_partner_ids = partners
 
     def _inverse_message_partner_ids(self):
@@ -3507,7 +3507,7 @@ class MailThread(models.AbstractModel):
             ]
             # sudo: mail.notification - creating notifications is the purpose of notify methods
             self.env["mail.notification"].sudo().create(notif_create_values)
-            users = self.env["res.users"].browse(uid for _pid, uids in inbox_pids_uids for uid in uids)
+            users = self.env["res.users"].browse(uid for _pid, uids in inbox_pids_uids for uid in uids).filtered(lambda u: u.sudo().active)
             followers = Store.LazyValue(
                 lambda: (
                     self.env["mail.followers"]
@@ -5139,7 +5139,7 @@ class MailThread(models.AbstractModel):
             res.many(
                 "activities",
                 "_store_activity_fields",
-                value=lambda t: t.with_context(active_test=True).activity_ids,
+                value=lambda t: t.activity_ids.filtered('active'),
             )
         if "attachments" in request_list:
             res.many(

@@ -1,7 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import re
-
 from odoo import _, api, fields, models, tools
 from odoo.fields import Domain
 from odoo.tools.misc import limited_field_access_token
@@ -238,7 +236,7 @@ class ResPartner(models.Model):
 
     def _store_im_status_fields(self, res: Store.FieldList):
         # sudo: res.users - can access IM status of accessible partners
-        res.many("user_ids", "_store_im_status_fields", sudo=True)
+        res.many("user_ids", "_store_im_status_fields", value=lambda partner: partner.sudo().user_ids.filtered('active'))
 
     def _store_mention_fields(self, res: Store.FieldList):
         res.attr("mention_token", lambda p: p._get_mention_token(), version=False)
