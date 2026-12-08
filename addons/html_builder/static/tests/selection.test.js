@@ -72,6 +72,29 @@ test("ctrl+a should select the whole column when it starts with a protected node
     expect(endOffset).toBe(nodeSize(lastEl.firstChild));
 });
 
+test("ctrl+a should not put the selection inside a crossed uncrossable element", async () => {
+    const { getEditor } = await setupHTMLBuilder(
+        `<section><div class="container"><div class="col">
+            <div class="o_not_editable">
+                <i class="fa fa-star"></i>
+            </div>
+            <p>text</p>
+        </div></div></section>`
+    );
+    const editor = getEditor();
+    const textNode = queryOne(":iframe p").firstChild;
+    editor.shared.selection.setSelection({ anchorNode: textNode, anchorOffset: 4 });
+    await manuallyDispatchProgrammaticEvent(editor.editable, "keydown", {
+        key: "a",
+        ctrlKey: true,
+    });
+    const selection = editor.shared.selection.getEditableSelection();
+    expect(selection.startContainer).toBe(textNode);
+    expect(selection.startOffset).toBe(0);
+    expect(selection.endContainer).toBe(textNode);
+    expect(selection.endOffset).toBe(4);
+});
+
 test("ctrl+a should select the text of a non-editable element without editable ancestor", async () => {
     // Outside of the editable `#wrap`
     const { getEditor } = await setupHTMLBuilder("", {
