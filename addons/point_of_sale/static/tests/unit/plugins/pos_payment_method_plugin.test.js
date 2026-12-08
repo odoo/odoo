@@ -1,9 +1,11 @@
-import { test, expect } from "@odoo/hoot";
+import { test, expect, describe } from "@odoo/hoot";
 import { patch } from "@web/core/utils/patch";
 import { setupPosEnv, addTestTerminals } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
 import { SelectDefaultPaymentMethodPopup } from "@point_of_sale/app/components/popups/select_default_payment_method_popup/select_default_payment_method_popup";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

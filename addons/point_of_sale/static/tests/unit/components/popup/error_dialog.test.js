@@ -1,8 +1,10 @@
-import { test, expect, animationFrame, mockMatchMedia, queryOne } from "@odoo/hoot";
+import { test, expect, animationFrame, mockMatchMedia, queryOne, describe } from "@odoo/hoot";
 import { contains } from "@web/../tests/web_test_helpers";
 import { setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import { ErrorDialog } from "@web/core/errors/error_dialogs";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

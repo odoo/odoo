@@ -1,4 +1,4 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, test, describe } from "@odoo/hoot";
 import { setupPosEnv, dialogActions } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
@@ -8,6 +8,8 @@ import {
     NoteButton,
 } from "@point_of_sale/app/screens/product_screen/control_buttons/orderline_note_button/orderline_note_button";
 import { OrderSummary } from "@point_of_sale/app/screens/product_screen/order_summary/order_summary";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

@@ -2,6 +2,8 @@ import { describe, expect, test } from "@odoo/hoot";
 import { definePosModels } from "../data/generate_model_definitions";
 import { expectFormattedPrice, setupMultiCurrency, setupPosEnv } from "../utils";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 // 1 Ⓐ = 15 $ and 1 $ = 15 Ⓑ, see setupMultiCurrency

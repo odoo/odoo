@@ -1,10 +1,12 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, test, describe } from "@odoo/hoot";
 import { Component, xml } from "@odoo/owl";
 import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 
 import { registry } from "@web/core/registry";
 import { Field } from "@web/views/fields/field";
 import { Widget } from "@web/views/widgets/widget";
+
+describe.current.tags("desktop");
 
 const viewWidgetRegistry = registry.category("view_widgets");
 

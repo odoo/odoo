@@ -1,5 +1,7 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, test, describe } from "@odoo/hoot";
 import { EQ, AbstractNumbers } from "@point_of_sale/app/utils/numbers";
+
+describe.current.tags("desktop");
 
 class CustomNumbers extends AbstractNumbers {
     constructor() {

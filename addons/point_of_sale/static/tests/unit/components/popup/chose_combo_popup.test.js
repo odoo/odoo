@@ -10,6 +10,8 @@ import {
     createComboItemProducts,
 } from "@point_of_sale/../tests/unit/utils";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 describe("chose_combo_popup.js", () => {

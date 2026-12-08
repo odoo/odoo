@@ -2,6 +2,8 @@ import { test, expect, describe } from "@odoo/hoot";
 import { setupPosEnv, getFilledOrder } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 function getAllPricesData(otherData = {}) {

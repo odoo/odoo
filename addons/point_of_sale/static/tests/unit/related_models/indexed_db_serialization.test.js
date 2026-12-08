@@ -1,9 +1,11 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, test, describe } from "@odoo/hoot";
 import { SERIALIZED_UI_STATE_PROP } from "@point_of_sale/app/models/related_models/utils";
 import { getRelatedModelsInstance } from "../data/get_model_definitions";
 import { makeMockServer } from "@web/../tests/web_test_helpers";
 import { definePosModels } from "../data/generate_model_definitions";
 import { getFilledOrder, setupPosEnv } from "../utils";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

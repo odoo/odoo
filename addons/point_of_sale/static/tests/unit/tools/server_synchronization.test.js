@@ -4,6 +4,8 @@ import { definePosModels } from "../data/generate_model_definitions";
 import { onRpc } from "@web/../tests/web_test_helpers";
 import { tick } from "@odoo/hoot-mock";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 describe("server_synchronization.test.js", () => {

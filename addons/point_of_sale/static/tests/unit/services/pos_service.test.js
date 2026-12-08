@@ -14,6 +14,8 @@ import { localization } from "@web/core/l10n/localization";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 import { patch } from "@web/core/utils/patch";
 
+describe.current.tags("desktop");
+
 const { DateTime } = luxon;
 
 definePosModels();

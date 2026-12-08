@@ -1,7 +1,9 @@
-import { test, expect } from "@odoo/hoot";
+import { test, expect, describe } from "@odoo/hoot";
 import { formatCurrency } from "@web/core/currency";
 import { getFilledOrder, setupPosEnv, expectFormattedPrice } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

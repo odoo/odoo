@@ -10,6 +10,8 @@ import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_mode
 const { DateTime } = luxon;
 import * as Utils from "../ui_utils";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 test("_onUpdateSelectedOrderline: refund moves to next", async () => {

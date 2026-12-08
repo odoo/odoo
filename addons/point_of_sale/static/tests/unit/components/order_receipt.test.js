@@ -1,4 +1,4 @@
-import { test, expect } from "@odoo/hoot";
+import { test, expect, describe } from "@odoo/hoot";
 import { setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { prepareRoundingVals, getSingleProductOrder } from "../accounting/utils";
@@ -12,6 +12,8 @@ import {
     expectTicketData,
     setTipAfterPaymentConfig,
 } from "../receipt_utils";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

@@ -1,4 +1,4 @@
-import { after, afterEach, expect, test } from "@odoo/hoot";
+import { after, afterEach, expect, test, describe } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-dom";
 import { Component, onMounted, onPatched, proxy, t, useProps, xml } from "@odoo/owl";
 import {
@@ -20,6 +20,8 @@ import { PosTicketPrinterPlugin } from "@point_of_sale/app/plugins/pos_ticket_pr
 import { RecordLinkPlugin } from "@mail/core/common/record_link_plugin";
 import { StorePlugin } from "@mail/core/common/store_plugin";
 import { CameraPreviewPlugin } from "@mail/discuss/call/common/camera_preview_plugin";
+
+describe.current.tags("desktop");
 
 /**
  * @param {string} value

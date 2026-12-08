@@ -2,6 +2,8 @@ import { describe, test, expect } from "@odoo/hoot";
 import { createOrderWithPrice, getFilledOrder, setupMultiCurrency, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 test("uiState", async () => {

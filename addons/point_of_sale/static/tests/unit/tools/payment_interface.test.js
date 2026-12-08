@@ -3,6 +3,8 @@ import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_inter
 import { setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 describe("connectWebsocket", () => {

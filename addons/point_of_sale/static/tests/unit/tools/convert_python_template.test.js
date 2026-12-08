@@ -1,6 +1,8 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, test, describe } from "@odoo/hoot";
 import { registerPythonTemplate } from "@point_of_sale/app/utils/convert_python_template";
 import { getTemplate } from "@web/core/templates";
+
+describe.current.tags("desktop");
 
 let nextId = 0;
 function registerAndParse(templateString) {
