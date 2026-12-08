@@ -4,7 +4,10 @@ import { runAllTimers, waitUntil } from "@odoo/hoot-dom";
 import { makeServerError } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 import { addBusServiceListeners, waitForChannels } from "@bus/../tests/bus_test_helpers";
-import { webrtcChannel, webrtcSignalType } from "@point_of_sale/app/webrtc/webrtc_utils";
+import {
+    webrtcChannel,
+    webrtcSignalType,
+} from "@point_of_sale/app/webrtc/networks/config/webrtc_config_utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import {
     ATTEMPT_TIMEOUT,

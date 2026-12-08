@@ -3,7 +3,7 @@ import { runAllTimers, waitUntil } from "@odoo/hoot-dom";
 import { advanceTime } from "@odoo/hoot-mock";
 import { makeServerError } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
-import { WebRtcConfigNetwork } from "@point_of_sale/app/webrtc/webrtc_config/webrtc_config_network";
+import { WebRtcConfigNetwork } from "@point_of_sale/app/webrtc/networks/config/webrtc_config_network";
 import { definePosModels } from "../data/generate_model_definitions";
 import {
     MARGIN,

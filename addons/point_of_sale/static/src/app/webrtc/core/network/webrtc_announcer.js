@@ -1,4 +1,4 @@
-import { WebRtcRetry } from "@point_of_sale/app/webrtc/webrtc_retry";
+import { WebRtcRetry } from "@point_of_sale/app/webrtc/core/utils/webrtc_retry";
 
 /**
  * Announces this device to the devices of the config so that they connect to

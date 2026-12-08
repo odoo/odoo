@@ -42,7 +42,7 @@ export function patchWebrtcForTests() {
         window.RTCPeerConnection = undefined;
     }
     whenModuleLoaded(
-        "@point_of_sale/app/webrtc/webrtc_config/webrtc_config_network",
+        "@point_of_sale/app/webrtc/networks/config/webrtc_config_network",
         ({ WebRtcConfigNetwork }) =>
             patch(WebRtcConfigNetwork.prototype, {
                 // Device id from the cookie, so the tests know who sends the offer.

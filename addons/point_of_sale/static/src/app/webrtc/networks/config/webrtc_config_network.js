@@ -1,9 +1,9 @@
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
 import { uuidv4 } from "@point_of_sale/utils";
-import { WebRtcNetwork } from "@point_of_sale/app/webrtc/webrtc_network";
-import { WebRtcConfigRelay } from "@point_of_sale/app/webrtc/webrtc_config/webrtc_config_relay";
-import { WebRtcConfigSignaling } from "@point_of_sale/app/webrtc/webrtc_config/webrtc_config_signaling";
+import { WebRtcNetwork } from "@point_of_sale/app/webrtc/core/network/webrtc_network";
+import { WebRtcConfigRelay } from "@point_of_sale/app/webrtc/networks/config/webrtc_config_relay";
+import { WebRtcConfigSignaling } from "@point_of_sale/app/webrtc/networks/config/webrtc_config_signaling";
 
 /**
  * The network of the devices of a PoS config, with the messages relayed by the

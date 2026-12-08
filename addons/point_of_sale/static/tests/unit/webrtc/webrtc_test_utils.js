@@ -5,12 +5,12 @@ import { MockServer, makeServerError, onRpc } from "@web/../tests/web_test_helpe
 import { patch } from "@web/core/utils/patch";
 import { waitForChannels } from "@bus/../tests/bus_test_helpers";
 import { WEBSOCKET_CLOSE_CODES } from "@bus/workers/websocket_worker";
-import { WebRtcConfigNetwork } from "@point_of_sale/app/webrtc/webrtc_config/webrtc_config_network";
+import { WebRtcConfigNetwork } from "@point_of_sale/app/webrtc/networks/config/webrtc_config_network";
 import {
     webrtcChannel,
     webrtcRelayType,
     webrtcSignalType,
-} from "@point_of_sale/app/webrtc/webrtc_utils";
+} from "@point_of_sale/app/webrtc/networks/config/webrtc_config_utils";
 import { WebRtcLogger } from "@point_of_sale/app/webrtc/logs/webrtc_logger";
 import { setupPosEnv } from "../utils";
 import { FakeRTCPeerConnection, fakeSdp, sentCandidate } from "./webrtc_fakes";

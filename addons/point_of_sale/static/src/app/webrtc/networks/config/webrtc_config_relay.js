@@ -1,6 +1,9 @@
 import { rpc } from "@web/core/network/rpc";
-import { WebRtcRelay } from "@point_of_sale/app/webrtc/webrtc_relay";
-import { webrtcChannel, webrtcRelayType } from "@point_of_sale/app/webrtc/webrtc_utils";
+import { WebRtcRelay } from "@point_of_sale/app/webrtc/core/network/webrtc_relay";
+import {
+    webrtcChannel,
+    webrtcRelayType,
+} from "@point_of_sale/app/webrtc/networks/config/webrtc_config_utils";
 
 /**
  * Messages relayed by the server to the devices of a config.
