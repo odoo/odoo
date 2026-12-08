@@ -307,7 +307,7 @@ class TestSubcontractingDropshippingFlows(TestMrpSubcontractingCommon, TestStock
         """
         route_buy = self.env.ref('purchase_stock.route_warehouse0_buy')
         dropship_route = self.env['stock.route'].search([('name', '=', 'Dropship')], limit=1)
-        warehouse = self.env['stock.warehouse'].search([], limit=1)
+        warehouse = self.warehouse
         warehouse.manufacture_pull_id.route_id.write({'sequence': 20})
 
         compo_drop, compo_rr = self.env['product.product'].create([{

@@ -72,7 +72,8 @@ class StockRule(models.Model):
 
     def _filter_warehouse_routes(self, product, warehouses, route):
         if any(rule.action == 'manufacture' for rule in route.rule_ids):
-            if any(bom.type == 'normal' for bom in product.bom_ids):
+            boms = product.bom_ids.filtered(lambda bom: not bom.company_id or bom.company_id in warehouses.company_id)
+            if any(bom.type == 'normal' for bom in boms):
                 return super()._filter_warehouse_routes(product, warehouses, route)
             return False
         return super()._filter_warehouse_routes(product, warehouses, route)
