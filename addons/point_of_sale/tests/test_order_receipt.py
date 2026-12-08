@@ -451,6 +451,7 @@ class TestPosOrderReceipt(TestPointOfSaleHttpCommon, CommonPosTest):
             'pos_categ_ids': [(4, self.category.id)],
             'company_id': self.env.company.id,
         })
+        self.main_pos_config.write({'iface_tipproduct': True, 'tip_product_id': self.whiteboard_pen.product_variant_id.id})
         self.main_pos_config.with_user(self.pos_user).open_ui()
         order, _ = self.create_backend_pos_order({
             'pos_config': self.main_pos_config,
@@ -458,6 +459,8 @@ class TestPosOrderReceipt(TestPointOfSaleHttpCommon, CommonPosTest):
                 {'product_id': self.example_simple_product.product_variant_id.id, 'qty': 2, 'price_subtotal': 0.0, 'price_subtotal_incl': 0.0},
                 {'product_id': self.weighted_product.product_variant_id.id, 'qty': 2.5, 'price_subtotal': 0.0, 'price_subtotal_incl': 0.0},
                 {'product_id': self.office_combo.id, 'qty': 1, 'price_subtotal': 0.0, 'price_subtotal_incl': 0.0},
+                {'product_id': self.env.ref('point_of_sale.product_product_service_fee').id, 'qty': 1, 'price_subtotal': 0.0, 'price_subtotal_incl': 0.0},
+                {'product_id': self.whiteboard_pen.product_variant_id.id, 'qty': 1, 'price_subtotal': 0.0, 'price_subtotal_incl': 0.0},
             ],
         })
         order.lines.filtered(lambda line: line.product_id == self.office_combo).write({
