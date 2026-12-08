@@ -690,6 +690,20 @@ class ProductProduct(models.Model):
         action = self.env["ir.actions.actions"]._for_xml_id("stock.stock_forecasted_product_product_action")
         return action
 
+    def get_alternatives_forecast(self, qty, uom_id=False):
+        """ Alternatives of the product with their forecast (`warehouse_id`/`to_date` from the context),
+        and whether it covers `qty`, expressed in `uom_id` (default: the product's UoM). """
+        self.ensure_one()
+        if uom_id and uom_id != self.uom_id.id:
+            qty = self.env['uom.uom'].browse(uom_id)._compute_quantity(qty, self.uom_id)
+        return [{
+            "id": alternative.id,
+            "display_name": alternative.display_name,
+            "is_storable": alternative.is_storable,
+            "virtual_available": alternative.virtual_available,
+            "will_be_fulfilled": alternative.virtual_available >= qty,
+        } for alternative in self.alternative_product_ids]
+
     def write(self, vals):
         if 'active' in vals:
             self.filtered(lambda p: p.active != vals['active']).with_context(active_test=False).orderpoint_ids.write({

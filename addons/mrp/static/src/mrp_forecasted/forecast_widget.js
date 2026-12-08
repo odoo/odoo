@@ -37,6 +37,16 @@ export class ForecastPopover extends Component {
             },
         });
     }
+
+    openAlternativeForecast(productTemplateId) {
+        this.actionService.doAction("stock.stock_forecasted_product_template_action", {
+            additionalContext: {
+                active_model: "product.template",
+                active_id: productTemplateId,
+                warehouse_id: this.props.infos.warehouse_id,
+            },
+        });
+    }
 }
 
 export class ForecastWidget extends Component {

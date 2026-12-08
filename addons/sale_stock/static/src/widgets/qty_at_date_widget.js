@@ -1,4 +1,4 @@
-import { formatDateTime } from "@web/core/l10n/dates";
+import { formatDateTime, serializeDateTime } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -27,6 +27,16 @@ export class QtyAtDatePopover extends Component {
                 warehouse_id: this.props.record.data.warehouse_id && this.props.record.data.warehouse_id.id,
                 move_to_match_ids: this.props.record.data.move_ids.currentIds,
                 sale_line_to_match_id: this.props.record.resId,
+            },
+        });
+    }
+
+    openAlternativeForecast(productTemplateId) {
+        this.actionService.doAction("stock.stock_forecasted_product_template_action", {
+            additionalContext: {
+                active_model: "product.template",
+                active_id: productTemplateId,
+                warehouse_id: this.props.record.data.warehouse_id?.id,
             },
         });
     }
@@ -95,6 +105,22 @@ export class QtyAtDateWidget extends Component {
             calcData.product_uom_virtual_available_at_date = roundPrecision(data.virtual_available_at_date * lineUom.factor / productUom.factor, 1);
             calcData.product_uom_free_qty_today = roundPrecision(data.free_qty_today * lineUom.factor / productUom.factor, 1);
             calcData.product_uom_name = productUom.name;
+        }
+        // Only when the popover shows a Forecasted Stock, and it doesn't cover the line
+        const showsForecast = ["draft", "sent"].includes(data.state) && !data.is_mto;
+        if (data.product_id && showsForecast && data.virtual_available_at_date < data.qty_to_deliver) {
+            // Same warehouse and date as the line's Forecasted Stock
+            calcData.alternative_products = await this.orm.call(
+                "product.product",
+                "get_alternatives_forecast",
+                [data.product_id.id, data.qty_to_deliver, data.product_uom_id?.id],
+                {
+                    context: {
+                        warehouse_id: data.warehouse_id?.id,
+                        to_date: data.scheduled_date && serializeDateTime(data.scheduled_date),
+                    },
+                }
+            );
         }
     }
 
