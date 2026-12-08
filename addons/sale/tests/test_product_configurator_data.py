@@ -160,7 +160,7 @@ class TestProductConfiguratorData(HttpCaseWithUserDemo, ProductVariantsCommon, S
         ).value_ids = [Command.unlink(self.color_attribute_red.id)]
         self.assertEqual(len(product_template.product_variant_ids), 2)
         archived_variants = (
-            product_template.with_context(active_test=False).product_variant_ids
+            product_template.all_product_variant_ids
             - product_template.product_variant_ids
         )
         self.assertEqual(len(archived_variants), 2)
@@ -328,14 +328,10 @@ class TestProductConfiguratorData(HttpCaseWithUserDemo, ProductVariantsCommon, S
         )
 
         def _get_ptavs():
-            return product_template_2lines_2attributes.with_context(
-                active_test=False
-            ).attribute_line_ids.product_template_value_ids
+            return product_template_2lines_2attributes.attribute_line_ids.product_template_value_ids
 
         def _get_archived_variants():
-            return product_template_2lines_2attributes.with_context(
-                active_test=False
-            ).product_variant_ids.filtered(lambda p: not p.active)
+            return product_template_2lines_2attributes.all_product_variant_ids.filtered(lambda p: not p.active)
 
         def _get_active_variants():
             return product_template_2lines_2attributes.product_variant_ids

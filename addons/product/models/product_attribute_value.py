@@ -134,7 +134,7 @@ class ProductAttributeValue(models.Model):
         for pav in self:
             linked_products = pav.env['product.template.attribute.value'].search(
                 [('product_attribute_value_id', '=', pav.id)]
-            ).with_context(active_test=False).ptav_product_variant_ids
+            ).ptav_product_variant_ids
             active_linked_products = linked_products.filtered('active')
             if not active_linked_products and linked_products:
                 # If product attribute value found on non-active product variants

@@ -181,6 +181,11 @@ class ProductTemplate(models.Model):
     @api.model
     def _load_pos_data_read(self, records, config):
         read_records = super()._load_pos_data_read(records, config)
+        # attribute_line_ids includes archived lines; only link the active ones
+        active_line_ids = set(records.attribute_line_ids.filtered('active').ids)
+        for record in read_records:
+            if 'attribute_line_ids' in record:
+                record['attribute_line_ids'] = [line_id for line_id in record['attribute_line_ids'] if line_id in active_line_ids]
         self._process_pos_ui_product_product(read_records, config)
         return read_records
 
