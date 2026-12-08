@@ -1,7 +1,5 @@
-import { Component, signal, useProps } from "@odoo/owl";
+import { Component, signal, useListener, useProps, useScope } from "@odoo/owl";
 
-import { useModel } from "@web/model/model";
-import { addFieldDependencies, extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { useSetupAction } from "@web/search/action_hook";
 import { CogMenu } from "@web/search/cog_menu/cog_menu";
 import { Layout } from "@web/search/layout";
@@ -28,24 +26,9 @@ export class HierarchyController extends Component {
     rootRef = signal.ref();
 
     setup() {
-        const archInfo = this.view.archInfo();
-        const { parentFieldName, childFieldName } = archInfo;
-        const { activeFields, fields } = extractFieldsFromArchInfo(archInfo, this.props.fields);
-        const additionalFields = [{ name: parentFieldName }];
-        if (childFieldName) {
-            additionalFields.push({ name: childFieldName });
-        }
-        addFieldDependencies(activeFields, fields, additionalFields);
-        const modelConfig = this.props.state?.modelState?.config || {};
-        this.model = useModel(this.view.constructor.Model, {
-            config: modelConfig,
-            resModel: this.props.resModel,
-            activeFields,
-            defaultOrderBy: archInfo.defaultOrder,
-            fields,
-            parentFieldName,
-            childFieldName,
-        });
+        this.model = this.view.model;
+        const scope = useScope();
+        useListener(this.model.bus, "update", () => scope.render(true));
         useViewButtons(this.rootRef, {
             beforeExecuteAction: this.beforeExecuteActionButton.bind(this),
             afterExecuteAction: this.afterExecuteActionButton.bind(this),
