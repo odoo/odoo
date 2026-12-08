@@ -1,6 +1,6 @@
-import { WebRtcHeartbeat } from "@point_of_sale/app/webrtc/webrtc_heartbeat";
-import { WebRtcIceRestart } from "@point_of_sale/app/webrtc/webrtc_ice_restart";
-import { WebRtcTrickle } from "@point_of_sale/app/webrtc/webrtc_trickle";
+import { WebRtcHeartbeat } from "@point_of_sale/app/webrtc/core/peer/webrtc_heartbeat";
+import { WebRtcIceRestart } from "@point_of_sale/app/webrtc/core/peer/webrtc_ice_restart";
+import { WebRtcTrickle } from "@point_of_sale/app/webrtc/core/peer/webrtc_trickle";
 
 // STUN servers
 const ICE_SERVERS = [{ urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }];

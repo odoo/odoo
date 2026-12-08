@@ -1,4 +1,4 @@
-import { WebRtcTimer } from "@point_of_sale/app/webrtc/webrtc_timer";
+import { WebRtcTimer } from "@point_of_sale/app/webrtc/core/utils/webrtc_timer";
 
 // Delays between the attempts
 const RETRY_DELAYS = [1000, 2000, 4000, 8000];

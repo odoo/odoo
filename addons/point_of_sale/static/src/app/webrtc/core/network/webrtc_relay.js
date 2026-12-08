@@ -1,5 +1,5 @@
 import { ConnectionLostError } from "@web/core/network/rpc";
-import { WebRtcRetry } from "@point_of_sale/app/webrtc/webrtc_retry";
+import { WebRtcRetry } from "@point_of_sale/app/webrtc/core/utils/webrtc_retry";
 
 // Delay between the retries once the growing ones are used
 const MAX_RETRY_DELAY = 8000;

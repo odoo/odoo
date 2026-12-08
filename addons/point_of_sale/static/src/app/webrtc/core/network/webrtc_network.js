@@ -1,9 +1,9 @@
 import { signal } from "@odoo/owl";
 import { uuidv4 } from "@point_of_sale/utils";
-import { WebRtcRetries } from "@point_of_sale/app/webrtc/webrtc_retry";
-import { WebRtcAnnouncer } from "@point_of_sale/app/webrtc/webrtc_announcer";
+import { WebRtcRetries } from "@point_of_sale/app/webrtc/core/utils/webrtc_retry";
+import { WebRtcAnnouncer } from "@point_of_sale/app/webrtc/core/network/webrtc_announcer";
 import { WebRtcLogger } from "@point_of_sale/app/webrtc/logs/webrtc_logger";
-import { WebRtcPeer } from "@point_of_sale/app/webrtc/webrtc_peer";
+import { WebRtcPeer } from "@point_of_sale/app/webrtc/core/peer/webrtc_peer";
 
 // Timeouts
 const ATTEMPT_TIMEOUT = 15000;

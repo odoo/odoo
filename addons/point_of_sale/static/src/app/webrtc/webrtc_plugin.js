@@ -3,7 +3,7 @@ import { BusPlugin } from "@bus/services/bus_plugin";
 import { registry } from "@web/core/registry";
 import { services } from "@web/core/services";
 
-/** @typedef {import("@point_of_sale/app/webrtc/webrtc_network").WebRtcNetwork} WebRtcNetwork */
+/** @typedef {import("@point_of_sale/app/webrtc/core/network/webrtc_network").WebRtcNetwork} WebRtcNetwork */
 
 /**
  * Holds the WebRTC networks by name (`webrtc_networks` registry), each one
