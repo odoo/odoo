@@ -174,13 +174,13 @@ class TestL10nEsEdiVerifactuCommon(AccountTestInvoicingCommon):
         function_path = 'odoo.addons.l10n_es_edi_verifactu.models.verifactu_issuer.VerifactuIssuer._get_last_document'
         return mock.patch(function_path, return_value=(document or self.env['l10n_es_edi_verifactu.document']))
 
-    def _create_dummy_invoice(self, name=None, invoice_date=None):
+    def _create_dummy_invoice(self, name=None, invoice_date=None, partner=None):
         # The only values we care about are the ones relevant for the record identifier.
         invoice_vals = {
             'move_type': 'out_invoice',
             'invoice_date': '2019-01-30',
             'date': '2019-01-30',
-            'partner_id': self.partner_b.id,  # Spanish customer
+            'partner_id': (partner or self.partner_b).id,  # Spanish customer
             'invoice_line_ids': [
                 Command.create({'product_id': self.product_1.id, 'price_unit': 100.0, 'tax_ids': [Command.set(self.tax21_goods.ids)]}),
             ],

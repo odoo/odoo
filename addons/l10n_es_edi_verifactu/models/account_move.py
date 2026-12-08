@@ -79,6 +79,10 @@ class AccountMove(models.Model):
 
         return super()._l10n_es_get_tax_applicability()
 
+    def _l10n_es_is_substitute(self):
+        # EXTENDS 'l10n_es'
+        return super()._l10n_es_is_substitute() or bool(self.l10n_es_edi_verifactu_substituted_entry_id)
+
     @api.depends('l10n_es_edi_verifactu_document_ids', 'l10n_es_edi_verifactu_document_ids.state')
     def _compute_l10n_es_edi_verifactu_state(self):
         for move in self:
