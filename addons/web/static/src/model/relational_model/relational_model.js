@@ -26,6 +26,10 @@ import {
     makeActiveField,
 } from "./utils";
 import { OfflinePlugin } from "@web/core/offline/offline_plugin";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
+import { ORM } from "@web/core/orm_plugin";
+import { useService } from "@web/core/utils/hooks";
 
 /**
  * @typedef {import("@web/core/context").Context} Context
@@ -34,7 +38,6 @@ import { OfflinePlugin } from "@web/core/offline/offline_plugin";
  * @typedef {import("@web/search/search_model").Field} Field
  * @typedef {import("@web/search/search_model").FieldInfo} FieldInfo
  * @typedef {import("@web/search/search_model").SearchParams} SearchParams
- * @typedef {import("services").ServiceFactories} Services
  *
  * @typedef {{
  *  changes?: Record<string, unknown>;
@@ -116,7 +119,6 @@ const DEFAULT_HOOKS = {
 };
 
 export class RelationalModel extends Model {
-    static services = ["action", "dialog", "notification", "orm"];
     static Record = RelationalRecord;
     static Group = Group;
     static DynamicRecordList = DynamicRecordList;
@@ -132,12 +134,13 @@ export class RelationalModel extends Model {
 
     /**
      * @param {RelationalModelParams} params
-     * @param {Services} services
      */
-    setup(params, { action, dialog, notification }) {
-        this.action = action;
-        this.dialog = dialog;
-        this.notification = notification;
+    setup(params) {
+        this.orm = usePlugin(ORM);
+        // the action plugin is in webclient, which the model can't import from
+        this.action = useService("action");
+        this.dialog = usePlugin(DialogPlugin);
+        this.notification = usePlugin(NotificationPlugin);
 
         this.bus = new EventBus();
 
