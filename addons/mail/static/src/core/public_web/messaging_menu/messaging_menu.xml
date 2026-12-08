@@ -5,7 +5,11 @@
     <div class="o-mail-MessagingMenu-container d-flex flex-grow-1 overflow-hidden min-h-0 min-w-0 w-100 h-100 gap-2">
         <t t-call="mail.MessagingMenu-navigation"/>
         <div class="o-mail-MessagingMenu d-flex flex-column flex-grow-1 overflow-hidden min-h-0 min-w-0"
-            t-att-class="this.env.inDiscussApp or this.ui.isSmall ? 'rounded-4 border': 'rounded-0 border-start'">
+            t-att-class="{
+                'rounded-4 border': this.env.inDiscussApp or this.ui.isSmall,
+                'rounded-0 border-start': !this.env.inDiscussApp and !this.ui.isSmall,
+                'o-cards': this.cards,
+            }">
             <div class="o-mail-MessagingMenu-searchContainer d-flex flex-column gap-2 px-2 o-py-2_5">
                 <div class="o-mail-MessagingMenu-searchRow d-flex align-items-stretch gap-1">
                     <t t-foreach="this.activeTab().actions" t-as="action" t-key="action.id">
@@ -43,7 +47,7 @@
                     />
                 </div>
             </div>
-            <div t-ref="this.tabContentRef" class="o-mail-MessagingMenu-tabContent d-flex flex-column overflow-auto o-scrollbar-thin flex-grow-1 o-px-1_5 o-gap-0_5">
+            <div t-ref="this.tabContentRef" class="o-mail-MessagingMenu-tabContent d-flex flex-column overflow-auto o-scrollbar-thin flex-grow-1 o-px-1_5" t-att-class="{ 'o-gap-0_5': !this.cards, 'gap-2': this.cards }">
                 <NotificationItem
                     t-if="this.showPushPermissionRequest"
                     className="'bg-info o-my-0_5'"
@@ -61,12 +65,24 @@
                     </t>
                 </NotificationItem>
                 <t name="messagingMenuExtraItems"/>
-                <MessagingMenuItem
-                    t-foreach="this.messages()" t-as="message" t-key="message.localId"
-                    message="message"
-                    activeTab="this.activeTab"
-                    onClick="this.onClickMessage"
-                />
+                <t t-if="this.cards">
+                    <t t-foreach="this.messagesByDay()" t-as="day" t-key="day">
+                        <DateSection date="day" className="'pt-2'"/>
+                        <MessageInCard
+                            t-foreach="day_value" t-as="message" t-key="message.localId"
+                            message="message"
+                            onOpen="this.onClickMessage"
+                        />
+                    </t>
+                </t>
+                <t t-else="">
+                    <MessagingMenuItem
+                        t-foreach="this.messages()" t-as="message" t-key="message.localId"
+                        message="message"
+                        activeTab="this.activeTab"
+                        onClick="this.onClickMessage"
+                    />
+                </t>
                 <t t-if="this.isEmpty">
                     <MessagingMenuEmpty t-if="this.noSearchResultText" title="this.noSearchResultText"/>
                     <t t-elif="this.activeTab().getLoadStatus(this.state().selectedFilter, this.state().activePluginFilters) === 'loaded'">

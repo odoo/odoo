@@ -1,5 +1,7 @@
+import { DateSection } from "@mail/core/common/date_section";
 import { DiscussSearch } from "@mail/core/public_web/discuss_search";
 import { IsolatedDropdown } from "@mail/core/public_web/messaging_menu/isolated_dropdown";
+import { MessageInCard } from "@mail/core/public_web/messaging_menu/message_in_card";
 import { MessageInDialog } from "@mail/core/public_web/messaging_menu/message_in_dialog";
 import { MessagingMenuEmpty } from "@mail/core/public_web/messaging_menu/messaging_menu_empty";
 import { MessagingMenuItem } from "@mail/core/public_web/messaging_menu/messaging_menu_item";
@@ -17,8 +19,10 @@ import { useService } from "@web/core/utils/hooks";
 
 export class MessagingMenu extends Component {
     static components = {
+        DateSection,
         DiscussSearch,
         IsolatedDropdown,
+        MessageInCard,
         MessagingMenuItem,
         MessagingMenuEmpty,
         NotificationItem,
@@ -41,6 +45,12 @@ export class MessagingMenu extends Component {
             return this.messageSearch.results;
         }
         return this.filteredMessages();
+    });
+    messagesByDay = computed(() => {
+        const messages = [...this.messages()].sort(
+            (m1, m2) => m2.datetime.toMillis() - m1.datetime.toMillis() || m2.id - m1.id
+        );
+        return Map.groupBy(messages, (message) => message.dateDay);
     });
     tabContentRef = signal.ref();
     loadMoreRef = signal.ref();
@@ -82,6 +92,7 @@ export class MessagingMenu extends Component {
             types.signal(types.number()).optional(() => signal(0))
         );
         this.focusSearchInput = incrementFn(this.searchInputAutofocus);
+        this.cards = useProps.static("cards", types.boolean().optional(false));
         this.ui = useService("ui");
         // Bound once so `onClickMessage` is a stable (useProps.static) handler.
         this.onClickMessage = this.onClickMessage.bind(this);

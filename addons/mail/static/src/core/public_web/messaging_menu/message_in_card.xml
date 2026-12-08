@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="mail.MessageInCard">
+    <article class="o-mail-MessageInCard d-flex flex-column gap-2 p-3 border rounded-4 bg-view" t-att-data-unread="this.message.needaction">
+        <div t-if="this.message.thread or this.message.needaction or this.hasActions()" class="d-flex align-items-baseline gap-2 min-w-0">
+            <a t-if="this.message.thread" href="#" class="text-truncate" t-custom-click.prevent="(ev, isMiddleClick) => this.onOpen(this.message, { isMiddleClick })" t-out="this.message.thread.displayName"/>
+            <div class="d-flex align-items-center gap-1 ms-auto flex-shrink-0 align-self-center">
+                <button t-if="this.message.needaction" class="btn btn-sm btn-secondary" t-on-click="() => this.message.setDone()">
+                    <i class="oi me-1" data-icon="check" role="img" aria-hidden="true"/>Mark as read
+                </button>
+                <button t-if="this.message.thread" class="btn btn-secondary btn-sm" t-custom-click="(ev, isMiddleClick) => this.onOpen(this.message, { isMiddleClick })">
+                    <i class="oi me-1" data-icon="open_in_new" role="img" aria-hidden="true"/>Open document
+                </button>
+                <IsolatedDropdown t-if="this.hasActions()" position="'bottom-end'" menuClass="'o-mail-MessagingMenu-dropdownMenu o-discuss-dropdownMenu'">
+                    <button class="btn btn-sm btn-link text-muted py-0" title="Message Actions" aria-label="Message Actions">
+                        <i class="oi" data-icon="more_horiz" role="img" aria-hidden="true"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <ActionList actions="this.actionsList" dropdown="true"/>
+                    </t>
+                </IsolatedDropdown>
+            </div>
+        </div>
+        <Message hasActions="false" message="this.message" thread="this.message.thread"/>
+    </article>
+</t>
+
+</templates>
