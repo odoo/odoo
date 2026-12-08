@@ -481,9 +481,9 @@ class Many2one(_Relational['IdType']):
             valid_records = records.filtered_domain(invf.get_comodel_domain(corecord))
             ids0 = invf._get_cache(corecord.env).get(corecord.id)
             # if the value for the corecord is not in cache, but this is a new
-            # record, assign it anyway, as you won't be able to fetch it from
-            # database (see `test_sale_order`)
-            if ids0 is not None or not corecord.id:
+            # record without origin, assign it anyway, as you won't be able to
+            # fetch it from database (see `test_sale_order`)
+            if ids0 is not None or not (corecord.id or corecord._origin):
                 ids1 = tuple(unique((ids0 or ()) + valid_records._ids))
                 invf._update_cache(corecord, ids1)
 
