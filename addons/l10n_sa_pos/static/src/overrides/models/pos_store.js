@@ -6,9 +6,10 @@ patch(PosStore.prototype, {
     getReceiptHeaderData(order) {
         const result = super.getReceiptHeaderData(...arguments);
         const company = this.company;
-        result.is_simplified =
-            (order?.partner_id?.company_type === "person" || !order?.partner_id) &&
-            company.country_id?.code === "SA";
+        if (company.country_id?.code === "SA") {
+            result.is_simplified =
+                order?.partner_id?.company_type === "person" || !order?.partner_id;
+        }
         if (order && company?.country_id?.code === "SA") {
             result.is_settlement = order.is_settlement();
             if (!result.is_settlement) {

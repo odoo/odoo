@@ -120,3 +120,9 @@ class AccountMove(models.Model):
             if self.partner_id.commercial_partner_id
             else self.partner_id.company_type == "person"
         )
+
+    def _l10n_gcc_invoice_is_simplified(self):
+        # EXTENDS 'l10n_gcc_invoice'
+        if self.company_id.country_code == 'SA':
+            return self._l10n_sa_is_simplified()
+        return super()._l10n_gcc_invoice_is_simplified()

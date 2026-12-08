@@ -2,7 +2,7 @@ import { PosOrder } from "@point_of_sale/app/models/pos_order";
 import { patch } from "@web/core/utils/patch";
 import { _t } from "@web/core/l10n/translation";
 
-const EXCLUDE_IF_NOT_REGISTERED = ["AE", "SA"];
+const EXCLUDE_IF_NOT_REGISTERED = ["AE", "OM", "SA"];
 const GCC_COUNTRIES = ["SA", "AE", "BH", "OM", "QA", "KW"];
 
 patch(PosOrder.prototype, {
