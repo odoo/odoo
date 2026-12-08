@@ -1382,12 +1382,13 @@ class TestVariantsArchive(ProductVariantsCommon):
 
         # CASE: remove one value, line becoming single value
         variants_2x2 = self.template.product_variant_ids
+        variants_size_m = variants_2x2.filtered(lambda v: self.ptav_size_m in v.product_template_attribute_value_ids)
         self.ptal_size.write({'value_ids': [(3, self.size_attribute_m.id)]})
         self._assert_2color_x_1size()
-        self.assertEqual(self.template.product_variant_ids, variants_2x2[0] + variants_2x2[2])
+        self.assertEqual(self.template.product_variant_ids, variants_2x2 - variants_size_m)
         archived_variants = self._get_archived_variants()
         self._assert_2color_x_1size(archived_variants, ptav=self.ptav_size_m)
-        self.assertEqual(archived_variants, variants_2x2[1] + variants_2x2[3])
+        self.assertEqual(archived_variants, variants_size_m)
 
         # CASE: add back the value
         self.ptal_size.write({'value_ids': [Command.link(self.size_attribute_m.id)]})

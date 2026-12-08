@@ -69,7 +69,7 @@ class PosPaymentMethod(models.Model):
         string='Cash Lines',
         readonly=True)
     open_session_ids = fields.Many2many('pos.session', string='Pos Sessions', compute='_compute_open_session_ids', help='Open PoS sessions that are using this payment method.')
-    config_ids = fields.Many2many('pos.config', string='Point of Sale', check_company=True)
+    config_ids = fields.Many2many('pos.config', string='Point of Sale', check_company=True, domain=[('active', '=', True)])
     company_id = fields.Many2one(
         comodel_name='res.company',
         string='Company',
