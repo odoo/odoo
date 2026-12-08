@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="mrp_workcenter_group_tree_view" model="ir.ui.view">
+            <field name="name">mrp.workcenter.group.list</field>
+            <field name="model">mrp.workcenter.group</field>
+            <field name="arch" type="xml">
+                <list string="Manufacturing Lines" multi_edit="1">
+                    <field name="name"/>
+                    <field name="workcenter_ids" widget="many2many_tags"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="mrp_workcenter_group_kanban" model="ir.ui.view">
+            <field name="name">mrp.workcenter.group.kanban</field>
+            <field name="model">mrp.workcenter.group</field>
+            <field name="arch" type="xml">
+                <kanban create="0" can_open="0" sample="0">
+                    <templates>
+                        <t t-name="card">
+                            <div class="row">
+                                <div class="col-6">
+                                    <field name="name" class="fw-bold fs-6"/>
+                                    <field name="workcenter_ids" widget="many2many_tags" class="mt-2" required="True"/>
+                                </div>
+                                <div class="col-6">
+                                    <div class="row" t-if="record.workorder_ready_count.raw_value &gt; 0">
+                                        <p class="col-8">To Launch</p>
+                                        <field name="workorder_ready_count" class="col-4 text-end"/>
+                                    </div>
+                                    <div class="row" t-if="record.workorder_progress_count.raw_value &gt; 0">
+                                        <p class="col-8">In Progress</p>
+                                        <field name="workorder_progress_count" class="col-4 text-end"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <record id="mrp_workcenter_group_form_view" model="ir.ui.view">
+            <field name="name">mrp.workcenter.group.form</field>
+            <field name="model">mrp.workcenter.group</field>
+            <field name="arch" type="xml">
+                <form string="Manufacturing Line">
+                    <sheet>
+                        <div class="oe_title ">
+                            <h1><field name="name" placeholder="Name"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="company_id" string="Company" groups="base.group_multi_company" options="{'no_create': True}" placeholder="Visible to all"/>
+                            </group>
+                        </group>
+                        <notebook class="mt-5">
+                            <page string="Work Centers">
+                                <field name="workcenter_ids"/>
+                            </page>
+                        </notebook>
+
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="mrp_workcenter_group_action" model="ir.actions.act_window">
+            <field name="name">Manufacturing Lines</field>
+            <field name="res_model">mrp.workcenter.group</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_id" ref="mrp_workcenter_group_tree_view"/>
+        </record>
+
+        <record id="mrp_workcenter_group_kanban_action" model="ir.actions.act_window">
+            <field name="name">Manufacturing Lines</field>
+            <field name="path">manufacturing-lines</field>
+            <field name="res_model">mrp.workcenter.group</field>
+            <field name="view_mode">kanban</field>
+            <field name="view_id" ref="mrp_workcenter_group_kanban"/>
+        </record>
+
+        <menuitem id="menu_mrp_workcenter_group_action"
+                  action="mrp_workcenter_group_action"
+                  parent="menu_mrp_configuration"
+                  groups="group_mrp_routings"
+                  sequence="95"/>
+
+    </data>
+</odoo>
