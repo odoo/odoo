@@ -1010,6 +1010,31 @@ class TestProcRule(TransactionCase):
             {'location_id': warehouse.lot_stock_id.id, 'qty_to_order': 3},
         ])
 
+    def test_orderpoint_replenishment_view_global_horizon_days(self):
+        """ Changing the horizon from the replenishment report should create the orderpoint
+        with a quantity to order based on that horizon, not the company's one. """
+        self.env.company.horizon_days = 0
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        self.product.is_storable = True
+        self.env['stock.move'].create({
+            'location_id': warehouse.lot_stock_id.id,
+            'location_dest_id': self.partner.property_stock_customer.id,
+            'product_id': self.product.id,
+            'product_uom_qty': 3,
+            'date': datetime.now() + timedelta(days=10),
+        })._action_confirm()
+        Orderpoint = self.env['stock.warehouse.orderpoint']
+        Orderpoint.action_open_orderpoints()
+        self.assertFalse(Orderpoint.search([('product_id', '=', self.product.id)]))
+
+        Orderpoint.with_context(global_horizon_days=10, force_orderpoint_recompute=True).action_open_orderpoints()
+        self.env.flush_all()
+        orderpoint = Orderpoint.with_context(global_horizon_days=10).search([('product_id', '=', self.product.id)])
+        orderpoint.invalidate_recordset()
+        self.assertRecordValues(orderpoint, [
+            {'location_id': warehouse.lot_stock_id.id, 'qty_forecast': -3, 'qty_to_order': 3},
+        ])
+
 
 class TestProcRuleLoad(TransactionCase):
     def setUp(cls):
