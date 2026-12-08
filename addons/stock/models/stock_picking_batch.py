@@ -178,9 +178,10 @@ class StockPickingBatch(models.Model):
 
     def _set_move_line_ids(self):
         new_move_lines = self[0].move_line_ids
+        new_move_lines_by_picking = new_move_lines.grouped('picking_id')
         for picking in self.picking_ids:
             old_move_lines = picking.move_line_ids
-            picking.move_line_ids = new_move_lines.filtered(lambda ml: ml.picking_id.id == picking.id)
+            picking.move_line_ids = new_move_lines_by_picking.get(picking, self.env['stock.move.line'])
             move_lines_to_unlink = old_move_lines - new_move_lines
             if move_lines_to_unlink:
                 move_lines_to_unlink.unlink()

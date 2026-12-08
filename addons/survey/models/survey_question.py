@@ -632,6 +632,7 @@ class SurveyQuestion(models.Model):
     def _prepare_statistics(self, user_input_lines):
         """ Compute statistical data for questions by counting number of vote per choice on basis of filter """
         all_questions_data = []
+        question2user_input_lines = user_input_lines.grouped('question_id')
         for question in self:
             question_data = {'question': question, 'is_page': question.is_page}
 
@@ -640,7 +641,7 @@ class SurveyQuestion(models.Model):
                 continue
 
             # fetch answer lines, separate comments from real answers
-            all_lines = user_input_lines.filtered(lambda line: line.question_id == question)
+            all_lines = question2user_input_lines.get(question, self.env['survey.user_input.line'])
             if question.question_type in ['simple_choice', 'multiple_choice', 'matrix']:
                 answer_lines = all_lines.filtered(
                     lambda line: line.answer_type == 'suggestion' or (

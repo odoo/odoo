@@ -1,7 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from collections import defaultdict
-
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -131,15 +129,10 @@ class ProductTemplate(models.Model):
     def _check_sale_product_company(self):
         """Ensure the product is not being restricted to a single company while
         having been sold in another one in the past, as this could cause issues."""
-        products_by_compagny = defaultdict(lambda: self.env["product.template"])
-        for product in self:
-            if not product.product_variant_ids or not product.company_id:
-                # No need to check if the product has just being created (`product_variant_ids` is
-                # still empty) or if we're writing `False` on its company (should always work.)
-                continue
-            products_by_compagny[product.company_id] |= product
-
-        for target_company, products in products_by_compagny.items():
+        # No need to check if the product has just being created (`product_variant_ids` is
+        # still empty) or if we're writing `False` on its company (should always work.)
+        products_to_check = self.filtered(lambda product: product.product_variant_ids and product.company_id)
+        for target_company, products in products_to_check.grouped('company_id').items():
             subquery_products = (
                 self
                 .env["product.product"]

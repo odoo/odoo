@@ -2967,10 +2967,9 @@ class HrEmployee(models.Model):
             ('contract_date_start', '!=', False), ('contract_date_start', '<=', date_to),
             '|', ('contract_date_end', '>=', date_from), ('contract_date_end', '=', False),
         ])
-        versions_per_contract = defaultdict(lambda: self.env['hr.version'])
-        for version in candidate_versions:
-            key = (version.employee_id.id, version.contract_date_start, version.contract_date_end)
-            versions_per_contract[key] += version
+        versions_per_contract = candidate_versions.grouped(
+            lambda version: (version.employee_id.id, version.contract_date_start, version.contract_date_end)
+        )
 
         result = self.env['hr.version']
         for (employee, contract_start, contract_end), versions in versions_per_contract.items():

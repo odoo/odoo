@@ -411,9 +411,7 @@ class DiscussChannelMember(models.Model):
         name_members_by_channel = {
             channel: channel.channel_name_member_ids for channel in self.channel_id
         }
-        members_by_channel = {
-            channel: self.filtered(lambda m: m.channel_id == channel) for channel in self.channel_id
-        }
+        members_by_channel = self.grouped('channel_id')
         res = super().unlink()
         stores = Store.Stores()
         for channel, members in name_members_by_channel.items():
