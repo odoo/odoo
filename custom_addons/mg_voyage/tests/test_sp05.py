@@ -18,8 +18,11 @@ class TestSP05Reports(TransactionCase):
             'name': 'SP05 destination', 'code': 'SP05-D', 'country_id': cls.env.ref('base.tr').id})
         vals = {'vessel_id': vessel.id, 'origin_id': cls.origin.id, 'destination_id': dest.id,
                 'planned_start': '2026-12-10 00:00:00', 'planned_end': '2026-12-15 00:00:00'}
-        cls.voyage = cls.env['mg.voyage'].create(vals)
-        cls.other = cls.env['mg.voyage'].create(vals)
+        # The native approval create() normalizes vals in-place. Do not reuse
+        # the mutated dictionary for another create, which would inject
+        # protected approval fields into the new document.
+        cls.voyage = cls.env['mg.voyage'].create(dict(vals))
+        cls.other = cls.env['mg.voyage'].create(dict(vals))
         cls.event = cls.env['mg.voyage.event'].create({
             'name': 'Departure', 'voyage_id': cls.voyage.id, 'event_type': 'departure',
             'occurred_at': '2026-12-10 01:00:00', 'location_id': cls.origin.id})
@@ -79,3 +82,34 @@ class TestSP05Reports(TransactionCase):
         with self.assertRaises(ValidationError), self.cr.savepoint():
             self.env['mg.voyage.noon.report'].with_context(default_report_type='technical').create({
                 'voyage_id': self.voyage.id, 'reported_at': '2026-12-10 02:00:00'})
+
+    def test_valid_operational_payloads(self):
+        reports = [
+            ('in_port', {'port_id': self.origin.id}),
+            ('bunker', {'fuel_received_tonnes': 12}),
+            ('technical', {'equipment_note': 'Pump inspection recorded'}),
+        ]
+        for hour, (report_type, values) in enumerate(reports, start=3):
+            with self.subTest(report_type=report_type):
+                report = self._report(report_type=report_type,
+                    reported_at=f'2026-12-10 {hour:02d}:00:00', **values)
+                self.assertEqual(report.report_type, report_type)
+        for hour, report_type in enumerate(('arrival', 'loading', 'discharge', 'delay'), start=6):
+            with self.subTest(report_type=report_type):
+                timestamp = f'2026-12-10 {hour:02d}:00:00'
+                event = self.env['mg.voyage.event'].create({
+                    'name': report_type, 'voyage_id': self.voyage.id,
+                    'event_type': report_type, 'occurred_at': timestamp,
+                    'location_id': self.origin.id})
+                report = self._report(report_type=report_type, reported_at=timestamp,
+                                      event_id=event.id, remarks='Operational record')
+                self.assertEqual(report.event_id, event)
+
+    def test_invalid_report_write_is_rejected(self):
+        report = self._report(report_type='departure', event_id=self.event.id)
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            report.write({'event_id': False})
+        self.assertEqual(report.event_id, self.event)
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            report.write({'speed_knots': -1})
+        self.assertEqual(report.speed_knots, 0)

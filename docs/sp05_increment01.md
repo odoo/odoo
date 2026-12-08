@@ -14,3 +14,7 @@ Seven Odoo TransactionCase tests cover classification/legacy compatibility, matc
 
 ## Remaining
 Independent planned port calls and leg clocks, append-only correction/version history, concurrency verification for linked clocks, restricted-user/multi-company regressions specifically for new fields, operational readiness for ballast/positioning, complete weather/technical validation, immutable readiness/exception records, explicit forecast/budget/close revisions, bilingual UI acceptance, licensed Enterprise/Odoo.sh development and owner UAT. No production deployment or phase completion claimed.
+
+## CI failure and corrective action — 2026-12-08
+
+Initial cumulative CI [run 48069762943](https://github.com/yalnajjar2/odoo1/actions/runs/48069762943) reported 0 failed, 1 error of 255 tests; foundation [run 48069762928](https://github.com/yalnajjar2/odoo1/actions/runs/48069762928) also failed. The archived Odoo installation log establishes that TestSP05Reports.setUpClass reused a values dictionary mutated by the native approval create method. The second voyage creation correctly rejected protected approval fields. Correct the fixture using independent dict copies; do not weaken production approval protection. Add positive payload and rejected-write regression cases and expose failure diagnostics in CI. Rerun required; no successful SP05 execution is inferred.

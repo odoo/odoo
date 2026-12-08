@@ -71,6 +71,15 @@ jobs:
         run: python3 scripts/runtime_setup.py
       - name: Clean installation, critical tests and upgrade
         run: bash scripts/sp04_validate.sh
+      - name: Expose Odoo test failures in CI log
+        if: failure()
+        run: |
+          for log in .runtime/sp04-install.log .runtime/sp04-upgrade.log; do
+            if [ -f "$log" ]; then
+              echo "=== $log ==="
+              grep -n -A 35 -E 'ERROR.*(FAIL:|ERROR:|failed,)|Traceback|CRITICAL' "$log" | tail -n 220 || true
+            fi
+          done
       - name: Concurrent estimate scenario allocation
         run: .venv/bin/python scripts/sp04_concurrency.py
       - name: State target-platform acceptance boundary
