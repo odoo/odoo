@@ -16,6 +16,10 @@ class TestProjectProject(TransactionCase):
             - Create 4 projects and 2 of them should have timesheets feature enabled
             - Check the projects with timesheets enabled have an analytic account generated
         """
+        analytic_accounting_group_id = self.env.ref('analytic.group_analytic_accounting').id
+        self.env.user.group_ids = [Command.unlink(analytic_accounting_group_id)]
+        self.env.ref('base.group_user').implied_ids = [Command.unlink(analytic_accounting_group_id)]
+        self.assertFalse(self.env.user.has_group('analytic.group_analytic_accounting'), "The Analytic Accounting option must be disabled.")
         project1, project2, project3, project4 = self.env['project.project'].create([{
             'name': 'Project 1 (no timesheets)',
             'allow_timesheets': False,
@@ -62,6 +66,33 @@ class TestProjectProject(TransactionCase):
         }])
         self.assertEqual(project1.account_id, analytic_account, 'Project 1 should have the default analytic account')
         self.assertEqual(project2.account_id, analytic_account, 'Project 2 should have the default analytic account')
+
+    def test_create_analytic_account_without_timesheets_with_analytic_accounting(self):
+        """ With the analytic accounting option enabled, creating a project
+        with timesheets disabled creates an analytic account.
+        """
+        self.env.user.group_ids = [Command.link(self.env.ref('analytic.group_analytic_accounting').id)]
+        project = self.env['project.project'].create({
+            'name': 'Project without timesheets',
+            'allow_timesheets': False,
+        })
+        self.assertTrue(project.account_id, "An analytic account should be created with the analytic accounting option, even without timesheets.")
+        self.assertEqual(project.account_id.name, project.name)
+
+    def test_create_analytic_account_with_default_timesheets(self):
+        """ With the analytic accounting option disabled, creating a project
+        without specifying the timesheets setting uses its default value
+        (enabled), so an analytic account is created.
+        """
+        analytic_accounting_group_id = self.env.ref('analytic.group_analytic_accounting').id
+        self.env.user.group_ids = [Command.unlink(analytic_accounting_group_id)]
+        self.env.ref('base.group_user').implied_ids = [Command.unlink(analytic_accounting_group_id)]
+        self.assertFalse(self.env.user.has_group('analytic.group_analytic_accounting'), "The Analytic Accounting option must be disabled.")
+        project = self.env['project.project'].create({
+            'name': 'Project with default timesheets setting',
+        })
+        self.assertTrue(project.allow_timesheets, "Timesheets should be enabled by default.")
+        self.assertTrue(project.account_id, "An analytic account should be created for a project using timesheets by default.")
 
     def test_compute_total_timesheet_time(self):
         employee = self.env['hr.employee'].create({
