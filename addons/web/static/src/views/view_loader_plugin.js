@@ -44,7 +44,7 @@ import { DebugModePlugin } from "@web/core/debug_mode_plugin";
  * @property {boolean} loadIrFilters
  */
 
-export class ViewPlugin extends Plugin {
+export class ViewLoaderPlugin extends Plugin {
     #orm = usePlugin(ORM);
     #ui = usePlugin(UIPlugin);
     #debugMode = usePlugin(DebugModePlugin);
@@ -125,7 +125,7 @@ export class ViewPlugin extends Plugin {
     }
 }
 
-services.add(ViewPlugin);
+services.add(ViewLoaderPlugin);
 
 /**
  * -----------------------------------------------------------------------------
@@ -137,7 +137,7 @@ export const viewService = {
     dependencies: ["orm", "ui"],
     async: ["loadViews"],
     start() {
-        const viewPlugin = usePlugin(ViewPlugin);
+        const viewPlugin = usePlugin(ViewLoaderPlugin);
         return { loadViews: viewPlugin.loadViews.bind(viewPlugin) };
     },
 };

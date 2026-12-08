@@ -28,7 +28,7 @@ import { session } from "@web/session";
 import { useActionLinks } from "@web/views/view_hook";
 import { extractHelpArchInfo, HelpArchParser } from "@web/views/help/help_arch_parser";
 import { computeViewClassName } from "./utils";
-import { ViewPlugin } from "./view_plugin";
+import { ViewLoaderPlugin } from "./view_loader_plugin";
 
 /**
  * @typedef Config
@@ -220,7 +220,7 @@ export class View extends Component {
     static searchMenuTypes = ["filter", "groupBy", "favorite"];
     static canOrderByCount = false;
 
-    viewPlugin = usePlugin(ViewPlugin);
+    viewLoader = usePlugin(ViewLoaderPlugin);
     keepLast = new KeepLast();
 
     // View accepts any props
@@ -341,7 +341,7 @@ export class View extends Component {
                 options.embeddedParentResId = context.active_id;
             }
             const result = await this.keepLast.add(
-                this.viewPlugin.loadViews({ context, resModel, views }, options)
+                this.viewLoader.loadViews({ context, resModel, views }, options)
             );
             // Note: if props.views is different from views, the cached descriptions
             // will certainly not be reused! (but for the standard flow this will work as
