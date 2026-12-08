@@ -4,7 +4,6 @@ import functools
 import hashlib
 import logging
 import os
-import queue
 import random
 import socket
 import struct
@@ -82,14 +81,24 @@ class UpgradeRequired(HTTPException):
         return headers
 
 
+# Gevent < 25.4.1 does not replace `queue.PriorityQueue` with its own class. Its `put` and
+# `get` call `Condition.notify` which calls `_is_owned` that checks the lock is held with
+# an `acquire`: it fails, as the caller holds the lock.
+#
+# When a non-blocking acquire fails, gevent yields to the hub. For the dispatcher, it
+# means one yield to the hub per websocket (1k websockets => 1k yields). Gevent's
+# PriorityQueue doesn't suffer from this issue.
 if odoo.evented and not TYPE_CHECKING:
+    import gevent.queue as queue
     from gevent.event import Event as Signal
     from .websocket_waiter import EventedWaiter as Waiter
 else:
+    import queue
+
     from .websocket_waiter import PipeSignal as Signal, ThreadedWaiter as Waiter
 
 
-class PollablePriorityQueue(queue.PriorityQueue):
+class PollablePriorityQueue(queue.PriorityQueue):  # noqa: OLS01003
     """A priority queue whose ``signal`` is set while it is not empty, for a waiter
     to wait on. The queue owns the signal: it sets, clears and closes it."""
 
