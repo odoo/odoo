@@ -34,14 +34,13 @@ $utilities: map-merge(
     $utilities: map-merge(
         $utilities,
         (
-            /* Override Bootstrap's single 'bg-gradient' to also expose sm/lg variants
-               backed by the --o-gradient* CSS custom properties. */
+            /* Bootstrap gives only 'bg-gradient'. This map adds 'bg-gradient-lg'. Both read --o-gradient* custom
+               properties. */
             "gradient": (
                 property: background-image,
                 class: bg,
                 values: (
                     gradient: var(--o-gradient),
-                    gradient-sm: var(--o-gradient-sm),
                     gradient-lg: var(--o-gradient-lg),
                 ),
             ),
@@ -53,14 +52,12 @@ $utilities: map-merge(
     $utilities: map-merge(
         $utilities,
         (
-            /* Backdrop blur utility classes backed by --o-backdrop-blur* CSS custom properties. */
+            /* The backdrop-blur utility class reads the --o-backdrop-blur custom property. */
             "backdrop-blur": (
                 property: backdrop-filter,
                 class: backdrop-blur,
                 values: (
                     null: var(--o-backdrop-blur),
-                    sm: var(--o-backdrop-blur-sm),
-                    lg: var(--o-backdrop-blur-lg),
                 ),
             ),
         )
