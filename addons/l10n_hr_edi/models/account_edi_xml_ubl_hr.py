@@ -12,7 +12,7 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
     _name = 'account.edi.xml.ubl_hr'
     _description = "CIUS HR"
 
-    def _export_invoice_filename(self, invoice):
+    def _get_edi_document_filename(self, invoice):
         return f"{invoice.name.replace('/', '_')}_ubl_hr.xml"
 
     # -------------------------------------------------------------------------

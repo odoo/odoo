@@ -226,9 +226,6 @@ class AccountEdiCommon(models.AbstractModel):
             if val:
                 return val
 
-    def _can_export_selfbilling(self):
-        return False
-
     def _get_belgian_cocontractant_note(self, customer, supplier):
         invoice = self.env.context.get('tax_exemption_reason_invoice')
         if self._is_cocontractant_fiscal_position(invoice, customer, supplier):

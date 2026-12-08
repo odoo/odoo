@@ -34,7 +34,7 @@ class AccountEdiXmlCii(models.AbstractModel):
     # EXPORT
     # -------------------------------------------------------------------------
 
-    def _export_invoice_filename(self, invoice):
+    def _get_edi_document_filename(self, invoice):
         if invoice.commercial_partner_id.country_code == 'DE':
             return f"{invoice.name.replace('/', '_')}_zugferd.xml"
         return f"{invoice.name.replace('/', '_')}_factur_x.xml"
@@ -66,6 +66,7 @@ class AccountEdiXmlCii(models.AbstractModel):
         return document_node
 
     def _export_invoice_vals(self, invoice):
+        # OVERRIDE account.edi.builder
         self._validate_taxes(invoice.invoice_line_ids.tax_ids)
         vals = {'invoice': invoice.with_context(lang=invoice.partner_id.lang)}
         self._get_invoice_node(vals)
@@ -77,16 +78,9 @@ class AccountEdiXmlCii(models.AbstractModel):
         return vals
 
     def _render_invoice(self, vals):
+        # OVERRIDE account.edi.builder
         xml_content = dict_to_xml(vals['document_node'], nsmap=self._get_document_nsmap(), template=CrossIndustryInvoice)
         return etree.tostring(xml_content, xml_declaration=True, encoding='UTF-8')
-
-    def _export_invoice(self, invoice):
-        vals = self._export_invoice_vals(invoice)
-        return self._render_invoice(vals), vals['errors']
-
-    def _embed_attachments(self, vals, attachments_values):
-        # The CII is embedded in the PDF instead (see account.move.send's _embed_cii_in_pdf).
-        return
 
     # -------------------------------------------------------------------------
     # IMPORT

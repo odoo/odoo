@@ -492,7 +492,7 @@ class CustomerPortal(payment_portal.PaymentPortal):
 
         xml_content = builder._export_order(order_sudo)
 
-        download_name = builder._export_invoice_filename(
+        download_name = builder._get_edi_document_filename(
             order_sudo
         )  # works even if it's a SO or PO
 

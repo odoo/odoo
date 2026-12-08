@@ -22,7 +22,7 @@ class AccountEdiXmlPint_Sg(models.AbstractModel):
     * PINT SG Official documentation: https://docs.peppol.eu/poac/sg/2024-Q2/pint-sg/
     """
 
-    def _export_invoice_filename(self, invoice):
+    def _get_edi_document_filename(self, invoice):
         # OVERRIDE account_edi_ubl_cii
         return f"{invoice.name.replace('/', '_')}_pint_sg.xml"
 

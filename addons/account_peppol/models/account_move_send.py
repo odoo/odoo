@@ -156,7 +156,7 @@ class AccountMoveSend(models.AbstractModel):
 
         if invoice_data.get('ubl_cii_xml_vals'):
             xml_file = BinaryBytes(self._render_ubl_cii_xml(invoice_data))
-            filename = invoice_data['ubl_cii_xml_builder']._export_invoice_filename(invoice)
+            filename = invoice_data['ubl_cii_xml_builder']._get_edi_document_filename(invoice)
         elif invoice.ubl_cii_xml_file and not invoice.peppol_is_sent:
             xml_file = invoice.ubl_cii_xml_file
             filename = invoice.ubl_cii_xml_file.filename
@@ -331,7 +331,7 @@ class AccountMoveSend(models.AbstractModel):
                         base_attachments.append((pdf_values['name'], pdf_values['raw']))
                     if invoice_data.get('ubl_cii_xml_vals'):
                         base_attachments.append((
-                            invoice_data['ubl_cii_xml_builder']._export_invoice_filename(invoice),
+                            invoice_data['ubl_cii_xml_builder']._get_edi_document_filename(invoice),
                             self._render_ubl_cii_xml(invoice_data),
                         ))
 

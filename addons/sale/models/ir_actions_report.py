@@ -37,7 +37,7 @@ class IrActionsReport(models.Model):
                 xml_content = builder._export_order(sale_order.sudo())
 
                 writer.add_attachment(
-                    builder._export_invoice_filename(sale_order),  # works even if it's a SO or PO
+                    builder._get_edi_document_filename(sale_order),  # works even if it's a SO or PO
                     xml_content,
                     subtype="text/xml",
                 )

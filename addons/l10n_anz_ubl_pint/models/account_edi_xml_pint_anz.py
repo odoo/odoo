@@ -20,7 +20,7 @@ class AccountEdiXmlPint_Anz(models.AbstractModel):
     * PINT ANZ Official documentation: https://docs.peppol.eu/poac/aunz/pint-aunz/
     """
 
-    def _export_invoice_filename(self, invoice):
+    def _get_edi_document_filename(self, invoice):
         # EXTENDS account_edi_ubl_cii
         return f"{invoice.name.replace('/', '_')}_pint_anz.xml"
 

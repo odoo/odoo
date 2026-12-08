@@ -39,7 +39,7 @@ UBL_NAMESPACES = {
 
 class AccountEdiUBL(models.AbstractModel):
     _name = "account.edi.ubl"
-    _inherit = 'account.edi.common'
+    _inherit = ['account.edi.common', 'account.edi.builder']
     _description = "Base helpers for UBL"
 
     def _find_value(self, xpath, tree, nsmap=False):
@@ -2001,12 +2001,8 @@ class AccountEdiUBL(models.AbstractModel):
         }
 
     def _embed_attachments(self, vals, attachments_values):
-        """ Add attachments, such as the PDF of the invoice, to a UBL document computed by '_export_invoice_vals',
-        before it is rendered: as 'cac:AdditionalDocumentReference' nodes, after the ones of the document.
-
-        :param vals:                The values of the document.
-        :param attachments_values:  A list of dicts with the 'filename', 'raw' and 'mimetype' of each attachment.
-        """
+        """ Add the attachments as 'cac:AdditionalDocumentReference' nodes, after the ones of the document. """
+        # OVERRIDE account.edi.builder
         # The legacy account.edi.xml.ubl_20 export doesn't set the document type.
         if not self._get_document_type(vals):
             self._ubl_add_values_document_type(vals)
@@ -2189,17 +2185,12 @@ class AccountEdiUBL(models.AbstractModel):
         AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
         AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
 
-    def _export_invoice_filename(self, invoice):
+    def _get_edi_document_filename(self, invoice):
         return f"{invoice.name.replace('/', '_')}_ubl.xml"
 
     def _export_invoice_vals(self, invoice):
-        """ Compute the UBL 2.1 document of an invoice, using the new dict_to_xml helpers, without rendering it yet
-        (see '_render_invoice').
-
-        :param invoice: An account.move record.
-        :return:        The values of the document, with under 'errors' a set of error messages preventing it from
-                        being sent (empty when the document is valid).
-        """
+        """ Compute the UBL 2.1 document of an invoice, using the new dict_to_xml helpers. """
+        # OVERRIDE account.edi.builder
         self._validate_taxes(invoice.invoice_line_ids.tax_ids)
         vals = self._init_invoice_export_values(invoice)
         self._export_document(vals)
@@ -2207,18 +2198,10 @@ class AccountEdiUBL(models.AbstractModel):
         return vals
 
     def _render_invoice(self, vals):
-        """ Render a document computed by '_export_invoice_vals'.
-
-        :param vals:    The values of the document.
-        :return:        The document, as bytes.
-        """
+        # OVERRIDE account.edi.builder
         document_node = vals['document_node']
         xml_content = dict_to_xml(document_node, nsmap=document_node['_nsmap'], template=document_node['_template'])
         return etree.tostring(xml_content, xml_declaration=True, encoding='UTF-8')
-
-    def _export_invoice(self, invoice):
-        vals = self._export_invoice_vals(invoice)
-        return self._render_invoice(vals), vals['errors']
 
     # -------------------------------------------------------------------------
     # IMPORT: INVOICE

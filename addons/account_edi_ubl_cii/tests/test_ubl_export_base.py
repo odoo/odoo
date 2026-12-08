@@ -23,7 +23,7 @@ class TestUblExportBase(TestUblCiiBECommon):
         builder = self.env['account.edi.ubl']
         xml_content, errors = builder._export_invoice(invoice)
         self.assertFalse(errors)
-        self.assertEqual(builder._export_invoice_filename(invoice), f"{invoice.name.replace('/', '_')}_ubl.xml")
+        self.assertEqual(builder._get_edi_document_filename(invoice), f"{invoice.name.replace('/', '_')}_ubl.xml")
 
         subfolder_format, _subfolder_document, subfolder_country = self.subfolders()
         subfolder_document = 'credit_note' if invoice.move_type in ('out_refund', 'in_refund') else 'invoice'

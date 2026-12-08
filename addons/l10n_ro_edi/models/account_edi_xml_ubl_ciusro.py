@@ -28,7 +28,7 @@ class AccountEdiXmlUbl_Ro(models.AbstractModel):
     _inherit = ["account.edi.xml.ubl_bis3"]
     _description = "CIUS RO"
 
-    def _export_invoice_filename(self, invoice):
+    def _get_edi_document_filename(self, invoice):
         return f"{invoice.name.replace('/', '_')}_cius_ro.xml"
 
     def _ubl_get_attachment_additional_document_reference_node(self, vals, attachment_values):

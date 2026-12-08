@@ -439,7 +439,7 @@ class ZatcaUblMixin(models.AbstractModel):
     # Common Filename Generation
     # -------------------------------------------------------------------------
 
-    def _export_invoice_filename(self, record):
+    def _get_edi_document_filename(self, record):
         """
             Generate the name of the invoice XML file according to ZATCA business rules:
             Seller Vat Number (BT-31), Date (BT-2), Time (KSA-25), Invoice Number (BT-1)

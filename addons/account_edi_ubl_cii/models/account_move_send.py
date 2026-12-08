@@ -99,7 +99,7 @@ class AccountMoveSend(models.AbstractModel):
         sending_method = self.env.context.get('sending_method')
         if move.with_context(sending_method=sending_method or {})._need_ubl_cii_xml(invoice_edi_format):
             builder = move.partner_id.commercial_partner_id._get_edi_builder(invoice_edi_format)
-            filename = builder._export_invoice_filename(move)
+            filename = builder._get_edi_document_filename(move)
             results.append({
                 'id': f'placeholder_{filename}',
                 'name': filename,
@@ -241,7 +241,7 @@ class AccountMoveSend(models.AbstractModel):
     @api.model
     def _embed_attachments_in_edi_document(self, invoice, invoice_data):
         """ Include the PDF, and the attachments selected to be sent, in the electronic document of the invoice
-        (see the '_embed_attachments' of its builder).
+        (see account.edi.builder's '_embed_attachments').
         """
         if invoice_pdf := invoice.invoice_pdf_report_file:
             pdf_values = {'name': invoice_pdf.filename, 'raw': invoice_pdf, 'mimetype': invoice_pdf.mimetype}
@@ -274,7 +274,7 @@ class AccountMoveSend(models.AbstractModel):
 
         attachments_vals = [
             {
-                'name': invoice_data['ubl_cii_xml_builder']._export_invoice_filename(invoice),
+                'name': invoice_data['ubl_cii_xml_builder']._get_edi_document_filename(invoice),
                 'raw': self._render_ubl_cii_xml(invoice_data),
                 'mimetype': 'application/xml',
                 'res_model': invoice._name,

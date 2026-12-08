@@ -26,7 +26,7 @@ class AccountEdiXmlPintAe(models.AbstractModel):
     _inherit = ["account.edi.ubl_pint"]
     _description = "UAE implementation of Peppol International (PINT) model for Billing"
 
-    def _export_invoice_filename(self, invoice):
+    def _get_edi_document_filename(self, invoice):
         # OVERRIDE account_edi_ubl_cii
         return f"{invoice.name.replace('/', '_')}_pint_ae.xml"
 
@@ -51,7 +51,7 @@ class AccountEdiXmlPintAe(models.AbstractModel):
 
     def _can_export_selfbilling(self):
         """ https://docs.peppol.eu/poac/ae/pint-ae/bis/#_self_billing_invoice """
-        # EXTENDS account.edi.common
+        # OVERRIDE account.edi.builder
         return True
 
     def _ubl_add_invoice_type_code_node(self, vals):

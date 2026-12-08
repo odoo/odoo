@@ -78,7 +78,7 @@ class AccountMoveSend(models.AbstractModel):
 
             if invoice_data.get('ubl_cii_xml_vals'):
                 xml_file = self._render_ubl_cii_xml(invoice_data)
-                filename = invoice_data['ubl_cii_xml_builder']._export_invoice_filename(invoice)
+                filename = invoice_data['ubl_cii_xml_builder']._get_edi_document_filename(invoice)
             elif invoice.ubl_cii_xml_file and invoice.nemhandel_move_state not in {'processing', 'done'}:
                 xml_file = invoice.ubl_cii_xml_file
                 filename = invoice.ubl_cii_xml_file.filename
