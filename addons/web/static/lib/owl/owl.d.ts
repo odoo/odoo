@@ -34,7 +34,7 @@ export interface TemplateHelpers {
 	callHandler(fn: any, ctx: any, ev: Event): void;
 	modelExpr(value: any): any;
 	createRef(ref: any, node: any): (el: any, previousEl: any) => void;
-	toSignal(node: any, cacheKey: string, value: any): any;
+	toComputed(node: any, cacheKey: string, fn: (captures: any[]) => any, captures?: any[]): any;
 	callTemplate(name: string, owner: any, app: any, ctx: any, parent: any, key: string): any;
 	callSlot(ctx: any, parent: any, key: string, name: string, dynamic: boolean, extra: any, defaultContent?: (ctx: any, node: any, key: string) => any): any;
 	createComponent(app: any, name: string | null, isStatic: boolean, hasSlotsProp: boolean, hasDynamicPropList: boolean, propList: string[]): (props: any, key: string, node: any, parent: any, C: any) => any;
@@ -163,7 +163,12 @@ export interface ReactiveValue<TRead, TWrite = TRead> {
 	 * Update the value of the reactive with a new value. If the new value is different
 	 * from the previous values, all computations that depends on this reactive will
 	 * be invalidated, and effects will rerun.
+	 *
+	 * Absent on a read-only reactive value: read-only is checked by the absence of `set`.
 	 */
+	set?(nextValue: TWrite): void;
+}
+export interface WritableReactiveValue<TRead, TWrite = TRead> extends ReactiveValue<TRead, TWrite> {
 	set(nextValue: TWrite): void;
 }
 /**
@@ -191,10 +196,31 @@ export type Constructor<T = any> = {
 export declare const hasDefault: unique symbol;
 export type WithDefault<T> = T & {
 	[hasDefault]: T;
+	static(): Static<T & {
+		[hasDefault]: T;
+	}>;
 };
 export declare const isOptional: unique symbol;
 export type Optional<T> = T & {
 	[isOptional]: T;
+	static(): Static<T & {
+		[isOptional]: T;
+	}>;
+};
+declare const isStatic: unique symbol;
+export type Static<T> = T & {
+	[isStatic]: T;
+	optional(): Optional<T & {
+		[isStatic]: T;
+	}>;
+	optional(value: DefaultValue<T>): WithDefault<T & {
+		[isStatic]: T;
+	}>;
+};
+export type DefaultValue<T> = T extends Function ? () => T : T | (() => T);
+declare const isPromotable: unique symbol;
+export type Promotable<T> = {
+	[isPromotable]: T;
 };
 export declare const typeBrand: unique symbol;
 export type Type<T> = T & {
@@ -211,7 +237,12 @@ export type Type<T> = T & {
 	 * per consumer, so mutable defaults ([], {}) are not shared. A default for
 	 * a function type must use the factory form.
 	 */
-	optional(value: T extends Function ? () => T : T | (() => T)): WithDefault<T>;
+	optional(value: DefaultValue<T>): WithDefault<T>;
+	/**
+	 * Marks the type as static: props read such a key once and keep it. Only
+	 * meaningful at the top level of a prop declaration.
+	 */
+	static(): Static<T>;
 	type: T;
 };
 /**
@@ -241,14 +272,16 @@ export type StripDefault<T> = T extends {
 export type StripOptional<T> = T extends {
 	[isOptional]: infer U;
 } ? U | undefined : T;
+export type StripStatic<T> = T extends {
+	[isStatic]: infer U;
+} ? U : T;
 export type StripType<T> = T extends {
 	[typeBrand]: infer U;
 } ? U : T;
-export type StripBrands<T> = StripType<StripDefault<StripOptional<T>>>;
+export type StripBrands<T> = StripType<StripStatic<StripDefault<StripOptional<T>>>>;
 export type StripBrandsAll<T extends any[]> = {
 	[K in keyof T]: StripBrands<T[K]>;
 };
-export type GetDefaultedKeys<T> = keyof T extends infer K ? K extends keyof T ? HasDefault<T[K]> extends true ? K : never : never : never;
 export type GetOptionalEntries<T> = {
 	[K in keyof T as IsOptional<T[K]> extends true ? K : HasDefault<T[K]> extends true ? K : never]?: StripBrands<T[K]>;
 };
@@ -259,10 +292,22 @@ export type PrettifyShape<T> = T extends Function ? T : {
 	[K in keyof T]: T[K];
 };
 export type ResolveOptionalEntries<T> = PrettifyShape<GetRequiredEntries<T> & GetOptionalEntries<T>>;
+export type Not<B extends boolean> = B extends true ? false : true;
+export type IsPromotable<T> = IsAny<T> extends true ? false : T extends Promotable<any> ? true : false;
+export type PromotedValue<T> = T extends Promotable<infer U> ? U : never;
+export type IsAbsentForReader<T> = IsOptional<T> extends true ? Not<IsPromotable<T>> : false;
+export type IsOmittable<T> = IsOptional<T> extends true ? true : HasDefault<T>;
+export type ReaderValue<T> = IsPromotable<T> extends true ? IsOptional<T> extends true ? ReactiveValue<PromotedValue<T> | undefined> : StripBrands<T> : StripBrands<T>;
+export type ParentValue<T> = IsPromotable<T> extends true ? StripBrands<T> | PromotedValue<T> : StripBrands<T>;
 export type ResolveReaderObjectType<T> = PrettifyShape<{
-	[K in keyof T as IsOptional<T[K]> extends true ? never : K]: StripBrands<T[K]>;
+	[K in keyof T as IsAbsentForReader<T[K]> extends true ? never : K]: ReaderValue<T[K]>;
 } & {
-	[K in keyof T as IsOptional<T[K]> extends true ? K : never]?: StripBrands<T[K]>;
+	[K in keyof T as IsAbsentForReader<T[K]> extends true ? K : never]?: StripBrands<T[K]>;
+}>;
+export type ResolveParentObjectType<T> = PrettifyShape<{
+	[K in keyof T as IsOmittable<T[K]> extends true ? never : K]: ParentValue<T[K]>;
+} & {
+	[K in keyof T as IsOmittable<T[K]> extends true ? K : never]?: ParentValue<T[K]>;
 }>;
 export type KeyedObject<K extends string[]> = {
 	[P in K[number]]: any;
@@ -323,9 +368,22 @@ declare function mapType<K, V>(): Type<Map<K, V>>;
 declare function mapType<K extends {}, V extends {}>(keyType: K, valueType: V): Type<Map<StripBrands<K>, StripBrands<V>>>;
 declare function tuple<const T extends unknown[]>(types: T): Type<StripBrandsAll<T>>;
 declare function union<T extends unknown[]>(types: T): Type<StripBrands<T[number]>>;
-declare function reactiveValueType(): Type<ReactiveValue<any>>;
-declare function reactiveValueType<T>(): Type<ReactiveValue<T>>;
-declare function reactiveValueType<T>(type: T): Type<ReactiveValue<StripBrands<T>>>;
+export type NoStatic = {
+	static: never;
+};
+export type NotASignal<V> = V extends Function ? V & {
+	set?: never;
+} : V;
+export type ReadonlySignalType<T> = {
+	optional(): Optional<ReactiveValue<T>> & Promotable<T> & NoStatic;
+	optional(value: NotASignal<DefaultValue<T>> | (() => ReactiveValue<T>)): WithDefault<ReactiveValue<T>> & Promotable<T> & NoStatic;
+} & Type<ReactiveValue<T>> & Promotable<T> & NoStatic;
+declare function reactiveValueType(): ReadonlySignalType<any>;
+declare function reactiveValueType<T>(): ReadonlySignalType<T>;
+declare function reactiveValueType<T>(type: T): ReadonlySignalType<StripBrands<T>>;
+declare function reactiveValueType<T>(type: T, options: {
+	settable: true;
+}): Type<WritableReactiveValue<StripBrands<T>>>;
 declare function ref(): Type<HTMLElement | null>;
 declare function ref<T extends Constructor<HTMLElement>>(type: T): Type<InstanceType<T> | null>;
 declare const types: {
@@ -608,7 +666,10 @@ export interface ComputedOptions<TRead, TWrite = TRead> {
 	 */
 	equals?: Equals<TRead>;
 }
-export declare function computed<TRead, TWrite = TRead>(getter: () => TRead, options?: ComputedOptions<TRead, TWrite>): ReactiveValue<TRead, TWrite>;
+export declare function computed<TRead, TWrite = TRead>(getter: () => TRead, options: ComputedOptions<TRead, TWrite> & {
+	set(value: TWrite): void;
+}): WritableReactiveValue<TRead, TWrite>;
+export declare function computed<TRead>(getter: () => TRead, options?: ComputedOptions<TRead, never>): ReactiveValue<TRead, never>;
 export declare function effect<T>(fn: () => T): () => void;
 /**
  * Like `effect`, but re-runs synchronously, as part of the write that
@@ -802,6 +863,7 @@ declare class Fiber {
 	renderState: number;
 	deep: boolean;
 	childrenMap: ComponentNode["children"];
+	reachedComputedKeys: Set<string> | null;
 	constructor(node: ComponentNode, parent: Fiber | null);
 	render(): void;
 }
@@ -829,6 +891,10 @@ declare class MountFiber extends RootFiber {
 	complete(): void;
 	commit(target: MountTarget, options?: MountOptions): void;
 	private _mount;
+}
+export interface CachedComputed {
+	value: ReactiveValue<any>;
+	captures?: Signal<any[]>;
 }
 export type LifecycleHook = Function;
 declare class ComponentNode extends Scope implements VNode<ComponentNode> {
@@ -858,6 +924,8 @@ declare class ComponentNode extends Scope implements VNode<ComponentNode> {
 	}, {
 		value: HTMLElement | null;
 	}> | null;
+	rerunOnPatch: Set<Signal<undefined>> | null;
+	computedCache: Map<string, CachedComputed> | null;
 	constructor(C: ComponentConstructor, props: Record<string, any>, app: App, pluginManager: PluginManager, parent: ComponentNode | null, parentKey: string | null);
 	decorate(f: Function, hookName: string): Function;
 	initiateRender(fiber: Fiber | MountFiber): Promise<void>;
@@ -900,6 +968,8 @@ declare class ComponentNode extends Scope implements VNode<ComponentNode> {
 	}): void;
 	patch(): void;
 	_patch(): void;
+	sweepComputedCache(fiber: Fiber): void;
+	triggerRerunOnPatch(): void;
 	beforeRemove(): void;
 	remove(): void;
 }
@@ -923,31 +993,20 @@ declare function staticProp<T>(key: string, type: WithDefault<T>): T;
 declare function staticProp<T>(key: string, type: Optional<T>): T | undefined;
 declare function staticProp<T>(key: string, type: T): StripBrands<T>;
 export declare const isProps: unique symbol;
-export type Props<T extends {}> = T & {
-	[isProps]: never;
+export type Props<T extends {}, P extends {} = T> = T & {
+	[isProps]: P;
 };
-export type PropsWithDefaults<T extends {}, DK extends PropertyKey> = T & {
-	[isProps]: DK;
-};
-export type GetPropsWithOptionals<T> = T extends {
-	[isProps]: infer DK extends PropertyKey;
-} ? Omit<T, typeof isProps | (DK & keyof T)> & Partial<Pick<T, DK & keyof T>> : never;
 export type GetProps<T> = {
 	[K in keyof T]: T[K] extends {
-		[isProps]: PropertyKey;
-	} ? (x: GetPropsWithOptionals<T[K]>) => void : never;
+		[isProps]: infer P;
+	} ? (x: P) => void : never;
 }[keyof T] extends (x: infer I) => void ? {
 	[K in keyof I]: I[K];
 } : never;
-export type ResolveProps<Shape> = [
-	GetDefaultedKeys<Shape>
-] extends [
-	never
-] ? Props<ResolveReaderObjectType<Shape>> : PropsWithDefaults<ResolveReaderObjectType<Shape>, GetDefaultedKeys<Shape> & PropertyKey>;
 export interface PropsFunction {
 	(): Props<Record<string, any>>;
 	<const Keys extends string[]>(keys: Keys): Props<ResolveObjectType<Keys>>;
-	<Shape extends {}>(shape: Shape): ResolveProps<Shape>;
+	<Shape extends {}>(shape: Shape): Props<ResolveReaderObjectType<Shape>, ResolveParentObjectType<Shape>>;
 	static: typeof staticProp;
 }
 export declare const useProps: PropsFunction;
@@ -1058,14 +1117,22 @@ export declare class App extends TemplateSet {
 declare function mount$1<T extends ComponentConstructor>(C: T, target: MountTarget, config?: AppConfig & RootConfig<GetProps<ComponentInstance<T>>> & MountOptions): Promise<ComponentInstance<T>>;
 export declare class ErrorBoundary extends Component {
 	static template: string;
-	props: PropsWithDefaults<{
-		error: ReactiveValue<any, any>;
-	}, "error">;
+	props: Props<{
+		error: WritableReactiveValue<any, any>;
+	}, {
+		error?: WritableReactiveValue<any, any> | undefined;
+	}>;
 	setup(): void;
 }
 export declare class Portal extends Component {
 	static template: string;
 	props: Props<{
+		slots: {
+			default: any;
+		};
+		target: string | HTMLElement | ReactiveValue<HTMLElement, HTMLElement>;
+		position?: number | undefined;
+	}, {
 		slots: {
 			default: any;
 		};
@@ -1077,6 +1144,11 @@ export declare class Portal extends Component {
 export declare class Suspense extends Component {
 	static template: string;
 	props: Props<{
+		slots: {
+			default: any;
+			fallback: any;
+		};
+	}, {
 		slots: {
 			default: any;
 			fallback: any;
