@@ -301,10 +301,12 @@ export class BuilderSelectionRestrictionPlugin extends Plugin {
                             ? getDeepestPosition(tempFocusNode, nodeSize(tempFocusNode))
                             : leftPos(node);
                     } else {
-                        tempFocusNode = node.nextSibling || tempFocusNode;
+                        // Nodes are reversed: `node` may be a descendant of
+                        // the uncrossable, so move after the uncrossable.
+                        tempFocusNode = closestUncrossableEl.nextSibling || tempFocusNode;
                         [newFocusNode, newFocusOffset] = tempFocusNode
                             ? getDeepestPosition(tempFocusNode, 0)
-                            : rightPos(node);
+                            : rightPos(closestUncrossableEl);
                     }
 
                     selection = this.dependencies.selection.setSelection({
