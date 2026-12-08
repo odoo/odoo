@@ -128,7 +128,7 @@ test("media inside not editable area can be removed when allowed by removable_in
         <section>
             <p>Text</p>
             <div class="o_not_editable">
-                <a href="#"><img class="o_editable_media" src="${dummyBase64Img}"/></a>
+                <a><img class="o_editable_media" src="${dummyBase64Img}"/></a>
             </div>
         </section>
     `);
