@@ -30,7 +30,7 @@ class L10nFRAccountEdiCii(models.AbstractModel):
         invoice = vals['invoice']
         res = super()._cii_get_applicable_header_trade_settlement_node(vals)
         if self._l10n_fr_pdp_get_profile_id(vals) in ('B4', 'S4', 'M4') and vals['company']._get_peppol_proxy_type() == 'pdp':
-            downpayment_moves = invoice.invoice_line_ids._get_downpayment_lines().move_id.filtered(lambda m: m != invoice)
+            downpayment_moves = invoice.invoice_line_ids._get_downpayment_lines().move_id.filtered(lambda m: m != invoice and m.state == "posted")
             res['ram:InvoiceReferencedDocument'] = []
             for downpayment_move in downpayment_moves:
                 res['ram:InvoiceReferencedDocument'].append({
