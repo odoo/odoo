@@ -522,6 +522,14 @@ export class PosDataPlugin extends Plugin {
         const allModels = this.indexedDB.dbStores.map((store) => store[1]);
         const modelsToIgnore = allModels.filter((model) => !models.includes(model));
         const data = await this.indexedDB.readAllExceptStores(modelsToIgnore);
+        return this.getRecordsWriteDate(data);
+    }
+
+    /**
+     * @param {Object<string, Object[]>} data records by model, as stored in IndexedDB
+     * @returns {Object<string, Object<number, number>>} write date in seconds by id, by model
+     */
+    getRecordsWriteDate(data) {
         const results = {};
 
         for (const name in data) {
@@ -594,9 +602,8 @@ export class PosDataPlugin extends Plugin {
 
         try {
             if (!this.network.offline) {
-                if (this.indexedDB) {
-                    recordsWriteDate = await this.getCachedServerIdsFromIndexedDB();
-                }
+                // localData was just read from IndexedDB: no need to read it again
+                recordsWriteDate = this.getRecordsWriteDate(localData);
 
                 const testLocalData = {
                     models: Object.keys(recordsWriteDate),

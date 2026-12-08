@@ -5,6 +5,7 @@ import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { getTemplate } from "@web/core/templates";
 import { ConnectionLostError, RPCError } from "@web/core/network/rpc";
+import { deserializeDateTime } from "@web/core/l10n/dates";
 
 definePosModels();
 
@@ -236,6 +237,34 @@ describe("initial loading", () => {
 
         expect(written).toEqual([{ "res.partner": [{ id: 2, name: "Updated" }] }]);
         expect(localData["res.partner"].map((r) => r.id)).not.toInclude(3);
+    });
+
+    test("the cache is read once to send its write dates to the server", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        localStorage.setItem(`pos_data_params_${odoo.pos_config_id}`, "{}");
+        patch(data, {
+            async getCachedServerDataFromIndexedDB() {
+                expect.step("read cache");
+                return { "res.partner": [{ id: 7, write_date: "2026-01-01 10:00:00" }] };
+            },
+            async getCachedServerIdsFromIndexedDB() {
+                expect.step("read cache again");
+                return {};
+            },
+        });
+        patch(data.orm, {
+            async call(model, method, args) {
+                expect.step(`${method} ${JSON.stringify(args[1].records)}`);
+                // Stop the loading here: no usable cached session, the error is raised
+                throw new ConnectionLostError("/web/dataset/call_kw");
+            },
+        });
+
+        await expect(data.loadInitialData()).rejects.toThrow(ConnectionLostError);
+
+        const writeDate = deserializeDateTime("2026-01-01 10:00:00").ts / 1000;
+        expect.verifySteps(["read cache", `load_data {"res.partner":{"7":${writeDate}}}`]);
     });
 });
 
