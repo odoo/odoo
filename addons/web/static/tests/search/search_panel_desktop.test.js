@@ -17,6 +17,7 @@ import {
     defineModels,
     fields,
     getService,
+    isItemSelected,
     MockServer,
     models,
     mountView,
@@ -1340,9 +1341,8 @@ test("concurrency: misordered get_filters", async () => {
     const abcDef = promise;
     await contains(`.o_search_panel_category_value header:eq(1)`).click();
 
-    // 'All' should still be selected
     expect(`.o_search_panel_category_value .active`).toHaveCount(1);
-    expect(`.o_search_panel_category_value:first .active`).toHaveCount(1);
+    expect(`.o_search_panel_category_value:eq(1) .active`).toHaveCount(1);
     expect(component.domain).toEqual([["state", "=", "abc"]]);
 
     // select 'ghi' (delay the reload)
@@ -1350,9 +1350,8 @@ test("concurrency: misordered get_filters", async () => {
     const ghiDef = promise;
     await contains(`.o_search_panel_category_value header:eq(3)`).click();
 
-    // 'All' should still be selected
     expect(`.o_search_panel_category_value .active`).toHaveCount(1);
-    expect(`.o_search_panel_category_value:first .active`).toHaveCount(1);
+    expect(`.o_search_panel_category_value:eq(3) .active`).toHaveCount(1);
     expect(component.domain).toEqual([["state", "=", "ghi"]]);
 
     // unlock ghi search
@@ -1389,22 +1388,24 @@ test("concurrency: delayed get_filter", async () => {
         searchViewId: false,
     });
 
-    expect(component.domain).toEqual([]);
     expect(".o_search_panel_filter_value").toHaveCount(2);
+    expect(component.domain).toEqual([]);
 
-    // trigger a reload and delay the get_filter
     promise = Promise.withResolvers();
     await toggleSearchBarMenu();
     await toggleMenuItem("Filter");
 
-    expect(component.domain).toEqual([]);
+    expect(isItemSelected("Filter")).toBe(true);
     expect(".o_search_panel_filter_value").toHaveCount(2);
+    expect(component.domain).toEqual([], {
+        message: "the view waits for the search panel values matching the new search",
+    });
 
     promise.resolve();
     await animationFrame();
 
-    expect(component.domain).toEqual([["id", "=", 1]]);
     expect(".o_search_panel_filter_value").toHaveCount(1);
+    expect(component.domain).toEqual([["id", "=", 1]]);
 });
 
 test("concurrency: data is loaded once when sections are reloaded", async () => {
