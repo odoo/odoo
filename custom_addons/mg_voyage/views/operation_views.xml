@@ -5,7 +5,7 @@
         <field name="arch" type="xml">
             <list edit="false" delete="false"><field name="revision"/><field name="voyage_id"/>
                 <field name="record_type"/><field name="recorded_at"/><field name="actor_id"/>
-                <field name="leg_id"/><field name="port_call_id"/><field name="note"/>
+                <field name="leg_id"/><field name="port_call_id"/><field name="report_id" optional="hide"/><field name="note"/>
             </list>
         </field>
     </record>
@@ -24,7 +24,7 @@
                     <field name="budget_revenue" invisible="record_type not in ['budget','forecast']"/>
                     <field name="budget_cost" invisible="record_type not in ['budget','forecast']"/>
                     <field name="passed" invisible="record_type != 'readiness'"/>
-                </group></group><field name="note"/>
+                </group></group><field name="note"/><field name="report_id" invisible="record_type != 'report_revision'"/><field name="report_snapshot_text" invisible="record_type != 'report_revision'"/>
             </sheet></form>
         </field>
     </record>

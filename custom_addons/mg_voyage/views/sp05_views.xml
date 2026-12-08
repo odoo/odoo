@@ -33,7 +33,11 @@
                                 <field name="speed_knots"/><field name="fuel_consumed_tonnes"/>
                                 <field name="rob_tonnes"/><field name="fuel_received_tonnes"/></group>
                         </group>
-                        <group><field name="weather_note"/><field name="equipment_note"/><field name="remarks"/></group>
+                        <group><field name="weather_note"/><field name="equipment_note"/><field name="remarks"/>
+                            <field name="correction_reason" groups="mg_logistics_core.group_logistics_manager"/></group>
+                        <group string="Report Revision History">
+                            <field name="revision_record_ids" readonly="1"><list><field name="revision"/><field name="recorded_at"/><field name="actor_id"/><field name="note"/></list></field>
+                        </group>
                     </sheet>
                 </form>
             </xpath>

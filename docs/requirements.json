@@ -764,17 +764,18 @@
       "phase": "MG-SP05",
       "module": "mg_voyage",
       "model": "mg.voyage",
-      "business_rule": "Preserve stable voyage ID, half-open vessel intervals, server actions and explicit cancel/suspend/reopen. Existing reservation logic retained; enhanced voyage lifecycle evidence added. Dedicated simultaneous reservation regression is still required. Independent PostgreSQL connection race harness now added; execution evidence pending.",
+      "business_rule": "Preserve stable voyage ID, half-open vessel intervals and lifecycle server actions. Independent physical PostgreSQL connections verified overlapping reservations fail and adjacent reservations succeed on e4bd668 (Community19 only).",
       "acceptance": "Overlapping reservations fail under simultaneous DB connections; adjacent voyages succeed.",
       "test_ids": [
         "TestVoyage.test_overlap_rejected_on_reservation",
         "TestVoyage.test_direct_workflow_write_blocked",
         "TestSP05Operations.test_ballast_lifecycle_leg_and_completion"
       ],
-      "status": "In Progress",
+      "status": "Verified",
       "evidence": [
         "docs/sp05_increment03.md",
-        "scripts/sp05_concurrency.py"
+        "scripts/sp05_concurrency.py",
+        "https://github.com/yalnajjar2/odoo1/actions/runs/48118555101"
       ]
     },
     {
@@ -784,7 +785,7 @@
       "phase": "MG-SP05",
       "module": "mg_voyage",
       "model": "mg.voyage / leg / planned port call",
-      "business_rule": "Laden/ballast/multiport/positioning/commercial/technical/internal voyage types do not collapse leg/port states into one general state. Increment 01 adds classification to the existing voyage; leg and port state history remain pending. Increment 02 adds approved port-call plan clocks and actor-stamped actual arrival/departure actions; independent leg clocks and forecast revision history remain pending. Increment 03 adds independent leg clocks and append-only forecast records.",
+      "business_rule": "Voyage classification, independent leg and port call execution states, ordered planned and actual timestamps and append-only forecast and clock evidence. Verified on e4bd668 (Community19 only).",
       "acceptance": "Itinerary ETA/ETD/ATA/ATD and status history remain independently traceable.",
       "test_ids": [
         "TestSP05Reports.test_legacy_noon_and_voyage_identity",
@@ -797,11 +798,12 @@
         "TestSP05Operations.test_forecast_is_immutable_and_does_not_change_plan",
         "TestSP05Operations.test_port_clock_evidence_and_completion_gate"
       ],
-      "status": "In Progress",
+      "status": "Verified",
       "evidence": [
         "docs/sp05_increment01.md",
         "docs/sp05_increment02.md",
-        "docs/sp05_increment03.md"
+        "docs/sp05_increment03.md",
+        "https://github.com/yalnajjar2/odoo1/actions/runs/48118555101"
       ]
     },
     {
@@ -811,7 +813,7 @@
       "phase": "MG-SP05",
       "module": "mg_voyage",
       "model": "planned voyage budget/forecast/readiness/close",
-      "business_rule": "Distinct budget/forecast/readiness/close evidence links to voyage and analytics. Increment 03 adds typed immutable, actor-stamped budget/forecast/readiness/exception/close evidence with analytic and currency links; budget approval/balance control and accounting closing are not claimed.",
+      "business_rule": "Typed immutable budget/forecast/readiness/exception/close records preserve actor, time, revision, analytic and currency links; operational completion remains separate from financial review and legacy accounting closure gate. Verified on e4bd668 (Community19 common-code and mixed installation); budget approval/balance control and full accounting closure remain SP15/16.",
       "acceptance": "Operational completion differs from financial review; separate records retain revisions and reviewer evidence.",
       "test_ids": [
         "TestSP05Operations.test_ballast_lifecycle_leg_and_completion",
@@ -824,9 +826,10 @@
         "TestVesselScope.test_sp05_operation_evidence_obeys_vessel_scope",
         "TestLogisticsAccounting.test_sp05_controlled_voyage_closure_requires_real_posted_gl"
       ],
-      "status": "In Progress",
+      "status": "Verified",
       "evidence": [
-        "docs/sp05_increment03.md"
+        "docs/sp05_increment03.md",
+        "https://github.com/yalnajjar2/odoo1/actions/runs/48118555101"
       ]
     },
     {
@@ -836,7 +839,7 @@
       "phase": "MG-SP05",
       "module": "mg_voyage",
       "model": "mg.voyage.noon.report / planned report extension",
-      "business_rule": "Noon/departure/arrival/in-port/load/discharge/bunker/delay/sea-passage/technical reports capture vessel/voyage/time/position/distance/speed/hours/fuel/ROB/weather/equipment/ETA/remarks. Increment 01 adds typed operational reports and explicit event links; complete versioning and assurance remain pending. Report/event mutations share the voyage revision lock; explicit correction/version history remains pending.",
+      "business_rule": "Typed reports validate operational payload and event links. Controlled report revisions preserve identity and original data, require manager correction with explicit reason, and share the parent revision lock. Initial payload verified on e4bd668; new correction history awaits CI.",
       "acceptance": "Each report type validates required operational fields and links operational consequences explicitly.",
       "test_ids": [
         "TestSP05Reports.test_departure_requires_matching_event",
@@ -846,11 +849,15 @@
         "TestSP05Reports.test_invalid_quantities_and_eta",
         "TestSP05Reports.test_context_default_cannot_skip_validation",
         "TestSP05Reports.test_valid_operational_payloads",
-        "TestSP05Reports.test_invalid_report_write_is_rejected"
+        "TestSP05Reports.test_invalid_report_write_is_rejected",
+        "TestSP05Reports.test_controlled_report_revision_preserves_original_and_actor",
+        "TestSP05Reports.test_existing_report_baseline_captured_on_first_controlled_correction",
+        "TestSP05Reports.test_controlled_report_revision_cannot_be_forged"
       ],
       "status": "In Progress",
       "evidence": [
-        "docs/sp05_increment01.md"
+        "docs/sp05_increment01.md",
+        "docs/sp05_acceptance.md"
       ]
     },
     {

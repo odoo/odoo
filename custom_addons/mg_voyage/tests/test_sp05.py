@@ -1,5 +1,5 @@
-from odoo.tests import TransactionCase, tagged
-from odoo.exceptions import ValidationError
+from odoo.tests import TransactionCase, tagged, new_test_user
+from odoo.exceptions import AccessError, ValidationError
 
 
 @tagged('post_install', '-at_install')
@@ -113,3 +113,49 @@ class TestSP05Reports(TransactionCase):
         with self.assertRaises(ValidationError), self.cr.savepoint():
             report.write({'speed_knots': -1})
         self.assertEqual(report.speed_knots, 0)
+
+    def test_controlled_report_revision_preserves_original_and_actor(self):
+        self.voyage.write({'operation_control_enabled': True})
+        report = self._report(remarks='Original report', distance_nm=10)
+        original = report.revision_record_ids
+        self.assertEqual(len(original), 1)
+        self.assertEqual(original.report_snapshot['distance_nm'], 10)
+        operator = new_test_user(self.env, login='sp05_report_operator', groups='mg_logistics_core.group_logistics_user')
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            report.with_user(operator).write({'distance_nm': 12, 'correction_reason': 'Unauthorized'})
+        self.env.user.group_ids += self.env.ref('mg_logistics_core.group_logistics_manager')
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            report.write({'distance_nm': 12})
+        report.write({'distance_nm': 12, 'correction_reason': 'Corrected logbook distance'})
+        records = self.env['mg.voyage.operation.record'].search([('report_id', '=', report.id)], order='revision')
+        self.assertEqual(len(records), 2)
+        self.assertEqual(records[0], original)
+        self.assertEqual(records[0].report_snapshot['distance_nm'], 10)
+        self.assertEqual(records[1].report_snapshot['distance_nm'], 12)
+        self.assertEqual(records[1].note, 'Corrected logbook distance')
+        self.assertEqual(records[1].actor_id, self.env.user)
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            records[0].write({'note': 'Forged'})
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            report.unlink()
+
+    def test_existing_report_baseline_captured_on_first_controlled_correction(self):
+        report = self._report(remarks='Before enhanced control')
+        self.assertFalse(report.revision_record_ids)
+        self.voyage.write({'operation_control_enabled': True})
+        self.env.user.group_ids += self.env.ref('mg_logistics_core.group_logistics_manager')
+        report.write({'remarks': 'After verified correction', 'correction_reason': 'Confirmed by manager'})
+        records = self.env['mg.voyage.operation.record'].search([('report_id', '=', report.id)], order='revision')
+        self.assertEqual(len(records), 2)
+        self.assertEqual(records[0].report_snapshot['remarks'], 'Before enhanced control')
+        self.assertEqual(records[1].report_snapshot['remarks'], 'After verified correction')
+
+    def test_controlled_report_revision_cannot_be_forged(self):
+        self.voyage.write({'operation_control_enabled': True})
+        report = self._report()
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            self.env['mg.voyage.operation.record'].create({'voyage_id': self.voyage.id,
+                'record_type': 'report_revision', 'report_id': report.id,
+                'report_snapshot': {'distance_nm': 999}, 'note': 'Forged revision'})
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            report.write({'revision_record_ids': []})

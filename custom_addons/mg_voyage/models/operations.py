@@ -1,4 +1,5 @@
 """SP05: append-only operational evidence on existing voyages."""
+import json
 from math import isfinite
 
 from odoo import api, fields, models, _
@@ -7,7 +8,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 PLAN_STATES = ('draft', 'planned', 'rejected')
 ACTIVE_STATES = ('ready', 'in_progress', 'suspended')
 MANUAL_TYPES = ('budget', 'forecast', 'exception')
-SERVER_TYPES = ('readiness', 'start', 'leg_start', 'leg_end', 'port_arrive', 'port_depart', 'complete', 'financial_review', 'close', 'reopen')
+SERVER_TYPES = ('readiness', 'start', 'leg_start', 'leg_end', 'port_arrive', 'port_depart', 'complete', 'financial_review', 'close', 'reopen', 'report_revision')
 
 
 class Voyage(models.Model):
@@ -229,12 +230,16 @@ class VoyageOperationRecord(models.Model):
         ('leg_start', 'Leg departure'), ('leg_end', 'Leg arrival'),
         ('port_arrive', 'Port arrival'), ('port_depart', 'Port departure'), ('complete', 'Operational completion'),
         ('financial_review', 'Financial review'), ('close', 'Administrative closure'), ('reopen', 'Reopening'),
+        ('report_revision', 'Operational report revision'),
     ], required=True, index=True)
     revision = fields.Integer(required=True, readonly=True, copy=False)
     recorded_at = fields.Datetime(required=True, readonly=True, copy=False)
     actor_id = fields.Many2one('res.users', required=True, readonly=True, ondelete='restrict', copy=False)
     leg_id = fields.Many2one('mg.voyage.leg', check_company=True, ondelete='restrict')
     port_call_id = fields.Many2one('mg.voyage.port.call', check_company=True, ondelete='restrict')
+    report_id = fields.Many2one('mg.voyage.noon.report', check_company=True, ondelete='restrict', readonly=True, copy=False)
+    report_snapshot = fields.Json(readonly=True, copy=False)
+    report_snapshot_text = fields.Text(compute='_compute_report_snapshot_text')
     analytic_account_id = fields.Many2one('account.analytic.account', check_company=True, readonly=True, ondelete='restrict')
     currency_id = fields.Many2one('res.currency', required=True, readonly=True)
     forecast_start = fields.Datetime()
@@ -244,6 +249,11 @@ class VoyageOperationRecord(models.Model):
     passed = fields.Boolean(readonly=True)
     note = fields.Text(required=True)
     _unique_revision = models.Constraint('UNIQUE(voyage_id, revision)', 'Operational evidence revision must be unique.')
+
+    @api.depends('report_snapshot')
+    def _compute_report_snapshot_text(self):
+        for record in self:
+            record.report_snapshot_text = json.dumps(record.report_snapshot, ensure_ascii=False, indent=2, sort_keys=True) if record.report_snapshot else False
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -291,12 +301,12 @@ class VoyageOperationRecord(models.Model):
             revision=voyage.operation_revision, recorded_at=fields.Datetime.now(), actor_id=self.env.uid,
             analytic_account_id=voyage.analytic_account_id.id, currency_id=voyage.currency_id.id,
             note=note, leg_id=False, port_call_id=False, forecast_start=False, forecast_end=False,
-            budget_revenue=0, budget_cost=0, passed=False)
+            budget_revenue=0, budget_cost=0, passed=False, report_id=False, report_snapshot=False)
         values.update(extra)
         return super(VoyageOperationRecord, self).create([values])
 
     @api.constrains('record_type', 'voyage_id', 'leg_id', 'port_call_id', 'forecast_start',
-                    'forecast_end', 'budget_revenue', 'budget_cost', 'company_id')
+                    'forecast_end', 'budget_revenue', 'budget_cost', 'company_id', 'report_id', 'report_snapshot')
     def _check_evidence_payload(self):
         for rec in self:
             if rec.company_id != rec.voyage_id.company_id:
@@ -306,6 +316,14 @@ class VoyageOperationRecord(models.Model):
                     target.check_access('read')
                     if target.voyage_id != rec.voyage_id:
                         raise ValidationError(_('Evidence target must belong to the same voyage.'))
+            if rec.record_type == 'report_revision':
+                if not rec.report_id or not isinstance(rec.report_snapshot, dict):
+                    raise ValidationError(_('Report revisions require a source report and a payload.'))
+                rec.report_id.check_access('read')
+                if rec.report_id.voyage_id != rec.voyage_id:
+                    raise ValidationError(_('Report revisions must belong to the same voyage.'))
+            elif rec.report_id or rec.report_snapshot:
+                raise ValidationError(_('Report revision data belong only to report evidence.'))
             if rec.leg_id and rec.port_call_id:
                 raise ValidationError(_('Choose a leg or a port call, not both.'))
             if rec.record_type in ('leg_start', 'leg_end') and not rec.leg_id:
@@ -333,6 +351,38 @@ class VoyageOperationRecord(models.Model):
 class VoyageOperationalReport(models.Model):
     _inherit = 'mg.voyage.noon.report'
 
+    correction_reason = fields.Text(copy=False, help='A manager must give a reason for each correction of a controlled voyage report.')
+    revision_record_ids = fields.One2many('mg.voyage.operation.record', 'report_id', copy=False, readonly=True)
+    _sp05_payload_fields = frozenset({
+        'reported_at', 'report_type', 'event_id', 'port_id', 'position_recorded',
+        'latitude', 'longitude', 'sailing_hours', 'distance_nm', 'speed_knots',
+        'fuel_consumed_tonnes', 'rob_tonnes', 'fuel_received_tonnes',
+        'weather_note', 'equipment_note', 'forecast_eta', 'remarks',
+    })
+
+    def _sp05_report_payload(self):
+        self.ensure_one()
+        payload = {}
+        for name in sorted(self._sp05_payload_fields):
+            value = self[name]
+            field = self._fields[name]
+            if field.type == 'many2one':
+                value = value.id or False
+            elif field.type == 'datetime':
+                value = fields.Datetime.to_string(value) if value else False
+            payload[name] = value
+        if self.event_id:
+            self.event_id.check_access('read')
+            payload['event_occurred_at'] = fields.Datetime.to_string(self.event_id.occurred_at)
+            payload['event_type'] = self.event_id.event_type
+        return payload
+
+    def _sp05_capture_report_revision(self, reason):
+        for report in self:
+            report.check_access('read')
+            report.voyage_id._sp05_capture('report_revision', reason,
+                report_id=report.id, report_snapshot=report._sp05_report_payload())
+
     @api.model_create_multi
     def create(self, vals_list):
         defaults = self.default_get(['voyage_id'])
@@ -340,16 +390,37 @@ class VoyageOperationalReport(models.Model):
             vals.get('voyage_id', defaults.get('voyage_id')) for vals in vals_list
             if vals.get('voyage_id', defaults.get('voyage_id'))])
         parents._sp05_lock_operation()
-        return super().create(vals_list)
+        for vals in vals_list:
+            if 'revision_record_ids' in vals or vals.get('correction_reason'):
+                raise AccessError(_('Initial report revisions are generated by the server.'))
+            vals.update(correction_reason=False, revision_record_ids=[])
+        records = super().create(vals_list)
+        records.filtered('voyage_id.operation_control_enabled')._sp05_capture_report_revision(_('Initial operational report.'))
+        return records
 
     def write(self, vals):
         self.check_access('write')
+        if 'revision_record_ids' in vals:
+            raise AccessError(_('Report revision history is server-controlled.'))
         self.mapped('voyage_id')._sp05_lock_operation()
+        controlled = self.filtered('voyage_id.operation_control_enabled')
+        if controlled and (self._sp05_payload_fields & vals.keys() or 'correction_reason' in vals):
+            if not self.env.user.has_group('mg_logistics_core.group_logistics_manager'):
+                raise AccessError(_('Only an operations manager can correct a controlled report.'))
+            if not (vals.get('correction_reason') or '').strip() or not self._sp05_payload_fields & vals.keys():
+                raise ValidationError(_('Supply a correction reason together with the corrected report data.'))
+            controlled.filtered(lambda r: not r.revision_record_ids)._sp05_capture_report_revision(
+                _('Pre-correction baseline of an existing report.'))
+            result = super().write(vals)
+            controlled._sp05_capture_report_revision(vals['correction_reason'])
+            return result
         return super().write(vals)
 
     def unlink(self):
         self.check_access('unlink')
         self.mapped('voyage_id')._sp05_lock_operation()
+        if any(report.voyage_id.operation_control_enabled or report.revision_record_ids for report in self):
+            raise AccessError(_('Controlled reports retain their original identity and revisions.'))
         return super().unlink()
 
 

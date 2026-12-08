@@ -18,6 +18,7 @@ name: MG-MMS SP05 operational reports and cumulative regression
       - 'custom_addons/mg_maritime_audit/**'
       - 'custom_addons/mg_maritime_suite/**'
       - 'scripts/sp04_*'
+      - 'scripts/sp05_*'
       - 'docs/sp04*'
       - 'docs/12_SECURITY_MATRIX.md'
       - 'docs/13_APPROVAL_MATRIX.md'
@@ -87,6 +88,8 @@ jobs:
         run: .venv/bin/python scripts/sp04_concurrency.py
       - name: Independent voyage reservation and leg clock concurrency
         run: .venv/bin/python scripts/sp05_concurrency.py
+      - name: Exact SP04 source to SP05 upgrade rehearsal
+        run: bash scripts/sp05_prior_upgrade.sh
       - name: State target-platform acceptance boundary
         run: |
           echo 'This job executes the cumulative Community19 tests including SP05 reports; inspect the actual outcome.' >> "$GITHUB_STEP_SUMMARY"
@@ -105,4 +108,8 @@ jobs:
             .runtime/sp04-upgrade.log
             .runtime/sp04-concurrency.json
             .runtime/sp05-concurrency.json
+            .runtime/sp05-prior-state.json
+            .runtime/sp05-prior-install.log
+            .runtime/sp05-prior-upgrade.log
+            .runtime/sp05-prior-upgrade.json
           retention-days: 14

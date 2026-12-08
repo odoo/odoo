@@ -33,3 +33,7 @@ For each future slice, first refine its requirement IDs in `docs/requirements.js
 then implement models, rules, workflows, native views, integration, meaningful
 tests and documentation. Do not mark a capability complete because its module
 name appears in the planned dependency graph.
+
+### SP05 acceptance checkpoint (e4bd668)
+- Verified Community19: 279 clean and 279 upgrade methods, no failures or errors; both concurrency harnesses passed.
+- Report correction history and exact SP04 prior-source upgrade rehearsal are added but not verified until CI succeeds. Full bilingual browser review, licensed Enterprise/Odoo.sh and owner acceptance remain open.

@@ -15,3 +15,5 @@ Added four further regression methods (budget analytic links, close/reopen evide
 ## Release candidate corrective action — 2026-12-08
 
 CI runs 48085742942 and 48085743362 failed. The cumulative Odoo log showed two AccessErrors in the budget snapshot and close/reopen test fixtures: the test actor lacked the logistics manager role and the legacy accounting read role. Preserve all production controls. Test budget denial with a restricted operator, then authorized creation. Verify pure maritime close/reopen and legacy denial without posted P&L evidence separately; add a legacy accounting test with native draft then posted journal entries, proving closure and reopening history without bypassing the accounting gate. New CI and dedicated concurrency remain pending.
+
+Verified baseline e4bd668: cumulative and foundation CI succeeded; 279 install and 279 upgrade methods, zero failures/errors. Both concurrency scripts passed. See `docs/sp05_acceptance.md` for remaining acceptance work.
