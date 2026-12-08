@@ -10,6 +10,7 @@ class L10nInPanEntity(models.Model):
     _description = 'Indian PAN Entity'
 
     name = fields.Char(string="PAN", tracking=1, required=True)
+    holder_name = fields.Char(string="Name as per PAN", tracking=1, required=True)
     type = fields.Selection([
         ('a', 'Association of Persons'),
         ('b', 'Body of Individuals'),
