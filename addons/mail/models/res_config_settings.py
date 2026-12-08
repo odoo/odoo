@@ -112,7 +112,7 @@ class ResConfigSettings(models.TransientModel):
     def _save_sfu_client_asset(self, client_source=None):
         Attachment = self.env["ir.attachment"].with_context(website_id=False)
         Asset = self.env["ir.asset"].with_context(active_test=False, website_id=False)
-        source_attachment = Attachment._get_serve_attachment(SFU_CLIENT_SOURCE_URL)
+        source_attachment = Attachment.sudo()._get_serve_attachment(SFU_CLIENT_SOURCE_URL)
         client_asset = self._get_sfu_client_asset()
         source_provided = client_source is not None
         if not source_provided:
@@ -159,7 +159,7 @@ class ResConfigSettings(models.TransientModel):
     def action_open_sfu_client_source(self):
         self.ensure_one()
         Attachment = self.env["ir.attachment"].with_context(website_id=False)
-        source_attachment = Attachment._get_serve_attachment(SFU_CLIENT_SOURCE_URL)
+        source_attachment = Attachment.sudo()._get_serve_attachment(SFU_CLIENT_SOURCE_URL)
         self.sfu_client_source = (source_attachment.raw or b"").decode()
         return {
             "name": self.env._("SFU Client Bundle"),
