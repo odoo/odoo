@@ -7,6 +7,7 @@ from ast import literal_eval
 from collections import defaultdict
 from markupsafe import escape
 from psycopg2 import Error
+from psycopg2.errors import SerializationFailure
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -15,6 +16,10 @@ from odoo.models import TableSQL
 from odoo.tools import SQL
 
 _logger = logging.getLogger(__name__)
+
+# Savepoints a transaction may use to lock quants, well below PostgreSQL's
+# PGPROC_MAX_CACHED_SUBXIDS (64) to avoid subtransaction overflow.
+MAX_LOCK_SAVEPOINTS = 32
 
 
 class StockQuant(models.Model):
@@ -1248,21 +1253,51 @@ class StockQuant(models.Model):
         state = self.env.cr.prerollback.data.setdefault('stock.quant.lock', {
             'locked': set(),
             'unlockable': set(),
+            'savepoints': 0,
+            'contended': False,
         })
         quants = self.filtered(lambda q: q.id not in state['unlockable'])
         if limit:
             if quants[:1].id in state['locked']:
                 return quants[:1]
-            # the quants already locked by this transaction can be locked again
-            locked = quants.try_lock_for_update(allow_referencing=True, limit=limit)
+            locked = quants._try_lock_skipping_conflicts(state, limit)
             skipped = quants[:quants.ids.index(locked.id)] if locked else quants
         else:
+            if state['savepoints'] >= MAX_LOCK_SAVEPOINTS:
+                return self.browse()
             to_lock = quants.filtered(lambda q: q.id not in state['locked'])
-            locked = to_lock.try_lock_for_update(allow_referencing=True)
+            serial = to_lock.filtered(lambda q: q.product_id.tracking == 'serial')
+            locked = serial._try_lock_skipping_conflicts(state) | (to_lock - serial)._try_lock_skipping_conflicts(state)
             skipped = to_lock - locked
         state['locked'].update(locked.ids)
         state['unlockable'].update(skipped.ids)
         return locked
+
+    def _try_lock_skipping_conflicts(self, state, limit=None):
+        """ Lock `self` in a savepoint so a SerializationFailure skips the quants
+        instead of aborting the transaction (delta quants are created instead).
+        Serial-tracked quants keep a plain lock to prevent duplicate serial quants.
+        """
+        if not self:
+            return self
+        if self[0].product_id.tracking == 'serial':
+            return self.try_lock_for_update(allow_referencing=True, limit=limit)
+        if state['contended']:
+            return self.browse()
+        if state['savepoints'] >= MAX_LOCK_SAVEPOINTS:
+            return self.try_lock_for_update(allow_referencing=True, limit=limit)
+        state['savepoints'] += 1
+        query = self._as_query(ordered=limit is not None)
+        query.limit = limit
+        try:
+            # flush=False: the query only reads; log_exceptions=False: conflicts are expected
+            with self.env.cr.savepoint(flush=False):
+                self.env.cr.execute(SQL("%s FOR NO KEY UPDATE SKIP LOCKED", query.select()), log_exceptions=False)
+                locked_ids = {id_ for [id_] in self.env.cr.fetchall()}
+        except SerializationFailure:
+            state['contended'] = True
+            return self.browse()
+        return self.filtered(lambda q: q.id in locked_ids)
 
     @api.model
     def _update_reserved_quantity(self, product_id, location_id, quantity, lot_id=None, package_id=None, owner_id=None, strict=True):
