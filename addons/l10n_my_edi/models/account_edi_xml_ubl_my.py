@@ -540,10 +540,10 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
             line_name = record.name and record.name.replace('\n', ' ')
         else:
             line_name = vals['base_line'].get('line_name', '')
-        if line_name:
-            line_node['cac:Item']['cbc:Description']['_text'] = line_name
-            if not line_node['cac:Item']['cbc:Name']['_text']:
-                line_node['cac:Item']['cbc:Name']['_text'] = line_name
+        if line_name and not line_node['cac:Item']['cbc:Name']['_text']:
+            line_node['cac:Item']['cbc:Name']['_text'] = line_name
+        # The item description (DescriptionOfProductOrService) is mandatory in MyInvois.
+        line_node['cac:Item']['cbc:Description']['_text'] = line_name or line_node['cac:Item']['cbc:Name']['_text']
 
         # When the invoice is sent for the general public (refunding an order in a consolidated invoice/...) the item code
         # must be fixed to 004 (consolidated invoice) even if the product has something else set.
