@@ -298,9 +298,6 @@ export class ProductScreen extends Component {
             false
         );
     }
-    getProductName(product) {
-        return product.name;
-    }
     get barcodeVideoScannerProps() {
         return {
             facingMode: "environment",
@@ -469,10 +466,6 @@ export class ProductScreen extends Component {
     toggleProductMobileScreenDisplayMode() {
         this.pos.ui.stopCameraScan();
         this.pos.ui.toggleProductMobileScreenDisplayMode();
-    }
-
-    getProductImage(product) {
-        return product.getImageUrl();
     }
 
     get searchWord() {
