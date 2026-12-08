@@ -19,6 +19,8 @@ export class ReplaceMediaOption extends BaseOptionComponent {
         return (
             isImageSupportedForStyle(editingElement) &&
             !searchSupportedParentLinkEl(editingElement).matches("a[data-oe-xpath]") &&
+            editingElement.parentElement.closest(".o_savable") &&
+            !editingElement.classList.contains("o_file_box") &&
             !editingElement.classList.contains("media_iframe_video") &&
             !editingElement.closest(".s_social_media") &&
             allowedToCreateLink(editingElement)

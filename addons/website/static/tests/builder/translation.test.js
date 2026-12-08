@@ -926,7 +926,7 @@ describe("translate images", () => {
         await contains(".modal .btn:contains(Ok, never show me this again)").click();
         await contains(":iframe img").click();
         await waitSidebarUpdated();
-        await contains("[data-action-id='translateMediaSrc']").click();
+        await contains("[data-action-id='replaceMedia']").click();
         await contains(".modal .o_existing_attachment_cell .o_button_area").click();
         await waitSidebarUpdated();
         expect("[data-action-id='translateAttribute'][data-action-param='alt'] input").toHaveValue(
@@ -950,7 +950,7 @@ describe("translate images", () => {
         await contains(
             "[data-action-id='translateAttribute'][data-action-param='title'] input"
         ).edit("title translated");
-        await contains("[data-action-id='translateMediaSrc']").click();
+        await contains("[data-action-id='replaceMedia']").click();
         await contains(".modal .o_existing_attachment_cell .o_button_area").click();
         await waitSidebarUpdated();
         expect("[data-action-id='translateAttribute'][data-action-param='alt'] input").toHaveValue(
@@ -968,7 +968,7 @@ describe("translate images", () => {
         await contains(".modal .btn:contains(Ok, never show me this again)").click();
         await contains(":iframe img").click();
         await waitSidebarUpdated();
-        await contains("[data-action-id='translateMediaSrc']").click();
+        await contains("[data-action-id='replaceMedia']").click();
         await contains(".modal .o_existing_attachment_cell .o_button_area").click();
         await waitSidebarUpdated();
         expect(":iframe img.o_modified_image_to_save").toHaveAttribute(
