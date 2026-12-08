@@ -40,9 +40,9 @@
             class="js_cart_lines w-100"
         >
             <div class="mt-5 mb-3"><t t-call="website_sale.empty_cart_svg"/></div>
-            <h5 class="mb-3" style="text-align: center;">
+            <p class="h5 mb-3" style="text-align: center;">
                 Your cart is empty!
-            </h5>
+            </p>
             <p style="text-align: center;">
                 <a href="/shop" class="btn btn-primary">
                     Shop
@@ -321,7 +321,7 @@
             oe_structure="oe_structure">
             <div id="shop_cart" class="col">
                 <div class="d-flex align-items-center mb-3">
-                    <h4 class="mb-0">Order summary</h4>
+                    <h1 class="h4 mb-0">Order summary</h1>
                     <div class="ms-3 border-start ps-2"><t t-call="website_sale.quick_reorder_button"/></div>
                 </div>
                 <div t-if="abandoned_proceed" class="alert alert-info mt8 mb8" role="alert"> <!-- cart already completed or canceled -->
