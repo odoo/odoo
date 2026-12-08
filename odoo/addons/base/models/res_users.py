@@ -211,6 +211,15 @@ class ResUsers(models.Model):
             groups += default_group.implied_ids
         return groups
 
+    @api.model
+    def _default_share(self):
+        """ Value of ``share`` matching the default groups, so new users never
+        keep a NULL ``share`` and the compute only assigns when their groups
+        differ from the defaults. """
+        user_group_id = self.env['ir.model.data']._xmlid_to_res_id('base.group_user', raise_if_not_found=False)
+        default_groups = self._default_groups()
+        return not (user_group_id and user_group_id in (default_groups.ids if default_groups else []))
+
     partner_id = fields.Many2one('res.partner', required=True, ondelete='restrict', bypass_search_access=True, index=True,
         string='Related Partner', help='Partner-related data of the user')
     login = fields.Char(required=True, help="Used to log into the system")
@@ -232,6 +241,7 @@ class ResUsers(models.Model):
     device_ids = fields.One2many('res.device', 'user_id', string='User devices')
     login_date = fields.Datetime(related='log_ids.create_date', string='Latest Login', readonly=False)
     share = fields.Boolean(compute='_compute_share', compute_sudo=True, string='Share User', store=True,
+         default=lambda s: s._default_share(),
          help="External user with limited access, created only for the purpose of sharing data.")
     companies_count = fields.Integer(compute='_compute_companies_count', string="Number of Companies")
     tz_offset = fields.Char(compute='_compute_tz_offset', string='Timezone offset')
@@ -460,8 +470,8 @@ class ResUsers(models.Model):
     def _compute_share(self):
         user_group_id = self.env['ir.model.data']._xmlid_to_res_id('base.group_user')
         internal_users = self.filtered_domain([('all_group_ids', 'in', [user_group_id])])
-        internal_users.share = False
-        (self - internal_users).share = True
+        internal_users.filtered(lambda u: u.share).share = False
+        (self - internal_users).filtered(lambda u: not u.share).share = True
 
     @api.depends('company_id')
     def _compute_companies_count(self):
