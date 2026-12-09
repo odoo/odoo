@@ -1,3 +1,4 @@
+<<<<<<< 5c4ffda08e59547830f0428f955ca4dbc139fe2e
 import {
     Component,
     computed,
@@ -8,6 +9,11 @@ import {
     usePlugin,
     useProps,
 } from "@odoo/owl";
+||||||| 4170fd70b28b669b15ec07164df02a473db6c561
+import { Component, computed, signal, toRaw, types, useProps } from "@odoo/owl";
+=======
+import { Component, computed, signal, toRaw, types, useEffect, useProps } from "@odoo/owl";
+>>>>>>> 2ecaa23d74bd4602f26aa2c31041b54f5bfc6d96
 
 import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
@@ -38,6 +44,7 @@ const COMPACT_BAR_ACTION_IDS = [
     "quick-voice-settings",
 ];
 
+<<<<<<< 5c4ffda08e59547830f0428f955ca4dbc139fe2e
 /** Button to join or leave a call as a pill, which shows its name next to its icon. */
 export class PillCallInlineAction extends InlineAction {
     get classObj() {
@@ -280,11 +287,34 @@ export function getCallControlComponent(params) {
     return CallControlInlineAction;
 }
 
+||||||| 4170fd70b28b669b15ec07164df02a473db6c561
+=======
+/**
+ * Actions that leave the picture-in-picture bar for "More" when its window is too narrow, in order:
+ *
+ *     wide     [mic ^] [camera ^] [share] [hand] [More] [leave]
+ *     step 1   [mic ^] [camera ^] [share] [More] [leave]
+ *     step 2   [mic ^] [camera ^] [More] [leave]
+ *     step 3   [mic] [camera] [More] [leave]
+ *
+ * Each entry is one step. The settings (^) are hidden instead: "More" cannot hold their dropdown.
+ */
+const PIP_FOLDING_ACTION_IDS = [
+    ["raise-hand"],
+    ["share-screen"],
+    ["quick-video-settings", "quick-voice-settings"],
+];
+
+>>>>>>> 2ecaa23d74bd4602f26aa2c31041b54f5bfc6d96
 export class CallActionList extends Component {
     static components = { ActionList };
     static template = "discuss.CallActionList";
 
     more = signal(null);
+    /** How many steps of PIP_FOLDING_ACTION_IDS are taken out of the bar. */
+    pipFoldedCount = signal(0);
+    /** @type {number[]} bar width before each step, e.g. [470, 400]: step 1 is undone from 470px */
+    pipUnfoldedWidths = [];
     root = signal.ref();
 
     setup() {
@@ -315,6 +345,7 @@ export class CallActionList extends Component {
             if (!layoutActions.length) {
                 return null;
             }
+<<<<<<< 5c4ffda08e59547830f0428f955ca4dbc139fe2e
             return this.callActions.more(
                 this.callActionsParams,
                 {
@@ -332,8 +363,28 @@ export class CallActionList extends Component {
                     return this.compactActions(partition);
                 }
                 const other = partition.other.filter(
+||||||| 4170fd70b28b669b15ec07164df02a473db6c561
+            const other = partition.other.filter((a) => !a.tags.includes(ACTION_TAGS.CALL_LAYOUT));
+            const group2 = [];
+            let disconnectGroupIndex = -1;
+            for (const groupActions of partition.group) {
+                const filtered = groupActions.filter(
+=======
+            if (this.env.pipWindow) {
+                const folded = PIP_FOLDING_ACTION_IDS.slice(0, this.pipFoldedCount()).flat();
+                return this.smallScreenActions(partition, {
+                    isInBar: (action) => !folded.includes(action.id),
+                });
+            }
+            const other = partition.other.filter((a) => !a.tags.includes(ACTION_TAGS.CALL_LAYOUT));
+            const group2 = [];
+            let disconnectGroupIndex = -1;
+            for (const groupActions of partition.group) {
+                const filtered = groupActions.filter(
+>>>>>>> 2ecaa23d74bd4602f26aa2c31041b54f5bfc6d96
                     (a) => !a.tags.includes(ACTION_TAGS.CALL_LAYOUT)
                 );
+<<<<<<< 5c4ffda08e59547830f0428f955ca4dbc139fe2e
                 const group2 = [];
                 let disconnectGroupIndex = -1;
                 for (const groupActions of partition.group) {
@@ -360,6 +411,62 @@ export class CallActionList extends Component {
                         disconnectGroupIndex = group2.length;
                     }
                     group2.push(newGroup);
+||||||| 4170fd70b28b669b15ec07164df02a473db6c561
+                const sequenceGroup = filtered[0].sequenceGroup;
+                const hasPipActions = sequenceGroup === 200 && this.props.pipExtraActions;
+                const pipActions = hasPipActions ? this.props.pipExtraActions : [];
+                const maxQuickActions = pipActions.length > 0 ? 1 : 4;
+                const quickActions = filtered.slice(0, maxQuickActions);
+                const moreActions = [...pipActions, ...filtered.slice(maxQuickActions)];
+                const newGroup = moreActions?.length
+                    ? [
+                          ...quickActions,
+                          this.callActions.more(
+                              this.callActionsParams,
+                              {
+                                  actions: moreActions,
+                                  dropdownMenuClass: attClassObjectToString({
+                                      "m-0 mb-1 overflow-x-hidden": true,
+                                      "o-discuss-CallActionList-menu": Boolean(
+                                          this.env.inMeetingView
+                                      ),
+                                  }),
+                                  dropdownPosition: "top-end",
+                                  name: this.MORE,
+                              },
+                              sequenceGroup
+                          ),
+                      ]
+                    : quickActions;
+                if (sequenceGroup >= 300 && disconnectGroupIndex === -1) {
+                    disconnectGroupIndex = group2.length;
+=======
+                const sequenceGroup = filtered[0].sequenceGroup;
+                const quickActions = filtered.slice(0, 4);
+                const moreActions = filtered.slice(4);
+                const newGroup = moreActions?.length
+                    ? [
+                          ...quickActions,
+                          this.callActions.more(
+                              this.callActionsParams,
+                              {
+                                  actions: moreActions,
+                                  dropdownMenuClass: attClassObjectToString({
+                                      "m-0 mb-1 overflow-x-hidden": true,
+                                      "o-discuss-CallActionList-menu": Boolean(
+                                          this.env.inMeetingView
+                                      ),
+                                  }),
+                                  dropdownPosition: "top-end",
+                                  name: this.MORE,
+                              },
+                              sequenceGroup
+                          ),
+                      ]
+                    : quickActions;
+                if (sequenceGroup >= 300 && disconnectGroupIndex === -1) {
+                    disconnectGroupIndex = group2.length;
+>>>>>>> 2ecaa23d74bd4602f26aa2c31041b54f5bfc6d96
                 }
                 // Gather the layout actions (Fullscreen, Adjust view, Picture in Picture) into a "More"
                 // menu placed between Raise Hand and the end-call button.
@@ -392,16 +499,64 @@ export class CallActionList extends Component {
                 this.fullscreenHintPopover.close();
             }
         });
+        useEffect(() => {
+            const el = this.root();
+            if (!el || !this.env.pipWindow) {
+                return;
+            }
+            const { ResizeObserver } = el.ownerDocument.defaultView;
+            const resizeObserver = new ResizeObserver(() => this.fitPipBar());
+            resizeObserver.observe(el);
+            resizeObserver.observe(el.parentElement);
+            return () => resizeObserver.disconnect();
+        });
+    }
+
+    /** Keeps as many actions in the bar as its picture-in-picture window has room for. */
+    fitPipBar() {
+        if (!this.env.pipWindow || this.ui.isSmall) {
+            return;
+        }
+        const barWidth = this.root().offsetWidth;
+        const availableWidth = this.root().parentElement.clientWidth;
+        const foldedCount = this.pipFoldedCount();
+        if (barWidth > availableWidth && foldedCount < PIP_FOLDING_ACTION_IDS.length) {
+            this.pipUnfoldedWidths[foldedCount] = barWidth;
+            this.pipFoldedCount.set(foldedCount + 1);
+        } else if (foldedCount && this.pipUnfoldedWidths[foldedCount - 1] <= availableWidth) {
+            this.pipFoldedCount.set(foldedCount - 1);
+        }
     }
 
     /**
+<<<<<<< 5c4ffda08e59547830f0428f955ca4dbc139fe2e
      * The groups of a compact bar, in bar order. Used on small screens and in the Picture in
      * Picture window, where the wide bar's one menu per group does not fit. Everything folds
      * into a single "More".
+||||||| 4170fd70b28b669b15ec07164df02a473db6c561
+     * The groups of a small screen's bar, in bar order. Everything folds into a single "More": the
+     * wide bar's one menu per group is more chrome than a phone fits.
+=======
+     * The groups of a bar with a single "More", in bar order: a small screen or a picture-in-picture
+     * window has no room for the wide bar's one menu per group.
+>>>>>>> 2ecaa23d74bd4602f26aa2c31041b54f5bfc6d96
      *
      * @param {{ group: Array<Array>, other: Array }} partition
+     * @param {Object} [options]
+     * @param {(action: import("@mail/discuss/call/common/call_actions").CallAction) => boolean} [options.isInBar]
+     *   whether the bar keeps the action, the small screen's ones by default; the others go into
+     *   "More", except the ones opening a dropdown of their own, of no use inside another
      */
+<<<<<<< 5c4ffda08e59547830f0428f955ca4dbc139fe2e
     compactActions(partition) {
+||||||| 4170fd70b28b669b15ec07164df02a473db6c561
+    smallScreenActions(partition) {
+=======
+    smallScreenActions(
+        partition,
+        { isInBar = (action) => SMALL_SCREEN_BAR_ACTION_IDS.includes(action.id) } = {}
+    ) {
+>>>>>>> 2ecaa23d74bd4602f26aa2c31041b54f5bfc6d96
         const barGroups = [];
         const moreGroups = [];
         const joinLeave = [];
@@ -411,9 +566,15 @@ export class CallActionList extends Component {
             for (const action of groupActions) {
                 if (action.tags.includes(ACTION_TAGS.JOIN_LEAVE_CALL)) {
                     joinLeave.push(action);
+<<<<<<< 5c4ffda08e59547830f0428f955ca4dbc139fe2e
                 } else if (COMPACT_BAR_ACTION_IDS.includes(action.id)) {
+||||||| 4170fd70b28b669b15ec07164df02a473db6c561
+                } else if (SMALL_SCREEN_BAR_ACTION_IDS.includes(action.id)) {
+=======
+                } else if (isInBar(action)) {
+>>>>>>> 2ecaa23d74bd4602f26aa2c31041b54f5bfc6d96
                     kept.push(action);
-                } else {
+                } else if (!action.dropdownTrigger) {
                     moved.push(action);
                 }
             }
