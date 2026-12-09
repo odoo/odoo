@@ -18,15 +18,6 @@ class MailMessage(models.Model):
             else:
                 message.channel_id = False
 
-    def _get_with_access(self, mode="read", **kwargs):
-        """Override to allow users/guests to edit their own messages in channels."""
-        valid = super()._get_with_access(mode=mode, **kwargs)
-        if valid < self and mode == "write":
-            valid |= (self - valid).filtered(
-                lambda m: m.channel_id and m.is_current_user_or_guest_author
-            )
-        return valid
-
     def _store_message_fields(self, res: Store.FieldList, **kwargs):
         super()._store_message_fields(res, **kwargs)
         res.many(

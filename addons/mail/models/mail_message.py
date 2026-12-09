@@ -828,6 +828,25 @@ class MailMessage(models.Model):
                             valid |= messages_by_res_id[thread_su.id]
         return self & valid  # keep caller env (sudo), as access is checked
 
+    def _get_with_update_access(self, **kwargs):
+        """ Return messages of self whose content the current user or guest
+        can update, see 'mail.thread._message_update_content'. Messages have
+        to be readable (see '_get_with_access'), then the update rule is given
+        by their document model (see '_filter_messages_with_update_access').
+        This does not depend on write access on messages, updates being done
+        through dedicated tools.
+
+        :param kwargs: access parameters, see '_get_allowed_access_params';
+        """
+        readable = self._get_with_access("read", **kwargs)
+        valid = self.browse()
+        for res_model, messages in readable.grouped("model").items():
+            thread_model = self.env[res_model] if res_model and res_model in self.env else self.env["mail.thread"]
+            if not hasattr(thread_model, "_filter_messages_with_update_access"):  # not a thread
+                thread_model = self.env["mail.thread"]
+            valid |= thread_model._filter_messages_with_update_access(messages, **kwargs)
+        return self & valid  # keep caller env (sudo), as access is checked
+
     @api.model_create_multi
     def create(self, vals_list):
         for values in vals_list:

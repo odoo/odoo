@@ -21,15 +21,6 @@ class PortalThreadController(ThreadController):
                 post_data["author_id"] = partner.id
         return post_data
 
-    @classmethod
-    def _can_edit_message(cls, message, hash=None, pid=None, token=None, **kwargs):
-        if message.model and message.res_id and message.env.user._is_public():
-            thread = request.env[message.model].browse(message.res_id)
-            partner = get_portal_partner(thread, _hash=hash, pid=pid, token=token)
-            if partner and message.author_id == partner:
-                return True
-        return super()._can_edit_message(message, hash=hash, pid=pid, token=token, **kwargs)
-
 
 class PortalWebClientController(WebclientController):
     @store_handler("/mail/chatter_fetch", audience="everyone")

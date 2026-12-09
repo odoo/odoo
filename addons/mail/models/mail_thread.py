@@ -5295,6 +5295,27 @@ class MailThread(models.AbstractModel):
             return thread
         return self.browse()
 
+    @api.model
+    def _filter_messages_with_update_access(self, messages, **kwargs):
+        """ Filter messages of this model whose content the current user or
+        guest can update, see '_message_update_content'. Default rule reserves
+        it to authors and administrators. Override to customize it per model.
+
+        Use 'mail.message._get_with_update_access' instead, as it also checks
+        read access on messages: this method only adds the update rule on top
+        of it. It may be called in sudo mode: user and guest should be taken
+        from environment and context, not from access rights.
+
+        :param <mail.message> messages: readable messages of this model;
+        :param kwargs: access parameters, see '_get_allowed_access_params';
+
+        :return: messages whose content can be updated
+        """
+        if self.env.user._is_admin():
+            return messages
+        # sudo: mail.message - checking authorship of readable messages
+        return messages.filtered(lambda message: message.sudo().is_current_user_or_guest_author)
+
     def _get_customer_portal_message_types(self):
         """Return a list of message types visible in a shared context.
         Override this method to customize visibility for specific models."""
