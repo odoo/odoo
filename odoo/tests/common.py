@@ -1960,6 +1960,7 @@ class ChromeBrowser:
                 'MediaRouter',  # Stop scanning for local Cast or media devices
                 'InterestFeedContentSuggestions',  # Disables the Discover feed on NTP
             ]),
+            '--allow-loopback-in-peer-connection': '',  # Allow loopback WebRTC candidates (between browsers of a test)
             '--ash-no-nudges': '',  # Avoids blue bubble "user education" nudges (eg., "… give your browser a new look", Memory Saver)
             '--propagate-iph-for-testing': '',  # Disable all in-product help (IPH) features
             '--no-default-browser-check': '',  # Bypass the prompt asking to make Chrome the default browser
@@ -2429,10 +2430,17 @@ which leads to stray network requests and inconsistencies."""
     def _wait_code_ok(self, code, timeout, error_checker=None, console_hook=None):
         if timeout:
             timeout *= self.throttling_factor
+        start = time.time()
+        self._run_code(code, timeout, error_checker=error_checker, console_hook=console_hook)
+        # if the runcode was a promise which took some time to execute,
+        # discount that from the timeout
+        self._wait_result(time.time() - start + timeout)
+
+    def _run_code(self, code, timeout, error_checker=None, console_hook=None):
+        """ Evaluate `code` in the page, without waiting for the success signal. """
         self.error_checker = error_checker
         self.console_hook = console_hook
         self._logger.info('Evaluate test code "%s"', code)
-        start = time.time()
         try:
             res = self._websocket_request('Runtime.evaluate', params={
                 'expression': code,
@@ -2446,11 +2454,11 @@ which leads to stray network requests and inconsistencies."""
         if res.get('subtype') == 'error':
             raise ChromeBrowserException("Running code returned an error: %s" % res)
 
+    def _wait_result(self, timeout):
+        """ Wait for the success signal (or a failure) of the code run by `_run_code`. """
         err = ChromeBrowserException("failed")
         try:
-            # if the runcode was a promise which took some time to execute,
-            # discount that from the timeout
-            if self._result.result(time.time() - start + timeout) and not self.had_failure:
+            if self._result.result(timeout) and not self.had_failure:
                 self.chrome_log_level = logging.INFO
                 return
         except CancelledError:
@@ -2852,13 +2860,14 @@ class HttpCase(TransactionCase):
         yield
 
     @contextmanager
-    def allow_requests(self, browser: ChromeBrowser | None = None, all_requests=False):
+    def allow_requests(self, browser: ChromeBrowser | None = None, all_requests=False, browsers=()):
         """
         Allows HTTP requests for the scope of the context.
 
         Params:
             browser (ChromeBrowser | None): if given, add the cookie to the browser.
             all_requests (bool): if True, allows all requests regardless of cookie.
+            browsers (Iterable[ChromeBrowser]): add the cookie to these browsers too.
         """
         with ExitStack() as defer:
             defer.enter_context(release_test_lock())
@@ -2872,8 +2881,8 @@ class HttpCase(TransactionCase):
             else:
                 defer.callback(self.opener.cookies.pop, TEST_CURSOR_COOKIE_NAME, None)
             self.opener.cookies[TEST_CURSOR_COOKIE_NAME] = new_key
-            if browser:
-                browser.set_cookie(
+            for browser_ in filter(None, (browser, *browsers)):
+                browser_.set_cookie(
                     TEST_CURSOR_COOKIE_NAME, self.http_request_key, '/', HOST,
                 )
             yield
@@ -3091,30 +3100,9 @@ class HttpCase(TransactionCase):
             all of them have sent the `success_signal`, and fails once all of
             them are done if any of them failed.
         """
-        if not self.env.registry.loaded:
-            self._logger.warning('HttpCase test should be in post_install only')
-
-        # increase timeout if coverage is running
-        if any(f.filename.endswith('/coverage/execfile.py') for f in inspect.stack()  if f.filename):
-            timeout = timeout * 1.5
-
-        if debug is not False:
-            watch = True
-            timeout = 1e6
-        elif DISABLE_TIMEOUTS:
-            timeout = 1e6
-        if watch:
-            self._logger.warning('watch mode is only suitable for local testing')
-
+        timeout, watch = self._browser_timeout(timeout, watch, debug)
         browser = ChromeBrowser(self, headless=not watch, success_signal=success_signal, debug=debug, name='window0' if windows > 1 else '')
-        with self.collect_stats(stat_name), self.allow_requests(browser=browser), contextlib.ExitStack() as atexit:
-            # Flush and clear the current transaction.  This is useful in case
-            # we make requests to the server, as these requests are made with
-            # test cursors, which uses different caches than this transaction.
-            # Wait for all request before resetting the cursor.
-            atexit.enter_context(flushing_cursor(self.cr))
-            atexit.callback(self._wait_remaining_requests)
-            atexit.enter_context(browser.cleanup)
+        with self.collect_stats(stat_name), self._browser_context([browser]) as atexit:
             all_windows = [browser]
             for index in range(1, windows):
                 window = ChromeBrowser(
@@ -3122,68 +3110,11 @@ class HttpCase(TransactionCase):
                 )
                 atexit.enter_context(window.cleanup)
                 all_windows.append(window)
-            if "bus.bus" in self.env.registry:
-                from odoo.addons.base.models.ir_http import IrHttp  # noqa: PLC0415
-                from odoo.addons.bus.websocket import CloseCode, WebsocketConnectionHandler, _kick_all  # noqa: PLC0415
-
-                atexit.callback(_kick_all, CloseCode.KILL_NOW)
-                original_post_dispatch = IrHttp._post_dispatch
-
-                def post_dispatch_wrapper(_, response):
-                    original_post_dispatch(response)
-                    # Trigger the creation of bus.bus records and notification dispatching
-                    request.env.cr.precommit.run()
-                    request.env.cr.postcommit.run()
-
-                atexit.enter_context(patch.object(IrHttp, "_post_dispatch", classmethod(post_dispatch_wrapper)))
-                atexit.enter_context(patch.object(
-                    WebsocketConnectionHandler, "websocket_allowed", return_value=True
-                ))
-
             self.authenticate(login, login, browser=browser)
-            url = urljoin(self.base_url(), url_path)
-            if watch:
-                parsed = urlsplit(url)
-                qs = dict(parse_qsl(parsed.query))
-                qs['watch'] = '1'
-                if debug is not False:
-                    qs['debug'] = "assets"
-                url = urlunsplit(parsed._replace(query=urlencode(qs)))
-            self._logger.info('Open "%s" in browser', url)
-
-            browser.screencaster.start()
-            if cookies:
-                for name, value in cookies.items():
-                    browser.set_cookie(name, value, '/', HOST)
-
-            cpu_throttling_os = os.environ.get('ODOO_BROWSER_CPU_THROTTLING')  # used by dedicated runbot builds
-            cpu_throttling = int(cpu_throttling_os) if cpu_throttling_os else cpu_throttling
-
-            if cpu_throttling:
-                _logger.log(
-                    logging.INFO if cpu_throttling_os else logging.WARNING,
-                    'CPU throttling mode is only suitable for local testing - '
-                    'Throttling browser CPU to %sx slowdown and extending timeout to %s sec', cpu_throttling, timeout)
-                for window in all_windows:
-                    window.throttle(cpu_throttling)
-
-            # All windows load their page concurrently
-            stopped = [window.navigate_to(url) for window in all_windows]
-            if not ready:
-                wait(stopped, 10)
-
-            # Needed because tests like test01.js (qunit tests) are passing a ready
-            # code = ""
-            not_ready = [
-                window.name or 'browser'
-                for window in all_windows
-                if not window._wait_ready(ready)
-            ]
-            self.assertFalse(
-                not_ready,
-                f'The ready "{ready}" code was always falsy in {", ".join(not_ready)}',
+            self._browser_open(
+                all_windows, url_path, timeout, ready=ready, cookies=cookies,
+                watch=watch, debug=debug, cpu_throttling=cpu_throttling,
             )
-
             error = None
             try:
                 if len(all_windows) == 1:
@@ -3230,20 +3161,115 @@ class HttpCase(TransactionCase):
             f'[{window.name}] {error}' for window, error in errors
         )) from errors[0][1]
 
-    def start_tour(self, url_path, tour_name, step_delay=None, **kwargs):
-        """Wrapper for `browser_js` to start the given `tour_name` with the
-        optional delay between steps `step_delay`. Other arguments from
-        `browser_js` can be passed as keyword arguments."""
+    def _browser_timeout(self, timeout, watch, debug):
+        """ Return the `(timeout, watch)` to use for the browsers of the test. """
+        if not self.env.registry.loaded:
+            self._logger.warning('HttpCase test should be in post_install only')
+
+        # increase timeout if coverage is running
+        if any(f.filename.endswith('/coverage/execfile.py') for f in inspect.stack()  if f.filename):
+            timeout = timeout * 1.5
+
+        if debug is not False:
+            watch = True
+            timeout = 1e6
+        elif DISABLE_TIMEOUTS:
+            timeout = 1e6
+        if watch:
+            self._logger.warning('watch mode is only suitable for local testing')
+        return timeout, watch
+
+    @contextmanager
+    def _browser_context(self, browsers):
+        """ Allow the requests of the given browsers, and close them at the end. Yields the exit
+        stack, to close other windows with them. """
+        with self.allow_requests(browsers=browsers), contextlib.ExitStack() as atexit:
+            # Flush and clear the current transaction.  This is useful in case
+            # we make requests to the server, as these requests are made with
+            # test cursors, which uses different caches than this transaction.
+            # Wait for all request before resetting the cursor.
+            atexit.enter_context(flushing_cursor(self.cr))
+            atexit.callback(self._wait_remaining_requests)
+            for browser in browsers:
+                atexit.enter_context(browser.cleanup)
+            if "bus.bus" in self.env.registry:
+                from odoo.addons.base.models.ir_http import IrHttp  # noqa: PLC0415
+                from odoo.addons.bus.websocket import CloseCode, WebsocketConnectionHandler, _kick_all  # noqa: PLC0415
+
+                atexit.callback(_kick_all, CloseCode.KILL_NOW)
+                original_post_dispatch = IrHttp._post_dispatch
+
+                def post_dispatch_wrapper(_, response):
+                    original_post_dispatch(response)
+                    # Trigger the creation of bus.bus records and notification dispatching
+                    request.env.cr.precommit.run()
+                    request.env.cr.postcommit.run()
+
+                atexit.enter_context(patch.object(IrHttp, "_post_dispatch", classmethod(post_dispatch_wrapper)))
+                atexit.enter_context(patch.object(
+                    WebsocketConnectionHandler, "websocket_allowed", return_value=True
+                ))
+            yield atexit
+
+    def _browser_open(self, browsers, url_path, timeout, ready='', cookies=None, watch=False, debug=False, cpu_throttling=None):
+        """ Open `url_path` in `browsers` (a browser and its windows) at once, and wait for `ready`. """
+        url = urljoin(self.base_url(), url_path)
+        if watch:
+            parsed = urlsplit(url)
+            qs = dict(parse_qsl(parsed.query))
+            qs['watch'] = '1'
+            if debug is not False:
+                qs['debug'] = "assets"
+            url = urlunsplit(parsed._replace(query=urlencode(qs)))
+        self._logger.info('Open "%s" in browser', url)
+
+        browser = browsers[0]
+        browser.screencaster.start()
+        if cookies:
+            for name, value in cookies.items():
+                browser.set_cookie(name, value, '/', HOST)
+
+        cpu_throttling_os = os.environ.get('ODOO_BROWSER_CPU_THROTTLING')  # used by dedicated runbot builds
+        cpu_throttling = int(cpu_throttling_os) if cpu_throttling_os else cpu_throttling
+
+        if cpu_throttling:
+            _logger.log(
+                logging.INFO if cpu_throttling_os else logging.WARNING,
+                'CPU throttling mode is only suitable for local testing - '
+                'Throttling browser CPU to %sx slowdown and extending timeout to %s sec', cpu_throttling, timeout)
+            for window in browsers:
+                window.throttle(cpu_throttling)
+
+        # All windows load their page concurrently
+        stopped = [window.navigate_to(url) for window in browsers]
+        if not ready:
+            wait(stopped, 10)
+
+        # Needed because tests like test01.js (qunit tests) are passing a ready
+        # code = ""
+        not_ready = [
+            window.name or 'browser'
+            for window in browsers
+            if not window._wait_ready(ready)
+        ]
+        self.assertFalse(
+            not_ready,
+            f'The ready "{ready}" code was always falsy in {", ".join(not_ready)}',
+        )
+
+    def _tour_js(self, tour_name, step_delay=None, debug=False):
+        """ Return the `(code, ready)` JavaScript starting the tour `tour_name`. """
         options = {
             'stepDelay': step_delay or 0,
-            'debug': kwargs.get('debug', False),
+            'debug': debug,
         }
-        code = kwargs.pop('code', f"odoo.startTour({tour_name!r}, {json.dumps(options)})")
-        ready = kwargs.pop('ready', f"odoo.isTourReady({tour_name!r})")
-        timeout = kwargs.pop('timeout', 60)
-
         if step_delay is not None:
             self._logger.warning('step_delay is only suitable for local testing')
+        return f"odoo.startTour({tour_name!r}, {json.dumps(options)})", f"odoo.isTourReady({tour_name!r})"
+
+    @contextmanager
+    def _tours_disabled(self):
+        """ Disable the onboarding tours of the users, which would interfere with the tested tours. """
         Users = self.registry['res.users']
 
         def _post_model_setup__(model):
@@ -3253,10 +3279,87 @@ class HttpCase(TransactionCase):
         with patch.object(Users, 'tour_enabled', False),\
                 patch.object(Users, '_post_model_setup__', _post_model_setup__),\
                 patch.object(Users, '_compute_tour_enabled', lambda _: None):
+            yield
+
+    def start_tour(self, url_path, tour_name, step_delay=None, **kwargs):
+        """Wrapper for `browser_js` to start the given `tour_name` with the
+        optional delay between steps `step_delay`. Other arguments from
+        `browser_js` can be passed as keyword arguments."""
+        code, ready = self._tour_js(tour_name, step_delay, kwargs.get('debug', False))
+        code = kwargs.pop('code', code)
+        ready = kwargs.pop('ready', ready)
+        timeout = kwargs.pop('timeout', 60)
+        with self._tours_disabled():
             self.browser_js(
                 url_path=url_path, code=code, ready=ready, timeout=timeout, success_signal="tour succeeded",
                 stat_name=f'start_tour.{tour_name}', **kwargs,
             )
+
+    def start_tours(self, *tours, timeout=60, watch=False, debug=False, cpu_throttling=None):
+        """ Run the `tours` (dicts of `start_tour`'s `url_path`, `tour_name`, optional `login`...) at
+        the same time, each one in its own browser (other params: see `browser_js`). """
+        timeout, watch = self._browser_timeout(timeout, watch, debug)
+        browsers = []
+        try:
+            for tour in tours:
+                browsers.append(ChromeBrowser(
+                    self, headless=not watch, success_signal="tour succeeded", debug=debug,
+                    name=tour['tour_name'],
+                ))
+        except BaseException:
+            for browser in reversed(browsers):
+                browser.cleanup.close()
+            raise
+
+        with self._tours_disabled(), self._browser_context(browsers):
+            # Log in first: `authenticate` and the opened pages share the test cursor.
+            for index, (browser, tour) in enumerate(zip(browsers, tours)):
+                if index:
+                    # Otherwise `authenticate` deletes the session of the previous browser.
+                    self.session = None
+                self.authenticate(tour.get('login'), tour.get('login'), browser=browser)
+
+            codes = []
+            for browser, tour in zip(browsers, tours):
+                code, ready = self._tour_js(tour['tour_name'], tour.get('step_delay'), debug)
+                codes.append(tour.get('code', code))
+                self._browser_open(
+                    [browser], tour['url_path'], timeout, ready=tour.get('ready', ready),
+                    cookies=tour.get('cookies'),
+                    watch=watch, debug=debug, cpu_throttling=cpu_throttling,
+                )
+
+            def has_failed(browser):
+                result = browser._result
+                return result.done() and not result.cancelled() and result.exception() is not None
+
+            deadline = time.time() + timeout * max(browser.throttling_factor for browser in browsers)
+            errors = []
+            for browser, tour, code in zip(browsers, tours, codes):
+                try:
+                    browser._run_code(code, deadline - time.time(), error_checker=tour.get('error_checker'))
+                except ChromeBrowserException as chrome_browser_exception:
+                    errors.append(f"{tour['tour_name']}: {chrome_browser_exception}")
+                    break
+            if not errors:
+                wait(
+                    [browser._result for browser in browsers],
+                    timeout=max(deadline - time.time(), 0),
+                    return_when=concurrent.futures.FIRST_EXCEPTION,
+                )
+                any_failed = any(has_failed(browser) for browser in browsers)
+                for browser, tour in zip(browsers, tours):
+                    if any_failed and not has_failed(browser):
+                        # Probably stuck waiting for a failed tour: only keep what it shows.
+                        browser.take_screenshot()
+                        browser.screencaster.save()
+                        continue
+                    try:
+                        browser._wait_result(max(deadline - time.time(), 0))
+                    except ChromeBrowserException as chrome_browser_exception:
+                        errors.append(f"{tour['tour_name']}: {chrome_browser_exception}")
+            if errors:
+                self.fail("\n\n".join(errors))
 
     def profile(self, **kwargs):
         """

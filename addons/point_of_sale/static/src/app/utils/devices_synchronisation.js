@@ -3,6 +3,7 @@ import { logPosMessage } from "./pretty_console_log";
 import { debounce } from "@web/core/utils/timing";
 
 const CONSOLE_COLOR = "#b56be3";
+const SNOOZED_ORDER_DELAY = 5 * 60 * 1000;
 /**
  * Class representing the synchronization of records.
  * This class handles the setup and management of dynamic (flexible) models
@@ -23,6 +24,7 @@ export default class DevicesSynchronisation {
         this.dynamicModels = new Set(dynamicModels);
         this.staticModels = new Set(staticModels);
         this.orderNotifications = new Map();
+        this.snoozedOrders = new Map();
         this.activeSound = null;
 
         this.pos = posStore;
@@ -35,9 +37,12 @@ export default class DevicesSynchronisation {
 
         // Connect websocket to receive synchronisation notification
         this.pos.data.connectWebSocket("SYNCHRONISATION", this.collect.bind(this));
-        this.pos.data.connectWebSocket("SNOOZE_NOTIFICATION", (orderId) =>
-            this.snoozeNotification(orderId)
-        );
+        this.pos.configNetwork.addMessageHandler("snooze", ({ orderId }) => {
+            if (Number.isInteger(orderId)) {
+                this.rememberSnoozedOrder(orderId);
+                this.snoozeNotification(orderId);
+            }
+        });
     }
 
     /**
@@ -45,7 +50,7 @@ export default class DevicesSynchronisation {
      * @param {Object} order - The order object received from another device.
      */
     displayNotification(order, { message, name, onClick }, sound = "order-receive-tone") {
-        if (this.orderNotifications.has(order.id)) {
+        if (this.orderNotifications.has(order.id) || this.snoozedOrders.has(order.id)) {
             return;
         }
         if (!this.activeSound) {
@@ -59,6 +64,18 @@ export default class DevicesSynchronisation {
             onClose: () => this.snoozeNotification(order.id, true),
         });
         this.orderNotifications.set(order.id, closeNotification);
+    }
+
+    /**
+     * Keeps the order `orderId`, snoozed on another device, from notifying
+     * here for `SNOOZED_ORDER_DELAY`.
+     *
+     * @param {number} orderId
+     */
+    rememberSnoozedOrder(orderId) {
+        clearTimeout(this.snoozedOrders.get(orderId));
+        const timeout = setTimeout(() => this.snoozedOrders.delete(orderId), SNOOZED_ORDER_DELAY);
+        this.snoozedOrders.set(orderId, timeout);
     }
 
     /**
@@ -78,7 +95,7 @@ export default class DevicesSynchronisation {
         this.orderNotifications.delete(orderId);
         closeNotification();
         if (notify) {
-            this.pos.data.call("pos.order", "snooze_notification", [orderId]);
+            this.pos.configNetwork.broadcast({ type: "snooze", orderId });
         }
     }
 

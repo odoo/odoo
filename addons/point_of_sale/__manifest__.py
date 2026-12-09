@@ -184,6 +184,13 @@
             'point_of_sale/static/src/app/utils/payment/payment_interface.js',
         ],
 
+        # WebRTC core assets, also loaded by the customer display
+        'point_of_sale.webrtc': [
+            'point_of_sale/static/src/app/webrtc/core/**/*',
+            'point_of_sale/static/src/app/webrtc/logs/**/*',
+            'point_of_sale/static/src/app/webrtc/webrtc_plugin.js',
+        ],
+
         # Main PoS assets, they are loaded in the PoS UI
         'point_of_sale._assets_pos': [
             'web/static/src/scss/functions.scss',
@@ -275,7 +282,8 @@
             "point_of_sale/static/src/app/components/price_formatter/**/*",
             "point_of_sale/static/src/app/components/validation_animation/**/*",
             "point_of_sale/static/src/app/components/feedback_payment_summary/**/*",
-            "point_of_sale/static/src/app/utils/pretty_console_log.js",
+            ('include', 'point_of_sale.webrtc'),
+            "point_of_sale/static/src/app/webrtc/networks/customer_display/**/*",
         ],
         'point_of_sale.customer_display_assets_dark': [
             ('include', 'point_of_sale.customer_display_assets'),
