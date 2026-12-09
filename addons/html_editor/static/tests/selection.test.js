@@ -1,5 +1,15 @@
 import { describe, expect, getFixture, test } from "@odoo/hoot";
-import { isInViewPort, press, queryFirst, queryOne } from "@odoo/hoot-dom";
+import {
+    click,
+    isInViewPort,
+    manuallyDispatchProgrammaticEvent,
+    pointerDown,
+    pointerUp,
+    press,
+    queryFirst,
+    queryOne,
+    waitFor,
+} from "@odoo/hoot-dom";
 import { animationFrame, tick } from "@odoo/hoot-mock";
 import { Component, signal, xml } from "@odoo/owl";
 import {
@@ -1441,6 +1451,68 @@ describe("Focus changes", () => {
         await press(["Escape"]);
         await animationFrame();
         expect(getContent(el)).toBe("<p>ab[]cd</p>");
+    });
+});
+
+describe("Virtual keyboard", () => {
+    test.tags("mobile");
+    test("leaving the editable with a non-collapsed selection should keep the virtual keyboard closed", async () => {
+        const { el } = await setupEditor("<p>[abc]</p>");
+        el.blur();
+        expect(el).toHaveAttribute("inputmode", "none");
+    });
+
+    test.tags("mobile");
+    test("leaving the editable with a collapsed selection should let the virtual keyboard open", async () => {
+        const { el } = await setupEditor("<p>ab[]c</p>");
+        el.blur();
+        expect(el).not.toHaveAttribute("inputmode");
+    });
+
+    test.tags("mobile");
+    test("a tap in the editable should let the virtual keyboard open again", async () => {
+        const { el } = await setupEditor("<p>ab[]c</p>");
+        el.setAttribute("inputmode", "none");
+        await pointerDown(el);
+        await pointerUp(el);
+        expect(el).not.toHaveAttribute("inputmode");
+    });
+
+    test.tags("mobile");
+    test("scrolling in the editable should keep the virtual keyboard closed", async () => {
+        const { el } = await setupEditor("<p>ab[]c</p>");
+        el.setAttribute("inputmode", "none");
+        await pointerDown(el);
+        await manuallyDispatchProgrammaticEvent(el, "pointercancel");
+        expect(el).toHaveAttribute("inputmode", "none");
+    });
+
+    test.tags("mobile");
+    test("a mouse press in the editable should let the virtual keyboard open again", async () => {
+        const { el } = await setupEditor("<p>ab[]c</p>");
+        el.setAttribute("inputmode", "none");
+        await manuallyDispatchProgrammaticEvent(el, "mousedown");
+        expect(el).not.toHaveAttribute("inputmode");
+    });
+
+    test.tags("mobile");
+    test("a press outside a banner with a non-collapsed selection in it should let the virtual keyboard open", async () => {
+        await setupEditor(
+            `<p>abc</p><div class="o_editor_banner o-contenteditable-false"><div class="o_editor_banner_content o-contenteditable-true"><p>[def]</p></div></div>`
+        );
+        await pointerDown(queryFirst("p"));
+        expect("[inputmode]").toHaveCount(0);
+    });
+
+    test.tags("mobile");
+    test("formatting a selection in a banner should keep the virtual keyboard closed", async () => {
+        const { editor } = await setupEditor(
+            `<div class="o_editor_banner o-contenteditable-false"><div class="o_editor_banner_content o-contenteditable-true"><p>[def]</p></div></div>`
+        );
+        await waitFor(".o-we-toolbar");
+        await click(".o-we-toolbar button[name='bold']");
+        expect(".o_editor_banner_content").toHaveAttribute("inputmode", "none");
+        expect(editor.getContent()).not.toInclude("inputmode");
     });
 });
 
