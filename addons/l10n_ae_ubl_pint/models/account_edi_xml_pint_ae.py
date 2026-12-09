@@ -122,10 +122,9 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         - ibr-138-ae: mandatory on a Summary invoice.
         - ibr-co-19: needs a start or end date.
 
-        Like the CII export: when every line has a start and an end date (account_accountant,
-        optional), the period goes from the earliest start to the latest end, so it contains every
-        line period. Otherwise, it is the delivery date, else the invoice date. The due date is
-        never used: it is a payment deadline, not a period end.
+        From the line periods when every line has one (see `_get_invoice_period_dates`).
+        Otherwise, it is the delivery date, else the invoice date. The due date is never used: it is
+        a payment deadline, not a period end.
 
         https://docs.peppol.eu/poac/ae/pint-ae/trn-invoice/semantic-model/ibg-14/
         """
@@ -138,15 +137,12 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         if not invoice._l10n_ae_has_transaction_type('00010000') and not billing_frequency:
             return
 
-        line_periods = [
-            (line_vals['line_vals']['base_line'].get('deferred_start_date'), line_vals['line_vals']['base_line'].get('deferred_end_date'))
-            for line_vals in self._line_nodes_filter_base_lines(vals)
-        ]
-        if line_periods and all(start_date and end_date for start_date, end_date in line_periods):
-            start_dates, end_dates = zip(*line_periods)
-            start_date, end_date = min(start_dates), max(end_dates)
-        else:
-            start_date = end_date = invoice.delivery_date or invoice.invoice_date
+        base_lines = [sub_vals['line_vals']['base_line'] for sub_vals in self._line_nodes_filter_base_lines(vals)]
+        start_date, end_date = self._get_invoice_period_dates(base_lines)
+        if not start_date:
+            start_date = invoice.delivery_date or invoice.invoice_date
+        if not end_date:
+            end_date = invoice.delivery_date or invoice.invoice_date
         vals['document_node']['cac:InvoicePeriod'].update({
             'cbc:StartDate': {'_text': start_date},
             'cbc:EndDate': {'_text': end_date},
