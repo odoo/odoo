@@ -117,7 +117,7 @@ def gen_deb_package(args, package_files, temp_path):
         # Generate Release.gpg (= signed Release)
         # Options -abs: -a (Create ASCII armored output), -b (Make a detach signature), -s (Make a signature)
         res = subprocess.run(['gpg', '--batch', '--pinentry-mode', 'loopback', '--passphrase-fd', '0', '--default-key', GPGID, '--yes', '-abs', '--no-tty', '-o', 'Release.gpg', 'Release'],
-                             input=GPGPASSPHRASE, cwd=temp_path, capture_output=True, text=True)
+                             input=GPGPASSPHRASE, cwd=temp_path, capture_output=True, text=True, check=False)
         if res.returncode:
             raise SigningError(f"gpg failed to sign the Release file: {res.stderr.strip()}")
         repo_files.append('Release.gpg')
@@ -129,16 +129,16 @@ def gen_deb_package(args, package_files, temp_path):
 # ---------------------------------------------------------
 def rpm_sign(file_name):
     """Sign the rpm package and check that it is signed"""
-    with tempfile.NamedTemporaryFile('w') as passphrase_file:
+    with tempfile.NamedTemporaryFile('w', encoding='utf-8') as passphrase_file:
         passphrase_file.write(GPGPASSPHRASE)
         passphrase_file.flush()
         res = subprocess.run(['rpmsign', '--addsign', '--define', f'_gpg_name {GPGID}',
                               '--define', f'_gpg_sign_cmd_extra_args --batch --pinentry-mode loopback --passphrase-file {passphrase_file.name}',
-                              file_name], capture_output=True, text=True)
+                              file_name], capture_output=True, text=True, check=False)
     if res.returncode:
         raise SigningError(f"rpmsign failed: {res.stderr.strip()}")
     res = subprocess.run(['rpm', '-qp', '--qf', '%|DSAHEADER?{%{DSAHEADER:pgpsig}}:{%|RSAHEADER?{%{RSAHEADER:pgpsig}}:{(none)}|}|', file_name],
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, check=False)
     if res.returncode or res.stdout.strip() in ('', '(none)'):
         raise SigningError(f"{file_name} is not signed after rpmsign: {res.stderr.strip() or res.stdout.strip()}")
 
