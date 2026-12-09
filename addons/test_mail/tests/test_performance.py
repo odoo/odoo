@@ -7,6 +7,7 @@ from unittest.mock import patch
 from odoo import Command, fields
 from odoo.addons.base.tests.common import TransactionCaseWithUserDemo
 from odoo.addons.bus.tests.common import BusResult
+from odoo.addons.mail.models import mail_message as mail_message_module
 from odoo.addons.mail.tests.common import MailCommon, mail_new_test_user
 from odoo.addons.mail.tools.discuss import Store
 from odoo.tests import Form, users, warmup, tagged
@@ -1418,6 +1419,7 @@ class TestMailAccessPerformance(BaseMailPerformance):
     @users('employee')
     @warmup
     def test_message_search(self):
+        self.patch(mail_message_module, "MAX_SEARCH_LIMIT", len(self.messages) + 1)
         self.env.invalidate_all()
         self.env.transaction.invalidate_access_cache()
         # queries
@@ -1427,14 +1429,12 @@ class TestMailAccessPerformance(BaseMailPerformance):
         # recheck condition: 1
         profile = self.profile() if self.warm else nullcontext()
         with self.assertQueryCount(employee=6), profile:
-            found_restriced = self.messages.with_env(self.env).search([
+            found = self.messages.with_env(self.env).search([
                 # 'body' has restricted allow_sudo_search
                 ('model', 'in', self.messages.mapped('model')),
                 ('body', 'ilike', 'Posting on '),
             ])
-        found = self.messages.with_env(self.env).search([('body', 'ilike', 'Posting on ')])
         self.assertEqual(found, self.messages - self.messages_emp_nope)
-        self.assertLessEqual(found_restriced, found)
 
 
 @tagged('mail_performance', 'mail_store', 'post_install', '-at_install')
