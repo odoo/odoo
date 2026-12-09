@@ -8,6 +8,7 @@ import requests
 
 from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.mail.tests.common import MailCommon
+from odoo.addons.mail.tests.common_controllers import MailControllerCommon
 from odoo.addons.mail.tools import link_preview
 from odoo.tests.common import tagged
 
@@ -292,3 +293,49 @@ class TestLinkPreview(MailCommon):
             self.assertEqual(preview.link_preview_id.source_url, self.source_url)
             self.test_partner._message_update_content(message, body="")
             self.assertFalse(message.message_link_preview_ids)
+
+
+@tagged("mail_link_preview", "mail_controller", "-at_install", "post_install")
+class TestLinkPreviewController(MailControllerCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.channel = cls.env["discuss.channel"].create({"group_public_id": None, "name": "Public Channel"})
+        cls.channel._add_members(guests=cls.guest, users=cls.user_employee)
+        # sudo: discuss.channel - posting as guest in a test is acceptable
+        cls.message = cls.channel.with_user(cls.user_public).with_context(guest=cls.guest).sudo().message_post(
+            body=Markup('<a href="https://example.com">Link</a>'),
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
+        cls.link_preview = cls.env["mail.link.preview"].create({"source_url": "https://example.com"})
+
+    def test_link_preview_access(self):
+        """ Adding or hiding link previews updates message content: it is
+        reserved to the author and admins, see '_get_with_update_access'. """
+        LinkPreview = self.registry["mail.link.preview"]
+        for pseudo_user, allowed in (
+            (self.guest, True),
+            (self.user_admin, True),
+            (self.user_employee, False),
+            (self.user_portal, False),
+            (self.user_public, False),
+        ):
+            user, guest = self._authenticate_pseudo_user(pseudo_user)
+            with self.subTest(user=user.name, guest=guest.name):
+                with patch.object(LinkPreview, "_create_from_message_and_notify", autospec=True) as create_mock:
+                    self.make_jsonrpc_request("/mail/link_preview", {"message_id": self.message.id})
+                self.assertEqual(create_mock.call_count, 1 if allowed else 0)
+
+                message_link_preview = self.env["mail.message.link.preview"].create({
+                    "link_preview_id": self.link_preview.id,
+                    "message_id": self.message.id,
+                })
+                self.make_jsonrpc_request(
+                    "/mail/link_preview/hide",
+                    {"message_link_preview_ids": message_link_preview.ids},
+                )
+                message_link_preview.invalidate_recordset()
+                self.assertEqual(message_link_preview.is_hidden, allowed)
+                message_link_preview.unlink()
