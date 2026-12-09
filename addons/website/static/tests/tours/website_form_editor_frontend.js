@@ -242,6 +242,54 @@ registry.category("web_tour.tours").add('website_form_contactus_submit', {
         trigger: '#wrap:has(h1:contains("Thank You!"))',
     },
 ]});
+const fillContactUsButPhoneSteps = [
+    {
+        content: "The phone is prefilled with the visitor's country code",
+        trigger: "input[name=phone]:value(+32)",
+    },
+    {
+        trigger: "input[name=name]",
+        run: "edit John Doe",
+    },
+    {
+        trigger: "input[name=email_from]",
+        run: "edit john@doe.example.com",
+    },
+    {
+        trigger: "input[name=subject]",
+        run: "edit Test",
+    },
+    {
+        trigger: "textarea[name=description]",
+        run: "edit Test",
+    },
+];
+registry.category("web_tour.tours").add("website_form_phone_geoip_prefix", {
+    url: "/contactus",
+    steps: () => [
+    ...fillContactUsButPhoneSteps,
+    {
+        trigger: ".s_website_form_send",
+        run: "click",
+        expectUnloadPage: true,
+    },
+    {
+        trigger: '#wrap:has(h1:contains("Thank You!"))',
+    },
+]});
+registry.category("web_tour.tours").add("website_form_required_phone_geoip_prefix", {
+    url: "/contactus",
+    steps: () => [
+    ...fillContactUsButPhoneSteps,
+    {
+        trigger: ".s_website_form_send",
+        run: "click",
+    },
+    {
+        content: "The required phone holding only the country code is invalid",
+        trigger: "input[name=phone].is-invalid",
+    },
+]});
 registry.category("web_tour.tours").add('website_form_contactus_check_changed_email', {
     url: '/contactus',
     steps: () => [
