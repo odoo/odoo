@@ -61,3 +61,41 @@ test("combo price remains consistent when recomputing prices", async () => {
     expect(order.priceIncl).not.toBe(750);
     expect(order.priceIncl).toBeGreaterThan(0);
 });
+
+test("combo child attribute extra price is kept when recomputing prices", async () => {
+    const store = await setupPosEnv();
+    // "Sprinkles", a `no_variant` value of "Ice Cream" (product 53)
+    store.models["product.template.attribute.value"].get(11).price_extra = 1.4;
+    const comboItem = store.models["product.combo.item"].get(3);
+    comboItem.product_id = store.models["product.product"].get(53);
+    const template = store.models["product.template"].get(7);
+
+    const order = store.addNewOrder();
+    order.setPricelist(false);
+    await store.addLineToOrder(
+        {
+            product_tmpl_id: template,
+            payload: [
+                [
+                    {
+                        combo_item_id: comboItem,
+                        qty: 1,
+                        configuration: { attribute_value_ids: [11] },
+                    },
+                ],
+                [],
+            ],
+            qty: 1,
+        },
+        order
+    );
+    const childLine = order.lines.find((l) => l.combo_item_id?.id === comboItem.id);
+    expect(childLine.price_unit).toBe(101.4);
+    const totalBefore = order.priceIncl;
+
+    // e.g. switching to a preset without pricelist
+    order.setPricelist(false);
+
+    expect(childLine.price_unit).toBe(101.4);
+    expect(order.priceIncl).toBe(totalBefore);
+});
