@@ -241,6 +241,41 @@ export const websiteService = {
             get is404() {
                 return currentMetadata.viewXmlid === "website.page_404";
             },
+            get isUnpublishedPage() {
+                return (
+                    currentMetadata.mainObject?.model === "website.page" &&
+                    currentMetadata.canPublish &&
+                    !currentMetadata.isPublished &&
+                    !currentMetadata.publishOn
+                );
+            },
+            /**
+             * Updates the publication state of the current page and notifies
+             * the components displaying it.
+             *
+             * @param {boolean} isPublished
+             */
+            setPublishedState(isPublished) {
+                currentMetadata.isPublished = isPublished;
+                // The server clears the publication date when publishing.
+                currentMetadata.publishOn = false;
+                websiteSystrayRegistry.trigger("PUBLISHED-UPDATED");
+            },
+            /**
+             * Toggles the publication state of the current content.
+             *
+             * @returns {Promise<boolean>} the new publication state
+             */
+            async togglePublishedState(value) {
+                const { mainObject } = currentMetadata;
+                const args = [[mainObject.id]];
+                if (value !== undefined) {
+                    args.push(value);
+                }
+                const published = await orm.call(mainObject.model, "website_publish_button", args);
+                this.setPublishedState(published);
+                return published;
+            },
             get currentLocation() {
                 const path = decodeURIComponent(this.contentWindow.location.pathname);
                 if (!this.currentWebsite.metadata.translatable) {

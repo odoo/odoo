@@ -106,5 +106,5 @@ class ResUsers(models.Model):
 
     # The model inherits the publishing fields from res.partner, this implements
     # the required method.
-    def website_publish_button(self):
-        return self.partner_id.website_publish_button()
+    def website_publish_button(self, value=None):
+        return self.partner_id.website_publish_button(value)
