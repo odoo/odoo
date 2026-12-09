@@ -78,6 +78,12 @@ class HrEmployee(models.Model):
         related="current_version_id.date_version",
         groups="hr.group_hr_user"
     )
+    all_version_ids = fields.One2many(
+        'hr.version',
+        'employee_id',
+        string='All Employee Records',
+        groups="hr.group_hr_user",
+    )
     version_ids = fields.One2many(
         'hr.version',
         'employee_id',
@@ -85,12 +91,6 @@ class HrEmployee(models.Model):
         domain=[('active', '=', True)],
         groups="hr.group_hr_user",
         ui_required=True
-    )
-    all_version_ids = fields.One2many(
-        'hr.version',
-        'employee_id',
-        string='All Employee Records',
-        groups="hr.group_hr_user",
     )
     versions_count = fields.Integer(string="Employee Records Count", compute='_compute_versions_count', groups="hr.group_hr_user")
     version_company_ids = fields.Many2many(
