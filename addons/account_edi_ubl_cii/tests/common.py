@@ -379,3 +379,16 @@ class TestCiiFacturXCommon(TestUblCiiCommon):
     def subfolders(cls):
         _subfolder_format, subfolder_document, subfolder_country = super().subfolders()
         return 'facturx', subfolder_document, subfolder_country
+
+    def _get_cii_lines_values(self, xml_tree):
+        """ Return the lines of a CII document as tuples (name, quantity, net price, VAT rate, line total). """
+        return [
+            (
+                line.findtext('{*}SpecifiedTradeProduct/{*}Name'),
+                float(line.findtext('{*}SpecifiedLineTradeDelivery/{*}BilledQuantity')),
+                float(line.findtext('{*}SpecifiedLineTradeAgreement/{*}NetPriceProductTradePrice/{*}ChargeAmount')),
+                float(line.findtext('{*}SpecifiedLineTradeSettlement/{*}ApplicableTradeTax/{*}RateApplicablePercent')),
+                float(line.findtext('{*}SpecifiedLineTradeSettlement/{*}SpecifiedTradeSettlementLineMonetarySummation/{*}LineTotalAmount')),
+            )
+            for line in xml_tree.findall('.//{*}IncludedSupplyChainTradeLineItem')
+        ]
