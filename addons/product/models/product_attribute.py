@@ -102,6 +102,24 @@ class ProductAttribute(models.Model):
         if self.display_type == 'multi' and self.number_related_products == 0:
             self.create_variant = 'no_variant'
 
+    @api.onchange('create_variant')
+    def _onchange_create_variant(self):
+        if (
+            self._origin.create_variant
+            and self.create_variant != self._origin.create_variant
+            and self.env['product.template.attribute.line'].with_context(active_test=False).search_count(
+                [('attribute_id', '=', self._origin.id)], limit=1,
+            )
+        ):
+            return {'warning': {
+                'title': _("Warning"),
+                'message': _(
+                    "This attribute was already used on products. Changing its Variants Creation"
+                    " Mode can lead to unexpected behaviors on these products, consider creating"
+                    " a new attribute instead."
+                ),
+            }}
+
     # === CRUD METHODS === #
 
     def write(self, vals):
