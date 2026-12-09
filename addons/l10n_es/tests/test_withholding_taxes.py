@@ -66,3 +66,19 @@ class TestL10nEsWithholdingTaxes(AccountTestInvoicingCommon):
         tax = self.ChartTemplate.ref('account_tax_template_p_irpfnrue19p')
         self.assertIn('EU/EEA', tax.with_context(lang='en_US').description)
         self.assertNotIn('outside', tax.with_context(lang='en_US').description)
+
+    def test_deactivated_withholding_taxes(self):
+        """Withholdings that do not belong in a mod. 130 are created inactive."""
+        for tax_xmlid in (
+            'account_tax_template_s_irpf24',
+            'account_tax_template_p_irpf24',
+        ):
+            with self.subTest(tax=tax_xmlid):
+                self.assertFalse(self.ChartTemplate.ref(tax_xmlid).active)
+        for tax_xmlid in (
+            'account_tax_template_s_irpf1',
+            'account_tax_template_s_irpf2',
+            'account_tax_template_s_irpf19a_activity',
+        ):
+            with self.subTest(tax=tax_xmlid):
+                self.assertTrue(self.ChartTemplate.ref(tax_xmlid).active)
