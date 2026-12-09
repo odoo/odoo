@@ -1542,6 +1542,13 @@ class Base_ImportImport(models.TransientModel):
             res = data
         return res.strip() if trim else res
 
+    def _after_load(self, model, fields, data, result, options, limit=None):
+        """ Hook called after ``model.load(fields, data, limit=limit)``, before
+        the import's savepoint is closed: the loaded records (``result['ids']``)
+        still exist in a test import, which rolls them back afterwards. Keys
+        added to ``result`` are returned by ``execute_import``.
+        """
+
     def execute_import(self, fields, columns, options, dryrun=False):
         """ Actual execution of the import
 
@@ -1597,6 +1604,7 @@ class Base_ImportImport(models.TransientModel):
             )
             import_result = model.load(import_fields, merged_data, limit=import_limit)
             _logger.info('done importing data into model: %s', model._name)
+            self._after_load(model, import_fields, merged_data, import_result, options, limit=import_limit)
 
             import_savepoint.close(rollback=dryrun)
         finally:
