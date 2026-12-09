@@ -346,3 +346,36 @@ class TestSelfOrderController(SelfOrderCommonTest):
         self.assertFalse(data['lines'])
         self.assertEqual(victim_line.qty, 1)
         self.assertEqual(victim_line.order_id, victim_order)
+
+    def test_kiosk_order_total_unrounded_pricelist_price(self):
+        tax10 = self.env['account.tax'].create({'name': 'Tax 10%', 'amount': 10})
+        self.cola.write({'list_price': 10.15, 'taxes_id': [Command.set(tax10.ids)]})
+        pricelist = self.env['product.pricelist'].create({
+            'name': 'Half price',
+            'item_ids': [Command.create({'compute_price': 'percentage', 'percent_price': 50})],
+        })
+        self.pos_config.write({
+            'self_ordering_mode': 'kiosk',
+            'use_presets': False,
+            'use_pricelist': True,
+            'pricelist_id': pricelist.id,
+            'available_pricelist_ids': [Command.set(pricelist.ids)],
+        })
+        self.pos_config.with_user(self.pos_user).open_ui()
+
+        data = self.make_request_to_controller('/pos-self-order/process-order/kiosk', {
+            'access_token': self.pos_config.access_token,
+            'table_identifier': None,
+            'order': {
+                'uuid': '61f8181c-18e1-4b83-8a7b-21224750fe30',
+                'session_id': self.pos_config.current_session_id.id,
+                'amount_total': 0,
+                'amount_paid': 0,
+                'amount_tax': 0,
+                'amount_return': 0,
+                'lines': [[0, 0, {'product_id': self.cola.id, 'qty': 1, 'price_unit': 5.075}]],
+            },
+        })
+        # 5.075 rounded per line: 5.08 + 0.51 tax, as on the invoice
+        order = self.env['pos.order'].browse(data['pos.order'][0]['id'])
+        self.assertEqual(order.amount_total, 5.59)

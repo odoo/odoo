@@ -28,14 +28,10 @@ class PosSelfOrderController(http.Controller):
         if any(currency.compare_amounts(line.price_subtotal_incl, 0) < 0 for line in order_ids.lines):
             raise UserError(self.env._("Invalid product configuration"))
 
-        amount_total, amount_untaxed = self._get_order_prices(order_ids.lines)
-        order_ids.write({
-            'state': 'paid' if amount_total == 0 else 'draft',
-            'amount_tax': amount_total - amount_untaxed,
-            'amount_total': amount_total,
-        })
+        amount_total = order_ids.amount_total
 
         if amount_total == 0:
+            order_ids.state = 'paid'
             order_ids._process_saved_order(False)
             order_ids._send_self_order_receipt()
 
