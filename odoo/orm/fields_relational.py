@@ -475,10 +475,13 @@ class Many2one(_Relational['IdType']):
 
     def _update_inverses(self, records: BaseModel, value):
         """ Add `records` to the cached values of the inverse fields (o2m) of `self`. """
-        if value is None:
+        if value is None or not (inverse_fields := records.pool.field_inverses[self]):
             return
         corecord = self.convert_to_record(value, records)
-        for invf in records.pool.field_inverses[self]:
+        if corecord.id:
+            # the inverse of a real record only contains real records
+            records = records.filtered('id')
+        for invf in inverse_fields:
             valid_records = records.filtered_domain(invf.get_comodel_domain(corecord))
             if not valid_records:
                 continue
