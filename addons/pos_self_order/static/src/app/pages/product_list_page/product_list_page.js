@@ -10,6 +10,7 @@ import { CancelPopup } from "@pos_self_order/app/components/cancel_popup/cancel_
 import { useCategoryScrollSpy } from "../../utils/category_scrollspy_hook";
 import { useDraggableScroll } from "../../utils/scroll_dnd_hook";
 import { scrollItemIntoViewX } from "../../utils/scroll";
+import { flyToCart } from "../../utils/ui_animations";
 import { useScrollShadow, useHorizontalScrollShadow } from "../../utils/scroll_shadow_hook";
 
 let savedScrollTop = 0;
@@ -79,12 +80,25 @@ export class ProductListPage extends Component {
             if (this.productListRef()) {
                 this.productListRef().scrollTop = savedScrollTop;
             }
+            this.flyAddedProductToCart();
         });
 
         onWillUnmount(() => {
             this.selfOrder.currentCategory = this.state.selectedCategory;
             savedScrollTop = this.productListRef()?.scrollTop || 0;
         });
+    }
+
+    flyAddedProductToCart() {
+        const productTmplId = this.selfOrder.productTmplIdToFlyToCart;
+        if (!productTmplId) {
+            return;
+        }
+        this.selfOrder.productTmplIdToFlyToCart = null;
+        const productEl = this.productListRef().querySelector(
+            `[data-product-tmpl-id="${productTmplId}"] .o_self_product_card`
+        );
+        flyToCart(productEl);
     }
 
     get showBackButton() {

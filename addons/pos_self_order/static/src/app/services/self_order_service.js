@@ -76,6 +76,7 @@ export class SelfOrder {
         this.availableCategories = [];
         this.snoozeTracker = new SnoozeTracker();
         this.pendingComboConversion = null;
+        this.productTmplIdToFlyToCart = null;
 
         this.env.utils = {
             roundCurrency: (amount) => this.currency.round(amount),
