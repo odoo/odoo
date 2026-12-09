@@ -20,3 +20,7 @@ class PosConfig(models.Model):
             ]
 
         return data
+
+    def _is_payment_edit_locked(self):
+        # A Veri*Factu record is created for the paid order, the edit would bypass it
+        return self.l10n_es_edi_verifactu_required or super()._is_payment_edit_locked()

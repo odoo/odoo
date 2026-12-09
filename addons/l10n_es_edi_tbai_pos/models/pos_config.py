@@ -17,3 +17,7 @@ class PosConfig(models.Model):
             ]
 
         return data
+
+    def _is_payment_edit_locked(self):
+        # The paid order is posted to TicketBAI, the edit would add a refund and a copy to the chain
+        return self.company_id.l10n_es_tbai_is_enabled or super()._is_payment_edit_locked()

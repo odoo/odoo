@@ -59,6 +59,7 @@ class PosPayment(models.Model):
     uuid = fields.Char(string='Uuid', readonly=True, default=lambda self: str(uuid4()), copy=False)
     qr_code = fields.Char(string='QR Code', readonly=True, copy=False)
     is_forced = fields.Boolean(string='Is this payment forced?', default=False)
+    is_edit_locked = fields.Boolean(compute='_compute_is_edit_locked')
 
     _unique_uuid = models.Constraint('unique (uuid)', 'A payment with this uuid already exists')
 
@@ -78,6 +79,19 @@ class PosPayment(models.Model):
         # It is defined here rather than in `pos_self_order` so that
         # the payment terminal modules don't need to depend on it.
         return []
+
+    def _compute_is_edit_locked(self):
+        for payment in self:
+            # Payments being added in the form aren't processed yet
+            payment.is_edit_locked = bool(payment._origin) and payment._origin._is_edit_locked()
+
+    def _is_edit_locked(self):
+        """Whether the money of this payment was processed by a payment provider (terminal, QR
+        code, cash machine), which wouldn't follow an edit. Such a payment can't be removed or
+        changed when editing a paid order, and its order can't be edited once printed.
+        """
+        self.ensure_one()
+        return bool(self.payment_method_id.payment_provider)
 
     @api.depends('amount', 'currency_id')
     def _compute_display_name(self):

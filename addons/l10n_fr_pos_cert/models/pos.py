@@ -23,6 +23,10 @@ class PosConfig(models.Model):
                     config.current_session_id._check_session_timing()
         return super().open_ui()
 
+    def _is_payment_edit_locked(self):
+        # The orders are inalterable and hashed, the edit would alter a hashed order
+        return self.company_id._is_accounting_unalterable() or super()._is_payment_edit_locked()
+
 
 class PosSession(models.Model):
     _inherit = 'pos.session'

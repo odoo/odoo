@@ -111,9 +111,13 @@ test("printWithFallback shows the retry popup when the printer has no instance",
 
 test("printWeb gives the focus back to the POS window after printing", async () => {
     const store = await setupPosEnv();
+    store.config.update({ receipt_printer_ids: [] });
     const iframe = document.createElement("iframe");
     getFixture().appendChild(iframe);
     patchWithCleanup(store.ticketPrinter, {
+        async generateIframe() {
+            return iframe;
+        },
         _print() {
             expect.step(document.activeElement === iframe ? "print from iframe" : "print");
         },
@@ -121,4 +125,16 @@ test("printWeb gives the focus back to the POS window after printing", async () 
     store.ticketPrinter.printWeb(iframe);
     expect.verifySteps(["print from iframe"]);
     expect(document.activeElement).not.toBe(iframe);
+
+    // Receipt without printer nor web fallback: not counted as printed
+    const order = await getFilledOrder(store);
+    let result = await store.ticketPrinter.printOrderReceipt({ order, webFallback: false });
+    expect(result.successful).toBe(false);
+    expect(order.nb_print).toBe(0);
+    expect.verifySteps([]);
+    // Printed (or saved as PDF) from the browser dialog: counted as printed
+    result = await store.ticketPrinter.printOrderReceipt({ order });
+    expect(result.successful).toBe(true);
+    expect(order.nb_print).toBe(1);
+    expect.verifySteps(["print from iframe"]);
 });
