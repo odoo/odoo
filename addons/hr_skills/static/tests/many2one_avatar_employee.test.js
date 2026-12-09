@@ -1,15 +1,21 @@
 import { click, contains, start, startServer } from "@mail/../tests/mail_test_helpers";
 import { mountView, onRpc } from "@web/../tests/web_test_helpers";
 import { describe, expect, test } from "@odoo/hoot";
-import { queryAttribute } from "@odoo/hoot-dom";
+import { queryAllTexts, queryAttribute } from "@odoo/hoot-dom";
+import { mockDate } from "@odoo/hoot-mock";
 import { defineHrSkillModels } from "@hr_skills/../tests/hr_skills_test_helpers";
 
 describe.current.tags("desktop");
 defineHrSkillModels();
 
 test("many2one_avatar_employee widget in kanban view with skills on avatar card", async () => {
+    mockDate("2025-02-02T00:30:00", -8);
     const pyEnv = await startServer();
-    const [java, tigrinya] = pyEnv["hr.skill"].create([{ name: "Java" }, { name: "Tigrinya" }]);
+    const [regular, expiredCert, renewedCert, expiresToday] = pyEnv["hr.skill"].create(
+        ["Regular", "Expired certification", "Renewed certification", "Expires today"].map(
+            (name) => ({ name })
+        )
+    );
     const pierrePid = pyEnv["res.partner"].create({ name: "Pierre" });
     const pierreUid = pyEnv["res.users"].create({ name: "Pierre", partner_id: pierrePid });
     const pierreEid = pyEnv["hr.employee"].create({
@@ -17,13 +23,22 @@ test("many2one_avatar_employee widget in kanban view with skills on avatar card"
         user_id: pierreUid,
         user_partner_id: pierrePid,
     });
-    const [javaForPierre, tigrinyaForPierre] = pyEnv["hr.employee.skill"].create([
-        { employee_id: pierreEid, skill_id: java },
-        { employee_id: pierreEid, skill_id: tigrinya },
-    ]);
+    const skillVersions = [
+        [regular, false, "2025-02-01", "Regular old version"],
+        [expiredCert, true, "2025-01-20", "Latest expired certification A"],
+        [renewedCert, true, "2025-02-01", "Renewed certification old version"],
+        [expiresToday, false, "2025-02-02", "Expires today"],
+        [expiredCert, true, "2024-12-31", "Older expired certification"],
+        [regular, false, false, "Regular current version"],
+        [renewedCert, true, "2025-03-01", "Renewed certification current version"],
+        [expiredCert, true, "2025-01-20", "Latest expired certification B"],
+    ];
+    const skillIds = pyEnv["hr.employee.skill"].create(
+        skillVersions.map(([skill_id]) => ({ employee_id: pierreEid, skill_id }))
+    );
     pyEnv["hr.employee.public"].create({
         name: "Pierre",
-        employee_skill_ids: [javaForPierre, tigrinyaForPierre],
+        employee_skill_ids: skillIds,
     });
     pyEnv["m2o.avatar.employee"].create([{ employee_id: pierreEid }]);
     await start();
@@ -42,6 +57,21 @@ test("many2one_avatar_employee widget in kanban view with skills on avatar card"
         }));
         return result;
     });
+    onRpc("hr.employee.skill", "read", ({ args: [ids, fields] }) =>
+        ids.map((id) => {
+            const [skill, is_certification, valid_to, display_name] =
+                skillVersions[skillIds.indexOf(id)];
+            const row = {
+                id,
+                skill_id: [skill, "Skill"],
+                is_certification,
+                valid_to,
+                display_name,
+                color: 0,
+            };
+            return Object.fromEntries(["id", ...fields].map((field) => [field, row[field]]));
+        })
+    );
     await mountView({
         type: "kanban",
         resModel: "m2o.avatar.employee",
@@ -60,5 +90,13 @@ test("many2one_avatar_employee widget in kanban view with skills on avatar card"
     ).toBe(`/web/image/hr.employee/${pierreEid}/avatar_128`);
     await click(".o_kanban_record .o_m2o_avatar > img");
     await contains(".o_avatar_card");
-    await contains(".o_avatar_card .o_employee_skills_tags > .o_tag", { count: 2 });
+    const tags = ".o_avatar_card .o_employee_skills_tags > .o_tag";
+    await contains(tags, { count: 5 });
+    expect(queryAllTexts(tags)).toEqual([
+        "Latest expired certification A",
+        "Expires today",
+        "Regular current version",
+        "Renewed certification current version",
+        "Latest expired certification B",
+    ]);
 });
