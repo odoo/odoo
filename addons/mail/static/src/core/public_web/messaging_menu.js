@@ -40,9 +40,12 @@ export class MessagingMenu extends Component {
     onClickThread(isMarkAsRead, thread, message) {
         if (!isMarkAsRead) {
             if (message?.needaction && message.message_type === "user_notification") {
-                this.store.inbox.highlightMessage = message;
-                this.store.inbox.open();
-                return;
+                if (!thread.has_mail_thread) {
+                    this.store.inbox.highlightMessage = message;
+                    this.store.inbox.open();
+                    return;
+                }
+                this.markAsRead(thread);
             }
             thread.open({ focus: true, fromMessagingMenu: true, bypassCompact: true });
             this.dropdown.close();

@@ -1385,7 +1385,7 @@ test("ensure messaging menu shows standalone inbox messages", async () => {
     await contains(".o-mail-Message-textContent", { text: "Message with needaction" });
 });
 
-test("user notification from inbox redirect to discuss inbox", async () => {
+test("user notification with thread opens the record and is marked as read", async () => {
     const pyEnv = await startServer();
     const messageId = pyEnv["mail.message"].create({
         body: "Hello world!",
@@ -1403,6 +1403,55 @@ test("user notification from inbox redirect to discuss inbox", async () => {
     await start();
     await click(".o_menu_systray i[aria-label='Messages']");
     await click(".o-mail-NotificationItem .o-mail-NotificationItem-text:text('You: Hello world!')");
+    await contains(".o-mail-Chatter");
+    await click(".o_menu_systray i[aria-label='Messages']");
+    await contains(".o-mail-NotificationItem-text:text('You: Hello world!')", { count: 0 });
+    await contains(".o-mail-MessagingMenu-counter", { count: 0 });
+});
+
+test("user notification without thread redirects to discuss inbox and are not cleared", async () => {
+    const pyEnv = await startServer();
+    // res.users mock does not inherit mail.thread: no chatter to open
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello world!",
+        message_type: "user_notification",
+        model: "res.users",
+        needaction: true,
+        res_id: serverState.userId,
+    });
+    pyEnv["mail.notification"].create({
+        mail_message_id: messageId,
+        notification_status: "sent",
+        notification_type: "inbox",
+        res_partner_id: serverState.partnerId,
+    });
+    await start();
+    await click(".o_menu_systray i[aria-label='Messages']");
+    await click(".o-mail-NotificationItem .o-mail-NotificationItem-text:text('You: Hello world!')");
     await contains(".o-mail-DiscussContent-threadName[title='Inbox']");
     await contains(".o-mail-Message.o-highlighted .o-mail-Message-body:text('Hello world!')");
+    await contains(".o-mail-Chatter", { count: 0 });
+    // send another message to ensure the counter was not cleared
+    const newMessageId = pyEnv["mail.message"].create({
+        body: "Hello again!",
+        message_type: "user_notification",
+        model: "res.partner",
+        needaction: true,
+        res_id: serverState.partnerId,
+    });
+    pyEnv["mail.notification"].create({
+        mail_message_id: newMessageId,
+        notification_status: "sent",
+        notification_type: "inbox",
+        res_partner_id: serverState.partnerId,
+    });
+    const [partner] = pyEnv["res.partner"].read(serverState.partnerId);
+    pyEnv["bus.bus"]._sendone(partner, "mail.message/inbox", {
+        message_id: newMessageId,
+        store_data: new mailDataHelpers.Store(
+            pyEnv["mail.message"].browse(newMessageId),
+            makeKwArgs({ for_current_user: true, add_followers: true })
+        ).get_result(),
+    });
+    await contains(".o-mail-MessagingMenu-counter", { text: "2" });
 });
