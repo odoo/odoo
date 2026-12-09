@@ -26,7 +26,7 @@ test("many2one_avatar_employee widget in kanban view with skills on avatar card"
     ]);
     createPublicEmployee(pyEnv, {
         name: "Pierre",
-        employee_skill_ids: [javaForPierre, tigrinyaForPierre],
+        current_employee_skill_ids: [javaForPierre, tigrinyaForPierre],
     });
     pyEnv["m2o.avatar.employee"].create([{ employee_id: pierreEid }]);
     await start();

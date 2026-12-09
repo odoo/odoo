@@ -7,7 +7,7 @@ patch(HrEmployee.prototype, {
     _get_store_avatar_card_fields() {
         return [
             ...super._get_store_avatar_card_fields(...arguments),
-            mailDataHelpers.Store.many("employee_skill_ids", ["color", "display_name"]),
+            mailDataHelpers.Store.many("current_employee_skill_ids", ["color", "display_name"]),
         ];
     },
 });
