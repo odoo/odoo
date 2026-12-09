@@ -1268,6 +1268,49 @@ test("Closing PiP natively with mic warning, leaving, then rejoining, generates 
     await waitFor(".o-discuss-Call:count(1)");
 });
 
+test("Picture in Picture fits its call bar to the window with a single More", async () => {
+    const { popoutIframe } = mockPipWindow();
+    await startCallWithRecordingPermissions();
+    await click(".o-mail-ActionList-button[name='more-action:call-layout']");
+    await click(".o-dropdown-item[name='picture-in-picture']");
+    const target = popoutIframe.contentDocument;
+    const root = target.body;
+    const bar = ".o-mail-Meeting .o-discuss-CallActionList-bar";
+    const more = `${bar} [name='more-action:compact-more']`;
+    popoutIframe.style.width = "1200px";
+    await waitFor(`${bar} [name='camera-on']`, { root });
+    await waitFor(`${bar} [name='share-screen']`, { root });
+    await waitFor(`${bar} [name='raise-hand']`, { root });
+    await waitFor(more, { root });
+    await waitForNone(`${bar} [name='more-action:call-layout']`, { root });
+    await click(more, { target });
+    await waitFor(".o-dropdown--menu [name='meeting-chat']", { root });
+    await waitFor(".o-dropdown--menu [name='record-call']", { root });
+    await click(more, { target });
+    // The call actions are centered between two spacers of the same width.
+    const spacer = queryFirst(".o-mail-Meeting-bar > :first-child", { root });
+    popoutIframe.style.width = `${1200 - 2 * spacer.offsetWidth - 10}px`;
+    await waitForNone(`${bar} [name='raise-hand']`, { root });
+    await waitFor(`${bar} [name='share-screen']`, { root });
+    popoutIframe.style.width = "200px";
+    await waitForNone(`${bar} [name='quick-voice-settings']`, { root });
+    await waitForNone(`${bar} [name='quick-video-settings']`, { root });
+    await waitForNone(`${bar} [name='share-screen']`, { root });
+    await waitFor(`${bar} [name='mute']`, { root });
+    await waitFor(`${bar} [name='camera-on']`, { root });
+    await click(more, { target });
+    await waitFor(".o-dropdown--menu [name='share-screen']", { root });
+    await waitFor(".o-dropdown--menu [name='raise-hand']", { root });
+    await waitForNone(".o-dropdown--menu [name='quick-voice-settings']", { root });
+    await waitForNone(".o-dropdown--menu [name='quick-video-settings']", { root });
+    await click(more, { target });
+    popoutIframe.style.width = "1200px";
+    await waitFor(`${bar} [name='quick-voice-settings']`, { root });
+    await waitFor(`${bar} [name='quick-video-settings']`, { root });
+    await waitFor(`${bar} [name='share-screen']`, { root });
+    await waitFor(`${bar} [name='raise-hand']`, { root });
+});
+
 test("Systray icon shows latest action", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
@@ -3388,6 +3431,7 @@ test("camera turns on without blur when the blur model fails", async () => {
 
 test("PiP call controls have a single More, without layout actions nor Advanced Settings", async () => {
     const { popoutIframe } = mockPipWindow();
+    popoutIframe.style.width = "1200px";
     await startCallWithRecordingPermissions();
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
     await contains(".o-dropdown-item[name='picture-in-picture']:count(1)").click();
@@ -3398,9 +3442,7 @@ test("PiP call controls have a single More, without layout actions nor Advanced 
         target: popoutIframe.contentDocument,
     });
     const target = popoutIframe.contentDocument;
-    await mailContains(".o-dropdown-item", { count: 5, target });
-    await mailContains(".o-dropdown-item:has(:text('Share Screen'))", { target });
-    await mailContains(".o-dropdown-item:has(:text('Raise Hand'))", { target });
+    await mailContains(".o-dropdown-item", { count: 3, target });
     await mailContains(".o-dropdown-item:has(:text('Copy Invite Link'))", { target });
     await mailContains(".o-dropdown-item:has(:text('Chat'))", { target });
     await mailContains(".o-dropdown-item:has(:text('Start recording'))", { target });
