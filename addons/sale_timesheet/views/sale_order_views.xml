@@ -16,10 +16,7 @@
                     groups="hr_timesheet.group_hr_timesheet_user"
                 >
                     <div class="o_stat_info">
-                        <span class="o_stat_value">
-                            <field name="timesheet_total_duration" class="mr4"/>
-                            <field name="timesheet_encode_uom_id" options="{'no_open': True}"/>
-                        </span>
+                        <field name="timesheet_total_duration" widget="timesheet_uom" options="{'with_label': True}" class="o_stat_value"/>
                         <span class="o_stat_text">Recorded</span>
                     </div>
                 </button>
