@@ -844,17 +844,39 @@ class TestMailMessageAccess(MessageAccessCommon):
             user_notification.message_type = 'comment'
 
     @mute_logger('odoo.addons.base.models.ir_access')
-    def test_access_write_portal_notification(self):
-        """ Test updating message notification content as portal user """
+    def test_access_write_portal(self):
+        """ Portal users cannot update messages directly, whatever their access
+        on the document or the message: updates go through dedicated tools
+        (see '_message_update_content'). """
         self.record_followers.message_subscribe(self.user_portal.partner_id.ids)
-        test_record = self.record_followers.with_user(self.user_portal)
-        test_record.fetch(['name'])
-        with self.assertRaises(AccessError):
-            test_record.with_user(self.user_portal_2).fetch(['name'])
-        message = test_record.message_ids[0].with_user(self.user_portal)
-        message.write({'body': 'Updated'})
-        with self.assertRaises(AccessError):
-            message.with_user(self.user_portal_2).fetch(['subject'])
+        for msg, msg_vals, reason in [
+            # document based
+            (self.record_portal.message_ids[0], {}, 'W Access on record'),
+            (self.record_followers.message_ids[0], {}, 'Follower'),
+            # author
+            (self.record_portal.message_ids[1], {
+                'author_id': self.user_portal.partner_id.id,
+            }, 'Author'),
+            # Recipients To
+            (self.record_admin.message_ids[0], {
+                'partner_ids': [(4, self.user_portal.partner_id.id)],
+            }, 'Recipients To'),
+            # notified
+            (self.record_admin.message_ids[1], {
+                'notification_ids': [(0, 0, {
+                    'res_partner_id': self.user_portal.partner_id.id,
+                })],
+            }, 'Notified'),
+        ]:
+            with self.subTest(msg=msg, reason=reason):
+                if msg_vals:
+                    msg.write(msg_vals)
+                msg_asportal = msg.with_user(self.user_portal)
+                msg_asportal.fetch(['body'])
+                with self.assertRaises(AccessError):
+                    msg_asportal.write({'body': 'Updated'})
+                with self.assertRaises(AccessError):
+                    msg_asportal.write({'is_internal': True})
 
     # ------------------------------------------------------------
     # PIN
