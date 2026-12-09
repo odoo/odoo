@@ -89,7 +89,7 @@ registerThreadAction("remove-from-favorites", {
     sequenceGroup: 20,
 });
 registerThreadAction("notification-settings", {
-    condition: ({ channel, store }) => channel && store.self_user,
+    condition: ({ channel, store }) => channel && store.self_user && !channel.isTransient,
     icon: ({ channel }) =>
         channel?.self_member_id?.mute_until_dt ? "notifications_off" : "notifications",
     iconClass: ({ channel }) =>
