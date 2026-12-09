@@ -737,7 +737,7 @@ class StockMoveLine(models.Model):
             affected_pickings._check_entire_pack()
 
     def action_send_recall_email(self):
-        move_lines = self.filtered('picking_partner_id')
+        move_lines = self.filtered(lambda ml: ml.picking_partner_id and ml.location_dest_usage in ('customer', 'transit'))
         if move_lines:
             template = self.env.ref('stock.mail_template_data_stock_picking_recall', raise_if_not_found=False)
             recalled_lots_dict = {}

@@ -298,17 +298,21 @@ class StockLot(models.Model):
     def action_lot_open_transfers(self):
         self.ensure_one()
         delivered_lot_move_lines = self._get_delivery_move_lines_by_lot().get(self.id, [])
+        receipt_lot_move_lines = self._get_receipt_move_lines_by_lot().get(self.id, [])
         list_view = self.env.ref('stock.stock_move_line_view_list')
         return {
-            'name': self.env._("Delivery move lines of %s", self.display_name),
+            'name': self.env._("Transfer move lines of %s", self.display_name),
             'res_model': 'stock.move.line',
             'type': 'ir.actions.act_window',
             'views': [(list_view.id, 'list'), (False, 'form')],
             'view_mode': 'list,form',
             'domain': [
-                ('id', 'in', delivered_lot_move_lines),
+                ('id', 'in', delivered_lot_move_lines + receipt_lot_move_lines),
+                '|',
                 ('location_dest_usage', 'in', ('customer', 'transit')),
+                ('location_usage', 'in', ('supplier', 'transit')),
             ],
+            'context': {'search_default_deliveries': 1},
         }
 
     @api.model
@@ -384,6 +388,22 @@ class StockLot(models.Model):
                     lots_to_propagate.add(parent_id)
 
         return {lot_id: list(line_ids) for lot_id, line_ids in move_lines_by_lot.items()}
+
+    def _get_receipt_move_lines_by_lot(self):
+        """ Retrieve all receipt move lines (incoming) linked to the lots in self.
+            :return: A dictionary where keys are the IDs of the 'stock.lot'
+                     records (self) and values are lists of associated 'stock.move.line' IDs.
+            :rtype: dict
+        """
+        move_lines_by_lot = defaultdict(list)
+        move_lines = self.env['stock.move.line'].search([
+            ('lot_id', 'in', self.ids),
+            ('state', '=', 'done'),
+            ('location_usage', 'in', ('supplier', 'transit')),
+        ])
+        for line in move_lines:
+            move_lines_by_lot[line.lot_id.id].append(line.id)
+        return dict(move_lines_by_lot)
 
     def _find_delivery_ids_by_lot(self):
         """ Retrieve all delivery IDs (outgoing picking) linked to the lots
