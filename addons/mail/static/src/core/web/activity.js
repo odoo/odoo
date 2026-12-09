@@ -3,6 +3,7 @@ import { ActivityAssignPopover } from "@mail/core/web/activity_assign_popover";
 import { ActivityMailTemplate } from "@mail/core/web/activity_mail_template";
 import { ActivityMarkAsDone } from "@mail/core/web/activity_markasdone_popover";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
+import { useMentionPreview } from "@mail/core/web/mention_preview_hook";
 import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
 import { Component, computed, t, usePlugin } from "@odoo/owl";
@@ -31,6 +32,7 @@ export class Activity extends Component {
         this.assignPopover = usePopover(ActivityAssignPopover, { position: "bottom" });
         this.markDonePopover = usePopover(ActivityMarkAsDone, { position: "right" });
         this.avatarCard = usePopover(AvatarCard);
+        this.previewMention = useMentionPreview();
         this.thread = computed(() =>
             this.store["mail.thread"].insert({
                 model: this.props.activity().res_model,
@@ -188,6 +190,9 @@ export class Activity extends Component {
      * @param {MouseEvent} ev
      */
     onClick(ev) {
+        if (this.previewMention(ev)) {
+            return;
+        }
         this.store.handleClickOnLink(ev, this.thread());
     }
 }
