@@ -1,3 +1,4 @@
+/* global posmodel */
 import * as Numpad from "@point_of_sale/../tests/generic_helpers/numpad_util";
 import * as Order from "@point_of_sale/../tests/generic_helpers/order_widget_util";
 import { back as utilsBack, inLeftSide } from "@point_of_sale/../tests/pos/tours/utils/common";
@@ -205,9 +206,8 @@ export function clickPayButton(shouldCheck = true) {
         steps.push({
             content: "now in payment screen",
             trigger: ".pos-content .payment-screen",
-            async run() {
-                // Wait this.pos_order_id is set
-                await new Promise((r) => setTimeout(r, 500));
+            async run({ waitUntil }) {
+                await waitUntil(() => !posmodel.syncingOrders.size, { timeout: 10000 });
             },
         });
     }
@@ -437,7 +437,7 @@ export function enterOpeningAmount(amount) {
         {
             trigger: `.modal input:value(${amount})`,
             async run() {
-                await new Promise((r) => setTimeout(r, 500));
+                await new Promise((r) => setTimeout(r));
             },
         },
         Dialog.proceed({ title: "Opening control", body: "Opening note", button: "Open Register" }),

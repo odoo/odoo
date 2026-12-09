@@ -50,6 +50,7 @@ registry.category("web_tour.tours").add("PosLoyaltyTour1", {
             PosLoyalty.enterCode("invalid_code"),
             Notification.has("invalid_code"),
             PosLoyalty.enterCode("1234"),
+            PosLoyalty.hasRewardLine("Free Product - Desk Organizer", undefined, "3.00"),
             PosLoyalty.finalizeOrder("Cash", "50"),
 
             // Use coupon but eventually remove the reward

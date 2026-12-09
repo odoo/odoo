@@ -178,9 +178,8 @@ export function clickValidate() {
         {
             content: "validate payment",
             trigger: `.payment-screen button.validation-button.next`,
-            async run({ click }) {
-                //FIXME. Find why we must wait few ms before click to avoid undeterministic behaviors.
-                await new Promise((r) => setTimeout(r, 500));
+            async run({ click, waitUntil }) {
+                await waitUntil(() => !posmodel.numberBuffer.hasPendingInput(), { timeout: 10000 });
                 await click();
             },
         },

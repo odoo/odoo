@@ -1,3 +1,4 @@
+/* global posmodel */
 import * as Numpad from "@point_of_sale/../tests/generic_helpers/numpad_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import { negate } from "@point_of_sale/../tests/generic_helpers/utils";
@@ -24,10 +25,10 @@ export const clickTable = (name, badge) => [
     {
         // Should find better way to check we are on the good table
         trigger: `body:has(.pos-leftheader .badge:contains(${badge || name}))`,
-        async run() {
-            // Must wait a delay before to click on a product
-            // to avoid undeterministic behavior
-            await new Promise((r) => setTimeout(r, 500));
+        async run({ waitUntil }) {
+            await waitUntil(() => !posmodel.deviceSync.inSync && !posmodel.deviceSync.nextSync, {
+                timeout: 10000,
+            });
         },
     },
 ];
