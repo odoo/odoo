@@ -328,7 +328,9 @@ class TestProductConfiguratorData(HttpCaseWithUserDemo, ProductVariantsCommon, S
         )
 
         def _get_ptavs():
-            return product_template_2lines_2attributes.attribute_line_ids.product_template_value_ids
+            return self.env['product.template.attribute.value'].search([
+                ('product_tmpl_id', '=', product_template_2lines_2attributes.id),
+            ])
 
         def _get_archived_variants():
             return product_template_2lines_2attributes.all_product_variant_ids.filtered(lambda p: not p.active)
