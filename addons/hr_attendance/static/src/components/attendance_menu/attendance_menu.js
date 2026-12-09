@@ -151,7 +151,7 @@ export class ActivityMenu extends Component {
     }
 
     async signInOut() {
-        const checkInImage = this.cameraCapture?.();
+        const checkInImage = await this.cameraCapture?.();
         if (this.closeSystrayOnCheckIn) {
             this.dropdown.close();
         }
