@@ -88,7 +88,7 @@
             >
                 <i class="oi oi-fw oi-filled" data-icon="edit"/>
             </span>
-            <span t-if="this.env.searchModel.canOrderByCount and facet.type === 'groupBy' and !this.env.searchModel.orderByCount"
+            <span t-if="this.env.searchModel.canOrderByCount and facet.type === 'groupBy' and !this.env.searchModel.orderByCount()"
                 class="position-absolute start-0 top-0 bottom-0 end-0 d-flex align-items-center justify-content-center bg-inherit rounded-2 opacity-0 opacity-100-hover"
                 >
                 <i class="oi oi-fw" data-icon="swap_vert"/>

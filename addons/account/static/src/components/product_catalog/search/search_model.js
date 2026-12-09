@@ -1,10 +1,10 @@
+import { proxy } from "@odoo/owl";
 import { SearchModel } from "@web/search/search_model";
 
 export class AccountProductCatalogSearchModel extends SearchModel {
     setup() {
         super.setup(...arguments);
-        this.selectedSectionId = null;
-        this.filterBySection = false;
+        this.sectionState = proxy({ selectedSectionId: null, filterBySection: false });
         this.catalogSections = [];
         this.catalogOrderDetails = { name: "", amount_untaxed: 0.0 };
     }
@@ -30,6 +30,22 @@ export class AccountProductCatalogSearchModel extends SearchModel {
         if (sections.length) {
             this.selectedSectionId = sections[sections.length - 1].id;
         }
+    }
+
+    get selectedSectionId() {
+        return this.sectionState.selectedSectionId;
+    }
+
+    set selectedSectionId(sectionId) {
+        this.sectionState.selectedSectionId = sectionId;
+    }
+
+    get filterBySection() {
+        return this.sectionState.filterBySection;
+    }
+
+    set filterBySection(filterBySection) {
+        this.sectionState.filterBySection = filterBySection;
     }
 
     setSelectedSection(sectionId) {

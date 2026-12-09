@@ -74,7 +74,7 @@ export class PurchaseStockProductCatalogSearchModel extends AccountProductCatalo
             "product.product",
             this.domain,
             ["suggest_estimated_price"],
-            { context: this.globalContext }
+            { context: this.globalContext() }
         );
         this.suggest.totalEstimatedPrice = product_prices.reduce(
             (sum, p) => sum + Number(p.suggest_estimated_price || 0),
@@ -127,12 +127,13 @@ export class PurchaseStockProductCatalogSearchModel extends AccountProductCatalo
             suggest_percent: this.suggest.percentFactor,
             section_id: this.selectedSectionId ?? false,
         };
+        const globalContext = this.globalContext();
         if (!this.suggest.suggestToggle.isOn) {
-            for (const k of new Set([...Object.keys(suggestContext)])) {
-                delete this.globalContext[k];
+            for (const k of Object.keys(suggestContext)) {
+                delete globalContext[k];
             }
         } else {
-            this.globalContext = { ...this.globalContext, ...suggestContext };
+            Object.assign(globalContext, suggestContext);
         }
     }
 }

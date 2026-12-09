@@ -186,8 +186,8 @@ function execute(op, source, target) {
 
     target.searchPanelInfo = searchPanelInfo;
 
-    target.sections = op(sections);
-    for (const [, section] of target.sections) {
+    const targetSections = op(sections);
+    for (const [, section] of targetSections) {
         section.values = op(section.values);
         if (section.groups) {
             section.groups = op(section.groups);
@@ -195,6 +195,14 @@ function execute(op, source, target) {
                 group.values = op(group.values);
             }
         }
+    }
+    if (target.sections) {
+        target.sections.clear();
+        for (const [id, section] of targetSections) {
+            target.sections.set(id, section);
+        }
+    } else {
+        target.sections = targetSections;
     }
 }
 
@@ -223,8 +231,28 @@ export class SearchModel extends EventBus {
     query = proxy([]);
     searchItems = proxy({});
 
-    _groupByState = signal.Object({ defaultGroupBy: undefined, globalGroupBy: [] });
+    /** @type {Map<number, Section>} */
+    sections = proxy(new Map());
+
+    defaultGroupBy = signal(undefined);
+    globalContext = signal.Object({});
+    globalDomain = signal([]);
+    globalGroupBy = signal([]);
+    globalOrderBy = signal([]);
+    orderByCount = signal(false);
+
+    _context = computed(() => makeContext([this.globalContext(), this._getContext()]));
+    _domain = computed(() => this._getDomain());
     _groupBy = computed(() => (this.searchMenuTypes.has("groupBy") ? this._getGroupBy() : []));
+    _orderBy = computed(() => this._getOrderBy());
+
+    /**
+     * The search params, as last committed. The query and search items change
+     * as soon as the user interacts with the search, whereas this only changes
+     * once the search model is consistent (e.g. after the search panel
+     * reloaded), so the views must read their params from here.
+     */
+    searchParams = signal(null);
 
     constructor(env, services, args) {
         super();
@@ -243,7 +271,6 @@ export class SearchModel extends EventBus {
         this.viewService = view;
         this.treeProcessor = treeProcessor;
         this.dialog = dialog;
-        this.orderByCount = false;
         this.notificationService = useService("notification");
 
         // used to manage search items related to date/datetime fields
@@ -282,22 +309,19 @@ export class SearchModel extends EventBus {
         }
         this.resModel = resModel;
 
-        // used to avoid useless recomputations
-        this._reset();
-
         const { context, domain, groupBy, hideCustomGroupBy, hideDateSearchItems, orderBy } =
             config;
 
-        this.globalContext = toRaw(Object.assign({}, context));
-        this.globalDomain = domain || [];
-        this.globalGroupBy = groupBy || [];
-        this.globalOrderBy = orderBy || [];
+        this.globalContext.set(toRaw(Object.assign({}, context)));
+        this.globalDomain.set(domain || []);
+        this.globalGroupBy.set(groupBy || []);
+        this.globalOrderBy.set(orderBy || []);
         this.hideCustomGroupBy = hideCustomGroupBy;
         this.hideDateSearchItems = hideDateSearchItems || false;
 
         this.searchMenuTypes = new Set(config.searchMenuTypes || ["filter", "groupBy", "favorite"]);
         this.canOrderByCount = config.canOrderByCount;
-        this.defaultGroupBy = config.defaultGroupBy;
+        this.defaultGroupBy.set(config.defaultGroupBy);
 
         let { irFilters, loadIrFilters, searchViewArch, searchViewFields, searchViewId } = config;
         const loadSearchView =
@@ -308,7 +332,7 @@ export class SearchModel extends EventBus {
         if (loadSearchView) {
             const result = await this.viewService.loadViews(
                 {
-                    context: this.globalContext,
+                    context: this.globalContext(),
                     resModel,
                     views: [[searchViewId, "search"]],
                 },
@@ -403,8 +427,10 @@ export class SearchModel extends EventBus {
 
         // prepare search panel sections
 
-        /** @type Map<number,Section> */
-        this.sections = new Map(sections || []);
+        this.sections.clear();
+        for (const [id, section] of sections || []) {
+            this.sections.set(id, section);
+        }
         this.display = this._getDisplay(config.display);
 
         if (this.display.searchPanel) {
@@ -437,14 +463,12 @@ export class SearchModel extends EventBus {
      * @param {OrderTerm[]} [config.orderBy=[]]
      */
     async reload(config = {}) {
-        this._reset();
-
         const { context, domain, groupBy, orderBy } = config;
 
-        this.globalContext = Object.assign({}, context);
-        this.globalDomain = domain || [];
-        this.globalGroupBy = groupBy || [];
-        this.globalOrderBy = orderBy || [];
+        this.globalContext.set(Object.assign({}, context));
+        this.globalDomain.set(domain || []);
+        this.globalGroupBy.set(groupBy || []);
+        this.globalOrderBy.set(orderBy || []);
 
         this._extractSearchDefaultsFromGlobalContext();
 
@@ -466,20 +490,14 @@ export class SearchModel extends EventBus {
      * @returns {Context} should be imported from context.js?
      */
     get context() {
-        if (!this._context) {
-            this._context = makeContext([this.globalContext, this._getContext()]);
-        }
-        return deepCopy(this._context);
+        return deepCopy(this._context());
     }
 
     /**
      * @returns {DomainListRepr}
      */
     get domain() {
-        if (!this._domain) {
-            this._domain = this._getDomain();
-        }
-        return deepCopy(this._domain);
+        return deepCopy(this._domain());
     }
 
     /**
@@ -490,7 +508,7 @@ export class SearchModel extends EventBus {
     }
 
     get domainEvalContext() {
-        return Object.assign({}, this.globalContext, user.context);
+        return Object.assign({}, this.globalContext(), user.context);
     }
 
     get facets() {
@@ -511,22 +529,6 @@ export class SearchModel extends EventBus {
         return [...this.sections.values()].filter((s) => s.type === "filter");
     }
 
-    get defaultGroupBy() {
-        return this._groupByState().defaultGroupBy;
-    }
-
-    set defaultGroupBy(groupBy) {
-        this._groupByState().defaultGroupBy = groupBy;
-    }
-
-    get globalGroupBy() {
-        return this._groupByState().globalGroupBy;
-    }
-
-    set globalGroupBy(groupBy) {
-        this._groupByState().globalGroupBy = groupBy;
-    }
-
     /**
      * @returns {string[]}
      */
@@ -538,10 +540,7 @@ export class SearchModel extends EventBus {
      * @returns {OrderTerm[]}
      */
     get orderBy() {
-        if (!this._orderBy) {
-            this._orderBy = this._getOrderBy();
-        }
-        return deepCopy(this._orderBy);
+        return deepCopy(this._orderBy());
     }
 
     //--------------------------------------------------------------------------
@@ -619,8 +618,18 @@ export class SearchModel extends EventBus {
      */
     clearQuery() {
         this.#clearVisibleQuery();
-        this.orderByCount = false;
+        this.orderByCount.set(false);
         this._notify();
+    }
+
+    /**
+     * Publishes the current search params, for the views to reload.
+     */
+    commit() {
+        const { context, domain, groupBy, orderBy } = this;
+        const display = { ...this.display };
+        const query = deepCopy(toRaw(this.query));
+        this.searchParams.set({ context, domain, groupBy, orderBy, display, query });
     }
 
     /**
@@ -731,7 +740,7 @@ export class SearchModel extends EventBus {
      */
     deactivateGroup(groupId) {
         if (groupId === DEFAULT_GROUPBY_ID) {
-            this.defaultGroupBy = undefined;
+            this.defaultGroupBy.set(undefined);
             this._notify();
             return;
         }
@@ -831,7 +840,7 @@ export class SearchModel extends EventBus {
     }
 
     search() {
-        this.trigger("update");
+        this._triggerUpdate();
     }
 
     async splitAndAddDomain(domain, groupId) {
@@ -895,11 +904,11 @@ export class SearchModel extends EventBus {
                 let createNewGroupBys = Boolean(activeItemGroupBys.length);
                 if (
                     createNewGroupBys &&
-                    this.defaultGroupBy &&
+                    this.defaultGroupBy() &&
                     this.env.config.viewType === "kanban"
                 ) {
                     const currentGroupBy = this._getGroupBy({ fallbackOnDefault: false });
-                    if (JSON.stringify(currentGroupBy) === JSON.stringify(this.defaultGroupBy)) {
+                    if (JSON.stringify(currentGroupBy) === JSON.stringify(this.defaultGroupBy())) {
                         createNewGroupBys = false;
                     }
                 }
@@ -1265,11 +1274,7 @@ export class SearchModel extends EventBus {
     }
 
     switchGroupBySort() {
-        if (this.orderByCount === "Desc") {
-            this.orderByCount = "Asc";
-        } else {
-            this.orderByCount = "Desc";
-        }
+        this.orderByCount.set(this.orderByCount() === "Desc" ? "Asc" : "Desc");
         this._notify();
     }
 
@@ -1534,10 +1539,11 @@ export class SearchModel extends EventBus {
             return;
         }
         try {
-            this.globalOrderBy = JSON.parse(decodeURIComponent(urlOrderBy));
-            const orderByCount = this.globalOrderBy.find((o) => o.name == "__count");
+            const globalOrderBy = JSON.parse(decodeURIComponent(urlOrderBy));
+            this.globalOrderBy.set(globalOrderBy);
+            const orderByCount = globalOrderBy.find((o) => o.name == "__count");
             if (orderByCount) {
-                this.orderByCount = orderByCount.asc ? "Asc" : "Desc";
+                this.orderByCount.set(orderByCount.asc ? "Asc" : "Desc");
             }
             urlApplyStatus.anySuccess = true;
         } catch {
@@ -1594,22 +1600,22 @@ export class SearchModel extends EventBus {
             const defaultSearchGroupBy = this._getGroupBy({ fallbackOnDefault: false });
             if (
                 this.env.config.viewType !== "kanban" &&
-                !this.globalGroupBy.length &&
-                JSON.stringify(defaultSearchGroupBy) === JSON.stringify(this.defaultGroupBy)
+                !this.globalGroupBy().length &&
+                JSON.stringify(defaultSearchGroupBy) === JSON.stringify(this.defaultGroupBy())
             ) {
-                this.defaultGroupBy = undefined;
+                this.defaultGroupBy.set(undefined);
             }
         }
     }
 
     _checkOrderByCountStatus() {
         if (
-            this.orderByCount &&
+            this.orderByCount() &&
             !this.query.some((item) =>
                 ["dateGroupBy", "groupBy"].includes(this.searchItems[item.searchItemId].type)
             )
         ) {
-            this.orderByCount = false;
+            this.orderByCount.set(false);
         }
     }
 
@@ -1877,20 +1883,21 @@ export class SearchModel extends EventBus {
     _extractSearchDefaultsFromGlobalContext() {
         const searchDefaults = {};
         const searchPanelDefaults = {};
-        for (const key in this.globalContext) {
-            const defaultValue = this.globalContext[key];
+        const globalContext = this.globalContext();
+        for (const key in globalContext) {
+            const defaultValue = globalContext[key];
             const searchDefaultMatch = /^search_default_(.*)$/.exec(key);
             if (searchDefaultMatch) {
                 if (defaultValue) {
                     searchDefaults[searchDefaultMatch[1]] = defaultValue;
                 }
-                delete this.globalContext[key];
+                delete globalContext[key];
                 continue;
             }
             const searchPanelDefaultMatch = /^searchpanel_default_(.*)$/.exec(key);
             if (searchPanelDefaultMatch) {
                 searchPanelDefaults[searchPanelDefaultMatch[1]] = defaultValue;
-                delete this.globalContext[key];
+                delete globalContext[key];
             }
         }
         return { searchDefaults, searchPanelDefaults };
@@ -1917,13 +1924,12 @@ export class SearchModel extends EventBus {
                                 return;
                             }
                             this._createCategoryTree(category.id, result);
-                            this._reset();
-                            this.trigger("update");
+                            this._triggerUpdate();
                         },
                     })
                     .call(this.resModel, "search_panel_select_range", [category.fieldName], {
                         category_domain: this._getCategoryDomain(category.id),
-                        context: this.globalContext,
+                        context: this.globalContext(),
                         enable_counters: category.enableCounters,
                         expand: category.expand,
                         filter_domain: filterDomain,
@@ -1961,14 +1967,13 @@ export class SearchModel extends EventBus {
                                 return;
                             }
                             this._createFilterTree(filter.id, result);
-                            this._reset();
-                            this.trigger("update");
+                            this._triggerUpdate();
                         },
                     })
                     .call(this.resModel, "search_panel_select_multi_range", [filter.fieldName], {
                         category_domain: categoryDomain,
                         comodel_domain: new Domain(filter.domain).toList(evalContext),
-                        context: this.globalContext,
+                        context: this.globalContext(),
                         enable_counters: filter.enableCounters,
                         filter_domain: this._getFilterDomain(filter.id),
                         expand: filter.expand,
@@ -2104,7 +2109,7 @@ export class SearchModel extends EventBus {
         const groups = this._getGroups();
         const domains = [];
         if (withGlobal) {
-            domains.push(this.globalDomain);
+            domains.push(this.globalDomain());
         }
         for (const group of groups) {
             const groupActiveItemDomains = [];
@@ -2213,9 +2218,9 @@ export class SearchModel extends EventBus {
             if (type === "field") {
                 facet.title = title;
             } else {
-                if (type === "groupBy" && this.orderByCount) {
+                if (type === "groupBy" && this.orderByCount()) {
                     facet.icon =
-                        FACET_ICONS[this.orderByCount === "Asc" ? "groupByAsc" : "groupByDesc"];
+                        FACET_ICONS[this.orderByCount() === "Asc" ? "groupByAsc" : "groupByDesc"];
                 } else {
                     facet.icon = FACET_ICONS[type];
                 }
@@ -2230,16 +2235,17 @@ export class SearchModel extends EventBus {
             facets.push(facet);
         }
         const hasAGroupByFacet = facets.some((f) => f.type === "groupBy");
+        const defaultGroupBy = this.defaultGroupBy();
         if (
             !hasAGroupByFacet &&
-            !this.globalGroupBy.length &&
-            this.defaultGroupBy &&
+            !this.globalGroupBy().length &&
+            defaultGroupBy &&
             this.env.config.viewType !== "kanban"
         ) {
             facets.unshift({
                 groupId: DEFAULT_GROUPBY_ID,
                 type: "groupBy",
-                values: this.defaultGroupBy.map((gb) => {
+                values: defaultGroupBy.map((gb) => {
                     const [fieldName, interval] = gb.split(":");
                     const { string } = this.searchViewFields[fieldName];
                     if (interval) {
@@ -2336,6 +2342,7 @@ export class SearchModel extends EventBus {
      * find some groupBys in this.globalGroupBy or this.defaultGroupBy.
      * @param {Object} [options={}]
      * @param {boolean} [options.fallbackOnDefault=true]
+     * @param {boolean} [options.forIrFilter=false]
      * @returns {string[]}
      */
     _getGroupBy(options = {}) {
@@ -2344,17 +2351,18 @@ export class SearchModel extends EventBus {
         const groupBys = [];
         for (const group of groups) {
             for (const activeItem of group.activeItems) {
-                const activeItemGroupBys = this._getSearchItemGroupBys(activeItem);
+                const activeItemGroupBys = this._getSearchItemGroupBys(activeItem, options);
                 if (activeItemGroupBys) {
                     groupBys.push(...activeItemGroupBys);
                 }
             }
         }
+        const globalGroupBy = this.globalGroupBy();
         const groupBy = groupBys.length
             ? groupBys
-            : this.globalGroupBy.length
-            ? this.globalGroupBy.slice()
-            : (fallbackOnDefault && this.defaultGroupBy?.slice()) || [];
+            : globalGroupBy.length
+            ? globalGroupBy.slice()
+            : (fallbackOnDefault && this.defaultGroupBy()?.slice()) || [];
         return typeof groupBy === "string" ? [groupBy] : groupBy;
     }
 
@@ -2544,7 +2552,7 @@ export class SearchModel extends EventBus {
             }
         }
         const domain = this._getDomain({ raw: true, withGlobal: false }).toString();
-        const groupBys = this._getGroupBy();
+        const groupBys = this._getGroupBy({ forIrFilter: true });
         const orderBy = localOrderBy || this._getOrderBy();
         const userIds = isShared ? [] : [user.userId];
 
@@ -2563,7 +2571,7 @@ export class SearchModel extends EventBus {
             model_id: this.resModel,
             domain,
             embedded_action_id: embeddedActionId,
-            embedded_parent_res_id: this.globalContext.active_id || false,
+            embedded_parent_res_id: this.globalContext().active_id || false,
             is_default: isDefault,
             sort: JSON.stringify(orderBy.map((o) => `${o.name}${o.asc === false ? " desc" : ""}`)),
             user_ids: userIds,
@@ -2579,8 +2587,9 @@ export class SearchModel extends EventBus {
     _getOrderBy() {
         const groups = this._getGroups();
         const orderBy = [];
-        if (this.groupBy.length && this.orderByCount) {
-            orderBy.push({ name: "__count", asc: this.orderByCount === "Asc" });
+        const orderByCount = this.orderByCount();
+        if (this.groupBy.length && orderByCount) {
+            orderBy.push({ name: "__count", asc: orderByCount === "Asc" });
         }
         for (const group of groups) {
             for (const activeItem of group.activeItems) {
@@ -2591,7 +2600,7 @@ export class SearchModel extends EventBus {
                 }
             }
         }
-        return orderBy.length ? orderBy : this.globalOrderBy;
+        return orderBy.length ? orderBy : this.globalOrderBy();
     }
 
     /**
@@ -2891,11 +2900,9 @@ export class SearchModel extends EventBus {
             return;
         }
 
-        this._reset();
-
         await this._reloadSections();
 
-        this.trigger("update");
+        this._triggerUpdate();
     }
 
     /**
@@ -2964,12 +2971,6 @@ export class SearchModel extends EventBus {
         this.blockNotification = false;
     }
 
-    _reset() {
-        this._context = null;
-        this._domain = null;
-        this._orderBy = null;
-    }
-
     /**
      * Returns whether the query informations should be considered as ready
      * before or after having (re-)fetched the sections data.
@@ -2988,6 +2989,11 @@ export class SearchModel extends EventBus {
         return [...this.sections.values()].some(
             (section) => !section.expand && searchDomainChanged
         );
+    }
+
+    _triggerUpdate() {
+        this.commit();
+        this.trigger("update");
     }
 
     _toggleGroupBys(groupBys) {

@@ -9,7 +9,7 @@ export class StockReportSearchPanel extends SearchPanel {
 
     setup() {
         super.setup(...arguments);
-        this.selectedWarehouse = false;
+        this.state.selectedWarehouse = false;
         this.dateState = proxy({ inventoryDate: false });
     }
 
@@ -27,12 +27,12 @@ export class StockReportSearchPanel extends SearchPanel {
 
     clearWarehouseContext() {
         this.env.searchModel.clearWarehouseContext();
-        this.selectedWarehouse = null;
+        this.state.selectedWarehouse = null;
     }
 
     applyWarehouseContext(warehouse_id) {
         this.env.searchModel.applyWarehouseContext(warehouse_id);
-        this.selectedWarehouse = warehouse_id;
+        this.state.selectedWarehouse = warehouse_id;
     }
 
     onDateApply(date) {
