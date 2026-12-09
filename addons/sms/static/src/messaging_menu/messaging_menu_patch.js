@@ -5,7 +5,7 @@ import { patch } from "@web/core/utils/patch";
 /** @type {MessagingMenu} */
 const messagingMenuPatch = {
     openFailureView(failure, options) {
-        if (failure.type === "email") {
+        if (failure.type !== "sms") {
             return super.openFailureView(...arguments);
         }
         this.env.services.action.doAction(
