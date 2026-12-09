@@ -328,6 +328,7 @@ class TestProductConfiguratorData(HttpCaseWithUserDemo, ProductVariantsCommon, S
         )
 
         def _get_ptavs():
+            # XXX archived attribute lines are no longer included, assert 4 below?
             return product_template_2lines_2attributes.attribute_line_ids.product_template_value_ids
 
         def _get_archived_variants():
