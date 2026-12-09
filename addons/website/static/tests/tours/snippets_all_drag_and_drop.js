@@ -110,6 +110,10 @@ registry.category("web_tour.tours").add("snippets_all_drag_and_drop", {
                     content: `Make sure ${snippet.name} is shown`,
                     trigger: ":iframe body.modal-open",
                 });
+                snippetSteps.splice(-1, 0, {
+                    content: `Wait for ${snippet.name} to be fully hidden`,
+                    trigger: ":iframe body:not(.modal-open)",
+                });
             } else if (isDropInOnlySnippet) {
                 // The 'drop in only' snippets have their 'data-snippet' attribute
                 // removed once they are dropped, so we need to use a different
