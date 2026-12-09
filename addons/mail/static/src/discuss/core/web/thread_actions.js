@@ -8,11 +8,7 @@ export const expandDiscussSequenceQuick = 0;
 
 registerThreadAction("expand-discuss", {
     condition: ({ ancestors, channel, store }) =>
-        user.isRegularUser &&
-        channel &&
-        ancestors.inChatWindow &&
-        !store.ui.isSmall() &&
-        !ancestors.inMessagingMenu,
+        user.isRegularUser && channel && ancestors.inChatWindow && !store.ui.isSmall(),
     icon: "expand_content",
     name: _t("Open in Discuss"),
     onSelected({ channel, store }) {
