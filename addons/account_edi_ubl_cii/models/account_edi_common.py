@@ -392,6 +392,61 @@ class AccountEdiCommon(models.AbstractModel):
                 base_line['quantity'] *= -1
                 base_line['price_unit'] *= -1
 
+    def _invoice_line_collapse_base_line_composition_grouping_key(self, vals):
+        """ The lines of a collapsed section merged into one: those sharing their taxes, by default.
+        A format adds the values a single line must not mix.
+
+        :param vals:    The global values collected so far.
+        :return:        The grouping key telling how the base_lines will be merged together.
+        """
+        section = vals['base_line']['_collapsing_section']
+        return {'section': section}
+
+    def _invoice_collapse_base_lines_composition(self, vals):
+        """Collapse the base_lines of sections/subsections flagged with 'collapse_composition'.
+
+        For each section or subsection with `collapse_composition` enabled, all of its
+        base_lines are hidden and replaced by a single base_line being the aggregate of the others
+        lines.
+
+        base_lines belonging to sections without `collapse_composition` are left untouched.
+
+        :param vals:    Some custom data.
+        """
+        base_lines = vals['base_lines']
+
+        for base_line in base_lines:
+            invoice_line = base_line['record']
+            if isinstance(invoice_line, models.Model):
+                section = invoice_line.parent_id
+                collapsing_section = None
+                while section:
+                    if section.collapse_composition:
+                        collapsing_section = section
+                    section = section.parent_id
+                base_line['_collapsing_section'] = collapsing_section
+            else:
+                base_line['_collapsing_section'] = None
+
+        def grouping_function(base_line):
+            invoice_line = base_line['record']
+            sub_vals = {**vals, 'base_line': base_line, 'invoice_line': invoice_line}
+            return self._invoice_line_collapse_base_line_composition_grouping_key(sub_vals)
+
+        def aggregate_function(target_base_line, base_line):
+            target_base_line['name'] = target_base_line['_collapsing_section'].name
+            target_base_line['product_id'] = self.env['product.product']
+
+        def filter_function(base_line):
+            return bool(base_line['_collapsing_section'])
+
+        vals['base_lines'] = self.env['account.tax']._reduce_base_lines_with_grouping_function(
+            base_lines=vals['base_lines'],
+            grouping_function=grouping_function,
+            aggregate_function=aggregate_function,
+            filter_function=filter_function,
+        )
+
     def _get_document_type_code_vals(self, invoice, invoice_data):
         return {'attrs': {}, 'value': None}
 
