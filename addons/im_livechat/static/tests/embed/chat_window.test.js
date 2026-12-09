@@ -522,3 +522,30 @@ test("Portal users can mute the livechat conversation from the embed chat window
     await contains(".o-mail-Message-body:text('Not Muted')");
     await expect.waitForSteps(["should notify: true"]);
 });
+
+test("Portal users cannot mute a transient livechat conversation", async () => {
+    const pyEnv = await startServer();
+    await loadDefaultEmbedConfig();
+    const joelPid = pyEnv["res.partner"].create({ name: "Joel" });
+    pyEnv["res.users"].create({
+        name: "Joel",
+        partner_id: joelPid,
+        share: true,
+        login: "joel",
+        password: "joel",
+    });
+    await start({
+        authenticateAs: { login: "joel", password: "joel" },
+        waitUntilSubscribe: false,
+    });
+    await click(".o-livechat-LivechatButton");
+    await contains(".o-mail-Thread[data-transient]");
+    await contains(".o-mail-ChatWindow-header");
+    // mute is the only dropdown action: menu is not available on transient channel
+    await contains("[title='Open Actions Menu']", { count: 0 });
+    // conversation is persisted after the first message: mute becomes available
+    await postLivechatMessage("Hello!");
+    await contains(".o-mail-Thread:not([data-transient])");
+    await click("[title='Open Actions Menu']");
+    await contains(".o-dropdown-item:text('Mute Conversation')");
+});
