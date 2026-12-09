@@ -3378,6 +3378,36 @@ describe("link", () => {
                     '<p>ab visit <a href="https://google.com">https://google.com</a> <a href="mailto:user@domain.com">user@domain.com</a>[]</p>',
             });
         });
+
+        test("should paste an URL as text on ctrl+shift+v", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]cd</p>",
+                stepFunction: async (editor) => {
+                    await dispatch(editor.editable, "keydown", {
+                        key: "V",
+                        ctrlKey: true,
+                        shiftKey: true,
+                    });
+                    pasteText(editor, "http://www.xyz.com");
+                },
+                contentAfter: "<p>abhttp://www.xyz.com[]cd</p>",
+            });
+        });
+
+        test("should paste URLs among text as text on ctrl+shift+v", async () => {
+            await testEditor({
+                contentBefore: "<p>ab []</p>",
+                stepFunction: async (editor) => {
+                    await dispatch(editor.editable, "keydown", {
+                        key: "V",
+                        ctrlKey: true,
+                        shiftKey: true,
+                    });
+                    pasteText(editor, "visit https://google.com user@domain.com");
+                },
+                contentAfter: "<p>ab visit https://google.com user@domain.com[]</p>",
+            });
+        });
     });
 
     describe("range not collapsed", () => {
@@ -3884,6 +3914,14 @@ describe("youtube video", () => {
             expect(cleanLinkArtifacts(getContent(el))).toBe(
                 `<p>*should not disappear*<a href="${url}">${url}</a>[]</p>`
             );
+        });
+
+        test("should open the powerbox when pasting a youtube URL on ctrl+shift+v", async () => {
+            const { el, editor } = await setupEditor("<p>ab[]cd</p>", { config });
+            await dispatch(editor.editable, "keydown", { key: "V", ctrlKey: true, shiftKey: true });
+            pasteText(editor, videoUrl);
+            await expectElementCount(".o-we-powerbox", 1);
+            expect(getContent(el)).toBe(`<p>ab${videoUrl}[]cd</p>`);
         });
     });
 
