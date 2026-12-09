@@ -703,7 +703,22 @@ test("comboLineSplitFollowsChoicesSequence", async () => {
         [chair.id, 1, 33.33],
         [chair.id, 1, 33.34],
     ]);
-    // Choices with a free product have a 0 base price: the last chair gets the combo price
+    // Choices with a free product have a 0 base price: the combo price is split on the chosen
+    // products price
+    await checkComboLines(0, [
+        [desk.id, 1, 50],
+        [chair.id, 1, 25],
+        [chair.id, 1, 25],
+    ]);
+    // Only the chosen product with a price gets the combo price
+    chair.product_id.lst_price = 0;
+    await checkComboLines(0, [
+        [desk.id, 1, 100],
+        [chair.id, 1, 0],
+        [chair.id, 1, 0],
+    ]);
+    // All the chosen products are free: the last chair gets the combo price
+    desk.product_id.lst_price = 0;
     await checkComboLines(0, [
         [desk.id, 1, 0],
         [chair.id, 1, 0],
