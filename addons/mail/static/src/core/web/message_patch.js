@@ -5,11 +5,19 @@ import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { patch } from "@web/core/utils/patch";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
+import { useMentionPreview } from "@mail/core/web/mention_preview_hook";
 
 patch(Message.prototype, {
     setup() {
         super.setup(...arguments);
         this.avatarCard = usePopover(AvatarCard);
+        this.previewMention = useMentionPreview();
+    },
+    async onClick(ev) {
+        if (this.previewMention(ev, { message: this.message })) {
+            return;
+        }
+        return super.onClick(...arguments);
     },
     get attClass() {
         return {

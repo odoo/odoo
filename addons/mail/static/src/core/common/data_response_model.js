@@ -82,6 +82,7 @@ export class DataResponse extends Record {
     message = fields.One("mail.message");
     messages = fields.Many("mail.message");
     partners = fields.Many("res.partner");
+    role = fields.One("res.role");
 }
 
 DataResponse.register();

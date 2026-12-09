@@ -83,6 +83,31 @@ registerStoreHandler("res.role", function store_get_res_role(store, params) {
     store.add(ResRole.browse(roleId), ["name", "user_ids_count"]);
 });
 
+registerStoreHandler("/mail/role/members", function store_get_role_members(store, params) {
+    /** @type {import("mock_models").ResPartner} */
+    const ResPartner = this.env["res.partner"];
+    /** @type {import("mock_models").ResRole} */
+    const ResRole = this.env["res.role"];
+    /** @type {import("mock_models").ResUsers} */
+    const ResUsers = this.env["res.users"];
+    const roleIds = ResRole.search([["id", "=", params.role_id]]);
+    const userIds = ResUsers.search([["role_ids", "in", roleIds]]);
+    const partnerIds = ResPartner.search(
+        [
+            ["id", "in", ResUsers.browse(userIds).map((user) => user.partner_id)],
+            ["active", "in", [true, false]],
+            ["id", "not in", params.exclude_ids ?? []],
+        ],
+        0,
+        params.limit,
+        "name, id"
+    );
+    store.resolve_data_request((r) => {
+        r.one("role", ["name"], { value: ResRole.browse(roleIds) });
+        r.many("partners", ["name", "write_date"], { value: ResPartner.browse(partnerIds) });
+    });
+});
+
 registerStoreHandler("mail.activity", function store_get_mail_activity(store, params) {
     /** @type {import("mock_models").MailActivity} */
     const MailActivity = this.env["mail.activity"];
