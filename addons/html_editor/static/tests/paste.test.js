@@ -3378,6 +3378,36 @@ describe("link", () => {
                     '<p>ab visit <a href="https://google.com">https://google.com</a> <a href="mailto:user@domain.com">user@domain.com</a>[]</p>',
             });
         });
+
+        test("should paste an URL as text on ctrl+shift+v", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]cd</p>",
+                stepFunction: async (editor) => {
+                    await dispatch(editor.editable, "keydown", {
+                        key: "V",
+                        ctrlKey: true,
+                        shiftKey: true,
+                    });
+                    pasteText(editor, "http://www.xyz.com");
+                },
+                contentAfter: "<p>abhttp://www.xyz.com[]cd</p>",
+            });
+        });
+
+        test("should paste URLs among text as text on ctrl+shift+v", async () => {
+            await testEditor({
+                contentBefore: "<p>ab []</p>",
+                stepFunction: async (editor) => {
+                    await dispatch(editor.editable, "keydown", {
+                        key: "V",
+                        ctrlKey: true,
+                        shiftKey: true,
+                    });
+                    pasteText(editor, "visit https://google.com user@domain.com");
+                },
+                contentAfter: "<p>ab visit https://google.com user@domain.com[]</p>",
+            });
+        });
     });
 
     describe("range not collapsed", () => {
