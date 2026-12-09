@@ -1,6 +1,6 @@
 import { useSubEnv } from "@web/owl2/utils";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { useBus, useService } from "@web/core/utils/hooks";
 import { X2ManyField, x2ManyField, x2ManyFieldProps } from "@web/views/fields/x2many/x2many_field";
 import { t, useProps } from "@odoo/owl";
 import { CustomMediaDialog } from "./custom_media_dialog";
@@ -23,10 +23,40 @@ export class X2ManyMediaViewer extends X2ManyField {
         this.orm = useService("orm");
         this.notification = useService("notification");
         this.supportedFields = ["image_1920", "image_1024", "image_512", "image_256", "image_128"];
+        this.pendingAttachmentsService = useService("pending_attachment_service");
         useSubEnv({
             parentField: this.props.name,
             isParentReadonly: () => this.rendererProps.readonly,
         });
+
+        const { model } = this.props.record;
+        useBus(model.bus, "WILL_SAVE_URGENTLY", () => {
+            // An urgent save doesn't call `onWillSaveRecord`.
+            this.pendingAttachmentsService.addAttachmentsIdsToContext(this.props.record);
+        });
+
+        const onRecordDiscarded = model.hooks.onRecordDiscarded;
+        const onWillSaveRecord = model.hooks.onWillSaveRecord;
+        const onRecordSaved = model.hooks.onRecordSaved;
+        model.hooks.onRecordDiscarded = (record, ...args) => {
+            if (record.isNew) {
+                this.pendingAttachmentsService.unlinkPendingAttachments(record.id);
+            }
+            return onRecordDiscarded(record, ...args);
+        };
+        model.hooks.onWillSaveRecord = (record, ...args) => {
+            if (record.id === this.props.record.id) {
+                this.pendingAttachmentsService.addAttachmentsIdsToContext(record);
+            }
+            return onWillSaveRecord(record, ...args);
+        };
+        model.hooks.onRecordSaved = (record, ...args) => {
+            if (record.id === this.props.record.id) {
+                this.pendingAttachmentsService.clearPendingAttachments(record.id);
+                this.pendingAttachmentsService.clearAttachmentsIdsFromContext(record);
+            }
+            return onRecordSaved(record, ...args);
+        };
     }
 
     addMedia() {
@@ -43,6 +73,8 @@ export class X2ManyMediaViewer extends X2ManyField {
             document: window.document,
             resModel: this.props.record.model.config.resModel,
             resId: this.props.record.model.config.resId,
+            pendingAttachments:
+                this.pendingAttachmentsService.pendingAttachmentIds[this.props.record.id] || [],
         };
     }
 
@@ -74,6 +106,13 @@ export class X2ManyMediaViewer extends X2ManyField {
             forceCreate: this.props.forceCreate,
             setAttachmentId: this.props.setAttachmentId,
         });
+        if (this.props.setAttachmentId) {
+            this.pendingAttachmentsService.addPendingAttachments(
+                this.props.record.id,
+                attachments.map((a) => a.id),
+                this.props.record.isNew
+            );
+        }
     }
 
     async onAdd({ context, editable } = {}) {
