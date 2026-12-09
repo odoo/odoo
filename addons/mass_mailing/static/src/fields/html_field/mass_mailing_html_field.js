@@ -298,6 +298,17 @@ export class MassMailingHtmlField extends HtmlField {
             onEditorReady: () => this.onEditorReady(),
             measureReference: this.converter.measureReference,
             mediaModalParams: { ...config.mediaModalParams, validateUrl },
+            onSwitchTemplateTheme: () => {
+                // Prevent the loading of the saved theme if there is one
+                if (this.props.record?.data) {
+                    this.props.record.data[this.props.name] = "";
+                }
+                // Discard the selected theme and changes then show the ThemeSelector
+                this.state.isNewlySelectedTheme = false;
+                this.state.key++;
+                this.state.activeTheme = undefined;
+                this.state.showThemeSelector = true;
+            },
         };
     }
 
