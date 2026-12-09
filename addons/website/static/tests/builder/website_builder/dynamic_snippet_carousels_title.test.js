@@ -52,6 +52,12 @@ test("dynamic snippet carousels: adjusts numberOfElements based on title positio
         snippetEl
     );
     await checkNumberOfElements(
+        "order-lg-last",
+        "Section Title",
+        DYNAMIC_SNIPPET_DEFAULT_ITEMS_PER_ROW_LEFT_TITLE,
+        snippetEl
+    );
+    await checkNumberOfElements(
         "container-fluid",
         "Content Width",
         DYNAMIC_SNIPPET_DEFAULT_ITEMS_PER_ROW,
