@@ -1007,9 +1007,20 @@ export function getAllActionsAndOperations(comp) {
     function callOperation(fn, params = {}) {
         const isPreviewing = !!params.preview;
         const actionsSpecs = getActionsSpecs(getAllActions(), params.userInputValue);
+        // The editing elements are taken when the operation is requested but
+        // the operation runs later: an operation running in the meantime may
+        // have removed them (e.g. "Remove Slide"). The operation is then
+        // meaningless and is skipped.
+        const hasRemovedEditingElement = () =>
+            actionsSpecs.some(
+                (spec) => spec.editingElement && !isConnectedElement(spec.editingElement)
+            );
 
         comp.env.editor.shared.operation.next(
             async () => {
+                if (hasRemovedEditingElement()) {
+                    return;
+                }
                 try {
                     await fn(actionsSpecs, isPreviewing);
                 } catch (error) {
@@ -1018,6 +1029,9 @@ export function getAllActionsAndOperations(comp) {
             },
             {
                 load: async () => {
+                    if (hasRemovedEditingElement()) {
+                        return;
+                    }
                     try {
                         return await Promise.all(
                             actionsSpecs.map(async (applySpec) => {
