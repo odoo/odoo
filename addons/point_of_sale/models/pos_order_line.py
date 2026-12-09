@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from collections import defaultdict
 from uuid import uuid4
 
 from markupsafe import Markup
@@ -26,6 +27,11 @@ class PosOrderLine(models.Model):
         comodel_name='product.attribute.custom.value', inverse_name='pos_order_line_id',
         string="Custom Values",
         store=True, readonly=False)
+    attribute_description = fields.Char(
+        string="Attribute Description",
+        compute='_compute_attribute_description',
+        help="Attribute values chosen on the line that are not part of the product variant name.",
+    )
     price_unit = fields.Float(string='Unit Price', digits=0)
     qty = fields.Float('Quantity', digits='Product Unit', default=1)
     price_subtotal = fields.Monetary(string='Tax Excl.',
@@ -139,13 +145,35 @@ class PosOrderLine(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if vals.get('qty') is not None and vals.get('qty') < self.qty:
-            vals['is_edited'] = True
-            body = _("%(product_name)s: Ordered quantity: %(old_qty)s", product_name=self.full_product_name, old_qty=self.qty)
-            body += Markup(" &rarr; ") + str(vals.get('qty'))
-            for line in self:
+        new_product = (
+            vals.get('product_id')
+            and 'attribute_value_ids' not in vals
+            and self.env['product.product'].browse(vals['product_id'])
+        )
+        res = True
+        lines_by_vals = defaultdict(self.browse)
+        for line in self:
+            line_vals = {}
+            if new_product and line.product_id != new_product:
+                line_vals['attribute_value_ids'] = tuple(line._get_attribute_values_for_product(new_product).ids)
+            if vals.get('qty') is not None and vals['qty'] < line.qty:
+                line_vals['is_edited'] = True
+                body = self.env._("%(product_name)s: Ordered quantity: %(old_qty)s", product_name=line.full_product_name, old_qty=line.qty)
+                body += Markup(" &rarr; ") + str(vals['qty'])
                 line.order_id.message_post(body=line.order_id._prepare_pos_log(body))
-        return super().write(vals)
+            lines_by_vals[tuple(line_vals.items())] |= line
+        for line_vals, lines in lines_by_vals.items():
+            line_vals = dict(line_vals)
+            if 'attribute_value_ids' in line_vals:
+                line_vals['attribute_value_ids'] = [Command.set(line_vals['attribute_value_ids'])]
+            res &= super(PosOrderLine, lines).write({**vals, **line_vals})
+        if vals.keys() & {'product_id', 'attribute_value_ids', 'custom_attribute_value_ids'}:
+            # PoS users can only read their own custom values and cannot unlink them
+            self.sudo().custom_attribute_value_ids.filtered(
+                lambda custom_value: custom_value.custom_product_template_attribute_value_id
+                not in custom_value.pos_order_line_id.attribute_value_ids
+            ).unlink()
+        return res
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_order_state(self):
@@ -184,6 +212,7 @@ class PosOrderLine(models.Model):
     @api.onchange('product_id')
     def _onchange_product_id(self):
         if self.product_id:
+            self.attribute_value_ids = self._get_attribute_values_for_product(self.product_id)
             price = self.order_id.pricelist_id._get_product_price(
                 self.product_id, self.qty or 1.0, currency=self.currency_id,
             )
@@ -334,3 +363,51 @@ class PosOrderLine(models.Model):
             })
 
         return base_lines
+
+    @api.depends(
+        'attribute_value_ids.name',
+        'attribute_value_ids.display_type',
+        'attribute_value_ids.attribute_line_id.value_count',
+        'custom_attribute_value_ids.name',
+        'custom_attribute_value_ids.custom_product_template_attribute_value_id',
+    )
+    @api.depends_context('lang')
+    def _compute_attribute_description(self):
+        for line in self:
+            custom_value_names = {
+                custom_value.custom_product_template_attribute_value_id: custom_value.name
+                for custom_value in line.custom_attribute_value_ids
+            }
+            # Variant values are in the product name and single-value lines were never a choice
+            attribute_names = [
+                custom_value_names.get(ptav) or ptav.name
+                for ptav in line.attribute_value_ids
+                if ptav in custom_value_names or (
+                    ptav.attribute_id.create_variant == 'no_variant'
+                    and (ptav.display_type == 'multi' or ptav.attribute_line_id.value_count > 1)
+                )
+            ]
+            line.attribute_description = f"({', '.join(attribute_names)})" if attribute_names else False
+
+    def _get_attribute_values_for_product(self, product):
+        self.ensure_one()
+        attribute_values = product.product_template_attribute_value_ids | self.attribute_value_ids.filtered(
+            lambda ptav: ptav.product_tmpl_id == product.product_tmpl_id
+            and ptav.attribute_id.create_variant == 'no_variant'
+        )
+        for attribute_line in product.product_tmpl_id.attribute_line_ids:
+            if (
+                attribute_line.attribute_id.create_variant == 'no_variant'
+                and attribute_line not in attribute_values.attribute_line_id
+            ):
+                attribute_values |= attribute_line.product_template_value_ids[:1]
+        return attribute_values
+
+    def _get_invoice_line_name(self):
+        self.ensure_one()
+        line = self.with_context(lang=self.order_id.partner_id.lang or self.env.user.lang)
+        attribute_description = line.attribute_description
+        description = line.product_id.description_sale
+        if not attribute_description:
+            return description
+        return f"{attribute_description}\n{description}" if description else attribute_description
