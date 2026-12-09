@@ -90,7 +90,7 @@ class TestPeppolKYC(HttpCase):
             })
         self.assertTrue(response.history[0].is_redirect)
         self.assertEqual(response.status_code, 200)
-        # the tab is redirect back home and the "peppol_auth_service" shows the result notification
+        # the tab is redirect back home and the PeppolAuthPlugin shows the result notification
         self.assertIn('/odoo', response.url)
         connect_mock.assert_called_once()
         self.assertEqual(company.account_peppol_proxy_state, 'smp_registration')
