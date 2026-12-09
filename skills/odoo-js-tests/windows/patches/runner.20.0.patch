@@ -1,0 +1,156 @@
+diff --git a/addons/web/static/lib/hoot/core/runner.js b/addons/web/static/lib/hoot/core/runner.js
+index 5553273051308bf67a5f08c583bc371e91763111..18b0376c08c15cf3236d745c6dcab1b2f73a913c 100644
+--- a/addons/web/static/lib/hoot/core/runner.js
++++ b/addons/web/static/lib/hoot/core/runner.js
+@@ -119,2 +119,3 @@ const {
+     EventTarget,
++    indexedDB,
+     Map,
+@@ -157,2 +158,36 @@ const T_PRESET = t.object({
+ 
++/**
++ * Claims the next index of the jobs shared by the given shard, and returns it
++ * along with the shared job IDs if `jobIds` are given. The first runner to
++ * claim an index stores its own job IDs as the shared ones. IndexedDB serializes
++ * concurrent read-write transactions on a same store, even across processes.
++ *
++ * @param {IDBDatabase} db
++ * @param {string} shard
++ * @param {string[] | null} jobIds
++ * @returns {Promise<[number, string[] | null]>}
++ */
++function claimShardIndex(db, shard, jobIds) {
++    /** @type {PromiseWithResolvers<[number, string[] | null]>} */
++    const { promise, reject, resolve } = Promise.withResolvers();
++    const transaction = db.transaction("shards", "readwrite");
++    const store = transaction.objectStore("shards");
++    const indexRequest = store.get(shard);
++    indexRequest.onsuccess = () => store.put((indexRequest.result || 0) + 1, shard);
++    let jobIdsRequest = null;
++    if (jobIds) {
++        const jobIdsKey = `${shard}:jobs`;
++        jobIdsRequest = store.get(jobIdsKey);
++        jobIdsRequest.onsuccess = () => {
++            if (!jobIdsRequest.result) {
++                store.put(jobIds, jobIdsKey);
++            }
++        };
++    }
++    transaction.oncomplete = () =>
++        resolve([indexRequest.result || 0, jobIdsRequest && (jobIdsRequest.result || jobIds)]);
++    transaction.onabort = () => reject(transaction.error);
++    return promise;
++}
++
+ /**
+@@ -215,2 +250,18 @@ function formatAssertions(assertions) {
+ 
++/**
++ * Opens the database holding the state of shards, shared with all same-origin
++ * pages.
++ *
++ * @returns {Promise<IDBDatabase>}
++ */
++function openShardDatabase() {
++    /** @type {PromiseWithResolvers<IDBDatabase>} */
++    const { promise, reject, resolve } = Promise.withResolvers();
++    const openRequest = indexedDB.open("hoot_shards");
++    openRequest.onerror = () => reject(openRequest.error);
++    openRequest.onupgradeneeded = () => openRequest.result.createObjectStore("shards");
++    openRequest.onsuccess = () => resolve(openRequest.result);
++    return promise;
++}
++
+ /**
+@@ -229,2 +280,21 @@ function shuffle(array) {
+ 
++/**
++ * Sorts the given suites by descending amount of the given tests they contain.
++ *
++ * @param {Suite[]} suites
++ * @param {Test[]} tests
++ */
++function sortByTestCount(suites, tests) {
++    /** @type {Map<Suite, number>} */
++    const testCounts = new Map(suites.map((suite) => [suite, 0]));
++    for (const test of tests) {
++        for (const job of test.path) {
++            if (testCounts.has(job)) {
++                testCounts.set(job, testCounts.get(job) + 1);
++            }
++        }
++    }
++    suites.sort((a, b) => testCounts.get(b) - testCounts.get(a));
++}
++
+ /**
+@@ -342,2 +412,8 @@ export class Runner {
+     rootSuites = signal.Array([], { type: t.instanceOf(Suite) });
++    /**
++     * Pool of jobs shared with other runners: only used in headless mode, as
++     * the jobs claimed by other runners are not run, and hence not shown in the
++     * UI of this one.
++     */
++    shard = "";
+     /** @type {Map<string, Suite>} */
+@@ -450,3 +526,5 @@ export class Runner {
+         this.headless = this.config.headless();
+-        if (!this.headless) {
++        if (this.headless) {
++            this.shard = this.config.shard();
++        } else {
+             this.globalErrors = proxy(this.globalErrors);
+@@ -813,2 +891,37 @@ export class Runner {
+ 
++    /**
++     * Yields the given jobs to run. If a "shard" is used, they are shared with
++     * all other runners having the same "shard": each job is only yielded by the
++     * first runner claiming it, in the order of the first runner to claim one.
++     *
++     * @template {Job} T
++     * @param {T[]} jobs
++     * @returns {AsyncGenerator<T, void>}
++     */
++    async *claimJobs(jobs) {
++        if (!this.shard) {
++            yield* jobs;
++            return;
++        }
++        const jobsById = new Map(jobs.map((job) => [job.id, job]));
++        const db = await openShardDatabase();
++        try {
++            let [index, sharedJobIds] = await claimShardIndex(db, this.shard, [...jobsById.keys()]);
++            if (
++                sharedJobIds.length !== jobsById.size ||
++                !sharedJobIds.every((id) => jobsById.has(id))
++            ) {
++                throw new HootError(`runners of shard "${this.shard}" have different jobs`, {
++                    level: "critical",
++                });
++            }
++            while (index < sharedJobIds.length) {
++                yield jobsById.get(sharedJobIds[index]);
++                [index] = await claimShardIndex(db, this.shard, null);
++            }
++        } finally {
++            db.close();
++        }
++    }
++
+     /**
+@@ -876,2 +989,9 @@ export class Runner {
+     /**
++     * Registers the jobs defined in the given callback without running them, and
++     * returns the ones that would be run.
++     *
++     * If a "shard" is used, the suites are returned biggest first: they are
++     * meant to be claimed in that order by the runners sharing them, and leaving
++     * the small ones for the end evens out their finishing times.
++     *
+      * @param {() => Promise<void>} callback
+@@ -895,2 +1015,5 @@ export class Runner {
+         const result = this._prepareRunner();
++        if (this.shard) {
++            sortByTestCount(result.suites, result.tests);
++        }
+ 

@@ -1,0 +1,8 @@
+diff --git a/addons/web/static/lib/hoot/hoot.js b/addons/web/static/lib/hoot/hoot.js
+index 829293cd636ab5435830a2ef7f95f25bbed34616..8889392591d55ba2c60de55d167c8516e4179eed 100644
+--- a/addons/web/static/lib/hoot/hoot.js
++++ b/addons/web/static/lib/hoot/hoot.js
+@@ -62,2 +62,3 @@ export const getFixture = runner.fixture.get;
+ // Other test runner functions
++export const claimJobs = runner.exportFn(runner.claimJobs);
+ export const definePreset = runner.exportFn(runner.definePreset);
