@@ -696,4 +696,26 @@ describe("animate text in toolbar", () => {
             `<p class="test"><span class="o_text_highlight o_text_highlight_underline" style="--text-highlight-color: var(--o-color-1); --text-highlight-width: 2px;">Your section title</span></p>`
         );
     });
+
+    test("animating a highlighted text wraps the highlight and its SVGs", async () => {
+        await setupWebsiteBuilder(
+            `<p class="test">Your <span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg>section title</span></p>`
+        );
+        const textNode = queryOne(":iframe .o_text_highlight").childNodes[1];
+        await animateText(textNode, 0, textNode.length);
+        expect(queryOne(":iframe .test").outerHTML).toBe(
+            `<p class="test">Your <span class="o_animated_text o_animate o_anim_fade_in o_animate_preview"><span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg>section title</span></span></p>`
+        );
+    });
+
+    test("animating a word of a highlighted text keeps the highlight in one piece", async () => {
+        await setupWebsiteBuilder(
+            `<p class="test"><span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg>I have this word</span></p>`
+        );
+        await animateText(queryOne(":iframe .o_text_highlight").childNodes[1], 7, 11);
+        // Splitting the highlight would draw a separate highlight on each part.
+        expect(queryOne(":iframe .test").outerHTML).toBe(
+            `<p class="test"><span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg>I have <span class="o_animated_text o_animate o_anim_fade_in o_animate_preview">this</span> word</span></p>`
+        );
+    });
 });
