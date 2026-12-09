@@ -3,15 +3,18 @@ import { queryAllTexts, waitFor } from "@odoo/hoot-dom";
 import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import {
+    contains,
     makeServerError,
     MockServer,
     mountWithCleanup,
     onRpc,
+    patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 import { location } from "@web/core/browser/browser";
 import { MainComponentsContainer } from "@web/core/main_components_container";
 import { OrderSummary } from "@point_of_sale/app/screens/product_screen/order_summary/order_summary";
+import { HrEmployee } from "@pos_hr/../tests/unit/data/hr_employee.data";
 
 definePosModels();
 
@@ -75,6 +78,38 @@ test("selectCashier does not list the cashier of a trusted config's order", asyn
         "Supervised Employee",
     ]);
 });
+test("selectCashier with a shared PIN asks the PIN of a picked employee it does not match", async () => {
+    // Employee1 gets the PIN of Employee2
+    patchWithCleanup(HrEmployee.prototype, {
+        _load_pos_data_read(records) {
+            const employees = super._load_pos_data_read(records);
+            const employee2 = employees.find((employee) => employee.id === 6);
+            employees.find((employee) => employee.id === 3)._pin = employee2._pin;
+            return employees;
+        },
+    });
+    const store = await setupPosEnv();
+    store.accessRight.resetCashier();
+    patchWithCleanup(store.accessRight, {
+        async checkPin(employee) {
+            expect.step(`checkPin ${employee.name}`);
+            return true;
+        },
+    });
+    await mountWithCleanup(MainComponentsContainer);
+
+    let selection = store.selectCashier("5678", true);
+    await contains("button.cashier-selection-item:contains('Employee1')").click();
+    expect((await selection).name).toBe("Employee1");
+    expect.verifySteps([]);
+
+    store.accessRight.resetCashier();
+    selection = store.selectCashier("5678", true);
+    await contains("button.cashier-selection-item:contains('Administrator')").click();
+    expect((await selection).name).toBe("Administrator");
+    expect.verifySteps(["checkPin Administrator"]);
+});
+
 test("shouldShowOpeningControl", async () => {
     const store = await setupPosEnv();
     store.models["pos.session"].getFirst().state = "opening_control";

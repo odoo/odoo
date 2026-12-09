@@ -39,17 +39,33 @@ export function loginScreenIsNotShown() {
     ];
 }
 export function login(name, pin) {
-    const res = [...clickLoginButton(), ...CashierSelectionPopup.has(name, { run: "click" })];
-    if (!pin) {
-        return res;
-    }
-    return res.concat(enterPin(pin));
+    return [
+        ...clickLoginButton(),
+        ...CashierSelectionPopup.has(name, { run: "click" }),
+        ...(pin ? [...enterLoginPin(pin), ...confirmLoginPin()] : []),
+    ];
 }
 export function enterPin(pin) {
     return [
         ...NumberPopup.enterValue(pin, false),
         ...NumberPopup.isShown("••••"),
         Dialog.confirm(),
+    ];
+}
+export function enterLoginPin(pin) {
+    return pin.split("").map((digit) => ({
+        content: `click ${digit} on the login pin pad`,
+        trigger: `.login-overlay .o_pos_hr_pin_pad button[value='${digit}']`,
+        run: "click",
+    }));
+}
+export function confirmLoginPin() {
+    return [
+        {
+            content: "confirm the login pin",
+            trigger: ".login-overlay .o_pos_hr_pin_confirm:enabled",
+            run: "click",
+        },
     ];
 }
 export function clickLockButton() {

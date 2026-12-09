@@ -10,7 +10,6 @@ patch(PosStore.prototype, {
         this.employeeBuffer = [];
         await super.setup(...arguments);
         if (this.config.module_pos_hr) {
-            this.login = Boolean(odoo.from_backend) && !this.config.module_pos_hr;
             if (!this.accessRight.hasLoggedIn()) {
                 this.navigate("LoginScreen");
             }
@@ -95,48 +94,54 @@ patch(PosStore.prototype, {
         }
         return false;
     },
-    async selectCashier(pin = false, login = false, list = false) {
-        if (!this.config.module_pos_hr) {
-            return;
-        }
-
-        const wrongPinNotification = () => {
-            this.notification.add(_t("PIN not found"), {
-                type: "warning",
-                title: _t(`Wrong PIN`),
-            });
-        };
-
-        let employee = false;
-        const allEmployees = this.accessRight
+    getSelectableCashiers() {
+        return this.accessRight
             .getPosEmployees()
             .filter((employee) => employee.id !== this.accessRight.loggedCashier?.id);
-        const pinMatchEmployees = this.accessRight.getEmployeeByPinCode(allEmployees, pin);
-        if (!pinMatchEmployees.length && !pin) {
+    },
+    async pickCashierFromList(employees = this.getSelectableCashiers()) {
+        if (!employees.length) {
             await ask(this.dialog, {
                 title: _t("No Cashiers"),
                 body: _t("There is no cashier available."),
             });
             return;
-        } else if (pin && !pinMatchEmployees.length) {
-            wrongPinNotification();
+        }
+        return makeAwaitable(this.dialog, CashierSelectionPopup, {
+            currentCashier: this.accessRight.loggedCashier || undefined,
+            employees: this.accessRight.getCashierSelectionList(employees),
+        });
+    },
+    notifyWrongPin() {
+        this.notification.add(_t("PIN not found"), {
+            type: "warning",
+            title: _t("Wrong PIN"),
+        });
+    },
+    async selectCashier(pin = false, login = false, list = false) {
+        if (!this.config.module_pos_hr) {
             return;
         }
 
-        if (pinMatchEmployees.length > 1 || list) {
-            employee = await makeAwaitable(this.dialog, CashierSelectionPopup, {
-                currentCashier: this.accessRight.loggedCashier || undefined,
-                employees: this.accessRight.getCashierSelectionList(allEmployees),
-            });
+        let employee = false;
+        const allEmployees = this.getSelectableCashiers();
+        const pinMatchEmployees = this.accessRight.getEmployeeByPinCode(allEmployees, pin);
+        if (pin && !pinMatchEmployees.length) {
+            this.notifyWrongPin();
+            return;
+        }
 
+        if (pinMatchEmployees.length !== 1 || list) {
+            employee = await this.pickCashierFromList(allEmployees);
             if (!employee) {
                 return;
             }
-        } else if (pinMatchEmployees.length === 1) {
+        } else {
             employee = pinMatchEmployees[0];
         }
 
-        if (!pin && employee && employee._pin) {
+        // Without a PIN, or when the picked employee is not the one it matched, ask their PIN
+        if (employee._pin && (!pin || !pinMatchEmployees.includes(employee))) {
             const result = await this.accessRight.checkPin(employee);
 
             if (!result) {

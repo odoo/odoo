@@ -120,7 +120,10 @@ patch(PosAccessRightPlugin.prototype, {
             return super.canGoToBackend;
         }
         // Only the employee linked to the logged-in user, whatever their role
-        return this.cashier?.user_id?.id === user.userId;
+        return this.isLinkedToUser(this.cashier);
+    },
+    isLinkedToUser(employee) {
+        return employee?.user_id?.id === user.userId;
     },
     get disablePartner() {
         return super.disablePartner || !this.hasEmployeeRole(["cashier", "manager", "restrictive"]);

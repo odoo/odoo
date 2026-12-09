@@ -2,30 +2,36 @@
 <templates id="template" xml:space="preserve">
     <t t-name="pos_hr.LoginScreen" t-inherit="point_of_sale.LoginScreen" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('screen-login')]" position="attributes">
-            <attribute name="t-if">!this.pos.config.module_pos_hr || !this.pos.login</attribute>
+            <attribute name="t-if">!this.pos.config.module_pos_hr</attribute>
         </xpath>
         <xpath expr="//div[hasclass('screen-login')]" position="after">
-            <div t-if="this.pos.config.module_pos_hr and this.pos.login" class="screen-login flex-grow-1 d-flex align-items-center justify-content-center">
-                <div class="d-flex bg-white p-3 gap-2 rounded">
-                    <input
-                        t-ref="this.autofocusRef"
-                        type="text"
-                        t-on-input="this.maskedInput"
-                        data-enable-barcode="true"
-                        class="form-control form-control-lg rounded flex-grow-1"
-                        placeholder="Enter your PIN" />
-                    <button aria-label="Select a cashier" class="select-cashier btn btn-secondary px-4" t-on-click="() => this.pos.selectCashier(false, true)">
-                        <i class="oi oi-filled" data-icon="group" aria-hidden="true"></i>
-                    </button>
-                    <button aria-label="Scan a barcode" class="btn btn-secondary mobile-scanner px-4" t-if="this.pos.config.module_pos_hr">
-                        <i class="oi" data-icon="barcode" aria-hidden="true"></i>
-                    </button>
+            <div t-if="this.pos.config.module_pos_hr" class="screen-login flex-grow-1 d-flex align-items-center justify-content-center">
+                <div class="o_pos_hr_login_card max-width-325px d-flex flex-column w-100 bg-white p-3 gap-2 rounded">
+                    <div t-attf-class="o_pos_hr_pin_field form-floating {{ this.state.pinRequested ? 'o_pos_hr_pin_requested' : '' }}" t-on-animationend="() => this.state.pinRequested = false">
+                        <input
+                            t-ref="this.autofocusRef"
+                            id="o_pos_hr_pin_input"
+                            type="text"
+                            inputmode="none"
+                            placeholder=" "
+                            t-on-input="this.maskedInput"
+                            t-att-value="'•'.repeat(this.state.pin.length)"
+                            data-enable-barcode="true"
+                            t-attf-class="form-control form-control-lg rounded text-center {{ this.state.invalid ? 'is-invalid' : '' }} {{ this.state.selectedEmployee and !this.state.invalid ? 'border-primary' : '' }}"/>
+                        <label for="o_pos_hr_pin_input">Enter your PIN</label>
+                    </div>
+                    <Numpad class="'o_pos_hr_pin_pad rounded'" buttons="this.getPinPadButtons()" onClick="(value) => this.onPinPadClick(value)"/>
+                    <div class="d-flex gap-2">
+                        <button aria-label="Select a cashier" class="select-cashier btn btn-secondary btn-lg flex-fill fs-3 lh-lg py-2 text-truncate" t-on-click="() => this.clickSelectCashier()">
+                            <span t-if="this.state.selectedEmployee" class="o_pos_hr_selected_cashier fs-5" t-out="this.state.selectedEmployee.name"/>
+                            <i t-else="" class="oi oi-filled" data-icon="group" aria-hidden="true"></i>
+                        </button>
+                        <button aria-label="Scan a barcode" class="btn btn-secondary btn-lg flex-fill fs-3 lh-lg py-2 mobile-scanner">
+                            <i class="oi" data-icon="barcode" aria-hidden="true"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
-        </xpath>
-        <xpath expr="//button[hasclass('open-register-btn')]/span" position="replace">
-            <span t-if="this.pos.session.state !== 'opened'" class="d-flex flex-grow-1 align-items-center">Open Register</span>
-            <span t-else="" class="d-flex flex-grow-1 align-items-center">Unlock Register</span>
         </xpath>
     </t>
 </templates>

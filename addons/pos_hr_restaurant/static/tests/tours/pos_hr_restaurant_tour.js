@@ -9,7 +9,6 @@ import { registry } from "@web/core/registry";
 registry.category("web_tour.tours").add("test_employee_chatter_with_tracked_order", {
     steps: () =>
         [
-            Chrome.clickBtn("Open Register"),
             PosHr.clickLoginButton(),
             CashierSelectionPopup.has("Mitchell Admin", { run: "click" }),
             Dialog.confirm("Open Register"),

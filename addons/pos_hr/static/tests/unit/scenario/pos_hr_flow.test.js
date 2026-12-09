@@ -16,8 +16,6 @@ test("PosHrTour: wrong pin, cashier rights and per-employee orders", async () =>
     createTestProduct(store, { id: 9100, name: "Untaxed Product", price: 100, taxes_id: [] });
 
     expect(Utils.loginScreenIsShown()).toBe(true);
-    await Utils.clickOpenRegister();
-    expect(Utils.loginScreenIsShown()).toBe(true);
 
     await Utils.clickLoginButton();
     expect(Utils.cashierSelectionHas("Administrator")).toBe(true);
@@ -25,12 +23,14 @@ test("PosHrTour: wrong pin, cashier rights and per-employee orders", async () =>
     expect(Utils.cashierSelectionHas("Employee2")).toBe(true);
 
     await Utils.selectCashierInPopup("Employee2");
-    await waitFor(".modal .pos-number-popup");
-    await Utils.enterPinDigits("56");
-    expect(Utils.pinPopupValue()).toBe("••");
-    await Utils.enterPinDigits("70");
-    expect(Utils.pinPopupValue()).toBe("••••");
-    await Utils.confirmPinPopup();
+    expect(".modal .pos-number-popup").toHaveCount(0);
+    expect(".login-overlay .select-cashier").toHaveText("Employee2");
+    expect(".login-overlay .screen-login input").toHaveClass("border-primary");
+    await Utils.enterLoginPin("56");
+    expect(Utils.loginPinValue()).toBe("••");
+    await Utils.enterLoginPin("70");
+    expect(Utils.loginPinValue()).toBe("••••");
+    await Utils.confirmLoginPin();
 
     expect(Utils.loginScreenIsShown()).toBe(true);
     expect(store.accessRight.loggedCashier).toBeEmpty();
