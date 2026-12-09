@@ -13,7 +13,10 @@ export const ProjectTaskAnalysisRendererMixin = (T) => class ProjectTaskAnalysis
             }
         }
         const fieldsNotInBaseModel = ["nbr", "rating_last_value", "rating_avg", "delay_endings_days"];
-        const newDomain = Domain.removeDomainLeaves(domain, fieldsNotInBaseModel).toList();
+        const newDomain = Domain.and([
+            Domain.removeDomainLeaves(domain, fieldsNotInBaseModel),
+            [["active", "in", [true, false]]],
+        ]).toList();
 
         this.actionService.doAction({
             context,

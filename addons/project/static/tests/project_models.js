@@ -126,6 +126,7 @@ export class ProjectTask extends models.Model {
     closed_depend_on_count = fields.Integer();
     is_closed = fields.Boolean();
     is_template = fields.Boolean({ string: "Is Template", default: false });
+    active = fields.Boolean({ default: true });
 
     plan_task_in_calendar(idOrIds, values) {
         return this.write(idOrIds, values);
