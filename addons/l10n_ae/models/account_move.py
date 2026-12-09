@@ -14,7 +14,7 @@ class AccountMove(models.Model):
     def _l10n_gcc_get_invoice_title(self):
         # EXTENDS l10n_gcc_invoice
         self.ensure_one()
-        if self.company_id.country_code != 'AE':
+        if self.company_id.country_code != 'AE' or not self.company_id.vat:
             return super()._l10n_gcc_get_invoice_title()
 
         if self._l10n_ae_is_simplified():
