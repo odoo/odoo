@@ -5,7 +5,7 @@ import time
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.base.tests.common import BaseCommon
@@ -768,6 +768,23 @@ class TestProductAttributeValueConfig(TestProductAttributeValueCommon):
 
         with self.assertRaises(UserError, msg="can't change the product of a product template attribute value"):
             self.computer_ram_attribute_lines.product_template_value_ids[0].product_tmpl_id = self.computer_case.id
+
+    def test_change_create_variant_of_used_attribute(self):
+        used_attribute, unused_attribute = self.env['product.attribute'].create([{
+            'name': name,
+            'create_variant': 'dynamic',
+            'value_ids': [Command.create({'name': 'Yes'})],
+        } for name in ('Engraving', 'Gift Wrap')])
+        self.env['product.template.attribute.line'].create({
+            'product_tmpl_id': self.computer_case.id,
+            'attribute_id': used_attribute.id,
+            'value_ids': [Command.set(used_attribute.value_ids.ids)],
+        }).active = False
+
+        with Form(used_attribute) as attribute_form, self.assertLogs('odoo.tests.form.onchange', 'WARNING'):
+            attribute_form.create_variant = 'no_variant'
+        with Form(unused_attribute) as attribute_form, self.assertNoLogs('odoo.tests.form.onchange', 'WARNING'):
+            attribute_form.create_variant = 'no_variant'
 
     @mute_logger('odoo.models.unlink')
     def test_inactive_related_product_update(self):
