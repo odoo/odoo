@@ -6,3 +6,15 @@ body.editor_enable {
         pointer-events: none !important;
     }
 }
+
+/* The link of a clickable element is its first child and covers the next
+   ones, so the block hover effects of these would never show outside edit
+   mode. */
+:is(.stretched-link, .slide-link) ~ .o_block_hover,
+:is(.stretched-link, .slide-link) ~ * .o_block_hover {
+    transform: none !important;
+
+    &::before {
+        display: none !important;
+    }
+}

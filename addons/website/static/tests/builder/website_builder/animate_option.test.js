@@ -1,6 +1,6 @@
 import { expandToolbar } from "@html_editor/../tests/_helpers/toolbar";
 import { describe, expect, test, waitFor } from "@odoo/hoot";
-import { queryFirst, queryOne } from "@odoo/hoot-dom";
+import { queryFirst, queryOne, setInputRange } from "@odoo/hoot-dom";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
 import {
     defineWebsiteModels,
@@ -283,7 +283,289 @@ test("visibility of animation animation=onHover", async () => {
     await contains(".o-dropdown--menu [data-action-value='image_mirror_blur']").click();
     await waitSidebarUpdated();
     expectOnHoverOptions({ Effect: "Mirror Blur", Intensity: 1 });
+    expect(":iframe .test-options-target img").toHaveClass("o_animate_on_hover");
+    expect(":iframe .test-options-target img").not.toHaveClass("o_block_hover");
 });
+
+test("configure and clean block hover effects", async () => {
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(
+        `<section><div class="row"><div class="test-options-target">Block</div></div></section>`,
+        { styleContent: ":root { --400: #CED4DA; }" }
+    );
+    await contains(":iframe .test-options-target").click();
+    await waitSidebarUpdated();
+
+    // onHover: Overlay
+    await contains(".o_hb_options_container [data-label='Animation'] .dropdown-toggle").click();
+    await contains(".o-dropdown--menu [data-action-value='onHoverBlock']").click();
+    await waitSidebarUpdated();
+    const targetEl = queryOne(":iframe .test-options-target");
+    expect(targetEl).toHaveClass(["o_block_hover", "o_block_hover_overlay"]);
+    expect(".o_hb_options_container [data-label='Effect']:visible .o-dropdown").toHaveText(
+        "Overlay"
+    );
+    expect(".o_hb_options_container [data-label='Color']:visible").toHaveCount(1);
+    expect(".o_hb_options_container [data-label='Direction']:visible").toHaveCount(0);
+
+    await contains(
+        ".o_hb_options_container [data-label='Color'] button.o_we_color_preview"
+    ).click();
+    await contains("button[data-color='400']").click();
+    await waitSidebarUpdated();
+    expect(targetEl).toHaveStyle("--block-hover__overlay-color: var(--400)", { inline: true });
+
+    // onHover: Slide
+    await contains(
+        ".o_hb_options_container [data-label='Effect']:visible .dropdown-toggle"
+    ).click();
+    await contains(".o-dropdown--menu [data-action-value='o_block_hover_slide']").click();
+    await waitSidebarUpdated();
+    expect(targetEl).toHaveClass("o_block_hover_slide");
+    expect(targetEl).not.toHaveClass("o_block_hover_overlay");
+    expect(targetEl).not.toHaveStyle("--block-hover__overlay-color", { inline: true });
+
+    await contains(".o_hb_options_container [data-label='Direction'] button[title='Left']").click();
+    await setInputRange(".o_hb_options_container [data-label='Shift'] input[type='range']", 25);
+    await waitSidebarUpdated();
+    expect(targetEl).toHaveClass("o_block_hover_slide_start");
+    expect(targetEl).toHaveStyle("--block-hover__slide-shift: 25px", { inline: true });
+
+    // onHover: Zoom In
+    await contains(
+        ".o_hb_options_container [data-label='Effect']:visible .dropdown-toggle"
+    ).click();
+    await contains(".o-dropdown--menu [data-action-value='o_block_hover_zoom_in']").click();
+    await waitSidebarUpdated();
+    expect(targetEl).toHaveClass("o_block_hover_zoom_in");
+    expect(targetEl).not.toHaveClass(["o_block_hover_slide", "o_block_hover_slide_start"]);
+    expect(targetEl).not.toHaveStyle("--block-hover__slide-shift", { inline: true });
+
+    // onHover: Zoom Out
+    await setInputRange(".o_hb_options_container [data-label='Intensity'] input[type='range']", 40);
+    await contains(
+        ".o_hb_options_container [data-label='Effect']:visible .dropdown-toggle"
+    ).click();
+    await contains(".o-dropdown--menu [data-action-value='o_block_hover_zoom_out']").click();
+    await waitSidebarUpdated();
+    expect(targetEl).toHaveClass("o_block_hover_zoom_out");
+    expect(targetEl).not.toHaveClass("o_block_hover_zoom_in");
+    expect(targetEl).toHaveStyle("--block-hover__zoom-intensity: 40", { inline: true });
+
+    // onHover: Overlay
+    await contains(
+        ".o_hb_options_container [data-label='Effect']:visible .dropdown-toggle"
+    ).click();
+    await contains(".o-dropdown--menu [data-action-value='o_block_hover_overlay']").click();
+    await waitSidebarUpdated();
+    expect(targetEl).toHaveClass("o_block_hover_overlay");
+    expect(targetEl).not.toHaveClass("o_block_hover_zoom_out");
+    expect(targetEl).not.toHaveStyle("--block-hover__zoom-intensity", { inline: true });
+
+    await contains(".o_hb_options_container [data-label='Animation'] .dropdown-toggle").click();
+    await contains(".o-dropdown--menu [data-action-value='']").click();
+    await waitSidebarUpdated();
+    for (const className of [
+        "o_block_hover",
+        "o_block_hover_overlay",
+        "o_block_hover_slide",
+        "o_block_hover_zoom_in",
+        "o_block_hover_zoom_out",
+        "o_block_hover_slide_start",
+    ]) {
+        expect(targetEl).not.toHaveClass(className);
+    }
+    expect(targetEl).not.toHaveStyle("--block-hover__overlay-color", { inline: true });
+    expect(targetEl).not.toHaveStyle("--block-hover__slide-shift", { inline: true });
+    expect(targetEl).not.toHaveStyle("--block-hover__zoom-intensity", { inline: true });
+});
+
+test("block hover effects are applied to nested cards and blockquotes", async () => {
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <section class="s_three_columns">
+            <div class="row"><div class="card-parent"><div class="s_card">Card</div></div></div>
+        </section>
+        <section class="s_reviews_wall">
+            <div class="row">
+                <div class="blockquote-parent">
+                    <blockquote class="s_blockquote">Blockquote</blockquote>
+                </div>
+            </div>
+        </section>
+    `);
+
+    for (const [parentSelector, childSelector] of [
+        [".card-parent", ".s_card"],
+        [".blockquote-parent", ".s_blockquote"],
+    ]) {
+        await contains(`:iframe ${parentSelector}`).click();
+        await waitSidebarUpdated();
+        await contains(".o_hb_options_container [data-label='Animation'] .dropdown-toggle").click();
+        await contains(".o-dropdown--menu [data-action-value='onHoverBlock']").click();
+        await waitSidebarUpdated();
+        expect(`:iframe ${parentSelector}`).not.toHaveClass("o_block_hover");
+        expect(`:iframe ${parentSelector} > ${childSelector}`).toHaveClass([
+            "o_block_hover",
+            "o_block_hover_overlay",
+        ]);
+    }
+});
+
+test("nested block hover effects are removed when switching to another mode", async () => {
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <section class="s_three_columns">
+            <div class="row"><div class="card-parent"><div class="s_card">Card</div></div></div>
+        </section>
+        <section class="s_reviews_wall">
+            <div class="row">
+                <div class="blockquote-parent">
+                    <blockquote class="s_blockquote">Blockquote</blockquote>
+                </div>
+            </div>
+        </section>
+    `);
+    const selectAnimationMode = async (mode) => {
+        await contains(".o_hb_options_container [data-label='Animation'] .dropdown-toggle").click();
+        await contains(`.o-dropdown--menu [data-action-value='${mode}']`).click();
+        await waitSidebarUpdated();
+    };
+
+    for (const [parentSelector, childSelector] of [
+        [".card-parent", ".s_card"],
+        [".blockquote-parent", ".s_blockquote"],
+    ]) {
+        const childPath = `:iframe ${parentSelector} > ${childSelector}`;
+        await contains(`:iframe ${parentSelector}`).click();
+        await waitSidebarUpdated();
+        await selectAnimationMode("onHoverBlock");
+        expect(childPath).toHaveClass("o_block_hover");
+
+        await selectAnimationMode("onAppearance");
+        expect(`:iframe ${parentSelector}`).toHaveClass("o_animate");
+        expect(childPath).not.toHaveClass("o_block_hover");
+        expect(childPath).not.toHaveClass("o_block_hover_overlay");
+
+        await selectAnimationMode("onHoverBlock");
+        expect(`:iframe ${parentSelector}`).not.toHaveClass("o_animate");
+        expect(childPath).toHaveClass("o_block_hover");
+
+        await selectAnimationMode("");
+        expect(childPath).not.toHaveClass("o_block_hover");
+        expect(childPath).not.toHaveClass("o_block_hover_overlay");
+    }
+});
+
+test("block hover is unavailable behind stretched and slide links", async () => {
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <section>
+            <div class="s_card">
+                <a class="stretched-link" href="#"></a>
+                <div class="row"><div class="card-content">Card</div></div>
+            </div>
+            <div class="carousel-item">
+                <a class="slide-link" href="#"></a>
+                <div class="row"><div class="slide-content">Carousel</div></div>
+            </div>
+        </section>
+    `);
+
+    for (const selector of [".card-content", ".slide-content"]) {
+        await contains(`:iframe ${selector}`).click();
+        await waitSidebarUpdated();
+        await contains(".o_hb_options_container [data-label='Animation'] .dropdown-toggle").click();
+        expect(".o-dropdown--menu [data-action-value='onHoverBlock']").not.toHaveCount();
+    }
+});
+
+test("undo and redo block hover mode", async () => {
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <section><div class="row"><div class="test-options-target">Block</div></div></section>
+    `);
+    const animationSelector = ".o_hb_options_container [data-label='Animation'] .dropdown-toggle";
+    const effectSelector = ".o_hb_options_container [data-label='Effect']:visible .o-dropdown";
+    await contains(":iframe .test-options-target").click();
+    await waitSidebarUpdated();
+    await contains(animationSelector).click();
+    await contains(".o-dropdown--menu [data-action-value='onHoverBlock']").click();
+    await waitSidebarUpdated();
+    expect(":iframe .test-options-target").toHaveClass(["o_block_hover", "o_block_hover_overlay"]);
+
+    await contains("button[data-icon='undo']").click();
+    await waitSidebarUpdated();
+    for (const className of ["o_block_hover", "o_block_hover_overlay"]) {
+        expect(":iframe .test-options-target").not.toHaveClass(className);
+    }
+    expect(animationSelector).toHaveText("None");
+    expect(effectSelector).toHaveCount(0);
+
+    await contains("button[data-icon='redo']").click();
+    await waitSidebarUpdated();
+    expect(":iframe .test-options-target").toHaveClass(["o_block_hover", "o_block_hover_overlay"]);
+    expect(animationSelector).toHaveText("On Hover");
+    expect(effectSelector).toHaveText("Overlay");
+});
+
+test("block hover effects covered by the link of a clickable element are not saved", async () => {
+    onRpc("ir.ui.view", "save", ({ args }) => {
+        const savedEl = new DOMParser()
+            .parseFromString(args[1], "text/html")
+            .querySelector(".card-content");
+        expect.step("save");
+        expect(savedEl).not.toHaveClass(["o_block_hover", "o_block_hover_zoom_in"]);
+        expect(savedEl.style.getPropertyValue("--block-hover__zoom-intensity")).toBe("");
+        return true;
+    });
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <section>
+            <div class="s_card" style="padding: 20px;">
+                <div class="row">
+                    <div class="card-content o_block_hover o_block_hover_zoom_in"
+                        style="--block-hover__zoom-intensity: 40;">Card</div>
+                </div>
+            </div>
+        </section>
+    `);
+    await contains(":iframe .s_card").click({ position: "top-left" });
+    await waitSidebarUpdated();
+    await contains("[data-action-id='setElementClickable'] input").click();
+    await contains("[data-action-id='setElementAnchorUrl'] input").edit("https://www.example.com", {
+        confirm: "blur",
+    });
+    await contains("[data-action='save']").click();
+    expect.verifySteps(["save"]);
+});
+
+test("the form submit row has no animation option", async () => {
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <section>
+            <div class="s_website_form_rows row">
+                <div class="s_website_form_submit col-12">Submit</div>
+            </div>
+        </section>
+    `);
+    await contains(":iframe .s_website_form_submit").click();
+    await waitSidebarUpdated();
+    expect(".o_hb_options_container [data-label='Animation']").toHaveCount(0);
+});
+
+test("the slides of s_carousel_cards have no animation option", async () => {
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <section class="s_carousel_cards">
+            <div class="carousel slide">
+                <div class="carousel-inner">
+                    <div class="s_carousel_cards_item carousel-item active">
+                        <div class="s_card s_carousel_cards_card card">
+                            <div class="card-body"><p>Card</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    `);
+    await contains(":iframe .s_carousel_cards_item p").click();
+    await waitSidebarUpdated();
+    expect(".o_hb_options_container [data-label='Animation']").toHaveCount(0);
+});
+
 test("animation=onHover should not be visible when the image is a device shape", async () => {
     const { waitSidebarUpdated } = await setupWebsiteBuilder(`
         <div class="test-options-target">

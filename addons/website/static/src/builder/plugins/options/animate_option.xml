@@ -25,10 +25,17 @@
                             actionParam="{forceAnimation: true}"
                             id="'animation_on_scroll_opt'"
                             t-if="this.state.canHaveScrollEffect">On Scroll</BuilderSelectItem>
-                <BuilderSelectItem action="'setAnimationMode'" actionValue="'onHover'"
-                            classAction="'o_animate_on_hover'"
-                            id="'animation_on_hover_opt'"
-                            t-if="this.state.canHover">On Hover</BuilderSelectItem>
+                <t t-if="this.state.canHover">
+                    <BuilderSelectItem action="'setAnimationMode'" actionValue="'onHover'"
+                                classAction="'o_animate_on_hover'"
+                                id="'animation_on_hover_opt'"
+                                t-if="!this.props.allowBlockHover">On Hover</BuilderSelectItem>
+                    <BuilderSelectItem action="'setAnimationMode'" actionValue="'onHoverBlock'"
+                                applyTo="this.props.hoverApplyTo"
+                                classAction="'o_block_hover'"
+                                id="'animation_on_hover_block_opt'"
+                                t-else="">On Hover</BuilderSelectItem>
+                </t>
             </BuilderSelect>
             <t t-if="!!this.props.slots?.animationRowTrailing" t-call-slot="animationRowTrailing"/>
             <t t-else="" t-call="website.animateOnScrollInOut"/>
@@ -128,6 +135,34 @@
                     step="1" min="1" unit="'px'" preview="false"/>
             </BuilderRow>
         </t>
+        <BuilderContext applyTo="this.props.hoverApplyTo">
+            <BuilderRow label.translate="Effect" level="1" t-if="this.isActiveItem('animation_on_hover_block_opt')">
+                <BuilderSelect action="'setBlockHoverEffect'">
+                    <BuilderSelectItem actionValue="'o_block_hover_overlay'" id="'o_block_hover_overlay_opt'">Overlay</BuilderSelectItem>
+                    <BuilderSelectItem actionValue="'o_block_hover_slide'" id="'o_block_hover_slide_opt'">Slide</BuilderSelectItem>
+                    <BuilderSelectItem actionValue="'o_block_hover_zoom_in'" id="'o_block_hover_zoom_in_opt'">Zoom In</BuilderSelectItem>
+                    <BuilderSelectItem actionValue="'o_block_hover_zoom_out'" id="'o_block_hover_zoom_out_opt'">Zoom Out</BuilderSelectItem>
+                </BuilderSelect>
+            </BuilderRow>
+            <BuilderRow label.translate="Color" level="2" t-if="this.isActiveItem('o_block_hover_overlay_opt')">
+                <BuilderColorPicker styleAction="'--block-hover__overlay-color'" enabledTabs="['custom']"/>
+            </BuilderRow>
+            <BuilderRow label.translate="Direction" level="2" t-if="this.isActiveItem('o_block_hover_slide_opt')">
+                <BuilderButtonGroup>
+                    <BuilderButton classAction="''" icon="'arrow_upward'" title.translate="Up"/>
+                    <BuilderButton ltrRtlMapping="'left-right'" classAction="'o_block_hover_slide_start'" icon="'arrow_back'" title.translate="Left"/>
+                    <BuilderButton ltrRtlMapping="'left-right'" classAction="'o_block_hover_slide_end'" icon="'arrow_forward'" title.translate="Right"/>
+                    <BuilderButton classAction="'o_block_hover_slide_down'" icon="'arrow_downward'" title.translate="Down"/>
+                </BuilderButtonGroup>
+            </BuilderRow>
+            <BuilderRow label.translate="Shift" level="2" t-if="this.isActiveItem('o_block_hover_slide_opt')">
+                <BuilderRange styleAction="'--block-hover__slide-shift'" min="5" max="50" default="10" unit="'px'" withNumberInput="true"/>
+            </BuilderRow>
+            <BuilderRow label.translate="Intensity" tooltip.translate="Adjust how strong the hover effect is" level="2"
+                t-if="this.isActiveItems(['o_block_hover_zoom_in_opt', 'o_block_hover_zoom_out_opt'])">
+                <BuilderRange styleAction="'--block-hover__zoom-intensity'" min="1" max="100" unit="'%'" applyWithUnit="false" withNumberInput="true"/>
+            </BuilderRow>
+        </BuilderContext>
     </t>
 </t>
 

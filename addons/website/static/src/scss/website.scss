@@ -3098,7 +3098,7 @@ input[value*="data-oe-translation-source-sha"] {
 .o_animate_preview {
     visibility: visible;
 }
-.o_wanim_overflow_xy_hidden {
+.o_wanim_overflow_xy_hidden, .o_block_hover_overflow_x_hidden {
     /* "overflow-x: clip" is added to the "#wrapwrap" and not to "html" because
        if it's added to "html", when a popup opens, the page scrolls to the top.
        It's not added on body because mobile browser ignore overflow-x on it. */
@@ -3111,6 +3111,8 @@ input[value*="data-oe-translation-source-sha"] {
             overflow-x: hidden !important;
         }
     }
+}
+.o_wanim_overflow_xy_hidden {
     &.o_rtl, .o_rtl {
         /* Fix for Chrome and Edge bug: resolves slow/stuck scrolling during
            left-overflowing animations on RTL web pages. Note: using overflow on
@@ -3132,6 +3134,85 @@ input[value*="data-oe-translation-source-sha"] {
 .o_animate_on_scroll {
     animation-play-state: paused;
     --wanim-opacity-adjustment: 1;
+}
+
+.o_block_hover {
+    --block-hover__overlay-color: #{rgba($black, .15)};
+    --block-hover__slide-shift: 10px;
+    --block-hover__zoom-intensity: 10;
+
+    &.o_block_hover_overlay {
+        position: relative;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            border-radius: inherit;
+            background-color: var(--block-hover__overlay-color);
+            opacity: 0;
+            pointer-events: none;
+            @include transition(opacity .2s ease-out);
+        }
+
+        &:hover::before {
+            opacity: 1;
+        }
+    }
+
+    &.o_block_hover_slide,
+    &.o_block_hover_zoom_in,
+    &.o_block_hover_zoom_out {
+        @include transition(transform .2s ease-out);
+        transform-origin: center;
+
+        // Moving a block is a motion: keep it at rest when motion is reduced.
+        @media (prefers-reduced-motion: no-preference) {
+            &.o_block_hovered {
+                transform: var(--block-hover__transform);
+            }
+        }
+    }
+
+    &.o_block_hover_slide {
+        --block-hover__slide-shift--x: 0;
+        --block-hover__slide-shift--y: calc(-1 * var(--block-hover__slide-shift));
+        --block-hover__transform: translate(
+            var(--block-hover__slide-shift--x),
+            var(--block-hover__slide-shift--y)
+        );
+
+        &.o_block_hover_slide_start {
+            --block-hover__slide-shift--x: calc(-1 * var(--block-hover__slide-shift));
+            --block-hover__slide-shift--y: 0;
+
+            .o_rtl & {
+                --block-hover__slide-shift--x: var(--block-hover__slide-shift);
+            }
+        }
+
+        &.o_block_hover_slide_end {
+            --block-hover__slide-shift--x: var(--block-hover__slide-shift);
+            --block-hover__slide-shift--y: 0;
+
+            .o_rtl & {
+                --block-hover__slide-shift--x: calc(-1 * var(--block-hover__slide-shift));
+            }
+        }
+
+        &.o_block_hover_slide_down {
+            --block-hover__slide-shift--y: var(--block-hover__slide-shift);
+        }
+    }
+
+    &.o_block_hover_zoom_in {
+        --block-hover__transform: scale(calc(1 + (var(--block-hover__zoom-intensity) / 400)));
+    }
+
+    &.o_block_hover_zoom_out {
+        --block-hover__transform: scale(calc(1 - (var(--block-hover__zoom-intensity) / 400)));
+    }
 }
 
 /* Slide ////////////////////////////////////////////////////////////////////// */
