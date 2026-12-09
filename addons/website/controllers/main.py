@@ -553,7 +553,13 @@ class Website(Home):
                     if value and field_meta.get('truncate', True):
                         value = shorten(value, max_nb_chars, placeholder='...')
                     if field_meta.get('match') and value and term:
-                        pattern = '|'.join(map(re.escape, term.split()))
+                        def _hyphen_pattern(token):
+                            clean = token.replace('-', '')
+                            if len(clean) < 2:
+                                return re.escape(token)
+                            return '-?'.join(map(re.escape, clean))
+
+                        pattern = '|'.join(map(_hyphen_pattern, term.split()))
                         if pattern:
                             parts = re.split(f'({pattern})', value, flags=re.IGNORECASE)
                             if len(parts) > 1:
