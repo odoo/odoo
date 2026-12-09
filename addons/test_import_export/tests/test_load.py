@@ -886,6 +886,14 @@ class test_m2o(ImporterCase):
             "records from their name alone. Please create those records manually and try importing again.",
         )
 
+    @mute_logger('odoo.sql_db')
+    def test_name_create_enabled_m2o_failed_row(self):
+        # the records created for the file stay for the rows after a failed one
+        self.model = self.env['export.one2many.child']
+        context = {'name_create_enabled_fields': {'m2o': True}}
+        result = self.import_(['m2o', 'value'], [['101', '1'], ['101', '2' * 12], ['101', '3']], context=context)
+        self.assertEqual([message['rows'] for message in result['messages']], [{'from': 1, 'to': 1}])
+
 
 class TestInvalidStrings(ImporterCase):
     model_name = 'export.m2o.str'
@@ -1789,5 +1797,5 @@ class CheckSavepoint(ImporterCase):
             data = [[str(i)] for i in range(100)] + [[str(i)] for i in range(20)]
             self.import_(['value'], data)
             self.assertLess(sp_mock.call_count, 100, "Too many savepoints in the same transaction, load method should not create a savepoint for each record")
-            self.assertEqual(sp_mock.call_count, 2, "Too many savepoints in the same transaction")
+            self.assertEqual(sp_mock.call_count, 3, "Too many savepoints in the same transaction")
             self.assertGreater(sp_flush.call_count, 120, "We should flush after each record to bind errors to the record")
