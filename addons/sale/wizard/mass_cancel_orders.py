@@ -29,4 +29,4 @@ class MassCancelOrders(models.TransientModel):
             )
 
     def action_mass_cancel(self):
-        self.sale_order_ids._action_cancel()
+        self.sale_order_ids.with_context(disable_cancel_warning=True).action_cancel()
