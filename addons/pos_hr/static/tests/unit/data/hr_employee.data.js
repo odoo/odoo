@@ -1,7 +1,7 @@
 /* global Sha1 */
 
 import { registerPosModel } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
-import { models } from "@web/../tests/web_test_helpers";
+import { models, patchWithCleanup } from "@web/../tests/web_test_helpers";
 
 export class HrEmployee extends models.ServerModel {
     _name = "hr.employee";
@@ -72,3 +72,15 @@ export class HrEmployee extends models.ServerModel {
     }
 }
 registerPosModel(HrEmployee);
+
+// Gives the employee `toId` the PIN of the employee `fromId`
+export function shareEmployeePin(fromId, toId) {
+    patchWithCleanup(HrEmployee.prototype, {
+        _load_pos_data_read(records) {
+            const employees = super._load_pos_data_read(records);
+            const from = employees.find((employee) => employee.id === fromId);
+            employees.find((employee) => employee.id === toId)._pin = from._pin;
+            return employees;
+        },
+    });
+}
