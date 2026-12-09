@@ -14,7 +14,6 @@ import {
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { _t } from "@web/core/l10n/translation";
-import { user } from "@web/core/user";
 
 import { signal, types, useListener } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
@@ -127,9 +126,7 @@ const messagingMenuItemPatch = {
     },
     /** The time the meeting of the channel starts at, shown next to its name. */
     get meetingStartText() {
-        return this.props.channel?.meeting_start_dt?.toLocaleString(DateTime.TIME_SIMPLE, {
-            locale: user.lang,
-        });
+        return this.props.channel?.meeting_start_dt?.toLocaleString(DateTime.TIME_SIMPLE);
     },
     get notificationItemProps() {
         if (!this.props.channel) {
