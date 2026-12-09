@@ -53,11 +53,6 @@ class TestWebsiteFormEditor(HttpCaseWithUserPortal):
         self.env.company.email = 'after.change@mail.com'
         self.start_tour('/contactus', 'website_form_contactus_check_changed_email', login="portal")
 
-    def test_website_form_special_characters(self):
-        self.start_tour(self.env['website'].get_client_action_url('/', True), 'website_form_special_characters', login='admin')
-        mail = self.env['mail.mail'].search([], order='id desc', limit=1)
-        self.assertIn('Test1&#34;&#39;', mail.body_html, 'The single quotes and double quotes characters should be visible on the received mail')
-
 
 @tagged('post_install', '-at_install')
 class TestWebsiteForm(TransactionCase):
@@ -85,6 +80,21 @@ class TestWebsiteForm(TransactionCase):
             mail = self.env['mail.mail'].search([], order='id desc', limit=1)
             self.assertNotIn('<b>', mail.body_html, "HTML should be escaped in website form")
             self.assertIn('&lt;b&gt;', mail.body_html, "HTML should be escaped in website form (2)")
+
+    def test_website_form_special_characters_in_field_name(self):
+        website = self.env.ref('base.default_website')
+        WebsiteFormController = WebsiteForm()
+        with MockRequest(self.env, website=website):
+            model_sudo = self.env['ir.model'].sudo().search([('model', '=', 'mail.mail')])
+            data = WebsiteFormController.extract_data(model_sudo, {
+                'email_from': 'odoobot@example.com',
+                'subject': 'Subject',
+                'email_to': 'company@company.company',
+                'Test1&quot;\'': 'test1',
+            })
+            WebsiteFormController.insert_record(request, model_sudo, data['record'], data['custom'], data.get('meta'))
+            mail = self.env['mail.mail'].search([], order='id desc', limit=1)
+            self.assertIn('Test1&#34;&#39; : test1', mail.body_html, 'The single quotes and double quotes characters should be visible on the received mail')
 
     def test_website_form_commit_when_creating(self):
         self.env.ref('base.model_res_partner').website_form_access = True

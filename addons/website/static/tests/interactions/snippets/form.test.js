@@ -1056,3 +1056,48 @@ test("hidden conditional required checkbox does not block the form", async () =>
     await formSent.promise;
     expect.verifySteps(["form sent"]);
 });
+
+test("a custom field whose name has quotes is submitted under that name", async () => {
+    // The form editor stores `Test1"'` as `Test1&quot;'`: the server decodes it.
+    const fieldName = "Test1&quot;'";
+    const formSent = Promise.withResolvers();
+    onRpc("/website/form/mail.mail", async (request) => {
+        const formData = await request.formData();
+        expect(formData.get(fieldName)).toBe("test1");
+        expect.step("form sent");
+        formSent.resolve();
+        return {};
+    });
+    await startInteractions(`
+        <section class="s_website_form" data-snippet="s_website_form">
+            <div class="container">
+                <form action="/website/form/" method="post" enctype="multipart/form-data" class="o_mark_required" data-mark="*" data-model_name="mail.mail">
+                    <div class="s_website_form_rows row s_col_no_bgcolor">
+                        <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="char">
+                            <div class="row s_col_no_resize s_col_no_bgcolor">
+                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="special">
+                                    <span class="s_website_form_label_content">Test1"'</span>
+                                </label>
+                                <div class="col-sm">
+                                    <input class="form-control s_website_form_input" type="text" name="${fieldName.replaceAll("&", "&amp;")}" id="special"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-0 py-2 col-12 s_website_form_submit" data-name="Submit Button">
+                            <div style="width: 200px;" class="s_website_form_label"/>
+                            <a href="#" role="button" class="btn btn-primary s_website_form_send">Submit</a>
+                            <span id="s_website_form_result"/>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    `);
+    expect("input.s_website_form_input").toHaveAttribute("name", fieldName);
+    // Blur rather than Enter, which would already submit the form.
+    await contains("input.s_website_form_input").fill("test1", { confirm: "blur" });
+    await advanceTime(400); // Debounce delay.
+    await click("a.s_website_form_send");
+    await formSent.promise;
+    expect.verifySteps(["form sent"]);
+});
