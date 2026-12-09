@@ -582,6 +582,8 @@ class HTML_Editor(Controller):
                 }, ...
             }
         """
+        if not request.env.user._is_internal():
+            raise AccessError(_("Only internal users can save media to the library."))
         attachments = []
         ICP = request.env['ir.config_parameter'].sudo()
         library_endpoint = ICP.get_str('html_editor.media_library_endpoint') or DEFAULT_LIBRARY_ENDPOINT
@@ -842,6 +844,8 @@ class HTML_Editor(Controller):
 
     @route(['/html_editor/media_library_search'], type='jsonrpc', auth="user", website=True)
     def media_library_search(self, **params):
+        if not request.env.user._is_internal():
+            raise AccessError(_("Only internal users can search the media library."))
         ICP = request.env['ir.config_parameter'].sudo()
         endpoint = ICP.get_str('html_editor.media_library_endpoint') or DEFAULT_LIBRARY_ENDPOINT
         params['dbuuid'] = ICP.get_str('database.uuid')
