@@ -618,13 +618,13 @@ class AccountEdiXmlPintAe(models.AbstractModel):
             line.l10n_ae_service_accounting_code or '',
         )
 
-    def _ubl_invoice_line_collapse_base_line_composition_grouping_key(self, vals):
+    def _invoice_line_collapse_base_line_composition_grouping_key(self, vals):
         """ A collapsed section keeps one line per item classification rather than merging items
         that differ in it: the item type, goods type, HS code and service accounting code are all
         single per item (BTAE-13, BTAE-09, IBT-158 per classification, BTAE-17).
         """
-        # EXTENDS account.edi.ubl
-        grouping_key = super()._ubl_invoice_line_collapse_base_line_composition_grouping_key(vals)
+        # EXTENDS account.edi.common
+        grouping_key = super()._invoice_line_collapse_base_line_composition_grouping_key(vals)
         invoice_line = vals['invoice_line']
         grouping_key.update({
             'l10n_ae_item_type': invoice_line.l10n_ae_item_type or '',
