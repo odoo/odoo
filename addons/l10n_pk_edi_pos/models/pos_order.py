@@ -97,8 +97,17 @@ class PosOrder(models.Model):
             response.raise_for_status()
             return response.json()
         except (requests.exceptions.RequestException, ValueError) as error:
-            _logger.warning("FBR POS submission transport error: %s", error)
-            return {'error': {'code': 'CONNECTION_ERROR', 'message': str(error)}}
+            # The error text holds the endpoint and the database uuid: log it, show a plain message.
+            _logger.warning("FBR POS submission transport error for order %s: %s", self.name, error)
+            if isinstance(error, requests.exceptions.Timeout):
+                message = self.env._("Connection error: FBR connection timed out.")
+            elif isinstance(error, requests.exceptions.ConnectionError):
+                message = self.env._("Connection error: could not reach the FBR.")
+            elif isinstance(error, requests.exceptions.HTTPError):
+                message = self.env._("FBR service error: HTTP %s.", error.response.status_code)
+            else:
+                message = self.env._("FBR service error: unexpected response.")
+            return {'error': {'code': 'CONNECTION_ERROR', 'message': message}}
 
     def _l10n_pk_edi_pos_parse_response(self, response):
         """Return None on success, else a human-readable error message."""
@@ -326,9 +335,9 @@ class PosOrder(models.Model):
             payload = self._l10n_pk_edi_pos_generate_json()
             response = self._l10n_pk_edi_pos_connect_to_server(mode, auth_token, payload)
             error_message = self._l10n_pk_edi_pos_parse_response(response)
-        except Exception as error:
+        except Exception:
             _logger.exception("FBR POS submission failed for order %s", self.name)
-            error_message = self.env._("The FBR submission failed unexpectedly: %s", error)
+            error_message = self.env._("FBR submission error: unexpected failure.")
         # A failed payload stays downloadable from the order form instead of
         # piling up as attachments at each retry.
         if error_message:
