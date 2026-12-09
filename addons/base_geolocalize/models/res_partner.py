@@ -21,7 +21,11 @@ class ResPartner(models.Model):
     @api.depends(lambda self: self._display_address_depends())
     def _compute_should_be_geolocalized(self):
         for partner in self:
-            partner.should_be_geolocalized = partner.should_be_geolocalized or bool(partner._is_geolocalized())
+            partner.should_be_geolocalized = (
+                partner.should_be_geolocalized
+                or bool(partner.date_localization)  # already geolocalized at some point
+                or partner._is_geolocalized()
+            )
 
     def _is_geolocalized(self):
         self.ensure_one()
@@ -81,6 +85,8 @@ class ResPartner(models.Model):
                 })
             else:
                 partner.update({
+                    'partner_latitude': False,
+                    'partner_longitude': False,
                     'geo_localization_error': self.env._(
                         "No match found for address: %(address)s",
                         address=self.env['base.geocoder'].geo_query_address(*address),
