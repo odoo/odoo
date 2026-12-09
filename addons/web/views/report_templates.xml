@@ -534,14 +534,24 @@
             <table class="o_ignore_layout_styling table table-borderless mb-0">
                 <tbody>
                     <tr>
-                        <td t-if="company.report_header" class="o_company_tagline fw-bold p-0 pe-2">
-                            <span t-field="company.report_header">
+                        <td class="o_company_tagline p-0 pe-2 fw-bold">
+                            <span t-if="company.report_header" t-field="company.report_header">
                                 Company tagline
                             </span>
                         </td>
+<<<<<<< 390d3068f3c2da3a1751769e50cee8e94891be08
                         <td class="p-0 text-end">
                             <img t-if="company.logo" class="o_company_logo_xs mb-1" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
                             <div name="company_address" class="w-50 ms-auto">
+||||||| a0349a7dda7a93c6a8b34763bcb311d41bddb1c7
+                        <td class="p-0 text-end">
+                            <img t-if="company.logo" class="o_company_logo mb-2" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+                            <div name="company_address" class="w-50 ms-auto">
+=======
+                        <td class="p-0 w-50 text-end">
+                            <img t-if="company.logo" class="o_company_logo mb-2" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
+                            <div name="company_address">
+>>>>>>> e957c6b68310bf74b13120d63b4e3e3f5f44d9c5
                                 <t t-call="web.company_address_list"/>
                             </div>
                         </td>
