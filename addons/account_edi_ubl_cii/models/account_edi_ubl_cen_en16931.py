@@ -29,6 +29,17 @@ class AccountEdiUBLCenEn16931(models.AbstractModel):
             if isinstance(note['_text'], str):
                 note['_text'] = note['_text'][:1024]
 
+    def _ubl_add_invoice_period_nodes(self, vals):
+        # EXTENDS account.edi.ubl
+        super()._ubl_add_invoice_period_nodes(vals)
+        base_lines = [sub_vals['line_vals']['base_line'] for sub_vals in self._line_nodes_filter_base_lines(vals)]
+        start_date, end_date = self._get_invoice_period_dates(base_lines)
+        if start_date or end_date:
+            vals['document_node']['cac:InvoicePeriod'].update({
+                'cbc:StartDate': {'_text': start_date},
+                'cbc:EndDate': {'_text': end_date},
+            })
+
     def _ubl_get_partner_address_node(self, vals, partner):
         # EXTENDS account.edi.ubl
         node = super()._ubl_get_partner_address_node(vals, partner)
