@@ -106,6 +106,24 @@ describe("onClickSaleOrder", () => {
         expect(currentOrder.lines[3].prices.total_excluded).toBe(150);
     });
 
+    test("settle from a refund order → settles in a new order", async () => {
+        const store = await setupPosEnv();
+        const refundOrder = await getFilledOrder(store, {}, false, true);
+        await mountWithCleanup(ProductScreen, { props: { orderUuid: refundOrder.uuid } });
+
+        const promiseResult = store.onClickSaleOrder(1);
+        const button = ".modal-body button:contains('Settle the order')";
+        await waitFor(button);
+        await click(button);
+        await promiseResult;
+
+        const currentOrder = store.getOrder();
+        expect(currentOrder.id).not.toBe(refundOrder.id);
+        expect(currentOrder.partner_id.id).toBe(3);
+        expect(currentOrder.lines.length).toBe(2);
+        expect(refundOrder.lines.length).toBe(2);
+    });
+
     test("dpPercentage → calls downPaymentSO", async () => {
         const store = await setupPosEnv();
         const order = await getFilledOrder(store);
