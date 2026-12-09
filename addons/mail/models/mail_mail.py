@@ -487,41 +487,42 @@ class MailMail(models.Model):
                 'partner_id': partner_su,
             })
 
-        attachments = self.attachment_ids
+        # Attachments are sent with the email, whatever their access (record rules filter them out)
+        attachments_su = self.sudo().attachment_ids
         # Prepare attachments:
         # Remove attachments if user send the link with the access_token.
-        if body and attachments:
-            attachments = attachments - self.env['ir.attachment'].browse(extract_attachment_ids_from_html(body))
+        if body and attachments_su:
+            attachments_su = attachments_su - self.env['ir.attachment'].browse(extract_attachment_ids_from_html(body))
 
         # Convert URL-only attachments (e.g. cloud or plain external links) into email links
-        url_attachments = attachments.sudo().filtered(
+        url_attachments = attachments_su.filtered(
             lambda a: a.url and not a.file_size and a.url.startswith(('http://', 'https://', 'ftp://')))
         if url_attachments:
-            url_attachments.sudo().generate_access_token()
+            url_attachments.generate_access_token()
             attachments_links = self.env['ir.qweb']._render('mail.mail_attachment_links', {'attachments': url_attachments})
             body = tools.mail.append_content_to_html(body, attachments_links, plaintext=False)
-            attachments -= url_attachments
+            attachments_su -= url_attachments
 
         # Turn remaining attachments into links if they are too heavy and
         # their ownership are business models (i.e. something != mail.message,
         # otherwise they will be deleted along with the mail message leading to a 404)
-        if record_owned_attachments := attachments.sudo().filtered(
+        if record_owned_attachments := attachments_su.filtered(
                 lambda a: a.res_model and a.res_id and a.res_model != 'mail.message'):
             estimated_email_size_bytes = self._estimate_email_size(
-                headers, body, [a.file_size for a in attachments.sudo()])
+                headers, body, [a.file_size for a in attachments_su])
             max_email_size_bytes = self.env['ir.mail_server'].sudo()._get_max_email_size() * 1024 * 1024
             if estimated_email_size_bytes > max_email_size_bytes:
                 # Remove attachments and prepare downloadable links to be added in the body
-                record_owned_attachments.sudo().generate_access_token()
+                record_owned_attachments.generate_access_token()
                 attachments_links = self.env['ir.qweb']._render('mail.mail_attachment_links',
                                                                 {'attachments': record_owned_attachments})
                 body = tools.mail.prepend_html_content(str(body), str(attachments_links))
-                attachments -= record_owned_attachments
+                attachments_su -= record_owned_attachments
         # attachments sorted by increasing ID to match front-end and upload ordering
-        attachments.sudo().fetch(['name', 'raw', 'mimetype'])
+        attachments_su.fetch(['name', 'raw', 'mimetype'])
         email_attachments = [
             (a.name, a.raw, a.mimetype)
-            for a in attachments.sudo().sorted('id')
+            for a in attachments_su.sorted('id')
             if a.raw is not False
         ]
 
