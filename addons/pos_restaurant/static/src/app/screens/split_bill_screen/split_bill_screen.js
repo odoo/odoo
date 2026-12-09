@@ -4,7 +4,6 @@ import { Orderline } from "@point_of_sale/app/components/orderline/orderline";
 import { PriceFormatter } from "@point_of_sale/app/components/price_formatter/price_formatter";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { useRouterParamsChecker } from "@point_of_sale/app/hooks/pos_router_hook";
-import { _t } from "@web/core/l10n/translation";
 import { localeCompare } from "@web/core/l10n/utils";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -187,7 +186,9 @@ export class SplitBillScreen extends Component {
                         newCourse = this.pos.models["restaurant.order.course"].create({
                             order_id: newOrder,
                             index: courseIndex,
-                            name: _t("Course ") + courseIndex,
+                            name: oldCourse.name,
+                            course_id: oldCourse.course_id,
+                            fired: oldCourse.fired,
                         });
                         newCourses.set(courseIndex, newCourse);
                     }
