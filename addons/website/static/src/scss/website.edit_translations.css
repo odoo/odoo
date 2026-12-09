@@ -1,3 +1,30 @@
+html[lang] > body.editor_enable [data-oe-translation-state]:is(.o_savable, .o_savable_attribute):not(.o_not_editable *, .o_not_editable) {
+    --text-translate-highlight-color: rgb(from var(--o-we-content-to-translate-color) r g b / 0.5);
+
+    &[data-oe-translation-state="translated"],
+    &.o_dirty, &.oe_translated, .oe_translated {
+        --text-translate-highlight-color: rgb(from var(--o-we-translated-content-color) r g b / 0.5);
+    }
+
+    &, .oe_translated, .o_translation_state_inner_span {
+        background-color: var(--text-translate-highlight-color) !important;
+
+        &:where(img, .media_iframe_video) {
+            outline: 8px solid var(--text-translate-highlight-color) !important;
+        }
+    }
+}
+
+html[data-edit_translations="1"] {
+    .o_translate_mode_hidden {
+        display: none !important;
+    }
+
+    .media_iframe_video.o_savable_attribute > .css_editable_mode_display {
+        display: block;
+    }
+}
+
 /* On translation editor, inputs & textareas with translatable "placeholder" and
    "value" will get HTML content as translation value for the attributes.
    The goal here is to hide these values until the editor's code sets the right
@@ -28,4 +55,11 @@ input[value*="data-oe-translation-source-sha"] {
     /* Hide translatable `<select/>`s since we use `.o_translation_select`
        elements to handle translations. */
     display: none !important;
+}
+
+/* The metrics are all translated as one term, so they end up wrapped in a
+   single span, so it should inherit parent's display: flex style. */
+.s_countdown .s_countdown_metrics > span[data-oe-translation-state] {
+    display: inherit;
+    gap: inherit;
 }
