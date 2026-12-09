@@ -23,6 +23,7 @@ import {
     lastLeaf,
 } from "@html_editor/utils/dom_traversal";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
+import { hasTouch } from "@web/core/browser/feature_detection";
 import { Plugin, shared } from "../plugin";
 import { DIRECTIONS, leftPos, nodeSize, rightPos } from "../utils/position";
 import {
@@ -382,6 +383,25 @@ export class SelectionPlugin extends Plugin {
         // correct editable selection and prevent scrolling when not needed.
         this.editableOriginalFocus = this.editable.focus;
         this.editable.focus = () => this.focusEditable();
+
+        if (hasTouch()) {
+            // Formatting a selection needs no virtual keyboard: keep it closed
+            // when the focus comes back by code, until a press in the editable.
+            this.addDomListener(this.editable, "focusout", (ev) => {
+                if (
+                    !this.editable.contains(ev.relatedTarget) &&
+                    !this.getEditableSelection().isCollapsed
+                ) {
+                    this.editable.inputMode = "none";
+                }
+            });
+            // Some taps send only pointer events, some only mouse events.
+            for (const eventType of ["pointerdown", "mousedown"]) {
+                this.addDomListener(this.editable, eventType, () =>
+                    this.editable.removeAttribute("inputmode")
+                );
+            }
+        }
     }
 
     destroy() {
