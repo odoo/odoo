@@ -1161,3 +1161,231 @@ test("the server recipient email is not left in the form when interactions stop"
     core.stopInteractions();
     expect("input[name='email_to']").not.toHaveAttribute("value", "company@mail.com");
 });
+
+// Checks moved from website_form_editor_tour (the form built in the editor).
+function charField(name, { classes = "", attrs = "", inputAttrs = "", type = "char" } = {}) {
+    return `
+        <div data-name="Field" class="s_website_form_field mb-3 col-12 ${classes}" data-type="${type}" ${attrs}>
+            <div class="row s_col_no_resize s_col_no_bgcolor">
+                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="${name}">
+                    <span class="s_website_form_label_content">${name}</span>
+                </label>
+                <div class="col-sm ${type === "date" ? "s_website_form_date" : ""}">
+                    <input class="form-control s_website_form_input" type="text" name="${name}" id="${name}" ${inputAttrs}/>
+                </div>
+            </div>
+        </div>`;
+}
+
+function choiceField(name, type, values, { classes = "", required = false, fieldType } = {}) {
+    fieldType ??= type === "checkbox" ? "one2many" : "selection";
+    const inputs = values
+        .map(
+            ([value, label], i) => `
+                <div class="${type} col-12 col-lg-4 col-md-6">
+                    <div class="form-check">
+                        <input type="${type}" class="s_website_form_input form-check-input" id="${name}${i}" name="${name}" value="${value}" ${required ? "required" : ""}/>
+                        <label class="form-check-label s_website_form_check_label" for="${name}${i}">${label}</label>
+                    </div>
+                </div>`
+        )
+        .join("");
+    return `
+        <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom ${classes}" data-type="${fieldType}">
+            <div class="row s_col_no_resize s_col_no_bgcolor">
+                <label class="col-sm-auto s_website_form_label" style="width: 200px">
+                    <span class="s_website_form_label_content">${name}</span>
+                </label>
+                <div class="col-sm">
+                    <div class="row s_col_no_resize s_col_no_bgcolor s_website_form_multiple" data-name="${name}" data-display="horizontal">
+                        ${inputs}
+                    </div>
+                </div>
+            </div>
+        </div>`;
+}
+
+function editorForm(fieldsXml) {
+    return `
+        <section class="s_website_form" data-snippet="s_website_form">
+            <div class="container">
+                <form action="/website/form/" method="post" enctype="multipart/form-data" class="o_mark_required" data-mark="*" data-model_name="mail.mail">
+                    <div class="s_website_form_rows row s_col_no_bgcolor">
+                        ${fieldsXml}
+                        <div class="mb-0 py-2 col-12 s_website_form_submit" data-name="Submit Button">
+                            <div style="width: 200px;" class="s_website_form_label"/>
+                            <a href="#" role="button" class="btn btn-primary s_website_form_send">Submit</a>
+                            <span id="s_website_form_result"/>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>`;
+}
+
+test("'Is not equal to' rule on a record field hides the field when the record is checked", async () => {
+    // Partners as checkboxes: their values are the record ids.
+    await startInteractions(
+        editorForm(
+            choiceField(
+                "recipient_ids",
+                "checkbox",
+                [
+                    ["3", "Mitchell Admin"],
+                    ["7", "Marc Demo"],
+                ],
+                { fieldType: "many2many" }
+            ) +
+                charField("Products", {
+                    classes: "s_website_form_custom s_website_form_field_hidden_if d-none",
+                    attrs: `data-visibility-dependency="recipient_ids" data-visibility-comparator="!selected" data-visibility-condition="3"`,
+                })
+        )
+    );
+    const productsEl = queryOne("input[name='Products']");
+    checkField(productsEl, true, false);
+
+    await click("input[name='recipient_ids'][value='3']");
+    await advanceTime(400); // Debounce delay.
+    checkField(productsEl, false, false);
+
+    await click("input[name='recipient_ids'][value='3']");
+    await advanceTime(400); // Debounce delay.
+    checkField(productsEl, true, false);
+});
+
+test("hidden fields: model-required ones stay enabled, required ones are disabled", async () => {
+    const visibleIfSet = `data-visibility-dependency="Philippe of Belgium" data-visibility-comparator="set"`;
+    await startInteractions(
+        editorForm(
+            charField("Philippe of Belgium", { classes: "s_website_form_custom" }) +
+                charField("subject", {
+                    classes: "s_website_form_model_required s_website_form_field_hidden_if d-none",
+                    attrs: visibleIfSet,
+                    inputAttrs: `required="" value="Default Subject"`,
+                }) +
+                charField("body_html", {
+                    classes: "s_website_form_required s_website_form_field_hidden_if d-none",
+                    attrs: visibleIfSet,
+                    inputAttrs: `required=""`,
+                })
+        )
+    );
+    const subjectEl = queryOne("input[name='subject']");
+    const messageEl = queryOne("input[name='body_html']");
+    expect(subjectEl).not.toBeVisible();
+    expect(subjectEl).toBeEnabled();
+    expect(subjectEl).toHaveValue("Default Subject");
+    expect(messageEl).not.toBeVisible();
+    expect(messageEl).not.toBeEnabled();
+
+    await contains("input[name='Philippe of Belgium']").fill("x", { confirm: "blur" });
+    await advanceTime(400); // Debounce delay.
+    expect(subjectEl).toBeVisible();
+    expect(messageEl).toBeVisible();
+    expect(messageEl).toBeEnabled();
+});
+
+test("a default value stays the value attribute while the user's data is shown", async () => {
+    const { core } = await startInteractions(
+        editorForm(
+            charField("name", {
+                classes: "s_website_form_model_required",
+                inputAttrs: `value="John Smith" data-fill-with="name"`,
+            })
+        )
+    );
+    const nameEl = queryOne("input[name='name']");
+    expect(nameEl).toHaveValue("Mitchell Admin");
+    expect(nameEl).toHaveAttribute("value", "John Smith");
+    // Interactions stop when the editor starts: the default value is saved.
+    core.stopInteractions();
+    expect(nameEl).toHaveAttribute("value", "John Smith");
+});
+
+test("'Is after' rule on a date field", async () => {
+    // 03/28/2017, as stored by the editor.
+    const after20170328 = `data-visibility-dependency="field E" data-visibility-comparator="after" data-visibility-condition="1490659200"`;
+    await startInteractions(
+        editorForm(
+            charField("field D", {
+                classes: "s_website_form_custom s_website_form_field_hidden_if d-none",
+                attrs: after20170328,
+            }) +
+                charField("field E", { classes: "s_website_form_custom", type: "date" })
+        )
+    );
+    const fieldD = ".s_website_form_field:has(input[name='field D'])";
+    expect(fieldD).not.toBeVisible();
+
+    await contains("input[name='field E']").edit("25071981", { confirm: "blur" });
+    await advanceTime(400); // Debounce delay.
+    expect(fieldD).not.toBeVisible();
+
+    await contains("input[name='field E']").edit("07/25/1981", { confirm: "blur" });
+    await advanceTime(400); // Debounce delay.
+    expect(fieldD).not.toBeVisible();
+
+    await contains("input[name='field E']").edit("01/15/2020", { confirm: "blur" });
+    await advanceTime(400); // Debounce delay.
+    expect(fieldD).toBeVisible();
+});
+
+test("submitted data holds the checked, selected and typed values", async () => {
+    const formSent = Promise.withResolvers();
+    onRpc("/website/form/mail.mail", async (request) => {
+        const formData = await request.formData();
+        expect.step({
+            Products: formData.get("Products"),
+            Service: formData.get("Service"),
+            State: formData.get("State"),
+            body_html: formData.get("body_html"),
+        });
+        formSent.resolve();
+        return {};
+    });
+    await startInteractions(
+        editorForm(
+            choiceField("Products", "checkbox", [
+                ["Iphone", "Iphone"],
+                ["Xperia", "Xperia"],
+                ["Wiko Stairway", "Wiko Stairway"],
+            ]) +
+                choiceField("Service", "radio", [
+                    ["After-sales Service", "After-sales Service"],
+                    ["Development Service", "Development Service"],
+                ]) +
+                `<div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="many2one">
+                    <div class="row s_col_no_resize s_col_no_bgcolor">
+                        <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="state">
+                            <span class="s_website_form_label_content">State</span>
+                        </label>
+                        <div class="col-sm">
+                            <select class="form-select s_website_form_input" name="State" id="state">
+                                <option value="Belgium">Belgium</option>
+                                <option value="44 - UK">44 - UK</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>` +
+                charField("body_html", { classes: "s_website_form_custom" })
+        )
+    );
+    await click("input[name='Products'][value='Wiko Stairway']");
+    await click("input[name='Products'][value='Xperia']");
+    await click("input[name='Service'][value='Development Service']");
+    await click("select[name='State']");
+    await select("44 - UK");
+    await contains("input[name='body_html']").fill("A useless message", { confirm: "blur" });
+    await advanceTime(400); // Debounce delay.
+    await click("a.s_website_form_send");
+    await formSent.promise;
+    expect.verifySteps([
+        {
+            Products: "Xperia,Wiko Stairway",
+            Service: "Development Service",
+            State: "44 - UK",
+            body_html: "A useless message",
+        },
+    ]);
+});

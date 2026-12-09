@@ -20,15 +20,15 @@ class TestWebsiteFormEditor(HttpCaseWithUserPortal):
     def setUpClass(cls):
         super().setUpClass()
         cls.env.company.email = "info@yourcompany.example.com"
-        cls.env.ref("base.user_admin").write({
-            'name': "Mitchell Admin",
-            'phone': "+1 555-555-5555",
-        })
 
     def test_tour(self):
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'website_form_editor_tour', login='admin', timeout=240)
         self.start_tour('/', 'website_form_editor_tour_submit')
-        self.start_tour('/', 'website_form_editor_tour_results', login="admin")
+        mail = self.env['mail.mail'].search([('email_to', '=', 'test@test.test')])
+        self.assertEqual(len(mail), 1)
+        self.assertIn('Products : Option 3', mail.body_html)
+        self.assertIn('Service : Option 2', mail.body_html)
+        self.assertIn('State : Option 3', mail.body_html)
 
     def test_contactus_form_email_stays_dynamic(self):
         # The /contactus form has no recipient of its own: the page gives it
@@ -103,6 +103,27 @@ class TestWebsiteForm(TransactionCase):
             })
             mail_id = WebsiteFormController.insert_record(request, model_sudo, data['record'], data['custom'], data.get('meta'))
             self.assertEqual(self.env['mail.mail'].browse(mail_id).email_to, 'test@test.test')
+
+    def test_website_form_mail_body_holds_submitted_values(self):
+        website = self.env.ref('base.default_website')
+        WebsiteFormController = WebsiteForm()
+        with MockRequest(self.env, website=website):
+            model_sudo = self.env['ir.model'].sudo().search([('model', '=', 'mail.mail')])
+            data = WebsiteFormController.extract_data(model_sudo, {
+                'email_from': 'odoobot@example.com',
+                'subject': 'Subject',
+                'email_to': 'test@test.test',
+                'body_html': 'A useless message',
+                'Products': 'Xperia,Wiko Stairway',
+                'Service': 'Development Service',
+                'State': '44 - UK',
+            })
+            mail_id = WebsiteFormController.insert_record(request, model_sudo, data['record'], data['custom'], data.get('meta'))
+            body = self.env['mail.mail'].browse(mail_id).body_html
+            self.assertIn('A useless message', body)
+            self.assertIn('Products : Xperia,Wiko Stairway', body)
+            self.assertIn('Service : Development Service', body)
+            self.assertIn('State : 44 - UK', body)
 
     def test_website_form_commit_when_creating(self):
         self.env.ref('base.model_res_partner').website_form_access = True

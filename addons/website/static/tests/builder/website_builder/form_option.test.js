@@ -2185,7 +2185,7 @@ describe("Monetary fields", () => {
 });
 
 describe("Form editor behaviours (from website_form_editor_tour)", () => {
-    function customCharField(name, { id = name, classes = "", attrs = "" } = {}) {
+    function customCharField(name, { id = name, classes = "", attrs = "", inputAttrs = "" } = {}) {
         return `
             <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom ${classes}" data-type="char" ${attrs}>
                 <div class="row s_col_no_resize s_col_no_bgcolor">
@@ -2193,7 +2193,7 @@ describe("Form editor behaviours (from website_form_editor_tour)", () => {
                         <span class="s_website_form_label_content">${name}</span>
                     </label>
                     <div class="col-sm">
-                        <input class="form-control s_website_form_input" type="text" name="${name}" id="${id}"/>
+                        <input class="form-control s_website_form_input" type="text" name="${name}" id="${id}" ${inputAttrs}/>
                     </div>
                 </div>
             </div>`;
@@ -2451,6 +2451,119 @@ describe("Form editor behaviours (from website_form_editor_tour)", () => {
         expect(fieldC2).toHaveAttribute("data-visibility-dependency", "c1");
         expect(fieldC2).toHaveAttribute("data-visibility-comparator", "!selected");
         expect(fieldC2).toHaveAttribute("data-visibility-condition", "Yes");
+    });
+
+    function choiceField(name, type, values, { dataType = "one2many", required = false, classes = "" } = {}) {
+        const inputs = values
+            .map(
+                ([value, label], i) => `
+                    <div class="${type} col-12 col-lg-4 col-md-6">
+                        <div class="form-check">
+                            <input type="${type}" class="s_website_form_input form-check-input" id="${name}${i}" name="${name}" value="${value}" ${required ? "required" : ""}/>
+                            <label class="form-check-label s_website_form_check_label" for="${name}${i}">${label}</label>
+                        </div>
+                    </div>`
+            )
+            .join("");
+        return `
+            <div data-name="Field" class="s_website_form_field mb-3 col-12 ${classes} ${required ? "s_website_form_required" : ""}" data-type="${dataType}">
+                <div class="row s_col_no_resize s_col_no_bgcolor">
+                    <label class="col-sm-auto s_website_form_label" style="width: 200px">
+                        <span class="s_website_form_label_content">${name}</span>
+                    </label>
+                    <div class="col-sm">
+                        <div class="row s_col_no_resize s_col_no_bgcolor s_website_form_multiple" data-name="${name}" data-display="horizontal">
+                            ${inputs}
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    test("renaming and adding options of checkbox and radio lists", async () => {
+        onRpc("get_authorized_fields", () => ({}));
+        const options = [
+            ["Option 1", "Option 1"],
+            ["Option 2", "Option 2"],
+        ];
+        await setupWebsiteBuilder(
+            formWithFields(
+                choiceField("Products", "checkbox", options, {
+                    required: true,
+                    classes: "s_website_form_custom",
+                }) +
+                    choiceField("Service", "radio", options, {
+                        dataType: "selection",
+                        classes: "s_website_form_custom",
+                    })
+            ),
+            { loadIframeBuilderTemplates: true }
+        );
+        for (const [name, type, labels] of [
+            ["Products", "checkbox", ["Iphone", "Galaxy S", "Wiko Stairway"]],
+            ["Service", "radio", ["After-sales Service", "Invoicing Service", "Management Service"]],
+        ]) {
+            await contains(`:iframe input[name='${name}']:first`).click();
+            await contains(".o_we_table_wrapper input[name='display_name']:eq(0)").edit(labels[0]);
+            await contains(".o_we_table_wrapper input[name='display_name']:eq(1)").edit(labels[1]);
+            await contains(".o_hb_options_container .builder_list_add_item").click();
+            await contains(".o_we_table_wrapper input[name='display_name']:eq(2)").edit(labels[2]);
+
+            const field = fieldSelector(name);
+            expect(queryAllTexts(`${field} .s_website_form_check_label`)).toEqual(labels);
+            expect(queryAll(`${field} input[type='${type}']`).map((el) => el.value)).toEqual(labels);
+            expect(`${field} input[required]`).toHaveCount(type === "checkbox" ? 3 : 0);
+        }
+    });
+
+    test("'Is not equal to' rule on a record checkbox list uses the record id", async () => {
+        onRpc("get_authorized_fields", () => ({}));
+        await setupWebsiteBuilder(
+            formWithFields(
+                choiceField(
+                    "recipient_ids",
+                    "checkbox",
+                    [
+                        ["7", "Marc Demo"],
+                        ["3", "Mitchell Admin"],
+                    ],
+                    { dataType: "many2many" }
+                ) + customCharField("Products")
+            )
+        );
+        const productsField = fieldSelector("Products");
+        await setVisibleOnlyIf(productsField);
+        await contains("button#hidden_condition_opt").click();
+        await contains(".o_popover [data-action-value='recipient_ids']").click();
+        await contains("button#hidden_condition_no_text_opt:contains('Is equal to')").click();
+        await contains(".o_popover [data-data-attribute-action-value='!selected']").click();
+        await contains("[data-name='hidden_condition_additional_text'] button").click();
+        await contains(".o_popover .o-dropdown-item:contains('Mitchell Admin')").click();
+        expect(productsField).toHaveAttribute("data-visibility-dependency", "recipient_ids");
+        expect(productsField).toHaveAttribute("data-visibility-comparator", "!selected");
+        expect(productsField).toHaveAttribute("data-visibility-condition", "3");
+    });
+
+    test("saving keeps the auto-fill of fields", async () => {
+        onRpc("get_authorized_fields", () => ({}));
+        onRpc("formbuilder_whitelist", () => true);
+        const savedViews = [];
+        onRpc("ir.ui.view", "save", ({ args }) => {
+            savedViews.push(args[1]);
+            return true;
+        });
+        await setupWebsiteBuilder(
+            formWithFields(
+                customCharField("phone", { inputAttrs: 'data-fill-with="phone"' }) +
+                    customCharField("Name")
+            )
+        );
+        await contains(":iframe input[name='Name']").click();
+        await contains("[data-label='Default Value'] input").edit("John Smith");
+        await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+        expect(savedViews).toHaveLength(1);
+        expect(savedViews[0]).toInclude('data-fill-with="phone"');
+        expect(savedViews[0]).toInclude('value="John Smith"');
     });
 
     test("model-required fields can't be removed", async () => {
