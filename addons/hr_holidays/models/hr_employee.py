@@ -20,7 +20,6 @@ from odoo.addons.hr_holidays.tools.leave_consumption_utils import LEAVE_CONSUMPT
 class HrEmployee(models.Model):
     _inherit = 'hr.employee'
 
-    leave_manager_id = fields.Many2one(readonly=False, related='version_id.leave_manager_id', inherited=True)
     current_work_entry_type_id = fields.Many2one('hr.work.entry.type', compute='_compute_current_work_entry_type_id', string="Current Time Type",
                                        groups="hr.group_hr_user")
     current_leave_state = fields.Selection(compute='_compute_leave_status', string="Current Time Off Status",

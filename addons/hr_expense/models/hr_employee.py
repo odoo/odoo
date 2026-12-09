@@ -7,8 +7,6 @@ from odoo.fields import Domain
 class HrEmployee(models.Model):
     _inherit = 'hr.employee'
 
-    expense_manager_id = fields.Many2one(readonly=False, related='version_id.expense_manager_id', inherited=True)
-
     filter_for_expense = fields.Boolean(store=False, search='_search_filter_for_expense', groups="hr.group_hr_user,hr_expense.group_hr_expense_manager")
 
     def _search_filter_for_expense(self, operator, value):
