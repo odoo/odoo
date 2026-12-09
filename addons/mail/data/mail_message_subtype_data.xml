@@ -23,8 +23,10 @@
     <!-- Discussion subtype for important notifications in Discuss-->
     <record id="mt_important_notification" model="mail.message.subtype">
         <field name="name">Important Notification</field>
+        <field name="res_model">discuss.channel</field>
         <field name="default" eval="False"/>
         <field name="internal" eval="True"/>
+        <field name="hidden" eval="True"/>
     </record>
 
 </data></odoo>
