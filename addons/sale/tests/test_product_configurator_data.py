@@ -154,6 +154,53 @@ class TestProductConfiguratorData(HttpCaseWithUserDemo, ProductVariantsCommon, S
         # exclude combinations that are not even available
         self.assertFalse(result['products'][0]['archived_combinations'])
 
+    def test_attribute_readded_as_no_variant(self):
+        engraving_attribute = self.env['product.attribute'].create({
+            'name': 'Engraving',
+            'create_variant': 'dynamic',
+            'value_ids': [Command.create({'name': 'Yes'}), Command.create({'name': 'No'})],
+        })
+        product_template = self.env['product.template'].create({
+            'name': 'Necklace',
+            'attribute_line_ids': [
+                Command.create({
+                    'attribute_id': self.color_attribute.id,
+                    'value_ids': [Command.set(self.color_attribute_red.ids)],
+                }),
+                Command.create({
+                    'attribute_id': engraving_attribute.id,
+                    'value_ids': [Command.set(engraving_attribute.value_ids.ids)],
+                }),
+            ],
+        })
+        sold_variant = product_template._create_product_variant(
+            product_template.attribute_line_ids.product_template_value_ids.filtered(
+                lambda ptav: ptav.product_attribute_value_id in (
+                    self.color_attribute_red | engraving_attribute.value_ids[0]
+                )
+            )
+        )
+        self.empty_order.order_line = [Command.create({'product_id': sold_variant.id})]
+        self.empty_order.action_confirm()
+
+        product_template.attribute_line_ids.filtered(
+            lambda ptal: ptal.attribute_id == engraving_attribute
+        ).unlink()
+        engraving_attribute.create_variant = 'no_variant'
+        product_template.attribute_line_ids = [Command.create({
+            'attribute_id': engraving_attribute.id,
+            'value_ids': [Command.set(engraving_attribute.value_ids.ids)],
+        })]
+        self.assertFalse(sold_variant.active)
+
+        self.authenticate('demo', 'demo')
+        result = self.request_get_values(
+            product_template,
+            sold_variant.product_template_attribute_value_ids.ids,
+        )
+
+        self.assertFalse(result['products'][0]['archived_combinations'])
+
     def test_dropped_attribute_value(self):
         product_template = self.create_product_template_with_2_attributes()
         self.assertEqual(len(product_template.product_variant_ids), 4)
