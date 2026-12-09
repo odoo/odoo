@@ -714,7 +714,7 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.env['pos.order'].sync_from_ui([copy.deepcopy(draft_data)])
 
         paid_data = self._get_customer_account_paid_order_data(draft_data, False)
-        with self.assertRaisesRegex(ValidationError, "A customer must be set on the order to pay with a customer account."):
+        with self.assertRaisesRegex(ValidationError, "Customer is required for"):
             self.env['pos.order'].sync_from_ui([paid_data])
 
     def test_invoiced_order_resync_does_not_edit_payments(self):

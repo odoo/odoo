@@ -386,7 +386,7 @@ export default class OrderPaymentValidation {
 
     async _askForCustomerIfRequired() {
         const splitPayments = this.order.payment_ids.filter(
-            (payment) => payment.payment_method_id.type == "pay_later"
+            (payment) => payment.payment_method_id.split_transactions
         );
         if (splitPayments.length && !this.order.getPartner()) {
             const paymentMethod = splitPayments[0].payment_method_id;

@@ -160,13 +160,13 @@ export class PosOrder extends PosOrderAccounting {
         if (this.partner_id) {
             return false;
         }
-        const payLater = this.payment_ids.some(
-            (payment) => payment.payment_method_id.type == "pay_later"
+        const identifyCustomer = this.payment_ids.some(
+            (payment) => payment.payment_method_id.split_transactions
         );
         const invalidPartnerPreset =
             (this.preset_id?.needsName && !this.floating_order_name) ||
             this.preset_id?.needsPartner;
-        return invalidPartnerPreset || this.isToInvoice() || Boolean(payLater);
+        return invalidPartnerPreset || this.isToInvoice() || identifyCustomer;
     }
 
     get presetRequirementsFilled() {

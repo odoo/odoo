@@ -429,6 +429,19 @@ test("isCustomerRequired", async () => {
         expect(order.isCustomerRequired).toBe(true);
         order.to_invoice = false;
     }
+    {
+        // payment method identifying the customer
+        const card = posStore.models["pos.payment.method"].get(2);
+        const { data: cardLine } = order.addPaymentline(card);
+        expect(order.isCustomerRequired).toBe(false);
+        card.split_transactions = true;
+        expect(order.isCustomerRequired).toBe(true);
+        order.partner_id = existingPartner;
+        expect(order.isCustomerRequired).toBe(false);
+        order.partner_id = false;
+        card.split_transactions = false;
+        order.removePaymentline(cardLine);
+    }
     expect(order.isCustomerRequired).toBe(false);
 });
 

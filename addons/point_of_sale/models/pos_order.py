@@ -1550,9 +1550,7 @@ class PosOrder(models.Model):
             if foreign_currency == payment.currency_id:
                 foreign_currency = self.env['res.currency']
 
-            # Customer account payments are grouped per customer, so each
-            # one gets its own transfer to the customer receivable.
-            line_partner = payment.pos_order_id.partner_id if pm.type == 'pay_later' else partner
+            line_partner = payment.pos_order_id.partner_id if pm.split_transactions else partner
             key = (pm, foreign_currency, line_partner)
 
             combined_currency.setdefault(key, {
@@ -1573,7 +1571,7 @@ class PosOrder(models.Model):
         destination_account = partner_account or session._get_receivable_account()
         for (pm, foreign_currency, line_partner), data in combined_currency.items():
             name = pm.name
-            if pm.type == 'pay_later' and line_partner:
+            if pm.split_transactions and line_partner:
                 name = f'{pm.name} - {line_partner.name}'
 
             result.append({

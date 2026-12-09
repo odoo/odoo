@@ -378,7 +378,7 @@ export class PosStore extends WithLazyGetterTrap {
 
     get configFastPaymentMethod() {
         const resolve = (pm) => this.paymentMethods.getDefault(pm.payment_provider) || pm;
-        const fast = this.config.paymentMethods.filter((pm) => pm.type !== "pay_later");
+        const fast = this.config.paymentMethods.filter((pm) => !pm.split_transactions);
         return (fast.length ? fast : this.config.paymentMethods).map(resolve);
     }
 
