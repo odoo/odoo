@@ -118,6 +118,9 @@ class AccountAccount(models.Model):
         check_company=True,
         domain=[('active', '=', True)],
         context={'append_fields': ['type_tax_use', 'company_id']})
+    all_tax_ids = fields.Many2many('account.tax', 'account_account_tax_default_rel',
+        'account_id', 'tax_id', string='All Default Taxes',
+        check_company=True, copy=False)
     note = fields.Text('Internal Notes', tracking=True)
     company_ids = fields.Many2many('res.company', string='Companies', ui_required=True, readonly=False,
         default=lambda self: self.env.company)
@@ -164,13 +167,13 @@ class AccountAccount(models.Model):
         help="Counterpart used at closing for accounting adjustments to inventory valuation.")
     account_stock_expense_active = fields.Boolean(related='account_stock_expense_id.active', string="Expense Account Active")
 
-    @api.constrains('reconcile', 'account_type', 'tax_ids')
+    @api.constrains('reconcile', 'account_type', 'tax_ids', 'all_tax_ids')
     def _constrains_reconcile(self):
         for record in self:
             if record.account_type == 'off_balance':
                 if record.reconcile:
                     raise UserError(_('An Off-Balance account can not be reconcilable'))
-                if record.tax_ids:
+                if record.all_tax_ids:
                     raise UserError(_('An Off-Balance account can not have taxes'))
 
     @api.constrains('currency_id')
