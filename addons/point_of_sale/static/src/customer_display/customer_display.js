@@ -19,7 +19,7 @@ export class CustomerDisplay extends Component {
     setup() {
         this.session = session;
         this.uiService = useService("ui");
-        this.customerDisplay.init();
+        this.customerDisplay.startWebRtcNetwork();
 
         this.time = useTime();
 

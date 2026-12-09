@@ -4,15 +4,11 @@ import { getColorScheme } from "@point_of_sale/utils";
 import { useWebRtc } from "@point_of_sale/app/webrtc/webrtc_plugin";
 
 /**
- * Terminal half of the customer display: derives the payload from the current
- * order and dispatches it to the displays.
- *
- * The payloads go over WebRTC to the displays connected to this terminal, and
- * through the server to the ones whose channel isn't open.
+ * Terminal half of the customer display: sends the payload of the current order
+ * over WebRTC to its displays, through the server to those whose channel isn't open.
  */
 export class CustomerDisplayTerminalPlugin extends Plugin {
     network = useWebRtc("customer_display_terminal");
-    // A counter rather than a time: the clock of the device can go back.
     sequence = 0;
 
     setup() {
@@ -24,19 +20,20 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
     }
 
     /**
-     * Joins the network of this terminal and its displays once the config is
-     * known. A display that joins, or whose channel opens, gets the current
-     * payload.
-     *
-     * @param {Object} [context] - what this terminal talks with and for:
-     *   `identifier`, `configId`, `accessToken`, `models`, `scale`, `GeneratePrinterData`,
-     *   `getQrData` and `requestUpdate`. Called again to hand over late dependencies.
+     * Adds to the terminal's context (`identifier`, `configId`, `accessToken`, `models`...);
+     * called again to hand over late dependencies.
      */
     init(context = {}) {
         Object.assign(this.context, context);
+    }
+
+    /**
+     * Joins the network of this terminal and its displays.
+     */
+    startWebRtcNetwork() {
         const { configId, identifier, accessToken } = this.context;
-        if (this.network.isStarted || !configId || !identifier || !accessToken) {
-            return;
+        if (!configId || !identifier || !accessToken) {
+            throw new Error("WebRTC: the customer display terminal started before `init`");
         }
         this.network.start({
             configId,

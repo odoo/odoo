@@ -23,9 +23,6 @@ export class WebRtcTimer {
         }, delay);
     }
 
-    /**
-     * Cancels the pending callback.
-     */
     clear() {
         clearTimeout(this.timeout);
         this.timeout = null;

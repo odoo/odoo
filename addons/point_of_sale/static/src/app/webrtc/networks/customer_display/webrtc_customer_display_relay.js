@@ -27,7 +27,7 @@ export class WebRtcCustomerDisplayRelay extends WebRtcRelay {
     }
 
     post(payload) {
-        return rpc("/pos/webrtc/customer_display/relay", {
+        return rpc("/pos/webrtc/customer_display_terminal/relay", {
             config_id: this.configId,
             identifier: this.identifier,
             ...payload,

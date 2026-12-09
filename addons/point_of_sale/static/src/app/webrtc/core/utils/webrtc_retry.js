@@ -27,6 +27,21 @@ export class WebRtcRetry {
     }
 
     /**
+     * Counts a failure and calls `callback` after the next delay, unless all
+     * the attempts are used.
+     *
+     * @param {() => void} callback
+     * @returns {number|null} the delay (ms), or null once given up
+     */
+    schedule(callback) {
+        const delay = this.fail();
+        if (delay !== null) {
+            this.timer.set(delay, callback);
+        }
+        return delay;
+    }
+
+    /**
      * Cancels the timer and forgets the failures: starts again from the
      * shortest delay.
      */

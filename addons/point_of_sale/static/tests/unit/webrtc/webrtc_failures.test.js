@@ -75,8 +75,7 @@ describe("failure and reconnection", () => {
         const firstPc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         firstPc.channel.closeFromOtherSide();
-        // Attempts 2 to 5, 1, 2, 4, 8 s after each failure: answered, then failed. Shown as
-        // reconnecting in the debug popup while waiting, not as left.
+        // Attempts 2 to 5, 1, 2, 4, 8 s after each failure: answered, then failed.
         for (const delay of RETRY_DELAYS) {
             expect(webrtc.peerStates().get(T2)).toBe("reconnecting");
             await advanceTime(delay - MARGIN);
@@ -106,8 +105,7 @@ describe("failure and reconnection", () => {
         const { configNetwork: webrtc } = await startDevice();
         const firstPc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
-        // The channel breaks (e.g. an unacknowledged message, or closed without a bye): the
-        // devices can't talk, the connection is closed and rebuilt 1 s later.
+        // The channel breaks (e.g. closed without a bye): closed, rebuilt 1 s later.
         firstPc.channel.closeFromOtherSide();
         expect(firstPc.closed).toBe(true);
         expect(webrtc.peers.has(T2)).toBe(false);
@@ -117,10 +115,10 @@ describe("failure and reconnection", () => {
         expect(pc).not.toBe(firstPc);
         expect(webrtc.peerStates().get(T2)).toBe("connected");
         // The new connection works.
-        webrtc.broadcast({ type: "text", text: "Hi" });
+        webrtc.broadcast({ type: "log", text: "Hi" });
         expect(pc.channel.messages).toEqual([
-            { type: "text", text: HELLO },
-            { type: "text", text: "Hi" },
+            { type: "log", text: HELLO },
+            { type: "log", text: "Hi" },
         ]);
         // Its channel breaks too: 1 s again before the next offer, not 2 s.
         pc.channel.closeFromOtherSide();
@@ -176,6 +174,15 @@ describe("failure and reconnection", () => {
 describe("giving up for good", () => {
     // Retries of one device don't restart the attempts of the other: only an announce to all does.
 
+    /** Lets the 5 attempts time out, each retry giving `step`, until the device gives up. */
+    async function retryUntilGivenUp(step) {
+        for (const delay of RETRY_DELAYS) {
+            await advanceTime(ATTEMPT_TIMEOUT + delay);
+            await expect.waitForSteps([step]);
+        }
+        await advanceTime(ATTEMPT_TIMEOUT);
+    }
+
     test("keeps counting the failures when the other device asks for an offer during the retry delay", async () => {
         setupWebrtc();
         const { configNetwork: webrtc } = await startDevice();
@@ -197,6 +204,7 @@ describe("giving up for good", () => {
     });
 
     test("keeps counting the failures when its websocket reconnects before it gave up", async () => {
+        const RECONNECTION_MARGIN = 1000;
         // Only the given up attempts start over, else a flaky websocket never gives up.
         setupWebrtc();
         const { configNetwork: webrtc } = await startDevice();
@@ -212,7 +220,7 @@ describe("giving up for good", () => {
         await dropWebsocketBriefly();
         await expect.waitForSteps(["announce to all"]);
         // Offer 3 not answered: third failure, 4 s before offer 4.
-        await advanceTime(ATTEMPT_TIMEOUT + RETRY_DELAYS[1] - 1000);
+        await advanceTime(ATTEMPT_TIMEOUT + RETRY_DELAYS[1] - RECONNECTION_MARGIN);
         expect.verifySteps([]);
         await advanceTime(RETRY_DELAYS[2]);
         await expect.waitForSteps([`offer to ${T2}`]);
@@ -225,11 +233,7 @@ describe("giving up for good", () => {
         // T2 announces itself: 5 offers, never answered, then T1 gives up.
         await receiveSignal(webrtc, { type: "announce", from: T2 });
         await expect.waitForSteps([`offer to ${T2}`]);
-        for (const delay of RETRY_DELAYS) {
-            await advanceTime(ATTEMPT_TIMEOUT + delay);
-            await expect.waitForSteps([`offer to ${T2}`]);
-        }
-        await advanceTime(ATTEMPT_TIMEOUT);
+        await retryUntilGivenUp(`offer to ${T2}`);
         expect(webrtc.peers.size).toBe(0);
         // T2, still retrying, asks for an offer: T1 sends one...
         await receiveSignal(webrtc, { type: "announce", from: T2, to: T1 });
@@ -248,11 +252,7 @@ describe("giving up for good", () => {
         // T1 announces itself: T2 asks 5 times for an offer, then gives up.
         await receiveSignal(webrtc, { type: "announce", from: T1 });
         await expect.waitForSteps([`announce to ${T1}`]);
-        for (const delay of RETRY_DELAYS) {
-            await advanceTime(ATTEMPT_TIMEOUT + delay);
-            await expect.waitForSteps([`announce to ${T1}`]);
-        }
-        await advanceTime(ATTEMPT_TIMEOUT);
+        await retryUntilGivenUp(`announce to ${T1}`);
         // T1, still retrying, sends an offer: T2 answers it...
         await receiveSignal(webrtc, offerMessage(webrtc, T1));
         await expect.waitForSteps([`answer to ${T1}`]);
@@ -294,11 +294,7 @@ describe("giving up for good", () => {
         // T2 announces itself: 5 offers, never answered, then T1 gives up.
         await receiveSignal(webrtc, { type: "announce", from: T2 });
         await expect.waitForSteps([`offer to ${T2}`]);
-        for (const delay of RETRY_DELAYS) {
-            await advanceTime(ATTEMPT_TIMEOUT + delay);
-            await expect.waitForSteps([`offer to ${T2}`]);
-        }
-        await advanceTime(ATTEMPT_TIMEOUT);
+        await retryUntilGivenUp(`offer to ${T2}`);
         expect(webrtc.peers.size).toBe(0);
         // Hidden: nothing. Shown again: an announce to all.
         await setPageVisibility("hidden");
@@ -328,11 +324,7 @@ describe("giving up for good", () => {
         await expect.waitForSteps(["announce to all"]);
         await receiveSignal(webrtc, { type: "announce", from: T2 });
         await expect.waitForSteps([`offer to ${T2}`]);
-        for (const delay of RETRY_DELAYS) {
-            await advanceTime(ATTEMPT_TIMEOUT + delay);
-            await expect.waitForSteps([`offer to ${T2}`]);
-        }
-        await advanceTime(ATTEMPT_TIMEOUT);
+        await retryUntilGivenUp(`offer to ${T2}`);
         await dropWebsocket();
         await expect.waitForSteps(["announce to all"]);
         // Forgotten: a device gone for good would be kept forever.
@@ -352,11 +344,7 @@ describe("giving up for good", () => {
         await expect.waitForSteps(["announce to all"]);
         await receiveSignal(webrtc, { type: "announce", from: T1 });
         await expect.waitForSteps([`announce to ${T1}`]);
-        for (const delay of RETRY_DELAYS) {
-            await advanceTime(ATTEMPT_TIMEOUT + delay);
-            await expect.waitForSteps([`announce to ${T1}`]);
-        }
-        await advanceTime(ATTEMPT_TIMEOUT);
+        await retryUntilGivenUp(`announce to ${T1}`);
         await dropWebsocket();
         await expect.waitForSteps(["announce to all"]);
         expect(webrtc.retries.has(T1)).toBe(false);
@@ -377,11 +365,7 @@ describe("giving up for good", () => {
         await expect.waitForSteps(["announce to all"]);
         await receiveSignal(webrtc, { type: "announce", from: T2 });
         await expect.waitForSteps([`offer to ${T2}`]);
-        for (const delay of RETRY_DELAYS) {
-            await advanceTime(ATTEMPT_TIMEOUT + delay);
-            await expect.waitForSteps([`offer to ${T2}`]);
-        }
-        await advanceTime(ATTEMPT_TIMEOUT);
+        await retryUntilGivenUp(`offer to ${T2}`);
         // T2, still retrying, asks for an offer, then the websocket drops and reconnects.
         await receiveSignal(webrtc, { type: "announce", from: T2, to: T1 });
         await expect.waitForSteps([`offer to ${T2}`]);
@@ -398,11 +382,7 @@ describe("giving up for good", () => {
         await expect.waitForSteps(["announce to all"]);
         await receiveSignal(webrtc, { type: "announce", from: T1 });
         await expect.waitForSteps([`announce to ${T1}`]);
-        for (const delay of RETRY_DELAYS) {
-            await advanceTime(ATTEMPT_TIMEOUT + delay);
-            await expect.waitForSteps([`announce to ${T1}`]);
-        }
-        await advanceTime(ATTEMPT_TIMEOUT);
+        await retryUntilGivenUp(`announce to ${T1}`);
         // T1, still retrying, sends an offer: answered, then the websocket reconnects.
         await receiveSignal(webrtc, offerMessage(webrtc, T1));
         await expect.waitForSteps([`answer to ${T1}`]);
@@ -436,7 +416,6 @@ describe("heartbeat", () => {
         expect(pc.channel.pings).toBe(1);
         await advanceTime(PING_INTERVAL);
         expect(pc.channel.pings).toBe(2);
-        // Four times the heartbeat timeout.
         await advanceTime(4 * HEARTBEAT_TIMEOUT);
         expect(pc.channel.pings).toBeGreaterThan(10);
         expect.verifySteps([]);
@@ -573,18 +552,16 @@ describe("heartbeat", () => {
 describe("degraded environments", () => {
     /**
      * Starts the device, its first announce failing once the bus is connected
-     * (the bus won't reconnect by itself). Call before the PoS starts.
+     * (the bus won't reconnect by itself).
      */
     async function startWithFailedAnnounce(server) {
         let busConnected = false;
         addBusServiceListeners(["BUS:CONNECT", () => (busConnected = true)]);
-        const { promise, resolve } = Promise.withResolvers();
-        server.held = promise;
+        const release = holdServer(server);
         server.reachable = false;
         const { configNetwork: webrtc } = await startDevice();
         await waitUntil(() => busConnected && server.waiting === 1);
-        server.held = null;
-        resolve();
+        release();
         await waitUntil(() => countErrors(webrtc, "Failed to announce") > 0);
         expect(countErrors(webrtc, "Failed to announce")).toBe(1);
         return webrtc;

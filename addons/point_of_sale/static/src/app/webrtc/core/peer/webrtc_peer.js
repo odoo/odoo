@@ -22,7 +22,7 @@ export class WebRtcPeer {
      * @param {Object} params
      * @param {string} params.id - id of the other device
      * @param {number} params.attempt - number of the offer of the connection
-     * @param {import("./logs/webrtc_logger").WebRtcLogger} params.logger
+     * @param {import("@point_of_sale/app/webrtc/logs/webrtc_logger").WebRtcLogger} params.logger
      * @param {(state: string) => void} params.onStateChange
      * @param {() => void} params.onOpen
      * @param {(message: Object) => void} params.onMessage - except the heartbeat
@@ -40,7 +40,6 @@ export class WebRtcPeer {
             onOpen,
             onMessage,
             onBroken,
-            onCandidates,
         });
         this.pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
         this.pc.onconnectionstatechange = () => this.onStateChange(this.pc.connectionState);
@@ -184,8 +183,7 @@ export class WebRtcPeer {
         this.heartbeat.resetSilenceTimer(channel);
         const message = this.parseMessage(data);
         if (!message) {
-            const from = this.logger.shortId(this.id);
-            this.logger.log("message", `ignored invalid message from ${from}`, this.id);
+            this.logger.log("message", "ignored invalid message", this.id);
             return;
         }
         switch (message.type) {
@@ -245,8 +243,7 @@ export class WebRtcPeer {
             this.logger.logError(`Failed to send ${description}`, error, this.id);
             return false;
         }
-        const to = this.logger.shortId(this.id);
-        this.logger.log("message", `sent ${description} to ${to}`, this.id);
+        this.logger.log("message", `sent ${description}`, this.id);
         return true;
     }
 

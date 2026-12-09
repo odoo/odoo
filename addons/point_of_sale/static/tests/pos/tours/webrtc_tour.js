@@ -6,7 +6,6 @@ import {
     LEAVE_TIMEOUT,
     SERVER_BACK_TIMEOUT,
     broadcast,
-    checkCandidates,
     checkConnectionKept,
     checkConnectionRestarted,
     checkSignaling,
@@ -26,6 +25,7 @@ import {
     sayToAll,
     showOrderNotification,
     waitAnnounceIgnored,
+    waitCandidates,
     waitIceRestarted,
     waitMessageFrom,
     waitOrderNotificationClosed,
@@ -44,29 +44,29 @@ const tours = registry.category("web_tour.tours");
 const DEVICES_SIGNALING = {
     [T1]: [
         "sent announce to all",
-        `received announce from ${T2}`,
-        `sent offer to ${T2}`,
-        `received answer from ${T2}`,
-        `received announce from ${T3} to all`,
-        `sent offer to ${T3}`,
-        `received answer from ${T3}`,
+        `${T2}: received announce`,
+        `${T2}: sent offer`,
+        `${T2}: received answer`,
+        `${T3}: received announce to all`,
+        `${T3}: sent offer`,
+        `${T3}: received answer`,
     ],
     [T2]: [
         "sent announce to all",
-        `received announce from ${T1} to all`,
-        `sent announce to ${T1}`,
-        `received offer from ${T1}`,
-        `sent answer to ${T1}`,
-        `received announce from ${T3} to all`,
-        `sent offer to ${T3}`,
-        `received answer from ${T3}`,
+        `${T1}: received announce to all`,
+        `${T1}: sent announce`,
+        `${T1}: received offer`,
+        `${T1}: sent answer`,
+        `${T3}: received announce to all`,
+        `${T3}: sent offer`,
+        `${T3}: received answer`,
     ],
     [T3]: [
         "sent announce to all",
-        `received offer from ${T1}`,
-        `sent answer to ${T1}`,
-        `received offer from ${T2}`,
-        `sent answer to ${T2}`,
+        `${T1}: received offer`,
+        `${T1}: sent answer`,
+        `${T2}: received offer`,
+        `${T2}: sent answer`,
     ],
 };
 
@@ -78,7 +78,7 @@ function stayingDeviceTour({ self, other, hiAfter }) {
             [
                 openDebugPopup(),
                 connectAndSayHi({ peers: [T2, other], hiAfter }),
-                checkCandidates([T2, other]),
+                waitCandidates([T2, other]),
                 broadcast("Bye"),
                 waitPeerLeft(T2, [other]),
                 broadcast("Still here"),
@@ -95,7 +95,7 @@ tours.add("test_webrtc_devices_t2", {
         [
             openDebugPopup(),
             connectAndSayHi({ peers: [T1, T3], hiAfter: [T1] }),
-            checkCandidates([T1, T3]),
+            waitCandidates([T1, T3]),
             checkSignaling(DEVICES_SIGNALING[T2]),
             waitMessageFrom([T1, T3], "Bye"),
             {
@@ -119,11 +119,11 @@ tours.add("test_webrtc_devices_t3", stayingDeviceTour({ self: T3, other: T1, hiA
 const CONNECT_SIGNALING = {
     [T1]: [
         "sent announce to all",
-        `received announce from ${T2} to all`,
-        `sent offer to ${T2}`,
-        `received answer from ${T2}`,
+        `${T2}: received announce to all`,
+        `${T2}: sent offer`,
+        `${T2}: received answer`,
     ],
-    [T2]: ["sent announce to all", `received offer from ${T1}`, `sent answer to ${T1}`],
+    [T2]: ["sent announce to all", `${T1}: received offer`, `${T1}: sent answer`],
 };
 
 // Both cut from the server: they keep talking, then come back, announce again and
@@ -131,8 +131,8 @@ const CONNECT_SIGNALING = {
 function serverBackSignaling(other) {
     return [
         "sent announce to all",
-        `received announce from ${other} to all`,
-        `ignored announce from ${other}: existing connection (connected)`,
+        `${other}: received announce to all`,
+        `${other}: ignored announce: existing connection (connected)`,
     ];
 }
 
@@ -142,43 +142,53 @@ function restartSignaling(texts) {
     return [...texts, ...texts];
 }
 
+// Messages
+const CUT = "Cut"; // T2 is cut from the server: T1 can cut itself
+const HI_WITHOUT_SERVER = "Hi without server"; // said by both while cut
+const CUT_CHECKED = "Checked"; // T2 checked its connection while cut: T1 can reconnect
+const BACK = "Back"; // T1 is reconnected: T2 can reconnect
+const HI_AGAIN = "Hi again"; // said by both once back
+const READY = "Ready"; // T2 remembered its ICE credentials: T1 can restart ICE
+const RESTARTED = "Restarted"; // said by both after the first restart
+const RESTARTED_AGAIN = "Restarted again"; // said by both after the second restart
+
 tours.add("test_webrtc_server_cut_ice_restart_t1", {
     steps: () =>
         [
             openDebugPopup(),
             connectAndSayHi({ peers: [T2], hiAfter: [] }),
             checkSignaling(CONNECT_SIGNALING[T1]),
-            waitMessageFrom([T2], "Cut"),
+            waitMessageFrom([T2], CUT),
             clearLogs(),
             cutServer(),
-            broadcast("Hi without server"),
-            waitMessageFrom([T2], "Hi without server"),
+            broadcast(HI_WITHOUT_SERVER),
+            waitMessageFrom([T2], HI_WITHOUT_SERVER),
             checkConnectionKept(T2),
             checkSignaling([]),
-            waitMessageFrom([T2], "Checked"),
+            waitMessageFrom([T2], CUT_CHECKED),
             clearLogs(),
             reconnectServer(),
-            broadcast("Back"),
+            broadcast(BACK),
             waitAnnounceIgnored(T2, { timeout: SERVER_BACK_TIMEOUT }),
             checkSignaling(serverBackSignaling(T2)),
-            broadcast("Hi again"),
-            waitMessageFrom([T2], "Hi again"),
+            broadcast(HI_AGAIN),
+            waitMessageFrom([T2], HI_AGAIN),
             checkConnectionKept(T2),
             // ICE restarts.
-            waitMessageFrom([T2], "Ready"),
+            waitMessageFrom([T2], READY),
             clearLogs(),
             rememberIceCredentials(T2),
             restartIce(T2),
             waitIceRestarted(T2),
-            broadcast("Restarted"),
-            waitMessageFrom([T2], "Restarted"),
+            broadcast(RESTARTED),
+            waitMessageFrom([T2], RESTARTED),
             restartIce(T2),
             waitIceRestarted(T2),
-            broadcast("Restarted again"),
-            waitMessageFrom([T2], "Restarted again"),
+            broadcast(RESTARTED_AGAIN),
+            waitMessageFrom([T2], RESTARTED_AGAIN),
             // The first connection was attempt 1.
             checkConnectionRestarted(T2, ["restarting (attempt 2)", "restarting (attempt 3)"]),
-            checkSignaling(restartSignaling([`sent offer to ${T2}`, `received answer from ${T2}`])),
+            checkSignaling(restartSignaling([`${T2}: sent offer`, `${T2}: received answer`])),
         ].flat(),
 });
 tours.add("test_webrtc_server_cut_ice_restart_t2", {
@@ -189,35 +199,35 @@ tours.add("test_webrtc_server_cut_ice_restart_t2", {
             checkSignaling(CONNECT_SIGNALING[T2]),
             clearLogs(),
             cutServer(),
-            broadcast("Cut"),
-            waitMessageFrom([T1], "Hi without server"),
-            broadcast("Hi without server"),
+            broadcast(CUT),
+            waitMessageFrom([T1], HI_WITHOUT_SERVER),
+            broadcast(HI_WITHOUT_SERVER),
             checkConnectionKept(T1),
             checkSignaling([]),
             clearLogs(),
-            broadcast("Checked"),
-            waitMessageFrom([T1], "Back", { timeout: SERVER_BACK_TIMEOUT }),
+            broadcast(CUT_CHECKED),
+            waitMessageFrom([T1], BACK, { timeout: SERVER_BACK_TIMEOUT }),
             reconnectServer(),
             waitAnnounceIgnored(T1),
             checkSignaling(serverBackSignaling(T1)),
-            broadcast("Hi again"),
-            waitMessageFrom([T1], "Hi again"),
+            broadcast(HI_AGAIN),
+            waitMessageFrom([T1], HI_AGAIN),
             checkConnectionKept(T1),
             // ICE restarts, started by T1.
             clearLogs(),
             rememberIceCredentials(T1),
-            broadcast("Ready"),
-            waitMessageFrom([T1], "Restarted"),
+            broadcast(READY),
+            waitMessageFrom([T1], RESTARTED),
             waitIceRestarted(T1),
-            broadcast("Restarted"),
-            waitMessageFrom([T1], "Restarted again"),
+            broadcast(RESTARTED),
+            waitMessageFrom([T1], RESTARTED_AGAIN),
             waitIceRestarted(T1),
-            broadcast("Restarted again"),
+            broadcast(RESTARTED_AGAIN),
             checkConnectionRestarted(T1, [
-                "answering the restart (attempt 2)",
-                "answering the restart (attempt 3)",
+                "answering restart (attempt 2)",
+                "answering restart (attempt 3)",
             ]),
-            checkSignaling(restartSignaling([`received offer from ${T1}`, `sent answer to ${T1}`])),
+            checkSignaling(restartSignaling([`${T1}: received offer`, `${T1}: sent answer`])),
         ].flat(),
 });
 

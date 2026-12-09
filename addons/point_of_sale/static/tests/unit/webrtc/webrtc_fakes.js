@@ -1,12 +1,12 @@
 // Fake WebRTC browser objects: no network, the test drives the candidates and states.
 
-export class FakeDataChannel {
+class FakeDataChannel {
     readyState = "connecting";
     onopen = null;
     onmessage = null;
     onerror = null;
     onclose = null;
-    /** @type {Object[]} messages sent, parsed, heartbeat included */
+    // Messages sent, parsed, heartbeat included.
     sent = [];
     // False: the other device stopped answering (crashed, frozen, network down).
     answerPings = true;
@@ -36,7 +36,6 @@ export class FakeDataChannel {
             .map(({ messageId, ...message }) => message);
     }
 
-    /** Number of pings sent. */
     get pings() {
         return this.sent.filter((message) => message.type === "ping").length;
     }
@@ -132,7 +131,7 @@ export class FakeRTCPeerConnection {
     onconnectionstatechange = null;
     ondatachannel = null;
     onicecandidate = null;
-    /** @type {FakeDataChannel|null} channel created by this side */
+    // Channel created by this side.
     channel = null;
     closed = false;
     // Set while held: lets the operation go on
@@ -140,7 +139,7 @@ export class FakeRTCPeerConnection {
     releaseCreateAnswer = null;
     // Called once a local description is set, e.g. to close at that moment
     onLocalDescriptionSet = null;
-    /** @type {Object[]} candidates of the other device, added in order */
+    // Candidates of the other device, added in order.
     remoteCandidates = [];
     // ICE restart
     iceRestartPending = false;
@@ -344,10 +343,6 @@ export class FakeRTCPeerConnection {
         this.onconnectionstatechange?.();
     }
 
-    /**
-     * @param {string} [sdp]
-     * @returns {string|undefined} the ufrag declared in `sdp`, if any
-     */
     ufragOf(sdp) {
         return sdp?.match(/a=ice-ufrag:(\S+)/)?.[1];
     }

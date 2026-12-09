@@ -3,16 +3,17 @@ import { waitUntil } from "@odoo/hoot-dom";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import { getFilledOrder } from "@point_of_sale/../tests/unit/utils";
 import { hearFrom } from "@point_of_sale/../tests/unit/webrtc/webrtc_test_utils";
-import { webrtcChannel } from "@point_of_sale/app/webrtc/networks/config/webrtc_config_utils";
+import { configChannel } from "@point_of_sale/app/webrtc/networks/config/webrtc_config_utils";
 import { waitForChannels } from "@bus/../tests/bus_test_helpers";
 import { setupPoSEnvForSelfOrder } from "../../utils";
 import { onRpc } from "@web/../tests/web_test_helpers";
+import { omit } from "@web/core/utils/objects";
 import { patch } from "@web/core/utils/patch";
 
 definePosModels();
 
 // Relayed after the checked messages: once it is, they would have been.
-const DONE = { type: "text", text: "Done" };
+const DONE = { type: "log", text: "Done" };
 
 describe("pos_store.js", () => {
     test("check self_ordering_table_id", async () => {
@@ -54,18 +55,16 @@ describe("pos_store.js", () => {
     test("notifies the POS cashier when a new self order arrives, and opens it from the notification", async () => {
         // Requests to relay, without the (random) `messageId` of the message.
         const relayed = [];
-        onRpc("/pos/webrtc/relay", async (request) => {
+        onRpc("/pos/webrtc/config/relay", async (request) => {
             const { params } = await request.json();
             const { sender, message, exclude } = params;
-            const content = { ...message };
-            delete content.messageId;
-            relayed.push({ sender, message: content, exclude });
+            relayed.push({ sender, message: omit(message, "messageId"), exclude });
             return true;
         });
         const store = await setupPoSEnvForSelfOrder();
         // Another device is heard from: the messages are relayed to it. "0" is smaller than
         // any id, so this device doesn't try to connect to it.
-        await waitForChannels([webrtcChannel(odoo.pos_config_id)]);
+        await waitForChannels([configChannel(odoo.pos_config_id)]);
         await hearFrom(store.configNetwork, "0");
         const order = await getFilledOrder(store, { source: "mobile" }, true);
         // The server sends `order`; closing a notification calls its `onClose`, like the real service.

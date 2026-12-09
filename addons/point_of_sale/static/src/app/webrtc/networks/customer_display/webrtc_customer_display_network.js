@@ -7,8 +7,7 @@ import { WebRtcCustomerDisplaySignaling } from "@point_of_sale/app/webrtc/networ
 
 /**
  * The network of a terminal and its customer displays: the terminal connects
- * to each display, the displays don't connect to each other. One subclass per
- * role.
+ * to each display, not the displays to each other. One subclass per role.
  */
 export class WebRtcCustomerDisplayNetwork extends WebRtcNetwork {
     static Signaling = WebRtcCustomerDisplaySignaling;

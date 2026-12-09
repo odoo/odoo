@@ -2860,13 +2860,14 @@ class HttpCase(TransactionCase):
         yield
 
     @contextmanager
-    def allow_requests(self, browser: ChromeBrowser | None = None, all_requests=False):
+    def allow_requests(self, browser: ChromeBrowser | None = None, all_requests=False, browsers=()):
         """
         Allows HTTP requests for the scope of the context.
 
         Params:
             browser (ChromeBrowser | None): if given, add the cookie to the browser.
             all_requests (bool): if True, allows all requests regardless of cookie.
+            browsers (Iterable[ChromeBrowser]): add the cookie to these browsers too.
         """
         with ExitStack() as defer:
             defer.enter_context(release_test_lock())
@@ -2880,8 +2881,8 @@ class HttpCase(TransactionCase):
             else:
                 defer.callback(self.opener.cookies.pop, TEST_CURSOR_COOKIE_NAME, None)
             self.opener.cookies[TEST_CURSOR_COOKIE_NAME] = new_key
-            if browser:
-                browser.set_cookie(
+            for browser_ in filter(None, (browser, *browsers)):
+                browser_.set_cookie(
                     TEST_CURSOR_COOKIE_NAME, self.http_request_key, '/', HOST,
                 )
             yield
@@ -3182,9 +3183,7 @@ class HttpCase(TransactionCase):
     def _browser_context(self, browsers):
         """ Allow the requests of the given browsers, and close them at the end. Yields the exit
         stack, to close other windows with them. """
-        with self.allow_requests(), contextlib.ExitStack() as atexit:
-            for browser in browsers:
-                browser.set_cookie(TEST_CURSOR_COOKIE_NAME, self.http_request_key, '/', HOST)
+        with self.allow_requests(browsers=browsers), contextlib.ExitStack() as atexit:
             # Flush and clear the current transaction.  This is useful in case
             # we make requests to the server, as these requests are made with
             # test cursors, which uses different caches than this transaction.
@@ -3297,12 +3296,8 @@ class HttpCase(TransactionCase):
             )
 
     def start_tours(self, *tours, timeout=60, watch=False, debug=False, cpu_throttling=None):
-        """ Run several tours at the same time, each one in its own browser (other params: see `browser_js`).
-
-        :param tours: one dict per browser, with the keys `url_path` and
-            `tour_name`, and optionally `login`, `step_delay`, `cookies`,
-            `code`, `ready` and `error_checker` (see `start_tour` and `browser_js`)
-        """
+        """ Run the `tours` (dicts of `start_tour`'s `url_path`, `tour_name`, optional `login`...) at
+        the same time, each one in its own browser (other params: see `browser_js`). """
         timeout, watch = self._browser_timeout(timeout, watch, debug)
         browsers = []
         try:

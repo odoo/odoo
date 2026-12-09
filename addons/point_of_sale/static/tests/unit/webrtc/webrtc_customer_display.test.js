@@ -35,6 +35,7 @@ test("sends the current order to a display once heard from, through the server u
 
     // Another tab of the same terminal: not a display to connect to.
     sendOnBus({ type: "announce", from: T3, role: "terminal" });
+    // Display T2 connects, not the tab: it gets the order over WebRTC only.
     const pc2 = await connectTo(webrtc, T2);
     expect(webrtc.peers.has(T3)).toBe(false);
 

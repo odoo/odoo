@@ -983,7 +983,6 @@ export class PosStore extends WithLazyGetterTrap {
         }
 
         await this.deviceSync.readDataFromServer();
-        this.configNetwork.start({ configId: odoo.pos_config_id });
     }
 
     get productViewMode() {
@@ -3175,6 +3174,15 @@ export class PosStore extends WithLazyGetterTrap {
         );
     }
 
+    /**
+     * Starts the WebRTC networks of the PoS, once the page is initialized:
+     * every message handler is registered.
+     */
+    startWebRtcNetworks() {
+        this.configNetwork.start({ configId: odoo.pos_config_id });
+        this.customerDisplay.startWebRtcNetwork();
+    }
+
     async initCustomerDisplay() {
         this.customerDisplay.init({
             identifier: this.device.identifier,
@@ -3263,6 +3271,7 @@ export const posService = {
     async start(env, deps) {
         const store = new PosStore();
         await store.setup(env, deps);
+        store.startWebRtcNetworks();
         return proxy(store);
     },
 };

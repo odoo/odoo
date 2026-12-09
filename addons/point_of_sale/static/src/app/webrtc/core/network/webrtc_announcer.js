@@ -47,14 +47,13 @@ export class WebRtcAnnouncer {
      * and gives up after the last one.
      */
     retryLater() {
-        const delay = this.retry.fail();
+        const delay = this.retry.schedule(() => this.tryAnnounce());
         if (delay === null) {
             this.logger.log("lifecycle", `announce: gave up after ${this.retry.failures} attempts`);
             this.retry.reset();
             return;
         }
         this.logger.log("lifecycle", `announcing again in ${delay / 1000} s`);
-        this.retry.timer.set(delay, () => this.tryAnnounce());
     }
 
     /**

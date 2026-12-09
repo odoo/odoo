@@ -11,7 +11,6 @@ const MAX_RETRY_DELAY = 8000;
 export class WebRtcRelay {
     started = false;
 
-    /** @type {{ message: Object, exclude: string[], logged: boolean }[]} */
     pending = [];
     sending = false;
     flushAgain = false;
@@ -26,11 +25,9 @@ export class WebRtcRelay {
      *  of this device, current or previous
      * @param {(from: string, message: Object) => void} params.onMessage -
      *  receives the messages for this device
-     * @param {boolean} [params.held=false] - true to keep the messages until
-     *  `release`
      */
-    constructor({ bus, logger, getId, isOwnId, onMessage, held = false }) {
-        Object.assign(this, { bus, logger, getId, isOwnId, onMessage, held });
+    constructor({ bus, logger, getId, isOwnId, onMessage }) {
+        Object.assign(this, { bus, logger, getId, isOwnId, onMessage });
     }
 
     /**
@@ -44,16 +41,6 @@ export class WebRtcRelay {
         this.bus.addChannel(this.getChannel(params));
         this.bus.subscribe(this.getNotificationType(params), (payload) => this.receive(payload));
         this.flush();
-    }
-
-    /**
-     * Sends the messages held since the relay was created.
-     */
-    release() {
-        if (this.held) {
-            this.held = false;
-            this.flush();
-        }
     }
 
     /**
@@ -76,9 +63,11 @@ export class WebRtcRelay {
         throw new Error("WebRTC: a relay must define its notification type");
     }
 
+    // ----- Sending ----- //
+
     /**
      * Sends `message` to the devices of the network except `exclude`, after the
-     * pending messages. Kept until `start`, and until `release` if held.
+     * pending messages. Kept until `start`.
      *
      * @param {Object} message - { type, ... }
      * @param {string[]} exclude - ids of the devices that already received it
@@ -104,7 +93,7 @@ export class WebRtcRelay {
         const kept = this.pending.filter(({ message }) => message.type !== type);
         const dropped = this.pending.length - kept.length;
         if (dropped) {
-            this.logger.log("message", `dropped ${dropped} outdated "${type}" pending relay`);
+            this.logger.log("message", `dropped ${dropped} outdated "${type}" relays`);
         }
         this.pending = kept;
     }
@@ -114,7 +103,7 @@ export class WebRtcRelay {
      * the server are kept for a later flush, retried with growing delays.
      */
     async flush() {
-        if (!this.started || this.held) {
+        if (!this.started) {
             return;
         }
         if (this.sending) {
@@ -149,10 +138,7 @@ export class WebRtcRelay {
             if (!(await this.sendOne(entry.message, entry.exclude))) {
                 for (const waiting of this.pending.filter((other) => !other.logged)) {
                     const description = this.logger.describeMessage(waiting.message);
-                    this.logger.log(
-                        "message",
-                        `relay of ${description} pending: server unreachable`
-                    );
+                    this.logger.log("message", `${description} pending: server unreachable`);
                     waiting.logged = true;
                 }
                 return false;
@@ -181,7 +167,7 @@ export class WebRtcRelay {
             this.logger.logError(`Failed to relay ${description}`, error);
             return true;
         }
-        this.logger.log("message", `relayed ${description}, except to ${exclude.length} devices`);
+        this.logger.log("message", `relayed ${description} (${exclude.length} excluded)`);
         return true;
     }
 
@@ -198,19 +184,21 @@ export class WebRtcRelay {
         throw new Error("WebRTC: a relay must define its post");
     }
 
+    // ----- Receiving ----- //
+
     /**
      * Passes a message from the bus to `onMessage`, ignoring the ones from
      * this device or that it already received over WebRTC.
      *
      * @param {Object} payload
-     * @param {string} payload.from
+     * @param {string} payload.sender
      * @param {Object} payload.message
      * @param {string[]} payload.exclude
      */
-    receive({ from, message, exclude }) {
-        if (this.isOwnId(from) || exclude.some((id) => this.isOwnId(id))) {
+    receive({ sender, message, exclude }) {
+        if (this.isOwnId(sender) || exclude.some((id) => this.isOwnId(id))) {
             return;
         }
-        this.onMessage(from, message);
+        this.onMessage(sender, message);
     }
 }

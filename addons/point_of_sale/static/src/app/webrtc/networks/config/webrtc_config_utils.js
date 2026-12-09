@@ -4,7 +4,7 @@
  * @param {number} configId
  * @returns {string}
  */
-export function webrtcChannel(configId) {
+export function configChannel(configId) {
     return `pos.config_webrtc_${configId}`;
 }
 
@@ -14,8 +14,8 @@ export function webrtcChannel(configId) {
  * @param {number} configId
  * @returns {string}
  */
-export function webrtcSignalType(configId) {
-    return `WEBRTC_SIGNAL-${configId}`;
+export function configSignalType(configId) {
+    return `WEBRTC_CONFIG_SIGNAL-${configId}`;
 }
 
 /**
@@ -24,6 +24,6 @@ export function webrtcSignalType(configId) {
  * @param {number} configId
  * @returns {string}
  */
-export function webrtcRelayType(configId) {
-    return `WEBRTC_RELAY-${configId}`;
+export function configRelayType(configId) {
+    return `WEBRTC_CONFIG_RELAY-${configId}`;
 }

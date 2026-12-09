@@ -62,7 +62,7 @@ describe("network hiccup", () => {
         expect(pc.closed).toBe(false);
         expect(webrtc.peerStates().get(T2)).toBe("disconnected");
         // The channel stays open: the browser delivers the messages once the network is back.
-        webrtc.broadcast({ type: "text", text: "Hi" });
+        webrtc.broadcast({ type: "log", text: "Hi" });
         // The network is back: same connection, connected again.
         channel.answerPings = true;
         pc.setConnectionState("connected");
@@ -73,8 +73,8 @@ describe("network hiccup", () => {
         expect(webrtc.peers.get(T2).pc).toBe(pc);
         expect(pc.closed).toBe(false);
         expect(channel.messages).toEqual([
-            { type: "text", text: HELLO },
-            { type: "text", text: "Hi" },
+            { type: "log", text: HELLO },
+            { type: "log", text: "Hi" },
         ]);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
@@ -112,7 +112,7 @@ describe("ICE restart", () => {
         expect(webrtc.peers.get(T2).pc).toBe(pc);
         expect(webrtc.peers.get(T2).channel).toBe(channel);
         expect(channel.readyState).toBe("open");
-        expect(channel.messages).toEqual([{ type: "text", text: HELLO }]);
+        expect(channel.messages).toEqual([{ type: "log", text: HELLO }]);
         expect(webrtc.peerStates().get(T2)).toBe("connected");
         // Nothing else, ever.
         await runAllTimers();
@@ -139,7 +139,7 @@ describe("ICE restart", () => {
             // T2 answers it: connected again on the same connection and channel.
             await acceptRestart(webrtc, T2, { via });
             expect(webrtc.peers.get(T2).channel).toBe(channel);
-            expect(channel.messages).toEqual([{ type: "text", text: HELLO }]);
+            expect(channel.messages).toEqual([{ type: "log", text: HELLO }]);
             expect(webrtc.peerStates().get(T2)).toBe("connected");
             await runAllTimers();
             expect.verifySteps([]);
@@ -308,7 +308,7 @@ describe("ICE restart: bigger id", () => {
             // Connected again: same channel, no new "Hello".
             pc.setConnectionState("connected");
             expect(webrtc.peerStates().get(T1)).toBe("connected");
-            expect(channel.messages).toEqual([{ type: "text", text: HELLO }]);
+            expect(channel.messages).toEqual([{ type: "log", text: HELLO }]);
             // Nothing else, ever.
             await runAllTimers();
             expect.verifySteps([]);
@@ -555,7 +555,7 @@ describe("ICE restart: candidates", () => {
             // Candidates of the first connection: ignored.
             await receiveCandidates(webrtc, { from: peerId, attempt: 1, indexes: [1] });
             const reason = "old attempt (1, current 2)";
-            expect(hasLog(webrtc, `ignored candidates from ${peerId}: ${reason}`)).toBe(true);
+            expect(hasLog(webrtc, `ignored candidates: ${reason}`)).toBe(true);
             // Candidates of the restart: added to the same connection.
             const ufrag = "restart2";
             await receiveCandidates(webrtc, { from: peerId, attempt: 2, indexes: [2], ufrag });
@@ -598,6 +598,7 @@ describe("ICE restart: overlapping restart offers", () => {
     });
 
     test("doesn't send the answer to a restart offer replaced while it is prepared", async () => {
+        // Offer 3 arrives while the answer to offer 2 waits for its local description.
         setupWebrtc({ id: T2 });
         const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
@@ -628,6 +629,7 @@ describe("ICE restart: overlapping restart offers", () => {
     });
 
     test("doesn't answer a restart offer replaced while its answer is created", async () => {
+        // Offer 3 arrives while the answer to offer 2 is still being created.
         setupWebrtc({ id: T2 });
         const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
@@ -812,12 +814,12 @@ describe("ICE restart: retries and deadline", () => {
         const { channel } = webrtc.peers.get(T2);
         pc.setConnectionState("failed");
         await expect.waitForSteps([`offer to ${T2}`]);
-        webrtc.broadcast({ type: "text", text: "Hi" });
+        webrtc.broadcast({ type: "log", text: "Hi" });
         await acceptRestart(webrtc, T2);
         await runAllTimers();
         expect(channel.messages).toEqual([
-            { type: "text", text: HELLO },
-            { type: "text", text: "Hi" },
+            { type: "log", text: HELLO },
+            { type: "log", text: "Hi" },
         ]);
         expect.verifySteps([]);
         expect(loggedErrors(webrtc)).toEqual([]);
@@ -905,7 +907,7 @@ describe("ICE restart: retries and deadline", () => {
         // The answer to the first one arrives late: ignored.
         await receiveAnswer(webrtc, firstOffer, "old answer");
         const reason = `old attempt (${firstOffer.attempt}, current ${secondOffer.attempt})`;
-        expect(hasLog(webrtc, `ignored answer from ${T2}: ${reason}`)).toBe(true);
+        expect(hasLog(webrtc, `ignored answer: ${reason}`)).toBe(true);
         expect(pc.signalingState).toBe("have-local-offer");
         // The answer to the second one: connected again, same connection.
         await acceptRestart(webrtc, T2);
@@ -1144,7 +1146,7 @@ describe("ICE restart: other device without the connection", () => {
             const pc = await acceptOffer(webrtc, T2);
             expect(pc).not.toBe(oldPc);
             expect(webrtc.peerStates().get(T2)).toBe("connected");
-            expect(pc.channel.messages).toEqual([{ type: "text", text: HELLO }]);
+            expect(pc.channel.messages).toEqual([{ type: "log", text: HELLO }]);
             // Nothing else, ever.
             await runAllTimers();
             expect.verifySteps([]);

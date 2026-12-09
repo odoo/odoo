@@ -1,8 +1,8 @@
 import { rpc } from "@web/core/network/rpc";
 import { WebRtcRelay } from "@point_of_sale/app/webrtc/core/network/webrtc_relay";
 import {
-    webrtcChannel,
-    webrtcRelayType,
+    configChannel,
+    configRelayType,
 } from "@point_of_sale/app/webrtc/networks/config/webrtc_config_utils";
 
 /**
@@ -11,24 +11,20 @@ import {
 export class WebRtcConfigRelay extends WebRtcRelay {
     configId = null;
 
-    /**
-     * @param {Object} params
-     * @param {number} params.configId
-     */
     start({ configId }) {
         this.configId = configId;
         super.start(...arguments);
     }
 
     getChannel({ configId }) {
-        return webrtcChannel(configId);
+        return configChannel(configId);
     }
 
     getNotificationType({ configId }) {
-        return webrtcRelayType(configId);
+        return configRelayType(configId);
     }
 
     post(payload) {
-        return rpc("/pos/webrtc/relay", { config_id: this.configId, ...payload });
+        return rpc("/pos/webrtc/config/relay", { config_id: this.configId, ...payload });
     }
 }

@@ -8,7 +8,6 @@ const MAX_CANDIDATES = 20;
 export class WebRtcTrickle {
     closed = false;
     trickling = false;
-    /** @type {RTCIceCandidateInit[]} */
     pendingCandidates = [];
 
     /**
@@ -84,9 +83,6 @@ export class WebRtcTrickle {
         return !ufrag || !candidate.usernameFragment || candidate.usernameFragment === ufrag;
     }
 
-    /**
-     * Drops the pending candidates and ignores the next ones.
-     */
     close() {
         this.closed = true;
         this.pendingCandidates = [];

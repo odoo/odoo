@@ -47,7 +47,7 @@
                         icon="'wifi'"
                         btnText.translate="Announce"
                         btnClasses="'btn-secondary '"
-                        disabled="!this.network.isStarted"
+                        disabled="!this.network.started"
                         onClick="() => this.announce()"/>
                     <t t-call="point_of_sale.controlButton"
                         icon="'refresh'"
