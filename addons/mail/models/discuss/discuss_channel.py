@@ -1558,7 +1558,7 @@ class DiscussChannel(models.Model):
             self._update_last_interest_dt()
         if special_mentions := kwargs.pop("special_mentions", []):
             partners = self.env['res.partner'].browse(partner_ids or [])
-            partner_members = self.channel_member_ids.partner_id
+            partner_members = self.channel_partner_ids
             if "everyone" in special_mentions:
                 partners |= partner_members
             if "here" in special_mentions:
@@ -2090,7 +2090,7 @@ class DiscussChannel(models.Model):
         except psycopg2.errors.UniqueViolation:
             # the chat was created concurrently, join it rather than failing on its unique index
             return self._get_or_create_chat(partners_to)
-        channel._broadcast(partners.with_context(active_test=True).user_ids)
+        channel._broadcast(partners.user_ids.filtered('active'))
         return channel
 
     def _allow_invite_by_email(self):

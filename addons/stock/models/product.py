@@ -110,7 +110,7 @@ class ProductProduct(models.Model):
         compute='_compute_nbr_reordering_rules', compute_sudo=False)
     reordering_max_qty = fields.Float(
         compute='_compute_nbr_reordering_rules', compute_sudo=False)
-    putaway_rule_ids = fields.One2many('stock.putaway.rule', 'product_id', 'Putaway Rules')
+    putaway_rule_ids = fields.One2many('stock.putaway.rule', 'product_id', 'Putaway Rules', domain=[('active', '=', True)])
     storage_category_capacity_ids = fields.One2many('stock.storage.category.capacity', 'product_id', 'Storage Category Capacity')
     show_on_hand_qty_status_button = fields.Boolean(compute='_compute_show_qty_status_button')
     show_forecasted_qty_status_button = fields.Boolean(compute='_compute_show_qty_status_button')
@@ -692,7 +692,7 @@ class ProductProduct(models.Model):
 
     def write(self, vals):
         if 'active' in vals:
-            self.filtered(lambda p: p.active != vals['active']).with_context(active_test=False).orderpoint_ids.write({
+            self.filtered(lambda p: p.active != vals['active']).orderpoint_ids.write({
                 'active': vals['active']
             })
         return super().write(vals)
@@ -704,7 +704,7 @@ class ProductProduct(models.Model):
         if not seen_rules:
             seen_rules = self.env['stock.rule']
         warehouse = location.warehouse_id
-        rule = self.env['stock.rule'].with_context(active_test=True)._get_rule(self, location, {
+        rule = self.env['stock.rule']._get_rule(self, location, {
             'route_ids': route_ids,
             'warehouse_id': warehouse,
         })
@@ -1304,7 +1304,7 @@ class ProductCategory(models.Model):
     total_route_ids = fields.Many2many(
         'stock.route', string='Total routes', compute='_compute_total_route_ids', search='_search_total_route_ids',
         readonly=True)
-    putaway_rule_ids = fields.One2many('stock.putaway.rule', 'category_id', 'Putaway Rules')
+    putaway_rule_ids = fields.One2many('stock.putaway.rule', 'category_id', 'Putaway Rules', domain=[('active', '=', True)])
     packaging_reserve_method = fields.Selection([
         ('full', 'Reserve Only Full Packagings'),
         ('partial', 'Reserve Partial Packagings'),], string="Reserve Packagings", default='partial',

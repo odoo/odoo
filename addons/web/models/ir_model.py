@@ -84,6 +84,8 @@ class IrModel(models.Model):
                         and model.env[field.model_name].has_field_access(field, 'read')
                     ]
                     if inverse_fields:
+                        # the mock server updates only one inverse field per model: the last one defined
+                        # (e.g. all_activity_ids is defined before activity_ids, so activity_ids is used)
                         field_data['inverse_fname_by_model_name'] = {field.model_name: field.name for field in inverse_fields}
                     if field_data['type'] == 'many2one_reference':
                         field_data['model_name_ref_fname'] = model._fields[fname].model_field

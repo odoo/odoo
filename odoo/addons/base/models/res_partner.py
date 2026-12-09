@@ -305,7 +305,7 @@ class ResPartner(models.Model):
     parent_id: ResPartner = fields.Many2one('res.partner', string='Related Company', index=True)
     # It's Stored intentionally and will act in place of `company_name`
     parent_name = fields.Char(related='parent_id.name', readonly=True, store=False, string='Parent name')
-    child_ids: ResPartner = fields.One2many('res.partner', 'parent_id', string='Related Contacts', domain=[('active', '=', True)], context={'active_test': False})
+    child_ids: ResPartner = fields.One2many('res.partner', 'parent_id', string='Related Contacts', domain=[('active', '=', True)])
     ref = fields.Char(string='Reference', index='btree_not_null')
     lang = fields.Selection(_lang_get, string='Language',
                             compute='_compute_lang', readonly=False, store=True,
@@ -338,7 +338,7 @@ class ResPartner(models.Model):
     available_additional_identifiers_metadata = fields.Json(compute='_compute_available_additional_identifiers_metadata')
     vat_label = fields.Char(string='Tax ID Label', compute='_compute_vat_label')
     same_vat_partner_id: ResPartner = fields.Many2one('res.partner', string='Partner with same Tax ID', compute='_compute_same_vat_partner_id', store=False)
-    bank_ids: ResPartnerBank = fields.One2many('res.partner.bank', 'partner_id', string='Banks')
+    bank_ids: ResPartnerBank = fields.One2many('res.partner.bank', 'partner_id', string='Banks', domain=[('active', '=', True)])
     website = fields.Char('Website Link')
     comment = fields.Html(string='Notes')
 
@@ -451,7 +451,7 @@ class ResPartner(models.Model):
 
     def _compute_avatar(self, avatar_field, image_field):
         partners_with_internal_user = self.filtered(
-            lambda partner: partner.type == 'contact' or any(not u.share for u in partner.user_ids))
+            lambda partner: partner.type == 'contact' or any(u.active and not u.share for u in partner.user_ids))
         super(ResPartner, partners_with_internal_user)._compute_avatar(avatar_field, image_field)
         partners_without_image = (self - partners_with_internal_user).filtered(lambda p: not p[image_field])
         for _, group in tools.groupby(partners_without_image, key=lambda p: p._avatar_get_placeholder_path()):
@@ -547,7 +547,8 @@ class ResPartner(models.Model):
         if super_partner in self:
             super_partner.partner_share = False
         for partner in self - super_partner:
-            partner.partner_share = not partner.user_ids or not any(not user.share for user in partner.user_ids)
+            users = partner.user_ids.filtered('active')
+            partner.partner_share = not users or not any(not user.share for user in users)
 
     @api.depends('vat', 'company_id', 'country_id')
     def _compute_same_vat_partner_id(self):
@@ -984,9 +985,10 @@ class ResPartner(models.Model):
             partner.is_company = partner.commercial_partner_id == partner and partner.has_vat
 
     def _compute_is_public(self):
-        for partner in self.with_context(active_test=False):
-            users = partner.user_ids
-            partner.is_public = users and any(user._is_public() for user in users)
+        users = self.env['res.users'].with_context(active_test=False).search_fetch([('partner_id', 'in', self.ids)], ['partner_id'])
+        public_partners = set(users.filtered(lambda u: u._is_public()).partner_id.ids)
+        for partner in self:
+            partner.is_public = partner._origin.id in public_partners
 
     def write(self, vals):
         self._clean_additional_identifiers(vals)
@@ -1038,9 +1040,9 @@ class ResPartner(models.Model):
         if 'company_id' in vals:
             company_id = vals['company_id']
             for partner in self:
-                if company_id and partner.user_ids:
+                if company_id and (users := partner.user_ids.filtered('active')):
                     company = self.env['res.company'].browse(company_id)
-                    companies = set(user.company_id for user in partner.user_ids)
+                    companies = {user.company_id for user in users}
                     if len(companies) > 1 or company not in companies:
                         raise UserError(
                             self.env._("The selected company is not compatible with the companies of the related user(s)"))
@@ -1048,7 +1050,7 @@ class ResPartner(models.Model):
                     partner.child_ids.write({'company_id': company_id})
         result = super().write(vals)
         for partner, pre_values in zip(self, pre_values_list, strict=True):
-            if internal_users := partner.user_ids.filtered(lambda u: u._is_internal() and u != self.env.user):
+            if internal_users := partner.user_ids.filtered(lambda u: u.active and u._is_internal() and u != self.env.user):
                 internal_users.check_access('write')
             updated = {fname: fvalue for fname, fvalue in vals.items() if partner[fname] != pre_values.get(fname)}
             if (

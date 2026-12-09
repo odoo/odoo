@@ -95,7 +95,7 @@ class StockWarehouseOrderpoint(models.Model):
     def _compute_show_supply_warning(self):
         for orderpoint in self:
             if 'manufacture' in orderpoint.rule_ids.mapped('action') and not orderpoint.show_supply_warning:
-                orderpoint.show_supply_warning = not orderpoint.product_id.bom_ids
+                orderpoint.show_supply_warning = not orderpoint.product_id.bom_ids.filtered('active')
                 continue
             super(StockWarehouseOrderpoint, orderpoint)._compute_show_supply_warning()
 
@@ -140,17 +140,17 @@ class StockWarehouseOrderpoint(models.Model):
         if not self.env['stock.rule'].search([('action', '=', 'manufacture')]):
             return res
         # Compute rule_ids only for orderpoint with boms
-        orderpoints_with_bom = self.filtered(lambda orderpoint: orderpoint.product_id.variant_bom_ids or orderpoint.product_id.bom_ids)
+        orderpoints_with_bom = self.filtered(lambda orderpoint: (orderpoint.product_id.variant_bom_ids | orderpoint.product_id.bom_ids).filtered('active'))
         for orderpoint in orderpoints_with_bom:
             if 'manufacture' in orderpoint.rule_ids.mapped('action'):
-                boms = orderpoint.bom_id or orderpoint.product_id.variant_bom_ids or orderpoint.product_id.bom_ids
+                boms = orderpoint.bom_id or orderpoint.product_id.variant_bom_ids.filtered('active') or orderpoint.product_id.bom_ids.filtered('active')
                 orderpoint.days_to_order = boms and boms[0].days_to_prepare_mo or 0
         return res
 
     def _get_default_route(self, force_action=False):
         self.ensure_one()
         if not force_action or force_action == 'manufacture':
-            if self.product_id.bom_ids:
+            if self.product_id.bom_ids.filtered('active'):
                 route_id = self.rule_ids.filtered(lambda r: r.action == 'manufacture').route_id
                 if route_id:
                     return route_id[0]

@@ -655,7 +655,13 @@ class SlideSlide(models.Model):
             elif values['slide_category'] != 'article':
                 values = {'html_content': False, **values}
 
+        published_categories = self.filtered(lambda slide: slide.is_category and slide.is_published) if values.get('active') is False else self.browse()
+
         res = super().write(values)
+
+        if published_categories:
+            # website.published.mixin unpublishes archived records, but categories stay published
+            super(SlideSlide, published_categories.sudo().with_context(skip_publish_post_process=True)).write({'is_published': True})
 
         if values.get('is_published'):
             self.published_date = datetime.datetime.now()

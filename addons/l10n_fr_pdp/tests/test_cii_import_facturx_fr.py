@@ -50,7 +50,8 @@ class TestL10nFrPdpXmlCiiImport(TestL10nFrPdpCommon):
         self.assertEqual(final_invoice_prepaid_amount.move_type, 'in_invoice')
         self.assertEqual(final_invoice_prepaid_amount.amount_untaxed, 1260.00)
         self.assertEqual(final_invoice_prepaid_amount.amount_total, 1512.00)
-        self.assertRecordValues(final_invoice_prepaid_amount.invoice_line_ids, [
+        # downpayment lines are moved to the invoice after its own lines: compare in creation order
+        self.assertRecordValues(final_invoice_prepaid_amount.invoice_line_ids.sorted('id'), [
             {'price_subtotal': -200.0, 'price_total': -240.0},
             {'price_subtotal': -80.0, 'price_total': -96.0},
             {'price_subtotal': 100.0, 'price_total': 120.0},

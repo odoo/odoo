@@ -182,6 +182,7 @@ class PosConfig(models.Model):
         comodel_name='pos.payment.method',
         string='Payment Methods',
         bypass_search_access=True,
+        domain=[('active', '=', True)],
         default=lambda self: self._default_payment_methods(),
         check_company=True,
         copy=False,

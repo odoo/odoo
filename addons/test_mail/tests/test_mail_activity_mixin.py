@@ -71,7 +71,7 @@ class TestActivityMixin(TestActivityCommon):
             # it therefore relies on the natural order of `activity_ids`, according to which activity comes first.
             # As we just created the activity, its not yet in the right order.
             # We force it by invalidating it so it gets fetched from database, in the right order.
-            self.test_record.invalidate_recordset(['activity_ids'])
+            self.test_record.invalidate_recordset(['activity_ids', 'all_activity_ids'])
             self.assertEqual(self.test_record.activity_user_id, self.user_employee)
 
             act3 = self.test_record.activity_schedule(
@@ -84,7 +84,7 @@ class TestActivityMixin(TestActivityCommon):
             # it therefore relies on the natural order of `activity_ids`, according to which activity comes first.
             # As we just created the activity, its not yet in the right order.
             # We force it by invalidating it so it gets fetched from database, in the right order.
-            self.test_record.invalidate_recordset(['activity_ids'])
+            self.test_record.invalidate_recordset(['activity_ids', 'all_activity_ids'])
             self.assertEqual(self.test_record.activity_user_id, self.user_employee)
 
             self.test_record.invalidate_recordset()
@@ -552,13 +552,13 @@ class TestActivityMixin(TestActivityCommon):
             ),
             (
                 "Search on related archived (done) activities finds active parent record",
-                [('id', 'in', all_records.ids), ('activity_ids.date_done', '=', '2025-09-15')],
+                [('id', 'in', all_records.ids), ('all_activity_ids.date_done', '=', '2025-09-15')],
                 self.test_record,
                 {},
             ),
             (
                 "Search with context on related archived (done) activities finds active and archived parent records",
-                [('id', 'in', all_records.ids), ('activity_ids.date_done', '=', '2025-09-15')],
+                [('id', 'in', all_records.ids), ('all_activity_ids.date_done', '=', '2025-09-15')],
                 self.test_record + archived_record,
                 {'active_test': False},
             ),
@@ -566,7 +566,7 @@ class TestActivityMixin(TestActivityCommon):
                 "Complex search on related archived (done) activities finds active parent record",
                 [
                     ('id', 'in', all_records.ids),
-                    ('activity_ids', 'any', [
+                    ('all_activity_ids', 'any', [
                         '&', '&',
                         ('date_done', '=', '2025-09-15'),
                         ('date_deadline', '>=', '2025-09-01'),

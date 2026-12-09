@@ -235,7 +235,7 @@ class ResUsers(models.Model):
         default=lambda self: self.env.company.id,
         help='The default company for this user.', context={'user_preference': True})
     company_ids = fields.Many2many('res.company', 'res_company_users_rel', 'user_id', 'cid',
-        string='Companies', default=lambda self: self.env.company.ids)
+        string='Companies', default=lambda self: self.env.company.ids, domain=[('active', '=', True)])
 
     # overridden inherited fields to bypass access rights, in case you have
     # access to the user but not its corresponding partner
@@ -647,7 +647,7 @@ class ResUsers(models.Model):
     def _check_at_least_one_administrator(self):
         if not self.env.registry._init_modules:
             return  # ignore the constraint when updating the module 'base'
-        if not self.env.ref('base.group_system').user_ids:
+        if not self.env.ref('base.group_system').user_ids.filtered('active'):
             raise ValidationError(_("You must have at least an administrator user."))
 
     @api.model
@@ -827,9 +827,7 @@ class ResUsers(models.Model):
 
     @api.ormcache('self.id')
     def _get_company_ids(self):
-        # use search() instead of `self.company_ids` to avoid extra query for `active_test`
-        domain = [('active', '=', True), ('user_ids', 'in', self.id)]
-        return (self.company_id | self.env['res.company'].search(domain))._ids
+        return (self.company_id | self.company_ids)._ids
 
     @api.model
     def action_get(self):

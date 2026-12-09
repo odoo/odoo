@@ -49,7 +49,7 @@ class MrpBom(models.Model):
         default=_default_uom_id, required=True,
         help="Unit of Measure (Unit of Measure) is the unit of measurement for the inventory control")
     sequence = fields.Integer('Sequence')
-    operation_ids = fields.One2many('mrp.routing.workcenter', 'bom_id', 'Operations', copy=True)
+    operation_ids = fields.One2many('mrp.routing.workcenter', 'bom_id', 'Operations', copy=True, domain=[('active', '=', True)])
     operation_count = fields.Integer('Operations Count', compute='_compute_operation_count')
     component_count = fields.Integer(compute='_compute_component_count')
     subassembly_count = fields.Integer(compute='_compute_subassembly_count')
@@ -303,7 +303,7 @@ class MrpBom(models.Model):
                     if operation.blocked_by_operation_ids:
                         copied_operation = operations_mapping[operation]
                         dependencies = []
-                        for dependency in operation.blocked_by_operation_ids:
+                        for dependency in operation.blocked_by_operation_ids.filtered('active'):
                             dependencies.append(Command.link(operations_mapping[dependency].id))
                         copied_operation.blocked_by_operation_ids = dependencies
         return new_boms
@@ -321,11 +321,11 @@ class MrpBom(models.Model):
         return super(MrpBom, self).name_create(name)
 
     def action_archive(self):
-        self.with_context(active_test=False).operation_ids.action_archive()
+        self.operation_ids.action_archive()
         return super().action_archive()
 
     def action_unarchive(self):
-        self.with_context(active_test=False).operation_ids.action_unarchive()
+        self.env['mrp.routing.workcenter'].with_context(active_test=False).search([('bom_id', 'in', self.ids), ('active', '=', False)]).action_unarchive()
         return super().action_unarchive()
 
     def action_open_exploded_bom_lines(self):

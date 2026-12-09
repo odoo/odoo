@@ -71,7 +71,7 @@ class ProductTemplate(models.Model):
 
     def write(self, vals):
         if 'active' in vals:
-            self.filtered(lambda p: p.active != vals['active']).with_context(active_test=False).bom_ids.write({
+            self.filtered(lambda p: p.active != vals['active']).bom_ids.write({
                 'active': vals['active']
             })
         return super().write(vals)
@@ -186,14 +186,14 @@ class ProductProduct(models.Model):
 
     def write(self, vals):
         if 'active' in vals:
-            self.filtered(lambda p: p.active != vals['active']).with_context(active_test=False).variant_bom_ids.write({
+            self.filtered(lambda p: p.active != vals['active']).variant_bom_ids.write({
                 'active': vals['active']
             })
         return super().write(vals)
 
     def get_routes_actions(self):
         actions = super().get_routes_actions()
-        if self.bom_ids:
+        if self.bom_ids.filtered('active'):
             actions += ['manufacture']
         return actions
 

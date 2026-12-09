@@ -236,7 +236,7 @@ class AccountReport(models.Model):
         # using it as their root (would create confusion). The root report filters are only used as some kind of default values.
         # When a report is a section, it can also get its default filter values from its parent composite report. This only happens when we're sure
         # the report is not used as a section of multiple reports, nor as a standalone report.
-        for report in self.sorted(lambda x: not x.section_report_ids):
+        for report in self.sorted(lambda x: not x.section_report_ids.filtered('active')):
             # Reports are sorted in order to first treat the composite reports, in case they need to compute their filters a the same time
             # as their sections
             is_accessible = self.env['ir.actions.client'].search_count([('context', 'ilike', f"'report_id': {report.id}"), ('tag', '=', 'account_report')])
@@ -258,10 +258,10 @@ class AccountReport(models.Model):
             elif not report.availability_condition:
                 report.availability_condition = 'always'
 
-    @api.depends('section_report_ids')
+    @api.depends('section_report_ids.active')
     def _compute_use_sections(self):
         for report in self:
-            report.use_sections = bool(report.section_report_ids)
+            report.use_sections = bool(report.section_report_ids.filtered('active'))
 
     @api.depends('groupby')
     def _compute_user_groupby(self):
@@ -390,8 +390,8 @@ class AccountReport(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_if_no_variant(self):
-        if self.variant_report_ids:
-            raise UserError(_("You can't delete a report that has variants."))
+        if self.variant_report_ids.filtered('active'):
+            raise UserError(_("You can't delete a report that has active variants."))
 
     @api.depends('name', 'country_id')
     def _compute_display_name(self):

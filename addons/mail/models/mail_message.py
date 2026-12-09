@@ -263,9 +263,9 @@ class MailMessage(models.Model):
     is_current_user_or_guest_author = fields.Boolean(compute='_compute_is_current_user_or_guest_author')
     # recipients: include inactive partners (they may have been archived after
     # the message was sent, but they should remain visible in the relation)
-    partner_ids = fields.Many2many('res.partner', string='Recipients (To)', context={'active_test': False}, allow_sudo_search=True)
+    partner_ids = fields.Many2many('res.partner', string='Recipients (To)', allow_sudo_search=True)
     partner_cc_ids = fields.Many2many('res.partner', relation='mail_message_res_partner_cc_rel',
-                                      string='Recipients (Cc)', context={'active_test': False}, allow_sudo_search=True)
+                                      string='Recipients (Cc)', allow_sudo_search=True)
     # email recipients of incoming emails: comma separated list of emails (not necessarily normalized)
     incoming_email_to = fields.Text('Emails To')
     incoming_email_cc = fields.Char('Emails Cc')
@@ -275,7 +275,7 @@ class MailMessage(models.Model):
     # mainly usefull for testing
     notified_partner_ids = fields.Many2many(
         'res.partner', 'mail_notification', string='Partners with Need Action',
-        context={'active_test': False}, depends=['notification_ids'], copy=False)
+        depends=['notification_ids'], copy=False)
     needaction = fields.Boolean(
         'Need Action', compute='_compute_needaction', search='_search_needaction', allow_sudo_search=True)
     has_error = fields.Boolean(
@@ -1552,7 +1552,7 @@ class MailMessage(models.Model):
         for message in messages:
             if not self.env.user._is_public():
                 messages_per_partner[self.env.user.partner_id] |= message
-            if message.author_id and not any(user._is_public() for user in message.author_id.with_context(active_test=False).user_ids):
+            if message.author_id and not any(user._is_public() for user in message.author_id.user_ids):
                 messages_per_partner[message.author_id] |= message
         for partner, messages in messages_per_partner.items():
             if user := partner.main_user_id:

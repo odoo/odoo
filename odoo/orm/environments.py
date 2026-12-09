@@ -493,7 +493,7 @@ class Environment(Mapping[str, "BaseModel"]):
             elif key == 'lang':
                 return get_context('lang') or None
             elif key == 'active_test':
-                return get_context('active_test', field.context.get('active_test', True))
+                return bool(get_context('active_test'))
             else:
                 val = get_context(key)
                 if type(val) is list:

@@ -420,7 +420,7 @@ class TestPoSBasicConfig(TestPoSCommon):
             'models': ['product.template', 'product.product', 'product.template.attribute.line', 'product.template.attribute.value'],
             'search_params': {
                 'product.product': {'domain': [('id', 'in', sold_variant.ids)], 'context': {'active_test': False}},
-                'product.template': {'domain': [('product_variant_ids', 'in', sold_variant.ids)], 'context': {'active_test': False}},
+                'product.template': {'domain': [('all_product_variant_ids', 'in', sold_variant.ids)], 'context': {'active_test': False}},
             },
             'only_records': True,
         })

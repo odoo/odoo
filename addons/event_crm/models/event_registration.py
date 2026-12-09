@@ -18,7 +18,7 @@ class EventRegistration(models.Model):
     @api.depends('lead_ids')
     def _compute_lead_count(self):
         for record in self:
-            record.lead_count = len(record.with_context(active_test=False).lead_ids)
+            record.lead_count = len(record.lead_ids)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -41,7 +41,7 @@ class EventRegistration(models.Model):
 
         # If only one lead, open form view directly, otherwise open the list view
         if self.lead_count == 1:
-            lead = self.with_context(active_test=False).lead_ids[:1]
+            lead = self.lead_ids[:1]
             action['views'] = [(False, 'form')]
             action['res_id'] = lead.id
         else:

@@ -742,7 +742,7 @@ class HrVersion(models.Model):
         employee_calendars = (
             calendar
             | all_employees.resource_calendar_id
-            | all_employees.sudo().with_context(active_test=False).version_ids.resource_calendar_id
+            | all_employees.sudo().all_version_ids.resource_calendar_id
         )
         if (len(employees_by_period) == 1 or not calendar
                 or any(employee_calendar._is_flexible() for employee_calendar in employee_calendars)):

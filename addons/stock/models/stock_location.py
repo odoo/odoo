@@ -77,7 +77,7 @@ class StockLocation(models.Model):
              "Least Packages: products/lots that were stocked in package with least amount of qty will be moved out first.\n"
              "FEFO: products/lots with the closest removal date will be moved out first "
              "(the availability of this method depends on the \"Expiration Dates\" setting).")
-    putaway_rule_ids = fields.One2many('stock.putaway.rule', 'location_in_id', 'Putaway Rules')
+    putaway_rule_ids = fields.One2many('stock.putaway.rule', 'location_in_id', 'Putaway Rules', domain=[('active', '=', True)])
     barcode = fields.Char('Barcode', copy=False)
     quant_ids = fields.One2many('stock.quant', 'location_id')
     cyclic_inventory_frequency = fields.Integer("Inventory Frequency", default=0, help=" When different than 0, inventory count date for products stored at this location will be automatically set at the defined frequency.")
@@ -565,7 +565,8 @@ class StockRoute(models.Model):
     name = fields.Char('Route', required=True, translate=True)
     active = fields.Boolean('Active', default=True, help="If the active field is set to False, it will allow you to hide the route without removing it.")
     sequence = fields.Integer('Sequence', default=0)
-    rule_ids = fields.One2many('stock.rule', 'route_id', 'Rules', copy=True)
+    rule_ids = fields.One2many('stock.rule', 'route_id', 'Rules', copy=True, domain=[('active', '=', True)])
+    all_rule_ids = fields.One2many('stock.rule', 'route_id', 'Rules (incl. archived)', domain=[])
     product_selectable = fields.Boolean('Applicable on Product', default=True, help="When checked, the route will be selectable in the Inventory tab of the Product form.")
     product_categ_selectable = fields.Boolean('Applicable on Product Category', help="When checked, the route will be selectable on the Product Category.")
     warehouse_selectable = fields.Boolean('Applicable on Warehouse', help="When a warehouse is selected for this route, this route should be seen as the default route when products pass through this warehouse.")
@@ -593,7 +594,7 @@ class StockRoute(models.Model):
 
     def write(self, vals):
         if 'active' in vals:
-            rules = self.with_context(active_test=False).rule_ids.sudo().filtered(lambda rule: rule.location_dest_id.active)
+            rules = self.sudo().all_rule_ids.filtered(lambda rule: rule.location_dest_id.active)
             if vals['active']:
                 rules.action_unarchive()
             else:
@@ -647,7 +648,7 @@ class StockRoute(models.Model):
         rule_actions = self._get_non_push_pull_rule_actions()
         route_domain = [
             ('warehouse_selectable', '=', True),
-            ('rule_ids.action', 'in', rule_actions),
+            ('rule_ids', 'any', [('active', '=', True), ('action', 'in', rule_actions)]),
             ('company_id', 'in', [False, self.env.company.id]),
             '|',
                 ('warehouse_ids', '=', False),

@@ -279,20 +279,20 @@ class ForumPost(models.Model):
         for post in self:
             post.self_reply = post.parent_id.create_uid == post.create_uid
 
-    @api.depends('child_ids')
+    @api.depends('child_ids.active')
     def _compute_child_count(self):
         for post in self:
-            post.child_count = len(post.child_ids)
+            post.child_count = len(post.child_ids.filtered('active'))
 
     @api.depends_context('uid')
     def _compute_uid_has_answered(self):
         for post in self:
-            post.uid_has_answered = post.env.uid in post.child_ids.create_uid.ids
+            post.uid_has_answered = post.env.uid in post.child_ids.filtered('active').create_uid.ids
 
-    @api.depends('child_ids.is_correct')
+    @api.depends('child_ids.is_correct', 'child_ids.active')
     def _compute_has_validated_answer(self):
         for post in self:
-            post.has_validated_answer = any(answer.is_correct for answer in post.child_ids)
+            post.has_validated_answer = any(answer.active and answer.is_correct for answer in post.child_ids)
 
     @api.depends_context('uid')
     def _compute_post_karma_rights(self):

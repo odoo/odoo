@@ -82,8 +82,15 @@ class HrEmployee(models.Model):
         'hr.version',
         'employee_id',
         string='Employee Records',
+        domain=[('active', '=', True)],
         groups="hr.group_hr_user",
         ui_required=True
+    )
+    all_version_ids = fields.One2many(
+        'hr.version',
+        'employee_id',
+        string='All Employee Records',
+        groups="hr.group_hr_user",
     )
     versions_count = fields.Integer(string="Employee Records Count", compute='_compute_versions_count', groups="hr.group_hr_user")
     version_company_ids = fields.Many2many(
@@ -227,6 +234,7 @@ class HrEmployee(models.Model):
         relation='employee_bank_account_rel',
         column1='employee_id',
         column2='bank_account_id',
+        domain=[('active', '=', True)],
         ui_domain="[('partner_id', '=', work_contact_id), '|', ('company_id', '=', False), ('company_id', '=', company_id)]",
         groups="hr.group_hr_user",
         copy=False,
@@ -360,6 +368,7 @@ class HrEmployee(models.Model):
 
     # mail.activity.mixin
     activity_ids = fields.One2many(groups="hr.group_hr_user")
+    all_activity_ids = fields.One2many(groups="hr.group_hr_user")
     activity_state = fields.Selection(groups="hr.group_hr_user")
     activity_user_id = fields.Many2one(groups="hr.group_hr_user")
     activity_type_id = fields.Many2one(groups="hr.group_hr_user")
@@ -1094,7 +1103,7 @@ class HrEmployee(models.Model):
         self.ensure_one()
         if date is None:
             date = fields.Date.context_today(self)
-        versions = self.version_ids.filtered(lambda v: v.active) or self.with_context(active_test=False).version_ids
+        versions = self.version_ids or self.all_version_ids
         if not versions:
             return self.env['hr.version']
         filtered_versions = versions.filtered_domain([('date_version', '<=', date)])

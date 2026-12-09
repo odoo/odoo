@@ -36,7 +36,7 @@ class CalendarEventArchiveOrUnlinkWizard(models.TransientModel):
     def _compute_recipient_ids(self):
         """ Compute the recipients by combining the record's partner and attendees partners. """
         for wizard in self:
-            wizard.recipient_ids = wizard.calendar_event_id.partner_id | wizard.calendar_event_id.attendee_ids.partner_id
+            wizard.recipient_ids = (wizard.calendar_event_id.partner_id | wizard.calendar_event_id.attendee_ids.partner_id).filtered('active')
 
     @api.depends('calendar_event_id', 'template_id')
     def _compute_subject(self):

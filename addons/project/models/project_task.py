@@ -202,7 +202,7 @@ class ProjectTask(models.Model):
     )
     # Tracking of this field is done in the write function
     user_ids = fields.Many2many('res.users', relation='project_task_user_rel', column1='task_id', column2='user_id',
-        string='Assignees', context={'active_test': False}, tracking=3, default=_default_user_ids,
+        string='Assignees', tracking=3, default=_default_user_ids,
         ui_domain="['|', ('share', '=', False), ('id', 'in', project_sharing_portal_user_ids), ('active', '=', True), '|', ('company_id', '=?', company_id), ('company_ids', 'in', company_id)]", falsy_value_label=_lt("👤 Unassigned"))
     # User names displayed in project sharing views
     portal_user_names = fields.Char(compute='_compute_portal_user_names', compute_sudo=True, search='_search_portal_user_names', export_string_translation=False)
@@ -909,15 +909,12 @@ class ProjectTask(models.Model):
                 whitelisted_fields = self._get_template_default_context_whitelist() if self.env.context.get('copy_from_template') else []
                 default = {key: value for key, value in default.items() if key in whitelisted_fields}
                 default['parent_id'] = False
-                current_task = task
-                if copy_from_template:
-                    current_task = current_task.with_context(active_test=True)
-                child_ids = current_task.child_ids
+                child_ids = task.child_ids
                 default_without_project = {key: value for key, value in default.items() if key != 'project_id'}
                 vals['child_ids'] = [
                     Command.create(child.copy_data(
                         default_without_project
-                        if child.project_id and child.project_id != current_task.project_id
+                        if child.project_id and child.project_id != task.project_id
                         else default,
                     )[0])
                     for child in child_ids.filtered('active')

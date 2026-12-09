@@ -39,14 +39,14 @@ class ProductReplenish(models.TransientModel):
             return date
         delay = 0
         product_tmpl_id = kwargs.get('product_tmpl_id') or self.product_tmpl_id
-        if product_tmpl_id and product_tmpl_id.bom_ids:
-            delay += product_tmpl_id.bom_ids[0].produce_delay + product_tmpl_id.bom_ids[0].days_to_prepare_mo
+        if product_tmpl_id and (boms := product_tmpl_id.bom_ids.filtered('active')):
+            delay += boms[0].produce_delay + boms[0].days_to_prepare_mo
         return fields.Datetime.add(date, days=delay)
 
     def _get_route_domain(self, product_tmpl_id):
         domain = super()._get_route_domain(product_tmpl_id)
         company = product_tmpl_id.company_id or self.env.company
         manufacture_route = self.env['stock.rule'].search([('action', '=', 'manufacture'), ('company_id', '=', company.id)]).route_id
-        if manufacture_route and product_tmpl_id.bom_ids.filtered(lambda b: b.type == 'normal'):
+        if manufacture_route and product_tmpl_id.bom_ids.filtered(lambda b: b.active and b.type == 'normal'):
             domain = Domain.OR([domain, Domain('id', 'in', manufacture_route.ids)])
         return domain

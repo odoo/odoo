@@ -58,13 +58,11 @@ class PaymentProvider(models.Model):
         string="Supported Payment Methods",
         comodel_name="payment.method",
         inverse_name="provider_id",
-        context={"active_test": False},
     )
     primary_payment_method_ids = fields.One2many(
         string="Primary Payment Methods",
         comodel_name="payment.method",
         compute="_compute_primary_payment_method_ids",
-        context={"active_test": False},
     )  # PMs with code "unknown" are excluded from this set
     payment_transaction_ids = fields.One2many(
         string="Payment Transactions",
@@ -164,7 +162,6 @@ class PaymentProvider(models.Model):
         compute="_compute_available_currency_ids",
         store=True,
         readonly=False,
-        context={"active_test": False},
     )
     available_country_ids = fields.Many2many(
         string="Countries",
@@ -719,7 +716,7 @@ class PaymentProvider(models.Model):
             "name": self.env._("Payment Tokens"),
             "res_model": "payment.token",
             "view_mode": "list,form",
-            "domain": [("id", "in", self.with_context(active_test=False).payment_token_ids.ids)],
+            "domain": [("id", "in", self.payment_token_ids.ids)],
             "context": {"create": False},
         }
 

@@ -2573,7 +2573,7 @@ class TestOne2many(TransactionCase):
         ''']):
             self.Partner.search([('child_ids.bank_ids.id', 'in', self.partner.bank_ids.ids)])
 
-    def testbypass_search_access_mixed(self):
+    def test_bypass_search_access_mixed(self):
         self.patch(self.Partner._fields['child_ids'], 'bypass_search_access', True)
         self.patch(self.Partner._fields['state_id'], 'bypass_search_access', True)
         self.patch(self.Partner.state_id._fields['country_id'], 'bypass_search_access', True)
