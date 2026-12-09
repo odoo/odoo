@@ -289,9 +289,10 @@ class TestL10nHrEdiXml(TestL10nHrEdiCommon, AccountTestInvoicingCommon):
         profile_id = tree.findtext('.//{*}ProfileID')
         self.assertEqual(profile_id, 'P10')
 
-    def test_export_invoice_with_no_oib(self):
+    def test_export_invoice_seller_endpoint_without_oib(self):
         """
-        Test that OIB is substituted correctly from VAT when it is not explicitly set on partner.
+        Test that OIB is substituted correctly from VAT when it is not explicitly set on partner,
+        and that the electronic address is required.
         """
         self.setup_partner_as_hr(self.env.company.partner_id)
         self.env.company.partner_id.l10n_hr_personal_oib = False
@@ -325,6 +326,10 @@ class TestL10nHrEdiXml(TestL10nHrEdiCommon, AccountTestInvoicingCommon):
             self.get_xml_tree_from_string(actual_content),
             self.get_xml_tree_from_string(expected_content),
         )
+
+        self.env.company.partner_id.write({'vat': False, 'additional_identifiers': {'HR_EN': '08971065561'}})
+        _xml_content, errors = self.env['account.edi.xml.ubl_hr'].with_context(lang='en_US')._export_invoice(invoice)
+        self.assertIn("The Seller's electronic address (BT-34) must be provided.", errors)
 
     def test_export_credit_note_without_bank_account(self):
         """
