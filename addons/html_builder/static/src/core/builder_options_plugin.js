@@ -174,6 +174,9 @@ export class BuilderOptionsPlugin extends Plugin {
         // our case, we still want to update the containers.
         this.onClick = this.onClick.bind(this);
         this.editable.addEventListener("click", this.onClick, { capture: true });
+        for (const type of ["pointerdown", "keydown"]) {
+            this.addDomListener(this.editable, type, this.onSelectDown, true, true);
+        }
 
         this.lastContainers = [];
 
@@ -199,6 +202,12 @@ export class BuilderOptionsPlugin extends Plugin {
 
     destroy() {
         this.editable.removeEventListener("click", this.onClick, { capture: true });
+    }
+
+    onSelectDown(ev) {
+        if(ev.target.tagName === "SELECT") {
+            this.onClick(ev);
+        }
     }
 
     onClick(ev) {
