@@ -4,6 +4,7 @@
 import logging
 import unittest
 from datetime import datetime, timedelta
+from unittest.mock import patch
 
 from odoo.exceptions import UserError
 from odoo.fields import Datetime as FieldsDatetime
@@ -65,6 +66,30 @@ class TestEventData(EventCase, MockVisitor):
         xalt = vevent.contents['x-alt-desc'][0]
         self.assertEqual(xalt.params.get('FMTTYPE'), ['text/html'])
         self.assertEqual(xalt.value, external_description)
+
+    @users('public_test')
+    def test_prepare_registration_new_values_public_visitor(self):
+        """ Check the generic "Website Visitor #ID" name of a visitor without partner
+        nor registration is not proposed as attendee name when its email is known
+        from another source (e.g. a lead with website_crm). """
+        visitor = self.env['website.visitor'].sudo().create({
+            'access_token': 'b8d20bd006c3bf46b875451defb5991d',
+        })
+
+        def _compute_email_phone(visitor_self):
+            for record in visitor_self:
+                record.email = 'lead.email@test.example.com'
+                record.mobile = False
+
+        with patch.object(self.env.registry['website.visitor'], '_compute_email_phone', _compute_email_phone), \
+             MockRequest(self.env), self.mock_visitor_from_request(force_visitor=visitor):
+            values = WebsiteEventController()._prepare_registration_new_values(
+                self.event_public, **{'nb_register-0': '1'})
+        self.assertEqual(values['default_first_attendee'], {
+            'email': 'lead.email@test.example.com',
+            'name': '',
+            'phone': False,
+        })
 
     def test_process_attendees_form(self):
         event = self.env['event.event'].create({
