@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from freezegun import freeze_time
 from json import loads
 
+from odoo.exceptions import ValidationError
 from odoo.tests import Form
 from odoo.addons.mrp.tests.common import TestMrpCommon
 from odoo import Command, fields
@@ -301,3 +302,39 @@ class TestMrpReplenish(TestMrpCommon):
             'product_id': self.bom_2.product_id.id,
         })
         self.assertEqual(orderpoint.company_id, company_2)
+
+    def test_orderpoints_with_kit_bom_created_in_batch(self):
+        """Test that the kit check is done per company when orderpoints of
+        several companies are created at once: the kit BoM of one company
+        must not block the orderpoint of another company in the same batch.
+        """
+        self.assertEqual(self.bom_2.type, 'phantom')
+        self.assertEqual(self.bom_2.company_id, self.env.company)
+        kit = self.bom_2.product_id
+        company_2 = self.env['res.company'].create({'name': 'Company 2'})
+        warehouse_2 = self.env['stock.warehouse'].with_company(company_2).search([
+            ('company_id', '=', company_2.id),
+        ], limit=1)
+        Orderpoint = self.env['stock.warehouse.orderpoint'].with_context(
+            allowed_company_ids=(self.env.company | company_2).ids,
+        )
+        orderpoints = Orderpoint.create([{
+            'product_id': kit.id,
+            'warehouse_id': warehouse_2.id,
+            'location_id': warehouse_2.lot_stock_id.id,
+            'company_id': company_2.id,
+        }, {
+            'product_id': self.product_4.id,
+            'warehouse_id': self.warehouse_1.id,
+            'location_id': self.warehouse_1.lot_stock_id.id,
+            'company_id': self.env.company.id,
+        }])
+        self.assertEqual(orderpoints.company_id, company_2 | self.env.company)
+        # the kit is still refused in the company that defines the BoM
+        with self.assertRaises(ValidationError):
+            Orderpoint.create({
+                'product_id': kit.id,
+                'warehouse_id': self.warehouse_1.id,
+                'location_id': self.warehouse_1.lot_stock_id.id,
+                'company_id': self.env.company.id,
+            })
