@@ -257,12 +257,32 @@ export class SearchBarMenu extends Component {
     }
 
     /**
+     * Encodes search model parameters (domain, groupBys & orderBy) into query string
+     * @return {string} eg. "domain=...,&orderBy=...". Can be empty and never start with "?".
+     */
+    generateQueryString() {
+        const { domain, groupBys, orderBy } = this.env.searchModel.getPreFavoriteValues();
+
+        const queryParts = [];
+        if (domain !== "[]") {
+            queryParts.push(`domain=${encodeURIComponent(domain)}`);
+        }
+        if (groupBys.length > 0) {
+            queryParts.push(`groupBy=${encodeURIComponent(JSON.stringify(groupBys))}`);
+        }
+        if (orderBy.length > 0) {
+            queryParts.push(`orderBy=${encodeURIComponent(JSON.stringify(orderBy))}`);
+        }
+        return queryParts.join("&");
+    }
+
+    /**
      * Adds encoded active filters to the current url and copies it to the user's
      * clipboard if possible. This url is parsed to reactivate filters if in route.
      */
     async shareViewUrl() {
         let shareUrl = location.href;
-        const extra = this.env.searchModel.generateQueryString();
+        const extra = this.generateQueryString();
         if (extra) {
             const [base, hash = ""] = location.href.split("#");
             shareUrl = base + (base.includes("?") ? "&" : "?") + extra + (hash ? "#" + hash : "");
