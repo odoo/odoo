@@ -573,7 +573,18 @@ class MrpProduction(models.Model):
         produce and all work orders has been finished.
         """
         for production in self:
+<<<<<<< 13f553dc86a4a5624f5c9025351205377e1c52f3
             if not production.state or not production.uom_id or not (production.id or production._origin.id):
+||||||| 0140296dcb90144e13488ec014006777a61d1ab5
+            if not production.state or not production.product_uom_id or not (production.id or production._origin.id):
+=======
+            if (
+                not production.state
+                or not production.product_uom_id
+                or not (production.id or production._origin.id)
+                or production.product_uom_id.compare(production.product_qty, 0) <= 0
+            ):
+>>>>>>> 6b9142748b7d44ca8531f3980ca739e898b6363a
                 production.state = 'draft'
             elif production.state == 'cancel' or (production.move_finished_ids and all(move.state == 'cancel' for move in production.move_finished_ids)):
                 production.state = 'cancel'
