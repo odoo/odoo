@@ -107,6 +107,26 @@ class WebclientController(ThreadController):
             lambda res: (res.attr("name"), res.attr("user_ids_count", version=False)),
         )
 
+    @store_handler("/mail/role/members")
+    def store_get_role_members(self, store: Store, role_id, limit, offset=0):
+        """Resolves with a page of the role members' partners, sorted by name, and with the role.
+        The role is False when it is deleted or archived; archived members are left out, so a
+        role whose members are all archived resolves with no partners."""
+        role = request.env["res.role"].search_fetch([("id", "=", role_id)], ["name"])
+        # sudo: res.partner - the members notified by a mention of the role, whatever their company
+        partners = request.env["res.partner"].sudo().search(
+            Domain("user_ids.role_ids", "in", role.ids),
+            order="name, id",
+            offset=max(0, int(offset)),
+            limit=max(1, min(int(limit), 100)),
+        )
+        store.resolve_data_request(
+            lambda res: (
+                res.one("role", ["name"], value=role),
+                res.many("partners", ["name", "write_date"], value=partners, version=False),
+            ),
+        )
+
     @store_handler("mail.activity")
     def store_get_mail_activity(self, store: Store, ids):
         activities = request.env["mail.activity"].with_context(active_test=False).search_fetch(

@@ -1,5 +1,4 @@
 import { Store } from "@mail/core/common/store_plugin";
-import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
 import { compareDatetime } from "@mail/utils/common/misc";
 
 import { patch } from "@web/core/utils/patch";
@@ -21,17 +20,6 @@ const StorePatch = {
         if (!this.ui.isSmall() && fromThread?.channel) {
             fromThread.open({ focus: false });
         }
-    },
-    /**
-     * @override
-     * @param {MouseEvent} ev
-     * @param {number} id
-     */
-    onClickPartnerMention(ev, id) {
-        this.popover.add(ev.target, AvatarCard, {
-            id,
-            model: "res.partner",
-        });
     },
 };
 patch(Store.prototype, StorePatch);
