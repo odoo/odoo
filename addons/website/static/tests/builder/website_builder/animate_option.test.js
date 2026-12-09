@@ -718,4 +718,14 @@ describe("animate text in toolbar", () => {
             `<p class="test"><span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg>I have <span class="o_animated_text o_animate o_anim_fade_in o_animate_preview">this</span> word</span></p>`
         );
     });
+
+    test("animating a word of an animated text keeps the spaces around it", async () => {
+        await setupWebsiteBuilder(
+            `<p class="test"><span class="o_animated_text o_animate o_anim_slide_in"><span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg><u>Your section title</u></span></span></p>`
+        );
+        await animateText(queryOne(":iframe .o_animated_text u").firstChild, 5, 12);
+        expect(queryOne(":iframe .test").outerHTML).toBe(
+            `<p class="test"><span class="o_animated_text o_animate o_anim_slide_in o_animate_preview"><span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg><u>Your&nbsp;</u></span></span><span class="o_animated_text o_animate o_anim_fade_in o_animate_preview"><span class="o_text_highlight o_text_highlight_underline"><u>section</u></span></span><span class="o_animated_text o_animate o_anim_slide_in o_animate_preview"><span class="o_text_highlight o_text_highlight_underline"><u>&nbsp;title</u></span></span></p>`
+        );
+    });
 });
