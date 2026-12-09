@@ -82,8 +82,15 @@ class HrEmployee(models.Model):
         'hr.version',
         'employee_id',
         string='Employee Records',
+        domain=[('active', '=', True)],
         groups="hr.group_hr_user",
         ui_required=True
+    )
+    all_version_ids = fields.One2many(
+        'hr.version',
+        'employee_id',
+        string='All Employee Records',
+        groups="hr.group_hr_user",
     )
     versions_count = fields.Integer(string="Employee Records Count", compute='_compute_versions_count', groups="hr.group_hr_user")
     version_company_ids = fields.Many2many(
@@ -727,7 +734,7 @@ class HrEmployee(models.Model):
         :rtype: hr.version
         """
         self.ensure_one()
-        return self.version_ids.filtered(lambda c: c.active and c.date_start <= date_limit)
+        return self.version_ids.filtered(lambda c: c.date_start <= date_limit)
 
     def _get_last_consecutive_versions(self, date_limit=date.max):
         """Return the last uninterrupted block of versions starting on or before ``date_limit``.
@@ -1096,7 +1103,7 @@ class HrEmployee(models.Model):
         self.ensure_one()
         if date is None:
             date = fields.Date.context_today(self)
-        versions = self.version_ids.filtered(lambda v: v.active) or self.version_ids
+        versions = self.version_ids or self.all_version_ids
         if not versions:
             return self.env['hr.version']
         filtered_versions = versions.filtered_domain([('date_version', '<=', date)])
