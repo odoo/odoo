@@ -239,7 +239,7 @@ def migrate(
     for file in sorted(file_manager, key=lambda file: str(file.path)):
         if file.dirty:
             status = 'deleted' if file.content is None else 'updated'
-            print(f"{status}: {file.path}")  # noqa: T201
+            file_manager.add_to_summary(f"{status}: {file.path}")
             if not dry_run:
                 file._save()
 
