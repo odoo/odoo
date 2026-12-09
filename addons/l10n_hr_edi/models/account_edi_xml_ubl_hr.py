@@ -276,12 +276,12 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
         if commercial_partner.l10n_hr_personal_oib:
             endpoint = commercial_partner.l10n_hr_personal_oib
             scheme_id = '9934'
-        elif commercial_partner.company_registry:
-            endpoint = commercial_partner.company_registry
-            scheme_id = '0088'
-        else:
+        elif commercial_partner.vat:
             endpoint = commercial_partner.vat.strip('HR')
             scheme_id = '9934'
+        else:
+            endpoint = commercial_partner.company_registry
+            scheme_id = '0088'
         vals['party_node']['cbc:EndpointID']['_text'] = endpoint
         vals['party_node']['cbc:EndpointID']['schemeID'] = scheme_id
 
@@ -296,10 +296,10 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
             bu_code = ''
         if commercial_partner.l10n_hr_personal_oib:
             ident = '9934:' + commercial_partner.l10n_hr_personal_oib + bu_code
-        elif commercial_partner.company_registry:
-            ident = '0088:' + commercial_partner.company_registry
-        else:
+        elif commercial_partner.vat:
             ident = '9934:' + commercial_partner.vat.strip('HR') + bu_code
+        else:
+            ident = '0088:' + commercial_partner.company_registry
         vals['party_node']['cac:PartyIdentification'] = [{
             'cbc:ID': {
                 '_text': ident,
