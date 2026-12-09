@@ -1,3 +1,4 @@
+from lxml import etree
 from num2words import num2words
 
 from odoo import _, api, models
@@ -16,6 +17,20 @@ class AccountEdiXmlUblTr(models.AbstractModel):
     def _export_invoice_filename(self, invoice):
         # EXTENDS account_edi_ubl_cii
         return '%s_einvoice.xml' % invoice.name.replace("/", "_")
+
+    def _export_invoice(self, invoice, convert_fixed_taxes=True):
+        # EXTENDS account.edi.xml.ubl_20
+        xml, errors = super()._export_invoice(invoice, convert_fixed_taxes=convert_fixed_taxes)
+        # Nilvera requires the position of each TaxSubtotal in its tax total, which the UBL 2.0 template has no node for.
+        xml_root = etree.fromstring(xml)
+        for tax_total_tag in ('cac:TaxTotal', 'cac:WithholdingTaxTotal'):
+            for tax_total in xml_root.findall(f'.//{tax_total_tag}', namespaces=xml_root.nsmap):
+                tax_amounts = tax_total.findall('cac:TaxSubtotal/cbc:TaxAmount', namespaces=xml_root.nsmap)
+                for sequence, tax_amount in enumerate(tax_amounts, start=1):
+                    calculation_sequence = etree.Element(etree.QName(xml_root.nsmap['cbc'], 'CalculationSequenceNumeric'))
+                    calculation_sequence.text = str(sequence)
+                    tax_amount.addnext(calculation_sequence)
+        return etree.tostring(xml_root, xml_declaration=True, encoding='UTF-8'), errors
 
     def _export_invoice_vals(self, invoice):
         def _get_formatted_id(invoice):
