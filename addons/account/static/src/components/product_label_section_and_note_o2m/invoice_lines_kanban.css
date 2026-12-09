@@ -1,0 +1,34 @@
+/* The x2many control panel (create buttons) is always rendered before the */
+/* record list by the framework (see X2ManyField.xml's `o_x2m_control_panel`), */
+/* regardless of arch order. Reorder it visually so the Line/Section/Note/ */
+/* Catalog controls of the mobile kanban appear after the invoice lines. Only */
+/* in kanban mode: in the desktop list the panel holds the pager, which stays */
+/* above the lines. */
+.o_invoice_lines_o2m {
+    > div:has(> .o_kanban_renderer) {
+        display: flex;
+        flex-direction: column;
+
+        .o_x2m_control_panel {
+            order: 2;
+            /* X2ManyField's mb-4 assumes the panel sits above the records. */
+            margin-bottom: 0 !important;
+        }
+
+        .o_kanban_renderer {
+            order: 1;
+        }
+    }
+
+    /* .o_cp_buttons hugs the left to leave room for a pager. There is none */
+    /* here: stretch the group full width and share it between the buttons, */
+    /* each kept on one line so they all stay the same height. */
+    > div:has(> .o_kanban_renderer) .o_cp_buttons {
+        width: 100%;
+
+        > button {
+            flex: 1 1 0;
+            white-space: nowrap;
+        }
+    }
+}

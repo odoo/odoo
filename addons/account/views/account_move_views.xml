@@ -1286,6 +1286,7 @@
                                     <field name="document_tax_mode" id="document_tax_mode" class="overlap_badge_tab tax_mode_badge d-none d-md-block" widget="document_tax_mode_selector" nolabel="True" readonly="state != 'draft'" required="move_type != 'entry'"/>
                                 </div>
                                 <field name="invoice_line_ids"
+                                       class="o_invoice_lines_o2m"
                                        widget="product_label_section_and_note_field_o2m"
                                        mode="list,kanban"
                                        context="{
@@ -1404,6 +1405,12 @@
                                         <field name="document_tax_mode" column_invisible="True"/> <!-- drives column_invisible on price_subtotal/price_total (parent.document_tax_mode) -->
                                     </list>
                                     <kanban class="o_kanban_mobile">
+                                        <control>
+                                            <create name="add_line_control" string="Line"/>
+                                            <create name="add_section_control" string="Section" context="{'default_display_type': 'line_section'}"/>
+                                            <create name="add_note_control" string="Note" context="{'default_display_type': 'line_note'}"/>
+                                            <button name="action_add_from_catalog" string="Catalog" type="object" class="btn-secondary" context="{'order_id': parent.id}"/>
+                                        </control>
                                         <!-- Displayed fields -->
                                         <templates>
                                             <t t-name="card">
@@ -1470,18 +1477,18 @@
                                             <field name="company_id" invisible="1"/> <!-- feeds account/tax domains (company_ids, parent_of, company_id) in this mobile form -->
                                             <field name="partner_id" invisible="1"/> <!-- technical field kept for line onchange/tax context -->
                                             <group>
-                                                <field name="product_id" widget="many2one_barcode"/>
+                                                <field name="product_id" widget="many2one_barcode" invisible="display_type in ('line_section', 'line_subsection', 'line_note')"/>
                                                 <label for="name" string="Description" invisible="display_type in ('line_section', 'line_subsection', 'line_note')"/>
                                                 <label for="name" string="Section" invisible="display_type != 'line_section'"/>
                                                 <label for="name" string="Subsection" invisible="display_type != 'line_subsection'"/>
                                                 <label for="name" string="Note" invisible="display_type != 'line_note'"/>
                                                 <field name="name" widget="text" nolabel="1"/>
-                                                <field name="quantity"/>
-                                                <field name="product_uom_id" groups="uom.group_uom" widget="many2one_uom"/>
-                                                <field name="price_unit"/>
-                                                <field name="discount" string="Disc.%"/>
+                                                <field name="quantity" invisible="display_type in ('line_section', 'line_subsection', 'line_note')"/>
+                                                <field name="product_uom_id" groups="uom.group_uom" widget="many2one_uom" invisible="display_type in ('line_section', 'line_subsection', 'line_note')"/>
+                                                <field name="price_unit" invisible="display_type in ('line_section', 'line_subsection', 'line_note')"/>
+                                                <field name="discount" string="Disc.%" invisible="display_type in ('line_section', 'line_subsection', 'line_note')"/>
                                             </group>
-                                            <group>
+                                            <group invisible="display_type in ('line_section', 'line_subsection', 'line_note')">
                                                 <field name="account_id" domain="[('company_ids', 'parent_of', company_id)]" options="{'no_create': True}" context="{'partner_id': partner_id, 'move_type': parent.move_type}"/>
                                                 <field name="tax_ids" widget="many2many_tax_tags"
                                                     domain="[('type_tax_use', '=?', parent.invoice_filter_type_domain), ('company_id', 'parent_of', parent.company_id), ('country_id', '=', parent.tax_country_id)]"
@@ -1494,7 +1501,7 @@
                                                 />
                                                 <field name="analytic_distribution" widget="analytic_distribution" groups="analytic.group_analytic_accounting"/>
                                             </group>
-                                            <group>
+                                            <group invisible="display_type in ('line_section', 'line_subsection', 'line_note')">
                                                 <field name="price_subtotal"
                                                        invisible="parent.move_type not in ['in_invoice', 'in_refund', 'in_receipt'] and parent.company_price_include == 'tax_included'"
                                                        string="Amount"/>
