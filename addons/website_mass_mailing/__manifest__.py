@@ -27,6 +27,10 @@ On a simple click, your visitors can subscribe to mailing lists managed in the E
             'website_mass_mailing/static/src/plugins/form_option_plugin.js',
             'website_mass_mailing/static/src/website_builder/**/*',
             ('remove', 'website_mass_mailing/static/src/website_builder/**/*.edit.*'),
+            ('remove', 'website_mass_mailing/static/src/website_builder/translation/**/*'),
+        ],
+        'website.website_builder_translation_assets': [
+            'website_mass_mailing/static/src/website_builder/translation/**/*',
         ],
         'website.assets_inside_builder_iframe': [
             'website_mass_mailing/static/src/website_builder/mailing_list_subscribe_option.edit.*',

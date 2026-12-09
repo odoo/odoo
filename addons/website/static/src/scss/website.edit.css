@@ -24,3 +24,14 @@ header#top:not(.o_header_is_scrolled) + main #wrap .oe_drop_zone:first-child {
         }
     }
 }
+
+.s_website_form, .s_searchbar_input, .js_subscribe, .s_group, .s_donation_form, .s_age_verification_popup {
+    input:not(.o_translatable_attribute) {
+        pointer-events: none;
+    }
+}
+.s_website_form {
+    textarea:not(.o_translatable_attribute):not(.o_translatable_text) {
+        pointer-events: none;
+    }
+}

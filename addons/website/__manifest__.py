@@ -436,6 +436,7 @@
             'website/static/tests/interactions/**/*',
             'website/static/tests/builder/**/*',
             ('include', 'website.website_builder_assets'),
+            ('include', 'website.website_builder_translation_assets'),
             'website/static/tests/mock_server/**/*',
             'website/static/tests/*',
             'website/static/tests/mobile/**/*',
@@ -526,7 +527,11 @@
             'website/static/src/services/google_maps_service.js',
             'website/static/src/components/googleplaces_autocomplete/*',
             ('remove', 'website/static/src/builder/**/*.edit.*'),
+            ('remove', 'website/static/src/builder/plugins/translation/**/*'),
             'website/static/src/js/send_mail_form.js',
+        ],
+        'website.website_builder_translation_assets': [
+            'website/static/src/builder/plugins/translation/**/*',
         ],
         'html_builder.iframe_add_dialog': [
             'website/static/src/snippets/**/*.preview.scss',

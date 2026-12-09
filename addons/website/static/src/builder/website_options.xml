@@ -173,26 +173,4 @@
         <badge_option template="html_builder.BadgeOption" selector=".s_badge"/>
     </xpath>
 </t>
-
-<t t-name="website.TranslationBuilderOptions" t-inherit="website.BuilderOptions">
-    <xpath expr="//div" position="replace">
-        <div>
-            <translate_webpage_option selector="body" title="Translation" editableOnly="false"/>
-            <many2one_option
-                selector="[data-oe-many2one-model]:not([data-oe-readonly])"
-                editableOnly="false"/>
-            <carousel_option
-                selector="section"
-                exclude=".s_carousel_intro_wrapper, .s_carousel_cards_wrapper, .s_quotes_carousel_wrapper:has(>.s_quotes_carousel_compact)"
-                applyTo=":scope > .carousel"/>
-            <carousel_bottom_controllers_option
-                selector="section"
-                applyTo=".s_carousel_intro, .s_quotes_carousel_compact"/>
-            <carousel_cards_option
-                selector="section"
-                applyTo=".s_carousel_cards"/>
-            <t id="translation_options"/>
-        </div>
-    </xpath>
-</t>
 </templates>
