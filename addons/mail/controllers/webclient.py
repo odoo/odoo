@@ -17,7 +17,12 @@ class WebclientController(ThreadController):
     def _process_request_loop(self, store: Store, fetch_params):
         # aggregate of messages to return, to batch them in a single query when all the fetch
         # params have been processed
-        request.update_context(messages=request.env["mail.message"], add_inbox_fields=False, add_chatter_fields=False)
+        # sudo: mail.message - public has no access on messages, aggregated messages are access-checked
+        request.update_context(
+            messages=request.env["mail.message"].sudo(request.env.user._is_public()),
+            add_inbox_fields=False,
+            add_chatter_fields=False,
+        )
         super()._process_request_loop(store, fetch_params)
         if messages := request.env.context["messages"]:
             fields_params = {
@@ -203,6 +208,12 @@ class WebclientController(ThreadController):
         access_params=None,
     ):
         request.update_context(add_chatter_fields=True)
+        # chatter of mail.thread documents only, other models (e.g. channels) use their own routes
+        if (
+            thread_model not in request.env or
+            not isinstance(request.env[thread_model], request.env.registry["mail.thread"])
+        ):
+            return
         if thread := self._get_thread_with_access(
             thread_model,
             thread_id,
@@ -221,7 +232,8 @@ class WebclientController(ThreadController):
                 domain=domain,
                 thread=thread,
                 fetch_params=fetch_params,
-                sudo=thread.env.su,
+                # sudo: public has no access on messages, thread access is checked and domain restricted to shared messages
+                sudo=thread.env.su or request.env.user._is_public(),
             )
             if not request.env.user._is_public():
                 messages.set_message_done()

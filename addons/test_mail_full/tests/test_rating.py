@@ -3,6 +3,8 @@
 
 import lxml
 from datetime import datetime
+from itertools import product
+from unittest.mock import patch
 
 from odoo import http
 from odoo.addons.mail.models import mail_message as mail_message_module
@@ -247,6 +249,43 @@ class TestRatingRoutes(TestRatingCommon):
                 self.assertEqual(rating_post_submit_second.feedback, "bad job")
                 if is_rating_mixin_test:
                     self.assertEqual(record_rating.rating_last_value, 1)
+
+    @mute_logger("odoo.http")
+    def test_rating_stats_access(self):
+        """ Thread rating stats are published (e.g. courses) or restricted to internal
+        users (see 'rating_avg'), even when messages are formatted in sudo for share
+        users (post, public). """
+        record_rating = self.record_rating
+        record_rating._portal_ensure_token()
+        record_rating.message_post(body="Shared", message_type="comment", subtype_xmlid="mail.mt_comment")
+        self.env["rating.rating"].create({
+            "consumed": True,
+            "partner_id": self.partner_1.id,
+            "rating": 5,
+            "res_id": record_rating.id,
+            "res_model_id": self.env["ir.model"]._get_id(record_rating._name),
+        })
+        thread_params = {"thread_model": record_rating._name, "thread_id": record_rating.id}
+        for published, login in product((True, False), (None, "portal_test", "employee")):
+            has_stats = published or login == "employee"
+            self.authenticate(login, login)
+            with patch.object(self.registry[record_rating._name], "_allow_publish_rating_stats", return_value=published):
+                fetch_data = self.make_jsonrpc_request("/mail/store", {"fetch_params": [[
+                    "/mail/thread/messages",
+                    {**thread_params, "access_params": {"token": record_rating.access_token}},
+                ]]})
+                post_data = self.make_jsonrpc_request("/mail/message/post", {
+                    **thread_params, "post_data": {"body": "Hello"}, "token": record_rating.access_token,
+                })["store_data"]
+            for route, data in (("fetch", fetch_data), ("post", post_data)):
+                with self.subTest(published=published, login=login, route=route):
+                    thread = next(
+                        t for t in data["mail.thread"]
+                        if (t["model"], t["id"]) == (record_rating._name, record_rating.id)
+                    )
+                    self.assertEqual("rating_avg" in thread, has_stats)
+                    self.assertEqual("rating_count" in thread, has_stats)
+                    self.assertEqual("rating_stats" in thread, published)
 
     def test_portal_user_can_post_message_with_rating(self):
         """Test portal user can post a message with a rating on a thread with

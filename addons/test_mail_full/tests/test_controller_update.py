@@ -21,6 +21,7 @@ class TestPortalMessageUpdateController(MailControllerUpdateCommon):
             body=self.message_body,
             author_id=self.user_portal.partner_id.id,
             message_type="comment",
+            subtype_xmlid="mail.mt_comment",
         )
         self._execute_subtests(
             message,
@@ -31,9 +32,10 @@ class TestPortalMessageUpdateController(MailControllerUpdateCommon):
                 (self.guest, False),
                 (self.guest, False, token),
                 (self.guest, False, sign),
-                (self.user_portal, False),
-                (self.user_portal, False, bad_token),
-                (self.user_portal, False, bad_sign),
+                # author of a shared message
+                (self.user_portal, True),
+                (self.user_portal, True, bad_token),
+                (self.user_portal, True, bad_sign),
                 (self.user_portal, True, token),
                 (self.user_portal, True, sign),
                 (self.user_employee, False),
