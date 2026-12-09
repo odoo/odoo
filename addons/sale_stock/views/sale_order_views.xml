@@ -24,7 +24,7 @@
                 <attribute name="string">Delivery</attribute>
             </group>
             <field name="incoterm_location" position="after">
-                <field name="warehouse_id" options="{'no_create': True}" force_save="1" readonly="state == 'sale'"/>
+                <field name="warehouse_id" options="{'no_create': True}" force_save="1" readonly="delivery_count > 0"/>
                 <field name="picking_policy" required="True" readonly="state not in ['draft', 'sent']"/>
             </field>
             <div name="commitment_date_div" position="after">
@@ -65,7 +65,7 @@
                 <field
                     name="warehouse_id"
                     options="{'no_create': True}"
-                    readonly="state == 'sale'"
+                    readonly="delivery_count > 0"
                     groups="stock.group_stock_multi_warehouses"
                     optional="hide"
                 />
