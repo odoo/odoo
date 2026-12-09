@@ -246,6 +246,32 @@ class TestPrintCheck(AccountTestInvoicingCommon):
         action_window = payment_2.print_checks()
         self.assertTrue(action_window)
 
+    def test_print_checks_ignores_payment_from_other_journal(self):
+        """
+        Printing checks from a selection that also holds a non-check payment of
+        another journal must ignore that payment instead of crashing.
+        """
+        check_payment = self.env['account.payment'].create({
+            'payment_type': 'outbound',
+            'partner_type': 'supplier',
+            'amount': 100.0,
+            'journal_id': self.company_data['default_journal_bank'].id,
+            'payment_method_line_id': self.payment_method_line_check.id,
+        })
+        check_payment.action_post()
+        cash_journal = self.company_data['default_journal_cash']
+        cash_payment = self.env['account.payment'].create({
+            'payment_type': 'outbound',
+            'partner_type': 'supplier',
+            'amount': 50.0,
+            'journal_id': cash_journal.id,
+            'payment_method_line_id': cash_journal.outbound_payment_method_line_ids[0].id,
+        })
+
+        action_window = (check_payment | cash_payment).print_checks()
+        self.assertEqual(action_window['res_model'], 'print.prenumbered.checks')
+        self.assertEqual(action_window['context']['payment_ids'], check_payment.ids)
+
     def test_draft_invoice_payment_check_printing(self):
         nb_invoices_to_test = INV_LINES_PER_STUB + 1
 
