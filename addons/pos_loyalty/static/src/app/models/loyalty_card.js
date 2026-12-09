@@ -6,6 +6,13 @@ const { DateTime } = luxon;
 export class LoyaltyCard extends Base {
     static pythonModel = "loyalty.card";
 
+    initState() {
+        super.initState();
+        this.uiState = {
+            hasSourceOrder: Boolean(this._has_source_order),
+        };
+    }
+
     isExpired() {
         // If no expiration date is set, the card is not expired
         if (!this.expiration_date) {
