@@ -555,7 +555,7 @@ describe("ICE restart: candidates", () => {
             // Candidates of the first connection: ignored.
             await receiveCandidates(webrtc, { from: peerId, attempt: 1, indexes: [1] });
             const reason = "old attempt (1, current 2)";
-            expect(hasLog(webrtc, `ignored candidates from ${peerId}: ${reason}`)).toBe(true);
+            expect(hasLog(webrtc, `ignored candidates: ${reason}`)).toBe(true);
             // Candidates of the restart: added to the same connection.
             const ufrag = "restart2";
             await receiveCandidates(webrtc, { from: peerId, attempt: 2, indexes: [2], ufrag });
@@ -598,6 +598,7 @@ describe("ICE restart: overlapping restart offers", () => {
     });
 
     test("doesn't send the answer to a restart offer replaced while it is prepared", async () => {
+        // Offer 3 arrives while the answer to offer 2 waits for its local description.
         setupWebrtc({ id: T2 });
         const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
@@ -628,6 +629,7 @@ describe("ICE restart: overlapping restart offers", () => {
     });
 
     test("doesn't answer a restart offer replaced while its answer is created", async () => {
+        // Offer 3 arrives while the answer to offer 2 is still being created.
         setupWebrtc({ id: T2 });
         const { configNetwork: webrtc } = await startDevice();
         const pc = await connectFrom(webrtc, T1);
@@ -905,7 +907,7 @@ describe("ICE restart: retries and deadline", () => {
         // The answer to the first one arrives late: ignored.
         await receiveAnswer(webrtc, firstOffer, "old answer");
         const reason = `old attempt (${firstOffer.attempt}, current ${secondOffer.attempt})`;
-        expect(hasLog(webrtc, `ignored answer from ${T2}: ${reason}`)).toBe(true);
+        expect(hasLog(webrtc, `ignored answer: ${reason}`)).toBe(true);
         expect(pc.signalingState).toBe("have-local-offer");
         // The answer to the second one: connected again, same connection.
         await acceptRestart(webrtc, T2);

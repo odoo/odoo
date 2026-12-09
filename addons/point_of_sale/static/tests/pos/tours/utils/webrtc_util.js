@@ -22,6 +22,7 @@ const HELLO = "Hello"; // sent when a data channel opens
 export const LEAVE_TIMEOUT = 30000;
 export const SERVER_BACK_TIMEOUT = 45000; // the bus waits 5 s, then up to 31 s more
 const WAIT_TIMEOUT = 8000; // below the step timeout, so its error shows
+const POLL_INTERVAL = 100; // between two checks of a `waitFor` condition
 
 function deviceName(id) {
     return id?.split(".")[0];
@@ -256,9 +257,6 @@ export function clearLogs() {
     ];
 }
 
-/**
- * The connection to the device `name`, from the plugin.
- */
 function getPeer(name) {
     const peer = [...posmodel.configNetwork.peers.values()].find(
         (peer) => deviceName(peer.id) === name
@@ -285,22 +283,6 @@ export function restartIce(peer) {
             }
         },
     };
-}
-
-// ----- Waits ----- //
-
-/**
- * Resolves once `condition` (sync or async) returns true, rejects after
- * `timeout` ms.
- */
-async function waitFor(condition, description, timeout = WAIT_TIMEOUT) {
-    const end = Date.now() + timeout;
-    while (!(await condition())) {
-        if (Date.now() > end) {
-            throw new Error(`Timeout: ${description}`);
-        }
-        await new Promise((resolve) => setTimeout(resolve, 100));
-    }
 }
 
 // ICE ufrags of each peer connection (see `waitIceRestarted`)
@@ -333,6 +315,22 @@ export function rememberIceCredentials(peer) {
             iceCredentials.set(peer, getIceUfrags(pc));
         },
     };
+}
+
+// ----- Waits ----- //
+
+/**
+ * Resolves once `condition` (sync or async) returns true, rejects after
+ * `timeout` ms.
+ */
+async function waitFor(condition, description, timeout = WAIT_TIMEOUT) {
+    const end = Date.now() + timeout;
+    while (!(await condition())) {
+        if (Date.now() > end) {
+            throw new Error(`Timeout: ${description}`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL));
+    }
 }
 
 /**
@@ -393,7 +391,7 @@ export function waitAnnounceIgnored(peer, { timeout } = {}) {
             content: `Wait for the announce of ${peer} to be ignored`,
             trigger: logSelector({
                 type: "signal",
-                text: `ignored announce from ${peer}: existing connection (connected)`,
+                text: "ignored announce: existing connection (connected)",
             }),
             timeout,
         },
@@ -419,7 +417,7 @@ export function waitMessageFrom(peers, text, { timeout } = {}) {
             trigger: logSelector({
                 type: "message",
                 peer,
-                text: `received "${text}" from ${peer}`,
+                text: `received "${text}"`,
             }),
             timeout,
         })),
@@ -466,14 +464,14 @@ export function recordSnoozes() {
         trigger: ".modal",
         run: () => {
             const { configNetwork: webrtc } = posmodel;
-            const handler = webrtc.messageHandlers.get("snooze");
-            webrtc.messageHandlers.set("snooze", (message, peerId) => {
+            const handler = webrtc.messages.handlers.get("snooze");
+            webrtc.messages.handlers.set("snooze", (message, peerId) => {
                 handledSnoozes.push(message.orderId);
                 handler(message, peerId);
             });
             const receive = webrtc.relay.receive.bind(webrtc.relay);
             webrtc.relay.receive = (payload) => {
-                if (payload.message.type === "snooze" && !webrtc.isOwnId(payload.from)) {
+                if (payload.message.type === "snooze" && !webrtc.isOwnId(payload.sender)) {
                     relayedSnoozes.push(payload.exclude.some((id) => webrtc.isOwnId(id)));
                 }
                 receive(payload);
@@ -508,9 +506,6 @@ export function showOrderNotification(orderId) {
     ];
 }
 
-/**
- * The user closes the notification of the order `orderId`.
- */
 export function closeOrderNotification(orderId) {
     return {
         content: `Close the notification of the order ${orderId}`,
@@ -521,9 +516,6 @@ export function closeOrderNotification(orderId) {
     };
 }
 
-/**
- * Waits for the notification of the order `orderId` to be closed.
- */
 export function waitOrderNotificationClosed(orderId) {
     return {
         content: `Wait for the notification of the order ${orderId} to be closed`,
@@ -552,9 +544,6 @@ export function checkSnoozes({ handled, relayedExcluded }) {
 
 // ----- Checks ----- //
 
-/**
- * Checks that the peers are exactly `peers`.
- */
 function checkPeers(peers) {
     return {
         content: `Check that the peers are exactly ${peers.join(", ")}`,
@@ -633,7 +622,7 @@ function checkOneHiFromEachPeer(peers) {
             run: () => {
                 const senders = getLogs("message")
                     .map((log) => ({ ...log, peer: deviceName(log.peer) }))
-                    .filter((log) => log.text === `received "Hi" from ${log.peer}`)
+                    .filter((log) => log.text === 'received "Hi"')
                     .map((log) => log.peer);
                 assertSameItems(senders, peers, '"Hi" senders');
             },
@@ -642,12 +631,11 @@ function checkOneHiFromEachPeer(peers) {
 }
 
 // Candidate logs, ignored: their number changes from run to run
-const CANDIDATES_LOG =
-    /^((sent|received) \d+ candidate\(s\) |ignored candidates from \S+: old attempt )/;
+const CANDIDATES_LOG = /^((sent|received) \d+ candidate\(s\)$|ignored candidates: old attempt )/;
 
 /**
- * Checks the signaling logs of this device in any order, apart from the
- * candidates, once the messages being sent are logged.
+ * Checks the signaling logs of this device (`<peer>: <text>`) in any order, apart
+ * from the candidates, once the messages being sent are logged.
  */
 export function checkSignaling(expected) {
     return [
@@ -658,8 +646,8 @@ export function checkSignaling(expected) {
             trigger: expected.length ? logSelector({ type: "signal" }) : ".modal",
             run: () => {
                 const texts = getLogs("signal")
-                    .map((log) => log.text)
-                    .filter((text) => !CANDIDATES_LOG.test(text));
+                    .filter((log) => !CANDIDATES_LOG.test(log.text))
+                    .map((log) => (log.peer ? `${deviceName(log.peer)}: ${log.text}` : log.text));
                 assertSameItems(texts, expected, "Signaling messages");
             },
         },
@@ -669,7 +657,7 @@ export function checkSignaling(expected) {
 /**
  * Waits for candidates sent to and received from each of `peers`.
  */
-export function checkCandidates(peers) {
+export function waitCandidates(peers) {
     return [
         openTab("Logs"),
         ...peers.flatMap((peer) => [
@@ -679,7 +667,7 @@ export function checkCandidates(peers) {
                     type: "signal",
                     peer,
                     textStart: "sent ",
-                    textPart: " candidate(s) to ",
+                    textPart: " candidate(s)",
                 }),
             },
             {
@@ -688,7 +676,7 @@ export function checkCandidates(peers) {
                     type: "signal",
                     peer,
                     textStart: "received ",
-                    textPart: " candidate(s) from ",
+                    textPart: " candidate(s)",
                 }),
             },
         ]),

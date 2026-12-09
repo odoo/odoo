@@ -14,6 +14,9 @@ const STATE_BADGES = {
     closed: "text-bg-danger",
 };
 
+/**
+ * Dialog showing the peers and logs of each WebRTC network, with test actions.
+ */
 export class WebRtcDebugPopup extends Component {
     static template = "point_of_sale.WebRtcDebugPopup";
     static components = { Dialog };

@@ -39,14 +39,14 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
 
     def signal(self, message, config=None):
         config = config or self.main_pos_config
-        return self.make_jsonrpc_request('/pos/webrtc/signal', {
+        return self.make_jsonrpc_request('/pos/webrtc/config/signal', {
             'config_id': config.id,
             'message': message,
         })
 
     def relay(self, sender, message, exclude=(), config=None):
         config = config or self.main_pos_config
-        return self.make_jsonrpc_request('/pos/webrtc/relay', {
+        return self.make_jsonrpc_request('/pos/webrtc/config/relay', {
             'config_id': config.id,
             'sender': sender,
             'message': message,
@@ -59,12 +59,12 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
 
     def expected_relay(self, sender, message, exclude=(), config=None):
         config = config or self.main_pos_config
-        payload = {'from': sender, 'message': message, 'exclude': list(exclude)}
+        payload = {'sender': sender, 'message': message, 'exclude': list(exclude)}
         return BusResult((config, "webrtc"), f"WEBRTC_RELAY-{config.id}", payload)
 
     def terminal_signal(self, message, config=None):
         config = config or self.main_pos_config
-        return self.make_jsonrpc_request('/pos/webrtc/customer_display/signal', {
+        return self.make_jsonrpc_request('/pos/webrtc/customer_display_terminal/signal', {
             'config_id': config.id,
             'identifier': self.IDENTIFIER,
             'message': message,
@@ -72,7 +72,7 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
 
     def terminal_relay(self, sender, message, config=None):
         config = config or self.main_pos_config
-        return self.make_jsonrpc_request('/pos/webrtc/customer_display/relay', {
+        return self.make_jsonrpc_request('/pos/webrtc/customer_display_terminal/relay', {
             'config_id': config.id,
             'identifier': self.IDENTIFIER,
             'sender': sender,
@@ -82,7 +82,7 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
 
     def display_signal(self, message, identifier=None, access_token=None):
         config = self.main_pos_config
-        return self.make_jsonrpc_request('/pos_customer_display/webrtc/signal', {
+        return self.make_jsonrpc_request('/pos/webrtc/customer_display/signal', {
             'config_id': config.id,
             'identifier': identifier or self.IDENTIFIER,
             'access_token': access_token or config.access_token,
@@ -116,7 +116,7 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
             return self.expected_relay(sender, {'type': 'foo'}, config=config)
         if route == 'terminal_signal':
             return self.expected_customer_display('SIGNAL', {**announce, 'role': 'terminal'}, config=config)
-        payload = {'from': sender, 'message': {'type': 'foo'}, 'exclude': []}
+        payload = {'sender': sender, 'message': {'type': 'foo'}, 'exclude': []}
         return self.expected_customer_display('RELAY', payload, config=config)
 
     def device_id(self, name, session=None):
@@ -157,8 +157,7 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
 
     @mute_logger('odoo.http')
     def test_signal_invalid_messages(self):
-        """ A signaling message that doesn't follow the protocol exactly raises and nothing is sent
-        on the bus. """
+        """ A signaling message that doesn't follow the protocol exactly raises and isn't sent. """
         self.authenticate('pos_user', 'pos_user')
 
         def offer(**values):
@@ -250,8 +249,7 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
 
     @mute_logger('odoo.http')
     def test_signal_limits(self):
-        """ A signaling message of up to 64 KB and 20 candidates is relayed, a bigger one raises and
-        nothing is sent on the bus. """
+        """ A signaling message of up to 64 KB and 20 candidates is relayed, a bigger one raises. """
         self.authenticate('pos_user', 'pos_user')
         a = self.device_id('a')
 
@@ -326,8 +324,8 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
 
     @mute_logger('odoo.http')
     def test_relay_limits(self):
-        """ A message of up to 1 MB, 100 devices to exclude and ids of up to 64 characters are
-        relayed, more raises and nothing is sent on the bus: the size limit only covers the message. """
+        """ A message of up to 1 MB, 100 devices to exclude and ids of up to 64 characters are relayed, more raises. """
+        # The size limit only covers the message.
         self.authenticate('pos_user', 'pos_user')
         tag_length = len(self.device_id(''))
         sender = self.device_id('a' * (64 - tag_length))
@@ -410,8 +408,7 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
 
     @mute_logger('odoo.http')
     def test_customer_display_signal_roles(self):
-        """ A customer display signals only with the access token, to the terminal it names, and the
-        server marks its messages as coming from a customer display. """
+        """ A customer display signals with the access token to the terminal it names, marked as a customer display. """
         self.authenticate(None, None)
         announce = {'type': 'announce', 'from': 'display'}
         for identifier in (self.IDENTIFIER, 'terminal2'):
@@ -521,7 +518,7 @@ class TestWebrtcUi(TestPointOfSaleHttpCommon):
         })
 
     def _browser_open(self, browsers, *args, **kwargs):
-        # Without a capture permission, Chrome ohides the network interfaces from WebRTC: without
+        # Without a capture permission, Chrome hides the network interfaces from WebRTC: without
         # a route to the internet (e.g. on runbot), the devices would have no address to connect.
         browsers[0]._websocket_request('Browser.grantPermissions', params={
             'permissions': ['audioCapture'],
@@ -530,11 +527,8 @@ class TestWebrtcUi(TestPointOfSaleHttpCommon):
         return super()._browser_open(browsers, *args, **kwargs)
 
     def start_devices(self, *devices, without_webrtc=()):
-        """ Open the devices in order and run their tours at the same time.
-
-        :param devices: one `(tour_name, device_id, login)` tuple per device
-        :param without_webrtc: ids of the devices whose browser has no WebRTC
-        """
+        """ Open the `(tour_name, device_id, login)` devices in order and run their tours at the same time.
+        The devices in `without_webrtc` get a browser without WebRTC. """
         # Open the session beforehand, so that the devices don't try to open it.
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.main_pos_config.current_session_id.set_opening_control(0, "")
@@ -553,15 +547,16 @@ class TestWebrtcUi(TestPointOfSaleHttpCommon):
                 # announces in order.
                 'ready': f"""odoo.isTourReady({tour_name!r}) && window.posmodel?.configNetwork.logger.logs().some(
                     (log) => log.type === "signal" && log.text === "sent announce to all"
-                        || log.type === "lifecycle" && log.text === "WebRTC not supported by this browser"
+                        || log.type === "lifecycle" && log.text === "WebRTC not supported"
                 )""",
             }
             for tour_name, device_id, login in devices
         ), timeout=120)
 
     def test_webrtc_devices(self):
-        """ Three devices: each pair connects once, whichever is open first, and each device gets
-        two "Hi". A leaving device says bye: the others drop it without retrying and keep talking. """
+        """ Each pair of devices connects once, and a leaving device is dropped without retrying. """
+        # Three devices: each pair connects once, whichever is open first, and each device gets two
+        # "Hi". A leaving device says bye: the others drop it without retrying and keep talking.
         self.start_devices(
             ('test_webrtc_devices_t2', 'device2', 'pos_admin'),
             ('test_webrtc_devices_t1', 'device1', 'pos_user'),
@@ -569,16 +564,18 @@ class TestWebrtcUi(TestPointOfSaleHttpCommon):
         )
 
     def test_webrtc_server_cut_ice_restart(self):
-        """ Devices cut from the server keep talking, and keep their connection once back. Two ICE
-        restarts then keep the same connection and data channel. """
+        """ Devices cut from the server keep their connection, also across ICE restarts. """
+        # Devices cut from the server keep talking, and keep their connection once back. Two ICE
+        # restarts then keep the same connection and data channel.
         self.start_devices(
             ('test_webrtc_server_cut_ice_restart_t1', 'device1', 'pos_user'),
             ('test_webrtc_server_cut_ice_restart_t2', 'device2', 'pos_admin'),
         )
 
     def test_webrtc_snooze(self):
-        """ An order notification closed on a device closes on the others: over WebRTC, or
-        through the server for a device without WebRTC, each handling it once. """
+        """ An order notification closed on a device closes once on the others. """
+        # Three devices, the third without WebRTC: the notification closes over WebRTC on the
+        # second, and through the server on the third.
         self.start_devices(
             ('test_webrtc_snooze_t1', 'device1', 'pos_user'),
             ('test_webrtc_snooze_t2', 'device2', 'pos_admin'),

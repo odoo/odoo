@@ -2,6 +2,7 @@ import { signal } from "@odoo/owl";
 import { uuidv4 } from "@point_of_sale/utils";
 import { WebRtcRetries } from "@point_of_sale/app/webrtc/core/utils/webrtc_retry";
 import { WebRtcAnnouncer } from "@point_of_sale/app/webrtc/core/network/webrtc_announcer";
+import { WebRtcMessages } from "@point_of_sale/app/webrtc/core/network/webrtc_messages";
 import { WebRtcLogger } from "@point_of_sale/app/webrtc/logs/webrtc_logger";
 import { WebRtcPeer } from "@point_of_sale/app/webrtc/core/peer/webrtc_peer";
 
@@ -9,21 +10,13 @@ import { WebRtcPeer } from "@point_of_sale/app/webrtc/core/peer/webrtc_peer";
 const ATTEMPT_TIMEOUT = 15000;
 const RESTART_DELAY = 5000;
 
-// Ids of the last messages handled, to ignore their other copies
-const MAX_HANDLED_IDS = 500;
-
 /**
- * Peer-to-peer connections (WebRTC data channels) between devices, the server
- * only relaying the signaling. A subclass names its `Signaling` and `Relay`.
+ * Peer-to-peer data channels between devices; a subclass names its `Signaling` and `Relay`.
  * Flows and edge cases: https://drive.google.com/file/d/1oOsk3Ntvg2agq1es6q8xlqVrJdNOBOZS/view?usp=sharing
  */
 export class WebRtcNetwork {
-    /** @type {typeof import("./webrtc_signaling").WebRtcSignaling} */
     static Signaling = null;
-    /** @type {typeof import("./webrtc_relay").WebRtcRelay | null} */
     static Relay = null;
-    // Whether the broadcasts sent before any device is heard from wait for one.
-    static waitForDevices = false;
 
     peerStates = signal.Map(new Map());
 
@@ -39,18 +32,13 @@ export class WebRtcNetwork {
         this.previousIds = new Set();
         this.started = false;
         this.stopped = false;
-        /** @type {Map<string, WebRtcPeer>} */
         this.peers = new Map();
-        // Ids of the devices heard from whose channel isn't open: the relay
-        // sends to them.
+        // Devices heard from without an open channel: the relay sends to them.
         this.unreachable = new Set();
         this.lastAttempt = 0;
         this.retries = new WebRtcRetries();
-        /** @type {Map<string, (message: Object, peerId: string) => void>} */
-        this.messageHandlers = new Map();
-        this.handledMessageIds = new Set();
+        this.messages = new WebRtcMessages({ logger });
         this.addMessageHandler("bye", (message, peerId) => this.onByeMessage(peerId));
-        this.addMessageHandler("text", (message, peerId) => this.onTextMessage(message, peerId));
 
         const { Signaling, Relay } = this.constructor;
         if (!Signaling) {
@@ -69,23 +57,15 @@ export class WebRtcNetwork {
                   getId: () => this.id,
                   isOwnId: (id) => this.isOwnId(id),
                   onMessage: (from, message) => this.onRelayMessage(from, message),
-                  held: this.constructor.waitForDevices,
               })
             : null;
         this.announcer = new WebRtcAnnouncer({
             signal: (message) => this.signal(message),
             logger: this.logger,
         });
-
-        this.listeners = new AbortController();
-        const options = { signal: this.listeners.signal };
-        window.addEventListener("pagehide", () => this.stop("pagehide"), options);
-        window.addEventListener("pageshow", ({ persisted }) => persisted && this.resume(), options);
-        document.addEventListener("visibilitychange", () => this.onVisibilityChange(), options);
-        bus.addEventListener("BUS:DISCONNECT", () => this.announcer.onBusDisconnected(), options);
-        bus.addEventListener("BUS:RECONNECT", () => this.onBusConnected(), options);
-        bus.addEventListener("BUS:CONNECT", () => this.onBusConnected(), options);
     }
+
+    // ----- Lifecycle ----- //
 
     /**
      * Joins the network: starts the relay (if any), listens to the signaling
@@ -96,54 +76,29 @@ export class WebRtcNetwork {
     start(params) {
         this.relay?.start(params);
         if (!this.canConnect()) {
-            this.logger.log("lifecycle", "WebRTC not supported by this browser");
+            this.logger.log("lifecycle", "WebRTC not supported");
         }
         this.started = true;
         this.signaling.start(params);
         this.announcer.tryAnnounce();
     }
 
-    /**
-     * Whether this device can connect over WebRTC (the browser supports it).
-     *
-     * @returns {boolean}
-     */
     canConnect() {
         return Boolean(window.RTCPeerConnection);
     }
 
-    /**
-     * Leaves the network for good and removes its listeners.
-     */
     destroy() {
         this.stop("destroyed");
-        this.listeners.abort();
     }
 
-    /**
-     * Whether this device joined the network.
-     *
-     * @returns {boolean}
-     */
     get isStarted() {
         return this.started;
     }
 
-    /**
-     * A new id for this device.
-     *
-     * @returns {string}
-     */
     generateId() {
         return uuidv4();
     }
 
-    /**
-     * Whether `id` is the id of this device, current or previous.
-     *
-     * @param {string} id
-     * @returns {boolean}
-     */
     isOwnId(id) {
         return id === this.id || this.previousIds.has(id);
     }
@@ -160,11 +115,28 @@ export class WebRtcNetwork {
         // The other devices would ignore an announce from the old id.
         this.previousIds.add(this.id);
         this.id = this.generateId();
-        this.logger.log(
-            "lifecycle",
-            `restored from the back/forward cache, new id ${this.logger.shortId(this.id)}`
-        );
+        const id = this.logger.shortId(this.id);
+        this.logger.log("lifecycle", `back from the bfcache, new id ${id}`);
         this.announcer.tryAnnounce();
+    }
+
+    /**
+     * Leaves the network when the page is closed or put in the back/forward
+     * cache.
+     */
+    onPageHide() {
+        this.stop("pagehide");
+    }
+
+    /**
+     * Joins again when the page comes back from the back/forward cache.
+     *
+     * @param {PageTransitionEvent} event
+     */
+    onPageShow({ persisted }) {
+        if (persisted) {
+            this.resume();
+        }
     }
 
     /**
@@ -180,7 +152,14 @@ export class WebRtcNetwork {
     }
 
     /**
-     * The network is back: flushes the relayed messages, announces again if
+     * The bus is disconnected: announces again once it's back.
+     */
+    onBusDisconnected() {
+        this.announcer.onBusDisconnected();
+    }
+
+    /**
+     * The bus is back: flushes the relayed messages, announces again if
      * needed, forgets the devices given up and restarts the broken connections.
      */
     onBusConnected() {
@@ -228,6 +207,8 @@ export class WebRtcNetwork {
         }
     }
 
+    // ----- Broadcast ----- //
+
     /**
      * Sends `message` ({ type, ... }) to every device with an open channel,
      * then through the relay (if any) to the other devices, each receiving it once.
@@ -246,15 +227,14 @@ export class WebRtcNetwork {
             if (!peer.isOpen) {
                 const channel = peer.channel;
                 const state = channel ? `channel ${channel.readyState}` : "no channel";
-                const to = this.logger.shortId(peerId);
-                this.logger.log("message", `not sent ${description} to ${to}: ${state}`, peerId);
+                this.logger.log("message", `not sent ${description}: ${state}`, peerId);
                 continue;
             }
             if (peer.send(message)) {
                 reached.push(peerId);
             }
         }
-        if (relay && this.relay && (this.relay.held || this.shouldRelay(reached))) {
+        if (relay && this.relay && this.shouldRelay(reached)) {
             this.relay.send(message, reached, { replacePending });
         }
     }
@@ -293,8 +273,7 @@ export class WebRtcNetwork {
      * @param {string} reason
      */
     logIgnored(what, from, reason) {
-        const text = `ignored ${what} from ${this.logger.shortId(from)}: ${reason}`;
-        this.logger.log("signal", text, from);
+        this.logger.log("signal", `ignored ${what}: ${reason}`, from);
     }
 
     /**
@@ -335,7 +314,7 @@ export class WebRtcNetwork {
         const pc = peer?.pc;
         if (pc && to && this.id < from && peer.wasConnected) {
             // The other device lost the connection: a restart can't work.
-            this.logger.log("peer", "the other device lost the connection", from);
+            this.logger.log("peer", "connection lost by the other device", from);
             this.resetRetries(from);
             this.connect(from);
             return;
@@ -345,16 +324,14 @@ export class WebRtcNetwork {
             return;
         }
 
-        // Smaller id: send the offer. A directed announce is a retry, keep its failures.
         if (this.id < from) {
+            // Smaller id: send the offer. A directed announce is a retry, keep its failures.
             if (!to) {
                 this.resetRetries(from);
             }
             this.connect(from);
-        }
-
-        // The newcomer has the smaller id: it sends the offer.
-        else if (!to) {
+        } else if (!to) {
+            // The newcomer has the smaller id: it sends the offer.
             this.resetRetries(from);
             this.announceTo(from);
         }
@@ -591,7 +568,7 @@ export class WebRtcNetwork {
                 return;
             }
             this.logger.logError("Failed to send the restart offer", error, peerId);
-            const delay = peer.iceRestart.retry.fail();
+            const delay = peer.iceRestart.retry.schedule(() => this.restartAgain(peerId));
             if (delay === null) {
                 // The heartbeat closes it if it doesn't come back.
                 const failures = peer.iceRestart.retry.failures;
@@ -601,7 +578,6 @@ export class WebRtcNetwork {
                 return;
             }
             this.logger.log("peer", `restarting again in ${delay / 1000} s`, peerId);
-            peer.iceRestart.retry.timer.set(delay, () => this.restartAgain(peerId));
         }
     }
 
@@ -641,7 +617,7 @@ export class WebRtcNetwork {
             return;
         }
         peer.attempt = attempt;
-        this.logger.log("peer", `answering the restart (attempt ${attempt})`, from);
+        this.logger.log("peer", `answering restart (attempt ${attempt})`, from);
         // Replaced by a newer offer or connection meanwhile: stop there.
         const isStale = () => peer.closed || peer.attempt !== attempt;
         let answer = null;
@@ -690,7 +666,7 @@ export class WebRtcNetwork {
         this.closePeer(peerId, reason);
         this.addUnreachable(peerId);
         const retry = this.retries.getOrCreate(peerId);
-        const delay = retry.fail();
+        const delay = retry.schedule(() => this.retry(peerId));
         if (delay === null) {
             // Keep the count: no more retries until it announces itself to all.
             this.logger.log("peer", `gave up after ${retry.failures} attempts`, peerId);
@@ -700,12 +676,11 @@ export class WebRtcNetwork {
         }
         this.logger.log("peer", `${reason}, retrying in ${delay / 1000} s`, peerId);
         this.peerStates().set(peerId, "reconnecting");
-        retry.timer.set(delay, () => this.retry(peerId));
     }
 
     /**
      * Relays the next broadcasts to `peerId` until its channel opens or it
-     * leaves, and releases the held ones.
+     * leaves.
      *
      * @param {string} peerId
      */
@@ -714,7 +689,6 @@ export class WebRtcNetwork {
             return;
         }
         this.unreachable.add(peerId);
-        this.relay?.release();
         this.onUnreachable(peerId);
     }
 
@@ -840,118 +814,6 @@ export class WebRtcNetwork {
     }
 
     /**
-     * Registers `handler` for the data channel messages of type `type`.
-     * The handler must check the payload of the message.
-     *
-     * @param {string} type
-     * @param {(message: Object, peerId: string) => void} handler
-     */
-    addMessageHandler(type, handler) {
-        if (this.messageHandlers.has(type)) {
-            throw new Error(`WebRTC: a handler already exists for "${type}"`);
-        }
-        this.messageHandlers.set(type, handler);
-    }
-
-    /**
-     * Handles a message received from `peerId` on the data channel, once per
-     * `messageId` (another copy is ignored), without its `messageId`.
-     *
-     * @param {string} peerId
-     * @param {Object} message - with a string `type`, heartbeat excluded
-     */
-    onPeerMessage(peerId, { messageId, ...message }) {
-        if (messageId !== undefined) {
-            if (this.handledMessageIds.has(messageId)) {
-                const from = this.logger.shortId(peerId);
-                this.logger.log(
-                    "message",
-                    `ignored copy of a message of type "${message.type}" from ${from}`,
-                    peerId
-                );
-                return;
-            }
-            this.rememberHandledMessage(messageId);
-        }
-        const handler = this.messageHandlers.get(message.type);
-        if (!handler) {
-            const from = this.logger.shortId(peerId);
-            this.logger.log(
-                "message",
-                `ignored message of type "${message.type}" from ${from}`,
-                peerId
-            );
-            return;
-        }
-        // One feature's bug must not break the channel for the others.
-        try {
-            handler(message, peerId);
-        } catch (error) {
-            const text = `Failed to handle the message of type "${message.type}"`;
-            this.logger.logError(text, error, peerId);
-        }
-    }
-
-    /**
-     * Remembers that the message `messageId` was handled, forgetting the
-     * oldest one beyond `MAX_HANDLED_IDS`.
-     *
-     * @param {string} messageId
-     */
-    rememberHandledMessage(messageId) {
-        this.handledMessageIds.add(messageId);
-        if (this.handledMessageIds.size > MAX_HANDLED_IDS) {
-            const [oldest] = this.handledMessageIds;
-            this.handledMessageIds.delete(oldest);
-        }
-    }
-
-    /**
-     * Handles a message relayed by the server from the device `from`.
-     *
-     * @param {string} from
-     * @param {Object} message - with a string `type`
-     */
-    onRelayMessage(from, message) {
-        // Only about the WebRTC connection.
-        if (message.type === "bye") {
-            const text = `ignored relayed bye from ${this.logger.shortId(from)}`;
-            this.logger.log("message", text, from);
-            return;
-        }
-        this.onPeerMessage(from, message);
-    }
-
-    /**
-     * Forgets `peerId`, which left on purpose.
-     *
-     * @param {string} peerId
-     */
-    onByeMessage(peerId) {
-        this.closePeer(peerId, "left");
-        this.resetRetries(peerId);
-    }
-
-    /**
-     * Logs a debug text message received from `peerId`.
-     *
-     * @param {Object} message
-     * @param {string} peerId
-     */
-    onTextMessage(message, peerId) {
-        const from = this.logger.shortId(peerId);
-        if (typeof message.text !== "string") {
-            this.logger.log("message", `ignored invalid text message from ${from}`, peerId);
-            return;
-        }
-        this.logger.log(
-            "message",
-            `received ${this.logger.describeMessage(message)} from ${from}`,
-            peerId
-        );
-    }
-
-    /**
      * Closes the connection to `peerId`, if any, and forgets it. Doesn't
      * touch the retries.
      *
@@ -967,5 +829,47 @@ export class WebRtcNetwork {
         this.peers.delete(peerId);
         this.peerStates().delete(peerId);
         peer.close();
+    }
+
+    // ----- Messages ----- //
+
+    /**
+     * Registers `handler` for the messages of type `type`.
+     * The handler must check the payload of the message.
+     *
+     * @param {string} type
+     * @param {(message: Object, peerId: string) => void} handler
+     */
+    addMessageHandler(type, handler) {
+        this.messages.addHandler(type, handler);
+    }
+
+    onPeerMessage(peerId, message) {
+        this.messages.handle(peerId, message);
+    }
+
+    /**
+     * Handles a message relayed by the server from the device `from`.
+     *
+     * @param {string} from
+     * @param {Object} message - with a string `type`
+     */
+    onRelayMessage(from, message) {
+        // Only about the WebRTC connection.
+        if (message.type === "bye") {
+            this.logger.log("message", "ignored relayed bye", from);
+            return;
+        }
+        this.onPeerMessage(from, message);
+    }
+
+    /**
+     * Forgets `peerId`, which left on purpose.
+     *
+     * @param {string} peerId
+     */
+    onByeMessage(peerId) {
+        this.closePeer(peerId, "left");
+        this.resetRetries(peerId);
     }
 }

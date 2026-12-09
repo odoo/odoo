@@ -13,9 +13,9 @@ import {
     customerDisplaySignalType,
 } from "@point_of_sale/app/webrtc/networks/customer_display/webrtc_customer_display_utils";
 import {
-    webrtcChannel,
-    webrtcRelayType,
-    webrtcSignalType,
+    configChannel,
+    configRelayType,
+    configSignalType,
 } from "@point_of_sale/app/webrtc/networks/config/webrtc_config_utils";
 import { WebRtcLogger } from "@point_of_sale/app/webrtc/logs/webrtc_logger";
 import { setupPosEnv } from "../utils";
@@ -37,6 +37,7 @@ export const ATTEMPT_TIMEOUT = 15000;
 export const RETRY_DELAYS = [1000, 2000, 4000, 8000];
 export const MAX_RETRY_DELAY = 8000;
 export const RESTART_DELAY = 5000;
+export const BUS_RECONNECT_DELAY = 1000; // first bus reconnect, Math.random at 0
 
 // Heartbeat
 export const PING_INTERVAL = 10000;
@@ -47,6 +48,12 @@ export const MARGIN = 500;
 
 // Ids of the last messages handled, as in the plugin
 export const MAX_HANDLED_IDS = 500;
+
+// Text length kept in the logs, as in the logger
+export const MAX_TEXT_LENGTH = 40;
+
+// Candidates per message, as in the trickle
+export const MAX_CANDIDATES = 20;
 
 // Relay limits, as on the server
 const MAX_ID_LENGTH = 64;
@@ -61,13 +68,9 @@ let sentMessages = [];
 // Where the other devices' signals go: the config's network by default
 let signalTarget = configSignalTarget;
 
-/**
- * @returns {{ channel: string, type: string, role?: string }} bus channel and
- *  notification type of the config's signals
- */
 function configSignalTarget() {
     const configId = odoo.pos_config_id;
-    return { channel: webrtcChannel(configId), type: webrtcSignalType(configId) };
+    return { channel: configChannel(configId), type: configSignalType(configId) };
 }
 
 /**
@@ -76,20 +79,7 @@ function configSignalTarget() {
  *
  * @param {Object} [params]
  * @param {string|null} [params.id] - id of the device under test (null: a real one)
- * @returns {{ server: {
- *  reachable: boolean,
- *  error: Error|null,
- *  held: Promise|null,
- *  waiting: number,
- * }, relay: {
- *  reachable: boolean,
- *  error: Error|null,
- *  held: Promise|null,
- *  waiting: number,
- *  sent: { config_id: number, sender: string, message: Object, exclude: string[] }[],
- *  messageIds: (string|undefined)[],
- *  lost: number,
- * } }}
+ * @returns {{ server: Object, relay: Object }}
  */
 export function setupWebrtc({ id = T1 } = {}) {
     const server = { reachable: true, error: null, held: null, waiting: 0 };
@@ -122,7 +112,7 @@ export function setupWebrtc({ id = T1 } = {}) {
         },
     });
     patch(window, { RTCPeerConnection: FakeRTCPeerConnection });
-    onRpc("/pos/webrtc/signal", async (request) => {
+    onRpc("/pos/webrtc/config/signal", async (request) => {
         if (server.held) {
             server.waiting++;
             await server.held;
@@ -141,7 +131,7 @@ export function setupWebrtc({ id = T1 } = {}) {
         sendOnBus(message);
         return true;
     });
-    onRpc("/pos/webrtc/relay", async (request) => {
+    onRpc("/pos/webrtc/config/relay", async (request) => {
         // Unreachable when sent, even if reachable again once released.
         const reachable = relay.reachable;
         if (relay.held) {
@@ -166,8 +156,8 @@ export function setupWebrtc({ id = T1 } = {}) {
         relay.messageIds.push(messageId);
         // Relayed to every device of the config, the sender included.
         const { config_id, sender, message, exclude } = params;
-        MockServer.env["bus.bus"]._sendone(webrtcChannel(config_id), webrtcRelayType(config_id), {
-            from: sender,
+        MockServer.env["bus.bus"]._sendone(configChannel(config_id), configRelayType(config_id), {
+            sender,
             message,
             exclude,
         });
@@ -180,8 +170,7 @@ export function setupWebrtc({ id = T1 } = {}) {
  * Prepares a terminal (id `T1`) before `setupPosEnv`, its displays simulated
  * on the bus (role `customer_display` unless a message sets one).
  *
- * @returns {{ sent: { identifier: number, sender: string, message: Object, exclude: string[] }[] }}
- *  `relay`: the messages relayed through the server, without their id
+ * @returns {{ sent: Object[] }} the messages relayed through the server, without their id
  */
 export function setupCustomerDisplayWebrtc() {
     const relay = { sent: [] };
@@ -190,12 +179,12 @@ export function setupCustomerDisplayWebrtc() {
         generateId: () => T1,
     });
     patch(window, { RTCPeerConnection: FakeRTCPeerConnection });
-    onRpc("/pos/webrtc/customer_display/signal", async (request) => {
+    onRpc("/pos/webrtc/customer_display_terminal/signal", async (request) => {
         const { params } = await request.json();
         sentMessages.push(params.message);
         return true;
     });
-    onRpc("/pos/webrtc/customer_display/relay", async (request) => {
+    onRpc("/pos/webrtc/customer_display_terminal/relay", async (request) => {
         const { params } = await request.json();
         relay.sent.push({ ...params, message: omit(params.message, "messageId") });
         return true;
@@ -271,20 +260,12 @@ export function holdServer(server) {
     };
 }
 
-/**
- * @param {string} type
- * @returns {Object[]} signaling messages of that type sent by the device under
- *  test, in order
- */
+/** Signaling messages of type `type` sent by the device under test, in order. */
 export function allSent(type) {
     return sentMessages.filter((message) => message.type === type);
 }
 
-/**
- * @param {string} type
- * @returns {Object|undefined} last signaling message of that type sent by the
- *  device under test
- */
+/** Last signaling message of type `type` sent by the device under test. */
 export function lastSent(type) {
     return sentMessages.findLast((message) => message.type === type);
 }
@@ -293,7 +274,7 @@ export function lastSent(type) {
 export async function startDevice() {
     const store = await setupPosEnv();
     // Listened to even without WebRTC, for the relayed messages.
-    await waitForChannels([webrtcChannel(odoo.pos_config_id)]);
+    await waitForChannels([configChannel(odoo.pos_config_id)]);
     return store;
 }
 
@@ -316,28 +297,6 @@ function sendManyOnBus(messages) {
     );
 }
 
-/**
- * Sends a message relayed by the server from another device, and waits for the
- * device under test to receive it (handled or ignored).
- *
- * @param {Object} webrtc
- * @param {Object} params
- * @param {string} params.from - the sending device
- * @param {Object} params.message
- * @param {string[]} [params.exclude] - the devices it reached over WebRTC
- */
-export async function receiveRelay(webrtc, { from, message, exclude = [] }) {
-    const configId = odoo.pos_config_id;
-    const type = webrtcRelayType(configId);
-    const { promise, resolve } = Promise.withResolvers();
-    // Subscribed after the plugin: called once the plugin got it.
-    const onRelay = () => resolve();
-    webrtc.bus.subscribe(type, onRelay);
-    MockServer.env["bus.bus"]._sendone(webrtcChannel(configId), type, { from, message, exclude });
-    await promise;
-    webrtc.bus.unsubscribe(type, onRelay);
-}
-
 // ----- Other devices ----- //
 
 /**
@@ -357,9 +316,8 @@ export async function receiveSignal(webrtc, message) {
  */
 export async function receiveSignals(webrtc, messages) {
     const texts = messages.map((message) => {
-        const from = webrtc.logger.shortId(message.from);
         const description = webrtc.logger.describeSignal(message);
-        return `received ${description} from ${from}${message.to ? "" : " to all"}`;
+        return `received ${description}${message.to ? "" : " to all"}`;
     });
     const expected = new Map();
     for (const text of texts) {
@@ -369,8 +327,26 @@ export async function receiveSignals(webrtc, messages) {
     await waitUntil(() => [...expected].every(([text, count]) => countLogs(webrtc, text) >= count));
 }
 
-export function countLogs(webrtc, text) {
-    return webrtc.logger.logs().filter((log) => log.text === text).length;
+/**
+ * Sends a message relayed by the server from another device, and waits for the
+ * device under test to receive it (handled or ignored).
+ *
+ * @param {Object} webrtc
+ * @param {Object} params
+ * @param {string} params.sender - the sending device
+ * @param {Object} params.message
+ * @param {string[]} [params.exclude] - the devices it reached over WebRTC
+ */
+export async function receiveRelay(webrtc, { sender, message, exclude = [] }) {
+    const configId = odoo.pos_config_id;
+    const type = configRelayType(configId);
+    const { promise, resolve } = Promise.withResolvers();
+    // Subscribed after the plugin: called once the plugin got it.
+    const onRelay = () => resolve();
+    webrtc.bus.subscribe(type, onRelay);
+    MockServer.env["bus.bus"]._sendone(configChannel(configId), type, { sender, message, exclude });
+    await promise;
+    webrtc.bus.unsubscribe(type, onRelay);
 }
 
 /**
@@ -394,11 +370,6 @@ export async function receiveCandidates(webrtc, { from, attempt, indexes, ufrag 
     });
 }
 
-/** Whether the device under test logged exactly `text`. */
-export function hasLog(webrtc, text) {
-    return webrtc.logger.logs().some((log) => log.text === text);
-}
-
 /**
  * The other device answers `offer`, with the ufrag "ufrag" ("restart<attempt>"
  * for a restart) by default.
@@ -412,18 +383,6 @@ export async function receiveAnswer(webrtc, offer, sdp = null) {
         attempt: offer.attempt,
         sdp: { type: "answer", sdp },
     });
-}
-
-export function loggedErrors(webrtc) {
-    return webrtc.logger
-        .logs()
-        .filter((log) => log.type === "error")
-        .map((log) => log.text);
-}
-
-/** Number of the errors logged starting with `text`. */
-export function countErrors(webrtc, text) {
-    return loggedErrors(webrtc).filter((error) => error.startsWith(text)).length;
 }
 
 /**
@@ -562,6 +521,29 @@ export function restartOfferMessage(webrtc, from, attempt, { ufrag = `restart${a
     };
 }
 
+// ----- Logs ----- //
+
+export function countLogs(webrtc, text) {
+    return webrtc.logger.logs().filter((log) => log.text === text).length;
+}
+
+/** Whether the device under test logged exactly `text`. */
+export function hasLog(webrtc, text) {
+    return webrtc.logger.logs().some((log) => log.text === text);
+}
+
+export function loggedErrors(webrtc) {
+    return webrtc.logger
+        .logs()
+        .filter((log) => log.type === "error")
+        .map((log) => log.text);
+}
+
+/** Number of the errors logged starting with `text`. */
+export function countErrors(webrtc, text) {
+    return loggedErrors(webrtc).filter((error) => error.startsWith(text)).length;
+}
+
 // ----- Bus ----- //
 
 /**
@@ -580,7 +562,7 @@ export async function dropWebsocket() {
 export async function dropWebsocketBriefly() {
     patch(Math, { random: () => 0 });
     MockServer.env["bus.bus"]._simulateDisconnection(WEBSOCKET_CLOSE_CODES.ABNORMAL_CLOSURE);
-    await advanceTime(1000);
+    await advanceTime(BUS_RECONNECT_DELAY);
 }
 
 /**

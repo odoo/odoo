@@ -4,6 +4,7 @@ import { session } from "@web/session";
 import { definePosModels } from "../data/generate_model_definitions";
 import {
     HELLO,
+    MAX_TEXT_LENGTH,
     T1,
     T2,
     T3,
@@ -24,7 +25,6 @@ describe.current.tags("desktop");
 describe("messages", () => {
     // The broadcasts here are WebRTC only (`relay: false`): the relay is tested apart.
 
-    /** Texts of the message logs, sent and received. */
     function messageLogs(webrtc) {
         return webrtc.logger
             .logs()
@@ -46,9 +46,9 @@ describe("messages", () => {
         expect(pc2.channel.messages.at(-1)).toEqual({ type: "text", text: "Hi" });
         expect(pc3.channel.sent).toEqual([]);
         expect(messageLogs(webrtc)).toEqual([
-            `sent "${HELLO}" to ${T2}`,
-            `sent "Hi" to ${T2}`,
-            `not sent "Hi" to ${T3}: channel connecting`,
+            `sent "${HELLO}"`,
+            `sent "Hi"`,
+            `not sent "Hi": channel connecting`,
         ]);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
@@ -82,16 +82,14 @@ describe("messages", () => {
         const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
-        const text = "a".repeat(30) + "b".repeat(20);
-        const cut = `"${"a".repeat(30)}${"b".repeat(10)}…" (50 chars)`;
+        const text = "a".repeat(MAX_TEXT_LENGTH - 10) + "b".repeat(20);
+        const cut = `"${"a".repeat(MAX_TEXT_LENGTH - 10)}${"b".repeat(10)}…" (${
+            MAX_TEXT_LENGTH + 10
+        } chars)`;
         webrtc.broadcast({ type: "text", text }, { relay: false });
         pc.channel.receive({ type: "text", text });
         expect(pc.channel.messages.at(-1)).toEqual({ type: "text", text });
-        expect(messageLogs(webrtc)).toEqual([
-            `sent "${HELLO}" to ${T2}`,
-            `sent ${cut} to ${T2}`,
-            `received ${cut} from ${T2}`,
-        ]);
+        expect(messageLogs(webrtc)).toEqual([`sent "${HELLO}"`, `sent ${cut}`, `received ${cut}`]);
     });
 
     test("ignores an invalid message, and keeps the connection", async () => {
@@ -108,11 +106,11 @@ describe("messages", () => {
         pc.channel.receive({ type: "text", text: 5 });
         pc.channel.receive({ type: "text", text: "Hi" });
         expect(messageLogs(webrtc)).toEqual([
-            `sent "${HELLO}" to ${T2}`,
-            ...Array(3).fill(`ignored invalid message from ${T2}`),
+            `sent "${HELLO}"`,
+            ...Array(3).fill("ignored invalid message"),
             // Checked by the handler of its type.
-            ...Array(2).fill(`ignored invalid text message from ${T2}`),
-            `received "Hi" from ${T2}`,
+            ...Array(2).fill("ignored invalid text"),
+            `received "Hi"`,
         ]);
         expect(webrtc.peers.get(T2).pc).toBe(pc);
         expect(pc.closed).toBe(false);
@@ -130,10 +128,7 @@ describe("messages", () => {
         // E.g. sent by a newer version of the PoS: ignored, the connection is kept.
         pc.channel.receive({ type: "bar" });
         expect(received).toEqual([[{ type: "foo", value: 1 }, T2]]);
-        expect(messageLogs(webrtc)).toEqual([
-            `sent "${HELLO}" to ${T2}`,
-            `ignored message of type "bar" from ${T2}`,
-        ]);
+        expect(messageLogs(webrtc)).toEqual([`sent "${HELLO}"`, `ignored "bar": no handler`]);
         expect(webrtc.peers.get(T2).pc).toBe(pc);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
@@ -181,7 +176,7 @@ describe("messages", () => {
         expect(loggedErrors(webrtc)).toEqual(
             Array(2).fill('Failed to handle the message of type "foo": Handler bug')
         );
-        expect(messageLogs(webrtc)).toInclude(`received "Hi" from ${T2}`);
+        expect(messageLogs(webrtc)).toInclude(`received "Hi"`);
         expect(webrtc.peers.get(T2).pc).toBe(pc);
         expect(pc.closed).toBe(false);
     });
@@ -204,7 +199,7 @@ describe("messages", () => {
         expect(webrtc.peers.get(T1)?.pc).toBe(pc);
         expect(pc.closed).toBe(false);
         expect(webrtc.peerStates().get(T1)).toBe("connected");
-        expect(messageLogs(webrtc)).not.toInclude(`received "Old" from ${T1}`);
+        expect(messageLogs(webrtc)).not.toInclude(`received "Old"`);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 });

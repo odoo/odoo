@@ -11,6 +11,7 @@ import {
     ATTEMPT_TIMEOUT,
     HELLO,
     MARGIN,
+    MAX_CANDIDATES,
     RETRY_DELAYS,
     T1,
     T2,
@@ -106,7 +107,7 @@ describe("announcing again", () => {
 describe("signaling races", () => {
     for (const replyFirst of [false, true]) {
         const order = replyFirst ? "reply first" : "announce first";
-        test(`two devices announce at the same time: smaller id (${order})`, async () => {
+        test(`sends a single offer when both devices announce at once (smaller id, ${order})`, async () => {
             // Both start at once: one offer only, the reply may overtake the announce to all.
             setupWebrtc();
             const { configNetwork: webrtc } = await startDevice();
@@ -125,8 +126,7 @@ describe("signaling races", () => {
             const { pc } = webrtc.peers.get(T2);
             // Second announce: ignored, no second offer.
             await receiveSignal(webrtc, announces[1]);
-            // Less than the time given to the answer.
-            await advanceTime(1000);
+            await advanceTime(ATTEMPT_TIMEOUT - MARGIN);
             expect.verifySteps([]);
             expect(webrtc.peers.get(T2).pc).toBe(pc);
             expect(pc.closed).toBe(false);
@@ -141,7 +141,7 @@ describe("signaling races", () => {
         });
     }
 
-    test("two devices announce at the same time: bigger id", async () => {
+    test("replies with an announce, not an offer, when both devices announce at once (bigger id)", async () => {
         // Replies to the smaller id's announce, never sends an offer itself.
         setupWebrtc({ id: T2 });
         const { configNetwork: webrtc } = await startDevice();
@@ -180,8 +180,7 @@ describe("signaling races", () => {
         const { pc } = webrtc.peers.get(T2);
         // The answer to the first offer arrives: ignored.
         await receiveAnswer(webrtc, oldOffer, "old answer");
-        // Less than the time given to the answer.
-        await advanceTime(1000);
+        await advanceTime(ATTEMPT_TIMEOUT - MARGIN);
         expect(pc.signalingState).toBe("have-local-offer");
         expect(pc.remoteDescription).toBe(null);
         // The answer to the second offer arrives: applied, connected.
@@ -292,20 +291,13 @@ describe("signaling races", () => {
             holdLocalDescription();
             const { configNetwork: webrtc } = await startDevice();
             await expect.waitForSteps(["announce to all"]);
-            const offer = (attempt) => ({
-                type: "offer",
-                from: T1,
-                to: T2,
-                attempt,
-                sdp: { type: "offer", sdp: `offer ${attempt}` },
-            });
             // Offer 1: T2 prepares its answer.
-            await receiveSignal(webrtc, offer(1));
+            await receiveSignal(webrtc, offerMessage(webrtc, T1, 1, { ufrag: "offer1" }));
             await waitUntil(() => webrtc.peers.get(T1)?.pc.releaseLocalDescription);
             const oldPc = webrtc.peers.get(T1).pc;
             const releaseOld = oldPc.releaseLocalDescription;
             // Offer 2, meanwhile: a new connection replaces the first one.
-            await receiveSignal(webrtc, offer(2));
+            await receiveSignal(webrtc, offerMessage(webrtc, T1, 2, { ufrag: "offer2" }));
             await waitUntil(() => webrtc.peers.get(T1)?.pc.releaseLocalDescription);
             const { pc } = webrtc.peers.get(T1);
             expect(pc).not.toBe(oldPc);
@@ -318,7 +310,7 @@ describe("signaling races", () => {
             await runAllTimers();
             expect.verifySteps([]);
             expect(lastSent("answer").attempt).toBe(2);
-            expect(pc.remoteDescription.sdp).toBe("offer 2");
+            expect(pc.remoteDescription.sdp).toBe(fakeSdp("fake offer", "offer2"));
             expect(webrtc.peers.size).toBe(1);
             expect(loggedErrors(webrtc)).toEqual([]);
         });
@@ -332,7 +324,7 @@ describe("signaling races", () => {
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         await receiveAnswer(webrtc, lastSent("offer"), "second answer");
         const reason = "no offer pending (stable)";
-        expect(hasLog(webrtc, `ignored answer from ${T2}: ${reason}`)).toBe(true);
+        expect(hasLog(webrtc, `ignored answer: ${reason}`)).toBe(true);
         expect(pc.remoteDescription.sdp).toBe(fakeSdp("fake answer"));
         expect(webrtc.peers.get(T2).pc).toBe(pc);
         expect(pc.closed).toBe(false);
@@ -360,7 +352,7 @@ describe("signaling races", () => {
         };
         await receiveSignals(webrtc, [answer, answer]);
         await waitUntil(() => pc.signalingState === "stable");
-        expect(hasLog(webrtc, `ignored answer from ${T2}: already answered`)).toBe(true);
+        expect(hasLog(webrtc, "ignored answer: already answered")).toBe(true);
         expect(webrtc.peers.get(T2).pc).toBe(pc);
         expect(pc.closed).toBe(false);
         pc.setConnectionState("connected");
@@ -455,7 +447,7 @@ describe("lost signaling and timeouts", () => {
         expect(webrtc.peers.has(T2)).toBe(false);
         // The late answer: ignored.
         await receiveAnswer(webrtc, offer);
-        expect(hasLog(webrtc, `ignored answer from ${T2}: no connection`)).toBe(true);
+        expect(hasLog(webrtc, "ignored answer: no connection")).toBe(true);
         expect(oldPc.remoteDescription).toBe(null);
         expect(loggedErrors(webrtc)).toEqual([]);
         // 1 s after the timeout: a new offer.
@@ -631,7 +623,7 @@ describe("candidates", () => {
             candidates: [sentCandidate(1), sentCandidate(2)],
         });
         // Logged once the request returns, after the step of the server.
-        const text = `sent 2 candidate(s) to ${T2}`;
+        const text = "sent 2 candidate(s)";
         await waitUntil(() => hasLog(webrtc, text));
         // A candidate found later is sent at once, on its own.
         pc.emitCandidate(fakeCandidate(3));
@@ -683,7 +675,7 @@ describe("candidates", () => {
         // While the offer is sent: an empty candidate, then 25 candidates.
         const { pc } = webrtc.peers.get(T2);
         pc.emitCandidate(fakeCandidate(0, { candidate: "" }));
-        const indexes = Array.from({ length: 25 }, (_, i) => i + 1);
+        const indexes = Array.from({ length: MAX_CANDIDATES + 5 }, (_, i) => i + 1);
         for (const index of indexes) {
             pc.emitCandidate(fakeCandidate(index));
         }
@@ -691,8 +683,8 @@ describe("candidates", () => {
         release();
         await expect.waitForSteps([`offer to ${T2}`, `candidates to ${T2}`, `candidates to ${T2}`]);
         expect(allSent("candidates").map((message) => message.candidates)).toEqual([
-            indexes.slice(0, 20).map((index) => sentCandidate(index)),
-            indexes.slice(20).map((index) => sentCandidate(index)),
+            indexes.slice(0, MAX_CANDIDATES).map((index) => sentCandidate(index)),
+            indexes.slice(MAX_CANDIDATES).map((index) => sentCandidate(index)),
         ]);
         // After: the end of the gathering, then a late candidate without its optional fields.
         pc.emitCandidate(null);
@@ -718,7 +710,7 @@ describe("candidates", () => {
         // The offer request returns: the candidate isn't sent.
         release();
         await expect.waitForSteps([`offer to ${T2}`]);
-        await waitUntil(() => hasLog(webrtc, `sent offer to ${T2}`));
+        await waitUntil(() => hasLog(webrtc, "sent offer"));
         await runAllTimers();
         expect.verifySteps([]);
         expect(allSent("candidates")).toEqual([]);
@@ -850,12 +842,12 @@ describe("candidates", () => {
         // Candidates for the first attempt arrive: ignored.
         await receiveCandidates(webrtc, { from: T2, attempt: oldOffer.attempt, indexes: [1] });
         const reason = `old attempt (${oldOffer.attempt}, current ${newOffer.attempt})`;
-        expect(hasLog(webrtc, `ignored candidates from ${T2}: ${reason}`)).toBe(true);
+        expect(hasLog(webrtc, `ignored candidates: ${reason}`)).toBe(true);
         // Candidates for the current attempt: added alone, in order.
         await receiveCandidates(webrtc, { from: T2, attempt: newOffer.attempt, indexes: [2, 3] });
         await waitUntil(() => pc.remoteCandidates.length === 2);
         expect(pc.remoteCandidates).toEqual([sentCandidate(2), sentCandidate(3)]);
-        expect(hasLog(webrtc, `received 2 candidate(s) from ${T2}`)).toBe(true);
+        expect(hasLog(webrtc, "received 2 candidate(s)")).toBe(true);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
@@ -865,7 +857,7 @@ describe("candidates", () => {
         const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         await receiveCandidates(webrtc, { from: T3, attempt: 1, indexes: [1] });
-        expect(hasLog(webrtc, `ignored candidates from ${T3}: no connection`)).toBe(true);
+        expect(hasLog(webrtc, "ignored candidates: no connection")).toBe(true);
         expect(webrtc.peers.has(T3)).toBe(false);
         expect(webrtc.peerStates().has(T3)).toBe(false);
         await runAllTimers();

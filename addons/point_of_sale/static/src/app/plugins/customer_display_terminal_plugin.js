@@ -4,11 +4,8 @@ import { getColorScheme } from "@point_of_sale/utils";
 import { useWebRtc } from "@point_of_sale/app/webrtc/webrtc_plugin";
 
 /**
- * Terminal half of the customer display: derives the payload from the current
- * order and dispatches it to the displays.
- *
- * The payloads go over WebRTC to the displays connected to this terminal, and
- * through the server to the ones whose channel isn't open.
+ * Terminal half of the customer display: sends the payload of the current order
+ * over WebRTC to its displays, through the server to those whose channel isn't open.
  */
 export class CustomerDisplayTerminalPlugin extends Plugin {
     network = useWebRtc("customer_display_terminal");
@@ -24,9 +21,7 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
     }
 
     /**
-     * Joins the network of this terminal and its displays once the config is
-     * known. A display that joins, or whose channel opens, gets the current
-     * payload.
+     * Joins the network of this terminal and its displays once the config is known.
      *
      * @param {Object} [context] - what this terminal talks with and for:
      *   `identifier`, `configId`, `accessToken`, `models`, `scale`, `GeneratePrinterData`,

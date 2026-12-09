@@ -18,9 +18,6 @@ export class WebRtcIceRestart {
         this.retry.reset();
     }
 
-    /**
-     * Cancels the timers, when the connection is closed.
-     */
     stop() {
         this.timer.clear();
         this.retry.timer.clear();

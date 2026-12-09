@@ -30,6 +30,13 @@ export class WebRtcLogger {
     visibleLogs = computed(() => this.logs().filter((log) => !this.isHidden(log.type)));
     settings = proxy(this.loadSettings());
 
+    /**
+     * Adds a log, also printed in the console if enabled for its type.
+     *
+     * @param {keyof LOG_TYPES} type
+     * @param {string} text
+     * @param {string|null} [peer] - id of the device it is about
+     */
     log(type, text, peer = null) {
         const log = this.add(type, text, peer);
         if (this.settings.toConsole && !this.isHidden(type)) {
@@ -37,6 +44,13 @@ export class WebRtcLogger {
         }
     }
 
+    /**
+     * Adds an error log, always printed in the console.
+     *
+     * @param {string} text
+     * @param {Error|string} error
+     * @param {string|null} [peer] - id of the device it is about
+     */
     logError(text, error, peer = null) {
         this.add("error", `${text}: ${error?.message || error}`, peer);
         console.error(`[WebRTC] ${text}${peer ? ` (${peer})` : ""}`, error);
