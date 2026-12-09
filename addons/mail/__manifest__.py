@@ -328,6 +328,19 @@ For more specific needs, you may also assign custom-defined actions
             "mail/static/src/core/common/**/*",
             "mail/static/src/**/common/**/*",
             ('remove', 'mail/static/src/**/*.dark.css'),
+            ('remove', 'mail.assets_composer_helpers'),
+        ],
+        # The files of `common` that need the editor. The portal chatter and the
+        # livechat lazy load them with it: their composer bundle includes these
+        # files, which are removed from `portal.assets_chatter_helpers` and
+        # `im_livechat.assets_embed_core`.
+        'mail.assets_composer_helpers': [
+            'mail/static/src/core/common/composer.js',
+            'mail/static/src/core/common/composer_actions.js',
+            'mail/static/src/core/common/plugin/**/*.js',
+            'mail/static/src/**/common/**/composer_patch.js',
+            'mail/static/src/**/common/**/composer_actions_patch.js',
+            'mail/static/src/discuss/core/common/suggestion/*.js',
         ],
         'im_livechat.assets_embed_external': [
             ('include', 'web._assets_helpers'),
@@ -354,6 +367,7 @@ For more specific needs, you may also assign custom-defined actions
             ('remove', 'bus/static/src/simple_notification_plugin.js'),
             ('include', 'html_editor.assets_editor'),
             ('include', 'im_livechat.assets_embed_core'),
+            ('include', 'mail.assets_composer_helpers'),
         ],
         'im_livechat.assets_embed_cors': [
             ('include', 'im_livechat.assets_embed_external'),
