@@ -51,6 +51,7 @@ export class FilterableSelectionField extends SelectionField {
 export const filterableSelectionField = {
     ...selectionField,
     component: FilterableSelectionField,
+    displayName: _t("Filterable Selection"),
     supportedOptions: [
         {
             label: _t("Whitelisted Values"),

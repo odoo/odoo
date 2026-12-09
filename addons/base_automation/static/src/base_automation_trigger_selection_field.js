@@ -127,6 +127,7 @@ export class TriggerSelectionField extends SelectionField {
 export const triggerSelectionField = {
     ...selectionField,
     component: TriggerSelectionField,
+    displayName: _t("Trigger Selection"),
     fieldDependencies: [{ name: "model_is_mail_thread", type: "boolean" }],
 };
 registry.category("fields").add("base_automation_trigger_selection", triggerSelectionField);

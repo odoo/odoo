@@ -84,4 +84,5 @@ export class MailServerConfiguratorSelection extends SelectionField {
 registry.category("fields").add("mail_server_configurator_selection", {
     ...selectionField,
     component: MailServerConfiguratorSelection,
+    displayName: _t("Mail Server Selection"),
 });
