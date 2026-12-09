@@ -45,7 +45,10 @@ export class SaleTemplateDropdown extends Component {
             })
             .searchRead(
                 "sale.order.template",
-                [["template_type", "=", "quotation"]],
+                [
+                    ["template_type", "=", "quotation"],
+                    ["company_id", "in", [false, user.activeCompany.id]],
+                ],
                 ["id", "name"]
             ).catch(() => []);
     }
