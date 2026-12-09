@@ -499,7 +499,9 @@ class Base_ImportImport(models.TransientModel):
                     else:
                         values.append(str(cell.value))
                 elif cell.is_date:
-                    d_fmt = styles.is_datetime(cell.number_format)
+                    # number formats ignore case, openpyxl only looks for lower case
+                    # letters: "DD/MM/YYYY" would be a time
+                    d_fmt = styles.is_datetime(cell.number_format.lower())
                     if d_fmt == "datetime":
                         values.append(cell.value)
                     elif d_fmt == "date":
