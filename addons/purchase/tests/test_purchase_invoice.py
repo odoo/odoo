@@ -311,7 +311,8 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
             self.assertEqual(line.qty_invoiced, 10)
 
     def test_qty_invoiced_not_rounded_up(self):
-        """Test that the billed quantity converted from another unit of measure is not rounded up."""
+        """Test that the billed quantity converted from another unit of measure is not rounded up,
+        and that its price is compared with the order price in the same unit."""
         uom_unit = self.env.ref('uom.product_uom_unit')
         purchase_order = self.env['purchase.order'].create({
             'partner_id': self.partner_a.id,
@@ -319,6 +320,7 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
                 'product_id': self.product_order.id,
                 'product_qty': 1.0,
                 'uom_id': self.env.ref('uom.product_uom_dozen').id,
+                'price_unit': 60.0,
                 'tax_ids': False,
             })],
         })
@@ -332,10 +334,13 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
                 'product_id': self.product_order.id,
                 'quantity': 7.0,
                 'product_uom_id': uom_unit.id,
+                'price_unit': 5.0,
                 'purchase_line_id': po_line.id,
                 'tax_ids': False,
             })],
         })
+        # 5.00 per Unit is 60.00 per Dozen: the bill price matches the order price, so no price warning
+        self.assertNotIn('⬇', bill.invoice_line_ids.purchase_matching_issue_msg)
         bill.action_post()
         precision = self.env['decimal.precision'].precision_get('Product Unit')
         self.assertEqual(po_line.qty_invoiced, float_round(7 / 12, precision_digits=precision))
