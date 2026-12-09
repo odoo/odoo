@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import functools
 import collections
+import itertools
 import logging
 import operator as pyoperator
 import re
@@ -22,7 +23,7 @@ from odoo.tools.misc import frozendict, SENTINEL, Sentinel, unique
 
 from .domains import Domain
 from .query import Query
-from .utils import COLLECTION_TYPES, SQL_OPERATORS, SUPERUSER_ID, RegistrySetupError, expand_ids, parse_field_expr, setup_warning
+from .utils import COLLECTION_TYPES, SQL_OPERATORS, SUPERUSER_ID, Prefetch, RegistrySetupError, expand_ids, parse_field_expr, setup_warning
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, MutableMapping, Sequence
@@ -2085,8 +2086,8 @@ class Field[T, C]:
 
         for record in records:
             if record.id in to_compute_ids:
-                ids = tuple(expand_ids(record.id, to_compute_ids))
-                recs = record.browse(ids[:IN_MAX]).with_prefetch(ids)
+                ids = tuple(itertools.islice(expand_ids(record.id, to_compute_ids), IN_MAX))
+                recs = record.browse(ids).with_prefetch(Prefetch.union(ids, to_compute_ids))
                 try:
                     apply_except_missing(self.compute_value, recs)
                     continue
