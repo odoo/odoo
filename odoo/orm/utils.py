@@ -3,7 +3,7 @@ from __future__ import annotations
 import functools
 import re
 import warnings
-from collections.abc import Reversible
+from collections.abc import Iterable
 from collections.abc import Set as AbstractSet
 
 import dateutil.relativedelta
@@ -135,10 +135,10 @@ def expand_ids(id0, ids):
 
 
 #
-# The value of records._prefetch_ids must be iterable and reversible
+# The value of records._prefetch_ids must be iterable
 #
 
-class PrefetchRelational(Reversible):  # noqa: PLW1641
+class PrefetchRelational(Iterable):
     """ A prefetch object for the values of a relational field. """
     __slots__ = ('_fallback', '_field', '_records')
 
@@ -171,22 +171,8 @@ class PrefetchRelational(Reversible):  # noqa: PLW1641
                 if (coids := field_cache.get(id_)):
                     yield from coids
 
-    def __reversed__(self):
-        field_cache = self._field._get_cache(self._records.env)
-        if not field_cache:
-            yield from self._fallback
-            return
-        if self._field.type == 'many2one':
-            for id_ in reversed(self._records._prefetch_ids):
-                if (coid := field_cache.get(id_)) is not None:
-                    yield coid
-        else:
-            for id_ in unique(reversed(self._records._prefetch_ids)):
-                if (coids := field_cache.get(id_)):
-                    yield from coids
 
-
-class OriginIds(Reversible):  # noqa: PLW1641
+class OriginIds(Iterable):
     """ A reversible iterable returning the origin ids of a collection of ``ids``.
         Actual ids are returned as is, and ids without origin are not returned.
     """
@@ -206,26 +192,17 @@ class OriginIds(Reversible):  # noqa: PLW1641
             if id_ := id_ or id_.origin:
                 yield id_
 
-    def __reversed__(self):
-        for id_ in reversed(self.ids):
-            if id_ := id_ or id_.origin:
-                yield id_
 
-
-class PrefetchUnion(Reversible):
+class PrefetchUnion(Iterable):
     """ A prefetch object for the concatenation/union of recordsets. """
     __slots__ = ('_prefetches',)
 
-    def __init__(self, *prefetches: Reversible):
+    def __init__(self, *prefetches: Iterable):
         self._prefetches = prefetches
 
     def __iter__(self):
         for it in self._prefetches:
             yield from it
-
-    def __reversed__(self):
-        for it in reversed(self._prefetches):
-            yield from reversed(it)
 
 
 class Prefetch:
@@ -233,7 +210,7 @@ class Prefetch:
     origin = OriginIds
 
     @staticmethod
-    def union(*prefetches: Reversible) -> Reversible:
+    def union(*prefetches: Iterable) -> Iterable:
         """ A prefetch object for the concatenation/union of recordsets. """
         if not prefetches:
             return ()

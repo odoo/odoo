@@ -50,7 +50,7 @@ from odoo.tools import (
 )
 from odoo.tools.constants import BIG_RECORDSET_SIZE
 from odoo.tools.lru import LRU
-from odoo.tools.misc import ReversedIterable, exception_to_unicode, unquote
+from odoo.tools.misc import exception_to_unicode, unquote
 from odoo.tools.safe_eval import _UNSAFE_ATTRIBUTES, safe_checker, safe_eval
 from odoo.tools.translate import _, LazyTranslate
 
@@ -71,7 +71,7 @@ from .utils import (
 )
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Collection, Iterator, Reversible, Sequence
+    from collections.abc import Collection, Iterator, Sequence
     from types import MappingProxyType
     from typing import Self
     from .table_objects import TableObject
@@ -5571,7 +5571,7 @@ class BaseModel(metaclass=MetaModel):
     #  - the global cache is only an index to "resolve" a record 'id'.
     #
 
-    def __init__(self, env: Environment, ids: tuple[IdType, ...], prefetch_ids: Reversible[IdType]):
+    def __init__(self, env: Environment, ids: tuple[IdType, ...], prefetch_ids: Iterable[IdType]):
         """ Create a recordset instance.
 
         :param env: an environment
@@ -5742,7 +5742,7 @@ class BaseModel(metaclass=MetaModel):
 
     @typing.final
     @api.private
-    def with_prefetch(self, prefetch_ids: Reversible[IdType] | None = None) -> Self:
+    def with_prefetch(self, prefetch_ids: Iterable[IdType] | None = None) -> Self:
         """ Return a new version of this recordset that uses the given prefetch ids,
         or ``self``'s ids if not given.
         """
@@ -6303,7 +6303,7 @@ class BaseModel(metaclass=MetaModel):
             return
         cls = self.__class__
         env = self.env
-        prefetch_ids = ReversedIterable(self._prefetch_ids)
+        prefetch_ids = self._prefetch_ids
         for id_ in reversed(ids):
             yield cls(env, (id_,), prefetch_ids)
 
