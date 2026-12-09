@@ -6,7 +6,6 @@ import { _t } from "@web/core/l10n/translation";
 import { formatList } from "@web/core/l10n/utils";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
-import { user } from "@web/core/user";
 import { imageUrl } from "@web/core/utils/urls";
 
 const commandRegistry = registry.category("discuss.channel_commands");
@@ -302,9 +301,8 @@ export class DiscussChannel extends Record {
         return this.channel_member_ids.filter(({ persona }) => persona?.notEq(this.store.self));
     }
     get createDateSimple() {
-        return this.create_date
-            ?.toLocaleString(DateTime.TIME_SIMPLE, { locale: user.lang })
-            .replace(" ", " "); // so that AM/PM are properly wrapped
+        // so that AM/PM are properly wrapped
+        return this.create_date?.toLocaleString(DateTime.TIME_SIMPLE).replace(" ", " ");
     }
     discuss_category_id = fields.One("discuss.category", {
         inverse: "channel_ids",

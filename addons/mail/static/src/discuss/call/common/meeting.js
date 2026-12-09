@@ -16,7 +16,6 @@ import {
 
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { MeetingReadyBanner } from "./meeting_ready_banner";
@@ -72,15 +71,11 @@ export class Meeting extends Component {
     }
 
     get dateSimple() {
-        return this.store.startOfMinute.toLocaleString(DateTime.TIME_SIMPLE, {
-            locale: user.lang,
-        });
+        return this.store.startOfMinute.toLocaleString(DateTime.TIME_SIMPLE);
     }
 
     get datetimeMedium() {
-        return this.store.startOfMinute.toLocaleString(DateTime.DATETIME_MED, {
-            locale: user.lang,
-        });
+        return this.store.startOfMinute.toLocaleString(DateTime.DATETIME_MED);
     }
 
     /** @returns {boolean} */

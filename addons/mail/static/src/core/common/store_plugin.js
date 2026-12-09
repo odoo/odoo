@@ -444,10 +444,7 @@ export class Store extends BaseStore {
         const localizedDatetime = this.store.self?.tz
             ? DateTime.now().setZone(this.store.self?.tz)
             : DateTime.now().toLocal();
-        const formatDate = localizedDatetime.toLocaleString(
-            { month: "short", day: "numeric" },
-            { locale: user.lang }
-        );
+        const formatDate = localizedDatetime.toLocaleString({ month: "short", day: "numeric" });
         /** @type {import("models").DiscussChannel} */
         const channel = await this.createGroupChat({
             name: _t("Meeting, %(date)s", { date: formatDate }),
