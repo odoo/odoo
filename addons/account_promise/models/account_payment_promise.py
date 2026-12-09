@@ -20,6 +20,16 @@ class AccountPaymentPromise(models.Model):
         column2="invoice_id",
     )
     amount = fields.Monetary(currency_field="currency_id", required=True)
+    promised_amount_currency = fields.Monetary(
+        string="Promised Amount",
+        currency_field="promised_currency_id",
+        required=True,
+    )
+    promised_currency_id = fields.Many2one(
+        "res.currency",
+        string="Promise Currency",
+        required=True,
+    )
     date_promised = fields.Date(required=True)
     state = fields.Selection(
         [
@@ -63,8 +73,29 @@ class AccountPaymentPromise(models.Model):
         copy=False,
     )
 
+    @api.constrains("invoice_ids", "partner_id", "company_id")
+    def _check_invoices(self):
+        for record in self:
+            if any(
+                invoice.company_id != record.company_id
+                for invoice in record.invoice_ids
+            ):
+                raise ValidationError(
+                    self.env._("All invoices must belong to the same company."),
+                )
+
+            if any(
+                invoice.commercial_partner_id != record.partner_id.commercial_partner_id
+                for invoice in record.invoice_ids
+            ):
+                raise ValidationError(
+                    self.env._("All invoices must belong to the same customer."),
+                )
+
     @api.model_create_multi
     def create(self, vals_list):
+        invoice_ids_in_batch = set()
+
         for vals in vals_list:
             commands = vals.get("invoice_ids", [])
             invoice_ids = []
@@ -82,8 +113,24 @@ class AccountPaymentPromise(models.Model):
                     self.env._("You cannot make a promise for the cancelled invoice"),
                 )
 
-            # record the current amount for cron
-            vals["residual_at_promise"] = sum(invoices.mapped("amount_residual"))
+            # Only one open promise per invoice
+            if vals.get("state", "open") == "open" and invoice_ids:
+                existing_promise = self.search_count(
+                    [
+                        ("invoice_ids", "in", invoice_ids),
+                        ("state", "=", "open"),
+                    ],
+                )
+
+                if existing_promise or invoice_ids_in_batch.intersection(invoice_ids):
+                    raise ValidationError(
+                        self.env._("This invoice already has an active promise!"),
+                    )
+
+                invoice_ids_in_batch.update(invoice_ids)
+
+            # Record the current amount for cron
+            vals["residual_at_promise"] = sum(invoices.mapped("amount_residual_signed"))
 
         return super().create(vals_list)
 
@@ -107,9 +154,8 @@ class AccountPaymentPromise(models.Model):
                 record.state = "cancelled"
                 continue
 
-            total_paid_since_promise = record.residual_at_promise - sum(
-                invoices.mapped("amount_residual"),
-            )
+            currency_residual = sum(invoices.mapped("amount_residual_signed"))
+            total_paid_since_promise = record.residual_at_promise - currency_residual
             precision = record.currency_id.decimal_places or 2
 
             if (

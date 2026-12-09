@@ -25,7 +25,10 @@
                 <group>
                     <group>
                         <field name="invoice_ids" widget="many2many_tags"/>
-                        <field name="amount"/>
+                        <field name="promised_amount_currency"/>
+                        <field name="promised_currency_id"/>
+
+                        <field name="amount" readonly="1"/>
                         <field name="currency_id" invisible="1"/>
                     </group>
                     <group>

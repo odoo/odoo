@@ -10,12 +10,24 @@ class AccountPaymentPromiseWizard(models.TransientModel):
     invoice_ids = fields.Many2many("account.move", required=True)
     currency_id = fields.Many2one(
         "res.currency",
+        string="Company Currency",
         default=lambda self: self.env.company.currency_id,
         required=True,
     )
-    amount = fields.Monetary(
-        currency_field="currency_id",
+    promised_currency_id = fields.Many2one(
+        "res.currency",
+        string="Promise Currency",
         required=True,
+    )
+    promised_amount_currency = fields.Monetary(
+        string="Promised Amount",
+        currency_field="promised_currency_id",
+        required=True,
+    )
+    amount = fields.Monetary(
+        string="Company Currency Amount",
+        currency_field="currency_id",
+        compute="_compute_company_amount",
     )
     date_promised = fields.Date(required=True)
     promise_method = fields.Selection(
@@ -35,15 +47,19 @@ class AccountPaymentPromiseWizard(models.TransientModel):
         if self.date_promised < fields.Date.today():
             raise ValidationError(self.env._("Promise date cannot be in the past."))
 
-    @api.constrains("amount")
+    @api.constrains(
+        "promised_amount_currency",
+        "promised_currency_id",
+        "invoice_ids",
+    )
     def _check_amount(self):
         for record in self:
-            total_unpaid = sum(record.invoice_ids.mapped("amount_residual"))
+            total_unpaid = sum(record.invoice_ids.mapped("amount_residual_signed"))
 
             if (
                 float_compare(
                     record.amount,
-                    0,
+                    0.0,
                     precision_rounding=record.currency_id.rounding,
                 )
                 <= 0
@@ -62,6 +78,22 @@ class AccountPaymentPromiseWizard(models.TransientModel):
                     ),
                 )
 
+    @api.depends(
+        "promised_amount_currency",
+        "promised_currency_id",
+    )
+    def _compute_company_amount(self):
+        for record in self:
+            if record.promised_currency_id:
+                record.amount = record.promised_currency_id._convert(
+                    record.promised_amount_currency,
+                    record.currency_id,
+                    record.env.company,
+                    fields.Date.context_today(record),
+                )
+            else:
+                record.amount = 0.0
+
     @api.model
     def default_get(self, fields):
         res = super().default_get(fields)
@@ -69,9 +101,13 @@ class AccountPaymentPromiseWizard(models.TransientModel):
         partner_id = self.env.context.get("default_partner_id")
         invoice_ids = self.env.context.get("default_invoice_ids")
 
+        invoices = self.env["account.move"]
+
         if not partner_id and not invoice_ids:
             return res
 
+        if invoice_ids:
+            invoices = self.env["account.move"].browse(invoice_ids)
         if partner_id:
             invoices = self.env["account.move"].search(
                 [
@@ -82,13 +118,26 @@ class AccountPaymentPromiseWizard(models.TransientModel):
                 ],
             )
 
-            res["invoice_ids"] = [Command.set(invoices.ids)]
-
-        elif invoice_ids:
-            invoices = self.env["account.move"].browse(invoice_ids)
-
         if invoices:
-            res["amount"] = sum(invoices.mapped("amount_residual"))
+            currencies = invoices.mapped("currency_id")
+            company_currency = self.env.company.currency_id
+
+            if len(currencies) == 1:
+                promise_currency = currencies
+            else:
+                promise_currency = company_currency
+
+            res["invoice_ids"] = [Command.set(invoices.ids)]
+            res["promised_currency_id"] = promise_currency.id
+
+            if promise_currency == company_currency:
+                res["promised_amount_currency"] = sum(
+                    invoices.mapped("amount_residual_signed"),
+                )
+            else:
+                res["promised_amount_currency"] = sum(
+                    invoices.mapped("amount_residual"),
+                )
 
         return res
 
@@ -98,7 +147,7 @@ class AccountPaymentPromiseWizard(models.TransientModel):
         existing_promise = self.env["account.payment.promise"].search_count(
             [
                 ("invoice_ids", "in", self.invoice_ids.ids),
-                ("state", "in", ("open")),
+                ("state", "=", "open"),
             ],
         )
         if existing_promise:
@@ -113,6 +162,8 @@ class AccountPaymentPromiseWizard(models.TransientModel):
                     "partner_id": self.invoice_ids[:1].partner_id.id,
                     "collector_id": self.env.user.id,
                     "invoice_ids": [Command.set(self.invoice_ids.ids)],
+                    "promised_amount_currency": self.promised_amount_currency,
+                    "promised_currency_id": self.promised_currency_id.id,
                     "amount": self.amount,
                     "date_promised": self.date_promised,
                     "promise_method": self.promise_method,
