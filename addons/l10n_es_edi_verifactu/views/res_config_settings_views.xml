@@ -13,6 +13,7 @@
             </xpath>
             <xpath expr="//field[@name='module_l10n_es_edi_verifactu']" position="before">
                 <field name="l10n_es_edi_verifactu_required"/>
+                <span class="oi oi-lg ms-2" data-icon="business" title="Values set here are company-specific." invisible="not display_company_dependent_icon"/>
             </xpath>
             <xpath expr="//label[@name='module_l10n_es_edi_verifactu_label']" position="attributes">
                 <attribute name="for">l10n_es_edi_verifactu_required</attribute>
@@ -36,6 +37,7 @@
                             <label for="l10n_es_edi_verifactu_test_environment" class="o_light_label"
                                    string="Test Environment"/>
                             <field name="l10n_es_edi_verifactu_test_environment"/>
+                            <span class="oi oi-lg ms-2" data-icon="business" title="Values set here are company-specific." invisible="not display_company_dependent_icon"/>
                         </div>
                         <div class="text-muted" invisible="not l10n_es_edi_verifactu_test_environment">
                             The data is sent to test servers and is not considered official.
