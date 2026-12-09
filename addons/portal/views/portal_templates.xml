@@ -142,7 +142,7 @@
     </template>
 
     <template id="portal_breadcrumbs" name="Portal Breadcrumbs">
-        <ol t-if="page_name != 'home'" class="o_portal_submenu breadcrumb mb-0 flex-grow-1 px-0">
+        <ol t-if="page_name != 'home'" class="o_portal_submenu breadcrumb flex-grow-1 mb-0 min-w-0 px-0">
             <li class="breadcrumb-item ms-1"><a href="/my/home" aria-label="Home" title="Home"><i class="oi" data-icon="home"/></a></li>
             <li t-if="page_name == 'my_addresses'" class="breadcrumb-item active">Addresses</li>
 
@@ -151,6 +151,7 @@
             </li>
             <li t-if="page_name == 'my_details'" class="breadcrumb-item active">Account Details</li>
             <li t-if="page_name == 'address_form'" class="breadcrumb-item active">Details</li>
+            <li t-if="page_name == 'security'" class="breadcrumb-item active">Connection &amp; Security</li>
         </ol>
     </template>
 
@@ -175,25 +176,33 @@
             <div id="wrap" class='o_portal_wrap' data-name="My Account">
                 <div class="container pt-3 pb-5">
                     <t t-if="my_details">
-                        <div class="wrapper col-12 d-flex flex-wrap justify-content-between align-items-center">
-                            <h1 class="my-3 h3">My account</h1>
-                            <button class="btn py-0 d-flex align-items-center gap-2 d-lg-none ms-auto"
-                            data-bs-toggle="offcanvas"
-                            data-bs-target="#accountOffCanvas">
-                                <img class="o_avatar rounded"
-                                t-att-src="image_data_uri(user_id.partner_id.avatar_1024)" alt="Contact"/>
-                            </button>
+                        <t t-set="tile_count" t-value="portal_tile_count or 0"/>
+                        <t t-set="header_content"><t t-if="tile_count == 1" t-call="portal.side_content" in_header="True"/></t>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 mb-3 mb-lg-4">
+                            <div name="portal_profile" class="d-flex align-items-center gap-3 min-w-0">
+                                <img class="rounded object-fit-cover flex-shrink-0" t-att-src="image_data_uri(user_id.partner_id.avatar_128)" alt="" width="56" height="56"/>
+                                <div class="d-flex flex-column min-w-0">
+                                    <h1 class="h3 mb-0 text-break">Hello, <t t-out="user_id.name"/></h1>
+                                    <div class="small text-muted text-break">
+                                        <t t-if="user_id.email"><t t-out="user_id.email"/> · </t><a href="/my/account">Edit profile</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Side by side, they share the row on tablet -->
+                            <t t-set="tablet_halves" t-value="'flex-md-grow-1 flex-lg-grow-0 flex-basis-md-0 flex-basis-lg-auto min-w-0' if sales_user and header_content.strip() else ''"/>
+                            <div t-if="sales_user or header_content.strip()" t-attf-class="d-flex flex-wrap align-items-center gap-2 w-100 #{'w-lg-auto' if tablet_halves else 'w-md-auto'}">
+                                <div t-if="header_content.strip()" t-attf-class="#{tablet_halves} w-100 w-md-auto" t-out="header_content"/>
+                                <div t-if="sales_user" name="portal_contact" t-attf-class="o_my_contact #{tablet_halves} w-100 w-md-auto">
+                                    <t t-call="portal.portal_contact"/>
+                                </div>
+                            </div>
                         </div>
-                        <div class="row justify-content-between">
-                            <div t-attf-class="o_portal_content col-12 col-lg-8 mb-5">
-                                <t t-out="0"/>
-                            </div>
-                            <div class="d-none d-lg-flex justify-content-end col-lg-4">
-                                <t t-call="portal.side_content"/>
-                            </div>
-                            <div class="offcanvas offcanvas-start d-lg-none" id="accountOffCanvas">
-                                <t t-call="portal.side_content" isOffcanvas="true"/>
-                            </div>
+                        <!-- Three share a row from 992px, four from 1400px -->
+                        <div t-if="tile_count > 1" t-attf-class="row row-cols-1 g-3 mb-4 #{'row-cols-sm-2' if tile_count == 2 else 'row-cols-lg-3' if tile_count == 3 else 'row-cols-sm-2 row-cols-xxl-4'}">
+                            <t t-call="portal.side_content" in_header="False"/>
+                        </div>
+                        <div class="o_portal_content mb-5">
+                            <t t-out="0"/>
                         </div>
                     </t>
                     <t t-else="">
@@ -226,16 +235,16 @@
                 <div class="oe_structure" id="oe_structure_portal_my_home_1"/>
                 <div class="o_portal_docs">
                     <div t-if="portal_entries.get('alert', [])"
-                        class="o_portal_category d-flex flex-wrap gap-2 mt-3 o_not_editable" id="portal_alert_category">
+                        class="o_portal_category d-flex flex-wrap gap-2 o_not_editable" id="portal_alert_category">
                         <t t-foreach="portal_entries.get('alert', [])" t-as="entry">
                             <t t-call="portal.portal_docs_entry"
-                                bg_color.f="alert alert-primary align-items-center"
+                                bg_color.f="alert alert-primary align-items-center gap-3 mb-0"
                                 show_count="True"
                                 placeholder_count="entry.placeholder_count"/>
                         </t>
                     </div>
                     <div t-if="portal_cards or (editable and portal_hidden_cards)"
-                        class="o_portal_cards d-grid mt-3" id="portal_cards">
+                        class="o_portal_cards d-grid" id="portal_cards">
                         <t t-set="visible_portal_cards" t-value="portal_cards._filter_visible_portal_cards()"/>
                         <t t-foreach="portal_cards" t-as="entry">
                             <t
@@ -265,44 +274,48 @@
     <template id="portal_docs_entry" name="My Portal Docs Entry">
         <t t-set="force_show" t-value="placeholder_count and request.session.get('portal_counters', {}).get(placeholder_count) and not show_count"/>
         <t t-set="show_portal_card" t-value="force_show or is_card_visible"/>
-        <t t-set="show_counter_as_badge" t-value="False"/>
         <div t-att-data-id="entry.id"
+            t-att-data-category="entry.category"
             t-att-data-show-in-portal="'true' if entry.show_in_portal else 'false'"
             t-att-data-hidden-by-business-rule="'1' if not show_portal_card and not entry.placeholder_count else None"
             t-att-class="'o_portal_index_card ' +  ('' if entry.show_in_portal and show_portal_card else 'd-none ') + ('w-100 order-0' if show_count else 'order-2')">
-            <a t-att-href="entry.url" data-name="Portal Cards" t-att-title="entry.name" t-attf-class="d-flex gap-2 gap-md-3 py-3 pe-2 px-md-3 h-100 rounded text-decoration-none #{bg_color if bg_color else ''}">
-                <div t-if="entry.image" class="o_portal_icon d-none">
-                    <span t-field="entry.image"
-                        t-options="{'widget': 'image', 'width': 64, 'height': 64}"
+            <a t-att-href="entry.url" data-name="Portal Cards" t-att-title="entry.name" t-attf-class="d-flex align-items-center p-3 h-100 rounded-3 text-decoration-none #{bg_color or 'border'}">
+                <div t-if="not show_count and (entry.icon or entry.image)" class="o_portal_icon d-none align-items-center justify-content-center flex-shrink-0 rounded-3 text-primary" data-name="Card Icon">
+                    <i t-if="entry.icon" class="oi oi-lg" t-att-data-icon="entry.icon" role="img" aria-hidden="true"/>
+                    <span t-else="" t-field="entry.image"
+                        t-options="{'widget': 'image', 'width': 28, 'height': 28}"
                         role="img"
-                        style="display: block; width: 64px; height: 64px;"
                         t-attf-aria-label="'Icon for %s' % entry.name"/>
                 </div>
-                <div t-att-class="'alert-link' if bg_color else ''">
-                    <div t-attf-class="fs-5 lh-1 #{'d-flex gap-2 align-items-center' if placeholder_count or count else ''}">
-                    <t t-out="count"/>
-                        <span t-if="entry.placeholder_count and not force_show and not show_counter_as_badge" t-att-class="'fw-bold' if show_count else 'd-none'"
-                            t-att-data-placeholder_count="entry.placeholder_count" t-att-data-category="entry.category"/>
-                        <h5 class="mb-0" t-field="entry.name"/>
-                    </div>
-                    <div class="opacity-75">
-                        <p class="mt-1 mb-0" t-field="entry.description"/>
+                <span t-if="not show_count and (entry.placeholder_count and entry.placeholder_count != entry.alert_placeholder_count)"
+                    class="o_portal_count d-none"
+                    t-att-data-placeholder_count="entry.placeholder_count" t-att-data-category="entry.category"/>
+                <span t-if="show_count and entry.placeholder_count" class="badge rounded-circle bg-primary"
+                        t-att-data-placeholder_count="entry.placeholder_count" t-att-data-category="entry.category"/>
+                <div class="ms-2">
+                    <div t-attf-class="#{'d-flex gap-2 align-items-center' if count else ''}">
+                        <t t-out="count"/>
+                        <h5 class="o_portal_title mb-0" t-field="entry.name"/>
                     </div>
                 </div>
-                <span t-if="show_counter_as_badge" class="bg-danger badge rounded-pill align-self-center d-none" t-att-data-placeholder_count="entry.placeholder_count" t-att-data-category="entry.category"/>
+                <span t-if="entry.alert_placeholder_count"
+                    class="o_portal_badge badge rounded-circle d-none d-inline-flex align-items-center justify-content-center flex-shrink-0 ms-auto bg-danger"
+                    t-att-data-placeholder_count="entry.alert_placeholder_count" data-category="alert"/>
+                <span t-if="entry.alert_placeholder_count" class="o_portal_badge_label visually-hidden">awaiting your action</span>
+                <i t-if="show_count" class="oi flex-shrink-0" data-icon="chevron_forward" aria-hidden="true"/>
             </a>
         </div>
     </template>
 
     <template id="portal_docs_entry_layout" inherit_id="portal.portal_docs_entry" active="True" customize_show="True" name="Use Pictograms">
         <xpath expr="//div[hasclass('o_portal_icon')]" position="attributes">
-            <attribute name="class" remove="d-none" add="d-block align-self-start" separator=" "/>
+            <attribute name="class" remove="d-none" add="d-flex" separator=" "/>
         </xpath>
     </template>
 
     <template id="portal_table" name="My Portal Table">
-        <div t-attf-class="table-responsive border-0 #{classes if classes else ''}">
-            <table class="o_list_table position-relative table table-sm o_list_table_ungrouped table-striped o_portal_my_doc_table mb-0">
+        <div t-attf-class="table-responsive border rounded-3 #{classes if classes else ''}">
+            <table class="o_list_table position-relative table align-middle o_list_table_ungrouped o_portal_my_doc_table mb-0">
                 <t t-out="0"/>
             </table>
         </div>
@@ -439,22 +452,18 @@
     </template>
 
     <template id="portal_contact" name="Contact">
-        <div class="o_portal_contact_details mb-5">
-            <h5>Your contact</h5>
-            <hr class="mt-1"/>
-            <h6 t-out="sales_user.name"/>
-            <div t-if="sales_user.email_normalized" class="d-flex align-items-baseline mb-1">
-                <i class="oi oi-fw oi-filled me-1 text-600" data-icon="mail"/>
-                <a class="text-break w-100" t-att-href="'mailto:'+sales_user.email" t-out="sales_user.email"/>
+        <div class="o_portal_contact_details d-flex align-items-center gap-2 p-2 bg-light rounded-3">
+            <img class="o_avatar rounded" t-att-src="image_data_uri(sales_user.avatar_128)" alt=""/>
+            <div t-attf-class="d-flex flex-column flex-grow-1 min-w-0 lh-sm #{'me-3' if sales_user.email_normalized or sales_user.phone else ''}">
+                <span class="small text-muted">Your contact</span>
+                <small class="fw-semibold text-truncate" t-out="sales_user.name"/>
             </div>
-            <div t-if="sales_user.phone" class="d-flex flex-nowrap align-items-center mb-1">
-                <i class="oi oi-fw oi-filled me-1 text-600" data-icon="phone"/>
-                <span t-out="sales_user.phone"/>
-            </div>
-            <div t-if="sales_user.city" class="d-flex flex-nowrap align-items-center mb-1">
-                <i class="oi oi-fw me-1 text-600" data-icon="location_on"/>
-                <span t-out="sales_user.city"/>
-            </div>
+            <a t-if="sales_user.email_normalized" class="btn btn-link text-reset px-2" t-att-href="'mailto:' + sales_user.email" t-att-title="sales_user.email" aria-label="Send an email">
+                <i class="oi oi-filled text-primary" data-icon="mail" aria-hidden="true"/>
+            </a>
+            <a t-if="sales_user.phone" class="btn btn-link text-reset px-2" t-att-href="'tel:' + sales_user.phone" t-att-title="sales_user.phone" aria-label="Call">
+                <i class="oi oi-filled text-primary" data-icon="phone" aria-hidden="true"/>
+            </a>
         </div>
     </template>
 
@@ -487,181 +496,197 @@
         </div>
     </template>
 
+    <template id="portal_security_header" name="Security Section Header">
+        <div class="d-flex align-items-start gap-3 p-3">
+            <div t-attf-class="o_portal_icon d-flex align-items-center justify-content-center flex-shrink-0 rounded-3 #{section_icon_class or 'text-primary'}">
+                <i class="oi oi-lg" t-att-data-icon="section_icon" aria-hidden="true"/>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3 flex-grow-1 min-w-0">
+                <div class="flex-grow-1">
+                    <h2 class="d-flex flex-wrap align-items-center gap-2 mb-0 fs-6">
+                        <t t-out="section_title"/>
+                        <span t-if="section_status" t-attf-class="badge rounded-pill #{section_status_class}" t-out="section_status"/>
+                        <a t-if="section_doc_url" t-att-href="section_doc_url" target="_blank" class="text-reset opacity-50" title="Documentation" aria-label="Documentation">
+                            <i class="oi" data-icon="info" aria-hidden="true"/>
+                        </a>
+                    </h2>
+                    <p class="mb-0 small opacity-75" t-out="section_description"/>
+                </div>
+                <t t-out="0"/>
+            </div>
+        </div>
+    </template>
+
     <template id="portal_my_security">
-        <t t-call="portal.portal_layout" additional_title.translate="Security" no_breadcrumbs="1"><div class="o_portal_security_body w-md-75 w-lg-50 pb-5">
-            <div class="alert alert-danger" role="alert" t-if="get_error(errors)">
-                <t t-out="errors"/>
-            </div>
-            <div class="d-flex gap-2 my-3">
-                <a href="/my/" title="Go Back" class="btn btn-light px-2"><i class="oi" data-icon="chevron_backward"/></a>
-                <h3 class="my-0">Connection &amp; Security</h3>
-            </div>
-            <section name="portal_change_password">
-                <h4>Change Password</h4>
-                <div class="alert alert-success" role="alert" t-if="success and success.get('password')">
-                    Password Updated!
-                </div>
-                <div class="alert alert-danger" role="alert" t-if="get_error(errors, 'password')">
-                    <t t-out="errors['password']"/>
-                </div>
-                <form action="/my/security" method="post" class="oe_reset_password_form">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <input type="hidden" name="op" value="password"/>
-                    <div class="mb-4 o_caps_lock_warning">
-                        <label for="current">Password:</label>
-                        <div class="input-group input-group-sm">
-                            <input type="password" t-attf-class="form-control {{ 'is-invalid' if get_error(errors, 'password.old') else '' }}"
-                                   id="current" name="old"
-                                   autocomplete="current-password" required="required"/>
-                            <button class="btn border border-start-0 o_show_password rounded-end" type="button" aria-label="Show password">
-                                <i class="oi" data-icon="visibility" aria-hidden="true"/>
-                            </button>
-                            <div class="invalid-feedback">
-                                <t t-out="get_error(errors, 'password.old')"/>
-                            </div>
-                        </div>
+        <t t-call="portal.portal_layout" additional_title.translate="Security" page_name="'security'">
+            <div class="row">
+                <div class="o_portal_security_body col-lg-8 pb-5">
+                    <div class="alert alert-danger" role="alert" t-if="get_error(errors)">
+                        <t t-out="errors"/>
                     </div>
-                    <div class="mb-1 o_caps_lock_warning">
-                        <label for="new">New Password:</label>
-                        <div class="input-group input-group-sm mb-1">
-                            <input type="password"
-                                t-attf-class="form-control {{ 'is-invalid' if get_error(errors, 'password.new1') else '' }}"
-                                id="new" name="new1"
-                                autocomplete="new-password" required="required"/>
-                            <button type="button" class="btn border border-start-0 o_show_password rounded-end" aria-label="Show password">
-                                <i class="oi" data-icon="visibility" aria-hidden="true"/>
-                            </button>
-                            <div class="invalid-feedback">
-                                <t t-out="get_error(errors, 'password.new1')"/>
-                            </div>
-                        </div>
+                    <div class="mb-4">
+                        <h1 class="h3 mb-1">Connection &amp; Security</h1>
+                        <p class="mb-0 text-muted">Manage how you sign in and keep your account safe.</p>
                     </div>
-                    <div class="mb-3 o_caps_lock_warning">
-                        <label for="new2">Verify New Password:</label>
-                        <div class="input-group input-group-sm">
-                            <input type="password" t-attf-class="form-control {{ 'is-invalid' if get_error(errors, 'password.new2') else '' }}"
-                                id="new2" name="new2"
-                                autocomplete="new-password" required="required"/>
-                            <button type="button" class="btn border border-start-0 o_show_password rounded-end" aria-label="Show password">
-                                <i class="oi" data-icon="visibility" aria-hidden="true"/>
-                            </button>
-                            <div class="invalid-feedback">
-                                <t t-out="get_error(errors, 'password.new2')"/>
+                    <section name="portal_change_password" class="border rounded-3 mb-3">
+                        <t t-call="portal.portal_security_header"
+                            section_icon.f="lock"
+                            section_title.translate="Password"
+                            section_description.translate="Use a strong password that you don't use anywhere else."/>
+                        <div class="border-top p-3">
+                            <div class="alert alert-success" role="alert" t-if="success and success.get('password')">
+                                Password Updated!
                             </div>
+                            <div class="alert alert-danger" role="alert" t-if="get_error(errors, 'password')">
+                                <t t-out="errors['password']"/>
+                            </div>
+                            <form action="/my/security" method="post" class="oe_reset_password_form">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="op" value="password"/>
+                                <div class="mb-3 o_caps_lock_warning">
+                                    <label for="current" class="form-label">Current password</label>
+                                    <div class="input-group">
+                                        <input type="password" t-attf-class="form-control {{ 'is-invalid' if get_error(errors, 'password.old') else '' }}"
+                                               id="current" name="old"
+                                               autocomplete="current-password" required="required"/>
+                                        <button class="btn border border-start-0 o_show_password rounded-end" type="button" aria-label="Show password">
+                                            <i class="oi" data-icon="visibility" aria-hidden="true"/>
+                                        </button>
+                                        <div class="invalid-feedback">
+                                            <t t-out="get_error(errors, 'password.old')"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3 o_caps_lock_warning">
+                                    <label for="new" class="form-label">New password</label>
+                                    <div class="input-group">
+                                        <input type="password"
+                                            t-attf-class="form-control {{ 'is-invalid' if get_error(errors, 'password.new1') else '' }}"
+                                            id="new" name="new1"
+                                            autocomplete="new-password" required="required"/>
+                                        <button type="button" class="btn border border-start-0 o_show_password rounded-end" aria-label="Show password">
+                                            <i class="oi" data-icon="visibility" aria-hidden="true"/>
+                                        </button>
+                                        <div class="invalid-feedback">
+                                            <t t-out="get_error(errors, 'password.new1')"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3 o_caps_lock_warning">
+                                    <label for="new2" class="form-label">Confirm new password</label>
+                                    <div class="input-group">
+                                        <input type="password" t-attf-class="form-control {{ 'is-invalid' if get_error(errors, 'password.new2') else '' }}"
+                                            id="new2" name="new2"
+                                            autocomplete="new-password" required="required"/>
+                                        <button type="button" class="btn border border-start-0 o_show_password rounded-end" aria-label="Show password">
+                                            <i class="oi" data-icon="visibility" aria-hidden="true"/>
+                                        </button>
+                                        <div class="invalid-feedback">
+                                            <t t-out="get_error(errors, 'password.new2')"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Change Password</button>
+                            </form>
                         </div>
-                    </div>
-                    <button type="submit" class="btn btn-light">Change Password</button>
-                </form>
-            </section>
-            <section name="portal_revoke_all_devices_popup">
-            <h4>Revoke All Sessions</h4>
-                    <button type="button" class="btn btn-light" id="portal_revoke_all_sessions_popup">
-                        Log out from all devices
-                    </button>
-            </section>
-            <section t-if="debug and allow_api_keys">
-                <h4>
-                Developer API Keys
-                    <a aria-label="Documentation" href="https://www.odoo.com/documentation/latest/developer/reference/external_api.html#api-key" target="_blank">
-                        <i title="Documentation" class="oi oi-fw o_button_icon" data-icon="info"></i>
-                    </a>
-                </h4>
-                <div>
-                    <table class="table o_main_table">
-                        <thead>
-                            <tr>
-                                <th>Description</th>
-                                <th>Scope</th>
-                                <th>Added On</th>
-                                <th>Expiration Date</th>
-                                <th/>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <t t-foreach="env.user.api_key_ids" t-as="key">
-                                <tr>
-                                    <td><span t-field="key.name"/></td>
-                                    <td><span t-field="key.scope"/></td>
-                                    <td><span t-field="key.create_date"/></td>
-                                    <td><span t-field="key.expiration_date"/></td>
-                                    <td>
-                                        <i class="oi oi-filled text-danger o_portal_remove_api_key" data-icon="delete" type="button" t-att-id="key.id"/>
-                                    </td>
-                                </tr>
-                            </t>
-                        </tbody>
-                    </table>
-                </div>
-                <div>
-                    <button type="submit" class="btn btn-light o_portal_new_api_key">New API Key</button>
-                </div>
-            </section>
-            <section name="portal_deactivate_account" groups="base.group_portal">
-                <h4>Delete Account</h4>
-                <t t-set="deactivate_error" t-value="get_error(errors, 'deactivate')"/>
-                <button class="btn btn-light" data-bs-toggle="modal"
-                    data-bs-target="#portal_deactivate_account_modal">
-                    Delete Account
-                </button>
-                <div t-attf-class="modal #{'show d-block' if open_deactivate_modal else ''}"
-                    id="portal_deactivate_account_modal" tabindex="-1" role="dialog">
-                    <div class="modal-dialog" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header bg-danger">
-                                <h5 class="modal-title">Are you sure you want to do this?</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                            </div>
-                            <form action="/my/deactivate_account" method="post" class="modal-body"
-                                id="portal_deactivate_account_form">
-                                <div>
-                                    <div class="alert alert-danger"
+                    </section>
+                    <section name="portal_revoke_all_devices_popup" class="border rounded-3 mb-3">
+                        <t t-call="portal.portal_security_header"
+                            section_icon.f="logout"
+                            section_title.translate="Sessions"
+                            section_description.translate="Signed in on a shared or lost device? Log out everywhere.">
+                            <button type="button" class="btn btn-light btn-sm text-nowrap" id="portal_revoke_all_sessions_popup">
+                                Log out from all devices
+                            </button>
+                        </t>
+                    </section>
+                    <section t-if="debug and allow_api_keys" name="portal_api_keys" class="border rounded-3 mb-3 overflow-hidden">
+                        <t t-call="portal.portal_security_header"
+                            section_icon.f="code"
+                            section_title.translate="Developer API Keys"
+                            section_description.translate="Let your scripts and tools connect to your account."
+                            section_doc_url.f="https://www.odoo.com/documentation/latest/developer/reference/external_api.html#api-key">
+                            <button type="button" class="btn btn-light btn-sm text-nowrap o_portal_new_api_key">New API Key</button>
+                        </t>
+                        <ul t-if="env.user.api_key_ids" class="list-group list-group-flush border-top">
+                            <li t-foreach="env.user.api_key_ids" t-as="key" class="list-group-item d-flex align-items-center gap-3 px-3">
+                                <div class="flex-grow-1 min-w-0 small">
+                                    <div class="fw-semibold text-truncate" t-field="key.name"/>
+                                    <div class="opacity-75">
+                                        <span t-field="key.scope"/> · Added <span t-field="key.create_date" t-options="{'widget': 'date'}"/>
+                                        <t t-if="key.expiration_date"> · Expires <span t-field="key.expiration_date" t-options="{'widget': 'date'}"/></t>
+                                    </div>
+                                </div>
+                                <button type="button" class="o_portal_remove_api_key btn btn-link btn-sm text-danger" t-att-id="key.id" title="Delete" aria-label="Delete">
+                                    <i class="oi" data-icon="delete" aria-hidden="true"/>
+                                </button>
+                            </li>
+                        </ul>
+                    </section>
+                    <t t-set="deactivate_error" t-value="get_error(errors, 'deactivate')"/>
+                    <section name="portal_deactivate_account" groups="base.group_portal" class="border rounded-3 mt-4">
+                        <t t-call="portal.portal_security_header"
+                            section_icon.f="person_remove"
+                            section_icon_class.f="text-danger"
+                            section_title.translate="Delete account"
+                            section_description.translate="Permanently disable your account. This can't be undone.">
+                            <button type="button" class="btn btn-outline-danger btn-sm text-nowrap" data-bs-toggle="modal"
+                                data-bs-target="#portal_deactivate_account_modal">
+                                Delete account
+                            </button>
+                        </t>
+                    </section>
+                    <div groups="base.group_portal" t-attf-class="modal #{'show d-block' if open_deactivate_modal else ''}"
+                        id="portal_deactivate_account_modal" tabindex="-1" role="dialog" aria-labelledby="portal_deactivate_account_title">
+                        <div class="modal-dialog modal-dialog-centered" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="portal_deactivate_account_title">Delete your account?</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
+                                </div>
+                                <form action="/my/deactivate_account" method="post" class="modal-body"
+                                    id="portal_deactivate_account_form">
+                                    <div t-if="get_error(errors, 'deactivate.other')" class="alert alert-danger"
                                         t-out="get_error(errors, 'deactivate.other')"/>
-                                    <p class="text-muted">
-                                        Disable your account, preventing any further login.<br/>
-                                        <b>
-                                            <i class="oi text-danger" data-icon="warning"></i>
-                                            This action cannot be undone.
-                                        </b>
+                                    <p class="d-flex gap-2 mb-4">
+                                        <i class="oi text-danger" data-icon="warning" aria-hidden="true"/>
+                                        <span>Disable your account, preventing any further login. <b>This action cannot be undone.</b></span>
                                     </p>
-                                    <hr/>
-                                    <p>1. Enter your password to confirm you own this account</p>
-                                    <input name="password" type="password" autocomplete="current-password" required="1"
-                                        t-attf-class="form-control #{'is-invalid' if deactivate_error == 'password' else ''}"
-                                        placeholder="Password"/>
+                                    <label for="deactivate_password" class="form-label">Enter your password to confirm you own this account</label>
+                                    <input id="deactivate_password" name="password" type="password" required="1" autocomplete="current-password"
+                                        t-attf-class="form-control #{'is-invalid' if deactivate_error == 'password' else ''}"/>
                                     <div t-if="deactivate_error == 'password'" class="invalid-feedback">
                                         Wrong password.
                                     </div>
-                                    <hr/>
-                                    <p>
-                                        2. Confirm you want to delete your account by
-                                        copying down your login (<t t-out="env.user.login"/>).
-                                    </p>
-                                    <input name="validation" type="text" required="1"
+                                    <label for="deactivate_validation" class="form-label mt-3">
+                                        Type your login (<t t-out="env.user.login"/>) to confirm
+                                    </label>
+                                    <input id="deactivate_validation" name="validation" type="text" required="1"
                                         t-attf-class="form-control #{'is-invalid' if deactivate_error == 'validation' else ''}"/>
                                     <div t-if="deactivate_error == 'validation'" class="invalid-feedback">
                                         You should enter "<t t-out="env.user.login"/>" to validate your action.
                                     </div>
-                                    <div class="d-flex flex-row align-items-center">
-                                        <input type="checkbox" name="request_blacklist" id="request_blacklist" checked="1"/>
-                                        <label for="request_blacklist" class="ms-2 mw-100 fw-normal mt-3">
+                                    <div class="form-check mt-3">
+                                        <input type="checkbox" class="form-check-input" name="request_blacklist" id="request_blacklist" checked="1"/>
+                                        <label for="request_blacklist" class="form-check-label">
                                             Put my email and phone in a block list to make sure I'm never contacted again
                                         </label>
                                     </div>
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                </form>
+                                <div class="modal-footer justify-content-start">
+                                    <input type="submit" class="btn btn-danger" form="portal_deactivate_account_form"
+                                        value="Delete account"/>
+                                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                                        Discard
+                                    </button>
                                 </div>
-                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                            </form>
-                            <div class="modal-footer justify-content-start">
-                                <input type="submit" class="btn btn-danger" form="portal_deactivate_account_form"
-                                    value="Delete Account"/>
-                                <button type="button" class="btn" data-bs-dismiss="modal">
-                                    Discard
-                                </button>
                             </div>
                         </div>
                     </div>
                 </div>
-            </section>
-        </div></t>
+            </div>
+        </t>
     </template>
 
     <template id="record_pager" name="Portal Record Pager">
@@ -765,32 +790,12 @@
 
     <template id="portal_sidebar" name="Sidebar">
         <t t-call="portal.portal_layout">
-            <body data-bs-spy="scroll" data-target=".navspy" data-offset="50">
-                <div class="container o_portal_sidebar"></div>
-                <div class="oe_structure mb32" id="oe_structure_portal_sidebar_1"/>
-            </body>
+            <div class="container o_portal_sidebar"></div>
+            <div class="oe_structure mb32" id="oe_structure_portal_sidebar_1"/>
         </t>
     </template>
 
     <template id="side_content">
-        <div t-if="isOffcanvas" class="offcanvas-header justify-content-end">
-            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"/>
-        </div>
-        <div t-attf-class="{{'offcanvas-body' if isOffcanvas else 'mt-3 mw-100'}}">
-            <div class="d-flex justify-content-start align-items-start gap-3 mb-4">
-                <img class="rounded object-fit-cover" t-att-src="image_data_uri(user_id.partner_id.avatar_128)" alt="Contact" width="50" height="50"/>
-                <div class="d-flex flex-column justify-content-center">
-                    <h5 class="mb-0" t-out="user_id.name"/>
-                    <p class="mb-0 text-muted" t-out="user_id.parent_name"/>
-                </div>
-            </div>
-            <div class="o_portal_my_details">
-                <div t-field="user_id.partner_id" t-options='{"widget": "contact", "fields": ["email", "phone", "address"]}'/>
-            </div>
-            <a role="button" href="/my/account" class="btn btn-light w-100 mt-3 text-reset"><i class="oi oi-filled" data-icon="edit"/> Edit information</a>
-            <div name="portal_contact" class="o_my_contact mt-5" t-if="sales_user">
-                <t t-call="portal.portal_contact"/>
-            </div>
-        </div>
+        <!-- Tiles of other modules, which add them to portal_tile_count: a lone one goes beside the contact, several in a row above the cards -->
     </template>
 </odoo>

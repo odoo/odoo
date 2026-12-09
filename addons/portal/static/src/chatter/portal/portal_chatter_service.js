@@ -50,6 +50,12 @@ export class PortalChatterService {
                     rootId: rootEl.getAttribute("id"),
                 }),
                 props,
+                // Without this, Owl destroys the whole app, and the page loses
+                // every interaction along with the chatter
+                onError: (error) => {
+                    root.destroy();
+                    Promise.reject(error);
+                },
             });
             return root.mount(shadow);
         });
