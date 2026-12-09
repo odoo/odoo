@@ -753,3 +753,85 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_tax_withholding')
+
+    def test_invoice_collapsed_sections_composition(self):
+        """ Sections set to 'Hide Composition' are exported as one line per tax group, named after the section.
+
+        Covers: several taxes in one section, a nested subsection, discounts, tax-included prices, a negative section
+        total, the order of the lines and the absence of the product information of the hidden lines.
+        """
+        tax_20 = self.tax_20
+        tax_5_5 = self.percent_tax(5.5)
+        tax_5_5_incl = self.percent_tax(5.5, price_include_override='tax_included')
+        secret_product = self.env['product.product'].create({
+            'name': "[MUST NOT LEAK] SecretBundleComponentXYZ",
+            'default_code': "REF-XYZ-42",
+            'barcode': "1234567890123",
+        })
+        # Names explain what each line tests and what is expected in the exported XML.
+        line_outside = "Outside, 80.00, 20 %"
+        section_a = "[A] Collapsed, multi-tax: 990 / 150 / 100"
+        line_tax_included = "Tax included, 105.5 -> 100"
+        subsection_a1 = "[A.1] Subsection, collapsed"
+        line_nested = "A.1 line, 50.00"
+        section_b = "[B] Not collapsed"
+        line_plain = "B line, 30.00"
+        section_c = "[C] Collapsed, negative"
+        line_credit_positive = "C line, +50.00"
+        line_credit = "C line, -250.00"
+        subsection_b1 = "[B.1] Subsection, collapsed"
+        line_b1 = "B.1 line, 10.00"
+        uom_dozen = self.env.ref('uom.product_uom_dozen')
+        invoice = self._create_invoice(
+            partner_id=self.partner_fr,
+            partner_bank_id=self.recipient_bank,
+            invoice_line_ids=[
+                self._prepare_invoice_line(name=line_outside, price_unit=80.0, tax_ids=tax_20),
+                self._prepare_invoice_line(name=section_a, display_type='line_section', collapse_composition=True, price_unit=0.0),
+                self._prepare_invoice_line(product_id=secret_product, price_unit=640.0, tax_ids=tax_20, product_uom_id=uom_dozen),
+                self._prepare_invoice_line(product_id=secret_product, price_unit=35.0, quantity=6, tax_ids=tax_20),
+                self._prepare_invoice_line(product_id=secret_product, price_unit=150.0, tax_ids=tax_5_5),
+                self._prepare_invoice_line(product_id=secret_product, price_unit=100.0, discount=10.0, tax_ids=tax_20),
+                self._prepare_invoice_line(name=line_tax_included, price_unit=105.5, tax_ids=tax_5_5_incl),
+                self._prepare_invoice_line(name=subsection_a1, display_type='line_subsection', collapse_composition=True, price_unit=0.0),
+                self._prepare_invoice_line(name=line_nested, price_unit=50.0, tax_ids=tax_20),
+                self._prepare_invoice_line(name=section_b, display_type='line_section', collapse_composition=False, price_unit=0.0),
+                self._prepare_invoice_line(name=line_plain, price_unit=30.0, tax_ids=tax_20),
+                self._prepare_invoice_line(name=subsection_b1, display_type='line_subsection', collapse_composition=True, price_unit=0.0),
+                self._prepare_invoice_line(name=line_b1, price_unit=10.0, tax_ids=tax_20),
+                self._prepare_invoice_line(name=section_c, display_type='line_section', collapse_composition=True, price_unit=0.0),
+                self._prepare_invoice_line(name=line_credit_positive, price_unit=50.0, tax_ids=tax_20),
+                self._prepare_invoice_line(name=line_credit, price_unit=-250.0, tax_ids=tax_20),
+            ],
+            post=True,
+        )
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_collapsed_sections_composition')
+
+        expected_lines = [
+            # (name, quantity, net price, VAT rate, line total)
+            (line_outside, 1.0, 80.0, 20.0, 80.0),
+            (section_a, 1.0, 990.0, 20.0, 990.0),  # 640 + 6 x 35 + 90 (discounted) + 50 (nested)
+            (section_a, 1.0, 150.0, 5.5, 150.0),
+            (section_a, 1.0, 100.0, 5.5, 100.0),  # tax included 105.5 -> 100 excluding tax
+            (line_plain, 1.0, 30.0, 20.0, 30.0),
+            (subsection_b1, 1.0, 10.0, 20.0, 10.0),
+            (section_c, -1.0, 200.0, 20.0, -200.0),  # negative group net: quantity flipped, price kept positive
+        ]
+
+        xml_tree = etree.fromstring(invoice.ubl_cii_xml_id.raw)
+        lines = xml_tree.findall('.//{*}IncludedSupplyChainTradeLineItem')
+        self.assertEqual(self._get_cii_lines_values(xml_tree), expected_lines)
+        # The merged lines use the default unit, not the one of their first hidden line.
+        self.assertEqual(
+            [line.find('{*}SpecifiedLineTradeDelivery/{*}BilledQuantity').get('unitCode') for line in lines],
+            ['C62'] * len(expected_lines),
+        )
+        # The product of the hidden lines must not leak anywhere in the document.
+        for secret in ("SecretBundleComponentXYZ", "REF-XYZ-42", "1234567890123"):
+            self.assertNotIn(secret, invoice.ubl_cii_xml_id.raw.decode())
+
+        header = xml_tree.find('.//{*}ApplicableHeaderTradeSettlement/{*}SpecifiedTradeSettlementHeaderMonetarySummation')
+        self.assertEqual(float(header.findtext('{*}LineTotalAmount')), 1160.0)
+        self.assertEqual(float(header.findtext('{*}TaxBasisTotalAmount')), invoice.amount_untaxed)
+        self.assertEqual(float(header.findtext('{*}GrandTotalAmount')), invoice.amount_total)

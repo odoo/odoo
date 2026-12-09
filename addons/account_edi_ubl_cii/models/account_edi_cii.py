@@ -38,6 +38,7 @@ class AccountEdiCii(models.AbstractModel):
 
         vals['base_lines'], vals['tax_lines'] = invoice._get_rounded_base_and_tax_lines()
 
+        self._cii_collapse_base_lines_composition(vals)
         self._turn_price_unit_positive(vals)
         self._cii_extract_cash_rounding_lines(vals)
         self._cii_extract_early_pay_discount_lines(vals)
@@ -168,6 +169,47 @@ class AccountEdiCii(models.AbstractModel):
         base_lines = vals['base_lines']
         vals['base_lines'] = [base_line for base_line in base_lines if base_line['special_type'] != 'early_payment']
         vals['early_payment_discount_lines'] = [base_line for base_line in base_lines if base_line['special_type'] == 'early_payment']
+
+    def _cii_collapse_base_lines_composition(self, vals):
+        """ Collapse the base_lines of the sections/subsections flagged with 'collapse_composition'.
+
+        Same as the UBL formats: the lines below such a section are replaced by one line named after the section,
+        holding the sum of the lines sharing the same taxes (one line per tax group).
+
+        :param vals: Some custom data.
+        """
+        def get_collapsing_section(base_line):
+            invoice_line = base_line['record']
+            if not isinstance(invoice_line, models.Model):
+                return None
+            collapsing_section = None
+            section = invoice_line.parent_id
+            while section:
+                if section.collapse_composition:
+                    collapsing_section = section
+                section = section.parent_id
+            return collapsing_section
+
+        def grouping_function(base_line):
+            return {'_collapsing_section': get_collapsing_section(base_line)}
+
+        def aggregate_function(target_base_line, base_line):
+            target_base_line['name'] = target_base_line['_collapsing_section'].name
+            target_base_line['product_id'] = self.env['product.product']
+            target_base_line['product_uom_id'] = self.env['uom.uom']
+            # The hidden lines may have different billing periods: the collapsed line has none.
+            target_base_line['deferred_start_date'] = None
+            target_base_line['deferred_end_date'] = None
+
+        def filter_function(base_line):
+            return bool(get_collapsing_section(base_line))
+
+        vals['base_lines'] = self.env['account.tax']._reduce_base_lines_with_grouping_function(
+            base_lines=vals['base_lines'],
+            grouping_function=grouping_function,
+            aggregate_function=aggregate_function,
+            filter_function=filter_function,
+        )
 
     # ----------------------------------------------------------------------------
     # EXPORT : build nodes
