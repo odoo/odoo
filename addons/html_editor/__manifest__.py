@@ -96,7 +96,6 @@ This addon provides an extensible, maintainable editor.
             ('include', 'web._assets_frontend_helpers'),
             'web/static/src/scss/pre_variables.scss',
             'web/static/lib/bootstrap/scss/_variables.scss',
-            'web/static/lib/bootstrap/scss/_variables-dark.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
             ('include', 'html_editor.assets_editor'),
             # html_editor.assets_media_dialog

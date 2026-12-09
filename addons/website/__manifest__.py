@@ -491,7 +491,6 @@
             ('include', 'web._assets_helpers'),
             'web/static/src/scss/pre_variables.scss',
             'web/static/lib/bootstrap/scss/_variables.scss',
-            'web/static/lib/bootstrap/scss/_variables-dark.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
             'website/static/src/components/resource_editor/**/*',
             'website/static/src/components/edit_head_body_dialog/edit_head_body_dialog.js',
