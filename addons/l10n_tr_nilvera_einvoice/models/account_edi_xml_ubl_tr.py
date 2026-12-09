@@ -427,7 +427,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
             precision = currency_id.decimal_places
             tax_amount = 0
             tax_subtotals = []
-            for percent_return, subtotal in subtotal_aggregates.items():
+            for sequence, (percent_return, subtotal) in enumerate(subtotal_aggregates.items(), start=1):
                 tax_amount += subtotal["tax_amount"]
                 tax_subtotals.append(
                     {
@@ -445,6 +445,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
                             ),
                             "currencyID": currency_name,
                         },
+                        "cbc:CalculationSequenceNumeric": {"_text": sequence},
                         "cbc:Percent": {
                             "_text": percent_return,
                         },
@@ -557,6 +558,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
                         ),
                         "currencyID": currency_name,
                     },
+                    "cbc:CalculationSequenceNumeric": {"_text": 1},
                     "cbc:Percent": {
                         "_text": percent_return,
                     },
@@ -827,6 +829,15 @@ class AccountEdiXmlUblTr(models.AbstractModel):
             return 'IHRACAT'
         return 'TEMELFATURA' if is_einvoice else 'EARSIVFATURA'
 
+    def _get_tax_total_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_20
+        tax_total_node = super()._get_tax_total_node(vals)
+        # Credit notes are sent as Invoice documents (IADE) with the TrInvoice template too
+        if vals['document_type'] in {'invoice', 'credit_note'}:
+            for sequence, tax_subtotal_node in enumerate(tax_total_node['cac:TaxSubtotal'], start=1):
+                tax_subtotal_node['cbc:CalculationSequenceNumeric'] = {'_text': sequence}
+        return tax_total_node
+
     @api.model
     def _get_withholding_tax_total_node(self, vals):
         """Build the TaxTotal node for withholding taxes in TR E-Invoicing.
@@ -842,6 +853,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         precision = vals['currency_dp']
         sign = vals.get('sign', 1)
         is_withholding = vals.get('withholding')
+        is_invoice = vals['document_type'] in {'invoice', 'credit_note'}
 
         def get_tax_amount_total():
             """Compute total tax amount depending on whether it is withholding."""
@@ -880,10 +892,13 @@ class AccountEdiXmlUblTr(models.AbstractModel):
                         # The percentatge can't be a float as it is expected to return as an integer
                         '_text': grouping_key['percent_withheld'] if is_withholding else grouping_key['amount'],
                     },
+                    'cbc:CalculationSequenceNumeric': {'_text': sequence} if is_invoice else None,
                     'cac:TaxCategory': self._get_tax_category_node({**vals, 'grouping_key': grouping_key}),
                 }
-                for grouping_key, details in aggregated_tax_details.items()
-                if grouping_key
+                for sequence, (grouping_key, details) in enumerate(
+                    ((grouping_key, details) for grouping_key, details in aggregated_tax_details.items() if grouping_key),
+                    start=1,
+                )
             ],
         }
 
