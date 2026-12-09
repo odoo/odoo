@@ -7,7 +7,34 @@
         <field name="country_id" ref="base.jp"/>
         <field name="availability_condition">country</field>
         <field name="use_sections" eval="True"/>
-        <field name="section_report_ids" eval="[(6, 0, [ref('l10n_jp.l10n_jp_form_accumulation'), ref('l10n_jp.l10n_jp_schedule_1_3_accumulation'), ref('l10n_jp.l10n_jp_schedule_2_3_accumulation'), ref('l10n_jp.l10n_jp_schedule_4_3_accumulation'), ref('l10n_jp.l10n_jp_schedule_5_3_accumulation')])]"/>
+        <field name="section_line_ids">
+            <record id="l10n_jp_jct_return_accumulation_line_form" model="account.report.section.line">
+                <field name="sequence">10</field>
+                <field name="section_report_id" ref="l10n_jp.l10n_jp_form_accumulation"/>
+            </record>
+            <record id="l10n_jp_jct_return_accumulation_line_schedules" model="account.report.section.line">
+                <field name="sequence">20</field>
+                <field name="line_type">group</field>
+                <field name="name">Schedules</field>
+                <field name="name@ja_JP">付表</field>
+            </record>
+            <record id="l10n_jp_jct_return_accumulation_line_schedule_1_3" model="account.report.section.line">
+                <field name="sequence">30</field>
+                <field name="section_report_id" ref="l10n_jp.l10n_jp_schedule_1_3_accumulation"/>
+            </record>
+            <record id="l10n_jp_jct_return_accumulation_line_schedule_2_3" model="account.report.section.line">
+                <field name="sequence">40</field>
+                <field name="section_report_id" ref="l10n_jp.l10n_jp_schedule_2_3_accumulation"/>
+            </record>
+            <record id="l10n_jp_jct_return_accumulation_line_schedule_4_3" model="account.report.section.line">
+                <field name="sequence">50</field>
+                <field name="section_report_id" ref="l10n_jp.l10n_jp_schedule_4_3_accumulation"/>
+            </record>
+            <record id="l10n_jp_jct_return_accumulation_line_schedule_5_3" model="account.report.section.line">
+                <field name="sequence">60</field>
+                <field name="section_report_id" ref="l10n_jp.l10n_jp_schedule_5_3_accumulation"/>
+            </record>
+        </field>
         <field name="column_ids">
             <record id="l10n_jp_jct_return_accumulation_col_balance" model="account.report.column">
                 <field name="name">Amount</field>
@@ -24,7 +51,34 @@
         <field name="country_id" ref="base.jp"/>
         <field name="availability_condition">country</field>
         <field name="use_sections" eval="True"/>
-        <field name="section_report_ids" eval="[(6, 0, [ref('l10n_jp.l10n_jp_form_deduction'), ref('l10n_jp.l10n_jp_schedule_1_3_deduction'), ref('l10n_jp.l10n_jp_schedule_2_3_deduction'), ref('l10n_jp.l10n_jp_schedule_4_3_deduction'), ref('l10n_jp.l10n_jp_schedule_5_3_deduction')])]"/>
+        <field name="section_line_ids">
+            <record id="l10n_jp_jct_return_deduction_line_form" model="account.report.section.line">
+                <field name="sequence">10</field>
+                <field name="section_report_id" ref="l10n_jp.l10n_jp_form_deduction"/>
+            </record>
+            <record id="l10n_jp_jct_return_deduction_line_schedules" model="account.report.section.line">
+                <field name="sequence">20</field>
+                <field name="line_type">group</field>
+                <field name="name">Schedules</field>
+                <field name="name@ja_JP">付表</field>
+            </record>
+            <record id="l10n_jp_jct_return_deduction_line_schedule_1_3" model="account.report.section.line">
+                <field name="sequence">30</field>
+                <field name="section_report_id" ref="l10n_jp.l10n_jp_schedule_1_3_deduction"/>
+            </record>
+            <record id="l10n_jp_jct_return_deduction_line_schedule_2_3" model="account.report.section.line">
+                <field name="sequence">40</field>
+                <field name="section_report_id" ref="l10n_jp.l10n_jp_schedule_2_3_deduction"/>
+            </record>
+            <record id="l10n_jp_jct_return_deduction_line_schedule_4_3" model="account.report.section.line">
+                <field name="sequence">50</field>
+                <field name="section_report_id" ref="l10n_jp.l10n_jp_schedule_4_3_deduction"/>
+            </record>
+            <record id="l10n_jp_jct_return_deduction_line_schedule_5_3" model="account.report.section.line">
+                <field name="sequence">60</field>
+                <field name="section_report_id" ref="l10n_jp.l10n_jp_schedule_5_3_deduction"/>
+            </record>
+        </field>
         <field name="column_ids">
             <record id="l10n_jp_jct_return_deduction_col_balance" model="account.report.column">
                 <field name="name">Amount</field>
