@@ -24,11 +24,11 @@ describe.current.tags("desktop");
 const ORDER = { id: 7 };
 const OTHER_ORDER = { id: 8 };
 
-// How long an order snoozed on another device doesn't notify
+// How long a snooze from another device is kept, unused
 const SNOOZED_ORDER_DELAY = 5 * 60 * 1000;
 
 // Relayed after the checked messages: once it is, they would have been.
-const DONE = { type: "text", text: "Done" };
+const DONE = { type: "log", text: "Done" };
 
 /**
  * Replaces the sound and the notifications of the device synchronisation by
@@ -110,6 +110,9 @@ describe("order notifications", () => {
         await waitUntil(() => relay.sent.length);
         expect(snoozesSent(pc)).toEqual([]);
         expect(relay.sent.map(({ message }) => message)).toEqual([DONE]);
+        // Not remembered: a change of the order notifies again.
+        notify(deviceSync, ORDER);
+        expect([...state.open]).toEqual([ORDER.id]);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
@@ -121,7 +124,7 @@ describe("order notifications", () => {
         const state = fakeNotifications(deviceSync);
         notify(deviceSync, ORDER);
         await receiveRelay(webrtc, {
-            from: T2,
+            sender: T2,
             message: { type: "snooze", orderId: OTHER_ORDER.id },
         });
         expect([...state.open]).toEqual([ORDER.id]);
@@ -135,41 +138,42 @@ describe("order notifications", () => {
         const { deviceSync, configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         const snoozed = [];
-        patch(deviceSync, { snoozeNotification: (orderId) => snoozed.push(orderId) });
+        patch(deviceSync, { rememberSnoozedOrder: (orderId) => snoozed.push(orderId) });
         for (const orderId of [String(ORDER.id), 7.5, null, undefined, ORDER.id]) {
-            await receiveRelay(webrtc, { from: T2, message: { type: "snooze", orderId } });
+            await receiveRelay(webrtc, { sender: T2, message: { type: "snooze", orderId } });
         }
         // Only the last one is an order id.
         expect(snoozed).toEqual([ORDER.id]);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    test("doesn't notify an order snoozed on another device before it arrived here", async () => {
+    test("skips once an order snoozed on another device before it notified here", async () => {
         // The snooze came before this device synced the order.
         setupWebrtc();
         const { deviceSync, configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         const state = fakeNotifications(deviceSync);
-        await receiveRelay(webrtc, { from: T2, message: { type: "snooze", orderId: ORDER.id } });
+        await receiveRelay(webrtc, { sender: T2, message: { type: "snooze", orderId: ORDER.id } });
         notify(deviceSync, ORDER);
         expect([...state.open]).toEqual([]);
         expect(state.playing).toBe(null);
         // The other orders still notify.
         notify(deviceSync, OTHER_ORDER);
         expect([...state.open]).toEqual([OTHER_ORDER.id]);
+        // Skipped once: a change of the order notifies again.
+        notify(deviceSync, ORDER);
+        expect([...state.open]).toEqual([OTHER_ORDER.id, ORDER.id]);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    test("notifies a snoozed order again 5 minutes after the snooze", async () => {
+    test("forgets a snooze still unused 5 minutes after it", async () => {
+        // E.g. a second snooze of an order already closed here.
         setupWebrtc();
         const { deviceSync, configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         const state = fakeNotifications(deviceSync);
-        await receiveRelay(webrtc, { from: T2, message: { type: "snooze", orderId: ORDER.id } });
-        await advanceTime(SNOOZED_ORDER_DELAY - MARGIN);
-        notify(deviceSync, ORDER);
-        expect([...state.open]).toEqual([]);
-        await advanceTime(MARGIN);
+        await receiveRelay(webrtc, { sender: T2, message: { type: "snooze", orderId: ORDER.id } });
+        await advanceTime(SNOOZED_ORDER_DELAY);
         notify(deviceSync, ORDER);
         expect([...state.open]).toEqual([ORDER.id]);
     });
@@ -180,9 +184,9 @@ describe("order notifications", () => {
         await expect.waitForSteps(["announce to all"]);
         const state = fakeNotifications(deviceSync);
         const snooze = { type: "snooze", orderId: ORDER.id };
-        await receiveRelay(webrtc, { from: T2, message: snooze });
+        await receiveRelay(webrtc, { sender: T2, message: snooze });
         await advanceTime(SNOOZED_ORDER_DELAY - MARGIN);
-        await receiveRelay(webrtc, { from: T2, message: snooze });
+        await receiveRelay(webrtc, { sender: T2, message: snooze });
         await advanceTime(MARGIN);
         notify(deviceSync, ORDER);
         expect([...state.open]).toEqual([]);

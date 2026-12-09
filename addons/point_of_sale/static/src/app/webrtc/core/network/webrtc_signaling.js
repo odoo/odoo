@@ -54,9 +54,9 @@ export class WebRtcSignaling {
      */
     async send(message) {
         await this.post({ ...message, from: this.getId() });
-        const to = message.to ? this.logger.shortId(message.to) : "all";
+        const toAll = message.to ? "" : " to all";
         const description = this.logger.describeSignal(message);
-        this.logger.log("signal", `sent ${description} to ${to}`, message.to);
+        this.logger.log("signal", `sent ${description}${toAll}`, message.to);
     }
 
     /**
@@ -80,10 +80,9 @@ export class WebRtcSignaling {
         if (message.from === id || (message.to && message.to !== id)) {
             return;
         }
-        const from = this.logger.shortId(message.from);
         const toAll = message.to ? "" : " to all";
         const description = this.logger.describeSignal(message);
-        this.logger.log("signal", `received ${description} from ${from}${toAll}`, message.from);
+        this.logger.log("signal", `received ${description}${toAll}`, message.from);
         this.onSignal(message);
     }
 }

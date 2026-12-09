@@ -6,9 +6,8 @@ import {
 } from "@point_of_sale/app/webrtc/networks/customer_display/webrtc_customer_display_utils";
 
 /**
- * The signaling messages between a terminal and its customer displays. The
- * server sets the `role` of the sender from the route it used: a device
- * ignores the messages of its own role.
+ * The signaling messages between a terminal and its customer displays: the
+ * server sets the sender's `role` from its route, a device ignores its own.
  */
 export class WebRtcCustomerDisplaySignaling extends WebRtcSignaling {
     configId = null;
@@ -31,13 +30,13 @@ export class WebRtcCustomerDisplaySignaling extends WebRtcSignaling {
 
     post(message) {
         if (this.role === "terminal") {
-            return rpc("/pos/webrtc/customer_display/signal", {
+            return rpc("/pos/webrtc/customer_display_terminal/signal", {
                 config_id: this.configId,
                 identifier: this.identifier,
                 message,
             });
         }
-        return rpc("/pos_customer_display/webrtc/signal", {
+        return rpc("/pos/webrtc/customer_display/signal", {
             config_id: this.configId,
             identifier: this.identifier,
             access_token: this.accessToken,

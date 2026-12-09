@@ -17,7 +17,7 @@ export function customerDisplayChannel(accessToken) {
  * @returns {string}
  */
 export function customerDisplaySignalType(accessToken, identifier) {
-    return `${accessToken}-CUSTOMER_DISPLAY_WEBRTC_SIGNAL-${identifier}`;
+    return `${accessToken}-WEBRTC_CUSTOMER_DISPLAY_SIGNAL-${identifier}`;
 }
 
 /**
@@ -28,5 +28,5 @@ export function customerDisplaySignalType(accessToken, identifier) {
  * @returns {string}
  */
 export function customerDisplayRelayType(accessToken, identifier) {
-    return `${accessToken}-CUSTOMER_DISPLAY_WEBRTC_RELAY-${identifier}`;
+    return `${accessToken}-WEBRTC_CUSTOMER_DISPLAY_RELAY-${identifier}`;
 }

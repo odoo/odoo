@@ -38,9 +38,13 @@ export default class DevicesSynchronisation {
         // Connect websocket to receive synchronisation notification
         this.pos.data.connectWebSocket("SYNCHRONISATION", this.collect.bind(this));
         this.pos.configNetwork.addMessageHandler("snooze", ({ orderId }) => {
-            if (Number.isInteger(orderId)) {
-                this.rememberSnoozedOrder(orderId);
+            if (!Number.isInteger(orderId)) {
+                return;
+            }
+            if (this.orderNotifications.has(orderId)) {
                 this.snoozeNotification(orderId);
+            } else {
+                this.rememberSnoozedOrder(orderId);
             }
         });
     }
@@ -50,7 +54,12 @@ export default class DevicesSynchronisation {
      * @param {Object} order - The order object received from another device.
      */
     displayNotification(order, { message, name, onClick }, sound = "order-receive-tone") {
-        if (this.orderNotifications.has(order.id) || this.snoozedOrders.has(order.id)) {
+        if (this.orderNotifications.has(order.id)) {
+            return;
+        }
+        if (this.snoozedOrders.has(order.id)) {
+            clearTimeout(this.snoozedOrders.get(order.id));
+            this.snoozedOrders.delete(order.id);
             return;
         }
         if (!this.activeSound) {
@@ -67,8 +76,8 @@ export default class DevicesSynchronisation {
     }
 
     /**
-     * Keeps the order `orderId`, snoozed on another device, from notifying
-     * here for `SNOOZED_ORDER_DELAY`.
+     * Skips the next notification of the order `orderId`, snoozed on another
+     * device before it notified here, within `SNOOZED_ORDER_DELAY`.
      *
      * @param {number} orderId
      */

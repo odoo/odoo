@@ -14,19 +14,15 @@ export class CustomerDisplayPlugin extends Plugin {
     setup() {
         this.currentTheme = new URLSearchParams(location.search).get("theme") || "light";
         this.lastUpdate = { from: null, sequence: 0 };
+        this.network.addMessageHandler("customer_display_update", (message, from) =>
+            this._onUpdateMessage(message, from)
+        );
     }
 
     /**
      * Joins the network of the terminal of this display.
      */
-    init() {
-        if (this.initialized) {
-            return;
-        }
-        this.initialized = true;
-        this.network.addMessageHandler("customer_display_update", (message, from) =>
-            this._onUpdateMessage(message, from)
-        );
+    startWebRtcNetwork() {
         this.network.start({
             configId: session.config_id,
             identifier: session.identifier,

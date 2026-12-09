@@ -4,8 +4,8 @@ import re
 from odoo import models
 
 # WebRTC signaling channel
-WEBRTC_CHANNEL_PREFIX = "pos.config_webrtc_"
-WEBRTC_CHANNEL_REGEX = re.compile(rf"^{re.escape(WEBRTC_CHANNEL_PREFIX)}(\d+)$")
+WEBRTC_CONFIG_CHANNEL_PREFIX = "pos.config_webrtc_"
+WEBRTC_CONFIG_CHANNEL_REGEX = re.compile(rf"^{re.escape(WEBRTC_CONFIG_CHANNEL_PREFIX)}(\d+)$")
 
 
 class IrWebsocket(models.AbstractModel):
@@ -16,8 +16,8 @@ class IrWebsocket(models.AbstractModel):
         config_ids = set()
         other_channels = []
         for channel in channels:
-            if isinstance(channel, str) and channel.startswith(WEBRTC_CHANNEL_PREFIX):
-                if match := WEBRTC_CHANNEL_REGEX.match(channel):
+            if isinstance(channel, str) and channel.startswith(WEBRTC_CONFIG_CHANNEL_PREFIX):
+                if match := WEBRTC_CONFIG_CHANNEL_REGEX.match(channel):
                     config_ids.add(int(match[1]))
             else:
                 other_channels.append(channel)

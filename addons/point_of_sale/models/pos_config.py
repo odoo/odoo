@@ -1502,63 +1502,56 @@ class PosConfig(models.Model):
 
         return rounding_method
 
-    def _webrtc_signal(self, message, sender_tag):
+    def _webrtc_config_signal(self, message, sender_tag):
         """ Relay a WebRTC signaling message to the devices of the config, through the bus.
-
-        :param sender_tag: tag of the sender's session (see `_get_webrtc_session_tag`)
-        """
+        `sender_tag` is the tag of the sender's session (see `_get_webrtc_session_tag`). """
         self.ensure_one()
         if not self._is_valid_webrtc_signal(message):
             raise ValidationError(self.env._("Invalid WebRTC signaling message."))
-        if not message["from"].endswith(f".{sender_tag}"):
-            raise AccessError(self.env._("This WebRTC device id belongs to another session."))
+        self._check_webrtc_sender(message["from"], sender_tag)
 
-        self._webrtc_sendone("WEBRTC_SIGNAL", message)
+        self._webrtc_config_sendone("WEBRTC_CONFIG_SIGNAL", message)
 
-    def _webrtc_relay(self, sender, message, exclude, sender_tag):
+    def _webrtc_config_relay(self, sender, message, exclude, sender_tag):
         """ Relay a message between devices to the devices of the config, through the bus.
         The devices in `exclude` already received it over WebRTC and ignore it. """
         self.ensure_one()
         if not self._is_valid_webrtc_relay(sender, message, exclude):
             raise ValidationError(self.env._("Invalid WebRTC relay message."))
-        if not sender.endswith(f".{sender_tag}"):
-            raise AccessError(self.env._("This WebRTC device id belongs to another session."))
+        self._check_webrtc_sender(sender, sender_tag)
 
-        self._webrtc_sendone("WEBRTC_RELAY", {"from": sender, "message": message, "exclude": exclude})
+        self._webrtc_config_sendone("WEBRTC_CONFIG_RELAY", {"sender": sender, "message": message, "exclude": exclude})
 
     def _webrtc_customer_display_signal(self, identifier, message, role, sender_tag=None):
-        """ Relay a WebRTC signaling message between the terminal `identifier` and its customer
-        displays, on the bus channel of the access token.
-
-        :param role: "terminal" or "customer_display", given by the route of the sender
-        :param sender_tag: tag of a terminal's session (see `_get_webrtc_session_tag`)
-        """
+        """ Relay a WebRTC signaling message between the terminal `identifier` and its customer displays.
+        `role` ("terminal" or "customer_display") comes from the sender's route; only terminals give `sender_tag`. """
         self.ensure_one()
         if not self._is_webrtc_device_id(identifier) or not self._is_valid_webrtc_signal(message):
             raise ValidationError(self.env._("Invalid WebRTC signaling message."))
-        if sender_tag and not message["from"].endswith(f".{sender_tag}"):
-            raise AccessError(self.env._("This WebRTC device id belongs to another session."))
+        if sender_tag:
+            self._check_webrtc_sender(message["from"], sender_tag)
 
-        self._notify(f"CUSTOMER_DISPLAY_WEBRTC_SIGNAL-{identifier}", {**message, "role": role})
+        self._notify(f"WEBRTC_CUSTOMER_DISPLAY_SIGNAL-{identifier}", {**message, "role": role})
 
     def _webrtc_customer_display_relay(self, identifier, sender, message, exclude, sender_tag):
-        """ Relay a message from the terminal `identifier` to its customer displays not in
-        `exclude`, on the bus channel of the access token.
-
-        :param sender_tag: tag of the terminal's session (see `_get_webrtc_session_tag`)
-        """
+        """ Relay a message from the terminal `identifier` to its customer displays not in `exclude`,
+        on the bus channel of the access token. """
         self.ensure_one()
         if not self._is_webrtc_device_id(identifier) or not self._is_valid_webrtc_relay(sender, message, exclude):
             raise ValidationError(self.env._("Invalid WebRTC relay message."))
-        if not sender.endswith(f".{sender_tag}"):
-            raise AccessError(self.env._("This WebRTC device id belongs to another session."))
+        self._check_webrtc_sender(sender, sender_tag)
 
-        self._notify(f"CUSTOMER_DISPLAY_WEBRTC_RELAY-{identifier}", {"from": sender, "message": message, "exclude": exclude})
+        self._notify(f"WEBRTC_CUSTOMER_DISPLAY_RELAY-{identifier}", {"sender": sender, "message": message, "exclude": exclude})
 
-    def _webrtc_sendone(self, notification_type, payload):
-        """ Send `payload` to the devices of the config on its WebRTC bus channel. """
+    def _webrtc_config_sendone(self, notification_type, payload):
         self.ensure_one()
         self.env["bus.bus"]._sendone((self, "webrtc"), f"{notification_type}-{self.id}", payload)
+
+    @api.model
+    def _check_webrtc_sender(self, device_id, sender_tag):
+        """ Raise if the WebRTC device id `device_id` doesn't belong to the session tagged `sender_tag`. """
+        if not device_id.endswith(f".{sender_tag}"):
+            raise AccessError(self.env._("This WebRTC device id belongs to another session."))
 
     @api.model
     def _is_valid_webrtc_relay(self, sender, message, exclude):

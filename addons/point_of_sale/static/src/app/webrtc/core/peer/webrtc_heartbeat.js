@@ -13,7 +13,7 @@ export class WebRtcHeartbeat {
     /**
      * @param {Object} params
      * @param {string} params.id - id of the other device
-     * @param {import("./logs/webrtc_logger").WebRtcLogger} params.logger
+     * @param {import("@point_of_sale/app/webrtc/logs/webrtc_logger").WebRtcLogger} params.logger
      * @param {(channel: RTCDataChannel) => boolean} params.isCurrent - the
      *  channel is still the one of the open connection
      * @param {() => void} params.onSilent - nothing received for `HEARTBEAT_TIMEOUT`
@@ -23,9 +23,6 @@ export class WebRtcHeartbeat {
     }
 
     /**
-     * Pings the other device regularly, and reports it silent if nothing is
-     * received for `HEARTBEAT_TIMEOUT`.
-     *
      * @param {RTCDataChannel} channel
      */
     start(channel) {
@@ -72,9 +69,6 @@ export class WebRtcHeartbeat {
         }
     }
 
-    /**
-     * Stops pinging the other device and watching its silence.
-     */
     stop() {
         clearInterval(this.pingTimer);
         clearTimeout(this.silenceTimer);

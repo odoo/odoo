@@ -108,8 +108,8 @@ export const definePosModels = () => {
         (modelClass) => !posModelNames.includes(modelClass.prototype.constructor._name)
     );
     onRpc("/pos/ping", () => {});
-    onRpc("/pos/webrtc/signal", () => {});
+    onRpc("/pos/webrtc/config/signal", () => {});
+    onRpc("/pos/webrtc/customer_display_terminal/signal", () => {});
     onRpc("/pos/webrtc/customer_display/signal", () => {});
-    onRpc("/pos_customer_display/webrtc/signal", () => {});
     defineModels([...modelsFromMail, ...hootPosModels]);
 };
