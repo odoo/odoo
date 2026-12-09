@@ -450,8 +450,9 @@ class IrFieldsConverter(models.AbstractModel):
         # Cache translations so they don't have to be reloaded from scratch on
         # every row of the file
         tnx_cache = self._cr.cache.setdefault(self._name, {})
-        if src in tnx_cache:
-            return tnx_cache[src]
+        cache_key = (field.model_name, field.name, src)
+        if cache_key in tnx_cache:
+            return tnx_cache[cache_key]
 
         values = OrderedSet()
         self.env['ir.model.fields.selection'].flush_model()
@@ -466,7 +467,7 @@ class IrFieldsConverter(models.AbstractModel):
             name.pop('en_US')
             values.update(name.values())
 
-        result = tnx_cache[src] = list(values)
+        result = tnx_cache[cache_key] = list(values)
         return result
 
     @api.model
