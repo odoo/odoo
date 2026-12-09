@@ -38,6 +38,13 @@ export class Settings extends Record {
     // Video settings
     backgroundBlurAmount = this.localStorage(10);
     /**
+     * Data URL of the image replacing the video background when `useBlur` is enabled. Empty to
+     * blur the background instead.
+     */
+    backgroundImage = this.localStorage("");
+    /** Data URL of the last image uploaded by the user, offered next to the company backgrounds. */
+    customBackgroundImage = this.localStorage("");
+    /**
      * Chosen meeting grid layout, persisted across meetings. Holds every
      * {@link import("@mail/discuss/call/common/call_layout").CallLayout} except "discuss" (which
      * exits fullscreen instead of being persisted).
