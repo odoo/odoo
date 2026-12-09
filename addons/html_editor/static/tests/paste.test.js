@@ -3885,6 +3885,17 @@ describe("youtube video", () => {
                 `<p>*should not disappear*<a href="${url}">${url}</a>[]</p>`
             );
         });
+
+        test("should paste a youtube URL as link without opening the powerbox on ctrl+shift+v", async () => {
+            const { el, editor } = await setupEditor("<p>ab[]cd</p>", { config });
+            await dispatch(editor.editable, "keydown", { key: "V", ctrlKey: true, shiftKey: true });
+            pasteText(editor, videoUrl);
+            await animationFrame();
+            await expectElementCount(".o-we-powerbox", 0);
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                `<p>ab<a href="${videoUrl}">${videoUrl}</a>[]cd</p>`
+            );
+        });
     });
 
     describe("range not collapsed", () => {
