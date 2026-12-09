@@ -12,7 +12,7 @@
                 bottomSheet="false"
             >
                 <div class="d-flex w-100">
-                    <div class="form-control d-print-contents d-flex align-items-center py-1 border-end-0 rounded-end-0" role="search" aria-autocomplete="list">
+                    <div class="form-control d-print-contents d-flex align-items-center py-1" role="search" aria-autocomplete="list">
                         <i class="d-print-none oi me-2" data-icon="search" aria-hidden="true"/>
                         <div class="d-flex flex-grow-1 flex-wrap gap-1 mw-100">
                             <t t-call="web.OfflineSearchBar.Facets" facets="this.currentSearch().facets"/>
@@ -23,7 +23,7 @@
                                 <i class="oi small" data-icon="close"/>
                             </div>
                             <input type="text"
-                                class="o_input d-print-none flex-grow-1 w-auto border-0"
+                                class="o_searchview_input o_input d-print-none flex-grow-1 w-auto border-0"
                                 accesskey="Q"
                                 placeholder="Search..."
                                 role="searchbox"
@@ -34,13 +34,6 @@
                             />
                         </div>
                     </div>
-                    <button
-                        class="o_searchview_dropdown_toggler dropdown-toggle d-print-none btn btn-outline-secondary rounded-start-0"
-                        data-hotkey="shift+q"
-                        title="Toggle Search Panel"
-                        t-att-disabled="this.isSearchMenuDisabled"
-                        data-available-offline=""
-                    />
                 </div>
                 <t t-set-slot="content">
                     <DropdownItem t-foreach="this.state.searches.slice(0, this.state.limit)" t-as="search" t-key="search_index"

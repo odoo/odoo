@@ -4,7 +4,7 @@ import { stepUtils } from "@web_tour/tour_utils";
 function changeFilter(filterName) {
     return [
         {
-            trigger: ".o_control_panel_actions .o_searchview_dropdown_toggler",
+            trigger: ".o_control_panel_actions .o_searchview_input",
             content: "open searchview menu",
             run: "click",
         },
@@ -13,9 +13,9 @@ function changeFilter(filterName) {
             run: "click",
         },
         {
-            trigger: ".o_control_panel_actions .o_searchview_dropdown_toggler",
+            trigger: ".o_search_bar_menu",
             content: "close searchview menu",
-            run: "click",
+            run: "press Escape",
         },
     ];
 }

@@ -1,5 +1,4 @@
 import { Component, computed, proxy, signal, t, usePlugin, useProps } from "@odoo/owl";
-import { hasTouch } from "@web/core/browser/feature_detection";
 import { Domain } from "@web/core/domain";
 import { CheckboxItem } from "@web/core/dropdown/checkbox_item";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -713,12 +712,10 @@ export class SearchBar extends Component {
     }
 
     onSearchClick() {
-        if (!hasTouch()) {
-            if (!this.inputRef().value.length) {
-                this.searchBarDropdownState.open();
-            } else {
-                this.inputDropdownState.open();
-            }
+        if (!this.inputRef().value.length) {
+            this.searchBarDropdownState.open();
+        } else {
+            this.inputDropdownState.open();
         }
     }
 
@@ -728,9 +725,7 @@ export class SearchBar extends Component {
     onSearchInput(ev) {
         clearTimeout(this.searchDropdownCloseTimeout);
 
-        if (!hasTouch()) {
-            this.searchBarDropdownState.close();
-        }
+        this.searchBarDropdownState.close();
         const query = ev.target.value;
         if (query.trim()) {
             if (!ev.isComposing) {

@@ -635,7 +635,7 @@ test("activity view: no group_by_menu and no comparison_menu", async () => {
         res_model: "mail.test.activity",
         views: [[false, "activity"]],
     });
-    await click(".o_searchview_dropdown_toggler");
+    await click(".o_searchview_input");
     await waitFor(".o-dropdown--menu .o_dropdown_container:count(2)");
     await waitFor(".o-dropdown--menu .o_filter_menu:count(1)");
     await waitFor(".o-dropdown--menu .o_favorite_menu:count(1)");

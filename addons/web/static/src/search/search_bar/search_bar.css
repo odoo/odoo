@@ -110,7 +110,12 @@
         }
     }
 
-    &:has(.o_searchview_dropdown_toggler.show) {
+    &.rounded-pill > .o_searchview {
+        border-radius: inherit;
+        padding-inline: var(--o-bs-spacer);
+    }
+
+    &:has(> .o_search_bar_menu_anchor.show) {
         .o_searchview {
             border-color: var(--o-bs-input-focus-border-color);
         }

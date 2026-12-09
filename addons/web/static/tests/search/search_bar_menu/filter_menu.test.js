@@ -1251,7 +1251,7 @@ test("group by properties", async () => {
     // definition is fetched only when we open the properties menu
     expect.verifySteps([]);
 
-    await contains(".o_searchview_dropdown_toggler").click();
+    await contains(".o_searchview_input").click();
     // definition is fetched only when we open the properties menu
     expect.verifySteps([]);
     expect(queryAllTexts`.o_menu_item`).toEqual(["Properties"]);

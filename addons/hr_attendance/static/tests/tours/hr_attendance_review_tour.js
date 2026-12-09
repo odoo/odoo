@@ -100,7 +100,7 @@ registry.category("web_tour.tours").add("hr_attendance_review_tour", {
         },
         {
             content: "Show the refused attendances",
-            trigger: ".o_searchview_dropdown_toggler",
+            trigger: ".o_searchview_input",
             run: "click",
         },
         {

@@ -4,18 +4,14 @@
     <t t-name="web.SearchBarMenu">
         <SearchBarDropdown menuClass="'o_search_bar_menu d-flex flex-wrap flex-lg-nowrap align-items-stretch start-50 translate-middle-x w-100 w-md-auto mx-md-auto mt-2 p-0'"
                 position="'bottom-end'"
-                state="this.props.dropdownState"
+                state="this.dropdownState"
                 t-if="this.env.searchModel.searchMenuTypes.size"
                 bottomSheet="false"
                 popoverWillCloseOnClickAway="this.props.popoverWillCloseOnClickAway"
+                manual="true"
+                noClasses="true"
             >
-            <button
-                class="o_searchview_dropdown_toggler d-print-none btn btn-outline-secondary o-dropdown-caret bg-view"
-                t-att-class="{ 'o-dropdown-no-caret': !this.hasTouch }"
-                data-hotkey="shift+q"
-                title="Toggle Search Panel"
-            >
-            </button>
+            <span class="o_search_bar_menu_anchor position-absolute bottom-0 end-0" aria-hidden="true"/>
             <t t-set-slot="content">
                 <!-- Filter -->
                 <t t-if="this.env.searchModel.searchMenuTypes.has('filter')">

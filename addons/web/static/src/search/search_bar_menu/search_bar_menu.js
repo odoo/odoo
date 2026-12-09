@@ -2,12 +2,12 @@ import { Component, proxy, t, useProps, useScope } from "@odoo/owl";
 import { PropertiesGroupByItem } from "@web/search/properties_group_by_item/properties_group_by_item";
 import { SearchBarDropdown } from "../search_bar_dropdown";
 import { dropdownProps } from "@web/core/dropdown/dropdown";
+import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { registry } from "@web/core/registry";
 import { sortBy } from "@web/core/utils/arrays";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { location } from "@web/core/browser/browser";
-import { hasTouch } from "@web/core/browser/feature_detection";
 import { useCommand } from "@web/core/commands/command_hook";
 import { AccordionItem } from "@web/core/dropdown/accordion_item";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
@@ -41,7 +41,7 @@ export class SearchBarMenu extends Component {
 
     setup() {
         this.facet_icons = FACET_ICONS;
-        this.hasTouch = hasTouch();
+        this.dropdownState = this.props.dropdownState ?? useDropdownState();
         // Filter
         this.actionService = useService("action");
         // GroupBy
@@ -57,6 +57,20 @@ export class SearchBarMenu extends Component {
         useBus(this.env.searchModel, "update", () => render(this));
         this.dialogService = useService("dialog");
         this.notificationService = useService("notification");
+        useCommand(
+            _t("Toggle search panel"),
+            () => {
+                if (this.dropdownState.isOpen) {
+                    this.dropdownState.close();
+                } else {
+                    this.dropdownState.open();
+                }
+            },
+            {
+                hotkey: "alt+shift+q",
+                hotkeyOptions: { bypassEditableProtection: true },
+            }
+        );
 
         // Add Share command
         if (this.env.config.actionId && !this.env.inDialog) {

@@ -279,24 +279,6 @@ test("navigation with facets (2)", async () => {
 });
 
 test.tags("desktop");
-test("navigation should move forward from search bar filter", async () => {
-    await mountWithSearch(SearchBar, {
-        resModel: "partner",
-        searchMenuTypes: ["groupBy"],
-        searchViewId: false,
-        context: { search_default_date_group_by: 1 },
-    });
-
-    expect(`.o_searchview .o_searchview_facet`).toHaveCount(1);
-    expect(queryFirst`.o_searchview input`).toBeFocused();
-
-    // press tab to navigate forward to the toggler
-    await keyDown("Tab");
-    await animationFrame();
-    expect(queryFirst`.o_searchview_dropdown_toggler`).toBeFocused();
-});
-
-test.tags("desktop");
 test("navigation should move backward from search bar filter", async () => {
     await mountWithSearch(SearchBar, {
         resModel: "partner",

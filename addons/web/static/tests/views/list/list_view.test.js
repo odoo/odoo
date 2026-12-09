@@ -1557,7 +1557,6 @@ test(`list view: action button in controlPanel with display='always' on desktop`
         "display",
         "", // magnifying glass btn
         "", // cog dropdown
-        "", // search btn
     ]);
 
     await contains(`.o_data_row .o_list_record_selector input[type="checkbox"]`).click();
@@ -1573,7 +1572,6 @@ test(`list view: action button in controlPanel with display='always' on desktop`
         "display",
         "", // magnifying glass btn
         "", // cog dropdown
-        "", // search btn
     ]);
 });
 
@@ -4487,7 +4485,7 @@ test(`editable list view: check that add button is present when groupby applied`
     await getService("action").doAction(11);
     expect(`.o_list_button_add`).toHaveCount(1);
 
-    await contains(`.o_searchview_dropdown_toggler`).click();
+    await contains(`.o_searchview_input`).click();
     await contains(`.o_menu_item:contains(candle)`).click();
     expect(`.o_list_button_add`).toHaveCount(1);
     expect(`.o_list_view`).toHaveCount(1);
@@ -11436,7 +11434,7 @@ test(`grouped list with another grouped list parent, click unfold`, async () => 
     expect(`.modal-content`).toHaveCount(1);
     expect(`.modal-content .o_group_name`).toHaveCount(0, { message: "list in modal not grouped" });
 
-    await contains(`.modal .o_searchview_dropdown_toggler`).click();
+    await contains(`.modal .o_searchview_input`).click();
     await toggleMenuItem("cornichon");
     await contains(`.o_group_header`).click();
     expect(`.modal-content .o_group_open`).toHaveCount(1);
@@ -21790,7 +21788,7 @@ test(`[Offline] cache web_search_read: enable filter online/offline`, async () =
     await setOffline(true);
 
     expect(".o_offline_search_bar").toHaveCount(1);
-    await contains(".o_offline_search_bar .dropdown-toggle").click();
+    await contains(".o_offline_search_bar .o_searchview_input").click();
     expect(".o_search_bar_menu_offline .o-dropdown-item").toHaveCount(1);
     await contains(".o_search_bar_menu_offline .o-dropdown-item").click();
     expect(queryAllTexts(`.o_list_char`)).toEqual(["blip", "blip"]);
@@ -21906,7 +21904,7 @@ test(`list_view: leave edition when click on searchbar dropdown`, async () => {
     });
     await contains(".o_data_cell").click();
     await contains(".o_data_cell input").edit("blabla", { confirm: false });
-    await contains(".o_searchview_dropdown_toggler").click();
+    await contains(".o_searchview_input").click();
     expect(`.o_data_cell:eq(0)`).toHaveText("blabla");
     expect(`.o_control_panel_breadcrumbs .o_list_button_add`).toHaveCount(1);
 });

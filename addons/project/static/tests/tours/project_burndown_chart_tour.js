@@ -43,7 +43,7 @@ registry.category("web_tour.tours").add('burndown_chart_tour', {
     run: "click",
 }, {
     content: 'Open the search panel menu',
-    trigger: '.o_control_panel .o_searchview_dropdown_toggler',
+    trigger: '.o_control_panel .o_searchview_input',
     run: "click",
 }, {
     content: 'Open the Date group by sub menu',
@@ -61,7 +61,7 @@ registry.category("web_tour.tours").add('burndown_chart_tour', {
     trigger: "body:not(:has(.o_filter_menu))",
 }, {
     content: 'Open the search panel menu',
-    trigger: '.o_control_panel .o_searchview_dropdown_toggler',
+    trigger: '.o_control_panel .o_searchview_input',
     run: "click",
 }, {
     content: 'Open the Date filter sub menu',
@@ -77,6 +77,6 @@ registry.category("web_tour.tours").add('burndown_chart_tour', {
     run: "click",
 }, {
     content: 'Open the search panel menu',
-    trigger: '.o_control_panel .o_searchview_dropdown_toggler',
+    trigger: '.o_control_panel .o_searchview_input',
     run: "click",
 }]});

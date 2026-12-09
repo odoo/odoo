@@ -14,7 +14,7 @@ registry.category("web_tour.tours").add("test_favorite_management", {
             trigger: ".o_kanban_renderer:has(.o_kanban_record:contains(France - Localizations))",
         },
         {
-            trigger: ".o_searchview_dropdown_toggler",
+            trigger: ".o_searchview_input",
             run: "click",
         },
         {
@@ -94,7 +94,7 @@ registry.category("web_tour.tours").add("test_favorite_management", {
             trigger: ".o_kanban_header:contains(Account Charts)",
         },
         {
-            trigger: ".o_searchview_dropdown_toggler",
+            trigger: ".o_searchview_input",
             run: "click",
         },
         {
@@ -121,7 +121,7 @@ registry.category("web_tour.tours").add("test_favorite_management", {
             run: "click",
         },
         {
-            trigger: ".o_searchview_dropdown_toggler",
+            trigger: ".o_searchview_input",
             run: "click",
         },
         {

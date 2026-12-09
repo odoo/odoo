@@ -395,13 +395,11 @@ class Clickbot {
         if (this.state.light === true) {
             return;
         }
-        const searchBarMenu = document.querySelector(
-            ".o_control_panel .dropdown-toggle.o_searchview_dropdown_toggler"
-        );
-        if (!searchBarMenu) {
+        const searchInput = document.querySelector(".o_control_panel .o_searchview_input");
+        if (!searchInput) {
             return;
         }
-        await this._triggerClick(searchBarMenu, () => true);
+        await this._triggerClick(searchInput, () => true);
         const filterMenuButton = document.querySelector(".o_dropdown_container.o_filter_menu");
         if (!filterMenuButton) {
             return;
