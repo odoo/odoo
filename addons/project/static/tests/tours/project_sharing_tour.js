@@ -113,7 +113,7 @@ const projectSharingSteps = [...stepUtils.goToAppSteps("project.menu_main_pm", '
     content: 'Go back to the kanban view',
     run: "click",
 }, {
-    trigger: '.o_searchview_dropdown_toggler',
+    trigger: '.o_searchview_input',
     content: 'open the search panel menu',
     run: "click",
 }, {

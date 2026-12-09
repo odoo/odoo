@@ -47,7 +47,7 @@ test("Analytic hierachy in list view", async () => {
         searchViewId: false,
         searchViewArch: searchViewArch,
     });
-    await contains(".o_searchview_dropdown_toggler").click()
+    await contains(".o_searchview_input").click()
     await contains(".o_group_by_menu .o_accordion_toggle").click();
     expect(".o_group_by_menu .o_accordion_values .o-dropdown-item").toHaveCount(3);
     await contains(".o_group_by_menu .o_accordion_values .o-dropdown-item:last").click();
@@ -71,7 +71,7 @@ test("Analytic hierachy in kanban view", async () => {
         searchViewId: false,
         searchViewArch: searchViewArch,
     });
-    await contains(".o_searchview_dropdown_toggler").click()
+    await contains(".o_searchview_input").click()
     await contains(".o_group_by_menu .o_accordion_toggle").click();
     expect(".o_group_by_menu .o_accordion_values .o-dropdown-item").toHaveCount(3);
     await contains(".o_group_by_menu .o_accordion_values .o-dropdown-item:last").click();
@@ -91,7 +91,7 @@ test("Analytic hierachy in pivot view", async () => {
         searchViewId: false,
         searchViewArch: searchViewArch,
     });
-    await contains(".o_searchview_dropdown_toggler").click()
+    await contains(".o_searchview_input").click()
     await contains(".o_group_by_menu .o_accordion_toggle").click();
     expect(".o_group_by_menu .o_accordion_values .o-dropdown-item").toHaveCount(3);
     await contains(".o_group_by_menu .o_accordion_values .o-dropdown-item:last").click();
@@ -113,7 +113,7 @@ test("Analytic hierachy in graph view", async () => {
         searchViewId: false,
         searchViewArch: searchViewArch,
     });
-    await contains(".o_searchview_dropdown_toggler").click()
+    await contains(".o_searchview_input").click()
     await contains(".o_group_by_menu .o_accordion_toggle").click();
     expect(".o_group_by_menu .o_accordion_values .o-dropdown-item").toHaveCount(3);
     await contains(".o_group_by_menu .o_accordion_values .o-dropdown-item:last").click();

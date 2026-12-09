@@ -6,6 +6,8 @@ import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { fuzzyLookup } from "@web/core/utils/search";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
+import { useCommand } from "@web/core/commands/command_hook";
+import { _t } from "@web/core/l10n/translation";
 
 const INITIAL_SEARCH_LIMIT = 8;
 
@@ -42,6 +44,20 @@ export class OfflineSearchBar extends Component {
             });
         }
         this.searchBarDropdownState = useDropdownState();
+        useCommand(
+            _t("Toggle search panel"),
+            () => {
+                if (this.searchBarDropdownState.isOpen) {
+                    this.searchBarDropdownState.close();
+                } else if (!this.isSearchMenuDisabled) {
+                    this.searchBarDropdownState.open();
+                }
+            },
+            {
+                hotkey: "alt+shift+q",
+                hotkeyOptions: { bypassEditableProtection: true },
+            }
+        );
 
         useHotkey("backspace", () => this.onBackspace(), {
             area: () => this.inputRef(),

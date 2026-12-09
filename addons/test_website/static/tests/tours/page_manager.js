@@ -30,7 +30,7 @@ registry.category("web_tour.tours").add("test_website_page_manager", {
         },
         {
             content: "Click on the search options",
-            trigger: ".o_searchview_dropdown_toggler",
+            trigger: ".o_searchview_input",
             run: "click",
         },
         {

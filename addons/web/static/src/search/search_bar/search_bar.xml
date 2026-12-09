@@ -149,7 +149,7 @@
     </t>
 
     <t t-name="web.SearchBar">
-        <div t-if="this.visibilityState.showSearchBar" class="o_cp_searchview d-flex input-group rounded-pill h-lg-100" role="search" t-ref="this.root">
+        <div t-if="this.visibilityState.showSearchBar" class="o_cp_searchview position-relative d-flex rounded-pill h-lg-100" role="search" t-ref="this.root">
             <SearchBarDropdown
                 state="this.inputDropdownState"
                 manual="true"

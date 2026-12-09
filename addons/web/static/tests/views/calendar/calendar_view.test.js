@@ -5945,7 +5945,7 @@ test("date filters are hidden, and restored when switching view", async () => {
             ["start", ">=", "2016-11-26 23:00:00"],
         ],
     ]);
-    await contains(".o_searchview_dropdown_toggler").click();
+    await contains(".o_searchview_input").click();
     expect(queryAllTexts`.o_filter_menu .o_menu_item`).not.toInclude("Start");
 
     await getService("action").switchView("list");

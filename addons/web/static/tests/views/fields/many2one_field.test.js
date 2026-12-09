@@ -19,7 +19,6 @@ import {
     defineModels,
     editSearch,
     fields,
-    getDropdownMenu,
     getFacetTexts,
     getService,
     makeServerError,
@@ -3538,11 +3537,8 @@ test("search more in many2one: dropdown click", async () => {
     await runAllTimers();
     await contains(`.o_field_widget[name="trululu"] .o_m2o_dropdown_option_search_more`).click();
 
-    // dropdown selector
-    const searchDropdown = ".o_control_panel_actions .o-dropdown";
-    await contains(searchDropdown).click();
-    expect(searchDropdown).toHaveClass("show");
-    expect(getDropdownMenu(searchDropdown)).toBeVisible();
+    await contains(".modal .o_searchview_input").click();
+    expect(".o_search_bar_menu").toBeVisible();
 });
 
 test("updating a many2one from a many2many", async () => {

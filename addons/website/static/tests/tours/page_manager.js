@@ -13,7 +13,7 @@ const checkKanbanGroupBy = [
     },
     {
         content: "Open search panel menu",
-        trigger: ".o_control_panel .o_searchview_dropdown_toggler",
+        trigger: ".o_control_panel .o_searchview_input",
         run: "click",
     },
     {
@@ -46,7 +46,7 @@ const verifySelectedWebsiteFilter = (website_name) => [
     },
     {
         content: "Open the search menu dropdown",
-        trigger: ".o_searchview_dropdown_toggler",
+        trigger: ".o_searchview_input",
         run: "click",
     },
     {
@@ -55,8 +55,8 @@ const verifySelectedWebsiteFilter = (website_name) => [
     },
     {
         content: "Close the search menu dropdown",
-        trigger: ".o_searchview_dropdown_toggler",
-        run: "click",
+        trigger: ".o_search_bar_menu",
+        run: "press Escape",
     },
 ];
 
@@ -72,7 +72,7 @@ const checkWebsiteFilters = [
     // Check if filters are added for all the websites in Filters column
     {
         content: "Open the search menu dropdown",
-        trigger: ".o_searchview_dropdown_toggler",
+        trigger: ".o_searchview_input",
         run: "click",
     },
     {
@@ -245,7 +245,7 @@ registry.category("web_tour.tours").add("website_page_manager", {
         ...checkWebsiteFilters,
         {
             content: "Open the search menu dropdown",
-            trigger: ".o_searchview_dropdown_toggler",
+            trigger: ".o_searchview_input",
             run: "click",
         },
         {

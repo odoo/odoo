@@ -1855,19 +1855,19 @@ test("search menus are still available when switching between actions", async ()
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
     expect(queryAllTexts(".breadcrumb-item, .o_breadcrumb .active")).toEqual(["Partners Action 1"]);
-    expect(".o_searchview_dropdown_toggler").toHaveCount(1);
+    expect(".o_search_bar_menu_anchor").toHaveCount(1);
 
     await getService("action").doAction(3);
     expect(queryAllTexts(".breadcrumb-item, .o_breadcrumb .active")).toEqual([
         "Partners Action 1",
         "Partners",
     ]);
-    expect(".o_searchview_dropdown_toggler").toHaveCount(1);
+    expect(".o_search_bar_menu_anchor").toHaveCount(1);
 
     // go back using the breadcrumbs
     await contains(".o_control_panel .breadcrumb-item a").click();
     expect(queryAllTexts(".breadcrumb-item, .o_breadcrumb .active")).toEqual(["Partners Action 1"]);
-    expect(".o_searchview_dropdown_toggler").toHaveCount(1);
+    expect(".o_search_bar_menu_anchor").toHaveCount(1);
 });
 
 test.tags("desktop");
