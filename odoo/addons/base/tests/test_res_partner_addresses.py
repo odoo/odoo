@@ -82,3 +82,48 @@ class TestPartnerFormatAddress(FormatAddressCase):
         self.assertIn('123 Main Street', display_name)
         self.assertIn('Paris', display_name)
         self.assertNotIn('\n\n', display_name)
+
+    def test_compute_address_fields(self):
+        france = self.env.ref('base.fr')
+        us = self.env.ref('base.us')
+        california = self.env.ref('base.state_us_5')
+
+        parent = self.env['res.partner'].create({
+            'name': 'Acme Corp',
+            'is_company': True,
+            'street': '10  Main   St',
+            'city': 'Paris',
+            'zip': '75001',
+            'country_id': france.id,
+        })
+        child = self.env['res.partner'].create({
+            'name': 'Jane',
+            'parent_id': parent.id,
+            'street': '20 Oak Ave',
+            'city': 'San Francisco',
+            'zip': '94107',
+            'state_id': california.id,
+            'country_id': us.id,
+        })
+        no_country = self.env['res.partner'].create({
+            'name': 'Bare Partner',
+            'street': '1 Lone Rd',
+        })
+        (parent | child | no_country).invalidate_recordset([
+            'address', 'address_inline', 'contact_address', 'contact_address_inline',
+        ])
+
+        self.assertEqual(parent.address, '10 Main St\n75001 Paris\nFrance')
+        self.assertEqual(parent.address_inline, '10 Main St, 75001 Paris, France')
+        self.assertEqual(parent.contact_address, '10 Main St\n75001 Paris\nFrance')
+        self.assertEqual(parent.contact_address_inline, '10 Main St, 75001 Paris, France')
+
+        self.assertEqual(child.address, '20 Oak Ave\nSan Francisco CA 94107\nUnited States')
+        self.assertEqual(child.address_inline, '20 Oak Ave, San Francisco CA 94107, United States')
+        self.assertEqual(child.contact_address, 'Acme Corp\n20 Oak Ave\nSan Francisco CA 94107\nUnited States')
+        self.assertEqual(child.contact_address_inline, 'Acme Corp, 20 Oak Ave, San Francisco CA 94107, United States')
+
+        self.assertEqual(no_country.address, '1 Lone Rd')
+        self.assertEqual(no_country.address_inline, '1 Lone Rd')
+        self.assertEqual(no_country.contact_address, '1 Lone Rd')
+        self.assertEqual(no_country.contact_address_inline, '1 Lone Rd')
