@@ -165,6 +165,24 @@ class TestHrAttendance(HttpCase, TransactionCase):
         # "Self Attendance Edit" creates and edits the own attendances, but doesn't delete them
         self.assertEqual(rights(own_employee, own_editor), {'create': True, 'edit': True, 'delete': False})
 
+    @freeze_time("2026-12-14 10:00:00")
+    def test_last_month_attendances_previous_months(self):
+        """The Monthly Hours show the current month by default, and the three previous months without the filter."""
+        # In the employee's timezone (Asia/Tokyo, UTC+9), the period is from 2026-09-01 to 2027-01-01
+        attendances = self.env['hr.attendance'].create([{
+            'employee_id': self.jpn_employee.id,
+            'check_in': check_in,
+            'check_out': check_in + timedelta(minutes=1),
+        } for check_in in [
+            datetime(2026, 8, 31, 14, 59),  # 2026-08-31 23:59 in Tokyo
+            datetime(2026, 8, 31, 15, 0),  # 2026-09-01 00:00 in Tokyo
+            datetime(2026, 12, 31, 14, 59),  # 2026-12-31 23:59 in Tokyo
+            datetime(2026, 12, 31, 15, 0),  # 2027-01-01 00:00 in Tokyo
+        ]])
+        action = self.jpn_employee.action_open_last_month_attendances()
+        self.assertEqual(action['context']['search_default_check_in_filter'], 1)
+        self.assertEqual(self.env['hr.attendance'].search(action['domain']), attendances[1:3])
+
     def test_attendance_checkout_while_employee_archived(self):
         """An employee should be checked out by the system, if employee is getting archive."""
         test_attendance = self.env['hr.attendance'].create({
