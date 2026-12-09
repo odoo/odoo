@@ -13360,3 +13360,27 @@ test("edit o2m with default_order on a field not in view (2)", async () => {
     await contains(".modal-footer .o_form_button_save").click();
     expect(queryAllTexts(".o_data_cell.o_list_char")).toEqual(["blip", "kawa2", "yop"]);
 });
+
+test("one2many list: cannot open record with no_open option", async () => {
+    Partner._records[0].p = [2];
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="p" readonly="1" options="{'no_open': 1}">
+                    <list>
+                        <field name="name"/>
+                    </list>
+                    <form>
+                        <field name="name"/>
+                    </form>
+                </field>
+            </form>`,
+        resId: 1,
+    });
+
+    expect(".o_data_cell[name='name']").toHaveCount(1);
+    await contains(".o_data_cell[name='name']").click();
+    expect(".modal-dialog").toHaveCount(0);
+});
