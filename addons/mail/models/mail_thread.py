@@ -3054,6 +3054,17 @@ class MailThread(models.AbstractModel):
         :param pinned: whether the message should be pinned or unpinned.
         """
         self.ensure_one()
+        # pinned messages are part of the thread: (un)pinning requires the
+        # same access as posting on it
+        # sudo: mail.thread - can read thread to build _mail_get_operation_for_mail_message_operation
+        thread_su = self.sudo()
+        for domain, operation in thread_su._mail_get_operation_for_mail_message_operation("create"):
+            if thread_su.filtered_domain(domain):
+                break
+        else:
+            operation = False
+        if not operation or not self._get_thread_with_access(self.id, mode=operation):
+            raise AccessError(self.env._("You cannot pin messages on this thread."))
         message = self.env["mail.message"].search_fetch(
             [
                 ["id", "=", message_id],
