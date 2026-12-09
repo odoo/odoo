@@ -41,7 +41,14 @@ class PosSession(models.Model):
 
 ORDER_FIELDS_BEFORE_17_4 = ['date_order', 'user_id', 'lines', 'payment_ids', 'pricelist_id', 'session_id', 'pos_reference', 'sale_journal', 'fiscal_position_id', 'partner_id']
 ORDER_FIELDS_FROM_17_4 = ['date_order', 'user_id', 'lines', 'payment_ids', 'pricelist_id', 'session_id', 'pos_reference', 'sale_journal', 'fiscal_position_id', 'pos_version']
-LINE_FIELDS = ['notice', 'product_id', 'qty', 'price_unit', 'discount', 'tax_ids', 'tax_ids_after_fiscal_position']
+LINE_FIELDS = ['notice', 'product_id', 'qty', 'price_unit', 'discount', 'tax_ids']
+
+# Orders hashed while the lines stored the taxes before fiscal position in `tax_ids` and computed
+# the taxes after fiscal position in `tax_ids_after_fiscal_position`: hash key -> field holding it.
+LEGACY_LINE_TAX_FIELDS = {
+    'tax_ids': 'l10n_fr_legacy_tax_ids',
+    'tax_ids_after_fiscal_position': 'tax_ids',
+}
 
 
 class PosOrder(models.Model):
@@ -52,6 +59,10 @@ class PosOrder(models.Model):
     l10n_fr_string_to_hash = fields.Char(compute='_compute_string_to_hash', readonly=True, store=False)
     previous_order_id = fields.Many2one('pos.order', string='Previous Order', readonly=True, compute='_compute_previous_order', store=True, copy=False)
     pos_version = fields.Char(help="Version of Odoo that created the order", readonly=True, copy=False)
+    l10n_fr_legacy_line_taxes = fields.Boolean(
+        help="Hashed when the lines kept the taxes before and after fiscal position in two fields",
+        readonly=True, copy=False,
+    )
 
     @api.depends('l10n_fr_secure_sequence_number')
     def _compute_previous_order(self):
@@ -115,7 +126,7 @@ class PosOrder(models.Model):
 
             for data_list, field_names, field_defs in (
                 (orders_data, fields_to_fetch, order_field_defs),
-                (lines_data, LINE_FIELDS, line_field_defs),
+                (lines_data, line_fields_to_fetch, line_field_defs),
             ):
                 for record in data_list:
                     for field in field_names:
@@ -133,7 +144,8 @@ class PosOrder(models.Model):
             return sorted_relational_ids
         fields_to_fetch = list(set(ORDER_FIELDS_BEFORE_17_4) | set(ORDER_FIELDS_FROM_17_4))
         orders_data = self.read(fields_to_fetch + ['id'], load='')
-        lines_data = self.lines.read(LINE_FIELDS + ['id', 'order_id'], load='')
+        line_fields_to_fetch = LINE_FIELDS + ['l10n_fr_legacy_tax_ids']
+        lines_data = self.lines.read(line_fields_to_fetch + ['id', 'order_id'], load='')
 
         orders_by_id = {order['id']: order for order in orders_data}
         lines_by_order = defaultdict(list)
@@ -151,7 +163,7 @@ class PosOrder(models.Model):
                 'type': self.lines._fields[field].type,
                 'comodel': self.lines._fields[field].comodel_name if hasattr(self.lines._fields[field], 'comodel_name') else None
             }
-            for field in LINE_FIELDS
+            for field in line_fields_to_fetch
         }
 
         sorted_relational_ids = collect_sorted_relational_ids(orders_data, lines_data, order_field_defs, line_field_defs)
@@ -170,9 +182,13 @@ class PosOrder(models.Model):
                 field_def = order_field_defs[field]
                 values[field] = _getattrstring(order_data.get(field), field_def['type'], field_def['comodel'])
 
+            line_fields = dict(zip(LINE_FIELDS, LINE_FIELDS))
+            if order.l10n_fr_legacy_line_taxes:
+                line_fields.update(LEGACY_LINE_TAX_FIELDS)
+
             for line in lines_by_order[order.id]:
-                for field in LINE_FIELDS:
-                    k = 'line_%d_%s' % (line['id'], field)
+                for key, field in line_fields.items():
+                    k = 'line_%d_%s' % (line['id'], key)
                     field_def = line_field_defs[field]
                     values[k] = _getattrstring(line.get(field), field_def['type'], field_def['comodel'])
 
@@ -226,9 +242,19 @@ class PosOrder(models.Model):
 class PosOrderLine(models.Model):
     _inherit = "pos.order.line"
 
+    l10n_fr_legacy_tax_ids = fields.Many2many(
+        comodel_name='account.tax',
+        relation='l10n_fr_pos_order_line_legacy_tax_rel',
+        column1='pos_order_line_id',
+        column2='account_tax_id',
+        string="Legacy Taxes Before Fiscal Position",
+        help="Taxes before fiscal position of lines hashed with the legacy line layout, kept to verify their hash",
+        readonly=True, copy=False,
+    )
+
     def write(self, vals):
         # restrict the operation in case we are trying to write a forbidden field
-        if set(vals).intersection(LINE_FIELDS):
+        if set(vals).intersection(LINE_FIELDS + ['l10n_fr_legacy_tax_ids']):
             if any(l.company_id._is_accounting_unalterable() and (l.order_id.account_move or l.order_id.state == 'done') for l in self):
                 raise UserError(_('According to the French law, you cannot modify a point of sale order line. Forbidden fields: %s.') % ', '.join(LINE_FIELDS))
         return super(PosOrderLine, self).write(vals)
