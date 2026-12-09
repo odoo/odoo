@@ -61,3 +61,11 @@ class TestSaAccountMove(AccountTestInvoicingCommon):
             'price_subtotal': 0.0,
         })
         self.assertEqual(line._get_discount_amount(), 150.0)
+
+    def test_invoice_title_company_vat(self):
+        company = self.env.company
+        company.write({'country_id': self.env.ref('base.sa').id, 'vat': '300000000000003'})
+        invoice = self._create_invoice_one_line(price_unit=100.0, l10n_sa_invoice_type='simplified')
+        self.assertEqual(invoice._l10n_gcc_get_invoice_title(), 'Simplified Tax Invoice')
+        company.vat = False
+        self.assertFalse(invoice._l10n_gcc_get_invoice_title())
