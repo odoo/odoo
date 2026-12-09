@@ -132,7 +132,8 @@ def rpm_sign(file_name):
     with tempfile.NamedTemporaryFile('w', encoding='utf-8') as passphrase_file:
         passphrase_file.write(GPGPASSPHRASE)
         passphrase_file.flush()
-        res = subprocess.run(['rpmsign', '--addsign', '--define', f'_gpg_name {GPGID}',
+        # _openpgp_sign_id for rpm >= 6, _gpg_name (legacy) for rpm 4.x
+        res = subprocess.run(['rpmsign', '--addsign', '--define', f'_openpgp_sign_id {GPGID}', '--define', f'_gpg_name {GPGID}',
                               '--define', f'_gpg_sign_cmd_extra_args --batch --pinentry-mode loopback --passphrase-file {passphrase_file.name}',
                               file_name], capture_output=True, text=True, check=False)
     if res.returncode:
