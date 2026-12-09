@@ -1,4 +1,4 @@
-import { Component, computed, signal, toRaw, types, useProps } from "@odoo/owl";
+import { Component, computed, signal, toRaw, types, useEffect, useProps } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
@@ -21,11 +21,25 @@ const SMALL_SCREEN_BAR_ACTION_IDS = [
     "quick-voice-settings",
 ];
 
+/**
+ * Taken out of a picture-in-picture bar one step at a time as its window narrows, least needed
+ * first. Past the last step, the bar scrolls.
+ */
+const PIP_FOLDING_ACTION_IDS = [
+    ["raise-hand"],
+    ["share-screen"],
+    ["quick-video-settings", "quick-voice-settings"],
+];
+
 export class CallActionList extends Component {
     static components = { ActionList };
     static template = "discuss.CallActionList";
 
     more = signal(null);
+    /** How many steps of PIP_FOLDING_ACTION_IDS are taken out of the bar. */
+    pipFoldedCount = signal(0);
+    /** @type {number[]} width of the bar before each step, to undo it once the bar fits again */
+    pipUnfoldedWidths = [];
     root = signal.ref();
 
     setup() {
@@ -49,7 +63,13 @@ export class CallActionList extends Component {
         this.actions = computed(() => {
             const partition = toRaw(this.callActions).partition;
             if (this.ui.isSmall) {
-                return this.smallScreenActions(partition);
+                return this.singleMoreActions(partition, (action) =>
+                    SMALL_SCREEN_BAR_ACTION_IDS.includes(action.id)
+                );
+            }
+            if (this.env.pipWindow) {
+                const folded = PIP_FOLDING_ACTION_IDS.slice(0, this.pipFoldedCount()).flat();
+                return this.singleMoreActions(partition, (action) => !folded.includes(action.id));
             }
             const other = partition.other.filter((a) => !a.tags.includes(ACTION_TAGS.CALL_LAYOUT));
             const group2 = [];
@@ -59,11 +79,8 @@ export class CallActionList extends Component {
                     (a) => !a.tags.includes(ACTION_TAGS.CALL_LAYOUT)
                 );
                 const sequenceGroup = filtered[0].sequenceGroup;
-                const hasPipActions = sequenceGroup === 200 && this.props.pipExtraActions;
-                const pipActions = hasPipActions ? this.props.pipExtraActions : [];
-                const maxQuickActions = pipActions.length > 0 ? 1 : 4;
-                const quickActions = filtered.slice(0, maxQuickActions);
-                const moreActions = [...pipActions, ...filtered.slice(maxQuickActions)];
+                const quickActions = filtered.slice(0, 4);
+                const moreActions = filtered.slice(4);
                 const newGroup = moreActions?.length
                     ? [
                           ...quickActions,
@@ -121,15 +138,50 @@ export class CallActionList extends Component {
             }
             return [...group2, other];
         });
+        useEffect(() => {
+            const el = this.root();
+            if (!el || !this.env.pipWindow) {
+                return;
+            }
+            // The bar resizes as it folds, its container as the window does. The observer is the PiP
+            // window's: one of this tab reports only while this tab renders.
+            const { ResizeObserver } = el.ownerDocument.defaultView;
+            const resizeObserver = new ResizeObserver(() => this.fitPipBar());
+            resizeObserver.observe(el);
+            resizeObserver.observe(el.parentElement);
+            return () => resizeObserver.disconnect();
+        });
     }
 
     /**
-     * The groups of a small screen's bar, in bar order. Everything folds into a single "More": the
-     * wide bar's one menu per group is more chrome than a phone fits.
+     * Takes one more step out of the bar while it overflows its picture-in-picture window, or puts
+     * the last one back once the window is as wide as the bar was before that step.
+     */
+    fitPipBar() {
+        if (!this.env.pipWindow || this.ui.isSmall) {
+            return;
+        }
+        const barWidth = this.root().offsetWidth;
+        const availableWidth = this.root().parentElement.clientWidth;
+        const foldedCount = this.pipFoldedCount();
+        if (barWidth > availableWidth && foldedCount < PIP_FOLDING_ACTION_IDS.length) {
+            this.pipUnfoldedWidths[foldedCount] = barWidth;
+            this.pipFoldedCount.set(foldedCount + 1);
+        } else if (foldedCount && this.pipUnfoldedWidths[foldedCount - 1] <= availableWidth) {
+            this.pipFoldedCount.set(foldedCount - 1);
+        }
+    }
+
+    /**
+     * The groups of a bar with a single "More", in bar order: a small screen or a picture-in-picture
+     * window has no room for the wide bar's one menu per group.
      *
      * @param {{ group: Array<Array>, other: Array }} partition
+     * @param {(action: import("@mail/discuss/call/common/call_actions").CallAction) => boolean} isInBar
+     *   whether the bar keeps the action; the others go into "More", except the ones opening a
+     *   dropdown of their own, of no use inside another
      */
-    smallScreenActions(partition) {
+    singleMoreActions(partition, isInBar) {
         const barGroups = [];
         const moreGroups = [];
         const joinLeave = [];
@@ -139,9 +191,9 @@ export class CallActionList extends Component {
             for (const action of groupActions) {
                 if (action.tags.includes(ACTION_TAGS.JOIN_LEAVE_CALL)) {
                     joinLeave.push(action);
-                } else if (SMALL_SCREEN_BAR_ACTION_IDS.includes(action.id)) {
+                } else if (isInBar(action)) {
                     kept.push(action);
-                } else {
+                } else if (!action.dropdownTrigger) {
                     moved.push(action);
                 }
             }
@@ -172,10 +224,10 @@ export class CallActionList extends Component {
                               "o-discuss-CallActionList-menu": Boolean(this.env.inMeetingView),
                           }),
                           dropdownPosition: "top-end",
-                          id: "small-screen-more",
+                          id: "single-more",
                           name: this.MORE,
                       },
-                      "small-screen-more"
+                      "single-more"
                   ),
               ]
             : [];
