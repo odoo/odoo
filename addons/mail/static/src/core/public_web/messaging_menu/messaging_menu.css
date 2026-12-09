@@ -50,8 +50,13 @@
 
 .o-mail-MessagingMenu-filter {
     --btn-hover-color: var(--o-bs-body-color);
+    --btn-hover-bg: var(--mail-MessagingMenu-filterHoverBg, var(--gray-200));
     --btn-border-color: var(--mail-MessagingMenu-filterBorderColor, var(--o-bs-border-color));
     --btn-hover-border-color: var(--mail-MessagingMenu-filterBorderColor, var(--o-bs-border-color));
+
+    &:not(.o-active):hover {
+        color: var(--btn-hover-color) !important; /* over the resting .text-muted */
+    }
 
     &.o-active {
         --btn-color: var(--o-enterprise-action-color);
@@ -76,6 +81,8 @@
     --mail-MessagingMenu-tabLabelOpacity: .65;
 
     &:hover {
+        --mail-MessagingMenu-tabLabelOpacity: 1;
+
         .o-mail-MessagingMenu-tabIcon {
             background: var(--gray-200);
         }
@@ -120,5 +127,6 @@
 
     &.focus:focus-visible, .o-mail-Discuss &:focus-visible {
         outline: var(--border-width) solid var(--o-enterprise-action-color) !important;
+        outline-offset: calc(var(--border-width) * -1);
     }
 }
