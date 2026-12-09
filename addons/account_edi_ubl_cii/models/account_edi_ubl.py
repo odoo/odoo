@@ -1874,7 +1874,14 @@ class AccountEdiUBL(models.AbstractModel):
         vals['document_node']['cbc:BuyerReference'] = {'_text': None}
 
     def _ubl_add_invoice_period_nodes(self, vals):
-        vals['document_node']['cac:InvoicePeriod'] = {}
+        node = vals['document_node']['cac:InvoicePeriod'] = {}
+
+        base_lines = [sub_vals['line_vals']['base_line'] for sub_vals in self._line_nodes_filter_base_lines(vals)]
+        if base_lines and all(base_line.get('deferred_start_date') and base_line.get('deferred_end_date') for base_line in base_lines):
+            node.update({
+                'cbc:StartDate': {'_text': min(base_line['deferred_start_date'] for base_line in base_lines)},
+                'cbc:EndDate': {'_text': max(base_line['deferred_end_date'] for base_line in base_lines)},
+            })
 
     def _ubl_add_order_reference_node(self, vals):
         order_ref_node = vals['document_node']['cac:OrderReference'] = {
