@@ -114,13 +114,13 @@ def gen_deb_package(args, package_files, temp_path):
     repo_files = [command[-1] for command in commands]
 
     if args.sign:
-        # Generate Release.gpg (= signed Release)
-        # Options -abs: -a (Create ASCII armored output), -b (Make a detach signature), -s (Make a signature)
-        res = subprocess.run(['gpg', '--batch', '--pinentry-mode', 'loopback', '--passphrase-fd', '0', '--default-key', GPGID, '--yes', '-abs', '--no-tty', '-o', 'Release.gpg', 'Release'],
-                             input=GPGPASSPHRASE, cwd=temp_path, capture_output=True, text=True, check=False)
-        if res.returncode:
-            raise SigningError(f"gpg failed to sign the Release file: {res.stderr.strip()}")
-        repo_files.append('Release.gpg')
+        # InRelease (inline signature) is required by recent apt, Release.gpg (detached) is kept for older clients
+        for sign_opts, signed_file in ((['--clearsign'], 'InRelease'), (['--armor', '--detach-sign'], 'Release.gpg')):
+            res = subprocess.run(['gpg', '--batch', '--pinentry-mode', 'loopback', '--passphrase-fd', '0', '--default-key', GPGID, '--yes', '--no-tty', *sign_opts, '-o', signed_file, 'Release'],
+                                 input=GPGPASSPHRASE, cwd=temp_path, capture_output=True, text=True, check=False)
+            if res.returncode:
+                raise SigningError(f"gpg failed to generate {signed_file}: {res.stderr.strip()}")
+            repo_files.append(signed_file)
     return repo_files
 
 
@@ -460,6 +460,9 @@ def main(args):
                         published_files = publish(args, 'deb', extensions)
                         for repo_file in repo_files:
                             shutil.copy(os.path.join(temp_path, repo_file), os.path.join(args.pub, 'deb', repo_file))
+                        # remove signatures of a previous release, they would not match the new Release file
+                        for signed_file in {'InRelease', 'Release.gpg'} - set(repo_files):
+                            Path(args.pub, 'deb', signed_file).unlink(missing_ok=True)
             except SigningError as e:
                 exit_code = 1
                 _logger.error("Signing of the deb release failed, nothing was published.\n Exception: %s", e)
