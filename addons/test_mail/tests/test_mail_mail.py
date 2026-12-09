@@ -455,15 +455,28 @@ class TestMailMail(MailCommon):
     @users('admin')
     def test_mail_mail_send_access(self):
         """ Admin can send emails without access to their document, as the queue
-        does: they should not be flagged as failed once sent. """
-        mails = self._create_mails_restricted('outgoing').sudo(False).with_context(allowed_company_ids=self.company_admin.ids)
+        does: they should not be flagged as failed once sent, nor lose attachments. """
+        mails = self._create_mails_restricted('outgoing')
+        attachment = self.env['ir.attachment'].sudo().create({
+            'name': 'restricted.txt',
+            'raw': b'Restricted',
+            'res_id': self.test_record_restricted.id,
+            'res_model': self.test_record_restricted._name,
+        })
+        mails[0].attachment_ids = attachment
+        mails = mails.sudo(False).with_context(allowed_company_ids=self.company_admin.ids)
         self.assertFalse(mails.mail_message_id.has_access('write'))
+        self.assertFalse(attachment.with_env(mails.env).has_access('read'))
 
         with self.mock_mail_gateway():
             mails.send()
         self.assertEqual(len(self._mails), 2)
         self.assertEqual(mails.mapped('state'), ['sent', 'sent'])
         self.assertFalse(any(mails.mapped('failure_reason')))
+        self.assertSentEmail(
+            mails[0].email_from, ['test.standalone@example.com'],
+            attachments=[('restricted.txt', b'Restricted', 'text/plain')],
+        )
 
     @mute_logger('odoo.addons.mail.models.mail_mail')
     @users('admin')
