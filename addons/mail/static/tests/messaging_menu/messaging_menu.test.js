@@ -24,6 +24,7 @@ import {
     Command,
     makeKwArgs,
     mockService,
+    onRpc,
     patchWithCleanup,
     serverState,
     waitForSteps,
@@ -1385,24 +1386,60 @@ test("ensure messaging menu shows standalone inbox messages", async () => {
     await contains(".o-mail-Message-textContent", { text: "Message with needaction" });
 });
 
-test("user notification from inbox redirect to discuss inbox", async () => {
+test("user notification redirection from messaging menu", async () => {
     const pyEnv = await startServer();
-    const messageId = pyEnv["mail.message"].create({
-        body: "Hello world!",
-        message_type: "user_notification",
-        model: "res.partner",
-        needaction: true,
-        res_id: serverState.partnerId,
+    // res.users mock does not inherit mail.thread: no chatter to open
+    for (const [body, model, res_id] of [
+        ["Hello user!", "res.users", serverState.userId],
+        ["Hello partner!", "res.partner", serverState.partnerId],
+    ]) {
+        const messageId = pyEnv["mail.message"].create({
+            body,
+            message_type: "user_notification",
+            model,
+            needaction: true,
+            res_id,
+        });
+        pyEnv["mail.notification"].create({
+            mail_message_id: messageId,
+            notification_status: "sent",
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        });
+    }
+    onRpc("mail.message", "mark_all_as_read", () => asyncStep("mark_all_as_read"));
+    let canOpenRecord = false;
+    onRpc("res.partner", "web_read", () => {
+        if (!canOpenRecord) {
+            throw new Error("Cannot open the record");
+        }
     });
-    pyEnv["mail.notification"].create({
-        mail_message_id: messageId,
-        notification_status: "sent",
-        notification_type: "inbox",
-        res_partner_id: serverState.partnerId,
-    });
+
     await start();
+    // without thread: redirect to inbox, not marked as read
     await click(".o_menu_systray i[aria-label='Messages']");
-    await click(".o-mail-NotificationItem .o-mail-NotificationItem-text:text('You: Hello world!')");
+    await click(".o-mail-NotificationItem-text:text('You: Hello user!')");
     await contains(".o-mail-DiscussContent-threadName[title='Inbox']");
-    await contains(".o-mail-Message.o-highlighted .o-mail-Message-body:text('Hello world!')");
+    await contains(".o-mail-Message.o-highlighted .o-mail-Message-body:text('Hello user!')");
+    await contains(".o-mail-Chatter", { count: 0 });
+    await contains(".o-mail-MessagingMenu-counter", { text: "2" });
+    expect.verifySteps([])
+    // with thread, record can't be opened: redirect to inbox, not marked as read
+    // messaging menu stays open when redirecting to the inbox
+    await click(".o-mail-NotificationItem-text:text('You: Hello partner!')");
+    await contains(".o-mail-DiscussContent-threadName[title='Inbox']");
+    await contains(".o-mail-Message.o-highlighted .o-mail-Message-body:text('Hello partner!')");
+    await contains(".o-mail-MessagingMenu-counter", { text: "2" });
+    expect.verifySteps([])
+    // with thread, record opened: marked as read
+    canOpenRecord = true;
+    await click(".o_menu_systray i[aria-label='Messages']");
+    await click(".o-mail-NotificationItem-text:text('You: Hello partner!')");
+    await contains(".o-mail-Chatter");
+    await click(".o_menu_systray i[aria-label='Messages']");
+    await contains(".o-mail-MessagingMenu");
+    await contains(".o-mail-NotificationItem-text:text('You: Hello partner!')", { count: 0 });
+    await contains(".o-mail-NotificationItem-text:text('You: Hello user!')");
+    await contains(".o-mail-MessagingMenu-counter", { text: "1" });
+    await waitForSteps(["mark_all_as_read"]);
 });
