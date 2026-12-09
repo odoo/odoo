@@ -464,6 +464,8 @@ class HTML_Editor(http.Controller):
                 }, ...
             }
         """
+        if not request.env.user._is_internal():
+            raise AccessError(_("Only internal users can save media to the library."))
         attachments = []
         ICP = request.env['ir.config_parameter'].sudo()
         library_endpoint = ICP.get_param('web_editor.media_library_endpoint', DEFAULT_LIBRARY_ENDPOINT)
