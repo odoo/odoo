@@ -205,6 +205,16 @@ export class MessagingMenu extends Component {
         return this.store.messagingMenu.sortedVisibleTabs;
     }
 
+    /**
+     * Name of a group of failed notifications: patches handle their own notification
+     * types and call `super` for the other ones.
+     *
+     * @param {import("models").Failure} failure
+     */
+    getFailureNotificationName(failure) {
+        return _t("Failure: %(modelName)s", { modelName: failure.modelName });
+    }
+
     /** Counter shown on a tab's badge, if any. */
     getTabCounter(tab) {
         return tab.counter;
@@ -308,4 +318,14 @@ export class MessagingMenu extends Component {
             });
         this.props.close?.();
     }
+
+    /**
+     * Opens the records of a group of failed notifications: patches handle their own
+     * notification types and call `super` for the other ones.
+     *
+     * @param {import("models").Failure} _failure
+     * @param {Object} [_options]
+     * @param {boolean} [_options.isMiddleClick]
+     */
+    openFailureView(_failure, _options) {}
 }

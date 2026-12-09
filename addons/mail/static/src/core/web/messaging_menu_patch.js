@@ -51,7 +51,7 @@ const messagingMenuPatch = {
      */
     openFailureView(failure, { isMiddleClick } = {}) {
         if (failure.type !== "email") {
-            return;
+            return super.openFailureView(...arguments);
         }
         this.action.doAction(
             {
@@ -77,10 +77,10 @@ const messagingMenuPatch = {
         });
     },
     getFailureNotificationName(failure) {
-        if (failure.type === "email") {
-            return _t("Email Failure: %(modelName)s", { modelName: failure.modelName });
+        if (failure.type !== "email") {
+            return super.getFailureNotificationName(...arguments);
         }
-        return _t("Failure: %(modelName)s", { modelName: failure.modelName });
+        return _t("Email Failure: %(modelName)s", { modelName: failure.modelName });
     },
 };
 patch(MessagingMenu.prototype, messagingMenuPatch);
