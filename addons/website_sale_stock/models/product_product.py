@@ -49,9 +49,13 @@ class ProductProduct(models.Model):
 
     def _send_availability_email(self):
         website = self.env['website'].get_current_website()
-        for product in self.search([('stock_notification_partner_ids', '!=', False)]):
-            if product._is_sold_out():
-                continue
+        products = self.search([('stock_notification_partner_ids', '!=', False)]).filtered(
+            lambda product: not product._is_sold_out()
+        )
+        self.env['ir.cron']._commit_progress(
+            remaining=sum(len(product.stock_notification_partner_ids) for product in products)
+        )
+        for product in products:
             for partner in product.stock_notification_partner_ids:
                 self_ctxt = self.with_context(lang=partner.lang).with_user(website.salesperson_id)
                 product_ctxt = product.with_context(lang=partner.lang)
@@ -83,6 +87,9 @@ class ProductProduct(models.Model):
                 mail = self_ctxt.env['mail.mail'].sudo().create(mail_values)
                 mail.send(raise_exception=False)
                 product.stock_notification_partner_ids -= partner
+                # Commit each email with its unsubscription: an interrupted run
+                # (e.g. cron time limit) must not send it again.
+                self.env['ir.cron']._commit_progress(1)
 
     def _to_markup_data(self, website):
         """ Override of `website_sale` to include the product availability in the offer. """
