@@ -213,4 +213,4 @@ class HrEmployee(models.Model):
 
     def _store_avatar_card_fields(self, res: Store.FieldList):
         super()._store_avatar_card_fields(res)
-        res.many("employee_skill_ids", ["color", "display_name"])
+        res.many("current_employee_skill_ids", ["color", "display_name"])
