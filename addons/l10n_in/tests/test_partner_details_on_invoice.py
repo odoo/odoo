@@ -1,9 +1,7 @@
 from odoo.tests import tagged
-import logging
 
 from odoo.addons.l10n_in.tests.common import L10nInTestInvoicingCommon
 
-_logger = logging.getLogger(__name__)
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
 class TestReports(L10nInTestInvoicingCommon):
@@ -19,7 +17,9 @@ class TestReports(L10nInTestInvoicingCommon):
         cls.partner_foreign.l10n_in_gst_treatment = 'overseas'
         cls.partner_foreign_no_state.l10n_in_gst_treatment = 'overseas'
 
-        cls.igst_sale_18 = cls.env['account.chart.template'].ref('igst_sale_18')
+        cls.invoice_a = cls.init_invoice('out_invoice', partner=cls.partner_a, amounts=[110, 500], taxes=cls.igst_sale_18)
+        cls.invoice_b = cls.init_invoice('out_invoice', partner=cls.partner_b, amounts=[250, 600], taxes=cls.igst_sale_18)
+        cls.invoice_d = cls.init_invoice('out_invoice', partner=cls.partner_foreign_no_state, amounts=[100, 200], taxes=cls.igst_sale_18)
 
     def test_partner_details_change_with_invoice(self):
         invoice_b_2 = self.init_invoice(
@@ -48,11 +48,14 @@ class TestReports(L10nInTestInvoicingCommon):
                 'l10n_in_state_id': expected_pos_id,
             }]
         )
+        # Changing the partner's details must not change the posted invoice
+        self.partner_b.write({'l10n_in_gst_treatment': 'composition', 'state_id': self.state_in_gj.id})
         self.assertRecordValues(
             invoice_b_2,
-            [{ # check gst treatment and pos doesn't change on posted invoice
+            [{
                 'state': 'posted',
                 'l10n_in_gst_treatment': 'regular',
+                'l10n_in_state_id': expected_pos_id,
             }]
         )
 
@@ -61,7 +64,7 @@ class TestReports(L10nInTestInvoicingCommon):
             move_type='in_invoice',
             partner=self.partner_b,
             amounts=[452, 58, 110],
-            taxes=[self.igst_sale_18],
+            taxes=self.env['account.chart.template'].ref('igst_purchase_18'),
         )
 
         self.invoice_a.partner_id = self.partner_foreign
@@ -127,7 +130,7 @@ class TestReports(L10nInTestInvoicingCommon):
         """ Verify that a GSTIN based on a TAN (Government entity) correctly populates the TAN field and leaves the PAN field empty. """
         gov_partner = self.env['res.partner'].create({
             'name': "Gov Partner",
-            'country_id': self.env.ref('base.in').id,
+            'country_id': self.country_in.id,
             'state_id': self.env.ref('base.state_in_dl').id,
             'vat': '07DELN10357E1DH',
         })

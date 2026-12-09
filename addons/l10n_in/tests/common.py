@@ -41,8 +41,6 @@ class L10nInTestInvoicingCommon(AccountTestInvoicingCommon):
         # Drop cached tax copies that still reflect the previous GST registration.
         cls.env['account.tax'].invalidate_model(['active'])
 
-        cls.user_internal = cls._create_new_internal_user()
-
         # === Partners === #
         cls.partner_a.write({
             'name': "Partner Intra State",
@@ -85,8 +83,8 @@ class L10nInTestInvoicingCommon(AccountTestInvoicingCommon):
             'street': 'Block no. 402',
             'city': 'Some city',
             'zip': '500002',
-            'state_id': cls.env.ref('base.state_in_gj').id,
-            'country_id': cls.env.ref('base.in').id,
+            'state_id': cls.state_in_gj.id,
+            'country_id': cls.country_in.id,
         })
 
         # === Taxes === #
@@ -138,79 +136,20 @@ class L10nInTestInvoicingCommon(AccountTestInvoicingCommon):
         })
 
         # === Fiscal Positions === #
-        cls.fp_in_intra_state = cls.env["account.chart.template"].ref('fiscal_position_in_intra_state')
-        cls.fp_in_inter_state = cls.env["account.chart.template"].ref('fiscal_position_in_inter_state')
-        cls.fp_in_export = cls.env["account.chart.template"].ref('fiscal_position_in_export')
+        cls.fp_in_intra_state = AccountChartTemplate.ref('fiscal_position_in_intra_state')
+        cls.fp_in_inter_state = AccountChartTemplate.ref('fiscal_position_in_inter_state')
+        cls.fp_in_export = AccountChartTemplate.ref('fiscal_position_in_export')
+        cls.fp_in_sez = AccountChartTemplate.ref('fiscal_position_in_sez')
 
-        # === Invoices === #
-        cls.invoice_a = cls.init_invoice(
-            move_type='out_invoice',
-            partner=cls.partner_a,
-            amounts=[110, 500],
-            taxes=cls.igst_sale_18,
-        )
-
-        cls.invoice_b = cls.init_invoice(
-            move_type='out_invoice',
-            partner=cls.partner_b,
-            amounts=[250, 600],
-            taxes=cls.igst_sale_18,
-        )
-
-        cls.invoice_c = cls.init_invoice(
-            move_type='out_invoice',
-            partner=cls.partner_foreign,
-            amounts=[300, 740],
-            taxes=cls.igst_sale_18,
-        )
-
-        cls.invoice_d = cls.init_invoice(
-            move_type='out_invoice',
-            partner=cls.partner_foreign_no_state,
-            amounts=[100, 200],
-            taxes=cls.igst_sale_18,
-        )
-
-        cls.invoice_with_rcm = cls.init_invoice(
-            "out_invoice",
-            partner=cls.partner_b,
-            products=cls.product_a,
-            taxes=cls.igst_sale_18_rcm,
-        )
-
-        cls.invoice_with_sez_lut = cls.init_invoice(
-            "out_invoice",
-            partner=cls.sez_partner,
-            products=cls.product_a,
-            taxes=cls.igst_sale_18_sez_lut,
-        )
-
-        cls.invoice_with_sez_without_lut = cls.init_invoice(
-            "out_invoice",
-            partner=cls.sez_partner,
-            products=cls.product_a,
-            taxes=cls.igst_sale_18,
-        )
-
-        cls.invoice_with_export_lut = cls.init_invoice(
-            "out_invoice",
-            partner=cls.partner_foreign,
-            products=cls.product_a,
-            taxes=cls.igst_sale_18_exp_lut,
-        )
-
-        cls.invoice_with_export_without_lut = cls.init_invoice(
-            "out_invoice",
-            partner=cls.partner_foreign,
-            products=cls.product_a,
-            taxes=cls.igst_sale_18_exp,
-        )
-        cls.invoice_with_export_without_lut_inc = cls.init_invoice(
-            "out_invoice",
-            partner=cls.partner_foreign,
-            products=cls.product_a,
-            taxes=cls.igst_sale_18_exp_inc,
-        )
+    @classmethod
+    def _create_gst_treatment_invoices(cls):
+        """ Create draft invoices for RCM, SEZ and export (with/without LUT) cases. """
+        cls.invoice_with_rcm = cls.init_invoice("out_invoice", partner=cls.partner_b, products=cls.product_a, taxes=cls.igst_sale_18_rcm)
+        cls.invoice_with_sez_lut = cls.init_invoice("out_invoice", partner=cls.sez_partner, products=cls.product_a, taxes=cls.igst_sale_18_sez_lut)
+        cls.invoice_with_sez_without_lut = cls.init_invoice("out_invoice", partner=cls.sez_partner, products=cls.product_a, taxes=cls.igst_sale_18)
+        cls.invoice_with_export_lut = cls.init_invoice("out_invoice", partner=cls.partner_foreign, products=cls.product_a, taxes=cls.igst_sale_18_exp_lut)
+        cls.invoice_with_export_without_lut = cls.init_invoice("out_invoice", partner=cls.partner_foreign, products=cls.product_a, taxes=cls.igst_sale_18_exp)
+        cls.invoice_with_export_without_lut_inc = cls.init_invoice("out_invoice", partner=cls.partner_foreign, products=cls.product_a, taxes=cls.igst_sale_18_exp_inc)
 
     @classmethod
     def _set_vals_and_post(cls, move, ref=None, line_vals=None, post=True, irn=None):
