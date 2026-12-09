@@ -231,7 +231,8 @@ class TestTaxesBaseLinesTaxDetails(TestTaxCommon):
 
         document = self.populate_document(self.init_document(lines=[
             {'price_unit': 100.0, 'quantity': 1.0, 'discount': 10.0},
-            {'price_unit': -10.0, 'quantity': 1.0, 'special_type': 'global_discount'},
+            {'price_unit': -7.0, 'quantity': 1.0, 'special_type': 'global_discount'},
+            {'price_unit': -3.0, 'quantity': 1.0, 'special_type': 'global_discount'},
         ]))
         base_lines = document['lines']
 
