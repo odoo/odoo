@@ -3269,7 +3269,7 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     async ensureRefundedOrderLoaded(order) {
-        if (!order?.isRefund || order.refunded_order_id || this.data.network.offline) {
+        if (!order?.isRefund || this.data.network.offline) {
             return order;
         }
 
