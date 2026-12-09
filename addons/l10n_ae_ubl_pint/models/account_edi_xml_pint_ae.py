@@ -771,12 +771,48 @@ class AccountEdiXmlPintAe(models.AbstractModel):
             line.l10n_ae_service_accounting_code or '',
         )
 
+<<<<<<< 41bdfcb97a1ed14d6475b6c171b7acf308a41771
     def _ubl_get_collapsed_base_line_grouping_key(self, base_line):
+||||||| ad70c6a4d468c4cb506cf479942e1ee2498a88ac
+    def _ubl_invoice_line_collapse_base_line_composition_grouping_key(self, vals):
+=======
+    def _invoice_line_collapse_base_line_composition_grouping_key(self, vals):
+>>>>>>> 11d98334dea8ca41108883823c80c826712b97c1
         """ A collapsed section keeps one line per item classification rather than merging items
         that differ in it: the item type, goods type, HS code and service accounting code are all
         single per item (BTAE-13, BTAE-09, IBT-158 per classification, BTAE-17).
         """
+<<<<<<< 41bdfcb97a1ed14d6475b6c171b7acf308a41771
         # EXTENDS account.edi.ubl
+||||||| ad70c6a4d468c4cb506cf479942e1ee2498a88ac
+        # EXTENDS account.edi.ubl
+        grouping_key = super()._ubl_invoice_line_collapse_base_line_composition_grouping_key(vals)
+        invoice_line = vals['invoice_line']
+        grouping_key.update({
+            'l10n_ae_item_type': invoice_line.l10n_ae_item_type or '',
+            'l10n_ae_goods_service_type': invoice_line.l10n_ae_goods_service_type or '',
+            'l10n_ae_hs_code': invoice_line.l10n_ae_hs_code or '',
+            'l10n_ae_service_accounting_code': invoice_line.l10n_ae_service_accounting_code or '',
+        })
+        return grouping_key
+
+    def _ubl_get_collapsed_base_line_grouping_key(self, base_line):
+        # TO BE REMOVED IN MASTER
+=======
+        # EXTENDS account.edi.common
+        grouping_key = super()._invoice_line_collapse_base_line_composition_grouping_key(vals)
+        invoice_line = vals['invoice_line']
+        grouping_key.update({
+            'l10n_ae_item_type': invoice_line.l10n_ae_item_type or '',
+            'l10n_ae_goods_service_type': invoice_line.l10n_ae_goods_service_type or '',
+            'l10n_ae_hs_code': invoice_line.l10n_ae_hs_code or '',
+            'l10n_ae_service_accounting_code': invoice_line.l10n_ae_service_accounting_code or '',
+        })
+        return grouping_key
+
+    def _ubl_get_collapsed_base_line_grouping_key(self, base_line):
+        # TO BE REMOVED IN MASTER
+>>>>>>> 11d98334dea8ca41108883823c80c826712b97c1
         return {
             **super()._ubl_get_collapsed_base_line_grouping_key(base_line),
             'l10n_ae_classification': self._l10n_ae_get_line_classification_key(self._l10n_ae_get_base_line_record(base_line)),
