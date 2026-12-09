@@ -35,18 +35,25 @@ class HrExportWorkEntries(models.TransientModel):
     period_start = fields.Date('Period Start', compute='_compute_period_dates', store=True, readonly=False)
     period_stop = fields.Date('Period Stop', compute='_compute_period_dates', store=True, readonly=False)
 
-    @api.model
-    def default_get(self, fields):
-        res = super().default_get(fields)
-        active_employees = self.env.context.get('active_ids', None)
-        period_start, period_stop = self._get_default_period_dates(res)
-        lines = self._get_eligible_employee_lines(
-            active_employees,
-            period_start=period_start,
-            period_stop=period_stop,
-        )
-        res['eligible_employee_line_ids'] = lines
+    @api.model_create_multi
+    def create(self, vals_list):
+        exports = super().create(vals_list)
+        for export, vals in zip(exports, vals_list):
+            if 'eligible_employee_line_ids' not in vals:
+                export._update_eligible_employee_lines()
+        return exports
+
+    def write(self, vals):
+        res = super().write(vals)
+        period_fields = {'reference_year', 'reference_month', 'period_start', 'period_stop'}
+        if period_fields & vals.keys() and 'eligible_employee_line_ids' not in vals:
+            self._update_eligible_employee_lines()
         return res
+
+    def _update_eligible_employee_lines(self):
+        active_employees = self.env.context.get('active_ids', None)
+        for export in self:
+            export.eligible_employee_line_ids = export._get_eligible_employee_lines(active_employees)
 
     def _get_default_period_dates(self, default_values):
         reference_year = default_values.get('reference_year') or fields.Date.today().year
@@ -122,8 +129,7 @@ class HrExportWorkEntries(models.TransientModel):
         """
         To allow for automatic population when specific employees are selected before pressing the Export button,
         there is an employee variable. If it is populated, we only search between those employees.
-        When triggering this flow via the default_get (to populate eligible_employee_line_ids during creation)
-        self.period_start and self.period_stop are empty, so we leave the possibility of passing them as arguments.
+        The period defaults to the export's period_start and period_stop, but can also be passed as arguments.
         """
         if period_start is None or period_stop is None:
             period_start = self.period_start
