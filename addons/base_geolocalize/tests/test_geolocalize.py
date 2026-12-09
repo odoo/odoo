@@ -100,6 +100,54 @@ class TestPartnerGeoLocalization(TransactionCase):
 
         self.assertFalse(partners.filtered('should_be_geolocalized'))
 
+    def test_clears_flag_and_stale_coordinates_when_no_match(self):
+        partner = self.env['res.partner'].create({
+            'name': 'Test Partner',
+            'street': '1 Test Street',
+            'partner_latitude': 10.0,
+            'partner_longitude': 20.0,
+            'date_localization': '2020-01-01',
+        })
+        partner.write({'street': 'Unknown Street'})
+        self.assertTrue(partner.should_be_geolocalized)
+        self.assertFalse(partner._is_geolocalized())
+
+        with patch.object(self.env.registry['res.partner'], '_geo_localize', return_value=None):
+            partner.with_context(force_geo_localize=True).geo_localize()
+
+        self.assertFalse(partner.should_be_geolocalized)
+        self.assertFalse(partner.partner_latitude)
+        self.assertFalse(partner.partner_longitude)
+        self.assertFalse(partner._is_geolocalized())
+
+    def test_address_fixed_after_failed_geolocalization_flags(self):
+        """ A partner whose geolocalization failed must be re-geolocalized once its address
+        is fixed. """
+        partner = self.env['res.partner'].create({
+            'name': 'Test Partner',
+            'street': '1 Test Street',
+            'partner_latitude': 10.0,
+            'partner_longitude': 20.0,
+        })
+        partner.write({'street': 'Unknown Street'})
+        with patch.object(self.env.registry['res.partner'], '_geo_localize', return_value=None):
+            partner.with_context(force_geo_localize=True).geo_localize()
+        self.assertFalse(partner.should_be_geolocalized)
+        self.assertFalse(partner._is_geolocalized())
+        self.assertTrue(partner.date_localization)
+
+        with patch.object(self.env.registry['ir.cron'], '_trigger') as mock_trigger:
+            partner.write({'street': '2 Test Street'})
+        self.assertTrue(partner.should_be_geolocalized)
+        mock_trigger.assert_called_once()
+
+        with patch.object(self.env.registry['res.partner'], '_geo_localize', return_value=(1.0, 2.0)):
+            partner.with_context(force_geo_localize=True).geo_localize()
+        self.assertFalse(partner.should_be_geolocalized)
+        self.assertTrue(partner._is_geolocalized())
+        self.assertEqual(partner.partner_latitude, 1.0)
+        self.assertEqual(partner.partner_longitude, 2.0)
+
     def test_write_address_change_without_coordinates_does_not_flag(self):
         """ A partner that was never geolocalized must not be re-geolocalized. """
         partner = self.env['res.partner'].create({'name': 'Test Partner', 'street': '1 Test Street'})

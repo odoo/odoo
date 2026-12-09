@@ -13,7 +13,11 @@ class ResPartner(models.Model):
     @api.depends(lambda self: self._display_address_depends())
     def _compute_should_be_geolocalized(self):
         for partner in self:
-            partner.should_be_geolocalized = partner.should_be_geolocalized or bool(partner._is_geolocalized())
+            partner.should_be_geolocalized = (
+                partner.should_be_geolocalized
+                or bool(partner.date_localization)  # already geolocalized at some point
+                or partner._is_geolocalized()
+            )
 
     def _is_geolocalized(self):
         self.ensure_one()
@@ -48,15 +52,14 @@ class ResPartner(models.Model):
                 partner.country_id.name,
             )
 
-            if result:
-                partner.write({
-                    'partner_latitude': result[0],
-                    'partner_longitude': result[1],
-                    'date_localization': fields.Date.context_today(partner),
-                    'should_be_geolocalized': False,
-                })
-            else:
+            if not result:
                 partners_not_geo_localized |= partner
+            partner.write({
+                'partner_latitude': result[0] if result else False,
+                'partner_longitude': result[1] if result else False,
+                'date_localization': fields.Date.context_today(partner),
+                'should_be_geolocalized': False,
+            })
         if partners_not_geo_localized and not self.env.context.get('cron_id'):
             self.env.user._bus_send("simple_notification", {
                 'type': 'danger',
