@@ -218,10 +218,12 @@ class AccountMove(models.Model):
         helps to check whether or not some fields need to be visible or not
         """
         for move in self:
+            export_group = self.env['account.chart.template'].with_company(move.company_id).ref('l10n_id_tax_group_export', raise_if_not_found=False)
             move.l10n_id_coretax_efaktur_available = (
                 move.country_code == 'ID'
                 and move.move_type == 'out_invoice'
                 and move.invoice_line_ids.tax_ids
+                and not (export_group and export_group in move.invoice_line_ids.tax_ids.tax_group_id)
             )
 
     # Interactions that is triggered when choosing kode 07 or 08
@@ -356,6 +358,9 @@ class AccountMove(models.Model):
                 err_messages.append(_("Entry %s is not an invoice", record.name))
             if not record.line_ids.tax_ids:
                 err_messages.append(_("Invoice %s does not contain any taxes", record.name))
+            export_group = self.env['account.chart.template'].with_company(record.company_id).ref('l10n_id_tax_group_export', raise_if_not_found=False)
+            if export_group and export_group in record.invoice_line_ids.tax_ids.tax_group_id:
+                err_messages.append(self.env._("Invoice %s is an export Invoice, but e-Faktur is not available for export transactions.", record.name))
             if record.l10n_id_kode_transaksi == "07":
                 if not (record.l10n_id_coretax_add_info_07 and record.l10n_id_coretax_facility_info_07):
                     err_messages.append(_("Invoice %s doesn't contain the Additional info and Facility Stamp yet (Kode 07)", record.name))
