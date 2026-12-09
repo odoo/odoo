@@ -407,6 +407,21 @@ test("o_animate should be normalized with loading=eager", async () => {
     expect(":iframe .test-options-target img").toHaveProperty("loading", "eager");
 });
 
+/**
+ * Selects the text of the given text node between the given offsets, and
+ * animates it with the "Animate Text" button of the toolbar.
+ *
+ * @param {Text} textNode
+ * @param {number} anchorOffset
+ * @param {number} focusOffset
+ */
+async function animateText(textNode, anchorOffset, focusOffset) {
+    setSelection({ anchorNode: textNode, anchorOffset, focusNode: textNode, focusOffset });
+    await waitFor(".o-we-toolbar");
+    await expandToolbar();
+    await contains("button[title='Animate Text']").click();
+}
+
 describe("animate text in toolbar", () => {
     test("create a animated span with the selected text", async () => {
         const websiteBuilder = await setupWebsiteBuilder(`<p class="test">abcd</p>`);
@@ -651,5 +666,34 @@ describe("animate text in toolbar", () => {
         await expandToolbar();
 
         expect("button[title='Animate Text']").toHaveClass("active");
+    });
+
+    test("the highlight of an animated text is applied inside it, and kept when the animation is removed", async () => {
+        await setupWebsiteBuilder(`<p class="test">Your section title</p>`);
+        const paragraphEl = queryOne(":iframe .test");
+        await animateText(paragraphEl.firstChild, 0, paragraphEl.firstChild.length);
+
+        // Reselect the animated text to apply the highlight on it.
+        await thirdClick(paragraphEl);
+        await advanceTime(500);
+        await waitFor(".o-we-toolbar");
+        await expandToolbar();
+        await contains("button[title='Apply highlight']").click();
+        await contains(".o_popover .o_text_highlight_underline").click();
+
+        expect(paragraphEl.outerHTML).toBe(
+            `<p class="test"><span class="o_animated_text o_animate o_anim_fade_in o_animate_preview"><span class="o_text_highlight o_text_highlight_underline" style="--text-highlight-color: var(--o-color-1); --text-highlight-width: 2px;">Your section title</span></span></p>`
+        );
+
+        // Removing the animation keeps the highlight, as it is inside it.
+        await thirdClick(paragraphEl);
+        await advanceTime(500);
+        await waitFor(".o-we-toolbar");
+        await expandToolbar();
+        await contains("button[title='Animate Text']").click();
+        await contains("button[title=Reset]").click();
+        expect(paragraphEl.outerHTML).toBe(
+            `<p class="test"><span class="o_text_highlight o_text_highlight_underline" style="--text-highlight-color: var(--o-color-1); --text-highlight-width: 2px;">Your section title</span></p>`
+        );
     });
 });
