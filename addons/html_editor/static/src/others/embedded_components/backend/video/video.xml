@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates>
+    <t t-name="html_editor.EditableEmbeddedVideo">
+        <t t-call="html_editor.EmbeddedVideo"/>
+        <div t-if="this.hasTouch" class="position-absolute top-0 end-0 z-1 mt-2 me-2">
+            <VideoSettings t-props="this.videoSettingsProps" />
+        </div>
+    </t>
+
     <!-- video settings template -->
     <t t-name="html_editor.VideoSettings">
         <Dropdown state="this.props.dropdown">
-            <button t-ref="this.menuRef" t-attf-class="btn btn-light shadow border py-1 px-1 video-options-button {{ this.hasTouch ? 'mb-1' : 'ms-1' }} {{ this.scrollState?.isScrolling ? 'invisible' : '' }}" title="More options">
+            <button t-ref="this.menuRef" class="btn btn-light bg-white shadow border py-1 px-1 ms-1 video-options-button" title="More options">
                 <i class="oi oi-fw" data-icon="more_vert"/>
             </button>
             <t t-set-slot="content">

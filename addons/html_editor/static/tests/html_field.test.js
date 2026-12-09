@@ -1312,9 +1312,9 @@ test("video options button available on mobile", async () => {
     await click(queryOne(".modal-footer").firstChild);
     await waitFor("div[data-embedded='video'] iframe");
 
-    await expectElementCount(".video-overlay", 1);
+    await expectElementCount("div[data-embedded='video'] .video-options-button", 1);
 
-    await click(".video-overlay button.video-options-button");
+    await click("div[data-embedded='video'] .video-options-button");
     await waitFor(".o-dropdown-item");
     expect(queryAllTexts(".o-dropdown-item")).toEqual(["Replace", "Remove"]);
 });
@@ -1363,10 +1363,10 @@ test("should preserve vertical video setting when reopening media dialog", async
 
     // Hover on VideoBlock shows overlay
     await hover(queryOne("div[data-embedded='video']"));
-    await expectElementCount(".video-overlay", 1);
+    await expectElementCount(".video-options-button", 1);
 
-    // Click on overlay and choose Replace
-    await click(".video-overlay button");
+    // Click on video options button and choose Replace
+    await click(".video-options-button");
     await waitFor(".o-dropdown-item");
     expect(queryAllTexts(".o-dropdown-item")[0]).toBe("Replace");
     await click(".o-dropdown-item [data-icon='swap_horiz']");
