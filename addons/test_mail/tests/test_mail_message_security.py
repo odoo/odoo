@@ -724,12 +724,12 @@ class TestMailMessageAccess(MessageAccessCommon):
         """ Unlink access check for internal users """
         for msg, msg_vals, should_crash, reason in [
             # document based
-            (self.record_portal.message_ids[0], {}, False, 'W Access on record'),
+            (self.record_internal.message_ids[0], {}, False, 'W Access on record'),
             (self.record_internal_ro.message_ids[0], {}, True, 'R Access on record'),
             # notified
             (self.record_admin.message_ids[0], {
                 'notification_ids': [(0, 0, {
-                    'res_partner_id': self.user_portal.partner_id.id,
+                    'res_partner_id': self.user_employee.partner_id.id,
                 })],
             }, True, 'Even notified, cannot remove'),
         ]:
@@ -738,30 +738,32 @@ class TestMailMessageAccess(MessageAccessCommon):
                     msg.write(msg_vals)
                 if should_crash:
                     with self.assertRaises(AccessError):
-                        msg.with_user(self.user_portal).unlink()
+                        msg.with_user(self.user_employee).unlink()
                 else:
-                    msg.with_user(self.user_portal).unlink()
+                    msg.with_user(self.user_employee).unlink()
 
     def test_access_unlink_portal(self):
-        """ Unlink access check for portal users. """
-        for msg, msg_vals, should_crash, reason in [
+        """ Portal users cannot remove messages, whatever their access on the
+        document or the message. """
+        for msg, msg_vals, reason in [
             # document based
-            (self.record_portal.message_ids[0], {}, False, 'W Access on record but unlink limited'),
-            (self.record_portal_ro.message_ids[0], {}, True, 'R Access on record'),
+            (self.record_portal.message_ids[0], {}, 'W Access on record'),
+            (self.record_portal_ro.message_ids[0], {}, 'R Access on record'),
+            # author
+            (self.record_portal.message_ids[1], {
+                'author_id': self.user_portal.partner_id.id,
+            }, 'Author'),
             # notified
             (self.record_admin.message_ids[0], {
                 'notification_ids': [(0, 0, {
                     'res_partner_id': self.user_portal.partner_id.id,
                 })],
-            }, True, 'Even notified, cannot remove'),
+            }, 'Even notified, cannot remove'),
         ]:
             with self.subTest(msg=msg, reason=reason):
                 if msg_vals:
                     msg.write(msg_vals)
-                if should_crash:
-                    with self.assertRaises(AccessError):
-                        msg.with_user(self.user_portal).unlink()
-                else:
+                with self.assertRaises(AccessError):
                     msg.with_user(self.user_portal).unlink()
 
     # ------------------------------------------------------------
