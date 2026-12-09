@@ -1,18 +1,10 @@
-import { _t } from "@web/core/l10n/translation";
 import { formatDate } from "@web/core/l10n/dates";
 import { formatFloat } from "@web/views/fields/formatters";
 import { Component, markup, signal, t, useProps, usePlugin } from "@odoo/owl";
 import { ORM } from "@web/core/orm_plugin";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
+import { LeadDaysWidget } from "@stock/widgets/json_widget";
 import { usePopover } from "@web/core/popover/popover_hook";
-
-export class LeadDaysPopover extends Component {
-    static template = "stock.LeadDaysPopover";
-    props = useProps({
-        leadTime: t.object(),
-        close: t.function().optional(),
-    });
-}
 
 export class ForecastedHeader extends Component {
     static template = "stock.ForecastedHeader";
@@ -20,19 +12,18 @@ export class ForecastedHeader extends Component {
         docs: t.object(),
         openView: t.function(),
     });
-    static components = { LeadDaysPopover };
 
     setup() {
         this.orm = usePlugin(ORM);
         this.action = usePlugin(ActionPlugin);
-        this.popover = usePopover(LeadDaysPopover, { position: "bottom" });
+        this.popover = usePopover(LeadDaysWidget, { position: "bottom" });
         this.leadTimeRef = signal.ref();
         this._formatFloat = (num) => formatFloat(num, { digits: [0, this.props.docs.precision] });
     }
 
     openPopover() {
         if (!this.popover.isOpen) {
-            this.popover.open(this.leadTimeRef(), { leadTime: this.leadTime });
+            this.popover.open(this.leadTimeRef(), { leadDaysDescription: this.leadTime.details });
         }
     }
 
@@ -66,21 +57,6 @@ export class ForecastedHeader extends Component {
         const today = luxon.DateTime.now();
         leadTime.today = formatDate(today);
         leadTime.earliestPossibleArrival = formatDate(today.plus({ days: leadTime.total_delay }));
-        const formattedDetails = [];
-        let intermediaryDate = today;
-        for (const [title, delay] of [...leadTime.details].reverse()) {
-            if (typeof delay === "string") {
-                formattedDetails.push([title, delay, ""]);
-            } else {
-                intermediaryDate = intermediaryDate.plus({ days: delay });
-                formattedDetails.push([title, formatDate(intermediaryDate), "table-secondary"]);
-            }
-        }
-        const totalTitle = leadTime.is_production
-            ? _t("Earliest Production End Date")
-            : _t("Earliest Possible Arrival");
-        formattedDetails.push([totalTitle, "= " + leadTime.earliestPossibleArrival, "table-info"]);
-        leadTime.formattedDetails = formattedDetails;
         return leadTime;
     }
 
