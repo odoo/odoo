@@ -5,6 +5,12 @@
 from odoo import fields, models
 from odoo.tools import html2plaintext
 from lxml import etree
+from stdnum import ean
+
+
+def _is_gln(value):
+    # A GLN is always a 13-digit GS1 key, while ean also accepts 8, 12 and 14 digits.
+    return bool(value) and len(ean.compact(value)) == 13 and ean.is_valid(value)
 
 
 class AccountEdiXmlUBLHR(models.AbstractModel):
@@ -84,12 +90,12 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
             if invoice.amount_residual > 0 and not invoice.invoice_date_due:
                 constraints.update({'ubl_hr_br_4': self.env._("HR-BT-4: In the case of a positive amount due for payment (BT-115), the payment due date (BT-9) must be specified.")})
             constraints.update({
-                'ubl_hr_br_7_seller_email_required': (
-                    self.env._("The Seller's e-mail must be provided.")
-                ) if not vals['document_node']['cac:AccountingSupplierParty']['cac:Party']['cac:Contact']['cbc:ElectronicMail'].get('_text') else None,
-                'ubl_hr_br_10_buyer_email_required': (
-                    self.env._("The Buyer's e-mail must be provided.")
-                ) if not vals['document_node']['cac:AccountingCustomerParty']['cac:Party']['cac:Contact']['cbc:ElectronicMail'].get('_text') else None,
+                'ubl_hr_br_7_seller_endpoint_required': (
+                    self.env._("The Seller's electronic address (BT-34) must be provided.")
+                ) if not vals['document_node']['cac:AccountingSupplierParty']['cac:Party']['cbc:EndpointID'].get('_text') else None,
+                'ubl_hr_br_10_buyer_endpoint_required': (
+                    self.env._("The Buyer's electronic address (BT-49) must be provided.")
+                ) if not vals['document_node']['cac:AccountingCustomerParty']['cac:Party']['cbc:EndpointID'].get('_text') else None,
                 'ubl_hr_br_s_buyer_vat_required': (
                     self.env._("The invoice must contain the Customer's VAT identification number (BT-48).")
                 ) if any(not item['cbc:CompanyID'].get('_text') for item in vals['document_node']['cac:AccountingCustomerParty']['cac:Party']['cac:PartyTaxScheme']) else None,
@@ -273,13 +279,15 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
         super()._ubl_add_party_endpoint_id_node(vals)
         partner = vals['party_vals']['partner']
         commercial_partner = partner.commercial_partner_id
+        # Don't fall back on the generic Peppol endpoint, which may hold a non-GLN value under 0088.
+        endpoint = scheme_id = None
         if commercial_partner.l10n_hr_personal_oib:
             endpoint = commercial_partner.l10n_hr_personal_oib
             scheme_id = '9934'
-        elif commercial_partner.company_registry:
+        elif _is_gln(commercial_partner.company_registry):
             endpoint = commercial_partner.company_registry
             scheme_id = '0088'
-        else:
+        elif commercial_partner.vat:
             endpoint = commercial_partner.vat.strip('HR')
             scheme_id = '9934'
         vals['party_node']['cbc:EndpointID']['_text'] = endpoint
@@ -296,10 +304,12 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
             bu_code = ''
         if commercial_partner.l10n_hr_personal_oib:
             ident = '9934:' + commercial_partner.l10n_hr_personal_oib + bu_code
-        elif commercial_partner.company_registry:
+        elif _is_gln(commercial_partner.company_registry):
             ident = '0088:' + commercial_partner.company_registry
-        else:
+        elif commercial_partner.vat:
             ident = '9934:' + commercial_partner.vat.strip('HR') + bu_code
+        else:
+            return
         vals['party_node']['cac:PartyIdentification'] = [{
             'cbc:ID': {
                 '_text': ident,

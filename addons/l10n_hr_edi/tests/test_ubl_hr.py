@@ -287,9 +287,11 @@ class TestL10nHrEdiXml(TestL10nHrEdiCommon, AccountTestInvoicingCommon):
         profile_id = tree.findtext('.//{*}ProfileID')
         self.assertEqual(profile_id, 'P10')
 
-    def test_export_invoice_with_no_oib(self):
+    def test_export_invoice_seller_endpoint_without_oib(self):
         """
-        Test that OIB is substituted correctly from VAT when it is not explicitly set on partner.
+        Test that OIB is substituted correctly from VAT when it is not explicitly set on partner,
+        that the company registry is only used instead when it is a GLN, and that the electronic
+        address is required.
         """
         self.setup_partner_as_hr(self.env.company.partner_id)
         self.env.company.partner_id.l10n_hr_personal_oib = False
@@ -323,6 +325,25 @@ class TestL10nHrEdiXml(TestL10nHrEdiCommon, AccountTestInvoicingCommon):
             self.get_xml_tree_from_string(actual_content),
             self.get_xml_tree_from_string(expected_content),
         )
+
+        supplier_party = './/{*}AccountingSupplierParty/{*}Party/'
+        for company_registry, expected_endpoint, expected_identifier in (
+            ('080123456', '9934:68139364755', '9934:68139364755::HR99:12345'),  # MBS
+            ('08971065561', '9934:68139364755', '9934:68139364755::HR99:12345'),  # OIB
+            ('73513537', '9934:68139364755', '9934:68139364755::HR99:12345'),  # EAN-8
+            ('1548079098355', '0088:1548079098355', '0088:1548079098355'),  # GLN
+        ):
+            with self.subTest(company_registry=company_registry):
+                self.env.company.partner_id.company_registry = company_registry
+                xml_content, _errors = self.env['account.edi.xml.ubl_hr']._export_invoice(invoice)
+                tree = self.get_xml_tree_from_string(xml_content)
+                endpoint = tree.find(supplier_party + '{*}EndpointID')
+                self.assertEqual(f"{endpoint.get('schemeID')}:{endpoint.text}", expected_endpoint)
+                self.assertEqual(tree.findtext(supplier_party + '{*}PartyIdentification/{*}ID'), expected_identifier)
+
+        self.env.company.partner_id.write({'vat': False, 'company_registry': '080123456'})
+        _xml_content, errors = self.env['account.edi.xml.ubl_hr'].with_context(lang='en_US')._export_invoice(invoice)
+        self.assertIn("The Seller's electronic address (BT-34) must be provided.", errors)
 
     def test_export_credit_note_without_bank_account(self):
         """
