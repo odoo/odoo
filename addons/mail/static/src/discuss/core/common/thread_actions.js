@@ -123,7 +123,7 @@ registerThreadAction("notification-settings", {
     dropdownComponentProps: ({ channel }) => ({ channel }),
     dropdownTrigger: ({ owner }) => !owner.isDiscussContent,
     condition: ({ channel, owner, store }) =>
-        channel && store.self_user && (!owner.props.chatWindow || owner.props.chatWindow.isOpen),
+        channel && store.self_user && (!owner.props.chatWindow || owner.props.chatWindow.isOpen) && !channel.isTransient,
     setup({ owner }) {
         if (!owner.props.chatWindow) {
             this.popover = usePopover(NotificationSettings, {
