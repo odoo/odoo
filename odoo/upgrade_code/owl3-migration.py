@@ -1150,6 +1150,7 @@ SERVICES_MAPPING = {
     "popover": ['PopoverPlugin', '@web/core/popover/popover_plugin'],
     "presence": ['PresencePlugin', '@bus/services/presence_plugin'],
     "reloadCompany": ['ReloadCompanyPlugin', '@web/webclient/reload_company_plugin'],
+    "share_target": ['ShareTargetPlugin', '@web/webclient/share_target/share_target_plugin'],
     "signInfo": ['SignInfoPlugin', '@sign/services/sign_info_plugin'],
     "sortable": ['SortablePlugin', '@web/core/utils/sortable_plugin'],
     "simple_notification": ['SimpleNotificationPlugin', '@bus/simple_notification_plugin'],

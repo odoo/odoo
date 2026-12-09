@@ -14,7 +14,7 @@ import { registry } from "@web/core/registry";
 import { onMounted, xml } from "@odoo/owl";
 import { ShareTargetItem } from "@web/webclient/share_target/share_target_item";
 import { WebClient } from "@web/webclient/webclient";
-import { shareTargetService } from "@web/webclient/share_target/share_target_service";
+import { ShareTargetPlugin } from "@web/webclient/share_target/share_target_plugin";
 import { ShareTargetDialog } from "@web/webclient/share_target/share_target_dialog";
 
 const shareTargetRegistry = registry.category("share_target_items");
@@ -28,7 +28,7 @@ test("Not sharing file should not trigger the share target dialog", async () => 
             onMounted(() => expect.step("web_client_mounted"));
         },
     });
-    patchWithCleanup(shareTargetService, {
+    patchWithCleanup(ShareTargetPlugin.prototype, {
         _displayShareTarget() {
             expect.step("ask_to_display_dialog");
             return super._displayShareTarget(...arguments);
@@ -37,9 +37,9 @@ test("Not sharing file should not trigger the share target dialog", async () => 
             expect.step("ask_for_available_files");
             return super._getShareTargetFiles();
         },
-        start() {
-            expect.step("start_service_share_target");
-            return super.start(...arguments);
+        setup() {
+            expect.step("start_plugin_share_target");
+            super.setup();
         },
     });
     shareTargetRegistry.add("fake_share_target", ShareTargetItem);
@@ -47,7 +47,7 @@ test("Not sharing file should not trigger the share target dialog", async () => 
     await animationFrame();
     expect(".o_dialog").toHaveCount(0);
     expect.verifySteps([
-        "start_service_share_target",
+        "start_plugin_share_target",
         "ask_for_available_files",
         "web_client_mounted",
         "ask_to_display_dialog",
@@ -55,7 +55,7 @@ test("Not sharing file should not trigger the share target dialog", async () => 
 });
 
 test("Sharing file should trigger the share target dialog", async () => {
-    patchWithCleanup(shareTargetService, {
+    patchWithCleanup(ShareTargetPlugin.prototype, {
         _getShareTargetFiles: async () => [pngFile],
     });
     shareTargetRegistry.add("fake_share_target", ShareTargetItem);
@@ -69,7 +69,7 @@ test("Sharing file should trigger the share target dialog", async () => {
 
 test("Sharing a pdf file should have a preview generated and have the file name", async () => {
     const pdfFile = new File([new Uint8Array(1)], "text.pdf", { type: "application/pdf" });
-    patchWithCleanup(shareTargetService, {
+    patchWithCleanup(ShareTargetPlugin.prototype, {
         _getShareTargetFiles: async () => [pdfFile],
     });
     patchWithCleanup(ShareTargetDialog.prototype, {
@@ -87,7 +87,7 @@ test("Sharing a pdf file should have a preview generated and have the file name"
 });
 
 test("Sharing an image file should have a preview and a file name", async () => {
-    patchWithCleanup(shareTargetService, {
+    patchWithCleanup(ShareTargetPlugin.prototype, {
         _getShareTargetFiles: async () => [pngFile],
     });
     patchWithCleanup(ShareTargetDialog.prototype, {
@@ -105,7 +105,7 @@ test("Sharing an image file should have a preview and a file name", async () => 
 });
 
 test("ShareTargetItem Should respect the order", async () => {
-    patchWithCleanup(shareTargetService, {
+    patchWithCleanup(ShareTargetPlugin.prototype, {
         _getShareTargetFiles: async () => [pngFile],
     });
     class ExpenseShareTargetItem extends ShareTargetItem {
@@ -163,7 +163,7 @@ test("ShareTargetItem Should respect the order", async () => {
 });
 
 test("Select an app should active the selected app button and render it's share target template", async () => {
-    patchWithCleanup(shareTargetService, {
+    patchWithCleanup(ShareTargetPlugin.prototype, {
         _getShareTargetFiles: async () => [pngFile],
     });
     class CustomShareTargetItem1 extends ShareTargetItem {
@@ -194,7 +194,7 @@ test("Select an app should active the selected app button and render it's share 
 });
 
 test("Create button should call the check company and process method", async () => {
-    patchWithCleanup(shareTargetService, {
+    patchWithCleanup(ShareTargetPlugin.prototype, {
         _getShareTargetFiles: async () => [pngFile],
     });
     class CustomShareTargetItem extends ShareTargetItem {
@@ -218,7 +218,7 @@ test("Create button should call the check company and process method", async () 
 });
 
 test("res.company many2one should not display the company choice when having one company", async () => {
-    patchWithCleanup(shareTargetService, {
+    patchWithCleanup(ShareTargetPlugin.prototype, {
         _getShareTargetFiles: async () => [pngFile],
     });
     shareTargetRegistry.add("fake_share_target", ShareTargetItem);
@@ -247,7 +247,7 @@ test("res.company many2one should not display the company choice when having mul
             child_ids: [],
         },
     ];
-    patchWithCleanup(shareTargetService, {
+    patchWithCleanup(ShareTargetPlugin.prototype, {
         _getShareTargetFiles: async () => [pngFile],
     });
     shareTargetRegistry.add("fake_share_target", ShareTargetItem);
@@ -300,7 +300,7 @@ test("res.company many2one should update the select value and use it on save", a
     defineModels([webModels.ResPartner, webModels.ResUsers, webModels.ResCompany]);
 
     // Mock the sharetarget files
-    patchWithCleanup(shareTargetService, {
+    patchWithCleanup(ShareTargetPlugin.prototype, {
         _getShareTargetFiles: async () => [pngFile],
     });
 
@@ -386,7 +386,7 @@ test("res.company many2one should update the select value and use it on save", a
 });
 
 test("Creating after switching app should call the newly selected item", async () => {
-    patchWithCleanup(shareTargetService, { _getShareTargetFiles: async () => [pngFile] });
+    patchWithCleanup(ShareTargetPlugin.prototype, { _getShareTargetFiles: async () => [pngFile] });
     class Item1 extends ShareTargetItem {
         static name = "one";
         static template = xml`<p class="share_target_1"/>`;

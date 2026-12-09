@@ -23,7 +23,6 @@ declare module "services" {
     import { profilingService } from "@web/webclient/debug/profiling/profiling_service";
     import { menuService } from "@web/webclient/menus/menu_plugin";
     import { lazySessionService } from "@web/webclient/lazy_session_plugin";
-    import { shareTargetService } from "@web/webclient/share_target/share_target_service";
 
     type ExtractServiceFactory<T extends ServicesRegistryShape> = Awaited<ReturnType<T["start"]>>;
     export type ServiceFactories = {
@@ -49,7 +48,6 @@ declare module "services" {
         overlay: typeof overlayService;
         popover: typeof popoverService;
         profiling: typeof profilingService;
-        share_target: typeof shareTargetService;
         sortable: typeof sortableService;
         tooltip: typeof tooltipService;
         ui: typeof uiService;
