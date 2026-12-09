@@ -481,6 +481,9 @@ class Many2one(_Relational['IdType']):
         corecord = self.convert_to_record(value, records)
         for invf in records.pool.field_inverses[self]:
             valid_records = records.filtered_domain(invf.get_comodel_domain(corecord))
+            if corecord.id:
+                # the cache of real records only contains real records
+                valid_records = valid_records.filtered('id')
             if not valid_records:
                 continue
             ids0 = invf._get_cache(corecord.env).get(corecord.id)

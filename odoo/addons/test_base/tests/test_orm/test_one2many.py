@@ -458,6 +458,22 @@ class One2manyCase(TransactionExpressionCase):
         self.assertEqual(parent, parent.child_ids.parent_id)
         self.assertEqual(parent.child_ids.mapped('name'), ['C3', 'PO', 'R2D2'])
 
+    def test_new_real_inverse_cache(self):
+        """ Assigning a real parent to a new child does not add the child to the
+        cached one2many of the parent, as the child does not exist in database.
+        """
+        parent = self.env['test_orm.model_parent_m2o'].create({
+            'name': 'parent',
+            'child_ids': [Command.create({'name': 'A'})],
+        })
+        child = parent.child_ids
+        self.assertEqual(parent.child_ids, child)  # o2m in cache
+
+        new_child = self.env['test_orm.model_child_m2o'].new({'name': 'B'})
+        new_child.parent_id = parent
+        self.assertEqual(new_child.parent_id, parent)
+        self.assertEqual(parent.child_ids, child)
+
     def test_parent_id(self):
         Team = self.env['test_orm.team']
         Member = self.env['test_orm.team.member']
