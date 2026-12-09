@@ -31,6 +31,7 @@ class WebsitePage(models.Model):
         'website.published.multi.mixin',
         'website.searchable.mixin',
         'website.page_options.mixin',
+        'website.structured_data.mixin',
     ]
     _description = 'Page'
     _order = 'website_id'
@@ -241,6 +242,14 @@ class WebsitePage(models.Model):
     def get_website_meta(self):
         self.ensure_one()
         return self.view_id.get_website_meta()
+
+    def _get_breadcrumb_items(self, is_detail_page=False):
+        self.ensure_one()
+        if not self.breadcrumb_visible or not all(
+            page.is_visible and page.visibility == 'public' for page in self.parent_ids
+        ):
+            return []
+        return [(page.name, page.url) for page in self.parent_ids + self]
 
     @api.model
     def _search_get_detail(self, website, order, options):
@@ -520,6 +529,7 @@ class WebsitePage(models.Model):
             _, ext = os.path.splitext(req_page)
             response = request.render(self.view_id.id, {
                 'main_object': self,
+                'structured_data': self._render_jsonld(),
             }, mimetype=EXTENSION_TO_WEB_MIMETYPES.get(ext, 'text/html'))
             response.time = time.time()
             return response
