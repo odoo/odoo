@@ -317,6 +317,26 @@ class TestIrAttachment(TransactionCaseWithUserDemo):
             attachment = self.env['ir.attachment']._upload_file(io.BytesIO(data), {'name': 'stream.bin'})
         self.assertEqual(attachment.raw.content, data)
 
+    def test_16_upload_stream_with_hardlink_support(self):
+        """ Upload a stream on a filesystem supporting hardlinks. """
+        data = b'\xff\xd8\xff' + b'b' * 4096
+        with patch(
+            "odoo.addons.base.models.ir_attachment.IrAttachment._index",
+            new=lambda *args, **kwargs: None,
+        ):
+            attachment = self.env['ir.attachment']._upload_file(
+                io.BytesIO(data),
+                {'name': 'stream.bin'},
+            )
+
+        self.assertEqual(attachment.raw.content, data)
+
+        path = attachment._full_path(attachment.store_fname)
+        self.assertFalse(
+            os.stat(path).st_mode & 0o222,
+            "The stored attachment must be read-only",
+        )
+
     def test_16_create_unique_only_reuses_writable_attachments(self):
         """ create_unique() must not return an attachment the current user cannot write, as
         callers link new attachments to it (e.g. the resized variants of an uploaded image).
