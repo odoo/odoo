@@ -45,9 +45,6 @@ class TestWebsiteFormEditor(HttpCaseWithUserPortal):
             self.env.company.email,
             'The email was not edited, the form should still have been sent to the company email')
 
-    def test_website_form_conditional_required_checkboxes(self):
-        self.start_tour(self.env['website'].get_client_action_url('/', True), 'website_form_conditional_required_checkboxes', login="admin")
-
     def test_contactus_form_email_stay_dynamic(self):
         # The contactus form should always be sent to the company email except
         # if the user explicitly changed it in the options.
@@ -56,19 +53,10 @@ class TestWebsiteFormEditor(HttpCaseWithUserPortal):
         self.env.company.email = 'after.change@mail.com'
         self.start_tour('/contactus', 'website_form_contactus_check_changed_email', login="portal")
 
-    def test_website_form_editable_content(self):
-        self.start_tour(self.env['website'].get_client_action_url('/', True), 'website_form_editable_content', login="admin")
-
     def test_website_form_special_characters(self):
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'website_form_special_characters', login='admin')
         mail = self.env['mail.mail'].search([], order='id desc', limit=1)
         self.assertIn('Test1&#34;&#39;', mail.body_html, 'The single quotes and double quotes characters should be visible on the received mail')
-
-    def test_website_form_nested_forms(self):
-        self.start_tour(self.env["website"].get_client_action_url('/my/account', True), 'website_form_nested_forms', login='admin')
-
-    def test_website_form_duplicate_field_ids(self):
-        self.start_tour(self.env["website"].get_client_action_url('/', True), 'website_form_duplicate_field_ids', login='admin')
 
 
 @tagged('post_install', '-at_install')

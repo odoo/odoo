@@ -972,3 +972,87 @@ test("add aria-invalid to invalid checkbox fields", async () => {
     expect(checkboxEl.getAttribute("aria-invalid")).toBeEmpty();
     expect(checkboxEl.getAttribute("aria-errormessage")).toBeEmpty();
 });
+
+/**
+ * "Checkbox 2" is required, and only visible while "Checkbox 1" is not
+ * checked: the attributes the editor writes for that visibility rule.
+ */
+const formWithConditionalRequiredCheckbox = /* html */ `
+    <section class="s_website_form">
+        <form action="/website/form/" method="post" enctype="multipart/form-data" data-model_name="mail.mail">
+            <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="boolean">
+                <div class="row s_col_no_resize s_col_no_bgcolor">
+                    <label class="col-sm-auto s_website_form_label" style="width: 200px;" for="checkbox1">
+                        <span class="s_website_form_label_content">Checkbox 1</span>
+                    </label>
+                    <div class="col-sm">
+                        <div class="form-check">
+                            <input type="checkbox" value="Yes" class="s_website_form_input form-check-input" name="Checkbox 1" id="checkbox1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom s_website_form_required s_website_form_field_hidden_if d-none" data-type="boolean" data-visibility-dependency="Checkbox 1" data-visibility-comparator="!selected" data-visibility-condition="Yes">
+                <div class="row s_col_no_resize s_col_no_bgcolor">
+                    <label class="col-sm-auto s_website_form_label" style="width: 200px;" for="checkbox2">
+                        <span class="s_website_form_label_content">Checkbox 2</span>
+                        <span class="s_website_form_mark"> *</span>
+                    </label>
+                    <div class="col-sm">
+                        <div class="form-check">
+                            <input type="checkbox" value="Yes" class="s_website_form_input form-check-input" name="Checkbox 2" required="" id="checkbox2">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-0 py-2 col-12 s_website_form_submit text-end s_website_form_no_submit_label" data-name="Submit Button">
+                <div style="width: 200px;" class="s_website_form_label"></div>
+                <span id="s_website_form_result"></span>
+                <a href="#" role="button" class="btn btn-primary s_website_form_send">Submit</a>
+            </div>
+        </form>
+    </section>
+`;
+
+test("visible conditional required checkbox blocks the form until checked", async () => {
+    const formSent = Promise.withResolvers();
+    onRpc("/website/form/mail.mail", () => {
+        expect.step("form sent");
+        formSent.resolve();
+        return {};
+    });
+    await startInteractions(formWithConditionalRequiredCheckbox);
+    const checkbox2El = queryOne("input[name='Checkbox 2']");
+    checkField(checkbox2El, true, false);
+
+    await click("a.s_website_form_send");
+    checkField(checkbox2El, true, true);
+    expect.verifySteps([]);
+
+    await click(checkbox2El);
+    await advanceTime(400); // Debounce delay.
+    await click("a.s_website_form_send");
+    await formSent.promise;
+    expect.verifySteps(["form sent"]);
+});
+
+test("hidden conditional required checkbox does not block the form", async () => {
+    const formSent = Promise.withResolvers();
+    onRpc("/website/form/mail.mail", () => {
+        expect.step("form sent");
+        formSent.resolve();
+        return {};
+    });
+    await startInteractions(formWithConditionalRequiredCheckbox);
+    const checkbox2El = queryOne("input[name='Checkbox 2']");
+
+    await click("input[name='Checkbox 1']");
+    await advanceTime(400); // Debounce delay.
+    // Hidden, hence disabled: no longer required.
+    checkField(checkbox2El, false, false);
+
+    await click("a.s_website_form_send");
+    checkField(checkbox2El, false, false);
+    await formSent.promise;
+    expect.verifySteps(["form sent"]);
+});
