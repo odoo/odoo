@@ -14,4 +14,8 @@
     <record id="stock.menu_product_in_config_stock" model="ir.ui.menu">
         <field name="group_ids" eval="[Command.link(ref('stock.group_stock_manager'))]"/>
     </record>
+    <!-- The access rights of res.config.settings still restrict "Settings" to 'base.group_system' -->
+    <record id="stock.menu_stock_general_settings" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.set([ref('stock.group_stock_manager')])]"/>
+    </record>
 </odoo>
