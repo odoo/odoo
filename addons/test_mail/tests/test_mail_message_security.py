@@ -855,6 +855,35 @@ class TestMailMessageAccess(MessageAccessCommon):
             message.with_user(self.user_portal_2).fetch(['subject'])
 
     # ------------------------------------------------------------
+    # PIN
+    # - Criterion: document-based, access to post on the document
+    # ------------------------------------------------------------
+
+    @mute_logger('odoo.addons.base.models.ir_access')
+    def test_access_pin(self):
+        """ (Un)pinning a message requires the access to post on its document,
+        reading the message is not sufficient. """
+        for record, user, can_pin, reason in [
+            (self.record_internal, self.user_employee, True, 'W Access on record'),
+            (self.record_internal_ro, self.user_employee, False, 'R Access on record'),
+            (self.record_portal, self.user_portal, True, 'W Access on record'),
+            (self.record_portal_ro, self.user_portal, False, 'R Access on record'),
+        ]:
+            message = record.message_ids[0]
+            record_asuser = record.with_user(user)
+            with self.subTest(record=record.name, user=user.name, reason=reason):
+                self.assertTrue(message.with_user(user).has_access('read'))
+                if can_pin:
+                    self.assertTrue(record_asuser.set_message_pin(message.id, True))
+                    self.assertTrue(message.pinned_at)
+                    self.assertTrue(record_asuser.set_message_pin(message.id, False))
+                    self.assertFalse(message.pinned_at)
+                else:
+                    with self.assertRaises(AccessError):
+                        record_asuser.set_message_pin(message.id, True)
+                    self.assertFalse(message.pinned_at)
+
+    # ------------------------------------------------------------
     # SEARCH
     # ------------------------------------------------------------
 
