@@ -3,6 +3,7 @@ import { ActivityAssignPopover } from "@mail/core/web/activity_assign_popover";
 import { ActivityMailTemplate } from "@mail/core/web/activity_mail_template";
 import { ActivityMarkAsDone } from "@mail/core/web/activity_markasdone_popover";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
+import { useMentionPreview } from "@mail/core/web/mention_preview";
 import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
 import { Component, computed, t, usePlugin } from "@odoo/owl";
@@ -28,6 +29,7 @@ export class Activity extends Component {
             onActivityChanged: propStatic(t.function([])),
             reloadParentView: propStatic(t.function([])),
         });
+        this.mentionPreview = useMentionPreview();
         this.assignPopover = usePopover(ActivityAssignPopover, { position: "bottom" });
         this.markDonePopover = usePopover(ActivityMarkAsDone, { position: "right" });
         this.avatarCard = usePopover(AvatarCard);
@@ -188,6 +190,9 @@ export class Activity extends Component {
      * @param {MouseEvent} ev
      */
     onClick(ev) {
+        if (this.mentionPreview.handleClick(ev)) {
+            return;
+        }
         this.store.handleClickOnLink(ev, this.thread());
     }
 }

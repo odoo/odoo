@@ -107,6 +107,33 @@ class WebclientController(ThreadController):
             lambda res: (res.attr("name"), res.attr("user_ids_count", version=False)),
         )
 
+    @store_handler("/mail/role/members")
+    def store_get_role_members(self, store: Store, role_id, limit, exclude_ids=None):
+        """Resolves with a page of at most `limit` (capped at 100) partners of the role members,
+        sorted by name, excluding `exclude_ids` (the ones already known client-side). Empty for a
+        role without members, archived, deleted or unreadable."""
+        role = request.env["res.role"].search_fetch([("id", "=", role_id)], ["name"])
+        if not exclude_ids:
+            # the title of the card, from the first page
+            store.add(role, ["name"])
+        # sudo: res.users - the same members as the ones notified by a mention of the role
+        users = request.env["res.users"].sudo().search(
+            Domain("role_ids", "in", role.ids) & Domain("partner_id", "not in", exclude_ids or []),
+            # a page, whatever the client asks: never the whole role
+            limit=max(1, min(int(limit), 100)),
+        )
+        store.resolve_data_request(
+            lambda res: res.many(
+                "partners",
+                # sudo: res.partner - the members of a role are shown to whoever can mention it,
+                # as they are notified by the mention. write_date: cache key of the avatar.
+                # No access token: internal users only.
+                lambda res: (res.attr("name", sudo=True), res.attr("write_date", sudo=True)),
+                value=users.partner_id.sudo(False),
+                version=False,
+            ),
+        )
+
     @store_handler("mail.activity")
     def store_get_mail_activity(self, store: Store, ids):
         activities = request.env["mail.activity"].with_context(active_test=False).search_fetch(
