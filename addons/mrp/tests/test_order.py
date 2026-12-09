@@ -5704,6 +5704,19 @@ class TestMrpOrder(TestMrpCommon):
         mo.button_plan()
         self.assertEqual(mo.date_deadline, deadline)
 
+    def test_draft_mo_zero_qty_keeps_draft_state(self):
+        """ Setting the quantity of a saved draft MO to 0 must not move it out of draft"""
+        mo_form = Form(self.env['mrp.production'])
+        mo_form.product_id = self.product_4
+        mo_form.bom_id = self.bom_1
+        mo_form.product_qty = 4
+        mo = mo_form.save()
+        self.assertEqual(mo.state, 'draft')
+
+        mo_form = Form(mo)
+        mo_form.product_qty = 0
+        self.assertEqual(mo_form.state, 'draft')
+
 
 @tagged('-at_install', 'post_install')
 class TestMrpOrderPostInstall(TestMrpCommon):
