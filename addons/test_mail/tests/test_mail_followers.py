@@ -102,6 +102,11 @@ class BaseFollowersTest(MailCommon):
         self.assertEqual(follower, test_record.message_follower_ids)
         self.assertEqual(follower.subtype_ids, self.mt_mg_nodef)
 
+    def test_hide_subtype_important_notification(self):
+        subtypes = self.test_record._mail_get_message_subtypes()
+        self.assertIn(self.mt_al_nodef, subtypes)
+        self.assertNotIn(self.env.ref("mail.mt_important_notification"), subtypes)
+
     def test_followers_multiple_subscription_force(self):
         test_record = self.test_record.with_user(self.user_employee)
 
