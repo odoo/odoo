@@ -76,8 +76,13 @@ export const customDirectives = {
 export const globalValues = {
     middleMouseDown: (ev) => {
         // keep the browser default (e.g. X11 paste) in editable elements
-        if (ev.button === 1 && !ev.target.isContentEditable && !ev.target.closest("input,textarea")) {
+        if (
+            ev.button === 1 &&
+            !ev.target.isContentEditable &&
+            !ev.target.closest("input,textarea")
+        ) {
             ev.preventDefault();
+            ev.target.ownerDocument.activeElement?.blur();
         }
     },
     click: (ev, value, modifiers) => {
