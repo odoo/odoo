@@ -50,6 +50,15 @@ class SigningError(Exception):
     pass
 
 
+def gpg_sign(path, file_name, sign_opts, signed_file):
+    """Sign file_name located in path into signed_file, using the GPGID key"""
+    # --local-user fails if the key is missing, --default-key would silently use another key
+    res = subprocess.run(['gpg', '--batch', '--pinentry-mode', 'loopback', '--passphrase-fd', '0', '--local-user', GPGID, '--yes', '--no-tty', *sign_opts, '-o', signed_file, file_name],
+                         input=GPGPASSPHRASE, cwd=path, capture_output=True, text=True, check=False)
+    if res.returncode:
+        raise SigningError(f"gpg failed to generate {signed_file}: {res.stderr.strip()}")
+
+
 def run_cmd(cmd, chdir=None, timeout=None):
     _logger.info("Running command: '%s'", ' '.join(cmd))
     return subprocess.run(cmd, cwd=chdir, timeout=timeout)
@@ -116,10 +125,7 @@ def gen_deb_package(args, package_files, temp_path):
     if args.sign:
         # InRelease (inline signature) is required by recent apt, Release.gpg (detached) is kept for older clients
         for sign_opts, signed_file in ((['--clearsign'], 'InRelease'), (['--armor', '--detach-sign'], 'Release.gpg')):
-            res = subprocess.run(['gpg', '--batch', '--pinentry-mode', 'loopback', '--passphrase-fd', '0', '--default-key', GPGID, '--yes', '--no-tty', *sign_opts, '-o', signed_file, 'Release'],
-                                 input=GPGPASSPHRASE, cwd=temp_path, capture_output=True, text=True, check=False)
-            if res.returncode:
-                raise SigningError(f"gpg failed to generate {signed_file}: {res.stderr.strip()}")
+            gpg_sign(temp_path, 'Release', sign_opts, signed_file)
             repo_files.append(signed_file)
     return repo_files
 
@@ -337,23 +343,16 @@ class DockerRpm(Docker):
         self.run(' && '.join(cmds), self.args.build_dir, 'odoo-rpm-test-%s' % TSTAMP, user='root', timeout=300)
         _logger.info('Finished testing rpm package')
 
-    def gen_rpm_repo(self, args, rpm_filepath):
-        pub_repodata_path = os.path.join(args.pub, 'rpm', 'repodata')
-        # Removes the old repodata
-        if os.path.isdir(pub_repodata_path):
-            shutil.rmtree(pub_repodata_path)
-
+    def gen_rpm_repo(self, rpm_filepath, temp_path):
+        """Generate the signed repodata of rpm_filepath in temp_path"""
         # Copy files to a temp directory (required because the working directory must contain only the
         # files of the last release)
-        temp_path = tempfile.mkdtemp(suffix='rpmPackages')
         shutil.copy(rpm_filepath, temp_path)
 
         _logger.info('Start creating rpm repo')
         self.run('createrepo /data/src/', temp_path, 'odoo-rpm-createrepo-%s' % TSTAMP)
-        shutil.copytree(os.path.join(temp_path, "repodata"), pub_repodata_path)
-
-        # Remove temp directory
-        shutil.rmtree(temp_path)
+        # repomd.xml.asc allows clients to check the repository metadata (repo_gpgcheck)
+        gpg_sign(os.path.join(temp_path, 'repodata'), 'repomd.xml', ['--armor', '--detach-sign'], 'repomd.xml.asc')
 
 
 class DockerWine(Docker):
@@ -427,7 +426,7 @@ def main(args):
             try:
                 docker_tgz.start_test()
                 if args.pub:
-                    published_files = publish(args, 'tgz', ['tar.gz', 'zip'])
+                    publish(args, 'tgz', ['tar.gz', 'zip'])
             except Exception as e:
                 exit_code = 1
                 _logger.error("Won't publish the tgz release.\n Exception: %s", e)
@@ -438,13 +437,18 @@ def main(args):
             try:
                 docker_rpm.start_test()
                 if args.pub:
-                    if args.sign:
-                        _logger.info('Signing rpm package')
-                        rpm_sign(glob('%s/odoo_*.rpm' % args.build_dir)[0])
-                    published_files = publish(args, 'rpm', ['rpm'])
-                    if args.sign:
-                        _logger.info('Generate rpm repo')
-                        docker_rpm.gen_rpm_repo(args, published_files[0])
+                    with tempfile.TemporaryDirectory(suffix='rpmPackages') as temp_path:
+                        if args.sign:
+                            rpm_file = glob('%s/odoo_*.rpm' % args.build_dir)[0]
+                            _logger.info('Signing rpm package')
+                            rpm_sign(rpm_file)
+                            _logger.info('Generate rpm repo')
+                            docker_rpm.gen_rpm_repo(rpm_file, temp_path)
+                        publish(args, 'rpm', ['rpm'])
+                        if args.sign:
+                            pub_repodata_path = os.path.join(args.pub, 'rpm', 'repodata')
+                            shutil.rmtree(pub_repodata_path, ignore_errors=True)
+                            shutil.copytree(os.path.join(temp_path, 'repodata'), pub_repodata_path)
             except SigningError as e:
                 exit_code = 1
                 _logger.error("Signing of the rpm release failed, nothing was published.\n Exception: %s", e)
@@ -461,7 +465,7 @@ def main(args):
                     extensions = ['deb', 'dsc', 'changes', 'tar.xz']
                     with tempfile.TemporaryDirectory(suffix='debPackages') as temp_path:
                         repo_files = gen_deb_package(args, [f for ext in extensions for f in glob('%s/odoo_*.%s' % (args.build_dir, ext))], temp_path)
-                        published_files = publish(args, 'deb', extensions)
+                        publish(args, 'deb', extensions)
                         for repo_file in repo_files:
                             shutil.copy(os.path.join(temp_path, repo_file), os.path.join(args.pub, 'deb', repo_file))
                         # remove signatures of a previous release, they would not match the new Release file
@@ -479,7 +483,7 @@ def main(args):
             docker_wine.build()
             try:
                 if args.pub:
-                    published_files = publish(args, 'windows', ['exe'])
+                    publish(args, 'windows', ['exe'])
             except Exception as e:
                 exit_code = 1
                 _logger.error("Won't publish the exe release.\n Exception: %s", e)
