@@ -5139,7 +5139,7 @@ class MailThread(models.AbstractModel):
             res.many(
                 "activities",
                 "_store_activity_fields",
-                value=lambda t: t.activity_ids.filtered('active'),
+                value=lambda t: t.activity_ids,
             )
         if "attachments" in request_list:
             res.many(
