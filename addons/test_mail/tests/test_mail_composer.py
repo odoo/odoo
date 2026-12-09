@@ -1346,6 +1346,16 @@ class TestComposerInternals(TestMailComposer):
                         composer.action_update_message()
                     self.assertIn('Initial Body', message.body)
 
+        # message is updated in sudo: composer cannot hold attachments its user cannot read
+        private_attachment = self.env['ir.attachment'].sudo().create({'name': 'Private', 'raw': b'Private'})
+        with self.assertRaises(AccessError):
+            self.env['mail.compose.message'].with_user(self.user_employee_2).with_context(
+                self._get_web_context(self.test_record, add_web=False, default_message_id=message.id),
+            ).create({
+                'attachment_ids': [(4, private_attachment.id)],
+                'body': '<p>With Attachment</p>',
+            })
+
     @users('user_rendering_restricted')
     @mute_logger('odoo.tests', 'odoo.addons.base.models.ir_access', 'odoo.addons.mail.models.mail_mail', 'odoo.models.unlink')
     def test_mail_composer_rights_attachments(self):

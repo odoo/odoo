@@ -1429,7 +1429,8 @@ class MailThread(models.AbstractModel):
                     update_vals['partner_ids'] = original_partner_ids
                 if original_partner_cc_ids:
                     update_vals['partner_cc_ids'] = original_partner_cc_ids
-                new_msg.write(update_vals)
+                # sudo: mail.message - setting incoming email recipients on the message just posted
+                new_msg.sudo().write(update_vals)
         return thread.with_env(self.env)
 
     @api.model
@@ -5012,7 +5013,9 @@ class MailThread(models.AbstractModel):
         sent, ...).
 
         :param <mail.message> message: message to update, should be linked to self through
-          model and res_id;
+          model and res_id. Updates do not depend on write access on messages: callers
+          check access first (see 'mail.message._get_with_update_access') then give it
+          in sudo mode;
         :param str body: new body (None to skip its update);
         :param list attachment_ids: list of new attachments IDs, replacing old one (None
           to skip its update);
