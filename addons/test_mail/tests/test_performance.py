@@ -454,7 +454,8 @@ class TestBaseAPIPerformance(BaseMailPerformance):
                 'partner_ids': [(4, customer.id)],
             })
 
-        with self.assertQueryCount(admin=36, employee=36):
+        self.env.user._reset_cached_properties()
+        with self.assertQueryCount(admin=37, employee=37):
             composer._action_send_mail()
 
     @users('admin', 'employee')
@@ -478,7 +479,8 @@ class TestBaseAPIPerformance(BaseMailPerformance):
                 composer_form.attachment_ids.add(attachment)
             composer = composer_form.save()
 
-        with self.assertQueryCount(admin=56, employee=56):  # tm 55/56
+        self.env.user._reset_cached_properties()
+        with self.assertQueryCount(admin=57, employee=57):  # tm 56/56
             composer._action_send_mail()
 
         # notifications
@@ -523,6 +525,7 @@ class TestBaseAPIPerformance(BaseMailPerformance):
                 'partner_ids': [(4, customer_id)],
             })
 
+        self.env.user._reset_cached_properties()
         with self.assertQueryCount(admin=35, employee=35):
             composer._action_send_mail()
 
@@ -541,6 +544,7 @@ class TestBaseAPIPerformance(BaseMailPerformance):
                 'default_template_id': test_template.id,
             }).create({})
 
+        self.env.user._reset_cached_properties()
         with self.assertQueryCount(admin=34, employee=34):
             composer._action_send_mail()
 
@@ -568,6 +572,7 @@ class TestBaseAPIPerformance(BaseMailPerformance):
                 'default_template_id': test_template.id,
             }).create({})
 
+        self.env.user._reset_cached_properties()
         with self.assertQueryCount(admin=41, employee=41):
             composer._action_send_mail()
 
@@ -600,6 +605,7 @@ class TestBaseAPIPerformance(BaseMailPerformance):
             )
             composer = composer_form.save()
 
+        self.env.user._reset_cached_properties()
         with self.assertQueryCount(admin=53, employee=52):
             composer._action_send_mail()
 
@@ -630,6 +636,7 @@ class TestBaseAPIPerformance(BaseMailPerformance):
             )
             composer = composer_form.save()
 
+        self.env.user._reset_cached_properties()
         with self.assertQueryCount(admin=68, employee=68):
             composer._action_send_mail()
 
