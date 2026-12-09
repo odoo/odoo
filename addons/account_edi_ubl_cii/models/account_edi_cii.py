@@ -37,6 +37,7 @@ class AccountEdiCii(models.AbstractModel):
             vals['partner_shipping'] = vals['customer'].child_ids.filtered(lambda p: p.type == 'delivery')[:1] or vals['customer']
 
         vals['base_lines'], vals['tax_lines'] = invoice._get_rounded_base_and_tax_lines()
+        self._invoice_collapse_base_lines_composition(vals)
 
         self._turn_price_unit_positive(vals)
         self._cii_extract_cash_rounding_lines(vals)
