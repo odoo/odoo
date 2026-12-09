@@ -450,6 +450,9 @@ class Many2one(_Relational):
         if value is None:
             return
         corecord = self.convert_to_record(value, records)
+        if corecord.id and not all(records._ids):
+            # the inverse of a real record only contains real records
+            records = records.filtered('id').with_prefetch(records._prefetch_ids)
         for invf in records.pool.field_inverses[self]:
             valid_records = records.filtered_domain(invf.get_comodel_domain(corecord))
             if not valid_records:
