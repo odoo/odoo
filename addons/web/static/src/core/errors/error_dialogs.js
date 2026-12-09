@@ -4,10 +4,9 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "../registry";
 import { Tooltip } from "@web/core/tooltip/tooltip";
 import { usePopover } from "@web/core/popover/popover_hook";
-import { useService } from "@web/core/utils/hooks";
 import { capitalize } from "../utils/strings";
 
-import { Component, useRef, useState, markup } from "@odoo/owl";
+import { Component, useRef, useState } from "@odoo/owl";
 
 const { DateTime } = luxon;
 
@@ -180,7 +179,6 @@ export class RedirectWarningDialog extends Component {
     static props = { ...standardErrorDialogProps };
 
     setup() {
-        this.actionService = useService("action");
         const { data, subType } = this.props;
         const [message, actionId, buttonText, additionalContext] = data.arguments;
         this.title = capitalize(subType) || _t("Odoo Warning");
@@ -188,17 +186,6 @@ export class RedirectWarningDialog extends Component {
         this.actionId = actionId;
         this.buttonText = buttonText;
         this.additionalContext = additionalContext;
-    }
-    async onClick() {
-        const options = {};
-        if (this.additionalContext) {
-            options.additionalContext = this.additionalContext;
-        }
-        if (this.actionId.help) {
-            this.actionId.help = markup(this.actionId.help);
-        }
-        await this.actionService.doAction(this.actionId, options);
-        this.props.close();
     }
 }
 
