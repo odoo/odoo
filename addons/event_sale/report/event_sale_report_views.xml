@@ -4,7 +4,7 @@
         <field name="name">event.sale.report.view.graph</field>
         <field name="model">event.sale.report</field>
         <field name="arch" type="xml">
-            <graph string="Revenues" sample="1">
+            <graph string="Revenues" sample="1" js_class="event_sale_report_graph">
                 <field name="event_date_begin" interval="month"/>
                 <field name="event_type_id"/>
                 <field name="sale_price_untaxed" type="measure"/>
