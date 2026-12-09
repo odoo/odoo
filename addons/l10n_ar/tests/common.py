@@ -267,8 +267,8 @@ class TestArCommon(AccountTestInvoicingCommon):
             "standard_price": 3280.0,
             'type': 'consu',
             'default_code': '10,5',
-            # agregamos percecipn aplicada y sufrida tambien
-            'taxes_id': [(6, 0, [cls.tax_10_5.id, cls.tax_perc_iibb.id])],
+            # the perception tax is archived: tests activating it link it too
+            'taxes_id': [(6, 0, cls.tax_10_5.ids)],
         })
         cls.product_iva_exento = cls.env['product.product'].create({
             # demo product_product_exento
