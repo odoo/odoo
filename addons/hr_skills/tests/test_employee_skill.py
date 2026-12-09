@@ -4,6 +4,7 @@ import datetime
 
 from odoo import fields
 
+from odoo.addons.mail.tools.discuss import Store
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged, Form
 from odoo.tests.common import TransactionCase
@@ -130,6 +131,17 @@ class TestEmployeeSkills(TransactionCase):
                 'valid_to': datetime.date(2024, 1, 31),
             },
         ])
+
+    def test_avatar_card_shows_current_skills(self):
+        public_employee = self.env['hr.employee.public'].browse(self.employee.id)
+        expected = self.line1 | self.line3 | self.line4
+        for employee in (self.employee, public_employee):
+            with self.subTest(model=employee._name):
+                data = Store().add(employee, '_store_avatar_card_fields').get_result()
+                self.assertCountEqual(
+                    [skill['id'] for skill in data['hr.employee.skill']],
+                    expected.ids,
+                )
 
     def test_add_english_b1(self):
         employee_form = Form(self.employee)

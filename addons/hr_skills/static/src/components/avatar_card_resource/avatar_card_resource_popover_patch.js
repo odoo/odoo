@@ -4,10 +4,10 @@ import { AvatarCardResourcePopover } from "@resource_mail/components/avatar_card
 
 export const patchAvatarCardResourcePopover = {
     get hasFooter() {
-        return this.employee?.employee_skill_ids?.length > 0 || super.hasFooter;
+        return this.employee?.current_employee_skill_ids?.length > 0 || super.hasFooter;
     },
     get skillTags() {
-        return this.employee.employee_skill_ids.map(({ id, display_name, color }) => ({
+        return this.employee.current_employee_skill_ids.map(({ id, display_name, color }) => ({
             id,
             text: display_name,
             color,
