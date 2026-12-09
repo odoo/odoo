@@ -104,13 +104,11 @@
         </div>
     </template>
 
-    <template id="sale_order_portal_content_inherit"
-              name="Gift Card Products Portal"
-              inherit_id="sale.sale_order_portal_content">
-        <xpath expr="//section[@id='details']//td[@name='td_product_name']/*[last()]" position="after">
-            <t t-if="line.coupon_id and line.coupon_id.program_id.program_type == 'gift_card'"
-               t-call="sale_loyalty.used_gift_card"/>
-        </xpath>
+    <template
+        id="sale_order_portal_content_inherit"
+        name="Gift Card Products Portal"
+        inherit_id="sale.sale_order_portal_content"
+    >
         <xpath expr="//div[@id='total']" position="after">
             <t t-call="sale_loyalty.sale_purchased_gift_card" order="sale_order" hide_intro="1"/>
         </xpath>

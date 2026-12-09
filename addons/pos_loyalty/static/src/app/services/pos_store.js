@@ -2,7 +2,7 @@ import { patch } from "@web/core/utils/patch";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { _t } from "@web/core/l10n/translation";
 import { SelectionPopup } from "@point_of_sale/app/components/popups/selection_popup/selection_popup";
-import { ask, makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
+import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { InvalidDomainError } from "@web/core/domain";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
@@ -52,6 +52,14 @@ patch(PosStore.prototype, {
                 reward.delete();
             }
         }
+    },
+    /**
+     * A gift card or eWallet payment needs the card that pays, which a fast payment can't ask.
+     */
+    get configFastPaymentMethod() {
+        const withoutCard = (pms) => pms.filter((pm) => !pm.isLoyaltyCardPayment);
+        const methods = withoutCard(super.configFastPaymentMethod);
+        return methods.length ? methods : withoutCard(this.config.paymentMethods);
     },
     async addLineToCurrentOrder(vals, opt = {}, configure = true) {
         // A gift card / eWallet trigger product funds a loyalty program. Resolve which
@@ -241,22 +249,6 @@ patch(PosStore.prototype, {
         if (card.isExpired()) {
             return _t("That card has expired (%s).", code);
         }
-
-        if (
-            result &&
-            card.program_id?.program_type === "gift_card" &&
-            !card.uiState.hasSourceOrder
-        ) {
-            const confirmed = await ask(this.dialog, {
-                title: _t("Unpaid gift card"),
-                body: _t(
-                    "This gift card is not linked to any order. Do you really want to apply its reward?"
-                ),
-            });
-            if (!confirmed) {
-                return _t("Unpaid gift card rejected.");
-            }
-        }
         return "";
     },
     async applyCode(code) {
@@ -267,7 +259,7 @@ patch(PosStore.prototype, {
             return;
         }
         const program = result.program_id;
-        if (program.reward_ids.length > 1 && !program.is_payment_program) {
+        if (program.reward_ids.length > 1) {
             const reward = await makeAwaitable(this.dialog, SelectionPopup, {
                 title: _t("Please select a reward"),
                 list: program.reward_ids.map((reward) => ({

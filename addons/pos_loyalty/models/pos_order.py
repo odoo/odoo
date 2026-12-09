@@ -14,7 +14,6 @@ class PosOrder(models.Model):
     applied_codes = fields.Json(default=list, copy=False)
 
     active_rewards = fields.Json(default=list, copy=False)
-    active_payment_programs = fields.Json(default=list, copy=False)
     disabled_program_ids = fields.Json(default=list, copy=False)
 
     def _process_saved_order(self, draft):
@@ -52,13 +51,11 @@ class PosOrder(models.Model):
                 )
                 for card in new_coupon_cards
             }
-            report_by_card = {}
-            for line in self.lines:
-                card = line.card_id
-                if (card and card.program_id.program_type == 'gift_card'
-                        and card.points > 0
-                        and card.program_id.pos_report_print_id):
-                    report_by_card[card.id] = card.program_id.pos_report_print_id.id
+            report_by_card = {
+                card.id: card.program_id.pos_report_print_id.id
+                for card in self._get_gift_cards_to_communicate(self.lines.card_id)
+                if card.program_id.pos_report_print_id
+            }
             for card_data in result['loyalty.card']:
                 if card_data['id'] in barcode_by_card:
                     card_data['_barcode_base64'] = barcode_by_card[card_data['id']]
@@ -252,11 +249,120 @@ class PosOrder(models.Model):
                 LoyaltyHistory.create(history_vals)
                 history_vals = []
 
-        gift_cards = credited_cards.filtered(lambda c: c.program_id.program_type == 'gift_card' and c.points > 0)
-        if gift_cards:
-            gift_cards._send_creation_communication()
+        self._process_loyalty_card_payments()
 
+        if gift_cards := self._get_gift_cards_to_communicate(credited_cards):
+            gift_cards._send_creation_communication()
         return credited_cards
+
+    def _get_gift_cards_to_communicate(self, cards):
+        """Return the gift cards that keep a balance after the orders, to send and print again.
+
+        The cards are those of the order lines (sold or credited) and those that paid the orders.
+
+        :param loyalty.card cards: The cards of the order lines.
+        :return: The gift cards with a balance.
+        :rtype: loyalty.card
+        """
+        return (cards | self.payment_ids.loyalty_card_id).filtered(
+            lambda card: card.program_id.program_type == 'gift_card' and card.points > 0
+        )
+
+    def _process_loyalty_card_payments(self):
+        """Debit the gift cards and eWallets that paid this order, or credit them back on a refund.
+
+        Note: self.ensure_one()
+
+        :return: None
+        :raise UserError: If a card can't pay its payment.
+        """
+        self.ensure_one()
+        card_payments = self.payment_ids.filtered(
+            lambda p: p.payment_method_id.type in ('gift_card', 'ewallet')
+        )
+        if not card_payments:
+            return
+
+        # The change is given in cash, never from a card
+        paid_by_card = sum(card_payments.mapped('amount'))
+        if self.currency_id.compare_amounts(abs(paid_by_card), abs(self.amount_total)) > 0:
+            raise UserError(self.env._(
+                "Gift cards and eWallets can't pay more than the total of the order %s.", self.name
+            ))
+
+        for payment in card_payments:
+            card = payment.loyalty_card_id or self._get_refunded_loyalty_card(payment)
+            if not card:
+                raise UserError(self.env._(
+                    "Select the card of the %(method)s payment of the order %(order)s.",
+                    method=payment.payment_method_id.name,
+                    order=self.name,
+                ))
+            card._lock_balance()  # Retry on a concurrent debit, not spend the balance twice
+            if error := card._get_pos_payment_error(
+                payment.payment_method_id.type, self.session_id.config_id, payment.amount
+            ):
+                raise UserError(error)
+            if self.currency_id.compare_amounts(payment.amount, 0) < 0:
+                self._check_loyalty_card_refund(payment, card)
+            payment.loyalty_card_id = card
+            card._adjust_points(
+                {card: -payment.amount}, self.name, order_model=self._name, order_id=self.id
+            )
+
+    def _check_loyalty_card_refund(self, payment, card):
+        """Ensure that the card can be credited back the amount of the refund payment.
+
+        The card must have paid one of the refunded orders with the payment method, and is credited
+        back at most what these orders debited, minus what their refunds already credited.
+
+        :param pos.payment payment: The refund payment, with a negative amount.
+        :param loyalty.card card: The card to credit back.
+        :return: None
+        :raise UserError: If the card can't be credited back the amount.
+        """
+        refunded_orders = self.lines.refunded_orderline_id.order_id
+        if not refunded_orders.payment_ids.filtered(
+            lambda p: p.payment_method_id == payment.payment_method_id and p.loyalty_card_id == card
+        ):
+            raise UserError(self.env._(
+                "The card %(code)s didn't pay a refunded order with %(method)s, so it can't be"
+                " credited back.",
+                code=card.code,
+                method=payment.payment_method_id.name,
+            ))
+
+        refund_orders = self.search([
+            ('lines.refunded_orderline_id.order_id', 'in', refunded_orders.ids),
+        ])  # Includes this order, for its previous card payments
+        history = self.env['loyalty.history'].search([
+            ('card_id', '=', card.id),
+            ('order_model', '=', self._name),
+            ('order_id', 'in', (refunded_orders | refund_orders).ids),
+        ])
+        debited = sum(history.filtered(lambda h: h.order_id in refunded_orders.ids).mapped('used'))
+        credited = sum(history.filtered(lambda h: h.order_id in refund_orders.ids).mapped('issued'))
+        refundable = debited - credited
+        if self.currency_id.compare_amounts(-payment.amount, refundable) > 0:
+            raise UserError(self.env._(
+                "The card %(code)s can't be credited back more than %(amount)s.",
+                code=card.code,
+                amount=self.currency_id.format(max(refundable, 0)),
+            ))
+
+    def _get_refunded_loyalty_card(self, payment):
+        """Return the card that paid the refunded orders with the payment method of the payment.
+
+        :param pos.payment payment: The refund payment that has no card.
+        :return: The card, if the refunded orders were paid with exactly one card of the method.
+        :rtype: loyalty.card
+        """
+        if payment.currency_id.compare_amounts(payment.amount, 0) >= 0:
+            return self.env['loyalty.card']
+        cards = self.lines.refunded_orderline_id.order_id.payment_ids.filtered(
+            lambda p: p.payment_method_id == payment.payment_method_id
+        ).loyalty_card_id
+        return cards if len(cards) == 1 else self.env['loyalty.card']
 
     def _get_mail_attachments(self, name, ticket, basic_ticket):
         """Attach the gift card report (code/barcode PDF) to the emailed receipt.
@@ -355,7 +461,7 @@ class PosOrder(models.Model):
     def _get_loyalty_cards_to_credit(self, program, reward_lines):
         """Find or create the card(s) that should receive/spend points.
 
-        Reward lines may already reference the cards they spend from (gift cards / eWallets);
+        Reward lines may already reference the cards they spend from (coupons applied by code);
         When no line references a card, a nominative program reserves a card to its customer,
         while other programs get a per-order card. The card carries the order's partner (when
         set) so creation communications (next-order coupon emails, ...) have a recipient.

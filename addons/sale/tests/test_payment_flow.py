@@ -134,10 +134,7 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
         amount."""
         self.sale_order.prepayment_percent = 0.5  # This should not impact the 'full amount' option.
         with MockRequest(self.env):
-            tx_values = CustomerPortal()._get_payment_values(
-                self.sale_order,
-                is_down_payment=False,
-            )
+            tx_values = CustomerPortal()._get_payment_values(self.sale_order, is_down_payment=False)
         self.assertEqual(tx_values["amount"], self.sale_order.amount_total)
 
     def test_amount_to_pay_override(self):
@@ -169,7 +166,9 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
 
             self.sale_order.prepayment_percent = 1.0
             self.amount = amount_to_pay
-            self._create_transaction(flow="redirect", sale_order_ids=[self.sale_order.id], state="done")
+            self._create_transaction(
+                flow="redirect", sale_order_ids=[self.sale_order.id], state="done"
+            )
             self.assertTrue(self.sale_order._is_paid())
             self._run_post_processing()
             self.assertEqual(self.sale_order.state, "sale")
@@ -532,6 +531,59 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
 
         self.assertEqual(invoice.payment_state, "paid")
         self.assertTrue(payment.is_reconciled)
+
+    def test_payments_include_online_payment_before_invoicing(self):
+        self.amount = self.sale_order.amount_total
+        tx = self._create_transaction(
+            flow="redirect", sale_order_ids=[self.sale_order.id], state="done"
+        )
+        with mute_logger("odoo.addons.sale.models.payment_transaction"):
+            self._run_post_processing()
+
+        self.assertEqual(self.sale_order.payment_ids, tx.payment_id)
+
+    def test_payments_include_payment_of_captured_transaction(self):
+        self.amount = self.sale_order.amount_total
+        self.provider.support_manual_capture = "partial"
+        authorized_tx = self._create_transaction(
+            flow="redirect", sale_order_ids=[self.sale_order.id], state="authorized"
+        )
+        # Captures are child transactions that are not linked to the order themselves
+        capture_tx = self._create_transaction(
+            flow="redirect",
+            reference=f"P-{self.reference}",
+            source_transaction_id=authorized_tx.id,
+            state="done",
+        )
+        with mute_logger("odoo.addons.sale.models.payment_transaction"):
+            self._run_post_processing()
+
+        self.assertEqual(self.sale_order.payment_ids, capture_tx.payment_id)
+
+    def test_payments_include_payment_registered_on_invoice(self):
+        self.sale_order.action_confirm()
+        invoice = self.sale_order._create_invoices()
+        invoice.action_post()
+        payment = (
+            self
+            .env["account.payment.register"]
+            .with_context(active_model="account.move", active_ids=invoice.ids)
+            .create({})
+            ._create_payments()
+        )
+
+        self.assertEqual(self.sale_order.payment_ids, payment)
+
+    def test_payments_button_opens_order_payments(self):
+        self.amount = self.sale_order.amount_total
+        tx = self._create_transaction(
+            flow="redirect", sale_order_ids=[self.sale_order.id], state="done"
+        )
+        with mute_logger("odoo.addons.sale.models.payment_transaction"):
+            self._run_post_processing()
+
+        action = self.sale_order.action_view_payments()
+        self.assertEqual(action["res_id"], tx.payment_id.id)
 
     def test_downpayment_confirm_sale_order_sufficient_amount(self):
         """Paying down payments can confirm an order if amount is enough."""

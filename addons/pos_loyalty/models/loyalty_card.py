@@ -60,7 +60,6 @@ class LoyaltyCard(models.Model):
         return {
             'status': bool(is_valid_gift_card) or not card,
             'loyalty.card': card.read(card_fields, load=False) if in_config else [],
-            'has_source_order': card._has_source_order() if in_config else False,
         }
 
     @api.model
@@ -69,9 +68,80 @@ class LoyaltyCard(models.Model):
         card = self.search([('code', '=', code)], limit=1)
         in_config = card.program_id.id in config._get_program_ids().ids
         vals = card.read(self._load_pos_data_fields(config_id), load=False) if in_config else []
-        if vals:
-            vals[0]['_has_source_order'] = card._has_source_order()
         return {'loyalty.card': vals}
+
+    @api.model
+    def get_pos_payment_cards(self, config_id, program_type, code=None, partner_id=None):
+        """Return the gift cards or eWallets that can pay an order of the point of sale.
+
+        The cards are found by code, or, for eWallets, by partner.
+
+        :param int config_id: The point of sale, as a `pos.config` id.
+        :param str program_type: The program type of the cards, `gift_card` or `ewallet`.
+        :param str code: The code of the card.
+        :param int partner_id: The partner whose eWallets to return, as a `res.partner` id.
+        :return: The POS data of the cards (`cards`), and the ids of the gift cards that no order
+            sold (`unsold_card_ids`), to be confirmed by the cashier.
+        :rtype: dict
+        """
+        config = self.env['pos.config'].browse(config_id)
+        if code:
+            cards = self.search([('code', '=', code.strip())], limit=1)
+        elif partner_id and program_type == 'ewallet':
+            cards = self._search_ewallets(
+                self.env['res.partner'].browse(partner_id), config.company_id, config.currency_id
+            )
+        else:
+            cards = self.browse()
+        cards = cards.filtered(
+            lambda card: (
+                not card._get_pos_payment_error(program_type, config, 0)
+                and config.currency_id.compare_amounts(card._get_available_amount(), 0) > 0
+            )
+        )
+        return {
+            'cards': self._load_pos_data_read(cards, config),
+            'unsold_card_ids': cards.filtered(
+                lambda card: card.program_id.program_type == 'gift_card'
+                and not card._has_source_order()
+            ).ids,
+        }
+
+    def _get_pos_payment_error(self, program_type, config, amount):
+        """Return why the card can't pay the amount at the point of sale, if it can't.
+
+        A negative amount credits the card back (refund), so it needs no balance.
+
+        Note: self.ensure_one()
+
+        :param str program_type: The program type that the card must have.
+        :param pos.config config: The point of sale in which the card must be valid.
+        :param float amount: The amount to pay with the card.
+        :return: The error message, or an empty string if the card can pay the amount.
+        :rtype: str
+        """
+        self.ensure_one()
+        program = self.program_id
+        currency = config.currency_id
+        if (
+            program.program_type != program_type
+            or not program.active
+            or not program.pos_ok
+            or (program.pos_config_ids and config not in program.pos_config_ids)
+            or (self.company_id and self.company_id != config.company_id)
+            or self.currency_id != currency
+        ):
+            return self.env._("The card %s can't pay this order.", self.code)
+        if self.expiration_date and self.expiration_date < fields.Date.context_today(self):
+            return self.env._("The card %s has expired.", self.code)
+        if currency.compare_amounts(amount, self._get_available_amount()) > 0:
+            return self.env._(
+                "The card %(code)s can't pay %(amount)s, its balance is %(balance)s.",
+                code=self.code,
+                amount=currency.format(amount),
+                balance=currency.format(self._get_available_amount()),
+            )
+        return ""
 
     def _get_or_create_pos_card(self, program, partner_id=False, code=False, expiration_date=False, source_order=False):
         """

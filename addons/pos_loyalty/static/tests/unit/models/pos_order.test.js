@@ -44,14 +44,12 @@ describe("pos.order - loyalty", () => {
         // active_rewards: that's the state a page reload must restore.
         order.disabled_program_ids = [8];
         order.active_rewards = [{ reward_id: 4, qty: 2 }];
-        order.active_payment_programs = [{ reward_id: 5, card_id: 3 }];
 
         // indexed_db.js stores JSON.parse(JSON.stringify(serializeForIndexedDB(record))).
         const restored = JSON.parse(JSON.stringify(order.serializeForIndexedDB()));
 
         // The entries must round-trip as plain id-based data (no live records).
         expect(restored.active_rewards).toEqual([{ reward_id: 4, qty: 2 }]);
-        expect(restored.active_payment_programs).toEqual([{ reward_id: 5, card_id: 3 }]);
 
         // Simulate a reload: the restored state must be directly consumable by
         // recomputeRewards, which deletes and rebuilds all reward lines.
@@ -296,6 +294,10 @@ describe("pos.order - loyalty", () => {
         const store = await setupPosEnv();
         const order = store.addNewOrder();
         const models = store.models;
+        // Programs 3 and 5 also list rule 1, and rule 3 belongs to program 6: move both first,
+        // as the deactivation deletes orphan rules
+        models["loyalty.program"].get(1).rule_ids = [1];
+        models["loyalty.program"].get(9).rule_ids = [3];
         deactivateAllProgramsExcept(store, [1, 9]);
 
         const loyalty_program = models["loyalty.program"].get(1);
@@ -306,14 +308,12 @@ describe("pos.order - loyalty", () => {
         const code_reward = models["loyalty.reward"].get(1);
 
         // Program 1: a specific discount on product 8, capped at 100.
-        loyalty_program.rule_ids = [1];
         loyalty_program.reward_ids = [4];
         loyalty_reward.discount_applicability = "specific";
         loyalty_reward.all_discount_product_ids = [8];
         loyalty_reward.discount_max_amount = 100;
 
         // Program 9: a with_code ("EXPIRED") specific discount on product 8.
-        code_program.rule_ids = [3];
         code_program.reward_ids = [1];
         code_rule.valid_product_ids = [];
         code_rule.reward_point_amount = 10;

@@ -26,6 +26,9 @@ export const deactivateAllProgramsExcept = (store, keepIds) => {
         .getAllIds()
         .filter((id) => !keepIds.includes(id));
     store.models["loyalty.program"].deleteMany(store.models["loyalty.program"].readMany(to_delete));
+    store.models["loyalty.rule"].deleteMany(
+        store.models["loyalty.rule"].filter((rule) => !rule.program_id)
+    );
 };
 
 export function clearLoyaltyData() {

@@ -14,30 +14,6 @@ patch(ControlButtons.prototype, {
         this.numberBuffer = usePlugin(PosNumberBufferPlugin);
         this.nbrRewards = computed(() => this.getPotentialRewards().length);
     },
-    _getEWalletRewards(order) {
-        const appliedRewardIds = new Set(
-            order.active_payment_programs.map((entry) => entry.reward_id)
-        );
-        const rewards = [];
-        for (const program of this._getEWalletPrograms()) {
-            const reward = program.reward_ids[0];
-            if (appliedRewardIds.has(reward.id)) {
-                // Already applied to this order: don't offer it again.
-                continue;
-            }
-            const card = this.pos.models["loyalty.card"].find(
-                (card) =>
-                    card.program_id?.id === program.id &&
-                    card.partner_id?.id === order.partner_id?.id &&
-                    !card.isExpired() &&
-                    card.points > 0
-            );
-            if (card) {
-                rewards.push({ reward, card_id: card.id });
-            }
-        }
-        return rewards;
-    },
     _getEWalletPrograms() {
         return this.pos.models["loyalty.program"].filter((p) => p.program_type == "ewallet");
     },
@@ -96,43 +72,11 @@ patch(ControlButtons.prototype, {
             { paymentProgram: program }
         );
     },
-    async onClickWalletPay() {
-        const order = this.pos.getOrder();
-        const eWalletRewards = this._getEWalletRewards(order);
-        if (eWalletRewards.length === 0) {
-            this.dialog.add(AlertDialog, {
-                title: _t("No valid eWallet found"),
-                body: _t("Please select a customer and a valid eWallet."),
-            });
-            return;
-        }
-        let eWalletReward = null;
-        if (eWalletRewards.length == 1) {
-            eWalletReward = eWalletRewards[0];
-        } else {
-            eWalletReward = await makeAwaitable(this.dialog, SelectionPopup, {
-                title: _t("Use eWallet to pay"),
-                list: eWalletRewards.map(({ reward, card_id }) => ({
-                    id: reward.id,
-                    item: { reward, card_id },
-                    label: `${reward.description} (${reward.program_id.name})`,
-                })),
-            });
-        }
-        if (eWalletReward) {
-            // Activate the eWallet by its card code: applyCode routes payment programs
-            // into active_payment_programs, which recomputeRewards spends via
-            // applyPaymentProgram.
-            const card = this.pos.models["loyalty.card"].get(eWalletReward.card_id);
-            await this.pos.applyCode(card.code);
-            this.pos.updateRewards();
-        }
-    },
     async clickPromoCode() {
         const order = this.pos.getOrder();
         this.dialog.add(TextInputPopup, {
             title: _t("Enter Code"),
-            placeholder: _t("Gift card or Discount code"),
+            placeholder: _t("Discount code"),
             size: "md",
             removeNewLines: true,
             getPayload: async (code) => {
@@ -153,15 +97,7 @@ patch(ControlButtons.prototype, {
 
     getPotentialRewards() {
         const order = this.pos.getOrder();
-        // Claimable rewards excluding those from eWallet programs.
-        // eWallet rewards are handled in the eWalletButton.
-        let rewards = [];
-        if (order) {
-            const claimableRewards = order.availableRewards;
-            rewards = claimableRewards.filter(
-                (reward) => reward.reward.program_id.program_type !== "ewallet"
-            );
-        }
+        const rewards = order ? order.availableRewards : [];
         const result = {};
         const discountRewards = rewards.filter((reward) => reward.reward.reward_type == "discount");
         const freeProductRewards = rewards.filter(

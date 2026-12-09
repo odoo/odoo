@@ -265,11 +265,7 @@ class LoyaltyReward(models.Model):
     def _compute_description(self):
         for reward in self:
             reward_string = ""
-            if reward.program_type == "gift_card":
-                reward_string = reward.env._("Gift Card")
-            elif reward.program_type == "ewallet":
-                reward_string = reward.env._("eWallet")
-            elif reward.reward_type == "product":
+            if reward.reward_type == "product":
                 products = reward.reward_product_ids
                 if len(products) == 0:
                     reward_string = reward.env._("Free Product")

@@ -1,10 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import date
-
-from freezegun import freeze_time
-
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import ValidationError
 from odoo.fields import Command
 from odoo.tests import new_test_user, tagged
 from odoo.tools.float_utils import float_compare
@@ -31,13 +27,6 @@ class TestLoyalty(TestSaleCouponCommon):
             "program_type": "ewallet",
             "trigger": "auto",
             "applies_on": "future",
-            "reward_ids": [
-                Command.create({
-                    "reward_type": "discount",
-                    "discount_mode": "per_point",
-                    "discount": 1,
-                })
-            ],
             "rule_ids": [
                 Command.create({
                     "reward_point_amount": "1",
@@ -75,6 +64,16 @@ class TestLoyalty(TestSaleCouponCommon):
                 })
             ],
         })
+
+    def test_ewallet_with_balance_is_not_applied_to_order(self):
+        order = self._create_so(order_line=[Command.create({"product_id": self.product_a.id})])
+        order._update_programs_and_rewards()
+        self.assertNotIn(self.ewallet, order.applied_coupon_ids)
+
+    def test_ewallet_with_balance_has_no_claimable_reward(self):
+        order = self._create_so(order_line=[Command.create({"product_id": self.product_a.id})])
+        order._update_programs_and_rewards()
+        self.assertNotIn(self.ewallet, order._get_claimable_rewards())
 
     def test_nominative_programs(self):
         loyalty_program = self.env["loyalty.program"].create({
@@ -135,9 +134,7 @@ class TestLoyalty(TestSaleCouponCommon):
         order._update_programs_and_rewards()
         claimable_rewards = order._get_claimable_rewards()
         self.assertEqual(
-            len(claimable_rewards),
-            2,
-            "Now that the ewallet has some points they should both be applicable.",
+            len(claimable_rewards), 1, "An eWallet with points is a payment method, not a reward."
         )
 
     def test_cancel_order_with_coupons(self):
@@ -303,102 +300,6 @@ class TestLoyalty(TestSaleCouponCommon):
         card.with_user(user_salesman).action_archive()
         self.assertFalse(card.active)
         self.assertFalse(order.coupon_point_ids.filtered(lambda p: p.coupon_id == card))
-
-    def test_distribution_amount_payment_programs(self):
-        """Check how the amount of a payment reward is distributed.
-
-        An eWallet should not be used to refund taxes.
-        Its amount must be distributed between the products.
-        """
-        # Create two products
-        product_a, product_b = self.env["product.product"].create([
-            {
-                "name": "Product A",
-                "list_price": 100,
-                "sale_ok": True,
-                "taxes_id": [Command.set(self.tax_15pc_excl.ids)],
-            },
-            {
-                "name": "Product B",
-                "list_price": 100,
-                "sale_ok": True,
-                "taxes_id": [Command.set(self.tax_15pc_excl.ids)],
-            },
-        ])
-
-        # Create a coupon and a ewallet
-        coupon_program, ewallet_program = self.env["loyalty.program"].create([
-            {
-                "name": "Coupon Program",
-                "program_type": "coupons",
-                "trigger": "with_code",
-                "applies_on": "both",
-                "reward_ids": [
-                    Command.create({
-                        "reward_type": "discount",
-                        "discount": 100.0,
-                        "discount_applicability": "specific",
-                        "discount_product_domain": '[("name", "=", "Product A")]',
-                    })
-                ],
-            },
-            {
-                "name": "eWallet Program",
-                "program_type": "ewallet",
-                "applies_on": "future",
-                "trigger": "auto",
-                "rule_ids": [Command.create({"reward_point_mode": "money"})],
-                "reward_ids": [
-                    Command.create({
-                        "discount_mode": "per_point",
-                        "discount": 1,
-                        "discount_applicability": "order",
-                    })
-                ],
-            },
-        ])
-
-        coupon_partner, ewallet_card = self.env["loyalty.card"].create([
-            {"program_id": coupon_program.id, "partner_id": self.partner.id, "code": "5555"},
-            {"program_id": ewallet_program.id, "partner_id": self.partner.id},
-        ])
-        coupon_partner._adjust_points({coupon_partner: 1}, "Initial balance")
-        ewallet_card._adjust_points({ewallet_card: 115}, "Initial balance")
-
-        # Create the order
-        order = (
-            self
-            .env["sale.order"]
-            .with_user(self.user_salemanager)
-            .create({
-                "partner_id": self.partner.id,
-                "order_line": [
-                    Command.create({"product_id": product_a.id}),
-                    Command.create({"product_id": product_b.id}),
-                ],
-            })
-        )
-
-        self.assertEqual(order.amount_total, 230.0)
-        self.assertEqual(order.amount_untaxed, 200.0)
-        self.assertEqual(order.amount_tax, 30.0)
-
-        # Apply the eWallet
-        order._update_programs_and_rewards()
-        self._claim_reward(order, ewallet_program)
-
-        self.assertEqual(order.amount_total, 115.0)
-        self.assertEqual(order.amount_untaxed, 85.0)
-        self.assertEqual(order.amount_tax, 30.0)
-        self.assertEqual(order.reward_amount, -115.0)
-
-        # Apply the coupon
-        self._apply_promo_code(order, coupon_partner.code)
-
-        self.assertEqual(order.amount_total, 0.0)
-        self.assertEqual(order.amount_untaxed, -15.0)
-        self.assertEqual(order.amount_tax, 15.0)
-        self.assertEqual(order.reward_amount, -215.0)
 
     def test_discount_max_amount_on_specific_product(self):
         product_a = self.product_A
@@ -723,77 +624,6 @@ class TestLoyalty(TestSaleCouponCommon):
         self.assertEqual(order.amount_total, 140)  # (product_A * 0.9 ) + product_B
         order.action_confirm()
         self.assertEqual(loyalty_card.points, 90)
-
-    def test_points_awarded_ewallet(self):
-        """Check the calculation for point awarded when using ewallet."""
-        LoyaltyProgram = self.env["loyalty.program"]
-        loyalty_program = LoyaltyProgram.create(LoyaltyProgram._get_template_values()["loyalty"])
-        loyalty_card = self.env["loyalty.card"].create({
-            "program_id": loyalty_program.id,
-            "partner_id": self.partner.id,
-        })
-        order = (
-            self
-            .env["sale.order"]
-            .with_user(self.user_salemanager)
-            .create({
-                "partner_id": self.partner.id,
-                "order_line": [Command.create({"product_id": self.product_A.id, "tax_ids": False})],
-            })
-        )
-
-        self.assertEqual(order.amount_total, 100)
-        order._update_programs_and_rewards()
-        self._claim_reward(order, self.ewallet_program, coupon=self.ewallet)
-        self.assertEqual(order.amount_total, 90)
-        order.action_confirm()
-        self.assertEqual(loyalty_card.points, 100)
-
-    def test_points_awarded_giftcard(self):
-        """Check the calculation for point awarded when using a gift card."""
-        LoyaltyProgram = self.env["loyalty.program"]
-        loyalty_program = LoyaltyProgram.create(LoyaltyProgram._get_template_values()["loyalty"])
-        loyalty_card = self.env["loyalty.card"].create({
-            "program_id": loyalty_program.id,
-            "partner_id": self.partner.id,
-        })
-
-        program_gift_card = self.env["loyalty.program"].create({
-            "name": "Gift Cards",
-            "applies_on": "future",
-            "program_type": "gift_card",
-            "trigger": "auto",
-            "reward_ids": [
-                Command.create({
-                    "reward_type": "discount",
-                    "discount": 1,
-                    "discount_mode": "per_point",
-                    "discount_applicability": "order",
-                })
-            ],
-        })
-
-        self.env["loyalty.generate.wizard"].with_context(active_id=program_gift_card.id).create({
-            "coupon_qty": 1,
-            "points_granted": 50,
-        }).generate_coupons()
-        gift_card = program_gift_card.coupon_ids[0]
-
-        order = (
-            self
-            .env["sale.order"]
-            .with_user(self.user_salemanager)
-            .create({
-                "partner_id": self.partner.id,
-                "order_line": [Command.create({"product_id": self.product_A.id, "tax_ids": False})],
-            })
-        )
-
-        self.assertEqual(order.amount_total, 100)
-        self._apply_promo_code(order, gift_card.code)
-        self.assertEqual(order.amount_total, 50)
-        order.action_confirm()
-        self.assertEqual(loyalty_card.points, 100)
 
     def test_multiple_discount_specific(self):
         """Check the discount calculation if it is based on the remaining amount."""
@@ -1181,64 +1011,6 @@ class TestLoyalty(TestSaleCouponCommon):
         msg = "Discountable should take child tax amount into account"
         self.assertEqual(order.amount_total, 10, msg=msg)
 
-    def test_ewallet_program_without_trigger_product(self):
-        self.ewallet_program.trigger_product_ids = [Command.clear()]
-        self.ewallet._adjust_points(
-            {self.ewallet: 1000 - self.ewallet.points}, description="test top up"
-        )
-
-        order = self.env["sale.order"].create({
-            "partner_id": self.partner.id,
-            "order_line": [
-                Command.create({
-                    "product_id": self.product_a.id,
-                    "points_cost": 100,
-                    "product_uom_qty": 1,
-                })
-            ],
-        })
-        order._update_programs_and_rewards()
-        self._claim_reward(order, self.ewallet_program, coupon=self.ewallet)
-        order.action_confirm()
-
-        self.assertEqual(self.ewallet.points, 900)
-
-    def test_ewallet_applied_ewallet_topup_in_order(self):
-        self.ewallet._adjust_points(
-            {self.ewallet: 10 - self.ewallet.points}, description="test setup"
-        )
-        ewallet_top_up = Command.create({
-            "product_id": self.env.ref("loyalty.ewallet_product_50").id,
-            "product_uom_qty": 1,
-        })
-
-        order = self.env["sale.order"].create({
-            "partner_id": self.partner.id,
-            "order_line": [
-                Command.create({
-                    "product_id": self.product_a.id,
-                    "points_cost": 100,
-                    "product_uom_qty": 1,
-                }),
-                ewallet_top_up,
-            ],
-        })
-        order._update_programs_and_rewards()
-        self._claim_reward(order, self.ewallet_program, coupon=self.ewallet)
-        order.action_confirm()
-
-        self.assertEqual(self.ewallet.points, 50)
-
-        # Case 2: eWallet top-up should be excluded from the discountable amount
-        #         when paying with an eWallet
-        order = self.env["sale.order"].create({
-            "partner_id": self.partner.id,
-            "order_line": [ewallet_top_up],
-        })
-        order._update_programs_and_rewards()
-        with self.assertRaisesRegex(UserError, "There is nothing to discount"):
-            self._claim_reward(order, self.ewallet_program, coupon=self.ewallet)
-
     def test_discount_reward_claimable_only_once(self):
         """Check that discount rewards already applied won't be shown in the claimable rewards
         anymore.
@@ -1483,16 +1255,6 @@ class TestLoyalty(TestSaleCouponCommon):
         sale_order._update_programs_and_rewards()
         self._claim_reward(sale_order, self.immediate_promotion_program)
         self.assertEqual(reward_line.price_unit, reward_line_price_unit)
-
-    @freeze_time("2026-01-10")
-    def test_expired_ewallet_is_not_claimable(self):
-        with freeze_time("2026-01-01"):
-            self.ewallet.expiration_date = date.today()
-        sale_order = self._create_so(order_line=[Command.create({"product_id": self.product_a.id})])
-        sale_order.action_open_reward_wizard()
-        sale_order._update_programs_and_rewards()
-        claimable_rewards = sale_order._get_claimable_rewards()
-        self.assertFalse(claimable_rewards.get(self.ewallet))
 
     def test_once_per_user_code_freed_on_cancel(self):
         """Cancelling the order that used a once per user code must let the customer use it

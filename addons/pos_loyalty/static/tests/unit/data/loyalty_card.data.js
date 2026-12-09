@@ -29,7 +29,7 @@ export class LoyaltyCard extends models.ServerModel {
     get_card_status(code, config_id) {
         const entry = this._get_card_entry(code, config_id);
         if (!entry) {
-            return { status: true, "loyalty.card": [], has_source_order: false };
+            return { status: true, "loyalty.card": [] };
         }
         const { card, cardData, program } = entry;
         const inConfig = Boolean(program);
@@ -44,7 +44,34 @@ export class LoyaltyCard extends models.ServerModel {
         return {
             status: isValidGiftCard,
             "loyalty.card": inConfig ? [cardData] : [],
-            has_source_order: inConfig && Boolean(card.source_pos_order_id),
+        };
+    }
+
+    get_pos_payment_cards(config_id, program_type, { code, partner_id } = {}) {
+        let domain;
+        if (code) {
+            domain = [["code", "=", code.trim()]];
+        } else if (partner_id && program_type === "ewallet") {
+            domain = [["partner_id", "=", partner_id]];
+        } else {
+            return { cards: [], unsold_card_ids: [] };
+        }
+        const programIds = this.env["loyalty.program"].search([
+            ["program_type", "=", program_type],
+        ]);
+        const today = DateTime.now().toISODate();
+        const cards = this.read(
+            this.search([...domain, ["program_id", "in", programIds]]),
+            [...this._load_pos_data_fields(config_id), "source_pos_order_id"],
+            false
+        ).filter(
+            (card) => card.points > 0 && (!card.expiration_date || card.expiration_date >= today)
+        );
+        return {
+            cards: cards.map(({ source_pos_order_id: _sourcePosOrderId, ...cardData }) => cardData),
+            unsold_card_ids: cards
+                .filter((card) => program_type === "gift_card" && !card.source_pos_order_id)
+                .map((card) => card.id),
         };
     }
 
@@ -53,7 +80,6 @@ export class LoyaltyCard extends models.ServerModel {
         if (!entry?.program) {
             return { "loyalty.card": [] };
         }
-        entry.cardData._has_source_order = Boolean(entry.card.source_pos_order_id);
         return { "loyalty.card": [entry.cardData] };
     }
 

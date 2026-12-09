@@ -35,6 +35,7 @@ class PortalAccount(portal.PortalAccount, PaymentPortal):
                 'amount_residual': discounted_amount,
                 'landing_route': invoice.get_portal_url(),
                 'transaction_route': f'/invoice/transaction/{invoice.id}',
+                'invoice_id': invoice.id,
             },
             access_token=access_token,
             **kwargs)
@@ -131,7 +132,8 @@ class PortalAccount(portal.PortalAccount, PaymentPortal):
             partner_sudo.id,
             invoices_data['total_amount'],
             currency_id=invoices_data['currency'].id,
-            **kwargs,
+            # Let the providers know which invoice is paid, as in the payment link flow
+            **(kwargs | {'invoice_id': invoices_data.get('invoice_id')}),
         )
 
         # Prepare the payment context

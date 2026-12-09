@@ -1220,6 +1220,7 @@ class PosConfig(models.Model):
         ]
         bank_pm = self.env['pos.payment.method'].search([
             *self.env['pos.payment.method']._check_company_domain(self.env.company),
+            ('type', '=', 'bank'),
             ('journal_id', 'any', journal_domain),
         ])
         if not bank_pm:

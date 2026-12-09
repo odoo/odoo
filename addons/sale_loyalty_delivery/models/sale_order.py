@@ -7,18 +7,6 @@ from odoo.fields import Command
 class SaleOrder(models.Model):
     _inherit = "sale.order"
 
-    # delivery overrides
-
-    def _compute_amount_total_without_delivery(self):
-        res = super()._compute_amount_total_without_delivery()
-        return res - sum(
-            self.order_line.filtered(
-                lambda line: (
-                    line.coupon_id and line.coupon_id.program_type in ["ewallet", "gift_card"]
-                )
-            ).mapped("price_unit")
-        )
-
     # sale_loyalty overrides
 
     def _get_no_effect_on_threshold_lines(self):

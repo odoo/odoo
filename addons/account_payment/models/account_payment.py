@@ -173,6 +173,10 @@ class AccountPayment(models.Model):
             action['domain'] = [('source_payment_id', '=', self.id)]
         return action
 
+    def action_view_payment_transaction(self):
+        self.ensure_one()
+        return self.payment_transaction_id._get_records_action(name=_("Payment Transaction"))
+
     #=== BUSINESS METHODS - PAYMENT FLOW ===#
 
     def _create_payment_transaction(self, **extra_create_values):

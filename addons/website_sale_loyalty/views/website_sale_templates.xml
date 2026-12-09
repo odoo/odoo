@@ -61,15 +61,8 @@
                                                 <div class="flex-grow-1 text-break">
                                                     <t t-set="program" t-value="reward.program_id"/>
                                                     <t t-set="points" t-value="coupon._format_points(website_sale_order._get_real_points_for_coupon(coupon))"/>
-                                                    <t t-if="program.program_type not in ['ewallet', 'promo_code', 'loyalty'] and (program.trigger == 'with_code' or (program.trigger == 'auto' and program.applies_on == 'future'))">
-                                                        <t t-if="program.program_type == 'gift_card'">
-                                                            <strong class="small">
-                                                                <t t-out="reward.description"/>
-                                                                -
-                                                                <t t-out="points"/>
-                                                            </strong>
-                                                        </t>
-                                                        <t t-elif="program.program_type == 'coupons'">
+                                                    <t t-if="program.program_type not in ['promo_code', 'loyalty'] and (program.trigger == 'with_code' or (program.trigger == 'auto' and program.applies_on == 'future'))">
+                                                        <t t-if="program.program_type == 'coupons'">
                                                             <strong class="small">
                                                                 Coupons -
                                                                 <t t-out="reward.description"/>
@@ -96,24 +89,13 @@
                                                         <strong class="small" t-out="reward.description"/>
                                                     </t>
                                                     <t t-else="">
-                                                        <div
-                                                            t-if="program.program_type == 'ewallet'"
-                                                            class="d-flex justify-content-between align-items-center h-100 me-2"
-                                                        >
-                                                            <strong class="small" t-out="reward.description"/>
-                                                            <strong class="small" t-out="points"/>
-                                                        </div>
-                                                        <strong
-                                                            t-else=""
-                                                            class="small"
-                                                            t-out="reward.description"
-                                                        />
+                                                        <strong class="small" t-out="reward.description"/>
                                                         <div t-if="program.portal_visible">
                                                             <t t-if="not program.is_nominative">
                                                                 <span t-out="points"/>
                                                             </t>
                                                             <small
-                                                                t-elif="program.program_type != 'ewallet'"
+                                                                t-else=""
                                                                 t-out="coupon._format_points(reward.required_points)"
                                                             />
                                                         </div>
@@ -149,6 +131,34 @@
                                     </form>
                                 </t>
                             </t>
+                            <form
+                                t-foreach="website_sale_order._get_spendable_ewallets()"
+                                t-as="ewallet"
+                                t-attf-action="/shop/ewallet/use#{redirect and '?r=' + redirect or ''}"
+                                method="post"
+                                name="use_ewallet"
+                            >
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="ewallet_id" t-att-value="ewallet.id"/>
+                                <div class="alert alert-primary d-flex gap-2 align-items-center p-2 text-start">
+                                    <div class="flex-grow-1 text-break">
+                                        <strong class="small" t-out="ewallet.program_id.name"/>
+                                        <div class="small">
+                                            Code:
+                                            <t t-out="ewallet.code[-4:].rjust(14, '&#8902;')"/>
+                                        </div>
+                                    </div>
+                                    <strong
+                                        class="small"
+                                        name="o_ewallet_balance"
+                                        t-out="ewallet._get_available_amount()"
+                                        t-options="{'widget': 'monetary', 'display_currency': ewallet.currency_id}"
+                                    />
+                                    <button type="submit" class="btn btn-sm btn-primary" name="o_ewallet_use">
+                                        Use
+                                    </button>
+                                </div>
+                            </form>
                         </t>
                     </span>
                 </td>
@@ -219,6 +229,79 @@
         <t t-call="website_sale.payment_confirmation_status" position="after">
             <t t-call="sale_loyalty.sale_purchased_gift_card"/>
         </t>
+    </template>
+
+    <template
+        id="website_sale_loyalty.confirmation_paid_by_gift_cards"
+        inherit_id="website_sale.confirmation"
+    >
+        <!-- The gift card holds pay the confirmed order, but are captured later -->
+        <xpath expr="//t[@t-set='tx_sudo']/following-sibling::div[1]" position="attributes">
+            <attribute name="t-if" add="order.state == 'sale'" separator="or"/>
+        </xpath>
+    </template>
+
+    <template
+        id="website_sale_loyalty.gift_card_payments"
+        inherit_id="website_sale.total"
+        name="Gift Card Payments"
+    >
+        <tr id="amount_paid" position="before">
+            <tr
+                t-foreach="website_sale_order._get_gift_card_transactions()"
+                t-as="gift_card_tx"
+                name="o_gift_card_payment"
+                class="text-success"
+            >
+                <td colspan="2" class="border-0 ps-0 pt-0 pb-2">
+                    <t t-if="gift_card_tx.provider_code == 'ewallet'">eWallet</t>
+                    <t t-else="">Gift Card</t>
+                    <span class="badge rounded-pill text-bg-success bg-opacity-25 text-success ms-1">
+                        <t t-out="gift_card_tx.loyalty_card_id.code"/>
+                        <form
+                            t-if="website_sale_order.state == 'draft' and gift_card_tx.state == 'authorized'"
+                            t-attf-action="/shop/gift_card/remove#{redirect and '?r=' + redirect or ''}"
+                            method="post"
+                            class="d-inline"
+                        >
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="transaction_id" t-att-value="gift_card_tx.id"/>
+                            <button
+                                type="submit"
+                                name="o_gift_card_remove"
+                                class="btn btn-link text-success p-0 ms-1 lh-1 align-baseline"
+                                title="Remove"
+                                aria-label="Remove"
+                            >
+                                ×
+                            </button>
+                        </form>
+                    </span>
+                </td>
+                <td class="text-end border-0 px-0 pt-0 pb-2">
+                    - <span
+                        t-out="gift_card_tx.amount"
+                        t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"
+                        class="monetary_field"
+                    />
+                </td>
+            </tr>
+            <!-- The gift card rows above already show their amounts -->
+            <t
+                t-set="other_paid_amount"
+                t-value="website_sale_order.amount_paid - sum(website_sale_order._get_gift_card_transactions().mapped('amount'))"
+            />
+        </tr>
+        <tr id="amount_paid" position="attributes">
+            <attribute name="t-if">website_sale_order.currency_id.compare_amounts(other_paid_amount, 0) &gt; 0</attribute>
+        </tr>
+        <xpath expr="//tr[@id='amount_paid']//span" position="replace">
+            <span
+                t-out="other_paid_amount"
+                t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"
+                class="monetary_field"
+            />
+        </xpath>
     </template>
 
     <template
