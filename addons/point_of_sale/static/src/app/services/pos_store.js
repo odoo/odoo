@@ -1044,10 +1044,9 @@ export class PosStore extends WithLazyGetterTrap {
                 values[0].is_custom ||
                 values[0].attribute_id.display_type === "multi"
         );
-        const skipConfigure =
-            opts.code && this.models["product.uom"].getBy("barcode", opts.code.code);
-        const skipUom = pTemplate._skipUomSelection() || opts.hideUoMSelection;
-        if (hasConfigurableAttributes || (pTemplate.uom_ids.length && !skipUom && !skipConfigure)) {
+        const hasPackagings =
+            !opts.hideUoMSelection && pTemplate.getPackagingUoms(variantProduct).length > 0;
+        if (hasConfigurableAttributes || hasPackagings) {
             const forceVariantValue =
                 opts.forceVariantValue ||
                 (variantProduct ? variantProduct.product_template_attribute_value_ids : undefined);
@@ -1447,6 +1446,7 @@ export class PosStore extends WithLazyGetterTrap {
                     candidate = result["product.product"][0];
                 }
 
+                const product = candidate || productTemplate.product_variant_ids[0];
                 const uom = this.models["uom.uom"].get(payload.product_uom_id);
                 const isDifferentUom = uom && uom.id !== productTemplate.uom_id.id;
                 const price_unit = isDifferentUom
@@ -1455,7 +1455,7 @@ export class PosStore extends WithLazyGetterTrap {
                           values.qty,
                           uom,
                           values.price_extra + payload.price_extra,
-                          values.product_id
+                          product
                       )
                     : values.price_unit;
                 Object.assign(values, {
@@ -1477,7 +1477,7 @@ export class PosStore extends WithLazyGetterTrap {
                     qty: payload.qty || values.qty,
                     price_unit: price_unit,
                     price_type: isDifferentUom ? "automatic" : values.price_type,
-                    product_id: candidate || productTemplate.product_variant_ids[0],
+                    product_id: product,
                     product_uom_id: uom || values.product_uom_id,
                 });
             } else {

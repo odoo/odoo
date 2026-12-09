@@ -14,6 +14,9 @@ export class PosOrderline extends PosOrderlineAccounting {
             this.delete();
             return;
         }
+        if (!this.product_uom_id) {
+            this.product_uom_id = this.product_id.uom_id;
+        }
         this.setFullProductName();
     }
 
@@ -440,6 +443,13 @@ export class PosOrderline extends PosOrderlineAccounting {
     }
     getQuantity() {
         return this.qty;
+    }
+    getQuantityInProductUom() {
+        return this.getQuantity() * this.product_id.getUomPriceFactor(this.product_uom_id);
+    }
+    get packagingUom() {
+        const uom = this.product_uom_id;
+        return uom && uom.id !== this.product_id.uom_id.id ? uom : null;
     }
     getQuantityStr() {
         return this.quantityStr;

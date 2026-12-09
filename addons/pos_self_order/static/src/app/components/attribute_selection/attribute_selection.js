@@ -20,29 +20,28 @@ export class AttributeSelection extends Component {
         this.attributesToDisplay = this.props.productTemplate.attribute_line_ids.filter(
             (a) => this.availableAttributeValue(a).length > 0
         );
-        this.uomToDisplay = [
-            this.props.productTemplate.uom_id,
-            ...this.props.productTemplate.uom_ids,
-        ];
-        if (!this.selectedValues.selectedUoMValue) {
-            this.selectUom(this.props.productTemplate.uom_id);
-        }
     }
 
     get selectedValues() {
         return (this.envSelectedValues[this.props.productTemplate.id] ??=
-            new AttributeSelectionHelper(
-                this.selfOrder,
-                this.attributesToDisplay,
-                this.uomToDisplay
-            ));
+            new AttributeSelectionHelper(this.selfOrder, this.attributesToDisplay));
+    }
+
+    get uomToDisplay() {
+        if (this.props.isCombo) {
+            return [];
+        }
+        const { productTemplate } = this.props;
+        return productTemplate.getPackagingUoms(
+            this.selectedValues.getSelectedVariant(productTemplate)
+        );
     }
 
     isValueSelected(attribute, value) {
         return this.selectedValues.isValueSelected(attribute, value);
     }
     isUomSelected(uom) {
-        return this.selectedValues.selectedUoMValue?.id === uom.id;
+        return this.selectedValues.getSelectedUom(this.props.productTemplate).id === uom.id;
     }
 
     selectAttribute(attribute, value) {

@@ -155,12 +155,12 @@
                     type="radio"
                     name="uom-selection"
                     t-attf-id="uom-{{uom.id}}"
-                    t-att-checked="uom.id === this.props.selectedUomId"
+                    t-att-checked="uom.id === this.props.selectedUom.id"
                     t-on-change="() => this.props.setSelected(uom)"
                     />
                 <label
                     role="button"
-                    t-attf-class="form-check-label uom-selection-value btn btn-secondary btn-lg lh-lg d-flex {{ uom.id === this.props.selectedUomId ? 'active' : '' }}"
+                    t-attf-class="form-check-label uom-selection-value btn btn-secondary btn-lg lh-lg d-flex {{ uom.id === this.props.selectedUom.id ? 'active' : '' }}"
                     t-attf-for="uom-{{uom.id}}">
                     <span t-out="uom.name"/>
                 </label>
@@ -252,7 +252,7 @@
                         customValue="this.state.attributes[attribute.id].custom_value" setCustomValue="this.setCustomValue(attribute)"
                         allSelectedValues="this.selectedValues" showExtraPrice="this.showExtraPrice"/>
                 </div>
-                <UomSelection t-if="this.availableUoMs.length and !this.props.hideUoMSelection" availableUoMs="this.availableUoMs" setSelected="this.setSelectedUom.bind(this)" selectedUomId="this.state.selectedUomId"/>
+                <UomSelection t-if="this.availableUoMs.length" availableUoMs="this.availableUoMs" setSelected="this.setSelectedUom.bind(this)" selectedUom="this.selectedUom"/>
             </div>
             <t t-set-slot="footer">
                 <div class="d-flex flex-row gap-2 w-100">

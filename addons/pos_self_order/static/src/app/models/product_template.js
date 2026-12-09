@@ -13,7 +13,7 @@ patch(ProductTemplate.prototype, {
     },
 
     get hasUoMs() {
-        return !this._skipUomSelection() && this.uom_ids.length > 0;
+        return this.product_variant_ids.some((variant) => this.getPackagingUoms(variant).length);
     },
 
     showComboSelectionPage() {

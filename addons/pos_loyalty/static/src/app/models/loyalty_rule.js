@@ -77,7 +77,10 @@ export class LoyaltyRule extends Base {
         if (!qualifyingLines.length) {
             return false;
         }
-        const totalQty = qualifyingLines.reduce((qty, line) => qty + line.getQuantity(), 0);
+        const totalQty = qualifyingLines.reduce(
+            (qty, line) => qty + line.getQuantityInProductUom(),
+            0
+        );
         if (totalQty < this.minimum_qty) {
             return false;
         }
@@ -140,7 +143,7 @@ export class LoyaltyRule extends Base {
             case "unit":
                 return (
                     this.reward_point_amount *
-                    qualifyingLines.reduce((qty, line) => qty + line.getQuantity(), 0)
+                    qualifyingLines.reduce((qty, line) => qty + line.getQuantityInProductUom(), 0)
                 );
             default:
                 return 0;

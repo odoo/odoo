@@ -722,9 +722,7 @@ export class PosOrder extends PosOrderAccounting {
         return this.lines.filter(
             (line) =>
                 (line.price_type === "original" ||
-                    (line.product_uom_id &&
-                        line.price_type === "automatic" &&
-                        line.product_uom_id.id !== line.product_id.uom_id.id)) &&
+                    (line.price_type === "automatic" && line.packagingUom)) &&
                 !(line.combo_line_ids?.length || line.combo_parent_id)
         );
     }
@@ -764,6 +762,7 @@ export class PosOrder extends PosOrderAccounting {
                 })),
                 combo_parent_uuid: line?.combo_parent_id?.uuid,
                 uom_is_base_unit: line?.product_id?.uom_id?.id == line?.config?._unit_uom_id,
+                packaging_name: line.packagingUom?.name || false,
             },
         };
     }

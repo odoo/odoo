@@ -457,6 +457,54 @@ test("test_packaging_uom_configurator: packaging price and line merge", async ()
     expect(Utils.getOrderTotal().includes("12,250")).toBe(true);
 });
 
+test("test_packaging_uom_configurator_variant: packagings follow the selected variant", async () => {
+    const store = await setupAndMountPosApp({ use_pricelist: false });
+    const category = store.models["pos.category"].get(1);
+    const packOf6 = store.models["uom.uom"].get(2);
+    const colorAttr = createAttribute(store, "Color", "radio", "always");
+    const red = createAttributeValue(store, colorAttr, "Red", { id: 9661 });
+    const blue = createAttributeValue(store, colorAttr, "Blue", { id: 9662 });
+    const { template } = createTestProduct(store, {
+        id: 9660,
+        name: "Soda",
+        price: 2,
+        attributes: [createAttributeLine(store, colorAttr, [red, blue])],
+    });
+    const [variantRed, variantBlue] = [
+        [9663, red, [packOf6]],
+        [9664, blue, []],
+    ].map(([id, value, extraUoms]) =>
+        store.models["product.product"].create({
+            id,
+            product_tmpl_id: template,
+            lst_price: 2,
+            display_name: `Soda (${value.name})`,
+            barcode: false,
+            default_code: false,
+            product_template_attribute_value_ids: [value],
+            product_template_variant_value_ids: [value],
+            product_tag_ids: [],
+            pos_categ_ids: [category],
+            extra_uom_ids: extraUoms,
+        })
+    );
+    template.product_variant_ids = [variantRed, variantBlue];
+    await animationFrame();
+
+    await Utils.clickDisplayedProduct("Soda");
+    await waitFor(".modal");
+    await Utils.pickRadio("Blue");
+    expect(".uom-selection-value").toHaveCount(0);
+
+    await Utils.pickRadio("Red");
+    await Utils.selectUomOption("Pack of 6");
+    await Utils.confirmConfigurator();
+
+    const line = store.getOrder().lines[0];
+    expect(line.product_id.id).toBe(variantRed.id);
+    expect(line.product_uom_id.id).toBe(packOf6.id);
+});
+
 test("test_optional_product_image_not_display: optional product hides image when config off", async () => {
     const store = await setupAndMountPosApp({ use_pricelist: false, show_product_images: false });
 

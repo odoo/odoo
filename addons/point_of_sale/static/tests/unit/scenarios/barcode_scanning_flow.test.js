@@ -63,6 +63,7 @@ test("BarcodeScanningProductPackagingTour: scan product packaging barcodes", asy
         price: 10,
         barcode: "12345601",
     });
+    prodVariant.product_tmpl_id.uom_ids = [packOf10];
 
     store.models["product.uom"].create({
         id: 9403,

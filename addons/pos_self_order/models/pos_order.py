@@ -187,7 +187,7 @@ class PosOrder(models.Model):
             if excluded_ids & set(combination.ids):
                 raise UserError(_("Invalid product configuration"))
 
-            if (uom_id := line_data.get('product_uom_id')) and uom_id not in (product.uom_id | product.product_tmpl_id.uom_ids).ids:
+            if (uom_id := line_data.get('product_uom_id')) and uom_id not in (product.uom_id | product.product_tmpl_id.uom_ids | product.extra_uom_ids).ids:
                 raise UserError(_("Invalid product unit of measure"))
 
             line_vals = {

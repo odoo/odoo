@@ -92,7 +92,7 @@ export class MultiProductAttribute extends BaseProductAttribute {
 export class UomSelection extends Component {
     static template = "point_of_sale.UomSelection";
     props = useProps({
-        selectedUomId: t.number(),
+        selectedUom: t.instanceOf(UomUom),
         availableUoMs: t.array(t.instanceOf(UomUom)),
         setSelected: t.function(),
     });
@@ -134,9 +134,7 @@ export class ProductConfiguratorPopup extends Component {
                     };
                     return acc;
                 }, {}),
-            selectedUomId: this.props.productTemplate.uom_ids.length
-                ? this.props.line?.product_uom_id?.id || this.props.productTemplate.uom_id.id
-                : null,
+            selectedUom: this.props.line?.product_uom_id || this.props.productTemplate.uom_id,
         });
 
         if (!this.props.line?.selectedAttributes) {
@@ -259,7 +257,7 @@ export class ProductConfiguratorPopup extends Component {
                     return acc;
                 }, []),
             price_extra: this.priceExtra,
-            product_uom_id: this.state.selectedUomId,
+            product_uom_id: this.selectedUom.id,
         };
     }
 
@@ -298,8 +296,8 @@ export class ProductConfiguratorPopup extends Component {
             .reduce((acc, val) => acc + val.price_extra, 0);
 
         const product = this.product || this.props.productTemplate;
-        const uom = this.pos.models["uom.uom"].get(this.state.selectedUomId);
-        if (uom && uom.id !== this.props.productTemplate.uom_id.id) {
+        const uom = this.selectedUom;
+        if (uom.id !== this.props.productTemplate.uom_id.id) {
             overridedValues.price = this.props.productTemplate.getUomPrice(
                 overridedValues.pricelist,
                 1,
@@ -366,12 +364,20 @@ export class ProductConfiguratorPopup extends Component {
     }
 
     get availableUoMs() {
-        return this.props.productTemplate.uom_ids.length
-            ? [this.props.productTemplate.uom_id, ...this.props.productTemplate.uom_ids]
-            : [];
+        if (this.props.hideUoMSelection) {
+            return [];
+        }
+        return this.props.productTemplate.getPackagingUoms(this.product);
+    }
+
+    get selectedUom() {
+        const uom = this.state.selectedUom;
+        return this.availableUoMs.some(({ id }) => id === uom.id)
+            ? uom
+            : this.props.productTemplate.uom_id;
     }
 
     setSelectedUom(uom) {
-        this.state.selectedUomId = uom.id;
+        this.state.selectedUom = uom;
     }
 }

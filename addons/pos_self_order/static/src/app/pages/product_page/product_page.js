@@ -110,7 +110,7 @@ export class ProductPage extends Component {
         const price = this.props.productTemplate.getUomPrice(
             pricelist,
             this.state.qty,
-            this.getSelectedUom(),
+            this.getSelectedUom(productVariant),
             priceExtra,
             productVariant
         );
@@ -136,8 +136,11 @@ export class ProductPage extends Component {
         );
     }
 
-    getSelectedUom() {
-        return this.state.selectedValues[this.productTemplate.id]?.selectedUoMValue || null;
+    getSelectedUom(variant) {
+        return this.state.selectedValues[this.productTemplate.id]?.getSelectedUom(
+            this.productTemplate,
+            variant
+        );
     }
 
     addToCart() {

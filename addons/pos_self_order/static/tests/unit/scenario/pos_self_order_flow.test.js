@@ -339,6 +339,30 @@ test("selfAlwaysAttributeVariants: Chair White then Red variants", async () => {
     await Utils.checkIsNoBtn("Order Now");
 });
 
+test("test_packaging_uom_self_order_variant: packagings follow the selected variant", async () => {
+    const store = await setupSelfPosEnv(
+        "mobile",
+        "counter",
+        "each",
+        { use_presets: false, available_preset_ids: [] },
+        true
+    );
+    store.models["product.product"].get(2051).extra_uom_ids = [2];
+
+    await Utils.clickOrderNow();
+    await Utils.clickProduct("Chair");
+    await Utils.setupAttribute([{ name: "Color", value: "White" }]);
+    expect(".uom-selection-value").toHaveCount(0);
+
+    await Utils.setupAttribute([{ name: "Color", value: "Red" }]);
+    await Utils.selectUomOption("Pack of 6");
+    await Utils.clickBtn("Add to cart");
+    const line = store.currentOrder.lines[0];
+    expect(line.product_id.id).toBe(2051);
+    expect(line.product_uom_id.id).toBe(2);
+    expect(line.priceIncl).toBe(90);
+});
+
 test("self_order_product_info: info popup shows product description", async () => {
     await setupSelfPosEnv("mobile", "counter", "each", {}, true);
     await Utils.clickOrderNow();
