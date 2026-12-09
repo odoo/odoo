@@ -185,7 +185,8 @@ class PosOrderLine(models.Model):
                 self.product_id, self.qty or 1.0, currency=self.currency_id,
             )
             product_tax_ids = self.product_id.taxes_id._filter_taxes_by_company(self.company_id)
-            self.tax_ids = self.order_id.fiscal_position_id.map_tax(product_tax_ids)
+            # combo lines carry no taxes, their combo item lines do
+            self.tax_ids = self.product_id.type != 'combo' and self.order_id.fiscal_position_id.map_tax(product_tax_ids)
             self.price_unit = self.env['account.tax']._fix_tax_included_price_company(price, product_tax_ids, self.tax_ids, self.company_id)
             self._onchange_qty()
 
@@ -213,6 +214,8 @@ class PosOrderLine(models.Model):
         if (not self.product_id or self.refunded_orderline_id
                 or self.product_id in self.env['pos.preset'].search([]).service_fee_product_id):
             return None
+        if self.product_id.type == 'combo':
+            return self.env['account.tax']
         return self.product_id.taxes_id._filter_taxes_by_company(self.company_id)
 
     def _prepare_reference_vals(self):
