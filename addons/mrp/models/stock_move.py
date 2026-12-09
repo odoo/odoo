@@ -335,18 +335,19 @@ class StockMove(models.Model):
             self.filtered(lambda m: m.is_scrap and m.raw_material_production_id)._sync_component_expected_scrap()
         return res
 
-    def _prepare_expected_scrap_move_vals(self):
+    def _prepare_production_scrap_move_vals(self, quantity, uom=None):
         self.ensure_one()
-        production = self.raw_material_production_id
+        production = self.raw_material_production_id or self.production_id
         return {
             'is_scrap': True,
             'product_id': self.product_id.id,
-            'uom_id': self.uom_id.id,
-            'product_uom_qty': self.expected_scrap_qty,
-            'quantity': self.expected_scrap_qty,
+            'uom_id': (uom or self.uom_id).id,
+            'product_uom_qty': quantity,
+            'quantity': quantity,
             'location_id': self.location_dest_id.id,
             'location_dest_id': production.company_id.scrap_location_id.id,
-            'raw_material_production_id': production.id,
+            'raw_material_production_id': self.raw_material_production_id.id,
+            'production_id': self.production_id.id,
             'company_id': self.company_id.id,
             'origin': production.name,
         }
@@ -387,7 +388,9 @@ class StockMove(models.Model):
         if not moves_to_create:
             return
 
-        scrap_moves = self.env['stock.move'].create([move._prepare_expected_scrap_move_vals() for move in moves_to_create])
+        scrap_moves = self.env['stock.move'].create([
+            move._prepare_production_scrap_move_vals(move.expected_scrap_qty) for move in moves_to_create
+        ])
         for move, scrap_move in zip(moves_to_create, scrap_moves):
             # assign the auto scrapped moves for the moves
             move.expected_scrap_move_id = scrap_move
