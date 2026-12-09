@@ -344,34 +344,8 @@ class StockMove(models.Model):
         if procurements:
             self.env['stock.rule'].run(procurements)
 
-    def _do_unreserve(self):
-        # Moves with a quantity should be protected from unreservation (similar to picked).
-        # This override is to do that for moves which got updated from updating qty_producing as
-        # they are not marked as picked any more
-        if not self.env.context.get('skip_mo_check'):
-            protected = self.filtered(
-                lambda m: m.raw_material_production_id
-                and not m.picked
-                and m.quantity
-                and m.raw_material_production_id.qty_producing > 0
-            )
-            return super(StockMove, self - protected)._do_unreserve()
-        return super()._do_unreserve()
-
     def _action_assign(self, force_qty=False):
-        # Moves with a quantity should be protected from re-assignation (similar to picked).
-        # This override is to do that for moves which got updated from updating qty_producing as
-        # they are not marked as picked any more
-        if not self.env.context.get('skip_mo_check'):
-            protected = self.filtered(
-                lambda m: m.raw_material_production_id
-                and not m.picked
-                and m.quantity
-                and m.raw_material_production_id.qty_producing > 0
-            )
-            res = super(StockMove, self - protected)._action_assign(force_qty=force_qty)
-        else:
-            res = super()._action_assign(force_qty=force_qty)
+        res = super()._action_assign(force_qty=force_qty)
         for move in self.filtered(lambda x: x.production_id or x.raw_material_production_id):
             if move.move_line_ids:
                 move.move_line_ids.write({'production_id': move.raw_material_production_id.id,
@@ -470,10 +444,6 @@ class StockMove(models.Model):
             if mo_to_cancel:
                 mo_to_cancel.action_cancel()
         return res
-
-    def _action_reset_to_progress(self):
-        super()._action_reset_to_progress()
-        self.filtered(lambda m: m.raw_material_production_id).picked = True
 
     def _log_cancel_activity(self):
         super()._log_cancel_activity()
