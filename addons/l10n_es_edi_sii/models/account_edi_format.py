@@ -378,15 +378,20 @@ class AccountEdiFormat(models.Model):
         return info_list
 
     def _l10n_es_edi_web_service_aeat_vals(self, invoices):
+        # Electronic seal certificates are only accepted by dedicated AEAT endpoints.
+        is_sello = invoices.company_id.sudo().l10n_es_sii_certificate_id._l10n_es_edi_sii_is_sello_certificate()
+        test_host = 'https://prewww10.aeat.es' if is_sello else 'https://prewww1.aeat.es'
         if invoices[0].is_sale_document():
             return {
                 'url': 'https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/ssii_1_1/fact/ws/SuministroFactEmitidas.wsdl',
-                'test_url': 'https://prewww1.aeat.es/wlpl/SSII-FACT/ws/fe/SiiFactFEV1SOAP',
+                'test_url': f'{test_host}/wlpl/SSII-FACT/ws/fe/SiiFactFEV1SOAP',
+                'is_sello': is_sello,
             }
         else:
             return {
                 'url': 'https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/ssii_1_1/fact/ws/SuministroFactRecibidas.wsdl',
-                'test_url': 'https://prewww1.aeat.es/wlpl/SSII-FACT/ws/fr/SiiFactFRV1SOAP',
+                'test_url': f'{test_host}/wlpl/SSII-FACT/ws/fr/SiiFactFRV1SOAP',
+                'is_sello': is_sello,
             }
 
     def _l10n_es_edi_web_service_bizkaia_vals(self, invoices):
@@ -471,6 +476,8 @@ class AccountEdiFormat(models.Model):
             service_name = 'SuministroFactRecibidas'
         if company.l10n_es_sii_test_env and not connection_vals.get('test_url'):
             service_name += 'Pruebas'
+        if connection_vals.get('is_sello'):
+            service_name += 'Sello'
 
         # Establish the connection.
         serv = client.bind('siiService', service_name)
