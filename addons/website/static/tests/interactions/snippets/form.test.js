@@ -14,7 +14,8 @@ import {
 } from "@odoo/hoot-dom";
 import { advanceTime, mockDate, runAllTimers } from "@odoo/hoot-mock";
 
-import { contains, onRpc } from "@web/../tests/web_test_helpers";
+import { contains, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { session } from "@web/session";
 import { startInteractionsWithSnippet } from "../helpers";
 
 setupInteractionWhiteList(["website.form", "website.post_link", "website.form.add_other_option"]);
@@ -555,6 +556,41 @@ test("(rpc) form checks conditions", async () => {
     await click("a.s_website_form_send");
     await rpcDone.promise;
     expect(rpcCheck).toBe(true);
+});
+
+test("phone holding only the prefilled country code is treated as empty", async () => {
+    patchWithCleanup(session, { geoip_phone_code: "32" });
+    await startInteractionsWithSnippet("s_website_form", {
+        processHTML: (html) => html.querySelector("[name=phone]").setAttribute("required", "1"),
+    });
+    const phoneEl = queryOne("input[name=phone]");
+    expect(phoneEl).toHaveValue("+32");
+    await click("input[name=email_from]");
+    await fill("a@b.com");
+    await advanceTime(400); // Debounce delay.
+    await click("input[name=subject]");
+    await fill("Subject");
+    await advanceTime(400); // Debounce delay.
+    await click("textarea[name=description]");
+    await fill("Question");
+    await advanceTime(400); // Debounce delay.
+
+    const rpcDone = Promise.withResolvers();
+    onRpc("/website/form/mail.mail", async (request) => {
+        rpcDone.resolve(await request.formData());
+        return {};
+    });
+    await click("a.s_website_form_send");
+    checkField(phoneEl, true, true);
+
+    // Once optional, it is left out of the sent data, but not a filled phone
+    // with the same name.
+    phoneEl.required = false;
+    const filledPhoneEl = phoneEl.cloneNode();
+    filledPhoneEl.value = "0470123456";
+    phoneEl.after(filledPhoneEl);
+    await click("a.s_website_form_send");
+    expect((await rpcDone.promise).getAll("phone")).toEqual(["0470123456"]);
 });
 
 test("form submit result cleaned but not removed on stop", async () => {
