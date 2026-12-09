@@ -7128,4 +7128,4 @@ class TestStockMove(TestStockCommon):
             self.assertEqual(receipt.date_deadline.date(), orderpoint.deadline_date)
             receipt.action_cancel()
             lead_days_description = loads(repl_info.with_company(company).json_lead_days)['lead_days_description']
-            self.assertIn(f"{orderpoint.company_id.horizon_days:g}", lead_days_description[0][1])
+            self.assertIn(f"{orderpoint.company_id.horizon_days:g}", lead_days_description[1][1])
