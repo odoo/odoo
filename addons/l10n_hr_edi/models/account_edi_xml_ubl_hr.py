@@ -84,12 +84,12 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
             if invoice.amount_residual > 0 and not invoice.invoice_date_due:
                 constraints.update({'ubl_hr_br_4': self.env._("HR-BT-4: In the case of a positive amount due for payment (BT-115), the payment due date (BT-9) must be specified.")})
             constraints.update({
-                'ubl_hr_br_7_seller_email_required': (
-                    self.env._("The Seller's e-mail must be provided.")
-                ) if not vals['document_node']['cac:AccountingSupplierParty']['cac:Party']['cac:Contact']['cbc:ElectronicMail'].get('_text') else None,
-                'ubl_hr_br_10_buyer_email_required': (
-                    self.env._("The Buyer's e-mail must be provided.")
-                ) if not vals['document_node']['cac:AccountingCustomerParty']['cac:Party']['cac:Contact']['cbc:ElectronicMail'].get('_text') else None,
+                'ubl_hr_br_7_seller_endpoint_required': (
+                    self.env._("The Seller's electronic address (BT-34) must be provided.")
+                ) if not vals['document_node']['cac:AccountingSupplierParty']['cac:Party']['cbc:EndpointID'].get('_text') else None,
+                'ubl_hr_br_10_buyer_endpoint_required': (
+                    self.env._("The Buyer's electronic address (BT-49) must be provided.")
+                ) if not vals['document_node']['cac:AccountingCustomerParty']['cac:Party']['cbc:EndpointID'].get('_text') else None,
                 'ubl_hr_br_s_buyer_vat_required': (
                     self.env._("The invoice must contain the Customer's VAT identification number (BT-48).")
                 ) if any(not item['cbc:CompanyID'].get('_text') for item in vals['document_node']['cac:AccountingCustomerParty']['cac:Party']['cac:PartyTaxScheme']) else None,
@@ -273,9 +273,9 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
         super()._ubl_add_party_endpoint_id_node(vals)
         partner = vals['party_vals']['partner']
         commercial_partner = partner.commercial_partner_id
-        endpoint = commercial_partner.l10n_hr_personal_oib or commercial_partner.vat.strip('HR')
+        endpoint = commercial_partner.l10n_hr_personal_oib or (commercial_partner.vat or '').strip('HR') or None
         vals['party_node']['cbc:EndpointID']['_text'] = endpoint
-        vals['party_node']['cbc:EndpointID']['schemeID'] = '9934'
+        vals['party_node']['cbc:EndpointID']['schemeID'] = '9934' if endpoint else None
 
     def _ubl_add_party_identification_nodes(self, vals):
         # EXTENDS account.edi.ubl_bis3
@@ -288,8 +288,10 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
             bu_code = ''
         if commercial_partner.l10n_hr_personal_oib:
             ident = f'9934:{commercial_partner.l10n_hr_personal_oib}{bu_code}'
-        else:
+        elif commercial_partner.vat:
             ident = f'9934:{commercial_partner.vat.strip("HR")}{bu_code}'
+        else:
+            return
         vals['party_node']['cac:PartyIdentification'] = [{
             'cbc:ID': {
                 '_text': ident,
