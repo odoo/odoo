@@ -325,6 +325,21 @@ class TestImportPintAe(AccountTestInvoicingCommon):
         self.assertTrue(invoice.ubl_cii_xml_id, "The source XML should be kept on the bill.")
         self.assertEqual(invoice.ubl_cii_xml_id.name, 'self_billing_invoice.xml')
 
+    def test_import_on_bill_with_lines(self):
+        """ A bill that already has lines is not decoded: the XML must not add lines to it. """
+        bill = self._create_invoice(
+            move_type='in_invoice',
+            invoice_line_ids=[self._prepare_invoice_line(price_unit=42.0)],
+        )
+        attachment = self.env['ir.attachment'].create({
+            'mimetype': 'application/xml',
+            'name': 'commercial_invoice.xml',
+            'raw': self._get_xml_content('commercial_invoice'),
+        })
+        bill._extend_with_attachments(bill._to_files_data(attachment))
+
+        self.assertRecordValues(bill.invoice_line_ids, [{'price_unit': 42.0}])
+
     # -------------------------------------------------------------------------
     # DECODING: AE business terms (PINT AE semantic model)
     # -------------------------------------------------------------------------
