@@ -3,10 +3,10 @@ import { registry } from "@web/core/registry";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { useService } from "@web/core/utils/hooks";
-import { Component, onMounted, useProps, t } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, signal, useEffect, useProps, t } from "@odoo/owl";
 import { ask } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { useRouterParamsChecker } from "@point_of_sale/app/hooks/pos_router_hook";
-import { PriceFormatter } from "@point_of_sale/app/components/price_formatter/price_formatter";
+import { TipSelector } from "@point_of_sale/app/components/tip_selector/tip_selector";
 
 export class TipScreen extends Component {
     static template = "point_of_sale.TipScreen";
@@ -14,9 +14,7 @@ export class TipScreen extends Component {
         orderUuid: t.string(),
         finalizeValidation: t.function().optional(),
     });
-    static components = {
-        PriceFormatter,
-    };
+    static components = { TipSelector };
     setup() {
         this.pos = usePos();
         this.dialog = useService("dialog");
@@ -31,13 +29,140 @@ export class TipScreen extends Component {
             return;
         }
 
+        this.settlePromise = signal(null);
+        this.displayConfirmation = signal(null);
+
+        const stopListening = this.pos.customerDisplay.onAction("tip", (action) =>
+            this.onCustomerDisplayAction(action)
+        );
+
+        // Also reruns when a display connects, so it gets the tip screen too.
+        useEffect(() => {
+            if (!this.pos.customerDisplay.hasConnectedDisplay) {
+                return;
+            }
+            this.pos.customerDisplay.send({ tipScreen: this.customerDisplayPayload });
+        });
+
+        onWillUnmount(() => {
+            stopListening();
+            this.resolveDisplayConfirmation(false);
+            this.pos.customerDisplay.send({ tipScreen: false });
+        });
+
         onMounted(async () => {
             await this.printTipReceipt();
         });
     }
 
+    get customerDisplayPayload() {
+        return {
+            orderUuid: this.currentOrder.uuid,
+            overallAmount: this.overallAmount,
+            tipSubText: this.tipSubText,
+            percentageTips: this.percentageTips.map(({ percentage, amount }) => ({
+                percentage,
+                amount,
+            })),
+            inputTipAmount: this.state.inputTipAmount,
+            selectedPercentage: this.state.selectedPercentage,
+            isSettling: Boolean(this.settlePromise()),
+            confirmation: this.displayConfirmation(),
+            currencySymbol: this.currentOrder.orderCurrency.symbol,
+        };
+    }
+
+    onCustomerDisplayAction({ orderUuid, action, percentage, amount }) {
+        if (orderUuid !== this.currentOrder.uuid) {
+            return;
+        }
+
+        // While settling, the customer can only answer the large tip confirmation.
+        if (this.settlePromise() && action !== "confirm" && action !== "cancel_confirm") {
+            return;
+        }
+
+        switch (action) {
+            case "select":
+            case "input":
+                this.applyCustomerTip({ percentage, amount });
+                break;
+            case "no_tip":
+                this.noTip();
+                break;
+            case "settle":
+                if (this.applyCustomerTip({ percentage, amount }) && this.canSettle) {
+                    this.settle({ fromDisplay: true });
+                }
+                break;
+            case "confirm":
+            case "cancel_confirm":
+                this.resolveDisplayConfirmation(action === "confirm");
+                break;
+        }
+    }
+
+    applyCustomerTip({ percentage, amount }) {
+        if (!percentage) {
+            return this.setCustomTip(amount);
+        }
+        const tip = this.percentageTips.find((tip) => tip.percentage === percentage);
+        if (tip) {
+            this.selectTip(tip);
+        }
+        return Boolean(tip);
+    }
+
+    setCustomTip(amount) {
+        const value = String(amount ?? "").trim();
+        if (value && (!this.pos.isValidFloat(value) || this.pos.parseValidFloat(value) < 0)) {
+            return false;
+        }
+
+        this.resolveDisplayConfirmation(false);
+        this.state.inputTipAmount = value;
+        this.state.selectedPercentage = null;
+        return true;
+    }
+
+    async settle(options = {}) {
+        if (this.settlePromise() && !(await this.takeOverSettle())) {
+            return;
+        }
+        this.settlePromise.set(this.validateTip(options));
+        try {
+            await this.settlePromise();
+        } finally {
+            this.settlePromise.set(null);
+        }
+    }
+
     get tipAmount() {
         return this.pos.parseValidFloat(this.state.inputTipAmount) || 0;
+    }
+
+    /**
+     * Cancels the settle waiting for the customer's confirmation, so the cashier can take
+     * over. Returns false when the settle is saving instead, as it cannot be stopped.
+     */
+    async takeOverSettle() {
+        if (!this.displayConfirmation()) {
+            return false;
+        }
+        this.resolveDisplayConfirmation(false);
+        await this.settlePromise();
+        return true;
+    }
+
+    resolveDisplayConfirmation(confirmed) {
+        const resolve = this.pendingDisplayConfirmation;
+        if (!resolve) {
+            return;
+        }
+
+        this.pendingDisplayConfirmation = null;
+        this.displayConfirmation.set(null);
+        resolve(confirmed);
     }
 
     get overallAmount() {
@@ -80,6 +205,7 @@ export class TipScreen extends Component {
     }
 
     selectTip(tip = null) {
+        this.resolveDisplayConfirmation(false);
         this.state.selectedPercentage = tip?.percentage ?? null;
         this.state.inputTipAmount = tip?.percentage
             ? this.pos.formatCurrency(tip.inputTipAmount, false)
@@ -87,13 +213,26 @@ export class TipScreen extends Component {
     }
 
     async noTip() {
+        if (this.settlePromise() && !(await this.takeOverSettle())) {
+            return;
+        }
         this.selectTip();
-        await this.validateTip();
+        await this.settle();
     }
 
-    async validateTip() {
+    async validateTip(options = {}) {
         if (!this.pos.config.module_pos_restaurant) {
-            await this.props?.finalizeValidation?.();
+            // Once per order: settling again (after a cancelled confirmation, or the cashier
+            // taking over) must not reopen the cashbox or sync and invoice the order again.
+            this.finalized ??= this.props.finalizeValidation?.();
+            try {
+                await this.finalized;
+            } finally {
+                if (!this.currentOrder.isSynced) {
+                    // The sync failed (e.g. offline): the next settle retries it.
+                    this.finalized = null;
+                }
+            }
         }
         const amount = this.pos.parseValidFloat(this.state.inputTipAmount);
         const order = this.pos.getOrder();
@@ -117,14 +256,26 @@ export class TipScreen extends Component {
         const maxTipPercentage = Math.max(...this.tipPercentages);
         const maxTipAmount = (maxTipPercentage / 100) * this.totalAmount;
         if (amount > maxTipAmount) {
-            const confirmed = await ask(this.dialog, {
-                title: _t("Are you sure?"),
-                body: _t(
-                    "%s is more than %s% of the order's total amount. Are you sure of this tip amount?",
-                    this.pos.formatCurrency(amount),
-                    maxTipPercentage
-                ),
-            });
+            const params = {
+                amount: this.pos.formatCurrency(amount),
+                maxPercentage: maxTipPercentage,
+            };
+            let confirmed;
+            if (options.fromDisplay) {
+                confirmed = await new Promise((resolve) => {
+                    this.pendingDisplayConfirmation = resolve;
+                    this.displayConfirmation.set(params);
+                });
+            } else {
+                confirmed = await ask(this.dialog, {
+                    title: _t("Are you sure?"),
+                    body: _t(
+                        "%s is more than %s% of the order's total amount. Are you sure of this tip amount?",
+                        params.amount,
+                        params.maxPercentage
+                    ),
+                });
+            }
             if (!confirmed) {
                 return;
             }
