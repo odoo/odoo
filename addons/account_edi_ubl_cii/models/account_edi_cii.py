@@ -46,13 +46,11 @@ class AccountEdiCii(models.AbstractModel):
         self._cii_extract_early_pay_discount_lines(vals)
 
         # [BR-IC-11] An intra-community supply needs a delivery date (BT-72) or an invoicing period (BG-14).
-        # The invoicing period is only exported when every line has a start and an end date: it then goes from the
-        # earliest start to the latest end, so that it contains every line period (PEPPOL-EN16931-R110/R111), and
-        # the delivery date is not needed. The due date is never used: it is a payment deadline, not a period end.
-        line_periods = [(base_line.get('deferred_start_date'), base_line.get('deferred_end_date')) for base_line in vals['base_lines']]
-        if line_periods and all(start_date and end_date for start_date, end_date in line_periods):
-            start_dates, end_dates = zip(*line_periods)
-            self._cii_add_values_billing_dates(vals, min(start_dates), max(end_dates))
+        # When every line has a period, the invoicing period is exported and the delivery date is not needed.
+        # The due date is never used: it is a payment deadline, not a period end.
+        start_date, end_date = self._get_invoice_period_dates(vals['base_lines'])
+        if start_date or end_date:
+            self._cii_add_values_billing_dates(vals, start_date, end_date)
             self._cii_add_values_delivery_date(vals, None)
         else:
             self._cii_add_values_billing_dates(vals, None, None)
