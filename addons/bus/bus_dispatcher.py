@@ -26,14 +26,14 @@ from odoo.service.server import CommonServer
 from odoo.tools import config
 
 from .session_helpers import check_sessions
-from .tools import orjson
+from .tools import metrics, orjson
 from .tools.misc import acquire_cursor, tuplify
 from .tools.notifications import fetch_bus_notification_batches
 from .websocket_protocol import CloseCode, ConnectionState, InvalidStateException, Opcode
 
 if TYPE_CHECKING:
     import typing
-    from collections.abc import Callable, Iterable
+    from collections.abc import Callable, Collection
 
     from .websocket import Websocket
 
@@ -204,7 +204,7 @@ class ChannelTopic:
             del self._history[: last_index + 1]
 
     @staticmethod
-    def _forward_notifications(notifications: list, websockets: Iterable[Websocket]):
+    def _forward_notifications(notifications: list, websockets: Collection[Websocket]):
         """Serialize ``notifications`` once and send them to every websocket in
         ``websockets``."""
         if not notifications:
@@ -216,6 +216,8 @@ class ChannelTopic:
             except InvalidStateException:
                 # Closed in the meantime: the state was changed to `CLOSING/CLOSED`.
                 pass
+        if metrics.ENABLED:
+            metrics.notifications_sent.inc(len(notifications) * len(websockets))
 
     def dispatch_notifications(self, notifications: list):
         """Dispatch notifications to subscribers and update the notification history.
@@ -274,6 +276,8 @@ class BusDispatcher(threading.Thread):
         self._pending_topics_by_db: defaultdict[str, set[ChannelTopic]] = defaultdict(set)
         self._topic_by_channel: dict[tuple, ChannelTopic] = {}
         self._topics_by_websocket: dict[Websocket, set[ChannelTopic]] = {}
+        # Number of dispatch workers, 0 until they are started.
+        self._pool_size = 0
 
     # ------------------------------------------------------
     # LISTENER / WORKER ORCHESTRATION
@@ -297,6 +301,7 @@ class BusDispatcher(threading.Thread):
                     # -1 for the listener's persistent cursor on `db_system`.
                     pool_size = max(1, available_cursors - reserved - 1)
                 _logger.info("Bus: starting %d dispatch workers", pool_size)
+                self._pool_size = pool_size
                 for i in range(pool_size):
                     threading.Thread(
                         target=self._worker_run,
@@ -365,7 +370,9 @@ class BusDispatcher(threading.Thread):
                 # Every channel for this db was unsubscribed by the time this worker
                 # picked it up.
                 continue
+            start = time.monotonic() if metrics.ENABLED else 0
             success = False
+            retry = False
             try:
                 with acquire_cursor(dbname) as cr:
                     self._kick_invalid_sessions(cr, topics)
@@ -382,8 +389,14 @@ class BusDispatcher(threading.Thread):
                         "Bus._worker_loop: failed to fetch notifications for db %s.",
                         dbname,
                     )
-                    stop_event.wait(BATCH_RETRY_DELAY)
+                    retry = True
             finally:
+                if metrics.ENABLED:
+                    metrics.dispatch_busy_seconds.inc(time.monotonic() - start)
+                if retry:
+                    # Sleep while still holding the claims: releasing them re-queues the
+                    # topics, so another worker would retry right away.
+                    stop_event.wait(BATCH_RETRY_DELAY)
                 self._release_claims(dbname, topics, rollback=not success)
 
     def _worker_run(self):
@@ -598,5 +611,10 @@ class BusDispatcher(threading.Thread):
 # BusDispatcher has a lazy start, so we could initialize it anyway
 # And this avoids the Bus unavailable error messages
 dispatch = BusDispatcher()
+metrics.Gauge(
+    "odoo_bus_dispatch_workers",
+    "Number of dispatch workers.",
+    lambda: dispatch._pool_size,
+)
 stop_event = threading.Event()
 CommonServer.on_stop(stop_event.set)

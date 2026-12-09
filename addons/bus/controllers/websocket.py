@@ -4,9 +4,11 @@ import json
 from itertools import chain
 from operator import itemgetter
 
-from odoo.http import Controller, request, route
+from odoo.http import Controller, Response, request, route
 from odoo.http.session import SessionExpiredException
+from odoo.tools import config, misc
 
+from odoo.addons.bus.tools import metrics
 from odoo.addons.bus.tools.notifications import NotificationBatch, fetch_bus_notification_batches
 from odoo.addons.bus.websocket import WebsocketConnectionHandler
 
@@ -70,3 +72,19 @@ class WebsocketController(Controller):
         bundle = request.env["ir.qweb"]._get_asset_bundle(bundle_name, debug_assets="assets" in request.session.debug)
         stream = request.env['ir.binary']._get_stream_from(bundle.js())
         return stream.get_response(content_security_policy=None)
+
+    @route('/websocket/metrics', type='http', auth='none', methods=['GET'], save_session=False)
+    def get_websocket_metrics(self):
+        if not metrics.ENABLED:
+            return Response(status=404)
+        access_token = request.httprequest.headers.get("Authorization")
+        if (
+            not access_token
+            or not access_token.startswith("Bearer ")
+            or not misc.consteq(
+                access_token[7:].encode(),
+                config["websocket_metrics_token"].encode(),
+            )
+        ):
+            return Response(status=401, headers={"WWW-Authenticate": "Bearer"})
+        return Response(metrics.render(), mimetype="text/plain")
