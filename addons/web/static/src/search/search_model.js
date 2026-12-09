@@ -1552,27 +1552,6 @@ export class SearchModel extends EventBus {
     }
 
     /**
-     * Encodes search model parameters (domain, groupBys & orderBy) into query string
-     * @return {string} eg. "domain=...,&orderBy=...". Can be empty and never start with "?".
-     */
-    generateQueryString() {
-        const { preFavorite } = this._getIrFilterDescription();
-        const { domain, groupBys, orderBy } = preFavorite; // No need for context, as its only used for groupBys
-
-        const queryParts = [];
-        if (domain !== "[]") {
-            queryParts.push(`domain=${encodeURIComponent(domain)}`);
-        }
-        if (groupBys.length > 0) {
-            queryParts.push(`groupBy=${encodeURIComponent(JSON.stringify(groupBys))}`);
-        }
-        if (orderBy.length > 0) {
-            queryParts.push(`orderBy=${encodeURIComponent(JSON.stringify(orderBy))}`);
-        }
-        return queryParts.join("&");
-    }
-
-    /**
      * Activate the default favorite (if any) or all default filters.
      */
     _activateDefaultSearchItems(defaultFavoriteId) {

@@ -4,6 +4,7 @@ import {
     contains,
     defineModels,
     fields,
+    findComponent,
     getService,
     models,
     mockService,
@@ -19,6 +20,7 @@ import {
     mountWithCleanup,
 } from "@web/../tests/web_test_helpers";
 import { SearchBar } from "@web/search/search_bar/search_bar";
+import { SearchBarMenu } from "@web/search/search_bar_menu/search_bar_menu";
 import { Domain } from "@web/core/domain";
 import { redirect } from "@web/core/utils/urls";
 import { browser } from "@web/core/browser/browser";
@@ -175,7 +177,8 @@ test("URL with filter + groupBy + orderBy activates filters", async () => {
     expect(searchBar.env.searchModel.orderBy).toEqual([{ asc: true, name: "__count" }]);
 
     // Regenerating the url should give the same result as before, without the "?"
-    expect(searchBar.env.searchModel.generateQueryString()).toEqual(url.slice(1));
+    const searchBarMenu = findComponent(searchBar, (c) => c instanceof SearchBarMenu);
+    expect(searchBarMenu.generateQueryString()).toEqual(url.slice(1));
 });
 
 test("Bad URL with 1 faulty part still gets applied", async () => {
