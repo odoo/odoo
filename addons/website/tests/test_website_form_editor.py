@@ -1,5 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import ast
+
+from lxml import html
+
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 from odoo.http import request
@@ -26,32 +30,23 @@ class TestWebsiteFormEditor(HttpCaseWithUserPortal):
         self.start_tour('/', 'website_form_editor_tour_submit')
         self.start_tour('/', 'website_form_editor_tour_results', login="admin")
 
-    def test_website_form_contact_us_edition_with_email(self):
-        self.start_tour(self.env['website'].get_client_action_url('/contactus', True), 'website_form_contactus_edition_with_email', login="admin")
-        self.start_tour('/contactus', 'website_form_contactus_submit', login="portal")
-        mail = self.env['mail.mail'].search([], order='id desc', limit=1)
-        self.assertEqual(
-            mail.email_to,
-            'test@test.test',
-            'The email was edited, the form should have been sent to the configured email')
+    def test_contactus_form_email_stays_dynamic(self):
+        # The /contactus form has no recipient of its own: the page gives it
+        # the current company email, which is used unless the recipient was
+        # edited in the form options (covered by the Hoot tests).
+        # Logged in, as the page is cached for public visitors.
+        self.authenticate('portal', 'portal')
 
-    def test_website_form_contact_us_edition_no_email(self):
-        self.env.company.email = 'website_form_contactus_edition_no_email@mail.com'
-        self.start_tour(self.env['website'].get_client_action_url('/contactus', True), 'website_form_contactus_edition_no_email', login="admin")
-        self.start_tour('/contactus', 'website_form_contactus_submit', login="portal")
-        mail = self.env['mail.mail'].search([], order='id desc', limit=1)
-        self.assertEqual(
-            mail.email_to,
-            self.env.company.email,
-            'The email was not edited, the form should still have been sent to the company email')
+        def contactus_form_values():
+            page = html.fromstring(self.url_open('/contactus').content)
+            [data_for] = page.xpath('//*[@data-for="contactus_form"]')
+            self.assertEqual(page.xpath('//form[@id="contactus_form"]//input[@name="email_to"]/@value'), [])
+            return ast.literal_eval(data_for.get('data-values'))
 
-    def test_contactus_form_email_stay_dynamic(self):
-        # The contactus form should always be sent to the company email except
-        # if the user explicitly changed it in the options.
         self.env.company.email = 'before.change@mail.com'
-        self.start_tour(self.env['website'].get_client_action_url('/contactus', True), 'website_form_contactus_change_random_option', login="admin")
+        self.assertEqual(contactus_form_values()['email_to'], 'before.change@mail.com')
         self.env.company.email = 'after.change@mail.com'
-        self.start_tour('/contactus', 'website_form_contactus_check_changed_email', login="portal")
+        self.assertEqual(contactus_form_values()['email_to'], 'after.change@mail.com')
 
 
 @tagged('post_install', '-at_install')
@@ -95,6 +90,19 @@ class TestWebsiteForm(TransactionCase):
             WebsiteFormController.insert_record(request, model_sudo, data['record'], data['custom'], data.get('meta'))
             mail = self.env['mail.mail'].search([], order='id desc', limit=1)
             self.assertIn('Test1&#34;&#39; : test1', mail.body_html, 'The single quotes and double quotes characters should be visible on the received mail')
+
+    def test_website_form_mail_sent_to_submitted_recipient(self):
+        website = self.env.ref('base.default_website')
+        WebsiteFormController = WebsiteForm()
+        with MockRequest(self.env, website=website):
+            model_sudo = self.env['ir.model'].sudo().search([('model', '=', 'mail.mail')])
+            data = WebsiteFormController.extract_data(model_sudo, {
+                'email_from': 'odoobot@example.com',
+                'subject': 'Subject',
+                'email_to': 'test@test.test',
+            })
+            mail_id = WebsiteFormController.insert_record(request, model_sudo, data['record'], data['custom'], data.get('meta'))
+            self.assertEqual(self.env['mail.mail'].browse(mail_id).email_to, 'test@test.test')
 
     def test_website_form_commit_when_creating(self):
         self.env.ref('base.model_res_partner').website_form_access = True

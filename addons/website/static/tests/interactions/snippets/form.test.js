@@ -1101,3 +1101,63 @@ test("a custom field whose name has quotes is submitted under that name", async 
     await formSent.promise;
     expect.verifySteps(["form sent"]);
 });
+
+function contactUsForm(emailTo = "") {
+    return `
+        <span class="hidden" data-for="contactus_form" data-values="{'email_to': 'company@mail.com'}"></span>
+        <section class="s_website_form" data-snippet="s_website_form">
+            <div class="container">
+                <form id="contactus_form" action="/website/form/" method="post" enctype="multipart/form-data" class="o_mark_required" data-mark="*" data-model_name="mail.mail">
+                    <div class="s_website_form_rows row s_col_no_bgcolor">
+                        <div class="mb-3 col-12 s_website_form_field s_website_form_dnone">
+                            <div class="row s_col_no_resize s_col_no_bgcolor">
+                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="contact7">
+                                    <span class="s_website_form_label_content">Email To</span>
+                                </label>
+                                <div class="col-sm">
+                                    <input id="contact7" type="hidden" class="form-control s_website_form_input" name="email_to"${emailTo ? ` value="${emailTo}"` : ""}/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-0 py-2 col-12 s_website_form_submit" data-name="Submit Button">
+                            <div style="width: 200px;" class="s_website_form_label"/>
+                            <a href="#" role="button" class="btn btn-primary s_website_form_send">Submit</a>
+                            <span id="s_website_form_result"/>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    `;
+}
+
+async function expectContactUsSentTo(html, expectedEmailTo) {
+    const formSent = Promise.withResolvers();
+    onRpc("/website/form/mail.mail", async (request) => {
+        const formData = await request.formData();
+        expect.step(`sent to ${formData.get("email_to")}`);
+        formSent.resolve();
+        return {};
+    });
+    await startInteractions(html);
+    await click("a.s_website_form_send");
+    await formSent.promise;
+    expect.verifySteps([`sent to ${expectedEmailTo}`]);
+}
+
+test("contact us form without recipient is sent to the email given by the server", async () => {
+    await expectContactUsSentTo(contactUsForm(), "company@mail.com");
+});
+
+test("contact us form with an edited recipient is sent to that recipient", async () => {
+    await expectContactUsSentTo(contactUsForm("test@test.test"), "test@test.test");
+});
+
+test("the server recipient email is not left in the form when interactions stop", async () => {
+    // Interactions stop when the editor starts: the company email must not
+    // become the saved recipient.
+    const { core } = await startInteractions(contactUsForm());
+    expect("input[name='email_to']").toHaveAttribute("value", "company@mail.com");
+    core.stopInteractions();
+    expect("input[name='email_to']").not.toHaveAttribute("value", "company@mail.com");
+});

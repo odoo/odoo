@@ -1129,6 +1129,95 @@ test("contains conditional visibility value for 'record' field", async () => {
     expect(fieldB).toHaveAttribute("data-visibility-condition", '["1","2"]');
 });
 
+describe("Contact us recipient email (from the contactus tours)", () => {
+    // Like /contactus: the hidden email_to input is empty and the company email
+    // comes from a data-for element rendered by the server.
+    const dataFor = `<span class="hidden" data-for="contactus_form" data-values="{'email_to': 'company@mail.com'}"></span>`;
+    function contactUsForm() {
+        return `
+            <section class="s_website_form" data-snippet="s_website_form" data-name="Form">
+                <form id="contactus_form" data-model_name="mail.mail" class="o_mark_required" data-mark="*">
+                    <div class="s_website_form_rows row s_col_no_bgcolor">
+                        <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="char">
+                            <div class="row s_col_no_resize s_col_no_bgcolor">
+                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="contact1">
+                                    <span class="s_website_form_label_content">Name</span>
+                                </label>
+                                <div class="col-sm">
+                                    <input class="form-control s_website_form_input" type="text" name="Name" id="contact1"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3 col-12 s_website_form_field s_website_form_dnone">
+                            <div class="row s_col_no_resize s_col_no_bgcolor">
+                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="contact7">
+                                    <span class="s_website_form_label_content">Email To</span>
+                                </label>
+                                <div class="col-sm">
+                                    <input id="contact7" type="hidden" class="form-control s_website_form_input" name="email_to"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="s_website_form_submit">
+                            <div class="s_website_form_label"/>
+                            <a class="btn btn-primary s_website_form_send">Submit</a>
+                        </div>
+                    </div>
+                </form>
+            </section>`;
+    }
+    beforeEach(() => {
+        onRpc("get_authorized_fields", () => ({}));
+        onRpc("res.company", "read", () => [{ email: "company@mail.com" }]);
+    });
+
+    test("saving another option doesn't turn the company email into a fixed recipient", async () => {
+        const savedViews = [];
+        onRpc("ir.ui.view", "save", ({ args }) => {
+            savedViews.push(args[1]);
+            return true;
+        });
+        // Resetting the email_to filled by the live page when the editor starts
+        // is tested in the form interaction tests.
+        await setupWebsiteBuilder(contactUsForm(), {
+            beforeWrapwrapContent: dataFor,
+            loadIframeBuilderTemplates: true,
+        });
+
+        await contains(":iframe .s_website_form_input[name='Name']").click();
+        await unfoldAllOptionsGroups();
+        // The recipient falls back to the company email.
+        expect(".o_hb_row[data-label='Recipient Emails'] input").toHaveValue("company@mail.com");
+        await contains("[data-action-id='setMark'] input").edit("**");
+        expect(":iframe form").toHaveAttribute("data-mark", "**");
+
+        await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+        expect(savedViews).toHaveLength(1);
+        expect(savedViews[0]).toInclude('data-mark="**"');
+        expect(savedViews[0]).not.toInclude("company@mail.com");
+    });
+
+    test("an edited recipient email is saved in email_to", async () => {
+        const savedViews = [];
+        onRpc("ir.ui.view", "save", ({ args }) => {
+            savedViews.push(args[1]);
+            return true;
+        });
+        await setupWebsiteBuilder(contactUsForm(), {
+            beforeWrapwrapContent: dataFor,
+            loadIframeBuilderTemplates: true,
+        });
+        await contains(":iframe .s_website_form_input[name='Name']").click();
+        await unfoldAllOptionsGroups();
+        await contains(".o_hb_row[data-label='Recipient Emails'] input").edit("test@test.test");
+        expect(":iframe input[name='email_to']").toHaveValue("test@test.test");
+
+        await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+        expect(savedViews).toHaveLength(1);
+        expect(savedViews[0]).toInclude('name="email_to" value="test@test.test"');
+    });
+});
+
 describe("Many2one Field", () => {
     const addRecordButtonSelector =
         ".o_hb_bg_options_container [title='Add a record to the list'] button.o_hb_selectMany2X_toggle";
@@ -2494,7 +2583,7 @@ describe("Form editor behaviours (from website_form_editor_tour)", () => {
         expect(queryOne(questionField).dataset.visibilityCondition).not.toBe(undefined);
     });
 
-    test("special characters in a field label are encoded in the field name2", async () => {
+    test("special characters in a field label are encoded in the field name", async () => {
         const { getEditor } = await setupWebsiteBuilderWithSnippet("s_website_form", {
             loadIframeBuilderTemplates: true,
         });
