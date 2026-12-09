@@ -168,7 +168,7 @@ export class EditorOverlay extends Component {
             // If the selected point is before the first child or has no siblings
             // we use the rect of the closest block, corrected by padding and border width.
             // Having a closest block outside of the editable area is possible and should not throw
-            const closestEl = closestBlock(selection.focusNode);
+            const closestEl = closestBlock(range.startContainer);
             targetRect = closestEl.getBoundingClientRect();
             const coordX = isLtr
                 ? targetRect.left + parseFloat(getComputedStyle(closestEl).paddingLeft) + closestEl.clientLeft
