@@ -196,16 +196,21 @@ class AccountPartialReconcile(models.Model):
             # Group payments are not handled because the partial amount never matches the payment amount. It matches the invoice amount instead.
             # If the partial amount matches the amount of an invoice linked to a group payment, the payment is set aside to potentially be set
             # as "to update" when the total amount of the group payment will be covered.
-            if len(to_check_payments) == 1 and to_check_payments not in to_update and len(to_check_payments.invoice_ids) > 1 and (
-                moves := to_check_payments.invoice_ids.filtered(
-                    lambda m: m not in moves_in_group_payment and not to_check_payments.currency_id.compare_amounts(m.amount_total_signed, amount)
-                )
-            ):
-                moves_in_group_payment.append(moves[0])
-                group_payments[to_check_payments] += amount
+            if len(to_check_payments) == 1 and to_check_payments not in to_update and len(to_check_payments.invoice_ids) > 1:
+                # Compare in the currency of the payment when it is the one of the invoices, otherwise in the company currency.
+                if to_check_payments.invoice_ids.currency_id == to_check_payments.currency_id:
+                    currency, invoice_amount_field, payment_amount = to_check_payments.currency_id, 'amount_total_in_currency_signed', to_check_payments.amount_signed
+                else:
+                    amount = partial.amount if to_check_payments.payment_type == 'inbound' else -partial.amount
+                    currency, invoice_amount_field, payment_amount = to_check_payments.company_currency_id, 'amount_total_signed', to_check_payments.amount_company_currency_signed
+                if moves := to_check_payments.invoice_ids.filtered(
+                    lambda m: m not in moves_in_group_payment and not currency.compare_amounts(m[invoice_amount_field], amount),
+                ):
+                    moves_in_group_payment.append(moves[0])
+                    group_payments[to_check_payments] += amount
 
-                if not to_check_payments.currency_id.compare_amounts(to_check_payments.amount_signed, group_payments[to_check_payments]):
-                    to_update.append(to_check_payments)
+                    if not currency.compare_amounts(payment_amount, group_payments[to_check_payments]):
+                        to_update.append(to_check_payments)
         return self.env['account.payment'].union(*to_update)
 
     @api.model
