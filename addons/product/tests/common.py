@@ -35,8 +35,8 @@ class ProductCommon(UomCommon):
         if 'taxes_id' in cls.product._fields:
             # pin explicitly: default picks any tax the shared user's companies have
             (cls.product + cls.service_product).write({
-                'taxes_id': [Command.set(cls.env.company.account_sale_tax_id.ids)],
-                'supplier_taxes_id': [Command.set(cls.env.company.account_purchase_tax_id.ids)],
+                'taxes_id': [Command.set(cls.env.company.account_sale_tax_id.filtered('active').ids)],  # noqa: OLS03028
+                'supplier_taxes_id': [Command.set(cls.env.company.account_purchase_tax_id.filtered('active').ids)],  # noqa: OLS03028
             })
         # Archive all existing pricelists and disable feature group
         # Ensures a consistent default setup for tests run through this common

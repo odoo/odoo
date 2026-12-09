@@ -16,14 +16,14 @@ class ProductTemplate(models.Model):
         string="Sales Taxes",
         help="Default taxes used when selling the product",
         domain=[('type_tax_use', '=', 'sale'), ('active', '=', True)],
-        default=lambda self: self.env.companies.account_sale_tax_id or self.env.companies.root_id.sudo().account_sale_tax_id,
+        default=lambda self: (self.env.companies.account_sale_tax_id or self.env.companies.root_id.sudo().account_sale_tax_id).filtered('active'),
     )
     tax_string = fields.Char(compute='_compute_tax_string')
     supplier_taxes_id = fields.Many2many('account.tax', 'product_supplier_taxes_rel', 'prod_id', 'tax_id',
         string="Purchase Taxes",
         help="Default taxes used when buying the product",
         domain=[('type_tax_use', '=', 'purchase'), ('active', '=', True)],
-        default=lambda self: self.env.companies.account_purchase_tax_id or self.env.companies.root_id.sudo().account_purchase_tax_id,
+        default=lambda self: (self.env.companies.account_purchase_tax_id or self.env.companies.root_id.sudo().account_purchase_tax_id).filtered('active'),
     )
     property_account_income_id = fields.Many2one('account.account', company_dependent=True, ondelete='restrict',
         string="Income Account",
@@ -205,7 +205,7 @@ class ProductTemplate(models.Model):
         return super()._onchange_type()
 
     def _force_default_sale_tax(self, companies):
-        default_customer_taxes = companies.filtered('account_sale_tax_id').account_sale_tax_id
+        default_customer_taxes = companies.account_sale_tax_id.filtered('active')
         if not default_customer_taxes:
             return
         links = [Command.link(t.id) for t in default_customer_taxes]
@@ -215,7 +215,7 @@ class ProductTemplate(models.Model):
             chunk.invalidate_recordset(['taxes_id'])
 
     def _force_default_purchase_tax(self, companies):
-        default_supplier_taxes = companies.filtered('account_purchase_tax_id').account_purchase_tax_id
+        default_supplier_taxes = companies.account_purchase_tax_id.filtered('active')
         if not default_supplier_taxes:
             return
         links = [Command.link(t.id) for t in default_supplier_taxes]

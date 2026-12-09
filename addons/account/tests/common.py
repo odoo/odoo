@@ -89,10 +89,11 @@ class AccountTestInvoicingCommon(ProductCommon):
         cls.tax_number = 0
 
         # ==== Taxes ====
-        cls.tax_sale_a = cls.company_data['default_tax_sale']
-        cls.tax_sale_b = cls.company_data['default_tax_sale'] and cls.company_data['default_tax_sale'].copy()
-        cls.tax_purchase_a = cls.company_data['default_tax_purchase']
-        cls.tax_purchase_b = cls.company_data['default_tax_purchase'] and cls.company_data['default_tax_purchase'].copy()
+        # products link only active taxes: the default taxes may be archived (e.g. India, until GST registration)
+        cls.tax_sale_a = cls.company_data['default_tax_sale'].filtered('active')
+        cls.tax_sale_b = cls.tax_sale_a and cls.tax_sale_a.copy()
+        cls.tax_purchase_a = cls.company_data['default_tax_purchase'].filtered('active')
+        cls.tax_purchase_b = cls.tax_purchase_a and cls.tax_purchase_a.copy()
         cls.tax_armageddon = cls.setup_armageddon_tax('complex_tax', cls.company_data)
 
         # ==== Products ====

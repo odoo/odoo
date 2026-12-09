@@ -22,12 +22,12 @@ class TestGenericLocalization(TestPointOfSaleHttpCommon):
         cls.partner_a.vat = "32345678"
         cls.whiteboard_pen.sudo().write({
             'standard_price': 10.0,
-            'taxes_id': [Command.link(cls.tax_sale_a.id)]
+            'taxes_id': [Command.link(tax.id) for tax in cls.tax_sale_a]
         })
 
         cls.wall_shelf.sudo().write({
             'standard_price': 10.0,
-            'taxes_id': [Command.link(cls.tax_sale_a.id)]
+            'taxes_id': [Command.link(tax.id) for tax in cls.tax_sale_a]
         })
 
     def test_generic_localization(self):
