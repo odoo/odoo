@@ -240,6 +240,7 @@ class configmanager:
         parser.add_option(FileOnlyOption(dest='websocket_keep_alive_timeout', type='int', my_default=3600))
         parser.add_option(FileOnlyOption(dest='websocket_rate_limit_burst', type='int', my_default=10))
         parser.add_option(FileOnlyOption(dest='websocket_rate_limit_delay', type='float', my_default=0.2))
+        parser.add_option(FileOnlyOption(dest='websocket_metrics_token', my_default='', file_exportable=False))
 
         # Server startup config
         group = optparse.OptionGroup(parser, "Common options")
