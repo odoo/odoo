@@ -2,26 +2,22 @@ import {
     AggregateEmailImageError,
     EmailImageError,
 } from "@mail/editor/plugins/email_image_format_plugin";
+import { usePlugin } from "@odoo/owl";
 import { UncaughtPromiseError } from "@web/core/errors/error_plugin";
 import { _t } from "@web/core/l10n/translation";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
 
-/**
- * @param {OdooEnv} env
- * @param {UncaughtError} error
- * @param {Error} originalError
- * @returns {boolean}
- */
-export function emailImageErrorHandler(env, error, originalError) {
+/** @type {import("registries").ErrorHandler} */
+export function emailImageErrorHandler({ error, originalError }) {
     if (!(error instanceof UncaughtPromiseError)) {
         return false;
     }
-    const notification = useService("notification");
     if (
         originalError instanceof EmailImageError ||
         originalError instanceof AggregateEmailImageError
     ) {
+        const notification = usePlugin(NotificationPlugin);
         notification.add(_t("Image processing error, try saving again or re-upload them."), {
             type: "danger",
             sticky: true,
