@@ -202,3 +202,13 @@ test("setCashier reloads the page when the session has been deleted", async () =
 
     await expect.waitForSteps(["reload"]);
 });
+
+test("setCashier writes the cashier on the session", async () => {
+    const store = await setupPosEnv();
+    onRpc("pos.session", "write", ({ args }) => {
+        expect.step(args[1].employee_id);
+    });
+    store.setCashier(store.models["hr.employee"].get(3));
+    store.setCashier(store.models["hr.employee"].get(4));
+    await expect.waitForSteps([3, 4]);
+});
