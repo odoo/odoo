@@ -3427,6 +3427,9 @@ class Many2one(_Relational[M]):
             return
         cache = records.env.cache
         corecord = self.convert_to_record(value, records)
+        if corecord.id:
+            # the inverse of a real record only contains real records
+            records = records.filtered('id')
         for invf in records.pool.field_inverses[self]:
             valid_records = records.filtered_domain(invf.get_domain_list(corecord))
             if not valid_records:
